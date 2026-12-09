@@ -20,10 +20,6 @@
   "inputs": "85bf14029cf7a10c",
   "file": "e54a34c67d45973a"
  },
- "or-drop-shadow": {
-  "inputs": "d4dbe0dc0762e6de",
-  "file": "ee45e33c821b2b17"
- },
  "overview": {
   "inputs": "9c82f0e95e7322e5",
   "file": "b295454234efd799"
@@ -31,6 +27,10 @@
  "several": {
   "inputs": "92dd74741663cc58",
   "file": "b006932907e4aeea"
+ },
+ "shadows-compared": {
+  "inputs": "480ca54bd0c4016e",
+  "file": "c0ce70e204a37a2a"
  },
  "shape": {
   "inputs": "e22d8d94c9c2027a",

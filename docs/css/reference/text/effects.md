@@ -10,10 +10,10 @@ kind: reference
 <!-- remake: python tools/studio/studio.py take css/reference/text/effects -->
 
 A **text effect** is anything CrystalGUI paints on or around letters, following their shape: a fill of colours inside
-them, an outline round them, or a glow or shadow behind them or inside them. These are six looks made with effects, each
-named above its card, and [Looks to copy](#looks-to-copy) has the CSS of each:
+them, an outline round them, or a glow or shadow behind them or inside them. Here are three shadows that are
+materials, small programs that make them move: fire, lightning and an aura:
 
-<p><img src="../../../../images/css/reference/text/effects/looks.webp" alt="Six cards. Neon: the word Wolves in white with a blue glow on a dark card. Game title: gold blocky letters with a thick dark outline and a hard black shadow. Retro 3D: white letters with a stack of crimson, orange and gold shadows. Fire: pale yellow letters with an orange and red glow rising above them. Hollow: no fill, a cyan outline and a cyan glow that shows through the empty letters. Terminal: green letters, all the same width, with a soft green glow on a black card" width="800"></p>
+<p><img src="../../../../images/css/reference/text/effects/default-shadow-materials.webp" alt="A clip of the word Wolf three times: with a shadow of flames, a shadow of blue glow with white lightning, and a cyan and magenta aura" width="880"></p>
 
 The effects follow each letter's own edges, not the rectangle the text sits in. So a glow goes round the *W* and into
 the gap in the *o*.
@@ -21,7 +21,7 @@ the gap in the *o*.
 Each effect is a **layer**, as in a drawing program. The letters' fill is one layer, an outline is another, and each
 shadow is one more. You can have several of each, and choose which is in front.
 
-There are four kinds of effect, and the sections below try them on a word, a game title and a sentence:
+There are four kinds of effect, and the sections below try them in two fonts:
 
 - **Fills** come from [fill-color](#fill-color) and [fill-image](#fill-image). They paint the inside of the letters.
 - **Outlines** come from [stroke](#stroke). A **stroke** is a line drawn along the edge of a shape, like tracing it with a
@@ -36,64 +36,141 @@ There are four kinds of effect, and the sections below try them on a word, a gam
 | Photoshop | Here |
 |---|---|
 | Color Overlay | [fill-color](#fill-color) |
-| Gradient Overlay and Pattern Overlay | [fill-image](#fill-image), with a gradient or a material |
+| Gradient Overlay and Pattern Overlay | [fill-image](#fill-image), with a gradient or `pattern()` |
 | Stroke, with its position set to Outside, Center or Inside | [stroke](#stroke) with [stroke-align](#stroke-align) set to `outset`, `center` or `inset` |
 | Drop Shadow | [text-shadow](#text-shadow) with an offset |
 | Outer Glow | [text-shadow](#text-shadow) with no offset |
 | Inner Shadow | [text-shadow](#text-shadow) with `inset` |
-| Linear Dodge (Add) as a blend mode | [fill-blend-mode](#fill-blend-mode), [stroke-blend-mode](#stroke-blend-mode) or a shadow with `plus-lighter` |
+| A layer's blend mode | [fill-blend-mode](#fill-blend-mode), [stroke-blend-mode](#stroke-blend-mode) or a word in a shadow |
 | A style's opacity | [fill-opacity](#fill-opacity), [stroke-opacity](#stroke-opacity) or a see-through colour |
 | The order of the layers | [paint-order](#paint-order) |
 
 ---
 
-## A word
+## The default font
 
-The first object is one word, *Wolves*, `96px` big, on a slate card. First, with no effects, so you can see what the
-others change:
+This is the word with no effects, in CrystalGUI's default font, bold, so you can see what the others change:
 
-<p><img src="../../../../images/css/reference/text/effects/word-source.webp" alt="The word Wolves in white on a slate card" width="400"></p>
+<p><img src="../../../../images/css/reference/text/effects/default-source.webp" alt="The word Wolf in white with no effects" width="220"></p>
 
-**Fills** paint the inside of the letters. The first word has [fill-color](#fill-color) set to gold. The other two have a
-gradient as their [fill-image](#fill-image): one from top to bottom, and one from left to right with three colours:
+### Fill
 
-<p><img src="../../../../images/css/reference/text/effects/word-fills.webp" alt="Three cards with the word Wolves: solid gold, then fading from pale yellow at the top to orange at the bottom, then running from cyan through violet to pink from left to right" width="880"></p>
+**A gradient** fills the inside of the letters, in [fill-image](#fill-image). The first runs from top to bottom, the
+second from left to right, and a `conic-gradient()` goes round the middle of the word:
 
-**Outlines** come from [stroke](#stroke). The first word has a `3px` black one. The second gives
-[stroke-color](#stroke-color) and [stroke-width](#stroke-width) three values each, so it has three outlines, from the
-letters out: black, tomato and gold. The third's outline is inside the letters' edges, because its
-[stroke-align](#stroke-align) is `inset`:
+<p><img src="../../../../images/css/reference/text/effects/default-fill-colours.webp" alt="The word Wolf three times: from yellow through hot pink to blue, a rainbow from left to right, and cyan, violet, pink and gold going round its middle" width="880"></p>
 
-<p><img src="../../../../images/css/reference/text/effects/word-strokes.webp" alt="Three cards with the word Wolves: with a black outline, with black, red and gold outlines from the letters out, and with a red outline inside the edges of the white letters" width="880"></p>
+**A picture** can fill them too. The jewels and Nyan Cat are repeated with
+[pattern()](../images/image-values.md#pattern), and the cat keeps flying inside the letters. Mario has one copy on each
+letter:
 
-**Glows and shadows** come from [text-shadow](#text-shadow). The first word has a gold glow, the second a hard purple
-shadow `6px` across and down, and the third a white outline with a blue glow outside it:
+<p><img src="../../../../images/css/reference/text/effects/default-fill-pictures.webp" alt="A clip of the word Wolf three times: filled with a jewel tile, with a face in each letter, and filled with flying nyan cats" width="880"></p>
 
-<p><img src="../../../../images/css/reference/text/effects/word-shadows.webp" alt="Three cards with the word Wolves: with a gold glow, with a purple shadow to its lower right, and with a white outline and a blue glow" width="880"></p>
+**A material** paints them with a shader, so the fill moves. The first is fire, the second lightning, and the third an
+aura. The code for fire and lightning is in [The fire and lightning materials](#the-fire-and-lightning-materials):
 
-**Materials** move. The first word is filled with colours that turn round it, the second with a cyan and magenta aura
-that swirls, and the third has an outline of neon light that runs round the word:
+<p><img src="../../../../images/css/reference/text/effects/default-fill-materials.webp" alt="A clip of the word Wolf three times: filled with flames, filled with dark storm clouds and white lightning, and with a cyan and magenta aura inside it" width="880"></p>
 
-<p><img src="../../../../images/css/reference/text/effects/word-materials.webp" alt="A clip of three cards with the word Wolves: filled with colours that turn, filled with swirling cyan and magenta light, and outlined with a neon light of cyan, violet and pink that runs round it" width="880"></p>
+### Outline
+
+**Outlines** come from [stroke](#stroke). The first has three, from a list in [stroke-color](#stroke-color) and
+[stroke-width](#stroke-width). The others paint one outline with a gradient in [stroke-image](#stroke-image):
+
+<p><img src="../../../../images/css/reference/text/effects/default-outline-colours.webp" alt="The word Wolf three times: with three rings of white, tomato and gold, with a rainbow outline, and with an outline from yellow to blue" width="880"></p>
+
+**Pictures** paint an outline the same way. An outline is thin, so a picture reads as a texture on it:
+
+<p><img src="../../../../images/css/reference/text/effects/default-outline-pictures.webp" alt="A clip of the word Wolf three times: with outlines painted with a jewel tile, with a face and with flying nyan cats" width="880"></p>
+
+**Materials** make the outline move:
+
+<p><img src="../../../../images/css/reference/text/effects/default-outline-materials.webp" alt="A clip of the word Wolf three times: with an outline of flames, an outline of dark storm clouds and white lightning, and an outline of cyan and magenta aura" width="880"></p>
+
+### Drop shadow
+
+**Shadows and glows** come from [text-shadow](#text-shadow). The first stacks three hard shadows, the second is a
+soft glow, and the third has a [distance-gradient()](../images/gradients.md#distance-gradient), whose colour
+changes with the distance from the letters:
+
+<p><img src="../../../../images/css/reference/text/effects/default-shadow-colours.webp" alt="The word Wolf three times: with stepped shadows of tomato, gold and violet, with a cyan glow, and with a glow from white through yellow and pink to violet" width="880"></p>
+
+**A picture** can paint a shadow. These are spread `10px` wider than the letters, so there's room to see it:
+
+<p><img src="../../../../images/css/reference/text/effects/default-shadow-pictures.webp" alt="A clip of the word Wolf three times: with a thick shadow filled with a jewel tile, with faces and with flying nyan cats" width="880"></p>
+
+**A material** shadow spreads past the letters and moves:
+
+<p><img src="../../../../images/css/reference/text/effects/default-shadow-materials.webp" alt="A clip of the word Wolf three times: with a shadow of flames, a shadow of blue glow with white lightning, and a cyan and magenta aura" width="880"></p>
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
 
-The text is a `UIText` with the class `title`, inside a card. Each panel's label is the CSS that's different in it, on the
-title. Every word comes from these rules:
+Every word here has this rule, and each card's label is the CSS that's different in it:
 
 ```css
-.card {
-    width: 380px;
-    height: 150px;
-    align-items: center;
-    justify-content: center;
-    background: #475569;
+.title {
+    font-size: 90px;
+    font-weight: bold;
+    color: #f8fafc;
+}
+```
+
+The picture cards have shortened labels. Here they are in full:
+
+```css
+/* Fill: jewels */
+.title {
+    fill-image: pattern(url("mymod:textures/gui/jewels.png"), 0.75);
 }
 
+/* Fill: Mario */
 .title {
-    color: #f8fafc;
-    font-size: 96px;
+    fill-color: #3d8bff;
+    fill-image: url("mymod:textures/gui/mario.png");
+    fill-break: glyph;
+}
+
+/* Fill: Nyan Cat */
+.title {
+    fill-color: #12204a;
+    fill-image: pattern(url("mymod:textures/gui/nyan-cat.webp"), 1.5);
+}
+
+/* Outline: jewels */
+.title {
+    color: #14161b;
+    stroke-width: 9px;
+    stroke-image: pattern(url("mymod:textures/gui/jewels.png"), 0.5);
+}
+
+/* Outline: Mario */
+.title {
+    color: #14161b;
+    stroke-width: 9px;
+    stroke-image: url("mymod:textures/gui/mario.png");
+    stroke-break: glyph;
+}
+
+/* Outline: Nyan Cat */
+.title {
+    color: #14161b;
+    stroke-width: 9px;
+    stroke-image: pattern(url("mymod:textures/gui/nyan-cat.webp"), 1);
+}
+
+/* Drop shadow: jewels */
+.title {
+    text-shadow: 0 0 0 10px pattern(url("mymod:textures/gui/jewels.png"), 0.5);
+}
+
+/* Drop shadow: Mario */
+.title {
+    text-shadow: 0 0 0 10px pattern(url("mymod:textures/gui/mario.png"), 0.15);
+}
+
+/* Drop shadow: Nyan Cat */
+.title {
+    text-shadow: 0 0 0 10px pattern(url("mymod:textures/gui/nyan-cat.webp"), 1);
 }
 ```
 
@@ -101,95 +178,123 @@ title. Every word comes from these rules:
 
 ---
 
-## A game title, in Minecraft's font
+## Minecraft's font
 
-The second object is *Wolf Quest* in the Minecraft font, whose letters are built from square blocks, in gold:
+The same word with `font-family: "Minecraft"`, whose letters are built from square blocks:
 
-<p><img src="../../../../images/css/reference/text/effects/title-source.webp" alt="The words Wolf Quest in gold blocky letters" width="400"></p>
+<p><img src="../../../../images/css/reference/text/effects/mc-source.webp" alt="The word Wolf in white blocky letters with no effects" width="220"></p>
 
-The same three fills. A gradient spans the whole title, from its top to its bottom or from its first letter to its last:
+### Fill
 
-<p><img src="../../../../images/css/reference/text/effects/title-fills.webp" alt="Three cards with Wolf Quest in blocky letters: solid gold, fading from pale yellow to orange downwards, and running from cyan through violet to pink across" width="880"></p>
+**Gradients** fill the blocks the same way:
 
-The same three outlines. They keep the square corners of the blocky letters. The letters are thin, so the third's inset
-outline covers them completely:
+<p><img src="../../../../images/css/reference/text/effects/mc-fill-colours.webp" alt="The word Wolf three times: from yellow through hot pink to blue, a rainbow from left to right, and cyan, violet, pink and gold going round its middle" width="880"></p>
 
-<p><img src="../../../../images/css/reference/text/effects/title-strokes.webp" alt="Three cards with blocky letters: gold with a black outline, gold with black, red and gold outlines, and red all over" width="880"></p>
+**Pictures** fill them too:
 
-A gold glow, a hard purple shadow, and a white outline with a blue glow:
+<p><img src="../../../../images/css/reference/text/effects/mc-fill-pictures.webp" alt="A clip of the word Wolf three times: filled with a jewel tile, with a face in each letter, and filled with flying nyan cats" width="880"></p>
 
-<p><img src="../../../../images/css/reference/text/effects/title-shadows.webp" alt="Three cards with gold blocky letters: with a gold glow, with a purple shadow to the lower right, and with a white outline and a blue glow" width="880"></p>
+**Materials** fill them too:
 
-The same three materials:
+<p><img src="../../../../images/css/reference/text/effects/mc-fill-materials.webp" alt="A clip of the word Wolf three times: filled with flames, filled with dark storm clouds and white lightning, and with a cyan and magenta aura inside it" width="880"></p>
 
-<p><img src="../../../../images/css/reference/text/effects/title-materials.webp" alt="A clip of three cards with blocky letters: filled with turning colours, filled with swirling cyan and magenta light, and outlined with a running neon light" width="880"></p>
+### Outline
+
+**Outlines** keep the letters' square corners:
+
+<p><img src="../../../../images/css/reference/text/effects/mc-outline-colours.webp" alt="The word Wolf three times: with three rings of white, tomato and gold, with a rainbow outline, and with an outline from yellow to blue" width="880"></p>
+
+**Pictures** in the outlines:
+
+<p><img src="../../../../images/css/reference/text/effects/mc-outline-pictures.webp" alt="A clip of the word Wolf three times: with outlines painted with a jewel tile, with a face and with flying nyan cats" width="880"></p>
+
+**Materials** in the outlines:
+
+<p><img src="../../../../images/css/reference/text/effects/mc-outline-materials.webp" alt="A clip of the word Wolf three times: with an outline of flames, an outline of dark storm clouds and white lightning, and an outline of cyan and magenta aura" width="880"></p>
+
+### Drop shadow
+
+**Shadows and glows** follow the blocks:
+
+<p><img src="../../../../images/css/reference/text/effects/mc-shadow-colours.webp" alt="The word Wolf three times: with stepped shadows of tomato, gold and violet, with a cyan glow, and with a glow from white through yellow and pink to violet" width="880"></p>
+
+**Pictures** in a spread shadow:
+
+<p><img src="../../../../images/css/reference/text/effects/mc-shadow-pictures.webp" alt="A clip of the word Wolf three times: with a thick shadow filled with a jewel tile, with faces and with flying nyan cats" width="880"></p>
+
+**Material** shadows:
+
+<p><img src="../../../../images/css/reference/text/effects/mc-shadow-materials.webp" alt="A clip of the word Wolf three times: with a shadow of flames, a shadow of blue glow with white lightning, and a cyan and magenta aura" width="880"></p>
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
 
-Every title comes from these rules, and each panel's label is the CSS that's different in it:
+Every word here has this rule, and each card's label is the CSS that's different in it:
 
 ```css
-.card {
-    width: 380px;
-    height: 150px;
-    align-items: center;
-    justify-content: center;
-    background: #475569;
-}
-
 .title {
     font-family: "Minecraft";
-    color: #ffd257;
-    font-size: 56px;
+    font-size: 80px;
+    color: #f8fafc;
 }
 ```
 
-</details>
-
----
-
-## A sentence that wraps
-
-The third object is a sentence at `34px`, too long for one line, so it wraps onto three:
-
-<p><img src="../../../../images/css/reference/text/effects/sentence-source.webp" alt="The sentence Feed the wolves before the moon comes up, in white over three lines" width="400"></p>
-
-The gradients span the whole sentence, not each line on its own. [fill-break](#fill-break) changes that:
-
-<p><img src="../../../../images/css/reference/text/effects/sentence-fills.webp" alt="Three cards with the sentence: solid gold, fading from pale yellow on the first line to orange on the last, and running from cyan to pink across" width="880"></p>
-
-Smaller text needs thinner outlines. These are `2px` black, then `1px` black inside `3px` tomato, then `1px` tomato
-inside the edges, which covers most of each thin letter:
-
-<p><img src="../../../../images/css/reference/text/effects/sentence-strokes.webp" alt="Three cards with the sentence: with a black outline, with a black and a red outline, and with a thin red outline inside its letters" width="880"></p>
-
-The same glow, shadow and outline with a glow as above:
-
-<p><img src="../../../../images/css/reference/text/effects/sentence-shadows.webp" alt="Three cards with the sentence: with a gold glow, with a purple shadow to the lower right, and with a white outline and a blue glow" width="880"></p>
-
-The same three materials, with a thinner `2px` neon outline. Each is spread over the whole sentence:
-
-<p><img src="../../../../images/css/reference/text/effects/sentence-materials.webp" alt="A clip of three cards with the sentence: filled with turning colours, filled with swirling cyan and magenta light, and outlined with a running neon light" width="880"></p>
-
-<details>
-<summary>The rest of the CSS in these pictures</summary>
-
-Every sentence comes from these rules, and each panel's label is the CSS that's different in it:
+The picture cards have shortened labels. Here they are in full:
 
 ```css
-.card {
-    width: 380px;
-    height: 150px;
-    align-items: center;
-    justify-content: center;
-    background: #475569;
+/* Fill: jewels */
+.title {
+    fill-image: pattern(url("mymod:textures/gui/jewels.png"), 0.75);
 }
 
+/* Fill: Mario */
 .title {
-    width: 330px;
-    color: #f8fafc;
-    font-size: 34px;
+    fill-color: #3d8bff;
+    fill-image: url("mymod:textures/gui/mario.png");
+    fill-break: glyph;
+}
+
+/* Fill: Nyan Cat */
+.title {
+    fill-color: #12204a;
+    fill-image: pattern(url("mymod:textures/gui/nyan-cat.webp"), 1.5);
+}
+
+/* Outline: jewels */
+.title {
+    color: #14161b;
+    stroke-width: 7px;
+    stroke-image: pattern(url("mymod:textures/gui/jewels.png"), 0.5);
+}
+
+/* Outline: Mario */
+.title {
+    color: #14161b;
+    stroke-width: 7px;
+    stroke-image: url("mymod:textures/gui/mario.png");
+    stroke-break: glyph;
+}
+
+/* Outline: Nyan Cat */
+.title {
+    color: #14161b;
+    stroke-width: 7px;
+    stroke-image: pattern(url("mymod:textures/gui/nyan-cat.webp"), 1);
+}
+
+/* Drop shadow: jewels */
+.title {
+    text-shadow: 0 0 0 9px pattern(url("mymod:textures/gui/jewels.png"), 0.5);
+}
+
+/* Drop shadow: Mario */
+.title {
+    text-shadow: 0 0 0 9px pattern(url("mymod:textures/gui/mario.png"), 0.15);
+}
+
+/* Drop shadow: Nyan Cat */
+.title {
+    text-shadow: 0 0 0 9px pattern(url("mymod:textures/gui/nyan-cat.webp"), 1);
 }
 ```
 
@@ -233,18 +338,18 @@ their page.
 | [color](#color) | sets the text's colour |
 | [fill](#fill) | sets the fill's colour and image together |
 | [fill-color](#fill-color) | fills the letters with a colour other than [color](#color) |
-| [fill-image](#fill-image) | fills the letters with gradients or materials |
-| [fill-break](#fill-break) | chooses what a fill's gradient stretches over |
+| [fill-image](#fill-image) | fills the letters with gradients, pictures or materials |
+| [fill-break](#fill-break) | chooses what a fill's gradient or picture stretches over |
 | [fill-opacity](#fill-opacity) | makes the fill see-through |
-| [fill-blend-mode](#fill-blend-mode) | lets a fill add light |
+| [fill-blend-mode](#fill-blend-mode) | chooses how a fill's images mix |
 | [stroke](#stroke) | sets the outline's colour or what paints it |
 | [stroke-color](#stroke-color) | sets the outline's colour, or several outlines' colours |
 | [stroke-width](#stroke-width) | sets how thick each outline is |
-| [stroke-image](#stroke-image) | paints the outline with gradients or materials |
+| [stroke-image](#stroke-image) | paints the outline with gradients, pictures or materials |
 | [stroke-linejoin](#stroke-linejoin) | chooses sharp or round corners |
-| [stroke-break](#stroke-break) | chooses what an outline's gradient stretches over |
+| [stroke-break](#stroke-break) | chooses what an outline's gradient or picture stretches over |
 | [stroke-opacity](#stroke-opacity) | makes the outline see-through |
-| [stroke-blend-mode](#stroke-blend-mode) | lets an outline add light |
+| [stroke-blend-mode](#stroke-blend-mode) | chooses how an outline mixes |
 | [stroke-align](#stroke-align) | puts the outline outside the letters' edges, on them or inside them |
 | [paint-order](#paint-order) | chooses which layers are in front |
 | [text-shadow](#text-shadow) | draws glows and shadows |
@@ -255,15 +360,33 @@ The web's older names for some of these work too: [The older names](#the-older-n
 In the examples, `.title` is a `UIText`. **`currentcolor`** means the element's own [color](#color). For lengths and
 colours, see [Units](../values/units.md) and [Colours](../values/colours.md).
 
+<details>
+<summary>The card that the pictures below start from</summary>
+
+A picture of one word starts from this rule, on a card `220px` wide and `150px` tall. Each card's label is the CSS that's
+different in it:
+
+```css
+.title {
+    font-size: 90px;
+    font-weight: bold;
+    color: #f8fafc;
+}
+```
+
+The sentences, the blocky letters and the looks at the end say what they change where they are.
+
+</details>
+
 ---
 
 ## color
 
 Sets the text's colour.
 
-*Wolves* in three colours:
+*Wolf* in three colours:
 
-<p><img src="../../../../images/css/reference/text/effects/color.webp" alt="Three slate cards with the word Wolves in white, gold and orange-red" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects/color.webp" alt="Three slate cards with the word Wolf in white, gold and orange-red" width="880"></p>
 
 ```css
 .title {
@@ -298,12 +421,12 @@ contents](../../core/05-pass-styles-down-with-inheritance.md)
 
 ## fill
 
-Sets what the inside of the letters is painted with: a colour, a gradient or a material.
+Sets what the inside of the letters is painted with: a colour, or an image such as a gradient.
 
 The **fill** of a letter is its inside, as opposed to the line round its edge. The first word is filled with gold, the
 second with a gradient, and the third has no fill at all, so only its outline shows:
 
-<p><img src="../../../../images/css/reference/text/effects/fill.webp" alt="Three cards with the word Wolves: solid gold, fading from pale yellow to orange, and hollow with a white outline" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects/fill.webp" alt="Three cards with the word Wolf: solid gold, fading from pale yellow to orange, and hollow with a white outline" width="880"></p>
 
 ```css
 .title {
@@ -317,7 +440,7 @@ second with a gradient, and the third has no fill at all, so only its outline sh
 |---|---|---|
 | A colour | fills the letters with it, and removes any image | `fill: gold` |
 | `none` | fills nothing, so the letters are hollow | `fill: none` |
-| A gradient or a [material()](../images/image-values.md#material) | paints the letters with it, over their [color](#color) | `fill: material(mymod:flow)` |
+| An image that [fill-image](#fill-image) takes | paints the letters with it, over their [color](#color) | `fill: material(mymod:flow)` |
 | One of those, a comma, then a colour | paints the image over that colour | `fill: material(mymod:flow), transparent` |
 
 **How it combines:** `fill` is a [shorthand](../shorthands.md) for [fill-color](#fill-color) and
@@ -338,7 +461,7 @@ Fills the letters with a colour other than their [color](#color).
 The first word has only `color: gold`, so it's filled with gold. The second keeps that `color` and fills the letters
 with tomato. The third adds an outline in `currentcolor`, which is still the gold [color](#color):
 
-<p><img src="../../../../images/css/reference/text/effects/fill-color.webp" alt="Three cards with the word Wolves: gold, orange-red, and orange-red with a gold outline" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects/fill-color.webp" alt="Three cards with the word Wolf: gold, orange-red, and orange-red with a gold outline" width="880"></p>
 
 ```css
 .title {
@@ -371,11 +494,11 @@ image is see-through, you see it. Write `fill-color: transparent` where an image
 
 ## fill-image
 
-Paints the letters with gradients or materials.
+Paints the letters with images: gradients, pictures, repeated pictures or materials.
 
-A gradient from top to bottom, one from left to right, and one whose two colours meet in a hard line halfway down:
+Here are nine. Each has one value, except the last, which has two layers: a fade to dark purple over a photo:
 
-<p><img src="../../../../images/css/reference/text/effects/fill-image.webp" alt="Three cards with the word Wolves: fading from pale yellow to orange downwards, running from cyan through violet to pink across, and pale yellow on top half and orange on the bottom half" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects/fill-image-kinds.webp" alt="The word Wolf nine times, filled with a radial gradient, a conic gradient, a reflected gradient, a diamond gradient, a distance gradient, a photo, a repeated jewel tile, a repeated compass turned a little, and a photo that darkens towards the bottom" width="880"></p>
 
 ```css
 .title {
@@ -388,12 +511,16 @@ A gradient from top to bottom, one from left to right, and one whose two colours
 | Value | What it does | Try |
 |---|---|---|
 | `none` | no image | `fill-image: none` |
-| A [linear-gradient](../images/gradients.md#linear-gradient) at an angle or toward a side | paints the letters with it | `fill-image: linear-gradient(90deg, gold, tomato)` |
+| A [gradient](../images/gradients.md), of any of the six kinds | paints the letters with it | `fill-image: radial-gradient(gold, tomato)` |
+| A [url()](../images/image-values.md#url) picture | stretches the picture over the text | `fill-image: url("mymod:textures/gui/lava.png")` |
+| [pattern()](../images/image-values.md#pattern) | repeats a picture across it | `fill-image: pattern(url("mymod:textures/gui/scales.png"), 0.5)` |
 | A [material()](../images/image-values.md#material) | paints them with a shader | `fill-image: material(mymod:flow)` |
 | Several, with commas | stacks them as layers. The first is on top | `fill-image: linear-gradient(white, #ffffff00), material(mymod:flow)` |
 
-Nothing else works here. A radial or conic gradient, a gradient toward a corner and a picture file are all refused, and
-the whole line is left out.
+- **A gradient can't go toward a corner, or use `px` for its size or position.** The whole line is left out.
+- **Anything else is refused** too, such as `cross-fade()` or `image-set()`.
+- **At the moment, a `sprite()`, or an `image()` with an area, paints the whole file,** not the part you chose.
+- **[Text gradients](gradients.md) shows what you can make with them,** with finished titles to copy.
 
 ---
 
@@ -402,7 +529,7 @@ the whole line is left out.
 The first word is filled with colours that turn round it, and the second with a swirling aura. The third has two layers: a
 white gradient that fades out downwards, on top of the turning colours:
 
-<p><img src="../../../../images/css/reference/text/effects/fill-image-materials.webp" alt="A clip of three cards with the word Wolves: filled with colours that turn, filled with swirling cyan and magenta light, and filled with turning colours that are washed out to white at the top" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects/fill-image-materials.webp" alt="A clip of three cards with the word Wolf: filled with colours that turn, filled with swirling cyan and magenta light, and filled with turning colours that are washed out to white at the top" width="880"></p>
 
 **A [material](../images/image-values.md#material) that paints text needs `Material { Primitive Text }`.** That line tells
 CrystalGraphics that the shader paints one layer of an effect, such as a fill or an outline, and not a whole element. A
@@ -432,15 +559,16 @@ _v: 1                                  # the version of the file's format
 shader: mymod:shaders/ui/flow.shader
 ```
 
-The other two materials on this page, `aura-picture` and `neon-picture`, are the ones that
-[Picture effects](../images/effects.md#stroke-image) shows in full. One shader works on pictures and on text.
+`aura-picture` and `neon-picture` are the ones that [Picture effects](../images/effects.md#stroke-image) shows in full.
+One shader works on pictures and on text. `fire-text` and `lightning-text` are in
+[The fire and lightning materials](#the-fire-and-lightning-materials).
 
 ---
 
 ### How fill-image combines and changes
 
 **How it combines:** every layer is drawn over [fill-color](#fill-color). [fill-break](#fill-break) chooses what a
-gradient stretches over, and a material ignores it.
+gradient or a picture stretches over, and a material ignores it.
 
 **Default:** `none` · **Inherited:** yes · **Animates:** yes, as [How effects change](#how-effects-change) explains
 
@@ -450,7 +578,7 @@ gradient stretches over, and a material ignores it.
 
 ## fill-break
 
-Chooses what a fill's gradient stretches over: the whole text, each line or each letter.
+Chooses what a fill's gradient or picture stretches over: the whole text, each line or each letter.
 
 Each gradient here is half yellow and half pink, with a hard line where they meet. In the top row, the line is across:
 with `bounding-box`, halfway down the whole text, with `clone`, halfway down each line, and with `glyph`, halfway down
@@ -466,6 +594,31 @@ every letter with `glyph`:
 }
 ```
 
+**A gradient normally spans all of a wrapped sentence,** not each line on its own, as the first card shows: with
+`bounding-box`, the pink only starts halfway down the whole sentence.
+
+**A picture follows the same choice.** Mario is stretched over all the text, over each line, or over each letter:
+
+<p><img src="../../../../images/css/reference/text/effects/fill-break-mario.webp" alt="Three cards with a sentence in blue letters filled with a picture of Mario. His picture is stretched once over all the text, then over each line, then over each letter" width="880"></p>
+
+<details>
+<summary>The rest of the CSS in these two pictures</summary>
+
+The sentence is on a card `300px` wide and `250px` tall, with this rule:
+
+```css
+.title {
+    width: 270px;
+    color: #f8fafc;
+    font-size: 48px;
+    font-weight: bold;
+}
+```
+
+The picture is `fill-image: url("mymod:textures/gui/mario.png")` over `fill-color: #3d8bff`.
+
+</details>
+
 **Values**
 
 | Value | What it does | Try |
@@ -477,7 +630,8 @@ every letter with `glyph`:
 **At the moment, `clone` only splits a gradient up and down.** Across, every line uses the whole text's width, so a
 left-to-right gradient looks the same as with `bounding-box`.
 
-**How it combines:** it only changes gradients. A [material()](../images/image-values.md#material) ignores it.
+**How it combines:** it changes gradients, pictures and `pattern()`. A [material()](../images/image-values.md#material) ignores it, and so does a
+`distance-gradient()`, which follows each letter's edge.
 
 **Default:** `bounding-box` · **Inherited:** yes · **Animates:** no
 
@@ -491,7 +645,7 @@ Makes every layer of the fill see-through.
 
 These gold fills, with a white outline, are solid, half see-through and nearly invisible. The outline stays solid:
 
-<p><img src="../../../../images/css/reference/text/effects/fill-opacity.webp" alt="Three cards with the word Wolves with a white outline. Its gold fill is solid, then half see-through, then almost gone" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects/fill-opacity.webp" alt="Three cards with the word Wolf with a white outline. Its gold fill is solid, then half see-through, then almost gone" width="880"></p>
 
 ```css
 .title {
@@ -516,11 +670,11 @@ These gold fills, with a white outline, are solid, half see-through and nearly i
 
 Chooses how a fill image mixes with the layers under it. This property is CrystalGUI's own.
 
-Both words are filled with purple, with a gradient from red to green on top. With `normal`, the gradient covers the
-purple. With `plus-lighter`, its colours are added to the purple, so the word turns pink on the left and light blue on
-the right:
+These hollow letters are on a screenshot of a bridge, and filled with five stripes: white, grey, black, red and blue. With
+`normal`, the stripes cover the bridge. With `multiply`, they darken it: white lets the bridge show as it is, and black
+stays black. With `screen`, they lighten it, and with `difference`, their colours turn into other colours:
 
-<p><img src="../../../../images/css/reference/text/effects/fill-blend-mode.webp" alt="Two cards with the word Wolves. With normal, it runs from red to green. With plus-lighter, it runs from pink to light blue" width="592"></p>
+<p><img src="../../../../images/css/reference/text/effects/fill-blend-mode.webp" alt="Four cards with the hollow word Wolf on a screenshot of a bridge, filled with five stripes: white, grey, black, red and blue. With normal, the stripes cover the bridge. With multiply, they are dark, and the bridge shows through the white. With screen, they are pale. With difference, their colours are turned into others" width="592"></p>
 
 ```css
 .title {
@@ -530,15 +684,39 @@ the right:
 }
 ```
 
+<details>
+<summary>The rest of the CSS in this picture</summary>
+
+Every word here has this rule, and each card's label is the CSS that's different in it. The card's
+`background-image` is `url("mymod:textures/gui/bridge.png")`:
+
+```css
+.title {
+    font-size: 90px;
+    font-weight: bold;
+    fill-color: transparent;
+    fill-image: linear-gradient(90deg,
+        white 0% 20%, #808080 20% 40%, black 40% 60%,
+        #ff5030 60% 80%, #2f8cff 80% 100%);
+}
+```
+
+</details>
+
 **Values**
 
 | Value | What it does | Try |
 |---|---|---|
 | `normal` | covers what's under it | `fill-blend-mode: normal` |
+| Any other [blend mode](../images/blend-modes.md#every-mode), such as `multiply` or `screen` | mixes with what's under it in that way | `fill-blend-mode: multiply` |
 | `plus-lighter` | adds its light to what's under it | `fill-blend-mode: plus-lighter` |
 | Several, with commas | gives each layer of [fill-image](#fill-image) its own. A short list starts again from its first | `fill-blend-mode: plus-lighter, normal` |
 
-**How it combines:** it changes the layers of [fill-image](#fill-image), not [fill-color](#fill-color).
+**It takes [every blend mode](../images/blend-modes.md#every-mode),** which shows each one on five stripes like these.
+
+**How it combines:** it changes the layers of [fill-image](#fill-image), not [fill-color](#fill-color). The
+lowest layer mixes with the fill colour and whatever the element is on. Over a see-through part, such as the
+game behind a page, a layer draws as `normal`.
 
 **Default:** `normal` · **Inherited:** yes · **Animates:** no
 
@@ -548,11 +726,11 @@ the right:
 
 ## stroke
 
-Draws an outline round the letters, in a colour, a gradient or a material.
+Draws an outline round the letters, in a colour, or an image such as a gradient.
 
 The first word has no outline, the second a thin gold one, and the third a thick one that goes from gold to tomato:
 
-<p><img src="../../../../images/css/reference/text/effects/stroke.webp" alt="Three cards with the word Wolves: with no outline, with a thin gold outline, and with a thick outline that fades from gold to orange-red downwards" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects/stroke.webp" alt="Three cards with the word Wolf: with no outline, with a thin gold outline, and with a thick outline that fades from gold to orange-red downwards" width="880"></p>
 
 ```css
 .title {
@@ -567,7 +745,7 @@ The first word has no outline, the second a thin gold one, and the third a thick
 |---|---|---|
 | `none` | removes the outline | `stroke: none` |
 | A colour | draws the outline in it | `stroke: gold` |
-| A gradient or a [material()](../images/image-values.md#material) | paints the outline with it | `stroke: material(mymod:flow)` |
+| An image that [stroke-image](#stroke-image) takes | paints the outline with it | `stroke: material(mymod:flow)` |
 | One of those, a comma, then a colour | paints the image over that colour | `stroke: material(mymod:flow), black` |
 
 **How it combines:** `stroke` is a [shorthand](../shorthands.md) for [stroke-color](#stroke-color) and
@@ -590,7 +768,7 @@ Sets the colour of the outline. A list gives you several outlines, one outside t
 The first word has one outline, the second two and the third three. **The first colour in the list is on top,** so it's
 the one next to the letters, and the last is the outermost:
 
-<p><img src="../../../../images/css/reference/text/effects/stroke-color.webp" alt="Three cards with the word Wolves: with a gold outline, with a black outline inside a red one, and with black, red and gold outlines from the letters out" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects/stroke-color.webp" alt="Three cards with the word Wolf: with a gold outline, with a black outline inside a red one, and with black, red and gold outlines from the letters out" width="880"></p>
 
 ```css
 .title {
@@ -621,9 +799,9 @@ before it.
 
 Sets how thick the outline is.
 
-Black outlines of `1px`, `4px` and `8px` on `96px` text:
+Black outlines of `1px`, `4px` and `8px` on `90px` text:
 
-<p><img src="../../../../images/css/reference/text/effects/stroke-width.webp" alt="Three cards with the word Wolves with black outlines: thin, medium and thick" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects/stroke-width.webp" alt="Three cards with the word Wolf with black outlines: thin, medium and thick" width="880"></p>
 
 ```css
 .title {
@@ -641,7 +819,7 @@ Black outlines of `1px`, `4px` and `8px` on `96px` text:
 | Several, with commas | gives each outline in [stroke-color](#stroke-color) its own width. A short list starts again from its first | `stroke-width: 2px, 6px` |
 
 **Some outlines can only be so thick.** A font stores how far each pixel is from a letter's edge only up to a limit,
-about `0.13em` in most fonts, which is `12px` on `96px` text. In a font made for many characters, such as a Japanese one,
+about `0.13em` in most fonts, which is about `12px` on `90px` text. In a font made for many characters, such as a Japanese one,
 it's about `0.056em`. A wider outline is drawn at the limit. **An outline can be any width if all of these are true:**
 its [stroke-linejoin](#stroke-linejoin) is `round`, it's a plain colour, its [stroke-align](#stroke-align) is `outset`,
 and the fill is solid.
@@ -656,16 +834,16 @@ and the fill is solid.
 
 ## stroke-image
 
-Paints the outline with gradients or materials.
+Paints the outline with images: gradients, pictures, repeated pictures or materials.
 
-The first outline is a gradient from cyan to pink. The second is the turning colours, and the third the neon light:
+These outlines are `9px` thick, round dark letters, so there's room to see the paint. Each has one value:
 
-<p><img src="../../../../images/css/reference/text/effects/stroke-image.webp" alt="A clip of three cards with the word Wolves: outlined in a gradient from cyan to pink, in colours that turn, and in a neon light that runs round the word" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects/stroke-image-kinds.webp" alt="The dark word Wolf nine times with a thick outline painted with a linear gradient, a radial gradient, a conic gradient, a reflected gradient, a diamond gradient, a distance gradient, a photo, a repeated jewel tile and a repeated compass turned a little" width="880"></p>
 
 ```css
 .title {
-    stroke-image: material(mymod:flow);
-    stroke-width: 4px;
+    stroke-image: conic-gradient(red, gold, red);
+    stroke-width: 9px;
 }
 ```
 
@@ -674,14 +852,31 @@ The first outline is a gradient from cyan to pink. The second is the turning col
 | Value | What it does | Try |
 |---|---|---|
 | `none` | no image | `stroke-image: none` |
-| A [linear-gradient](../images/gradients.md#linear-gradient) at an angle or toward a side | paints the outline with it | `stroke-image: linear-gradient(90deg, gold, tomato)` |
+| A [gradient](../images/gradients.md), of any of the six kinds | paints the outline with it | `stroke-image: conic-gradient(red, gold, red)` |
+| A [url()](../images/image-values.md#url) picture | stretches the picture over the text | `stroke-image: url("mymod:textures/gui/lava.png")` |
+| [pattern()](../images/image-values.md#pattern) | repeats a picture along it | `stroke-image: pattern(url("mymod:textures/gui/scales.png"), 0.5)` |
 | A [material()](../images/image-values.md#material) | paints it with a shader, which needs [`Material { Primitive Text }`](#fill-letters-with-a-material) | `stroke-image: material(mymod:flow)` |
 | Several, with commas | gives each outline its own. The first is on top | `stroke-image: material(mymod:flow), none` |
+
+It takes the same values as [fill-image](#fill-image), with the same limits on gradients.
+
+**A material makes the outline move.** The first outline is the turning colours, the second a neon light that runs round
+the word, and the third the swirling aura:
+
+<p><img src="../../../../images/css/reference/text/effects/stroke-image.webp" alt="A clip of three cards with the dark word Wolf: outlined in colours that turn, in a neon light that runs round the word, and in a swirling cyan and magenta aura" width="880"></p>
+
+```css
+.title {
+    stroke-image: material(mymod:flow);
+    stroke-width: 4px;
+}
+```
 
 **How it combines:** an image paints over the [stroke-color](#stroke-color) in the same outline, so the colour shows
 where the image is see-through. It doesn't set the width, so write [stroke-width](#stroke-width) too.
 
-- **A [picture](../images/effects.md#stroke-image)'s outline takes materials, not gradients.**
+- **[Pictures](../images/effects.md#stroke-image) take it too.**
+- **An outline with an image can only be so thick,** as [stroke-width](#stroke-width) explains.
 
 **Default:** `none` · **Inherited:** yes · **Animates:** yes, as [How effects change](#how-effects-change) explains
 
@@ -693,16 +888,19 @@ where the image is see-through. It doesn't set the width, so write [stroke-width
 
 Chooses the shape of an outline's outer corners: sharp or round.
 
-The same `14px` outline round big blocky letters. With `miter`, the corners are square, as the letters' are. With `round`,
-each outer corner is a curve:
+These are gold blocky letters with a tomato outline. The top row's outlines are `4px` thick, and the bottom row's are
+`12px`. With `miter`, the corners are square, as the letters' are. With `round`, each outer corner is a curve, which you
+can only see once the outline is thick enough:
 
-<p><img src="../../../../images/css/reference/text/effects/stroke-linejoin.webp" alt="Two cards with the word Wolf in gold blocky letters with a thick red outline. In the first, the outline's corners are square. In the second, they are rounded" width="592"></p>
+<p><img src="../../../../images/css/reference/text/effects/stroke-linejoin.webp" alt="Four cards with the word Wolf in gold blocky letters with a red outline. In the top row the outline is thin: square corners, then round corners. In the bottom row it is thick: square corners, then round corners" width="592"></p>
 
 ```css
 .title {
-    font-size: 112px;
+    font-family: "Minecraft";
+    font-size: 80px;
+    color: #ffd257;
     stroke-color: tomato;
-    stroke-width: 14px;
+    stroke-width: 12px;
     stroke-linejoin: round;
 }
 ```
@@ -764,7 +962,7 @@ Makes every outline of the text see-through.
 
 These `8px` black outlines are solid, half see-through and nearly invisible:
 
-<p><img src="../../../../images/css/reference/text/effects/stroke-opacity.webp" alt="Three cards with the word Wolves with a thick black outline that is solid, then grey, then faint" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects/stroke-opacity.webp" alt="Three cards with the word Wolf with a thick black outline that is solid, then grey, then faint" width="880"></p>
 
 ```css
 .title {
@@ -790,28 +988,55 @@ These `8px` black outlines are solid, half see-through and nearly invisible:
 
 Chooses how an outline mixes with what's under it. This property is CrystalGUI's own.
 
-Both words are gold with a purple outline inside their edges. With `normal`, the outline covers the gold. With
-`plus-lighter`, the purple is added to the gold, so the edges turn pale:
+These dark words are on the same bridge, with a thick outline of the same five stripes. With `normal`, the outline covers
+the bridge. With `multiply`, it darkens it, and with `screen`, it lightens it. With `difference`, its colours turn into
+other colours:
 
-<p><img src="../../../../images/css/reference/text/effects/stroke-blend-mode.webp" alt="Two cards with the word Wolves in gold. With normal, the inside of each letter's edge is purple. With plus-lighter, it is pale pink" width="592"></p>
+<p><img src="../../../../images/css/reference/text/effects/stroke-blend-mode.webp" alt="Four cards with the dark word Wolf on a screenshot of a bridge, with a thick outline of five stripes: white, grey, black, red and blue. With normal, the outline covers the bridge. With multiply, it is dark. With screen, it is pale. With difference, its colours are turned into others" width="592"></p>
 
 ```css
 .title {
     color: #d9a93f;
     stroke-color: #8540ff;
-    stroke-width: 2px;
+    stroke-width: 5px;
     stroke-align: inset;
     stroke-blend-mode: plus-lighter;
 }
 ```
+
+<details>
+<summary>The rest of the CSS in this picture</summary>
+
+Every word here has this rule, and each card's label is the CSS that's different in it. The card's
+`background-image` is `url("mymod:textures/gui/bridge.png")`:
+
+```css
+.title {
+    font-size: 90px;
+    font-weight: bold;
+    color: #14161b;
+    stroke-width: 8px;
+    stroke-image: linear-gradient(90deg,
+        white 0% 20%, #808080 20% 40%, black 40% 60%,
+        #ff5030 60% 80%, #2f8cff 80% 100%);
+}
+```
+
+</details>
 
 **Values**
 
 | Value | What it does | Try |
 |---|---|---|
 | `normal` | covers what's under it | `stroke-blend-mode: normal` |
+| Any other [blend mode](../images/blend-modes.md#every-mode), such as `multiply` or `screen` | mixes with what's under it in that way | `stroke-blend-mode: multiply` |
 | `plus-lighter` | adds its light to what's under it | `stroke-blend-mode: plus-lighter` |
 | Several, with commas | gives each outline its own. A short list starts again from its first | `stroke-blend-mode: normal, plus-lighter` |
+
+**It takes [every blend mode](../images/blend-modes.md#every-mode),** which shows each one on five stripes like these.
+
+**How it combines:** it mixes the whole outline, its colour and its image, with what's under it: the fill, the
+outlines drawn before it, and whatever the element is on. Over a see-through part, it draws as `normal`.
 
 **Default:** `normal` · **Inherited:** yes · **Animates:** no
 
@@ -826,7 +1051,7 @@ Chooses whether the outline is outside the letters' edges, on them, or inside th
 All three outlines are `3px` thick. With `outset`, it's all round the letters, which look bigger. With `center`, half of
 it covers their edges. With `inset`, it's all inside, so the letters keep their size, with a thin white line left down the middle:
 
-<p><img src="../../../../images/css/reference/text/effects/stroke-align.webp" alt="Three cards with the word Wolves with a red outline: outside the white letters, half over their edges, and inside them" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects/stroke-align.webp" alt="Three cards with the word Wolf with a red outline: outside the white letters, half over their edges, and inside them" width="880"></p>
 
 ```css
 .title {
@@ -865,7 +1090,7 @@ Each word has a `6px` tomato outline centred on its edges, and a purple shadow. 
 edges of each letter. With `stroke`, the letters are in front of the outline. With `stroke fill shadow`, the shadow is painted
 last, over everything:
 
-<p><img src="../../../../images/css/reference/text/effects/paint-order.webp" alt="Three cards with the word Wolves with a thick red outline and a purple shadow. First, the outline covers the edges of the white letters. Second, the white letters are on top of the outline. Third, the purple shadow is on top of the letters and the outline" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects/paint-order.webp" alt="Three cards with the word Wolf with a thick red outline and a purple shadow. First, the outline covers the edges of the white letters. Second, the white letters are on top of the outline. Third, the purple shadow is on top of the letters and the outline" width="880"></p>
 
 ```css
 .title {
@@ -899,7 +1124,7 @@ Use `normal`, or write the layers you want, from the back to the front:
 Both words are gold, with a fill image that's white on the bottom half, and a purple outline inside the edges. With
 `normal`, the outline is over both. With `fill(2) stroke fill(1)`, the outline is over the gold but under the white:
 
-<p><img src="../../../../images/css/reference/text/effects/paint-order-layers.webp" alt="Two cards with the word Wolves, gold on top and white below. In the first, a purple line runs round the inside of every letter. In the second, the purple line stops where the white half starts" width="592"></p>
+<p><img src="../../../../images/css/reference/text/effects/paint-order-layers.webp" alt="Two cards with the word Wolf, gold on top and white below. In the first, a purple line runs round the inside of every letter. In the second, the purple line stops where the white half starts" width="592"></p>
 
 ```css
 .title {
@@ -930,7 +1155,7 @@ Draws shadows and glows behind the letters, or inside them.
 
 A sharp shadow, a soft one and a glow:
 
-<p><img src="../../../../images/css/reference/text/effects/text-shadow.webp" alt="Three cards with the word Wolves: with a sharp black shadow to the lower right, with a soft one, and with a gold glow all round" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects/text-shadow.webp" alt="Three cards with the word Wolf: with a sharp black shadow to the lower right, with a soft one, and with a gold glow all round" width="880"></p>
 
 ```css
 .title {
@@ -951,8 +1176,8 @@ Write `none`, or one or more shadows with commas between them. Each has these pa
 | **Colour** | sets its colour | the [fill-color](#fill-color) | `text-shadow: 0 2px 4px #00000080` |
 | `inset` | draws it inside the letters | behind them | `text-shadow: 1px 1px 0 black inset` |
 | `fill` | casts it from the letters alone, not from their outline | the outline is part of the shape | `text-shadow: 6px 6px 0 black fill` |
-| `plus-lighter` | adds its light to what's under it | covers it | `text-shadow: 0 0 12px gold plus-lighter` |
-| A [material()](../images/image-values.md#material) | paints it, in place of the colour | | `text-shadow: 0 0 10px 8px material(mymod:aura-picture)` |
+| A [blend mode](../images/blend-modes.md#every-mode) | mixes it with what's under it in that way | `normal`, which covers it | `text-shadow: 0 0 12px gold screen` |
+| An image: a gradient, a picture, `pattern()` or a material | paints it, in place of the colour | | `text-shadow: 8px 8px 0 linear-gradient(90deg, aqua, magenta)` |
 
 - **Keep the lengths together, in this order:** across, down, blur, spread. The words and the colour can go before or
   after them.
@@ -962,7 +1187,7 @@ Write `none`, or one or more shadows with commas between them. Each has these pa
 An `inset` shadow darkens one side of each letter. A `fill` shadow has the letters' shape, even though a white outline
 makes them bigger. A purple `plus-lighter` glow brightens the card round the letters:
 
-<p><img src="../../../../images/css/reference/text/effects/text-shadow-parts.webp" alt="Three cards with the word Wolves: with a dark edge inside each letter, with a white outline and a thin purple copy of the letters behind, and with a bright violet glow" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects/text-shadow-parts.webp" alt="Three cards with the word Wolf: with a dark edge inside each letter, with a white outline and a thin purple copy of the letters behind, and with a bright violet glow" width="880"></p>
 
 ---
 
@@ -971,7 +1196,7 @@ makes them bigger. A purple `plus-lighter` glow brightens the card round the let
 Put commas between them. **The first one is drawn on top.** The second and third words below swap their two
 colours:
 
-<p><img src="../../../../images/css/reference/text/effects/text-shadow-list.webp" alt="Three cards with the word Wolves: with a white edge inside a wide gold glow, with a red shadow then a gold one further out, and with a gold shadow then a red one further out" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects/text-shadow-list.webp" alt="Three cards with the word Wolf: with a white edge inside a wide gold glow, with a red shadow then a gold one further out, and with a gold shadow then a red one further out" width="880"></p>
 
 ```css
 .title {
@@ -981,12 +1206,27 @@ colours:
 
 ---
 
+### Paint a shadow with an image
+
+Write a [gradient](../images/gradients.md), a [url()](../images/image-values.md#url) picture or `pattern()` where
+the colour would go. The sixth has no image: its two shadows have blend modes.
+
+<p><img src="../../../../images/css/reference/text/effects/text-shadow-paints.webp" alt="The white word Wolf nine times: with a shadow in a gradient from aqua to magenta, a rainbow glow going round the word, a glow from white through orange fading away, a shadow filled with a photo, a shadow filled with a jewel tile, a pink glow with a blue shadow mixed into the card, a glow from white through orange to pink, a shadow fading from pale yellow to dark orange, and a shadow filled with a repeated compass" width="880"></p>
+
+- **A gradient or a picture stretches over all the text.** [fill-break](#fill-break) doesn't change a shadow.
+- **A [distance-gradient()](../images/gradients.md#distance-gradient) runs outwards from the letters' edges.** Keep
+  its spread, plus any outline's width, within about an eighth of the text's size. At the moment, a wider one is
+  drawn in the first colour only.
+- **An image takes the place of the colour,** so write one or the other.
+
+---
+
 ### Paint a shadow with a material
 
 Here a cyan and magenta aura crackles round the first word, a neon light runs round the second, and the third's shadow is
 a copy of the letters in turning colours:
 
-<p><img src="../../../../images/css/reference/text/effects/text-shadow-materials.webp" alt="A clip of three cards with the word Wolves: with a swirling cyan and magenta aura, with a running neon glow, and with a shadow of turning colours to the lower right" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects/text-shadow-materials.webp" alt="A clip of three cards with the word Wolf: with a swirling cyan and magenta aura, with a running neon glow, and with a shadow of turning colours to the lower right" width="880"></p>
 
 ```css
 .title {
@@ -994,40 +1234,30 @@ a copy of the letters in turning colours:
 }
 ```
 
+Fire and lightning also work as an ordinary shadow to one side of the letters, as any other colour or image does. The first
+two are `8px` right, `8px` down and `4px` soft, and the third is half of that. [The fire and lightning
+materials](#the-fire-and-lightning-materials) has their code:
+
+<p><img src="../../../../images/css/reference/text/effects/text-shadow-materials-offset.webp" alt="A clip of three cards with the word Wolf: with a shadow of flames to the lower right, with a shadow of lightning to the lower right, and with a smaller shadow of flames" width="880"></p>
+
+```css
+.title {
+    text-shadow: 8px 8px 4px material(mymod:fire-text);
+}
+```
+
 ---
 
 ### text-shadow, picture-shadow, box-shadow or drop-shadow()
 
-All four can make a glow, but they follow different shapes. This card has a star as its
-[overlay](../images/overlays.md#overlay), and the word *Rank*. [box-shadow](../borders/box-shadow.md#box-shadow) follows
-the card's rectangle. [drop-shadow()](../images/filters.md#the-drop-shadow-function) follows everything the card draws.
-[picture-shadow](../images/effects.md#picture-shadow) follows the star alone, and `text-shadow` the word alone:
+All four can make a glow, but they follow different shapes. `text-shadow` follows the word alone.
+[picture-shadow](../images/effects.md#picture-shadow) follows a picture, [box-shadow](../borders/box-shadow.md#box-shadow)
+the card's box, and [drop-shadow()](../images/filters.md#the-drop-shadow-function) everything the card draws.
+[box-shadow's page](../borders/box-shadow.md#box-shadow-drop-shadow-picture-shadow-or-text-shadow) compares them on one card with the same glow:
 
-<p><img src="../../../../images/css/reference/text/effects/shadows-compared.webp" alt="A clip of four cards with a turning star and the word Rank, each with a gold glow. With box-shadow, round the whole card. With drop-shadow, round the star and the word. With picture-shadow, round the star. With text-shadow, round the word" width="592"></p>
+<p><img src="../../../../images/css/reference/borders/box-shadow/shadows-compared.webp" alt="A clip of four cards with a turning star and the word Rank, each with a gold glow. With box-shadow, the glow is round the whole card. With drop-shadow, it is round the star and the word. With picture-shadow, it is round the star. With text-shadow, it is round the word" width="592"></p>
 
 The same blur length is twice as soft in `drop-shadow()`.
-
-<details>
-<summary>The rest of the CSS in these pictures</summary>
-
-The cards have this rule, and each panel's label is the CSS that's different in it:
-
-```css
-.card {
-    width: 170px;
-    height: 70px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-end;
-    padding-right: 16px;
-    color: #f4e9d8;
-    overlay: url("mymod:textures/gui/star.webp");
-    overlay-size: contain;
-    overlay-position: left;
-}
-```
-
-</details>
 
 ---
 
@@ -1195,7 +1425,7 @@ Draws one outline round the letters, and sets how thick it is and its colour.
 The first has a black outline. The second has only a width, so its outline is the text's gold [color](#color). The third
 has both a `text-stroke` and a wider `stroke`: the `text-stroke` is drawn on top:
 
-<p><img src="../../../../images/css/reference/text/effects/text-stroke.webp" alt="Three cards with the word Wolves: with a black outline, in gold with a gold outline that makes it bolder, and with a black outline inside a wider red one" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects/text-stroke.webp" alt="Three cards with the word Wolf: with a black outline, in gold with a gold outline that makes it bolder, and with a black outline inside a wider red one" width="880"></p>
 
 ```css
 .title {
@@ -1229,9 +1459,10 @@ Write one or both of these parts, **in any order**:
 
 Sets how thick [text-stroke](#text-stroke)'s outline is.
 
-On `96px` text, `2px` is a thin line. `0.08em` is about `7.7px`, and stays in proportion at any size:
+On `90px` text, `2px` is a thin line. `0.08em` is about `7.2px`, and stays in proportion at any size: on the third card
+the text is half as big, so the outline is half as thick:
 
-<p><img src="../../../../images/css/reference/text/effects/text-stroke-width.webp" alt="Two cards with the word Wolves with a black outline: thin, then thick" width="592"></p>
+<p><img src="../../../../images/css/reference/text/effects/text-stroke-width.webp" alt="Three cards with the word Wolf with a black outline: thin, then thick, then as thick in proportion on smaller text" width="880"></p>
 
 ```css
 .title {
@@ -1282,51 +1513,110 @@ Sets the colour of [text-stroke](#text-stroke)'s outline.
 
 ---
 
-## Looks to copy
+## The fire and lightning materials
 
-The six looks from the top of the page. Put each on a `UIText`. *Neon*, *retro 3D*, *fire* and *hollow* are on a card
-with `background: #0f172a`, and *terminal* on one with `background: #020617`, so their glows show.
+Each is one shader that paints a fill, an outline or a shadow without any change: `i.distance.w` is how much of the
+layer is there. It is `1` on a fill or an outline, and in a shadow it falls from `1` at the letters' edge to `0` at its
+far end, so the same flames or lightning fill the letters and fade away round them. `cg_text_run_uv(i.param)` is where
+the pixel is in the whole text, from `0` to `1`. Both repeat every `3.36` seconds, as the clips do. This is
+`fire-text.shader`, then its material:
 
-```css
-/* neon */
-.title {
-    color: #f0f8ff;
-    text-shadow: 0 0 2px white, 0 0 8px #3898ff, 0 0 20px #3898ff, 0 0 40px #3898ff;
+```glsl
+// assets/mymod/shaders/ui/fire-text.shader
+#domain ui
+#include "crystalgraphics:shaders/lib/noise.glsl"
+
+// For an outline, a fill or a shadow, which draw with the Text primitive
+Material { Primitive Text }
+
+// Flames licking up from the letters, in a fill, an outline or a shadow alike. close is the layer's coverage
+// (CgUiInput.distance.w): 1 on a fill or outline, and in a shadow 1 at the letter's edge falling to 0 at its far end, so
+// the same flames fill the letters and burn away round them. The noise scrolls upward, two phases crossfaded so the
+// loop of CG_TIME's 3.36 s has no jump; fire is hottest at the word's foot.
+void surface(in CgUiInput i, inout CgUiSurface s) {
+    vec2 run = cg_text_run_uv(i.param);                 // 0 to 1 across the whole text, y down
+    float close = i.distance.w;
+    float u = fract(CG_TIME / 3.36 * 3.0);
+    vec2 p = vec2(run.x * 14.0, run.y * 2.6);
+    float n = mix(fbm4(p + vec2(0.0, u * 1.6)), fbm4(p + vec2(0.0, (u - 1.0) * 1.6)), u);
+    vec2 tp = p * vec2(2.2, 1.5) + vec2(n * 1.5, 0.0);
+    float tongues = mix(fbm4(tp + vec2(0.0, u * 2.0)), fbm4(tp + vec2(0.0, (u - 1.0) * 2.0)), u);
+    float f = close * 0.85 + (n - 0.5) * 2.0 + (tongues - 0.5) * 0.8 + (run.y - 0.5) * 0.5 - 0.15;
+    vec3 c = mix(vec3(0.45, 0.02, 0.0), vec3(1.0, 0.25, 0.0), smoothstep(0.0, 0.45, f));
+    c = mix(c, vec3(1.0, 0.68, 0.08), smoothstep(0.6, 1.1, f));
+    c = mix(c, vec3(1.0, 0.95, 0.75), smoothstep(1.3, 1.8, f));
+    float alpha = max(smoothstep(0.0, 0.07, f), smoothstep(0.85, 1.0, close));
+    s.color = vec4(c, alpha) * i.color;
 }
+```
 
-/* game title */
-.title {
-    font-family: "Minecraft";
-    color: #ffd257;
-    stroke: #2b1d0c;
-    stroke-width: 6px;
-    text-shadow: 5px 5px 0 black;
-}
+```yaml
+# assets/mymod/materials/fire-text.yaml
+# material(mymod:fire-text) in CSS names this file, not the .shader. This file then names the shader.
+_v: 1                                  # the version of the file's format
+shader: mymod:shaders/ui/fire-text.shader
+```
 
-/* retro 3D */
-.title {
-    color: #f8fafc;
-    text-shadow: 2px 2px 0 crimson, 4px 4px 0 tomato, 6px 6px 0 orange, 8px 8px 0 gold;
-}
+And this is `lightning-text.shader`, then its material:
 
-/* fire */
-.title {
-    fill: linear-gradient(to bottom, #fef3c7, #fbbf24);
-    text-shadow: 0 0 6px #fde047, 0 -6px 14px #f97316, 0 -12px 24px #dc2626;
-}
+```glsl
+// assets/mymod/shaders/ui/lightning-text.shader
+#domain ui
+#include "crystalgraphics:shaders/lib/noise.glsl"
 
-/* hollow */
-.title {
-    fill: none;
-    stroke: #22d3ee;
-    stroke-width: 3px;
-    text-shadow: 0 0 10px #22d3ee;
-}
+// For an outline, a fill or a shadow, which draw with the Text primitive
+Material { Primitive Text }
 
-/* terminal */
-.title {
-    font-family: "JetBrains Mono";
-    color: #86efac;
-    text-shadow: 0 0 10px #4ade80;
+// Lightning, in a fill, an outline or a shadow alike; close is the layer's coverage (CgUiInput.distance.w): 1 on a fill
+// or outline, and in a shadow 1 at the letter's edge falling to 0 at its far end. Ten arcs, each struck anew 48 times a
+// loop of CG_TIME's 3.36 s (about 14 a second) on its own path and fading within its strike, only some lit at once. An
+// arc is a thin jagged line, a broad bend with a fine crackle on it, running across the word or down it, with a fork
+// leaving it; a bright core in a tight glow, over a dark, mottled blue charge that is brightest beside the letter.
+void surface(in CgUiInput i, inout CgUiSurface s) {
+    vec2 run = cg_text_run_uv(i.param);                 // 0 to 1 across the whole text, y down
+    float close = i.distance.w;
+    float t = CG_TIME;
+    float phase = fract(t / 3.36) * 48.0;
+    vec2 q = vec2(run.x * 3.0, run.y);                  // in heights of the word, which is about three wide
+    float cores = 0.0, glow = 0.0;
+    for (int k = 0; k < 10; k++) {
+        float fk = float(k);
+        float local = phase + fk * 4.8;                 // each arc strikes on its own beat
+        float strike = floor(mod(local, 48.0)) + fk * 17.0;
+        float age = fract(local);
+        float lit = step(0.5, hash12(vec2(strike, 1.3)));
+        bool across = hash12(vec2(strike, 2.9)) > 0.5;
+        float a = across ? q.x : q.y;
+        float b = across ? q.y : q.x;
+        float range = across ? 1.0 : 3.0;
+        float centre = hash12(vec2(strike, 4.1)) * (across ? 3.0 : 1.0);
+        float span = mix(0.5, 1.4, hash12(vec2(strike, 7.9)));
+        float along = 1.0 - smoothstep(span * 0.55, span, abs(a - centre));
+        float line = hash12(vec2(strike, 5.3)) * range;
+        float bend = (value_noise(vec2(a * 3.2 + strike * 3.1, fk * 5.7)) - 0.5) * 0.5;
+        float crackle = (value_noise(vec2(a * 17.0 + strike * 1.7, fk * 2.3)) - 0.5) * 0.1;
+        float d = b - line - bend - crackle;
+        // a fork leaving the arc at its centre, one side of it
+        float side = hash12(vec2(strike, 8.7)) > 0.5 ? 1.0 : -1.0;
+        float fork = d - side * max((a - centre) * side, 0.0) * 0.55
+                - (value_noise(vec2(a * 22.0 + strike, fk * 9.1)) - 0.5) * 0.08;
+        float on = lit * along * (1.0 - 0.55 * age);
+        cores += on * (exp(-(d * d) / 0.00035) + 0.6 * exp(-(fork * fork) / 0.0003) * step(centre * side, a * side));
+        glow += on * (exp(-abs(d) * 16.0) + 0.5 * exp(-abs(fork) * 20.0));
+    }
+    // the charge: a dark, mottled storm cloud whose pattern drifts round a circle so it closes with the loop
+    float w = t / 3.36 * 6.2831853;
+    float mottle = fbm4(vec2(run.x * 9.0, run.y * 3.5) + vec2(cos(w), sin(w)) * 0.7);
+    vec3 charge = mix(vec3(0.01, 0.04, 0.3), vec3(0.06, 0.28, 0.95), smoothstep(0.25, 0.75, mottle)) * (0.25 + close * 0.75);
+    vec3 c = charge + vec3(0.35, 0.65, 1.0) * glow * 0.55 + vec3(1.0) * cores;
+    float alpha = clamp(close * 0.75 + (cores * 0.9 + glow * 0.45) * (0.35 + 0.65 * sqrt(close)), 0.0, 1.0);
+    s.color = vec4(min(c, vec3(1.0)), max(alpha, smoothstep(0.85, 1.0, close))) * i.color;
 }
+```
+
+```yaml
+# assets/mymod/materials/lightning-text.yaml
+# material(mymod:lightning-text) in CSS names this file, not the .shader. This file then names the shader.
+_v: 1                                  # the version of the file's format
+shader: mymod:shaders/ui/lightning-text.shader
 ```

@@ -162,13 +162,46 @@ corners stay square:
 
 ---
 
-### box-shadow or drop-shadow
+### box-shadow, drop-shadow(), picture-shadow or text-shadow
 
-`box-shadow` follows the element's **box**, whatever is in it. [drop-shadow()](../images/filters.md#the-drop-shadow-function),
-which goes in [filter](../images/filters.md#filter), follows **what the element draws**. These two cards have no background. The first still has a card's shadow, though only the part outside the card shows.
-The second has the shadows of its letters:
+All four can make a glow, but each follows a different shape. This card has no background. It has a star as its
+[overlay](../images/overlays.md#overlay) and the word *Rank*, and every card has the same gold glow, `0 0 12px 6px`:
 
-<p><img src="../../../../images/css/reference/borders/box-shadow/or-drop-shadow.webp" alt="Two see-through cards with the word Card. With box-shadow, there's a soft dark L shape along where the card's bottom and right edges are. With drop-shadow, only the letters have a shadow" width="480"></p>
+- **`box-shadow` follows the card's box,** whatever is in it. The box has no background, so only the part of its glow
+  outside the card shows.
+- **[drop-shadow()](../images/filters.md#the-drop-shadow-function) follows everything the card draws,** the star and the
+  word. It goes in [filter](../images/filters.md#filter) and has no spread, so it has `0 0 12px gold`.
+- **[picture-shadow](../images/effects.md#picture-shadow) follows the star alone.**
+- **[text-shadow](../text/effects.md#text-shadow) follows the word alone.**
+
+<p><img src="../../../../images/css/reference/borders/box-shadow/shadows-compared.webp" alt="A clip of four cards with a turning star and the word Rank, each with a gold glow. With box-shadow, the glow is round the whole card. With drop-shadow, it is round the star and the word. With picture-shadow, it is round the star. With text-shadow, it is round the word" width="592"></p>
+
+<details>
+<summary>The rest of the CSS in this picture</summary>
+
+The cards have this rule, and each panel's label is the CSS that's different in it:
+
+```css
+.card {
+    width: 200px;
+    height: 90px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 14px;
+    color: #f4e9d8;
+    overlay: url("mymod:textures/gui/star.webp");
+    overlay-size: contain;
+    overlay-position: left;
+}
+
+.title {
+    font-size: 36px;
+    font-weight: bold;
+}
+```
+
+</details>
 
 - **Use `box-shadow` for cards, panels and buttons.** It can also use a spread, `inset` and a material, and it's quicker
   to draw.
