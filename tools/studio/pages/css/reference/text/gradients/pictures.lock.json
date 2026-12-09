@@ -1,0 +1,47 @@
+{
+ "change": {
+  "inputs": "71903a134b436b9e",
+  "file": "cde816bda49b9e73",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "game": {
+  "inputs": "f0202305485d4302",
+  "file": "84a2f615d73e3ec0"
+ },
+ "inside": {
+  "inputs": "8881629b25c695da",
+  "file": "0e5b8e6eed907a5f"
+ },
+ "layers": {
+  "inputs": "4b37cd85ee5e782f",
+  "file": "28a5de0051e5a30f"
+ },
+ "letters": {
+  "inputs": "986b96de89957790",
+  "file": "05888e33cfee8499"
+ },
+ "outlines": {
+  "inputs": "79f4cbc048e11127",
+  "file": "2f7fe829c40b7ce5"
+ },
+ "overview": {
+  "inputs": "6425e8685e7b0e35",
+  "file": "e53fe16ee3012a93"
+ },
+ "shadows": {
+  "inputs": "d1b2abfda7675463",
+  "file": "0c47e72ee0f2dd4c"
+ },
+ "spans": {
+  "inputs": "8ebb7c3312bd319b",
+  "file": "dfba21e3d00464dd"
+ },
+ "spans-outlines": {
+  "inputs": "078a397b87662ae0",
+  "file": "7793dc7e37ddc57f"
+ },
+ "titles": {
+  "inputs": "da9b73a1c6d050d1",
+  "file": "a555a9770c157387"
+ }
+}

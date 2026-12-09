@@ -288,7 +288,8 @@ The radar, the progress ring and the disc use `closest-side`, so that `100%` is 
 ## Letters
 
 Gradients can go inside letters, round them as an outline, or behind them as a glow. The cards in a picture have the same word, and each
-label is the CSS that's different in it.
+label is the CSS that's different in it. [Text gradients](../text/gradients.md) has many more, with finished titles to
+copy.
 
 **Inside the letters** is [fill-image](../text/effects.md#fill-image). Colours close in hue look like fire, a whole
 spread of hues makes a rainbow, and [two positions](#colour-stops) make stripes:
