@@ -43,6 +43,8 @@ plugins {
 // Machine-local settings (`local.properties`, gitignored) onto every project's `extra`, before
 // anything reads one. @see gradle/local-settings.gradle.kts
 apply(from = rootProject.file("gradle/local-settings.gradle.kts").toURI())
+// Every dev run reads its own copy of what the build writes. @see gradle/run-copies.gradle.kts
+apply(from = rootProject.file("gradle/run-copies.gradle.kts").toURI())
 
 // ── One compiler ─────────────────────────────────────────────────────────────────────────────────
 //

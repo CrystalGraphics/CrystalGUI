@@ -645,8 +645,9 @@ def mark(what):
     TIMELINE.append((time.monotonic(), what))
 
 
-# The line Gradle prints as it starts the game itself: everything it builds is built
-LAUNCHING = re.compile(r"Task :gl-debug-harness:runHarness|Task :runtime:\S+:runClient")
+# The line a dev run prints once it has its own copy of everything built (gradle/run-copies.gradle.kts): after it,
+# another build may start
+LAUNCHING = re.compile(r"\[run-copies\] copied")
 
 
 def pump(stream, file, built):
