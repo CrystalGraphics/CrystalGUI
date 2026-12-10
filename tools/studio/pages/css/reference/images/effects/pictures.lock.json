@@ -39,6 +39,14 @@
   "inputs": "a03d3245663d3abb",
   "file": "61f67df6350e95cc"
  },
+ "fill-blend": {
+  "inputs": "2e5ae6b12ef51eb7",
+  "file": "c24781bd591ca614"
+ },
+ "fill-image": {
+  "inputs": "81e0d26fe24ac405",
+  "file": "5bca657275e7e539"
+ },
  "inset-shadows": {
   "inputs": "2e91e8fc7bea3f85",
   "file": "ecf576b46c196b4c"
@@ -83,6 +91,10 @@
   "inputs": "afc6e394312e4389",
   "file": "6f49ef03f0123b97"
  },
+ "shadow-paints": {
+  "inputs": "eec594ebd15ac6a7",
+  "file": "a1abf3633c4ed4b3"
+ },
  "star-materials": {
   "inputs": "86039ab724a5e4e0",
   "file": "2cd09e4291399bfb"
@@ -115,6 +127,10 @@
   "inputs": "8a6e2a18c0809b9c",
   "file": "e4913a2a85c802c1"
  },
+ "stroke-blend-wall": {
+  "inputs": "a1e00185317cd271",
+  "file": "b2fbfc737f272023"
+ },
  "stroke-color": {
   "inputs": "3e908dcb61358fe7",
   "file": "c29e1cbb217b7d46"
@@ -126,6 +142,10 @@
  "stroke-opacity": {
   "inputs": "d49fad77fd95a326",
   "file": "fd3644b817b59743"
+ },
+ "stroke-paints": {
+  "inputs": "fc37c4eaf05df76a",
+  "file": "33c5c6efd85783f1"
  },
  "stroke-width": {
   "inputs": "90884b5d9b388a2c",

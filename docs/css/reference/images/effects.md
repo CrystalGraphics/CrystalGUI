@@ -22,12 +22,13 @@ Below, each picture sits on a **card**: an element that shows it as its [overlay
 picture drawn in front of the element's contents. The CSS of each card is in the block called *The rest of the CSS* at
 the end of its section, and each panel's label is the CSS that's different in it.
 
-There are three kinds of effect, and the sections below try each on a pixel-art cat, a smooth star, a photo, an item and
+There are four kinds of effect, and the sections below try each on a pixel-art cat, a smooth star, a photo, an item and
 the player:
 
 - **Outlines** come from [stroke](#stroke). They go round the silhouette, outside it, on its edge or inside it.
 - **Glows and shadows** come from [picture-shadow](#picture-shadow). They are drawn behind the silhouette, or inside it.
-- **Materials** paint an outline or a shadow with a **shader**, a small program that works out the colour of each pixel,
+- **Paint over the picture** comes from [fill-image](#fill-image). It stays inside the silhouette.
+- **Materials** paint any of these with a **shader**, a small program that works out the colour of each pixel,
   so the effect can move. A [material()](image-values.md#material) goes where a colour would.
 
 [Picture effects, part 2](effects-2.md) goes further: it makes pictures look raised, glossy and lit, and changes how
@@ -42,7 +43,8 @@ a layer style works from the layer's:
 | Drop Shadow | [picture-shadow](#picture-shadow) with an offset |
 | Outer Glow | [picture-shadow](#picture-shadow) with no offset |
 | Inner Shadow | [picture-shadow](#picture-shadow) with `inset` |
-| Linear Dodge (Add) as a blend mode | [stroke-blend-mode](#stroke-blend-mode) set to `plus-lighter` |
+| Color Overlay, Gradient Overlay and Pattern Overlay | [fill-image](#fill-image) |
+| A style's blend mode | [stroke-blend-mode](#stroke-blend-mode), [fill-blend-mode](#fill-image) or a mode in [picture-shadow](#picture-shadow) |
 | A style's opacity | [stroke-opacity](#stroke-opacity) |
 
 ---
@@ -277,12 +279,13 @@ The player is an `entityview`, which is a picture itself, so its cards use the v
 
 | Property | What it does |
 |---|---|
+| [fill-image](#fill-image) | paints over the picture |
 | [stroke](#stroke) | sets the colour of the outline, or what paints it |
 | [stroke-color](#stroke-color) | sets the outline's colour, or several outlines' colours |
 | [stroke-width](#stroke-width) | sets how thick each outline is |
-| [stroke-image](#stroke-image) | paints the outline with a material |
+| [stroke-image](#stroke-image) | paints the outline with a gradient, a picture or a material |
 | [stroke-opacity](#stroke-opacity) | makes the outline see-through |
-| [stroke-blend-mode](#stroke-blend-mode) | lets the outline add light |
+| [stroke-blend-mode](#stroke-blend-mode) | chooses how the outline mixes |
 | [stroke-align](#stroke-align) | puts the outline outside the picture's edge, on it or inside it |
 | [paint-order](#paint-order) | chooses whether the picture or its outline is in front |
 | [picture-shadow](#picture-shadow) | draws glows and shadows |
@@ -290,6 +293,49 @@ The player is an `entityview`, which is a picture itself, so its cards use the v
 In the examples, `.card` is the card from the start of the page. **These properties also draw text outlines,** and all
 but `picture-shadow` are inherited. So an outline set on a container reaches the pictures and the text inside it. Text has
 its own page for them.
+
+---
+
+## fill-image
+
+Paints over a picture, keeping its shape.
+
+A gradient, a picture, a repeated pattern or a material goes over the picture and stops at the edge of the silhouette,
+like Photoshop's overlays:
+
+<p><img src="../../../../images/css/reference/images/effects/fill-image.webp" alt="Nine pictures painted over: a star in a sunset gradient, a man in a red cap fading to dark blue, a see-through rainbow cat, a star in a ring of colours, the man under a jewelled weave, a star of jewels, a star on fire, a cat in swirling light and the man with a red edge" width="880"></p>
+
+```css
+.card {
+    fill-image: linear-gradient(#ffe600, #ff007a 50%, #4a00ff);
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `none` | no paint | `fill-image: none` |
+| A [gradient](gradients.md) | stretches over the picture | `fill-image: linear-gradient(gold, tomato)` |
+| A [url()](image-values.md#url) | stretches a picture over it | `fill-image: url("mymod:textures/gui/jewels.png")` |
+| A [pattern()](image-values.md#pattern) | repeats a picture over it | `fill-image: pattern(url("mymod:textures/gui/jewels.png"), 0.5)` |
+| A [material()](image-values.md#material) | paints it with a shader, which can move. It needs [`Material { Primitive Effect }`](#stroke-image) | `fill-image: material(mymod:flow)` |
+| Several, with commas | layers them, the first on top | `fill-image: material(mymod:flow), linear-gradient(gold, tomato)` |
+
+**Mix the paint with the picture** with [fill-opacity](../text/effects.md#fill-opacity), which makes the paint
+see-through, and [fill-blend-mode](../text/effects.md#fill-blend-mode), which takes any
+[blend mode](blend-modes.md#every-mode). Here the same gradient is mixed six ways:
+
+<p><img src="../../../../images/css/reference/images/effects/fill-blend.webp" alt="A man in a red cap six times under a sunset gradient, mixed by normal, multiply, screen, overlay, color and difference" width="880"></p>
+
+- **It draws over the picture and under the outline,** and shadows are cast from the same shape as before.
+- **[fill-color](../text/effects.md#fill-color) does nothing to a picture.** For one flat colour, write a gradient of that
+  colour twice, such as `linear-gradient(gold, gold)`.
+
+**Default:** `none` · **Inherited:** yes · **Animates:** yes. A gradient of the same kind slides to the other, a
+material's values blend, and a different image fades in
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -398,7 +444,14 @@ picture's edge.
 
 ## stroke-image
 
-Paints the outline with a material, so it can have colours and movement of its own.
+Paints the outline with a gradient, a picture or a material.
+
+A gradient or a picture stretches over the whole outline. A
+[distance-gradient()](gradients.md#distance-gradient) runs outwards from the silhouette instead:
+
+<p><img src="../../../../images/css/reference/images/effects/stroke-paints.webp" alt="Six outlines painted with images: a rainbow round a star, a sunset round a cat, a ring of colours round a man, bands of white, blue and purple round a star, small jewels round a star and big ones round a man" width="880"></p>
+
+**A material gives the outline colours and movement of its own.**
 
 These are three materials on the walking player. The first colours the outline all the way round, and the colours go round
 with time. The second is an aura of swirling, crackling light. The third is a neon light that runs round the player:
@@ -529,12 +582,13 @@ shader: mymod:shaders/ui/neon-picture.shader
 | Value | What it does | Try |
 |---|---|---|
 | `none` | no image | `stroke-image: none` |
+| A [gradient](gradients.md) | colours the outline with it | `stroke-image: linear-gradient(gold, tomato)` |
+| A [url()](image-values.md#url) | stretches a picture over the outline | `stroke-image: url("mymod:textures/gui/jewels.png")` |
+| A [pattern()](image-values.md#pattern) | repeats a picture over it | `stroke-image: pattern(url("mymod:textures/gui/jewels.png"), 0.5)` |
 | A [material()](image-values.md#material) | paints the outline with it. Its colours cover the outline, and the picture's edge decides its shape | `stroke-image: material(mymod:flow)` |
 
-A gradient doesn't work here. CrystalGUI leaves it out and logs a message once.
-
 **How it combines:** it paints over [stroke-color](#stroke-color) in the same layer, so a colour is what you see wherever
-the material is see-through. It doesn't set the width, so write [stroke-width](#stroke-width) too.
+the image is see-through. It doesn't set the width, so write [stroke-width](#stroke-width) too.
 
 **Default:** `none` · **Inherited:** yes · **Animates:** yes. A material's values blend, and a different material fades in
 
@@ -584,6 +638,13 @@ photo's own colours, so it turns pink over the red cap and lilac over the grey s
 
 <p><img src="../../../../images/css/reference/images/effects/stroke-blend-mode-photo.webp" alt="Two photos of a man in a red Mario cap with a purple outline inside their edges. With normal, the outline is dark purple. With plus-lighter, it is lighter and the photo's edge shows through" width="691"></p>
 
+**Every other blend mode works too.** These are six of them, with the same purple outline:
+
+<p><img src="../../../../images/css/reference/images/effects/stroke-blend-wall.webp" alt="A man in a red cap six times with a purple outline inside his edge, mixed by multiply, screen, overlay, difference, color and hard-mix" width="880"></p>
+
+A mode only shows where there's something under the outline. Outside the picture's edge, with nothing drawn behind, the
+outline looks the same in every mode.
+
 ```css
 .card {
     stroke-color: #8540ff;
@@ -599,6 +660,7 @@ photo's own colours, so it turns pink over the red cap and lilac over the grey s
 |---|---|---|
 | `normal` | covers what's under it | `stroke-blend-mode: normal` |
 | `plus-lighter` | adds its light to what's under it | `stroke-blend-mode: plus-lighter` |
+| Any other [blend mode](blend-modes.md#every-mode) | mixes it as that mode says | `stroke-blend-mode: multiply` |
 | Several, with commas | gives each outline its own, one for each layer in [stroke-color](#stroke-color) | `stroke-blend-mode: normal, plus-lighter` |
 
 **Default:** `normal` · **Inherited:** yes · **Animates:** no
@@ -711,13 +773,22 @@ same as [text-shadow](../text/effects.md#text-shadow)'s, with spaces between the
 | **Spread** | makes it bigger than the picture on every side. It can't be negative | `0` | `picture-shadow: 0 0 12px 6px` |
 | **Colour** | sets its colour | the element's [color](../text/effects.md#color) | `picture-shadow: 0 0 12px gold` |
 | `inset` | draws it inside the picture, in front of it. [Inner glows and shadows](#inner-glows-and-shadows) shows it | outside, behind it | `picture-shadow: inset 4px 4px 6px black` |
-| `plus-lighter` | adds its light to what's under it, as a glow does | covers it | `picture-shadow: 0 0 12px 4px gold plus-lighter` |
+| A [blend mode](blend-modes.md#every-mode) | mixes it with what's under it. `plus-lighter` adds its light, as a glow does | covers it | `picture-shadow: 0 0 12px 4px gold plus-lighter` |
 | `fill` | casts it from the picture alone, not from its outline | the outline is part of the shape | `picture-shadow: 0 0 8px red fill` |
-| A [material()](image-values.md#material) | paints it, in place of the colour. It needs [`Material { Primitive Effect }`](#stroke-image) | | `picture-shadow: 0 0 10px 8px material(mymod:aura-picture)` |
+| A [gradient](gradients.md), [url()](image-values.md#url), [pattern()](image-values.md#pattern) or [material()](image-values.md#material) | paints it, in place of the colour. A material needs [`Material { Primitive Effect }`](#stroke-image) | | `picture-shadow: 0 0 10px 8px material(mymod:aura-picture)` |
 
 - **A shadow with no offset is a glow.**
 - **A shadow includes the outline,** unless it has `fill`.
 - **A shadow doesn't take up any space,** and players can't click it.
+- **[Picture effects, part 2](effects-2.md) has more words for shadows,** such as `contour()`, which changes how a glow
+  fades, and `noise()`.
+
+### Paint and mix a shadow
+
+A gradient, a picture or a pattern takes the colour's place, and a blend mode mixes the shadow with what's under it. The
+first four are painted, and the last two are inner shadows that darken and brighten the picture:
+
+<p><img src="../../../../images/css/reference/images/effects/shadow-paints.webp" alt="Six shadows: bands of white and green round a star, a rainbow shadow below a cat, a ring of colours round a star, jewels round a cat, a pink shade inside a man's edge and a blue light inside it" width="880"></p>
 
 ### Inner glows and shadows
 
