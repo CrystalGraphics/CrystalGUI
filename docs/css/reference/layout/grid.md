@@ -255,6 +255,15 @@ picture:
 - **What you leave out goes back to its default,** such as areas when you write only rows and columns.
 - **If CrystalGUI can't read one part,** it skips the whole line.
 
+**Lines can have names beside the rows of areas,** in square brackets before or after a row. The columns after the `/`
+are then written out, without `repeat()`:
+
+```css
+.page {
+    grid-template: [top] "head head" 40px [middle] "side main" 1fr [bottom] / 120px 1fr;
+}
+```
+
 **Used in:** no guides at the moment
 
 ---

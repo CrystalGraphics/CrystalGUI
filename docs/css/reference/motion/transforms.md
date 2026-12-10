@@ -104,11 +104,12 @@ element moves into it. Players click the card where they see it, not in its orig
 | `rotate(angle)` | turns the element clockwise. A negative angle turns it anticlockwise | `rotate(45deg)` |
 | `skew(x, y)` | slants the element by two angles. A positive `x` slides its top to the left and its bottom to the right. A positive `y` slides its left side up and its right side down. If you leave out `y`, it's `0` | `skew(10deg)` |
 | `skewX(x)`, `skewY(y)` | `skewX` only slants the element by `x`. `skewY` only slants it by `y` | `skewX(10deg)` |
+| `matrix(a, b, c, d, e, f)` | all of the above in six plain numbers, as design tools often write it. A point `x` right of [transform-origin](#transform-origin) and `y` below it goes to `a*x + c*y + e` right and `b*x + d*y + f` down | `matrix(1, 0, 0, 1, 20, 0)` |
 
 - **The distances in `translate`** use `px` or `%`, but not `em`. A percentage of `x` is part of the element's own
   width, and a percentage of `y` is part of its height. So `translateX(100%)` moves the element right by its whole
   width.
-- **`scale` uses plain numbers,** not percentages.
+- **`scale` takes a number or a percentage:** `150%` is the same as `1.5`.
 - **Angles need a unit,** except for `0`.
 - **Use a comma between the numbers inside a function,** and a space between functions. If CrystalGUI can't use one of
   the functions, it skips the whole `transform`.

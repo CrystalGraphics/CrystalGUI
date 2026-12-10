@@ -51,6 +51,17 @@ panel = [
     { css = "selection-color: #d9a93f80;", do = [["press", ".field", 330, 28], ["point", ".field", 2, 28], ["release", ".field"]] },
 ]
 
+# One drag, three values
+[[picture]]
+name = "user-select"
+columns = 1
+do = [["press", ".field", 170, 28], ["point", ".field", 2, 28], ["release", ".field"]]
+panel = [
+    { css = "user-select: auto;" },
+    { css = "user-select: all;" },
+    { css = "user-select: none;" },
+]
+
 [[picture]]
 name = "caret-width"
 columns = 1

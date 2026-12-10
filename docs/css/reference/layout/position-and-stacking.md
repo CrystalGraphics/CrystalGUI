@@ -74,6 +74,7 @@ Chooses how an element arranges the elements inside it, or takes it off the scre
 | `flex` | arranges its elements in a row or column, as [Flexbox](flexbox.md) describes | `display: flex` |
 | `grid` | arranges them in columns and rows, as [Grid](grid.md) describes | `display: grid` |
 | `block` | stacks them from top to bottom, each as wide as the container. [gap](flexbox.md#gap) does nothing here | `display: block` |
+| `flow`, `flow-root` | the same as `block` | `display: flow-root` |
 | `none` | the element isn't there: it takes no room, isn't drawn and can't be clicked | `display: none` |
 
 **How it combines:**

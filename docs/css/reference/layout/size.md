@@ -332,20 +332,20 @@ ratio, then four ratios at the same width. Each height is the width divided by t
 
 **Values**
 
-One number, with no unit.
+A number with no unit, or a width and a height with `/` between them.
 
 | Value | What it does | Try |
 |---|---|---|
 | `1` | as tall as it's wide | `aspect-ratio: 1` |
 | Above `1` | wider than it's tall. `1.78` is the shape of a widescreen picture | `aspect-ratio: 1.78` |
 | Below `1` | taller than it's wide | `aspect-ratio: 0.75` |
-
-**Write one number.** CrystalGUI skips `16 / 9`, which the web allows.
+| width `/` height | the same as dividing them, so `16 / 9` is about `1.78` | `aspect-ratio: 16 / 9` |
+| `auto` | no ratio | `aspect-ratio: auto` |
 
 **How it combines:** it works out the side that you leave as `auto`. If you set both [width](#width) and
 [height](#height), it does nothing.
 
-**Default:** none · **Inherited:** no · **Animates:** yes
+**Default:** `auto` · **Inherited:** no · **Animates:** yes
 
 **Used in:** no guides at the moment
 
@@ -402,7 +402,9 @@ Here's a card `80px` wide and `40px` tall at four zooms. The number multiplies b
 | Value | What it does | Try |
 |---|---|---|
 | `1` | the usual size | `zoom: 1` |
-| A number from `0.01` to `100` | that many times the usual size. Percentages aren't allowed | `zoom: 1.5` |
+| A number from `0.01` to `100` | that many times the usual size | `zoom: 1.5` |
+| A percentage | the same, out of a hundred: `150%` is `1.5` | `zoom: 150%` |
+| `normal`, or `0` | the usual size | `zoom: normal` |
 
 **`zoom` or [transform](../motion/transforms.md#transform)?** `zoom` changes the room the element takes, so the
 elements around it move over. `transform: scale(1.6)` only changes how it's drawn, over its neighbours:
