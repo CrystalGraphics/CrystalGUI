@@ -12,7 +12,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 
 /**
  * CSS {@code mask}: image layers, each {@code <image> <position> / <size> <repeat> <origin> <composite>} in any order,
@@ -25,8 +24,7 @@ import java.util.Objects;
  *   mask: none;                                                       no mask
  * </pre>
  *
- * <p>Position, size, repeat and origin take one value for the whole mask, so layers that ask for different ones are
- * refused. {@code mask-offset}, ours, is not part of it.</p>
+ * <p>{@code mask-offset}, ours, is not part of it.</p>
  */
 public final class MaskShorthand implements Shorthand {
 
@@ -43,16 +41,13 @@ public final class MaskShorthand implements Shorthand {
                 StylePropertyRegistry.MASK_MODE, StylePropertyRegistry.MASK_BORDER_SOURCE);
     }
 
-    /** What one layer says about where its image goes; null where it says nothing. */
-    private record Geometry(@Nullable String position, @Nullable String size, @Nullable String repeat,
-                            @Nullable String origin, @Nullable String clip, @Nullable String mode) {
-    }
-
     @Override
     public boolean expand(List<StyleRule.Declaration> out, String value, boolean important) {
         List<String> images = new ArrayList<>();
         List<String> operators = new ArrayList<>();
-        Geometry geometry = null;
+        // What each layer says about where its image goes, null where it says nothing
+        List<String> positions = new ArrayList<>(), sizes = new ArrayList<>(), repeats = new ArrayList<>(),
+                origins = new ArrayList<>(), clips = new ArrayList<>(), modes = new ArrayList<>();
         for (String layer : CssParsingUtil.splitTopLevelCommas(value)) {
             String image = null, repeat = null, origin = null, clip = null, mode = null;
             int repeatAt = -1, at = 0;
@@ -94,22 +89,24 @@ public final class MaskShorthand implements Shorthand {
             if (!said && position.isEmpty() || sizing && size.isEmpty()) return false;
             images.add(image == null ? "none" : image);
             operators.add((operator == null ? MaskComposite.Operator.ADD : operator).css());
-            Geometry here = new Geometry(position.isEmpty() ? null : String.join(" ", position),
-                    size.isEmpty() ? null : String.join(" ", size), repeat, origin, clip != null ? clip : origin, mode);
-            if (geometry != null && !Objects.equals(geometry, here)) return false;
-            geometry = here;
+            positions.add(position.isEmpty() ? null : String.join(" ", position));
+            sizes.add(size.isEmpty() ? null : String.join(" ", size));
+            repeats.add(repeat);
+            origins.add(origin);
+            clips.add(clip != null ? clip : origin);
+            modes.add(mode);
         }
-        if (geometry == null) return false;
+        if (images.isEmpty()) return false;
 
         List<StyleRule.Declaration> made = new ArrayList<>(9);
         made.add(Shorthand.declaration(StylePropertyRegistry.MASK_IMAGE, String.join(", ", images), important));
         made.add(Shorthand.declaration(StylePropertyRegistry.MASK_COMPOSITE, String.join(", ", operators), important));
-        add(made, StylePropertyRegistry.MASK_POSITION, geometry.position(), important);
-        add(made, StylePropertyRegistry.MASK_SIZE, geometry.size(), important);
-        add(made, StylePropertyRegistry.MASK_REPEAT, geometry.repeat(), important);
-        add(made, StylePropertyRegistry.MASK_ORIGIN, geometry.origin(), important);
-        add(made, StylePropertyRegistry.MASK_CLIP, geometry.clip(), important);
-        add(made, StylePropertyRegistry.MASK_MODE, geometry.mode(), important);
+        made.add(LayerList.declared(StylePropertyRegistry.MASK_POSITION, positions, important));
+        made.add(LayerList.declared(StylePropertyRegistry.MASK_SIZE, sizes, important));
+        made.add(LayerList.declared(StylePropertyRegistry.MASK_REPEAT, repeats, important));
+        made.add(LayerList.declared(StylePropertyRegistry.MASK_ORIGIN, origins, important));
+        made.add(LayerList.declared(StylePropertyRegistry.MASK_CLIP, clips, important));
+        made.add(LayerList.declared(StylePropertyRegistry.MASK_MODE, modes, important));
         add(made, StylePropertyRegistry.MASK_BORDER_SOURCE, null, important);
         for (StyleRule.Declaration declaration : made) {
             if (declaration.value().compute() == null) return false;

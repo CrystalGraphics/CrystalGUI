@@ -37,7 +37,10 @@ public class BackgroundPlacementTest {
     public void lengthsAndOffsets() {
         assertEquals(new DrawableAlign(0.3f, 0f, 0f, 10f), at("30% 10px"));
         assertEquals(new DrawableAlign(1f, -4f, 0f, 6f), at("right 4px top 6px"));
-        assertEquals(new DrawableAlign(0.75f, 0f, 0.5f, 0f), at("right 25% center"));
+        // Three values are background-position's alone
+        assertNull(at("right 25% center"));
+        assertEquals(new DrawableAlign(0.75f, 0f, 0.5f, 0f), DrawableAlign.Value.background("right 25% center"));
+        assertNull(at("center left 1px top"));
         assertEquals("right 4.0px top 6.0px", DrawableAlign.write(at("right 4px top 6px")));
         assertEquals(at("30% 10px"), at(DrawableAlign.write(at("30% 10px"))));
         assertNull(at("left right"));

@@ -33,17 +33,17 @@ public class MaskValueTest extends UiDocumentTestBase {
     public void theShorthandReadsEveryPart() {
         UIElement a = styled("mask: linear-gradient(black, white) left 10px top 5px / 20px 20px space round"
                 + " content-box no-clip luminance;");
-        assertEquals(BoxOrigin.CONTENT_BOX, of(a, StylePropertyRegistry.MASK_ORIGIN));
-        assertEquals(MaskClip.NO_CLIP, of(a, StylePropertyRegistry.MASK_CLIP));
-        assertEquals(MaskMode.LUMINANCE, of(a, StylePropertyRegistry.MASK_MODE));
-        assertEquals("space round", of(a, StylePropertyRegistry.MASK_REPEAT).toString());
+        assertEquals(BoxOrigin.CONTENT_BOX, of(a, StylePropertyRegistry.MASK_ORIGIN).at(0));
+        assertEquals(MaskClip.NO_CLIP, of(a, StylePropertyRegistry.MASK_CLIP).at(0));
+        assertEquals(MaskMode.LUMINANCE, of(a, StylePropertyRegistry.MASK_MODE).at(0));
+        assertEquals("space round", of(a, StylePropertyRegistry.MASK_REPEAT).at(0).toString());
     }
 
     @Test
     public void oneBoxIsTheOriginAndTheClip() {
         UIElement a = styled("mask: linear-gradient(black, white) fill-box;");
-        assertEquals(BoxOrigin.CONTENT_BOX, of(a, StylePropertyRegistry.MASK_ORIGIN));
-        assertEquals(MaskClip.CONTENT_BOX, of(a, StylePropertyRegistry.MASK_CLIP));
+        assertEquals(BoxOrigin.CONTENT_BOX, of(a, StylePropertyRegistry.MASK_ORIGIN).at(0));
+        assertEquals(MaskClip.CONTENT_BOX, of(a, StylePropertyRegistry.MASK_CLIP).at(0));
     }
 
     @Test
