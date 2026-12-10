@@ -75,7 +75,8 @@ public record GeneratedContent(@Nullable List<Piece> pieces) {
                 case STRING -> out.append(piece.value());
                 case ATTR -> {
                     String value = attributes.apply(piece.value());
-                    out.append(value != null ? value : piece.extra());
+                    // An attribute never set holds "", which is as good as absent
+                    out.append(value != null && !value.isEmpty() ? value : piece.extra());
                 }
                 case COUNTER, COUNTERS -> {
                     if (counting == null) break;

@@ -1,0 +1,23 @@
+# The pictures in docs/css/reference/selectors/attributes-and-slots.md, in order.
+#   python tools/studio/studio.py take css/reference/selectors/attributes-and-slots
+
+page = "docs/css/reference/selectors/attributes-and-slots.md"
+images = "images/css/reference/selectors/attributes-and-slots"
+examples = []
+
+[[picture]]
+name = "attributes"
+window = [20, 20, 820, 420]
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", class = "item", text = "Stick", attrs = { rarity = "common" } }, { kind = "text", class = "item", text = "Fang", attrs = { rarity = "rare" } }, { kind = "text", class = "item", text = "Crown", attrs = { rarity = "legendary" } }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; gap: 12px; padding: 24px; background: #1e2227; }
+.item { width: 236px; padding: 46px 0; text-align: center; background: #475569; color: #f8fafc; font-size: 30px; border: 3px solid #475569; }
+.item[rarity="rare"] { color: #7cc4ff; border-color: #7cc4ff; }
+.item[rarity="legendary"] { color: gold; border-color: gold; }
+"""
+on = ".scene"
+crop = ".scene"
+scale = 3
+columns = 1
+panel = [{ label = "", first = "" }]

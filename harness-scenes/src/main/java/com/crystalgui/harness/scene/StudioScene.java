@@ -1,5 +1,6 @@
 package com.crystalgui.harness.scene;
 
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.InteractiveSceneLifecycle;
 import com.crystalgraphics.harness.capture.HarnessCapture;
@@ -33,6 +34,9 @@ import java.util.List;
  * What is behind the desktop is the harness's world, not Minecraft's: a picture that needs the game's is taken there.</p>
  */
 public final class StudioScene implements InteractiveSceneLifecycle {
+    /** For stages that show attribute selectors: a stage can only set an attribute some Java has declared. */
+    static final Attribute<String> RARITY = Attribute.of("rarity", String.class, "");
+
 
     private HarnessContext ctx;
     private StudioPlayer player;

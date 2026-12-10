@@ -1,0 +1,90 @@
+# The pictures in docs/css/reference/selectors/counters-and-quotes.md, in order.
+#   python tools/studio/studio.py take css/reference/selectors/counters-and-quotes
+
+page = "docs/css/reference/selectors/counters-and-quotes.md"
+images = "images/css/reference/selectors/counters-and-quotes"
+examples = []
+
+[[picture]]
+name = "numbering"
+window = [20, 20, 760, 520]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card list", children = [{ kind = "text", text = "Feed the wolves", class = "quest" }, { kind = "text", text = "Clear the den", class = "quest" }, { kind = "text", text = "Find the amulet", class = "quest" }] }, { class = "card chapters", children = [{ class = "chapter", children = [{ kind = "text", text = "Forest", class = "head" }, { class = "list2", children = [{ kind = "text", text = "Wolves", class = "step" }, { kind = "text", text = "Bears", class = "step" }] }] }, { class = "chapter", children = [{ kind = "text", text = "Cave", class = "head" }, { class = "list2", children = [{ kind = "text", text = "Bats", class = "step" }] }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; align-items: flex-start; gap: 16px; padding: 24px; background: #1e2227; }
+.card { width: 340px; padding: 18px 22px; gap: 10px; background: #475569; }
+.card text { color: #f8fafc; font-size: 28px; white-space: nowrap; }
+.list { counter-reset: quest; }
+.quest::before { counter-increment: quest; content: counter(quest) ". "; color: gold; }
+.chapters { counter-reset: part; }
+.chapter { counter-increment: part; gap: 8px; }
+.list2 { counter-reset: part; gap: 8px; padding-left: 24px; }
+.head::before { content: counter(part) ". "; color: gold; }
+.step::before { counter-increment: part; content: counters(part, ".") " "; color: #7cc4ff; }
+"""
+on = ".scene"
+crop = ".scene"
+scale = 3
+columns = 1
+panel = [{ label = "", first = "" }]
+
+[[picture]]
+name = "counter-styles"
+window = [20, 20, 820, 620]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "grid", children = [{ class = "row", children = [{ class = "cell s0", children = [{ class = "nums", children = [{ kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }] }, { kind = "text", text = "decimal", class = "cap" }] }, { class = "cell s1", children = [{ class = "nums", children = [{ kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }] }, { kind = "text", text = "decimal-leading-zero", class = "cap" }] }, { class = "cell s2", children = [{ class = "nums", children = [{ kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }] }, { kind = "text", text = "lower-roman", class = "cap" }] }] }, { class = "row", children = [{ class = "cell s3", children = [{ class = "nums", children = [{ kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }] }, { kind = "text", text = "upper-roman", class = "cap" }] }, { class = "cell s4", children = [{ class = "nums", children = [{ kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }] }, { kind = "text", text = "lower-alpha", class = "cap" }] }, { class = "cell s5", children = [{ class = "nums", children = [{ kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }] }, { kind = "text", text = "upper-alpha", class = "cap" }] }] }, { class = "row", children = [{ class = "cell s6", children = [{ class = "nums", children = [{ kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }] }, { kind = "text", text = "lower-greek", class = "cap" }] }, { class = "cell s7", children = [{ class = "nums", children = [{ kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }] }, { kind = "text", text = "disc", class = "cap" }] }, { class = "cell s8", children = [{ class = "nums", children = [{ kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }] }, { kind = "text", text = "square", class = "cap" }] }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; align-items: flex-start; gap: 16px; padding: 24px; background: #1e2227; }
+.card { width: 340px; padding: 18px 22px; gap: 10px; background: #475569; }
+.card text { color: #f8fafc; font-size: 28px; white-space: nowrap; }
+.grid { gap: 12px; }
+.row { flex-direction: row; gap: 12px; }
+.nums { flex-direction: row; gap: 22px; }
+.cell { width: 232px; padding: 14px 0; align-items: center; gap: 6px; background: #475569; }
+.cell text { color: #f8fafc; font-size: 28px; }
+.cell .cap { color: #cbd5e1; font-size: 17px; }
+.s0 { counter-reset: c 6; }
+.s0 .n::before { counter-increment: c; content: counter(c, decimal); }
+.s1 { counter-reset: c 6; }
+.s1 .n::before { counter-increment: c; content: counter(c, decimal-leading-zero); }
+.s2 { counter-reset: c 6; }
+.s2 .n::before { counter-increment: c; content: counter(c, lower-roman); }
+.s3 { counter-reset: c 6; }
+.s3 .n::before { counter-increment: c; content: counter(c, upper-roman); }
+.s4 { counter-reset: c 6; }
+.s4 .n::before { counter-increment: c; content: counter(c, lower-alpha); }
+.s5 { counter-reset: c 6; }
+.s5 .n::before { counter-increment: c; content: counter(c, upper-alpha); }
+.s6 { counter-reset: c 6; }
+.s6 .n::before { counter-increment: c; content: counter(c, lower-greek); }
+.s7 { counter-reset: c 6; }
+.s7 .n::before { counter-increment: c; content: counter(c, disc); }
+.s8 { counter-reset: c 6; }
+.s8 .n::before { counter-increment: c; content: counter(c, square); }
+
+"""
+on = ".scene"
+crop = ".scene"
+scale = 3
+columns = 1
+panel = [{ label = "", first = "" }]
+
+[[picture]]
+name = "quotes"
+window = [20, 20, 760, 520]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card auto", children = [{ class = "say", children = [{ kind = "text", text = "The den said " }, { class = "say inner", children = [{ kind = "text", text = "go away" }] }] }] }, { class = "card french", children = [{ class = "say", children = [{ kind = "text", text = "The den said " }, { class = "say inner", children = [{ kind = "text", text = "go away" }] }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; align-items: flex-start; gap: 16px; padding: 24px; background: #1e2227; }
+.card { width: 340px; padding: 18px 22px; gap: 10px; background: #475569; }
+.card text { color: #f8fafc; font-size: 28px; white-space: nowrap; }
+.say { flex-direction: row; }
+.say::before { content: open-quote; color: gold; }
+.say::after { content: close-quote; color: gold; }
+.french { quotes: "«" "»" "‹" "›"; }
+"""
+on = ".scene"
+crop = ".scene"
+scale = 3
+columns = 1
+panel = [{ label = "", first = "" }]
