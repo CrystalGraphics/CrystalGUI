@@ -195,6 +195,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
         splitViewPage(page("SplitView", "Draggable dividers, nestable."));
         tabViewPage(page("TabView", "A TabView inside a TabView pane."));
         elementPage(page("UIElement", "The styleable div everything else is built from."));
+        borderPage(page("borders", "Every line style, for borders and outlines, then corner-shape and border-shape."));
         transformPage(page("transform", "CSS transform + transform-origin. Layout never sees them; clicks follow."));
         edgesPage(page("edges", "Rotated and skewed quads, as large as the page allows: their edges are antialiased analytically, no MSAA. A sprite's slices keep their seams hard and soften only the outline."));
         tooltipPage(page("Tooltip", "Top layer: hover a row INSIDE the scroller - the tooltip escapes the clip."));
@@ -2138,6 +2139,26 @@ public class CgUiGalleryScene extends UiDocumentScene {
      * moves, because rendering and hit-testing derive their matrices from separate code paths and a
      * disagreement between them looks perfectly fine on screen.</p>
      */
+    private void borderPage(UIElement pane) {
+        String[] styles = {"solid", "dashed", "dotted", "double", "groove", "ridge", "inset", "outset"};
+        pane.append(row(slot("border"), swatches("line-", styles)));
+        pane.append(row(slot("outline"), swatches("ring-", styles)));
+        pane.append(row(slot("corner-shape"),
+                swatches("corner-", "round", "squircle", "bevel", "scoop", "notch", "square")));
+        pane.append(row(slot("border-shape"), swatches("shape-", "diamond", "hexagon", "ring")));
+    }
+
+    /** A labelled box a name, each styled by its {@code prefix + name} class. */
+    private UIElement swatches(String prefix, String... names) {
+        UIElement swatches = new UIElement().addClass("swatches");
+        for (String name : names) {
+            UIElement swatch = new UIElement().addClass("swatch").addClass(prefix + name);
+            swatch.append(new UIText(name));
+            swatches.append(swatch);
+        }
+        return swatches;
+    }
+
     private void transformPage(UIElement pane) {
         pane.append(row(slot("none"), transformDemo("tf-none")));
         pane.append(row(slot("scale(1.6)"), transformDemo("tf-scale")));
