@@ -72,7 +72,7 @@ public class CssSyntaxTest {
     @Test
     public void aMistakeCostsOnlyWhatItIsIn() {
         assertEquals("a {y:2;}", rules("a { nonsense; y: 2; x: ; : 3 }"));
-        assertEquals("a {y:2;} b {z:3;}", rules("a { &:hover { x: 1; } y: 2 } } b { z: 3 }"));
+        assertEquals("a {y:2;} a:hover {x:1;} b {z:3;}", rules("a { &:hover { x: 1; } y: 2 } } b { z: 3 }"));
         assertEquals("a {x:rgb(1;} b {y:2;}", rules("a { x: rgb(1 } b { y: 2 }"));
         assertEquals("a {--x:rgb(1;} b {y:2;}", rules("a { --x: rgb(1 } b { y: 2 }"));
         assertEquals("a {x:1;}", rules("a { x: 1"));
