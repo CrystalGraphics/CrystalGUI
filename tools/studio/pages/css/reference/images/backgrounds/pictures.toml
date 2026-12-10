@@ -185,6 +185,27 @@ on = "entityview"
 panel = [{ css = "object-fit: fill;" }, { css = "object-fit: none;" }]
 moving = true
 
+# object-position on an image element: which part a cover shows, and where a contain leaves its space
+[[picture]]
+name = "object-position"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "image", class = "photo", state = { src = "studio:textures/moon-gate.png" } }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+.photo { background: #0e1013; }
+"""
+setup = "card"
+on = ".photo"
+panel = [
+    { first = ".photo { width: 90px; height: 100px; }", css = "object-fit: cover;\nobject-position: left;" },
+    { first = ".photo { width: 90px; height: 100px; }", css = "object-fit: cover;\nobject-position: center;" },
+    { first = ".photo { width: 90px; height: 100px; }", css = "object-fit: cover;\nobject-position: right;" },
+    { first = ".photo { width: 100px; height: 100px; }", css = "object-fit: contain;\nobject-position: top;" },
+    { first = ".photo { width: 100px; height: 100px; }", css = "object-fit: contain;\nobject-position: center;" },
+    { first = ".photo { width: 100px; height: 100px; }", css = "object-fit: contain;\nobject-position: bottom;" },
+]
+columns = 3
+
 # Both show every kind of planks: the second twice as often. The studio's clock moves them, so each run is the same
 [[picture]]
 name = "cycle-period"
