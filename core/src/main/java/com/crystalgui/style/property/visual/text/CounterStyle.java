@@ -16,7 +16,7 @@ import java.util.Locale;
  */
 public enum CounterStyle {
     DECIMAL, DECIMAL_LEADING_ZERO, LOWER_ROMAN, UPPER_ROMAN, LOWER_ALPHA, UPPER_ALPHA, LOWER_GREEK, DISC, CIRCLE,
-    SQUARE, NONE;
+    SQUARE;
 
     private static final String ALPHABET = "abcdefghijklmnopqrstuvwxyz";
     private static final String GREEK = "αβγδεζηθικλμνξοπρστυφχψω";
@@ -51,7 +51,6 @@ public enum CounterStyle {
             case DISC -> "•";
             case CIRCLE -> "◦";
             case SQUARE -> "▪";
-            case NONE -> "";
         };
     }
 

@@ -68,6 +68,12 @@ public class CssWideKeywordTest {
         assertEquals(8f, child.box().padding().top, 0.5f);
     }
 
+    @Test
+    public void currentColorOnColorIsTheParents() {
+        style(".parent { color: red; } .child { color: blue; } .parent > .child { color: currentColor; }");
+        assertEquals(0xFFFF0000, color(child));
+    }
+
     private static int color(UIElement element) {
         return element.computedStyle().get(StylePropertyRegistry.COLOR);
     }
