@@ -12,8 +12,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The border line styles one ring cannot draw: {@code double}, {@code groove} and {@code ridge} are a ring at the edge
  * ({@link #edgeWidth}) with another inside it, and {@code dotted} and {@code dashed} are strokes along the border's
- * middle. Sides are held top, right, bottom, left. Dots and dashes follow the corners only where the four sides are
- * alike; sides that differ are stroked straight, each its own.
+ * middle. Sides are held top, right, bottom, left. Dots and dashes follow round corners only where the four sides are
+ * alike; otherwise each side is stroked straight, starting and ending on a mark.
  */
 final class BorderLines {
 
@@ -45,7 +45,8 @@ final class BorderLines {
     static void paint(CgCanvas canvas, float width, float height, float[] widths, int[] colours, BorderStyle[] styles,
                       @Nullable CgCornerRadii corners) {
         inner(canvas, width, height, widths, colours, styles, corners);
-        if (alike(widths, colours, styles)) {
+        // Square corners are stroked side by side, so that every one has a mark in it
+        if (corners != null && alike(widths, colours, styles)) {
             if (stroked(styles[TOP]) && widths[TOP] > 0f) ring(canvas, width, height, widths[TOP], colours[TOP], styles[TOP], corners);
             return;
         }
