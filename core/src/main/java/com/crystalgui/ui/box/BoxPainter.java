@@ -22,6 +22,8 @@ import com.crystalgui.style.property.visual.shadow.Shadow;
 import com.crystalgraphics.api.canvas.CgCanvasLayer;
 import com.crystalgraphics.api.canvas.CgKeptLayer;
 import com.crystalgraphics.api.vector.CgCornerRadii;
+import com.crystalgraphics.api.vector.CgFillRule;
+import com.crystalgraphics.api.vector.CgVectorPath;
 import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgraphics.api.canvas.CgPictureField;
 import com.crystalgui.style.property.visual.shadow.ShadowList;
@@ -531,6 +533,15 @@ public final class BoxPainter {
      */
     private boolean clipPath(Box box, ComputedStyle style, CgCanvas canvas) {
         if (!clipRect(box, style, clipPathRect)) return true;
+        ClipPath.Polygon polygon = style.get(StylePropertyRegistry.CLIP_PATH).polygon();
+        if (polygon != null) {
+            float[] p = polygon.resolve(box.width(), box.height());
+            CgVectorPath.Builder path = CgVectorPath.builder().moveTo(p[0], p[1]);
+            for (int i = 2; i < p.length; i += 2) path.lineTo(p[i], p[i + 1]);
+            if (polygon.evenOdd()) path.fillRule(CgFillRule.EVEN_ODD);
+            canvas.clip(path.close().build());
+            return true;
+        }
         float left = clipPathRect[0], top = clipPathRect[1], width = clipPathRect[2], height = clipPathRect[3];
         if (width <= 0f || height <= 0f) return false;
         float ring = outlineReach(box, style);
@@ -551,6 +562,23 @@ public final class BoxPainter {
         ClipPath clip = style.get(StylePropertyRegistry.CLIP_PATH);
         if (clip == null || clip.isNone()) return false;
         float w = box.width(), h = box.height();
+        if (clip.polygon() != null) {
+            // The bounds: what an outline rings, and what is empty when the corners enclose nothing
+            float[] p = clip.polygon().resolve(w, h);
+            float left = p[0], top = p[1], right = p[0], bottom = p[1];
+            for (int i = 2; i < p.length; i += 2) {
+                left = Math.min(left, p[i]);
+                right = Math.max(right, p[i]);
+                top = Math.min(top, p[i + 1]);
+                bottom = Math.max(bottom, p[i + 1]);
+            }
+            into[0] = left;
+            into[1] = top;
+            into[2] = right - left;
+            into[3] = bottom - top;
+            into[4] = into[5] = 0f;
+            return true;
+        }
         ClipPath.Ellipse round = clip.ellipse();
         if (round != null) {
             // An ellipse is a rounded rectangle whose corners meet, for the paint and the hit test alike

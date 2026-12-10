@@ -1,5 +1,8 @@
 package com.crystalgui.style.property.visual;
 
+import com.crystalgui.style.CssParsingUtil;
+import java.util.ArrayList;
+import java.util.List;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 
 import javax.annotation.Nullable;
@@ -32,7 +35,30 @@ import javax.annotation.Nullable;
  */
 public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent right,
                        @Nullable LengthPercent bottom, @Nullable LengthPercent left, LengthPercent round,
-                       @Nullable Ellipse ellipse) {
+                       @Nullable Ellipse ellipse, @Nullable Polygon polygon) {
+
+    /** {@code polygon()}: its corners as {@code x, y} pairs against the box, and its fill rule. */
+    public record Polygon(boolean evenOdd, List<LengthPercent> corners) {
+
+        /** The corners in pixels over a {@code width x height} box, as {@code x0, y0, x1, y1, ...}. */
+        public float[] resolve(float width, float height) {
+            float[] out = new float[corners.size()];
+            for (int i = 0; i < out.length; i++) out[i] = corners.get(i).resolve(i % 2 == 0 ? width : height);
+            return out;
+        }
+
+        /** Whether {@code (x, y)} is inside, over a {@code width x height} box, by the fill rule. */
+        public boolean contains(float x, float y, float width, float height) {
+            float[] p = resolve(width, height);
+            int winding = 0;
+            for (int i = 0; i < p.length; i += 2) {
+                float x0 = p[i], y0 = p[i + 1], x1 = p[(i + 2) % p.length], y1 = p[(i + 3) % p.length];
+                if (y0 <= y == y1 <= y) continue;
+                if (x0 + (y - y0) / (y1 - y0) * (x1 - x0) > x) winding += y1 > y0 ? 1 : -1;
+            }
+            return evenOdd ? (winding & 1) != 0 : winding != 0;
+        }
+    }
 
     /**
      * {@code circle()} or {@code ellipse()}: a centre and a radius each way. A null radius is the distance to the
@@ -43,7 +69,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
     }
 
     /** {@code none}: nothing clipped. */
-    public static final ClipPath NONE = new ClipPath(null, null, null, null, LengthPercent.ZERO, null);
+    public static final ClipPath NONE = new ClipPath(null, null, null, null, LengthPercent.ZERO, null, null);
 
     public static ClipPath inset(LengthPercent top, LengthPercent right, LengthPercent bottom, LengthPercent left) {
         return inset(top, right, bottom, left, LengthPercent.ZERO);
@@ -51,15 +77,19 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
 
     public static ClipPath inset(LengthPercent top, LengthPercent right, LengthPercent bottom, LengthPercent left,
                                  LengthPercent round) {
-        return new ClipPath(top, right, bottom, left, round, null);
+        return new ClipPath(top, right, bottom, left, round, null, null);
     }
 
     public static ClipPath ellipse(Ellipse ellipse) {
-        return new ClipPath(null, null, null, null, LengthPercent.ZERO, ellipse);
+        return new ClipPath(null, null, null, null, LengthPercent.ZERO, ellipse, null);
+    }
+
+    public static ClipPath polygon(Polygon polygon) {
+        return new ClipPath(null, null, null, null, LengthPercent.ZERO, null, polygon);
     }
 
     public boolean isNone() {
-        return top == null && ellipse == null;
+        return top == null && ellipse == null && polygon == null;
     }
 
     /** {@code none} or {@code inset(<length-percentage>{1,4} [round <length-percentage>])}, or null otherwise. */
@@ -69,6 +99,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         if (text.equals("none")) return NONE;
         if (text.startsWith("circle(") && text.endsWith(")")) return round(true, text.substring(7, text.length() - 1));
         if (text.startsWith("ellipse(") && text.endsWith(")")) return round(false, text.substring(8, text.length() - 1));
+        if (text.startsWith("polygon(") && text.endsWith(")")) return corners(text.substring(8, text.length() - 1));
         if (!text.startsWith("inset(") || !text.endsWith(")")) return null;
         String body = text.substring("inset(".length(), text.length() - 1).trim();
         LengthPercent round = LengthPercent.ZERO;
@@ -78,8 +109,8 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
             if (round == null) return null;
             body = body.substring(0, at).trim();
         }
-        String[] parts = body.split("\\s+");
-        if (body.isEmpty() || parts.length > 4) return null;
+        String[] parts = words(body);
+        if (parts.length == 0 || parts.length > 4) return null;
         LengthPercent[] values = new LengthPercent[parts.length];
         for (int i = 0; i < parts.length; i++) {
             values[i] = LengthPercent.parse(parts[i]);
@@ -92,10 +123,36 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         return inset(top, right, bottom, left, round);
     }
 
+    /** {@code text} split at its spaces, those inside a {@code calc()} aside. */
+    private static String[] words(String text) {
+        return CssParsingUtil.splitFunctionList(text.trim()).toArray(new String[0]);
+    }
+
+    /** {@code [nonzero | evenodd,] <x> <y>, <x> <y>, ...}. */
+    @Nullable
+    private static ClipPath corners(String body) {
+        List<String> parts = CssParsingUtil.splitTopLevelCommas(body);
+        if (parts.isEmpty()) return null;
+        int first = 0;
+        boolean evenOdd = parts.get(0).trim().equals("evenodd");
+        if (evenOdd || parts.get(0).trim().equals("nonzero")) first = 1;
+        List<LengthPercent> corners = new ArrayList<>();
+        for (int i = first; i < parts.size(); i++) {
+            String[] pair = words(parts.get(i));
+            if (pair.length != 2) return null;
+            for (String each : pair) {
+                LengthPercent length = LengthPercent.parse(each);
+                if (length == null) return null;
+                corners.add(length);
+            }
+        }
+        return corners.isEmpty() ? null : polygon(new Polygon(evenOdd, List.copyOf(corners)));
+    }
+
     /** {@code [<radius> [<radius>]] [at <position>]}, a radius a length, a percentage or a side keyword. */
     @Nullable
     private static ClipPath round(boolean circle, String body) {
-        String[] words = body.trim().isEmpty() ? new String[0] : body.trim().split("\\s+");
+        String[] words = words(body);
         int at = 0;
         while (at < words.length && !words[at].equals("at")) at++;
         if (at != 0 && at != (circle ? 1 : 2)) return null;
@@ -145,6 +202,15 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
     @Override
     public String toString() {
         if (isNone()) return "none";
+        if (polygon != null) {
+            StringBuilder out = new StringBuilder(polygon.evenOdd() ? "polygon(evenodd, " : "polygon(");
+            List<LengthPercent> p = polygon.corners();
+            for (int i = 0; i < p.size(); i += 2) {
+                if (i > 0) out.append(", ");
+                out.append(p.get(i)).append(' ').append(p.get(i + 1));
+            }
+            return out.append(')').toString();
+        }
         if (ellipse != null) {
             String radii = radius(ellipse.radiusX(), ellipse.farthestX())
                     + (ellipse.circle() ? "" : " " + radius(ellipse.radiusY(), ellipse.farthestY()));
