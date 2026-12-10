@@ -1341,7 +1341,9 @@ public final class BoxPainter {
         CgUiImage background = painted == null ? CgUiImage.NONE : painted.get(StylePropertyRegistry.BACKGROUND_IMAGE);
         int backgroundColor = painted == null ? 0 : painted.get(StylePropertyRegistry.BACKGROUND_COLOR);
         boolean filled = (backgroundColor >>> 24) != 0;
-        if (painted != null && !coversBox(box, painted, ctx, background, filled)) {
+        // An icon, a mark or a painter rounds nothing itself, so a rounded box cuts it
+        if (painted != null && (!coversBox(box, painted, ctx, background, filled)
+                || corners != null && drawsSquare(background))) {
             paintPlacedBackground(box, style, painted, ctx, background, backgroundColor, bordered, corners);
             return;
         }
@@ -1393,6 +1395,20 @@ public final class BoxPainter {
         if (!wholeBox(box, painted.get(StylePropertyRegistry.BACKGROUND_CLIP).at(index))) return false;
         layBackground(box, painted, layer, index);
         return laid[0] == 0f && laid[1] == 0f && laid[2] == box.width() && laid[3] == box.height();
+    }
+
+    /** Whether {@code image} is drawn without heed to the box's corners. */
+    private static boolean drawsSquare(CgUiImage image) {
+        return switch (image) {
+            case CgUiImage.Icon i -> true;
+            case CgUiImage.Mark m -> true;
+            case CgUiImage.Painted p -> true;
+            case CgUiImage.Layers l -> {
+                for (CgUiImage layer : l.layers()) if (drawsSquare(layer)) yield true;
+                yield false;
+            }
+            default -> false;
+        };
     }
 
     /** The colour is cut where the bottom layer is. */
