@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNull;
 
 import org.junit.Test;
 
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
@@ -36,5 +37,25 @@ public class ScrollbarWidthTest extends UiDocumentTestBase {
         view.setScroll(0f, 40f);
         frame();
         assertEquals(40f, view.scrollTop(), 0.5f);
+    }
+
+    /** {@code scrollbar-color} paints the thumb, then the track, and {@code auto} gives the theme's back. */
+    @Test
+    public void theBarsTakeTheirColours() {
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        document.styles().addStylesheet(StyleSheet.parse("scrollerview { width: 200px; height: 100px; }"
+                + " .gold { scrollbar-color: #ffd700 #102030; } .tall { height: 500px; width: 50px; }"));
+        ScrollerView view = new ScrollerView();
+        view.append(new UIElement().addClass("tall"));
+        document.append(view);
+        for (int i = 0; i < 3; i++) frame();
+        int usual = view.verticalScroller().thumb().computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR);
+        view.addClass("gold");
+        for (int i = 0; i < 4; i++) frame();
+        assertEquals(0xFFFFD700, (int) view.verticalScroller().thumb().computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR));
+        assertEquals(0xFF102030, (int) view.verticalScroller().track().computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR));
+        view.removeClass("gold");
+        for (int i = 0; i < 4; i++) frame();
+        assertEquals(usual, (int) view.verticalScroller().thumb().computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR));
     }
 }
