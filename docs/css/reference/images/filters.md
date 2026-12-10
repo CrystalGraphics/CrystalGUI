@@ -407,7 +407,7 @@ shader: mymod:shaders/ui/ripple.shader
 - **`Material { Reach _Wave }` lets the shader draw that many CSS pixels outside the element,** so the card's sides can
   wave too. Without it, nothing shows past the element. It can also be a number, such as `Reach 3`.
 
-A [transition](../motion-and-transitions.md#transition) between two values of one material blends them. As the pointer
+A [transition](../motion/transitions.md#transition) between two values of one material blends them. As the pointer
 reaches these cards, the blocks of one grow, and the wave of the other builds up:
 
 <img src="../../../../images/css/reference/images/filters/filter-material-change.webp" alt="A clip of two cards, each with a picture of a rotunda and the word Rotunda. As the pointer reaches the first, it turns from sharp into bigger and bigger square blocks. As it reaches the second, the card starts to wave, deeper and deeper. Both turn back when the pointer leaves" width="724">
@@ -474,7 +474,7 @@ before it.
   makes the shadow see-through too.
 - **An element's own [overflow](../layout/scrolling-and-resizing.md#overflow) can't cut off its blur or shadow,** because it's
   used before the filter. A parent's `overflow` can.
-- **If you turn, resize or slant the element with [transform](../motion-and-transitions.md#transform),** its blur and
+- **If you turn, resize or slant the element with [transform](../motion/transforms.md#transform),** its blur and
   shadow change too. For example, if you turn it upside down, a shadow that was below it is now above it.
 - **The filter doesn't change the element's own [backdrop-filter](#backdrop-filter).** If an element inside it has a
   `backdrop-filter`, that glass only shows what's behind it inside the filtered element.

@@ -847,7 +847,7 @@ the same on both sides blends its values, and a different one fades in
 
 ## How effects change
 
-An outline's colour and width, and a shadow, change gradually with [transition](../motion-and-transitions.md#transition).
+An outline's colour and width, and a shadow, change gradually with [transition](../motion/transitions.md#transition).
 In this clip, the pointer reaches each card. The first outline grows from `1px` to `8px`, the second changes from cyan to
 tomato, and a glow fades in round the third:
 

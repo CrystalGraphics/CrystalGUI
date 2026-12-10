@@ -475,7 +475,7 @@ one softens it:
 
 ### Move the light
 
-Both properties animate, so a [transition](../motion-and-transitions.md) can swing the light round when a player points
+Both properties animate, so a [transition](../motion/transitions.md) can swing the light round when a player points
 at a picture:
 
 ```css
@@ -729,7 +729,7 @@ The pale shield has this card:
 
 ## How effects change
 
-A [transition](../motion-and-transitions.md) can take a picture from one effect to another, such as when a player points
+A [transition](../motion/transitions.md) can take a picture from one effect to another, such as when a player points
 at it.
 
 ### Numbers glide

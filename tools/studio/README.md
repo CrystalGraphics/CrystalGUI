@@ -32,7 +32,9 @@ pages/css/styling/frosted-glass/
 | Backgrounds and images | [`pages/css/reference/backgrounds-and-images/`](pages/css/reference/backgrounds-and-images/) |
 | Overlays, masks and clipping | [`pages/css/reference/overlays-masks-and-clipping/`](pages/css/reference/overlays-masks-and-clipping/) |
 | Filters and effects | [`pages/css/reference/filters-and-effects/`](pages/css/reference/filters-and-effects/) |
-| Motion and transitions | [`pages/css/reference/motion-and-transitions/`](pages/css/reference/motion-and-transitions/) |
+| Transforms | [`pages/css/reference/motion/transforms/`](pages/css/reference/motion/transforms/) |
+| Transitions | [`pages/css/reference/motion/transitions/`](pages/css/reference/motion/transitions/) |
+| Tooltips | [`pages/css/reference/motion/tooltips/`](pages/css/reference/motion/tooltips/) |
 | Blend modes | [`pages/css/reference/images/blend-modes/`](pages/css/reference/images/blend-modes/) |
 | Gradients | [`pages/css/reference/images/gradients/`](pages/css/reference/images/gradients/) |
 | Text gradients | [`pages/css/reference/text/gradients/`](pages/css/reference/text/gradients/) |

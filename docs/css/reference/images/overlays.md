@@ -117,7 +117,7 @@ one is in front.** You can also use one colour, as a hex colour or with `rgb()`,
 So the overlay is in front of everything except the outline, and the elements in the next point.
 
 - **Some elements inside are drawn in front of the overlay:** ones with `position: absolute`, and ones that are stacking
-  contexts, such as elements with a [z-index](../layout/position-and-stacking.md#z-index), a [transform](../motion-and-transitions.md#transform) or an [opacity](filters.md#opacity) below `1`. If their `z-index` is negative,
+  contexts, such as elements with a [z-index](../layout/position-and-stacking.md#z-index), a [transform](../motion/transforms.md#transform) or an [opacity](filters.md#opacity) below `1`. If their `z-index` is negative,
   they're behind it. To put the overlay in front of them all, add [isolation:
   isolate](../layout/position-and-stacking.md#isolation) to the element with the overlay.
   Here, the gold circle has `position: absolute`, so it's in front of the first overlay. The second card has

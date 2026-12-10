@@ -751,7 +751,7 @@ Here's each distance on its own: top, right, bottom, then left:
 - **[overflow](../layout/scrolling-and-resizing.md#overflow) is different.** It only cuts off an element's contents, where they
   go past its sides. It doesn't cut off the element itself.
 - **At the moment, some elements inside aren't cut off:** ones with `position: absolute`, and ones that are stacking
-  contexts, such as elements with a [z-index](../layout/position-and-stacking.md#z-index), a [transform](../motion-and-transitions.md#transform) or an [opacity](filters.md#opacity) below `1`. Players can still see and click
+  contexts, such as elements with a [z-index](../layout/position-and-stacking.md#z-index), a [transform](../motion/transforms.md#transform) or an [opacity](filters.md#opacity) below `1`. Players can still see and click
   them. **To cut them off too, add [isolation: isolate](../layout/position-and-stacking.md#isolation) to the element with
   `clip-path`.**
   Here, the gold circle has `position: absolute`. At the moment, the first `clip-path` doesn't cut it off. With

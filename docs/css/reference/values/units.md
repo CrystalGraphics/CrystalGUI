@@ -148,7 +148,7 @@ In this table, the **space inside** an element doesn't include its padding or bo
 | `top`, `right`, `bottom` and `left` | explained in the [position](../layout/position-and-stacking.md#position) entry, because it depends on the element's `position` |
 | [row-gap](../layout/flexbox.md#gap), and the space between rows in [gap](../layout/flexbox.md#gap) | the height of the space inside the element that has the property |
 | [column-gap](../layout/flexbox.md#gap), and the space between columns in [gap](../layout/flexbox.md#gap) | the width of the space inside the element that has the property |
-| [border-radius](../borders/borders-and-corners.md#border-radius), [transform-origin](../motion-and-transitions.md#transform-origin), and `translate()` in [transform](../motion-and-transitions.md#transform) | the element's own width going across, and its own height going down |
+| [border-radius](../borders/borders-and-corners.md#border-radius), [transform-origin](../motion/transforms.md#transform-origin), and `translate()` in [transform](../motion/transforms.md#transform) | the element's own width going across, and its own height going down |
 | [stroke-width](../text/effects.md#stroke-width) | the element's own [font-size](../text/fonts.md#font-size) |
 
 If an element is directly inside a [grid](../layout/grid.md), or has
@@ -174,7 +174,7 @@ CSS rules do that. They're called [**built-in styles**](../../core/03-change-the
 - `blur()` and `drop-shadow()` in [filter](../images/filters.md#filter)
 
 **Other length properties don't accept `em` at the moment.** For example, you can't use it in [font-size](../text/fonts.md#font-size),
-[border-radius](../borders/borders-and-corners.md#border-radius), [outline](../borders/outlines.md#outline), [transform](../motion-and-transitions.md#transform), [backdrop-filter](../images/filters.md#backdrop-filter) or grid columns and rows. You can't use it in [gap](../layout/flexbox.md#gap) either,
+[border-radius](../borders/borders-and-corners.md#border-radius), [outline](../borders/outlines.md#outline), [transform](../motion/transforms.md#transform), [backdrop-filter](../images/filters.md#backdrop-filter) or grid columns and rows. You can't use it in [gap](../layout/flexbox.md#gap) either,
 even though you can in [row-gap](../layout/flexbox.md#gap) and [column-gap](../layout/flexbox.md#gap).
 
 ---
@@ -221,7 +221,7 @@ The card on the left isn't turned, and the card on the right is turned by `45deg
 | `rad` | an angle in radians. There are about 6.28 in a full turn | `1rad` |
 | `grad` | an angle in gradians. There are 400 in a full turn | `50grad` |
 
-- **Angles** are used in [transform](../motion-and-transitions.md#transform),
+- **Angles** are used in [transform](../motion/transforms.md#transform),
   [gradients](../images/backgrounds.md#background-image), and `hue-rotate()` in
   [filter](../images/filters.md#filter) and [backdrop-filter](../images/filters.md#backdrop-filter).
 - **In `rotate()`, a positive angle turns the element clockwise,** and a negative angle turns it anticlockwise.
@@ -240,8 +240,8 @@ A **time** says how long something takes, such as how long a change lasts.
 }
 ```
 
-Here, a change to the panel's [transform](../motion-and-transitions.md#transform) takes 200 milliseconds. `ease-out` isn't a time or a unit. It makes the change
-start fast, then slow down. The [transition](../motion-and-transitions.md#transition) entry explains it, lists the
+Here, a change to the panel's [transform](../motion/transforms.md#transform) takes 200 milliseconds. `ease-out` isn't a time or a unit. It makes the change
+start fast, then slow down. The [transition](../motion/transitions.md#transition) entry explains it, lists the
 others and shows clips of them.
 
 **Values**
@@ -251,11 +251,11 @@ others and shows clips of them.
 | `ms` | a time in milliseconds. There are 1,000 in a second | `200ms` |
 | `s` | a time in seconds | `0.3s` |
 
-- **Times** are used in [transition](../motion-and-transitions.md#transition). **There, they always need a unit, even
+- **Times** are used in [transition](../motion/transitions.md#transition). **There, they always need a unit, even
   for `0s`.** A time also needs a digit before its decimal point, so write `0.2s`, not `.2s`.
 - **Three properties set a time without using these units.** In
   [scroll-duration](../layout/scrolling-and-resizing.md#scroll-duration),
-  [tooltip-delay](../layout/scrolling-and-resizing.md#tooltip-delay) and
+  [tooltip-delay](../motion/tooltips.md#tooltip-delay) and
   [cycle-period](../images/backgrounds.md#cycle-period), write a plain number of seconds, such as `0.2`.
 
 ---

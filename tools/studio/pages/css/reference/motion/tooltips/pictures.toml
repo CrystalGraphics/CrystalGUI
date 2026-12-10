@@ -1,0 +1,112 @@
+# The pictures in docs/css/reference/motion/tooltips.md, in order.
+#   python tools/studio/studio.py take css/reference/motion/tooltips
+#
+# A tooltip in a stage is the tooltip of the element around it, or, with the class studio-tooltip-shown, stands where
+# it is. Its text is label|shortcut|description.
+
+page = "docs/css/reference/motion/tooltips.md"
+images = "images/css/reference/motion/tooltips"
+examples = []
+
+[defaults]
+window = [20, 20, 760, 720]
+crop = ".scene"
+scale = 3
+
+# The pointer reaches a button, and its tooltip fades in below it
+[[picture]]
+name = "tooltip"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "anchor", children = [{ kind = "button", text = "Map" }, { kind = "tooltip", text = "Open the map" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 300px; height: 130px; align-items: center; padding-top: 28px; background: #22262d; }
+.anchor { margin-right: 36px; }
+.anchor button { padding: 6px 28px; }
+"""
+on = ".anchor"
+panel = [{ label = "", first = "" }]
+clip = { seconds = 2.4, fps = 25, start = [["point", ".stage", 40, 300]], later = [
+    [0.3, ["glide", ".anchor", 80, 30, 0.5]],
+    [1.8, ["glide", ".stage", 40, 300, 0.4]],
+] }
+
+# Every part, each outlined in the colour its name is written in
+[[picture]]
+name = "parts"
+stage = { class = "stage", children = [{ class = "scene", children = [
+    { kind = "tooltip", class = "studio-tooltip-shown", text = "Open the map|M|Shows the places you've found" },
+    { class = "legend", children = [
+        { kind = "text", class = "k-heading", text = "heading" },
+        { kind = "text", class = "k-label", text = "label" },
+        { kind = "text", class = "k-shortcut", text = "shortcut" },
+        { kind = "text", class = "k-description", text = "description" },
+    ] },
+] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 420px; align-items: center; padding: 22px; gap: 18px; background: #22262d; }
+tooltip { padding: 12px 16px; }
+tooltip::part(heading) { outline: 2px #6fd08c; outline-offset: 3px; }
+tooltip::part(label) { outline: 2px #ff8a8a; outline-offset: 0px; font-size: 20px; }
+tooltip::part(shortcut) { outline: 2px #ffd36b; outline-offset: 0px; font-size: 20px; }
+tooltip::part(description) { outline: 2px #7cc4ff; outline-offset: 0px; font-size: 20px; margin-top: 10px; }
+.legend { flex-direction: row; gap: 16px; }
+.legend text { font-size: 16px; }
+.k-heading { color: #6fd08c; }
+.k-label { color: #ff8a8a; }
+.k-shortcut { color: #ffd36b; }
+.k-description { color: #7cc4ff; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# Three delays: the pointer reaches all three buttons at the same moment, and leaves them together
+[[picture]]
+name = "tooltip-delay"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "anchor", children = [{ kind = "button", text = "Map" }, { kind = "tooltip", text = "Open the map" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 110px; align-items: center; padding-top: 22px; background: #22262d; }
+.anchor { margin-right: 36px; }
+.anchor button { padding: 6px 28px; }
+"""
+on = "tooltip"
+columns = 3
+panel = [
+    { css = "tooltip-delay: 0;" },
+    { css = "tooltip-delay: 0.5;" },
+    { css = "tooltip-delay: 1.5;" },
+]
+clip = { seconds = 4.2, fps = 25, start = [["point", ".scene", 196, 96]], later = [
+    [0.4, ["glide", ".anchor", 80, 30, 0.5]],
+    [3.1, ["glide", ".scene", 196, 96, 0.5]],
+] }
+
+# What CSS makes of the same tooltip
+[[picture]]
+name = "looks"
+stage = { class = "stage", children = [{ class = "scene", children = [
+    { class = "cell", children = [{ kind = "tooltip", class = "studio-tooltip-shown", text = "Open the map" }] },
+    { class = "cell", children = [{ kind = "tooltip", class = "studio-tooltip-shown minecraft", text = "Open the map" }] },
+    { class = "cell", children = [{ kind = "tooltip", class = "studio-tooltip-shown neon", text = "Open the map" }] },
+    { class = "cell", children = [{ kind = "tooltip", class = "studio-tooltip-shown dusk", text = "Open the map" }] },
+    { class = "cell", children = [{ kind = "tooltip", class = "studio-tooltip-shown pill", text = "Open the map" }] },
+    { class = "cell", children = [{ kind = "tooltip", class = "studio-tooltip-shown gilded", text = "Open the map" }] },
+] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 630px; flex-direction: row; flex-wrap: wrap; background: #22262d; }
+.cell { width: 210px; height: 100px; align-items: center; justify-content: center; }
+tooltip::part(label) { font-size: 20px; }
+tooltip.minecraft { background: #100010f0; outline: none; border-radius: 0px; padding: 0px 4px; border: 2px solid #5000ff50; border-image: linear-gradient(#5000ff50, #28007f50) 2; box-shadow: 0 -2px 0 #100010f0, 0 2px 0 #100010f0, -2px 0 0 #100010f0, 2px 0 0 #100010f0; }
+tooltip.minecraft::part(label) { font-family: "Minecraft"; font-size: 20px; color: #ffffff; text-shadow: 2px 2px 0 #3f3f3f; }
+tooltip.neon { background: #0d0f1a; outline: 2px #5ad7ff; box-shadow: 0 0 18px #5ad7ff; }
+tooltip.neon::part(label) { color: #cfefff; }
+tooltip.dusk { background: linear-gradient(135deg, #4b2a8e, #c2447a); outline: none; border-radius: 16px; }
+tooltip.pill { background: #d9a93f; outline: none; border-radius: 100px; padding-left: 22px; padding-right: 22px; }
+tooltip.pill::part(label) { color: #2b1d0c; }
+tooltip.gilded { background: #8c2f3a; outline: 2px #d9a93f; }
+tooltip.gilded::part(label) { font-size: 24px; fill-image: linear-gradient(#fff3a0, #d9822b); stroke: #240a08; stroke-width: 1.5px; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"

@@ -255,7 +255,7 @@ Each also has `font-family: "Minecraft"`, and a `font-size` that fills its card 
 
 ## Moving gradients
 
-A [transition](../motion-and-transitions.md#transition) slides one gradient into another, and grows a shadow's colours.
+A [transition](../motion/transitions.md#transition) slides one gradient into another, and grows a shadow's colours.
 As the pointer reaches each word:
 
 <p><img src="../../../../images/css/reference/text/gradients/change.webp" alt="A clip of the pointer reaching the word Wolf three times. The first fill slides from gold to blue. The second outline slides from gold to aqua and magenta. A glow grows round the third" width="880"></p>
