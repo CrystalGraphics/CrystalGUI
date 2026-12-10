@@ -28,7 +28,7 @@ doesn't change that kind of text:
 
 | Properties | `UIText` | Text box | Code editor |
 |---|---|---|---|
-| [white-space](#white-space), [overflow-wrap](#overflow-wrap), [word-break](#word-break), [text-overflow](#text-overflow), [line-clamp](#line-clamp), [text-decoration-line](#text-decoration-line), [text-decoration-color](#text-decoration-color), [text-decoration-style](#text-decoration-style) | yes | no | no |
+| [white-space](#white-space), [text-wrap](#text-wrap), [overflow-wrap](#overflow-wrap), [word-break](#word-break), [text-overflow](#text-overflow), [line-clamp](#line-clamp), [text-decoration-line](#text-decoration-line), [text-decoration-color](#text-decoration-color), [text-decoration-style](#text-decoration-style) | yes | no | no |
 | [line-height](#line-height) | yes | yes | yes |
 | [text-align](#text-align), [letter-spacing](#letter-spacing), [word-spacing](#word-spacing), [text-offset](#text-offset) | yes | yes | no |
 
@@ -97,6 +97,7 @@ textfield {
 | [letter-spacing](#letter-spacing) | moves the letters further apart, or closer together |
 | [word-spacing](#word-spacing) | moves the words further apart, or closer together |
 | [white-space](#white-space) | says whether the text can go onto more than one line |
+| [text-wrap](#text-wrap) | evens out the lines of a heading |
 | [overflow-wrap](#overflow-wrap) | says whether a word too long for a line is split |
 | [word-break](#word-break) | says whether a line can end in the middle of a word |
 | [text-overflow](#text-overflow) | ends text that doesn't fit with *…* |
@@ -321,6 +322,41 @@ This keeps *Feed the wolves* on one line, however narrow the card is.
   line.
 
 **Default:** `normal` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### text-wrap
+
+Says how wrapped text is shared between its lines. With `balance`, the lines come out about the same length, so a
+heading doesn't end with one word on its own.
+
+The same heading in a `UIText`, the dashed line. As usual, *night* is left on its own. Balanced, it has company:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-wrap.webp" alt="Two slate cards with the title Feed the wolves at night, centred. As usual, the word night is alone on the second line. Balanced, each line has about half the words" width="700"></p>
+
+```css
+.heading {
+    text-wrap: balance;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `balance` | makes the lines about the same length | `text-wrap: balance` |
+| `wrap` | wraps as usual, and lets text with `white-space: nowrap` wrap again | `text-wrap: wrap` |
+| `nowrap` | keeps it on one line, as [white-space](#white-space) does | `text-wrap: nowrap` |
+| `auto`, `stable` or `pretty` | wraps as usual | `text-wrap: pretty` |
+
+**How it combines:**
+
+- **The element keeps its size.** Only the places where lines end change.
+- **Only text of six lines or fewer is balanced,** as in browsers. Longer text wraps as usual.
+
+**Default:** `wrap` · **Inherited:** yes · **Animates:** no
 
 **Used in:** no guides at the moment
 
