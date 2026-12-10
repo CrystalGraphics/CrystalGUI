@@ -9,8 +9,31 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/layout/size -->
 
-Every element is a rectangle. These properties set how wide and tall it is. Four layers make up the room it takes, from
-the inside out:
+Look at a framed picture on a wall. There's the picture, a card mount around it, then the wooden frame, and a strip of
+bare wall before the next picture. **Every element is built the same way.** Its contents are in the middle, with layers
+around them, and each layer makes the element take more room. This is called the **box model**, because each layer is a
+box around the one inside it.
+
+You make the element in Java, and give it its layers in CSS:
+
+```java
+UIElement claim = new UIElement();         // the element
+claim.addClass("claim");
+claim.append(new UIText("Claim"));         // its contents
+```
+
+```css
+.claim {
+    padding: 24px;
+    border: 14px solid gold;
+    margin: 28px;
+}
+```
+
+Here are the layers going on one at a time, around contents `80px` wide. The number under each is how wide the whole
+thing is now: each layer adds its size twice, once on each side.
+
+<p><img src="../../../../images/css/reference/layout/size/build-up.webp" alt="80 pixels of contents. With 24 pixels of padding it's 128 wide, with a 14 pixel border 156, and with a 28 pixel margin 212" width="680"></p>
 
 <p><img src="../../../../images/css/reference/layout/size/box-model.webp" alt="Four rectangles inside each other. The contents are in the middle, with padding around them, then a border, then a margin outside the border" width="640"></p>
 
@@ -19,7 +42,9 @@ the inside out:
 - **[border](../borders/borders-and-corners.md#border)** is the line around the element.
 - **[margin](spacing.md#margin)** is the room outside the border, which keeps other elements away.
 
-This is called the **box model**.
+**You often don't need to set a size at all:** an element takes one from its contents or its container. Set one when it
+has to be exactly that big, such as an icon. To share a line's room between several elements, use
+[flexbox](flexbox.md) instead.
 
 | Property | What it does |
 |---|---|
@@ -47,15 +72,26 @@ Sets how wide an element is.
 }
 ```
 
-Here's one element in a container, with a different width in each row. The dashed outline is the container:
+Here's one element in a container, with a different width in each row. The dashed outline is the container.
 
-<img src="../../../../images/css/reference/layout/size/width-values.webp" alt="Five rows. With 300px the element is 300 pixels wide. With 50% it's half the container, and its words wrap. With auto it fills the container. With 12em it's 240 pixels. With align-self: flex-start it's only as wide as its words" width="720">
+**In a container that stacks from top to bottom**, `auto` fills it:
+
+<img src="../../../../images/css/reference/layout/size/width-values.webp" alt="Five rows. With auto the element fills the container. With 300px it's 300 pixels wide. With 50% it's half the container, and its words wrap. With 12em it's 240 pixels. With align-self: flex-start it's only as wide as its words" width="720">
+
+**In a row**, `auto` is only as wide as the contents:
+
+<img src="../../../../images/css/reference/layout/size/width-row.webp" alt="Three containers that put their element in a row. With auto it's as wide as its words, with 360px it's wider, and with 100% it fills the container" width="720">
+
+**A percentage is worked out from the room inside the container,** after its padding. This container is `600px` wide
+with `20px` of padding on each side, so there's `560px` inside, and `50%` of that is `280px`:
+
+<img src="../../../../images/css/reference/layout/size/percent-width.webp" alt="A 600 pixel container with 20 pixels of padding, holding an element at width: 50%, which is 280 pixels" width="680">
 
 **Values**
 
 | Value | What it does | Try |
 |---|---|---|
-| `auto` | CrystalGUI works the width out. In a container that stacks its elements from top to bottom, the element fills the container's width | `width: auto` |
+| `auto` | CrystalGUI works the width out. In a container that stacks its elements from top to bottom, the element fills the container's width. In a row, it's as wide as its contents | `width: auto` |
 | A length | that wide | `width: 300px` |
 | A percentage | that part of the container's width, inside its padding | `width: 50%` |
 | A number of `em` | that many times the element's own [font-size](../text/fonts.md#font-size). At `20px`, `12em` is `240px` | `width: 12em` |
@@ -85,9 +121,15 @@ Sets how tall an element is.
 }
 ```
 
-These containers are `180px` tall, and put their element in a row:
+These containers are all `180px` tall.
+
+**In a row**, `auto` fills the height:
 
 <img src="../../../../images/css/reference/layout/size/height-values.webp" alt="Five tall containers. With auto the element fills the height. With 60px it's short. With 50% it's half as tall as the container. With 100% it fills it. With align-self: flex-start it's only as tall as its word" width="720">
+
+**In a container that stacks from top to bottom**, `auto` is only as tall as the contents:
+
+<img src="../../../../images/css/reference/layout/size/height-column.webp" alt="Four containers that stack from top to bottom. With auto the element is as tall as its word, with 60px it's 60 pixels, with 50% half the container and with 100% all of it" width="720">
 
 **Values**
 
@@ -124,9 +166,9 @@ Sets the narrowest an element may be.
 }
 ```
 
-Here's a short word in a wide container, with a different limit in each row:
+Here's an element that asks for `width: 100px`, with a different smallest width in each row:
 
-<img src="../../../../images/css/reference/layout/size/limits.webp" alt="Six rows. With no limit the element fills the container. max-width of 220px or 50% makes it narrower. min-width of 340px keeps it wide although its width asked for less. max-width of 180px wins over a width of 380px. When min-width is 300px and max-width is 140px, the element is 300px wide" width="720">
+<img src="../../../../images/css/reference/layout/size/limits.webp" alt="Four rows. With width 100px the element is 100 wide. With min-width 340px it's 340, and with min-width 50% half the container. With min-width 300px and max-width 140px it's 300 wide" width="720">
 
 **Values**
 
@@ -158,7 +200,9 @@ Sets the shortest an element may be.
 }
 ```
 
-The element is at least `50px` tall, and grows when its contents need more.
+The element is at least `50px` tall, and grows when its contents need more. Here's the same with `80px`:
+
+<img src="../../../../images/css/reference/layout/size/min-height.webp" alt="Three elements. With no limit it's as tall as its word. With min-height 80px it's 80 tall with the same word. With more words it grows past 80 to hold them" width="720">
 
 **Values**
 
@@ -185,7 +229,10 @@ Sets the widest an element may be.
 }
 ```
 
-The card fills its container up to `220px`, as in the second row of [min-width](#min-width)'s picture.
+The card fills its container up to `220px`. Here's an element that would fill its container, with a different largest
+width in each row. In the last one it asks for `340px`, and gets `180px`:
+
+<img src="../../../../images/css/reference/layout/size/max-width.webp" alt="Four rows. With no limit the element fills the container. With max-width 220px it's 220 wide, with 50% half the container, and with width 340px and max-width 180px it's 180 wide" width="720">
 
 **Values**
 
@@ -216,6 +263,10 @@ Sets the tallest an element may be.
 
 The list grows with its contents up to `200px`, and [overflow](scrolling-and-resizing.md#overflow) cuts off the rest.
 To let players scroll to it, use a [ScrollerView](scrolling-and-resizing.md).
+
+<img src="../../../../images/css/reference/layout/size/max-height.webp" alt="Four elements. With no limit all three lines of words are inside. With max-height 50px the third line is drawn below it. With overflow hidden too, the third line isn't drawn. An element asking for 150px with max-height 50px is 50 tall" width="720">
+
+In the last one, the element asks for `height: 150px` and `max-height: 50px`, and is `50px` tall.
 
 **Values**
 
@@ -258,9 +309,10 @@ Keeps an element's width and height in step: it's the width divided by the heigh
 }
 ```
 
-The map is `150px` wide, so CrystalGUI makes it about `84px` tall. Here are four ratios at the same width:
+The map is `150px` wide, so CrystalGUI works out its height: `150 ÷ 1.78` is about `84px`. Here's an element with no
+ratio, then four ratios at the same width. Each height is the width divided by the number:
 
-<img src="../../../../images/css/reference/layout/size/ratios.webp" alt="The same picture of gems four times, all 150 pixels wide. 1 is square, 1.78 is wide, 0.75 is taller than it is wide, and 3 is a thin strip" width="720">
+<img src="../../../../images/css/reference/layout/size/ratios.webp" alt="An element with no ratio, only as tall as its word. Then a picture of gems 150 wide with ratios 1, 1.78, 0.75 and 3, which make it 150, 84, 200 and 50 tall" width="720">
 
 **Values**
 
@@ -293,9 +345,11 @@ Chooses what [width](#width) and [height](#height) measure.
 }
 ```
 
-Both of these have `width: 240px`, `padding: 28px` and a `14px` border. The blue bar is `240px` long:
+Both of these have `width: 240px`, `padding: 28px` and a `14px` border. With `border-box`, the padding and border come
+out of the `240px`, leaving `156px` for the contents. With `content-box` the contents get all `240px`, and the padding
+and border are added on, making `324px`. The white bar is `240px` long:
 
-<img src="../../../../images/css/reference/layout/size/box-sizing.webp" alt="A 240 pixel bar above two elements. The border-box element is exactly as wide as the bar. The content-box element is wider, because its padding and border are added on" width="480">
+<img src="../../../../images/css/reference/layout/size/box-sizing.webp" alt="A 240 pixel bar above two elements. The border-box one is 240 wide with 156 pixels of contents. The content-box one has 240 pixels of contents and is 324 wide" width="520">
 
 **Values**
 
@@ -322,9 +376,10 @@ Makes an element and everything inside it bigger or smaller: its text, padding, 
 }
 ```
 
-Here's one card at four zooms:
+Here's a card `80px` wide and `40px` tall at four zooms. The number multiplies both, so `1.5` makes it `120px` by
+`60px`:
 
-<img src="../../../../images/css/reference/layout/size/zoom.webp" alt="A gold card saying Claim at zoom 0.75, 1, 1.5 and 2. Its words, padding, border and corners all grow together" width="720">
+<img src="../../../../images/css/reference/layout/size/zoom.webp" alt="A card saying Claim at zoom 0.75, 1, 1.5 and 2, which make it 60 by 30, 80 by 40, 120 by 60 and 160 by 80, with its words growing too" width="720">
 
 **Values**
 
