@@ -221,11 +221,11 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         }
 
         /**
-         * A gradient CSS does not have: {@code reflected-gradient()} (Photoshop's Reflected), {@code diamond-gradient()}
+         * {@code REPEATING} is CSS's {@code repeating-*-gradient()}. The others are gradients CSS does not have: {@code reflected-gradient()} (Photoshop's Reflected), {@code diamond-gradient()}
          * (its Diamond), and {@code distance-gradient()}, which text and pictures' effects run from the shape's edge
          * (Shape Burst) and a box draws as a linear one.
          */
-        public enum Variant { NONE, REFLECTED, DIAMOND, DISTANCE }
+        public enum Variant { NONE, REFLECTED, DIAMOND, DISTANCE, REPEATING }
 
         /** A conic gradient's start, in degrees clockwise from up, and its centre. */
         public record Conic(float fromDegrees, Length centreX, Length centreY) {
@@ -361,9 +361,50 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
             } else {
                 shape = CgGradient.linear(angleFor(width, height));
             }
-            CgGradient paint = shape.stops(positions, colours);
+            CgGradient paint = variant == Variant.REPEATING ? repeated(shape) : shape.stops(positions, colours);
             resolved = new Resolved(width, height, paint);
             return paint;
+        }
+
+        /**
+         * {@code shape} with the stretch between the first and last stop written out across it, as CSS repeats it.
+         * Past a radial gradient's ending shape the last colour carries on. A stretch under 1/128 draws its last colour.
+         */
+        private CgGradient repeated(CgGradient shape) {
+            int n = positions.length;
+            float period = positions[n - 1] - positions[0];
+            if (period < 1f / 128f) {
+                return shape.stops(new float[]{0f, 1f}, new int[]{colours[n - 1], colours[n - 1]});
+            }
+            List<Stop> out = new ArrayList<>();
+            float previous = 0f;
+            int previousColour = 0;
+            boolean any = false, done = false;
+            for (int k = (int) Math.floor(-positions[0] / period) - 1; !done; k++) {
+                for (int i = 0; i < n && !done; i++) {
+                    float at = positions[i] + k * period;
+                    if (any && at > 0f && previous < 0f) {
+                        out.add(new Stop(0f, CgColor.lerpArgbPremultiplied(previousColour, colours[i], -previous / (at - previous))));
+                    }
+                    if (any && at >= 1f) {
+                        float t = at == previous ? 1f : (1f - previous) / (at - previous);
+                        out.add(new Stop(1f, CgColor.lerpArgbPremultiplied(previousColour, colours[i], t)));
+                        done = true;
+                    } else if (at >= 0f) {
+                        out.add(new Stop(at, colours[i]));
+                    }
+                    previous = at;
+                    previousColour = colours[i];
+                    any = true;
+                }
+            }
+            float[] at = new float[out.size()];
+            int[] argb = new int[out.size()];
+            for (int i = 0; i < at.length; i++) {
+                at[i] = out.get(i).position();
+                argb[i] = out.get(i).argb();
+            }
+            return shape.stops(at, argb);
         }
 
         /** The angle over a box: a declared one is itself; a corner's leaves the other diagonal at 50%. */
@@ -441,9 +482,10 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
 
         @Override
         public String css() {
-            StringBuilder out = new StringBuilder(variant != Variant.NONE
-                    ? variant.name().toLowerCase(Locale.ROOT) + "-gradient("
-                    : radial != null ? "radial-gradient(" : conic != null ? "conic-gradient(" : "linear-gradient(");
+            String shape = radial != null ? "radial-gradient(" : conic != null ? "conic-gradient(" : "linear-gradient(";
+            StringBuilder out = new StringBuilder(variant == Variant.NONE ? shape
+                    : variant == Variant.REPEATING ? "repeating-" + shape
+                    : variant.name().toLowerCase(Locale.ROOT) + "-gradient(");
             if (radial != null) {
                 String head = radialCss(radial);
                 if (!head.isEmpty()) out.append(head).append(", ");
