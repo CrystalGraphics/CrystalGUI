@@ -101,9 +101,8 @@ A **margin** is the space around an element. **Padding** is the space between an
 | [border-style](borders/borders-and-corners.md#border-style) | `border-top-style`, `border-right-style`, `border-bottom-style` and `border-left-style` | `border-style: none solid` | removes the top and bottom borders, and keeps the ones on the left and right | it uses the value for the [opposite side](#one-to-four-values) |
 | [border-color](borders/borders-and-corners.md#border-color) | `border-top-color`, `border-right-color`, `border-bottom-color` and `border-left-color` | `border-color: gold tomato` | makes the top and bottom borders gold, and the left and right ones orange-red | it uses the value for the [opposite side](#one-to-four-values) |
 
-- **[border-style](borders/borders-and-corners.md#border-style) and [border-color](borders/borders-and-corners.md#border-color) don't give a border its width.** Set a width too, or there's nothing to see.
-- **At the moment, every style looks like `solid`,** even `dashed` and `dotted`. The only exceptions are `none` and
-  `hidden`, which remove the border.
+- **A border needs a style to show.** [border-style](borders/borders-and-corners.md#border-style) alone draws one `3px` wide, but
+  [border-width](borders/borders-and-corners.md#border-width) or [border-color](borders/borders-and-corners.md#border-color) alone draws nothing.
 
 ---
 
