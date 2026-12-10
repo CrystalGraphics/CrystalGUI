@@ -147,7 +147,7 @@ on = ".scene"
 # auto columns, in a grid 420px wide
 [[picture]]
 name = "auto-widths"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row", children = [{ kind = "text", text = "auto auto", class = "key" }, { class = "frame bar g w0", children = [{ class = "item n1", children = [{ kind = "text", text = "Map" }] }, { class = "item blue n2", children = [{ kind = "text", text = "Golden apple" }] }] }] }, { class = "row", children = [{ kind = "text", text = "auto 1fr", class = "key" }, { class = "frame bar g w1", children = [{ class = "item n1", children = [{ kind = "text", text = "Map" }] }, { class = "item blue n2", children = [{ kind = "text", text = "Golden apple" }] }] }] }, { class = "row", children = [{ kind = "text", text = "justify-content: start, auto auto", class = "key" }, { class = "frame bar g w2", children = [{ class = "item n1", children = [{ kind = "text", text = "Map" }] }, { class = "item blue n2", children = [{ kind = "text", text = "Golden apple" }] }] }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row", children = [{ kind = "text", text = "auto auto", class = "key" }, { class = "frame bar g w0", children = [{ class = "item n1", children = [{ kind = "text", text = "Map" }] }, { class = "item blue n2", children = [{ kind = "text", text = "Golden apple" }] }] }] }, { class = "row", children = [{ kind = "text", text = "auto 1fr", class = "key" }, { class = "frame bar g w1", children = [{ class = "item n1", children = [{ kind = "text", text = "Map" }] }, { class = "item blue n2", children = [{ kind = "text", text = "Golden apple" }] }] }] }, { class = "row", children = [{ kind = "text", text = "auto auto + justify-content: start", class = "key" }, { class = "frame bar g w2", children = [{ class = "item n1", children = [{ kind = "text", text = "Map" }] }, { class = "item blue n2", children = [{ kind = "text", text = "Golden apple" }] }] }] }, { class = "row", children = [{ kind = "text", text = "min-content min-content", class = "key" }, { class = "frame bar g w3", children = [{ class = "item n1", children = [{ kind = "text", text = "Map" }] }, { class = "item blue n2", children = [{ kind = "text", text = "Golden apple" }] }] }] }, { class = "row", children = [{ kind = "text", text = "max-content max-content", class = "key" }, { class = "frame bar g w4", children = [{ class = "item n1", children = [{ kind = "text", text = "Map" }] }, { class = "item blue n2", children = [{ kind = "text", text = "Golden apple" }] }] }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
@@ -168,10 +168,13 @@ css = """
 .item { padding: 8px 0; }
 
 .bar { width: 420px; }
-.key { width: 220px; }
+.key { width: 270px; }
+.item { align-items: center; }
 .w0 { grid-template-columns: auto auto; }
 .w1 { grid-template-columns: auto 1fr; }
 .w2 { justify-content: start; grid-template-columns: auto auto; }
+.w3 { grid-template-columns: min-content min-content; }
+.w4 { grid-template-columns: max-content max-content; }
 """
 panel = [{ label = "", first = "" }]
 on = ".scene"

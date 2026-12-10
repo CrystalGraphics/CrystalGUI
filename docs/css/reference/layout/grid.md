@@ -104,9 +104,12 @@ for four `90px` columns and their gaps, so the fifth element starts a new row.
 
 **`auto` columns start as wide as their words, then share any room left over.** With `auto auto`, both grow, and
 *Golden apple* stays the wider one. Beside an `fr` column there's nothing left to share, so *Map*'s column is only as
-wide as its word. [justify-content](flexbox.md#justify-content): `start` on the grid stops the sharing:
+wide as its word. [justify-content](flexbox.md#justify-content): `start` on the grid stops the sharing.
 
-<img src="../../../../images/css/reference/layout/grid/auto-widths.webp" alt="Map and Golden apple in a grid 420 pixels wide. With auto auto both columns grow to fill it. With auto 1fr, Map's column fits its word and the other takes the rest. With justify-content: start, both fit their words and room is left at the right" width="720">
+**`min-content` and `max-content` columns never share the room.** `min-content` is as narrow as the longest word, so
+*Golden apple* wraps, and `max-content` keeps all the words on one line:
+
+<img src="../../../../images/css/reference/layout/grid/auto-widths.webp" alt="Map and Golden apple in a grid 420 pixels wide. With auto auto both columns grow to fill it. With auto 1fr, Map's column fits its word and the other takes the rest. With justify-content: start, both fit their words and room is left at the right. With min-content, Golden apple wraps onto two lines in a narrow column. With max-content, both columns fit their words on one line" width="720">
 
 **Values**
 
@@ -117,6 +120,8 @@ Write one size for each column, with spaces between them.
 | A length or percentage | that wide | `grid-template-columns: 120px 120px` |
 | `fr` | that many parts of the room that's left. With `420px` left, `1fr 2fr` makes `140px` and `280px` | `grid-template-columns: 1fr 2fr` |
 | `auto` | as wide as its contents, then a share of any room left over | `grid-template-columns: auto auto` |
+| `min-content` | as narrow as its longest word | `grid-template-columns: min-content 1fr` |
+| `max-content` | as wide as its contents on one line | `grid-template-columns: max-content 1fr` |
 | `minmax(smallest, largest)` | never smaller than the first, or bigger than the second | `grid-template-columns: minmax(260px, 1fr) 1fr` |
 | `fit-content(length)` | fits its contents, up to that length | `grid-template-columns: fit-content(200px) 1fr` |
 | `repeat(count, sizes)` | the sizes, that many times | `grid-template-columns: repeat(5, 1fr)` |
