@@ -121,7 +121,9 @@ public final class BoxStyle {
         bridge.setAlignContent(c.get(LayoutProperties.ALIGN_CONTENT));
         bridge.setJustifyItems(c.get(LayoutProperties.JUSTIFY_ITEMS));
         bridge.setJustifySelf(c.get(LayoutProperties.JUSTIFY_SELF));
-        bridge.setJustifyContent(c.get(LayoutProperties.JUSTIFY_CONTENT));
+        // `normal` is Taffy's unset: flex-start in a flex line, and a grid's auto columns stretch
+        AlignContent justify = c.get(LayoutProperties.JUSTIFY_CONTENT);
+        bridge.setJustifyContent(justify == AlignContent.AUTO ? null : justify);
         bridge.setAspectRate(c.isSet(LayoutProperties.ASPECT_RATIO) ? c.get(LayoutProperties.ASPECT_RATIO) : Float.NaN);
 
         // Box -- min-size back to CSS's `auto`.

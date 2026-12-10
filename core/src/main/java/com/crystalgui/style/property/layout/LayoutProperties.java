@@ -152,7 +152,7 @@ public class LayoutProperties {
     public static final StyleProperty<AlignContent> ALIGN_CONTENT = normal(StylePropertyRegistry.create("align-content", AlignContent.class, AlignContent.FLEX_START));
     public static final StyleProperty<AlignItems> JUSTIFY_ITEMS = normal(StylePropertyRegistry.create("justify-items", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS));
     public static final StyleProperty<AlignItems> JUSTIFY_SELF = StylePropertyRegistry.create("justify-self", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS);
-    public static final StyleProperty<AlignContent> JUSTIFY_CONTENT = normal(StylePropertyRegistry.create("justify-content", AlignContent.class, AlignContent.FLEX_START));
+    public static final StyleProperty<AlignContent> JUSTIFY_CONTENT = normal(StylePropertyRegistry.create("justify-content", AlignContent.class, AlignContent.AUTO));
 
     public static final StyleProperty<GridTemplate> GRID_TEMPLATE_ROWS =
             create("grid-template-rows", GridTemplate.EMPTY).setWriter(GridTemplateValue::write);
