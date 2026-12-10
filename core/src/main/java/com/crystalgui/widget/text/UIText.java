@@ -1,6 +1,8 @@
 package com.crystalgui.widget.text;
 
 import com.crystalgraphics.api.text.CgFontPalette;
+import com.crystalgui.style.property.visual.text.TextAlign;
+import com.crystalgui.style.property.visual.text.LineHeightValue;
 import com.crystalgui.style.sheet.FontPalettes;
 import com.crystalgui.ui.service.Animation;
 import com.crystalgui.render.effect.CssEffects;
@@ -14,6 +16,7 @@ import com.crystalgraphics.api.font.CgFontMetrics;
 import com.crystalgraphics.api.emoji.CgEmojiPacks;
 import com.crystalgraphics.api.emoji.CgEmojiTokens;
 import com.crystalgraphics.api.text.CgShapedParagraph;
+import com.crystalgraphics.api.text.CgTextAlign;
 import com.crystalgraphics.api.text.CgShapedRun;
 import com.crystalgraphics.api.text.CgStyleSpan;
 import com.crystalgraphics.api.text.CgStyledText;
@@ -180,6 +183,8 @@ public final class UIText extends UIElement implements Measurable {
     private int shapedDecorationColor;
     private FontWeight shapedWeight;
     private FontStyle shapedFontStyle;
+    private TextAlign shapedAlign;
+    private float shapedLineHeight;
     private CgFontPalette shapedPalette;
 
     /**
@@ -311,7 +316,12 @@ public final class UIText extends UIElement implements Measurable {
         if (text.get().isEmpty()) return Float.NaN;
         CgFontMetrics metrics = ensureShaped().layout(wraps() ? width : 0f, 0f).metrics();
         // the half-leading paintContent hangs the text by
-        return (metrics.getLineHeight() - metrics.getAscender() - metrics.getDescender()) / 2f + metrics.getAscender();
+        return (lineBox(metrics) - metrics.getAscender() - metrics.getDescender()) / 2f + metrics.getAscender();
+    }
+
+    private float lineBox(CgFontMetrics metrics) {
+        float set = lineHeightPx();
+        return set > 0f ? set : metrics.getLineHeight();
     }
 
     /**
@@ -518,6 +528,8 @@ public final class UIText extends UIElement implements Measurable {
                 || decorationColor != shapedDecorationColor
                 || !weight.equals(shapedWeight)
                 || !fontStyle.equals(shapedFontStyle)
+                || getStyle().getGeneralGroup().textAlign() != shapedAlign
+                || lineHeightPx() != shapedLineHeight
                 || !palette.equals(shapedPalette)) {
             paragraph = shape(currentText, family, styles);
             minContent = Float.NaN;
@@ -530,6 +542,8 @@ public final class UIText extends UIElement implements Measurable {
             shapedDecorationColor = decorationColor;
             shapedWeight = weight;
             shapedFontStyle = fontStyle;
+            shapedAlign = getStyle().getGeneralGroup().textAlign();
+            shapedLineHeight = lineHeightPx();
         }
         return paragraph;
     }
@@ -539,7 +553,31 @@ public final class UIText extends UIElement implements Measurable {
         var general = getStyle().getGeneralGroup();
         return request.emoji(emojiPictures)
                 .palette(FontPalettes.resolve(general.fontPalette(), general.fontFamily()))
-                .variantEmoji(general.fontVariantEmoji());
+                .variantEmoji(general.fontVariantEmoji())
+                // a wrapped paragraph aligns line by line; an unwrapped one is placed by what its box leaves over
+                .align(switch (general.textAlign()) {
+                    case LEFT -> CgTextAlign.LEFT;
+                    case CENTER -> CgTextAlign.CENTER;
+                    case RIGHT -> CgTextAlign.RIGHT;
+                })
+                .lineHeightOverride(lineHeightPx());
+    }
+
+    /** {@code line-height} as the height of every line box; 0 for {@code normal}, which is the font's own. */
+    private float lineHeightPx() {
+        var general = getStyle().getGeneralGroup();
+        float times = general.lineHeight();
+        return LineHeightValue.isNormal(times) ? 0f : Math.max(0f, times * general.fontSize());
+    }
+
+    /** How far one line of a layout starts from the content box's left, for what is placed beside the glyphs. */
+    private float lineStart(CgTextLayout layout, List<CgShapedRun> line, float contentWidth) {
+        float fraction = getStyle().getGeneralGroup().textAlign().leadingFraction();
+        if (fraction == 0f) return 0f;
+        if (!wraps()) return Math.max(0f, contentWidth - layout.totalWidth()) * fraction;
+        float width = 0f;
+        for (CgShapedRun run : line) width += run.totalAdvance();
+        return Math.max(0f, contentWidth - width) * fraction;
     }
 
     /** The one place plain and highlighted shaping diverge. */
@@ -793,7 +831,8 @@ public final class UIText extends UIElement implements Measurable {
         int lineIndex = (int) (y / Math.max(1f, lineHeight));
         if (lineIndex < 0 || lineIndex >= lines.size()) return -1;
 
-        float x = localX - contentX;
+        float x = localX - contentX - lineStart(layout, lines.get(lineIndex), box.contentBoxWidth());
+        if (x < 0f) return -1;
         float at = 0f;
         for (CgShapedRun run : lines.get(lineIndex)) {
             if (x < at + run.totalAdvance()) return offsetInRun(run, x - at);
@@ -852,10 +891,10 @@ public final class UIText extends UIElement implements Measurable {
 
         // text-align is a distribution of what is LEFT OVER, which is why it is applied here rather
         // than inside the layout: the paragraph does not know how wide its box is.
-        float leftover = Math.max(0f, contentWidth - layout.totalWidth());
+        float leftover = wraps ? 0f : Math.max(0f, contentWidth - layout.totalWidth());
+        paintHighlightBands(ctx, layout, contentX, contentY, contentWidth);
         contentX += leftover * general.textAlign().leadingFraction();
 
-        paintHighlightBands(ctx, layout, contentX, contentY);
         if (layout.lines().isEmpty() || text.get().isEmpty()) return;
 
         // WHAT THE GLYPHS ACTUALLY GOT decides whether this paint was final -- see
@@ -868,7 +907,7 @@ public final class UIText extends UIElement implements Measurable {
         // text and half below. The layout hangs its baseline one ascent below the line's top, so a font with a line
         // gap (Minecraft's) drew high in its box. The highlight bands above keep the whole line box, as CSS's do.
         CgFontMetrics metrics = layout.metrics();
-        float halfLeading = (metrics.getLineHeight() - metrics.getAscender() - metrics.getDescender()) / 2f;
+        float halfLeading = (lineBox(metrics) - metrics.getAscender() - metrics.getDescender()) / 2f;
         CgTextDraw draw = ctx.canvas().textDraw().layout(layout).family(family).at(contentX, contentY + halfLeading);
         applyTextStyle(draw, family, general, computed, layout, color);
         // OVERFLOW CLIPS THE ELEMENT'S OWN TEXT, as CSS's does -- the painter's clip covers only its children, and a
@@ -976,7 +1015,7 @@ public final class UIText extends UIElement implements Measurable {
      * font fallback, a script change), so "one highlight" and "one run" were never the same thing.</p>
      */
     private void paintHighlightBands(CgUiPaintContext ctx, CgTextLayout layout,
-                                     float contentX, float contentY) {
+                                     float contentX, float contentY, float contentWidth) {
         HighlightStyle[] perChar = highlightPerChar;
         if (perChar == null || perChar.length == 0) return;
         List<List<CgShapedRun>> lines = layout.lines();
@@ -985,7 +1024,7 @@ public final class UIText extends UIElement implements Measurable {
         float lineHeight = layout.totalHeight() / lines.size();
         float y = contentY;
         for (List<CgShapedRun> line : lines) {
-            float x = contentX;
+            float x = contentX + lineStart(layout, line, contentWidth);
             HighlightStyle pending = null;
             float pendingX = x;
             float pendingWidth = 0f;
