@@ -68,6 +68,7 @@ settings. If they need to line up in columns **and** rows at the same time, as i
 | the container | [justify-content](#justify-content) | spreads the elements along the line |
 | the container | [align-items](#align-items) | lines them up across it |
 | the container | [gap](#gap) | room between them |
+| the container | [reading-flow](#reading-flow), [reading-order](#reading-order) | the order Tab moves through them |
 | the container | [flex-wrap](#flex-wrap), [align-content](#align-content) | more than one line |
 | an element inside | [align-self](#align-self) | lines up that one element |
 | an element inside | [flex-grow](#flex-grow), [flex-shrink](#flex-shrink), [flex-basis](#flex-basis), [flex](#flex) | how much of the room it takes |
@@ -569,3 +570,65 @@ a size needs a unit, unless it's `0`.
 
 These two line elements up **inside a [grid](grid.md)** cell. In a flex container they do nothing: use
 [justify-content](#justify-content), or an [auto margin](spacing.md#centre-and-push-with-auto) for one element.
+
+---
+
+## reading-flow
+
+Chooses the order the **Tab** key moves through a container's elements. Tab normally follows the order your Java added
+them, even when CSS draws them in another order.
+
+```css
+.toolbar {
+    flex-direction: row-reverse;
+    reading-flow: flex-visual;
+}
+```
+
+The buttons are drawn from right to left, and Tab now goes from left to right, the way players read them.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `normal` | the order your Java added them | `reading-flow: normal` |
+| `flex-visual` | in a flex container: line by line, left to right and top to bottom as drawn | `reading-flow: flex-visual` |
+| `flex-flow` | in a flex container: the way [flex-direction](#flex-direction) and [flex-wrap](#flex-wrap) run | `reading-flow: flex-flow` |
+| `grid-rows`, `grid-columns` | in a [grid](grid.md): row by row, or column by column, as drawn | `reading-flow: grid-rows` |
+| `grid-order` | in a grid: by the `order` property | `reading-flow: grid-order` |
+| `source-order` | the order your Java added them, with [reading-order](#reading-order) applied | `reading-flow: source-order` |
+
+**How it combines:** it only changes where Tab goes, never where anything is drawn. A flex value does nothing to a grid,
+and a grid value nothing to a flex container.
+
+**Default:** `normal` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## reading-order
+
+Moves one element earlier or later in its container's [reading-flow](#reading-flow).
+
+```css
+.toolbar {
+    reading-flow: source-order;
+}
+
+.toolbar .search {
+    reading-order: -1;
+}
+```
+
+Tab reaches the search box first, wherever it is in the toolbar.
+
+**Values**
+
+A whole number. Lower numbers come first, and elements with the same number keep the order `reading-flow` gives them.
+
+**How it combines:** it does nothing unless the container's `reading-flow` is something other than `normal`.
+
+**Default:** `0` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
