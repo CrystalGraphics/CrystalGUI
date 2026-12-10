@@ -811,6 +811,30 @@ second a `distance-gradient()` round them:
 }
 ```
 
-At the moment, CrystalGUI doesn't have `repeating-linear-gradient()`, `repeating-radial-gradient()` or
-`repeating-conic-gradient()`. To repeat colours, write them again, or use [pattern()](image-values.md#pattern) with a
-picture.
+---
+
+## Repeating gradients
+
+`repeating-linear-gradient()`, `repeating-radial-gradient()` and `repeating-conic-gradient()` take the same values as
+the gradients above, then draw the stretch from their first colour stop to their last over and over. Two stops at the
+same place make a hard edge, which is how you draw stripes:
+
+```css
+.stripes {
+    background: repeating-linear-gradient(45deg, gold 0%, gold 5%, navy 5%, navy 10%);
+}
+
+.rings {
+    background: repeating-radial-gradient(circle, white 0%, teal 10%, white 20%);
+}
+
+.rays {
+    background: repeating-conic-gradient(orange 0%, black 12.5%);
+}
+```
+
+- **The stops decide the size of one repeat.** In `.stripes`, the stripes repeat every `10%` of the gradient's line.
+  Without a place for the last stop, it's `100%`, so there's nothing left to repeat.
+- **A repeating radial gradient stops repeating at its ending shape,** and its last colour fills the rest. This only
+  shows with a size such as `closest-side`.
+- **Text and pictures' effects don't repeat them** at the moment: there they look like the ordinary gradient.
