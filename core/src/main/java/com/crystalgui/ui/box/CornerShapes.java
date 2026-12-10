@@ -7,6 +7,7 @@ import com.crystalgraphics.api.canvas.CgCanvasLayer;
 import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgraphics.api.paint.effect.CgShadow;
 import com.crystalgraphics.api.vector.CgFillRule;
+import com.crystalgraphics.api.vector.CgStroke;
 import com.crystalgraphics.api.vector.CgVectorPath;
 import com.crystalgui.style.property.visual.border.BorderStyle;
 import com.crystalgui.style.property.visual.border.CornerShape;
@@ -175,6 +176,28 @@ final class CornerShapes {
                 }
             } else {
                 canvas.fill(cast.build(), s.argb());
+            }
+            canvas.restore();
+        }
+    }
+
+    /** {@code box-shadow} along any outline, a spread drawn as a stroke of it. As the other, materials aside. */
+    static void shadows(CgCanvas canvas, float width, float height, CgVectorPath outline,
+                        @Nullable CgShadow[] shadows, boolean inset) {
+        if (shadows == null) return;
+        for (int i = shadows.length - 1; i >= 0; i--) {
+            CgShadow s = shadows[i];
+            float reach = Math.abs(s.dx()) + Math.abs(s.dy()) + Math.abs(s.spread()) + s.blur() * 2f + 1f;
+            CgVectorPath around = CgVectorPath.builder().addRect(-reach, -reach, width + 2f * reach, height + 2f * reach)
+                    .add(outline).fillRule(CgFillRule.EVEN_ODD).build();
+            canvas.save();
+            canvas.clip(inset ? outline : around);
+            try (CgCanvasLayer layer = canvas.layer(-reach, -reach, width + 2f * reach, height + 2f * reach)) {
+                if (s.blur() > 0f) layer.filter(CgFilter.blur(s.blur() / 2f));
+                canvas.save().translate(s.dx(), s.dy());
+                canvas.fill(inset ? around : outline, s.argb());
+                if (s.spread() > 0f) canvas.stroke(outline, CgStroke.of(2f * s.spread()), s.argb());
+                canvas.restore();
             }
             canvas.restore();
         }

@@ -40,6 +40,8 @@ import com.crystalgui.style.property.general.strings.StringValue;
 import com.crystalgui.style.property.visual.BackgroundRepeat;
 import com.crystalgui.style.property.visual.BoxOrigin;
 import com.crystalgui.style.property.visual.ClipPath;
+import com.crystalgui.style.property.visual.BorderShape;
+import com.crystalgui.style.property.visual.BorderShapeProperty;
 import com.crystalgui.style.property.visual.ClipPathProperty;
 import com.crystalgui.style.property.visual.DrawableAlign;
 import com.crystalgui.core.cursor.Cursor;
@@ -745,6 +747,8 @@ public class StylePropertyRegistry {
                     .setWriter(MaskComposite::css);
     /** What of a box and its subtree is drawn: {@code none} or {@code inset(...)}. @see ClipPath */
     public static final StyleProperty<ClipPath> CLIP_PATH = create(new ClipPathProperty("clip-path"));
+    /** An outline in place of the rectangle. @see BorderShape */
+    public static final StyleProperty<BorderShape> BORDER_SHAPE = create(new BorderShapeProperty("border-shape"));
     // Geometry longhands for the `mask` layer, exactly mirroring the `overlay-*` trio above (same
     // types, same defaults, same CgUiImagePainter.fit path). Defaults reproduce the previous
     // behaviour — the mask stretched to the full border box — so this changes nothing until a

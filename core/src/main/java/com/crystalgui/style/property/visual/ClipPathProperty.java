@@ -17,7 +17,7 @@ public final class ClipPathProperty extends StyleProperty<ClipPath> {
         setInterpolator(ClipPathProperty::interpolate);
     }
 
-    private static ClipPath interpolate(ClipPath from, ClipPath to, float t) {
+    static ClipPath interpolate(ClipPath from, ClipPath to, float t) {
         if (from.isNone() || to.isNone()) return t < 0.5f ? from : to;
         if (from.polygon() != null || to.polygon() != null) {
             ClipPath.Polygon p = from.polygon(), q = to.polygon();
