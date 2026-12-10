@@ -410,8 +410,9 @@ public final class CssSyntax {
                 Declaration declaration = tokens.type() == CssToken.IDENT ? declaration(start) : null;
                 if (declaration != null) out.add(declaration);
                 else if (skipDeclaration(nested != null && !parents.isEmpty() && depth <= MAX_NESTING
-                        && source.charAt(item) != '@')) {
-                    nest(item, parents, nested, scope, depth);
+                        && (source.charAt(item) != '@' || source.regionMatches(true, item, "@media", 0, 6)))) {
+                    if (source.charAt(item) == '@') nestMedia(item, parents, nested, scope, depth);
+                    else nest(item, parents, nested, scope, depth);
                 }
             }
             if (tokens.type() == CssToken.SEMICOLON) tokens.next();
@@ -514,6 +515,26 @@ public final class CssSyntax {
         if (tokens.type() == CssToken.RIGHT_BRACE) tokens.next();
         into.add(new Rule(0, selectors, declarations, from, bodyStart, bodyEnd, end, null, scope, layer, media));
         into.addAll(inner);
+    }
+
+    /**
+     * {@code @media} inside a style rule: its declarations are the rule's own, under the condition, and the rules
+     * nested in it are written out against the rule's selectors as any are.
+     */
+    private void nestMedia(int from, List<Selector> parents, List<Rule> into, @Nullable Scope scope, int depth) {
+        String outer = media;
+        String written = source.substring(from + "@media".length(), tokens.start()).trim();
+        media = outer == null ? written : outer + "\n" + written;
+        int bodyStart = tokens.end();
+        tokens.next();
+        List<Rule> inner = new ArrayList<>();
+        List<Declaration> declarations = block(bodyStart, parents, inner, scope, depth + 1);
+        int bodyEnd = tokens.start();
+        int end = tokens.end();
+        if (tokens.type() == CssToken.RIGHT_BRACE) tokens.next();
+        into.add(new Rule(0, parents, declarations, from, bodyStart, bodyEnd, end, null, scope, layer, media));
+        into.addAll(inner);
+        media = outer;
     }
 
     /** What {@code from..to} says, split at its commas. */
