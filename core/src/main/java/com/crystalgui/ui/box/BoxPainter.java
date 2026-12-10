@@ -391,6 +391,7 @@ public final class BoxPainter {
         layMask(box, style, written);
         // Copied: what the box holds is laid through the same scratch
         System.arraycopy(laid, 0, maskTile, 0, 4);
+        System.arraycopy(step, 0, maskStep, 0, 2);
         BackgroundRepeat repeat = style.get(StylePropertyRegistry.MASK_REPEAT);
         // Tiled only where one copy leaves part of the area bare and repeat fills it
         maskTiled = repeat.across() && (laid[0] > maskArea[0] || laid[0] + laid[2] < maskArea[0] + maskArea[2])
@@ -480,7 +481,7 @@ public final class BoxPainter {
             return;
         }
         tiles(ctx, layer, WHITE, maskRendering(style), style.get(StylePropertyRegistry.MASK_REPEAT),
-                maskTile[0], maskTile[1], maskTile[2], maskTile[3], x, y, w, h);
+                maskStep, maskTile[0], maskTile[1], maskTile[2], maskTile[3], x, y, w, h);
     }
 
     /** A mask is smooth unless its element asks for hard pixels: {@code auto} here is a browser's, at any size. */
@@ -1244,6 +1245,35 @@ public final class BoxPainter {
         if (size == DrawableFit.NONE && !images.sizesItself(layer)) size = DrawableFit.FILL;
         images.fit(layer, originBox[0], originBox[1], originBox[2], originBox[3], size,
                 painted.get(StylePropertyRegistry.BACKGROUND_POSITION), laid);
+        fitTiles(painted.get(StylePropertyRegistry.BACKGROUND_REPEAT), laid, step, originBox);
+    }
+
+    /** How far each tile laid last is from the next, across and down: its size, unless {@code space} puts air between. */
+    private final float[] step = new float[2];
+
+    /**
+     * {@code round} and {@code space}, over the area {@code origin} a tile is placed in: resizes or moves the first
+     * tile in {@code tile}, and sets {@code step} to what the next is from it.
+     */
+    static void fitTiles(BackgroundRepeat repeat, float[] tile, float[] step, float[] origin) {
+        for (int axis = 0; axis < 2; axis++) {
+            float size = tile[axis + 2], room = origin[axis + 2];
+            step[axis] = size;
+            if (!(size > 0f) || !(room > 0f)) continue;
+            if (repeat == BackgroundRepeat.ROUND) {
+                tile[axis + 2] = step[axis] = room / Math.max(1, Math.round(room / size));
+                tile[axis] = origin[axis];
+            } else if (repeat == BackgroundRepeat.SPACE) {
+                int fit = (int) (room / size);
+                // Fewer than two have no gap to share: one stays where its position put it, and is not repeated
+                if (fit < 2) {
+                    step[axis] = Float.MAX_VALUE;
+                } else {
+                    tile[axis] = origin[axis];
+                    step[axis] = size + (room - fit * size) / (fit - 1);
+                }
+            }
+        }
     }
 
     /** A background that is tiled, placed or clipped: the colour, each image's tiles inside the clip, then the border. */
@@ -1291,12 +1321,12 @@ public final class BoxPainter {
             layBackground(box, painted, layer);
             PaintBlend blend = blends.at(i);
             if (blend == PaintBlend.NORMAL) {
-                tiles(ctx, layer, tint, rendering, repeat, laid[0], laid[1], laid[2], laid[3], x, y, w, h);
+                tiles(ctx, layer, tint, rendering, repeat, step, laid[0], laid[1], laid[2], laid[3], x, y, w, h);
                 continue;
             }
             try (CgCanvasLayer over = ctx.canvas().layer(x, y, w, h)
                     .blend(blend == PaintBlend.PLUS_LIGHTER ? CgBlendMode.PLUS : blend.mode())) {
-                tiles(ctx, layer, tint, rendering, repeat, laid[0], laid[1], laid[2], laid[3], x, y, w, h);
+                tiles(ctx, layer, tint, rendering, repeat, step, laid[0], laid[1], laid[2], laid[3], x, y, w, h);
             }
         }
     }
@@ -1306,20 +1336,21 @@ public final class BoxPainter {
 
     /** {@code image} at {@code tx, ty, tw, th}, and again across {@code x, y, w, h} the ways {@code repeat} says. */
     private void tiles(CgUiPaintContext ctx, CgUiImage image, int tint, ImageRendering rendering, BackgroundRepeat repeat,
-                       float tx, float ty, float tw, float th, float x, float y, float w, float h) {
+                       float[] apart, float tx, float ty, float tw, float th, float x, float y, float w, float h) {
         if (!(tw > 0f) || !(th > 0f)) return;
         float left = tx, top = ty, right = tx + tw, bottom = ty + th;
-        if (repeat.across()) {
-            left = tx - (float) Math.ceil((tx - x) / tw) * tw;
+        float across = apart[0] > 0f ? apart[0] : tw, down = apart[1] > 0f ? apart[1] : th;
+        if (repeat.across() && across != Float.MAX_VALUE) {
+            left = tx - (float) Math.ceil((tx - x) / across) * across;
             right = x + w;
         }
-        if (repeat.down()) {
-            top = ty - (float) Math.ceil((ty - y) / th) * th;
+        if (repeat.down() && down != Float.MAX_VALUE) {
+            top = ty - (float) Math.ceil((ty - y) / down) * down;
             bottom = y + h;
         }
         int drawn = 0;
-        for (float at = top; at < bottom && drawn < MOST_TILES; at += th) {
-            for (float along = left; along < right && drawn < MOST_TILES; along += tw, drawn++) {
+        for (float at = top; at < bottom && drawn < MOST_TILES; at += down) {
+            for (float along = left; along < right && drawn < MOST_TILES; along += across, drawn++) {
                 images.image(ctx, image, along, at, tw, th).color(tint).rendering(rendering).draw();
             }
         }
@@ -1449,6 +1480,7 @@ public final class BoxPainter {
         images.fit(source, originBox[0] - offsetX, originBox[1] - offsetY,
                 Math.max(0f, originBox[2] + 2f * offsetX), Math.max(0f, originBox[3] + 2f * offsetY),
                 size, style.get(StylePropertyRegistry.MASK_POSITION), laid);
+        fitTiles(style.get(StylePropertyRegistry.MASK_REPEAT), laid, step, originBox);
         // What the mask can reveal: the border box, grown or shrunk by mask-offset
         maskArea[0] = -offsetX;
         maskArea[1] = -offsetY;
@@ -1457,7 +1489,7 @@ public final class BoxPainter {
     }
 
     /** The mask's one tile, and the area it repeats over, from the last {@link #layMask}. */
-    private final float[] maskTile = new float[4], maskArea = new float[4];
+    private final float[] maskTile = new float[4], maskArea = new float[4], maskStep = new float[2];
     private boolean maskTiled;
 
     // ── Overlay and outline ──────────────────────────────────────────────────

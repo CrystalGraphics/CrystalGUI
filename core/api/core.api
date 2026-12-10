@@ -11613,8 +11613,11 @@ com/crystalgui/style/property/visual/BackgroundRepeat
   field public,static,final REPEAT Lcom/crystalgui/style/property/visual/BackgroundRepeat;
   field public,static,final REPEAT_X Lcom/crystalgui/style/property/visual/BackgroundRepeat;
   field public,static,final REPEAT_Y Lcom/crystalgui/style/property/visual/BackgroundRepeat;
+  field public,static,final ROUND Lcom/crystalgui/style/property/visual/BackgroundRepeat;
+  field public,static,final SPACE Lcom/crystalgui/style/property/visual/BackgroundRepeat;
   method public across ()Z
   method public down ()Z
+  method public,static oneWord (Ljava/lang/String;)Ljava/lang/String;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/BackgroundRepeat;
   method public,static values ()[Lcom/crystalgui/style/property/visual/BackgroundRepeat;
 com/crystalgui/style/property/visual/BackgroundShorthand

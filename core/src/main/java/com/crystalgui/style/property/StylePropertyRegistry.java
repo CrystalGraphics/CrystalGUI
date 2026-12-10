@@ -192,7 +192,8 @@ public class StylePropertyRegistry {
                     .setWriter(DrawableAlign::write);
     /** CSS {@code background-repeat}, initially {@code repeat}. One value, for every layer. */
     public static final StyleProperty<BackgroundRepeat> BACKGROUND_REPEAT =
-            create("background-repeat", BackgroundRepeat.class, BackgroundRepeat.REPEAT);
+            create("background-repeat", BackgroundRepeat.class, BackgroundRepeat.REPEAT)
+                    .parsing(parser -> raw -> parser.parse(BackgroundRepeat.oneWord(raw)));
     /** CSS {@code background-origin}: the area a background is sized and placed in, initially inside the border. */
     public static final StyleProperty<BoxOrigin> BACKGROUND_ORIGIN =
             create("background-origin", BoxOrigin.class, BoxOrigin.PADDING_BOX);
@@ -753,7 +754,8 @@ public class StylePropertyRegistry {
                     .setWriter(DrawableAlign::write);
     /** CSS {@code mask-repeat}, initially {@code repeat}. */
     public static final StyleProperty<BackgroundRepeat> MASK_REPEAT =
-            create("mask-repeat", BackgroundRepeat.class, BackgroundRepeat.REPEAT);
+            create("mask-repeat", BackgroundRepeat.class, BackgroundRepeat.REPEAT)
+                    .parsing(parser -> raw -> parser.parse(BackgroundRepeat.oneWord(raw)));
     // Grows (or, when negative, shrinks) the resolved mask box on all four sides — same shape and
     // LengthPercent model as `outline-offset`. Unlike the enum longhands above this IS transitionable,
     // since a length interpolates: animating it opens/closes the reveal region smoothly.
