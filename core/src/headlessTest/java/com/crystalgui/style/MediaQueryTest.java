@@ -82,4 +82,21 @@ public class MediaQueryTest {
         document.update(600f, 400f);
         assertEquals(30f, card.box().width(), 0.5f);
     }
+
+    /** {@code @media} written inside a rule: its declarations are the rule's, and its nested rules are under it too. */
+    @Test
+    public void mediaInsideARule() {
+        UIDocument document = new UIDocument();
+        document.styles().addStylesheet(StyleSheet.parse(".c { align-self: flex-start; width: 10px; height: 4px;"
+                + " @media (max-width: 300px) { width: 20px; &.tall { height: 8px; } } margin-left: 3px; }"));
+        UIElement card = new UIElement().addClass("c").addClass("tall");
+        document.append(card);
+        document.update(600f, 400f);
+        assertEquals(10f, card.box().width(), 0.5f);
+        assertEquals(4f, card.box().height(), 0.5f);
+        assertEquals(3f, card.box().x(), 0.5f);
+        document.update(200f, 400f);
+        assertEquals(20f, card.box().width(), 0.5f);
+        assertEquals(8f, card.box().height(), 0.5f);
+    }
 }
