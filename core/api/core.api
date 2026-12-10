@@ -10354,6 +10354,7 @@ com/crystalgui/style/HighlightStyle
   extends java/lang/Object
   field public,static,final ALLOWED Ljava/util/Set;
   field public,static,final EMPTY Lcom/crystalgui/style/HighlightStyle;
+  field public,static,final GENERATED Ljava/util/Set;
   field public,static,final NOT_YET_PAINTABLE Ljava/util/Set;
   method public backgroundColor ()I
   method public bandPadLeft (F)F
@@ -10540,6 +10541,7 @@ com/crystalgui/style/PseudoClasses
   field public,static,final FOCUS Lcom/crystalgui/style/PseudoClasses;
   field public,static,final FOCUS_VISIBLE Lcom/crystalgui/style/PseudoClasses;
   field public,static,final FOCUS_WITHIN Lcom/crystalgui/style/PseudoClasses;
+  field public,static,final HAS_SLOTTED Lcom/crystalgui/style/PseudoClasses;
   field public,static,final HOVER Lcom/crystalgui/style/PseudoClasses;
   field public,static,final INDETERMINATE Lcom/crystalgui/style/PseudoClasses;
   field public,static,final INVALID Lcom/crystalgui/style/PseudoClasses;
@@ -10576,6 +10578,7 @@ com/crystalgui/style/StyleEngine
   method public childrenMoved (Lcom/crystalgui/style/invalidation/SiblingGroup;II)V
   method public computedChanged (Lcom/crystalgui/style/Styleable;)V
   method public containersResized ()Z
+  method public counts ()Z
   method public deviceScale ()F
   method public getSheets ()Ljava/util/List;
   method public getSheets (Lcom/crystalgui/style/StyleScope;)Ljava/util/List;
@@ -10617,6 +10620,7 @@ com/crystalgui/style/StyleEngine
   method public sheetsRevision ()I
   method public siblingsReached (Lcom/crystalgui/style/invalidation/SiblingGroup;ILcom/crystalgui/style/invalidation/InvalidationReach;)V
   method public takeComputedDropped ()Ljava/util/Set;
+  method public takeRestyled ()Z
   method public viewport (FF)V
   method public,static declarationIndexOf (J)I
   method public,static reloadStylesheets ()I
@@ -10694,6 +10698,7 @@ com/crystalgui/style/Styleable
   implements com/crystalgui/style/StyleScope
   method public animationEvent (Ljava/lang/String;Lcom/crystalgui/style/animation/AnimationPhase;)V
   method public attributeText (Ljava/lang/String;)Ljava/lang/String;
+  method public backdropOf ()Lcom/crystalgui/style/Styleable;
   method public checksInput ()Z
   method public containerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
   method public contentSize ()[F
@@ -10704,6 +10709,7 @@ com/crystalgui/style/Styleable
   method public generatedContentChanged ()V
   method public generatedFor ()Lcom/crystalgui/style/Styleable;
   method public generatedName ()Ljava/lang/String;
+  method public hasSlotted ()Z
   method public inheritsFrom ()Lcom/crystalgui/style/Styleable;
   method public isIndeterminate ()Z
   method public isModal ()Z
@@ -11154,6 +11160,9 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final CONTAINER_NAME Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CONTAINER_TYPE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CONTENT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final COUNTER_INCREMENT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final COUNTER_RESET Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final COUNTER_SET Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CURSOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CURSOR_IMAGE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CYCLE_PERIOD Lcom/crystalgui/style/property/StyleProperty;
@@ -11221,6 +11230,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final PAINT_ORDER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final PICTURE_SHADOW Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final POINTER_EVENTS Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final QUOTES Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final RESIZE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ROTATE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SATIN Lcom/crystalgui/style/property/StyleProperty;
@@ -12935,6 +12945,47 @@ com/crystalgui/style/property/visual/stacking/ZIndexProperty
   access public,final
   extends com/crystalgui/style/property/StyleProperty
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/text/CounterChanges
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/text/CounterChanges;
+  method public <init> (Ljava/util/List;)V
+  method public changes ()Ljava/util/List;
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;I)Lcom/crystalgui/style/property/visual/text/CounterChanges;
+com/crystalgui/style/property/visual/text/CounterChanges$Change
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;I)V
+  method public name ()Ljava/lang/String;
+  method public value ()I
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/property/visual/text/CounterChanges$Value
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  method public <init> (Ljava/lang/String;I)V
+com/crystalgui/style/property/visual/text/CounterStyle
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final CIRCLE Lcom/crystalgui/style/property/visual/text/CounterStyle;
+  field public,static,final DECIMAL Lcom/crystalgui/style/property/visual/text/CounterStyle;
+  field public,static,final DECIMAL_LEADING_ZERO Lcom/crystalgui/style/property/visual/text/CounterStyle;
+  field public,static,final DISC Lcom/crystalgui/style/property/visual/text/CounterStyle;
+  field public,static,final LOWER_ALPHA Lcom/crystalgui/style/property/visual/text/CounterStyle;
+  field public,static,final LOWER_GREEK Lcom/crystalgui/style/property/visual/text/CounterStyle;
+  field public,static,final LOWER_ROMAN Lcom/crystalgui/style/property/visual/text/CounterStyle;
+  field public,static,final SQUARE Lcom/crystalgui/style/property/visual/text/CounterStyle;
+  field public,static,final UPPER_ALPHA Lcom/crystalgui/style/property/visual/text/CounterStyle;
+  field public,static,final UPPER_ROMAN Lcom/crystalgui/style/property/visual/text/CounterStyle;
+  method public css ()Ljava/lang/String;
+  method public format (I)Ljava/lang/String;
+  method public,static of (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/CounterStyle;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/CounterStyle;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/text/CounterStyle;
 com/crystalgui/style/property/visual/text/DecorationLengthValue
   access public,final
   extends com/crystalgui/style/property/StyleValue
@@ -13011,18 +13062,43 @@ com/crystalgui/style/property/visual/text/GeneratedContent
   field public,static,final BEFORE Ljava/lang/String;
   field public,static,final NONE Lcom/crystalgui/style/property/visual/text/GeneratedContent;
   method public <init> (Ljava/util/List;)V
+  method public counts ()Z
+  method public picture ()Ljava/lang/String;
   method public pieces ()Ljava/util/List;
   method public readsAttributes ()Z
   method public text (Ljava/util/function/Function;)Ljava/lang/String;
+  method public text (Ljava/util/function/Function;Lcom/crystalgui/style/property/visual/text/GeneratedContent$Counting;)Ljava/lang/String;
   method public toString ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/GeneratedContent;
+com/crystalgui/style/property/visual/text/GeneratedContent$Counting
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract closeQuote (Z)Ljava/lang/String;
+  method public,abstract counter (Ljava/lang/String;)[I
+  method public,abstract openQuote (Z)Ljava/lang/String;
+com/crystalgui/style/property/visual/text/GeneratedContent$Kind
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ATTR Lcom/crystalgui/style/property/visual/text/GeneratedContent$Kind;
+  field public,static,final CLOSE_QUOTE Lcom/crystalgui/style/property/visual/text/GeneratedContent$Kind;
+  field public,static,final COUNTER Lcom/crystalgui/style/property/visual/text/GeneratedContent$Kind;
+  field public,static,final COUNTERS Lcom/crystalgui/style/property/visual/text/GeneratedContent$Kind;
+  field public,static,final NO_CLOSE_QUOTE Lcom/crystalgui/style/property/visual/text/GeneratedContent$Kind;
+  field public,static,final NO_OPEN_QUOTE Lcom/crystalgui/style/property/visual/text/GeneratedContent$Kind;
+  field public,static,final OPEN_QUOTE Lcom/crystalgui/style/property/visual/text/GeneratedContent$Kind;
+  field public,static,final STRING Lcom/crystalgui/style/property/visual/text/GeneratedContent$Kind;
+  field public,static,final URL Lcom/crystalgui/style/property/visual/text/GeneratedContent$Kind;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/GeneratedContent$Kind;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/text/GeneratedContent$Kind;
 com/crystalgui/style/property/visual/text/GeneratedContent$Piece
   access public,final,record
   extends java/lang/Record
-  method public <init> (Ljava/lang/String;Z)V
-  method public attribute ()Z
+  method public <init> (Lcom/crystalgui/style/property/visual/text/GeneratedContent$Kind;Ljava/lang/String;Ljava/lang/String;Lcom/crystalgui/style/property/visual/text/CounterStyle;)V
+  method public extra ()Ljava/lang/String;
+  method public kind ()Lcom/crystalgui/style/property/visual/text/GeneratedContent$Kind;
+  method public style ()Lcom/crystalgui/style/property/visual/text/CounterStyle;
   method public value ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
@@ -13096,6 +13172,23 @@ com/crystalgui/style/property/visual/text/PaintOrder$Step
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/PaintOrder$Step;
   method public,static values ()[Lcom/crystalgui/style/property/visual/text/PaintOrder$Step;
 com/crystalgui/style/property/visual/text/PaintOrder$Value
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/text/Quotes
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/text/Quotes;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/text/Quotes;
+  method public <init> (Ljava/util/List;)V
+  method public close (I)Ljava/lang/String;
+  method public marks ()Ljava/util/List;
+  method public open (I)Ljava/lang/String;
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/Quotes;
+com/crystalgui/style/property/visual/text/Quotes$Value
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
@@ -16267,8 +16360,8 @@ com/crystalgui/ui/dom/GeneratedBox
   access public,abstract,interface
   extends java/lang/Object
   method public,abstract generate (Ljava/lang/String;)V
-  method public,static create ()Lcom/crystalgui/ui/dom/UIElement;
-  method public,static register (Ljava/util/function/Supplier;)V
+  method public,static create (Z)Lcom/crystalgui/ui/dom/UIElement;
+  method public,static register (Ljava/util/function/Supplier;Ljava/util/function/Supplier;)V
 com/crystalgui/ui/dom/GeneratedBox$Factory
   access public,final
   extends java/lang/Object
@@ -16578,7 +16671,9 @@ com/crystalgui/ui/dom/UIElement
   implements com/crystalgui/style/Styleable
   implements com/crystalgui/ui/event/EventTarget
   method protected attributeSet (Lcom/crystalgui/ui/dom/Attribute;)V
+  method protected generatedString (Ljava/lang/String;Lcom/crystalgui/style/property/visual/text/GeneratedContent;)Ljava/lang/String;
   method protected generatesBoxes ()Z
+  method protected setBackdrop (Lcom/crystalgui/ui/dom/UIElement;)V
   method protected,final attachDefaultListener (Lcom/crystalgui/ui/event/EventListenerGroup;Lcom/crystalgui/ui/event/UIEvent$Listener;)V
   method protected,final invalidateStateMatch (Lcom/crystalgui/style/PseudoClasses;)V
   method protected,final notifyStateChanged ()V
@@ -16594,6 +16689,7 @@ com/crystalgui/ui/dom/UIElement
   method public attachShadow ()Lcom/crystalgui/ui/dom/ShadowRoot;
   method public attachShadow (Z)Lcom/crystalgui/ui/dom/ShadowRoot;
   method public attributeText (Ljava/lang/String;)Ljava/lang/String;
+  method public backdropOf ()Lcom/crystalgui/style/Styleable;
   method public backgroundFrom ()Lcom/crystalgui/ui/dom/UIElement;
   method public canMoveResizeOrigin ()Z
   method public claimKeys (Lcom/crystalgui/ui/input/KeyClaim;)Lcom/crystalgui/ui/dom/UIElement;
@@ -16845,6 +16941,7 @@ com/crystalgui/ui/dom/UISlot
   method public <init> ()V
   method public <init> (Ljava/lang/String;)V
   method public composedChildren ()Ljava/util/List;
+  method public hasSlotted ()Z
   method public set (Lcom/crystalgui/ui/dom/Attribute;Ljava/lang/Object;)Lcom/crystalgui/ui/dom/UIElement;
   method public setSlotName (Ljava/lang/String;)Lcom/crystalgui/ui/dom/UISlot;
   method public toString ()Ljava/lang/String;
@@ -19609,9 +19706,11 @@ com/crystalgui/widget/display/UIImage
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final SRC Lcom/crystalgui/ui/contract/State;
   implements com/crystalgui/ui/box/Measurable
+  implements com/crystalgui/ui/dom/GeneratedBox
   method public <init> ()V
   method public <init> (Lcom/crystalgui/render/image/CgUiImage;)V
   method public <init> (Ljava/lang/String;)V
+  method public generate (Ljava/lang/String;)V
   method public inkOverflow ()Lcom/crystalgui/render/InkOverflow;
   method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
