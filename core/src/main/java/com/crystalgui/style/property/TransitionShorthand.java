@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.sheet.StyleRule;
 import com.crystalgui.style.transition.TransitionSpec;
 
@@ -25,6 +26,7 @@ final class TransitionShorthand implements Shorthand {
         try {
             TransitionSpec.parse(value);
         } catch (IllegalArgumentException e) {
+            CrystalGuiCore.LOGGER.warn(e.getMessage());     // which part, before the caller's "not taken"
             return false;
         }
         out.add(Shorthand.declaration(TRANSITION, value, important));
