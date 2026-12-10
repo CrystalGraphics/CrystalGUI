@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.general.floats.TimeValue;
 import com.crystalgui.style.property.visual.table.TableSizing;
 import com.crystalgui.style.property.visual.table.EmptyCells;
 import com.crystalgui.style.property.visual.table.CaptionSide;
@@ -763,6 +764,21 @@ public class StylePropertyRegistry {
      */
     public static final StyleProperty<Float> TOOLTIP_DELAY =
             create(FloatProperty.time("tooltip-delay", 0f).setRange(0f, Float.MAX_VALUE)).setAllowTransition(false);
+    /**
+     * CSS {@code interest-delay-start} and {@code -end}, in seconds, on the element a tooltip is attached to: how long
+     * the pointer rests on it before the tip shows, and how long the tip stays once the pointer leaves. NaN is
+     * {@code normal}: the tooltip's own {@link #TOOLTIP_DELAY}, and gone at once.
+     */
+    public static final StyleProperty<Float> INTEREST_DELAY_START = create(interestDelay("interest-delay-start"));
+    public static final StyleProperty<Float> INTEREST_DELAY_END = create(interestDelay("interest-delay-end"));
+
+    private static StyleProperty<Float> interestDelay(String name) {
+        return new StyleProperty<>(name, Float.class, Float.NaN, raw -> {
+            if (raw.trim().equalsIgnoreCase("normal")) return StyleValue.of(raw, Float.NaN);
+            Float seconds = new TimeValue(raw).compute();
+            return StyleValue.of(raw, seconds == null || seconds < 0f ? null : seconds);
+        }).setWriter(seconds -> Float.isNaN(seconds) ? "normal" : plainNumber(seconds) + "s");
+    }
     /**
      * Seconds an item view shows each alternative of what it holds (a tag, a recipe's choices) before the next, every
      * view in step, as JEI's slots cycle. A property, as {@link #TOOLTIP_DELAY} is: a timing value the sheet owns.

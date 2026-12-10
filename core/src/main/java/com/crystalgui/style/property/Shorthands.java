@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.anchor.InterestDelayShorthand;
 import com.crystalgui.style.property.visual.table.DisplayShorthand;
 import com.crystalgui.style.property.visual.column.ColumnShorthands;
 import com.crystalgui.style.property.visual.anchor.PositionTryShorthand;
@@ -56,6 +57,7 @@ public final class Shorthands {
             ColumnShorthands.COLUMNS,
             ColumnShorthands.RULE,
             new DisplayShorthand(),
+            new InterestDelayShorthand(),
             // The spelling sheets copied from the web use
             new AliasShorthand("-webkit-line-clamp", LINE_CLAMP),
             // Grid's old names for the gaps

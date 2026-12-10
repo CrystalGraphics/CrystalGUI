@@ -1,5 +1,6 @@
 package com.crystalgui.widget.overlay;
 
+import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
@@ -685,6 +686,26 @@ public class TooltipTest extends UiDocumentTestBase {
         movePointerTo(centrePoint(onlyAnchor()));
         frame();
         assertTrue("a zero delay made the tooltip wait anyway", tip.isShown());
+    }
+
+    /** CSS {@code interest-delay}, on the anchor: it overrides the tip's own wait, and holds the tip after a leave. */
+    @Test
+    public void theAnchorsInterestDelayTimesBothEnds() {
+        Tooltip tip = hoverTooltipWaiting(5f);
+        document.styles().addStylesheet(StyleSheet.parse("* { interest-delay: 100ms 1s; }"));
+        frame();
+
+        movePointerTo(centrePoint(onlyAnchor()));
+        frame();
+        frame(0.2f);
+        assertTrue("the anchor's start delay did not replace the tip's", tip.isShown());
+
+        movePointerTo(awayFromEverything());
+        frame();
+        frame(0.5f);
+        assertTrue("the tip went before its end delay", tip.isShown());
+        frame(0.6f);
+        assertFalse("the tip outlived its end delay", tip.isShown());
     }
 
     /**
