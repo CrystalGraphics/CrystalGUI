@@ -1,5 +1,6 @@
 package com.crystalgui.style.animation;
 
+import java.util.function.Predicate;
 import com.crystalgui.style.property.StyleValue;
 
 import java.util.ArrayList;
@@ -8,14 +9,18 @@ import java.util.List;
 /** The comma list every {@code animation-*} longhand holds, each item as written. */
 public final class AnimationList extends StyleValue<List<String>> {
 
-    public AnimationList(String raw) {
+    private final Predicate<String> item;
+
+    public AnimationList(String raw, Predicate<String> item) {
         super(raw);
+        this.item = item;
     }
 
     @Override
     protected List<String> doCompute(String raw) {
         List<String> out = split(raw, ',');
-        return out.isEmpty() || out.stream().anyMatch(String::isEmpty) ? null : List.copyOf(out);
+        for (String one : out) if (one.isEmpty() || !item.test(one)) return null;
+        return out.isEmpty() ? null : List.copyOf(out);
     }
 
     /** {@code text} split at {@code at} outside brackets, each part trimmed; whitespace runs for {@code ' '}. */

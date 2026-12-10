@@ -12,7 +12,8 @@ import java.util.Locale;
 
 /** One of an element's animations, read from the {@code animation-*} longhands. */
 record AnimationSpec(String name, long duration, CgEasing easing, long delay, double iterations, boolean reverse,
-                     boolean alternate, boolean forwards, boolean backwards, boolean paused) {
+                     boolean alternate, boolean forwards, boolean backwards, boolean paused,
+                     AnimationTimeline timeline, AnimationRange range, boolean adds) {
 
 
     /** The animations {@code style} asks for, {@code none}s left out. */
@@ -41,9 +42,25 @@ record AnimationSpec(String name, long duration, CgEasing easing, long delay, do
                     direction.endsWith("reverse"), direction.startsWith("alternate"),
                     fill.equals("forwards") || fill.equals("both"), fill.equals("backwards") || fill.equals("both"),
                     at(style.getComputed(StylePropertyRegistry.ANIMATION_PLAY_STATE), i, "running")
-                            .equalsIgnoreCase("paused")));
+                            .equalsIgnoreCase("paused"),
+                    timeline(at(style.getComputed(StylePropertyRegistry.ANIMATION_TIMELINE), i, "auto")),
+                    range(at(style.getComputed(StylePropertyRegistry.ANIMATION_RANGE_START), i, "normal"),
+                            at(style.getComputed(StylePropertyRegistry.ANIMATION_RANGE_END), i, "normal")),
+                    !at(style.getComputed(StylePropertyRegistry.ANIMATION_COMPOSITION), i, "replace")
+                            .equalsIgnoreCase("replace")));
         }
         return out;
+    }
+
+    private static AnimationTimeline timeline(String item) {
+        AnimationTimeline timeline = AnimationTimeline.parse(item);
+        return timeline == null ? AnimationTimeline.AUTO : timeline;
+    }
+
+    private static AnimationRange range(String start, String end) {
+        AnimationRange.Edge from = AnimationRange.Edge.parse(start), to = AnimationRange.Edge.parse(end);
+        if (from == null || to == null) return AnimationRange.NORMAL;
+        return new AnimationRange(from, to);
     }
 
     /** A shorter list repeats, as CSS has it. */

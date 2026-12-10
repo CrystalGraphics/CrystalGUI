@@ -28,7 +28,9 @@ import java.util.function.Function;
  * <ul>
  *   <li>A frame that leaves a property out takes it from the cascade at 0% and 100%.</li>
  *   <li>The timing function eases each interval between two frames, as CSS does, not the whole iteration.</li>
- *   <li>{@code animation-composition} is not read: an animation replaces what is under it.</li>
+ *   <li>{@code animation-composition: add} and {@code accumulate} put an animation's value on top of what is under it,
+ *       for numbers, lengths, colours and transforms; anything else replaces.</li>
+ *   <li>With an {@link AnimationTimeline} the progress is the timeline's, and duration and delay are not read.</li>
  * </ul>
  */
 public final class AnimationEngine {
@@ -68,12 +70,12 @@ public final class AnimationEngine {
         changed.add(element);
     }
 
-    /** Whether any animation is running, or waiting out its delay: not one paused or finished. */
+    /** Whether any animation is running on the clock, or waiting out its delay: not paused, finished or scroll-driven. */
     public boolean isAnimating() {
         if (!changed.isEmpty()) return true;
         for (Animated each : active.values()) {
             for (Running one : each.running) {
-                if (!one.ended && one.pausedAt < 0) return true;
+                if (!one.ended && one.pausedAt < 0 && one.spec.timeline().kind() == AnimationTimeline.Kind.AUTO) return true;
             }
         }
         return false;
@@ -188,6 +190,10 @@ public final class AnimationEngine {
     /** {@code one} at {@code now}, into {@link #sampled}, and the events it reached since the last. */
     private void sample(Styleable element, Running one, long now) {
         AnimationSpec spec = one.spec;
+        if (spec.timeline().kind() != AnimationTimeline.Kind.AUTO) {
+            scrolled(element, one);
+            return;
+        }
         long elapsed = now - one.start - spec.delay();
         double iterations = spec.iterations();
         if (elapsed < 0) {
@@ -220,6 +226,36 @@ public final class AnimationEngine {
         values(element, one, directed(spec, iteration, position - iteration));
     }
 
+    /** {@code one} where its timeline is, its iterations spread over the range. */
+    private void scrolled(Styleable element, Running one) {
+        AnimationSpec spec = one.spec;
+        if (spec.timeline().kind() == AnimationTimeline.Kind.NONE) return;
+        double progress = element.timelineProgress(spec.timeline(), spec.range());
+        if (Double.isNaN(progress)) return;
+        double iterations = Double.isInfinite(spec.iterations()) ? 1 : spec.iterations();
+        if (progress < 0) {
+            if (spec.backwards()) values(element, one, directed(spec, 0, 0));
+            return;
+        }
+        if (one.iteration < 0) {
+            one.iteration = 0;
+            element.animationEvent(spec.name(), AnimationPhase.START);
+        }
+        if (progress > 1) {
+            if (!one.ended) {
+                one.ended = true;
+                element.animationEvent(spec.name(), AnimationPhase.END);
+            }
+            if (!spec.forwards()) return;
+            progress = 1;
+        } else {
+            one.ended = false;
+        }
+        double position = progress * iterations;
+        long iteration = (long) Math.max(0, Math.min(Math.ceil(iterations) - 1, Math.floor(position)));
+        values(element, one, directed(spec, iteration, position - iteration));
+    }
+
     private static double directed(AnimationSpec spec, long iteration, double progress) {
         boolean backwards = spec.reverse() ^ (spec.alternate() && (iteration & 1) == 1);
         return backwards ? 1 - progress : progress;
@@ -230,6 +266,9 @@ public final class AnimationEngine {
             Object value = between(element, one.frames, one.spec, property, at);
             if (value == null) continue;
             int had = sampled.indexOf(property);
+            if (one.spec.adds()) {
+                value = Composition.add(property, had < 0 ? underlying(element, property) : sampledValues.get(had), value);
+            }
             if (had < 0) {
                 sampled.add(property);
                 sampledValues.add(value);

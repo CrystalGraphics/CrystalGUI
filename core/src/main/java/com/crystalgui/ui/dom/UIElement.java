@@ -1,5 +1,8 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.ui.box.ScrollTimelines;
+import com.crystalgui.style.animation.AnimationRange;
+import com.crystalgui.style.animation.AnimationTimeline;
 import com.crystalgui.style.property.visual.BackgroundAttachment;
 import com.crystalgui.style.property.visual.ContainerType;
 import com.crystalgui.ui.box.ScrollSnap;
@@ -167,6 +170,12 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     public void animationEvent(String name, AnimationPhase phase) {
         onAnimation.emit(new AnimationEvent(name, phase));
     }
+
+    @Override
+    public double timelineProgress(AnimationTimeline timeline, AnimationRange range) {
+        return ScrollTimelines.progress(this, timeline, range);
+    }
+
     public final EventListenerGroup<UIElement, MouseEvent.Move> onMouseMove = events.getGroup(MouseEvent.Move.class);
     public final EventListenerGroup<UIElement, MouseEvent.Enter> onMouseEnter = events.getGroup(MouseEvent.Enter.class);
     public final EventListenerGroup<UIElement, MouseEvent.Leave> onMouseLeave = events.getGroup(MouseEvent.Leave.class);
