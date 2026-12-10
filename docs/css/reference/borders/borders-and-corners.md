@@ -458,8 +458,7 @@ three, the second one is for the top right **and** bottom left:
 |---|---|---|
 | A length | sets how far the curve goes, in `px`. It goes the same distance across as it does up or down. `0` makes a square corner | `border-radius: 12px` |
 | A percentage | goes across by a percentage of the element's own width, and up or down by a percentage of its own height | `border-radius: 20%` |
-
-You can't use `em` here.
+| A length in `em` | a multiple of the element's [font-size](../text/fonts.md#font-size). With `20px` text, `0.5em` is `10px` | `border-radius: 0.5em` |
 
 ### Make a pill
 
