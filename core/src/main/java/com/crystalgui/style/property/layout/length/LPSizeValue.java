@@ -1,5 +1,8 @@
 package com.crystalgui.style.property.layout.length;
 
+import dev.vfyjxf.taffy.style.CalcExpression;
+import com.crystalgui.style.CssParsingUtil;
+import com.crystalgui.style.CssMath;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.property.StyleValue;
 import dev.vfyjxf.taffy.geometry.TaffySize;
@@ -34,8 +37,8 @@ public class LPSizeValue extends StyleValue<LPSize> {
         }
 
         try {
-            // Split by whitespace
-            String[] parts = rawValue.trim().split("\\s+");
+            // By the spaces outside brackets: a calc() has its own
+            String[] parts = CssParsingUtil.splitTopLevelSpaces(rawValue.trim()).toArray(new String[0]);
 
             if (parts.length == 0) {
                 return LPSize.ZERO;
@@ -70,7 +73,11 @@ public class LPSizeValue extends StyleValue<LPSize> {
     private static LengthPercentage parseLengthPercentage(String value) {
         if (value == null || value.trim().isEmpty()) return LengthPercentage.ZERO;
         CssLength length = CssLength.parse(value);
-        if (length == null || length.unit() == CssLength.Unit.EM) return null;
+        if (length == null) {
+            CalcExpression mixed = CssMath.mixed(value);
+            return mixed == null ? null : LengthPercentage.calc(mixed);
+        }
+        if (length.unit() == CssLength.Unit.EM) return null;
         return length.unit() == CssLength.Unit.PERCENT ? LengthPercentage.percent(length.fraction())
                 : LengthPercentage.length(length.value());
     }
@@ -108,6 +115,8 @@ public class LPSizeValue extends StyleValue<LPSize> {
             // Convert 0.0-1.0 to 0-100
             return (lp.getValue() * 100) + "%";
         }
+
+        if (lp.isCalc()) return lp.getCalcExpression().toString();
 
         return "0";
     }

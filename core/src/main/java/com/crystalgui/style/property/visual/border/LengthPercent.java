@@ -1,5 +1,8 @@
 package com.crystalgui.style.property.visual.border;
 
+import java.util.Objects;
+import dev.vfyjxf.taffy.style.CalcExpression;
+import com.crystalgui.style.CssMath;
 import com.crystalgui.style.CssLength;
 import javax.annotation.Nullable;
 
@@ -14,10 +17,21 @@ public final class LengthPercent {
 
     public final boolean percent;
     public final float value;
+    /** A {@code calc()} of percentages and pixels, which {@link #resolve} works out; null for either alone. */
+    @Nullable
+    private final CalcExpression mixed;
 
     private LengthPercent(boolean percent, float value) {
         this.percent = percent;
         this.value = value;
+        this.mixed = null;
+    }
+
+    private LengthPercent(CalcExpression mixed) {
+        this.percent = false;
+        // Its pixels, for a reader that has no size to give
+        this.value = mixed.resolve(0f);
+        this.mixed = mixed;
     }
 
     public static LengthPercent px(float pixels) {
@@ -31,13 +45,18 @@ public final class LengthPercent {
 
     /** @param axisSize the element's own width (for a horizontal radius) or height (vertical). */
     public float resolve(float axisSize) {
+        if (mixed != null) return mixed.resolve(axisSize);
         return percent ? value * axisSize : value;
     }
 
     /** {@code 12px}, {@code 50%} or a bare {@code 0}; null for anything else. */
     public static @Nullable LengthPercent parse(String rawValue) {
         CssLength length = CssLength.parse(rawValue);
-        if (length == null || length.unit() == CssLength.Unit.EM) return null;
+        if (length == null) {
+            CalcExpression mixed = CssMath.mixed(rawValue);
+            return mixed == null ? null : new LengthPercent(mixed);
+        }
+        if (length.unit() == CssLength.Unit.EM) return null;
         return length.unit() == CssLength.Unit.PERCENT ? percent(length.fraction()) : px(length.value());
     }
 
@@ -53,7 +72,7 @@ public final class LengthPercent {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof LengthPercent other)) return false;
-        return percent == other.percent && Float.compare(value, other.value) == 0;
+        return percent == other.percent && Float.compare(value, other.value) == 0 && Objects.equals(mixed, other.mixed);
     }
 
     @Override
@@ -63,6 +82,7 @@ public final class LengthPercent {
 
     @Override
     public String toString() {
+        if (mixed != null) return mixed.toString();
         return percent ? (value * 100f) + "%" : value + "px";
     }
 }

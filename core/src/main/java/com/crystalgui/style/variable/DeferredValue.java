@@ -1,5 +1,6 @@
 package com.crystalgui.style.variable;
 
+import com.crystalgui.style.CssMath;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.Shorthand;
 import com.crystalgui.style.property.StyleProperty;
@@ -98,7 +99,7 @@ public abstract class DeferredValue<T> extends StyleValue<T> {
             this.text = text;
             this.place = place;
             results = new InputCache<>(text, said -> {
-                StyleValue<T> value = property.valueParser.parse(said);
+                StyleValue<T> value = property.valueParser.parse(CssMath.fold(said));
                 return value.compute() == null ? null : value;
             });
         }
@@ -134,7 +135,7 @@ public abstract class DeferredValue<T> extends StyleValue<T> {
             this.place = place;
             results = new InputCache<>(text, said -> {
                 List<StyleRule.Declaration> declared = new ArrayList<>();
-                boolean valid = shorthand.expand(declared, said, false);
+                boolean valid = shorthand.expand(declared, CssMath.fold(said), false);
                 Map<StyleProperty<?>, StyleValue<?>> out = new IdentityHashMap<>();
                 for (StyleRule.Declaration each : declared) {
                     valid &= each.value().compute() != null;

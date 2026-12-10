@@ -1,5 +1,6 @@
 package com.crystalgui.style.sheet;
 
+import com.crystalgui.style.CssMath;
 import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.CssWide;
@@ -56,6 +57,8 @@ public final class DeclarationParser {
         String value = declared.value();
         boolean important = declared.important();
 
+        // Math that comes to one unit is that literal to everything that reads it
+        value = CssMath.fold(value);
         CssWide keyword = CssWide.of(value);
         // On `color` itself, the current colour is the parent's
         if (keyword == null && name.equals("color") && value.equalsIgnoreCase("currentcolor")) keyword = CssWide.INHERIT;
