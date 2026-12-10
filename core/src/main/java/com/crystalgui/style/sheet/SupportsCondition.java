@@ -86,6 +86,9 @@ final class SupportsCondition {
         if (read.size() != 1) return false;
         CssSyntax.Declaration one = read.get(0);
         if (one.isCustom()) return true;
+        if (one.name().equalsIgnoreCase(AccentColor.NAME)) {
+            return AccentColor.declare(one, SourcePlace.INLINE, new ArrayList<>());
+        }
         boolean wide = CssWide.of(one.value()) != null;
         Shorthand shorthand = Shorthands.byName(one.name());
         if (shorthand != null) {
