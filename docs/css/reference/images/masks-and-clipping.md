@@ -268,9 +268,13 @@ The CSS is the same as in the clip above, with the mask in each label.
 - **To turn a mask inside out,** so that it hides what it kept, see
   [Turn a mask inside out](#turn-a-mask-inside-out).
 - **[mask-image](#mask-image) sets only the images.** [mask](#mask) also sets [mask-composite](#mask-composite).
-- **[mask-origin](#mask-origin), [mask-size](#mask-size), [mask-position](#mask-position) and
-  [mask-offset](#mask-offset) are the same for every image in a list.** [mask](#mask) puts the first three back to their
-  defaults, so write them below it. It leaves `mask-offset` alone.
+- **[mask](#mask) can say where each image goes and how it's read,** after the image:
+  `mask: url("mymod:textures/gui/heart.png") center / 80% no-repeat content-box luminance`. That's the
+  [position](#mask-position), `/` and the [size](#mask-size), the [repeat](#mask-repeat), the
+  [box](#mask-origin) and the [mode](#mask-mode). A second box is [mask-clip](#mask-clip).
+- **[mask-origin](#mask-origin), [mask-clip](#mask-clip), [mask-mode](#mask-mode), [mask-repeat](#mask-repeat),
+  [mask-size](#mask-size), [mask-position](#mask-position) and [mask-offset](#mask-offset) are the same for every image
+  in a list.** [mask](#mask) puts them back to their defaults, so write them below it. It leaves `mask-offset` alone.
 - **A stretched picture used as a mask is smoothed.** For sharp pixels, set
   [image-rendering](image-values.md#image-rendering) to `pixelated` on the same element.
 - **Players can still use the parts that a mask hides.**
@@ -485,6 +489,7 @@ The heart fills the space inside the card's padding, instead of the whole card.
 | `border-box` | the whole element, including its border and padding | `mask-origin: border-box` |
 | `padding-box` | inside the border. It includes the padding | `mask-origin: padding-box` |
 | `content-box` | inside both the border and the padding, where the contents go | `mask-origin: content-box` |
+| `fill-box`, `stroke-box`, `view-box` | SVG's names. Here, `fill-box` is `content-box`, and the other two are `border-box` | `mask-origin: fill-box` |
 
 **How it combines:** [mask-offset](#mask-offset) then makes this area bigger or smaller. It has no effect without a
 [mask](#mask).
@@ -652,7 +657,7 @@ card shows. `round` resizes the hearts so whole ones fit, and `space` puts gaps 
 | `round` | resizes the copies so that a whole number fits. They can change shape | `mask-repeat: round` |
 | `space` | whole copies only, with the room left shared between them | `mask-repeat: space` |
 
-Two words work as in [background-repeat](backgrounds.md#background-repeat). In the [mask](#mask) shorthand, write one word.
+**Two words** set across, then down, such as `mask-repeat: round space`.
 
 **How it combines:** [mask-size](#mask-size) and [mask-position](#mask-position) set the size and place of the copy that
 the others are laid out from. A mask that fills the element, such as a gradient, has nothing to repeat.
@@ -660,6 +665,94 @@ the others are laid out from. A mask that fills the element, such as a gradient,
 **Default:** `repeat` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
+
+---
+
+## mask-mode
+
+`mask-mode` chooses what a mask reads from its image: how **solid** each part is, or how **bright** it is. A mask
+image that's solid black and white lets everything through by solidness, because both colours are solid. By brightness,
+black hides and white shows.
+
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-mode.webp" alt="Three pictures of a moon gate. The first, masked by a black to white gradient, shows completely. The second fades in from left to right. The third shows brightly in the middle and fades out in an oval" width="724"></p>
+
+```css
+.card {
+    mask: linear-gradient(to right, black, white) luminance;
+}
+```
+
+This fades the card in from left to right, because the gradient goes from dark to bright.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `match-source` | the same as `alpha` for every image CrystalGUI can use | `mask-mode: match-source` |
+| `alpha` | what's solid in the mask shows, and what's see-through hides | `mask-mode: alpha` |
+| `luminance` | what's bright in the mask shows, and what's dark or see-through hides | `mask-mode: luminance` |
+
+**Default:** `match-source` · **Inherited:** no · **Animates:** no
+
+---
+
+## mask-clip
+
+`mask-clip` chooses where a mask stops. Nothing outside that box shows, whatever the mask image says:
+
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-clip.webp" alt="Three pictures of a moon gate with a thick gold border and padding, all masked by solid black. The first shows the border. The second doesn't. The third doesn't show the padding either" width="724"></p>
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `border-box` | everything out to the outside of the border can show | `mask-clip: border-box` |
+| `padding-box` | only what's inside the border | `mask-clip: padding-box` |
+| `content-box` | only what's inside the padding | `mask-clip: content-box` |
+| `no-clip` | as far as the mask image goes | `mask-clip: no-clip` |
+
+[mask-offset](#mask-offset) makes this box bigger or smaller too.
+
+**Default:** `border-box` · **Inherited:** no · **Animates:** no
+
+---
+
+## mask-border
+
+`mask-border` masks an element with a **frame**: it cuts an image into nine pieces, the four corners, the four sides
+and the middle, and lays them over the element, just as
+[border-image](../borders/border-images.md#border-image) draws a border from them. The corners keep their shape however
+big the element is.
+
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-border.webp" alt="Three pictures of a moon gate. The first has round corners and a rectangular hole in the middle. The second has round corners and no hole. The third has soft, faded edges" width="724"></p>
+
+```css
+.card {
+    mask-border: radial-gradient(black 60%, transparent 61%) 40% fill / 30px;
+}
+```
+
+The image here is a solid circle. `40%` cuts it `40%` in from each side, `fill` keeps the middle piece, and `/ 30px`
+draws each corner `30px` wide. The circle's four quarters become the card's round corners.
+
+**Values**
+
+Write the same parts as [border-image](../borders/border-images.md#border-image), and `alpha` or `luminance` if you
+need it. Each part has its own property too:
+
+| Property | What it sets | Default value |
+|---|---|---|
+| `mask-border-source` | the image | `none` |
+| `mask-border-slice` | where the image is cut, and `fill` for the middle | `0` |
+| `mask-border-width` | how wide the pieces are drawn | `auto`, the size they're cut |
+| `mask-border-outset` | how far the frame reaches past the element | `0` |
+| `mask-border-repeat` | whether the sides and middle stretch or repeat | `stretch` |
+| `mask-border-mode` | `alpha` or `luminance`, as [mask-mode](#mask-mode) | `alpha` |
+
+- **Without `fill`, the middle of the element is hidden,** as in the first card.
+- **[mask](#mask) sets `mask-border-source` back to `none`,** so write `mask-border` after it.
+
+**Default:** `none` · **Inherited:** no · **Animates:** no
 
 ---
 

@@ -56,6 +56,14 @@
   "inputs": "e93e8b578332434a",
   "file": "1f23970360809542"
  },
+ "mask-border": {
+  "inputs": "7ac18678c9087c8e",
+  "file": "2392f69e1cb1ae7c"
+ },
+ "mask-clip": {
+  "inputs": "b43fc8943a2139ff",
+  "file": "168eca50569ca612"
+ },
  "mask-composite": {
   "inputs": "8263db7ed3b2247a",
   "file": "b2210094df3aec40"
@@ -75,6 +83,10 @@
  "mask-layers": {
   "inputs": "f30f803f498efa20",
   "file": "e4d18c223b0b20b9"
+ },
+ "mask-mode": {
+  "inputs": "14d70e173c87409e",
+  "file": "038c0d5a1642d247"
  },
  "mask-moving": {
   "inputs": "65907cdce2a1e895",

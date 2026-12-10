@@ -382,6 +382,36 @@ clip = { seconds = 4.4, fps = 30, start = [["away"]], later = [
     [2.4, ["away"]],
 ] }
 
+# mask-mode: alpha reads how solid each part of the mask is, luminance how bright
+[[picture]]
+name = "mask-mode"
+panel = [
+    { css = "mask: linear-gradient(\n  to right,\n  black, white);" },
+    { css = "mask: linear-gradient(\n  to right,\n  black, white)\n  luminance;" },
+    { css = "mask: radial-gradient(\n  white, black 70%)\n  luminance;" },
+]
+columns = 3
+
+# mask-clip: where the mask stops. The card has a gold border and some padding
+[[picture]]
+name = "mask-clip"
+panel = [
+    { css = "border: 10px solid gold;\npadding: 14px;\nmask: linear-gradient(black, black);\nmask-clip: border-box;" },
+    { css = "border: 10px solid gold;\npadding: 14px;\nmask: linear-gradient(black, black);\nmask-clip: padding-box;" },
+    { css = "border: 10px solid gold;\npadding: 14px;\nmask: linear-gradient(black, black);\nmask-clip: content-box;" },
+]
+columns = 3
+
+# mask-border: nine slices of an image as a mask
+[[picture]]
+name = "mask-border"
+panel = [
+    { css = "mask-border:\n  radial-gradient(\n    black 60%, transparent 61%)\n  40% / 30px;" },
+    { css = "mask-border:\n  radial-gradient(\n    black 60%, transparent 61%)\n  40% fill / 30px;" },
+    { css = "mask-border:\n  radial-gradient(\n    black, transparent)\n  45% fill / 20px;" },
+]
+columns = 3
+
 # ── clip-path ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 # inset(20px 40px 30px 60px) on a bigger card, over a faint copy of the whole card, with the kept rectangle outlined
