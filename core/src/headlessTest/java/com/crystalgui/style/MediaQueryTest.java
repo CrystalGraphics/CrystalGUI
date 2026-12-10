@@ -42,4 +42,19 @@ public class MediaQueryTest {
         document.update(300f, 300f);
         assertEquals(10f, card.box().width(), 0.5f);
     }
+
+    /** Queries are in CSS pixels: at a UI scale of 2, a 600-pixel window is 300 wide to the sheet. */
+    @Test
+    public void theSizeIsReadInCssPixels() {
+        UIDocument document = new UIDocument();
+        document.styles().addStylesheet(StyleSheet.parse(".c { width: 10px; height: 5px; align-self: flex-start; }"
+                + " @media (max-width: 400px) { .c { width: 20px; } }"));
+        UIElement card = new UIElement().addClass("c");
+        document.append(card);
+        document.update(600f, 600f);
+        assertEquals(10f, card.box().width(), 0.5f);
+        document.styles().setZoom(2f, 1f);
+        document.update(600f, 600f);
+        assertEquals(20f, card.box().width(), 0.5f);
+    }
 }
