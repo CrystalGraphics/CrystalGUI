@@ -81,7 +81,7 @@ entry is visible rather than merely absent: `animation-{name,duration,timing-fun
 `outline-offset-{top,right,bottom,left}`, `outline-width`, `overflow-x`, `overflow-y`, `overlay`, `overlay-size`,
 `overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior`, `paint-order`, `picture-shadow`, `resize`, `rotate`, `satin`, `scale`, `scroll-behavior`, `scroll-duration`, `scrollbar-color`, `scrollbar-width`,
 `selection-color`, `stroke-align`, `stroke-blend-mode`, `stroke-break`, `stroke-color`, `stroke-image`,
-`stroke-linejoin`, `stroke-opacity`, `stroke-width`, `text-align`, `text-decoration-color`, `text-decoration-line`,
+`stroke-linejoin`, `stroke-opacity`, `stroke-width`, `text-align`, `text-decoration-color`, `text-decoration-line`, `text-decoration-thickness`, `text-underline-offset`,
 `text-offset-x`, `text-offset-y`, `text-overflow`, `text-raster`, `text-shadow`, `text-transform`, `tooltip-delay`,
 `transform`, `translate`, `transform-origin-x`, `transform-origin-y`, `transition`, `transition-{property,duration,timing-function,delay}`, `visibility`, `white-space`, `will-change`, `z-index`, `zoom` — plus the
 whole layout set from `LayoutProperties`.

@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.text.DecorationLengthValue;
 import java.util.function.Predicate;
 import com.crystalgui.style.transition.TransitionLonghand;
 import com.crystalgui.style.property.visual.ScrollbarColor;
@@ -869,6 +870,16 @@ public class StylePropertyRegistry {
             create("letter-spacing", Float.class, 0f, LetterSpacingValue::new).setInheritable(true)
                     .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t)
                     .setWriter(px -> px == 0f ? "normal" : plainNumber(px) + "px");
+    public static final StyleProperty<Float> TEXT_DECORATION_THICKNESS =
+            decorationLength("text-decoration-thickness");
+    public static final StyleProperty<Float> TEXT_UNDERLINE_OFFSET =
+            decorationLength("text-underline-offset").setInheritable(true);
+
+    private static StyleProperty<Float> decorationLength(String name) {
+        return create(name, Float.class, Float.NaN, DecorationLengthValue::new)
+                .setWriter(px -> Float.isNaN(px) ? "auto" : plainNumber(px) + "px");
+    }
+
     public static final StyleProperty<Integer> LINE_CLAMP =
             create("line-clamp", Integer.class, 0, LineClampValue::new)
                     .setWriter(lines -> lines == 0 ? "none" : String.valueOf(lines));

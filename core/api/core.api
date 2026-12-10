@@ -11197,12 +11197,14 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final TEXT_ALIGN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_LINE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_DECORATION_THICKNESS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_OFFSET_X Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_OFFSET_Y Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_OVERFLOW Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_RASTER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_SHADOW Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_TRANSFORM Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_UNDERLINE_OFFSET Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TOOLTIP_DELAY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSFORM Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSFORM_ORIGIN_X Lcom/crystalgui/style/property/StyleProperty;
@@ -12523,6 +12525,13 @@ com/crystalgui/style/property/visual/stacking/ZIndexProperty
   access public,final
   extends com/crystalgui/style/property/StyleProperty
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/text/DecorationLengthValue
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  implements com/crystalgui/style/property/FontRelative
+  method public <init> (Ljava/lang/String;)V
+  method public isFontRelative ()Z
+  method public resolveAgainst (F)Ljava/lang/Float;
 com/crystalgui/style/property/visual/text/FontFamilyValue
   access public
   extends com/crystalgui/style/property/StyleValue
