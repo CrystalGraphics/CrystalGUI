@@ -305,7 +305,9 @@ values](../shorthands.md#one-to-four-values) says which sides each one sets.
 |---|---|---|
 | `none`, `hidden` | remove the border, so it doesn't take up any space either. Both do the same | `border-top-style: none` |
 | `solid` | draws one unbroken line | `border-style: solid` |
-| `dotted`, `dashed`, `double`, `groove`, `ridge`, `inset`, `outset` | **at the moment, these all look the same as `solid`** | `border-style: dashed` |
+| `inset` | darkens the top and left sides, so the element looks pressed in | `border-style: inset` |
+| `outset` | darkens the right and bottom sides, so the element looks raised | `border-style: outset` |
+| `dotted`, `dashed`, `double`, `groove`, `ridge` | **at the moment, these all look the same as `solid`** | `border-style: dashed` |
 
 **How it combines:** `border-style` is a [shorthand](../shorthands.md) for the styles of the four sides.
 
