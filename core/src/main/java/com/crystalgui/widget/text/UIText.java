@@ -187,6 +187,7 @@ public final class UIText extends UIElement implements Measurable {
     private TextAlign shapedAlign;
     private float shapedLineHeight;
     private float shapedLetterSpacing;
+    private int shapedClamp;
     private CgFontPalette shapedPalette;
 
     /**
@@ -392,6 +393,7 @@ public final class UIText extends UIElement implements Measurable {
                 || property == StylePropertyRegistry.FONT_STYLE
                 || property == StylePropertyRegistry.TEXT_TRANSFORM
                 || property == StylePropertyRegistry.LETTER_SPACING
+                || property == StylePropertyRegistry.LINE_CLAMP
                 || property == StylePropertyRegistry.FONT_PALETTE
                 || property == StylePropertyRegistry.FONT_VARIANT_EMOJI) {
             invalidateShaping();
@@ -553,6 +555,7 @@ public final class UIText extends UIElement implements Measurable {
                 || getStyle().getGeneralGroup().textAlign() != shapedAlign
                 || lineHeightPx() != shapedLineHeight
                 || computedStyle().get(StylePropertyRegistry.LETTER_SPACING) != shapedLetterSpacing
+                || computedStyle().get(StylePropertyRegistry.LINE_CLAMP) != shapedClamp
                 || !palette.equals(shapedPalette)) {
             paragraph = shape(currentText, family, styles);
             minContent = Float.NaN;
@@ -568,6 +571,7 @@ public final class UIText extends UIElement implements Measurable {
             shapedAlign = getStyle().getGeneralGroup().textAlign();
             shapedLineHeight = lineHeightPx();
             shapedLetterSpacing = computedStyle().get(StylePropertyRegistry.LETTER_SPACING);
+            shapedClamp = computedStyle().get(StylePropertyRegistry.LINE_CLAMP);
         }
         return paragraph;
     }
@@ -585,7 +589,9 @@ public final class UIText extends UIElement implements Measurable {
                     case RIGHT -> CgTextAlign.RIGHT;
                 })
                 .lineHeightOverride(lineHeightPx())
-                .letterSpacing(computedStyle().get(StylePropertyRegistry.LETTER_SPACING));
+                .letterSpacing(computedStyle().get(StylePropertyRegistry.LETTER_SPACING))
+                .maxLines(computedStyle().get(StylePropertyRegistry.LINE_CLAMP))
+                .ellipsis(computedStyle().get(StylePropertyRegistry.LINE_CLAMP) > 0 ? ellipsisFor(resolveFamily()) : null);
     }
 
     /** {@code line-height} as the height of every line box; 0 for {@code normal}, which is the font's own. */
