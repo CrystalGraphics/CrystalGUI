@@ -102,6 +102,20 @@ panel = [
     { css = "transform:\n  skew(20deg, 10deg);" },
 ]
 
+# The separate properties, alone and together
+[[picture]]
+name = "individual"
+like = "overview"
+panel = [
+    { css = "translate: 30px -20px;" },
+    { css = "rotate: 30deg;" },
+    { css = "scale: 1.5;" },
+    { css = "scale: 1.5 0.6;" },
+    { css = "translate: 30px 0;\nrotate: 20deg;" },
+    { css = "translate: 30px 0;\nrotate: 20deg;\nscale: 1.4;" },
+]
+columns = 3
+
 [[picture]]
 name = "transform-order"
 like = "transform"
