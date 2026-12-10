@@ -18,7 +18,7 @@ Each of these cards holds one piece of text. The dollar sign, the star, the arro
 
 | Pseudo-element | What it is |
 |---|---|
-| [::before and ::after](#before-and-after) | text added before or after an element's own |
+| [::before and ::after](#before-and-after) | text or a small box added before or after what an element holds |
 | [::placeholder](#placeholder) | the hint an empty text box shows |
 | [::selection](#selection) | the part of a text box's text that's selected |
 
@@ -47,7 +47,7 @@ price.addClass("price");
 The element reads *$ 40*, with a gold dollar sign. **Its own text is still `40`:** `price.getText()` returns `40`, and
 Java that changes the number doesn't need to know about the sign.
 
-**It takes these properties:**
+**On a text element, it takes these properties:**
 
 | Property | Try |
 |---|---|
@@ -60,8 +60,8 @@ Java that changes the number doesn't need to know about the sign.
 
 **How it combines:**
 
-- **At the moment, only text elements add anything,** such as a `UIText`. On a panel or another container, the rule does
-  nothing.
+- **A panel or another container takes every property,** as the next section shows.
+- **An element that draws its own content adds nothing,** such as an image or a text box.
 - **A button's words are a part,** so reach them through [::part()](../../core/07-style-element-parts-with-part.md):
   `button.next::part(label)::after`.
 - **The added text is the element's size too:** the element gets wider, and wraps with the rest of its text.
@@ -70,6 +70,47 @@ Java that changes the number doesn't need to know about the sign.
 - **It can follow a state,** such as `.quest:disabled::after { content: " (closed)"; }`.
 
 **Used in:** no guides at the moment
+
+---
+
+### On a panel or another container
+
+On a container, `::before` and `::after` add **a new element** before and after the ones inside it. It's an element like
+any other, so you can give it a size, a background, a border or a position. Use it for decoration that your Java
+shouldn't have to make.
+
+```java
+UIElement quest = new UIElement();
+quest.addClass("quest");
+quest.append(new UIText("Wolf den"));
+```
+
+```css
+.quest::before {
+    content: "";
+    height: 8px;
+    background: #d9a93f;
+}
+
+.quest::after {
+    content: "NEW";
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    padding: 2px 8px;
+    background: #c0392b;
+    color: white;
+}
+```
+
+The same card with no rules, then with the `::before` rule, which adds a gold strip across its top, then with both:
+
+<p><img src="../../../../images/css/reference/selectors/pseudo-elements/containers.webp" alt="Three slate cards that say Wolf den. The first is plain. The second has a gold strip across its top. The third also has a red NEW label over its top right corner" width="720"></p>
+
+- **`content` is still needed.** `content: ""` makes an empty box, and text in quotes puts that text in it.
+- **Your Java never sees these elements:** `quest.children()` and `querySelector()` leave them out. Pressing one is the
+  same as pressing the container.
+- **They follow the container's classes and states,** such as `.quest:hover::after`.
 
 ---
 
