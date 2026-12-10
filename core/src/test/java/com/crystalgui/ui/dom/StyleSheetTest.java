@@ -367,7 +367,7 @@ public class StyleSheetTest extends UiDocumentTestBase {
     public void maskShorthandStillParsesAlongsideItsLonghands() {
         var decls = StyleSheet.parse(".a { mask: #FFFFFF; mask-offset: -2px; }")
                 .getRules().get(0).declarations();
-        assertEquals(7, decls.size());
+        assertEquals(10, decls.size());
         assertTrue(declares(decls, StylePropertyRegistry.MASK_IMAGE));
         assertTrue(declares(decls, StylePropertyRegistry.MASK_OFFSET));
     }
