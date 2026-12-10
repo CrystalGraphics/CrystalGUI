@@ -1,5 +1,7 @@
 package com.crystalgui.widget.scroll;
 
+import com.crystalgui.style.property.visual.ScrollbarColor;
+import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.property.visual.ScrollbarWidth;
 import com.crystalgui.ui.contract.ViewState;
 import com.crystalgraphics.serialization.CgStateMap;
@@ -524,6 +526,7 @@ public class ScrollerView extends UIElement implements ViewState {
             float maxTop = maxScrollTop();
             float maxLeft = maxScrollLeft();
 
+            paintBars(computedStyle().get(StylePropertyRegistry.SCROLLBAR_COLOR));
             toggleClass(THIN_BARS_CLASS, computedStyle().get(StylePropertyRegistry.SCROLLBAR_WIDTH) == ScrollbarWidth.THIN);
             boolean showsVertical = barsShown() && overflowY.showsScrollbar(maxTop > 0f);
             toggleClass(V_GUTTER_CLASS, showsVertical);
@@ -597,6 +600,22 @@ public class ScrollerView extends UIElement implements ViewState {
         this.scrollbarsVisible = scrollbarsVisible;
         refreshScrollers();
         return this;
+    }
+
+    private ScrollbarColor barColor = ScrollbarColor.AUTO;
+
+    /** The bars read their colours from these variables, so {@code scrollbar-color} only sets them. */
+    private void paintBars(ScrollbarColor color) {
+        if (color.equals(barColor)) return;
+        barColor = color;
+        String thumb = color.auto() ? null : CgColor.toHex(color.thumb());
+        String track = color.auto() ? null : CgColor.toHex(color.track());
+        for (Scroller bar : new Scroller[]{verticalScroller, horizontalScroller}) {
+            bar.setVariable("--scrollbar-thumb", thumb);
+            bar.setVariable("--scrollbar-thumb-hover", thumb);
+            bar.setVariable("--scrollbar-thumb-pressed", thumb);
+            bar.setVariable("--scrollbar-track", track);
+        }
     }
 
     private boolean barsShown() {

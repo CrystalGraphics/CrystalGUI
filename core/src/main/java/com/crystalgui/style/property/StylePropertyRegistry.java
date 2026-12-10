@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.ScrollbarColor;
 import com.crystalgui.style.property.visual.ScrollbarWidth;
 import com.crystalgui.style.property.visual.text.LineClampValue;
 import com.crystalgui.style.property.visual.text.LetterSpacingValue;
@@ -854,6 +855,9 @@ public class StylePropertyRegistry {
     public static final StyleProperty<Integer> LINE_CLAMP =
             create("line-clamp", Integer.class, 0, LineClampValue::new)
                     .setWriter(lines -> lines == 0 ? "none" : String.valueOf(lines));
+    public static final StyleProperty<ScrollbarColor> SCROLLBAR_COLOR =
+            create("scrollbar-color", ScrollbarColor.class, ScrollbarColor.AUTO, ScrollbarColor.Value::new)
+                    .setInheritable(true).setWriter(ScrollbarColor::toString);
     public static final StyleProperty<ScrollbarWidth> SCROLLBAR_WIDTH =
             create("scrollbar-width", ScrollbarWidth.class, ScrollbarWidth.AUTO);
     public static final StyleProperty<TextTransform> TEXT_TRANSFORM =
