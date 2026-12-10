@@ -97,6 +97,7 @@ left to right and top to bottom, so each is another name for one side. They're h
 | `margin-block-start` and the others ending `-block-start` | the top |
 | `margin-block-end` and the others ending `-block-end` | the bottom |
 | `inline-size`, `block-size`, and their `min-` and `max-` forms | `width`, `height`, and theirs |
+| `grid-gap`, `grid-row-gap`, `grid-column-gap` (old names) | [gap](layout/flexbox.md#gap), `row-gap`, `column-gap` |
 
 ---
 
