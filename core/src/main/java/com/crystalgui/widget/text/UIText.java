@@ -1,5 +1,7 @@
 package com.crystalgui.widget.text;
 
+import com.crystalgraphics.api.text.CgWordBreak;
+import com.crystalgui.style.property.visual.text.OverflowWrap;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.property.visual.text.TextTransform;
@@ -189,6 +191,8 @@ public final class UIText extends UIElement implements Measurable {
     private TextAlign shapedAlign;
     private float shapedLineHeight;
     private float shapedLetterSpacing, shapedWordSpacing;
+    private CgWordBreak shapedWordBreak;
+    private OverflowWrap shapedOverflowWrap;
     private int shapedClamp;
     private float shapedThickness, shapedUnderlineOffset;
     private CgFontPalette shapedPalette;
@@ -444,6 +448,8 @@ public final class UIText extends UIElement implements Measurable {
                 || property == StylePropertyRegistry.TEXT_TRANSFORM
                 || property == StylePropertyRegistry.LETTER_SPACING
                 || property == StylePropertyRegistry.WORD_SPACING
+                || property == StylePropertyRegistry.WORD_BREAK
+                || property == StylePropertyRegistry.OVERFLOW_WRAP
                 || property == StylePropertyRegistry.LINE_CLAMP
                 || property == StylePropertyRegistry.TEXT_DECORATION_THICKNESS
                 || property == StylePropertyRegistry.TEXT_UNDERLINE_OFFSET
@@ -609,6 +615,8 @@ public final class UIText extends UIElement implements Measurable {
                 || lineHeightPx() != shapedLineHeight
                 || computedStyle().get(StylePropertyRegistry.LETTER_SPACING) != shapedLetterSpacing
                 || computedStyle().get(StylePropertyRegistry.WORD_SPACING) != shapedWordSpacing
+                || computedStyle().get(StylePropertyRegistry.WORD_BREAK) != shapedWordBreak
+                || computedStyle().get(StylePropertyRegistry.OVERFLOW_WRAP) != shapedOverflowWrap
                 || computedStyle().get(StylePropertyRegistry.LINE_CLAMP) != shapedClamp
                 || Float.compare(ownDecorationThickness(), shapedThickness) != 0
                 || Float.compare(computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET), shapedUnderlineOffset) != 0
@@ -628,6 +636,8 @@ public final class UIText extends UIElement implements Measurable {
             shapedLineHeight = lineHeightPx();
             shapedLetterSpacing = computedStyle().get(StylePropertyRegistry.LETTER_SPACING);
             shapedWordSpacing = computedStyle().get(StylePropertyRegistry.WORD_SPACING);
+            shapedWordBreak = computedStyle().get(StylePropertyRegistry.WORD_BREAK);
+            shapedOverflowWrap = computedStyle().get(StylePropertyRegistry.OVERFLOW_WRAP);
             shapedClamp = computedStyle().get(StylePropertyRegistry.LINE_CLAMP);
             shapedThickness = ownDecorationThickness();
             shapedUnderlineOffset = computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET);
@@ -650,6 +660,8 @@ public final class UIText extends UIElement implements Measurable {
                 .lineHeightOverride(lineHeightPx())
                 .letterSpacing(computedStyle().get(StylePropertyRegistry.LETTER_SPACING))
                 .wordSpacing(computedStyle().get(StylePropertyRegistry.WORD_SPACING))
+                .wordBreak(computedStyle().get(StylePropertyRegistry.WORD_BREAK))
+                .breakLongWords(computedStyle().get(StylePropertyRegistry.OVERFLOW_WRAP) != OverflowWrap.NORMAL)
                 .underlineThickness(Math.max(0f, ownDecorationThickness()))     // NaN, the font's, stays NaN
                 .underlineOffset(computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET))
                 .maxLines(computedStyle().get(StylePropertyRegistry.LINE_CLAMP))
