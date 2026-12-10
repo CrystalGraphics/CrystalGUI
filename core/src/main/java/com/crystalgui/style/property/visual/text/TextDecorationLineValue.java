@@ -31,10 +31,18 @@ public final class TextDecorationLineValue extends StyleValue<Set<TextDecoration
         if (trimmed.isEmpty() || trimmed.equals("none")) return Collections.emptySet();
 
         EnumSet<TextDecorationLine> lines = EnumSet.noneOf(TextDecorationLine.class);
+        boolean blink = false;
         for (String token : trimmed.split("\\s+")) {
             if (token.isEmpty()) continue;
             if (token.indexOf('_') >= 0) throw new IllegalArgumentException("not a text-decoration-line: " + token);
-            lines.add(TextDecorationLine.valueOf(token.replace('-', '_').toUpperCase(Locale.ROOT)));
+            // CSS's `blink` is read and draws nothing, as browsers have it
+            if (token.equals("blink") && !blink) {
+                blink = true;
+                continue;
+            }
+            if (!lines.add(TextDecorationLine.valueOf(token.replace('-', '_').toUpperCase(Locale.ROOT)))) {
+                throw new IllegalArgumentException("a line written twice: " + raw);
+            }
         }
         return Collections.unmodifiableSet(lines);
     }

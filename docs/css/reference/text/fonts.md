@@ -436,6 +436,10 @@ what you gave it.
 | `uppercase` | every letter is a capital | `text-transform: uppercase` |
 | `lowercase` | every letter is lowercase | `text-transform: lowercase` |
 | `capitalize` | each word starts with a capital, and the other letters stay as they were | `text-transform: capitalize` |
+| `full-width` | letters, digits, signs and spaces in the wide forms that line up with Chinese and Japanese text, so `A1` becomes `Ａ１` | `text-transform: full-width` |
+| `full-size-kana` | small Japanese kana at full size, so `っ` shows as `つ` | `text-transform: full-size-kana` |
+
+Write one value. CSS also lets you combine them, which doesn't work here.
 
 - **At the moment, text boxes and the code editor don't use `text-transform`.**
 

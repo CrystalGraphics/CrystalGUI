@@ -13147,12 +13147,22 @@ com/crystalgui/style/property/visual/text/TextTransform
   access public,final,enum
   extends java/lang/Enum
   field public,static,final CAPITALIZE Lcom/crystalgui/style/property/visual/text/TextTransform;
+  field public,static,final FULL_SIZE_KANA Lcom/crystalgui/style/property/visual/text/TextTransform;
+  field public,static,final FULL_WIDTH Lcom/crystalgui/style/property/visual/text/TextTransform;
   field public,static,final LOWERCASE Lcom/crystalgui/style/property/visual/text/TextTransform;
   field public,static,final NONE Lcom/crystalgui/style/property/visual/text/TextTransform;
   field public,static,final UPPERCASE Lcom/crystalgui/style/property/visual/text/TextTransform;
   method public apply (Ljava/lang/String;)Ljava/lang/String;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextTransform;
   method public,static values ()[Lcom/crystalgui/style/property/visual/text/TextTransform;
+com/crystalgui/style/property/visual/text/TextWrapModeShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
 com/crystalgui/style/property/visual/text/TextWrapShorthand
   access public,final
   extends java/lang/Object

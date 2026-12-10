@@ -32,7 +32,9 @@ public class FontShorthandTest {
     @Test
     public void textDecorationTakesLinesAndAColour() {
         assertEquals("text-decoration-line=underline overline;text-decoration-color=red;text-decoration-thickness=auto;text-decoration-style=solid;",
-                read("text-decoration: underline red overline"));
+                read("text-decoration: underline overline red"));
+        // The lines are written together, as CSS has them
+        assertTrue(read("text-decoration: underline red overline").isEmpty());
         assertEquals("text-decoration-line=none;text-decoration-color=currentcolor;text-decoration-thickness=auto;text-decoration-style=solid;",
                 read("text-decoration: none"));
         assertTrue(read("text-decoration: underline wavy").endsWith("text-decoration-style=wavy;"));

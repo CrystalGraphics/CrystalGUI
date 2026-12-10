@@ -31,9 +31,17 @@ public final class TextDecorationShorthand implements Shorthand {
     public boolean expand(List<StyleRule.Declaration> out, String value, boolean important) {
         StringBuilder lines = new StringBuilder();
         String colour = null, thickness = null, style = null;
+        boolean after = false;
         for (String word : CssParsingUtil.splitTopLevelSpaces(value)) {
+            boolean line = switch (word.toLowerCase(Locale.ROOT)) {
+                case "none", "underline", "overline", "line-through", "blink" -> true;
+                default -> false;
+            };
+            // The lines are written together
+            if (line && after) return false;
+            after = !line && !lines.isEmpty();
             switch (word.toLowerCase(Locale.ROOT)) {
-                case "none", "underline", "overline", "line-through" -> lines.append(lines.isEmpty() ? "" : " ").append(word);
+                case "none", "underline", "overline", "line-through", "blink" -> lines.append(lines.isEmpty() ? "" : " ").append(word);
                 case "solid", "double", "dotted", "dashed", "wavy" -> {
                     if (style != null) return false;
                     style = word;
@@ -52,9 +60,10 @@ public final class TextDecorationShorthand implements Shorthand {
         if (lines.isEmpty() && colour == null && thickness == null && style == null) return false;
         StyleRule.Declaration painted = Shorthand.declaration(StylePropertyRegistry.TEXT_DECORATION_COLOR,
                 colour == null ? "currentcolor" : colour, important);
-        if (painted.value().compute() == null) return false;
-        out.add(Shorthand.declaration(StylePropertyRegistry.TEXT_DECORATION_LINE,
-                lines.isEmpty() ? "none" : lines.toString(), important));
+        StyleRule.Declaration drawn = Shorthand.declaration(StylePropertyRegistry.TEXT_DECORATION_LINE,
+                lines.isEmpty() ? "none" : lines.toString(), important);
+        if (painted.value().compute() == null || drawn.value().compute() == null) return false;
+        out.add(drawn);
         out.add(painted);
         out.add(Shorthand.declaration(StylePropertyRegistry.TEXT_DECORATION_THICKNESS,
                 thickness == null ? "auto" : thickness, important));
