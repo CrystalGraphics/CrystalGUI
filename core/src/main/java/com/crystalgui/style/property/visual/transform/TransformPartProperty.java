@@ -6,6 +6,7 @@ import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.StyleValue;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -29,6 +30,11 @@ public final class TransformPartProperty extends StyleProperty<Transform> {
         if (text.equalsIgnoreCase("none")) return StyleValue.of(raw, Transform.IDENTITY);
         List<String> parts = CssParsingUtil.splitTopLevelSpaces(text);
         int most = function.equals("rotate") ? 1 : 2;
+        // `z 45deg` names the one axis there is
+        if (function.equals("rotate") && parts.size() == 2) {
+            parts = new ArrayList<>(parts);
+            parts.removeIf(part -> part.equalsIgnoreCase("z"));
+        }
         // No third axis: one is a value the engine can't draw
         if (parts.isEmpty() || parts.size() > most) return new TransformValue("invalid");
         return new TransformValue(function + "(" + String.join(", ", parts) + ")");

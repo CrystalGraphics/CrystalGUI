@@ -73,8 +73,9 @@ public final class GridTemplateShorthand implements Shorthand {
         }
         StringBuilder areas = new StringBuilder(), rows = new StringBuilder();
         List<String> names = new ArrayList<>();
-        // What the row still being read may take: a height, then closing names
-        boolean height = false, closed = true;
+        // Whether the last row may still take a height, and how many name sets have followed it
+        boolean height = false;
+        int sets = 0;
         int i = 0;
         while (i < first.length()) {
             char c = first.charAt(i);
@@ -84,23 +85,22 @@ public final class GridTemplateShorthand implements Shorthand {
                 int close = first.indexOf(c, i + 1);
                 if (close < 0) return false;
                 if (height) rows.append(" auto");
+                // One set opens the first row; between rows, one closes and one opens
+                if (sets > (areas.isEmpty() ? 1 : 2)) return false;
+                sets = 0;
                 names(rows, names);
                 areas.append(areas.isEmpty() ? "" : " ").append(first, i, close + 1);
                 height = true;
-                closed = false;
                 i = close + 1;
             } else if (c == '[') {
                 int close = first.indexOf(']', i);
                 if (close < 0) return false;
-                // A row's names close it once; the next ones open the row after
-                boolean closing = !closed;
+                sets++;
                 if (height) rows.append(" auto");
                 height = false;
                 String inside = first.substring(i + 1, close).trim();
                 if (!inside.isEmpty()) names.add(inside);
                 i = close + 1;
-                if (closing) closed = true;
-                else if (!names.isEmpty() && i < first.length() && first.substring(i).trim().isEmpty()) return false;
             } else {
                 if (!height) return false;
                 int end = i, depth = 0;
@@ -119,7 +119,7 @@ public final class GridTemplateShorthand implements Shorthand {
         }
         if (height) rows.append(" auto");
         names(rows, names);
-        if (areas.isEmpty()) return false;
+        if (areas.isEmpty() || sets > 1) return false;
         return add(out, important, rows.toString().trim(), columns == null ? "none" : unnamed(columns), areas.toString(), null, null);
     }
 

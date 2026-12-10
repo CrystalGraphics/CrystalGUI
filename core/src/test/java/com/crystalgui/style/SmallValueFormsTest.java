@@ -13,6 +13,7 @@ import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 import dev.vfyjxf.taffy.style.AlignContent;
 import dev.vfyjxf.taffy.style.AlignItems;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
 
 /** The other ways CSS writes small values, each reaching the computed style or the layout. */
 public class SmallValueFormsTest extends UiDocumentTestBase {
@@ -123,6 +124,21 @@ public class SmallValueFormsTest extends UiDocumentTestBase {
                 styled("gap: 4px;").computedStyle().get(LayoutProperties.GAP));
         computes("grid-row: 2; grid-row: 2 span first / last;", LayoutProperties.GRID_ROW,
                 styled("grid-row: 2;").computedStyle().get(LayoutProperties.GRID_ROW));
+    }
+
+    @Test
+    public void flowRootAndTheZAxis() {
+        computes("display: flow-root;", LayoutProperties.DISPLAY, TaffyDisplay.BLOCK);
+        computes("rotate: z 90deg;", StylePropertyRegistry.ROTATE,
+                styled("rotate: 90deg;").computedStyle().get(StylePropertyRegistry.ROTATE));
+    }
+
+    @Test
+    public void trackListsAsCssWritesThem() {
+        computes("grid-template-columns: [] 150px [] 1fr [];", LayoutProperties.GRID_TEMPLATE_COLUMNS,
+                styled("grid-template-columns: 150px 1fr;").computedStyle().get(LayoutProperties.GRID_TEMPLATE_COLUMNS));
+        computes("grid-template-columns: 20px; grid-template-columns: -10px;", LayoutProperties.GRID_TEMPLATE_COLUMNS,
+                styled("grid-template-columns: 20px;").computedStyle().get(LayoutProperties.GRID_TEMPLATE_COLUMNS));
     }
 
     @Test
