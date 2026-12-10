@@ -45,7 +45,7 @@ public class CssNestingTest {
 
     @Test
     public void otherNestedAtRulesAndAnInlineBlockAreSkipped() {
-        assertEquals(List.of("0 .a"), read(".a { @supports (color: red) { .b { color: red; } } color: red; }"));
+        assertEquals(List.of("0 .a"), read(".a { @font-face { .b { color: red; } } color: red; }"));
         assertEquals(1, CssSyntax.declarations("a:hover { color: red; } width: 1px").size());
     }
 

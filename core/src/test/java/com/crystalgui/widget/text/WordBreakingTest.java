@@ -14,14 +14,18 @@ public class WordBreakingTest extends UiDocumentTestBase {
 
     private static final String LONG = "Antidisestablishmentarianism";
 
+    private StyleSheet sheet;
+
     /** {@code content} in a 90px column, styled by {@code css}. */
     private UIText narrow(String content, String css) {
         document.removeAll();
         UIElement column = new UIElement().addClass("column");
         UIText text = new UIText(content);
         column.append(text);
-        document.styles().addStylesheet(StyleSheet.parse(
-                ".column { width: 90px; align-items: flex-start; } .column text { font-size: 20px; " + css + " }"));
+        if (sheet != null) document.styles().removeStylesheet(sheet);
+        sheet = StyleSheet.parse(
+                ".column { width: 90px; align-items: flex-start; } .column text { font-size: 20px; " + css + " }");
+        document.styles().addStylesheet(sheet);
         document.append(column);
         document.update(600, 600);
         return text;

@@ -59,7 +59,7 @@ public class CssSyntaxTest {
             else if (rule.atRule() != null) out.append(rule.atRule()).append(' ');
             else out.append(rule.selectors().get(0).text()).append(rule.order()).append(rule.scope() == null ? "" : "s").append(' ');
         }
-        assertEquals("a0 b1s stray c2s @media e-1s f3s stray g4", out.toString().trim());
+        assertEquals("a0 b1s stray c2s d3s e-1s f4s stray g5", out.toString().trim());
         for (CssSourceModel.Rule rule : CssSourceModel.parse(css).rules()) {
             assertEquals(!List.of("a", "g").contains(rule.selectors().get(0).text()), rule.scoped());
         }

@@ -470,7 +470,8 @@ public final class StyleSheet {
                 SourcePlace at = source.place(line, rule.atRule());
                 CrystalGuiCore.LOGGER.warn("{}:{} Skipping '{}' and everything inside it: the at-rules that are"
                         + " supported are '@import', '@media', '@supports', '@layer', '@scope', '@keyframes', '@font-face' and"
-                        + " '@font-palette-values', and only '@scope' inside '@scope'", at.sheet(), at.line(),
+                        + " '@font-palette-values'; inside '@scope', only '@scope', '@media' and '@supports'", at.sheet(),
+                        at.line(),
                         rule.atRule());
                 continue;
             }

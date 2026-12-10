@@ -256,25 +256,25 @@ public final class CssSyntax {
             rules(out, inner);
             return null;
         }
-        if (atRule != null && atRule.equalsIgnoreCase("@supports") && scope == null && depth == 0
+        if (atRule != null && atRule.equalsIgnoreCase("@supports") && depth == 0
                 && conditions < MAX_NESTED_SCOPES) {
             boolean holds = supported.test(source.substring(atRuleEnd, tokens.start()).trim());
             tokens.next();
             conditions++;
             List<Rule> inner = new ArrayList<>();
-            rules(inner, null);
+            rules(inner, scope);
             conditions--;
             if (holds) out.addAll(inner);
             return null;
         }
-        if (atRule != null && atRule.equalsIgnoreCase("@media") && scope == null && depth == 0
+        if (atRule != null && atRule.equalsIgnoreCase("@media") && depth == 0
                 && conditions < MAX_NESTED_SCOPES) {
             String outer = media;
             String written = source.substring(atRuleEnd, tokens.start()).trim();
             media = outer == null ? written : outer + "\n" + written;
             tokens.next();
             conditions++;
-            rules(out, null);
+            rules(out, scope);
             conditions--;
             media = outer;
             return null;
@@ -410,8 +410,9 @@ public final class CssSyntax {
                 Declaration declaration = tokens.type() == CssToken.IDENT ? declaration(start) : null;
                 if (declaration != null) out.add(declaration);
                 else if (skipDeclaration(nested != null && !parents.isEmpty() && depth <= MAX_NESTING
-                        && (source.charAt(item) != '@' || source.regionMatches(true, item, "@media", 0, 6)))) {
-                    if (source.charAt(item) == '@') nestMedia(item, parents, nested, scope, depth);
+                        && (source.charAt(item) != '@' || source.regionMatches(true, item, "@media", 0, 6)
+                        || source.regionMatches(true, item, "@supports", 0, 9)))) {
+                    if (source.charAt(item) == '@') nestCondition(item, parents, nested, scope, depth);
                     else nest(item, parents, nested, scope, depth);
                 }
             }
@@ -518,13 +519,15 @@ public final class CssSyntax {
     }
 
     /**
-     * {@code @media} inside a style rule: its declarations are the rule's own, under the condition, and the rules
-     * nested in it are written out against the rule's selectors as any are.
+     * {@code @media} or {@code @supports} inside a style rule: its declarations are the rule's own, under the
+     * condition, and the rules nested in it are written out against the rule's selectors as any are.
      */
-    private void nestMedia(int from, List<Selector> parents, List<Rule> into, @Nullable Scope scope, int depth) {
+    private void nestCondition(int from, List<Selector> parents, List<Rule> into, @Nullable Scope scope, int depth) {
+        boolean asked = source.regionMatches(true, from, "@supports", 0, 9);
         String outer = media;
-        String written = source.substring(from + "@media".length(), tokens.start()).trim();
-        media = outer == null ? written : outer + "\n" + written;
+        String written = source.substring(from + (asked ? "@supports" : "@media").length(), tokens.start()).trim();
+        boolean holds = !asked || supported.test(written);
+        if (!asked) media = outer == null ? written : outer + "\n" + written;
         int bodyStart = tokens.end();
         tokens.next();
         List<Rule> inner = new ArrayList<>();
@@ -532,8 +535,10 @@ public final class CssSyntax {
         int bodyEnd = tokens.start();
         int end = tokens.end();
         if (tokens.type() == CssToken.RIGHT_BRACE) tokens.next();
-        into.add(new Rule(0, parents, declarations, from, bodyStart, bodyEnd, end, null, scope, layer, media));
-        into.addAll(inner);
+        if (holds) {
+            into.add(new Rule(0, parents, declarations, from, bodyStart, bodyEnd, end, null, scope, layer, media));
+            into.addAll(inner);
+        }
         media = outer;
     }
 
