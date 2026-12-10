@@ -376,8 +376,8 @@ is tall. For an element with a different shape, add `mask-size: contain` to keep
 
 ### Show a picture without stretching it
 
-At the moment, a picture from `image(...)` always stretches when it's a background. **As an overlay, it can keep its
-shape.** An overlay would cover the element's contents, so put it on an empty element of its own. In
+As a background, a picture can keep its shape with `background-size: contain`. **An overlay can too,** and it goes in
+front. An overlay would cover the element's contents, so put it on an empty element of its own. In
 `SecretMapPage.java`, replace `append(map, clue, unlock);` with these lines:
 
 ```java
@@ -403,10 +403,10 @@ but the paper is still square. `overlay-size` chooses how the picture fits:
 
 | Value | What happens to the paper |
 |---|---|
-| `fill` | it stretches to fill the whole element. This is what happens if you don't set `overlay-size` |
+| `100% 100%` | it stretches to fill the whole element. This is what happens if you don't set `overlay-size` |
 | `contain` | it's as big as it can be inside the element, and keeps its shape |
 | `cover` | it keeps its shape, and is big enough to cover the whole element. The parts that go outside the element still show, so add `overflow: hidden` to cut them off |
-| `none` | it's drawn at its own size. Each of the picture's pixels is `1px` |
+| `auto` | it's drawn at its own size. Each of the picture's pixels is `1px` |
 
 ### Fade out the bottom of a list
 
