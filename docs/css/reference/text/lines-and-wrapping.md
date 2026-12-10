@@ -19,7 +19,7 @@ its letters, such as underlines.
 - **The text players type in a text box** (`TextField`, type `textfield`).
 - **The text in the code editor** (`TextEditor`, type `texteditor`).
 
-**They're inherited, except [text-overflow](#text-overflow).** So you can put them on a container, and all the text inside it uses them.
+**They're inherited, except [text-overflow](#text-overflow) and [line-clamp](#line-clamp).** So you can put the others on a container, and all the text inside it uses them.
 [Use inheritance to pass styles from a container to its contents](../../core/05-pass-styles-down-with-inheritance.md)
 explains how that works.
 
@@ -28,9 +28,9 @@ doesn't change that kind of text:
 
 | Properties | `UIText` | Text box | Code editor |
 |---|---|---|---|
-| [text-align](#text-align), [white-space](#white-space), [text-overflow](#text-overflow), [text-decoration-line](#text-decoration-line), [text-decoration-color](#text-decoration-color) | yes | no | no |
-| [line-height](#line-height) | no | yes | yes |
-| [text-offset](#text-offset) | yes | yes | no |
+| [white-space](#white-space), [text-overflow](#text-overflow), [line-clamp](#line-clamp), [text-decoration-line](#text-decoration-line), [text-decoration-color](#text-decoration-color) | yes | no | no |
+| [line-height](#line-height) | yes | yes | yes |
+| [text-align](#text-align), [letter-spacing](#letter-spacing), [text-offset](#text-offset) | yes | yes | no |
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -94,8 +94,10 @@ textfield {
 | **[Lines and wrapping](#lines-and-wrapping)** | |
 | [line-height](#line-height) | sets how tall each line of text is |
 | [text-align](#text-align) | puts the text on the left, in the centre or on the right |
+| [letter-spacing](#letter-spacing) | moves the letters further apart, or closer together |
 | [white-space](#white-space) | says whether the text can go onto more than one line |
 | [text-overflow](#text-overflow) | ends text that doesn't fit with *…* |
+| [line-clamp](#line-clamp) | shows only so many lines of a long text |
 | [text-offset](#text-offset) | moves the letters without moving their element |
 | **[Lines on the text](#lines-on-the-text)** | |
 | [text-decoration-line](#text-decoration-line) | draws a line under, over or through the text |
@@ -208,6 +210,39 @@ containers stretch each element to their own width unless [align-items](../layou
 
 ---
 
+### letter-spacing
+
+Moves a text's letters further apart, or closer together.
+
+*Wolves* with no extra space, with `4px` and `12px` more after each letter, then with `3px` less, so the letters
+overlap:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/letter-spacing.webp" alt="Four slate cards with the word Wolves. The first is ordinary. In the second and third, the letters are further and further apart. In the fourth, they crowd into each other" width="880"></p>
+
+```css
+.title {
+    letter-spacing: 4px;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `normal` | the font's own spacing | `letter-spacing: normal` |
+| A length | adds that much space after every letter and space. A negative one brings them closer | `letter-spacing: -1px` |
+| A length in `em` | the same, counted in the text's own `font-size`. On `20px` text, `0.1em` is `2px` | `letter-spacing: 0.1em` |
+
+**How it combines:** it makes the text wider, so a wrapped text may need another line.
+
+- **At the moment, the code editor doesn't use `letter-spacing`.**
+
+**Default:** `normal` · **Inherited:** yes · **Animates:** yes
+
+**Used in:** no guides at the moment
+
+---
+
 ### white-space
 
 Says whether text can go onto more than one line. *White space* means the spaces between words, and the property
@@ -279,13 +314,49 @@ after it.
 - **A width** that's narrower than the text. A [width](../layout/size.md#width), a [max-width](../layout/size.md#max-width), or a container that stretches the `UIText` all
   work.
 - **`white-space: nowrap`.** Text that can wrap onto another line always fits, so there's nothing to cut off.
-- **`text-overflow` on the `UIText`, not on a container.** It's the only property on this page that isn't inherited, so
+- **`text-overflow` on the `UIText`, not on a container.** It isn't inherited, so
   a container's `text-overflow` never reaches the text. [white-space](#white-space) is inherited, so a container's `nowrap` does reach
   it, and the text stays on one line without *…*.
 
 - **At the moment, text boxes and the code editor don't use `text-overflow`.**
 
 **Default:** `clip` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### line-clamp
+
+Shows only so many lines of a long text, and ends the last one with *…*.
+
+The same long title in a `UIText`, the dashed line: with every line, then with one line and with two. The element is
+only as tall as the lines it shows:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/line-clamp.webp" alt="Three slate cards with a long title. In the first, it wraps onto three lines. In the second, one line shows, ending with three dots. In the third, two lines show, the second ending with three dots" width="700"></p>
+
+```css
+.story {
+    line-clamp: 2;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `none` | shows every line | `line-clamp: none` |
+| A whole number, from `1` | shows that many lines at most. A shorter text shows all of its own | `line-clamp: 2` |
+
+**How it combines:** the text has to be able to wrap, so it needs [white-space](#white-space) at `normal`. To cut off one
+line that doesn't wrap, use [text-overflow](#text-overflow).
+
+- **Put it on the `UIText`,** not on a container: it isn't inherited.
+- **`-webkit-line-clamp` works too,** for CSS copied from a website. Unlike a browser, CrystalGUI needs no other
+  property with it.
+- **At the moment, text boxes and the code editor don't use `line-clamp`.**
+
+**Default:** `none` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
 
