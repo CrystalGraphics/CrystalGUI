@@ -414,11 +414,11 @@ public class StyleSheetTest extends UiDocumentTestBase {
 
     @Test
     public void spriteRejectsAnUnknownTrailingArg() {
-        var decls = StyleSheet.parse(
+        var rules = StyleSheet.parse(
                         ".a { background: sprite(\"t.png\", \"0 0 16 16\", \"4 4 4 4\", \"wobble\"); }")
-                .getRules().get(0).declarations();
-        assertTrue("an unparseable sprite() must not yield an image",
-                decls.isEmpty() || decls.get(0).value().compute() == null);
+                .getRules();
+        // The whole declaration is invalid, so the rule is left with nothing
+        assertTrue("an unparseable sprite() must not yield an image", rules.isEmpty());
     }
 
     @Test
