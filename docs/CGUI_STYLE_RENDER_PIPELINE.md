@@ -919,7 +919,8 @@ it rose out of.
 - **Text inside a scaled subtree rasterises at its untransformed size**, so it softens when zoomed well past 1×.
   A `transform: scale` is paint-time; `zoom` (§8b′) lays out at the zoomed size and stays sharp.
 - **No `@media`**: an application cannot collapse its layout at a narrow window or a high zoom.
-- **No `::before`/`::after`**: use `overlay`/`outline` or a real shadow part.
+- **`::before`/`::after` generate on text elements only** (`content`, strings): use `overlay`/`outline` or a real shadow part
+  elsewhere.
 - **Background geometry is keywords only**, one value for every layer: no lengths in `background-size` or
   `-position`, no `round` or `space` in `-repeat`.
 - **No `outline-image-outset`**: `outline-offset`, per edge, moves the area.
