@@ -43,4 +43,11 @@ public class TextLinesTest extends UiDocumentTestBase {
             assertNotEquals("with a letter", ' ', content.charAt(at));
         }
     }
+
+    @Test
+    public void anOffsetPastANewlineCountsFromTheStartOfTheText() {
+        UIText text = text("ab\n\ncd", "line-height: 2;");
+        assertEquals(0, text.offsetAt(1f, 20f));
+        assertEquals(4, text.offsetAt(1f, 100f));
+    }
 }

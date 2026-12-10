@@ -572,6 +572,24 @@ public final class UIText extends UIElement implements Measurable {
         return LineHeightValue.isNormal(times) ? 0f : Math.max(0f, times * general.fontSize());
     }
 
+    /**
+     * Where line {@code index}'s paragraph starts in the text: a run counts from its own paragraph, so what a newline
+     * ends has to be added back.
+     */
+    private int paragraphStart(List<List<CgShapedRun>> lines, int index) {
+        String content = text.get();
+        int start = 0;
+        for (int i = 1; i <= index; i++) {
+            List<CgShapedRun> line = lines.get(i);
+            // a paragraph's first line starts at 0 within it; an empty line is a paragraph of its own
+            if (!line.isEmpty() && line.get(0).sourceStart() != 0) continue;
+            int newline = content.indexOf('\n', start);
+            if (newline < 0) break;
+            start = newline + 1;
+        }
+        return start;
+    }
+
     /** How far one line of a layout starts from the content box's left, for what is placed beside the glyphs. */
     private float lineStart(CgTextLayout layout, int line, float contentWidth) {
         float fraction = getStyle().getGeneralGroup().textAlign().leadingFraction();
@@ -837,7 +855,7 @@ public final class UIText extends UIElement implements Measurable {
         if (x < 0f) return -1;
         float at = 0f;
         for (CgShapedRun run : lines.get(lineIndex)) {
-            if (x < at + run.totalAdvance()) return offsetInRun(run, x - at);
+            if (x < at + run.totalAdvance()) return paragraphStart(lines, lineIndex) + offsetInRun(run, x - at);
             at += run.totalAdvance();
         }
         return -1;
@@ -1031,8 +1049,9 @@ public final class UIText extends UIElement implements Measurable {
             HighlightStyle pending = null;
             float pendingX = x;
             float pendingWidth = 0f;
+            int paragraph = paragraphStart(lines, index);
             for (CgShapedRun run : line) {
-                int at = run.sourceStart();
+                int at = paragraph + run.sourceStart();
                 // The run's FIRST character decides, because a run cannot span two highlights: the
                 // boundary that made them different styles is also a shaping boundary.
                 HighlightStyle style = at >= 0 && at < perChar.length ? perChar[at] : null;
