@@ -237,6 +237,10 @@ Here each pink list is at its end when the player turns the wheel again:
 | `auto` | the next turn of the wheel scrolls the list outside | `overscroll-behavior: auto` |
 | `contain` | the wheel stays with this list | `overscroll-behavior: contain` |
 | `none` | the same as `contain` | `overscroll-behavior: none` |
+| `chain` | the same as `auto` | `overscroll-behavior: chain` |
+| two values | the first is for turning the wheel left and right, the second for up and down | `overscroll-behavior: auto contain` |
+
+- **To set one direction,** use `overscroll-behavior-x` or `overscroll-behavior-y`.
 
 **How it combines:** with `auto`, one spin of the wheel still stays on one list. The outer list moves only after the
 player pauses, or moves the mouse, then turns the wheel again.

@@ -58,6 +58,7 @@ textfield {
 | [caret-width](#caret-width) | sets how thick that line is |
 | [caret-shape](#caret-shape) | turns it into a block, or a line under the letter |
 | [selection-color](#selection-color) | sets the colour behind the text players select |
+| [user-select](#user-select) | sets what players can select with the mouse |
 
 - **`currentcolor`** means the element's own [color](effects.md#color).
 
@@ -203,5 +204,41 @@ selection only shows while the text box has focus, which means it gets the playe
 
 **Default:** `#3C852780`, a see-through green · **Inherited:** yes · **Animates:** yes
 
+
+**Used in:** no guides at the moment
+
+---
+
+### user-select
+
+Sets what players can select with the mouse in a text box.
+
+The same drag, from the middle of the words to their start, with each value:
+
+<p><img src="../../../../images/css/reference/text/text-boxes/user-select.webp" alt="Three dark text boxes with the words Feed the wolves after the same drag. With auto, the words the mouse crossed have a coloured background. With all, every word has it. With none, no word does, and a thin line stands where the drag began" width="560"></p>
+
+```css
+textfield.invite-code {
+    user-select: all;
+}
+```
+
+One click selects the whole code, so players can copy it.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | players can drag across any part of the text, and double click a word | `user-select: auto` |
+| `all` | a click selects all of it | `user-select: all` |
+| `none` | a click puts the caret there, and dragging selects nothing | `user-select: none` |
+| `text`, `contain` | the same as `auto` | `user-select: text` |
+
+**How it combines:**
+
+- **Keys still select** with `none`, such as Shift with an arrow, so players can still copy.
+- **It only changes text boxes.** Players can't select the text of a `UIText`.
+
+**Default:** `auto` · **Inherited:** yes · **Animates:** no
 
 **Used in:** no guides at the moment

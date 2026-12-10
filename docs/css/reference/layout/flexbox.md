@@ -139,6 +139,8 @@ Spreads the elements along the line, using the room that's left over.
 | `space-evenly` | the same room between the elements and at the ends | `justify-content: space-evenly` |
 | `start`, `end` | the same as `flex-start` and `flex-end`, where the direction isn't reversed | `justify-content: end` |
 | `normal` | at the start of the line. In a [grid](grid.md), `auto` columns share the room left over | `justify-content: normal` |
+| `left`, `right` | the same as `start` and `end` | `justify-content: right` |
+| `flow-start`, `flow-end` | the same as `flex-start` and `flex-end` | `justify-content: flow-end` |
 
 **How it combines:**
 
@@ -186,6 +188,11 @@ like the *g*'s going below it:
 | `flex-end` | at the bottom of a row, or the right of a column | `align-items: flex-end` |
 | `baseline` | in a row, the letters of each element's first line of text stand on one line | `align-items: baseline` |
 | `start`, `end` | the same as `flex-start` and `flex-end`, where the direction isn't reversed | `align-items: end` |
+| `self-start`, `self-end` | the same as `start` and `end` | `align-items: self-end` |
+| `flow-start`, `flow-end` | the same as `flex-start` and `flex-end` | `align-items: flow-end` |
+| `last baseline` | the same as `end` | `align-items: last baseline` |
+
+- **`safe` or `unsafe` can go before a position,** such as `safe center`. CrystalGUI reads it, and it changes nothing.
 
 **How it combines:**
 
@@ -545,8 +552,8 @@ are equal. With `flex: auto`, *Quest log* stays bigger, because it started bigge
 | `auto` | `1`, `1`, `auto` | `flex: auto` |
 | `initial` | `0`, `0`, `auto`: each of the three goes back to its default value. On the web, the middle one is `1` | `flex: initial` |
 
-**The size goes last, and as the third part it needs a unit.** Write `flex: 1 1 0px`. With a bare `0` there, CrystalGUI
-skips the whole line.
+**The size can go before or after the numbers,** so `flex: 200px 1` is the same as `flex: 1 200px`. After two numbers,
+a size needs a unit, unless it's `0`.
 
 **How it combines:** it sets all three, so `flex: 1` also lets the element shrink.
 

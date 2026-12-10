@@ -106,13 +106,14 @@ become see-through again.
 
 **Values**
 
-`none` turns transitions off. Otherwise, write the parts below **in this order**, with spaces between them. Together,
-they make one **transition item**. To use more than one transition item, put a comma between them.
+`none` turns transitions off. Otherwise, write the parts below with spaces between them. They can go in any order,
+except that of two times the first is how long the change takes, and a material comes last. Together, they make one
+**transition item**. To use more than one transition item, put a comma between them.
 
 | Part | What it does | Try |
 |---|---|---|
-| **Property** | chooses which property changes gradually. Write one property, `all`, or a shorthand, which includes every property it sets. The property has to be one that can animate. To find out, open the property from the [CSS home page](../../README.md), then look for *Animates* | `opacity 0.2s` |
-| **Time** | sets how long the change takes, in seconds (`s`) or milliseconds (`ms`). Always include the unit. For a time below 1, write a `0` before the decimal point, such as `0.2s`. With `0s` or less, the property changes all at once | `opacity 200ms` |
+| **Property** (optional) | chooses which property changes gradually. Write one property, `all` (what you get if you leave it out), or a shorthand, which includes every property it sets. The property has to be one that can animate. To find out, open the property from the [CSS home page](../../README.md), then look for *Animates* | `opacity 0.2s` |
+| **Time** (optional) | sets how long the change takes, in seconds (`s`) or milliseconds (`ms`). Always include the unit. For a time below 1, write a `0` before the decimal point, such as `0.2s`. Without one, or with `0s`, the property changes all at once | `opacity 200ms` |
 | **Delay** (optional) | sets how long to wait before the change starts. With a negative delay, the change starts right away, but partway through, as if it had already been happening for that long. If you leave out the delay, there's no wait | `opacity 0.2s 0.1s` |
 | **Easing** (optional) | chooses when the change speeds up or slows down. If you leave it out, it's `ease` | `opacity 0.2s 0.1s ease-out` |
 | **Material** (optional) | draws a change of picture with a shader of your own. It comes last in the item | `background-image 0.8s material(mymod:wipe)` |
@@ -138,9 +139,22 @@ And these have a different **delay**:
 | `ease-in` | starts slowly, then speeds up |
 | `ease-out` | starts quickly, then slows down |
 | `ease-in-out` | starts and ends slowly, and is fastest in the middle |
-| `cubic-bezier(x1, y1, x2, y2)` | follows a curve that you make with four numbers. `x1` and `x2` are about how much time has passed, so keep them between `0` and `1`. `y1` and `y2` are about how much of the change has happened, so they can go outside that range. That can make the change go past its final value, then come back, as in `cubic-bezier(0.34, 1.56, 0.64, 1)` |
+| `cubic-bezier(x1, y1, x2, y2)` | follows a curve that you make with four numbers. `x1` and `x2` are about how much time has passed, so they have to be from `0` to `1`. `y1` and `y2` are about how much of the change has happened, so they can go outside that range. That can make the change go past its final value, then come back, as in `cubic-bezier(0.34, 1.56, 0.64, 1)` |
 
 <img src="../../../../images/css/reference/motion/transitions/transition-easing.webp" alt="A clip of six cards moving to the right, one for each kind of easing. They all take one second, but they speed up and slow down at different times. The last goes past its final place, then comes back" width="300">
+
+**A change can also jump, or follow straight lines.**
+
+| Easing | How the change happens |
+|---|---|
+| `steps(4)` | in 4 jumps with a wait before each one, so it ends on the last jump |
+| `steps(4, jump-start)` | the first jump happens straight away |
+| `steps(4, jump-both)` | jumps straight away and at the end, in 5 smaller jumps |
+| `steps(4, jump-none)` | no jump at either end, so 3 bigger jumps |
+| `step-start`, `step-end` | one jump, at the start or at the end |
+| `linear(0, 0.8 20%, 1)` | straight lines through the points you give. Each number is how much of the change has happened, and a percentage after it is when. Here, `0.8` of the change is done after a fifth of the time |
+
+<img src="../../../../images/css/reference/motion/transitions/transition-steps.webp" alt="A clip of four cards moving to the right over one second. With steps(4) the card moves in four jumps. With steps(4, jump-start) the first jump is at once. With step-end it stays still, then jumps to the end. With linear(0, 0.8 20%, 1) it races most of the way, then creeps" width="300">
 
 A **material** can draw a change from one picture to another itself, instead of the fade. Here a line sweeps across
 the card, and the new picture follows it:
@@ -210,7 +224,7 @@ shader: mymod:shaders/ui/wipe.shader
 - **If you misspell the property's name,** the change happens all at once, and the log says that no property has that
   name. If you name a property that can't animate, the log doesn't say anything.
 - **If CrystalGUI can't use one transition item,** it skips the whole `transition`. The log says why, such as
-  `Transition entry 'opacity' is missing a duration`.
+  `Unexpected '200' in transition entry 'opacity 200'`.
 
 **Default:** `none` · **Inherited:** no, so set it on the element that changes · **Animates:** no
 
@@ -243,7 +257,7 @@ more slowly:
 |---|---|---|
 | `transition-property` | a property, `all`, `none` or a shorthand | `transition-property: opacity` |
 | `transition-duration` | a time, not below `0s` | `transition-duration: 2s` |
-| `transition-timing-function` | one of the easings in [transition](#transition)'s table | `transition-timing-function: linear` |
+| `transition-timing-function` | one of the easings in [transition](#transition)'s tables | `transition-timing-function: linear` |
 | `transition-delay` | a time. It can be negative | `transition-delay: 0.1s` |
 
 **How it combines:**

@@ -131,7 +131,7 @@ card:
 
 ### line-height
 
-Sets how tall each line of text is, compared with the letters' size.
+Sets how tall each line of text is.
 
 The same two-line title at four line heights. The dashed line is the `UIText`'s own edges, which grow with the lines,
 and the space is shared above and below each line:
@@ -152,9 +152,12 @@ read.
 | Value | What it does | Try |
 |---|---|---|
 | A number with no unit | multiplies the [font-size](fonts.md#font-size). With `font-size: 20px`, `1.5` makes each line `30px` tall | `line-height: 1.5` |
+| A length | makes each line that tall | `line-height: 30px` |
+| A percentage, or a number of `em` | the same as the number: `150%` and `1.5em` are `1.5` | `line-height: 150%` |
 | `normal` | uses the space the font asks for | `line-height: normal` |
 
-- **Don't write a unit.** `line-height: 30px` <!-- wrong --> doesn't work. Write `1.5` instead.
+- **Elements inside inherit the number, not the height.** With `font-size: 20px` and `line-height: 30px`, an element
+  inside with `font-size: 10px` has lines `15px` tall. On the web, its lines stay `30px` tall.
 
 **How it combines:**
 

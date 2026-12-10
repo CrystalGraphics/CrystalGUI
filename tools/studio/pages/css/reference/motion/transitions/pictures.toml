@@ -124,6 +124,18 @@ panel = [
 ]
 clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }
 
+# Jumps and straight lines
+[[picture]]
+name = "transition-steps"
+like = "transition"
+panel = [
+    { css = "transition: transform 1s\n  steps(4);" },
+    { css = "transition: transform 1s\n  steps(4, jump-start);" },
+    { css = "transition: transform 1s\n  step-end;" },
+    { css = "transition: transform 1s\n  linear(0, 0.8 20%, 1);" },
+]
+clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }
+
 # A material drives the change from one picture to another
 [[picture]]
 name = "transition-material"
