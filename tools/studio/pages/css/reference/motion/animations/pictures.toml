@@ -152,3 +152,74 @@ css = """
 setup = "spin"
 panel = [{ css = "animation-play-state: running;" }]
 clip = { seconds = 3.0, fps = 30, start = [["point", ".stage", 40, 300]], later = [[1.2, ["point", ".track"]]] }
+
+# A bar that follows how far the list is scrolled
+[[picture]]
+name = "scroll-timeline"
+setup = ""
+on = ".scene"
+crop = ".scene"
+scale = 2
+window = [20, 20, 640, 480]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "bar" }, { kind = "scrollerview", class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }, { class = "item", children = [{ kind = "text", text = "Nova" }] }, { class = "item", children = [{ kind = "text", text = "Pip" }] }, { class = "item", children = [{ kind = "text", text = "Rook" }] }, { class = "item", children = [{ kind = "text", text = "Sage" }] }, { class = "item", children = [{ kind = "text", text = "Wren" }] }, { class = "item", children = [{ kind = "text", text = "Yara" }] }] }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 240px; height: 200px; padding: 10px; background: #22262d; }
+.bar { width: 100%; height: 6px; margin-bottom: 6px; background: #d9a93f; transform-origin: left; }
+.list { width: 100%; height: 0; flex-grow: 1; }
+.item { height: 34px; margin-bottom: 6px; padding: 0 10px; justify-content: center; background: #5c4526; border-radius: 6px; }
+.item text { color: #f4e9d8; font-size: 14px; }
+.scene { timeline-scope: --list; }
+.list { scroll-timeline: --list; }
+@keyframes fill { from { transform: scaleX(0); } }
+.bar { animation: fill linear both; animation-timeline: --list; }
+'''
+panel = [{ label = "", first = "" }]
+clip = { seconds = 4.8, fps = 25, start = [["point", ".list", 110, 80]], later = [[0.4, ["scroll", ".list", 1]], [0.9, ["scroll", ".list", 1]], [1.4, ["scroll", ".list", 1]], [1.9, ["scroll", ".list", 1]], [2.8, ["scroll", ".list", -1]], [3.3, ["scroll", ".list", -1]], [3.8, ["scroll", ".list", -1]], [4.2, ["scroll", ".list", -1]]] }
+
+
+# Rows that grow in as they come into the list
+[[picture]]
+name = "view-timeline"
+setup = ""
+on = ".scene"
+crop = ".scene"
+scale = 2
+window = [20, 20, 640, 480]
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "scrollerview", class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }, { class = "item", children = [{ kind = "text", text = "Nova" }] }, { class = "item", children = [{ kind = "text", text = "Pip" }] }, { class = "item", children = [{ kind = "text", text = "Rook" }] }, { class = "item", children = [{ kind = "text", text = "Sage" }] }, { class = "item", children = [{ kind = "text", text = "Wren" }] }, { class = "item", children = [{ kind = "text", text = "Yara" }] }] }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 240px; height: 200px; padding: 10px; background: #22262d; }
+.bar { width: 100%; height: 6px; margin-bottom: 6px; background: #d9a93f; transform-origin: left; }
+.list { width: 100%; height: 0; flex-grow: 1; }
+.item { height: 34px; margin-bottom: 6px; padding: 0 10px; justify-content: center; background: #5c4526; border-radius: 6px; }
+.item text { color: #f4e9d8; font-size: 14px; }
+@keyframes arrive { from { opacity: 0.1; transform: translateX(-60px); } }
+.item { animation: arrive linear both; animation-timeline: view(); animation-range: entry; }
+'''
+panel = [{ label = "", first = "" }]
+clip = { seconds = 4.8, fps = 25, start = [["point", ".list", 110, 80]], later = [[0.4, ["scroll", ".list", 1]], [0.9, ["scroll", ".list", 1]], [1.4, ["scroll", ".list", 1]], [1.9, ["scroll", ".list", 1]], [2.8, ["scroll", ".list", -1]], [3.3, ["scroll", ".list", -1]], [3.8, ["scroll", ".list", -1]], [4.2, ["scroll", ".list", -1]]] }
+
+
+# Rows that slide in once they are wholly in the list, and keep to their own time
+[[picture]]
+name = "animation-trigger"
+setup = ""
+on = ".scene"
+crop = ".scene"
+scale = 2
+window = [20, 20, 640, 480]
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "scrollerview", class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }, { class = "item", children = [{ kind = "text", text = "Nova" }] }, { class = "item", children = [{ kind = "text", text = "Pip" }] }, { class = "item", children = [{ kind = "text", text = "Rook" }] }, { class = "item", children = [{ kind = "text", text = "Sage" }] }, { class = "item", children = [{ kind = "text", text = "Wren" }] }, { class = "item", children = [{ kind = "text", text = "Yara" }] }] }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 240px; height: 200px; padding: 10px; background: #22262d; }
+.bar { width: 100%; height: 6px; margin-bottom: 6px; background: #d9a93f; transform-origin: left; }
+.list { width: 100%; height: 0; flex-grow: 1; }
+.item { height: 34px; margin-bottom: 6px; padding: 0 10px; justify-content: center; background: #5c4526; border-radius: 6px; }
+.item text { color: #f4e9d8; font-size: 14px; }
+@keyframes arrive { from { opacity: 0; transform: translateX(-90px); } }
+.item { timeline-trigger: --seen view() contain; animation: arrive 0.5s ease-out both; animation-trigger: --seen play-forwards play-backwards; }
+'''
+panel = [{ label = "", first = "" }]
+clip = { seconds = 4.8, fps = 25, start = [["point", ".list", 110, 80]], later = [[0.4, ["scroll", ".list", 1]], [0.9, ["scroll", ".list", 1]], [1.4, ["scroll", ".list", 1]], [1.9, ["scroll", ".list", 1]], [2.8, ["scroll", ".list", -1]], [3.3, ["scroll", ".list", -1]], [3.8, ["scroll", ".list", -1]], [4.2, ["scroll", ".list", -1]]] }
+
