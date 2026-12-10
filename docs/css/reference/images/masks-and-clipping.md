@@ -10,7 +10,7 @@ kind: reference
 <!-- remake: python tools/studio/studio.py take css/reference/images/masks-and-clipping -->
 
 Two features hide part of an element or its contents, like cutting a shape out of paper. A **mask** uses an image
-to choose what to hide. **[clip-path](#clip-path)** cuts off everything outside a rectangle, which can have round corners, or outside a circle or an oval. Neither
+to choose what to hide. **[clip-path](#clip-path)** cuts off everything outside a rectangle, which can have round corners, or outside a circle, an oval or a shape with straight sides. Neither
 of them changes an element's size, or moves the elements around it.
 
 Here's the same picture of a fountain with each one, and with an [overlay](overlays.md#overlay), which draws in front
@@ -84,7 +84,7 @@ shaders:
 | [mask-size](#mask-size) | stretches the mask, or keeps its shape |
 | [mask-position](#mask-position) | chooses where the mask goes, if it doesn't fill its area |
 | [mask-offset](#mask-offset) | makes the mask's area bigger or smaller |
-| [clip-path](#clip-path) | cuts off everything outside a rectangle, a circle or an oval |
+| [clip-path](#clip-path) | cuts off everything outside a rectangle, a circle, an oval or a polygon |
 
 In the examples, `.card` is an element with other elements inside it.
 
@@ -703,7 +703,8 @@ shapes](../../styling/draw-and-cut-shapes-with-overlays-masks-and-clip-path.md)
 
 ## clip-path
 
-Cuts an element down to a shape, like cropping a photo: a rectangle, a [circle or an oval](#cut-to-a-circle-or-an-oval).
+Cuts an element down to a shape, like cropping a photo: a rectangle, a [circle or an oval](#cut-to-a-circle-or-an-oval),
+or [any shape with straight sides](#cut-to-any-shape-with-straight-sides).
 Only the part inside the shape is drawn, for the element and everything inside it. The rest isn't drawn, and players can't click it.
 
 **`inset()` says where the rectangle is: how far each of its sides is from the element's own sides.** Here's
@@ -748,8 +749,8 @@ Here's each distance on its own: top, right, bottom, then left:
 - **A percentage distance** is part of the element's height for the top and bottom, and part of its width for the left
   and right. **A percentage after `round`** is part of the new rectangle's width and height, so `50%` makes an oval. If
   the rectangle is square, that's a circle.
-- **At the moment, you can only use one size after `round`,** so you can't give each corner its own. `polygon()` and
-  `path()` don't work either.
+- **At the moment, you can only use one size after `round`,** so you can't give each corner its own.
+- **At the moment, `path()`, `rect()` and `xywh()` don't work.**
 - **If the distances are too big,** there's nothing left of the rectangle, so the element and its contents are hidden.
 
 ---
@@ -770,6 +771,29 @@ edge is from the middle, and `at` says where the middle goes. Here's one picture
 - **A circle's percentage radius** is measured against the element's width and height together, so `50%` isn't half the
   width unless the element is square.
 - **Players can't click outside the shape,** just as with `inset()`.
+
+---
+
+### Cut to any shape with straight sides
+
+Write `polygon()` and list the shape's corners. CSS joins them in order, and the last back to the first. Each corner is
+two lengths or percentages: how far it is from the element's left edge, then from its top edge. So `50% 0` is the middle
+of the top edge, and `100% 100%` is the bottom right corner.
+
+A diamond, a slanted edge, a six-sided badge, a banner with a notch, an arrow and a star with a hole:
+
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/clip-path-polygon.webp" alt="Six pictures of a moon gate, each cut to a different shape: a diamond, a rectangle with a slanted left edge, a hexagon, a banner with a notch cut out of its right end, an arrow pointing right and a five-pointed star with its middle missing" width="724"></p>
+
+```css
+.badge {
+    clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+```
+
+- **Corners are separated by commas,** and each corner's two numbers by a space.
+- **`polygon(evenodd, ...)`** leaves a hole wherever the lines go round an area twice, as in the star's middle.
+- **Players can't click outside the shape.**
+- **A change blends** between two polygons with the same number of corners.
 
 ---
 
