@@ -183,7 +183,7 @@ When the elements [wrap](#flex-wrap) onto several lines, spreads those lines acr
 | `space-around`, `space-evenly` | room around each line | `align-content: space-around` |
 | `stretch` | the lines grow to fill the container | `align-content: stretch` |
 
-**How it combines:** it does nothing with `flex-wrap: no-wrap`, which has one line.
+**How it combines:** it does nothing with `flex-wrap: nowrap`, which has one line.
 
 **Default:** `flex-start`. The web starts at `stretch` · **Inherited:** no · **Animates:** no
 
@@ -239,21 +239,19 @@ Chooses whether elements that don't fit go onto another line.
 }
 ```
 
-<img src="../../../../images/css/reference/layout/flexbox/wrap.webp" alt="Seven elements in a narrow row. With no-wrap they run out past the end. With wrap they go onto three rows. With wrap-reverse the new rows go above" width="640">
+<img src="../../../../images/css/reference/layout/flexbox/wrap.webp" alt="Seven elements in a narrow row. With nowrap they run out past the end. With wrap they go onto three rows. With wrap-reverse the new rows go above" width="640">
 
 **Values**
 
 | Value | What it does | Try |
 |---|---|---|
-| `no-wrap` | one line, however long it gets | `flex-wrap: no-wrap` |
+| `nowrap` | one line, however long it gets | `flex-wrap: nowrap` |
 | `wrap` | new lines below a row, or to the right of a column | `flex-wrap: wrap` |
 | `wrap-reverse` | new lines above, or to the left | `flex-wrap: wrap-reverse` |
 
-**Write `no-wrap` with a hyphen.** CrystalGUI skips the web's `nowrap` here.
-
 **How it combines:** [align-content](#align-content) spreads the lines, and [gap](#gap) keeps them apart.
 
-**Default:** `no-wrap` · **Inherited:** no · **Animates:** no
+**Default:** `nowrap` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
 
