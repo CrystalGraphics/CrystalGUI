@@ -210,12 +210,12 @@ Sets the tallest an element may be.
 ```css
 .list {
     max-height: 200px;
-    overflow: auto;
+    overflow: hidden;
 }
 ```
 
-The list grows with its contents up to `200px`, then players can scroll it. [overflow](scrolling-and-resizing.md#overflow)
-says what happens to the rest.
+The list grows with its contents up to `200px`, and [overflow](scrolling-and-resizing.md#overflow) cuts off the rest.
+To let players scroll to it, use a [ScrollerView](scrolling-and-resizing.md).
 
 **Values**
 
@@ -241,7 +241,8 @@ A set size stays set, even when the contents need more room. They're still drawn
 
 - **[height](#height): `auto`** grows to hold them.
 - **A set `height`** leaves them sticking out. Elements after this one don't move out of their way.
-- **[overflow](scrolling-and-resizing.md#overflow): `hidden`** cuts them off, and `auto` lets players scroll.
+- **[overflow](scrolling-and-resizing.md#overflow): `hidden`** cuts them off. To let players scroll to them, use a
+  [ScrollerView](scrolling-and-resizing.md).
 - **[min-height](#min-height)** keeps the element at least that tall, and lets it grow.
 
 ---
