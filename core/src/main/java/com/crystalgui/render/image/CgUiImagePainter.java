@@ -1454,7 +1454,8 @@ public final class CgUiImagePainter {
                     DrawableAlign align, float[] out) {
         float naturalWidth = fit == DrawableFit.FILL ? -1f : intrinsicWidth(image);
         float naturalHeight = fit == DrawableFit.FILL ? -1f : intrinsicHeight(image);
-        if (naturalWidth <= 0f || naturalHeight <= 0f) {
+        boolean natural = naturalWidth > 0f && naturalHeight > 0f;
+        if (!natural && fit.mode() != DrawableFit.Mode.SIZED) {
             out[0] = boxX;
             out[1] = boxY;
             out[2] = boxWidth;
@@ -1462,7 +1463,16 @@ public final class CgUiImagePainter {
             return;
         }
         float width, height;
-        switch (fit) {
+        switch (fit.mode()) {
+            case SIZED -> {
+                // `auto` keeps the image's shape from the other side, and is its own size when both are
+                width = fit.width() != null ? fit.width().resolve(boxWidth)
+                        : fit.height() != null && natural ? fit.height().resolve(boxHeight) * naturalWidth / naturalHeight
+                        : natural ? naturalWidth : boxWidth;
+                height = fit.height() != null ? fit.height().resolve(boxHeight)
+                        : fit.width() != null && natural ? width * naturalHeight / naturalWidth
+                        : natural ? naturalHeight : boxHeight;
+            }
             case NONE -> {
                 width = naturalWidth;
                 height = naturalHeight;
@@ -1483,8 +1493,8 @@ public final class CgUiImagePainter {
             }
         }
         // Leftover can be negative (cover): the alignment picks which side overflows
-        out[0] = boxX + align.xFactor() * (boxWidth - width);
-        out[1] = boxY + align.yFactor() * (boxHeight - height);
+        out[0] = boxX + align.xFactor() * (boxWidth - width) + align.xOffset();
+        out[1] = boxY + align.yFactor() * (boxHeight - height) + align.yOffset();
         out[2] = width;
         out[3] = height;
     }

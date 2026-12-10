@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.ObjectFit;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.property.visual.CaretShape;
 import com.crystalgui.style.property.visual.text.DecorationLengthValue;
@@ -720,7 +721,7 @@ public class StylePropertyRegistry {
      * CSS {@code object-fit} for what a game view shows: {@code none} is its natural size ({@code entityview}: as the
      * game's inventory draws its player, 30 units a block where the inventory puts it), the rest fit it to the box.
      */
-    public static final StyleProperty<DrawableFit> OBJECT_FIT = create("object-fit", DrawableFit.class, DrawableFit.FILL);
+    public static final StyleProperty<ObjectFit> OBJECT_FIT = create("object-fit", ObjectFit.class, ObjectFit.FILL);
     /** CSS {@code object-position}: where an {@code image}'s fitted picture sits, one of nine places. */
     public static final StyleProperty<DrawableAlign> OBJECT_POSITION =
             create("object-position", DrawableAlign.class, DrawableAlign.CENTER, DrawableAlign.Value::new)
