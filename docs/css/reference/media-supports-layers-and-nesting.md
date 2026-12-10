@@ -54,13 +54,17 @@ the window is resized, the rules switch by themselves.
 | `max-width`, `max-height` | no wider or taller than that | `@media (max-height: 300px)` |
 | `width`, `height` | exactly that | `@media (width: 400px)` |
 | `orientation` | wider than it's tall (`landscape`), or not (`portrait`) | `@media (orientation: portrait)` |
+| `aspect-ratio`, `min-aspect-ratio`, `max-aspect-ratio` | that shape: its width divided by its height | `@media (min-aspect-ratio: 4/3)` |
 
-- **Join conditions with `and`,** such as `(min-width: 300px) and (max-width: 600px)`. A comma means *or*, and `not`
-  in front reverses the whole thing.
+- **A size can be written as a comparison,** with `<`, `<=`, `>`, `>=` or `=`: `(width >= 600px)`, or both ends at
+  once, `(400px <= width < 800px)`.
+- **Join conditions with `and` or `or`,** such as `(min-width: 300px) and (max-width: 600px)`. To mix them, add
+  brackets. A comma also means *or*, and `not` in front reverses the whole thing.
 - **An `@media` block goes at the top level of a stylesheet,** inside another `@media`, `@layer` or `@scope`, or
   [inside a rule](#nesting).
-- **Other conditions are never true,** such as `(hover: hover)`. The one exception is
-  `(prefers-reduced-motion: no-preference)`, which always is.
+- **Questions about the screen's hardware have one answer in a game:** `(hover: hover)` and `(pointer: fine)` are
+  true, because players use a mouse. So are `(prefers-reduced-motion: no-preference)` and
+  `(prefers-contrast: no-preference)`. A condition CrystalGUI doesn't know is never true.
 
 Two more conditions aren't about the window's size:
 
