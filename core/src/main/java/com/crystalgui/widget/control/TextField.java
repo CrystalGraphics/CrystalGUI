@@ -8,6 +8,7 @@ import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.HighlightStyle;
 import com.crystalgraphics.api.text.CgTextDecoration;
 import com.crystalgui.style.property.visual.UserSelect;
+import com.crystalgui.style.property.visual.CaretAnimation;
 import com.crystalgui.style.property.visual.CaretShape;
 import java.util.List;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -1076,7 +1077,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             resetBlink();
             return false;   // drop the ticker; refocusing re-registers it
         }
-        if (blinkSeconds <= 0f) {
+        if (blinkSeconds <= 0f || computedStyle().get(StylePropertyRegistry.CARET_ANIMATION) == CaretAnimation.MANUAL) {
             caretVisible = true;
             return true;
         }

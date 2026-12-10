@@ -1,5 +1,7 @@
 package com.crystalgui.widget.texteditor.part;
 
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.CaretAnimation;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.text.Selection;
 import com.crystalgui.text.wrap.LineProjection;
@@ -58,7 +60,8 @@ public final class ViewCursorsPart extends EditorViewPart {
         boolean wanted;
         if (!focused) {
             wanted = false;
-        } else if (blinkPeriodSeconds <= 0f) {
+        } else if (blinkPeriodSeconds <= 0f
+                || editor.computedStyle().get(StylePropertyRegistry.CARET_ANIMATION) == CaretAnimation.MANUAL) {
             wanted = true;
         } else {
             blinkClock = (blinkClock + deltaSeconds) % blinkPeriodSeconds;

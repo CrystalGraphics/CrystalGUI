@@ -19,6 +19,7 @@ import com.crystalgui.style.property.layout.GridTemplateShorthand;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.BackgroundShorthand;
 import com.crystalgui.style.property.visual.MaskShorthand;
+import com.crystalgui.style.property.visual.CaretShorthand;
 import com.crystalgui.style.property.visual.OutlineShorthand;
 import com.crystalgui.style.property.visual.border.BorderRadiusProperties;
 import com.crystalgui.style.property.visual.border.BorderRadiusShorthand;
@@ -187,6 +188,7 @@ public final class Shorthands {
             new EdgeShorthand("outline-offset", OUTLINE_OFFSET_TOP, OUTLINE_OFFSET_RIGHT, OUTLINE_OFFSET_BOTTOM,
                     OUTLINE_OFFSET_LEFT),
             new OutlineShorthand(),
+            new CaretShorthand(),
             new BackgroundShorthand(),
             new PairShorthand("overflow", OVERFLOW_X, OVERFLOW_Y),
             new AliasShorthand("overflow-block", OVERFLOW_Y),

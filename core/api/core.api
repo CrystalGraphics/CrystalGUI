@@ -11306,6 +11306,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final BREAK_BEFORE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BREAK_INSIDE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CAPTION_SIDE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final CARET_ANIMATION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CARET_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CARET_SHAPE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CARET_WIDTH Lcom/crystalgui/style/property/StyleProperty;
@@ -11341,6 +11342,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final FONT_VARIANT_EMOJI Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_WEIGHT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final IMAGE_RENDERING Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final INTERACTIVITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final INTEREST_DELAY_END Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final INTEREST_DELAY_START Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ISOLATION Lcom/crystalgui/style/property/StyleProperty;
@@ -11938,6 +11940,13 @@ com/crystalgui/style/property/visual/BoxOrigin
   field public,static,final PADDING_BOX Lcom/crystalgui/style/property/visual/BoxOrigin;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/BoxOrigin;
   method public,static values ()[Lcom/crystalgui/style/property/visual/BoxOrigin;
+com/crystalgui/style/property/visual/CaretAnimation
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/CaretAnimation;
+  field public,static,final MANUAL Lcom/crystalgui/style/property/visual/CaretAnimation;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/CaretAnimation;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/CaretAnimation;
 com/crystalgui/style/property/visual/CaretShape
   access public,final,enum
   extends java/lang/Enum
@@ -11947,6 +11956,14 @@ com/crystalgui/style/property/visual/CaretShape
   field public,static,final UNDERSCORE Lcom/crystalgui/style/property/visual/CaretShape;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/CaretShape;
   method public,static values ()[Lcom/crystalgui/style/property/visual/CaretShape;
+com/crystalgui/style/property/visual/CaretShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
 com/crystalgui/style/property/visual/ClipPath
   access public,final,record
   extends java/lang/Record
@@ -12168,6 +12185,13 @@ com/crystalgui/style/property/visual/DrawableFit$Size
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/Interactivity
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/Interactivity;
+  field public,static,final INERT Lcom/crystalgui/style/property/visual/Interactivity;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/Interactivity;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/Interactivity;
 com/crystalgui/style/property/visual/LayerList
   access public,final,record
   extends java/lang/Record
