@@ -11706,9 +11706,13 @@ com/crystalgui/style/property/visual/ClipPath$Polygon
   access public,final,record
   extends java/lang/Record
   method public <init> (ZLjava/util/List;)V
+  method public <init> (ZLjava/util/List;Ljava/util/List;Ljava/lang/String;)V
   method public contains (FFFF)Z
   method public corners ()Ljava/util/List;
+  method public end (I)I
   method public evenOdd ()Z
+  method public outlines ()Ljava/util/List;
+  method public path ()Ljava/lang/String;
   method public resolve (FF)[F
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I

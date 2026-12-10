@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual;
 
+import com.crystalgraphics.render.ui.svg.CgSvgPath;
 import com.crystalgui.style.CssParsingUtil;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,7 +44,17 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
     }
 
     /** {@code polygon()}: its corners as {@code x, y} pairs against the box, and its fill rule. */
-    public record Polygon(boolean evenOdd, List<LengthPercent> corners) {
+    public record Polygon(boolean evenOdd, List<LengthPercent> corners, List<Integer> outlines, @Nullable String path) {
+
+        /** One outline, as {@code polygon()} is. */
+        public Polygon(boolean evenOdd, List<LengthPercent> corners) {
+            this(evenOdd, corners, List.of(0), null);
+        }
+
+        /** Where outline {@code i} ends in {@link #corners}: where the next begins. */
+        public int end(int i) {
+            return i + 1 < outlines.size() ? outlines.get(i + 1) : corners.size();
+        }
 
         /** The corners in pixels over a {@code width x height} box, as {@code x0, y0, x1, y1, ...}. */
         public float[] resolve(float width, float height) {
@@ -56,10 +67,14 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         public boolean contains(float x, float y, float width, float height) {
             float[] p = resolve(width, height);
             int winding = 0;
-            for (int i = 0; i < p.length; i += 2) {
-                float x0 = p[i], y0 = p[i + 1], x1 = p[(i + 2) % p.length], y1 = p[(i + 3) % p.length];
-                if (y0 <= y == y1 <= y) continue;
-                if (x0 + (y - y0) / (y1 - y0) * (x1 - x0) > x) winding += y1 > y0 ? 1 : -1;
+            for (int outline = 0; outline < outlines.size(); outline++) {
+                int from = outlines.get(outline), to = end(outline);
+                for (int i = from; i < to; i += 2) {
+                    int next = i + 2 < to ? i + 2 : from;
+                    float x0 = p[i], y0 = p[i + 1], x1 = p[next], y1 = p[next + 1];
+                    if (y0 <= y == y1 <= y) continue;
+                    if (x0 + (y - y0) / (y1 - y0) * (x1 - x0) > x) winding += y1 > y0 ? 1 : -1;
+                }
             }
             return evenOdd ? (winding & 1) != 0 : winding != 0;
         }
@@ -109,7 +124,12 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
     /** {@code none} or {@code inset(<length-percentage>{1,4} [round <length-percentage>])}, or null otherwise. */
     @Nullable
     public static ClipPath parse(String raw) {
-        String text = raw.trim().toLowerCase();
+        String written = raw.trim();
+        // Before lowercasing: a path's commands mean different things in each case
+        if (written.regionMatches(true, 0, "path(", 0, 5) && written.endsWith(")")) {
+            return outline(written.substring(5, written.length() - 1));
+        }
+        String text = written.toLowerCase();
         if (text.equals("none")) return NONE;
         if (text.startsWith("circle(") && text.endsWith(")")) return round(true, text.substring(7, text.length() - 1));
         if (text.startsWith("ellipse(") && text.endsWith(")")) return round(false, text.substring(8, text.length() - 1));
@@ -146,6 +166,28 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
     /** {@code text} split at its spaces, those inside a {@code calc()} aside. */
     private static String[] words(String text) {
         return CssParsingUtil.splitFunctionList(text.trim()).toArray(new String[0]);
+    }
+
+    /** {@code [nonzero | evenodd,] "<SVG path data>"}, in pixels from the box's top left. */
+    @Nullable
+    private static ClipPath outline(String body) {
+        int quote = body.indexOf('"') >= 0 ? body.indexOf('"') : body.indexOf('\'');
+        if (quote < 0 || !body.trim().endsWith(String.valueOf(body.charAt(quote)))) return null;
+        String before = body.substring(0, quote).replace(",", "").trim().toLowerCase();
+        if (!before.isEmpty() && !before.equals("evenodd") && !before.equals("nonzero")) return null;
+        String data = body.substring(quote + 1, body.lastIndexOf(body.charAt(quote)));
+        List<LengthPercent> corners = new ArrayList<>();
+        List<Integer> outlines = new ArrayList<>();
+        for (CgSvgPath.Polyline line : CgSvgPath.parse(data)) {
+            if (line.points().size() < 2) continue;
+            outlines.add(corners.size());
+            for (float[] point : line.points()) {
+                corners.add(LengthPercent.px(point[0]));
+                corners.add(LengthPercent.px(point[1]));
+            }
+        }
+        return corners.isEmpty() ? null : polygon(new Polygon(before.equals("evenodd"), List.copyOf(corners),
+                List.copyOf(outlines), data));
     }
 
     /** {@code [nonzero | evenodd,] <x> <y>, <x> <y>, ...}. */
@@ -222,6 +264,9 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
     @Override
     public String toString() {
         if (isNone()) return "none";
+        if (polygon != null && polygon.path() != null) {
+            return (polygon.evenOdd() ? "path(evenodd, \"" : "path(\"") + polygon.path() + "\")";
+        }
         if (polygon != null) {
             StringBuilder out = new StringBuilder(polygon.evenOdd() ? "polygon(evenodd, " : "polygon(");
             List<LengthPercent> p = polygon.corners();
