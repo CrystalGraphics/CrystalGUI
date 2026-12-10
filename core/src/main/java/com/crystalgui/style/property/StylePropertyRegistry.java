@@ -61,6 +61,7 @@ import com.crystalgui.style.property.visual.OverscrollBehavior;
 import com.crystalgui.style.property.visual.ScrollBehavior;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.cursor.CursorImages;
+import com.crystalgui.style.property.visual.UserSelect;
 import com.crystalgui.style.property.visual.border.image.BorderImageRepeat;
 import com.crystalgui.style.property.visual.border.image.BorderImageSides;
 import com.crystalgui.style.property.visual.border.image.BorderImageSlice;
@@ -708,6 +709,9 @@ public class StylePropertyRegistry {
     // CSS `scroll-behavior`. Purely a paint/animation concern, so no Taffy listener.
     public static final StyleProperty<ScrollBehavior> SCROLL_BEHAVIOR =
             create("scroll-behavior", ScrollBehavior.class, ScrollBehavior.AUTO);
+    /** CSS {@code user-select}. Inherited, so {@code auto} means what is around says. @see UserSelect */
+    public static final StyleProperty<UserSelect> USER_SELECT =
+            create("user-select", UserSelect.class, UserSelect.AUTO).setInheritable(true);
     // CSS `overscroll-behavior`: whether a scroll view at its end chains the wheel outward. Read by ScrollerView.
     // `overscroll-behavior` sets the two. `chain` is CSS's newer word for `auto`.
     public static final StyleProperty<OverscrollBehavior> OVERSCROLL_BEHAVIOR_X =

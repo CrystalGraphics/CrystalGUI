@@ -1,5 +1,6 @@
 package com.crystalgui.widget.control;
 
+import com.crystalgui.style.property.visual.UserSelect;
 import com.crystalgui.style.property.visual.CaretShape;
 import java.util.List;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -345,6 +346,16 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             // A PRESS BACK IN THE FIELD CLOSES ITS PICKER: light dismiss spares the widget it was opened for
             if (emojiPicker != null && emojiPicker.isOpen()) emojiPicker.hide();
             int index = indexAt(localX);
+            UserSelect select = computedStyle().get(StylePropertyRegistry.USER_SELECT);
+            if (select == UserSelect.ALL) {
+                selectAll();
+                return;
+            }
+            // Still a caret to type at, with nothing for the pointer to select
+            if (select == UserSelect.NONE) {
+                moveCaret(index, false);
+                return;
+            }
             if (event.getDetail() >= 2) {
                 selectWordAt(index);
                 return;

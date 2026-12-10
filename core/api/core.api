@@ -11257,6 +11257,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final TRANSITION_PROPERTY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSITION_TIMING_FUNCTION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSLATE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final USER_SELECT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final VISIBILITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WHITE_SPACE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WILL_CHANGE Lcom/crystalgui/style/property/StyleProperty;
@@ -12126,6 +12127,16 @@ com/crystalgui/style/property/visual/ScrollbarWidth
   field public,static,final THIN Lcom/crystalgui/style/property/visual/ScrollbarWidth;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ScrollbarWidth;
   method public,static values ()[Lcom/crystalgui/style/property/visual/ScrollbarWidth;
+com/crystalgui/style/property/visual/UserSelect
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ALL Lcom/crystalgui/style/property/visual/UserSelect;
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/UserSelect;
+  field public,static,final CONTAIN Lcom/crystalgui/style/property/visual/UserSelect;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/UserSelect;
+  field public,static,final TEXT Lcom/crystalgui/style/property/visual/UserSelect;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/UserSelect;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/UserSelect;
 com/crystalgui/style/property/visual/Visibility
   access public,final,enum
   extends java/lang/Enum
@@ -12988,8 +12999,11 @@ com/crystalgui/style/property/visual/text/LineHeightValue
   access public
   extends com/crystalgui/style/property/StyleValue
   field public,static,final NORMAL F
+  implements com/crystalgui/style/property/FontRelative
   method protected doCompute (Ljava/lang/String;)Ljava/lang/Float;
   method public <init> (Ljava/lang/String;)V
+  method public isFontRelative ()Z
+  method public resolveAgainst (F)Ljava/lang/Float;
   method public,static isNormal (F)Z
 com/crystalgui/style/property/visual/text/OverflowWrap
   access public,final,enum
