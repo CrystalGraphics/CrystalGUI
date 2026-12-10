@@ -161,6 +161,17 @@ public interface Styleable extends StyleScope {
     @Nullable
     String partName();
 
+    /** The element this is the {@code ::backdrop} of, or null. */
+    @Nullable
+    default Styleable backdropOf() {
+        return null;
+    }
+
+    /** {@code :has-slotted}: a slot with something assigned to it. */
+    default boolean hasSlotted() {
+        return false;
+    }
+
     /**
      * Whether this is open: a dialog or popover showing, a find bar or menu bar opened. False by default.
      *

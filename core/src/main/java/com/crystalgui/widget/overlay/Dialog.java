@@ -103,7 +103,7 @@ public class Dialog extends UIElement {
     public static final String LABEL_CLASS = "__label__";
     public static final String CONTENT_CLASS = "__content__";
     public static final String CLOSE_CLASS = "__close__";
-    /** The modal scrim. Our stand-in for {@code ::backdrop} — see {@link #showModal()}. */
+    /** The modal scrim, {@code ::backdrop} to a sheet — see {@link #showModal()}. */
     public static final String BACKDROP_CLASS = "__backdrop__";
 
     /**
@@ -506,9 +506,7 @@ public class Dialog extends UIElement {
         return true;
     }
 
-    /** The scrim. Not a {@code ::backdrop} pseudo-element — this engine has none — but the same idea via
-     * the same substitute the widgets already use: an internal child carrying a {@code __} class a theme
-     * can target. Promoted alongside the dialog so it covers the viewport rather than the dialog's own box,
+    /** The scrim, which {@code dialog::backdrop} chooses. Promoted alongside the dialog so it covers the viewport rather than the dialog's own box,
      * and inert plus non-hit-testable because it is decoration, not a control. */
     private UIElement ensureBackdrop() {
         if (backdrop == null) {
@@ -516,6 +514,7 @@ public class Dialog extends UIElement {
             backdrop.addClass(BACKDROP_CLASS);
             backdrop.setHitTest(false);
             backdrop.setInert(true);
+            setBackdrop(backdrop);
             appendStructural(backdrop);
         }
         applyBackdropVisibility();

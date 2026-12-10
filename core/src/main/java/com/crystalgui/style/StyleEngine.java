@@ -1022,7 +1022,9 @@ public final class StyleEngine {
     private Match matchOf(Styleable element, ResolvedTheme theme) {
         if (treeChanged) forgetMatches();
         // A generated box matches by its owner's rules, which no two of them share by their own looks
-        if (sharing == null || element.generatedFor() != null) return match(element, theme, matcher);
+        if (sharing == null || element.generatedFor() != null || element.backdropOf() != null) {
+            return match(element, theme, matcher);
+        }
         SharingKey key = sharingKey(element, theme);
         Match found = sharing.get(key);
         if (found != null) {
@@ -1452,7 +1454,23 @@ public final class StyleEngine {
         /** {@code ::before} or {@code ::after}, to the box made for it. */
         GENERATED,
         /** {@code ::part(x)::before}, to the box made for a part. */
-        GENERATED_PART
+        GENERATED_PART,
+        /** {@code ::backdrop}, to the element behind a modal. */
+        BACKDROP
+    }
+
+    private static final String BACKDROP = "::backdrop";
+
+    /** Whether {@code element}'s part names include every one of {@code wanted}, as {@code ::part(a b)} asks. */
+    private static boolean hasParts(Styleable element, String wanted) {
+        String parts = element.partName();
+        if (parts == null) return false;
+        if (parts.equals(wanted)) return true;
+        List<String> has = List.of(parts.trim().split("\\s+"));
+        for (String each : wanted.split(" ")) {
+            if (!has.contains(each)) return false;
+        }
+        return true;
     }
 
     /**
@@ -1510,6 +1528,22 @@ public final class StyleEngine {
                         -1 - slots.size());
             }
         }
+        Styleable behind = element.backdropOf();
+        if (behind != null) {
+            for (int index = 0; index < sheets.size(); index++) {
+                StyleScope root = sheets.get(index).root();
+                StyleSheet sheet = sheets.get(index).sheet();
+                if (sheet == ThemeSet.THEME) sheet = theme.rules();
+                else if (sheet == ThemeSet.SCHEME) sheet = theme.schemeRules();
+                if (sheet == null) continue;
+                int proximity = root != null ? proximityOf(behind, root)
+                        : behind.shadowHost() == null ? StyleSlot.UNSCOPED : -1;
+                if (proximity >= 0) {
+                    collect(matched, matcher, sheet.candidatesFor(behind), Via.BACKDROP, behind, false, element,
+                            sheet, index, proximity, 0);
+                }
+            }
+        }
         return matched.build(theme);
     }
 
@@ -1552,15 +1586,17 @@ public final class StyleEngine {
             SimpleSelector pseudo = selector.pseudoElement();
             if (rule.media() != null && !conditionsHold(rule.media(), element)) continue;
             boolean gets = switch (via) {
-                case ITSELF -> pseudo == null || pseudo.kind() == SimpleSelector.Kind.HIGHLIGHT;
+                case ITSELF -> pseudo == null
+                        || pseudo.kind() == SimpleSelector.Kind.HIGHLIGHT && !pseudo.name().equals(BACKDROP);
                 // What follows `::part()` is about the part, and not its host
                 case PART -> pseudo != null && pseudo.kind() == SimpleSelector.Kind.PART
-                        && pseudo.name().equals(element.partName()) && matcher.matchesAfterPart(selector, element);
+                        && hasParts(element, pseudo.name()) && matcher.matchesAfterPart(selector, element);
+                case BACKDROP -> pseudo != null && pseudo.name().equals(BACKDROP);
                 case SLOT -> matcher.matchesSlotted(selector, element);
                 case GENERATED -> pseudo != null && pseudo.kind() == SimpleSelector.Kind.HIGHLIGHT
                         && pseudo.name().equals(element.generatedName());
                 case GENERATED_PART -> pseudo != null && pseudo.kind() == SimpleSelector.Kind.PART
-                        && pseudo.name().equals(element.generatedFor().partName())
+                        && hasParts(element.generatedFor(), pseudo.name())
                         && matcher.matchesAfterPart(selector, element.generatedFor())
                         && element.generatedName().equals(generatedAfterPart(selector));
             };

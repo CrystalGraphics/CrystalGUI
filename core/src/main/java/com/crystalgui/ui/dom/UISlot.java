@@ -88,6 +88,12 @@ public class UISlot extends UIElement {
     protected void slotChanged() {
     }
 
+    @Override
+    public boolean hasSlotted() {
+        // As last assigned: this is read on workers, which never assign
+        return !assigned.isEmpty();
+    }
+
     void beginAssignment() {
         assigned.clear();
     }

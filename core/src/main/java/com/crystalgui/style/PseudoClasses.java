@@ -57,7 +57,8 @@ public enum PseudoClasses {
     /** A {@code Dialog} opened with {@code showModal()}. */
     MODAL(Styleable::isModal),
     /** An open {@code Popover}, menus and dropdowns included, from its first frame with a box. */
-    POPOVER_OPEN(Styleable::isPopoverOpen);
+    POPOVER_OPEN(Styleable::isPopoverOpen),
+    HAS_SLOTTED(Styleable::hasSlotted);
 
     final Predicate<Styleable> elementPredicate;
     PseudoClasses(Predicate<Styleable> predicate) {

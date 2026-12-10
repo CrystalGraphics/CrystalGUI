@@ -571,6 +571,22 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         generatedAfter = generate(generatedAfter, GeneratedContent.AFTER);
     }
 
+    /** The element this is the {@code ::backdrop} of, and the backdrop this has. */
+    @Nullable
+    private UIElement backdropFor, backdrop;
+
+    /** Makes {@code behind} this element's {@code ::backdrop}: it takes those rules besides its own. */
+    protected void setBackdrop(UIElement behind) {
+        backdrop = behind;
+        behind.backdropFor = this;
+    }
+
+    @Override
+    @Nullable
+    public Styleable backdropOf() {
+        return backdropFor;
+    }
+
     /** Whether this generated box shows a picture. */
     private boolean pictureBox;
 
@@ -1423,6 +1439,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * what {@code :host(...)} rules choose in its own shadow tree, and, if it is a slot, what is in it.
      */
     private void markThrough(StyleEngine engine) {
+        if (backdrop != null && backdrop.styleEngine() == engine) engine.markDirty(backdrop);
         if (shadowRoot != null) {
             markExposedParts(shadowRoot, engine);
             InvalidationSet below = engine.reachBelowHost();

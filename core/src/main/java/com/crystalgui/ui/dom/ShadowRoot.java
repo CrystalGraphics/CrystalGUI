@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.style.PseudoClasses;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -134,6 +135,7 @@ public final class ShadowRoot extends UINode {
         for (UISlot slot : found) {
             List<UIElement> was = before.getOrDefault(slot, List.of());
             if (!was.equals(slot.assignedSnapshot())) {
+                if (was.isEmpty() == slot.hasSlotted()) slot.invalidateStateMatch(PseudoClasses.HAS_SLOTTED);
                 UIDocument doc = document;
                 if (doc != null) doc.queue(slot::slotChanged);
                 else slot.slotChanged();
