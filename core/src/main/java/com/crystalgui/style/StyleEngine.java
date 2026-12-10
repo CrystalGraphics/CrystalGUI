@@ -588,6 +588,11 @@ public final class StyleEngine {
         ResolvedTheme player = themes.player();
         boolean playerMoved = top.theme() != player;
         if (playerMoved) top = StyleEnvironment.of(player);
+        // `prefers-color-scheme` may have another answer, which the sheets' rules were chosen by
+        if (playerMoved && reaskMedia()) {
+            treeChanged = true;
+            markAllDirty();
+        }
         if (readSheets()) {
             markAllDirty();
         } else {
@@ -1508,20 +1513,30 @@ public final class StyleEngine {
         if (width == viewportWidth && height == viewportHeight) return;
         viewportWidth = width;
         viewportHeight = height;
-        boolean moved = false;
-        for (Map.Entry<String, Boolean> each : media.entrySet()) {
-            boolean now = MediaQuery.holds(each.getKey(), width, height);
-            moved |= now != each.getValue();
-            each.setValue(now);
-        }
-        if (!moved && !viewportUsed) return;
+        if (!reaskMedia() && !viewportUsed) return;
         treeChanged = true;
         markAllDirty();
     }
 
+    /** Answers every {@code @media} condition asked so far again; whether one changed. */
+    private boolean reaskMedia() {
+        boolean moved = false;
+        MediaQuery.Screen screen = screen();
+        for (Map.Entry<String, Boolean> each : media.entrySet()) {
+            boolean now = MediaQuery.holds(each.getKey(), screen);
+            moved |= now != each.getValue();
+            each.setValue(now);
+        }
+        return moved;
+    }
+
+    private MediaQuery.Screen screen() {
+        return new MediaQuery.Screen(viewportWidth, viewportHeight, deviceScale * pageZoom, !top.theme().isLight());
+    }
+
     // Asked from workers too
     private boolean mediaHolds(String condition) {
-        return media.computeIfAbsent(condition, k -> MediaQuery.holds(k, viewportWidth, viewportHeight));
+        return media.computeIfAbsent(condition, k -> MediaQuery.holds(k, screen()));
     }
 
     /** Layers are this many apart inside one tree's context: more than any document names. */
