@@ -25,7 +25,9 @@ import java.nio.ByteBuffer;
  *
  * <ul>
  *   <li>At most {@value #MOST} pixels a side, as in a browser; a larger file is warned of once and skipped.</li>
- *   <li>An animation shows its first frame.</li>
+ *   <li>An animated GIF, APNG or WebP plays on the file's own clock ({@code CgImage.playback()}), as it does drawn.
+ *       Ask {@link #image()} every frame; it hands back the same object until the frame changes. One too long to
+ *       keep decoded (past 256 frames) shows the keyword instead.</li>
  *   <li>A hotspot outside the picture is moved to its nearest pixel.</li>
  * </ul>
  */
@@ -56,11 +58,12 @@ public record CursorPicture(String path, int hotspotX, int hotspotY) {
         if (failed() || !file.ready()) return null;
         CgImageFrames frames = file.frames();
         if (frames == null) return null;
-        // The name is what an adapter caches the native cursor by: a file reloaded is another
-        String name = "url:" + path + "#" + file.version() + "@" + hotspotX + "," + hotspotY;
+        int frame = frames.count() > 1 ? Math.min(frames.count() - 1, Math.max(0, file.currentFrame())) : 0;
+        // The name is what an adapter caches the native cursor by: a file reloaded is another, and so is a frame
+        String name = "url:" + path + "#" + file.version() + "@" + hotspotX + "," + hotspotY + "!" + frame;
         CgCursorService.Image made = BUILT.get(name);
         if (made != null) return made;
-        made = of(name, frames.pixels(0), frames.width(), frames.height(), hotspotX, hotspotY);
+        made = of(name, frames.pixels(frame), frames.width(), frames.height(), hotspotX, hotspotY);
         BUILT.put(name, made);
         return made;
     }

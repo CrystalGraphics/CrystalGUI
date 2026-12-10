@@ -3,6 +3,8 @@ package com.crystalgui.core.cursor;
 import java.util.EnumMap;
 import java.util.Map;
 
+import java.util.function.Supplier;
+
 import javax.annotation.Nullable;
 
 /**
@@ -50,6 +52,11 @@ public final class CursorBitmaps {
     private static final int BODY = 0xFFFFFFFF;
     private static final int OUTLINE = 0xFF000000;
 
+    /** Where the arrow's tip is, the hotspot of every shape drawn beside one. */
+    private static final int TIP_X = 5, TIP_Y = 4;
+    /** The magnifier's centre. */
+    private static final int GLASS = 13;
+
     private CursorBitmaps() {
     }
 
@@ -75,8 +82,27 @@ public final class CursorBitmaps {
     private static final CursorArt POINTING_HAND = new CursorArt(
             "pointing-hand", CursorBitmaps::pointingHand, HAND_HOTSPOT_X, HAND_HOTSPOT_Y);
 
-    /** No bitmap — GLFW's own crosshair is better than one we would draw. @see CursorArt#standardOnly */
-    private static final CursorArt CROSSHAIR = CursorArt.standardOnly("crosshair");
+    /** A platform's own crosshair wins by name; LWJGL 2 has none, and draws this. */
+    private static final CursorArt CROSSHAIR = CursorArt.centred("crosshair", CursorBitmaps::crosshair);
+
+    /** Nothing at all, which is how {@code none} hides the pointer on every toolkit. */
+    private static final CursorArt HIDDEN = new CursorArt("none", () -> new int[SIZE * SIZE], 0, 0);
+
+    private static final CursorArt CELL          = CursorArt.centred("cell",          CursorBitmaps::cell);
+    private static final CursorArt VERTICAL_BEAM = CursorArt.centred("vertical-text", CursorBitmaps::verticalTextBeam);
+    private static final CursorArt WAIT          = CursorArt.centred("wait",          CursorBitmaps::hourglass);
+    private static final CursorArt NOT_ALLOWED   = CursorArt.centred("not-allowed",   CursorBitmaps::notAllowed);
+
+    private static final CursorArt CONTEXT_MENU  = onArrow("context-menu", CursorBitmaps::contextMenu);
+    private static final CursorArt HELP          = onArrow("help",         CursorBitmaps::help);
+    private static final CursorArt PROGRESS      = onArrow("progress",     CursorBitmaps::progress);
+    private static final CursorArt ALIAS         = onArrow("alias",        CursorBitmaps::alias);
+    private static final CursorArt COPY          = onArrow("copy",         CursorBitmaps::copy);
+    private static final CursorArt NO_DROP       = onArrow("no-drop",      CursorBitmaps::noDrop);
+
+    /** The glass is the hotspot, as it is what gets looked through. */
+    private static final CursorArt ZOOM_IN  = new CursorArt("zoom-in",  CursorBitmaps::zoomIn, GLASS, GLASS);
+    private static final CursorArt ZOOM_OUT = new CursorArt("zoom-out", CursorBitmaps::zoomOut, GLASS, GLASS);
 
     // Threads: filled once by the static initialiser, read-only after.
     private static final Map<Cursor, CursorArt> ART = new EnumMap<>(Cursor.class);
@@ -107,6 +133,19 @@ public final class CursorBitmaps {
         // that turns with the gesture, beside a grab hand.
         art(SKEW,             Cursor.SKEW);
         art(PIVOT,            Cursor.PIVOT);
+        art(HIDDEN,           Cursor.NONE);
+        art(CELL,             Cursor.CELL);
+        art(VERTICAL_BEAM,    Cursor.VERTICAL_TEXT);
+        art(WAIT,             Cursor.WAIT);
+        art(PROGRESS,         Cursor.PROGRESS);
+        art(NOT_ALLOWED,      Cursor.NOT_ALLOWED);
+        art(NO_DROP,          Cursor.NO_DROP);
+        art(CONTEXT_MENU,     Cursor.CONTEXT_MENU);
+        art(HELP,             Cursor.HELP);
+        art(ALIAS,            Cursor.ALIAS);
+        art(COPY,             Cursor.COPY);
+        art(ZOOM_IN,          Cursor.ZOOM_IN);
+        art(ZOOM_OUT,         Cursor.ZOOM_OUT);
     }
 
     private static void art(CursorArt art, Cursor... keywords) {
@@ -116,8 +155,8 @@ public final class CursorBitmaps {
     /**
      * Which picture a keyword wants, or {@code null} when nothing here draws it.
      *
-     * <p>{@code null} is the common answer and is deliberate: {@link Cursor} carries all of CSS's
-     * keywords while only a handful matter to this UI, and the system arrow beats a wrong picture.</p>
+     * <p>{@code null} is the answer for {@code default} (and {@code auto}, which never arrives): the system
+     * arrow.</p>
      */
     public static @Nullable CursorArt artFor(Cursor cursor) {
         return ART.get(cursor);
@@ -319,6 +358,167 @@ public final class CursorBitmaps {
         block(body, 6, 16, 4, 5);      // and the same thumb, a pixel lower across the front
 
         return outline(body);
+    }
+
+    // ── Beside an arrow ─────────────────────────────────────────────────────
+
+    private static CursorArt onArrow(String name, Supplier<int[]> art) {
+        return new CursorArt(name, art, TIP_X, TIP_Y);
+    }
+
+    /** The arrow, its tip at {@code TIP_X, TIP_Y}: what the badge shapes are drawn beside. */
+    private static boolean[] arrow() {
+        boolean[] body = new boolean[SIZE * SIZE];
+        for (int row = 0; row < 12; row++) block(body, TIP_X, TIP_Y + row, row + 1, 1);
+        block(body, TIP_X, TIP_Y + 12, 7, 1);
+        block(body, TIP_X, TIP_Y + 13, 3, 1);
+        block(body, TIP_X, TIP_Y + 14, 2, 1);
+        block(body, TIP_X, TIP_Y + 15, 1, 1);
+        block(body, TIP_X + 4, TIP_Y + 13, 3, 2);
+        block(body, TIP_X + 5, TIP_Y + 15, 3, 2);
+        return body;
+    }
+
+    /** ➤≡ — {@code context-menu}. */
+    public static int[] contextMenu() {
+        boolean[] body = arrow();
+        block(body, 17, 16, 11, 13);
+        int[] art = outline(body);
+        for (int row = 19; row <= 25; row += 3) ink(art, 19, row, 7, 1);
+        return art;
+    }
+
+    /** ➤? — {@code help}. */
+    public static int[] help() {
+        boolean[] body = arrow();
+        block(body, 18, 13, 7, 3);
+        block(body, 17, 15, 3, 2);
+        block(body, 23, 15, 3, 5);
+        block(body, 20, 19, 4, 3);
+        block(body, 20, 21, 3, 3);
+        block(body, 20, 26, 3, 3);
+        return outline(body);
+    }
+
+    /** ➤⧗ — {@code progress}: busy, and still listening. */
+    public static int[] progress() {
+        boolean[] body = arrow();
+        hourglass(body, 22, 14, 4);
+        return outline(body);
+    }
+
+    /** ➤↷ — {@code alias}: a shortcut will be made. */
+    public static int[] alias() {
+        boolean[] body = arrow();
+        block(body, 17, 16, 13, 13);
+        int[] art = outline(body);
+        ink(art, 20, 24, 2, 3);
+        ink(art, 21, 22, 2, 2);
+        ink(art, 22, 21, 4, 2);
+        ink(art, 24, 19, 2, 6);
+        ink(art, 26, 20, 1, 4);
+        ink(art, 27, 21, 1, 2);
+        return art;
+    }
+
+    /** ➤+ — {@code copy}. */
+    public static int[] copy() {
+        boolean[] body = arrow();
+        block(body, 17, 16, 13, 13);
+        int[] art = outline(body);
+        ink(art, 20, 21, 7, 3);
+        ink(art, 22, 19, 3, 7);
+        return art;
+    }
+
+    /** ➤⊘ — {@code no-drop}. */
+    public static int[] noDrop() {
+        int[] art = outline(arrow());
+        int[] badge = rasterise((x, y) -> min(
+                sdRing(x, y, 21.8f, 21.8f, 6f, 1.4f),
+                sdSegment(x, y, 17.8f, 17.8f, 25.8f, 25.8f, 1.3f)), 1.15f);
+        for (int i = 0; i < art.length; i++) {
+            if (badge[i] != TRANSPARENT) art[i] = badge[i];
+        }
+        return art;
+    }
+
+    // ── On their own ────────────────────────────────────────────────────────
+
+    /** ⊘ — {@code not-allowed}. */
+    public static int[] notAllowed() {
+        return rasterise((x, y) -> min(
+                sdRing(x, y, 16f, 16f, 9f, 1.9f),
+                sdSegment(x, y, 10f, 10f, 22f, 22f, 1.8f)), 1.15f);
+    }
+
+    /** ⧗ — {@code wait}. */
+    public static int[] hourglass() {
+        boolean[] body = new boolean[SIZE * SIZE];
+        hourglass(body, HOTSPOT, 6, 7);
+        return outline(body);
+    }
+
+    private static void hourglass(boolean[] body, int centreX, int top, int half) {
+        block(body, centreX - half - 1, top, half * 2 + 2, 2);
+        for (int row = 0; row < half; row++) {
+            block(body, centreX - half + row, top + 2 + row, (half - row) * 2, 1);
+            block(body, centreX - row - 1, top + 2 + half + row, row * 2 + 2, 1);
+        }
+        block(body, centreX - half - 1, top + 2 + half * 2, half * 2 + 2, 2);
+    }
+
+    /** ✚ — {@code cell}, a spreadsheet's fat cross. */
+    public static int[] cell() {
+        boolean[] body = new boolean[SIZE * SIZE];
+        block(body, 13, 7, 6, 18);
+        block(body, 7, 13, 18, 6);
+        return outline(body);
+    }
+
+    /** ┼ — {@code crosshair}, where the platform has none of its own. */
+    public static int[] crosshair() {
+        boolean[] body = new boolean[SIZE * SIZE];
+        block(body, HOTSPOT, 5, 1, 23);
+        block(body, 5, HOTSPOT, 23, 1);
+        return outline(body);
+    }
+
+    /** The I-beam on its side — {@code vertical-text}. */
+    public static int[] verticalTextBeam() {
+        boolean[] body = new boolean[SIZE * SIZE];
+        block(body, 6, HOTSPOT, SIZE - 12, 1);
+        block(body, 6, HOTSPOT - 3, 1, 7);
+        block(body, SIZE - 7, HOTSPOT - 3, 1, 7);
+        return outline(body);
+    }
+
+    /** {@code zoom-in}. */
+    public static int[] zoomIn() {
+        int[] art = magnifier();
+        ink(art, GLASS - 4, GLASS - 1, 9, 2);
+        ink(art, GLASS - 1, GLASS - 4, 2, 9);
+        return art;
+    }
+
+    /** {@code zoom-out}. */
+    public static int[] zoomOut() {
+        int[] art = magnifier();
+        ink(art, GLASS - 4, GLASS - 1, 9, 2);
+        return art;
+    }
+
+    private static int[] magnifier() {
+        return rasterise((x, y) -> min(
+                sdDisc(x, y, GLASS, GLASS, 8.5f),
+                sdSegment(x, y, 19f, 19f, 26f, 26f, 2.4f)), 1.6f);
+    }
+
+    /** Black marks on a shape's white body. */
+    private static void ink(int[] art, int x, int y, int width, int height) {
+        for (int dy = 0; dy < height; dy++) {
+            for (int dx = 0; dx < width; dx++) art[(y + dy) * SIZE + x + dx] = OUTLINE;
+        }
     }
 
     // ── Drawing primitives ──────────────────────────────────────────────────
