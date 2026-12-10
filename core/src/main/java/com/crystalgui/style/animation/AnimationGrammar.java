@@ -46,6 +46,12 @@ public final class AnimationGrammar {
     public static final Predicate<String> INSET = item -> AnimationTimeline.parse("view(" + item + ")") != null
             && AnimationList.split(item, ' ').stream().allMatch(word -> AnimationTimeline.Axis.of(word) == null);
 
+    public static final Predicate<String> TRIGGER =
+            item -> item.equalsIgnoreCase("none") || AnimationTrigger.parse(item) != null;
+
+    /** {@code timeline-trigger-active-range-*}: {@code auto} is the activation range's. */
+    public static final Predicate<String> ACTIVE_EDGE = item -> item.equalsIgnoreCase("auto") || RANGE_EDGE.test(item);
+
     static boolean time(String item) {
         String text = item.toLowerCase(Locale.ROOT);
         return text.endsWith("s") && AnimationSpec.time(item) != null;

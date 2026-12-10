@@ -3,6 +3,7 @@ package com.crystalgui.ui.box;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.animation.AnimationRange;
 import com.crystalgui.style.animation.AnimationTimeline;
+import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -30,7 +31,8 @@ public final class ScrollTimelines {
         boolean horizontal = timeline.axis().horizontal();
         CssLength insetStart = timeline.insetStart(), insetEnd = timeline.insetEnd();
         if (timeline.kind() == AnimationTimeline.Kind.NAMED) {
-            source = declarer(element, timeline.name());
+            source = declarer(element, timeline.name(), StylePropertyRegistry.TIMELINE_SCOPE,
+                    StylePropertyRegistry.SCROLL_TIMELINE_NAME, StylePropertyRegistry.VIEW_TIMELINE_NAME);
             if (source == null) return Double.NaN;
             int at = source.computedStyle().get(StylePropertyRegistry.SCROLL_TIMELINE_NAME).indexOf(timeline.name());
             view = at < 0;
@@ -84,6 +86,36 @@ public final class ScrollTimelines {
         return end > start ? (offset - start) / (end - start) : offset >= end ? 2 : -1;
     }
 
+    /**
+     * Whether the {@code timeline-trigger} {@code name} reaching {@code element} is active: in its activation range, or,
+     * once it was, still in its active range. -1 where there is no such trigger.
+     */
+    public static int trigger(UIElement element, String name, boolean wasActive) {
+        UIElement source = declarer(element, name, StylePropertyRegistry.TRIGGER_SCOPE,
+                StylePropertyRegistry.TIMELINE_TRIGGER_NAME);
+        if (source == null) return -1;
+        int at = source.computedStyle().get(StylePropertyRegistry.TIMELINE_TRIGGER_NAME).indexOf(name);
+        AnimationTimeline timeline = AnimationTimeline.parse(
+                item(source, StylePropertyRegistry.TIMELINE_TRIGGER_SOURCE, at));
+        // The document's clock has no ranges: always in it
+        if (timeline == null || timeline.kind() == AnimationTimeline.Kind.AUTO) return 1;
+        String from = item(source, wasActive ? StylePropertyRegistry.ACTIVE_RANGE_START
+                : StylePropertyRegistry.ACTIVATION_RANGE_START, at);
+        String to = item(source, wasActive ? StylePropertyRegistry.ACTIVE_RANGE_END
+                : StylePropertyRegistry.ACTIVATION_RANGE_END, at);
+        if (from.equalsIgnoreCase("auto")) from = item(source, StylePropertyRegistry.ACTIVATION_RANGE_START, at);
+        if (to.equalsIgnoreCase("auto")) to = item(source, StylePropertyRegistry.ACTIVATION_RANGE_END, at);
+        AnimationRange.Edge start = AnimationRange.Edge.parse(from), end = AnimationRange.Edge.parse(to);
+        if (start == null || end == null) return -1;
+        double progress = progress(source, timeline, new AnimationRange(start, end));
+        return Double.isNaN(progress) ? -1 : progress >= 0 && progress <= 1 ? 1 : 0;
+    }
+
+    private static String item(UIElement element, StyleProperty<List<String>> property, int at) {
+        List<String> list = element.computedStyle().get(property);
+        return list.get(at % list.size());
+    }
+
     /** A view timeline's two ends in scroll offsets, with the subject's size and the scrollport's. */
     private record View(float coverStart, float coverEnd, float size, float port) {
         /** The offset at which {@code phase} starts or ends. */
@@ -130,16 +162,18 @@ public final class ScrollTimelines {
     }
 
     /**
-     * The element whose {@code scroll-timeline-name} or {@code view-timeline-name} is {@code name}: itself or one
-     * above it, or below one whose {@code timeline-scope} lets the name out.
+     * The element one of whose {@code names} properties holds {@code name}: itself or one above it, or below one whose
+     * {@code scope} lets the name out.
      */
+    @SafeVarargs
     @Nullable
-    private static UIElement declarer(UIElement element, String name) {
+    private static UIElement declarer(UIElement element, String name, StyleProperty<List<String>> scope,
+                                      StyleProperty<List<String>>... names) {
         for (UIElement at = element; at != null; at = at.parentElement()) {
-            if (declares(at, name)) return at;
-            List<String> scope = at.computedStyle().get(StylePropertyRegistry.TIMELINE_SCOPE);
-            if (scope.contains(name) || scope.contains("all")) {
-                UIElement found = below(at, name);
+            if (declares(at, name, names)) return at;
+            List<String> let = at.computedStyle().get(scope);
+            if (let.contains(name) || let.contains("all")) {
+                UIElement found = below(at, name, names);
                 if (found != null) return found;
             }
         }
@@ -147,18 +181,20 @@ public final class ScrollTimelines {
     }
 
     @Nullable
-    private static UIElement below(UIElement at, String name) {
+    private static UIElement below(UIElement at, String name, StyleProperty<List<String>>[] names) {
         for (Object child : at.children()) {
             if (!(child instanceof UIElement element)) continue;
-            if (declares(element, name)) return element;
-            UIElement found = below(element, name);
+            if (declares(element, name, names)) return element;
+            UIElement found = below(element, name, names);
             if (found != null) return found;
         }
         return null;
     }
 
-    private static boolean declares(UIElement element, String name) {
-        return element.computedStyle().get(StylePropertyRegistry.SCROLL_TIMELINE_NAME).contains(name)
-                || element.computedStyle().get(StylePropertyRegistry.VIEW_TIMELINE_NAME).contains(name);
+    private static boolean declares(UIElement element, String name, StyleProperty<List<String>>[] names) {
+        for (StyleProperty<List<String>> property : names) {
+            if (element.computedStyle().get(property).contains(name)) return true;
+        }
+        return false;
     }
 }

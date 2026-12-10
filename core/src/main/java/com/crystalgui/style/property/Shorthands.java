@@ -62,6 +62,9 @@ public final class Shorthands {
             TimelineShorthands.RANGE,
             TimelineShorthands.SCROLL,
             TimelineShorthands.VIEW,
+            TimelineShorthands.TRIGGER,
+            TimelineShorthands.ACTIVATION_RANGE,
+            TimelineShorthands.ACTIVE_RANGE,
             // The spelling sheets copied from the web use
             new AliasShorthand("-webkit-line-clamp", LINE_CLAMP),
             // Grid's old names for the gaps

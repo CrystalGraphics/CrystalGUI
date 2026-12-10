@@ -69,6 +69,11 @@ public interface Styleable extends StyleScope {
         return new float[] {Float.NaN, Float.NaN};
     }
 
+    /** Whether the {@code timeline-trigger} {@code name} is active, given whether it was: -1 where there is none. */
+    default int triggerState(String name, boolean wasActive) {
+        return -1;
+    }
+
     /**
      * How far along {@code range} of a scroll or view timeline this element is: 0 at its start, 1 at its end, outside
      * that before or after it; NaN where there is no such timeline.

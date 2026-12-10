@@ -8,6 +8,7 @@ import org.junit.Test;
 import com.crystalgui.style.animation.AnimationRange;
 import com.crystalgui.style.animation.AnimationTimeline;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -86,6 +87,33 @@ public class ScrollDrivenAnimationTest {
                 + " :root { timeline-scope: --list; } .list { scroll-timeline-name: --list; }");
         scroll(100f);
         assertEquals(80f, bar.box().width(), 0.5f);
+    }
+
+    /** The card is whole in the list from offset 60 to 140. */
+    @Test
+    public void aTriggerPlaysForwardsAsItComesIntoViewAndBackAsItLeaves() {
+        long[] now = {1_000_000_000L};
+        TransitionEngine.timeSource(() -> now[0]);
+        try {
+            lay(".card { timeline-trigger: --seen view() contain; animation: grow 1s linear both;"
+                    + " animation-trigger: --seen play-forwards play-backwards; }");
+            now[0] += 500_000_000L;
+            frame();
+            assertEquals("waiting, at its first frame", 10f, card.box().width(), 0.5f);
+            scroll(100f);
+            now[0] += 500_000_000L;
+            frame();
+            assertEquals(60f, card.box().width(), 0.5f);
+            now[0] += 2_000_000_000L;
+            frame();
+            assertEquals(110f, card.box().width(), 0.5f);
+            scroll(0f);
+            now[0] += 250_000_000L;
+            frame();
+            assertEquals(85f, card.box().width(), 0.5f);
+        } finally {
+            TransitionEngine.timeSource(System::nanoTime);
+        }
     }
 
     @Test

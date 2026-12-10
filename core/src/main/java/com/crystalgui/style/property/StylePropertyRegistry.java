@@ -1164,6 +1164,22 @@ public class StylePropertyRegistry {
             animation("view-timeline-axis", "block", AnimationGrammar.AXIS);
     public static final StyleProperty<List<String>> VIEW_TIMELINE_INSET =
             animation("view-timeline-inset", "auto", AnimationGrammar.INSET);
+    // ── Triggered animations. @see com.crystalgui.style.animation.AnimationTrigger ──
+    public static final StyleProperty<List<String>> ANIMATION_TRIGGER =
+            animation("animation-trigger", "none", AnimationGrammar.TRIGGER);
+    public static final StyleProperty<List<String>> TIMELINE_TRIGGER_NAME =
+            animation("timeline-trigger-name", "none", AnimationGrammar.TIMELINE_NAME);
+    public static final StyleProperty<List<String>> TIMELINE_TRIGGER_SOURCE =
+            animation("timeline-trigger-source", "auto", AnimationGrammar.TIMELINE);
+    public static final StyleProperty<List<String>> ACTIVATION_RANGE_START =
+            animation("timeline-trigger-activation-range-start", "normal", AnimationGrammar.RANGE_EDGE);
+    public static final StyleProperty<List<String>> ACTIVATION_RANGE_END =
+            animation("timeline-trigger-activation-range-end", "normal", AnimationGrammar.RANGE_EDGE);
+    public static final StyleProperty<List<String>> ACTIVE_RANGE_START =
+            animation("timeline-trigger-active-range-start", "auto", AnimationGrammar.ACTIVE_EDGE);
+    public static final StyleProperty<List<String>> ACTIVE_RANGE_END =
+            animation("timeline-trigger-active-range-end", "auto", AnimationGrammar.ACTIVE_EDGE);
+    public static final StyleProperty<List<String>> TRIGGER_SCOPE = create(dashedNames("trigger-scope", true));
     /** CSS {@code timeline-scope}: names declared anywhere below this element, seen by all of it. */
     public static final StyleProperty<List<String>> TIMELINE_SCOPE = create(dashedNames("timeline-scope", true));
 
