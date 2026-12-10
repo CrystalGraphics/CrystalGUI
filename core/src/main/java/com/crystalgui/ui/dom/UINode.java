@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import java.util.AbstractList;
 import java.util.function.Consumer;
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgui.core.command.Commands;
@@ -93,6 +94,15 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
      */
     @Nullable
     ShadowRoot shadowRoot;
+    /**
+     * Holds the boxes made for {@code ::before} and {@code ::after}, apart from every tree a program walks: a second
+     * shadow root, so what happens in it is retargeted to this element. Null until one is made.
+     */
+    ShadowRoot generatedRoot;
+    UIElement generatedBefore, generatedAfter;
+    /** {@code ::before} or {@code ::after} where this is such a box. */
+    String pseudoName;
+    private List<UIElement> flatWithGenerated;
 
     boolean structural;
 
@@ -692,8 +702,38 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
      * nodes, or its fallback.
      */
     public List<UIElement> composedChildren() {
+        if (generatedRoot != null) return flatWithGenerated();
         if (shadowRoot != null) return shadowRoot.children();
         return childrenView;
+    }
+
+    /** {@code [::before, the flat children, ::after]}, as a view: what boxes, paint and hit tests walk. */
+    private List<UIElement> flatWithGenerated() {
+        if (flatWithGenerated == null) {
+            flatWithGenerated = new AbstractList<UIElement>() {
+                private List<UIElement> flat() {
+                    return shadowRoot != null ? shadowRoot.children() : childrenView;
+                }
+
+                @Override
+                public int size() {
+                    return flat().size() + (generatedBefore == null ? 0 : 1) + (generatedAfter == null ? 0 : 1);
+                }
+
+                @Override
+                public UIElement get(int index) {
+                    int at = index;
+                    if (generatedBefore != null) {
+                        if (at == 0) return generatedBefore;
+                        at--;
+                    }
+                    List<UIElement> flat = flat();
+                    if (at == flat.size() && generatedAfter != null) return generatedAfter;
+                    return flat.get(at);
+                }
+            };
+        }
+        return flatWithGenerated;
     }
 
 
@@ -1067,6 +1107,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
         observer = ownObserver != null && !shadow ? ownObserver : inherited;
         for (UIElement child : children) child.rewire(shadow, observer);
         if (shadowRoot != null) shadowRoot.rewire(true, null);
+        if (generatedRoot != null) generatedRoot.rewire(true, null);
     }
 
     void propagate(@Nullable UIDocument doc, boolean shadow, @Nullable TreeObserver<UIElement> inherited) {
@@ -1107,6 +1148,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
         }
         for (UIElement child : children) child.propagate(doc, shadow, observer);
         if (shadowRoot != null) shadowRoot.propagate(doc, true, null);
+        if (generatedRoot != null) generatedRoot.propagate(doc, true, null);
     }
 
     /** This node left the tree: children first, then this one. */
@@ -1120,6 +1162,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
         // take a sibling out of this list mid-walk. One already gone has no document left and walks as a no-op.
         for (UIElement child : children.toArray(new UIElement[0])) child.detachedKeepingParent();
         if (shadowRoot != null) shadowRoot.detachedKeepingParent();
+        if (generatedRoot != null) generatedRoot.detachedKeepingParent();
         UIDocument doc = document;
         if (doc != null) {
             // HARVESTED HERE AND NOWHERE ELSE. A hidden tool window is DETACHED, so a save afterwards

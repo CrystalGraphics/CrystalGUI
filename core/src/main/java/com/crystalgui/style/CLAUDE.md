@@ -272,7 +272,12 @@ paints the whole paragraph. `::part` arrived with spike S2 (`plan/engine-rewrite
 ranges without wrapping them in elements. It never matches the originating element (that is what
 `matchesOriginating` is for), and `StyleEngine` cascades it into a `HighlightStyle` kept apart from
 `ElementStyle`. **`::before` and `::after` are two reserved highlight names that also take `content`** (`GeneratedContent`): a text
-element shapes the string around its own text. No other element generates anything yet.
+element shapes the string around its own text.
+
+**On a container the two are real elements** (`GeneratedBox`, a `UIText`), in a second shadow root, so no program
+walking `children()` sees them and their events are retargeted. `composedChildren()` is `[before, flat, after]`. They
+match only their owner's pseudo rules (`matchGenerated`), never share a match, and re-match with their owner
+(`markThrough`). An element that draws its own content (`Measurable`) gets none.
 
 **An attribute selector reads `Styleable.attributeText`** (a declared `ui.dom.Attribute`), is in `SharingTests`, and a
 change to a name a sheet asks for re-matches the whole tree.

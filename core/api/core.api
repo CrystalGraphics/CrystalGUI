@@ -10695,6 +10695,8 @@ com/crystalgui/style/Styleable
   method public forEachInheritor (Ljava/util/function/Consumer;)V
   method public forcedState (Lcom/crystalgui/style/PseudoClasses;)Ljava/lang/Boolean;
   method public generatedContentChanged ()V
+  method public generatedFor ()Lcom/crystalgui/style/Styleable;
+  method public generatedName ()Ljava/lang/String;
   method public inheritsFrom ()Lcom/crystalgui/style/Styleable;
   method public isIndeterminate ()Z
   method public isModal ()Z
@@ -15893,6 +15895,15 @@ com/crystalgui/ui/dom/ClassNames
   method public,static authored (Ljava/util/Collection;)Ljava/util/List;
   method public,static engine (Ljava/util/Collection;)Ljava/util/List;
   method public,static isEngine (Ljava/lang/String;)Z
+com/crystalgui/ui/dom/GeneratedBox
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract generate (Ljava/lang/String;)V
+  method public,static create ()Lcom/crystalgui/ui/dom/UIElement;
+  method public,static register (Ljava/util/function/Supplier;)V
+com/crystalgui/ui/dom/GeneratedBox$Factory
+  access public,final
+  extends java/lang/Object
 com/crystalgui/ui/dom/GlyphRole
   access public,final,enum
   extends java/lang/Enum
@@ -16199,6 +16210,7 @@ com/crystalgui/ui/dom/UIElement
   implements com/crystalgui/style/Styleable
   implements com/crystalgui/ui/event/EventTarget
   method protected attributeSet (Lcom/crystalgui/ui/dom/Attribute;)V
+  method protected generatesBoxes ()Z
   method protected,final attachDefaultListener (Lcom/crystalgui/ui/event/EventListenerGroup;Lcom/crystalgui/ui/event/UIEvent$Listener;)V
   method protected,final invalidateStateMatch (Lcom/crystalgui/style/PseudoClasses;)V
   method protected,final notifyStateChanged ()V
@@ -16226,6 +16238,9 @@ com/crystalgui/ui/dom/UIElement
   method public forceState (Lcom/crystalgui/style/PseudoClasses;Ljava/lang/Boolean;)Lcom/crystalgui/ui/dom/UIElement;
   method public forcedState (Lcom/crystalgui/style/PseudoClasses;)Ljava/lang/Boolean;
   method public generalStyle (Ljava/util/function/Consumer;)Lcom/crystalgui/ui/dom/UIElement;
+  method public generatedContentChanged ()V
+  method public generatedFor ()Lcom/crystalgui/style/Styleable;
+  method public generatedName ()Ljava/lang/String;
   method public hitsOutsideBox (FF)Z
   method public inheritsFrom ()Lcom/crystalgui/style/Styleable;
   method public inkOverflow ()Lcom/crystalgui/render/InkOverflow;
@@ -21578,11 +21593,13 @@ com/crystalgui/widget/text/UIText
   field public,static,final SYNTAX_CLASS Ljava/lang/String;
   field public,static,final TEXT Lcom/crystalgui/ui/contract/State;
   implements com/crystalgui/ui/box/Measurable
+  implements com/crystalgui/ui/dom/GeneratedBox
   method public <init> ()V
   method public <init> (Ljava/lang/String;)V
   method public baseline (F)F
   method public computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
   method public displayedText ()Ljava/lang/String;
+  method public generate (Ljava/lang/String;)V
   method public generatedContentChanged ()V
   method public getText ()Ljava/lang/String;
   method public highlightBandCount ()I

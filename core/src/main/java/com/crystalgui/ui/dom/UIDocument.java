@@ -937,6 +937,7 @@ public final class UIDocument extends UIElement {
         if (self != null) into.add(self);
         for (UIElement child : at.children()) collect(child, into);
         if (self != null && self.shadowRoot() != null) collect(self.shadowRoot(), into);
+        if (self != null && self.generatedRoot != null) collect(self.generatedRoot, into);
     }
 
     // ── Ids ──────────────────────────────────────────────────────────────────

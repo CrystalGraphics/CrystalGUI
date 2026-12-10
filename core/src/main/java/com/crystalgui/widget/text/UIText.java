@@ -1,5 +1,6 @@
 package com.crystalgui.widget.text;
 
+import com.crystalgui.ui.dom.GeneratedBox;
 import com.crystalgraphics.api.text.CgDecorationStyle;
 import com.crystalgraphics.api.text.CgWordBreak;
 import com.crystalgui.style.property.visual.text.OverflowWrap;
@@ -114,7 +115,7 @@ import javax.annotation.Nullable;
  * family)} verbatim whenever nothing needs a span — no highlight resolves to anything, no decoration,
  * no synthetic face — which is every label in the engine that is not code or a search result.</p>
  */
-public final class UIText extends UIElement implements Measurable {
+public final class UIText extends UIElement implements Measurable, GeneratedBox {
 
     public static final Name NAME = Name.of("text");
 
@@ -419,11 +420,18 @@ public final class UIText extends UIElement implements Measurable {
         invalidateShaping();
     }
 
+    /** As the {@code ::before} or {@code ::after} box of a container, which it also is. */
+    @Override
+    public void generate(String content) {
+        setText(content);
+    }
+
     /** Whether any {@code content} here has used {@code attr()}, so an attribute change lays the text out again. */
     private boolean readsAttributes;
 
     @Override
     protected void attributeSet(Attribute<?> key) {
+        super.attributeSet(key);
         if (readsAttributes) invalidateShaping();
     }
 
