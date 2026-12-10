@@ -573,13 +573,13 @@ public final class UIText extends UIElement implements Measurable {
     }
 
     /** How far one line of a layout starts from the content box's left, for what is placed beside the glyphs. */
-    private float lineStart(CgTextLayout layout, List<CgShapedRun> line, float contentWidth) {
+    private float lineStart(CgTextLayout layout, int line, float contentWidth) {
         float fraction = getStyle().getGeneralGroup().textAlign().leadingFraction();
         if (fraction == 0f) return 0f;
-        if (!wraps()) return Math.max(0f, contentWidth - layout.totalWidth()) * fraction;
-        float width = 0f;
-        for (CgShapedRun run : line) width += run.totalAdvance();
-        return Math.max(0f, contentWidth - width) * fraction;
+        // where the layout put the line's first glyph, and what an unwrapped block is moved by besides
+        int[] starts = layout.baked().lineStart();
+        float within = starts[line] < starts[line + 1] ? layout.baked().penX()[starts[line]] : 0f;
+        return wraps() ? within : within + Math.max(0f, contentWidth - layout.totalWidth()) * fraction;
     }
 
     /** The one place plain and highlighted shaping diverge. */
@@ -833,7 +833,7 @@ public final class UIText extends UIElement implements Measurable {
         int lineIndex = (int) (y / Math.max(1f, lineHeight));
         if (lineIndex < 0 || lineIndex >= lines.size()) return -1;
 
-        float x = localX - contentX - lineStart(layout, lines.get(lineIndex), box.contentBoxWidth());
+        float x = localX - contentX - lineStart(layout, lineIndex, box.contentBoxWidth());
         if (x < 0f) return -1;
         float at = 0f;
         for (CgShapedRun run : lines.get(lineIndex)) {
@@ -1025,8 +1025,9 @@ public final class UIText extends UIElement implements Measurable {
 
         float lineHeight = layout.totalHeight() / lines.size();
         float y = contentY;
-        for (List<CgShapedRun> line : lines) {
-            float x = contentX + lineStart(layout, line, contentWidth);
+        for (int index = 0; index < lines.size(); index++) {
+            List<CgShapedRun> line = lines.get(index);
+            float x = contentX + lineStart(layout, index, contentWidth);
             HighlightStyle pending = null;
             float pendingX = x;
             float pendingWidth = 0f;
