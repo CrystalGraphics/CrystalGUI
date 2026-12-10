@@ -521,3 +521,28 @@
 .scrolling-track::scroll-button(right) { content: ">"; right: 4px; }
 .scrolling-track::scroll-button(*) { position: absolute; top: 62px; z-index: 2; width: 24px; height: 24px; line-height: 24px; text-align: center; background-color: #1b2130; }
 .scrolling-track::scroll-button(*):disabled { opacity: 0.3; }
+
+/* The 3D page */
+.depth-row { flex-direction: row; gap: 30px; align-items: center; align-self: flex-start; padding: 40px; perspective: 600px; }
+.depth-card { width: 90px; height: 60px; align-items: center; justify-content: center; border-radius: 8px; background-color: #3d5a8a; }
+.depth-turned { transform: rotateY(55deg); }
+.depth-tipped { transform: rotateX(55deg); }
+.depth-near { transform: translateZ(100px); }
+.depth-flip { width: 90px; height: 60px; position: relative; transform-style: preserve-3d; animation: depth-flip 3s linear infinite; }
+.depth-front, .depth-back { position: absolute; left: 0; top: 0; backface-visibility: hidden; }
+.depth-front { background-color: #8a6a3a; }
+.depth-back { transform: rotateY(180deg); }
+@keyframes depth-flip { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+.depth-board { width: 130px; height: 90px; position: relative; background-color: #2a313c; transform-style: preserve-3d; transform: rotateY(35deg); }
+.depth-high, .depth-low { position: absolute; width: 70px; height: 44px; }
+.depth-high { left: 24px; top: 14px; background-color: #8a6a3a; transform: translateZ(40px); }
+.depth-low { left: 50px; top: 36px; transform: translateZ(10px); }
+.depth-stage { width: 520px; height: 150px; position: relative; background-color: #1b2130; }
+.depth-arrow { position: absolute; left: 0; top: 0; width: 20px; height: 14px; clip-path: polygon(0 0, 100% 50%, 0 100%); background-color: #d9a93f; offset-path: path('M 20 120 C 140 -60 300 220 500 40'); animation: depth-travel 6s linear infinite; }
+.depth-arrow-2 { animation-delay: -1s; }
+.depth-arrow-3 { animation-delay: -2s; }
+.depth-arrow-4 { animation-delay: -3s; }
+.depth-arrow-5 { animation-delay: -4s; }
+.depth-arrow-6 { animation-delay: -5s; }
+@keyframes depth-travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.depth-toolbar { flex-direction: row-reverse; gap: 8px; padding: 12px 0; reading-flow: flex-visual; }

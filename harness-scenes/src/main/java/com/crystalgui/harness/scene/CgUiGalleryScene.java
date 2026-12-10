@@ -200,6 +200,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
         backgroundPage(page("backgrounds", "background-size, -position, -repeat, -origin and -clip, layers, and gradient stops."));
         animationPage(page("animations", "Pulsing, looping and paused @keyframes, a timeline following a list, and a view transition."));
         transformPage(page("transform", "CSS transform + transform-origin. Layout never sees them; clicks follow."));
+        depthPage(page("3d", "Perspective, a flipping card, preserve-3d, motion paths, and reading-flow under Tab."));
         edgesPage(page("edges", "Rotated and skewed quads, as large as the page allows: their edges are antialiased analytically, no MSAA. A sprite's slices keep their seams hard and soften only the outline."));
         tooltipPage(page("Tooltip", "Top layer: hover a row INSIDE the scroller - the tooltip escapes the clip."));
         dragPage(page("Drag", "Drag a chip onto a bin. Ghost follows the cursor; Escape cancels."));
@@ -2232,6 +2233,47 @@ public class CgUiGalleryScene extends UiDocumentScene {
         pane.append(row(slot("translate + scale"), transformDemo("tf-chain")));
         pane.append(row(slot("scale + translate"), transformDemo("tf-chain-rev")));
         pane.append(row(slot("on :hover"), transformDemo("tf-hover")));
+    }
+
+    private void depthPage(UIElement pane) {
+        UIElement row = new UIElement();
+        row.addClass("depth-row");
+        for (String kind : new String[] {"depth-turned", "depth-tipped", "depth-near"}) {
+            row.append(depthCard(kind, kind.substring(6)));
+        }
+        UIElement flip = new UIElement();
+        flip.addClass("depth-flip");
+        flip.append(depthCard("depth-front", "front"));
+        flip.append(depthCard("depth-back", "back"));
+        row.append(flip);
+        UIElement board = depthCard("depth-board", "");
+        board.append(depthCard("depth-high", "near"));
+        board.append(depthCard("depth-low", "far"));
+        row.append(board);
+        pane.append(row);
+
+        UIElement stage = new UIElement();
+        stage.addClass("depth-stage");
+        for (int i = 1; i <= 6; i++) {
+            UIElement arrow = new UIElement();
+            arrow.addClass("depth-arrow");
+            arrow.addClass("depth-arrow-" + i);
+            stage.append(arrow);
+        }
+        pane.append(stage);
+
+        UIElement toolbar = new UIElement();
+        toolbar.addClass("depth-toolbar");
+        for (String label : new String[] {"third", "second", "first"}) toolbar.append(new Button(label));
+        pane.append(toolbar);
+    }
+
+    private static UIElement depthCard(String kind, String label) {
+        UIElement card = new UIElement();
+        card.addClass("depth-card");
+        card.addClass(kind);
+        if (!label.isEmpty()) card.append(new UIText(label));
+        return card;
     }
 
     /**
