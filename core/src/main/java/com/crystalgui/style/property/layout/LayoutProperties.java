@@ -86,27 +86,27 @@ public class LayoutProperties {
 
     // margin/padding/border-width are four longhands each; `margin`, `margin-inline` and the rest are
     // shorthands over them (Shorthands), expanded before the cascade runs.
-    public static final StyleProperty<LengthPercentageAuto> MARGIN_LEFT = create("margin-left", LengthPercentageAuto.AUTO);
-    public static final StyleProperty<LengthPercentageAuto> MARGIN_TOP = create("margin-top", LengthPercentageAuto.AUTO);
-    public static final StyleProperty<LengthPercentageAuto> MARGIN_RIGHT = create("margin-right", LengthPercentageAuto.AUTO);
-    public static final StyleProperty<LengthPercentageAuto> MARGIN_BOTTOM = create("margin-bottom", LengthPercentageAuto.AUTO);
+    public static final StyleProperty<LengthPercentageAuto> MARGIN_LEFT = create("margin-left", LengthPercentageAuto.ZERO);
+    public static final StyleProperty<LengthPercentageAuto> MARGIN_TOP = create("margin-top", LengthPercentageAuto.ZERO);
+    public static final StyleProperty<LengthPercentageAuto> MARGIN_RIGHT = create("margin-right", LengthPercentageAuto.ZERO);
+    public static final StyleProperty<LengthPercentageAuto> MARGIN_BOTTOM = create("margin-bottom", LengthPercentageAuto.ZERO);
 
     public static final StyleProperty<LengthPercentageAuto> PADDING_LEFT = padding("padding-left");
     public static final StyleProperty<LengthPercentageAuto> PADDING_TOP = padding("padding-top");
     public static final StyleProperty<LengthPercentageAuto> PADDING_RIGHT = padding("padding-right");
     public static final StyleProperty<LengthPercentageAuto> PADDING_BOTTOM = padding("padding-bottom");
 
-    public static final StyleProperty<LengthPercentageAuto> BORDER_LEFT = create("border-left-width", LengthPercentageAuto.AUTO)
+    public static final StyleProperty<LengthPercentageAuto> BORDER_LEFT = create("border-left-width", LengthPercentageAuto.ZERO)
             .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO));
-    public static final StyleProperty<LengthPercentageAuto> BORDER_TOP = create("border-top-width", LengthPercentageAuto.AUTO)
+    public static final StyleProperty<LengthPercentageAuto> BORDER_TOP = create("border-top-width", LengthPercentageAuto.ZERO)
             .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO));
-    public static final StyleProperty<LengthPercentageAuto> BORDER_RIGHT = create("border-right-width", LengthPercentageAuto.AUTO)
+    public static final StyleProperty<LengthPercentageAuto> BORDER_RIGHT = create("border-right-width", LengthPercentageAuto.ZERO)
             .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO));
-    public static final StyleProperty<LengthPercentageAuto> BORDER_BOTTOM = create("border-bottom-width", LengthPercentageAuto.AUTO)
+    public static final StyleProperty<LengthPercentageAuto> BORDER_BOTTOM = create("border-bottom-width", LengthPercentageAuto.ZERO)
             .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO));
 
-    public static final StyleProperty<LengthPercentageAuto> ROW_GAP = gap(create("row-gap", LengthPercentageAuto.AUTO));
-    public static final StyleProperty<LengthPercentageAuto> COLUMN_GAP = gap(create("column-gap", LengthPercentageAuto.AUTO));
+    public static final StyleProperty<LengthPercentageAuto> ROW_GAP = gap(create("row-gap", LengthPercentageAuto.ZERO));
+    public static final StyleProperty<LengthPercentageAuto> COLUMN_GAP = gap(create("column-gap", LengthPercentageAuto.ZERO));
     /** Two lengths, column then row — the pair its parser splits on whitespace. */
     public static final StyleProperty<LPSize> GAP = create("gap", LPSize.ZERO)
             // Row then column, as CSS reads it -- Taffy's width is the column gap. @see LPSizeValue
@@ -324,10 +324,8 @@ public class LayoutProperties {
     }
 
     private static StyleProperty<LengthPercentageAuto> padding(String name) {
-        StyleProperty<LengthPercentageAuto> property = create(name, LengthPercentageAuto.AUTO);
+        StyleProperty<LengthPercentageAuto> property = create(name, LengthPercentageAuto.ZERO);
         property.refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO));
-        // Unset is registered as auto, which CSS padding has no word for
-        property.setWriter(value -> instead(value, "0px"));
         return property;
     }
 

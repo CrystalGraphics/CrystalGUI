@@ -1,6 +1,8 @@
 package com.crystalgui.style.sheet;
 
 import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.style.property.CssWide;
+import com.crystalgui.style.property.CssWideValue;
 import com.crystalgui.style.property.Shorthand;
 import com.crystalgui.style.property.Shorthands;
 import com.crystalgui.style.property.StyleProperty;
@@ -25,6 +27,8 @@ import java.util.List;
  *   <li>A value that names a {@code var()} is a {@link DeferredValue}, as no element has been asked for its
  *       variables; its {@code compute()} is what its fallbacks come to.</li>
  *   <li>Custom properties, {@code --name}, are not here: a rule keeps them apart.</li>
+ *   <li>{@code initial}, {@code inherit}, {@code unset} and {@code revert} go to every property, each of a shorthand's,
+ *       and with {@code all} to every one there is ({@link CssWide}).</li>
  *   <li>A declaration that cannot be used is skipped, with a warning.</li>
  * </ul>
  *
@@ -50,6 +54,29 @@ public final class DeclarationParser {
         String name = declared.name();
         String value = declared.value();
         boolean important = declared.important();
+
+        CssWide keyword = CssWide.of(value);
+        if (name.equals("all")) {
+            if (keyword == null) {
+                CrystalGuiCore.LOGGER.warn("{} takes initial, inherit, unset or revert, not '{}' — skipping declaration",
+                        place.of(name), value);
+                return;
+            }
+            for (StyleProperty<?> each : StylePropertyRegistry.all()) out.add(wide(each, keyword, important));
+            return;
+        }
+        if (keyword != null) {
+            Shorthand all = Shorthands.byName(name);
+            StyleProperty<?> one = all == null ? StylePropertyRegistry.byName(name) : null;
+            if (all != null) {
+                for (StyleProperty<?> each : all.longhands()) out.add(wide(each, keyword, important));
+                return;
+            }
+            if (one != null && one.getAuthoredThrough() == null) {
+                out.add(wide(one, keyword, important));
+                return;
+            }
+        }
 
         VarText text = null;
         if (VarText.mayReference(value)) {
@@ -87,6 +114,10 @@ public final class DeclarationParser {
             return;
         }
         out.add(declaration(property, value, text, important, place));
+    }
+
+    private static <T> StyleRule.Declaration wide(StyleProperty<T> property, CssWide keyword, boolean important) {
+        return new StyleRule.Declaration(property, new CssWideValue<>(keyword), important);
     }
 
     private static <T> StyleRule.Declaration declaration(StyleProperty<T> property, String value, @Nullable VarText text,

@@ -1,5 +1,7 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.property.CssWideValue;
+import com.crystalgui.style.property.CssWide;
 import com.crystalgui.core.async.Published;
 import com.crystalgui.core.async.UiSequence;
 import com.crystalgraphics.job.CgJob;
@@ -1577,6 +1579,10 @@ public final class StyleEngine {
             StyleOrigin origin = originOf(sheet, declaration.important());
             int place = contextOf(context, declaration.important());
             StyleValue<?> value = declaration.value();
+            if (value instanceof CssWideValue<?> wide) {
+                return new Matched(keywordSlot(declaration.property(), wide.keyword(), origin, place, specificity,
+                        proximity, order), null);
+            }
             if (value instanceof DeferredValue || isFontRelative(value)) {
                 return new Matched(StyleSlot.unset(declaration.property(), origin, place, specificity,
                         proximity, order), value);
@@ -1611,6 +1617,16 @@ public final class StyleEngine {
             return new Match(declarations, ready, highlights, deferredHighlights, variables, userAgent, important,
                     variablePlaces, theme.rules(), theme.schemeRules());
         }
+    }
+
+    /** The candidate a CSS-wide keyword makes: the initial value itself, or an unset one the cascade reads. */
+    private static <T> StyleSlot<T> keywordSlot(StyleProperty<T> property, CssWide keyword, StyleOrigin origin,
+                                                int context, int specificity, int proximity, long order) {
+        if (keyword == CssWide.INITIAL && property.initialValue != null) {
+            return StyleSlot.of(property, origin, context, specificity, proximity, order, property.initialValue);
+        }
+        StyleSlot<T> unset = StyleSlot.unset(property, origin, context, specificity, proximity, order);
+        return keyword == CssWide.INHERIT || keyword == CssWide.REVERT ? unset.written(keyword) : unset;
     }
 
     /**

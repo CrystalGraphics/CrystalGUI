@@ -10907,6 +10907,21 @@ com/crystalgui/style/property/CssRefusals
   extends java/lang/Object
   field public,static,final AUTO Ljava/util/function/Predicate;
   field public,static,final NEGATIVE Ljava/util/function/Predicate;
+com/crystalgui/style/property/CssWide
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final INHERIT Lcom/crystalgui/style/property/CssWide;
+  field public,static,final INITIAL Lcom/crystalgui/style/property/CssWide;
+  field public,static,final REVERT Lcom/crystalgui/style/property/CssWide;
+  field public,static,final UNSET Lcom/crystalgui/style/property/CssWide;
+  method public,static of (Ljava/lang/String;)Lcom/crystalgui/style/property/CssWide;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/CssWide;
+  method public,static values ()[Lcom/crystalgui/style/property/CssWide;
+com/crystalgui/style/property/CssWideValue
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  method public <init> (Lcom/crystalgui/style/property/CssWide;)V
+  method public keyword ()Lcom/crystalgui/style/property/CssWide;
 com/crystalgui/style/property/EdgeShorthand
   access public,final,record
   extends java/lang/Record
@@ -11138,7 +11153,7 @@ com/crystalgui/style/property/StyleSlot
   access public,final,record
   extends java/lang/Record
   field public,static,final UNSCOPED I
-  method public <init> (Lcom/crystalgui/style/property/StyleProperty;Lcom/crystalgui/style/StyleOrigin;IIIJLjava/lang/Object;Z)V
+  method public <init> (Lcom/crystalgui/style/property/StyleProperty;Lcom/crystalgui/style/StyleOrigin;IIIJLjava/lang/Object;ZLcom/crystalgui/style/property/CssWide;)V
   method public compareTo (Lcom/crystalgui/style/property/StyleSlot;)I
   method public context ()I
   method public isEmpty ()Z
@@ -11150,7 +11165,9 @@ com/crystalgui/style/property/StyleSlot
   method public typeEquals (Lcom/crystalgui/style/property/StyleSlot;)Z
   method public unset ()Z
   method public value ()Ljava/lang/Object;
+  method public wide ()Lcom/crystalgui/style/property/CssWide;
   method public withValue (Ljava/lang/Object;)Lcom/crystalgui/style/property/StyleSlot;
+  method public written (Lcom/crystalgui/style/property/CssWide;)Lcom/crystalgui/style/property/StyleSlot;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
