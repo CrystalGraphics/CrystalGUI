@@ -1,0 +1,154 @@
+# The pictures in docs/css/reference/motion/animations.md, in order.
+#   python tools/studio/studio.py take css/reference/motion/animations
+#
+# Each panel's label is its exact CSS. Pointing at the strip starts the animations, so every clip starts with them.
+
+page = "docs/css/reference/motion/animations.md"
+images = "images/css/reference/motion/animations"
+examples = []
+
+[defaults]
+stage = { class = "stage", children = [{ class = "track", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.track { width: 300px; height: 44px; padding: 10px 14px; background: #22262d; }
+"""
+setup = "slide"
+on = ".card"
+window = [120, 80, 480, 360]
+crop = ".track"
+columns = 1
+
+[setups]
+slide = """
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+}
+
+.track:hover .card {
+    animation-name: slide;
+    animation-duration: 1.2s;
+}
+
+@keyframes slide {
+    from { transform: translateX(0); }
+    to   { transform: translateX(220px); }
+}
+"""
+overview = """
+.card { width: 44px; height: 44px; border-radius: 8px; background: #d9a93f; }
+.track:hover .card { animation-duration: 1s; animation-iteration-count: infinite; }
+.track:hover .a { animation-name: pulse; }
+.track:hover .b { animation-name: spin; animation-timing-function: linear; }
+.track:hover .c { animation-name: hop; animation-timing-function: ease-out; }
+.track:hover .d { animation-name: warm; animation-duration: 2s; }
+.track:hover .e { animation-name: fade; }
+.track:hover .f { animation-name: shake; animation-duration: 0.5s; }
+@keyframes pulse { 50% { transform: scale(1.3); } }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes hop { from, to { transform: translateY(0); } 50% { transform: translateY(-18px); } }
+@keyframes warm { 33% { background-color: #d9483f; } 66% { background-color: #3f8fd9; } }
+@keyframes fade { 50% { opacity: 0.15; } }
+@keyframes shake { from, to { transform: translateX(0); } 25% { transform: translateX(-14px); } 75% { transform: translateX(14px); } }
+"""
+fill = """
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+}
+
+.track:hover .card {
+    animation-name: arrive;
+    animation-duration: 1s;
+    animation-delay: 0.5s;
+}
+
+@keyframes arrive {
+    from { transform: translateX(110px); }
+    to   { transform: translateX(220px); }
+}
+"""
+spin = """
+.card { width: 40px; height: 40px; border-radius: 6px; background: #d9a93f;
+    animation-name: spin; animation-duration: 1.2s; animation-timing-function: linear; animation-iteration-count: infinite; }
+.track:hover .card { animation-play-state: paused; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+"""
+
+[[picture]]
+name = "overview"
+stage = { class = "stage", children = [{ class = "track", children = [{ class = "card a" }, { class = "card b" }, { class = "card c" }, { class = "card d" }, { class = "card e" }, { class = "card f" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.track { width: 420px; height: 112px; flex-direction: row; align-items: center; justify-content: space-around; background: #22262d; }
+"""
+setup = "overview"
+panel = [{ css = "animation-iteration-count: infinite;" }]
+clip = { seconds = 4.0, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "timing"
+panel = [
+    { css = "animation-timing-function: linear;" },
+    { css = "animation-timing-function: ease;" },
+    { css = "animation-timing-function: ease-in;" },
+    { css = "animation-timing-function: ease-out;" },
+    { css = "animation-timing-function: steps(4);" },
+    { css = "animation-timing-function: cubic-bezier(0.3, 1.6, 0.6, 1);" },
+]
+clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "delay"
+panel = [
+    { css = "animation-delay: 0s;" },
+    { css = "animation-delay: 0.6s;" },
+    { css = "animation-delay: -0.6s;" },
+]
+clip = { seconds = 2.4, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "count"
+panel = [
+    { css = "animation-iteration-count: 1;" },
+    { css = "animation-iteration-count: 1.5;" },
+    { css = "animation-iteration-count: infinite;" },
+]
+clip = { seconds = 3.6, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "direction"
+panel = [
+    { first = ".track:hover .card { animation-iteration-count: infinite; }", css = "animation-direction: normal;" },
+    { first = ".track:hover .card { animation-iteration-count: infinite; }", css = "animation-direction: reverse;" },
+    { first = ".track:hover .card { animation-iteration-count: infinite; }", css = "animation-direction: alternate;" },
+    { first = ".track:hover .card { animation-iteration-count: infinite; }", css = "animation-direction: alternate-reverse;" },
+]
+clip = { seconds = 4.8, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "fill"
+setup = "fill"
+panel = [
+    { css = "animation-fill-mode: none;" },
+    { css = "animation-fill-mode: forwards;" },
+    { css = "animation-fill-mode: backwards;" },
+    { css = "animation-fill-mode: both;" },
+]
+clip = { seconds = 2.4, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "paused"
+stage = { class = "stage", children = [{ class = "track", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.track { width: 300px; height: 80px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "spin"
+panel = [{ css = "animation-play-state: running;" }]
+clip = { seconds = 3.0, fps = 30, start = [["point", ".stage", 40, 300]], later = [[1.2, ["point", ".track"]]] }
