@@ -1,0 +1,110 @@
+# The pictures in docs/css/reference/layout/carousels.md, in order.
+#   python tools/studio/studio.py take css/reference/layout/carousels
+
+page = "docs/css/reference/layout/carousels.md"
+images = "images/css/reference/layout/carousels"
+examples = []
+
+[defaults]
+window = [20, 20, 760, 720]
+crop = ".scene"
+
+# A carousel with a dot for each slide and a button each way
+[[picture]]
+name = "carousel"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "hold a", children = [{ class = "track", children = [{ class = "slide s0", children = [{ kind = "text", text = "Rex" }] }, { class = "slide s1", children = [{ kind = "text", text = "Luna" }] }, { class = "slide s2", children = [{ kind = "text", text = "Fang" }] }, { class = "slide s3", children = [{ kind = "text", text = "Moss" }] }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; flex-wrap: wrap; width: 640px; gap: 26px 30px; padding: 24px; justify-content: center; align-items: flex-start; background: #2b303b; }
+.col { align-items: center; gap: 10px; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.hold { align-items: center; gap: 8px; }
+.track { flex-direction: row; width: 270px; height: 140px; overflow: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; scroll-duration: 0.3s; }
+.slide { width: 270px; height: 140px; flex-shrink: 0; scroll-snap-align: start; align-items: center; justify-content: center; }
+.slide text { color: #1b140c; font-size: 34px; }
+.s0 { background: #d9a93f; } .s1 { background: #5b8fd6; } .s2 { background: #d9728f; } .s3 { background: #5fae7f; }
+.track::scroll-marker-group { gap: 8px; height: 22px; align-items: center; justify-content: center; }
+.slide::scroll-marker { content: ""; width: 12px; height: 12px; border-radius: 6px; background-color: #64748b; }
+.slide::scroll-marker:target-current { background-color: #ffffff; }
+.track { scroll-marker-group: after; }
+.scene { width: 420px; }
+.track::scroll-button(left) { content: "<"; }
+.track::scroll-button(right) { content: ">"; }
+.hold { width: 270px; }
+.track::scroll-button(left) { left: 6px; }
+.track::scroll-button(right) { right: 6px; }
+.track::scroll-button(*) { position: absolute; top: 55px; z-index: 2; width: 30px; height: 30px; align-items: center; justify-content: center; background: #3a4150; color: #ffffff; font-size: 20px; line-height: 30px; text-align: center; border-radius: 15px; }
+.track::scroll-button(*):disabled { opacity: 0.3; }
+"""
+on = ".scene"
+panel = [{ label = "", first = "" }]
+columns = 1
+clip = { seconds = 5.2, fps = 25, start = [["point", ".hold", 249, 70]], later = [[0.5, ["click", ".hold", 249, 70]], [1.2, ["click", ".hold", 249, 70]], [1.9, ["click", ".hold", 249, 70]], [2.4, ["point", ".hold", 21, 70]], [2.8, ["click", ".hold", 21, 70]], [3.5, ["click", ".hold", 21, 70]], [4.2, ["click", ".hold", 21, 70]], [4.7, ["point", ".hold", 249, 70]]] }
+
+# The same markers styled six ways
+[[picture]]
+name = "markers"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "hold dots", children = [{ class = "track", children = [{ class = "slide s0", children = [{ kind = "text", text = "Rex" }] }, { class = "slide s1", children = [{ kind = "text", text = "Luna" }] }, { class = "slide s2", children = [{ kind = "text", text = "Fang" }] }, { class = "slide s3", children = [{ kind = "text", text = "Moss" }] }] }] }, { kind = "text", text = "dots", class = "cap" }] }, { class = "col", children = [{ class = "hold bars", children = [{ class = "track", children = [{ class = "slide s0", children = [{ kind = "text", text = "Rex" }] }, { class = "slide s1", children = [{ kind = "text", text = "Luna" }] }, { class = "slide s2", children = [{ kind = "text", text = "Fang" }] }, { class = "slide s3", children = [{ kind = "text", text = "Moss" }] }] }] }, { kind = "text", text = "bars", class = "cap" }] }, { class = "col", children = [{ class = "hold grow", children = [{ class = "track", children = [{ class = "slide s0", children = [{ kind = "text", text = "Rex" }] }, { class = "slide s1", children = [{ kind = "text", text = "Luna" }] }, { class = "slide s2", children = [{ kind = "text", text = "Fang" }] }, { class = "slide s3", children = [{ kind = "text", text = "Moss" }] }] }] }, { kind = "text", text = "the current one stretches", class = "cap" }] }, { class = "col", children = [{ class = "hold nums", children = [{ class = "track", children = [{ class = "slide s0", children = [{ kind = "text", text = "Rex" }] }, { class = "slide s1", children = [{ kind = "text", text = "Luna" }] }, { class = "slide s2", children = [{ kind = "text", text = "Fang" }] }, { class = "slide s3", children = [{ kind = "text", text = "Moss" }] }] }] }, { kind = "text", text = "numbers", class = "cap" }] }, { class = "col", children = [{ class = "hold names", children = [{ class = "track", children = [{ class = "slide s0", children = [{ kind = "text", text = "Rex" }] }, { class = "slide s1", children = [{ kind = "text", text = "Luna" }] }, { class = "slide s2", children = [{ kind = "text", text = "Fang" }] }, { class = "slide s3", children = [{ kind = "text", text = "Moss" }] }] }] }, { kind = "text", text = "names", class = "cap" }] }, { class = "col", children = [{ class = "hold trail", children = [{ class = "track", children = [{ class = "slide s0", children = [{ kind = "text", text = "Rex" }] }, { class = "slide s1", children = [{ kind = "text", text = "Luna" }] }, { class = "slide s2", children = [{ kind = "text", text = "Fang" }] }, { class = "slide s3", children = [{ kind = "text", text = "Moss" }] }] }] }, { kind = "text", text = ":target-before", class = "cap" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; flex-wrap: wrap; width: 640px; gap: 26px 30px; padding: 24px; justify-content: center; align-items: flex-start; background: #2b303b; }
+.col { align-items: center; gap: 10px; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.hold { align-items: center; gap: 8px; }
+.track { flex-direction: row; width: 270px; height: 140px; overflow: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; scroll-duration: 0.3s; }
+.slide { width: 270px; height: 140px; flex-shrink: 0; scroll-snap-align: start; align-items: center; justify-content: center; }
+.slide text { color: #1b140c; font-size: 34px; }
+.s0 { background: #d9a93f; } .s1 { background: #5b8fd6; } .s2 { background: #d9728f; } .s3 { background: #5fae7f; }
+.track::scroll-marker-group { gap: 8px; height: 22px; align-items: center; justify-content: center; }
+.slide::scroll-marker { content: ""; width: 12px; height: 12px; border-radius: 6px; background-color: #64748b; }
+.slide::scroll-marker:target-current { background-color: #ffffff; }
+.track { scroll-marker-group: after; }
+.track { width: 270px; height: 90px; } .slide { height: 90px; }
+.track { scroll-initial-target: none; }
+.s2 { scroll-initial-target: nearest; }
+.bars .slide::scroll-marker { width: 34px; height: 5px; border-radius: 2px; }
+.grow .slide::scroll-marker:target-current { width: 36px; }
+.nums .track { counter-reset: slide; }
+.nums .slide { counter-increment: slide; }
+.nums .slide::scroll-marker { content: counter(slide); width: 22px; height: 22px; border-radius: 11px; font-size: 13px; text-align: center; color: #ffffff; }
+.nums .slide::scroll-marker:target-current { background-color: #d9a93f; color: #1b140c; }
+.names .s0::scroll-marker { content: "Rex"; } .names .s1::scroll-marker { content: "Luna"; } .names .s2::scroll-marker { content: "Fang"; } .names .s3::scroll-marker { content: "Moss"; }
+.names .slide::scroll-marker { width: 54px; height: 22px; font-size: 13px; text-align: center; color: #ffffff; }
+.names .slide::scroll-marker:target-current { background-color: #d9a93f; color: #1b140c; }
+.trail .slide::scroll-marker:target-before { background-color: #d9a93f; }
+"""
+on = ".scene"
+panel = [{ label = "", first = "" }]
+columns = 1
+
+# A list of contents that follows the scroll, and takes you there
+[[picture]]
+name = "contents"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "contents", children = [{ kind = "text", text = "Wolves", class = "link l0", attrs = { href = "#kind0" } }, { kind = "text", text = "Cats", class = "link l1", attrs = { href = "#kind1" } }, { kind = "text", text = "Parrots", class = "link l2", attrs = { href = "#kind2" } }] }, { kind = "scrollerview", class = "list", children = [{ class = "section", id = "kind0", children = [{ class = "head h1", children = [{ kind = "text", text = "Wolves" }] }, { class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }] }, { class = "section", id = "kind1", children = [{ class = "head h2", children = [{ kind = "text", text = "Cats" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Pip" }] }] }, { class = "section", id = "kind2", children = [{ class = "head h3", children = [{ kind = "text", text = "Parrots" }] }, { class = "item", children = [{ kind = "text", text = "Nova" }] }, { class = "item", children = [{ kind = "text", text = "Sage" }] }, { class = "item", children = [{ kind = "text", text = "Wren" }] }] }, { class = "space" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; gap: 36px; padding: 24px 30px; justify-content: center; align-items: flex-start; background: #2b303b; }
+.col { align-items: center; gap: 10px; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.list { width: 200px; height: 190px; border: 2px solid #7f8da5; }
+.item { height: 48px; flex-shrink: 0; align-items: center; justify-content: center; background: #d9a93f; }
+.item text { color: #1b140c; font-size: 20px; }
+.blue { background: #5b8fd6; }
+.list { height: 230px; }
+.section { flex-shrink: 0; }
+.item { height: 38px; background: #3a4150; }
+.item text { color: #e2e8f0; font-size: 18px; }
+.head { height: 34px; flex-shrink: 0; align-items: center; justify-content: center; }
+.head text { color: #1b140c; font-size: 18px; }
+.h1 { background: #d9a93f; } .h2 { background: #d9728f; } .h3 { background: #5fae7f; }
+.b .head { position: sticky; top: 0; }.contents { gap: 6px; padding: 8px; }
+.contents { scroll-target-group: auto; }
+.link { color: #cbd5e1; font-size: 20px; padding: 6px 12px; width: 120px; border-radius: 6px; }
+.link:target-current { color: #1b140c; background-color: #d9a93f; }
+.list { height: 190px; scroll-behavior: smooth; scroll-duration: 0.3s; }
+.space { height: 60px; flex-shrink: 0; }
+"""
+on = ".scene"
+panel = [{ label = "", first = "" }]
+columns = 1
+clip = { seconds = 5.2, fps = 25, start = [["point", ".list", 100, 90]], later = [[0.4, ["scroll", ".list", 1]], [0.65, ["scroll", ".list", 1]], [0.9, ["scroll", ".list", 1]], [1.15, ["scroll", ".list", 1]], [1.4, ["scroll", ".list", 1]], [1.65, ["scroll", ".list", 1]], [1.9, ["scroll", ".list", 1]], [2.15, ["scroll", ".list", 1]], [2.4, ["scroll", ".list", 1]], [2.65, ["scroll", ".list", 1]], [3.3, ["point", ".l0"]], [3.7, ["click", ".l0"]], [4.5, ["point", ".l1"]]] }

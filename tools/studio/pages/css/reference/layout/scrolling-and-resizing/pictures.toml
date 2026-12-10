@@ -357,3 +357,111 @@ css = """
 on = ".scene"
 columns = 1
 panel = [{ label = "", first = "" }]
+
+# One hard turn of the wheel, with and without a stop on every card
+[[picture]]
+name = "scroll-snap-stop"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ kind = "scrollerview", class = "list a", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }, { class = "item n2", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue n3", children = [{ kind = "text", text = "Moss" }] }, { class = "item n4", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue n5", children = [{ kind = "text", text = "Birch" }] }, { class = "item n6", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue n7", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "scroll-snap-stop: normal", class = "cap" }] }, { class = "col", children = [{ kind = "scrollerview", class = "list b", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }, { class = "item n2", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue n3", children = [{ kind = "text", text = "Moss" }] }, { class = "item n4", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue n5", children = [{ kind = "text", text = "Birch" }] }, { class = "item n6", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue n7", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "scroll-snap-stop: always", class = "cap" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; gap: 36px; padding: 24px 30px; justify-content: center; align-items: flex-start; background: #2b303b; }
+.col { align-items: center; gap: 10px; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.list { width: 200px; height: 190px; border: 2px solid #7f8da5; }
+.item { height: 48px; flex-shrink: 0; align-items: center; justify-content: center; background: #d9a93f; }
+.item text { color: #1b140c; font-size: 20px; }
+.blue { background: #5b8fd6; }
+.item { height: 90px; }
+.list { scroll-snap-type: y mandatory; scroll-behavior: smooth; scroll-duration: 0.35s; }
+.item { scroll-snap-align: start; }
+.b .item { scroll-snap-stop: always; }
+"""
+on = ".scene"
+panel = [{ label = "", first = "" }]
+columns = 1
+clip = { seconds = 4.4, fps = 25, start = [["point", ".a", 100, 90]], later = [[0.5, ["scroll", ".a", 5]], [1.6, ["point", ".b", 100, 90]], [2.2, ["scroll", ".b", 5]], [3.4, ["scroll", ".b", -9]], [3.5, ["point", ".a", 100, 90]], [3.7, ["scroll", ".a", -9]]] }
+
+# Where Fang comes to rest with no room kept, with scroll-padding and with scroll-margin
+[[picture]]
+name = "scroll-padding"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ kind = "scrollerview", class = "list a", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }, { class = "item n2", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue n3", children = [{ kind = "text", text = "Moss" }] }, { class = "item n4", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue n5", children = [{ kind = "text", text = "Birch" }] }, { class = "item n6", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue n7", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "neither", class = "cap" }] }, { class = "col", children = [{ kind = "scrollerview", class = "list b", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }, { class = "item n2", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue n3", children = [{ kind = "text", text = "Moss" }] }, { class = "item n4", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue n5", children = [{ kind = "text", text = "Birch" }] }, { class = "item n6", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue n7", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "scroll-padding-top: 30px", class = "cap" }] }, { class = "col", children = [{ kind = "scrollerview", class = "list c", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }, { class = "item n2", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue n3", children = [{ kind = "text", text = "Moss" }] }, { class = "item n4", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue n5", children = [{ kind = "text", text = "Birch" }] }, { class = "item n6", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue n7", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "scroll-margin-top: 14px", class = "cap" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; gap: 36px; padding: 24px 30px; justify-content: center; align-items: flex-start; background: #2b303b; }
+.col { align-items: center; gap: 10px; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.list { width: 200px; height: 190px; border: 2px solid #7f8da5; }
+.item { height: 48px; flex-shrink: 0; align-items: center; justify-content: center; background: #d9a93f; }
+.item text { color: #1b140c; font-size: 20px; }
+.blue { background: #5b8fd6; }
+.n2 { scroll-initial-target: nearest; scroll-snap-align: start; border: 3px solid #d9728f; }
+.b { scroll-padding-top: 30px; }
+.c .n2 { scroll-margin-top: 14px; }
+"""
+on = ".scene"
+panel = [{ label = "", first = "" }]
+columns = 1
+
+# A list that starts at the top, and one that starts at the marked name
+[[picture]]
+name = "scroll-initial-target"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ kind = "scrollerview", class = "list a", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }, { class = "item n2", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue n3", children = [{ kind = "text", text = "Moss" }] }, { class = "item n4", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue n5", children = [{ kind = "text", text = "Birch" }] }, { class = "item n6", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue n7", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "nothing set", class = "cap" }] }, { class = "col", children = [{ kind = "scrollerview", class = "list b", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }, { class = "item n2", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue n3", children = [{ kind = "text", text = "Moss" }] }, { class = "item n4", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue n5", children = [{ kind = "text", text = "Birch" }] }, { class = "item n6", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue n7", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "Moss: scroll-initial-target", class = "cap" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; gap: 36px; padding: 24px 30px; justify-content: center; align-items: flex-start; background: #2b303b; }
+.col { align-items: center; gap: 10px; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.list { width: 200px; height: 190px; border: 2px solid #7f8da5; }
+.item { height: 48px; flex-shrink: 0; align-items: center; justify-content: center; background: #d9a93f; }
+.item text { color: #1b140c; font-size: 20px; }
+.blue { background: #5b8fd6; }
+.n3 { background: #d9728f; }
+.b .n3 { scroll-initial-target: nearest; }
+"""
+on = ".scene"
+panel = [{ label = "", first = "" }]
+columns = 1
+
+# Something above the view grows: without anchoring the names are pushed down
+[[picture]]
+name = "overflow-anchor"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ kind = "scrollerview", class = "list a", children = [{ class = "item grow", children = [{ kind = "text", text = "news" }] }, { class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }, { class = "item n2", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue n3", children = [{ kind = "text", text = "Moss" }] }, { class = "item n4", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue n5", children = [{ kind = "text", text = "Birch" }] }, { class = "item n6", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue n7", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "overflow-anchor: none", class = "cap" }] }, { class = "col", children = [{ kind = "scrollerview", class = "list b", children = [{ class = "item grow", children = [{ kind = "text", text = "news" }] }, { class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }, { class = "item n2", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue n3", children = [{ kind = "text", text = "Moss" }] }, { class = "item n4", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue n5", children = [{ kind = "text", text = "Birch" }] }, { class = "item n6", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue n7", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "overflow-anchor: auto", class = "cap" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; gap: 36px; padding: 24px 30px; justify-content: center; align-items: flex-start; background: #2b303b; }
+.col { align-items: center; gap: 10px; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.list { width: 200px; height: 190px; border: 2px solid #7f8da5; }
+.item { height: 48px; flex-shrink: 0; align-items: center; justify-content: center; background: #d9a93f; }
+.item text { color: #1b140c; font-size: 20px; }
+.blue { background: #5b8fd6; }
+.grow { background: #5fae7f; animation: grow 3s ease-in-out infinite; }
+@keyframes grow { 0%, 15% { height: 48px; } 45%, 65% { height: 130px; } 95%, 100% { height: 48px; } }
+.n3 { scroll-initial-target: nearest; }
+.a { overflow-anchor: none; }
+"""
+on = ".scene"
+panel = [{ label = "", first = "" }]
+columns = 1
+clip = { seconds = 3.0, fps = 25 }
+
+# Two names, nothing to scroll: where room for the bar is kept
+[[picture]]
+name = "scrollbar-gutter"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ kind = "scrollerview", class = "list a", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }] }, { kind = "text", text = "auto", class = "cap" }] }, { class = "col", children = [{ kind = "scrollerview", class = "list b", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }] }, { kind = "text", text = "stable", class = "cap" }] }, { class = "col", children = [{ kind = "scrollerview", class = "list c", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }] }, { kind = "text", text = "stable both-edges", class = "cap" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; gap: 36px; padding: 24px 30px; justify-content: center; align-items: flex-start; background: #2b303b; }
+.col { align-items: center; gap: 10px; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.list { width: 200px; height: 190px; border: 2px solid #7f8da5; }
+.item { height: 48px; flex-shrink: 0; align-items: center; justify-content: center; background: #d9a93f; }
+.item text { color: #1b140c; font-size: 20px; }
+.blue { background: #5b8fd6; }
+.list { height: 110px; background: #1d222b; }
+.b { scrollbar-gutter: stable; }
+.c { scrollbar-gutter: stable both-edges; }
+"""
+on = ".scene"
+panel = [{ label = "", first = "" }]
+columns = 1

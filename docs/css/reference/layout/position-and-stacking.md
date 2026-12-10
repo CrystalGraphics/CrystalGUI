@@ -175,13 +175,54 @@ Chooses whether an element stays in line with the others, or is placed by its ed
 |---|---|---|
 | `relative` | the element keeps its place in line. [top](#top), [left](#top) and the others nudge it from there, over its neighbours | `position: relative` |
 | `absolute` | the element leaves the line, takes no room in it, and is placed against the edges of its container | `position: absolute` |
+| `sticky` | the element scrolls with the others until it reaches an edge of the view, then stays there | `position: sticky` |
 
 **How it combines:**
 
 - **An absolute element is placed against its own container,** the element it's directly inside. On the web it can be
   an element further up.
 - An absolute element is only as big as its contents, unless you set its size or two opposite edges.
-- The web's `fixed`, `sticky` and `static` don't exist here.
+- The web's `fixed` and `static` don't exist here.
+
+### sticky
+
+A sticky element is like a letter heading in a phone's contacts: it moves up with the list, stops at the top while its
+names go by, and leaves when the next letter pushes it off.
+
+```java
+ScrollerView pets = new ScrollerView();
+pets.addClass("pets");
+
+UIElement wolves = new UIElement();
+UIText heading = new UIText("Wolves");
+heading.addClass("heading");
+wolves.append(heading);
+wolves.append(new UIText("Rex"));
+pets.append(wolves);
+```
+
+```css
+.heading {
+    position: sticky;
+    top: 0;
+}
+```
+
+The same turns of the wheel in two lists:
+
+<img src="../../../../images/css/reference/layout/position-and-stacking/sticky.webp" alt="A clip of two lists of pets in three kinds. In the left one each heading scrolls away with its names. In the right one the heading stays at the top until the next kind's heading pushes it out" width="600">
+
+- **The edge you name is the one it sticks to.** `top: 0` holds it at the top of the view, and `top: 10px` holds it
+  `10px` below. `left` and `right` do the same in a list that scrolls sideways. With no edge named, it never sticks.
+- **It never leaves its container,** the element it's directly inside. That's why each kind's heading and names are in
+  an element of their own: the heading goes when they do.
+- **It keeps its place in line,** so nothing moves up to fill a gap when it sticks.
+- **It's painted over what scrolls under it.** Give it a background, or the names show through.
+- **It needs something that scrolls around it,** such as a `ScrollerView`.
+
+With `bottom: 0`, it waits at the bottom of the view until the list reaches its own place:
+
+<img src="../../../../images/css/reference/layout/position-and-stacking/sticky-bottom.webp" alt="A clip of a list whose total waits at the bottom edge. As the list is scrolled to where the total belongs, it moves up with the other rows" width="300">
 
 **Default:** `relative`. The web starts at `static` · **Inherited:** no · **Animates:** no
 
