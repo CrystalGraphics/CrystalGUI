@@ -11329,6 +11329,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final CURSOR_IMAGE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CYCLE_PERIOD Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final EMPTY_CELLS Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FIELD_SIZING Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FILL_BLEND_MODE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FILL_BREAK Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FILL_COLOR Lcom/crystalgui/style/property/StyleProperty;
@@ -11463,6 +11464,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final TIMELINE_TRIGGER_SOURCE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TOOLTIP_DELAY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSFORM Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TRANSFORM_BOX Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSFORM_ORIGIN_X Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSFORM_ORIGIN_Y Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSITION Lcom/crystalgui/style/property/StyleProperty;
@@ -12205,6 +12207,13 @@ com/crystalgui/style/property/visual/DrawableFit$Size
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/FieldSizing
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final CONTENT Lcom/crystalgui/style/property/visual/FieldSizing;
+  field public,static,final FIXED Lcom/crystalgui/style/property/visual/FieldSizing;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/FieldSizing;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/FieldSizing;
 com/crystalgui/style/property/visual/Interactivity
   access public,final,enum
   extends java/lang/Enum
@@ -13859,6 +13868,17 @@ com/crystalgui/style/property/visual/transform/Transform$Op
   method public,static scale (FF)Lcom/crystalgui/style/property/visual/transform/Transform$Op;
   method public,static skew (FF)Lcom/crystalgui/style/property/visual/transform/Transform$Op;
   method public,static translate (Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/property/visual/transform/Transform$Op;
+com/crystalgui/style/property/visual/transform/TransformBox
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final BORDER_BOX Lcom/crystalgui/style/property/visual/transform/TransformBox;
+  field public,static,final CONTENT_BOX Lcom/crystalgui/style/property/visual/transform/TransformBox;
+  field public,static,final FILL_BOX Lcom/crystalgui/style/property/visual/transform/TransformBox;
+  field public,static,final STROKE_BOX Lcom/crystalgui/style/property/visual/transform/TransformBox;
+  field public,static,final VIEW_BOX Lcom/crystalgui/style/property/visual/transform/TransformBox;
+  method public isContent ()Z
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/transform/TransformBox;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/transform/TransformBox;
 com/crystalgui/style/property/visual/transform/TransformOriginShorthand
   access public,final
   extends java/lang/Object
