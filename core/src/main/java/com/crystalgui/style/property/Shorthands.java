@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.layout.GridLineShorthand;
 import com.crystalgui.style.animation.AnimationShorthand;
 import com.crystalgui.style.property.visual.text.FontShorthand;
 import com.crystalgui.style.property.visual.text.TextDecorationShorthand;
@@ -55,6 +56,8 @@ public final class Shorthands {
             new PairShorthand("place-self", ALIGN_SELF, JUSTIFY_SELF),
             new FlexFlowShorthand(),
             new GridAreaShorthand(),
+            GridLineShorthand.row(),
+            GridLineShorthand.column(),
             new GridTemplateShorthand(false),
             new GridTemplateShorthand(true),
             // The logical names, for the one writing mode there is: left to right, top to bottom

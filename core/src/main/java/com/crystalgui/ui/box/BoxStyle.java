@@ -5,6 +5,10 @@ import com.crystalgui.style.TaffyBridge;
 import com.crystalgui.style.ZoomedLengths;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.border.BorderStyle;
+import org.jetbrains.annotations.Nullable;
+import dev.vfyjxf.taffy.geometry.TaffyLine;
+import com.crystalgui.style.property.layout.grid.GridValue;
+import com.crystalgui.style.property.layout.grid.Grid;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.layout.length.LPSize;
@@ -202,8 +206,24 @@ public final class BoxStyle {
         if (c.isSet(LayoutProperties.GRID_AUTO_ROWS)) bridge.setGridAutoRows(ZoomedLengths.of(c.get(LayoutProperties.GRID_AUTO_ROWS), z));
         if (c.isSet(LayoutProperties.GRID_AUTO_COLUMNS)) bridge.setGridAutoColumns(ZoomedLengths.of(c.get(LayoutProperties.GRID_AUTO_COLUMNS), z));
         if (c.isSet(LayoutProperties.GRID_AUTO_FLOW)) bridge.setGridAutoFlow(c.get(LayoutProperties.GRID_AUTO_FLOW));
-        if (c.isSet(LayoutProperties.GRID_ROW)) bridge.setGridRow(c.get(LayoutProperties.GRID_ROW));
-        if (c.isSet(LayoutProperties.GRID_COLUMN)) bridge.setGridColumn(c.get(LayoutProperties.GRID_COLUMN));
+        Grid row = gridLines(c, LayoutProperties.GRID_ROW, LayoutProperties.GRID_ROW_START, LayoutProperties.GRID_ROW_END);
+        if (row != null) bridge.setGridRow(row);
+        Grid column = gridLines(c, LayoutProperties.GRID_COLUMN, LayoutProperties.GRID_COLUMN_START,
+                LayoutProperties.GRID_COLUMN_END);
+        if (column != null) bridge.setGridColumn(column);
+    }
+
+    /** {@code pair} with whichever ends their own longhands say; null where nothing is set. */
+    @Nullable
+    private static Grid gridLines(ComputedStyle c, StyleProperty<Grid> pair, StyleProperty<String> start,
+                                  StyleProperty<String> end) {
+        Grid lines = c.isSet(pair) ? c.get(pair) : null;
+        if (!c.isSet(start) && !c.isSet(end)) return lines;
+        String first = c.get(start), last = c.get(end);
+        if (first.isEmpty() && last.isEmpty()) return lines;
+        if (lines == null) lines = Grid.EMPTY;
+        return new Grid(new TaffyLine<>(first.isEmpty() ? lines.grid().start : GridValue.parse(first).grid().start,
+                last.isEmpty() ? lines.grid().end : GridValue.parse(last).grid().start));
     }
 
 }

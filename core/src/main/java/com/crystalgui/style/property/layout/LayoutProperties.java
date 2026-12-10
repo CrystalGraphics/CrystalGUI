@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.layout;
 
+import com.crystalgui.style.property.layout.grid.GridValue;
 import java.util.Locale;
 import com.crystalgui.style.property.LineWidthKeywords;
 import com.crystalgui.style.property.CssRefusals;
@@ -171,6 +172,17 @@ public class LayoutProperties {
             .setWriter(LayoutProperties::writeGrid);
     public static final StyleProperty<Grid> GRID_COLUMN = create("grid-column", Grid.EMPTY)
             .setWriter(LayoutProperties::writeGrid);
+    /** One end of {@link #GRID_ROW} or {@link #GRID_COLUMN}, as CSS writes a grid line; empty takes the pair's. */
+    public static final StyleProperty<String> GRID_ROW_START = gridLine("grid-row-start");
+    public static final StyleProperty<String> GRID_ROW_END = gridLine("grid-row-end");
+    public static final StyleProperty<String> GRID_COLUMN_START = gridLine("grid-column-start");
+    public static final StyleProperty<String> GRID_COLUMN_END = gridLine("grid-column-end");
+
+    private static StyleProperty<String> gridLine(String name) {
+        return StylePropertyRegistry.create(name, String.class, "", raw -> StyleValue.of(raw,
+                        raw.indexOf('/') >= 0 || GridValue.parse(raw) == null ? null : raw.trim()))
+                .setWriter(line -> line);
+    }
 
     /**
      * {@code start / end} — the shorthand its parser reads.
