@@ -234,6 +234,8 @@ public final class Box {
      * lays out exactly as the original does. @see BoxStyle#apply(TaffyBridge, ComputedStyle, boolean, boolean)
      */
     boolean mirrorRoot;
+    /** {@code position-visibility} keeps this box and everything in it off screen. @see AnchorLayout */
+    boolean anchorHidden;
 
     /**
      * Whether this box exists only to STACK what it hosts, and is never itself hit.
@@ -1302,6 +1304,7 @@ public final class Box {
      * painted in, taking this box as the stacking context whether or not it is one. @see StackingOrder
      */
     private @Nullable Box search(float worldX, float worldY, Predicate<Box> skip, boolean respectHitTest) {
+        if (anchorHidden) return null;
         return search(this, worldX, worldY, skip, respectHitTest, true);
     }
 

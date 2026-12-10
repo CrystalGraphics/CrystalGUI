@@ -144,3 +144,88 @@ skips a plain number.
 **Default:** `0s` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
+
+---
+
+## Place a box beside another
+
+CSS can put one element beside another without knowing where that one is. This is called **anchor positioning**. You
+give the element to follow, the **anchor**, a name starting with two hyphens, and tell the other element which side of
+it to go. If the anchor moves, or scrolls, the other element goes with it.
+
+```java
+UIElement map = new UIElement().addClass("map");
+UIElement tip = new UIElement().addClass("tip");
+board.append(map);
+board.append(tip);
+```
+
+```css
+.map {
+    anchor-name: --map;
+}
+.tip {
+    position: absolute;
+    position-anchor: --map;
+    position-area: top;
+}
+```
+
+The tip is above the button, centred on it.
+
+- **The element that moves needs `position: absolute`,** unless it's a popup that's already above everything else.
+- **It keeps the size it would have had.** Only where it goes changes.
+- **A margin is the gap** between it and its anchor.
+
+### position-area
+
+Which part of the space around the anchor the element goes in. The anchor's edges split that space into three columns
+and three rows:
+
+<p><img src="../../../../images/css/reference/motion/tooltips/position-area.webp" alt="Nine pictures of a brown button called Map, with a small gold tip in a different place around it in each: the corners, the sides, and over its middle" width="724"></p>
+
+Two words choose a column and a row, in either order. One word, such as `top`, takes the whole of the other direction,
+so the element is centred.
+
+A word that starts with `span-` covers the middle and one side, which lines up one edge with the anchor's:
+
+<p><img src="../../../../images/css/reference/motion/tooltips/position-area-span.webp" alt="Four pictures of the tip: below the button with their left edges lined up; below with right edges lined up; right of it with top edges lined up; and left of it with bottom edges lined up" width="480"></p>
+
+### position-try-fallbacks
+
+Other places to try when the element would go off the screen. They're tried in order, and the first that fits is used:
+
+```css
+.tip {
+    position-area: top;
+    position-try-fallbacks: flip-block, right, left;
+}
+```
+
+| Value | What it tries | Try |
+|---|---|---|
+| `flip-block` | the same place on the other side, up for down. Its margin flips too | `position-try-fallbacks: flip-block` |
+| `flip-inline` | the other side, left for right | `position-try-fallbacks: flip-inline` |
+| `flip-start` | swaps the directions, so below becomes right of | `position-try-fallbacks: flip-start` |
+| a `position-area` | that place | `position-try-fallbacks: right, left` |
+
+`position-try-order: most-height` takes the one with the most room instead of the first (`most-width` for across).
+`position-try` writes the order and the fallbacks together, such as `position-try: most-height flip-block`.
+
+### position-visibility
+
+| Value | When the element isn't shown |
+|---|---|
+| `anchors-visible` | while its anchor is scrolled out of sight. This is the default |
+| `no-overflow` | while it doesn't fit anywhere it may go |
+| `always` | never |
+
+### anchor-scope
+
+Two cards with the same anchor name inside would each find the last one. `anchor-scope: --map` on each card keeps its
+anchor to its own card, and `anchor-scope: all` does that for every name inside.
+
+**Default:** `position-area: none` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+

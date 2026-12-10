@@ -1,5 +1,10 @@
 package com.crystalgui.style.property;
 
+import java.util.ArrayList;
+import com.crystalgui.style.property.visual.anchor.TryOrder;
+import com.crystalgui.style.property.visual.anchor.PositionVisibility;
+import com.crystalgui.style.property.visual.anchor.PositionTry;
+import com.crystalgui.style.property.visual.anchor.PositionArea;
 import com.crystalgui.style.property.visual.LayerList;
 import com.crystalgui.style.property.visual.BackgroundAttachment;
 import com.crystalgui.style.property.general.enums.EnumValue;
@@ -969,6 +974,31 @@ public class StylePropertyRegistry {
     /** CSS {@code container-name}: the names {@code @container name (...)} may ask for, space separated. */
     public static final StyleProperty<String> CONTAINER_NAME =
             create("container-name", String.class, "none", raw -> StyleValue.of(raw, raw.trim())).setWriter(name -> name);
+    // ── CSS anchor positioning. @see com.crystalgui.ui.box.AnchorLayout ──
+    /** CSS {@code anchor-name}: names this element is found by, such as {@code --button}. */
+    public static final StyleProperty<List<String>> ANCHOR_NAME = create(dashedNames("anchor-name", false));
+    /** CSS {@code anchor-scope}: names below this element that are not seen from outside it, or {@code all}. */
+    public static final StyleProperty<List<String>> ANCHOR_SCOPE = create(dashedNames("anchor-scope", true));
+    /** CSS {@code position-anchor}: the anchor {@code position-area} places against. */
+    public static final StyleProperty<String> POSITION_ANCHOR = create("position-anchor", String.class, "auto",
+            raw -> {
+                String name = raw.trim();
+                return StyleValue.of(raw, name.startsWith("--") && name.indexOf(' ') < 0 ? name
+                        : name.equalsIgnoreCase("auto") ? "auto" : name.equalsIgnoreCase("none") ? "none" : null);
+            }).setWriter(name -> name);
+    /** CSS {@code position-area}. @see PositionArea */
+    public static final StyleProperty<PositionArea> POSITION_AREA = create("position-area", PositionArea.class,
+            PositionArea.NONE, raw -> StyleValue.of(raw, PositionArea.parse(raw))).setWriter(PositionArea::css);
+    /** CSS {@code position-try-fallbacks}. @see PositionTry */
+    public static final StyleProperty<PositionTry> POSITION_TRY_FALLBACKS = create("position-try-fallbacks",
+            PositionTry.class, PositionTry.NONE, raw -> StyleValue.of(raw, PositionTry.parse(raw))).setWriter(PositionTry::css);
+    /** CSS {@code position-try-order}. */
+    public static final StyleProperty<TryOrder> POSITION_TRY_ORDER =
+            create("position-try-order", TryOrder.class, TryOrder.NORMAL);
+    /** CSS {@code position-visibility}. */
+    public static final StyleProperty<PositionVisibility> POSITION_VISIBILITY =
+            create("position-visibility", PositionVisibility.class, PositionVisibility.ANCHORS_VISIBLE);
+
     public static final StyleProperty<OverflowWrap> OVERFLOW_WRAP =
             create("overflow-wrap", OverflowWrap.class, OverflowWrap.BREAK_WORD).setInheritable(true);
     /** CSS's old {@code word-break: break-word} is {@code normal}, as {@code overflow-wrap} already breaks. */
@@ -1227,6 +1257,23 @@ public class StylePropertyRegistry {
     }
 
     /** SVG's box names as the boxes they are for an element that is not SVG. */
+    /** {@code none}, a list of {@code --names}, or with {@code all} that keyword. */
+    @SuppressWarnings("unchecked")
+    private static StyleProperty<List<String>> dashedNames(String name, boolean all) {
+        return new StyleProperty<>(name, (Class<List<String>>) (Class<?>) List.class, List.<String>of(), raw -> {
+            String text = raw.trim();
+            if (text.equalsIgnoreCase("none")) return StyleValue.of(raw, List.<String>of());
+            if (all && text.equalsIgnoreCase("all")) return StyleValue.of(raw, List.of("all"));
+            List<String> names = new ArrayList<>();
+            for (String part : text.split(",", -1)) {
+                String one = part.trim();
+                if (!one.startsWith("--") || one.length() < 3 || one.indexOf(' ') >= 0) return StyleValue.of(raw, null);
+                names.add(one);
+            }
+            return StyleValue.of(raw, List.copyOf(names));
+        }).setWriter(names -> names.isEmpty() ? "none" : String.join(", ", names));
+    }
+
     private static <T extends Enum<T>> StyleProperty<LayerList<T>> keywords(String name, Class<T> type, T initial) {
         return LayerList.property(name, initial, EnumValue.of(type), StylePropertyRegistry::keyword);
     }

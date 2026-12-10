@@ -148,7 +148,7 @@ public final class BoxPainter {
     private void paintBox(Box box, CgUiPaintContext ctx, Matrix4f base, boolean asContext) {
         UiSequence.checkpoint();
         float opacity = box.opacity();
-        if (opacity <= 0f) return;
+        if (opacity <= 0f || box.anchorHidden) return;
         // NOTHING OF IT CAN SHOW: a row scrolled past its list's edge draws nothing the clip would keep.
         if (CULL.get()) {
             inkThrough(box, base);

@@ -350,6 +350,8 @@ public final class BoxTree {
             return;
         }
         paintEpoch++;
+        // Before the matrices, which a box moved onto its anchor needs: it follows a scroll with no relayout
+        if (!anchors.isEmpty()) anchors.place(this, root);
         long composed = CgTrace.stamp(UiTrace.FRAME);
         composedBoxes = 0;
         compose(root, SURFACE, 0f, 0f, false);
@@ -359,6 +361,9 @@ public final class BoxTree {
         // A repaint in a subtree the walk skipped still has its flag; it is checked on its own, in this epoch.
         if (!repaints.isEmpty()) composeRepaints();
     }
+
+    /** The boxes that name an anchor or are placed against one. */
+    private final AnchorLayout anchors = new AnchorLayout();
 
     /** Boxes asked to repaint since the last pass. @see Box#requestRepaint */
     private final List<Box> repaints = new ArrayList<>();
@@ -682,6 +687,7 @@ public final class BoxTree {
             if (box.node.box() == box) box.node.setBox(null);
         }
         if (taffy.containsNode(box.taffyId)) taffy.remove(box.taffyId);
+        anchors.removed(box);
         if (box == root) root = null;
     }
 
@@ -813,6 +819,7 @@ public final class BoxTree {
             box.pinnedWidth = Float.NaN;
             box.pinnedHeight = Float.NaN;
             box.appliedStyle = computed;
+            anchors.styled(box, computed);
             restyledBoxes++;
             taffy.markDirty(box.taffyId);
             transformsChanged(box);
