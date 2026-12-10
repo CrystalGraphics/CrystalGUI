@@ -15236,6 +15236,7 @@ com/crystalgui/ui/box/HitShape
 com/crystalgui/ui/box/Measurable
   access public,abstract,interface
   extends java/lang/Object
+  method public baseline (F)F
   method public,abstract measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
 com/crystalgui/ui/box/Measurable$Constraints
   access public,final,record
@@ -21157,6 +21158,7 @@ com/crystalgui/widget/text/UIText
   implements com/crystalgui/ui/box/Measurable
   method public <init> ()V
   method public <init> (Ljava/lang/String;)V
+  method public baseline (F)F
   method public computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
   method public displayedText ()Ljava/lang/String;
   method public getText ()Ljava/lang/String;

@@ -306,6 +306,14 @@ public final class UIText extends UIElement implements Measurable {
         return new Size(laid.totalWidth(), laid.totalHeight());
     }
 
+    @Override
+    public float baseline(float width) {
+        if (text.get().isEmpty()) return Float.NaN;
+        CgFontMetrics metrics = ensureShaped().layout(wraps() ? width : 0f, 0f).metrics();
+        // the half-leading paintContent hangs the text by
+        return (metrics.getLineHeight() - metrics.getAscender() - metrics.getDescender()) / 2f + metrics.getAscender();
+    }
+
     /**
      * The padding and border this element's own style puts either side of its content.
      *

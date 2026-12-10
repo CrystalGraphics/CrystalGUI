@@ -62,4 +62,12 @@ public interface Measurable {
     }
 
     Size measure(Constraints constraints);
+
+    /**
+     * Where the first line's baseline falls, down from the top of content {@code width} wide, in CSS pixels; NaN for
+     * content with no lines. What {@code align-items: baseline} lines up.
+     */
+    default float baseline(float width) {
+        return Float.NaN;
+    }
 }
