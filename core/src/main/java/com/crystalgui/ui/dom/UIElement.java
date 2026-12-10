@@ -1,5 +1,8 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.style.HighlightStyle;
+import com.crystalgui.style.property.visual.text.GeneratedContent;
+import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.animation.AnimationEvent;
 import com.crystalgui.style.animation.AnimationPhase;
@@ -546,6 +549,67 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     /** After {@link #set} changed {@code key}, for an element whose drawing reads attributes. */
     protected void attributeSet(Attribute<?> key) {
+        if (generatedBefore != null || generatedAfter != null) generatedContentChanged();     // content: attr()
+    }
+
+    /**
+     * Whether a {@code ::before} or {@code ::after} here gets an element of its own, laid out before or after the
+     * children. Not where an element draws its content itself: text splices the strings into its own.
+     */
+    protected boolean generatesBoxes() {
+        return pseudoName == null && !(this instanceof Measurable) && !(this instanceof UISlot);
+    }
+
+    @Override
+    public void generatedContentChanged() {
+        if (!generatesBoxes() || document == null) return;
+        generatedBefore = generate(generatedBefore, GeneratedContent.BEFORE);
+        generatedAfter = generate(generatedAfter, GeneratedContent.AFTER);
+    }
+
+    /** {@code had}, made, kept or removed as {@code pseudo}'s {@code content} now says. */
+    @Nullable
+    private UIElement generate(@Nullable UIElement had, String pseudo) {
+        HighlightStyle style = document.styles().highlightStyle(this, pseudo);
+        String content = style.isEmpty() ? null
+                : style.get(StylePropertyRegistry.CONTENT, GeneratedContent.NONE).text(this::attributeText);
+        UIElement made = had;
+        if (content == null) {
+            if (had == null) return null;
+            if (had == generatedBefore) generatedBefore = null;
+            else generatedAfter = null;
+            generatedRoot.remove(had);
+            structureChanged();
+            return null;
+        }
+        if (made == null) {
+            made = GeneratedBox.create();
+            if (made == null) return null;
+            made.pseudoName = pseudo;
+            if (generatedRoot == null) {
+                generatedRoot = new ShadowRoot(this, false);
+                generatedRoot.propagate(document, true, null);
+            }
+            // The field first: the new element is matched against this one the moment it joins
+            if (GeneratedContent.BEFORE.equals(pseudo)) generatedBefore = made;
+            else generatedAfter = made;
+            generatedRoot.append(made);
+            structureChanged();
+        }
+        ((GeneratedBox) made).generate(content);
+        return made;
+    }
+
+    @Override
+    @Nullable
+    public Styleable generatedFor() {
+        return pseudoName != null && parent instanceof ShadowRoot root ? root.host() : null;
+    }
+
+    @Override
+    @Nullable
+    public String generatedName() {
+        return pseudoName;
     }
 
     /** Every key something has set on this node, for the codec. */
@@ -1309,6 +1373,9 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             }
         }
         if (this instanceof UISlot slot) slot.markSlotted(engine);
+        if (generatedRoot != null) {
+            for (UIElement box : generatedRoot.children) engine.markDirty(box);
+        }
     }
 
     /**

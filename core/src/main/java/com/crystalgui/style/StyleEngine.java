@@ -1013,7 +1013,8 @@ public final class StyleEngine {
 
     private Match matchOf(Styleable element, ResolvedTheme theme) {
         if (treeChanged) forgetMatches();
-        if (sharing == null) return match(element, theme, matcher);
+        // A generated box matches by its owner's rules, which no two of them share by their own looks
+        if (sharing == null || element.generatedFor() != null) return match(element, theme, matcher);
         SharingKey key = sharingKey(element, theme);
         Match found = sharing.get(key);
         if (found != null) {
@@ -1213,7 +1214,7 @@ public final class StyleEngine {
         boolean themed = anyThemeHasRules();
         for (List<Styleable> level : levels) {
             for (Styleable element : level) {
-                if (!matching.contains(element)) continue;
+                if (!matching.contains(element) || element.generatedFor() != null) continue;
                 ResolvedTheme theme = themed ? themeAbove(element) : top.theme();
                 if (distinct.putIfAbsent(sharingKey(element, theme), element) == null) in.add(theme);
             }
@@ -1416,7 +1417,11 @@ public final class StyleEngine {
         /** {@code ::part()}, from its host. */
         PART,
         /** {@code ::slotted()}, from the slot it is in. */
-        SLOT
+        SLOT,
+        /** {@code ::before} or {@code ::after}, to the box made for it. */
+        GENERATED,
+        /** {@code ::part(x)::before}, to the box made for a part. */
+        GENERATED_PART
     }
 
     /**
@@ -1427,6 +1432,7 @@ public final class StyleEngine {
      * {@link StyleSlot#context}: the trees that can reach one element are always in this order, outermost first.</p>
      */
     private Match match(Styleable element, ResolvedTheme theme, SelectorMatcher matcher) {
+        if (element.generatedFor() != null) return matchGenerated(element, element.generatedFor(), theme, matcher);
         MatchBuilder matched = new MatchBuilder();
         Styleable host = element.shadowHost();
         StyleScope own = element.ownShadow();
@@ -1476,6 +1482,32 @@ public final class StyleEngine {
         return matched.build(theme);
     }
 
+    /** A generated box's rules: those written for the pseudo-element on {@code origin}, and nothing else. */
+    private Match matchGenerated(Styleable element, Styleable origin, ResolvedTheme theme, SelectorMatcher matcher) {
+        MatchBuilder matched = new MatchBuilder();
+        Styleable host = origin.shadowHost();
+        for (int index = 0; index < sheets.size(); index++) {
+            StyleScope root = sheets.get(index).root();
+            StyleSheet sheet = sheets.get(index).sheet();
+            if (sheet == ThemeSet.THEME) sheet = theme.rules();
+            else if (sheet == ThemeSet.SCHEME) sheet = theme.schemeRules();
+            if (sheet == null) continue;
+            if (host != null) {
+                int fromHost = root == null ? StyleSlot.UNSCOPED : proximityOf(host, root);
+                if (fromHost >= 0) {
+                    collect(matched, matcher, sheet.candidatesFor(host), Via.GENERATED_PART, host, false, element,
+                            sheet, index, fromHost, 1);
+                }
+            }
+            int proximity = root != null ? proximityOf(origin, root) : host == null ? StyleSlot.UNSCOPED : -1;
+            if (proximity >= 0) {
+                collect(matched, matcher, sheet.candidatesFor(origin), Via.GENERATED, origin, false, element, sheet,
+                        index, proximity, 0);
+            }
+        }
+        return matched.build(theme);
+    }
+
     /**
      * Adds those of {@code rules} that get to {@code element} from {@code from}: itself, its host or a slot.
      *
@@ -1494,6 +1526,12 @@ public final class StyleEngine {
                 case PART -> pseudo != null && pseudo.kind() == SimpleSelector.Kind.PART
                         && pseudo.name().equals(element.partName()) && matcher.matchesAfterPart(selector, element);
                 case SLOT -> matcher.matchesSlotted(selector, element);
+                case GENERATED -> pseudo != null && pseudo.kind() == SimpleSelector.Kind.HIGHLIGHT
+                        && pseudo.name().equals(element.generatedName());
+                case GENERATED_PART -> pseudo != null && pseudo.kind() == SimpleSelector.Kind.PART
+                        && pseudo.name().equals(element.generatedFor().partName())
+                        && matcher.matchesAfterPart(selector, element.generatedFor())
+                        && element.generatedName().equals(generatedAfterPart(selector));
             };
             if (!gets) continue;
             int near = proximity;

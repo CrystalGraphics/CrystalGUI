@@ -1,5 +1,6 @@
 package com.crystalgui.widget;
 
+import com.crystalgui.ui.dom.GeneratedBox;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 import com.crystalgui.core.property.ObservableList;
 import com.crystalgui.graph.NodeTypeRegistry;
@@ -224,6 +225,7 @@ public final class Widgets implements NodeKinds {
         // ── text ─────────────────────────────────────────────────────────────
         // The engine's one text leaf AND the widget layer's label -- D15 merged `ui.box.TextNode` into
         // it, so the `text` tag is registered here rather than from a static block in `ui.box`.
+        GeneratedBox.register(UIText::new);
         UIElementRegistry.register(UIText.NAME, UIText::new, UIText.CONTRACT,
                 KindInfo.named("Text").glyph(GlyphRole.TEXT).inCategory(TEXT)
                         .synonyms("label", "string", "caption").describedAs("A run of text that wraps to its width.")

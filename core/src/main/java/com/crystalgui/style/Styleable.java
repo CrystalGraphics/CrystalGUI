@@ -44,6 +44,18 @@ public interface Styleable extends StyleScope {
     default void generatedContentChanged() {
     }
 
+    /** The element this is the {@code ::before} or {@code ::after} box of, or null. */
+    @Nullable
+    default Styleable generatedFor() {
+        return null;
+    }
+
+    /** Which of them it is, or null. */
+    @Nullable
+    default String generatedName() {
+        return null;
+    }
+
     default void animationEvent(String name, AnimationPhase phase) {
     }
 
