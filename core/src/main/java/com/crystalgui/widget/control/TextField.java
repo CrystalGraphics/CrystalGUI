@@ -552,6 +552,12 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         return document().styles().highlightStyle(this, "selection").get(StylePropertyRegistry.BACKGROUND_COLOR, own);
     }
 
+    /** {@code ::selection}'s {@code color}, else {@code own}. */
+    int selectionText(int own) {
+        if (document() == null) return own;
+        return document().styles().highlightStyle(this, "selection").get(StylePropertyRegistry.COLOR, own);
+    }
+
     private static int dim(int argb) {
         int a = (argb >>> 24) & 0xFF;
         int r = ((argb >> 16) & 0xFF) / 2;
@@ -1779,6 +1785,18 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             // currentcolor follows what is drawn, so a placeholder outlines in its dimmed colour.
             textStyle.applyTo(draw, family, styleGen, computedStyle(), shownColor);
             draw.submit();
+            // `::selection`'s colour: the line drawn again, cut to the selection, so nothing is shaped twice
+            int selected = drawsFocused() && hasSelection() && !showingPlaceholder ? selectionText(shownColor)
+                    : shownColor;
+            if (selected != shownColor) {
+                float from = originX + prefixWidths[getSelectionStart()];
+                ctx.canvas().save().clip(from, 0f, originX + prefixWidths[getSelectionEnd()] - from, box.height());
+                CgTextDraw again = ctx.canvas().textDraw().at(originX, originY).layout(laid(shown, family))
+                        .family(family);
+                textStyle.applyTo(again, family, styleGen, computedStyle(), selected);
+                again.submit();
+                ctx.canvas().restore();
+            }
             if (ctx.canvas().degradedDraws() != degradedBefore) repaint();
         }
 

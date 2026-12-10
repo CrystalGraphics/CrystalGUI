@@ -292,6 +292,8 @@ resize re-matches everything only when an answer moves.
 **`@container` is a rule's condition too**, answered against the nearest `container-type` ancestor's last laid-out
 size (`containersResized`, one more style and layout where it moved). Any sheet with one turns style sharing off.
 
+`::backdrop` chooses a modal dialog's scrim besides its own rules (`setBackdrop`).
+
 **Not supported:** `:host-context()`.
 
 `PseudoClasses` — every built-in state, from `:hover` to `:popover-open` (`docs/CGUI_WIDGETS.md` has the table) —

@@ -32,6 +32,9 @@ final class SelectorParser {
             "in-range", "a number control limits its value before it's set, so it's never out of range",
             "out-of-range", "a number control limits its value before it's set, so it's never out of range");
 
+    /** {@code ::backdrop}'s name among the highlights: a real element behind a modal dialog. */
+    private static final String BACKDROP = "::backdrop";
+
     /** Brackets nested deeper than this make the selector invalid, rather than overflow the stack. */
     private static final int MAX_NESTING = 64;
 
@@ -202,19 +205,15 @@ final class SelectorParser {
                 (pseudoElement == null ? simple : after).add(next);
             } else if (pseudoElement == null) {
                 pseudoElement = next;
-            } else if (pseudoElement.kind() == SimpleSelector.Kind.PART && generates(next)) {
-                after.add(next);       // `::part(label)::before`
+            } else if (pseudoElement.kind() == SimpleSelector.Kind.PART && next.kind() == SimpleSelector.Kind.HIGHLIGHT
+                    && !next.name().equals(BACKDROP)) {
+                after.add(next);       // `::part(label)::before`, `::part(field)::placeholder`
             } else {
                 throw wrong("it can only have one pseudo-element");
             }
         }
         if (at == first) throw at < end ? unexpected() : wrong("a selector is missing");
         return new CompoundSelector(simple, pseudoElement, after);
-    }
-
-    /** Whether {@code pseudoElement} is {@code ::before} or {@code ::after}, which a part may go on to. */
-    private static boolean generates(SimpleSelector pseudoElement) {
-        return pseudoElement.kind() == SimpleSelector.Kind.HIGHLIGHT && pseudoElement.name().startsWith("::");
     }
 
     private SimpleSelector type() {
@@ -224,7 +223,11 @@ final class SelectorParser {
         if (!isDelimiter(at, '|')) return type;
         // A namespace: `mymod|gauge` is the type mymod:gauge, a mod's own element. There's no @namespace to declare it
         if (type.kind() == SimpleSelector.Kind.UNIVERSAL) {
-            throw wrong("'*|' isn't supported: name the namespace, as in 'mymod|gauge'");
+            if (!isDelimiter(at + 1, '*')) {
+                throw wrong("'*|' takes '*' alone: name the namespace, as in 'mymod|gauge'");
+            }
+            at += 2;
+            return type;
         }
         at++;
         if (at >= types.size() || types.get(at) != CssToken.IDENT) throw wrong("'|' needs a type straight after it");
@@ -257,6 +260,9 @@ final class SelectorParser {
         if (close == end) throw wrong("'[' needs its ']'");
         String inside = text.substring(ends.get(open), starts.get(close)).trim();
         at = close + 1;
+        // No attribute has a namespace, so "any" and "none" are both the name alone
+        if (inside.startsWith("*|")) inside = inside.substring(2);
+        else if (inside.startsWith("|")) inside = inside.substring(1);
         Matcher read = ATTRIBUTE.matcher(inside);
         if (!read.matches()) throw wrong("'[" + inside + "]' isn't an attribute selector");
         String name = read.group(1);
@@ -286,6 +292,9 @@ final class SelectorParser {
             // `::placeholder` and `::selection` are paint-only on the field they are written for, as a highlight is
             if (element && (name.equalsIgnoreCase("placeholder") || name.equalsIgnoreCase("selection"))) {
                 return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, name.toLowerCase(Locale.ROOT));
+            }
+            if (element && name.equalsIgnoreCase("backdrop")) {
+                return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, BACKDROP);
             }
             if (element) throw unsupportedElement(name);
             return pseudoClass(name, afterPart || place == Place.BRACKETS_AFTER_PART);
@@ -438,7 +447,7 @@ final class SelectorParser {
             return new SimpleSelector(SimpleSelector.Kind.SLOTTED, name, null, slotted, null, null);
         }
         if (name.equals("part")) {
-            return SimpleSelector.named(SimpleSelector.Kind.PART, onlyName("::part(label)", from, close));
+            return SimpleSelector.named(SimpleSelector.Kind.PART, names("::part(label)", from, close));
         }
         if (!name.equals("highlight")) throw unsupportedElement(name);
         // NOT A CSS NAME: it is a tree-sitter capture, and those have dots ("function.builtin"). Refusing one once lost
@@ -450,6 +459,19 @@ final class SelectorParser {
         }
         if (!valid) throw wrong("it needs one name, as '::highlight(keyword)' has");
         return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, argument);
+    }
+
+    /** The names that tokens {@code from} up to {@code to} are, one space between them. */
+    private String names(String example, int from, int to) {
+        StringBuilder out = new StringBuilder();
+        for (int i = from; i < to; i++) {
+            if (types.get(i) == CssToken.WHITESPACE) continue;
+            if (types.get(i) != CssToken.IDENT) throw wrong("it needs a name, as '" + example + "' has");
+            if (!out.isEmpty()) out.append(' ');
+            out.append(name(i));
+        }
+        if (out.isEmpty()) throw wrong("it needs a name, as '" + example + "' has");
+        return out.toString();
     }
 
     /** The one name that tokens {@code from} up to {@code to} are, whatever space is around it. */
@@ -510,7 +532,7 @@ final class SelectorParser {
 
     private static IllegalArgumentException unsupportedElement(String name) {
         return wrong("'::" + name + "' isn't supported, only '::part(name)', '::slotted(.name)', '::highlight(name)',"
-                + " '::before', '::after', '::placeholder' and '::selection' are");
+                + " '::before', '::after', '::placeholder', '::selection' and '::backdrop' are");
     }
 
     private IllegalArgumentException unexpected() {
