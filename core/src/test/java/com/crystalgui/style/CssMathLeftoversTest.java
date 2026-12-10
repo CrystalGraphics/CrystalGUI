@@ -31,4 +31,15 @@ public class CssMathLeftoversTest {
             assertTrue(each, takes(each));
         }
     }
+
+    @Test
+    public void mixesWhereTheDocsSayTheyWork() {
+        for (String each : new String[] {"width: calc(100% - 8px)", "flex-basis: calc(50% - 4px)",
+                "padding: calc(1% + 2px) 4px", "margin: 0 calc(1% + 2px)", "left: calc(50% - 10px)",
+                "gap: calc(1% + 2px)", "border-radius: calc(50% - 4px)", "transform-origin: calc(100% - 4px) 0",
+                "transform: translate(calc(50% - 4px), 0)", "translate: calc(50% - 4px)",
+                "top: calc(100% - 2em)"}) {
+            assertTrue(each, takes(each));
+        }
+    }
 }

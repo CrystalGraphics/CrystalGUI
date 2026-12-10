@@ -48,7 +48,7 @@ public class TransformValue extends StyleValue<Transform> {
         if (trimmed.equalsIgnoreCase("none")) return Transform.IDENTITY;
 
         List<Transform.Op> ops = new ArrayList<>();
-        for (String token : CssParsingUtil.splitFunctionList(trimmed)) {
+        for (String token : CssParsingUtil.splitComponents(trimmed)) {
             if (token.regionMatches(true, 0, "matrix(", 0, 7)) {
                 if (!matrix(token, ops)) return null;
                 continue;
