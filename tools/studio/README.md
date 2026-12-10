@@ -266,7 +266,7 @@ on the desktop. `desktop .__app-row__ @ Wolf quest` is the one that shows that t
 
 **Actions:** `point`, `click`, `press` and `release` (so a button can be held down), `away`, `scroll` (with how far),
 `type`, `key`, `keydown` and `keyup` (so a key can be held down), `wait` (in seconds), `until` (an element appears) and
-`command` (a Minecraft command, without the slash). `point`, `click` and `press` use the element's centre, or an exact
+`emojibutton` (a text box shows its emoji button), `command` (a Minecraft command, without the slash). `point`, `click` and `press` use the element's centre, or an exact
 spot: `["click", "window", 20, 300]` is 20 CSS pixels from the window's left edge, and 300 from its top.
 Clips can also `glide`, which is explained below.
 After a shot presses, clicks or types anything, the next one lets go of it all and opens the app again, so it never

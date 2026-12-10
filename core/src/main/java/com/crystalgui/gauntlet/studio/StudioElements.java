@@ -158,6 +158,16 @@ final class StudioElements {
         });
     }
 
+    /** Gives the text box {@code name} chooses its emoji button. */
+    boolean showEmojiButton(String name) {
+        ApplicationDocument document = document();
+        return document != null && document.ask(() -> {
+            if (!(select(document.document(), name) instanceof TextField field)) return false;
+            field.setEmojiButton(true);
+            return true;
+        });
+    }
+
     /** Stops every text box in the application's window blinking its caret, so a shot shows it and can hold still. */
     void steadyCarets() {
         ApplicationDocument document = document();
