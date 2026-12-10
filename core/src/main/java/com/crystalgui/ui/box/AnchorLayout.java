@@ -29,6 +29,9 @@ final class AnchorLayout {
     private final Set<Box> named = new LinkedHashSet<>();
     private final Set<Box> placed = new LinkedHashSet<>();
 
+    /** Where a candidate area puts the box, kept to allocate nothing while something animates. */
+    private float x, y;
+
     /** Notes what {@code box}'s style asks, as it is applied. */
     void styled(Box box, ComputedStyle style) {
         if (style.get(StylePropertyRegistry.ANCHOR_NAME).isEmpty()) named.remove(box);
@@ -73,25 +76,24 @@ final class AnchorLayout {
         List<PositionTry.Fallback> fallbacks = style.get(StylePropertyRegistry.POSITION_TRY_FALLBACKS).fallbacks();
         TryOrder order = style.get(StylePropertyRegistry.POSITION_TRY_ORDER);
 
-        float[] first = at(root, box, anchor, ax, ay, own, null);
-        float[] chosen = first;
-        boolean fits = first[2] != 0f;
+        boolean fits = at(root, box, ax, ay, anchor, own, null);
+        float atX = x, atY = y;
         // With an order, the roomiest candidate that fits; without one, the first
         float best = fits ? room(root, anchor, ax, ay, own, order) : -1f;
-        for (PositionTry.Fallback fallback : fallbacks) {
-            if (fits && order == TryOrder.NORMAL) break;
+        for (int i = 0; i < fallbacks.size() && !(fits && order == TryOrder.NORMAL); i++) {
+            PositionTry.Fallback fallback = fallbacks.get(i);
             PositionArea area = fallback.from(own);
-            float[] candidate = at(root, box, anchor, ax, ay, area, fallback);
-            if (candidate[2] == 0f) continue;
+            if (!at(root, box, ax, ay, anchor, area, fallback)) continue;
             float roomy = room(root, anchor, ax, ay, area, order);
             if (!fits || roomy > best) {
-                chosen = candidate;
+                atX = x;
+                atY = y;
                 best = roomy;
                 fits = true;
             }
         }
-        float x = chosen[0] - absoluteX(host) + host.scrollLeft() * host.zoom();
-        float y = chosen[1] - absoluteY(host) + host.scrollTop() * host.zoom();
+        float x = atX - absoluteX(host) + host.scrollLeft() * host.zoom();
+        float y = atY - absoluteY(host) + host.scrollTop() * host.zoom();
         if (x != box.x || y != box.y) {
             box.x = x;
             box.y = y;
@@ -106,9 +108,9 @@ final class AnchorLayout {
         }
     }
 
-    /** {@code {x, y, fits}} of the box in {@code area}, in the document's device pixels. */
-    private static float[] at(Box root, Box box, Box anchor, float ax, float ay, PositionArea area,
-                              @Nullable PositionTry.Fallback flipped) {
+    /** Sets {@link #x} and {@link #y} to the box in {@code area}, in device pixels; whether it fits there. */
+    private boolean at(Box root, Box box, float ax, float ay, Box anchor, PositionArea area,
+                       @Nullable PositionTry.Fallback flipped) {
         float left = box.margin.left, right = box.margin.right, top = box.margin.top, bottom = box.margin.bottom;
         if (flipped != null) {
             if (flipped.inline()) {
@@ -122,11 +124,10 @@ final class AnchorLayout {
                 bottom = swap;
             }
         }
-        float x = along(area.xFirst(), area.xLast(), root.width, ax, anchor.width, box.width, left, right);
-        float y = along(area.yFirst(), area.yLast(), root.height, ay, anchor.height, box.height, top, bottom);
-        boolean fits = x - left >= -0.5f && y - top >= -0.5f
+        x = along(area.xFirst(), area.xLast(), root.width, ax, anchor.width, box.width, left, right);
+        y = along(area.yFirst(), area.yLast(), root.height, ay, anchor.height, box.height, top, bottom);
+        return x - left >= -0.5f && y - top >= -0.5f
                 && x + box.width + right <= root.width + 0.5f && y + box.height + bottom <= root.height + 0.5f;
-        return new float[] {x, y, fits ? 1f : 0f};
     }
 
     /** Where along one way: pushed against the anchor from a region beside it, centred on it from one over it. */

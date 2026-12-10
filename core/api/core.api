@@ -11116,6 +11116,8 @@ com/crystalgui/style/property/StyleProperty$ValueWriter
 com/crystalgui/style/property/StylePropertyRegistry
   access public
   extends java/lang/Object
+  field public,static,final ANCHOR_NAME Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final ANCHOR_SCOPE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ANIMATION_DELAY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ANIMATION_DIRECTION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ANIMATION_DURATION Lcom/crystalgui/style/property/StyleProperty;
@@ -11139,6 +11141,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final BEVEL Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_BOTTOM_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_BOTTOM_STYLE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BORDER_COLLAPSE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_IMAGE_OUTSET Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_IMAGE_REPEAT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_IMAGE_SLICE Lcom/crystalgui/style/property/StyleProperty;
@@ -11149,14 +11152,26 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final BORDER_RIGHT_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_RIGHT_STYLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_SHAPE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BORDER_SPACING Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_TOP_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_TOP_STYLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BOX_SHADOW Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BREAK_AFTER Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BREAK_BEFORE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BREAK_INSIDE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final CAPTION_SIDE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CARET_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CARET_SHAPE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CARET_WIDTH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CLIP_PATH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final COLOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final COLUMN_COUNT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final COLUMN_FILL Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final COLUMN_RULE_COLOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final COLUMN_RULE_STYLE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final COLUMN_RULE_WIDTH Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final COLUMN_SPAN Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final COLUMN_WIDTH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CONTAINER_NAME Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CONTAINER_TYPE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CONTENT Lcom/crystalgui/style/property/StyleProperty;
@@ -11166,6 +11181,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final CURSOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CURSOR_IMAGE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CYCLE_PERIOD Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final EMPTY_CELLS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FILL_BLEND_MODE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FILL_BREAK Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FILL_COLOR Lcom/crystalgui/style/property/StyleProperty;
@@ -11179,6 +11195,8 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final FONT_VARIANT_EMOJI Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_WEIGHT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final IMAGE_RENDERING Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final INTEREST_DELAY_END Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final INTEREST_DELAY_START Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ISOLATION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LETTER_SPACING Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LIGHT_ALTITUDE Lcom/crystalgui/style/property/StyleProperty;
@@ -11230,6 +11248,11 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final PAINT_ORDER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final PICTURE_SHADOW Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final POINTER_EVENTS Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final POSITION_ANCHOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final POSITION_AREA Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final POSITION_TRY_FALLBACKS Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final POSITION_TRY_ORDER Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final POSITION_VISIBILITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final QUOTES Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final RESIZE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ROTATE Lcom/crystalgui/style/property/StyleProperty;
@@ -11250,6 +11273,8 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final STROKE_LINEJOIN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final STROKE_OPACITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final STROKE_WIDTH Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TABLE_DISPLAY Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TABLE_LAYOUT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_ALIGN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_LINE Lcom/crystalgui/style/property/StyleProperty;
@@ -12206,6 +12231,81 @@ com/crystalgui/style/property/visual/Visibility
   field public,static,final VISIBLE Lcom/crystalgui/style/property/visual/Visibility;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/Visibility;
   method public,static values ()[Lcom/crystalgui/style/property/visual/Visibility;
+com/crystalgui/style/property/visual/anchor/InterestDelayShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
+com/crystalgui/style/property/visual/anchor/PositionArea
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/anchor/PositionArea;
+  method public <init> (IIII)V
+  method public css ()Ljava/lang/String;
+  method public flippedBlock ()Lcom/crystalgui/style/property/visual/anchor/PositionArea;
+  method public flippedInline ()Lcom/crystalgui/style/property/visual/anchor/PositionArea;
+  method public flippedStart ()Lcom/crystalgui/style/property/visual/anchor/PositionArea;
+  method public isNone ()Z
+  method public xFirst ()I
+  method public xLast ()I
+  method public yFirst ()I
+  method public yLast ()I
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/anchor/PositionArea;
+com/crystalgui/style/property/visual/anchor/PositionTry
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/anchor/PositionTry;
+  method public <init> (Ljava/util/List;)V
+  method public css ()Ljava/lang/String;
+  method public fallbacks ()Ljava/util/List;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/anchor/PositionTry;
+com/crystalgui/style/property/visual/anchor/PositionTry$Fallback
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Lcom/crystalgui/style/property/visual/anchor/PositionArea;ZZZ)V
+  method public area ()Lcom/crystalgui/style/property/visual/anchor/PositionArea;
+  method public block ()Z
+  method public from (Lcom/crystalgui/style/property/visual/anchor/PositionArea;)Lcom/crystalgui/style/property/visual/anchor/PositionArea;
+  method public inline ()Z
+  method public start ()Z
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/property/visual/anchor/PositionTryShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
+com/crystalgui/style/property/visual/anchor/PositionVisibility
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ALWAYS Lcom/crystalgui/style/property/visual/anchor/PositionVisibility;
+  field public,static,final ANCHORS_VISIBLE Lcom/crystalgui/style/property/visual/anchor/PositionVisibility;
+  field public,static,final NO_OVERFLOW Lcom/crystalgui/style/property/visual/anchor/PositionVisibility;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/anchor/PositionVisibility;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/anchor/PositionVisibility;
+com/crystalgui/style/property/visual/anchor/TryOrder
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final MOST_BLOCK_SIZE Lcom/crystalgui/style/property/visual/anchor/TryOrder;
+  field public,static,final MOST_HEIGHT Lcom/crystalgui/style/property/visual/anchor/TryOrder;
+  field public,static,final MOST_INLINE_SIZE Lcom/crystalgui/style/property/visual/anchor/TryOrder;
+  field public,static,final MOST_WIDTH Lcom/crystalgui/style/property/visual/anchor/TryOrder;
+  field public,static,final NORMAL Lcom/crystalgui/style/property/visual/anchor/TryOrder;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/anchor/TryOrder;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/anchor/TryOrder;
 com/crystalgui/style/property/visual/backdrop/BackdropFilterValue
   access public
   extends com/crystalgui/style/property/StyleValue
@@ -12479,6 +12579,46 @@ com/crystalgui/style/property/visual/color/StyleColorProperty$Value
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/column/BreakInside
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/column/BreakInside;
+  field public,static,final AVOID Lcom/crystalgui/style/property/visual/column/BreakInside;
+  field public,static,final AVOID_COLUMN Lcom/crystalgui/style/property/visual/column/BreakInside;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/column/BreakInside;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/column/BreakInside;
+com/crystalgui/style/property/visual/column/ColumnBreak
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ALL Lcom/crystalgui/style/property/visual/column/ColumnBreak;
+  field public,static,final ALWAYS Lcom/crystalgui/style/property/visual/column/ColumnBreak;
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/column/ColumnBreak;
+  field public,static,final AVOID Lcom/crystalgui/style/property/visual/column/ColumnBreak;
+  field public,static,final AVOID_COLUMN Lcom/crystalgui/style/property/visual/column/ColumnBreak;
+  field public,static,final COLUMN Lcom/crystalgui/style/property/visual/column/ColumnBreak;
+  method public forces ()Z
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/column/ColumnBreak;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/column/ColumnBreak;
+com/crystalgui/style/property/visual/column/ColumnFill
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/column/ColumnFill;
+  field public,static,final BALANCE Lcom/crystalgui/style/property/visual/column/ColumnFill;
+  field public,static,final BALANCE_ALL Lcom/crystalgui/style/property/visual/column/ColumnFill;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/column/ColumnFill;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/column/ColumnFill;
+com/crystalgui/style/property/visual/column/ColumnShorthands
+  access public,final
+  extends java/lang/Object
+  field public,static,final COLUMNS Lcom/crystalgui/style/property/Shorthand;
+  field public,static,final RULE Lcom/crystalgui/style/property/Shorthand;
+com/crystalgui/style/property/visual/column/ColumnSpan
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ALL Lcom/crystalgui/style/property/visual/column/ColumnSpan;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/column/ColumnSpan;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/column/ColumnSpan;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/column/ColumnSpan;
 com/crystalgui/style/property/visual/cursor/CursorImages
   access public,final,record
   extends java/lang/Record
@@ -12945,6 +13085,69 @@ com/crystalgui/style/property/visual/stacking/ZIndexProperty
   access public,final
   extends com/crystalgui/style/property/StyleProperty
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/table/BorderCollapse
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final COLLAPSE Lcom/crystalgui/style/property/visual/table/BorderCollapse;
+  field public,static,final SEPARATE Lcom/crystalgui/style/property/visual/table/BorderCollapse;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/table/BorderCollapse;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/table/BorderCollapse;
+com/crystalgui/style/property/visual/table/BorderSpacing
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/table/BorderSpacing;
+  method public <init> (Lcom/crystalgui/style/CssLength;Lcom/crystalgui/style/CssLength;)V
+  method public css ()Ljava/lang/String;
+  method public x ()Lcom/crystalgui/style/CssLength;
+  method public y ()Lcom/crystalgui/style/CssLength;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/table/BorderSpacing;
+com/crystalgui/style/property/visual/table/CaptionSide
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final BOTTOM Lcom/crystalgui/style/property/visual/table/CaptionSide;
+  field public,static,final TOP Lcom/crystalgui/style/property/visual/table/CaptionSide;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/table/CaptionSide;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/table/CaptionSide;
+com/crystalgui/style/property/visual/table/DisplayShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
+com/crystalgui/style/property/visual/table/EmptyCells
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final HIDE Lcom/crystalgui/style/property/visual/table/EmptyCells;
+  field public,static,final SHOW Lcom/crystalgui/style/property/visual/table/EmptyCells;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/table/EmptyCells;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/table/EmptyCells;
+com/crystalgui/style/property/visual/table/TableDisplay
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final CAPTION Lcom/crystalgui/style/property/visual/table/TableDisplay;
+  field public,static,final CELL Lcom/crystalgui/style/property/visual/table/TableDisplay;
+  field public,static,final COLUMN Lcom/crystalgui/style/property/visual/table/TableDisplay;
+  field public,static,final FOOTER_GROUP Lcom/crystalgui/style/property/visual/table/TableDisplay;
+  field public,static,final HEADER_GROUP Lcom/crystalgui/style/property/visual/table/TableDisplay;
+  field public,static,final INLINE_TABLE Lcom/crystalgui/style/property/visual/table/TableDisplay;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/table/TableDisplay;
+  field public,static,final ROW Lcom/crystalgui/style/property/visual/table/TableDisplay;
+  field public,static,final ROW_GROUP Lcom/crystalgui/style/property/visual/table/TableDisplay;
+  field public,static,final TABLE Lcom/crystalgui/style/property/visual/table/TableDisplay;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/table/TableDisplay;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/table/TableDisplay;
+com/crystalgui/style/property/visual/table/TableSizing
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/table/TableSizing;
+  field public,static,final FIXED Lcom/crystalgui/style/property/visual/table/TableSizing;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/table/TableSizing;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/table/TableSizing;
 com/crystalgui/style/property/visual/text/CounterChanges
   access public,final,record
   extends java/lang/Record
