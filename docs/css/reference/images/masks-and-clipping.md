@@ -630,9 +630,9 @@ It has no effect on colours either.
 Chooses whether a mask picture smaller than its element is drawn again to cover it. **Only what's under a copy shows.**
 
 Each card is masked by a small heart. With `repeat`, hearts cover the card, and with `no-repeat`, only one part of the
-card shows:
+card shows. `round` resizes the hearts so whole ones fit, and `space` puts gaps between whole ones:
 
-<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-repeat.webp" alt="Four moon gate pictures masked by a small heart: heart-shaped pieces all over; a row of them across the top; a column down the left; and a single one in the top left corner" width="724"></p>
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-repeat.webp" alt="Six moon gate pictures masked by a small heart: heart-shaped pieces all over; a row of them across the top; a column down the left; a single one in the top left corner; whole hearts resized to fit; and whole hearts with gaps between them" width="724"></p>
 
 ```css
 .card {
@@ -649,6 +649,10 @@ card shows:
 | `repeat-x` | one row of copies | `mask-repeat: repeat-x` |
 | `repeat-y` | one column of copies | `mask-repeat: repeat-y` |
 | `no-repeat` | one copy | `mask-repeat: no-repeat` |
+| `round` | resizes the copies so that a whole number fits. They can change shape | `mask-repeat: round` |
+| `space` | whole copies only, with the room left shared between them | `mask-repeat: space` |
+
+Two words work as in [background-repeat](backgrounds.md#background-repeat). In the [mask](#mask) shorthand, write one word.
 
 **How it combines:** [mask-size](#mask-size) and [mask-position](#mask-position) set the size and place of the copy that
 the others are laid out from. A mask that fills the element, such as a gradient, has nothing to repeat.
