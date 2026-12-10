@@ -1,5 +1,10 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.column.BreakInside;
+import com.crystalgui.style.property.visual.column.ColumnBreak;
+import com.crystalgui.style.property.visual.column.ColumnSpan;
+import com.crystalgui.style.property.visual.column.ColumnFill;
+import com.crystalgui.style.CssLength;
 import java.util.ArrayList;
 import com.crystalgui.style.property.visual.anchor.TryOrder;
 import com.crystalgui.style.property.visual.anchor.PositionVisibility;
@@ -974,6 +979,38 @@ public class StylePropertyRegistry {
     /** CSS {@code container-name}: the names {@code @container name (...)} may ask for, space separated. */
     public static final StyleProperty<String> CONTAINER_NAME =
             create("container-name", String.class, "none", raw -> StyleValue.of(raw, raw.trim())).setWriter(name -> name);
+    // ── CSS multi-column. @see com.crystalgui.ui.box.ColumnLayout ──
+    /** CSS {@code column-count}; 0 is {@code auto}. */
+    public static final StyleProperty<Integer> COLUMN_COUNT = create("column-count", Integer.class, 0, raw -> {
+        String text = raw.trim();
+        if (text.equalsIgnoreCase("auto")) return StyleValue.of(raw, 0);
+        return StyleValue.of(raw, text.matches("[0-9]{1,4}") && Integer.parseInt(text) > 0 ? Integer.valueOf(text) : null);
+    }).setWriter(count -> count == 0 ? "auto" : String.valueOf(count));
+    /** CSS {@code column-width}: the width a column is at least about; null is {@code auto}. */
+    public static final StyleProperty<CssLength> COLUMN_WIDTH = create(new StyleProperty<>("column-width", CssLength.class,
+            null, raw -> {
+        CssLength length = CssLength.parse(raw);
+        return StyleValue.of(raw, length == null || length.unit() == CssLength.Unit.PERCENT || length.value() < 0f ? null : length);
+    }).setWriter(length -> length == null ? "auto"
+            : plainNumber(length.value()) + (length.unit() == CssLength.Unit.EM ? "em" : "px")));
+    public static final StyleProperty<ColumnFill> COLUMN_FILL = create("column-fill", ColumnFill.class, ColumnFill.BALANCE);
+    public static final StyleProperty<ColumnSpan> COLUMN_SPAN = create("column-span", ColumnSpan.class, ColumnSpan.NONE);
+    public static final StyleProperty<ColumnBreak> BREAK_BEFORE = create("break-before", ColumnBreak.class, ColumnBreak.AUTO);
+    public static final StyleProperty<ColumnBreak> BREAK_AFTER = create("break-after", ColumnBreak.class, ColumnBreak.AUTO);
+    public static final StyleProperty<BreakInside> BREAK_INSIDE = create("break-inside", BreakInside.class, BreakInside.AUTO);
+    /** CSS {@code column-rule-width}, {@code -style} and {@code -color}: the line between columns. */
+    public static final StyleProperty<LengthPercent> COLUMN_RULE_WIDTH =
+            create(new LengthPercentProperty("column-rule-width", LengthPercent.px(3f)));
+    static {
+        COLUMN_RULE_WIDTH.refusing(CssRefusals.NEGATIVE).parsing(LineWidthKeywords::reading);
+    }
+    public static final StyleProperty<OutlineStyle> COLUMN_RULE_STYLE =
+            create("column-rule-style", OutlineStyle.class, OutlineStyle.NONE)
+                    .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("hidden") ? "none"
+                            : raw.trim().equalsIgnoreCase("auto") ? "!" : raw));
+    public static final StyleProperty<StyleColor> COLUMN_RULE_COLOR =
+            create(new StyleColorProperty("column-rule-color", StyleColor.CURRENT));
+
     // ── CSS anchor positioning. @see com.crystalgui.ui.box.AnchorLayout ──
     /** CSS {@code anchor-name}: names this element is found by, such as {@code --button}. */
     public static final StyleProperty<List<String>> ANCHOR_NAME = create(dashedNames("anchor-name", false));

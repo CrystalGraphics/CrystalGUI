@@ -882,6 +882,30 @@ public final class BoxPainter {
         return primitives <= 1;
     }
 
+    /** The lines between a columned box's columns, over its background. */
+    private void paintColumnRules(Box box, ComputedStyle style, CgUiPaintContext ctx) {
+        OutlineStyle line = style.get(StylePropertyRegistry.COLUMN_RULE_STYLE);
+        if (box.columns == null || line == OutlineStyle.NONE) return;
+        float width = style.get(StylePropertyRegistry.COLUMN_RULE_WIDTH).resolve(box.width());
+        int color = style.argb(StylePropertyRegistry.COLUMN_RULE_COLOR);
+        if (width <= 0f || (color >>> 24) == 0) return;
+        float zoom = box.zoom();
+        CgCanvas canvas = ctx.canvas();
+        float[] rules = box.columns.rules;
+        for (int i = 0; i < rules.length; i += 3) {
+            float x = rules[i] / zoom - width / 2f, top = rules[i + 1] / zoom, bottom = rules[i + 2] / zoom;
+            if (line == OutlineStyle.DASHED || line == OutlineStyle.DOTTED) {
+                float mark = line == OutlineStyle.DOTTED ? width : width * 3f;
+                for (float y = top; y < bottom; y += mark * 2f) canvas.fill(x, y, width, Math.min(mark, bottom - y), color);
+            } else if (line == OutlineStyle.DOUBLE) {
+                canvas.fill(x, top, width / 3f, bottom - top, color);
+                canvas.fill(x + width * 2f / 3f, top, width / 3f, bottom - top, color);
+            } else {
+                canvas.fill(x, top, width, bottom - top, color);
+            }
+        }
+    }
+
     /** Whether the box paints its own: a hidden one's children may still show. */
     private static boolean visible(ComputedStyle style) {
         return style.get(StylePropertyRegistry.VISIBILITY) == Visibility.VISIBLE;
@@ -1183,6 +1207,7 @@ public final class BoxPainter {
         // CSS's order: outer shadows under the background, inset ones over it
         paintBoxShadow(box, style, ctx, radii, false);
         paintBackground(box, style, ctx, radii, borderImage == CgUiImage.NONE);
+        paintColumnRules(box, style, ctx);
         paintBoxShadow(box, style, ctx, radii, true);
         if (borderImage != CgUiImage.NONE) paintBorderImage(box, style, ctx, borderImage, radii);
         paintAgainIfLoading(box, ctx, loading);

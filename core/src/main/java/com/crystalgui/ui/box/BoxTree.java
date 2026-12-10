@@ -293,6 +293,14 @@ public final class BoxTree {
             long readBack = CgTrace.stamp(UiTrace.FRAME);
             readBoxes = 0;
             read(root);
+            // A columned box learns its columns from its width, and its height from its children: bounded, as each
+            // pass settles one of them
+            for (int pass = 0; !columns.isEmpty() && pass < 3 && columns.apply(taffy); pass++) {
+                taffy.computeLayout(root.taffyId,
+                        TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
+                layoutPasses++;
+                read(root);
+            }
             CgTrace.add(UiTrace.FRAME, "layout-read-boxes", readBoxes);
             CgTrace.zoneDone(UiTrace.FRAME, "layout:read", readBack);
         }
@@ -361,6 +369,9 @@ public final class BoxTree {
         // A repaint in a subtree the walk skipped still has its flag; it is checked on its own, in this epoch.
         if (!repaints.isEmpty()) composeRepaints();
     }
+
+    /** The columned boxes. */
+    private final ColumnLayout columns = new ColumnLayout();
 
     /** The boxes that name an anchor or are placed against one. */
     private final AnchorLayout anchors = new AnchorLayout();
@@ -688,6 +699,7 @@ public final class BoxTree {
         }
         if (taffy.containsNode(box.taffyId)) taffy.remove(box.taffyId);
         anchors.removed(box);
+        columns.removed(box);
         if (box == root) root = null;
     }
 
@@ -820,6 +832,7 @@ public final class BoxTree {
             box.pinnedHeight = Float.NaN;
             box.appliedStyle = computed;
             anchors.styled(box, computed);
+            columns.styled(box, computed);
             restyledBoxes++;
             taffy.markDirty(box.taffyId);
             transformsChanged(box);
