@@ -39,4 +39,21 @@ public class ViewportUnitTest {
         document.update(600f, 400f);
         assertEquals(150f, card.box().width(), 0.5f);
     }
+
+    /** {@code rem} is the root's font size, not the element's, and follows it. */
+    @Test
+    public void remFollowsTheRootsFontSize() {
+        UIDocument document = new UIDocument();
+        StyleSheet sheet = StyleSheet.parse("* { font-size: 20px; } .c { align-self: flex-start; font-size: 40px; width: 2rem; height: 1rem; }");
+        document.styles().addStylesheet(sheet);
+        UIElement card = new UIElement().addClass("c");
+        document.append(card);
+        document.update(600f, 400f);
+        assertEquals(40f, card.box().width(), 0.5f);
+        document.styles().addStylesheet(StyleSheet.parse(":root { font-size: 30px; }"));
+        document.update(600f, 400f);
+        document.update(600f, 400f);
+        assertEquals(60f, card.box().width(), 0.5f);
+        assertEquals(30f, card.box().height(), 0.5f);
+    }
 }
