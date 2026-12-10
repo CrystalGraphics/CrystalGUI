@@ -1,0 +1,67 @@
+---
+title: Columns
+sidebar_position: 7
+---
+
+# Columns
+
+CSS can flow an element's children into columns, side by side, as a newspaper does. The element with the columns is
+the **container**, and each of its children goes into a column whole.
+
+```java
+UIElement list = new UIElement().addClass("wolves");
+for (String name : names) list.append(new UIText(name));
+```
+
+```css
+.wolves {
+    column-count: 3;
+}
+```
+
+The columns end at about the same height: CrystalGUI works out the shortest height that fits every child.
+
+<p><img src="../../../../images/css/reference/layout/columns/column-count.webp" alt="Four cards with the same six names: in one column; in two; in three; and in two columns chosen by a width of 90 pixels" width="480"></p>
+
+- **A child is never split between two columns.** A long paragraph stays whole in one column. To flow one piece of
+  writing over several, make each paragraph its own element.
+- **Use columns** for a list that's too long and too narrow. For things that have to line up across as well, use a
+  [grid](grid.md).
+
+## column-count, column-width and columns
+
+| Value | What it does | Try |
+|---|---|---|
+| `column-count: 3` | three columns of equal width | `column-count: 3` |
+| `column-width: 90px` | as many columns of about that width as fit. They share the room, so they can be wider | `column-width: 90px` |
+| `columns: 90px 3` | both: columns of about that width, but no more than three | `columns: 90px 3` |
+
+[column-gap](flexbox.md#gap) is the space between columns. In columns, it starts at the text's font size.
+
+## column-span
+
+`column-span: all` stretches a child across every column. The columns above it end level, and start again below:
+
+<p><img src="../../../../images/css/reference/layout/columns/column-span.webp" alt="A card with a heading Wolves across the top, three names in three columns, a heading Foxes across, and three more names" width="240"></p>
+
+## break-before and break-after
+
+`break-before: column` starts a new column at that child, and `break-after: column` after it. `break-inside` is accepted,
+and a child is whole either way.
+
+## column-fill
+
+With `balance`, the usual one, the columns are made level. With `auto`, a container with its own
+[height](size.md#height) fills each column to the bottom before starting the next.
+
+## column-rule
+
+Draws a line in the middle of each gap. It takes a width, a style and a colour, like a
+[border](../borders/borders-and-corners.md#border):
+
+<p><img src="../../../../images/css/reference/layout/columns/column-rule.webp" alt="Four cards of names in three columns with gold lines between them: solid, dashed, dotted and double" width="480"></p>
+
+**Default:** `column-count` and `column-width` are `auto`, so there are no columns · **Inherited:** no ·
+**Animates:** no
+
+**Used in:** no guides at the moment

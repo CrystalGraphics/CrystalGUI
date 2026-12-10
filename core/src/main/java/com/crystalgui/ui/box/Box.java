@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import com.crystalgui.style.property.visual.border.CornerShape;
 import com.crystalgui.style.property.visual.BorderShape;
 import com.crystalgui.style.property.visual.BoxOrigin;
@@ -236,6 +237,15 @@ public final class Box {
     boolean mirrorRoot;
     /** {@code position-visibility} keeps this box and everything in it off screen. @see AnchorLayout */
     boolean anchorHidden;
+    /** What {@code ColumnLayout} gave a columned box, null for any other. */
+    @Nullable
+    ColumnLayout.State columns;
+
+    /** {@code column-gap} in device pixels over a box {@code width} wide. */
+    float columnGapPx(ComputedStyle style, float width) {
+        LengthPercentageAuto gap = style.get(LayoutProperties.COLUMN_GAP);
+        return gap.isPercent() ? gap.getValue() * width : gap.getValue() * zoom();
+    }
 
     /**
      * Whether this box exists only to STACK what it hosts, and is never itself hit.
