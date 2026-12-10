@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.image;
 
+import java.util.List;
 import java.util.Collection;
 import java.util.Locale;
 import java.util.function.Function;
@@ -70,12 +71,19 @@ public final class ImageKinds {
         Kind linear = Kind.function("gradient", "Gradient", "linear-gradient", ImageValue::parseLinearGradient);
         Kind radial = Kind.function("gradient", "Gradient", "radial-gradient", ImageValue::parseRadialGradient);
         Kind conic = Kind.function("gradient", "Gradient", "conic-gradient", ImageValue::parseConicGradient);
+        List<Kind> gradients = List.of(linear, radial, conic,
+                Kind.function("gradient", "Gradient", "repeating-linear-gradient",
+                        args -> ImageValue.repeating(ImageValue.parseLinearGradient(args))),
+                Kind.function("gradient", "Gradient", "repeating-radial-gradient",
+                        args -> ImageValue.repeating(ImageValue.parseRadialGradient(args))),
+                Kind.function("gradient", "Gradient", "repeating-conic-gradient",
+                        args -> ImageValue.repeating(ImageValue.parseConicGradient(args))));
         register(new Kind("gradient", "Gradient",
-                css -> linear.matches().test(css) || radial.matches().test(css) || conic.matches().test(css),
+                css -> gradients.stream().anyMatch(each -> each.matches().test(css)),
                 css -> {
                     String lower = css.toLowerCase(Locale.ROOT);
-                    Kind kind = linear.matches().test(lower) ? linear : radial.matches().test(lower) ? radial : conic;
-                    return kind.parse().apply(css);
+                    return gradients.stream().filter(each -> each.matches().test(lower)).findFirst().orElse(conic)
+                            .parse().apply(css);
                 }));
         register(Kind.function("reflected-gradient", "Reflected gradient", "reflected-gradient",
                 ImageValue::parseReflectedGradient));

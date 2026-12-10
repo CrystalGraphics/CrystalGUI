@@ -168,6 +168,12 @@ public class ImageValue extends StyleValue<CgUiImage> {
         return corner != null ? Gradient.linear(corner, stops) : Gradient.linear(angle, stops);
     }
 
+    /** {@code repeating-linear-gradient()} and its radial and conic kin. */
+    @Nullable
+    static CgUiImage repeating(@Nullable CgUiImage once) {
+        return once instanceof Gradient g ? g.as(Gradient.Variant.REPEATING) : null;
+    }
+
     /** {@code reflected-gradient([<angle> | to <side>], <stop>...)}: ours, Photoshop's Reflected. */
     @Nullable
     static CgUiImage parseReflectedGradient(String args) {

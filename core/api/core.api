@@ -9566,6 +9566,7 @@ com/crystalgui/render/image/CgUiImage$Gradient$Variant
   field public,static,final DISTANCE Lcom/crystalgui/render/image/CgUiImage$Gradient$Variant;
   field public,static,final NONE Lcom/crystalgui/render/image/CgUiImage$Gradient$Variant;
   field public,static,final REFLECTED Lcom/crystalgui/render/image/CgUiImage$Gradient$Variant;
+  field public,static,final REPEATING Lcom/crystalgui/render/image/CgUiImage$Gradient$Variant;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/render/image/CgUiImage$Gradient$Variant;
   method public,static values ()[Lcom/crystalgui/render/image/CgUiImage$Gradient$Variant;
 com/crystalgui/render/image/CgUiImage$Grid
