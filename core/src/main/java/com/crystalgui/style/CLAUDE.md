@@ -75,7 +75,7 @@ property straight through to `TaffyBridge`.
 entry is visible rather than merely absent: `animation-{name,duration,timing-function,delay,iteration-count,direction,fill-mode,play-state}`, `backdrop-filter`, `background-blend-mode`, `bevel`, `background-color`, `background-image`, `background-tint`,
 `background-clip`, `background-origin`, `background-position`, `background-repeat`, `background-size`,
 `border-image-{source,slice,width,outset,repeat}`, `border-{top,right,bottom,left}-color`, `border-{top,right,bottom,left}-style`, `box-shadow`, `caret-color`, `caret-shape`, `caret-width`, `clip-path`, `color`,
-`cursor`, `cursor-image`, `cycle-period`, `fill-blend-mode`, `fill-break`, `fill-color`, `fill-image`, `fill-opacity`, `filter`,
+`content`, `cursor`, `cursor-image`, `cycle-period`, `fill-blend-mode`, `fill-break`, `fill-color`, `fill-image`, `fill-opacity`, `filter`,
 `font-family`, `font-palette`, `font-size`, `font-style`, `font-variant-emoji`, `font-weight`, `image-rendering`, `isolation`, `letter-spacing`, `light-altitude`, `light-angle`, `line-clamp`, `line-height`, `mask-composite`, `mask-image`, `mask-repeat`, `mask-size`,
 `mask-offset`, `mask-origin`, `mask-position`, `mix-blend-mode`, `object-fit`, `object-position`, `opacity`, `order`, `pointer-events`, `outline-color`, `outline-image-{source,slice,width,repeat}`, `outline-style`,
 `outline-offset-{top,right,bottom,left}`, `outline-width`, `overflow-x`, `overflow-y`, `overlay`, `overlay-size`,
@@ -90,8 +90,8 @@ whole layout set from `LayoutProperties`.
 > `DeclarationParser` asks before the registry and `TransitionEngine` asks for `transition: <shorthand>`. A new one is
 > a line in `Shorthands.ALL`; it sets every longhand it names, an omitted part at its initial value, as CSS does.
 > `mask` sets `mask-image`, `-composite`, `-position`, `-size`, `-repeat` and `-origin`. `cursor: [url() [x y],]* <keyword>` sets `cursor` and `cursor-image`, the
-> pictures (128 px at most; an animated one plays); `GeneralGroup.cursor` sets both. `list-style-image` and `content` are no
-> properties: there are no lists or generated content.
+> pictures (128 px at most; an animated one plays); `GeneralGroup.cursor` sets both. `list-style-image` is no property:
+> there are no lists.
 >
 > **Some longhands are not written by name**: `cursor-image`, `text-offset-x`/`-y`, `transform-origin-x`/`-y`, the eight
 > `border-*-radius-x`/`-y` and `outline-offset-<edge>` are this engine's, not CSS's, so `setAuthoredThrough` sends a
@@ -271,7 +271,8 @@ paints the whole paragraph. `::part` arrived with spike S2 (`plan/engine-rewrite
 **`::highlight(name)`** — the CSS Custom Highlight API, for styling text
 ranges without wrapping them in elements. It never matches the originating element (that is what
 `matchesOriginating` is for), and `StyleEngine` cascades it into a `HighlightStyle` kept apart from
-`ElementStyle`. `::before`/`::after` are rejected at parse time — shadow parts are the substitute.
+`ElementStyle`. **`::before` and `::after` are two reserved highlight names that also take `content`** (`GeneratedContent`): a text
+element shapes the string around its own text. No other element generates anything yet.
 
 **An attribute selector reads `Styleable.attributeText`** (a declared `ui.dom.Attribute`), is in `SharingTests`, and a
 change to a name a sheet asks for re-matches the whole tree.

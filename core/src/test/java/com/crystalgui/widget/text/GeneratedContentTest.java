@@ -1,0 +1,95 @@
+package com.crystalgui.widget.text;
+
+import static org.junit.Assert.assertEquals;
+
+import java.lang.reflect.Method;
+
+import org.junit.Test;
+
+import com.crystalgui.style.property.visual.text.GeneratedContent;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.dom.UIElement;
+
+/** {@code ::before} and {@code ::after} on text: drawn and measured around it, and never part of it. */
+public class GeneratedContentTest extends UiDocumentTestBase {
+
+    @Test
+    public void theyAreDrawnAroundTheTextAndLeaveItAlone() {
+        document.styles().addStylesheet(StyleSheet.parse("text { font-size: 20px; }"
+                + " .price::before { content: \"$ \"; color: #ffd700; } .price:after { content: ' each'; }"));
+        UIText text = new UIText("40");
+        document.append(text);
+        frame();
+        float bare = width(text);
+        text.addClass("price");
+        frame();
+        assertEquals("$ 40 each", drawn(text));
+        assertEquals("40", text.getText());
+        assertEquals(true, width(text) > bare + 40f);
+        text.removeClass("price");
+        frame();
+        assertEquals("40", drawn(text));
+        assertEquals(bare, width(text), 0.5f);
+    }
+
+    /** A point on generated content is on no character; one on the text counts from the text's own start. */
+    @Test
+    public void offsetsAreIntoTheTextAlone() {
+        document.styles().addStylesheet(StyleSheet.parse("text { font-size: 20px; } text::before { content: \"WWWW\"; }"));
+        UIText text = new UIText("abc");
+        document.append(text);
+        frame();
+        assertEquals(-1, text.offsetAt(4f, 8f));
+        float all = width(text);
+        assertEquals("the last character", 2, text.offsetAt(all - 2f, 8f));
+    }
+
+    /** The element's box follows, so what is beside it moves: a state that changes only the generated text. */
+    @Test
+    public void theBoxIsLaidOutAgain() {
+        document.styles().addStylesheet(StyleSheet.parse(".row { flex-direction: row; align-items: flex-start; }"
+                + " text { font-size: 20px; white-space: nowrap; } text:disabled::after { content: \" (closed)\"; }"));
+        UIElement row = new UIElement().addClass("row");
+        UIText text = new UIText("Shop");
+        row.append(text);
+        document.append(row);
+        frame();
+        float open = text.box().width();
+        text.setEnabled(false);
+        frame();
+        assertEquals(true, text.box().width() > open + 40f);
+    }
+
+    @Test
+    public void stringsAndEscapesRead() {
+        assertEquals("a\"b", GeneratedContent.parse("\"a\\\"b\"").text());
+        assertEquals("“x”", GeneratedContent.parse("'\\201C' 'x' \"\\201D\"").text());
+        assertEquals("", GeneratedContent.parse("\"\"").text());
+        assertEquals(null, GeneratedContent.parse("none").text());
+        assertEquals(null, GeneratedContent.parse("attr(title)"));
+    }
+
+    private static String drawn(UIText text) {
+        try {
+            Method content = UIText.class.getDeclaredMethod("content");
+            content.setAccessible(true);
+            return (String) content.invoke(text);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    private static float width(UIText text) {
+        try {
+            Method shaped = UIText.class.getDeclaredMethod("ensureShaped");
+            shaped.setAccessible(true);
+            Object paragraph = shaped.invoke(text);
+            Method layout = paragraph.getClass().getMethod("layout", float.class, float.class);
+            Object laid = layout.invoke(paragraph, 0f, 0f);
+            return (float) laid.getClass().getMethod("totalWidth").invoke(laid);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+}

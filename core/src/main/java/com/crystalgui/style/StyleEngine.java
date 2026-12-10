@@ -1,5 +1,8 @@
 package com.crystalgui.style;
 
+import java.util.Objects;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.style.sheet.MediaQuery;
 import java.util.concurrent.ConcurrentHashMap;
@@ -1084,6 +1087,17 @@ public final class StyleEngine {
         // from that.
         style.replaceApplied(before == null ? Collections.emptyList() : before.resolved().slots(), resolved.slots());
         style.cascaded = true;
+        if (generated(before == null ? null : before.resolved(), GeneratedContent.BEFORE, resolved)
+                || generated(before == null ? null : before.resolved(), GeneratedContent.AFTER, resolved)) {
+            element.generatedContentChanged();
+        }
+    }
+
+    /** Whether {@code pseudo}'s style differs between the two resolutions. */
+    private static boolean generated(@Nullable Resolved was, String pseudo, Resolved now) {
+        HighlightStyle old = was == null || was.highlights() == null ? null : was.highlights().get(pseudo);
+        HighlightStyle next = now.highlights() == null ? null : now.highlights().get(pseudo);
+        return !Objects.equals(old, next);
     }
 
     private Resolved resolutionOf(Match match, StyleEnvironment environment, float fontSize) {
@@ -1675,7 +1689,8 @@ public final class StyleEngine {
             List<StyleRule.Declaration> declared = rule.declarations();
             for (int i = 0; i < declared.size(); i++) {
                 StyleRule.Declaration declaration = declared.get(i);
-                if (!HighlightStyle.ALLOWED.contains(declaration.property())) {
+                boolean content = declaration.property() == StylePropertyRegistry.CONTENT && name.startsWith("::");
+                if (!content && !HighlightStyle.ALLOWED.contains(declaration.property())) {
                     if (declaration.value().reportOnce()) refuseInHighlight(name, rule, declaration.property());
                     continue;
                 }

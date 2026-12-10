@@ -126,7 +126,7 @@ public class SelectorParserTest {
         refused("|text", "'|' isn't expected there");
         refused(":nth-col(2)", ":nth-col()");
         refused(":locked", ":state(locked)");
-        refused("text::before", "::highlight");
+        refused("text::marker", "::highlight");
         refused(".a\\:b", "\\");
     }
 

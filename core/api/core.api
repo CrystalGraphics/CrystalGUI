@@ -10694,6 +10694,7 @@ com/crystalgui/style/Styleable
   method public followsPageZoom ()Z
   method public forEachInheritor (Ljava/util/function/Consumer;)V
   method public forcedState (Lcom/crystalgui/style/PseudoClasses;)Ljava/lang/Boolean;
+  method public generatedContentChanged ()V
   method public inheritsFrom ()Lcom/crystalgui/style/Styleable;
   method public isIndeterminate ()Z
   method public isModal ()Z
@@ -11122,6 +11123,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final CARET_WIDTH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CLIP_PATH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final COLOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final CONTENT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CURSOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CURSOR_IMAGE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CYCLE_PERIOD Lcom/crystalgui/style/property/StyleProperty;
@@ -12602,6 +12604,22 @@ com/crystalgui/style/property/visual/text/FontWeight
   method public,static interpolate (Lcom/crystalgui/style/property/visual/text/FontWeight;Lcom/crystalgui/style/property/visual/text/FontWeight;F)Lcom/crystalgui/style/property/visual/text/FontWeight;
   method public,static of (F)Lcom/crystalgui/style/property/visual/text/FontWeight;
 com/crystalgui/style/property/visual/text/FontWeightValue
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/text/GeneratedContent
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final AFTER Ljava/lang/String;
+  field public,static,final BEFORE Ljava/lang/String;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/text/GeneratedContent;
+  method public <init> (Ljava/lang/String;)V
+  method public text ()Ljava/lang/String;
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/GeneratedContent;
+com/crystalgui/style/property/visual/text/GeneratedContent$Value
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
@@ -21472,6 +21490,7 @@ com/crystalgui/widget/text/UIText
   method public baseline (F)F
   method public computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
   method public displayedText ()Ljava/lang/String;
+  method public generatedContentChanged ()V
   method public getText ()Ljava/lang/String;
   method public highlightBandCount ()I
   method public highlights ()Lcom/crystalgui/ui/text/HighlightRegistry;
