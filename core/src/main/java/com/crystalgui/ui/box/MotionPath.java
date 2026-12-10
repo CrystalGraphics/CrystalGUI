@@ -46,8 +46,20 @@ final class MotionPath {
             startY = elementY / zoom;
         }
 
-        Line line = path.ray() != null ? ray(path.ray(), box, width, height, startX, startY, zoom)
-                : shape(path, host, startX, startY);
+        Line line;
+        if (path.ray() == null) {
+            line = shape(path, host, startX, startY);
+        } else {
+            // In the box it names, where it names one
+            float[] in = {0f, 0f, width, height};
+            if (path.shape() != null) {
+                in = new float[ClipGeometry.RECT];
+                ClipGeometry.rect(path.shape(), host, in);
+            }
+            line = ray(path.ray(), box, in[2], in[3], startX - in[0], startY - in[1], zoom);
+            line.points[0] += in[0];
+            line.points[1] += in[1];
+        }
         if (line == null) return transform;
         float distance = style.get(StylePropertyRegistry.OFFSET_DISTANCE).resolve(line.length);
         float[] at = line.at(distance);

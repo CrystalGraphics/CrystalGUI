@@ -29,7 +29,7 @@ public record OffsetPoint(@Nullable DrawableAlign at, boolean auto) {
     public static OffsetPoint anchor(String raw) {
         String text = raw.trim().toLowerCase(Locale.ROOT);
         if (text.equals("auto")) return AUTO;
-        DrawableAlign at = DrawableAlign.Value.background(text);
+        DrawableAlign at = new DrawableAlign.Value(text).compute();
         return at == null ? null : new OffsetPoint(at, false);
     }
 
