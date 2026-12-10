@@ -1,6 +1,7 @@
 package com.crystalgui.widget.control;
 
 import java.util.List;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.text.FontStyle;
 import com.crystalgui.style.property.visual.text.FontWeight;
 import com.crystalgraphics.api.text.CgStyleSpan;
@@ -519,6 +520,12 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     }
 
     /** Half-strength, alpha kept — a hint should read as one without needing a colour of its own. */
+    /** {@code ::placeholder}'s {@code color}, else the field's own at half strength. */
+    private int placeholderColor(int own) {
+        if (document() == null) return dim(own);
+        return document().styles().highlightStyle(this, "placeholder").get(StylePropertyRegistry.COLOR, dim(own));
+    }
+
     private static int dim(int argb) {
         int a = (argb >>> 24) & 0xFF;
         int r = ((argb >> 16) & 0xFF) / 2;
@@ -1694,7 +1701,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             // next frame. @see CgUiPaintContext#textDegradedDrawCount
             long degradedBefore = ctx.canvas().degradedDraws();
             CgFontFamily family = resolveFamily();
-            int shownColor = showingPlaceholder ? dim(styleGen.color()) : styleGen.color();
+            int shownColor = showingPlaceholder ? placeholderColor(styleGen.color()) : styleGen.color();
             CgTextDraw draw = ctx.canvas().textDraw()
                     .at(originX, originY)
                     .layout(laid(shown, family))
