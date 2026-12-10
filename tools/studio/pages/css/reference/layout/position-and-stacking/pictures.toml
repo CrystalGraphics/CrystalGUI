@@ -38,6 +38,69 @@ css = """
 panel = [{ label = "", first = "" }]
 on = ".scene"
 
+# The second element hidden two ways
+[[picture]]
+name = "visibility"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame hold v0", children = [{ class = "item a", children = [{ kind = "text", text = "1" }] }, { class = "item blue b", children = [{ kind = "text", text = "2" }] }, { class = "item green c", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "visible", class = "cap" }] }, { class = "col", children = [{ class = "frame hold v1", children = [{ class = "item a", children = [{ kind = "text", text = "1" }] }, { class = "item blue b", children = [{ kind = "text", text = "2" }] }, { class = "item green c", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "2 has visibility: hidden", class = "cap" }] }, { class = "col", children = [{ class = "frame hold v2", children = [{ class = "item a", children = [{ kind = "text", text = "1" }] }, { class = "item blue b", children = [{ kind = "text", text = "2" }] }, { class = "item green c", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "2 has display: none", class = "cap" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 720px; }
+.line { gap: 60px; }
+.hold { width: 146px; height: 150px; gap: 4px; }
+.item { padding: 6px 12px; }
+.v1 .b { visibility: hidden; } .v2 .b { display: none; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# A pane over a button: the pointer is stopped, then let through
+[[picture]]
+name = "pointer-events"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "spot one", children = [{ class = "btn", children = [{ kind = "text", text = "Claim" }] }, { class = "pane" }] }, { kind = "text", text = "pointer-events: auto", class = "cap" }] }, { class = "col", children = [{ class = "spot two", children = [{ class = "btn", children = [{ kind = "text", text = "Claim" }] }, { class = "pane" }] }, { kind = "text", text = "pointer-events: none", class = "cap" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 720px; height: 170px; }
+.line { gap: 90px; }
+.spot { width: 220px; height: 90px; align-items: center; justify-content: center; }
+.btn { width: 140px; height: 48px; align-items: center; justify-content: center; background: #4a5568; }
+.btn:hover { background: #d9a93f; }
+.btn text { color: #f8fafc; font-size: 20px; }
+.pane { position: absolute; left: 10px; top: 10px; width: 200px; height: 70px; background: rgba(150, 190, 255, 0.28); }
+.two .pane { pointer-events: none; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+clip = { seconds = 4.0, fps = 30, start = [["point", ".stage", 40, 600]], later = [
+    [0.3, ["glide", ".one", 0.6]],
+    [2.0, ["glide", ".two", 0.6]],
+] }
+
 # Two elements with margin: 20px, in a flex column and in a block
 [[picture]]
 name = "block-margins"

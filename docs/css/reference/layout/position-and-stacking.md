@@ -45,6 +45,8 @@ from overlapping by themselves.
 | Property | What it does |
 |---|---|
 | [display](#display) | how an element arranges its contents, or hides it |
+| [visibility](#visibility) | hides an element but keeps its space |
+| [pointer-events](#pointer-events) | lets clicks go through an element |
 | [position](#position) | whether the element stays in line or is placed by its edges |
 | [top, right, bottom, left](#top) | how far from each edge |
 | [z-index](#z-index) | what draws on top |
@@ -84,6 +86,69 @@ Chooses how an element arranges the elements inside it, or takes it off the scre
 
 **Default:** `flex`. The web starts at `block` or `inline` · **Inherited:** no · **Animates:** yes: an element fading to
 `none` stays until the [transition](../motion/transitions.md#transition) ends
+
+**Used in:** no guides at the moment
+
+---
+
+## visibility
+
+Hides an element but keeps its space, so nothing around it moves.
+
+The same three elements, then the second one hidden, then the second one with [display](#display): `none`, which closes
+the gap instead:
+
+<img src="../../../../images/css/reference/layout/position-and-stacking/visibility.webp" alt="Three columns of three numbered elements. In the first all three show. In the second there is an empty gap where 2 was. In the third, 3 has moved up into 2's place" width="720">
+
+```css
+.reward {
+    visibility: hidden;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `visible` | shows the element | `visibility: visible` |
+| `hidden` | doesn't draw it, and players can't click it, but it still takes up its room | `visibility: hidden` |
+| `collapse` | the same as `hidden`. On the web it only differs in tables, which CrystalGUI doesn't have | `visibility: collapse` |
+
+**How it combines:** it's inherited, so the elements inside are hidden too. **One of them can show itself again** with
+`visibility: visible`, which `display: none` and [opacity](../images/filters.md#opacity) can't do.
+
+**Default:** `visible` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## pointer-events
+
+Lets the pointer go through an element to whatever is behind it.
+
+A see-through pane lies over a button. The button changes colour when the pointer is on it. With `auto`, the pane takes
+the pointer, so the button never changes. With `none`, the pointer goes through:
+
+<img src="../../../../images/css/reference/layout/position-and-stacking/pointer-events.webp" alt="A clip of two buttons, each under a faint pane. The pointer moves onto the first and nothing changes. It moves onto the second and the button lights up" width="720">
+
+```css
+.shine {
+    pointer-events: none;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | the element takes clicks and `:hover` | `pointer-events: auto` |
+| `none` | clicks and `:hover` go to whatever is behind it | `pointer-events: none` |
+
+**How it combines:** it's inherited, so the elements inside let the pointer through too, unless one of them has
+`pointer-events: auto`. The element still looks the same.
+
+**Default:** `auto` · **Inherited:** yes · **Animates:** no
 
 **Used in:** no guides at the moment
 
