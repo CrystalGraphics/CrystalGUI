@@ -128,9 +128,7 @@ all four sides. **It always sets all three**, even if you leave some of them out
 
   <p><img src="../../../../images/css/reference/borders/borders-and-corners/border-corner.webp" alt="Two cards with an orange-red left border and gold borders on the other sides. A slanted line divides each left corner. When the left border is wider, the line is less steep" width="480"></p>
 
-- **At the moment, a see-through border doesn't show the element's own background.** If the background is only a colour,
-  a gradient or a picture, players see whatever is behind the element through the border. If the element has a gradient
-  or a picture as well as a [background-color](../images/backgrounds.md#background-color), they see that colour.
+- **A see-through border shows the element's own background through it,** because the background goes under the border.
 - **You can't use a picture as a border.** Use one as the [background](../images/backgrounds.md#background), or as an
   [outline](outlines.md#outline).
 
