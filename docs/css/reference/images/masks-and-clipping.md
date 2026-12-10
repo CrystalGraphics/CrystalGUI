@@ -750,8 +750,27 @@ Here's each distance on its own: top, right, bottom, then left:
   and right. **A percentage after `round`** is part of the new rectangle's width and height, so `50%` makes an oval. If
   the rectangle is square, that's a circle.
 - **At the moment, you can only use one size after `round`,** so you can't give each corner its own.
-- **At the moment, `path()`, `rect()` and `xywh()` don't work.**
+- **At the moment, `path()` doesn't work.**
 - **If the distances are too big,** there's nothing left of the rectangle, so the element and its contents are hidden.
+
+---
+
+### Say where the rectangle is another way
+
+`rect()` and `xywh()` cut a rectangle too, but measure it differently. All three of these keep the rectangle in this
+picture, on the same card, `240px` by `160px`:
+
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/clip-path-inset.webp" alt="A picture of a moon gate, faint except for a rectangle inside it, 60px in from the left and 20px down from the top, 140px wide and 110px tall" width="272"></p>
+
+| CSS | What its four numbers are |
+|---|---|
+| `clip-path: inset(20px 40px 30px 60px)` | how far in the top, right, bottom and left sides are, each from its own side of the card |
+| `clip-path: rect(20px 200px 130px 60px)` | where the top, right, bottom and left sides are: top and bottom measured **down from the top** edge, right and left **across from the left** edge |
+| `clip-path: xywh(60px 20px 140px 110px)` | where its top left corner is, across then down, then its width and height |
+
+- **`rect()` and `xywh()` need all four numbers.** In `rect()`, `auto` means the card's own edge on that side.
+- **`round` works in all three.**
+- **A change between two of them isn't smooth.** Write both values the same way.
 
 ---
 
