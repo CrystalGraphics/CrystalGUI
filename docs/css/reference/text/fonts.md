@@ -227,7 +227,7 @@ them. CrystalGUI finds them in the computer's usual font folders:
   one written in your Java string, such as `"Well done 😂"` or its code point `Character.toString(0x1F602)`, and one a
   player types or pastes. In a text box, a player can also type an emoji by its Discord name, such as `:sob:` for 😭, and
   the box offers the names that match as they type. You don't need to add Twemoji to `font-family`. To draw emoji in
-  another font, name it in `font-family`, such as `emoji`. Twemoji then draws only the emoji that font doesn't have.
+  another font, name it in `font-family`, such as `emoji`. Twemoji then draws only the emoji that font doesn't have. [Emoji](emoji.md) is the page about them.
 
 **What the general names choose.** A general name is the computer's own font for one kind of text. CrystalGUI uses the
 first font in its row that the computer has:
