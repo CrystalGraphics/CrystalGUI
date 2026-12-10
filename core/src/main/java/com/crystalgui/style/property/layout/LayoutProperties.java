@@ -168,9 +168,9 @@ public class LayoutProperties {
             create("grid-template-areas", GridTemplateAreas.EMPTY)
                     .setWriter(GridTemplateAreasValue::write);
     public static final StyleProperty<GridAuto> GRID_AUTO_ROWS =
-            create("grid-auto-rows", GridAuto.EMPTY).setWriter(GridAutoValue::write);
+            create("grid-auto-rows", GridAuto.EMPTY).setWriter(GridAutoValue::write).refusing(CssRefusals.NEGATIVE);
     public static final StyleProperty<GridAuto> GRID_AUTO_COLUMNS =
-            create("grid-auto-columns", GridAuto.EMPTY).setWriter(GridAutoValue::write);
+            create("grid-auto-columns", GridAuto.EMPTY).setWriter(GridAutoValue::write).refusing(CssRefusals.NEGATIVE);
     public static final StyleProperty<GridAutoFlow> GRID_AUTO_FLOW = dense(StylePropertyRegistry.create("grid-auto-flow", GridAutoFlow.class, GridAutoFlow.ROW));
     public static final StyleProperty<Grid> GRID_ROW = create("grid-row", Grid.EMPTY)
             .setWriter(LayoutProperties::writeGrid);
