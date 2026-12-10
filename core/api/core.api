@@ -13784,6 +13784,17 @@ com/crystalgui/style/transition/ActiveTransition
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/transition/CssTimingFunction
+  access public,final,record
+  extends java/lang/Record
+  implements com/crystalgraphics/easing/CgEasing
+  method public <init> (Ljava/lang/String;Lcom/crystalgraphics/easing/CgEasing;)V
+  method public css ()Ljava/lang/String;
+  method public curve ()Lcom/crystalgraphics/easing/CgEasing;
+  method public ease (D)D
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/transition/TransitionEngine
   access public,final
   extends java/lang/Object

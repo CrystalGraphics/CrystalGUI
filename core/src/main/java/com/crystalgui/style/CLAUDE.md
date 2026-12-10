@@ -401,5 +401,5 @@ and a field-per-function decomposition cannot represent the difference at all.
 - `applyTo` is the **single definition** used by both the hit-test transform chain and the render
   `PoseStack`. They must produce an identical matrix or clicks land somewhere other than what the user
   sees.
-- Divergences: `matrix()` unsupported; axis variants (`translateX`) **collapse** into their
+- Divergences: `matrix()` is read as the functions composing to it; axis variants (`translateX`) **collapse** into their
   two-argument form at parse time, so they interpolate against each other instead of snapping.

@@ -1,0 +1,123 @@
+package com.crystalgui.style.transition;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import javax.annotation.Nullable;
+
+import com.crystalgraphics.easing.CgEasing;
+import com.crystalgraphics.easing.CgEasings;
+import com.crystalgui.style.CssParsingUtil;
+
+/**
+ * {@code step-start}, {@code step-end}, {@code steps()} and {@code linear()}: an easing that keeps the CSS it was read
+ * from, so a transition writes it back.
+ *
+ * <pre>{@code
+ * transition: left 1s steps(4);                       // four jumps, the last one at the end
+ * transition: left 1s steps(4, jump-both);            // jumps at both ends too
+ * transition: left 1s linear(0, 0.8 20%, 0.6, 1);     // straight lines through these points
+ * }</pre>
+ *
+ * @param css   what was read
+ * @param curve what it eases by
+ */
+public record CssTimingFunction(String css, CgEasing curve) implements CgEasing {
+
+    @Override
+    public double ease(double progress) {
+        return curve.ease(progress);
+    }
+
+    /** The function {@code token} names, or null for anything else. */
+    @Nullable
+    static CssTimingFunction parse(String token) {
+        String text = token.trim().toLowerCase(Locale.ROOT);
+        if (text.equals("step-start")) return new CssTimingFunction(text, steps(1, "start"));
+        if (text.equals("step-end")) return new CssTimingFunction(text, steps(1, "end"));
+        if (!text.endsWith(")")) return null;
+        if (text.startsWith("steps(")) {
+            String[] parts = text.substring(6, text.length() - 1).split(",", -1);
+            if (parts.length > 2 || !parts[0].trim().matches("\\+?\\d+")) return null;
+            int count = Integer.parseInt(parts[0].trim());
+            String where = parts.length > 1 ? parts[1].trim() : "end";
+            boolean known = switch (where) {
+                case "start", "end", "jump-start", "jump-end", "jump-none", "jump-both" -> true;
+                default -> false;
+            };
+            if (!known || count < (where.equals("jump-none") ? 2 : 1)) return null;
+            return new CssTimingFunction(text, steps(count, where));
+        }
+        if (text.startsWith("linear(")) {
+            CgEasing line = linear(text.substring(7, text.length() - 1));
+            return line == null ? null : new CssTimingFunction(text, line);
+        }
+        return null;
+    }
+
+    /** CSS Easing 1's step function: {@code jumps} is how many risers there are between 0 and 1. */
+    private static CgEasing steps(int count, String where) {
+        int before = where.equals("start") || where.equals("jump-start") || where.equals("jump-both") ? 1 : 0;
+        int jumps = count + (where.equals("jump-both") ? 1 : where.equals("jump-none") ? -1 : 0);
+        return t -> {
+            double step = Math.floor(t * count) + before;
+            if (t >= 0 && step < 0) step = 0;
+            if (t <= 1 && step > jumps) step = jumps;
+            return step / jumps;
+        };
+    }
+
+    /** {@code <number> && <percentage>{0,2}} stops, placed as CSS Easing 2 places them. */
+    @Nullable
+    private static CgEasing linear(String body) {
+        List<double[]> stops = new ArrayList<>();
+        for (String stop : CssParsingUtil.splitTopLevelCommas(body)) {
+            Double value = null;
+            List<Double> at = new ArrayList<>(2);
+            for (String word : stop.trim().split("\\s+")) {
+                boolean percent = word.endsWith("%");
+                double number;
+                try {
+                    number = Double.parseDouble(percent ? word.substring(0, word.length() - 1) : word);
+                } catch (NumberFormatException malformed) {
+                    return null;
+                }
+                if (percent) at.add(number / 100.0);
+                else if (value == null) value = number;
+                else return null;
+            }
+            if (value == null || at.size() > 2) return null;
+            if (at.isEmpty()) stops.add(new double[]{Double.NaN, value});
+            for (double position : at) stops.add(new double[]{position, value});
+        }
+        if (stops.size() < 2) return null;
+        if (Double.isNaN(stops.get(0)[0])) stops.get(0)[0] = 0;
+        double[] last = stops.get(stops.size() - 1);
+        if (Double.isNaN(last[0])) last[0] = Math.max(1, stops.stream().mapToDouble(s -> Double.isNaN(s[0]) ? 0 : s[0]).max().orElse(1));
+        // A position is never before the one before it; the unplaced are spread between their neighbours
+        double high = stops.get(0)[0];
+        for (double[] stop : stops) {
+            if (!Double.isNaN(stop[0])) high = stop[0] = Math.max(stop[0], high);
+        }
+        for (int i = 1; i < stops.size(); i++) {
+            if (!Double.isNaN(stops.get(i)[0])) continue;
+            int next = i;
+            while (Double.isNaN(stops.get(next)[0])) next++;
+            double from = stops.get(i - 1)[0], step = (stops.get(next)[0] - from) / (next - i + 1);
+            for (int j = i; j < next; j++) stops.get(j)[0] = from + step * (j - i + 1);
+        }
+        // CgPiecewiseLinear wants x in 0..1 and rising: two at one position, a jump, become two a hair apart
+        double[] pairs = new double[stops.size() * 2];
+        double previous = -1;
+        for (int i = 0; i < stops.size(); i++) {
+            double x = Math.max(0, Math.min(1, stops.get(i)[0]));
+            if (x <= previous) x = previous + 1e-6;
+            pairs[i * 2] = x;
+            pairs[i * 2 + 1] = stops.get(i)[1];
+            previous = x;
+        }
+        if (previous > 1) return null;
+        return pairs.length == 4 && pairs[0] == 0 && pairs[2] == 1
+                ? CgEasings.linear(pairs[1], pairs[3]) : CgEasings.linear(pairs);
+    }
+}

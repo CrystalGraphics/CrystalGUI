@@ -106,7 +106,7 @@ public class TransformValueTest {
     @Test
     public void oneBadFunctionRejectsTheWholeValue() {
         assertNull("unknown function", new TransformValue("scale(2) wobble(3)").compute());
-        assertNull("matrix() is not supported", new TransformValue("matrix(1,0,0,1,0,0)").compute());
+        assertNull("matrix() with too few numbers", new TransformValue("matrix(1,0,0,1)").compute());
         assertNull("angle without a unit", new TransformValue("rotate(45)").compute());
         assertNull("wrong argument count", new TransformValue("rotate(45deg, 10deg)").compute());
         assertNull("not a function at all", new TransformValue("2px").compute());
