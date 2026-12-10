@@ -325,7 +325,7 @@ bold:
 - **Minecraft has a regular and a bold.** Any weight above `500` draws its bold, and anything else its regular.
 - **A family with one weight**, such as one you declare from a single ordinary file, draws `600` and up bold by making
   its letters thicker, and anything lower at its usual thickness.
-- **At the moment, text boxes and the code editor don't use `font-weight`.**
+- **At the moment, the code editor doesn't use `font-weight`.**
 - **`bolder` and `lighter` don't work.** Write a number, `normal` or `bold`.
 
 **A weight changes smoothly, through every weight in between.** When the pointer reaches this card, the word goes
@@ -393,7 +393,7 @@ changes smoothly.
 - **A lean doesn't make the text's element any wider,** so at a steep angle the letters reach past its edges. The
   `60deg` word above starts at its card's left edge to stay on the card.
 - **An outline and a shadow lean with the letters.**
-- **At the moment, text boxes and the code editor don't use `font-style`.**
+- **At the moment, the code editor doesn't use `font-style`.**
 
 **An angle changes smoothly.** `normal` counts as `oblique 0deg`, so it can blend into any angle. When the pointer
 reaches these cards, the word leans from upright to
