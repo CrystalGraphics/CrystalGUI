@@ -30,6 +30,9 @@ the player:
 - **Materials** paint an outline or a shadow with a **shader**, a small program that works out the colour of each pixel,
   so the effect can move. A [material()](image-values.md#material) goes where a colour would.
 
+[Picture effects, part 2](effects-2.md) goes further: it makes pictures look raised, glossy and lit, and changes how
+glows fade.
+
 **If you've used Photoshop, these are its layer styles,** written as CSS. Each one works from the picture's silhouette, as
 a layer style works from the layer's:
 
