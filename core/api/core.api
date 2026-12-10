@@ -11603,8 +11603,9 @@ com/crystalgui/style/property/visual/ClipPath
   access public,final,record
   extends java/lang/Record
   field public,static,final NONE Lcom/crystalgui/style/property/visual/ClipPath;
-  method public <init> (Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;)V
+  method public <init> (Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/ClipPath$Ellipse;)V
   method public bottom ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
+  method public ellipse ()Lcom/crystalgui/style/property/visual/ClipPath$Ellipse;
   method public isNone ()Z
   method public left ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public right ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
@@ -11613,9 +11614,24 @@ com/crystalgui/style/property/visual/ClipPath
   method public top ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
+  method public,static ellipse (Lcom/crystalgui/style/property/visual/ClipPath$Ellipse;)Lcom/crystalgui/style/property/visual/ClipPath;
   method public,static inset (Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/property/visual/ClipPath;
   method public,static inset (Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/property/visual/ClipPath;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ClipPath;
+com/crystalgui/style/property/visual/ClipPath$Ellipse
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (ZLcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;ZZLcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;)V
+  method public centreX ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
+  method public centreY ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
+  method public circle ()Z
+  method public farthestX ()Z
+  method public farthestY ()Z
+  method public radiusX ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
+  method public radiusY ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/property/visual/ClipPathProperty
   access public,final
   extends com/crystalgui/style/property/StyleProperty

@@ -17,6 +17,15 @@ public final class ClipPathProperty extends StyleProperty<ClipPath> {
 
     private static ClipPath interpolate(ClipPath from, ClipPath to, float t) {
         if (from.isNone() || to.isNone()) return t < 0.5f ? from : to;
+        ClipPath.Ellipse a = from.ellipse(), b = to.ellipse();
+        if (a != null || b != null) {
+            if (a == null || b == null || a.circle() != b.circle() || a.radiusX() == null || b.radiusX() == null
+                    || a.radiusY() == null || b.radiusY() == null) return t < 0.5f ? from : to;
+            LengthPercent rx = lerp(a.radiusX(), b.radiusX(), t), ry = lerp(a.radiusY(), b.radiusY(), t);
+            LengthPercent x = lerp(a.centreX(), b.centreX(), t), y = lerp(a.centreY(), b.centreY(), t);
+            if (rx == null || ry == null || x == null || y == null) return t < 0.5f ? from : to;
+            return ClipPath.ellipse(new ClipPath.Ellipse(a.circle(), rx, ry, false, false, x, y));
+        }
         LengthPercent top = lerp(from.top(), to.top(), t), right = lerp(from.right(), to.right(), t);
         LengthPercent bottom = lerp(from.bottom(), to.bottom(), t), left = lerp(from.left(), to.left(), t);
         LengthPercent round = lerp(from.round(), to.round(), t);

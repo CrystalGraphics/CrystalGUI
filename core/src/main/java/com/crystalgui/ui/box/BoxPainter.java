@@ -550,6 +550,29 @@ public final class BoxPainter {
         ClipPath clip = style.get(StylePropertyRegistry.CLIP_PATH);
         if (clip == null || clip.isNone()) return false;
         float w = box.width(), h = box.height();
+        ClipPath.Ellipse round = clip.ellipse();
+        if (round != null) {
+            // An ellipse is a rounded rectangle whose corners meet, for the paint and the hit test alike
+            float cx = round.centreX().resolve(w), cy = round.centreY().resolve(h);
+            float nearX = Math.min(Math.abs(cx), Math.abs(w - cx)), farX = Math.max(Math.abs(cx), Math.abs(w - cx));
+            float nearY = Math.min(Math.abs(cy), Math.abs(h - cy)), farY = Math.max(Math.abs(cy), Math.abs(h - cy));
+            float rx, ry;
+            if (round.circle()) {
+                // CSS resolves a circle's percentage against the box's diagonal over root two
+                rx = ry = round.radiusX() != null ? round.radiusX().resolve((float) Math.sqrt((w * w + h * h) / 2f))
+                        : round.farthestX() ? Math.max(farX, farY) : Math.min(nearX, nearY);
+            } else {
+                rx = round.radiusX() != null ? round.radiusX().resolve(w) : round.farthestX() ? farX : nearX;
+                ry = round.radiusY() != null ? round.radiusY().resolve(h) : round.farthestY() ? farY : nearY;
+            }
+            into[0] = cx - rx;
+            into[1] = cy - ry;
+            into[2] = 2f * rx;
+            into[3] = 2f * ry;
+            into[4] = rx;
+            into[5] = ry;
+            return true;
+        }
         into[0] = clip.left().resolve(w);
         into[1] = clip.top().resolve(h);
         into[2] = w - into[0] - clip.right().resolve(w);

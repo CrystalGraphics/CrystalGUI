@@ -31,10 +31,19 @@ import javax.annotation.Nullable;
  * @param round the corner radius, zero for square
  */
 public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent right,
-                       @Nullable LengthPercent bottom, @Nullable LengthPercent left, LengthPercent round) {
+                       @Nullable LengthPercent bottom, @Nullable LengthPercent left, LengthPercent round,
+                       @Nullable Ellipse ellipse) {
+
+    /**
+     * {@code circle()} or {@code ellipse()}: a centre and a radius each way. A null radius is the distance to the
+     * closest side, or the farthest where {@code farthestX}/{@code farthestY} say so.
+     */
+    public record Ellipse(boolean circle, @Nullable LengthPercent radiusX, @Nullable LengthPercent radiusY,
+                          boolean farthestX, boolean farthestY, LengthPercent centreX, LengthPercent centreY) {
+    }
 
     /** {@code none}: nothing clipped. */
-    public static final ClipPath NONE = new ClipPath(null, null, null, null, LengthPercent.ZERO);
+    public static final ClipPath NONE = new ClipPath(null, null, null, null, LengthPercent.ZERO, null);
 
     public static ClipPath inset(LengthPercent top, LengthPercent right, LengthPercent bottom, LengthPercent left) {
         return inset(top, right, bottom, left, LengthPercent.ZERO);
@@ -42,11 +51,15 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
 
     public static ClipPath inset(LengthPercent top, LengthPercent right, LengthPercent bottom, LengthPercent left,
                                  LengthPercent round) {
-        return new ClipPath(top, right, bottom, left, round);
+        return new ClipPath(top, right, bottom, left, round, null);
+    }
+
+    public static ClipPath ellipse(Ellipse ellipse) {
+        return new ClipPath(null, null, null, null, LengthPercent.ZERO, ellipse);
     }
 
     public boolean isNone() {
-        return top == null;
+        return top == null && ellipse == null;
     }
 
     /** {@code none} or {@code inset(<length-percentage>{1,4} [round <length-percentage>])}, or null otherwise. */
@@ -54,6 +67,8 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
     public static ClipPath parse(String raw) {
         String text = raw.trim().toLowerCase();
         if (text.equals("none")) return NONE;
+        if (text.startsWith("circle(") && text.endsWith(")")) return round(true, text.substring(7, text.length() - 1));
+        if (text.startsWith("ellipse(") && text.endsWith(")")) return round(false, text.substring(8, text.length() - 1));
         if (!text.startsWith("inset(") || !text.endsWith(")")) return null;
         String body = text.substring("inset(".length(), text.length() - 1).trim();
         LengthPercent round = LengthPercent.ZERO;
@@ -77,9 +92,65 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         return inset(top, right, bottom, left, round);
     }
 
+    /** {@code [<radius> [<radius>]] [at <position>]}, a radius a length, a percentage or a side keyword. */
+    @Nullable
+    private static ClipPath round(boolean circle, String body) {
+        String[] words = body.trim().isEmpty() ? new String[0] : body.trim().split("\\s+");
+        int at = 0;
+        while (at < words.length && !words[at].equals("at")) at++;
+        if (at != 0 && at != (circle ? 1 : 2)) return null;
+        LengthPercent[] radius = new LengthPercent[2];
+        boolean[] farthest = new boolean[2];
+        for (int i = 0; i < at; i++) {
+            if (words[i].equals("farthest-side")) farthest[i] = true;
+            else if (!words[i].equals("closest-side")) {
+                radius[i] = LengthPercent.parse(words[i]);
+                if (radius[i] == null || radius[i].value < 0f) return null;
+            }
+        }
+        if (circle) {
+            radius[1] = radius[0];
+            farthest[1] = farthest[0];
+        }
+        LengthPercent x = LengthPercent.percent(0.5f), y = LengthPercent.percent(0.5f);
+        if (at < words.length) {
+            int given = words.length - at - 1;
+            if (given < 1 || given > 2) return null;
+            String first = words[at + 1], second = given == 2 ? words[at + 2] : "center";
+            // `top` or `bottom` first names the other axis
+            if (first.equals("top") || first.equals("bottom") || second.equals("left") || second.equals("right")) {
+                String swap = first;
+                first = second;
+                second = swap;
+            }
+            x = side(first, "left", "right");
+            y = side(second, "top", "bottom");
+            if (x == null || y == null) return null;
+        }
+        return ellipse(new Ellipse(circle, radius[0], radius[1], farthest[0], farthest[1], x, y));
+    }
+
+    @Nullable
+    private static LengthPercent side(String word, String start, String end) {
+        if (word.equals(start)) return LengthPercent.percent(0f);
+        if (word.equals(end)) return LengthPercent.percent(1f);
+        if (word.equals("center")) return LengthPercent.percent(0.5f);
+        return LengthPercent.parse(word);
+    }
+
+    private static String radius(@Nullable LengthPercent length, boolean farthest) {
+        return length != null ? length.toString() : farthest ? "farthest-side" : "closest-side";
+    }
+
     @Override
     public String toString() {
         if (isNone()) return "none";
+        if (ellipse != null) {
+            String radii = radius(ellipse.radiusX(), ellipse.farthestX())
+                    + (ellipse.circle() ? "" : " " + radius(ellipse.radiusY(), ellipse.farthestY()));
+            return (ellipse.circle() ? "circle(" : "ellipse(") + radii + " at " + ellipse.centreX() + " "
+                    + ellipse.centreY() + ")";
+        }
         String corners = round.value == 0f ? "" : " round " + round;
         return "inset(" + top + " " + right + " " + bottom + " " + left + corners + ")";
     }
