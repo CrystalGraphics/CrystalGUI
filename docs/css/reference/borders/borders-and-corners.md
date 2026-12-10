@@ -313,19 +313,14 @@ values](../shorthands.md#one-to-four-values) says which sides each one sets.
 | `groove` | splits the border into two shaded halves, so it looks carved into the element | `border-style: groove` |
 | `ridge` | the opposite of `groove`, so the border looks raised | `border-style: ridge` |
 
-The five line styles on the same `12px` gold border. The card's background shows between the dots, dashes and double
-lines. Look at the top left of the last two cards: `groove` is dark on its outer half there, and `ridge` on its inner
-half:
+Every style on the same gold border. The card's background shows between the dots, dashes and double lines. Look at the
+top left of `groove` and `ridge`: `groove` is dark on its outer half there, and `ridge` on its inner half. `inset` and
+`outset` darken two whole sides each, as if lit from the top left. The last card's dashes follow its round corners:
 
-<p><img src="../../../../images/css/reference/borders/borders-and-corners/border-style-lines.webp" alt="Five cards with thick gold borders: round dots; short dashes; two thin lines; a border whose halves are shaded to look carved in; and one shaded to look raised" width="724"></p>
+<p><img src="../../../../images/css/reference/borders/borders-and-corners/border-style-lines.webp" alt="Nine cards with thick gold borders: one unbroken line; round dots; short dashes; two thin lines; a border carved in; one raised; one with darker top and left sides; one with darker right and bottom sides; and round corners with dashes going round them" width="724"></p>
 
 - **With round corners, dots and dashes follow the curve,** as long as all four sides have the same style, width and
   colour. If the sides differ, each side is drawn as a straight line.
-
-The same gold border as `solid`, `inset` and `outset`. Each of the last two darkens two sides, which makes the card look
-lit from the top left:
-
-<p><img src="../../../../images/css/reference/borders/borders-and-corners/border-style-inset-outset.webp" alt="Three cards with thick gold borders. With solid, all four sides are the same gold. With inset, the top and left sides are darker, so the card looks pressed in. With outset, the right and bottom sides are darker, so it looks raised" width="724"></p>
 
 **How it combines:** `border-style` is a [shorthand](../shorthands.md) for the styles of the four sides.
 
