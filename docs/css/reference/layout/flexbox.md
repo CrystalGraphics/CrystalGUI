@@ -543,15 +543,14 @@ are equal. With `flex: auto`, *Quest log* stays bigger, because it started bigge
 | two numbers and a size | all three | `flex: 1 0 200px` |
 | `none` | `0`, `0`, `auto` | `flex: none` |
 | `auto` | `1`, `1`, `auto` | `flex: auto` |
-| `initial` | `0`, `1`, `auto` | `flex: initial` |
+| `initial` | `0`, `0`, `auto`: each of the three goes back to its default value. On the web, the middle one is `1` | `flex: initial` |
 
 **The size goes last, and as the third part it needs a unit.** Write `flex: 1 1 0px`. With a bare `0` there, CrystalGUI
 skips the whole line.
 
 **How it combines:** it sets all three, so `flex: 1` also lets the element shrink.
 
-**Default:** `0 0 auto`. This isn't the same as `flex: initial` · **Inherited:** no · **Animates:** yes, as its three
-properties do
+**Default:** `0 0 auto`. The web starts at `0 1 auto` · **Inherited:** no · **Animates:** yes, as its three properties do
 
 **Used in:** no guides at the moment
 

@@ -109,8 +109,6 @@ To give a colour a name of your own and use it in several places, see
   you wrote.
 - **If an amount in `rgb()` is too high or too low, CrystalGUI uses the nearest amount it can.** For example, as an
   amount of red, `300` counts as `255`, and `-5` counts as `0`.
-- **Some properties, such as [color](../text/effects.md#color) and [background-color](../images/backgrounds.md#background-color), also accept a whole number.** Java stores each colour as
-  one number, so `color: -1` is white. It's hard to tell which colour a number is, so use one of the ways above instead.
 
 ---
 
