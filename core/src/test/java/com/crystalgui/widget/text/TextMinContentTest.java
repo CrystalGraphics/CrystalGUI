@@ -67,4 +67,11 @@ public class TextMinContentTest extends UiDocumentTestBase {
         assertEquals(sizes, holder.box().height(), page.box().height(), 1f);
         document.styles().removeStylesheet(sheet);
     }
+
+    /** The space after a word that just fills its line hangs there: the next line starts with a letter. */
+    @Test
+    public void noWrappedLineStartsWithTheSpaceItBrokeAt() {
+        UIText text = text("Golden apple", "width: min-content; line-height: 2; font-size: 20px;");
+        assertEquals(7, text.offsetAt(1f, 60f));
+    }
 }
