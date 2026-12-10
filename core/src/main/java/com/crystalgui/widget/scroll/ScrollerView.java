@@ -3,6 +3,7 @@ package com.crystalgui.widget.scroll;
 import com.crystalgui.style.property.visual.ScrollbarColor;
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.property.visual.ScrollbarWidth;
+import com.crystalgui.style.property.visual.scroll.ScrollbarGutter;
 import com.crystalgui.ui.contract.ViewState;
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.ui.service.Input;
@@ -129,6 +130,8 @@ public class ScrollerView extends UIElement implements ViewState {
      * gutter trades away — and the trade is right here, where most panels never scroll at all.</p>
      */
     public static final String V_GUTTER_CLASS = "__v-gutter__";
+    /** On the view while it keeps a gutter on the other side too, for {@code scrollbar-gutter: stable both-edges}. */
+    public static final String V_GUTTER_BOTH_CLASS = "__v-gutter-both__";
     /** On the view while {@code scrollbar-width} is {@code thin}. */
     public static final String THIN_BARS_CLASS = "__thin-bars__";
 
@@ -487,7 +490,11 @@ public class ScrollerView extends UIElement implements ViewState {
             paintBars(computedStyle().get(StylePropertyRegistry.SCROLLBAR_COLOR));
             toggleClass(THIN_BARS_CLASS, computedStyle().get(StylePropertyRegistry.SCROLLBAR_WIDTH) == ScrollbarWidth.THIN);
             boolean showsVertical = barsShown() && overflowY.showsScrollbar(maxTop > 0f);
-            toggleClass(V_GUTTER_CLASS, showsVertical);
+            // A stable gutter is kept with nothing to scroll, for any value that could
+            ScrollbarGutter gutter = computedStyle().get(StylePropertyRegistry.SCROLLBAR_GUTTER);
+            boolean room = showsVertical || gutter.stable() && barsShown() && overflowY.isScrollContainer();
+            toggleClass(V_GUTTER_CLASS, room);
+            toggleClass(V_GUTTER_BOTH_CLASS, room && gutter.bothEdges());
             updateBar(verticalScroller, overflowY, maxTop > 0f,
                     clientHeight(), scrollHeight(), maxTop > 0f ? scrollTop() / maxTop : 0f);
             updateBar(horizontalScroller, overflowX, maxLeft > 0f,

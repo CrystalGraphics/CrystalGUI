@@ -202,6 +202,17 @@ public final class ScrollSnap {
                 box.node().computedStyle().get(StylePropertyRegistry.SCROLL_SNAP_STOP) == ScrollSnapStop.ALWAYS);
     }
 
+    /** The offset that brings {@code target} into {@code scroller}'s view as its {@code scroll-snap-align} says. */
+    public static float[] offsetOf(Box scroller, Box target) {
+        scroller.tree().composeIfDirty();
+        ScrollSnapAlign align = target.node().computedStyle().get(StylePropertyRegistry.SCROLL_SNAP_ALIGN);
+        ScrollSnapAlign.Edge across = align.inline() == ScrollSnapAlign.Edge.NONE ? ScrollSnapAlign.Edge.START : align.inline();
+        ScrollSnapAlign.Edge down = align.block() == ScrollSnapAlign.Edge.NONE ? ScrollSnapAlign.Edge.START : align.block();
+        return new float[] {
+                clamp(at(across, span(scroller, target, true), viewWidth(scroller)), scroller.maxScrollLeft()),
+                clamp(at(down, span(scroller, target, false), viewHeight(scroller)), scroller.maxScrollTop())};
+    }
+
     private static float at(ScrollSnapAlign.Edge edge, float[] span, float view) {
         return edge == ScrollSnapAlign.Edge.START ? span[0]
                 : edge == ScrollSnapAlign.Edge.END ? span[1] - view : (span[0] + span[1] - view) / 2f;

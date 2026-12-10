@@ -17,6 +17,7 @@ import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.dom.ScrollControls;
 import dev.vfyjxf.taffy.util.MeasureFunc;
 import dev.vfyjxf.taffy.geometry.FloatSize;
 import dev.vfyjxf.taffy.geometry.TaffySize;
@@ -557,6 +558,8 @@ public final class BoxTree {
 
     /** One toggled node's subtree, built or destroyed. False when it turns out not to be local. */
     private boolean syncOne(UIElement node) {
+        // Its controls are its siblings' business as much as its own
+        if (node.scrollControls() != null) return false;
         Box box = boxes.get(node);
         UIElement parent = node.document() == document ? node.composedParent() : null;
         Box parentBox = parent == null ? null : boxes.get(parent);
@@ -680,7 +683,17 @@ public final class BoxTree {
         box.naturalHost = naturalHost;
         live.add(box);
         inOrder.add(box);
-        for (UIElement child : node.composedChildren()) syncNode(child, box, realm, mirror, live, inOrder);
+        for (UIElement child : node.composedChildren()) {
+            // A carousel's controls are laid out beside it, in what lays it out
+            ScrollControls controls = child.scrollControls();
+            if (controls != null) {
+                for (UIElement each : controls.before()) syncNode(each, box, realm, mirror, live, inOrder);
+            }
+            syncNode(child, box, realm, mirror, live, inOrder);
+            if (controls != null) {
+                for (UIElement each : controls.after()) syncNode(each, box, realm, mirror, live, inOrder);
+            }
+        }
         return box;
     }
 

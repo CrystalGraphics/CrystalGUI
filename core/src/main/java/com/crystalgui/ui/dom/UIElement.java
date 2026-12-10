@@ -666,7 +666,84 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     @Override
     @Nullable
     public Styleable generatedFor() {
+        if (generatedOrigin != null) return generatedOrigin;
         return pseudoName != null && parent instanceof ShadowRoot root ? root.host() : null;
+    }
+
+    @Override
+    public boolean isPseudo(String name) {
+        if (pseudoName == null) return false;
+        if (name.equals(pseudoName)) return true;
+        if (!pseudoName.startsWith("::scroll-button(")) return false;
+        boolean first = pseudoName.endsWith("(up)") || pseudoName.endsWith("(left)");
+        return name.equals("::scroll-button(*)") || name.equals(first ? "::scroll-button(prev)" : "::scroll-button(next)");
+    }
+
+    // ── Carousel controls. @see ScrollControls ──────────────────────────────
+
+    @Nullable
+    private ScrollControls scrollControls;
+    @Nullable
+    private PseudoClasses target;
+    private boolean linked;
+
+    @Override
+    public void scrollControlsChanged() {
+        scrollControls = ScrollControls.update(this, scrollControls);
+    }
+
+    @Override
+    public boolean hasScrollControls() {
+        return scrollControls != null;
+    }
+
+    /** Its {@code ::scroll-marker-group} and {@code ::scroll-button()}s, or null. For the box tree. */
+    @Nullable
+    public final ScrollControls scrollControls() {
+        return scrollControls;
+    }
+
+    /** Hosts {@code control} out of sight of anything walking this element's children, as a {@code ::before} is. */
+    final void addControl(UIElement control, String pseudo) {
+        control.pseudoName = pseudo;
+        if (generatedRoot == null) {
+            generatedRoot = new ShadowRoot(this, false);
+            generatedRoot.propagate(document, true, null);
+        }
+        generatedRoot.append(control);
+    }
+
+    final void removeControl(UIElement control) {
+        if (generatedRoot != null) generatedRoot.remove(control);
+    }
+
+    /** True the first time, so a link is listened to once. */
+    final boolean followsLink() {
+        if (linked) return false;
+        return linked = true;
+    }
+
+    final void setTarget(@Nullable PseudoClasses state) {
+        if (target == state) return;
+        PseudoClasses was = target;
+        target = state;
+        if (was != null) invalidateStateMatch(was);
+        if (state != null) invalidateStateMatch(state);
+    }
+
+    @Override
+    public boolean isTargetCurrent() {
+        return target == PseudoClasses.TARGET_CURRENT;
+    }
+
+    @Override
+    public boolean isTargetBefore() {
+        return target == PseudoClasses.TARGET_BEFORE;
+    }
+
+    @Override
+    public boolean isTargetAfter() {
+        return target == PseudoClasses.TARGET_AFTER;
     }
 
     @Override

@@ -1,5 +1,8 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.scroll.ScrollbarGutter;
+import com.crystalgui.style.property.visual.scroll.ScrollTargetGroup;
+import com.crystalgui.style.property.visual.scroll.ScrollMarkerGroup;
 import com.crystalgui.style.property.visual.scroll.PositionSticky;
 import com.crystalgui.style.property.layout.length.LPAProperty;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
@@ -1015,6 +1018,14 @@ public class StylePropertyRegistry {
             create("scroll-initial-target", ScrollInitialTarget.class, ScrollInitialTarget.NONE);
     public static final StyleProperty<ScrollAxisLock> SCROLL_AXIS_LOCK =
             create("scroll-axis-lock", ScrollAxisLock.class, ScrollAxisLock.AUTO);
+    public static final StyleProperty<ScrollMarkerGroup> SCROLL_MARKER_GROUP =
+            create("scroll-marker-group", ScrollMarkerGroup.class, ScrollMarkerGroup.NONE,
+                    raw -> StyleValue.of(raw, ScrollMarkerGroup.parse(raw))).setWriter(ScrollMarkerGroup::toString);
+    public static final StyleProperty<ScrollTargetGroup> SCROLL_TARGET_GROUP =
+            create("scroll-target-group", ScrollTargetGroup.class, ScrollTargetGroup.NONE);
+    public static final StyleProperty<ScrollbarGutter> SCROLLBAR_GUTTER =
+            create("scrollbar-gutter", ScrollbarGutter.class, ScrollbarGutter.AUTO,
+                    raw -> StyleValue.of(raw, ScrollbarGutter.parse(raw))).setWriter(ScrollbarGutter::toString);
     /** Whether {@code position} said {@code sticky}. @see com.crystalgui.style.property.visual.scroll.PositionShorthand */
     public static final StyleProperty<PositionSticky> POSITION_STICKY =
             create("position-sticky", PositionSticky.class, PositionSticky.NONE);

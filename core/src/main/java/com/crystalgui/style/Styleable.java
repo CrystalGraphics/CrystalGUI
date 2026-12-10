@@ -58,6 +58,32 @@ public interface Styleable extends StyleScope {
         return null;
     }
 
+    /** Whether a pseudo-element written {@code name} chooses this generated element. */
+    default boolean isPseudo(String name) {
+        return name.equals(generatedName());
+    }
+
+    /** Whether it has carousel controls to bring up to date. */
+    default boolean hasScrollControls() {
+        return false;
+    }
+
+    /** Its {@code ::scroll-button()}s, {@code scroll-marker-group} or {@code scroll-target-group} may be others. */
+    default void scrollControlsChanged() {
+    }
+
+    default boolean isTargetCurrent() {
+        return false;
+    }
+
+    default boolean isTargetBefore() {
+        return false;
+    }
+
+    default boolean isTargetAfter() {
+        return false;
+    }
+
     /** The nearest {@code container-type} ancestor, of that name unless it is empty; null for none. */
     @Nullable
     default Styleable containerAbove(String name) {

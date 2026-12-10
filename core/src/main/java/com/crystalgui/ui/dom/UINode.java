@@ -100,6 +100,9 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
      */
     ShadowRoot generatedRoot;
     UIElement generatedBefore, generatedAfter;
+    /** The element a {@code ::scroll-marker} stands for, and the marker an element has. @see ScrollControls */
+    @Nullable
+    UIElement generatedOrigin, scrollMarker;
     /** {@code ::before} or {@code ::after} where this is such a box. */
     String pseudoName;
     private List<UIElement> flatWithGenerated;
