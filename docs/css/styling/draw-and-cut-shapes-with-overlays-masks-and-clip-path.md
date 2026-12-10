@@ -13,8 +13,8 @@ that:
 - **An overlay** is an image that's drawn in front of an element's contents, such as a padlock in front of a locked
   level.
 - **A mask** uses the shape of a picture to hide parts of an element and everything in it, so a map can have torn edges.
-- **`clip-path`** cuts off everything outside a rectangle, which can have round corners. If you change that rectangle
-  smoothly, it looks like the element is being uncovered.
+- **`clip-path`** cuts off everything outside a shape, such as a rectangle with round corners or a circle. If you change
+  that shape smoothly, it looks like the element is being uncovered.
 
 Use an overlay to show something extra without adding another element, such as that an element is locked. Use a mask or
 `clip-path` when you want a different shape, or to uncover an element bit by bit. In CSS, the three properties are

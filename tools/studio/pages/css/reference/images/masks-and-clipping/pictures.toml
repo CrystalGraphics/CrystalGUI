@@ -416,6 +416,19 @@ panel = [
 ]
 columns = 3
 
+# Circles and ovals, at several sizes and places
+[[picture]]
+name = "clip-path-circle"
+panel = [
+    { css = "clip-path: circle();" },
+    { css = "clip-path: circle(30px);" },
+    { css = "clip-path:\n  circle(farthest-side);" },
+    { css = "clip-path:\n  circle(60%\n    at left top);" },
+    { css = "clip-path:\n  ellipse(50% 50%);" },
+    { css = "clip-path:\n  ellipse(45% 25%\n    at 50% 70%);" },
+]
+columns = 3
+
 [[picture]]
 name = "clip-path-sides"
 panel = [
