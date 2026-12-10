@@ -11206,6 +11206,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final TEXT_ALIGN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_LINE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_DECORATION_STYLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_THICKNESS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_OFFSET_X Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_OFFSET_Y Lcom/crystalgui/style/property/StyleProperty;

@@ -1,5 +1,6 @@
 package com.crystalgui.widget.text;
 
+import com.crystalgraphics.api.text.CgDecorationStyle;
 import com.crystalgraphics.api.text.CgWordBreak;
 import com.crystalgui.style.property.visual.text.OverflowWrap;
 import com.crystalgui.ui.dom.Attribute;
@@ -195,6 +196,7 @@ public final class UIText extends UIElement implements Measurable {
     private OverflowWrap shapedOverflowWrap;
     private int shapedClamp;
     private float shapedThickness, shapedUnderlineOffset;
+    private CgDecorationStyle shapedDecorationStyle;
     private CgFontPalette shapedPalette;
 
     /**
@@ -452,6 +454,7 @@ public final class UIText extends UIElement implements Measurable {
                 || property == StylePropertyRegistry.OVERFLOW_WRAP
                 || property == StylePropertyRegistry.LINE_CLAMP
                 || property == StylePropertyRegistry.TEXT_DECORATION_THICKNESS
+                || property == StylePropertyRegistry.TEXT_DECORATION_STYLE
                 || property == StylePropertyRegistry.TEXT_UNDERLINE_OFFSET
                 || property == StylePropertyRegistry.FONT_PALETTE
                 || property == StylePropertyRegistry.FONT_VARIANT_EMOJI) {
@@ -619,6 +622,7 @@ public final class UIText extends UIElement implements Measurable {
                 || computedStyle().get(StylePropertyRegistry.OVERFLOW_WRAP) != shapedOverflowWrap
                 || computedStyle().get(StylePropertyRegistry.LINE_CLAMP) != shapedClamp
                 || Float.compare(ownDecorationThickness(), shapedThickness) != 0
+                || ownDecoration(StylePropertyRegistry.TEXT_DECORATION_STYLE) != shapedDecorationStyle
                 || Float.compare(computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET), shapedUnderlineOffset) != 0
                 || !palette.equals(shapedPalette)) {
             paragraph = shape(currentText, family, styles);
@@ -640,6 +644,7 @@ public final class UIText extends UIElement implements Measurable {
             shapedOverflowWrap = computedStyle().get(StylePropertyRegistry.OVERFLOW_WRAP);
             shapedClamp = computedStyle().get(StylePropertyRegistry.LINE_CLAMP);
             shapedThickness = ownDecorationThickness();
+            shapedDecorationStyle = ownDecoration(StylePropertyRegistry.TEXT_DECORATION_STYLE);
             shapedUnderlineOffset = computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET);
         }
         return paragraph;
@@ -663,6 +668,7 @@ public final class UIText extends UIElement implements Measurable {
                 .wordBreak(computedStyle().get(StylePropertyRegistry.WORD_BREAK))
                 .breakLongWords(computedStyle().get(StylePropertyRegistry.OVERFLOW_WRAP) != OverflowWrap.NORMAL)
                 .underlineThickness(Math.max(0f, ownDecorationThickness()))     // NaN, the font's, stays NaN
+                .decorationStyle(ownDecoration(StylePropertyRegistry.TEXT_DECORATION_STYLE))
                 .underlineOffset(computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET))
                 .maxLines(computedStyle().get(StylePropertyRegistry.LINE_CLAMP))
                 .ellipsis(computedStyle().get(StylePropertyRegistry.LINE_CLAMP) > 0 ? ellipsisFor(resolveFamily()) : null);
@@ -784,12 +790,17 @@ public final class UIText extends UIElement implements Measurable {
 
     /** The thickness of the nearest decorating box's lines; {@code NaN} for the font's. */
     private float ownDecorationThickness() {
+        return ownDecoration(StylePropertyRegistry.TEXT_DECORATION_THICKNESS);
+    }
+
+    /** {@code property} from the nearest element, here or above, that draws a decoration on this text. */
+    private <T> T ownDecoration(StyleProperty<T> property) {
         for (UIElement at = this; at != null; at = decoratedBy(at)) {
             ComputedStyle style = at.computedStyle();
             if (style.get(StylePropertyRegistry.TEXT_DECORATION_LINE).isEmpty()) continue;
-            return style.get(StylePropertyRegistry.TEXT_DECORATION_THICKNESS);
+            return style.get(property);
         }
-        return computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_THICKNESS);
+        return computedStyle().get(property);
     }
 
     @Nullable
