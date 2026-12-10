@@ -358,7 +358,108 @@ A spinning card that stops while players point at the strip:
 - **It wins over your other styles for the properties it changes,** even ones marked `!important`. A web browser lets
   `!important` win, so this is different.
 - **None of the animation properties can be animated** themselves, and none is inherited.
-- **At the moment, `animation-composition` and animations tied to scrolling don't work.**
+
+---
+
+## animation-composition
+
+Whether an animation replaces what the element already has, or adds to it:
+
+| Value | What it does | Try |
+|---|---|---|
+| `replace` | uses the animation's value. This is the default | `animation-composition: replace` |
+| `add` or `accumulate` | puts the animation's value on top of the element's own | `animation-composition: add` |
+
+With `.card { width: 100px; }` and an animation from `width: 0` to `width: 20px`, `add` goes from 100px to 120px.
+Numbers, lengths in pixels, colours and transforms can be added. Anything else is replaced.
+
+---
+
+## animation-timeline
+
+An animation usually runs by the clock. It can follow scrolling instead: it's at its start when the list is at the
+top, and at its end when it's at the bottom. Stop scrolling and it stops.
+
+| Value | The animation follows | Try |
+|---|---|---|
+| `auto` | the clock. This is the default | `animation-timeline: auto` |
+| `scroll()` | how far the nearest scrolling container is scrolled | `animation-timeline: scroll()` |
+| `view()` | where this element is as it crosses the nearest scrolling container | `animation-timeline: view()` |
+| A name | the `scroll-timeline` or `view-timeline` with that name | `animation-timeline: --list` |
+| `none` | nothing, so it doesn't play | `animation-timeline: none` |
+
+`scroll()` can take `root` or `self`, and `x` or `y`, such as `scroll(root y)`. `view()` can take `x` or `y`, and how
+much to take off each end of the container, such as `view(20px)`.
+
+**`animation-duration` and `animation-delay` aren't used.** Write `animation: grow linear both` and leave the time out.
+
+### Name a timeline
+
+`scroll-timeline: --list` on a scrolling element names its scrolling. An element's animation can follow a name on
+itself or on an element around it. To follow one that isn't around it, such as a bar above the list, put
+`timeline-scope: --list` on an element around both:
+
+```css
+.scene { timeline-scope: --list; }
+.list  { scroll-timeline: --list; }
+
+@keyframes fill { from { transform: scaleX(0); } }
+.bar {
+    transform-origin: left;
+    animation: fill linear both;
+    animation-timeline: --list;
+}
+```
+
+<p><img src="../../../../images/css/reference/motion/animations/scroll-timeline.webp" alt="A gold bar above a list of names grows as the list is scrolled down and shrinks as it is scrolled up" width="480"></p>
+
+`view-timeline: --card` names where an element is as it crosses its container, in the same way.
+
+### animation-range
+
+Which part of the crossing the animation runs over:
+
+| Value | The animation runs while the element | Try |
+|---|---|---|
+| `cover` | is anywhere in sight, from its first pixel to its last. This is the default | `animation-range: cover` |
+| `contain` | is wholly in sight | `animation-range: contain` |
+| `entry` | is coming in | `animation-range: entry` |
+| `exit` | is going out | `animation-range: exit` |
+| two positions | between them | `animation-range: entry 50% contain 50%` |
+
+With `scroll()`, give two lengths or percentages of the whole scroll, such as `animation-range: 0 200px`.
+
+<p><img src="../../../../images/css/reference/motion/animations/view-timeline.webp" alt="Each name in a list slides in from the left and fades in as it scrolls into view" width="480"></p>
+
+---
+
+## animation-trigger
+
+A **trigger** starts an animation when something comes into view, and then lets it run by the clock:
+
+```css
+.item {
+    timeline-trigger: --seen view() contain;
+    animation: arrive 0.5s ease-out both;
+    animation-trigger: --seen play-forwards play-backwards;
+}
+```
+
+`timeline-trigger` has a name, what to watch and the [range](#animation-range) that sets it off. `animation-trigger`
+has that name, what to do when the element comes into the range, and what to do when it leaves:
+
+<p><img src="../../../../images/css/reference/motion/animations/animation-trigger.webp" alt="Names slide in as they become wholly visible in a list, and slide out again when scrolled away" width="480"></p>
+
+| Action | What it does |
+|---|---|
+| `play` or `play-forwards` | plays on from where it is |
+| `play-once` | plays the first time only |
+| `play-backwards` | plays back towards the start |
+| `pause` | stops where it is |
+| `reset` | goes back to the start and waits |
+| `replay` | starts again from the beginning |
+
+A range after a `/`, such as `view() contain / cover`, keeps the trigger on until the element leaves that wider range.
 
 ---
 

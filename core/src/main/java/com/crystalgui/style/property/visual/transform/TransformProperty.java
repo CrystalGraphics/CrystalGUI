@@ -10,9 +10,10 @@ import java.util.List;
  * The {@code transform} property. Transitionable, with CSS's list-matching interpolation rule.
  *
  * <h3>Interpolation</h3>
- * <p>CSS interpolates two transforms component-wise when their function lists line up, and otherwise
- * falls back to decomposing both into matrices and interpolating those. Only the first half is
- * implemented: matching lists lerp per function, mismatched ones snap at the halfway point.</p>
+ * <p>CSS interpolates two transforms component-wise when their function lists line up, a shorter list (and
+ * {@code none}) padded with the longer one's functions doing nothing, and otherwise falls back to decomposing both
+ * into matrices and interpolating those. Only the first half is implemented: mismatched lists snap at the halfway
+ * point.</p>
  *
  * <p>The fallback is the harder and rarer case — it needs a full matrix decomposition into
  * translate/rotate/scale/skew and a quaternion slerp — and the mismatch it covers (animating
@@ -30,7 +31,8 @@ public class TransformProperty extends StyleProperty<Transform> {
     static Transform interpolate(Transform from, Transform to, float t) {
         List<Transform.Op> a = from.ops();
         List<Transform.Op> b = to.ops();
-        if (a.size() != b.size()) return snap(from, to, t);
+        if (a.size() < b.size()) a = padded(a, b);
+        else if (b.size() < a.size()) b = padded(b, a);
 
         List<Transform.Op> out = new ArrayList<>(a.size());
         for (int i = 0; i < a.size(); i++) {
@@ -49,6 +51,21 @@ public class TransformProperty extends StyleProperty<Transform> {
                     lerp(fromOp.fy(), toOp.fy(), t)));
         }
         return Transform.of(out);
+    }
+
+    /** {@code shorter} with each function it lacks from {@code longer}, doing nothing. */
+    private static List<Transform.Op> padded(List<Transform.Op> shorter, List<Transform.Op> longer) {
+        List<Transform.Op> out = new ArrayList<>(shorter);
+        for (int i = shorter.size(); i < longer.size(); i++) {
+            Transform.Op op = longer.get(i);
+            float one = op.kind() == Transform.Kind.SCALE ? 1f : 0f;
+            out.add(new Transform.Op(op.kind(), zero(op.lx()), zero(op.ly()), one, one));
+        }
+        return out;
+    }
+
+    private static LengthPercent zero(LengthPercent like) {
+        return like.percent ? LengthPercent.percent(0f) : LengthPercent.px(0f);
     }
 
     /** {@link com.crystalgui.style.property.IValueInterpolator#BINARY}'s rule, named for the reason. */

@@ -7,6 +7,7 @@ import org.junit.Test;
 
 import com.crystalgui.style.animation.AnimationRange;
 import com.crystalgui.style.animation.AnimationTimeline;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.ui.dom.UIDocument;
@@ -114,6 +115,16 @@ public class ScrollDrivenAnimationTest {
         } finally {
             TransitionEngine.timeSource(System::nanoTime);
         }
+    }
+
+    /** {@code none}, and a shorter list, are the other end's functions doing nothing. */
+    @Test
+    public void aTransformBlendsFromNothing() {
+        lay("@keyframes move { from { transform: translateX(-80px); } }"
+                + " .card { animation: move linear; animation-timeline: scroll(); }");
+        scroll(50f);
+        assertEquals("translate(-60.0px, 0.0px)",
+                card.computedStyle().get(StylePropertyRegistry.TRANSFORM).toString().replace("px,", "px,"));
     }
 
     @Test
