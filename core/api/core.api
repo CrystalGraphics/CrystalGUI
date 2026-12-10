@@ -11194,6 +11194,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final TEXT_OVERFLOW Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_RASTER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_SHADOW Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_TRANSFORM Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TOOLTIP_DELAY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSFORM Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSFORM_ORIGIN_X Lcom/crystalgui/style/property/StyleProperty;
@@ -12586,6 +12587,16 @@ com/crystalgui/style/property/visual/text/TextOverflow
   field public,static,final ELLIPSIS Lcom/crystalgui/style/property/visual/text/TextOverflow;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextOverflow;
   method public,static values ()[Lcom/crystalgui/style/property/visual/text/TextOverflow;
+com/crystalgui/style/property/visual/text/TextTransform
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final CAPITALIZE Lcom/crystalgui/style/property/visual/text/TextTransform;
+  field public,static,final LOWERCASE Lcom/crystalgui/style/property/visual/text/TextTransform;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/text/TextTransform;
+  field public,static,final UPPERCASE Lcom/crystalgui/style/property/visual/text/TextTransform;
+  method public apply (Ljava/lang/String;)Ljava/lang/String;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextTransform;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/text/TextTransform;
 com/crystalgui/style/property/visual/text/WhiteSpace
   access public,final,enum
   extends java/lang/Enum

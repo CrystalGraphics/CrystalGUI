@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.text.TextTransform;
 import com.crystalgui.style.property.visual.transform.TransformPartProperty;
 import com.crystalgui.style.property.visual.PointerEvents;
 import com.crystalgui.style.property.visual.Visibility;
@@ -839,6 +840,8 @@ public class StylePropertyRegistry {
             create("transition", List.of(), TransitionValue::new)
                     .setWriter(TransitionSpec::write);
 
+    public static final StyleProperty<TextTransform> TEXT_TRANSFORM =
+            create("text-transform", TextTransform.class, TextTransform.NONE).setInheritable(true);
     public static final StyleProperty<Visibility> VISIBILITY =
             create("visibility", Visibility.class, Visibility.VISIBLE).setInheritable(true);
     public static final StyleProperty<PointerEvents> POINTER_EVENTS =

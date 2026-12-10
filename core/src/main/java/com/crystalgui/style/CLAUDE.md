@@ -82,7 +82,7 @@ entry is visible rather than merely absent: `animation-{name,duration,timing-fun
 `overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior`, `paint-order`, `picture-shadow`, `resize`, `rotate`, `satin`, `scale`, `scroll-behavior`, `scroll-duration`,
 `selection-color`, `stroke-align`, `stroke-blend-mode`, `stroke-break`, `stroke-color`, `stroke-image`,
 `stroke-linejoin`, `stroke-opacity`, `stroke-width`, `text-align`, `text-decoration-color`, `text-decoration-line`,
-`text-offset-x`, `text-offset-y`, `text-overflow`, `text-raster`, `text-shadow`, `tooltip-delay`,
+`text-offset-x`, `text-offset-y`, `text-overflow`, `text-raster`, `text-shadow`, `text-transform`, `tooltip-delay`,
 `transform`, `translate`, `transform-origin-x`, `transform-origin-y`, `transition`, `visibility`, `white-space`, `will-change`, `z-index`, `zoom` — plus the
 whole layout set from `LayoutProperties`.
 
