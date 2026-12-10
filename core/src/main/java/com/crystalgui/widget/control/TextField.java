@@ -10,6 +10,8 @@ import com.crystalgraphics.api.text.CgTextDecoration;
 import com.crystalgui.style.property.visual.UserSelect;
 import com.crystalgui.style.property.visual.CaretAnimation;
 import com.crystalgui.style.property.visual.CaretShape;
+import com.crystalgui.style.StyleGroup;
+import com.crystalgui.style.property.visual.FieldSizing;
 import java.util.List;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.text.FontStyle;
@@ -320,6 +322,9 @@ public class TextField extends UIElement implements Measurable, DataProvider {
 
     public TextField() {
         super(NAME);
+        // As wide as its text, until a sheet says `field-sizing: fixed`
+        StyleGroup.defaultPipeline(getStyle().getGeneralGroup(),
+                g -> g.set(StylePropertyRegistry.FIELD_SIZING, FieldSizing.CONTENT));
         setFocusPolicy(FocusPolicy.CLICK);
         ContextMenu.attach(this, Commands.process(), pressed -> MENU);
 
@@ -1343,6 +1348,8 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         this.measuredText = null;   // force a re-measure of prefixWidths
         resetBlink();
         onStyleChanged();
+        // Its width is the text's
+        if (computedStyle().get(StylePropertyRegistry.FIELD_SIZING) == FieldSizing.CONTENT) markTreeDirty();
         invalidateStyleMatch();     // :blank, :placeholder-shown, :valid and :invalid may have flipped
         notifyStateChanged();
         onTextChanged.emit(next);
@@ -1689,6 +1696,10 @@ public class TextField extends UIElement implements Measurable, DataProvider {
                 : fontSize * styleGen.lineHeight();
 
         if (constraints.hasKnownWidth()) return new Size(constraints.knownWidth(), lineHeight);
+        // Fixed is the web's twenty characters, whatever is typed
+        if (computedStyle().get(StylePropertyRegistry.FIELD_SIZING) == FieldSizing.FIXED) {
+            return new Size(measure("0", fontSize) * 20f, lineHeight);
+        }
         ensureMeasured();
         float textWidth = prefixWidths.length == 0 ? 0f : prefixWidths[prefixWidths.length - 1];
         return new Size(textWidth, lineHeight);
