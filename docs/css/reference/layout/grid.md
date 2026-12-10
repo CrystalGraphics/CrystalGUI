@@ -89,7 +89,19 @@ Sets how many columns a grid has, and how wide each one is.
 }
 ```
 
-<img src="../../../../images/css/reference/layout/grid/columns.webp" alt="Six grids: three columns of 120 pixels, columns in the shares 1, 2 and 1, two of 80 pixels with the rest for the third, five equal columns, a first column at least 260 pixels, and as many 90 pixel columns as fit" width="720">
+Each size you write makes one column, from left to right. With `none` there's a single column, only as wide as its
+widest element:
+
+<img src="../../../../images/css/reference/layout/grid/columns.webp" alt="Seven grids: no columns, which makes one narrow column; three of 120 pixels; shares 1, 2 and 1; two of 80 pixels with the rest for the third; five equal columns; a first column at least 260 pixels; and as many 90 pixel columns as fit" width="720">
+
+**`fr` is one part of the room that's left over.** Fixed sizes and gaps are taken out first, then the rest is cut into as
+many parts as the `fr` numbers add up to. In a `600px` grid, `1fr 2fr 1fr` is `4` parts of `150px`. With
+`200px 1fr 3fr`, the `200px` is taken first, and the `400px` left makes `4` parts of `100px`:
+
+<img src="../../../../images/css/reference/layout/grid/fr-sizes.webp" alt="A 600 pixel grid. With 1fr 1fr 1fr each column is 200. With 1fr 2fr 1fr they're 150, 300 and 150. With 200px 1fr 3fr they're 200, 100 and 300" width="680">
+
+**`repeat(auto-fill, 90px)` counts how many fit.** The last grid in the first picture is `420px` wide, which has room
+for four `90px` columns and their gaps, so the fifth element starts a new row.
 
 **Values**
 
@@ -98,7 +110,7 @@ Write one size for each column, with spaces between them.
 | Size | What it does | Try |
 |---|---|---|
 | A length or percentage | that wide | `grid-template-columns: 120px 120px` |
-| `fr` | a share of the room that's left. `1fr 2fr` gives the second column twice as much. With `420px` left, they're `140px` and `280px` | `grid-template-columns: 1fr 2fr` |
+| `fr` | that many parts of the room that's left. With `420px` left, `1fr 2fr` makes `140px` and `280px` | `grid-template-columns: 1fr 2fr` |
 | `auto` | the column's size comes from its contents | `grid-template-columns: auto auto` |
 | `minmax(smallest, largest)` | never smaller than the first, or bigger than the second | `grid-template-columns: minmax(260px, 1fr) 1fr` |
 | `fit-content(length)` | fits its contents, up to that length | `grid-template-columns: fit-content(200px) 1fr` |
@@ -129,7 +141,9 @@ Sets how many rows a grid has, and how tall each one is.
 }
 ```
 
-<img src="../../../../images/css/reference/layout/grid/rows.webp" alt="Three grids 200 pixels tall: three 40 pixel rows with room left below, rows in the shares 1, 2 and 1, and a fixed top and bottom with the rest in the middle" width="720">
+Each size makes one row, from top to bottom. With `none`, the rows share the height:
+
+<img src="../../../../images/css/reference/layout/grid/rows.webp" alt="Four grids 200 pixels tall: no rows, so the three share the height; three 40 pixel rows with room left below; rows in the shares 1, 2 and 1; and a fixed top and bottom with the rest in the middle" width="720">
 
 **Values**
 
@@ -164,7 +178,10 @@ Gives names to parts of the grid, drawn as a little map: one quoted line for eac
 .side { grid-column: menu / menu;     grid-row: menu / menu; }
 ```
 
-The picture [above](#when-to-use-it) is this map. A name that appears in several cells makes one area that covers them.
+A name that appears in several cells makes one area that covers them. This is that map, with an element put in each
+area:
+
+<img src="../../../../images/css/reference/layout/grid/areas.webp" alt="A grid with a header across the top, a menu at the left, a large main part beside it, and a footer under the main part" width="580">
 
 **Values**
 
@@ -196,8 +213,13 @@ Chooses which columns an element sits in.
 }
 ```
 
-Grid lines are numbered from `1`, at the left edge of the first column. A grid with three columns has lines `1` to `4`,
-so `2 / 4` covers the second and third columns:
+**The numbers are lines, not columns:** `2 / 4` means *start at line 2 and stop at line 4*. Lines are the edges of the
+columns and rows, numbered from `1` at the left and at the top, so four columns have five lines.
+[grid-column](#grid-column) counts the pink ones, left to right, and [grid-row](#grid-row) the gold ones, top to bottom:
+
+<img src="../../../../images/css/reference/layout/grid/lines.webp" alt="A grid of four columns and three rows with its lines numbered, 1 to 5 across the top and 1 to 4 down the side. An element at grid-column 2 / 4 covers from line 2 to line 4 across. One at grid-row 2 / 4 covers from line 2 to line 4 down" width="620">
+
+Here are the ways to write it, on a grid of three columns:
 
 <img src="../../../../images/css/reference/layout/grid/placing.webp" alt="Six grids of three columns, with a gold element placed: over the last two columns, over two columns from the start, over two rows, in the third column, in the third column of the second row, and across all three" width="720">
 
@@ -232,7 +254,10 @@ Chooses which rows an element sits in. It takes the same values as [grid-column]
 }
 ```
 
-The portrait is two rows tall, as in the third grid above.
+The portrait starts at the top line and is two rows tall. Here the gold element, `A`, is moved down a grid of three
+rows, and the others fill the cells around it:
+
+<img src="../../../../images/css/reference/layout/grid/row-placing.webp" alt="Four grids of two columns and three rows. Not placed, A is in the first cell. At grid-row 2 it's in the second row. At 2 / 4 it covers the second and third rows. At 1 / span 2 it covers the first two" width="720">
 
 **Values**
 
@@ -260,7 +285,9 @@ Sets how tall the rows are that the grid adds by itself, for elements that don't
 }
 ```
 
-<img src="../../../../images/css/reference/layout/grid/auto-rows.webp" alt="Six elements in two columns, with added rows 30 pixels tall, 60 pixels tall, and taking turns at 40 and 20 pixels" width="720">
+With `none` each added row is as tall as its contents:
+
+<img src="../../../../images/css/reference/layout/grid/auto-rows.webp" alt="Six elements in two columns: with no size the rows fit their words, then they're 30 pixels tall, 60 pixels tall, and taking turns at 40 and 20" width="720">
 
 **Values**
 
@@ -293,7 +320,9 @@ element is placed past your last column.
 }
 ```
 
-Each element gets a new `40px` column.
+Each element gets a new `40px` column. With two sizes, the columns take them in turn:
+
+<img src="../../../../images/css/reference/layout/grid/auto-columns.webp" alt="Four elements in columns the grid makes. With no size each column fits its word. At 40px all are 40 wide. At 40px 90px they take turns" width="720">
 
 **Values**
 
@@ -355,3 +384,8 @@ An element fills its cell unless you say otherwise:
 | [align-items](flexbox.md#align-items) | the grid | where every element sits going down |
 | [align-self](flexbox.md#align-self) | one element | the same, for that element |
 | [justify-content](flexbox.md#justify-content), [align-content](flexbox.md#align-content) | the grid | where the columns and rows sit when they don't fill it |
+
+`justify-content` moves the columns across, and `align-content` moves the rows down. Here two `40px` columns and rows
+sit in a bigger grid:
+
+<img src="../../../../images/css/reference/layout/grid/content.webp" alt="Eight grids holding two small columns and rows. justify-content puts them at the left, middle, right, or at both sides. align-content puts them at the top, middle, bottom, or at top and bottom" width="720">
