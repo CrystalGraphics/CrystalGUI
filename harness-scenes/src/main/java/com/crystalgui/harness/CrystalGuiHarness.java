@@ -15,6 +15,7 @@ import com.crystalgui.harness.scene.CgUiMaterialsScene;
 import com.crystalgui.harness.scene.CgUiPictureEffectsScene;
 import com.crystalgui.harness.scene.CgUiPictureMontageScene;
 import com.crystalgui.harness.scene.CgUiPictureZoomScene;
+import com.crystalgui.harness.scene.CgUiTextRasterScene;
 import com.crystalgui.app.gamegallery.GameGallery;
 import com.crystalgui.harness.scene.GalleryScene;
 import com.crystalgui.harness.scene.CgUiDesktopScene;
@@ -58,6 +59,16 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
                 .build(),
             () -> new CgUiPictureEffectsScene()
+        );
+        reg.register(
+            SceneDescriptor.builder("cgui-text-raster")
+                .description("The wiki's text-raster pictures: a glyph's bitmap and distance field, and each seen close up in 3D")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .build(),
+            () -> new CgUiTextRasterScene()
         );
         reg.register(
             SceneDescriptor.builder("cgui-picture-zoom")

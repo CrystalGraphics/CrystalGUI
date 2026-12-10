@@ -521,12 +521,25 @@ CrystalGUI has two ways to draw a letter:
   drawn this way stays sharp when it grows.
 
 You can usually leave this to CrystalGUI. It uses a bitmap for letters under 33 screen pixels tall, and a distance field
-for bigger ones. Here's the same `14px` word drawn both ways, enlarged so that you can see each pixel. Look at the tops of the *W*
-and the *l*: the bitmap's end cleanly, and the distance field's fade out over a pixel:
+for bigger ones.
 
-<p><img src="../../../../images/css/reference/text/fonts/text-raster.webp" alt="The word Wolves twice, enlarged. As a bitmap its edges are firm. As a distance field they're smoother and softer" width="880"></p>
+**What each one holds.** Here's the letter *W* as CrystalGUI stores it:
 
-The time to set it is when text grows, because a stretched bitmap looks blurry:
+<!-- remake: ./gradlew :gl-debug-harness:runHarness --args="--mode=cgui-text-raster" (CgUiTextRasterScene says what to pass) -->
+<p><img src="../../../../images/css/reference/text/raster/glyphs.png" alt="The letter W twice, enlarged. As a bitmap it's a small grid of white and grey pixels in the shape of a W. As an MTSDF it's a soft glowing W in red, green, blue and white that fades out around the letter" width="880"></p>
+
+The bitmap is the letter itself, 20 pixels wide at this size, with grey pixels to soften its edges. Each size of text
+needs its own. CrystalGUI's distance field is an **MTSDF**, short for *multi-channel true signed distance field*. Its red, green and
+blue measure the distance to different edges of the letter, which keeps corners sharp, and its fourth value measures the
+plain distance to the outline, which outlines and glows are drawn from. One of these serves every size.
+
+**Up close, the difference is plain.** Here the word stands in a 3D scene, such as a sign in the game's world, and the
+camera is right up to it. On the left is a `22px` bitmap seen from very near. Its pixels are all it has, so they just get
+bigger. On the right is the same word from its distance field, with clean edges at any distance:
+
+<p><img src="../../../../images/css/reference/text/raster/close-up.png" alt="The letters Wo twice, tilted and seen close up. As a bitmap they're made of big grey and white squares. As a distance field their edges are perfectly clean" width="880"></p>
+
+So set it when text grows, because a stretched bitmap shows its pixels:
 
 ```css
 .title {
