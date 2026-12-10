@@ -1,5 +1,6 @@
 package com.crystalgui.widget.scroll;
 
+import com.crystalgui.style.property.visual.ScrollbarWidth;
 import com.crystalgui.ui.contract.ViewState;
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.ui.service.Input;
@@ -172,6 +173,8 @@ public class ScrollerView extends UIElement implements ViewState {
      * gutter trades away — and the trade is right here, where most panels never scroll at all.</p>
      */
     public static final String V_GUTTER_CLASS = "__v-gutter__";
+    /** On the view while {@code scrollbar-width} is {@code thin}. */
+    public static final String THIN_BARS_CLASS = "__thin-bars__";
 
     private final ShadowRoot shadow;
     private final UISlot viewport;
@@ -521,7 +524,8 @@ public class ScrollerView extends UIElement implements ViewState {
             float maxTop = maxScrollTop();
             float maxLeft = maxScrollLeft();
 
-            boolean showsVertical = scrollbarsVisible && overflowY.showsScrollbar(maxTop > 0f);
+            toggleClass(THIN_BARS_CLASS, computedStyle().get(StylePropertyRegistry.SCROLLBAR_WIDTH) == ScrollbarWidth.THIN);
+            boolean showsVertical = barsShown() && overflowY.showsScrollbar(maxTop > 0f);
             toggleClass(V_GUTTER_CLASS, showsVertical);
             updateBar(verticalScroller, overflowY, maxTop > 0f,
                     clientHeight(), scrollHeight(), maxTop > 0f ? scrollTop() / maxTop : 0f);
@@ -544,7 +548,7 @@ public class ScrollerView extends UIElement implements ViewState {
      * stylesheet can know.</p>
      */
     private void reserveCorner(Overflow overflowX, Overflow overflowY, boolean vOverflowing, boolean hOverflowing) {
-        boolean both = scrollbarsVisible
+        boolean both = barsShown()
                 && overflowY.showsScrollbar(vOverflowing) && overflowX.showsScrollbar(hOverflowing);
         // NULL-CHECKED, and zero is the right answer here specifically: a bar that is not shown is
         // `display: none`, so it HAS no box, and a bar that is not there reserves no corner. Written
@@ -595,9 +599,13 @@ public class ScrollerView extends UIElement implements ViewState {
         return this;
     }
 
+    private boolean barsShown() {
+        return scrollbarsVisible && computedStyle().get(StylePropertyRegistry.SCROLLBAR_WIDTH) != ScrollbarWidth.NONE;
+    }
+
     private void updateBar(Scroller bar, Overflow overflow, boolean overflowing,
                            float client, float content, float value) {
-        boolean visible = scrollbarsVisible && overflow.showsScrollbar(overflowing);
+        boolean visible = barsShown() && overflow.showsScrollbar(overflowing);
         StyleGroup.inlinePipeline(bar.getStyle().getLayoutGroup(),
                 l -> l.display(visible ? TaffyDisplay.FLEX : TaffyDisplay.NONE));
         if (!visible) return;

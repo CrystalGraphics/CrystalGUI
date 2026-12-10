@@ -509,6 +509,19 @@ texteditor .__corner__ {
     padding-right: var(--scrollbar-gutter, 14px);
 }
 
+/* scrollbar-width: thin */
+scrollerview.__thin-bars__::part(v-scroller) {
+    width: 6px;
+}
+
+scrollerview.__thin-bars__::part(h-scroller) {
+    height: 6px;
+}
+
+scrollerview.__scroll-view__.__thin-bars__.__v-gutter__ {
+    padding-right: 8px;
+}
+
 dockgroup texteditor {
     width: 100%;
     height: 0;
