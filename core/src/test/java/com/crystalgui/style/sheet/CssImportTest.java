@@ -72,6 +72,14 @@ public class CssImportTest {
     }
 
     @Test
+    public void aLayeredImportRanksTheWholeFile() {
+        StyleSheet sheet = StyleSheet.parse("@import url(" + DIR + "sub/colors.css) layer(base); .z { height: 1px; }");
+        assertEquals("base", sheet.getRules().get(0).layer());
+        assertEquals(null, sheet.getRules().get(sheet.getRules().size() - 1).layer());
+        assertEquals("base", sheet.layers().get(0));
+    }
+
+    @Test
     public void aSheetWithNoFileImportsByFullId() {
         StyleSheet sheet = StyleSheet.parse("@import '" + DIR + "sub/colors.css'; .z { height: 1px; }");
         assertEquals(3, sheet.getRules().size());

@@ -1,5 +1,7 @@
 package com.crystalgui.style.sheet;
 
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
 import com.crystalgui.style.animation.Keyframes;
 import com.crystalgraphics.storage.web.CgWebUrl;
 import com.crystalgraphics.storage.web.CgDataUrl;
@@ -282,7 +284,9 @@ public final class StyleSheet {
         /** One from the web has not landed, so the sheet has no rules yet. */
         boolean waiting;
         /** Every {@code @layer} named, in the order first named. */
-        final Set<String> layers = new LinkedHashSet<>();
+        Set<String> layers = new LinkedHashSet<>();
+        /** How many {@code @import ... layer} without a name have been read. */
+        int unnamed;
         /** Its {@code @keyframes} by name, a later one in place of an earlier. */
         final Map<String, Keyframes> keyframes = new HashMap<>();
     }
@@ -404,6 +408,9 @@ public final class StyleSheet {
         }
     }
 
+    private static final Pattern IMPORT_LAYER =
+            Pattern.compile("(?i)\\s+layer(?:\\(\\s*([\\w.-]+)\\s*\\))?\\s*;?\\s*$");
+
     /** Past this, an {@code @import} chain is not a design. */
     private static final int MAX_IMPORT_DEPTH = 16;
 
@@ -432,13 +439,30 @@ public final class StyleSheet {
                     continue;
                 }
                 String head = source.text().substring(rule.start() + rule.atRule().length(), rule.end());
+                // `layer` or `layer(name)` after the address puts the whole file in that layer
+                String layer = null;
+                Matcher layered = IMPORT_LAYER.matcher(head);
+                if (layered.find()) {
+                    // No name is a layer of its own, which no sheet can name again
+                    layer = layered.group(1) != null ? layered.group(1) : "#import" + ++imports.unnamed;
+                    head = head.substring(0, layered.start());
+                    imports.layers.add(layer);
+                }
+                Set<String> outer = imports.layers;
+                if (layer != null) imports.layers = new LinkedHashSet<>();
                 // Each import's rules number from zero: after the ones before them
                 int offset = base;
                 for (StyleRule each : imported(head, source, line, theme, imports, importing)) {
+                    String in = layer == null ? each.layer()
+                            : each.layer() == null ? layer : layer + "." + each.layer();
                     StyleRule moved = new StyleRule(each.selector(), each.declarations(), each.variables(),
-                            offset + each.sourceOrder(), each.place(), each.scope(), each.layer(), each.media());
+                            offset + each.sourceOrder(), each.place(), each.scope(), in, each.media());
                     out.add(moved);
                     base = Math.max(base, moved.sourceOrder() + 1);
+                }
+                if (layer != null) {
+                    for (String named : imports.layers) outer.add(layer + "." + named);
+                    imports.layers = outer;
                 }
                 continue;
             }
@@ -557,8 +581,8 @@ public final class StyleSheet {
             }
         }
         if (path == null || path.isEmpty() || rest != null && !rest.isEmpty()) {
-            CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@import{}': write a url() or a string and nothing after it; "
-                    + "conditions and layers are not supported", at.sheet(), at.line(), head.stripTrailing());
+            CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@import{}': write a url() or a string, and "
+                    + "after it only 'layer' or 'layer(name)'; conditions are not supported", at.sheet(), at.line(), head.stripTrailing());
             return List.of();
         }
         String file = source.file(line);
