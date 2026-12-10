@@ -66,7 +66,8 @@ backgrounds. They change how Minecraft's own items and entities are shown.
 | [background-color](#background-color) | sets only the colour |
 | [background-image](#background-image) | sets only the images, such as gradients, pictures and icons |
 | [background-tint](#background-tint) | changes the colours of the images |
-| [object-fit](#object-fit) | chooses how big an entity is, and where it goes, in an `EntityView` |
+| [object-fit](#object-fit) | chooses how a picture fills an `image` element, or how big an entity is in an `EntityView` |
+| [object-position](#object-position) | chooses where that picture sits |
 | [cycle-period](#cycle-period) | sets how long an `ItemView` shows each item, if it shows several in turn |
 
 **Every way to make an image** is on [Image values](image-values.md#image). They all work in
@@ -342,8 +343,22 @@ to remove a tint.
 
 ## object-fit
 
-Chooses the size and position of the entity in an `EntityView`. An `EntityView` shows a player, mob or other entity from
-Minecraft.
+Chooses how a picture fills an element that shows one. Two elements use it: an `image` element (`UIImage` in Java), and
+an `EntityView`, which shows a player, mob or other entity from Minecraft.
+
+**On an `image` element,** it decides what happens when the element isn't the same shape as its picture:
+
+| Value | What it does | Try |
+|---|---|---|
+| `fill` | stretches the picture to the element's shape. This is what you get if you leave it out | `object-fit: fill` |
+| `contain` | makes the picture as big as it can be while all of it fits, which can leave space | `object-fit: contain` |
+| `cover` | fills the whole element and cuts off what doesn't fit | `object-fit: cover` |
+| `none` | keeps the picture at its own size | `object-fit: none` |
+
+[object-position](#object-position) says where the picture sits when it doesn't fit exactly. The rest of this entry is
+about an `EntityView`.
+
+**On an `EntityView`,** it chooses the size and position of the entity.
 
 `fill` makes the villager nine tenths as tall as the view. `none` draws each block of their height as `30px`, so they're
 smaller here:
@@ -382,8 +397,8 @@ Minecraft's *GUI Scale*, with `.screen(s -> s.gameScale())`, a player is the sam
 | `fill`, `contain`, `cover` | make the entity nine tenths as tall as the element, and put it in the middle. All three do the same | `object-fit: fill` |
 | `none` | draws each block of the entity's height as `30px`, and puts it where Minecraft's inventory would put the player | `object-fit: none` |
 
-**How it combines:** only an `EntityView` uses `object-fit`. It has no effect on other elements, such as an `ItemView`,
-or on a background image. The entity is always cut off at the element's edges.
+**How it combines:** only `image` elements and `EntityView`s use `object-fit`. It has no effect on other elements, such
+as an `ItemView`, or on a background image. A picture or an entity is always cut off at the element's edges.
 
 - **If the entity follows the mouse, `none` also changes the point it looks from.** It uses the same point as
   Minecraft's inventory.
@@ -391,6 +406,31 @@ or on a background image. The entity is always cut off at the element's edges.
 **Default:** `fill` · **Inherited:** no · **Animates:** no
 
 **Used in:** [Use images and Minecraft's sprites](../../styling/images-and-sprites.md)
+
+---
+
+## object-position
+
+Chooses where the picture sits in an `image` element when it isn't the element's shape.
+
+The top row has `object-fit: cover`, so part of the picture is cut off, and `object-position` chooses which part you see.
+The bottom row has `object-fit: contain`, so there's empty space, and it chooses which side the space is on:
+
+<p><img src="../../../../images/css/reference/images/backgrounds/object-position.webp" alt="Six pictures of a moon gate in dark rectangles. In the top row the picture fills a narrow rectangle and shows its left part, its middle, then its right part. In the bottom row the whole picture sits at the top, the middle, then the bottom of a square" width="724"></p>
+
+```css
+.portrait {
+    object-fit: cover;
+    object-position: top;
+}
+```
+
+**Values:** one or two of `left`, `center`, `right`, `top` and `bottom`, such as `right bottom`. `0%`, `50%` and `100%`
+work too. At the moment, other percentages and lengths don't.
+
+**Default:** `center` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
