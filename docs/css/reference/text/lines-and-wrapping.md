@@ -267,12 +267,16 @@ This keeps *Feed the wolves* on one line, however narrow the card is.
 |---|---|---|
 | `normal` | starts a new line when the text reaches the element's edge | `white-space: normal` |
 | `nowrap` | keeps the text on one line, even if it goes past the element's edge | `white-space: nowrap` |
+| `pre-wrap` | the same as `normal` here | `white-space: pre-wrap` |
+| `pre` | the same as `nowrap` here | `white-space: pre` |
 
 **How it combines:** with `nowrap`, the text past the edge is still drawn, unless a container's
 [overflow](../layout/scrolling-and-resizing.md#overflow) cuts it off. To end it with *…* instead, use
 [text-overflow](#text-overflow).
 
-- **`pre`, `pre-wrap` and `pre-line` don't work.**
+- **Your text's spaces and line breaks are always kept as you wrote them,** with every value. A web browser only keeps
+  them with `pre` and `pre-wrap`, so those two do nothing extra here.
+- **At the moment, `pre-line` doesn't work.**
 - **At the moment, text boxes and the code editor don't use `white-space`.** A text box always keeps its text on one
   line.
 
