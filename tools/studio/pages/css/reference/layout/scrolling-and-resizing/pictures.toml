@@ -87,6 +87,27 @@ columns = 1
 panel = [{ label = "", first = "" }]
 clip = { seconds = 3.8, fps = 25, start = [["point", ".list", 100, 90]], later = [[0.4, ["scroll", ".list", 1]], [0.9, ["scroll", ".list", 1]], [1.4, ["scroll", ".list", 1]], [2.1, ["scroll", ".list", -1]], [2.6, ["scroll", ".list", -1]], [3.1, ["scroll", ".list", -1]]] }
 
+# The same wheel turns, with and without snap points
+[[picture]]
+name = "scroll-snap"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ kind = "scrollerview", class = "list a", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue", children = [{ kind = "text", text = "Birch" }] }] }, { kind = "text", text = "no snapping", class = "cap" }] }, { class = "col", children = [{ kind = "scrollerview", class = "list b", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue", children = [{ kind = "text", text = "Birch" }] }] }, { kind = "text", text = "scroll-snap-type: y mandatory", class = "cap" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; gap: 40px; padding: 24px 30px; justify-content: center; background: #2b303b; }
+.col { align-items: center; gap: 10px; }
+.list { width: 220px; height: 120px; border: 2px solid #7f8da5; }
+.item { height: 100px; flex-shrink: 0; align-items: center; justify-content: center; background: #d9a93f; }
+.item text { color: #1b140c; font-size: 30px; }
+.blue { background: #5b8fd6; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.b { scroll-snap-type: y mandatory; }
+.b .item { scroll-snap-align: center; }
+"""
+on = ".scene"
+columns = 1
+panel = [{ label = "", first = "" }]
+clip = { seconds = 5.6, fps = 25, start = [["point", ".a", 110, 60]], later = [[0.4, ["scroll", ".a", 1]], [1.1, ["scroll", ".a", 1]], [1.8, ["point", ".b", 110, 60]], [2.4, ["scroll", ".b", 1]], [3.1, ["scroll", ".b", 1]], [3.9, ["scroll", ".b", -1]], [4.4, ["scroll", ".b", -1]], [4.6, ["point", ".a", 110, 60]], [4.8, ["scroll", ".a", -1]], [5.1, ["scroll", ".a", -1]]] }
+
 # The same wheel turns, jumping and gliding
 [[picture]]
 name = "scroll-behavior"
