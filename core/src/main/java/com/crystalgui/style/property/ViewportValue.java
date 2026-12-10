@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.CssMath;
 import com.crystalgui.style.sheet.StyleRule;
 import org.jetbrains.annotations.Nullable;
 
@@ -63,7 +64,7 @@ public final class ViewportValue<T> extends StyleValue<T> {
             found.appendReplacement(out, Float.parseFloat(found.group(1)) * of / 100f + "px");
         }
         found.appendTail(out);
-        return out.toString();
+        return CssMath.fold(out.toString());
     }
 
     /** The value in a document {@code width} by {@code height} CSS pixels, or null if the property can't take it. */

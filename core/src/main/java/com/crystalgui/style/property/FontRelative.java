@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.CssMath;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import com.crystalgui.style.CssLength;
@@ -61,7 +62,8 @@ public interface FontRelative<T> {
     }
 
     /** A number written in {@code em} anywhere inside a longer value, as a shape's lengths are. */
-    Pattern IN_EM = Pattern.compile("(?<![\\w.])([+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+))em\\b", Pattern.CASE_INSENSITIVE);
+    Pattern IN_EM = Pattern.compile("(?<![\\w.])([+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+))(em|ex|ch|cap|ic|lh)\\b",
+            Pattern.CASE_INSENSITIVE);
 
     static boolean mentionsEm(String raw) {
         return IN_EM.matcher(raw).find();
@@ -71,9 +73,12 @@ public interface FontRelative<T> {
     static String inPixels(String raw, float fontSize) {
         Matcher found = IN_EM.matcher(raw);
         StringBuilder out = new StringBuilder();
-        while (found.find()) found.appendReplacement(out, (Float.parseFloat(found.group(1)) * fontSize) + "px");
+        while (found.find()) {
+            float ems = CssLength.parse(found.group(1) + found.group(2)).value();
+            found.appendReplacement(out, (ems * fontSize) + "px");
+        }
         found.appendTail(out);
-        return out.toString();
+        return CssMath.fold(out.toString());
     }
 
     /** Whether this value was authored in {@code em}. False for every ordinary length. */

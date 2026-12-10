@@ -286,6 +286,10 @@ change to a name a sheet asks for re-matches the whole tree.
 **`@layer` is a rank inside the tree's `context`** (`StyleEngine.layerRanks`), so `!important` reverses it with no
 code of its own. **Nesting is expanded by `CssSyntax`**, so nothing after it knows about `&`.
 
+**Math is folded before any parser sees it** (`CssMath.fold`, in `DeclarationParser`, `var()` substitution and after
+`em` or viewport units become pixels), so a value type never reads `calc()` itself. A mix of percentages and pixels
+stays a `CalcExpression`, which Taffy dimensions and `LengthPercent` take.
+
 **`@media` is asked as rules are matched** (`StyleEngine.viewport`, given by the document before its style pass); a
 resize re-matches everything only when an answer moves.
 

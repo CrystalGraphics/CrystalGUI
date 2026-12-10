@@ -1,5 +1,8 @@
 package com.crystalgui.style.property.layout.dimension;
 
+import java.util.Locale;
+import dev.vfyjxf.taffy.style.CalcExpression;
+import com.crystalgui.style.CssMath;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.StyleValue;
@@ -26,16 +29,22 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
     public DimensionValue(String rawValue) {
         super(rawValue);
         this.emMultiple = FontRelative.multipleIn(rawValue);
+        this.mixesEm = Float.isNaN(emMultiple) && rawValue.indexOf('(') >= 0 && FontRelative.mentionsEm(rawValue)
+                && CssMath.is(rawValue.trim().toLowerCase(Locale.ROOT));
     }
+
+    /** {@code em} inside a mix, as in {@code calc(100% - 2em)}: pixels first, then the mix. Asked every frame. */
+    private final boolean mixesEm;
 
     @Override
     public boolean isFontRelative() {
-        return !Float.isNaN(emMultiple);
+        return !Float.isNaN(emMultiple) || mixesEm;
     }
 
     @Override
     public TaffyDimension resolveAgainst(float fontSize) {
-        return TaffyDimension.length(emMultiple * fontSize);
+        return mixesEm ? parse(FontRelative.inPixels(rawValue, fontSize))
+                : TaffyDimension.length(emMultiple * fontSize);
     }
 
     @Override
@@ -71,7 +80,10 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
             }
 
             CssLength length = CssLength.parse(trimmed);
-            if (length == null) return null;
+            if (length == null) {
+                CalcExpression mixed = CssMath.mixed(trimmed);
+                return mixed == null ? null : TaffyDimension.calc(mixed);
+            }
             return switch (length.unit()) {
                 case PX -> TaffyDimension.length(length.value());
                 case PERCENT -> TaffyDimension.percent(length.fraction());
@@ -98,6 +110,8 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
             // Convert 0.0-1.0 to 0-100
             return (value.getValue() * 100) + "%";
         }
+
+        if (value.isCalc()) return value.getCalcExpression().toString();
 
         return "auto";
     }

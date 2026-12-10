@@ -35,7 +35,7 @@ public record CssLength(float value, Unit unit) {
 
     // A CSS <number> then its unit. Float.parseFloat alone also takes "10f", "10d", "NaN" and "0x1p3".
     private static final Pattern TOKEN =
-            Pattern.compile("([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?)(px|%|em|pt|pc|in|cm|mm|q)?");
+            Pattern.compile("([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?)(px|%|em|ex|ch|cap|ic|lh|pt|pc|in|cm|mm|q)?");
 
     /** The token as a length, or null when it is not one. */
     public static @Nullable CssLength parse(@Nullable String raw) {
@@ -56,7 +56,12 @@ public record CssLength(float value, Unit unit) {
         return switch (unit) {
             case "px" -> new CssLength(number, Unit.PX);
             case "%" -> new CssLength(number, Unit.PERCENT);
-            case "em" -> new CssLength(number, Unit.EM);
+            case "em", "ic" -> new CssLength(number, Unit.EM);
+            // CSS's fallbacks for units of the font's own measures
+            case "ex", "ch" -> new CssLength(number * 0.5f, Unit.EM);
+            case "cap" -> new CssLength(number * 0.7f, Unit.EM);
+            // A normal line, whatever `line-height` says
+            case "lh" -> new CssLength(number * 1.2f, Unit.EM);
             // CSS's absolute units, at its 96 pixels to the inch
             case "pt" -> new CssLength(number * 96f / 72f, Unit.PX);
             case "pc" -> new CssLength(number * 16f, Unit.PX);
