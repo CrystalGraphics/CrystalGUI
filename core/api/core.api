@@ -9805,6 +9805,7 @@ com/crystalgui/render/image/CgUiImagePainter$Draw
   method public border (FFFFIIII)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
   method public color (I)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
   method public draw ()V
+  method public ink (I)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
   method public pictureTint (I)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
   method public radii (Lcom/crystalgraphics/api/vector/CgCornerRadii;)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
   method public rendering (Lcom/crystalgui/style/property/visual/image/ImageRendering;)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
@@ -12014,6 +12015,7 @@ com/crystalgui/style/property/visual/ObjectFit
   field public,static,final COVER Lcom/crystalgui/style/property/visual/ObjectFit;
   field public,static,final FILL Lcom/crystalgui/style/property/visual/ObjectFit;
   field public,static,final NONE Lcom/crystalgui/style/property/visual/ObjectFit;
+  field public,static,final SCALE_DOWN Lcom/crystalgui/style/property/visual/ObjectFit;
   method public size ()Lcom/crystalgui/style/property/visual/DrawableFit;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ObjectFit;
   method public,static values ()[Lcom/crystalgui/style/property/visual/ObjectFit;
