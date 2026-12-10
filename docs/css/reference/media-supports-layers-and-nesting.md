@@ -1,6 +1,6 @@
 ---
 title: Media queries, @supports, layers and nesting
-description: How to write CSS rules that depend on the window's size, group rules so one group beats another, and write rules inside rules.
+description: How to write CSS rules that depend on the window or the theme, group rules so one group beats another, and write rules inside rules.
 sidebar_position: 20
 kind: reference
 ---
@@ -14,7 +14,7 @@ applies**, **which of two rules wins**, and **how you write them**:
 
 | Tool | What it does |
 |---|---|
-| [@media](#media) | uses some rules only when the window is a certain size |
+| [@media](#media) | uses some rules only when the window is a certain size, or the player's theme is light or dark |
 | [@supports](#supports) | uses some rules only if CrystalGUI understands a property or selector |
 | [@layer](#layer) | puts rules in groups, so a later group beats an earlier one |
 | [nesting](#nesting) | lets you write a rule inside another rule, so you don't repeat the start of its selector |
@@ -23,8 +23,8 @@ applies**, **which of two rules wins**, and **how you write them**:
 
 ## @media
 
-Uses the rules inside it only while your app's window is a certain size. This is how one layout fits both a wide window
-and a narrow one.
+Uses the rules inside it only while something about the screen is true, most often the size of your app's window. This
+is how one layout fits both a wide window and a narrow one.
 
 ```css
 .shop {
@@ -53,6 +53,33 @@ the window is resized, the rules switch by themselves.
 | `max-width`, `max-height` | no wider or taller than that | `@media (max-height: 300px)` |
 | `width`, `height` | exactly that | `@media (width: 400px)` |
 | `orientation` | wider than it's tall (`landscape`), or not (`portrait`) | `@media (orientation: portrait)` |
+
+Two more conditions aren't about the window's size:
+
+| Condition | True when | Try |
+|---|---|---|
+| `prefers-color-scheme` | the player's theme is `light` or `dark` | `@media (prefers-color-scheme: light)` |
+| `resolution`, `min-resolution`, `max-resolution` | the player's UI scale is that, at least that, or no more | `@media (min-resolution: 2x)` |
+
+This badge is dark navy in a dark theme, and pale yellow in a light one:
+
+```css
+.badge {
+    background: #24344d;
+    color: #ffffff;
+}
+
+@media (prefers-color-scheme: light) {
+    .badge {
+        background: #f5e6b8;
+        color: #3b2a14;
+    }
+}
+```
+
+- **`prefers-color-scheme` asks about the player's theme,** not one your app sets on an element. For that, use
+  [light-dark()](../core/10-make-and-use-themes-with-global-variables.md).
+- **`2x` means each CSS pixel is two of the screen's own.** `192dpi` says the same.
 
 - **Join conditions with `and`,** such as `(min-width: 300px) and (max-width: 600px)`. A comma means *or*, and `not`
   in front reverses the whole thing.
