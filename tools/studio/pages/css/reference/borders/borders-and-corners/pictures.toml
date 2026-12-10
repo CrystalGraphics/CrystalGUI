@@ -161,6 +161,15 @@ panel = [
 columns = 2
 
 [[picture]]
+name = "border-style-inset-outset"
+panel = [
+    { css = "border: 12px solid gold;\nborder-style: solid;" },
+    { css = "border: 12px solid gold;\nborder-style: inset;" },
+    { css = "border: 12px solid gold;\nborder-style: outset;" },
+]
+columns = 3
+
+[[picture]]
 name = "border-color"
 panel = [
     { css = "border: 12px solid;\nborder-color: currentcolor;" },
