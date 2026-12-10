@@ -1,0 +1,153 @@
+{
+ "bevel-colours": {
+  "inputs": "a8c4bb12040c694e",
+  "file": "8897681cfbdb0d17"
+ },
+ "bevel-depth": {
+  "inputs": "c1b39a3a6b8f5017",
+  "file": "e5939ebe69c67a1f"
+ },
+ "bevel-direction": {
+  "inputs": "b4de4cc918577bff",
+  "file": "04f73c8f15f16eff"
+ },
+ "bevel-gloss": {
+  "inputs": "99f3f9a4cac1728a",
+  "file": "7016d4b50cffb2ca"
+ },
+ "bevel-profile": {
+  "inputs": "abe5b54c7879d9e0",
+  "file": "3232d9af6f4ea93f"
+ },
+ "bevel-size": {
+  "inputs": "6162ee6380850f1e",
+  "file": "7ead61755f56278a"
+ },
+ "bevel-soften": {
+  "inputs": "d21c90fcc91735b4",
+  "file": "f8493323266b672a"
+ },
+ "bevel-style": {
+  "inputs": "8044f6a5eba23b89",
+  "file": "5491784b1f358027"
+ },
+ "bevel-technique": {
+  "inputs": "f9cd8f36c95201ac",
+  "file": "ff738faa3807d0ec"
+ },
+ "bevel-wall": {
+  "inputs": "f2531dd3d194a86d",
+  "file": "ca3a60874b910fbc"
+ },
+ "change-light": {
+  "inputs": "017907a97a8306f3",
+  "file": "0aab08e327742d4f",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "change-numbers": {
+  "inputs": "5567106d7916d32e",
+  "file": "f1750ec0269161ae",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "change-words": {
+  "inputs": "e3b921d2edb6979e",
+  "file": "5a9daedfcdc5cfe6",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "contour": {
+  "inputs": "44e14caa2c657d9b",
+  "file": "674d4ae91e9fa676"
+ },
+ "contour-points": {
+  "inputs": "94b28a8ea760498e",
+  "file": "90f92a0a60260346"
+ },
+ "files": {
+  "inputs": "5338e91b2ac4925b",
+  "file": "12fd140540b47af7"
+ },
+ "from-center": {
+  "inputs": "bc25267bee131c3f",
+  "file": "b202bb20eefbe98e"
+ },
+ "glow-wall": {
+  "inputs": "4e80296f7730cb30",
+  "file": "5e1f7fe5480cbf26"
+ },
+ "jitter": {
+  "inputs": "5cb579260c5497d7",
+  "file": "eedce8c87230b55f"
+ },
+ "knockout": {
+  "inputs": "22f8961e6379bf65",
+  "file": "51044c5859df201c"
+ },
+ "light-altitude": {
+  "inputs": "8f64a81ba3607add",
+  "file": "72c7172593897e33"
+ },
+ "light-angle": {
+  "inputs": "6269b3ed5307d56c",
+  "file": "4000bd26b275a81a"
+ },
+ "looks-wall": {
+  "inputs": "66f1daeb11c4b9b4",
+  "file": "bc4d620e9630a105"
+ },
+ "noise": {
+  "inputs": "7dffa5f4f2789b07",
+  "file": "94503b9c1e9f383a"
+ },
+ "on-cat": {
+  "inputs": "d2853b790e2fb36a",
+  "file": "69b3a69e5686d590"
+ },
+ "on-mario": {
+  "inputs": "b786e645bee1da3d",
+  "file": "2c344ab9c8197f93"
+ },
+ "on-player": {
+  "inputs": "bc91fd90f58e9d0f",
+  "file": "2dad8b517c6630a5"
+ },
+ "on-star": {
+  "inputs": "d82d6842a3007d0c",
+  "file": "d51a111605a7c12c"
+ },
+ "on-sword": {
+  "inputs": "4d02dbbea815fbc6",
+  "file": "c9d50ceee406abe7"
+ },
+ "overview": {
+  "inputs": "c7816173ebbb84fd",
+  "file": "21a3cf2bf8f566b6"
+ },
+ "precise": {
+  "inputs": "57148f5bbeb369ee",
+  "file": "a0716622691007f7"
+ },
+ "range": {
+  "inputs": "bc8a3e56ae87e617",
+  "file": "6d0a5b66ad4c0970"
+ },
+ "satin-angle": {
+  "inputs": "d6aada8d1faa0e7e",
+  "file": "4fffe2be2f741c31"
+ },
+ "satin-distance": {
+  "inputs": "2faaa68cfed2a31b",
+  "file": "32fa1a1a89f3e69e"
+ },
+ "satin-invert": {
+  "inputs": "f580337aad12100d",
+  "file": "97111bb1dee063f7"
+ },
+ "satin-size": {
+  "inputs": "41f00d00366002a8",
+  "file": "956b176ea2c5a302"
+ },
+ "satin-wall": {
+  "inputs": "42da4b063882be14",
+  "file": "e62a7b43fe9a1cad"
+ }
+}
