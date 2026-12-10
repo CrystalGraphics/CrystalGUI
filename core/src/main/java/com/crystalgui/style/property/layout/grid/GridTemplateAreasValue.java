@@ -60,8 +60,9 @@ public class GridTemplateAreasValue extends StyleValue<GridTemplateAreas> {
                 }
             }
 
+            // anything without a quoted row isn't this property's value
             if (grid.isEmpty()) {
-                return GridTemplateAreas.EMPTY;
+                return null;
             }
 
             // Validate that all rows have the same number of columns

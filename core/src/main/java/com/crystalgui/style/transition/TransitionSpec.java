@@ -1,6 +1,10 @@
 package com.crystalgui.style.transition;
 
+import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.CssParsingUtil;
+import com.crystalgui.style.property.Shorthands;
+import com.crystalgui.style.property.StyleProperty;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgraphics.easing.CgCubicBezier;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgEasings;
@@ -10,6 +14,8 @@ import com.crystalgui.style.property.visual.image.ImageValue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -64,6 +70,17 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
         return specs;
     }
 
+    private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
+
+    /** CSS takes any name, and one that animates nothing is a typo nobody sees: say so, once a name. */
+    private static void warnIfUnknown(String name) {
+        if (name.equals(ALL) || name.equals("none") || name.startsWith("--")) return;
+        for (StyleProperty<?> property : StylePropertyRegistry.all()) {
+            if (property.name.equals(name) || Shorthands.covers(name, property)) return;
+        }
+        if (WARNED.add(name)) CrystalGuiCore.LOGGER.warn("transition names '{}', which no property is: nothing will animate", name);
+    }
+
     private static TransitionSpec parseEntry(String entry) {
         // Shared with `transform`'s function-list parsing — a cubic-bezier(...) call and a
         // translate(...) call tokenise by the same rule.
@@ -81,6 +98,7 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
             throw new IllegalArgumentException("Empty transition entry");
         }
         String propertyName = tokens.get(0);
+        warnIfUnknown(propertyName);
         if (tokens.size() < 2) {
             throw new IllegalArgumentException("Transition entry '" + entry + "' is missing a duration");
         }

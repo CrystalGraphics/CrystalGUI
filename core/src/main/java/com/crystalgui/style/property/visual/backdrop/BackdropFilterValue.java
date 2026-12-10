@@ -125,7 +125,13 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
             if (luminosity.function() != CgFilter.Fn.LUMINOSITY) continue;
             steps.set(i, step(CgFilter.Fn.LUMINOSITY, luminosity.value(), tint == null ? 0 : tint));
         }
-        CgBackdropFilter f = CgBackdropFilter.of(CgFilter.of(steps)).lens(lens.build());
+        CgBackdropFilter f;
+        try {
+            f = CgBackdropFilter.of(CgFilter.of(steps)).lens(lens.build());
+        } catch (IllegalArgumentException unsupported) {
+            CrystalGuiCore.LOGGER.warn("backdrop-filter '{}' can't be drawn: {}", value, unsupported.getMessage());
+            return null;
+        }
         return fallback == null ? f : f.fallback(fallback);
     }
 

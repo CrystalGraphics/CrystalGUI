@@ -315,8 +315,9 @@ final class SelectorParser {
                 return nth(name, from, close, inside, nesting);
             case "host":
                 if (inside == Place.BRACKETS_AFTER_PART) throw notOfPart(name);
-                return new SimpleSelector(SimpleSelector.Kind.HOST, name, null,
-                        oneCompound(":host(.open)", from, close, inside, nesting), null);
+                SelectorList host = oneCompound(":host(.open)", from, close, inside, nesting);
+                if (notWithCombinator(host)) throw wrong("':not()' inside ':host()' can't have a space, '>', '+' or '~'");
+                return new SimpleSelector(SimpleSelector.Kind.HOST, name, null, host, null);
             case "has":
                 if (inside == Place.BRACKETS_AFTER_PART) throw notOfPart(name);
                 if (inside == Place.IN_HAS) throw wrong("':has()' can't be used inside ':has()'");
@@ -331,6 +332,17 @@ final class SelectorParser {
         }
         boolean forgiving = kind != SimpleSelector.Kind.NOT;
         return new SimpleSelector(kind, name, null, list(from, close, forgiving, inside, nesting + 1, Lead.NONE), null);
+    }
+
+    /** Whether a {@code :not()} in {@code list}'s one compound holds a combinator, which CSS refuses inside {@code :host()}. */
+    private static boolean notWithCombinator(SelectorList list) {
+        for (SimpleSelector simple : list.selectors().get(0).compounds().get(0).simple()) {
+            if (simple.kind() != SimpleSelector.Kind.NOT) continue;
+            for (Selector each : simple.list().selectors()) {
+                if (each.compounds().size() > 1) return true;
+            }
+        }
+        return false;
     }
 
     /** What is in brackets that take one compound, and nothing else. */

@@ -46,13 +46,8 @@ public class GridAutoValue extends StyleValue<GridAuto> {
 
             for (String token : tokens) {
                 TrackSizingFunction track = parseTrack(token);
-                if (track != null) {
-                    tracks.add(track);
-                }
-            }
-
-            if (tracks.isEmpty()) {
-                return GridAuto.EMPTY;
+                if (track == null) return null;
+                tracks.add(track);
             }
 
             return new GridAuto(Collections.unmodifiableList(tracks));

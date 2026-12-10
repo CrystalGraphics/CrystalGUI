@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.layout.grid;
 
+import java.util.Locale;
 import com.crystalgui.style.property.StyleValue;
 import dev.vfyjxf.taffy.geometry.TaffyLine;
 import dev.vfyjxf.taffy.style.GridPlacement;
@@ -39,142 +40,49 @@ public class GridValue extends StyleValue<Grid> {
         if (rawValue == null || rawValue.trim().isEmpty()) {
             return Grid.EMPTY;
         }
-
-        try {
-            String trimmed = rawValue.trim();
-
-            // Check for shorthand syntax with "/"
-            if (trimmed.contains("/")) {
-                String[] parts = trimmed.split("/", 2);
-                GridPlacement start = parsePlacement(parts[0].trim());
-                GridPlacement end = parsePlacement(parts[1].trim());
-
-                if (start == null || end == null) {
-                    return null;
-                }
-
-                return new Grid(new TaffyLine<>(start, end));
-            } else {
-                // Single value applies to start only, end is auto
-                GridPlacement start = parsePlacement(trimmed);
-
-                if (start == null) {
-                    return null;
-                }
-
-                // CSS: a lone name is both ends, so `grid-column: header` fills the area "header"
-                return new Grid(new TaffyLine<>(start, start.isNamedLine() && !trimmed.contains(" ") ? start : GridPlacement.auto()));
-            }
-        } catch (Exception e) {
-            return null;
+        String[] parts = rawValue.trim().split("/", -1);
+        if (parts.length > 2) return null;
+        GridPlacement start = parsePlacement(parts[0].trim());
+        if (start == null) return null;
+        if (parts.length == 2) {
+            GridPlacement end = parsePlacement(parts[1].trim());
+            return end == null ? null : new Grid(new TaffyLine<>(start, end));
         }
+        // CSS: a lone name is both ends, so `grid-column: header` fills the area "header"
+        boolean lone = start.isNamedLine() && rawValue.trim().indexOf(' ') < 0;
+        return new Grid(new TaffyLine<>(start, lone ? start : GridPlacement.auto()));
     }
 
-    /**
-     * Parses a single grid placement value.
-     *
-     * Syntax:
-     * - "auto" → auto placement
-     * - "<integer>" → line number (1-based, negative from end)
-     * - "<name>" → named line (first occurrence)
-     * - "<name> <integer>" → named line (nth occurrence)
-     * - "span <integer>" → span N tracks
-     * - "span <name>" → span until named line (first occurrence)
-     * - "span <name> <integer>" → span until nth named line
-     */
+    /** CSS's {@code <grid-line>}: {@code auto}, or a line number and/or a name, optionally spanning; null when neither. */
     private static GridPlacement parsePlacement(String value) {
-        if (value == null || value.isEmpty()) {
-            return null;
-        }
-
-        String trimmed = value.trim();
-
-        // Check for "auto"
-        if (trimmed.equalsIgnoreCase("auto")) {
-            return GridPlacement.auto();
-        }
-
-        // Check for "span" syntax
-        if (trimmed.toLowerCase().startsWith("span ")) {
-            return parseSpan(trimmed.substring(5).trim());
-        }
-
-        // Check for integer (line number)
-        try {
-            int lineNum = Integer.parseInt(trimmed);
-            return GridPlacement.line(lineNum);
-        } catch (NumberFormatException e) {
-            // Not an integer, try as named line
-        }
-
-        // Try parsing as named line
-        return parseNamedLine(trimmed);
-    }
-
-    /**
-     * Parses span syntax: "span <integer>" or "span <name>" or "span <name> <integer>"
-     */
-    private static GridPlacement parseSpan(String spanValue) {
-        if (spanValue.isEmpty()) {
-            return null;
-        }
-
-        // Try parsing as "span <integer>"
-        try {
-            int spanCount = Integer.parseInt(spanValue);
-            return GridPlacement.span(spanCount);
-        } catch (NumberFormatException e) {
-            // Not just an integer, could be "span <name>" or "span <name> <integer>"
-        }
-
-        // Split by whitespace
-        String[] parts = spanValue.split("\\s+");
-
-        if (parts.length == 1) {
-            // "span <name>"
-            return GridPlacement.namedSpan(parts[0], 1);
-        } else if (parts.length >= 2) {
-            // "span <name> <integer>"
-            String name = parts[0];
-            try {
-                int count = Integer.parseInt(parts[1]);
-                return GridPlacement.namedSpan(name, count);
-            } catch (NumberFormatException e) {
-                // If second part isn't a number, treat entire thing as name
-                return GridPlacement.namedSpan(spanValue, 1);
+        if (value.equalsIgnoreCase("auto")) return GridPlacement.auto();
+        boolean span = false;
+        Integer number = null;
+        String name = null;
+        for (String token : value.split("\\s+")) {
+            if (token.equalsIgnoreCase("span") && !span) {
+                span = true;
+            } else if (token.matches("[+-]?\\d{1,9}") && number == null) {
+                number = Integer.parseInt(token);
+            } else if (isName(token) && name == null) {
+                name = token;
+            } else {
+                return null;
             }
         }
-
-        return null;
+        if (number != null && (number == 0 || span && number < 0)) return null;
+        if (span) {
+            if (name != null) return GridPlacement.namedSpan(name, number == null ? 1 : number);
+            return number == null ? null : GridPlacement.span(number);
+        }
+        if (name != null) return number == null ? GridPlacement.namedLine(name) : GridPlacement.namedLine(name, number);
+        return number == null ? null : GridPlacement.line(number);
     }
 
-    /**
-     * Parses named line syntax: "<name>" or "<name> <integer>"
-     */
-    private static GridPlacement parseNamedLine(String value) {
-        if (value.isEmpty()) {
-            return null;
-        }
-
-        // Split by whitespace
-        String[] parts = value.split("\\s+");
-
-        if (parts.length == 1) {
-            // Just a name
-            return GridPlacement.namedLine(parts[0]);
-        } else if (parts.length >= 2) {
-            // "<name> <integer>" for nth occurrence
-            String name = parts[0];
-            try {
-                int nthIndex = Integer.parseInt(parts[1]);
-                return GridPlacement.namedLine(name, nthIndex);
-            } catch (NumberFormatException e) {
-                // If second part isn't a number, treat entire thing as a single name
-                return GridPlacement.namedLine(value);
-            }
-        }
-
-        return null;
+    /** A custom identifier: not a keyword CSS keeps for itself. */
+    private static boolean isName(String token) {
+        return token.matches("(-?[A-Za-z_]|--)[\\w-]*") && !token.toLowerCase(Locale.ROOT)
+                .matches("auto|span|inherit|initial|unset|revert|revert-layer|default");
     }
 
     // ==================== Serialization to CSS String ====================
