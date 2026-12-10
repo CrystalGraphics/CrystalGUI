@@ -30,6 +30,8 @@ public final class TransitionLonghand extends StyleValue<List<String>> {
     protected List<String> doCompute(String raw) {
         if (raw.trim().equalsIgnoreCase("initial")) return List.of();
         List<String> out = CssParsingUtil.splitTopLevelCommas(raw).stream().map(String::trim).toList();
+        // `none` stands alone, in whichever list it is
+        if (out.size() > 1 && out.stream().anyMatch(item -> item.equalsIgnoreCase("none"))) return null;
         return out.isEmpty() || !out.stream().allMatch(accepts) ? null : out;
     }
 
@@ -38,7 +40,7 @@ public final class TransitionLonghand extends StyleValue<List<String>> {
     }
 
     public static boolean isName(String item) {
-        return !item.isEmpty() && item.indexOf(' ') < 0;
+        return !item.isEmpty() && item.indexOf(' ') < 0 && !Character.isDigit(item.charAt(0));
     }
 
     public static boolean isDuration(String item) {

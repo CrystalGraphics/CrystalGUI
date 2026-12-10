@@ -39,8 +39,12 @@ public record PairShorthand(String name, StyleProperty<?> first, StyleProperty<?
         List<String> v = grouped(CssParsingUtil.splitTopLevelSpaces(value));
         if (v.isEmpty() || v.size() > 2) return false;
         String b = v.size() == 2 ? v.get(1) : oneValue != null ? oneValue : v.get(0);
-        out.add(Shorthand.declaration(first, v.get(0), important));
-        out.add(Shorthand.declaration(second, b, important));
+        StyleRule.Declaration one = Shorthand.declaration(first, v.get(0), important);
+        StyleRule.Declaration two = Shorthand.declaration(second, b, important);
+        // As CSS: a part either side refuses refuses the whole
+        if (one.value().compute() == null || two.value().compute() == null) return false;
+        out.add(one);
+        out.add(two);
         return true;
     }
 

@@ -954,7 +954,11 @@ public class StylePropertyRegistry {
     /** CSS's old {@code word-break: break-word} is {@code normal}, as {@code overflow-wrap} already breaks. */
     public static final StyleProperty<CgWordBreak> WORD_BREAK =
             create("word-break", CgWordBreak.class, CgWordBreak.NORMAL).setInheritable(true)
-                    .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("break-word") ? "normal" : raw));
+                    .parsing(parser -> raw -> parser.parse(switch (raw.trim().toLowerCase(Locale.ROOT)) {
+                        // `manual` and `auto-phrase` ask for dictionaries there are none of, and fall back to normal
+                        case "break-word", "manual", "auto-phrase" -> "normal";
+                        default -> raw;
+                    }));
     public static final StyleProperty<CaretShape> CARET_SHAPE =
             create("caret-shape", CaretShape.class, CaretShape.AUTO).setInheritable(true);
     public static final StyleProperty<Float> WORD_SPACING =
@@ -987,7 +991,13 @@ public class StylePropertyRegistry {
     public static final StyleProperty<Visibility> VISIBILITY =
             create("visibility", Visibility.class, Visibility.VISIBLE).setInheritable(true);
     public static final StyleProperty<PointerEvents> POINTER_EVENTS =
-            create("pointer-events", PointerEvents.class, PointerEvents.AUTO).setInheritable(true);
+            create("pointer-events", PointerEvents.class, PointerEvents.AUTO).setInheritable(true)
+                    // SVG's words, which for an element that is not SVG are `auto`
+                    .parsing(parser -> raw -> parser.parse(switch (raw.trim().toLowerCase(Locale.ROOT)) {
+                        case "visible", "painted", "fill", "stroke", "all", "visiblepainted", "visiblefill",
+                             "visiblestroke", "bounding-box" -> "auto";
+                        default -> raw;
+                    }));
 
     // ── animation ────────────────────────────────────────────────────────────
     public static final StyleProperty<List<String>> ANIMATION_NAME = animation("animation-name", "none");
