@@ -62,6 +62,13 @@ public class CarouselTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void markersCanBeNumbered() {
+        build(".view { counter-reset: slide; } .slide { counter-increment: slide; }"
+                + " .slide::scroll-marker { content: counter(slide); }");
+        assertEquals("2", ((UIText) markers().get(1)).getText());
+    }
+
+    @Test
     public void pressingAMarkerScrollsToItsSlide() {
         build("");
         press(markers().get(2));
