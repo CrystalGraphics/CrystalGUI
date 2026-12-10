@@ -131,7 +131,7 @@ on = ".scene"
 # Three cards that overlap
 [[picture]]
 name = "z-index"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame deck z0", children = [{ class = "c one", children = [{ kind = "text", text = "1" }] }, { class = "c two", children = [{ kind = "text", text = "2" }] }, { class = "c three", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "no z-index", class = "cap" }] }, { class = "col", children = [{ class = "frame deck z1", children = [{ class = "c one", children = [{ kind = "text", text = "1" }] }, { class = "c two", children = [{ kind = "text", text = "2" }] }, { class = "c three", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "1 has z-index: 1", class = "cap" }] }, { class = "col", children = [{ class = "frame deck z2", children = [{ class = "c one", children = [{ kind = "text", text = "1" }] }, { class = "c two", children = [{ kind = "text", text = "2" }] }, { class = "c three", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "2 has z-index: 1", class = "cap" }] }, { class = "col", children = [{ class = "frame deck z3", children = [{ class = "c one", children = [{ kind = "text", text = "1" }] }, { class = "c two", children = [{ kind = "text", text = "2" }] }, { class = "c three", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "3 has z-index: -1", class = "cap" }] }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame deck z0", children = [{ class = "c one", children = [{ kind = "text", text = "1" }] }, { class = "c two", children = [{ kind = "text", text = "2" }] }, { class = "c three", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "no z-index", class = "cap" }] }, { class = "col", children = [{ class = "frame deck z1", children = [{ class = "c one", children = [{ kind = "text", text = "1" }] }, { class = "c two", children = [{ kind = "text", text = "2" }] }, { class = "c three", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "1 has z-index: 1", class = "cap" }] }, { class = "col", children = [{ class = "frame deck z2", children = [{ class = "c one", children = [{ kind = "text", text = "1" }] }, { class = "c two", children = [{ kind = "text", text = "2" }] }, { class = "c three", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "2 has z-index: 1", class = "cap" }] }, { class = "col", children = [{ class = "frame deck z3", children = [{ class = "c one", children = [{ kind = "text", text = "1" }] }, { class = "c two", children = [{ kind = "text", text = "2" }] }, { class = "c three", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "3 has z-index: -1", class = "cap" }] }] }, { class = "col", children = [{ class = "frame deck z4", children = [{ class = "c one", children = [{ kind = "text", text = "1" }] }, { class = "c two", children = [{ kind = "text", text = "2" }] }, { class = "c three", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "1, 2 and 3 have z-index: 3, 2 and 1", class = "cap" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
@@ -148,6 +148,7 @@ css = """
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
 .scene { width: 720px; }
+.z4 .one { z-index: 3; } .z4 .two { z-index: 2; } .z4 .three { z-index: 1; }
 .line { gap: 24px; }
 .deck { width: 150px; height: 130px; isolation: isolate; }
 .c { position: absolute; width: 74px; height: 74px; align-items: center; justify-content: center; }
@@ -217,6 +218,105 @@ css = """
 .item { padding: 4px 14px; }
 .join { align-self: flex-start; }
 .r { direction: rtl; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# A badge, one line of CSS at a time
+[[picture]]
+name = "build-up"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame card", children = [{ kind = "text", text = "Quest", class = "body" }, { class = "tag s0", children = [{ kind = "text", text = "New" }] }] }, { kind = "text", text = "in line, like any element", class = "cap" }] }, { class = "col", children = [{ class = "frame card", children = [{ kind = "text", text = "Quest", class = "body" }, { class = "tag s1", children = [{ kind = "text", text = "New" }] }] }, { kind = "text", text = "position: absolute", class = "cap" }] }, { class = "col", children = [{ class = "frame card", children = [{ kind = "text", text = "Quest", class = "body" }, { class = "tag s2", children = [{ kind = "text", text = "New" }] }] }, { kind = "text", text = "+ top and right: 8px", class = "cap" }] }, { class = "col", children = [{ class = "frame card", children = [{ kind = "text", text = "Quest", class = "body" }, { class = "tag s3", children = [{ kind = "text", text = "New" }] }] }, { kind = "text", text = "both: -12px instead", class = "cap" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 720px; }
+.line { gap: 28px; }
+.card { width: 140px; height: 110px; align-items: center; justify-content: center; }
+.body { color: #cbd5e1; font-size: 18px; }
+.tag { background: #d9728f; padding: 4px 10px; align-items: center; }
+.tag text { color: #1b140c; font-size: 15px; }
+.s1, .s2, .s3 { position: absolute; }
+.s2 { top: 8px; right: 8px; } .s3 { top: -12px; right: -12px; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# Each number is measured from the edge it names
+[[picture]]
+name = "edges"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "room", children = [{ class = "chip a", children = [{ kind = "text", text = "top: 40px; left: 80px" }] }, { class = "chip b", children = [{ kind = "text", text = "bottom: 30px; right: 60px" }] }, { class = "rule v1" }, { kind = "text", text = "40px", class = "size t1" }, { class = "rule h1" }, { kind = "text", text = "80px", class = "size t2" }, { class = "rule v2" }, { kind = "text", text = "30px", class = "size t3" }, { class = "rule h2" }, { kind = "text", text = "60px", class = "size t4" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 580px; }
+.room { width: 520px; height: 240px; background: #3d4556; }
+.chip, .rule, .size { position: absolute; }
+.chip { width: 210px; height: 40px; align-items: center; justify-content: center; }
+.chip text { color: #1b140c; font-size: 15px; white-space: nowrap; }
+.a { top: 40px; left: 80px; background: #d9a93f; }
+.b { bottom: 30px; right: 60px; background: #5b8fd6; }
+.rule { background: #f8fafc; }
+.v1 { left: 110px; top: 0; width: 2px; height: 40px; }
+.h1 { left: 0; top: 60px; width: 80px; height: 2px; }
+.v2 { left: 430px; bottom: 0; width: 2px; height: 30px; }
+.h2 { right: 0; bottom: 50px; width: 60px; height: 2px; }
+.size { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+.t1 { left: 118px; top: 10px; } .t2 { left: 24px; top: 66px; } .t3 { left: 438px; bottom: 6px; } .t4 { right: 14px; bottom: 56px; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# With position: relative, a number pushes the element away from the edge it names
+[[picture]]
+name = "nudge"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame yard", children = [{ class = "ghost" }, { class = "mover n0", children = [{ kind = "text", text = "A" }] }] }, { kind = "text", text = "top: 20px, down", class = "cap" }] }, { class = "col", children = [{ class = "frame yard", children = [{ class = "ghost" }, { class = "mover n1", children = [{ kind = "text", text = "A" }] }] }, { kind = "text", text = "left: 40px, right", class = "cap" }] }, { class = "col", children = [{ class = "frame yard", children = [{ class = "ghost" }, { class = "mover n2", children = [{ kind = "text", text = "A" }] }] }, { kind = "text", text = "bottom: 20px, up", class = "cap" }] }, { class = "col", children = [{ class = "frame yard", children = [{ class = "ghost" }, { class = "mover n3", children = [{ kind = "text", text = "A" }] }] }, { kind = "text", text = "right: 40px, left", class = "cap" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 720px; }
+.line { gap: 24px; }
+.yard { width: 150px; height: 100px; padding: 0; }
+.ghost, .mover { width: 56px; height: 34px; }
+.ghost { position: absolute; left: 45px; top: 31px; border: 2px dashed #cbd5e1; }
+.mover { margin-left: 45px; margin-top: 31px; background: #d9a93f; opacity: 0.9; align-items: center; justify-content: center; }
+.mover text { color: #1b140c; font-size: 18px; }
+.n0 { top: 20px; } .n1 { left: 40px; } .n2 { bottom: 20px; } .n3 { right: 40px; }
 """
 panel = [{ label = "", first = "" }]
 on = ".scene"
