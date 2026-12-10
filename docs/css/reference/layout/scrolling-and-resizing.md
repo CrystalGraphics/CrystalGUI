@@ -58,8 +58,8 @@ sideways:
 
 <p><img src="../../../../images/css/reference/layout/scrolling-and-resizing/across.webp" alt="A clip of a row of names scrolled sideways with the mouse wheel, its scrollbar along the bottom" width="360"></p>
 
-The wheel scrolls it sideways when there's nothing to scroll up or down. When there's both, **Shift and the wheel** goes
-sideways.
+The wheel scrolls it sideways when there's nothing to scroll up or down. When it can scroll both ways, **Shift and the wheel**
+goes sideways.
 
 | Property | What it does |
 |---|---|
