@@ -12,7 +12,7 @@ public final class AnimationGrammar {
 
     private static final Set<String> RESERVED = Set.of("initial", "inherit", "unset", "revert", "revert-layer", "default");
 
-    public static final Predicate<String> NAME = item -> item.length() > 1 && (item.charAt(0) == '"' || item.charAt(0) == '\'')
+    public static final Predicate<String> NAME = item -> item.length() > 2 && (item.charAt(0) == '"' || item.charAt(0) == '\'')
             && item.charAt(item.length() - 1) == item.charAt(0)
             || item.matches("(?:--|-?[A-Za-z_\\u0080-\\uFFFF])[A-Za-z0-9_\\-\\u0080-\\uFFFF]*")
             && !RESERVED.contains(item.toLowerCase(Locale.ROOT));
