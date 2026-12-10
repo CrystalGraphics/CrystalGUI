@@ -101,7 +101,7 @@ panel, the card has this CSS, as well as the CSS in the label:
 
 | Value | What it does | Try |
 |---|---|---|
-| A number | `0` makes the element invisible, and `1` doesn't make it see-through at all. The numbers in between make it partly see-through. Any number below `0` counts as `0`, and any number above `1` counts as `1`. You can't use a percentage | `opacity: 0.6` |
+| A number or a percentage | `0` makes the element invisible, and `1` doesn't make it see-through at all. The numbers in between make it partly see-through. Any number below `0` counts as `0`, and any number above `1` counts as `1`. `60%` is the same as `0.6` | `opacity: 0.6` |
 
 At `0`, CrystalGUI doesn't draw the element, but **the element still takes up space, and players can still click it**.
 To hide an element so that it doesn't take up space and players can't click it, use
@@ -204,7 +204,7 @@ also be a percentage, so `140%` is the same as `1.4`.
 | `grayscale(amount)` | turns the element's colours grey, from `0` (unchanged) to `1` (completely grey) | `filter: grayscale(1)` |
 | `sepia(amount)` | makes the element's colours brownish, like an old photo, from `0` (unchanged) to `1` (the full effect) | `filter: sepia(0.6)` |
 | `invert(amount)` | swaps each of the element's colours for its opposite, from `0` (unchanged) to `1` (completely swapped). `0.5` makes every colour the same grey | `filter: invert(1)` |
-| `hue-rotate(angle)` | moves each of the element's colours around the colour wheel, so red can become green or blue. A negative angle goes the other way. **Unlike in [backdrop-filter](#backdrop-filter), every angle except `0` needs a unit** | `filter: hue-rotate(90deg)` |
+| `hue-rotate(angle)` | moves each of the element's colours around the colour wheel, so red can become green or blue. A negative angle goes the other way. Every angle except `0` needs a unit | `filter: hue-rotate(90deg)` |
 | `opacity(amount)` | makes the element see-through, like the [opacity](#opacity) property. `0` makes it invisible, and `1` doesn't make it see-through at all | `filter: opacity(0.6)` |
 | `material(shader)` | changes the element's picture with a shader of your own, such as making it blocky or wavy. After the shader's name you can set its values, such as `_Size 4`. A value you leave out is the one in the shader or its material file. [A material as a filter](#a-material-as-a-filter) shows how | `filter: material(mymod:pixelate, _Size 4)` |
 
@@ -658,7 +658,7 @@ These functions blur the backdrop, or change its brightness and colours.
 | `grayscale(amount)` | turns the backdrop's colours grey, from `0` (unchanged) to `1` (completely grey) | `grayscale(1)` |
 | `sepia(amount)` | makes the backdrop's colours brownish, like an old photo, from `0` (unchanged) to `1` (the full effect) | `sepia(0.6)` |
 | `invert(amount)` | swaps each of the backdrop's colours for its opposite, from `0` (unchanged) to `1` (completely swapped). `0.5` makes every colour the same grey | `invert(1)` |
-| `hue-rotate(angle)` | moves each of the backdrop's colours around the colour wheel, so red can become green or blue. An angle with no unit is in degrees | `hue-rotate(90deg)` |
+| `hue-rotate(angle)` | moves each of the backdrop's colours around the colour wheel, so red can become green or blue. Every angle except `0` needs a unit | `hue-rotate(90deg)` |
 | `tint(colour)` | draws a tint over the backdrop. A solid colour hides the backdrop completely, so use a see-through colour | `tint(#1f1f2366)` |
 | `luminosity(amount)` | moves the backdrop's brightness towards the tint's brightness, but keeps the backdrop's hue, such as red or blue. It goes from `0` (unchanged) to `1` (the tint's brightness). Without a `tint()`, it makes the backdrop darker | `luminosity(0.5) tint(#1f1f2366)` |
 | `opacity(amount)` | is allowed, but **has no effect on the glass at the moment**. To show more or less of the backdrop, make the [background](backgrounds.md#background) or `tint()` more or less see-through | |
@@ -905,6 +905,8 @@ adds the light from `glow` and `edge`, then the grain from `noise`.
 - **At the moment, you can't put spaces inside a colour in `tint` or `fallback`.** `tint(rgba(255,0,0,0.5))` works, but
   with a space after each comma, CrystalGUI ignores the whole `tint` or `fallback`. The log only mentions the problem if
   CrystalGUI has to skip the whole filter. Hex colours and colour names always work, because they don't have spaces.
+- **A function that `filter` has too is read the same way.** A negative amount, an amount in the wrong unit, or a
+  word that isn't a function makes CrystalGUI skip the whole filter.
 - **If CrystalGUI doesn't know a function's name, it ignores that function** and uses the rest of the filter. The game's
   log shows a message like `Unknown backdrop-filter function sparkle() — ignored`. If CrystalGUI can't use any of the
   filter's functions, it skips the whole filter.
