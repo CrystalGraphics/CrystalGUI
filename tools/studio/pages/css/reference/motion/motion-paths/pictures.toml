@@ -1,0 +1,98 @@
+# The pictures in docs/css/reference/motion/motion-paths.md, in order.
+#   python tools/studio/studio.py take css/reference/motion/motion-paths
+
+page = "docs/css/reference/motion/motion-paths.md"
+images = "images/css/reference/motion/motion-paths"
+examples = []
+
+[defaults]
+on = ".arrow"
+window = [120, 80, 480, 360]
+crop = ".area"
+
+[setups]
+# Eight arrows an eighth of the way apart, each pointing the way it faces
+arrows = """
+.arrow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 18px;
+    height: 12px;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    background: #d9a93f;
+}
+
+.a2 { offset-distance: 12.5%; }
+.a3 { offset-distance: 25%; }
+.a4 { offset-distance: 37.5%; }
+.a5 { offset-distance: 50%; }
+.a6 { offset-distance: 62.5%; }
+.a7 { offset-distance: 75%; }
+.a8 { offset-distance: 87.5%; }
+"""
+
+[[picture]]
+name = "overview"
+stage = { class = "stage", children = [{ class = "area", children = [{ class = "gem a" }, { class = "gem b" }, { class = "gem c" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.area { width: 360px; height: 150px; position: relative; background: #22262d; }
+.gem { position: absolute; left: 0; top: 0; width: 22px; height: 14px; clip-path: polygon(0 0, 100% 50%, 0 100%); animation: travel 3s linear infinite; }
+.a { background: #d9a93f; offset-path: circle(52px at 80px 75px); }
+.b { background: #3f8fd9; offset-path: path('M 150 120 C 180 -20 240 -20 260 75 S 320 170 345 40'); animation-direction: alternate; }
+.c { background: #d9483f; offset-path: inset(40px 110px 40px 120px round 18px); }
+@keyframes travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+"""
+clip = { seconds = 6.0, fps = 30 }
+
+[[picture]]
+name = "offset-path"
+setup = "arrows"
+stage = { class = "stage", children = [{ class = "area", children = [{ class = "arrow a1" }, { class = "arrow a2" }, { class = "arrow a3" }, { class = "arrow a4" }, { class = "arrow a5" }, { class = "arrow a6" }, { class = "arrow a7" }, { class = "arrow a8" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.area { width: 236px; height: 130px; position: relative; background: #22262d; }
+"""
+panel = [
+    { css = "offset-path: path(\n  'M 20 100 C 60 -30 170 160 215 30');" },
+    { css = "offset-path:\n  circle(50px);" },
+    { css = "offset-path: inset(\n  20px 30px round 24px);" },
+    { css = "offset-path: polygon(\n  50% 12%, 85% 85%,\n  15% 85%);" },
+    { css = "offset-path:\n  ellipse(90px 40px);" },
+    { css = "offset-path:\n  ray(60deg\n   farthest-side);" },
+]
+columns = 3
+
+[[picture]]
+name = "offset-rotate"
+like = "offset-path"
+setup = "arrows"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.area { width: 236px; height: 130px; position: relative; background: #22262d; }
+.arrow { offset-path: circle(48px); }
+"""
+panel = [
+    { css = "offset-rotate: auto;" },
+    { css = "offset-rotate: reverse;" },
+    { css = "offset-rotate:\n  auto 90deg;" },
+    { css = "offset-rotate: 0deg;" },
+]
+columns = 2
+
+[[picture]]
+name = "offset-anchor"
+on = ".arrow"
+stage = { class = "stage", children = [{ class = "area", children = [{ class = "ring" }, { class = "arrow" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.area { width: 236px; height: 130px; position: relative; background: #22262d; }
+.ring { position: absolute; left: 68px; top: 15px; width: 100px; height: 100px; border: 1px #ffffff solid; border-radius: 50px; }
+.arrow { position: absolute; left: 0; top: 0; width: 44px; height: 28px; background: #d9a93f; offset-path: circle(50px); offset-rotate: 0deg; }
+"""
+panel = [
+    { css = "offset-anchor: center;" },
+    { css = "offset-anchor: left top;" },
+    { css = "offset-anchor: right;" },
+]

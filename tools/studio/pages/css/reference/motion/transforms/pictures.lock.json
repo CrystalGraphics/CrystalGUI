@@ -1,4 +1,12 @@
 {
+ "backface": {
+  "inputs": "adfcc5e729b10394",
+  "file": "910453b1af8cdf52"
+ },
+ "flip": {
+  "inputs": "0bd01bdf66fe827f",
+  "file": "1b21b85b983e4b4a"
+ },
  "individual": {
   "inputs": "f259f3fcdf52852c",
   "file": "d44dce98194f72dc"
@@ -6,6 +14,10 @@
  "overview": {
   "inputs": "269ff1c438ee46eb",
   "file": "d360709c22c66382"
+ },
+ "perspective": {
+  "inputs": "dd33da2cc32e7b20",
+  "file": "6ba41845a619242d"
  },
  "rotate": {
   "inputs": "bc3a3fdef3ff5b3b",
@@ -19,9 +31,17 @@
   "inputs": "e0328bc8d44ceada",
   "file": "acc0e046d839a8b7"
  },
+ "three-d": {
+  "inputs": "d4365bab67db3f33",
+  "file": "dd002b6900bcb677"
+ },
  "transform": {
   "inputs": "94e455cb5217c175",
   "file": "501550311263d6a8"
+ },
+ "transform-box": {
+  "inputs": "9c4856ca02e46f3e",
+  "file": "b6e2e839ddc87add"
  },
  "transform-order": {
   "inputs": "1fa03d3f05a6481e",
@@ -30,6 +50,10 @@
  "transform-origin": {
   "inputs": "ca25547ced509960",
   "file": "937233449b469f69"
+ },
+ "transform-style": {
+  "inputs": "bba20a8bd06eb056",
+  "file": "3a9259fd3130add7"
  },
  "translate": {
   "inputs": "58749e3fb1cd1255",

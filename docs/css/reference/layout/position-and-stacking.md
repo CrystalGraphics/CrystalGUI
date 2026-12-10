@@ -47,6 +47,7 @@ from overlapping by themselves.
 | [display](#display) | how an element arranges its contents, or hides it |
 | [visibility](#visibility) | hides an element but keeps its space |
 | [pointer-events](#pointer-events) | lets clicks go through an element |
+| [interactivity](#interactivity) | switches an element and its contents off for the player |
 | [position](#position) | whether the element stays in line or is placed by its edges |
 | [top, right, bottom, left](#top) | how far from each edge |
 | [z-index](#z-index) | what draws on top |
@@ -148,6 +149,34 @@ the pointer, so the button never changes. With `none`, the pointer goes through:
 
 **How it combines:** it's inherited, so the elements inside let the pointer through too, unless one of them has
 `pointer-events: auto`. The element still looks the same.
+
+**Default:** `auto` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## interactivity
+
+Switches an element and everything inside it off: players can't click it, point at it or reach it with Tab.
+
+```css
+.shop.closed {
+    interactivity: inert;
+}
+```
+
+The shop looks the same, and nothing in it answers. Fade it too, so players can tell.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | works as usual | `interactivity: auto` |
+| `inert` | takes no pointer and no focus. It's what Java's `setInert(true)` does | `interactivity: inert` |
+
+**How it combines:** unlike [pointer-events](#pointer-events), it takes the keyboard away too. A child can switch itself
+back on with `auto`, which it can't if Java made its container inert.
 
 **Default:** `auto` · **Inherited:** yes · **Animates:** no
 

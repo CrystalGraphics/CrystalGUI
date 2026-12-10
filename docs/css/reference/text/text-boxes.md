@@ -57,6 +57,9 @@ textfield {
 | [caret-color](#caret-color) | sets the colour of the line that shows where players are typing |
 | [caret-width](#caret-width) | sets how thick that line is |
 | [caret-shape](#caret-shape) | turns it into a block, or a line under the letter |
+| [caret-animation](#caret-animation) | stops the caret blinking |
+| [caret](#caret) | sets its colour, shape and blinking at once |
+| [field-sizing](#field-sizing) | makes a text box as wide as its text, or a set width |
 | [selection-color](#selection-color) | sets the colour behind the text players select |
 | [user-select](#user-select) | sets what players can select with the mouse |
 
@@ -168,6 +171,86 @@ textfield {
 [caret-color](#caret-color)'s.
 
 **Default:** `auto` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### caret-animation
+
+Chooses whether the caret blinks. The **caret** is the line that shows where players are typing.
+
+```css
+textfield {
+    caret-animation: manual;
+}
+```
+
+The caret stays on without blinking.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | blinks, about once a second | `caret-animation: auto` |
+| `manual` | stays on | `caret-animation: manual` |
+
+**How it combines:** it changes the text box and the code editor alike.
+
+**Default:** `auto` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### caret
+
+Sets [caret-color](#caret-color), [caret-animation](#caret-animation) and [caret-shape](#caret-shape) at once.
+
+```css
+textfield {
+    caret: gold block manual;
+}
+```
+
+A gold block that doesn't blink.
+
+**Values**
+
+Write any of a colour, `manual`, and `bar`, `block` or `underscore`, in any order. `auto` stands for any of the three at
+its default value.
+
+**How it combines:** it's a shorthand, so anything you leave out is set back to its default value.
+
+**Used in:** no guides at the moment
+
+---
+
+### field-sizing
+
+Chooses how wide a text box is when your CSS doesn't give it a width.
+
+```css
+textfield.pin {
+    field-sizing: fixed;
+}
+```
+
+This text box is as wide as twenty `0` characters, whatever is typed in it.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `content` | as wide as its text, growing as players type. Text boxes start this way | `field-sizing: content` |
+| `fixed` | as wide as twenty `0` characters | `field-sizing: fixed` |
+
+**How it combines:** a [width](../layout/size.md#width) wins over both. In a column, a text box usually stretches across
+its container, so you only see this in a row or with [align-self](../layout/flexbox.md#align-self).
+
+- **At the moment, the code editor doesn't use it.**
+
+**Default:** `fixed`, but CrystalGUI's text boxes set `content` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
 

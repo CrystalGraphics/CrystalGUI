@@ -1,6 +1,6 @@
 ---
 title: Transforms
-description: Every value for moving, turning, resizing and slanting elements with CSS.
+description: Every value for moving, turning, resizing and slanting elements with CSS, flat and in 3D.
 sidebar_position: 11
 kind: reference
 ---
@@ -9,7 +9,8 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/motion/transforms -->
 
-A transform moves, resizes, turns or slants an element, without moving the elements around it.
+A transform moves, resizes, turns or slants an element, without moving the elements around it. It can also turn one
+in 3D, such as a card that flips over.
 
 Here's the same card moved, resized, turned and slanted. The white outline is where the card would be without its
 [transform](#transform):
@@ -40,6 +41,11 @@ Each label is the CSS that's different in that card. Each card has this CSS too:
 | [transform](#transform) | moves, resizes, turns or slants an element without moving the elements around it |
 | [translate, rotate, scale](#translate-rotate-scale) | do one of those each, so you can change one without repeating the others |
 | [transform-origin](#transform-origin) | sets the point that an element turns, resizes and slants around |
+| [transform-box](#transform-box) | chooses the part of the element that a transform is measured from |
+| [perspective](#perspective) | makes what's nearer look bigger, for the elements inside a container |
+| [perspective-origin](#perspective-origin) | sets the point those elements are seen from |
+| [transform-style](#transform-style) | puts an element's children in the same 3D space as it |
+| [backface-visibility](#backface-visibility) | hides an element that's turned round to face away |
 | [will-change](#will-change) | makes moving an element less work for the game |
 
 To make a transform happen gradually, such as when a player points at an element, use
@@ -122,6 +128,34 @@ element moves into it. Players click the card where they see it, not in its orig
 
 <p><img src="../../../../images/css/reference/motion/transforms/skew.webp" alt="skewX(20deg) slides the card's top to the left and its bottom to the right. skewY(20deg) slides its left side up and its right side down. skew(20deg, 10deg) does both, but less up and down" width="724"></p>
 
+### 3D functions
+
+3D adds a third direction: **toward the player**, out of the screen. A card turned about its upright middle has one side
+nearer than the other.
+
+<p><img src="../../../../images/css/reference/motion/transforms/three-d.webp" alt="Four gold cards beside outlines of their places. Turned about its upright middle with no perspective, the card only looks narrower. With perspective, its nearer side is taller than its farther side. Tipped back, its bottom is wider than its top. Moved toward the viewer, it is larger" width="724"></p>
+
+Turning alone only makes the card look narrower. To make the nearer side bigger, as your eyes would see it, write
+`perspective()` **first**, or give the container a [perspective](#perspective).
+
+| Function | What it does | Try |
+|---|---|---|
+| `rotateX(angle)` | tips the element about its level middle: a positive angle takes its top away from the player | `rotateX(45deg)` |
+| `rotateY(angle)` | turns the element about its upright middle, like a door: a positive angle takes its right side away | `rotateY(45deg)` |
+| `rotateZ(angle)` | the same as `rotate(angle)` | `rotateZ(10deg)` |
+| `rotate3d(x, y, z, angle)` | turns about any line: `x`, `y` and `z` say which way it points. `1, 1, 0` is the diagonal | `rotate3d(1, 1, 0, 45deg)` |
+| `translateZ(z)` | moves the element toward the player, or away with a negative length | `translateZ(40px)` |
+| `translate3d(x, y, z)` | `translate(x, y)` and `translateZ(z)` together | `translate3d(10px, 0, 40px)` |
+| `scaleZ(z)`, `scale3d(x, y, z)` | stretch depth, which only shows on elements inside with their own depth | `scale3d(1, 1, 2)` |
+| `perspective(distance)` | views the functions after it from that far away. A smaller distance is a stronger effect. `none` has no effect | `perspective(300px)` |
+| `matrix3d(...)` | sixteen numbers, column by column, as design tools write them | |
+
+- **Without perspective, depth doesn't show.** `translateZ` then changes nothing you can see.
+- **Players click the element where they see it,** turned or not.
+- **`matrix3d` doesn't change smoothly,** and neither does `rotate3d` from one line to another.
+
+### The order of functions
+
 **How it combines:** a function can change the direction or distance that later functions move the element, so their
 order matters:
 
@@ -144,9 +178,9 @@ order matters:
 **Default:** `none` · **Inherited:** no, but it also moves, resizes, turns or slants the elements inside · **Animates:**
 yes
 
-To change smoothly, both transforms need the same functions in the same order. `scale(1)` to `scale(1.1)` works, but
-`none` to `scale(1.1)` doesn't, because `none` has no functions. Without matching functions, the `transform` switches to
-its new value all at once, halfway through the change. Some functions with different names still match:
+To change smoothly, both transforms need the same functions in the same order. `scale(1)` to `scale(1.1)` works, and so
+does `none` to `scale(1.1)`. Without matching functions, the `transform` switches to its new value all at once, halfway
+through the change. Some functions with different names still match:
 
 - `translate`, `translateX` and `translateY` match each other
 - `scale`, `scaleX` and `scaleY` match each other
@@ -189,9 +223,9 @@ replaced the turn.
 
 | Property | Values | Try |
 |---|---|---|
-| `translate` | one or two distances: right, then down. `px` or `%`, as in `transform` | `translate: 10px -4px` |
-| `rotate` | one angle, clockwise | `rotate: 45deg` |
-| `scale` | one or two numbers: width, then height. One number sets both | `scale: 1.5 0.8` |
+| `translate` | one to three distances: right, down, then toward the player. The first two take `px` or `%`, as in `transform` | `translate: 10px -4px 20px` |
+| `rotate` | one angle, clockwise. Write `x` or `y` before it to turn that way in 3D, or three numbers for any line | `rotate: y 45deg` |
+| `scale` | one to three numbers: width, height, then depth. One number sets width and height | `scale: 1.5 0.8` |
 
 `none`, the default value of all three, leaves the element as it is. Write the numbers with a space between them, not a
 comma.
@@ -223,7 +257,7 @@ The card turns around its top-left corner, so that corner stays still.
 
 **Values**
 
-Write one value, or two with a space between them:
+Write one value, two or three, with spaces between them:
 
 | Value | What it does | Try |
 |---|---|---|
@@ -238,7 +272,8 @@ Write one value, or two with a space between them:
   always set how far across, and `top` and `bottom` always set how far down. If you use any of these four words, you can
   write the two values in either order: `top left` and `left top` are the same. If you don't use any of them, the first
   value sets how far across, and the second sets how far down.
-- **Some values can't be used:** two values for the same direction, such as `left right`, or more than two values.
+- **A third value** is a length toward the player, such as `center center -40px`. It only matters for 3D turns.
+- **Some values can't be used:** two values for the same direction, such as `left right`, or more than three values.
 
 **How it combines:** `transform-origin` is a shorthand that always sets both directions: how far across the point is,
 and how far down. You can't set only one direction, because CrystalGUI's names for them, `transform-origin-x` and
@@ -254,6 +289,190 @@ through the change
 
 **Used in:** [Use opacity and transforms to fade, move, turn and scale
 elements](../../styling/fade-move-and-turn-with-opacity-and-transforms.md)
+
+---
+
+## transform-box
+
+Chooses which part of an element its transform is measured from: its border, or only its contents.
+
+<img src="../../../../images/css/reference/motion/transforms/transform-box.webp" alt="Two turned cards, each with a darker area for its contents. With border-box the card turns about its own middle. With content-box it turns about the middle of the darker area, which stays where it was" width="724">
+
+```css
+.card {
+    transform: rotate(45deg);
+    transform-box: content-box;
+}
+```
+
+The card turns about the middle of its contents, not of the whole card.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `view-box`, `border-box`, `stroke-box` | measures from the whole element, to the outside of its border | `transform-box: border-box` |
+| `content-box`, `fill-box` | measures from inside its border and padding | `transform-box: content-box` |
+
+**How it combines:** it changes [transform-origin](#transform-origin)'s point, and what a percentage in `translate` is
+part of.
+
+**Default:** `view-box` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## perspective
+
+Makes the nearer parts of what's inside a container look bigger, as your eyes see a road narrowing into the distance.
+
+<img src="../../../../images/css/reference/motion/transforms/perspective.webp" alt="Four rows of three cards, each turned about its upright middle. With none, all three look the same. With 180px, each looks different, the left one widest. With the point of view at the left, or at the top, the shapes change again" width="724">
+
+```css
+.row {
+    perspective: 600px;
+}
+
+.row .card {
+    transform: rotateY(40deg);
+}
+```
+
+The cards in the row are all seen from one point, `600px` in front of it, so each looks a little different. Write it on
+the **container**. To give one element its own point of view, use the `perspective()` function in its
+[transform](#transform) instead.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `none` | everything is the same size at any depth | `perspective: none` |
+| A length | how far the viewer is. `300px` is a strong effect, and `1500px` a gentle one. It can't be negative | `perspective: 600px` |
+
+**How it combines:** [perspective-origin](#perspective-origin) moves the point of view. It only changes elements that
+are turned or moved in depth, and any value except `none` makes the element a stacking context.
+
+**Default:** `none` · **Inherited:** no · **Animates:** yes
+
+**Used in:** no guides at the moment
+
+---
+
+## perspective-origin
+
+Sets the point that a [perspective](#perspective) is seen from, across and down the container. The last two panels of
+the picture above move it.
+
+```css
+.row {
+    perspective: 600px;
+    perspective-origin: left;
+}
+```
+
+The row is seen from its left side, as if the player stood there.
+
+**Values**
+
+The same words, lengths and percentages as [transform-origin](#transform-origin)'s first two.
+
+**How it combines:** it does nothing without a `perspective` on the same element.
+
+**Default:** `50% 50%`, the middle · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## transform-style
+
+Decides whether an element's children keep their own depth, or are pressed flat onto it.
+
+<img src="../../../../images/css/reference/motion/transforms/transform-style.webp" alt="A turned board with two cards on it, the gold one nearer than the blue. Flat, the blue card covers the gold one, because it was added later. With preserve-3d the gold card covers the blue one and both stand out from the board" width="724">
+
+```css
+.board {
+    transform-style: preserve-3d;
+}
+```
+
+A card with `translateZ(40px)` now stands `40px` out from the board, and covers a card that stands out less, whichever
+was added first.
+
+**A card that flips over** needs it. Put two elements in the same place, turn the back one round, and hide both when
+they face away:
+
+<img src="../../../../images/css/reference/motion/transforms/flip.webp" alt="A card turned four amounts. It shows a gold front at 0 and 50 degrees, and a blue back at 130 and 180 degrees" width="724">
+
+```css
+.card {
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s ease;
+}
+
+.card:hover {
+    transform: perspective(600px) rotateY(180deg);
+}
+
+.front,
+.back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+}
+
+.back {
+    transform: rotateY(180deg);
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `flat` | children are drawn flat on this element | `transform-style: flat` |
+| `preserve-3d` | children share its 3D space, and the nearer covers the farther | `transform-style: preserve-3d` |
+
+**How it combines:** [opacity](../images/filters.md#opacity) below `1`, a [filter](../images/filters.md#filter), a mask
+or clipping flattens the children anyway.
+
+- **At the moment, two elements that cross through each other aren't cut.** The one whose middle is nearer covers the
+  whole of the other.
+
+**Default:** `flat` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## backface-visibility
+
+Chooses whether an element is still shown once it's turned round to face away from the player.
+
+<img src="../../../../images/css/reference/motion/transforms/backface.webp" alt="A card turned most of the way round. Visible, it shows its word back to front. Hidden, there is only the outline of its place" width="724">
+
+```css
+.card {
+    backface-visibility: hidden;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `visible` | shows its back, which is its front mirrored | `backface-visibility: visible` |
+| `hidden` | shows nothing, and players can't click it | `backface-visibility: hidden` |
+
+**How it combines:** it's about turning in 3D. A flat mirror image, such as `scaleX(-1)`, is never hidden. Inside a
+turned element, a child counts as turned with it only under [transform-style](#transform-style)`: preserve-3d`.
+
+**Default:** `visible` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
