@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.stacking.Isolation;
 import com.crystalgui.style.property.visual.paint.PaintBlendList;
 import com.crystalgui.style.property.visual.paint.PaintBlend;
 import com.crystalgui.style.property.visual.border.image.BorderImageSlice;
@@ -281,7 +282,9 @@ public final class BoxPainter {
             // In a surface of its own there is nothing under it to blend with
             PaintBlend blend = surface ? PaintBlend.NORMAL : blendOf(style);
             boolean blended = blend != PaintBlend.NORMAL;
-            boolean group = opacity < 1f || fades || blended;
+            // `isolation: isolate` is a layer only where something inside would blend through it
+            boolean isolated = !surface && box.blendsWithin && style.get(StylePropertyRegistry.ISOLATION) == Isolation.ISOLATE;
+            boolean group = opacity < 1f || fades || blended || isolated;
             CgFilter filter = box.filter(style);
             boolean filtered = !filter.isNone();
             if (box.filterLoading) canvas.loading();
@@ -289,7 +292,7 @@ public final class BoxPainter {
             // AN OPACITY THAT CANNOT SELF-OVERLAP folds into the draw instead of grouping a subtree: Skia's rule, and
             // Flutter's advice to colour a container rather than wrap it in an `Opacity`. Group opacity differs from
             // per-primitive opacity only where two primitives cover the same pixel.
-            if (group && !blended && !shaped && !fades && !filtered && !masked && foldsOpacity(box, style, node)) {
+            if (group && !blended && !isolated && !shaped && !fades && !filtered && !masked && foldsOpacity(box, style, node)) {
                 CgTrace.add(UiTrace.FRAME, "layers-elided", 1);
                 canvas.opacity(opacity);
                 ctx.beginSegment();

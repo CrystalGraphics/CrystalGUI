@@ -1,5 +1,7 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.paint.PaintBlend;
+import com.crystalgui.style.property.visual.stacking.Isolation;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgui.core.async.UiSequence;
@@ -978,8 +980,12 @@ public final class BoxTree {
         boolean retainable = box.selfRetainable;
         boolean backdrop = box.selfBackdrop;
         boolean filtered = !box.node.computedStyle().get(StylePropertyRegistry.FILTER).isNone();
+        boolean blends = false;
         for (int ci = 0; ci < box.hosted.size(); ci++) {
             Box child = box.hosted.get(ci);
+            ComputedStyle childStyle = child.node.computedStyle();
+            blends |= childStyle.get(StylePropertyRegistry.MIX_BLEND_MODE) != PaintBlend.NORMAL
+                    || child.blendsWithin && childStyle.get(StylePropertyRegistry.ISOLATION) != Isolation.ISOLATE;
             inner = Math.max(inner, Math.max(child.placeRevision, child.innerRevision));
             retainable &= child.retainable;
             // Glass inside a filter sees nothing behind this box
@@ -988,6 +994,7 @@ public final class BoxTree {
         box.innerRevision = inner;
         box.retainable = retainable;
         box.hasBackdrop = backdrop;
+        box.blendsWithin = blends;
     }
 
     /**
