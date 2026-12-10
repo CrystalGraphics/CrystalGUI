@@ -196,13 +196,15 @@ CSS rules do that. They're called [**built-in styles**](../../core/03-change-the
 - [width](../layout/size.md#width), [height](../layout/size.md#height), [min-width](../layout/size.md#min-width), [min-height](../layout/size.md#min-height), [max-width](../layout/size.md#max-width), [max-height](../layout/size.md#max-height) and [flex-basis](../layout/flexbox.md#flex)
 - [margin](../layout/spacing.md#margin) and [padding](../layout/spacing.md#padding)
 - the width of a [border](../borders/borders-and-corners.md#border)
+- [border-radius](../borders/borders-and-corners.md#border-radius)
+- [outline](../borders/outlines.md#outline)'s width and offset
 - `top`, `right`, `bottom` and `left`
 - [row-gap](../layout/flexbox.md#gap) and [column-gap](../layout/flexbox.md#gap)
 - [text-shadow](../text/effects.md#text-shadow), and [stroke-width](../text/effects.md#stroke-width)
 - `blur()` and `drop-shadow()` in [filter](../images/filters.md#filter)
 
 **Other length properties don't accept `em` at the moment.** For example, you can't use it in [font-size](../text/fonts.md#font-size),
-[border-radius](../borders/borders-and-corners.md#border-radius), [outline](../borders/outlines.md#outline), [transform](../motion/transforms.md#transform), [backdrop-filter](../images/filters.md#backdrop-filter) or grid columns and rows. You can't use it in [gap](../layout/flexbox.md#gap) either,
+[transform](../motion/transforms.md#transform), [backdrop-filter](../images/filters.md#backdrop-filter) or grid columns and rows. You can't use it in [gap](../layout/flexbox.md#gap) either,
 even though you can in [row-gap](../layout/flexbox.md#gap) and [column-gap](../layout/flexbox.md#gap).
 
 ---
