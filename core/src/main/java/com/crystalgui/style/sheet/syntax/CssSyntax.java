@@ -1,5 +1,6 @@
 package com.crystalgui.style.sheet.syntax;
 
+import java.util.function.Predicate;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -26,6 +27,7 @@ import java.util.Locale;
  * <ul>
  *   <li>a declaration with no {@code :} or no value is skipped to its {@code ;}. A custom property may be empty;</li>
  *   <li>{@code @layer}'s rules are read, each with its {@link Rule#layer};</li>
+ *   <li>{@code @supports}'s rules are read, or left out by {@link #rules(String, java.util.function.Predicate)};</li>
  *   <li>{@code @scope}'s rules are read, and numbered with the rest, whatever its brackets say. Each has its
  *       {@link Rule#scope}. A declaration in it that is in no rule is a {@link Rule} that {@link Rule#isStray};</li>
  *   <li>any other at-rule is skipped with its block, and is a {@link Rule} with {@link Rule#atRule} and nothing
@@ -132,15 +134,27 @@ public final class CssSyntax {
     /** The {@code @layer} block being read, its names joined by dots, or null. */
     private String layer;
     private int layers;
+    private Predicate<String> supported = condition -> true;
+    /** How many {@code @supports} blocks are being read. */
+    private int conditions;
 
     private CssSyntax(String source) {
         this.source = source;
         this.tokens = new CssTokenizer(source, true);
     }
 
-    /** Every rule of a stylesheet, in order. */
+    /** Every rule of a stylesheet, in order, those in every {@code @supports} block among them. */
     public static List<Rule> rules(String source) {
+        return rules(source, condition -> true);
+    }
+
+    /**
+     * Every rule, leaving out those in an {@code @supports} block whose condition {@code supported} says no to. They
+     * are numbered as if they were there, so every reader agrees on each rule's number.
+     */
+    public static List<Rule> rules(String source, Predicate<String> supported) {
         CssSyntax parser = new CssSyntax(source);
+        parser.supported = supported;
         List<Rule> out = new ArrayList<>();
         parser.tokens.next();
         parser.rules(out, null);
@@ -170,9 +184,9 @@ public final class CssSyntax {
     /** Every rule up to the end of the text, or of {@code scope}'s block. */
     private void rules(List<Rule> out, @Nullable Scope scope) {
         while (tokens.type() != CssToken.EOF) {
-            if ((scope != null || layer != null) && tokens.type().blank()) {
+            if (inside(scope) && tokens.type().blank()) {
                 tokens.next();
-            } else if ((scope != null || layer != null) && tokens.type() == CssToken.RIGHT_BRACE) {
+            } else if (inside(scope) && tokens.type() == CssToken.RIGHT_BRACE) {
                 tokens.next();
                 return;
             } else {
@@ -216,8 +230,8 @@ public final class CssSyntax {
                 return anything && atRule == null ? Rule.stray(start, tokens.start(), scope) : null;
             }
             if (type == CssToken.LEFT_BRACE) break;
-            // It closes the layer
-            if (type == CssToken.RIGHT_BRACE && layer != null) return null;
+            // It closes the layer or the @supports
+            if (type == CssToken.RIGHT_BRACE && (layer != null || conditions > 0)) return null;
             if (type == CssToken.RIGHT_BRACE) {
                 // One too many closes nothing: the rule after it is whole.
                 tokens.next();
@@ -236,6 +250,17 @@ public final class CssSyntax {
             Scope inner = scope(scope, atRuleEnd, tokens.start());
             tokens.next();
             rules(out, inner);
+            return null;
+        }
+        if (atRule != null && atRule.equalsIgnoreCase("@supports") && scope == null && depth == 0
+                && conditions < MAX_NESTED_SCOPES) {
+            boolean holds = supported.test(source.substring(atRuleEnd, tokens.start()).trim());
+            tokens.next();
+            conditions++;
+            List<Rule> inner = new ArrayList<>();
+            rules(inner, null);
+            conditions--;
+            if (holds) out.addAll(inner);
             return null;
         }
         if (atRule != null && atRule.equalsIgnoreCase("@layer") && scope == null && depth == 0) {
@@ -283,6 +308,10 @@ public final class CssSyntax {
         boolean kept = !rule.selectors().isEmpty() && !rule.declarations().isEmpty();
         return new Rule(kept ? order++ : -1, rule.selectors(), rule.declarations(), rule.start(), rule.bodyStart(),
                 rule.bodyEnd(), rule.end(), rule.atRule(), rule.scope(), rule.layer());
+    }
+
+    private boolean inside(@Nullable Scope scope) {
+        return scope != null || layer != null || conditions > 0;
     }
 
     /** {@code a, b} as written after {@code @layer}, each under the layer being read. */

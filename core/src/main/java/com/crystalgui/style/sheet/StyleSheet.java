@@ -418,7 +418,7 @@ public final class StyleSheet {
         Map<CssSyntax.Scope, Optional<ScopeRule>> scopes = new HashMap<>();
         int line = 1;
         int counted = 0;
-        for (CssSyntax.Rule rule : CssSyntax.rules(source.text())) {
+        for (CssSyntax.Rule rule : CssSyntax.rules(source.text(), SupportsCondition::holds)) {
             if (rule.order() < 0 && rule.atRule() == null && !rule.isStray()) continue;
             for (; counted < rule.start(); counted++) {
                 if (source.text().charAt(counted) == '\n') line++;
