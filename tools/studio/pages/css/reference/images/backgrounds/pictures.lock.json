@@ -3,6 +3,10 @@
   "inputs": "40a96380e48a1f92",
   "file": "a42ef27fc11e87d9"
  },
+ "background-clip": {
+  "inputs": "b061326bb143beb5",
+  "file": "ae1a160495ee0100"
+ },
  "background-color": {
   "inputs": "ab9365f5de60b299",
   "file": "96a3dbee76ceb297"
@@ -15,6 +19,34 @@
   "inputs": "1cdd83d64fc9ea70",
   "file": "835e33b56236ac90",
   "cursor": "40b74ba2c589d5ac"
+ },
+ "background-origin": {
+  "inputs": "2cd8a2028ec845a2",
+  "file": "5f29db8e773104e1"
+ },
+ "background-parts": {
+  "inputs": "0c17abb8b6b8077a",
+  "file": "d2de0c1efcacf6ca"
+ },
+ "background-position": {
+  "inputs": "1103d98ef4420d60",
+  "file": "fc6d7ea107f9e16c"
+ },
+ "background-position-lengths": {
+  "inputs": "fe5a8f9271adc294",
+  "file": "6b00a3f382f1952e"
+ },
+ "background-repeat": {
+  "inputs": "43ed4d2532229816",
+  "file": "1fa4b1022073bfb2"
+ },
+ "background-size": {
+  "inputs": "b75929d6efecc5cc",
+  "file": "938f47c74979db5f"
+ },
+ "background-size-gradient": {
+  "inputs": "6a6584bdf37150fd",
+  "file": "612febd05b975bdd"
  },
  "background-tint": {
   "inputs": "fa4c031b0b7ba4f2",

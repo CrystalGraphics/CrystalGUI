@@ -307,6 +307,7 @@ The picture is as big as it can be inside the card, but it isn't stretched.
 | `contain` | makes the image as big as it can be without changing its shape or going outside its area | `overlay-size: contain` |
 | `cover` | makes the image big enough to cover its whole area, without changing its shape. Parts of it can go outside the area | `overlay-size: cover` |
 | `auto` | uses the image's own size. It can be smaller or bigger than its area | `overlay-size: auto` |
+| one or two lengths or percentages | the width, then the height, as in [background-size](backgrounds.md#background-size). One alone keeps the image's shape. This works on any image | `overlay-size: 24px` |
 
 **How it combines:** `contain`, `cover` and `auto` only change images that have a size of their own:
 
@@ -323,8 +324,7 @@ of images.
   [image-rendering](image-values.md#image-rendering).
 - **If the image doesn't fit exactly,** [overlay-position](#overlay-position) chooses where it goes. With `cover`, it
   chooses which part goes outside the area.
-- **At the moment, parts that go outside the element aren't cut off,** even if it has `overflow: hidden`. To cut them
-  off, add [clip-path: inset(0)](masks-and-clipping.md#clip-path).
+- **Parts that go outside the element still show,** unless the element has `overflow: hidden` or round corners.
 
 **Default:** `100% 100%` · **Inherited:** no · **Animates:** no
 
@@ -369,21 +369,20 @@ The icon is in the card's top-right corner, at its own size.
 
 **Values**
 
-Write one value, or two with a space between them:
+Write one value, or two with a space between them. Across comes first, then down:
 
 | Value | What it does | Try |
 |---|---|---|
 | `left`, `right` | puts the overlay on that side | `overlay-position: left` |
 | `top`, `bottom` | puts the overlay at the top or bottom | `overlay-position: bottom` |
 | `center` | puts the overlay in the middle, either across or down | `overlay-position: center` |
-| `0%`, `50%`, `100%` | `0%` is the same as `left` or `top`, `50%` is the same as `center`, and `100%` is the same as `right` or `bottom`. You can write `0` instead of `0%` | `overlay-position: 100% 0%` |
+| a length or percentage | that far across, or down for the second. [background-position](backgrounds.md#background-position) says what a percentage measures | `overlay-position: 75% 8px` |
+| a side and a length | that far in from that side | `overlay-position: right 4px top 4px` |
 
 - **With one value,** the direction that you leave out is `center`. `top` and `bottom` set how far down it is. Any other
   value sets how far across it is.
 - **With two values,** you can write the words in either order, so `top right` and `right top` are the same. If you only
   use percentages, the first sets how far across it is, and the second sets how far down.
-- **At the moment, you can't use other percentages or lengths**, such as `25%` or `10px`. To leave a small gap, use
-  padding with [overlay-origin: content-box](#overlay-origin).
 
 **How it combines:** with [overlay-size: 100% 100%](#overlay-size), it has no effect, because the overlay fills its whole
 area. It also has no effect on images that always fill their area, such as gradients.

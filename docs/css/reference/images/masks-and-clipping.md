@@ -83,6 +83,7 @@ shaders:
 | [mask-origin](#mask-origin) | chooses how much of the element the mask can use |
 | [mask-size](#mask-size) | stretches the mask, or keeps its shape |
 | [mask-position](#mask-position) | chooses where the mask goes, if it doesn't fill its area |
+| [mask-repeat](#mask-repeat) | whether a small mask is drawn again |
 | [mask-offset](#mask-offset) | makes the mask's area bigger or smaller |
 | [clip-path](#clip-path) | cuts off everything outside a rectangle, a circle, an oval or a polygon |
 
@@ -549,9 +550,7 @@ where it goes.
 | `contain` | makes the picture as big as it can be without changing its shape or going outside the mask's area | `mask-size: contain` |
 | `cover` | makes the picture big enough to cover the mask's whole area, without changing its shape | `mask-size: cover` |
 | `auto` | uses the picture's own size. Each pixel is `1px` | `mask-size: auto` |
-
-These are different names from the ones in [overlay-size](overlays.md#overlay-size). You can't use other sizes, such as `50px`
-or `50% 50%`.
+| one or two lengths or percentages | the width, then the height, as in [background-size](backgrounds.md#background-size). One alone keeps the picture's shape | `mask-size: 60px` |
 
 **How it combines:** it only changes an image with a size of its own, such as a picture. A colour or a gradient always
 fills the mask's area. **With `contain` or `auto`, the element is hidden anywhere that the picture doesn't reach,** as
@@ -607,19 +606,54 @@ If the card is wide, the heart is on its left side. Everything to the right of t
 
 **Values**
 
-It has the same values as [overlay-position](overlays.md#overlay-position): one or two of these, with a space between them.
+It has the same values as [background-position](backgrounds.md#background-position). Across comes first, then down.
 
 | Value | What it does | Try |
 |---|---|---|
 | `left`, `right` | puts the mask on that side | `mask-position: right` |
 | `top`, `bottom` | puts the mask at the top or bottom | `mask-position: top left` |
 | `center` | puts the mask in the middle, either across or down | `mask-position: center` |
-| `0%`, `50%`, `100%` | the same as `left` or `top`, then `center`, then `right` or `bottom` | `mask-position: 0% 100%` |
+| a length or percentage | that far across, then down | `mask-position: 20px 75%` |
+| a side and a length | that far in from that side | `mask-position: right 8px bottom 8px` |
 
 **How it combines:** with [mask-size: 100% 100%](#mask-size), it has no effect, because the mask fills its whole area.
 It has no effect on colours either.
 
 **Default:** `top left` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## mask-repeat
+
+Chooses whether a mask picture smaller than its element is drawn again to cover it. **Only what's under a copy shows.**
+
+Each card is masked by a small heart. With `repeat`, hearts cover the card, and with `no-repeat`, only one part of the
+card shows:
+
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-repeat.webp" alt="Four moon gate pictures masked by a small heart: heart-shaped pieces all over; a row of them across the top; a column down the left; and a single one in the top left corner" width="724"></p>
+
+```css
+.card {
+    mask-image: url("mymod:textures/gui/heart.png");
+    mask-repeat: no-repeat;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `repeat` | copies go across and down | `mask-repeat: repeat` |
+| `repeat-x` | one row of copies | `mask-repeat: repeat-x` |
+| `repeat-y` | one column of copies | `mask-repeat: repeat-y` |
+| `no-repeat` | one copy | `mask-repeat: no-repeat` |
+
+**How it combines:** [mask-size](#mask-size) and [mask-position](#mask-position) set the size and place of the copy that
+the others are laid out from. A mask that fills the element, such as a gradient, has nothing to repeat.
+
+**Default:** `repeat` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
 

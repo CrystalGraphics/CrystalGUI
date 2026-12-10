@@ -65,6 +65,11 @@ backgrounds. They change how Minecraft's own items and entities are shown.
 | [background](#background) | sets the colour and the images together |
 | [background-color](#background-color) | sets only the colour |
 | [background-image](#background-image) | sets only the images, such as gradients, pictures and icons |
+| [background-size](#background-size) | how big a picture is drawn |
+| [background-position](#background-position) | where a picture sits |
+| [background-repeat](#background-repeat) | whether it's drawn again to fill the element |
+| [background-origin](#background-origin) | the area the picture is placed in |
+| [background-clip](#background-clip) | where the colour and pictures are cut off |
 | [background-tint](#background-tint) | changes the colours of the images |
 | [object-fit](#object-fit) | chooses how a picture fills an `image` element, or how big an entity is in an `EntityView` |
 | [object-position](#object-position) | chooses where that picture sits |
@@ -126,14 +131,23 @@ right. At the right side, you can only see the brown.
 
 **Values**
 
-Write one or both of these parts, **in either order**, with a space between them:
+Write any of these parts, with a space between them. Only the images and the colour are needed for most backgrounds:
 
 | Part | What it does | If you leave it out | Try |
 |---|---|---|---|
 | **Images** | draws one or more images in front of the colour. Use any image from [background-image](#background-image), with commas between them. The first one is in front of the others | there are no images | `background: linear-gradient(gold, tomato)` |
 | **Colour** | fills the element behind the images. Use any value from [background-color](#background-color). If you use several images, put the colour beside the **last** one | it's `transparent` | `background: #2b2118` |
+| **Position** | where a picture sits. Use a value of [background-position](#background-position) | the top left | `background: url("mymod:textures/gui/scroll.png") center` |
+| **Size**, after the position and a `/` | how big the picture is drawn. Use a value of [background-size](#background-size) | its own size | `background: url("mymod:textures/gui/scroll.png") center / contain` |
+| **Repeat** | whether it's drawn again. Use a value of [background-repeat](#background-repeat) | it repeats | `background: url("mymod:textures/gui/scroll.png") no-repeat` |
+| **One or two boxes** | one sets both [background-origin](#background-origin) and [background-clip](#background-clip). With two, the first is the origin | the usual areas | `background: url("mymod:textures/gui/scroll.png") content-box` |
 
 To remove the colour and the images, write `background: none`.
+
+The first card places one copy of a treasure map in the middle of a teal card. The second puts it bottom right, as big
+as fits. The third covers the card with it, and the last has a gradient over a repeating map:
+
+<p><img src="../../../../images/css/reference/images/backgrounds/background-parts.webp" alt="Four cards. A small treasure map in the middle of a teal card; a larger map at the bottom right of a dark card; a map covering a whole card; and a repeating map under a see-through gradient" width="724"></p>
 
 Here, the grid is in front of the gradient, and the gradient is in front of the dark brown:
 
@@ -143,14 +157,14 @@ Here, the grid is in front of the gradient, and the gradient is in front of the 
 }
 ```
 
-**How it combines:** `background` is a [shorthand](../shorthands.md) for [background-image](#background-image), [background-color](#background-color) and
-[background-tint](#background-tint). **It always sets all three**, even if you leave a part out. It always sets
-`background-tint` back to white, which doesn't change the images.
+**How it combines:** `background` is a [shorthand](../shorthands.md). **It sets every `background-` property on this page**, even if
+you leave its part out. It always sets [background-tint](#background-tint) back to white, which doesn't change the images.
 
 - **To change only one of them, put its property below `background`.** If it's above, `background` replaces it.
 - **You can't use `currentcolor`.**
-- **You can't add a size or position** for an image. The [background-image](#background-image) entry says what to use
-  instead.
+- **With several images, they share one position, size, repeat and box.** If you write different ones, CrystalGUI skips
+  the whole line.
+- **A size needs a position before it,** such as `center / cover`.
 
 **Default:** there's no background, because the colour is `transparent` and there are no images · **Inherited:** no, but
 if an element has no background, you see its container's background behind it · **Animates:** yes.
@@ -219,8 +233,12 @@ This is a gradient. The top of the card is brown, and gradually gets darker towa
 **Values**
 
 `none` removes the images. Otherwise, use one or more [image values](image-values.md#image). **To use several, put commas between them.
-The first one is in front**, and each one after it is behind the one before. Icons and shapes keep their own
-proportions. Every other image fills the whole element.
+The first one is in front**, and each one after it is behind the one before.
+
+**A whole picture, from `url()` or `image()`, is drawn at its own size and repeated** from the top left until the
+element is full. [background-size](#background-size), [background-position](#background-position) and
+[background-repeat](#background-repeat) change that. Gradients, sprites and patterns have no size of their own, so
+they fill the element. Icons and shapes fill it too, keeping their proportions.
 
 You can also use one colour, as a hex colour or with `rgb()`, but not a colour name. To fill an element with a colour,
 use [background-color](#background-color) instead.
@@ -232,12 +250,6 @@ use [background-color](#background-color) instead.
 **How it combines:** CrystalGUI draws the images in front of [background-color](#background-color), but behind the
 border and the contents.
 
-- **At the moment, `background-size` , `background-position` and `background-repeat` don't work.** To repeat a
-  picture, and to choose the size and position of its copies, use [pattern()](image-values.md#pattern). For one picture
-  that keeps its shape, use [overlay](overlays.md#overlay), which has
-  [overlay-size](overlays.md#overlay-size) and
-  [overlay-position](overlays.md#overlay-position). It's drawn in front of the contents, instead of
-  behind them.
 - **[border-radius](../borders/borders-and-corners.md#border-radius) rounds the corners of the images,** except for
   icons, shapes and `paint()` . Those can be drawn past the round corners.
 - **The border is drawn in front of the images, so a thick border hides their edges.** At the moment, a see-through
@@ -285,6 +297,190 @@ All three cards have this CSS:
 
 **Used in:** [Add backgrounds and gradients](../../styling/backgrounds-and-gradients.md), [Use images and Minecraft's
 sprites](../../styling/images-and-sprites.md) and [Add icons](../../styling/icons.md)
+
+---
+
+## background-size
+
+Sets how big a background picture is drawn.
+
+The same 64-pixel treasure map in a bigger card, drawn once. `auto` is its own size. One length sets the width, and the
+height follows the picture's shape. Two set both. `contain` makes it as big as fits, and `cover` big enough to fill the
+card:
+
+<p><img src="../../../../images/css/reference/images/backgrounds/background-size.webp" alt="Six cards with a treasure map: at its own size; half that size; squashed wide at 120 by 40 pixels; as tall as the card; filling the card with its top and bottom cut off; and stretched to the card's shape" width="724"></p>
+
+```css
+.card {
+    background-image: url("mymod:textures/gui/scroll.png");
+    background-size: cover;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | a picture keeps its own size. Anything without one fills the area | `background-size: auto` |
+| one length or percentage | that wide. The height follows the picture's shape. `32px` draws the 64-pixel map at half size | `background-size: 32px` |
+| two lengths or percentages | the width, then the height. A percentage is part of the area, so `50% 100%` is half its width and all its height | `background-size: 120px 40px` |
+| `auto` in one of the two | that side follows the picture's shape | `background-size: auto 100%` |
+| `contain` | as big as it can be while all of it shows, in its own shape | `background-size: contain` |
+| `cover` | as small as it can be while covering the whole area, in its own shape. What reaches past is cut off | `background-size: cover` |
+
+A size works on gradients too, which have no size of their own. Give one a small size and it repeats into a pattern:
+
+<p><img src="../../../../images/css/reference/images/backgrounds/background-size-gradient.webp" alt="Three cards with the same diagonal gold and navy gradient: one filling the card; small triangles repeating at 24 by 24 pixels; and at 100% by 12 pixels, gold on the left and navy on the right meeting in a zigzag" width="724"></p>
+
+- A size can't be negative.
+- **It's one value for every image** in the list.
+
+**How it combines:** the area is chosen by [background-origin](#background-origin). Where the picture is smaller than the
+area, [background-repeat](#background-repeat) fills the rest.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## background-position
+
+Chooses where a background picture sits in its element, when it doesn't fill it.
+
+The words name nine places. Each card draws the map once:
+
+<p><img src="../../../../images/css/reference/images/backgrounds/background-position.webp" alt="Nine cards, each with a small treasure map in a different place: the four corners, the middle of each side, and the centre" width="724"></p>
+
+Lengths and percentages put it anywhere else. A length is how far the picture is from the left, then from the top. A side
+followed by a length counts in from that side:
+
+<p><img src="../../../../images/css/reference/images/backgrounds/background-position-lengths.webp" alt="Four cards with a small map: 20 pixels from the left and 40 from the top; 8 pixels in from the bottom right corner; three quarters of the way across; and 30 percent across and 10 pixels down" width="724"></p>
+
+```css
+.card {
+    background-image: url("mymod:textures/gui/scroll.png");
+    background-repeat: no-repeat;
+    background-position: right 8px bottom 8px;
+}
+```
+
+**Values**
+
+Across comes first, then down. With words, either order works, and a way you leave out is `center`.
+
+| Value | What it does | Try |
+|---|---|---|
+| `left`, `center`, `right`, `top`, `bottom` | one of the nine places | `background-position: left bottom` |
+| a length | that far from the left, or from the top for the second | `background-position: 20px 40px` |
+| a percentage | puts the point that far across the picture on the point that far across the area. In a card `212px` wide, `75%` starts the 64-pixel map at three quarters of `212 - 64`, so `111px` | `background-position: 75% center` |
+| a side and a length | that far in from that side | `background-position: right 8px bottom 8px` |
+
+`em` doesn't work here.
+
+**How it combines:** when the picture repeats, the position says where one copy goes, and the others are laid out from
+it.
+
+**Default:** `left top` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## background-repeat
+
+Chooses whether a background picture smaller than its element is drawn again to fill it.
+
+<p><img src="../../../../images/css/reference/images/backgrounds/background-repeat.webp" alt="Four cards: the treasure map repeated all over; in one row across the top; in one column down the left; and once in the top left corner" width="724"></p>
+
+```css
+.card {
+    background-image: url("mymod:textures/gui/scroll.png");
+    background-repeat: repeat-x;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `repeat` | copies go across and down until the element is full | `background-repeat: repeat` |
+| `repeat-x` | one row of copies, across | `background-repeat: repeat-x` |
+| `repeat-y` | one column of copies, down | `background-repeat: repeat-y` |
+| `no-repeat` | one copy | `background-repeat: no-repeat` |
+
+The web's `space` and `round` don't work.
+
+**How it combines:** copies at the edges are cut off. An image that fills the element, such as a gradient, has no room to
+repeat into.
+
+**Default:** `repeat` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## background-origin
+
+Chooses the area a background picture is sized and placed in.
+
+An element has three areas, one inside another: out to its **border**'s outer edge, inside the border where the
+**padding** is, and inside the padding where the **content** goes ([the box model](../layout/size.md)). Each card here has
+a see-through dashed border `10px` wide and `14px` of padding, with the map drawn once at the top left:
+
+<p><img src="../../../../images/css/reference/images/backgrounds/background-origin.webp" alt="Three cards with dashed borders. With padding-box the map starts just inside the border. With border-box it starts at the card's outer corner, under the border. With content-box it starts further in, inside the padding" width="724"></p>
+
+```css
+.card {
+    background-origin: content-box;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `padding-box` | places it inside the border | `background-origin: padding-box` |
+| `border-box` | places it from the outer edge of the border | `background-origin: border-box` |
+| `content-box` | places it inside the padding | `background-origin: content-box` |
+
+**How it combines:** [background-position](#background-position) and [background-size](#background-size) measure this
+area. Copies still repeat past it, as far as [background-clip](#background-clip) allows.
+
+**Default:** `padding-box` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## background-clip
+
+Chooses where the background colour and pictures are cut off.
+
+The same cards as above, in teal, with the map repeating. `border-box` paints under the see-through border,
+`padding-box` stops inside it, and `content-box` stops inside the padding:
+
+<p><img src="../../../../images/css/reference/images/backgrounds/background-clip.webp" alt="Three cards with dashed borders. With border-box the teal and maps reach under the border to the outer edge. With padding-box they stop inside the border. With content-box they stop inside the padding, leaving a clear band" width="724"></p>
+
+```css
+.card {
+    background-clip: content-box;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `border-box` | cut off at the border's outer edge | `background-clip: border-box` |
+| `padding-box` | cut off at the border's inner edge | `background-clip: padding-box` |
+| `content-box` | cut off at the padding's inner edge | `background-clip: content-box` |
+
+**How it combines:** it cuts off the colour as well as the pictures. A solid border hides what's under it either way.
+
+**Default:** `border-box` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -425,8 +621,8 @@ The bottom row has `object-fit: contain`, so there's empty space, and it chooses
 }
 ```
 
-**Values:** one or two of `left`, `center`, `right`, `top` and `bottom`, such as `right bottom`. `0%`, `50%` and `100%`
-work too. At the moment, other percentages and lengths don't.
+**Values:** the same as [background-position](#background-position): words, lengths, percentages, or a side and a
+distance in from it, such as `right 4px bottom`.
 
 **Default:** `center` · **Inherited:** no · **Animates:** no
 
