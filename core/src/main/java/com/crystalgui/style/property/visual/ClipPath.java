@@ -35,7 +35,12 @@ import javax.annotation.Nullable;
  */
 public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent right,
                        @Nullable LengthPercent bottom, @Nullable LengthPercent left, LengthPercent round,
-                       @Nullable Ellipse ellipse, @Nullable Polygon polygon) {
+                       @Nullable Ellipse ellipse, @Nullable Polygon polygon, Reading reading) {
+
+    /** What the four lengths say: {@code inset()}'s distances from each side, or {@code rect()}'s or {@code xywh()}'s. */
+    public enum Reading {
+        INSET, RECT, XYWH
+    }
 
     /** {@code polygon()}: its corners as {@code x, y} pairs against the box, and its fill rule. */
     public record Polygon(boolean evenOdd, List<LengthPercent> corners) {
@@ -69,7 +74,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
     }
 
     /** {@code none}: nothing clipped. */
-    public static final ClipPath NONE = new ClipPath(null, null, null, null, LengthPercent.ZERO, null, null);
+    public static final ClipPath NONE = new ClipPath(null, null, null, null, LengthPercent.ZERO, null, null, Reading.INSET);
 
     public static ClipPath inset(LengthPercent top, LengthPercent right, LengthPercent bottom, LengthPercent left) {
         return inset(top, right, bottom, left, LengthPercent.ZERO);
@@ -77,15 +82,24 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
 
     public static ClipPath inset(LengthPercent top, LengthPercent right, LengthPercent bottom, LengthPercent left,
                                  LengthPercent round) {
-        return new ClipPath(top, right, bottom, left, round, null, null);
+        return new ClipPath(top, right, bottom, left, round, null, null, Reading.INSET);
+    }
+
+    /**
+     * {@code rect()}: {@code top} and {@code bottom} measured down from the top edge, {@code right} and {@code left}
+     * across from the left one. {@code xywh()} is read as {@code xywh(left top right bottom)}: a corner, then a size.
+     */
+    public static ClipPath edges(Reading reading, LengthPercent top, LengthPercent right, LengthPercent bottom,
+                                 LengthPercent left, LengthPercent round) {
+        return new ClipPath(top, right, bottom, left, round, null, null, reading);
     }
 
     public static ClipPath ellipse(Ellipse ellipse) {
-        return new ClipPath(null, null, null, null, LengthPercent.ZERO, ellipse, null);
+        return new ClipPath(null, null, null, null, LengthPercent.ZERO, ellipse, null, Reading.INSET);
     }
 
     public static ClipPath polygon(Polygon polygon) {
-        return new ClipPath(null, null, null, null, LengthPercent.ZERO, null, polygon);
+        return new ClipPath(null, null, null, null, LengthPercent.ZERO, null, polygon, Reading.INSET);
     }
 
     public boolean isNone() {
@@ -100,8 +114,10 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         if (text.startsWith("circle(") && text.endsWith(")")) return round(true, text.substring(7, text.length() - 1));
         if (text.startsWith("ellipse(") && text.endsWith(")")) return round(false, text.substring(8, text.length() - 1));
         if (text.startsWith("polygon(") && text.endsWith(")")) return corners(text.substring(8, text.length() - 1));
-        if (!text.startsWith("inset(") || !text.endsWith(")")) return null;
-        String body = text.substring("inset(".length(), text.length() - 1).trim();
+        Reading reading = text.startsWith("inset(") ? Reading.INSET : text.startsWith("rect(") ? Reading.RECT
+                : text.startsWith("xywh(") ? Reading.XYWH : null;
+        if (reading == null || !text.endsWith(")")) return null;
+        String body = text.substring(text.indexOf('(') + 1, text.length() - 1).trim();
         LengthPercent round = LengthPercent.ZERO;
         int at = body.indexOf("round");
         if (at >= 0) {
@@ -110,17 +126,21 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
             body = body.substring(0, at).trim();
         }
         String[] parts = words(body);
-        if (parts.length == 0 || parts.length > 4) return null;
+        if (parts.length == 0 || parts.length > 4 || reading != Reading.INSET && parts.length != 4) return null;
         LengthPercent[] values = new LengthPercent[parts.length];
         for (int i = 0; i < parts.length; i++) {
-            values[i] = LengthPercent.parse(parts[i]);
+            // `rect()`'s `auto` is that edge of the box: top and left at 0, right and bottom at the far side
+            values[i] = reading == Reading.RECT && parts[i].equals("auto")
+                    ? LengthPercent.percent(i == 1 || i == 2 ? 1f : 0f) : LengthPercent.parse(parts[i]);
             if (values[i] == null) return null;
         }
         LengthPercent top = values[0];
         LengthPercent right = parts.length > 1 ? values[1] : top;
         LengthPercent bottom = parts.length > 2 ? values[2] : top;
         LengthPercent left = parts.length > 3 ? values[3] : right;
-        return inset(top, right, bottom, left, round);
+        // `xywh()` is written x, y, width, height
+        if (reading == Reading.XYWH) return edges(reading, values[1], values[2], values[3], values[0], round);
+        return edges(reading, top, right, bottom, left, round);
     }
 
     /** {@code text} split at its spaces, those inside a {@code calc()} aside. */
@@ -218,6 +238,10 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
                     + ellipse.centreY() + ")";
         }
         String corners = round.value == 0f ? "" : " round " + round;
-        return "inset(" + top + " " + right + " " + bottom + " " + left + corners + ")";
+        return switch (reading) {
+            case INSET -> "inset(" + top + " " + right + " " + bottom + " " + left + corners + ")";
+            case RECT -> "rect(" + top + " " + right + " " + bottom + " " + left + corners + ")";
+            case XYWH -> "xywh(" + left + " " + top + " " + right + " " + bottom + corners + ")";
+        };
     }
 }

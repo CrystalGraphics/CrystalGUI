@@ -604,8 +604,21 @@ public final class BoxPainter {
         }
         into[0] = clip.left().resolve(w);
         into[1] = clip.top().resolve(h);
-        into[2] = w - into[0] - clip.right().resolve(w);
-        into[3] = h - into[1] - clip.bottom().resolve(h);
+        float right = clip.right().resolve(w), bottom = clip.bottom().resolve(h);
+        switch (clip.reading()) {
+            case INSET -> {
+                into[2] = w - into[0] - right;
+                into[3] = h - into[1] - bottom;
+            }
+            case RECT -> {
+                into[2] = Math.max(0f, right - into[0]);
+                into[3] = Math.max(0f, bottom - into[1]);
+            }
+            case XYWH -> {
+                into[2] = Math.max(0f, right);
+                into[3] = Math.max(0f, bottom);
+            }
+        }
         into[4] = clip.round().resolve(Math.max(0f, into[2]));
         into[5] = clip.round().resolve(Math.max(0f, into[3]));
         return true;

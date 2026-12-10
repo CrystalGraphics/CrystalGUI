@@ -41,13 +41,15 @@ public final class ClipPathProperty extends StyleProperty<ClipPath> {
             if (rx == null || ry == null || x == null || y == null) return t < 0.5f ? from : to;
             return ClipPath.ellipse(new ClipPath.Ellipse(a.circle(), rx, ry, false, false, x, y));
         }
+        // `inset()` and `rect()` measure from different sides, so there is nothing between them
+        if (from.reading() != to.reading()) return t < 0.5f ? from : to;
         LengthPercent top = lerp(from.top(), to.top(), t), right = lerp(from.right(), to.right(), t);
         LengthPercent bottom = lerp(from.bottom(), to.bottom(), t), left = lerp(from.left(), to.left(), t);
         LengthPercent round = lerp(from.round(), to.round(), t);
         if (top == null || right == null || bottom == null || left == null || round == null) {
             return t < 0.5f ? from : to;
         }
-        return ClipPath.inset(top, right, bottom, left, round);
+        return ClipPath.edges(from.reading(), top, right, bottom, left, round);
     }
 
     /** Null when the units differ: a px and a % have no one intermediate. */
