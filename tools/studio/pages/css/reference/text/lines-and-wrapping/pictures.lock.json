@@ -1,4 +1,12 @@
 {
+ "letter-spacing": {
+  "inputs": "1f02f2b25e99cd6e",
+  "file": "8e1def8941c5fb09"
+ },
+ "line-clamp": {
+  "inputs": "127ff510be20d292",
+  "file": "038e2e76304a6b8c"
+ },
  "line-height": {
   "inputs": "7140f1fd93aee05a",
   "file": "2f45e3125520c9ec"

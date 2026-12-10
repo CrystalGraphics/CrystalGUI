@@ -139,6 +139,16 @@ panel = [
 ]
 
 [[picture]]
+name = "letter-spacing"
+columns = 2
+panel = [
+    { css = "letter-spacing: normal;" },
+    { css = "letter-spacing: 4px;" },
+    { css = "letter-spacing: 12px;" },
+    { css = "letter-spacing: -3px;" },
+]
+
+[[picture]]
 name = "white-space"
 like = "lines-and-wrapping"
 columns = 1
@@ -154,6 +164,17 @@ columns = 1
 panel = [
     { css = "width: 120px;\nwhite-space: nowrap;\ntext-overflow: clip;" },
     { css = "width: 120px;\nwhite-space: nowrap;\ntext-overflow: ellipsis;" },
+]
+
+[[picture]]
+name = "line-clamp"
+like = "lines-and-wrapping"
+columns = 1
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Feed the wolves at the frozen lake before night falls" }] }] }] }
+panel = [
+    { css = "line-clamp: none;" },
+    { css = "line-clamp: 1;" },
+    { css = "line-clamp: 2;" },
 ]
 
 # A big word with its UIText's edges dashed: the letters move, the element doesn't

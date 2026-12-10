@@ -48,5 +48,9 @@
  "math": {
   "inputs": "036f1bb8e4915e3b",
   "file": "e8a6c8c1edcc4281"
+ },
+ "text-transform": {
+  "inputs": "dba759d2d1173327",
+  "file": "980df4683364891e"
  }
 }

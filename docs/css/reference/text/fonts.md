@@ -36,7 +36,8 @@ doesn't change that kind of text:
 | Properties | `UIText` | Text box | Code editor |
 |---|---|---|---|
 | [font-family](#font-family), [font-size](#font-size) | yes | yes | yes |
-| [font-weight](#font-weight), [font-style](#font-style) | yes | no | no |
+| [font-weight](#font-weight), [font-style](#font-style) | yes | yes | no |
+| [text-transform](#text-transform) | yes | no | no |
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -72,6 +73,7 @@ too:
 | [font-family](#font-family) | chooses the font |
 | [font-weight](#font-weight) | makes the letters bold |
 | [font-style](#font-style) | makes the letters lean |
+| [text-transform](#text-transform) | shows the text in capitals or lowercase |
 | [text-raster](#text-raster) | chooses how the letters are drawn |
 | [@font-face](#font-face) | gives your font files a family name |
 
@@ -408,6 +410,38 @@ A change to or from `italic` doesn't blend: it happens halfway through.
 
 **Used in:** [Use inheritance to pass styles from a container to its
 contents](../../core/05-pass-styles-down-with-inheritance.md)
+
+---
+
+### text-transform
+
+Shows a text in capital letters or lowercase, whatever was typed. The text itself doesn't change, so Java still reads
+what you gave it.
+
+*feed the Wolves* as it was written, then with `uppercase`, `lowercase` and `capitalize`:
+
+<p><img src="../../../../images/css/reference/text/fonts/text-transform.webp" alt="Four slate cards with the words feed the Wolves: as written; all in capitals; all in lowercase; and with a capital at the start of each word" width="880"></p>
+
+```css
+.heading {
+    text-transform: uppercase;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `none` | shows the text as it was written | `text-transform: none` |
+| `uppercase` | every letter is a capital | `text-transform: uppercase` |
+| `lowercase` | every letter is lowercase | `text-transform: lowercase` |
+| `capitalize` | each word starts with a capital, and the other letters stay as they were | `text-transform: capitalize` |
+
+- **At the moment, text boxes and the code editor don't use `text-transform`.**
+
+**Default:** `none` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
