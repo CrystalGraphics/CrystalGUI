@@ -85,7 +85,7 @@ tooltip.minecraft::part(label) {
     text-shadow: 2px 2px 0 #3f3f3f;
 }
 
-tooltip.neon { background: #0d0f1a; outline: 2px #5ad7ff; box-shadow: 0 0 18px #5ad7ff; }
+tooltip.neon { background: #0d0f1a; outline: 2px solid #5ad7ff; box-shadow: 0 0 18px #5ad7ff; }
 tooltip.neon::part(label) { color: #cfefff; }
 
 tooltip.dusk { background: linear-gradient(135deg, #4b2a8e, #c2447a); outline: none; border-radius: 16px; }
@@ -93,12 +93,13 @@ tooltip.dusk { background: linear-gradient(135deg, #4b2a8e, #c2447a); outline: n
 tooltip.pill { background: #d9a93f; outline: none; border-radius: 100px; padding-left: 22px; padding-right: 22px; }
 tooltip.pill::part(label) { color: #2b1d0c; }
 
-tooltip.gilded { background: #8c2f3a; outline: 2px #d9a93f; }
+tooltip.gilded { background: #8c2f3a; outline: 2px solid #d9a93f; }
 tooltip.gilded::part(label) {
     font-size: 24px;
     fill-image: linear-gradient(#fff3a0, #d9822b);
     stroke: #240a08;
     stroke-width: 1.5px;
+    stroke-align: outset;
 }
 ```
 
@@ -110,11 +111,11 @@ tooltip.gilded::part(label) {
 
 Sets how long a player has to point at an element before its tooltip shows.
 
-<img src="../../../../images/css/reference/motion/tooltips/tooltip-delay.webp" alt="A clip of three buttons. The mouse glides onto each at the same moment. With a delay of 0, the tooltip shows at once. With 0.5, it shows after half a second. With 1.5, after a second and a half. The mouse then glides away, and every tooltip goes" width="720">
+<img src="../../../../images/css/reference/motion/tooltips/tooltip-delay.webp" alt="A clip of three buttons. The mouse glides onto each at the same moment. With a delay of 0s, the tooltip shows at once. With 0.5s, it shows after half a second. With 1.5s, after a second and a half. The mouse then glides away, and every tooltip goes" width="720">
 
 ```css
 tooltip {
-    tooltip-delay: 0.5;
+    tooltip-delay: 0.5s;
 }
 ```
 
@@ -122,12 +123,13 @@ Every tooltip now waits half a second. A player who moves across a row of button
 
 **Values**
 
-A number of seconds, `0` or more. **Leave out the unit:** CrystalGUI skips `0.5s` and `500ms`.
+A time, `0s` or more, in seconds (`s`) or milliseconds (`ms`). **Always include the unit,** even for `0s`: CrystalGUI
+skips a plain number.
 
 | Value | What it does | Try |
 |---|---|---|
-| `0` | the tooltip shows as soon as the player points at the element | `tooltip-delay: 0` |
-| A number above `0` | the tooltip shows after that many seconds | `tooltip-delay: 1.5` |
+| `0s` | the tooltip shows as soon as the player points at the element | `tooltip-delay: 0s` |
+| A longer time | the tooltip shows after that long | `tooltip-delay: 500ms` |
 
 **How it combines:**
 
@@ -139,6 +141,6 @@ A number of seconds, `0` or more. **Leave out the unit:** CrystalGUI skips `0.5s
 - **Pressing the element hides its tooltip** until the pointer leaves and comes back. No tooltip shows while a player
   is dragging.
 
-**Default:** `0` · **Inherited:** no · **Animates:** no
+**Default:** `0s` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
