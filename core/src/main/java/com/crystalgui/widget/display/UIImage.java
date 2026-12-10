@@ -15,6 +15,7 @@ import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.DrawableFit;
+import com.crystalgui.style.property.visual.ObjectFit;
 import com.crystalgui.style.property.visual.image.ImageRendering;
 import com.crystalgui.style.property.visual.image.ImageValue;
 import com.crystalgui.ui.box.Box;
@@ -214,7 +215,7 @@ public class UIImage extends UIElement implements Measurable {
         ComputedStyle style = computedStyle();
         images.in(getStyle().environment().theme());
         images.at(canvas.deviceScale());
-        DrawableFit fit = style.get(StylePropertyRegistry.OBJECT_FIT);
+        DrawableFit fit = style.get(StylePropertyRegistry.OBJECT_FIT).size();
         images.fit(image, x, y, width, height, fit, style.get(StylePropertyRegistry.OBJECT_POSITION), laid);
         ImageRendering rendering = style.get(StylePropertyRegistry.IMAGE_RENDERING);
         long loading = canvas.incompleteDraws();

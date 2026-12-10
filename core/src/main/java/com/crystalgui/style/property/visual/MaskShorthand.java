@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual;
 
+import com.crystalgui.style.CssLength;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.Shorthand;
 import com.crystalgui.style.property.StyleProperty;
@@ -130,12 +131,13 @@ public final class MaskShorthand implements Shorthand {
     private static boolean isPosition(String token) {
         return switch (token) {
             case "left", "right", "top", "bottom", "center", "0" -> true;
-            default -> token.endsWith("%");
+            default -> token.endsWith("%") || CssLength.parse(token) != null;
         };
     }
 
     private static boolean isSize(String token) {
-        return token.equals("auto") || token.equals("contain") || token.equals("cover") || token.endsWith("%");
+        return token.equals("auto") || token.equals("contain") || token.equals("cover") || token.endsWith("%")
+                || CssLength.parse(token) != null;
     }
 
     private static boolean keyword(Class<? extends Enum<?>> type, String token) {

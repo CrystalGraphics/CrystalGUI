@@ -14,7 +14,7 @@ import com.crystalgraphics.serialization.CgCodecs;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.core.property.Property;
 import com.crystalgui.style.property.StylePropertyRegistry;
-import com.crystalgui.style.property.visual.DrawableFit;
+import com.crystalgui.style.property.visual.ObjectFit;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.contract.State;
@@ -246,7 +246,7 @@ public class EntityView extends PictureView {
         Box box = box();
         if (document == null || box == null) return true;
         if (nameTag.isDisplayed() && picture.nameTag(box.height(), tag)) placeTag(tag[0], tag[1]);
-        boolean natural = computedStyle().get(StylePropertyRegistry.OBJECT_FIT) == DrawableFit.NONE;
+        boolean natural = computedStyle().get(StylePropertyRegistry.OBJECT_FIT) == ObjectFit.NONE;
         picture.inventory(natural);
         CgEntityPose base = pose.get() == null ? CgEntityPose.FRONT : pose.get();
         Look l = look.get() == null ? Look.NONE : look.get();

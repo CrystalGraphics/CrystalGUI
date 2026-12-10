@@ -30,7 +30,9 @@ public class BackgroundShorthandTest {
         assertTrue(parts("url(a.png) no-repeat, url(b.png) repeat-x").isEmpty()); // one value for every layer
         assertTrue(parts("red, url(a.png)").isEmpty());                          // the colour comes last
         assertTrue(parts("url(a.png) url(b.png)").isEmpty());
-        assertTrue(parts("url(a.png) center / 10px").isEmpty());                 // a size the longhand has not
+        assertTrue(parts("url(a.png) center / wide").isEmpty());                 // no size
+        assertContains(parts("url(a.png) right 4px top 30% / 32px auto"), "background-position=right 4px top 30%",
+                "background-size=32px auto");
         assertTrue(!parts("url(a.png) no-repeat, url(b.png) no-repeat red").isEmpty());
         assertTrue(!parts("linear-gradient(red, blue), #222").isEmpty());
     }
