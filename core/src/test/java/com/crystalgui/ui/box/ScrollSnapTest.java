@@ -1,0 +1,80 @@
+package com.crystalgui.ui.box;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+
+import org.junit.Test;
+
+import com.crystalgui.style.property.visual.ScrollSnapAlign;
+import com.crystalgui.style.property.visual.ScrollSnapType;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.scroll.ScrollerView;
+
+/** {@code scroll-snap-type} and {@code scroll-snap-align}: where a scroll ends up. */
+public class ScrollSnapTest extends UiDocumentTestBase {
+
+    /** Five 100px cards across a 150px view, styled by {@code css}. */
+    private <T extends UIElement> T strip(T view, String css) {
+        document.styles().addStylesheet(StyleSheet.parse(".view { width: 150px; height: 40px; flex-direction: row;"
+                + " overflow: hidden; scroll-behavior: auto; scroll-snap-type: x mandatory; }"
+                + " .view::part(content) { flex-direction: row; } .card { width: 100px; height: 40px; } " + css));
+        view.addClass("view");
+        for (int i = 0; i < 5; i++) view.append(new UIElement().addClass("card"));
+        document.append(view);
+        frame();
+        return view;
+    }
+
+    private static float after(UIElement view, float left) {
+        view.scrollTo(left, 0f);
+        return view.scrollLeft();
+    }
+
+    @Test
+    public void aShortScrollStillReachesTheNextPoint() {
+        UIElement view = strip(new UIElement(), ".card { scroll-snap-align: start; }");
+        assertEquals(100f, after(view, 20f), 0.5f);
+        assertEquals(200f, after(view, 120f), 0.5f);
+        assertEquals(100f, after(view, 180f), 0.5f);     // back: the point behind, not the nearer one ahead
+        assertEquals(350f, after(view, 900f), 0.5f);     // the end is as far as it goes
+    }
+
+    @Test
+    public void theEdgeSaysWhereThePointIs() {
+        UIElement view = strip(new UIElement(), ".card { scroll-snap-align: center; }");
+        assertEquals(75f, after(view, 10f), 0.5f);      // 100 + 50 - 75
+    }
+
+    @Test
+    public void proximityOnlyCatchesWhatLandsNear() {
+        UIElement view = strip(new UIElement(), ".view { scroll-snap-type: x proximity; width: 90px; }"
+                + " .card { scroll-snap-align: start; }");
+        assertEquals(50f, after(view, 50f), 0.5f);
+        assertEquals(100f, after(view, 85f), 0.5f);
+    }
+
+    @Test
+    public void noTypeNoSnapping() {
+        UIElement view = strip(new UIElement(), ".view { scroll-snap-type: none; } .card { scroll-snap-align: start; }");
+        assertEquals(20f, after(view, 20f), 0.5f);
+    }
+
+    @Test
+    public void aScrollerViewsTargetSnapsToo() {
+        ScrollerView view = strip(new ScrollerView(), ".card { scroll-snap-align: start; }");
+        view.setScroll(20f, 0f);
+        frame();
+        assertEquals(100f, view.scrollLeft(), 0.5f);
+    }
+
+    @Test
+    public void theValuesRead() {
+        assertEquals("both proximity", ScrollSnapType.parse("both").toString());
+        assertEquals("y mandatory", ScrollSnapType.parse("block mandatory").toString());
+        assertNull(ScrollSnapType.parse("mandatory"));
+        assertEquals("none center", ScrollSnapAlign.parse("none center").toString());
+        assertNull(ScrollSnapAlign.parse("middle"));
+    }
+}

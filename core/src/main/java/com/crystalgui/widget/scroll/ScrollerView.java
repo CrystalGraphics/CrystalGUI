@@ -1,5 +1,6 @@
 package com.crystalgui.widget.scroll;
 
+import com.crystalgui.ui.box.ScrollSnap;
 import com.crystalgui.style.property.visual.ScrollbarColor;
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.property.visual.ScrollbarWidth;
@@ -106,8 +107,13 @@ public class ScrollerView extends UIElement implements ViewState {
         // settles away from -- and a held step button accumulates one step per frame, so it runs off
         // indefinitely while the view sits at the end. Releasing it then looks like the repeat kept
         // running, because the reported target keeps changing after the button came up.
-        targetLeft = Math.max(0f, Math.min(maxScrollLeft(), left));
-        targetTop = Math.max(0f, Math.min(maxScrollTop(), top));
+        float[] to = {left, top};
+        // Snapped against the target in flight, so a second notch moves on from where the first is going
+        if (box() != null) {
+            ScrollSnap.snap(box(), easing() ? targetLeft : scrollLeft(), easing() ? targetTop : scrollTop(), to);
+        }
+        targetLeft = Math.max(0f, Math.min(maxScrollLeft(), to[0]));
+        targetTop = Math.max(0f, Math.min(maxScrollTop(), to[1]));
         scrollTo(targetLeft, targetTop);
     }
 
