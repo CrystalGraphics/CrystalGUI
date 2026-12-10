@@ -144,6 +144,7 @@ public final class InvalidationSets {
     private final Map<String, ByKey> customStates = new HashMap<>();
     private final ByKey empty = new ByKey();
     private boolean readsEmpty;
+    private final Set<String> attributes = new HashSet<>();
     /** For the children whose position from the start, or siblings before them, may be new; and from the end. */
     private final Moved fromStart = new Moved();
     private final Moved fromEnd = new Moved();
@@ -276,6 +277,11 @@ public final class InvalidationSets {
     }
 
     /** Whether any selector has {@code :empty}. */
+    /** Whether a rule asks for attribute {@code name}. */
+    public boolean readsAttribute(String name) {
+        return attributes.contains(name);
+    }
+
     public boolean readsEmpty() {
         return readsEmpty;
     }
@@ -371,6 +377,7 @@ public final class InvalidationSets {
             case STATE -> {
                 if (reach != null) customStates.computeIfAbsent(test.name(), k -> new ByKey()).add(keys, reach);
             }
+            case ATTRIBUTE -> attributes.add(test.name());
             case EMPTY -> {
                 readsEmpty = true;
                 empty.add(keys, reach);
@@ -422,6 +429,7 @@ public final class InvalidationSets {
                 if (mayBeAbove) collect(test, Collections.emptySet(), Path.BELOW, InvalidationSet.EVERYTHING);
                 switch (test.kind()) {
                     case CLASS -> into(up.classes, test.name(), keys, target);
+                    case ATTRIBUTE -> attributes.add(test.name());
                     case PSEUDO_CLASS -> into(up.states, test.pseudoClass(), keys, target);
                     case STATE -> into(up.customStates, test.name(), keys, target);
                     case EMPTY -> {

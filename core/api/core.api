@@ -10597,6 +10597,7 @@ com/crystalgui/style/StyleEngine
   method public reachOfState (Lcom/crystalgui/style/PseudoClasses;Lcom/crystalgui/style/Styleable;)Lcom/crystalgui/style/invalidation/InvalidationReach;
   method public reachUp ()Lcom/crystalgui/style/invalidation/UpReaches;
   method public reachesSibling (Lcom/crystalgui/style/invalidation/SiblingChanges;IILcom/crystalgui/style/Styleable;)Z
+  method public readsAttribute (Ljava/lang/String;)Z
   method public readsEmpty ()Z
   method public readsSlotted ()Z
   method public rematchCountForTesting ()I
@@ -10683,6 +10684,7 @@ com/crystalgui/style/Styleable
   access public,abstract,interface
   extends java/lang/Object
   implements com/crystalgui/style/StyleScope
+  method public attributeText (Ljava/lang/String;)Ljava/lang/String;
   method public checksInput ()Z
   method public customStates ()Ljava/util/Set;
   method public followsPageZoom ()Z
@@ -10844,6 +10846,7 @@ com/crystalgui/style/invalidation/InvalidationSets
   method public ofId (Ljava/lang/String;)Lcom/crystalgui/style/invalidation/InvalidationReach;
   method public ofState (Lcom/crystalgui/style/PseudoClasses;Lcom/crystalgui/style/Styleable;)Lcom/crystalgui/style/invalidation/InvalidationReach;
   method public reachesMoved (Lcom/crystalgui/style/Styleable;ZJ)Z
+  method public readsAttribute (Ljava/lang/String;)Z
   method public readsEmpty ()Z
   method public readsHost ()Z
   method public readsSiblings ()Z
@@ -12687,7 +12690,7 @@ com/crystalgui/style/selector/SharingTests
 com/crystalgui/style/selector/SimpleSelector
   access public,final,record
   extends java/lang/Record
-  method public <init> (Lcom/crystalgui/style/selector/SimpleSelector$Kind;Ljava/lang/String;Lcom/crystalgui/style/PseudoClasses;Lcom/crystalgui/style/selector/SelectorList;Lcom/crystalgui/style/selector/Nth;)V
+  method public <init> (Lcom/crystalgui/style/selector/SimpleSelector$Kind;Ljava/lang/String;Lcom/crystalgui/style/PseudoClasses;Lcom/crystalgui/style/selector/SelectorList;Lcom/crystalgui/style/selector/Nth;Lcom/crystalgui/style/selector/SimpleSelector$Value;)V
   method public isPseudoElement ()Z
   method public kind ()Lcom/crystalgui/style/selector/SimpleSelector$Kind;
   method public list ()Lcom/crystalgui/style/selector/SelectorList;
@@ -12696,6 +12699,7 @@ com/crystalgui/style/selector/SimpleSelector
   method public nth ()Lcom/crystalgui/style/selector/Nth;
   method public pseudoClass ()Lcom/crystalgui/style/PseudoClasses;
   method public specificity ()I
+  method public value ()Lcom/crystalgui/style/selector/SimpleSelector$Value;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -12703,6 +12707,7 @@ com/crystalgui/style/selector/SimpleSelector$Kind
   access public,final,enum
   extends java/lang/Enum
   field public,static,final ANCHOR Lcom/crystalgui/style/selector/SimpleSelector$Kind;
+  field public,static,final ATTRIBUTE Lcom/crystalgui/style/selector/SimpleSelector$Kind;
   field public,static,final CLASS Lcom/crystalgui/style/selector/SimpleSelector$Kind;
   field public,static,final EMPTY Lcom/crystalgui/style/selector/SimpleSelector$Kind;
   field public,static,final HAS Lcom/crystalgui/style/selector/SimpleSelector$Kind;
@@ -12722,6 +12727,17 @@ com/crystalgui/style/selector/SimpleSelector$Kind
   field public,static,final WHERE Lcom/crystalgui/style/selector/SimpleSelector$Kind;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/selector/SimpleSelector$Kind;
   method public,static values ()[Lcom/crystalgui/style/selector/SimpleSelector$Kind;
+com/crystalgui/style/selector/SimpleSelector$Value
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Z)V
+  method public ignoreCase ()Z
+  method public matches (Ljava/lang/String;)Z
+  method public operator ()Ljava/lang/String;
+  method public text ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/selector/Specificity
   access public,final
   extends java/lang/Object
@@ -15810,6 +15826,7 @@ com/crystalgui/ui/dom/UIElement
   method public applyResizeOrigin (FF)V
   method public attachShadow ()Lcom/crystalgui/ui/dom/ShadowRoot;
   method public attachShadow (Z)Lcom/crystalgui/ui/dom/ShadowRoot;
+  method public attributeText (Ljava/lang/String;)Ljava/lang/String;
   method public backgroundFrom ()Lcom/crystalgui/ui/dom/UIElement;
   method public canMoveResizeOrigin ()Z
   method public claimKeys (Lcom/crystalgui/ui/input/KeyClaim;)Lcom/crystalgui/ui/dom/UIElement;

@@ -1,5 +1,7 @@
 package com.crystalgui.style.selector;
 
+import java.util.Locale;
+
 import com.crystalgui.style.PseudoClasses;
 import org.jetbrains.annotations.Nullable;
 
@@ -19,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
  * @param nth         the positions, for {@link Kind#NTH} only
  */
 public record SimpleSelector(Kind kind, String name, @Nullable PseudoClasses pseudoClass, @Nullable SelectorList list,
-                             @Nullable Nth nth) {
+                             @Nullable Nth nth, @Nullable Value value) {
 
     /** What it tests. */
     public enum Kind {
@@ -53,11 +55,36 @@ public record SimpleSelector(Kind kind, String name, @Nullable PseudoClasses pse
         /** {@code ::slotted()}, which is a real element in a slot. */
         SLOTTED,
         /** {@code ::highlight()}, which is paint over the element's text. */
-        HIGHLIGHT
+        HIGHLIGHT,
+        ATTRIBUTE
+    }
+
+    /**
+     * What an {@code [name op value]} asks of the value: {@code operator} is one of {@code =}, {@code ~=}, {@code |=},
+     * {@code ^=}, {@code $=} or {@code *=}.
+     */
+    public record Value(String operator, String text, boolean ignoreCase) {
+
+        public boolean matches(String actual) {
+            String have = ignoreCase ? actual.toLowerCase(Locale.ROOT) : actual;
+            String want = ignoreCase ? text.toLowerCase(Locale.ROOT) : text;
+            return switch (operator) {
+                case "~=" -> !want.isEmpty() && (" " + have + " ").contains(" " + want + " ");
+                case "|=" -> have.equals(want) || have.startsWith(want + "-");
+                case "^=" -> !want.isEmpty() && have.startsWith(want);
+                case "$=" -> !want.isEmpty() && have.endsWith(want);
+                case "*=" -> !want.isEmpty() && have.contains(want);
+                default -> have.equals(want);
+            };
+        }
+    }
+
+    static SimpleSelector attribute(String name, @Nullable Value value) {
+        return new SimpleSelector(Kind.ATTRIBUTE, name, null, null, null, value);
     }
 
     static SimpleSelector named(Kind kind, String name) {
-        return new SimpleSelector(kind, name, null, null, null);
+        return new SimpleSelector(kind, name, null, null, null, null);
     }
 
     /** Whether it is after {@code ::}. */
@@ -76,7 +103,7 @@ public record SimpleSelector(Kind kind, String name, @Nullable PseudoClasses pse
         return switch (kind) {
             case UNIVERSAL, WHERE, ANCHOR -> 0;
             case TYPE, PART, HIGHLIGHT -> Specificity.of(0, 0, 1);
-            case CLASS, PSEUDO_CLASS, STATE, EMPTY, SCOPE -> Specificity.of(0, 1, 0);
+            case CLASS, PSEUDO_CLASS, STATE, EMPTY, SCOPE, ATTRIBUTE -> Specificity.of(0, 1, 0);
             case HOST -> Specificity.add(Specificity.of(0, 1, 0), list == null ? 0 : list.specificity());
             case SLOTTED -> Specificity.add(Specificity.of(0, 0, 1), list.specificity());
             case ID -> Specificity.of(1, 0, 0);

@@ -1,0 +1,59 @@
+package com.crystalgui.style;
+
+import static org.junit.Assert.assertEquals;
+
+import org.junit.Test;
+
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
+
+/** {@code [name]} and {@code [name=value]} over an element's attributes, restyling when they change. */
+public class AttributeSelectorTest {
+
+    private static final Attribute<String> RARITY = Attribute.of("rarity", String.class, "");
+
+    @Test
+    public void anAttributeSelectorMatchesAndFollowsTheValue() {
+        UIDocument document = new UIDocument();
+        document.styles().addStylesheet(StyleSheet.parse(".c { width: 10px; height: 5px; }"
+                + " .c[rarity] { width: 20px; } .c[rarity=epic] { width: 30px; } .c[rarity^='leg' i] { width: 40px; }"
+                + " .c[rarity=epic] > .tip { height: 7px; } .tip { height: 1px; }"));
+        UIElement card = new UIElement().addClass("c");
+        UIElement tip = new UIElement().addClass("tip");
+        card.append(tip);
+        document.append(card);
+        document.update(100f, 100f);
+        assertEquals(10f, card.box().width(), 0.5f);
+
+        card.set(RARITY, "rare");
+        document.update(100f, 100f);
+        assertEquals(20f, card.box().width(), 0.5f);
+
+        card.set(RARITY, "epic");
+        document.update(100f, 100f);
+        assertEquals(30f, card.box().width(), 0.5f);
+        assertEquals("a descendant restyles too", 7f, tip.box().height(), 0.5f);
+
+        card.set(RARITY, "Legendary");
+        document.update(100f, 100f);
+        assertEquals(40f, card.box().width(), 0.5f);
+        assertEquals(1f, tip.box().height(), 0.5f);
+    }
+
+    @Test
+    public void elementsWithDifferentValuesDoNotShareAStyle() {
+        UIDocument document = new UIDocument();
+        document.styles().addStylesheet(StyleSheet.parse(".c { width: 10px; height: 5px; } .c[rarity=epic] { width: 30px; }"));
+        UIElement[] cards = new UIElement[200];
+        for (int i = 0; i < cards.length; i++) {
+            cards[i] = new UIElement().addClass("c");
+            if (i % 2 == 0) cards[i].set(RARITY, "epic");
+            document.append(cards[i]);
+        }
+        document.update(400f, 4000f);
+        assertEquals(30f, cards[100].box().width(), 0.5f);
+        assertEquals(10f, cards[101].box().width(), 0.5f);
+    }
+}

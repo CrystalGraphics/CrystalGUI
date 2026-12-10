@@ -273,8 +273,10 @@ ranges without wrapping them in elements. It never matches the originating eleme
 `matchesOriginating` is for), and `StyleEngine` cascades it into a `HighlightStyle` kept apart from
 `ElementStyle`. `::before`/`::after` are rejected at parse time — shadow parts are the substitute.
 
-**Not supported:** attribute selectors, `@media`, and `:host-context()`. Attribute selectors would have to be
-in `SharingTests`.
+**An attribute selector reads `Styleable.attributeText`** (a declared `ui.dom.Attribute`), is in `SharingTests`, and a
+change to a name a sheet asks for re-matches the whole tree.
+
+**Not supported:** `@media`, and `:host-context()`.
 
 `PseudoClasses` — every built-in state, from `:hover` to `:popover-open` (`docs/CGUI_WIDGETS.md` has the table) —
 each bound to a real `UINode` getter. **A widget gets a pseudo-class for free by overriding the

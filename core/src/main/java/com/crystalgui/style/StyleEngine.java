@@ -320,6 +320,14 @@ public final class StyleEngine {
         return out;
     }
 
+    /** Whether any sheet selects on attribute {@code name}, so a change to it restyles more than its element. */
+    public boolean readsAttribute(String name) {
+        for (int i = 0; i < reachingSheets(); i++) {
+            if (reachingSheet(i).invalidation().readsAttribute(name)) return true;
+        }
+        return false;
+    }
+
     /** As {@link #reachOfState}, for an element gaining or losing {@code cls}. */
     @Nullable
     public InvalidationReach reachOfClass(String cls) {
