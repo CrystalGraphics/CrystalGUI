@@ -267,10 +267,12 @@ public final class CssSyntax {
             if (holds) out.addAll(inner);
             return null;
         }
-        if (atRule != null && atRule.equalsIgnoreCase("@media") && depth == 0
-                && conditions < MAX_NESTED_SCOPES) {
+        if (atRule != null && (atRule.equalsIgnoreCase("@media") || atRule.equalsIgnoreCase("@container"))
+                && depth == 0 && conditions < MAX_NESTED_SCOPES) {
             String outer = media;
             String written = source.substring(atRuleEnd, tokens.start()).trim();
+            // A container's question keeps its keyword, which says what to ask it of
+            if (atRule.equalsIgnoreCase("@container")) written = CONTAINER + written;
             media = outer == null ? written : outer + "\n" + written;
             tokens.next();
             conditions++;
@@ -411,7 +413,8 @@ public final class CssSyntax {
                 if (declaration != null) out.add(declaration);
                 else if (skipDeclaration(nested != null && !parents.isEmpty() && depth <= MAX_NESTING
                         && (source.charAt(item) != '@' || source.regionMatches(true, item, "@media", 0, 6)
-                        || source.regionMatches(true, item, "@supports", 0, 9)))) {
+                        || source.regionMatches(true, item, "@supports", 0, 9)
+                        || source.regionMatches(true, item, "@container", 0, 10)))) {
                     if (source.charAt(item) == '@') nestCondition(item, parents, nested, scope, depth);
                     else nest(item, parents, nested, scope, depth);
                 }
@@ -518,15 +521,21 @@ public final class CssSyntax {
         into.addAll(inner);
     }
 
+    /** What a rule's {@code media} line starts with when it asks a container, not the screen. */
+    public static final String CONTAINER = "@container ";
+
     /**
      * {@code @media} or {@code @supports} inside a style rule: its declarations are the rule's own, under the
      * condition, and the rules nested in it are written out against the rule's selectors as any are.
      */
     private void nestCondition(int from, List<Selector> parents, List<Rule> into, @Nullable Scope scope, int depth) {
         boolean asked = source.regionMatches(true, from, "@supports", 0, 9);
+        boolean container = source.regionMatches(true, from, "@container", 0, 10);
         String outer = media;
-        String written = source.substring(from + (asked ? "@supports" : "@media").length(), tokens.start()).trim();
+        String written = source.substring(from + (asked ? "@supports" : container ? "@container" : "@media").length(),
+                tokens.start()).trim();
         boolean holds = !asked || supported.test(written);
+        if (container) written = CONTAINER + written;
         if (!asked) media = outer == null ? written : outer + "\n" + written;
         int bodyStart = tokens.end();
         tokens.next();

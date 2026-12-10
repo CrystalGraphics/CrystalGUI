@@ -75,7 +75,7 @@ property straight through to `TaffyBridge`.
 entry is visible rather than merely absent: `animation-{name,duration,timing-function,delay,iteration-count,direction,fill-mode,play-state}`, `backdrop-filter`, `background-blend-mode`, `bevel`, `background-color`, `background-image`, `background-tint`,
 `background-clip`, `background-origin`, `background-position`, `background-repeat`, `background-size`,
 `border-image-{source,slice,width,outset,repeat}`, `border-{top,right,bottom,left}-color`, `border-{top,right,bottom,left}-style`, `box-shadow`, `caret-color`, `caret-shape`, `caret-width`, `clip-path`, `color`,
-`content`, `cursor`, `cursor-image`, `cycle-period`, `fill-blend-mode`, `fill-break`, `fill-color`, `fill-image`, `fill-opacity`, `filter`,
+`container-name`, `container-type`, `content`, `cursor`, `cursor-image`, `cycle-period`, `fill-blend-mode`, `fill-break`, `fill-color`, `fill-image`, `fill-opacity`, `filter`,
 `font-family`, `font-palette`, `font-size`, `font-style`, `font-variant-emoji`, `font-weight`, `image-rendering`, `isolation`, `letter-spacing`, `light-altitude`, `light-angle`, `line-clamp`, `line-height`, `mask-composite`, `mask-image`, `mask-repeat`, `mask-size`,
 `mask-offset`, `mask-origin`, `mask-position`, `mix-blend-mode`, `object-fit`, `object-position`, `opacity`, `order`, `pointer-events`, `outline-color`, `outline-image-{source,slice,width,repeat}`, `outline-style`,
 `outline-offset-{top,right,bottom,left}`, `outline-width`, `overflow-wrap`, `overflow-x`, `overflow-y`, `overlay`, `overlay-size`,
@@ -287,6 +287,9 @@ code of its own. **Nesting is expanded by `CssSyntax`**, so nothing after it kno
 
 **`@media` is asked as rules are matched** (`StyleEngine.viewport`, given by the document before its style pass); a
 resize re-matches everything only when an answer moves.
+
+**`@container` is a rule's condition too**, answered against the nearest `container-type` ancestor's last laid-out
+size (`containersResized`, one more style and layout where it moved). Any sheet with one turns style sharing off.
 
 **Not supported:** `:host-context()`.
 

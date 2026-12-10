@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.ContainerType;
 import com.crystalgui.style.property.visual.text.TextWrapStyle;
 import com.crystalgui.style.property.visual.ScrollSnapAlign;
 import com.crystalgui.style.property.visual.ScrollSnapType;
@@ -899,6 +900,11 @@ public class StylePropertyRegistry {
                     raw -> StyleValue.of(raw, ScrollSnapAlign.parse(raw))).setWriter(ScrollSnapAlign::toString);
     public static final StyleProperty<TextWrapStyle> TEXT_WRAP_STYLE =
             create("text-wrap-style", TextWrapStyle.class, TextWrapStyle.AUTO).setInheritable(true);
+    public static final StyleProperty<ContainerType> CONTAINER_TYPE =
+            create("container-type", ContainerType.class, ContainerType.NORMAL);
+    /** CSS {@code container-name}: the names {@code @container name (...)} may ask for, space separated. */
+    public static final StyleProperty<String> CONTAINER_NAME =
+            create("container-name", String.class, "none", raw -> StyleValue.of(raw, raw.trim())).setWriter(name -> name);
     public static final StyleProperty<OverflowWrap> OVERFLOW_WRAP =
             create("overflow-wrap", OverflowWrap.class, OverflowWrap.BREAK_WORD).setInheritable(true);
     /** CSS's old {@code word-break: break-word} is {@code normal}, as {@code overflow-wrap} already breaks. */

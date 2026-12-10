@@ -1,5 +1,8 @@
 package com.crystalgui.style;
 
+import java.util.Arrays;
+import java.util.Iterator;
+import com.crystalgui.style.sheet.syntax.CssSyntax;
 import java.util.Objects;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
@@ -193,7 +196,7 @@ public final class StyleEngine {
     /** What every sheet's rules ask beyond an element and what is above it. The lists leave out sheets that don't. */
     private record Asked(List<InvalidationSets> siblings, List<InvalidationSets> empty, SharingTests sharing,
                          boolean host, boolean slotted, @Nullable InvalidationSet belowHosts, @Nullable UpReaches up,
-                         Map<String, Integer> layers) {
+                         Map<String, Integer> layers, boolean containers) {
     }
 
     /** Null until it is needed after a sheet changes. */
@@ -645,8 +648,12 @@ public final class StyleEngine {
         boolean slotted = false;
         InvalidationSet belowHosts = null;
         UpReaches up = null;
+        boolean containers = false;
         for (int i = 0; i < reachingSheets(); i++) {
             StyleSheet sheet = reachingSheet(i);
+            for (StyleRule rule : sheet.getRules()) {
+                containers |= rule.media() != null && rule.media().contains(CssSyntax.CONTAINER);
+            }
             if (sheet.invalidation().readsSiblings()) siblings.add(sheet.invalidation());
             if (sheet.invalidation().readsEmpty()) empty.add(sheet.invalidation());
             tests.addAll(sheet.sharingTests());
@@ -658,7 +665,7 @@ public final class StyleEngine {
                 up.addAll(sheet.invalidation().up());
             }
         }
-        asked = new Asked(siblings, empty, tests, host, slotted, belowHosts, up, layerRanks());
+        asked = new Asked(siblings, empty, tests, host, slotted, belowHosts, up, layerRanks(), containers);
         return asked;
     }
 
@@ -735,7 +742,8 @@ public final class StyleEngine {
         int total = 0;
         resolvedAgain = 0;
         matchedAgain = 0;
-        sharing = shareStyles ? new HashMap<>() : null;
+        // What a container rule answers depends on where an element is, which no sharing key holds
+        sharing = shareStyles && !asked().containers() ? new HashMap<>() : null;
         chains = shareStyles ? new IdentityHashMap<>() : null;
         chainIds = shareStyles ? new HashMap<>() : null;
         sharedHits = 0;
@@ -1519,7 +1527,7 @@ public final class StyleEngine {
             StyleRule rule = rules.get(i);
             Selector selector = rule.selector();
             SimpleSelector pseudo = selector.pseudoElement();
-            if (rule.media() != null && !mediaHolds(rule.media())) continue;
+            if (rule.media() != null && !conditionsHold(rule.media(), element)) continue;
             boolean gets = switch (via) {
                 case ITSELF -> pseudo == null || pseudo.kind() == SimpleSelector.Kind.HIGHLIGHT;
                 // What follows `::part()` is about the part, and not its host
@@ -1596,6 +1604,54 @@ public final class StyleEngine {
 
     private MediaQuery.Screen screen() {
         return new MediaQuery.Screen(viewportWidth, viewportHeight, deviceScale * pageZoom, !top.theme().isLight());
+    }
+
+    /** Each container a rule has asked about, and the width and height it was last given. */
+    private final Map<Styleable, float[]> containers = new IdentityHashMap<>();
+
+    /** A rule's conditions, one a line: the screen's, or a container's above {@code element}. */
+    private boolean conditionsHold(String conditions, Styleable element) {
+        if (!conditions.contains(CssSyntax.CONTAINER)) return mediaHolds(conditions);
+        for (String line : conditions.split("\n")) {
+            if (!line.startsWith(CssSyntax.CONTAINER) ? !mediaHolds(line)
+                    : !containerHolds(line.substring(CssSyntax.CONTAINER.length()).trim(), element)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** {@code [<name>] <query>} against the nearest container above, by the size it was last laid out at. */
+    private boolean containerHolds(String condition, Styleable element) {
+        int open = condition.indexOf('(');
+        if (open < 0) return false;
+        String name = condition.substring(0, open).trim(), query = condition.substring(open);
+        if (name.equalsIgnoreCase("not")) {
+            name = "";
+            query = condition;
+        }
+        Styleable container = element.containerAbove(name);
+        if (container == null) return false;
+        float[] size = containers.computeIfAbsent(container, Styleable::contentSize);
+        return !Float.isNaN(size[0]) && MediaQuery.holds(query,
+                new MediaQuery.Screen(size[0], size[1], deviceScale * pageZoom, !top.theme().isLight()));
+    }
+
+    /**
+     * After a layout: whether a container a rule asked about has another size, its contents marked to be matched again.
+     * The document then restyles and lays out once more.
+     */
+    public boolean containersResized() {
+        boolean moved = false;
+        for (Iterator<Map.Entry<Styleable, float[]>> each = containers.entrySet().iterator(); each.hasNext(); ) {
+            Map.Entry<Styleable, float[]> entry = each.next();
+            float[] now = entry.getKey().contentSize();
+            if (Arrays.equals(now, entry.getValue())) continue;
+            entry.setValue(now);
+            if (entry.getKey().markContents(this)) moved = true;
+            else each.remove();
+        }
+        return moved;
     }
 
     // Asked from workers too

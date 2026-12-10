@@ -10571,6 +10571,7 @@ com/crystalgui/style/StyleEngine
   method public childrenChangedBelow (Lcom/crystalgui/style/invalidation/SiblingGroup;I)V
   method public childrenMoved (Lcom/crystalgui/style/invalidation/SiblingGroup;II)V
   method public computedChanged (Lcom/crystalgui/style/Styleable;)V
+  method public containersResized ()Z
   method public deviceScale ()F
   method public getSheets ()Ljava/util/List;
   method public getSheets (Lcom/crystalgui/style/StyleScope;)Ljava/util/List;
@@ -10690,6 +10691,8 @@ com/crystalgui/style/Styleable
   method public animationEvent (Ljava/lang/String;Lcom/crystalgui/style/animation/AnimationPhase;)V
   method public attributeText (Ljava/lang/String;)Ljava/lang/String;
   method public checksInput ()Z
+  method public containerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
+  method public contentSize ()[F
   method public customStates ()Ljava/util/Set;
   method public followsPageZoom ()Z
   method public forEachInheritor (Ljava/util/function/Consumer;)V
@@ -10706,6 +10709,7 @@ com/crystalgui/style/Styleable
   method public isPopoverOpen ()Z
   method public isReadWrite ()Z
   method public isRoot ()Z
+  method public markContents (Lcom/crystalgui/style/StyleEngine;)Z
   method public matchesOpen ()Z
   method public matchesType (Ljava/lang/String;)Z
   method public onThemeLightChanged ()V
@@ -11130,6 +11134,8 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final CARET_WIDTH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CLIP_PATH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final COLOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final CONTAINER_NAME Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final CONTAINER_TYPE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CONTENT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CURSOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CURSOR_IMAGE Lcom/crystalgui/style/property/StyleProperty;
@@ -11730,6 +11736,14 @@ com/crystalgui/style/property/visual/ClipPathProperty
   access public,final
   extends com/crystalgui/style/property/StyleProperty
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/ContainerType
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final INLINE_SIZE Lcom/crystalgui/style/property/visual/ContainerType;
+  field public,static,final NORMAL Lcom/crystalgui/style/property/visual/ContainerType;
+  field public,static,final SIZE Lcom/crystalgui/style/property/visual/ContainerType;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ContainerType;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/ContainerType;
 com/crystalgui/style/property/visual/DrawableAlign
   access public,final,record
   extends java/lang/Record
@@ -13363,6 +13377,7 @@ com/crystalgui/style/sheet/source/CssSourceModel$Selector
 com/crystalgui/style/sheet/syntax/CssSyntax
   access public,final
   extends java/lang/Object
+  field public,static,final CONTAINER Ljava/lang/String;
   method public,static declarations (Ljava/lang/String;)Ljava/util/List;
   method public,static isCustomProperty (Ljava/lang/String;)Z
   method public,static isName (Ljava/lang/String;)Z
@@ -16295,6 +16310,8 @@ com/crystalgui/ui/dom/UIElement
   method public computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
   method public confinesResizeToContainingBlock ()Z
   method public consumesTextInput ()Z
+  method public containerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
+  method public contentSize ()[F
   method public forceState (Lcom/crystalgui/style/PseudoClasses;Ljava/lang/Boolean;)Lcom/crystalgui/ui/dom/UIElement;
   method public forcedState (Lcom/crystalgui/style/PseudoClasses;)Ljava/lang/Boolean;
   method public generalStyle (Ljava/util/function/Consumer;)Lcom/crystalgui/ui/dom/UIElement;
@@ -16313,6 +16330,7 @@ com/crystalgui/ui/dom/UIElement
   method public isUserSizedWidth ()Z
   method public layout (Ljava/util/function/Consumer;)Lcom/crystalgui/ui/dom/UIElement;
   method public layoutFloor (Z)F
+  method public markContents (Lcom/crystalgui/style/StyleEngine;)Z
   method public markTreeDirty ()V
   method public markUserSized (ZZ)V
   method public moveTo (Lcom/crystalgui/ui/dom/UINode;I)Lcom/crystalgui/ui/dom/UIElement;
