@@ -82,9 +82,9 @@ public class CssSyntaxTest {
 
     @Test
     public void anAtRuleIsSkippedWithEverythingInIt() {
-        assertEquals("@media{} a {x:1;} @import{}",
-                rules("@media (.tip) { text { color: red } b { x: 2 } } a { x: 1 } @import 'x';"));
-        assertEquals(1, StyleSheet.parse("@media (.tip) { text { z-index: 1; } } a { z-index: 2; }").getRules().size());
+        assertEquals("@page{} a {x:1;} @import{}",
+                rules("@page (.tip) { text { color: red } b { x: 2 } } a { x: 1 } @import 'x';"));
+        assertEquals(1, StyleSheet.parse("@page (.tip) { text { z-index: 1; } } a { z-index: 2; }").getRules().size());
     }
 
     @Test
@@ -112,7 +112,7 @@ public class CssSyntaxTest {
             assertNotNull(written);
             assertTrue(model.textOf(written.range()).startsWith(rule.place().selectors()));
         }
-        assertEquals(".c { z-index: 2; }", model.textOf(model.ruleAt(2).range()));
+        assertEquals("a rule in @media is numbered too", ".c { z-index: 2; }", model.textOf(model.ruleAt(3).range()));
     }
 
     @Test
