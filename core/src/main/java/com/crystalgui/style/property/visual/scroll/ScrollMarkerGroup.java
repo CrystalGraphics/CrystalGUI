@@ -25,13 +25,11 @@ public record ScrollMarkerGroup(boolean generates, boolean before, @Nullable Str
     public static ScrollMarkerGroup parse(String raw) {
         String[] words = raw.trim().toLowerCase(Locale.ROOT).split("\\s+");
         if (words.length == 1 && words[0].equals("none")) return NONE;
-        String side = null, mode = null;
-        for (String word : words) {
-            if (side == null && (word.equals("before") || word.equals("after"))) side = word;
-            else if (mode == null && (word.equals("links") || word.equals("tabs"))) mode = word;
-            else return null;
-        }
-        return new ScrollMarkerGroup(true, "before".equals(side), mode);
+        // The side first, then how it reads
+        if (words.length > 2 || !words[0].equals("before") && !words[0].equals("after")) return null;
+        String mode = words.length == 2 ? words[1] : null;
+        if (mode != null && !mode.equals("links") && !mode.equals("tabs")) return null;
+        return new ScrollMarkerGroup(true, words[0].equals("before"), mode);
     }
 
     @Override

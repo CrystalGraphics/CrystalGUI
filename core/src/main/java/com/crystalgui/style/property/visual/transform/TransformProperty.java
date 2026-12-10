@@ -29,6 +29,9 @@ public class TransformProperty extends StyleProperty<Transform> {
     }
 
     static Transform interpolate(Transform from, Transform to, float t) {
+        // The ends as written: padding `none` would otherwise start a blend as `scale(1)`, which is not identity
+        if (t == 0f) return from;
+        if (t == 1f) return to;
         List<Transform.Op> a = from.ops();
         List<Transform.Op> b = to.ops();
         if (a.size() < b.size()) a = padded(a, b);
