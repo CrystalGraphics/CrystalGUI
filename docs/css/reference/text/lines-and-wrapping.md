@@ -28,7 +28,7 @@ doesn't change that kind of text:
 
 | Properties | `UIText` | Text box | Code editor |
 |---|---|---|---|
-| [white-space](#white-space), [overflow-wrap](#overflow-wrap), [word-break](#word-break), [text-overflow](#text-overflow), [line-clamp](#line-clamp), [text-decoration-line](#text-decoration-line), [text-decoration-color](#text-decoration-color) | yes | no | no |
+| [white-space](#white-space), [overflow-wrap](#overflow-wrap), [word-break](#word-break), [text-overflow](#text-overflow), [line-clamp](#line-clamp), [text-decoration-line](#text-decoration-line), [text-decoration-color](#text-decoration-color), [text-decoration-style](#text-decoration-style) | yes | no | no |
 | [line-height](#line-height) | yes | yes | yes |
 | [text-align](#text-align), [letter-spacing](#letter-spacing), [word-spacing](#word-spacing), [text-offset](#text-offset) | yes | yes | no |
 
@@ -105,6 +105,7 @@ textfield {
 | **[Lines on the text](#lines-on-the-text)** | |
 | [text-decoration-line](#text-decoration-line) | draws a line under, over or through the text |
 | [text-decoration-color](#text-decoration-color) | sets that line's colour |
+| [text-decoration-style](#text-decoration-style) | makes that line double, dotted, dashed or wavy |
 | [text-decoration-thickness](#text-decoration-thickness) | sets how thick it is |
 | [text-underline-offset](#text-underline-offset) | moves an underline away from the letters |
 
@@ -603,6 +604,43 @@ The letters keep their own colour, and the line under them is orange-red.
 - **At the moment, text boxes and the code editor don't use `text-decoration-color`.**
 
 **Default:** `currentcolor` · **Inherited:** yes · **Animates:** yes
+
+**Used in:** no guides at the moment
+
+---
+
+### text-decoration-style
+
+Says how the lines that [text-decoration-line](#text-decoration-line) draws look, such as a wavy underline under a
+misspelled word.
+
+The same underline, `6px` thick, in each style:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-decoration-style.webp" alt="Five slate cards with the word Wolves underlined: with one line, two lines, a row of square dots, a row of dashes, and a wave" width="880"></p>
+
+```css
+.misspelled {
+    text-decoration-line: underline;
+    text-decoration-style: wavy;
+    text-decoration-color: tomato;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `solid` | draws one unbroken line | `text-decoration-style: solid` |
+| `double` | draws two lines, with a gap as thick as one of them | `text-decoration-style: double` |
+| `dotted` | draws square dots | `text-decoration-style: dotted` |
+| `dashed` | draws short lines | `text-decoration-style: dashed` |
+| `wavy` | draws a wave | `text-decoration-style: wavy` |
+
+**How it combines:** a style on its own draws nothing. The dots, dashes and waves grow with
+[text-decoration-thickness](#text-decoration-thickness). The `text-decoration` shorthand takes the style too, as in
+`text-decoration: underline wavy tomato`.
+
+**Default:** `solid` · **Inherited:** yes · **Animates:** no
 
 **Used in:** no guides at the moment
 
