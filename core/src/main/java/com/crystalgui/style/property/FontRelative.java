@@ -50,9 +50,8 @@ public interface FontRelative<T> {
      * fallback throws and the whole declaration is dropped with a warning about a value that is perfectly
      * well formed.</p>
      *
-     * <p>{@code em} and not {@code rem}. A root-relative unit needs a root font size, and this engine's
-     * universal {@code * { font-size: 10 }} means every element already has one — so {@code rem} would be
-     * a second name for a constant rather than a second unit.</p>
+     * <p>{@code em} only: {@code rem} is the root's size, not the element's, and goes with the viewport units
+     * ({@link ViewportValue}).</p>
      */
     static float multipleIn(String raw) {
         CssLength length = CssLength.parse(raw);
