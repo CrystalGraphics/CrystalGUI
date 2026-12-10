@@ -11118,6 +11118,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final BORDER_TOP_STYLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BOX_SHADOW Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CARET_COLOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final CARET_SHAPE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CARET_WIDTH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CLIP_PATH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final COLOR Lcom/crystalgui/style/property/StyleProperty;
@@ -11617,6 +11618,15 @@ com/crystalgui/style/property/visual/BoxOrigin
   field public,static,final PADDING_BOX Lcom/crystalgui/style/property/visual/BoxOrigin;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/BoxOrigin;
   method public,static values ()[Lcom/crystalgui/style/property/visual/BoxOrigin;
+com/crystalgui/style/property/visual/CaretShape
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/CaretShape;
+  field public,static,final BAR Lcom/crystalgui/style/property/visual/CaretShape;
+  field public,static,final BLOCK Lcom/crystalgui/style/property/visual/CaretShape;
+  field public,static,final UNDERSCORE Lcom/crystalgui/style/property/visual/CaretShape;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/CaretShape;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/CaretShape;
 com/crystalgui/style/property/visual/ClipPath
   access public,final,record
   extends java/lang/Record
@@ -21562,6 +21572,7 @@ com/crystalgui/widget/texteditor/TextEditor
   method public collapsedRows ()[I
   method public completionPopup ()Lcom/crystalgui/widget/texteditor/suggest/CompletionPopup;
   method public completionSession ()Lcom/crystalgui/widget/texteditor/suggest/CompletionSession;
+  method public computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
   method public consumesTextInput ()Z
   method public currentMatchNumber ()I
   method public deleteLines ()V
@@ -21732,6 +21743,7 @@ com/crystalgui/widget/texteditor/TextEditor
   method public setZoomIndicatorSeconds (F)Lcom/crystalgui/widget/texteditor/TextEditor;
   method public showCodeActionsAt (I)Z
   method public showQuickDocumentation ()Z
+  method public shownCaretStyle ()Lcom/crystalgui/widget/texteditor/TextEditor$CaretStyle;
   method public spaceAdvance ()F
   method public textHeight ()F
   method public textInputArea ()[F

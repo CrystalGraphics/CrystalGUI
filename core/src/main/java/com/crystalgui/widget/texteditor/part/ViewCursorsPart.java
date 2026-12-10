@@ -118,15 +118,15 @@ public final class ViewCursorsPart extends EditorViewPart {
         // THE SHIFT IS THE BAR'S, not every caret's. A line caret is drawn just left of the boundary for
         // the bitmap-font reason above; a block and an underline COVER the character at the caret, so
         // shifting them by their own width would put them over the character before it.
-        final float boundaryShift = editor.getCaretStyle() == TextEditor.CaretStyle.LINE ? caretWidth : 0f;
+        final float boundaryShift = editor.shownCaretStyle() == TextEditor.CaretStyle.LINE ? caretWidth : 0f;
         // DOCUMENT COORDINATES -- TextEditor.linesLayer() carries the horizontal offset.
         final float left = editor.codeLeftPad() + editor.xOfView(view.viewLine(), view.column())
                 - boundaryShift;
         final float top = editor.topOfViewLine(view.viewLine()) + (height - ink) / 2f;
 
-        final float caretHeight = editor.getCaretStyle() == TextEditor.CaretStyle.UNDERLINE
+        final float caretHeight = editor.shownCaretStyle() == TextEditor.CaretStyle.UNDERLINE
                 ? Math.max(1f, editor.getStyle().getGeneralGroup().caretWidth()) : ink;
-        final float caretTop = editor.getCaretStyle() == TextEditor.CaretStyle.UNDERLINE
+        final float caretTop = editor.shownCaretStyle() == TextEditor.CaretStyle.UNDERLINE
                 ? top + ink - caretHeight : top;
 
         UIElement caret = carets.next();
@@ -150,7 +150,7 @@ public final class ViewCursorsPart extends EditorViewPart {
      */
     private float widthFor(Selection selection) {
         float line = Math.max(1f, editor.getStyle().getGeneralGroup().caretWidth());
-        if (editor.getCaretStyle() == TextEditor.CaretStyle.LINE) return line;
+        if (editor.shownCaretStyle() == TextEditor.CaretStyle.LINE) return line;
 
         int caret = selection.head();
         int row = editor.buffer().offsetToPoint(caret).row();

@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.CaretShape;
 import com.crystalgui.style.property.visual.text.DecorationLengthValue;
 import java.util.function.Predicate;
 import com.crystalgui.style.transition.TransitionLonghand;
@@ -843,7 +844,9 @@ public class StylePropertyRegistry {
         OUTLINE_WIDTH.refusing(CssRefusals.NEGATIVE);
     }
     public static final StyleProperty<StyleColor> OUTLINE_COLOR =
-             create(new StyleColorProperty("outline-color", StyleColor.CURRENT));
+             create(new StyleColorProperty("outline-color", StyleColor.CURRENT))
+                     // `auto`, CSS's initial, is the text's colour here: there is no system focus-ring colour
+                     .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("auto") ? "currentcolor" : raw));
     /** CSS {@code outline-style}, initially {@code none}, which draws no stroke ring. @see OutlineStyle */
     public static final StyleProperty<OutlineStyle> OUTLINE_STYLE =
             create("outline-style", OutlineStyle.class, OutlineStyle.NONE);
@@ -870,6 +873,8 @@ public class StylePropertyRegistry {
             create("letter-spacing", Float.class, 0f, LetterSpacingValue::new).setInheritable(true)
                     .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t)
                     .setWriter(px -> px == 0f ? "normal" : plainNumber(px) + "px");
+    public static final StyleProperty<CaretShape> CARET_SHAPE =
+            create("caret-shape", CaretShape.class, CaretShape.AUTO).setInheritable(true);
     public static final StyleProperty<Float> WORD_SPACING =
             create("word-spacing", Float.class, 0f, LetterSpacingValue::new).setInheritable(true)
                     .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t)

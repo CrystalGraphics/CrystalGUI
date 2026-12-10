@@ -1,5 +1,6 @@
 package com.crystalgui.widget.texteditor;
 
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.widget.composite.emoji.EmojiCommands;
 import com.crystalgui.widget.composite.emoji.EmojiPicker;
@@ -3632,6 +3633,22 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
     public CaretStyle getCaretStyle() {
         return caretStyle;
+    }
+
+    @Override
+    public void computedChanged(StyleProperty<?> property, @Nullable Object oldValue, @Nullable Object newValue) {
+        super.computedChanged(property, oldValue, newValue);
+        if (property == StylePropertyRegistry.CARET_SHAPE) markTreeDirty();
+    }
+
+    /** The shape drawn: CSS {@code caret-shape} if it says one, else {@link #getCaretStyle}. */
+    public CaretStyle shownCaretStyle() {
+        return switch (computedStyle().get(StylePropertyRegistry.CARET_SHAPE)) {
+            case BAR -> CaretStyle.LINE;
+            case BLOCK -> CaretStyle.BLOCK;
+            case UNDERSCORE -> CaretStyle.UNDERLINE;
+            case AUTO -> caretStyle;
+        };
     }
 
     private CaretStyle caretStyle = CaretStyle.LINE;
