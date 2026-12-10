@@ -1,5 +1,6 @@
 package com.crystalgui.widget.text;
 
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.property.visual.text.TextTransform;
 import com.crystalgraphics.api.text.CgFontPalette;
@@ -399,7 +400,9 @@ public final class UIText extends UIElement implements Measurable {
         if (styleEngine() == null) return "";
         HighlightStyle style = styleEngine().highlightStyle(this, pseudo);
         if (style.isEmpty()) return "";
-        String generated = style.get(StylePropertyRegistry.CONTENT, GeneratedContent.NONE).text();
+        GeneratedContent content = style.get(StylePropertyRegistry.CONTENT, GeneratedContent.NONE);
+        readsAttributes |= content.readsAttributes();
+        String generated = content.text(this::attributeText);
         if (generated == null) return "";
         TextTransform by = computedStyle().get(StylePropertyRegistry.TEXT_TRANSFORM);
         return by == TextTransform.NONE ? generated : by.apply(generated);
@@ -408,6 +411,14 @@ public final class UIText extends UIElement implements Measurable {
     @Override
     public void generatedContentChanged() {
         invalidateShaping();
+    }
+
+    /** Whether any {@code content} here has used {@code attr()}, so an attribute change lays the text out again. */
+    private boolean readsAttributes;
+
+    @Override
+    protected void attributeSet(Attribute<?> key) {
+        if (readsAttributes) invalidateShaping();
     }
 
     private String ownContent() {

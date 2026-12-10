@@ -12636,12 +12636,23 @@ com/crystalgui/style/property/visual/text/GeneratedContent
   field public,static,final AFTER Ljava/lang/String;
   field public,static,final BEFORE Ljava/lang/String;
   field public,static,final NONE Lcom/crystalgui/style/property/visual/text/GeneratedContent;
-  method public <init> (Ljava/lang/String;)V
-  method public text ()Ljava/lang/String;
+  method public <init> (Ljava/util/List;)V
+  method public pieces ()Ljava/util/List;
+  method public readsAttributes ()Z
+  method public text (Ljava/util/function/Function;)Ljava/lang/String;
   method public toString ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/GeneratedContent;
+com/crystalgui/style/property/visual/text/GeneratedContent$Piece
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Z)V
+  method public attribute ()Z
+  method public value ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/property/visual/text/GeneratedContent$Value
   access public,final
   extends com/crystalgui/style/property/StyleValue
@@ -16129,6 +16140,7 @@ com/crystalgui/ui/dom/UIElement
   field public,static,final USER_SIZED_WIDTH_CLASS Ljava/lang/String;
   implements com/crystalgui/style/Styleable
   implements com/crystalgui/ui/event/EventTarget
+  method protected attributeSet (Lcom/crystalgui/ui/dom/Attribute;)V
   method protected,final attachDefaultListener (Lcom/crystalgui/ui/event/EventListenerGroup;Lcom/crystalgui/ui/event/UIEvent$Listener;)V
   method protected,final invalidateStateMatch (Lcom/crystalgui/style/PseudoClasses;)V
   method protected,final notifyStateChanged ()V
