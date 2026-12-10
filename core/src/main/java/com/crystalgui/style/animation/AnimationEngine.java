@@ -46,6 +46,10 @@ public final class AnimationEngine {
         /** Whole iterations begun, -1 before the delay is over. */
         long iteration = -1;
         boolean ended;
+        /** A triggered animation's own position: nanoseconds in, which way it runs, and when it was last moved. */
+        long held, moved;
+        int direction;
+        boolean triggered, active;
     }
 
     private static final class Animated {
@@ -75,7 +79,11 @@ public final class AnimationEngine {
         if (!changed.isEmpty()) return true;
         for (Animated each : active.values()) {
             for (Running one : each.running) {
-                if (!one.ended && one.pausedAt < 0 && one.spec.timeline().kind() == AnimationTimeline.Kind.AUTO) return true;
+                if (one.spec.trigger() != null) {
+                    if (one.direction != 0) return true;
+                } else if (!one.ended && one.pausedAt < 0 && one.spec.timeline().kind() == AnimationTimeline.Kind.AUTO) {
+                    return true;
+                }
             }
         }
         return false;
@@ -194,7 +202,9 @@ public final class AnimationEngine {
             scrolled(element, one);
             return;
         }
-        long elapsed = now - one.start - spec.delay();
+        long elapsed = spec.trigger() == null ? now - one.start - spec.delay() : triggered(element, one, now) - spec.delay();
+        // Not yet triggered: nothing, but for a backwards fill
+        if (spec.trigger() != null && !one.triggered) elapsed = -1;
         double iterations = spec.iterations();
         if (elapsed < 0) {
             if (spec.backwards()) values(element, one, directed(spec, 0, 0));
@@ -224,6 +234,52 @@ public final class AnimationEngine {
             element.animationEvent(spec.name(), AnimationPhase.ITERATION);
         }
         values(element, one, directed(spec, iteration, position - iteration));
+    }
+
+    /** Moves a triggered animation to {@code now} and acts on its trigger: the nanoseconds it is in. */
+    private static long triggered(Styleable element, Running one, long now) {
+        AnimationSpec spec = one.spec;
+        long total = Double.isInfinite(spec.iterations()) ? Long.MAX_VALUE
+                : spec.delay() + (long) (spec.duration() * spec.iterations());
+        if (one.direction != 0 && !spec.paused()) {
+            one.held = Math.max(0, Math.min(total, one.held + (now - one.moved) * one.direction));
+            if (one.direction > 0 && one.held >= total || one.direction < 0 && one.held <= 0) one.direction = 0;
+        }
+        one.moved = now;
+        int state = element.triggerState(spec.trigger().name(), one.active);
+        if (state >= 0 && state == 1 != one.active) {
+            one.active = state == 1;
+            act(one, one.active ? spec.trigger().in() : spec.trigger().out(), total);
+        }
+        return one.held;
+    }
+
+    private static void act(Running one, AnimationTrigger.Action action, long total) {
+        switch (action) {
+            case NONE -> {
+            }
+            case PLAY, PLAY_FORWARDS -> one.direction = 1;
+            case PLAY_ONCE -> one.direction = one.triggered ? one.direction : 1;
+            case PLAY_BACKWARDS -> one.direction = -1;
+            case PAUSE -> one.direction = 0;
+            case RESET -> {
+                one.held = 0;
+                one.direction = 0;
+                one.triggered = false;
+                one.ended = false;
+                one.iteration = -1;
+                return;
+            }
+            case REPLAY -> {
+                one.held = 0;
+                one.direction = 1;
+                one.ended = false;
+                one.iteration = -1;
+            }
+        }
+        if (action != AnimationTrigger.Action.NONE && action != AnimationTrigger.Action.PAUSE) one.triggered = true;
+        // Finished one way and told to go the same way: from the start of that way
+        if (action == AnimationTrigger.Action.PLAY && one.held >= total) one.held = 0;
     }
 
     /** {@code one} where its timeline is, its iterations spread over the range. */

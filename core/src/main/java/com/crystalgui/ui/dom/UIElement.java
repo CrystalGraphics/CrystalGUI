@@ -176,6 +176,11 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return ScrollTimelines.progress(this, timeline, range);
     }
 
+    @Override
+    public int triggerState(String name, boolean wasActive) {
+        return ScrollTimelines.trigger(this, name, wasActive);
+    }
+
     public final EventListenerGroup<UIElement, MouseEvent.Move> onMouseMove = events.getGroup(MouseEvent.Move.class);
     public final EventListenerGroup<UIElement, MouseEvent.Enter> onMouseEnter = events.getGroup(MouseEvent.Enter.class);
     public final EventListenerGroup<UIElement, MouseEvent.Leave> onMouseLeave = events.getGroup(MouseEvent.Leave.class);
