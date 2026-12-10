@@ -309,6 +309,11 @@ values](../shorthands.md#one-to-four-values) says which sides each one sets.
 | `outset` | darkens the right and bottom sides, so the element looks raised | `border-style: outset` |
 | `dotted`, `dashed`, `double`, `groove`, `ridge` | **at the moment, these all look the same as `solid`** | `border-style: dashed` |
 
+The same gold border as `solid`, `inset` and `outset`. Each of the last two darkens two sides, which makes the card look
+lit from the top left:
+
+<p><img src="../../../../images/css/reference/borders/borders-and-corners/border-style-inset-outset.webp" alt="Three cards with thick gold borders. With solid, all four sides are the same gold. With inset, the top and left sides are darker, so the card looks pressed in. With outset, the right and bottom sides are darker, so it looks raised" width="724"></p>
+
 **How it combines:** `border-style` is a [shorthand](../shorthands.md) for the styles of the four sides.
 
 - **A side with a style and no width is `3px` wide.**
