@@ -28,6 +28,8 @@ public class ImageValueFormsTest {
     @Test
     public void crossFadeTakesAColourByName() {
         assertNotNull(ImageKinds.parse("cross-fade(url(mymod:a.png) 40%, transparent)"));
+        assertEquals(ImageKinds.parse("cross-fade(red 75%, blue)"), ImageKinds.parse("cross-fade(red, 25% blue)"));
+        assertEquals(ImageKinds.parse("cross-fade(red 50%, blue)"), ImageKinds.parse("cross-fade(red, blue)"));
     }
 
     @Test

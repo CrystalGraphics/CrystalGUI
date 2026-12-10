@@ -392,6 +392,23 @@ public class ImageValue extends StyleValue<CgUiImage> {
         return stops(parts, first, end, false);
     }
 
+    /** Where a stop is, its colour unset: a percentage, pixels, a bare 0, or on a conic gradient an angle. */
+    @Nullable
+    private static Gradient.Stop stopAt(String token, boolean angles) {
+        if (token.endsWith("%")) {
+            Float share = fraction(token.substring(0, token.length() - 1).trim());
+            return share == null ? null : new Gradient.Stop(share, 0);
+        }
+        if (token.equals("0")) return new Gradient.Stop(0f, 0);
+        if (angles) {
+            Float degrees = CssAngle.parseDegrees(token);
+            return degrees == null ? null : new Gradient.Stop(degrees / 360f, 0);
+        }
+        if (!token.endsWith("px")) return null;
+        Float pixels = number(token);
+        return pixels == null ? null : new Gradient.Stop(pixels, 0, true);
+    }
+
     /**
      * Each a colour with an optional {@code <n>%}, or for a conic gradient an angle as a fraction of a turn, read off
      * the end: an {@code rgba(...)} has spaces of its own.
@@ -401,33 +418,22 @@ public class ImageValue extends StyleValue<CgUiImage> {
         List<Gradient.Stop> stops = new ArrayList<>();
         for (int i = first; i < end; i++) {
             String stop = parts.get(i).trim();
-            float position = Float.NaN;
-            int lastSpace = stop.lastIndexOf(' ');
-            if (lastSpace > 0 && stop.endsWith("%")) {
-                Float fraction = fraction(stop.substring(lastSpace + 1, stop.length() - 1).trim());
-                if (fraction == null) return null;
-                position = fraction;
-                stop = stop.substring(0, lastSpace).trim();
-            } else if (lastSpace > 0 && angles) {
-                Float degrees = CssAngle.parseDegrees(stop.substring(lastSpace + 1));
-                if (degrees != null) {
-                    position = degrees / 360f;
-                    stop = stop.substring(0, lastSpace).trim();
-                }
-            }
-            // CSS's two positions, `red 10% 20%`: two stops of one colour
-            float before = Float.NaN;
-            lastSpace = stop.lastIndexOf(' ');
-            if (!Float.isNaN(position) && lastSpace > 0 && stop.endsWith("%")) {
-                Float fraction = fraction(stop.substring(lastSpace + 1, stop.length() - 1).trim());
-                if (fraction == null) return null;
-                before = fraction;
-                stop = stop.substring(0, lastSpace).trim();
+            // Up to CSS's two positions, `red 10px 20px`: two stops of one colour
+            Gradient.Stop last = null, before = null;
+            for (int n = 0; n < 2; n++) {
+                int space = stop.lastIndexOf(' ');
+                if (space <= 0) break;
+                Gradient.Stop at = stopAt(stop.substring(space + 1), angles);
+                if (at == null) break;
+                if (last == null) last = at;
+                else before = at;
+                stop = stop.substring(0, space).trim();
             }
             Integer color = ColorValue.parseCssColor(stop);
             if (color == null) return null;
-            if (!Float.isNaN(before)) stops.add(new Gradient.Stop(before, color));
-            stops.add(new Gradient.Stop(position, color));
+            if (before != null) stops.add(new Gradient.Stop(before.position(), color, before.pixels()));
+            stops.add(last == null ? new Gradient.Stop(Float.NaN, color)
+                    : new Gradient.Stop(last.position(), color, last.pixels()));
         }
         return stops;
     }
@@ -636,14 +642,33 @@ public class ImageValue extends StyleValue<CgUiImage> {
     static CgUiImage parseCrossFade(String args) {
         List<String> parts = CssParsingUtil.splitTopLevelCommas(args);
         if (parts.size() != 2) return null;
-        String first = parts.get(0).trim();
-        int space = first.lastIndexOf(' ');
-        if (space <= 0 || !first.endsWith("%")) return null;
-        Float percent = number(first.substring(space + 1, first.length() - 1));
-        if (percent == null || percent < 0f || percent > 100f) return null;
-        CgUiImage from = faded(first.substring(0, space).trim()), to = faded(parts.get(1).trim());
-        if (from == null || to == null) return null;
-        return new CgUiImage.CrossFade(from, to, 1f - percent / 100f);
+        // Each side may say its share, before or after; one that doesn't takes what the other leaves, or half
+        float[] shares = {Float.NaN, Float.NaN};
+        CgUiImage[] sides = new CgUiImage[2];
+        for (int i = 0; i < 2; i++) {
+            String side = parts.get(i).trim();
+            int space = side.lastIndexOf(' ');
+            String share = null;
+            if (space > 0 && side.endsWith("%")) {
+                share = side.substring(space + 1);
+                side = side.substring(0, space).trim();
+            } else if ((space = side.indexOf(' ')) > 0 && side.substring(0, space).endsWith("%")) {
+                share = side.substring(0, space);
+                side = side.substring(space + 1).trim();
+            }
+            if (share != null) {
+                Float percent = number(share.substring(0, share.length() - 1));
+                if (percent == null || percent < 0f || percent > 100f) return null;
+                shares[i] = percent / 100f;
+            }
+            if ((sides[i] = faded(side)) == null) return null;
+        }
+        float first = !Float.isNaN(shares[0]) ? shares[0] : !Float.isNaN(shares[1]) ? 1f - shares[1] : 0.5f;
+        // Two shares that don't make a whole are scaled to one
+        if (!Float.isNaN(shares[0]) && !Float.isNaN(shares[1]) && shares[0] + shares[1] > 0f) {
+            first = shares[0] / (shares[0] + shares[1]);
+        }
+        return new CgUiImage.CrossFade(sides[0], sides[1], 1f - first);
     }
 
     /** One side of a {@code cross-fade()}: an image, or a colour by name. */

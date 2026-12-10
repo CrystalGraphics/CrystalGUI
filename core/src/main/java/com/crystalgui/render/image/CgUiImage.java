@@ -194,8 +194,14 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
      */
     final class Gradient implements CgUiImage {
 
-        /** One colour at a fraction of the gradient's length; {@code NaN} spreads it evenly, as CSS does. */
-        public record Stop(float position, int argb) {
+        /**
+         * One colour at a fraction of the gradient's length, {@code NaN} spreading it evenly as CSS does; or, with
+         * {@code pixels}, that many pixels along it.
+         */
+        public record Stop(float position, int argb, boolean pixels) {
+            public Stop(float position, int argb) {
+                this(position, argb, false);
+            }
         }
 
         /** CSS's {@code to <corner>}: its angle is the one whose perpendicular is the box's other diagonal. */
@@ -244,6 +250,8 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         private final List<Stop> declared;
         private final float[] positions;
         private final int[] colours;
+        /** Whether a stop is in pixels, so the positions depend on the box. */
+        private final boolean measured;
         /** The last box's paint; not part of the value. */
         @Nullable
         private volatile Resolved resolved;
@@ -265,7 +273,10 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
             this.radial = radial;
             this.conic = conic;
             this.declared = List.copyOf(stops);
-            this.positions = spread(stops);
+            boolean px = false;
+            for (Stop stop : declared) px |= stop.pixels() && stop.position() != 0f;
+            this.measured = px;
+            this.positions = spread(stops, Float.MAX_VALUE);
             this.colours = new int[stops.size()];
             for (int i = 0; i < colours.length; i++) colours[i] = stops.get(i).argb();
         }
@@ -296,7 +307,7 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
 
         /** Whether it reads the same whatever it spans: no corner, and no size or centre in pixels. */
         public boolean fitsAnySpan() {
-            if (corner != null) return false;
+            if (corner != null || measured) return false;
             if (radial != null && !(radial.centreX().percent() && radial.centreY().percent()
                     && (radial.sizeX() == null || radial.sizeX().percent())
                     && (radial.sizeY() == null || radial.sizeY().percent()))) {
@@ -340,10 +351,12 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         /** The gradient for a {@code width x height} box, remade only when the box changes what it is. */
         public CgGradient paint(float width, float height) {
             Resolved r = resolved;
-            boolean anyBox = radial == null && corner == null
+            boolean anyBox = radial == null && corner == null && !measured
                     && (conic == null || conic.centreX().percent() && conic.centreY().percent());
             if (r != null && (anyBox || r.width == width && r.height == height)) return r.paint;
             CgGradient shape;
+            // How long the gradient's line is over this box, for stops in pixels
+            float line = 0f;
             if (variant == Variant.DIAMOND) {
                 shape = CgGradient.diamond(radial.centreX().resolve(width) / width,
                         radial.centreY().resolve(height) / height, 0.5f, 0.5f);
@@ -352,6 +365,7 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
             } else if (radial != null) {
                 float cx = radial.centreX().resolve(width), cy = radial.centreY().resolve(height);
                 float[] radii = radii(width, height, cx, cy);
+                line = radii[0];
                 // A zero radius draws the last colour everywhere, as CSS does; the paint takes only positive radii
                 shape = CgGradient.radial(cx / width, cy / height, Math.max(radii[0], 1e-3f) / width,
                         Math.max(radii[1], 1e-3f) / height);
@@ -360,8 +374,11 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
                         conic.fromDegrees());
             } else {
                 shape = CgGradient.linear(angleFor(width, height));
+                double radians = Math.toRadians(angleFor(width, height));
+                line = (float) (Math.abs(width * Math.sin(radians)) + Math.abs(height * Math.cos(radians)));
             }
-            CgGradient paint = variant == Variant.REPEATING ? repeated(shape) : shape.stops(positions, colours);
+            float[] at = measured ? spread(declared, Math.max(line, 1e-3f)) : positions;
+            CgGradient paint = variant == Variant.REPEATING ? repeated(shape, at) : shape.stops(at, colours);
             resolved = new Resolved(width, height, paint);
             return paint;
         }
@@ -370,7 +387,7 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
          * {@code shape} with the stretch between the first and last stop written out across it, as CSS repeats it.
          * Past a radial gradient's ending shape the last colour carries on. A stretch under 1/128 draws its last colour.
          */
-        private CgGradient repeated(CgGradient shape) {
+        private CgGradient repeated(CgGradient shape, float[] positions) {
             int n = positions.length;
             float period = positions[n - 1] - positions[0];
             if (period < 1f / 128f) {
@@ -445,7 +462,7 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         boolean sameShape(Gradient other) {
             return variant == other.variant && Float.compare(angle, other.angle) == 0 && corner == other.corner
                     && Objects.equals(radial, other.radial) && Objects.equals(conic, other.conic)
-                    && declared.size() == other.declared.size();
+                    && declared.size() == other.declared.size() && !measured && !other.measured;
         }
 
         /** Each stop mixed with {@code other}'s at {@code t}: one ramp sliding into another. */
@@ -459,9 +476,9 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         }
 
         /** CSS's rule for missing positions: first 0, last 1, the rest evenly between neighbours; never backwards. */
-        private static float[] spread(List<Stop> in) {
+        private static float[] spread(List<Stop> in, float line) {
             float[] pos = new float[in.size()];
-            for (int i = 0; i < pos.length; i++) pos[i] = in.get(i).position();
+            for (int i = 0; i < pos.length; i++) pos[i] = in.get(i).pixels() ? in.get(i).position() / line : in.get(i).position();
             if (Float.isNaN(pos[0])) pos[0] = 0f;
             if (Float.isNaN(pos[pos.length - 1])) pos[pos.length - 1] = 1f;
             for (int i = 1; i < pos.length - 1; ) {
@@ -501,7 +518,9 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
                 if (i > 0) out.append(", ");
                 Stop s = declared.get(i);
                 out.append(CgColor.toHex(s.argb()));
-                if (!Float.isNaN(s.position())) out.append(' ').append(percent(s.position())).append('%');
+                if (Float.isNaN(s.position())) continue;
+                if (s.pixels()) out.append(' ').append(number(s.position())).append("px");
+                else out.append(' ').append(percent(s.position())).append('%');
             }
             return out.append(')').toString();
         }

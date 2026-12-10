@@ -802,7 +802,7 @@ With `0%` you only see the map, and with `100%` you only see the badge, each as 
 
 | Part | What it does | Try |
 |---|---|---|
-| **The first image and its amount** | any image on this page, then how much of it to use. `0%` uses only the second image, and `100%` uses only the first. You have to write the percentage | `cross-fade(shape("plus") 25%, shape("cross"))` |
+| **The first image and its amount** | any image on this page, then how much of it to use. `0%` uses only the second image, and `100%` uses only the first. You can leave it out, or write it on the second image instead. With none, it's half of each | `cross-fade(shape("plus") 25%, shape("cross"))` |
 | **The second image** | any image on this page. It makes up the rest, so don't give it a percentage | `cross-fade(image("mymod:textures/gui/badge.png") 50%, image("mymod:textures/gui/scroll.png"))` |
 
 **Where both images are solid, so is the mix.** You can only see through it where one of the images is see-through. In
