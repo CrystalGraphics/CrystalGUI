@@ -45,15 +45,29 @@ public class TransformProperty extends StyleProperty<Transform> {
 
             LengthPercent lx = lerp(fromOp.lx(), toOp.lx(), t);
             LengthPercent ly = lerp(fromOp.ly(), toOp.ly(), t);
+            // About another axis, or sixteen numbers: nothing between them
+            if (fromOp.kind() == Transform.Kind.MATRIX_3D && !fromOp.equals(toOp)) return snap(from, to, t);
+            if (fromOp.kind() == Transform.Kind.ROTATE_AXIS && !(fromOp.lx().equals(toOp.lx())
+                    && fromOp.ly().equals(toOp.ly()) && fromOp.fy() == toOp.fy())) return snap(from, to, t);
+            // A perspective blends as its nearness, so `none` is infinitely far
+            if (fromOp.kind() == Transform.Kind.PERSPECTIVE) {
+                float near = lerp(nearness(fromOp.fx()), nearness(toOp.fx()), t);
+                out.add(Transform.Op.perspective(near == 0f ? 0f : 1f / near));
+                continue;
+            }
             // A px<->% translation has no single well-defined intermediate (CSS would emit a calc()),
             // so one incommensurable pair snaps the whole transform rather than half of it.
             if (lx == null || ly == null) return snap(from, to, t);
 
             out.add(new Transform.Op(fromOp.kind(), lx, ly,
                     lerp(fromOp.fx(), toOp.fx(), t),
-                    lerp(fromOp.fy(), toOp.fy(), t)));
+                    lerp(fromOp.fy(), toOp.fy(), t), fromOp.cells()));
         }
         return Transform.of(out);
+    }
+
+    private static float nearness(float distance) {
+        return distance == 0f ? 0f : 1f / distance;
     }
 
     /** {@code shorter} with each function it lacks from {@code longer}, doing nothing. */
@@ -61,10 +75,20 @@ public class TransformProperty extends StyleProperty<Transform> {
         List<Transform.Op> out = new ArrayList<>(shorter);
         for (int i = shorter.size(); i < longer.size(); i++) {
             Transform.Op op = longer.get(i);
-            float one = op.kind() == Transform.Kind.SCALE ? 1f : 0f;
-            out.add(new Transform.Op(op.kind(), zero(op.lx()), zero(op.ly()), one, one));
+            out.add(nothing(op));
         }
         return out;
+    }
+
+    /** {@code op}'s function doing nothing. */
+    static Transform.Op nothing(Transform.Op op) {
+        return switch (op.kind()) {
+            case SCALE -> new Transform.Op(op.kind(), zero(op.lx()), zero(op.ly()), 1f, 1f);
+            case SCALE_Z -> Transform.Op.scaleZ(1f);
+            case ROTATE_AXIS -> new Transform.Op(op.kind(), op.lx(), op.ly(), 0f, op.fy());
+            case MATRIX_3D -> op;
+            default -> new Transform.Op(op.kind(), zero(op.lx()), zero(op.ly()), 0f, 0f);
+        };
     }
 
     private static LengthPercent zero(LengthPercent like) {

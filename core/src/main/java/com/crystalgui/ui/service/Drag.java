@@ -1,5 +1,6 @@
 package com.crystalgui.ui.service;
 
+import com.crystalgui.core.data.Transform2D;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.ui.box.Box;
@@ -535,7 +536,7 @@ public final class Drag implements InputMode {
         Box box = node.box();
         if (box == null) return new float[]{surfaceX, surfaceY};
         Vector4f point = new Vector4f(surfaceX, surfaceY, 0f, 1f);
-        box.worldToLocal().transform(point);
+        Transform2D.flat(box.worldToLocal().transform(point));
         return new float[]{point.x, point.y};
     }
 }

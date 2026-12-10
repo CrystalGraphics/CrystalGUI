@@ -1,5 +1,8 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.transform.TransformStyle;
+import com.crystalgui.style.property.visual.transform.BackfaceVisibility;
+import com.crystalgui.style.property.visual.transform.PerspectiveValue;
 import com.crystalgui.style.property.visual.scroll.ScrollbarGutter;
 import com.crystalgui.style.property.visual.scroll.ScrollTargetGroup;
 import com.crystalgui.style.property.visual.scroll.ScrollMarkerGroup;
@@ -1301,6 +1304,21 @@ public class StylePropertyRegistry {
     public static final StyleProperty<Transform> TRANSLATE = create(new TransformPartProperty("translate"));
     public static final StyleProperty<Transform> ROTATE = create(new TransformPartProperty("rotate"));
     public static final StyleProperty<Transform> SCALE = create(new TransformPartProperty("scale"));
+    public static final StyleProperty<TransformStyle> TRANSFORM_STYLE =
+            create("transform-style", TransformStyle.class, TransformStyle.FLAT);
+    public static final StyleProperty<BackfaceVisibility> BACKFACE_VISIBILITY =
+            create("backface-visibility", BackfaceVisibility.class, BackfaceVisibility.VISIBLE);
+    /** CSS {@code perspective}: how far the viewer is from this element's children, in pixels; 0 for {@code none}. */
+    public static final StyleProperty<Float> PERSPECTIVE =
+            create("perspective", Float.class, 0f, PerspectiveValue::new).setAllowTransition(true)
+                    .setInterpolator(PerspectiveValue::lerp)
+                    .setWriter(px -> px == 0f ? "none" : plainNumber(px) + "px");
+    public static final StyleProperty<DrawableAlign> PERSPECTIVE_ORIGIN =
+            create("perspective-origin", DrawableAlign.class, DrawableAlign.CENTER, DrawableAlign.Value::new)
+                    .setWriter(DrawableAlign::write);
+    /** The third value of {@code transform-origin}, in pixels toward the viewer. */
+    public static final StyleProperty<Float> TRANSFORM_ORIGIN_Z =
+            create("transform-origin-z", 0f).setAuthoredThrough("transform-origin");
     /** CSS {@code offset-path}: places the element along a line in its containing block. @see OffsetPath */
     public static final StyleProperty<OffsetPath> OFFSET_PATH =
             create("offset-path", OffsetPath.class, OffsetPath.NONE, raw -> StyleValue.of(raw, OffsetPath.parse(raw)))

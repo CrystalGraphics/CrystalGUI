@@ -1,5 +1,8 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.DrawableAlign;
+import org.joml.Matrix3f;
+import org.joml.Vector4f;
 import com.crystalgui.style.property.visual.paint.PaintBlend;
 import com.crystalgui.style.property.visual.stacking.Isolation;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
@@ -965,7 +968,9 @@ public final class BoxTree {
         if (box.sticky) Sticky.place(box);
         box.composedLocalX = (box.x + box.stickyX - hostScrollLeft) / hostZoom;
         box.composedLocalY = (box.y + box.stickyY - hostScrollTop) / hostZoom;
-        box.localToWorld.set(hostWorld).translate(box.composedLocalX, box.composedLocalY, 0f);
+        box.localToWorld.set(hostWorld);
+        if (host != null) seenThrough(box.localToWorld, host);
+        box.localToWorld.translate(box.composedLocalX, box.composedLocalY, 0f);
         if (box.zoom != hostZoom) box.localToWorld.scale(box.zoom / hostZoom, box.zoom / hostZoom, 1f);
         Transform transform = box.transform();
         // A path places a box even where it has no transform of its own
@@ -988,7 +993,7 @@ public final class BoxTree {
                 // pose by hand -- `translate(left, top); scale(s, s); translate(-src.getX(), -src.getY())`
                 // -- and a pose scales about ITS origin, with `transform-origin` nowhere in it.
                 transform.applyTo(box.localToWorld, 0f, 0f, box.width(), box.height(), 0f, 0f);
-                box.localToWorld.invert(box.worldToLocal);
+                composed(box);
                 return;
             }
             ComputedStyle style = box.node.computedStyle();
@@ -1009,9 +1014,59 @@ public final class BoxTree {
             float aboutX = pinnedX != null ? pinnedX : originX == null ? 0f : originX.resolve(width);
             float aboutY = pinnedY != null ? pinnedY : originY == null ? 0f : originY.resolve(height);
             if (pathed) transform = MotionPath.apply(box, style, transform, left + aboutX, top + aboutY);
+            float aboutZ = style.get(StylePropertyRegistry.TRANSFORM_ORIGIN_Z);
+            if (aboutZ != 0f) box.localToWorld.translate(0f, 0f, aboutZ);
             transform.applyTo(box.localToWorld, left, top, width, height, aboutX, aboutY);
+            if (aboutZ != 0f) box.localToWorld.translate(0f, 0f, -aboutZ);
         }
-        box.localToWorld.invert(box.worldToLocal);
+        composed(box);
+    }
+
+    /** What {@code host} does to its children's space: flattens it onto itself, then views it in perspective. */
+    private static void seenThrough(Matrix4f children, Box host) {
+        if (host.spatial && !host.preserves3d()) {
+            // Onto the host's plane: depth no longer moves anything
+            children.m02(0f).m12(0f).m32(0f).m20(0f).m21(0f).m23(0f).m22(1f);
+        }
+        ComputedStyle style = host.node.computedStyle();
+        float distance = style.get(StylePropertyRegistry.PERSPECTIVE);
+        if (distance <= 0f) return;
+        DrawableAlign origin = style.get(StylePropertyRegistry.PERSPECTIVE_ORIGIN);
+        float x = origin.xFactor() * host.width() + origin.xOffset();
+        float y = origin.yFactor() * host.height() + origin.yOffset();
+        children.translate(x, y, 0f);
+        Transform.perspective(children, distance);
+        children.translate(-x, -y, 0f);
+    }
+
+    /**
+     * What follows a box's matrix: its inverse, and in 3D whether it faces away and how deep it lies. The inverse of a
+     * box out of the screen's plane is its PLANE's, so a point on screen lands where the ray through it meets the box.
+     */
+    private void composed(Box box) {
+        Matrix4f m = box.localToWorld;
+        box.spatial = m.m02() != 0f || m.m12() != 0f || m.m20() != 0f || m.m21() != 0f || m.m22() != 1f
+                || m.m32() != 0f || m.m03() != 0f || m.m13() != 0f || m.m23() != 0f;
+        boolean faced = box.backFace;
+        if (!box.spatial) {
+            box.backFace = false;
+            m.invert(box.worldToLocal);
+        } else {
+            box.backFace = new Matrix4f(m).invert().m22() < 0f;
+            Matrix3f plane = new Matrix3f(m.m00(), m.m01(), m.m03(), m.m10(), m.m11(), m.m13(), m.m30(), m.m31(), m.m33())
+                    .invert();
+            box.worldToLocal.identity().m00(plane.m00()).m01(plane.m01()).m03(plane.m02()).m10(plane.m10())
+                    .m11(plane.m11()).m13(plane.m12()).m30(plane.m20()).m31(plane.m21()).m33(plane.m22());
+        }
+        Box host = box.host();
+        if (host != null && host.preserves3d()) {
+            Vector4f middle = m.transform(new Vector4f(box.width() / 2f, box.height() / 2f, 0f, 1f));
+            float depth = middle.w > 0f ? middle.z / middle.w : 0f;
+            if (depth != box.depth || faced != box.backFace) {
+                box.depth = depth;
+                stackingChanged();
+            }
+        }
     }
 
     private final float[] inkLocal = new float[4];
@@ -1208,6 +1263,25 @@ public final class BoxTree {
         float bx = m00 * right + m10 * top + m30, by = m01 * right + m11 * top + m31;
         float cx = m00 * right + m10 * bottom + m30, cy = m01 * right + m11 * bottom + m31;
         float dx = m00 * left + m10 * bottom + m30, dy = m01 * left + m11 * bottom + m31;
+        float m03 = m.m03(), m13 = m.m13(), m33 = m.m33();
+        if (m03 != 0f || m13 != 0f || m33 != 1f) {
+            // In perspective each corner is divided by its distance; one behind the viewer bounds nothing
+            float wa = m03 * left + m13 * top + m33, wb = m03 * right + m13 * top + m33;
+            float wc = m03 * right + m13 * bottom + m33, wd = m03 * left + m13 * bottom + m33;
+            if (wa <= 0f || wb <= 0f || wc <= 0f || wd <= 0f) {
+                out[0] = out[1] = -1e6f;
+                out[2] = out[3] = 1e6f;
+                return;
+            }
+            ax /= wa;
+            ay /= wa;
+            bx /= wb;
+            by /= wb;
+            cx /= wc;
+            cy /= wc;
+            dx /= wd;
+            dy /= wd;
+        }
         out[0] = Math.min(Math.min(ax, bx), Math.min(cx, dx));
         out[1] = Math.min(Math.min(ay, by), Math.min(cy, dy));
         out[2] = Math.max(Math.max(ax, bx), Math.max(cx, dx));

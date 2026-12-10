@@ -245,6 +245,8 @@ public final class TransformGesture {
     public static boolean canDecompose(@Nullable Transform transform) {
         if (transform == null || transform.isIdentity()) return true;
         for (Transform.Op op : transform.ops()) {
+            // A 3D function: this tool is flat, and opening on one would write it away
+            if (op.kind().family() != op.kind()) return false;
             // A ZERO SCALE is the one thing that cannot be opened on: it collapses the box to a line or
             // a point, and no rotation or shear survives in the matrix to be read back. Every other
             // transform decomposes, whatever order it was written in. @see #decomposeMatrix
@@ -259,6 +261,8 @@ public final class TransformGesture {
             case ROTATE -> 1;
             case SKEW -> 2;
             case SCALE -> 3;
+            // canDecompose refuses these
+            default -> 4;
         };
     }
 

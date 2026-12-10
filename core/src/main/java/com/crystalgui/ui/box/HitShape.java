@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.core.data.Transform2D;
 import javax.annotation.Nullable;
 
 import com.crystalgui.style.property.visual.ClipPath;
@@ -46,7 +47,7 @@ public final class HitShape {
     /** Whether the world point falls on the box: inside its border box and its corners, or its {@code border-shape}. */
     public boolean contains(float worldX, float worldY) {
         Vector4f p = new Vector4f(worldX, worldY, 0f, 1f);
-        worldToLocal.transform(p);
+        if (!Transform2D.flat(worldToLocal.transform(p))) return false;
         if (outlines != null) return outlines.contains(p.x, p.y);
         if (rect != null) return ClipGeometry.inside(rect, p.x, p.y);
         if (p.x < 0f || p.y < 0f || p.x >= width || p.y >= height) return false;
