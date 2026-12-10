@@ -1,5 +1,6 @@
 package com.crystalgui.style.sheet;
 
+import com.crystalgui.style.animation.Keyframes;
 import com.crystalgraphics.storage.web.CgWebUrl;
 import com.crystalgraphics.storage.web.CgDataUrl;
 import com.crystalgraphics.job.CgJob;
@@ -160,6 +161,13 @@ public final class StyleSheet {
     private final SharingTests sharingTests = new SharingTests();
 
     private volatile List<String> layers = List.of();
+    private volatile Map<String, Keyframes> keyframes = Map.of();
+
+    /** Its {@code @keyframes} named {@code name}, or null. */
+    @Nullable
+    public Keyframes keyframes(String name) {
+        return keyframes.get(name);
+    }
 
     /** The {@code @layer}s it names, in the order first named; a nested one as {@code outer.inner}. */
     public List<String> layers() {
@@ -262,6 +270,7 @@ public final class StyleSheet {
         List<StyleRule> rules = rulesOf(source, theme, imports);
         StyleSheet sheet = new StyleSheet(source, imports.waiting ? List.of() : rules, imports.files, origin, theme);
         sheet.layers = List.copyOf(imports.layers);
+        sheet.keyframes = Map.copyOf(imports.keyframes);
         sheet.followWeb(imports);
         return sheet;
     }
@@ -274,6 +283,8 @@ public final class StyleSheet {
         boolean waiting;
         /** Every {@code @layer} named, in the order first named. */
         final Set<String> layers = new LinkedHashSet<>();
+        /** Its {@code @keyframes} by name, a later one in place of an earlier. */
+        final Map<String, Keyframes> keyframes = new HashMap<>();
     }
 
     /** What it imports from the web landed or changed: read again at its next use. */
@@ -347,6 +358,52 @@ public final class StyleSheet {
         return rulesOf(source, theme, imports, new ArrayDeque<>());
     }
 
+    /** {@code @keyframes name { from { } 50% { } to { } }}, or empty, with a warning, when it has no name or frame. */
+    private static Optional<Keyframes> keyframesOf(String written, SourcePlace place) {
+        int open = written.indexOf('{'), close = written.lastIndexOf('}');
+        String name = open < 0 ? "" : written.substring("@keyframes".length(), open).trim();
+        if (name.length() > 1 && (name.charAt(0) == '"' || name.charAt(0) == '\'')) {
+            name = name.substring(1, name.length() - 1);
+        }
+        if (name.isEmpty() || close <= open) {
+            CrystalGuiCore.LOGGER.warn("{} needs a name and a block — skipping", place.of("@keyframes"));
+            return Optional.empty();
+        }
+        TreeMap<Float, List<StyleRule.Declaration>> frames = new TreeMap<>();
+        for (CssSyntax.Rule frame : CssSyntax.rules(written.substring(open + 1, close))) {
+            List<StyleRule.Declaration> declarations = new ArrayList<>();
+            for (CssSyntax.Declaration declared : frame.declarations()) {
+                // `!important` is ignored in a frame, as CSS has it
+                if (!declared.isCustom() && !declared.important()) DeclarationParser.parse(declarations, declared, place);
+            }
+            for (CssSyntax.Selector selector : frame.selectors()) {
+                Float offset = offsetOf(selector.text());
+                if (offset == null) {
+                    CrystalGuiCore.LOGGER.warn("{}: '{}' is no keyframe: from, to or a percentage", place.of(name),
+                            selector.text());
+                } else {
+                    frames.computeIfAbsent(offset, k -> new ArrayList<>()).addAll(declarations);
+                }
+            }
+        }
+        List<Keyframes.Frame> out = new ArrayList<>();
+        frames.forEach((offset, declarations) -> out.add(new Keyframes.Frame(offset, List.copyOf(declarations))));
+        return Optional.of(new Keyframes(name, List.copyOf(out)));
+    }
+
+    @Nullable
+    private static Float offsetOf(String selector) {
+        if (selector.equalsIgnoreCase("from")) return 0f;
+        if (selector.equalsIgnoreCase("to")) return 1f;
+        if (!selector.endsWith("%")) return null;
+        try {
+            float percent = Float.parseFloat(selector.substring(0, selector.length() - 1).trim());
+            return percent >= 0f && percent <= 100f ? percent / 100f : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     /** Past this, an {@code @import} chain is not a design. */
     private static final int MAX_IMPORT_DEPTH = 16;
 
@@ -394,6 +451,11 @@ public final class StyleSheet {
             if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@font-face")) {
                 FontFaceRule.parse(rule.declarations(), source.place(line, "@font-face"), source.file(line))
                         .ifPresent(faces::add);
+                continue;
+            }
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@keyframes")) {
+                keyframesOf(source.text().substring(rule.start(), rule.end()), source.place(line, "@keyframes"))
+                        .ifPresent(read -> imports.keyframes.put(read.name(), read));
                 continue;
             }
             if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@font-palette-values")) {
@@ -732,6 +794,7 @@ public final class StyleSheet {
         source = next;
         imported = imports.files;
         layers = List.copyOf(imports.layers);
+        keyframes = Map.copyOf(imports.keyframes);
         replaceRules(imports.waiting ? List.of() : rules);
         followWeb(imports);
     }

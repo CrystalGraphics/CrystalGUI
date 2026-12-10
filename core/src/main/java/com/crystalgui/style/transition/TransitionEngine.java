@@ -32,6 +32,11 @@ public final class TransitionEngine {
     public static void timeSource(LongSupplier nanos) {
         time = nanos;
     }
+    /** The clock transitions and animations are timed by. */
+    public static long now() {
+        return time.getAsLong();
+    }
+
     private final Map<Styleable, Map<StyleProperty<?>, ActiveTransition<?>>> active = new HashMap<>();
 
     /**

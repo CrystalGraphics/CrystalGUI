@@ -10579,6 +10579,7 @@ com/crystalgui/style/StyleEngine
   method public highlightStyle (Lcom/crystalgui/style/Styleable;Ljava/lang/String;)Lcom/crystalgui/style/HighlightStyle;
   method public invalidateAllMatches ()V
   method public isTransitioning ()Z
+  method public keyframes (Ljava/lang/String;)Lcom/crystalgui/style/animation/Keyframes;
   method public layoutZoom ()F
   method public markDirty (Lcom/crystalgui/style/Styleable;)V
   method public markFontRelative (Lcom/crystalgui/style/Styleable;)V
@@ -10684,6 +10685,7 @@ com/crystalgui/style/Styleable
   access public,abstract,interface
   extends java/lang/Object
   implements com/crystalgui/style/StyleScope
+  method public animationEvent (Ljava/lang/String;Lcom/crystalgui/style/animation/AnimationPhase;)V
   method public attributeText (Ljava/lang/String;)Ljava/lang/String;
   method public checksInput ()Z
   method public customStates ()Ljava/util/Set;
@@ -10810,6 +10812,62 @@ com/crystalgui/style/ZoomedLengths
   method public,static of (Ldev/vfyjxf/taffy/style/TaffyDimension;F)Ldev/vfyjxf/taffy/style/TaffyDimension;
   method public,static of (Ldev/vfyjxf/taffy/style/TrackSizingFunction;F)Ldev/vfyjxf/taffy/style/TrackSizingFunction;
   method public,static offset (FF)F
+com/crystalgui/style/animation/AnimationEngine
+  access public,final
+  extends java/lang/Object
+  method public <init> (Ljava/util/function/Function;)V
+  method public changed (Lcom/crystalgui/style/Styleable;)V
+  method public isAnimating ()Z
+  method public onElementDetached (Lcom/crystalgui/style/Styleable;)V
+  method public tick ()V
+com/crystalgui/style/animation/AnimationEvent
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Lcom/crystalgui/style/animation/AnimationPhase;)V
+  method public name ()Ljava/lang/String;
+  method public phase ()Lcom/crystalgui/style/animation/AnimationPhase;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/animation/AnimationList
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  method public <init> (Ljava/lang/String;)V
+  method public,static write (Ljava/util/List;)Ljava/lang/String;
+com/crystalgui/style/animation/AnimationPhase
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final END Lcom/crystalgui/style/animation/AnimationPhase;
+  field public,static,final ITERATION Lcom/crystalgui/style/animation/AnimationPhase;
+  field public,static,final START Lcom/crystalgui/style/animation/AnimationPhase;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/animation/AnimationPhase;
+  method public,static values ()[Lcom/crystalgui/style/animation/AnimationPhase;
+com/crystalgui/style/animation/AnimationShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
+com/crystalgui/style/animation/Keyframes
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/util/List;)V
+  method public frames ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/animation/Keyframes$Frame
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (FLjava/util/List;)V
+  method public declarations ()Ljava/util/List;
+  method public offset ()F
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/invalidation/InvalidationReach
   access public,final,record
   extends java/lang/Record
@@ -11024,6 +11082,14 @@ com/crystalgui/style/property/StyleProperty$ValueWriter
 com/crystalgui/style/property/StylePropertyRegistry
   access public
   extends java/lang/Object
+  field public,static,final ANIMATION_DELAY Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final ANIMATION_DIRECTION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final ANIMATION_DURATION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final ANIMATION_FILL_MODE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final ANIMATION_ITERATION_COUNT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final ANIMATION_NAME Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final ANIMATION_PLAY_STATE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final ANIMATION_TIMING_FUNCTION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKDROP_FILTER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_BLEND_MODE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_CLIP Lcom/crystalgui/style/property/StyleProperty;
@@ -12854,6 +12920,7 @@ com/crystalgui/style/sheet/StyleSheet
   method public hostRules ()Ljava/util/List;
   method public invalidation ()Lcom/crystalgui/style/invalidation/InvalidationSets;
   method public isEmpty ()Z
+  method public keyframes (Ljava/lang/String;)Lcom/crystalgui/style/animation/Keyframes;
   method public layers ()Ljava/util/List;
   method public revision ()I
   method public rootVariables ()Ljava/util/Map;
@@ -13145,6 +13212,7 @@ com/crystalgui/style/transition/TransitionEngine
   method public onElementDetached (Lcom/crystalgui/style/Styleable;)V
   method public tick (F)V
   method public tryStart (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)Z
+  method public,static now ()J
   method public,static timeSource (Ljava/util/function/LongSupplier;)V
 com/crystalgui/style/transition/TransitionSpec
   access public,final,record
@@ -13160,6 +13228,8 @@ com/crystalgui/style/transition/TransitionSpec
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
   method public,static parse (Ljava/lang/String;)Ljava/util/List;
+  method public,static parseTime (Ljava/lang/String;Ljava/lang/String;)J
+  method public,static parseTimingFunction (Ljava/lang/String;)Lcom/crystalgraphics/easing/CgEasing;
   method public,static write (Ljava/util/List;)Ljava/lang/String;
 com/crystalgui/style/transition/TransitionValue
   access public
@@ -15796,6 +15866,7 @@ com/crystalgui/ui/dom/UIElement
   access public
   extends com/crystalgui/ui/dom/UINode
   field public,final events Lcom/crystalgui/ui/event/EventListenerGroup$Map;
+  field public,final onAnimation Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onBlur Lcom/crystalgui/ui/event/EventListenerGroup;
   field public,final onDragCancel Lcom/crystalgui/ui/event/EventListenerGroup;
   field public,final onDragEnter Lcom/crystalgui/ui/event/EventListenerGroup;
@@ -15824,6 +15895,7 @@ com/crystalgui/ui/dom/UIElement
   method public <init> ()V
   method public <init> (Lcom/crystalgui/ui/dom/Name;)V
   method public addClass (Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
+  method public animationEvent (Ljava/lang/String;Lcom/crystalgui/style/animation/AnimationPhase;)V
   method public append (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method public append ([Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method public applyResizeOrigin (FF)V

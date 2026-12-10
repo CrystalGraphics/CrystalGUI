@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.animation.AnimationList;
 import com.crystalgui.style.property.visual.paint.Satin;
 import com.crystalgui.style.property.visual.paint.Bevel;
 import com.crystalgui.style.CssAngle;
@@ -834,6 +835,20 @@ public class StylePropertyRegistry {
     public static final StyleProperty<List<TransitionSpec>> TRANSITION =
             create("transition", List.of(), TransitionValue::new)
                     .setWriter(TransitionSpec::write);
+
+    // ── animation ────────────────────────────────────────────────────────────
+    public static final StyleProperty<List<String>> ANIMATION_NAME = animation("animation-name", "none");
+    public static final StyleProperty<List<String>> ANIMATION_DURATION = animation("animation-duration", "0s");
+    public static final StyleProperty<List<String>> ANIMATION_TIMING_FUNCTION = animation("animation-timing-function", "ease");
+    public static final StyleProperty<List<String>> ANIMATION_DELAY = animation("animation-delay", "0s");
+    public static final StyleProperty<List<String>> ANIMATION_ITERATION_COUNT = animation("animation-iteration-count", "1");
+    public static final StyleProperty<List<String>> ANIMATION_DIRECTION = animation("animation-direction", "normal");
+    public static final StyleProperty<List<String>> ANIMATION_FILL_MODE = animation("animation-fill-mode", "none");
+    public static final StyleProperty<List<String>> ANIMATION_PLAY_STATE = animation("animation-play-state", "running");
+
+    private static StyleProperty<List<String>> animation(String name, String initial) {
+        return create(name, List.of(initial), AnimationList::new).setWriter(AnimationList::write);
+    }
 
     // ── transform ────────────────────────────────────────────────────────────
     //
