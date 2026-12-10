@@ -9,6 +9,7 @@ import org.junit.Test;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.widget.control.Button;
@@ -16,6 +17,8 @@ import com.crystalgui.style.property.StylePropertyRegistry;
 
 /** {@code ::before} and {@code ::after} on text: drawn and measured around it, and never part of it. */
 public class GeneratedContentTest extends UiDocumentTestBase {
+
+    private static final Attribute<String> RARITY = Attribute.of("loot-rarity", String.class, "");
 
     @Test
     public void theyAreDrawnAroundTheTextAndLeaveItAlone() {
@@ -91,13 +94,38 @@ public class GeneratedContentTest extends UiDocumentTestBase {
         return null;
     }
 
+    /** {@code attr()} reads the element's own attribute, and a change of it lays the text out again. */
+    @Test
+    public void attrFollowsTheAttribute() {
+        document.styles().addStylesheet(StyleSheet.parse(".row { flex-direction: row; align-items: flex-start; }"
+                + " text { font-size: 20px; white-space: nowrap; } text::after { content: \" (\" attr(loot-rarity) \")\"; }"));
+        UIElement row = new UIElement().addClass("row");
+        UIText text = new UIText("Fang");
+        text.set(RARITY, "rare");
+        row.append(text);
+        document.append(row);
+        frame();
+        assertEquals("Fang (rare)", drawn(text));
+        float rare = text.box().width();
+        text.set(RARITY, "legendary");
+        frame();
+        assertEquals("Fang (legendary)", drawn(text));
+        assertEquals(true, text.box().width() > rare + 20f);
+    }
+
+    private static String literal(String css) {
+        return GeneratedContent.parse(css).text(name -> null);
+    }
+
     @Test
     public void stringsAndEscapesRead() {
-        assertEquals("a\"b", GeneratedContent.parse("\"a\\\"b\"").text());
-        assertEquals("“x”", GeneratedContent.parse("'\\201C' 'x' \"\\201D\"").text());
-        assertEquals("", GeneratedContent.parse("\"\"").text());
-        assertEquals(null, GeneratedContent.parse("none").text());
-        assertEquals(null, GeneratedContent.parse("attr(title)"));
+        assertEquals("a\"b", literal("\"a\\\"b\""));
+        assertEquals("“x”", literal("'\\201C' 'x' \"\\201D\""));
+        assertEquals("", literal("\"\""));
+        assertEquals(null, literal("none"));
+        assertEquals("a<x>", GeneratedContent.parse("\"a<\" attr(id) \">\"").text(name -> "x"));
+        assertEquals("\"a\" attr(id)", GeneratedContent.parse("'a' attr( id )").toString());
+        assertEquals(null, GeneratedContent.parse("counter(x)"));
     }
 
     private static String drawn(UIText text) {

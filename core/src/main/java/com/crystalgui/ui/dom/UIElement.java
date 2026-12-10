@@ -536,11 +536,16 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                 while (top.parent() instanceof UIElement above) top = above;
                 top.markSubtreeDirty(document.styles());
             }
+            attributeSet(key);
             m.observe(() -> TreeObserver.Dispatch.attributeChanged(observer, this));
         } finally {
             m.end();
         }
         return this;
+    }
+
+    /** After {@link #set} changed {@code key}, for an element whose drawing reads attributes. */
+    protected void attributeSet(Attribute<?> key) {
     }
 
     /** Every key something has set on this node, for the codec. */
