@@ -440,8 +440,8 @@
 .gl-slider     { width: 264px; }
 
 /* The borders page */
-.swatches { flex-direction: row; flex-wrap: wrap; gap: 14px; }
-.swatch { width: 96px; height: 52px; align-items: center; justify-content: center; background: #5c4526; color: #f4e9d8; }
+.line-swatches { flex-direction: row; flex-wrap: wrap; gap: 14px; }
+.line-swatch { width: 96px; height: 52px; align-items: center; justify-content: center; background: #5c4526; color: #f4e9d8; }
 .line-solid { border: 6px solid gold; }
 .ring-solid { outline: 6px solid gold; outline-offset: 0; }
 .line-dashed { border: 6px dashed gold; }
