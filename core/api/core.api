@@ -11218,6 +11218,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final VISIBILITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WHITE_SPACE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WILL_CHANGE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final WORD_SPACING Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ZOOM Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final Z_INDEX Lcom/crystalgui/style/property/StyleProperty;
   method public <init> ()V
