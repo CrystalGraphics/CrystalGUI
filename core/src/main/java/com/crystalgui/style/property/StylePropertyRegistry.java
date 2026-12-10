@@ -53,6 +53,7 @@ import com.crystalgui.style.property.visual.FieldSizing;
 import com.crystalgui.style.property.visual.transform.TransformBox;
 import com.crystalgui.style.property.visual.motion.OffsetPath;
 import com.crystalgui.style.property.visual.motion.OffsetPoint;
+import com.crystalgui.style.property.visual.motion.OffsetValue;
 import com.crystalgui.style.property.visual.motion.OffsetRotate;
 import com.crystalgui.style.property.visual.text.DecorationLengthValue;
 import java.util.function.Predicate;
@@ -1321,7 +1322,7 @@ public class StylePropertyRegistry {
             create("transform-origin-z", 0f).setAuthoredThrough("transform-origin");
     /** CSS {@code offset-path}: places the element along a line in its containing block. @see OffsetPath */
     public static final StyleProperty<OffsetPath> OFFSET_PATH =
-            create("offset-path", OffsetPath.class, OffsetPath.NONE, raw -> StyleValue.of(raw, OffsetPath.parse(raw)))
+            create("offset-path", OffsetPath.class, OffsetPath.NONE, raw -> new OffsetValue<>(raw, OffsetPath::parse))
                     .setWriter(OffsetPath::toString);
     public static final StyleProperty<LengthPercent> OFFSET_DISTANCE =
             create(new LengthPercentProperty("offset-distance", LengthPercent.ZERO));
@@ -1329,10 +1330,10 @@ public class StylePropertyRegistry {
             create("offset-rotate", OffsetRotate.class, OffsetRotate.AUTO, raw -> StyleValue.of(raw, OffsetRotate.parse(raw)))
                     .setWriter(OffsetRotate::toString).setAllowTransition(true).setInterpolator(OffsetRotate::lerp);
     public static final StyleProperty<OffsetPoint> OFFSET_ANCHOR =
-            create("offset-anchor", OffsetPoint.class, OffsetPoint.AUTO, raw -> StyleValue.of(raw, OffsetPoint.anchor(raw)))
+            create("offset-anchor", OffsetPoint.class, OffsetPoint.AUTO, raw -> new OffsetValue<>(raw, OffsetPoint::anchor))
                     .setWriter(OffsetPoint::toString);
     public static final StyleProperty<OffsetPoint> OFFSET_POSITION =
-            create("offset-position", OffsetPoint.class, OffsetPoint.NORMAL, raw -> StyleValue.of(raw, OffsetPoint.position(raw)))
+            create("offset-position", OffsetPoint.class, OffsetPoint.NORMAL, raw -> new OffsetValue<>(raw, OffsetPoint::position))
                     .setWriter(OffsetPoint::toString);
     // The two axes of `transform-origin`, which is how a sheet writes them; both start at the centre.
     public static final StyleProperty<LengthPercent> TRANSFORM_ORIGIN_X =

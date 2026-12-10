@@ -21,7 +21,7 @@ import java.util.Locale;
  *
  * <p>{@code url()} is refused: it names an SVG shape, and the tree has none.</p>
  *
- * @param shape  a {@code clip-path} shape or box, or null
+ * @param shape  a {@code clip-path} shape or box, or null; beside a ray, the box it is measured in
  * @param placed whether a circle or ellipse says where its centre is; otherwise {@code offset-position} does
  * @param ray    {@code ray()}, or null
  */
@@ -52,9 +52,24 @@ public record OffsetPath(String written, @Nullable ClipPath shape, boolean place
         String text = raw.trim();
         String lower = text.toLowerCase(Locale.ROOT);
         if (lower.equals("none")) return NONE;
-        if (lower.startsWith("ray(") && lower.endsWith(")")) {
-            Ray ray = ray(lower.substring(4, lower.length() - 1));
-            return ray == null ? null : new OffsetPath(text, null, false, ray);
+        if (lower.contains("ray(")) {
+            Ray ray = null;
+            ClipPath box = null;
+            for (String part : CssParsingUtil.splitTopLevelSpaces(lower)) {
+                if (part.startsWith("ray(") && part.endsWith(")") && ray == null) {
+                    ray = ray(part.substring(4, part.length() - 1));
+                    if (ray == null) return null;
+                } else {
+                    ClipPath named = ClipPath.parse(part);
+                    if (box != null || named == null || !named.ownsBox()) return null;
+                    box = named;
+                }
+            }
+            return ray == null ? null : new OffsetPath(text, box, false, ray);
+        }
+        // path() here is its data alone: there is no inside to a line
+        if (lower.startsWith("path(") && !lower.substring(5).trim().startsWith("\"") && !lower.substring(5).trim().startsWith("'")) {
+            return null;
         }
         ClipPath shape = ClipPath.parse(text);
         if (shape == null || shape.isNone()) return null;
@@ -66,14 +81,10 @@ public record OffsetPath(String written, @Nullable ClipPath shape, boolean place
         Float degrees = null;
         Size size = null;
         boolean contain = false;
+        DrawableAlign at = null;
         List<String> words = CssParsingUtil.splitTopLevelSpaces(body.trim());
         for (int i = 0; i < words.size(); i++) {
             String word = words.get(i);
-            if (word.equals("at")) {
-                DrawableAlign at = DrawableAlign.Value.background(String.join(" ", words.subList(i + 1, words.size())));
-                return at == null || degrees == null ? null
-                        : new Ray(degrees, size == null ? Size.CLOSEST_SIDE : size, contain, at);
-            }
             Size named = size(word);
             if (named != null) {
                 if (size != null) return null;
@@ -81,13 +92,25 @@ public record OffsetPath(String written, @Nullable ClipPath shape, boolean place
             } else if (word.equals("contain")) {
                 if (contain) return null;
                 contain = true;
+            } else if (word.equals("at")) {
+                int end = i + 1;
+                while (end < words.size() && size(words.get(end)) == null && !words.get(end).equals("contain")
+                        && !isAngle(words.get(end))) end++;
+                if (at != null || end == i + 1) return null;
+                at = new DrawableAlign.Value(String.join(" ", words.subList(i + 1, end))).compute();
+                if (at == null) return null;
+                i = end - 1;
             } else {
-                if (degrees != null) return null;
+                if (degrees != null || !isAngle(word)) return null;
                 degrees = CssAngle.parseDegrees(word);
-                if (degrees == null) return null;
             }
         }
-        return degrees == null ? null : new Ray(degrees, size == null ? Size.CLOSEST_SIDE : size, contain, null);
+        return degrees == null ? null : new Ray(degrees, size == null ? Size.CLOSEST_SIDE : size, contain, at);
+    }
+
+    /** An angle with its unit: a ray's bare 0 is not one. */
+    private static boolean isAngle(String word) {
+        return CssAngle.parseDegrees(word) != null && word.matches(".*[a-z]");
     }
 
     @Nullable

@@ -34,7 +34,7 @@ public record OffsetRotate(boolean auto, float degrees) {
                 auto = true;
                 if (word.equals("reverse")) turn = 180f;
             } else {
-                if (degrees != null) return null;
+                if (degrees != null || !word.matches(".*[a-z]")) return null;
                 degrees = CssAngle.parseDegrees(word);
                 if (degrees == null) return null;
             }

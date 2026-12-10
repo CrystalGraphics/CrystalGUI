@@ -40,19 +40,24 @@ public final class OffsetShorthand implements Shorthand {
         if (before.isEmpty()) return false;
         List<String> words = CssParsingUtil.splitComponents(before);
         int at = 0;
-        while (at < words.size() && OffsetPath.parse(words.get(at)) == null) at++;
+        while (at < words.size() && !words.get(at).endsWith(")") && !words.get(at).equals("none")) at++;
         String position = at == 0 ? null : String.join(" ", words.subList(0, at));
         if (position != null && OffsetPoint.position(position) == null) return false;
         String path = at < words.size() ? words.get(at++) : null;
+        if (path != null && OffsetPath.parse(path) == null) return false;
         if (position == null && path == null) return false;
         String distance = null;
         StringBuilder rotate = new StringBuilder();
+        boolean split = false;
         for (; at < words.size(); at++) {
             String word = words.get(at);
             if (OffsetRotate.parse(word) != null && LengthPercent.parse(word) == null) {
+                // The rotation's words are together: a distance may not come between them
+                if (split) return false;
                 rotate.append(rotate.isEmpty() ? "" : " ").append(word);
             } else if (distance == null && LengthPercent.parse(word) != null) {
                 distance = word;
+                split = !rotate.isEmpty();
             } else {
                 return false;
             }
