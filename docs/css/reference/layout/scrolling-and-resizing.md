@@ -67,6 +67,7 @@ goes sideways.
 | [scroll-behavior](#scroll-behavior), [scroll-duration](#scroll-duration) | whether a scroll jumps or glides |
 | [overscroll-behavior](#overscroll-behavior) | what the wheel does at the end of a list inside a list |
 | [scrollbar-width](#scrollbar-width) | makes the scrollbars narrow, or hides them |
+| [scrollbar-color](#scrollbar-color) | sets the scrollbars' colours |
 | [resize](#resize) | lets players drag an element bigger or smaller |
 
 ---
@@ -240,6 +241,31 @@ The same list with the usual bar, a thin one, and none:
 **How it combines:** put it on the `ScrollerView` itself.
 
 **Default:** `auto` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## scrollbar-color
+
+Sets the colour of the **thumb**, the part players drag, and of the **track** it moves along.
+
+The theme's colours, then gold on dark brown, then white on blue:
+
+<img src="../../../../images/css/reference/layout/scrolling-and-resizing/scrollbar-color.webp" alt="Three lists of wolf names. The first has a grey scrollbar, the second a gold thumb on a brown track, and the third a white thumb on a blue track" width="720">
+
+```css
+.chat {
+    scrollbar-color: gold #3b2a14;
+}
+```
+
+**Values:** two colours, the thumb's then the track's, or `auto` for the theme's own.
+
+**How it combines:** it's inherited, so a rule on a window colours the bars of every `ScrollerView` inside. The thumb
+keeps its colour while players point at it or drag it.
+
+**Default:** `auto` · **Inherited:** yes · **Animates:** no
 
 **Used in:** no guides at the moment
 
