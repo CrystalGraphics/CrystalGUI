@@ -38,6 +38,7 @@ Each label is the CSS that's different in that card. Each card has this CSS too:
 | Property | What it does |
 |---|---|
 | [transform](#transform) | moves, resizes, turns or slants an element without moving the elements around it |
+| [translate, rotate, scale](#translate-rotate-scale) | do one of those each, so you can change one without repeating the others |
 | [transform-origin](#transform-origin) | sets the point that an element turns, resizes and slants around |
 | [will-change](#will-change) | makes moving an element less work for the game |
 
@@ -155,6 +156,52 @@ or write as `0` with no unit, counts as `0px`.
 
 **Used in:** [Use opacity and transforms to fade, move, turn and scale
 elements](../../styling/fade-move-and-turn-with-opacity-and-transforms.md)
+
+---
+
+## translate, rotate, scale
+
+<a id="translate"></a>
+<a id="rotate"></a>
+<a id="scale"></a>
+<a id="translate-rotate-scale"></a>
+
+Three properties that each move, turn or resize an element, the same way `transform` does. Because they're separate,
+one rule can change the size without having to repeat the turn.
+
+One property each, then two and three together. The white outline is the card's original place:
+
+<p><img src="../../../../images/css/reference/motion/transforms/individual.webp" alt="Six gold cards beside outlines of their original places: moved right and up, turned, bigger, stretched wide and squashed, moved and turned, and moved, turned and bigger at once" width="724"></p>
+
+```css
+.card {
+    rotate: 6deg;
+}
+
+.card:hover {
+    scale: 1.2;
+}
+```
+
+The card stays turned while you point at it, and gets bigger as well. With `transform`, the second rule would have
+replaced the turn.
+
+| Property | Values | Try |
+|---|---|---|
+| `translate` | one or two distances: right, then down. `px` or `%`, as in `transform` | `translate: 10px -4px` |
+| `rotate` | one angle, clockwise | `rotate: 45deg` |
+| `scale` | one or two numbers: width, then height. One number sets both | `scale: 1.5 0.8` |
+
+`none`, the default value of all three, leaves the element as it is. Write the numbers with a space between them, not a
+comma.
+
+**How they combine:** CrystalGUI always applies `translate` first, then `rotate`, then `scale`, then
+[transform](#transform), whatever order you write them in. All of them use [transform-origin](#transform-origin).
+
+**Default:** `none` · **Inherited:** no, but they also move, turn and resize the elements inside · **Animates:** yes,
+from `none` too
+
+**Used in:** no guides at the moment
 
 ---
 
