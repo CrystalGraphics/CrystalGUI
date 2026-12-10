@@ -1,6 +1,6 @@
 ---
 title: Borders and round corners
-description: Every value for borders, round corners, and the lines that markers draw in a 3D view.
+description: Every value for borders, round and shaped corners, and the lines that markers draw in a 3D view.
 sidebar_position: 1
 kind: reference
 ---
@@ -597,6 +597,76 @@ set only one direction, because CrystalGUI's names for them, such as `border-top
 **Default:** `0` · **Inherited:** no · **Animates:** yes, in the same way as [border-radius](#border-radius)
 
 **Used in:** [Add borders, round corners and outlines](../../styling/add-borders-corners-and-outlines.md)
+
+---
+
+## corner-shape
+
+<a id="corner-top-left-shape"></a>
+<a id="corner-top-right-shape"></a>
+<a id="corner-bottom-right-shape"></a>
+<a id="corner-bottom-left-shape"></a>
+
+`corner-shape` chooses the shape of a rounded corner. A corner doesn't have to be a smooth curve: it can be cut straight
+across, like the corner of a name tag, or bitten inwards, like the corner of a ticket.
+
+[border-radius](#border-radius) still says how big each corner is, and `corner-shape` says what's drawn there. **With no
+`border-radius`, there's no corner to shape, so nothing changes.**
+
+Each of these cards has `30px` corners with a different shape. `round` is the usual one, and `square` leaves the corner
+as it was:
+
+<p><img src="../../../../images/css/reference/borders/borders-and-corners/corner-shape-keywords.webp" alt="Six brown cards with 30px corners. With round, the corners are quarter circles. With squircle, they're fuller and flatter. With bevel, they're cut straight across. With scoop, they curve inwards. With notch, a square is cut out of each one. With square, the card is a plain rectangle" width="724"></p>
+
+```css
+.card {
+    border-radius: 12px;
+    corner-shape: bevel;
+}
+```
+
+This cuts all four of the card's corners straight across, `12px` in from each end.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `round` | a quarter of a circle, or of an oval | `corner-shape: round` |
+| `squircle` | a curve that stays closer to the corner, between round and square | `corner-shape: squircle` |
+| `bevel` | a straight cut across the corner | `corner-shape: bevel` |
+| `scoop` | a curve that goes inwards | `corner-shape: scoop` |
+| `notch` | a rectangle cut out of the corner | `corner-shape: notch` |
+| `square` | a square corner, as if there were no radius | `corner-shape: square` |
+| `superellipse()` | any shape between these, from a number. `superellipse(1)` is `round`, `2` is `squircle`, `0` is `bevel` and `-1` is `scoop`. A bigger number is squarer, and `superellipse(infinity)` is `square` | `corner-shape: superellipse(1.5)` |
+
+Use one to four values. They go to the corners in the same order as [border-radius](#border-radius): top left, top
+right, bottom right, then bottom left.
+
+**Borders, outlines and shadows follow the shape,** and so do the background, [overflow](../layout/scrolling-and-resizing.md#overflow)'s
+cut and where the pointer reaches the element:
+
+<p><img src="../../../../images/css/reference/borders/borders-and-corners/corner-shape-borders.webp" alt="Six cards. A gold border follows scooped corners. A dashed border follows bevelled corners. A double border follows notched corners. A gold glow follows scooped corners. A gold outline follows bevelled corners. A gold border and an inner glow follow two bevelled corners and two square ones" width="800"></p>
+
+**How it combines:** there's also a property for each corner and each side. Each side's property takes one or two values.
+
+| Property | Sets |
+|---|---|
+| `corner-top-left-shape` | the top left corner |
+| `corner-top-right-shape` | the top right corner |
+| `corner-bottom-right-shape` | the bottom right corner |
+| `corner-bottom-left-shape` | the bottom left corner |
+| `corner-top-shape` | the two top corners |
+| `corner-right-shape` | the two right corners |
+| `corner-bottom-shape` | the two bottom corners |
+| `corner-left-shape` | the two left corners |
+
+CSS's other names for these work too, such as `corner-start-start-shape` for the top left and
+`corner-block-start-shape` for the top.
+
+- **A shadow with a [material()](../images/image-values.md#material) only uses its colour** on a shaped corner.
+- **A [border-image](border-images.md#border-image) is cut to the shape,** but doesn't bend round it.
+
+**Default:** `round` · **Inherited:** no · **Animates:** yes. One shape flows into the other
 
 ---
 
