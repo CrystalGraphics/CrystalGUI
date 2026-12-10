@@ -23,8 +23,8 @@ public class LengthFieldTest {
         assertEquals("a size takes all three and auto",
                 List.of("px", "%", "em", "auto"), LengthField.unitsOf(LayoutProperties.WIDTH));
         assertEquals("an inset the same", List.of("px", "%", "em", "auto"), LengthField.unitsOf(LayoutProperties.LEFT));
-        assertEquals("an outline's width is a length-percent, and takes neither em nor auto",
-                List.of("px", "%"), LengthField.unitsOf(StylePropertyRegistry.OUTLINE_WIDTH));
+        assertEquals("an outline's width takes em, and never auto",
+                List.of("px", "%", "em"), LengthField.unitsOf(StylePropertyRegistry.OUTLINE_WIDTH));
 
         assertTrue("a bare number is not a length", LengthField.unitsOf(StylePropertyRegistry.OPACITY).isEmpty());
         assertTrue("nor is a PAIR of them: gap reads 12px and writes `12px 12px`",
