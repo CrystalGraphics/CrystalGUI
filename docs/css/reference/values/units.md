@@ -64,8 +64,12 @@ In the examples, `.panel` is an element that holds other elements, and `.title` 
 - **Don't put a space between a number and its unit.** For example, `width: 20 px` doesn't work. <!-- wrong -->
 - **Units can use capital letters,** so `20PX` is the same as `20px`. The only exception is `fr`, which has to be
   lowercase.
-- **CrystalGUI can't do sums in a value at the moment,** so you can't use `calc()`, except in [a colour made from
-  another one](colours.md#make-a-colour-from-another-one).
+- **`calc()` does a sum, where all its lengths use the same unit.** `width: calc(16px * 3);` is `48px`, and
+  `calc(var(--space) * 2)` doubles a [CSS variable](../../core/09-reuse-colours-and-sizes-with-variables.md). `min()`
+  and `max()` choose the smallest or largest of their values, and `clamp(4px, 20px, 9px)` keeps the middle value
+  between the other two, so it's `9px`. **At the moment, they can't mix units,** such as `calc(100% - 8px)`.
+- **Print and ruler units work too.** `pt`, `pc`, `in`, `cm`, `mm` and `Q` are counted at 96 pixels to an inch, so
+  `12pt` is `16px`.
 - **If CrystalGUI can't use a value, it usually skips that whole line,** as if you hadn't written it. If you set all
   four sides or corners at once, it can [skip only some of them](../shorthands.md#one-to-four-values). For most
   properties, the game's log has a message like this one, for a [width](../layout/size.md#width) with no unit:

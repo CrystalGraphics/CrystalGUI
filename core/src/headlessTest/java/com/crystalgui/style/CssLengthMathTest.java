@@ -54,4 +54,15 @@ public class CssLengthMathTest {
         assertEquals(16f, card.box().height(), 0.5f);
         assertEquals(5f, card.box().y(), 0.5f);
     }
+
+    @Test
+    public void aVariableCanBeATerm() {
+        UIDocument document = new UIDocument();
+        document.styles().addStylesheet(StyleSheet.parse(".c { --space: 12px; width: calc(var(--space) * 3); height: 4px;"
+                + " align-self: flex-start; }"));
+        UIElement card = new UIElement().addClass("c");
+        document.append(card);
+        document.update(300f, 300f);
+        assertEquals(36f, card.box().width(), 0.5f);
+    }
 }
