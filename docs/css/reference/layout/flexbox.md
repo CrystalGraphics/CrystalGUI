@@ -138,13 +138,14 @@ Spreads the elements along the line, using the room that's left over.
 | `space-around` | the same room on both sides of each element, so the ends get half as much as between | `justify-content: space-around` |
 | `space-evenly` | the same room between the elements and at the ends | `justify-content: space-evenly` |
 | `start`, `end` | the same as `flex-start` and `flex-end`, where the direction isn't reversed | `justify-content: end` |
+| `normal` | at the start of the line. In a [grid](grid.md), `auto` columns share the room left over | `justify-content: normal` |
 
 **How it combines:**
 
 - It only has room to share if the elements don't fill the line. [flex-grow](#flex-grow) takes that room first.
 - An [auto margin](spacing.md#centre-and-push-with-auto) on an element takes the room first too.
 
-**Default:** `flex-start` · **Inherited:** no · **Animates:** no
+**Default:** `normal` · **Inherited:** no · **Animates:** no
 
 **Used in:** [Arrange elements in rows and columns](../../introduction/06-arrange-elements-in-rows-and-columns.md)
 

@@ -89,10 +89,9 @@ Sets how many columns a grid has, and how wide each one is.
 }
 ```
 
-Each size you write makes one column, from left to right. With `none` there's a single column, only as wide as its
-widest element:
+Each size you write makes one column, from left to right. With `none` there's a single column, as wide as the grid:
 
-<img src="../../../../images/css/reference/layout/grid/columns.webp" alt="Seven grids: no columns, which makes one narrow column; three of 120 pixels; shares 1, 2 and 1; two of 80 pixels with the rest for the third; five equal columns; a first column at least 260 pixels; and as many 90 pixel columns as fit" width="720">
+<img src="../../../../images/css/reference/layout/grid/columns.webp" alt="Seven grids: no columns, which makes one full-width column; three of 120 pixels; shares 1, 2 and 1; two of 80 pixels with the rest for the third; five equal columns; a first column at least 260 pixels; and as many 90 pixel columns as fit" width="720">
 
 **`fr` is one part of the room that's left over.** Fixed sizes and gaps are taken out first, then the rest is cut into as
 many parts as the `fr` numbers add up to. In a `600px` grid, `1fr 2fr 1fr` is `4` parts of `150px`. With
@@ -103,6 +102,12 @@ many parts as the `fr` numbers add up to. In a `600px` grid, `1fr 2fr 1fr` is `4
 **`repeat(auto-fill, 90px)` counts how many fit.** The last grid in the first picture is `420px` wide, which has room
 for four `90px` columns and their gaps, so the fifth element starts a new row.
 
+**`auto` columns start as wide as their words, then share any room left over.** With `auto auto`, both grow, and
+*Golden apple* stays the wider one. Beside an `fr` column there's nothing left to share, so *Map*'s column is only as
+wide as its word. [justify-content](flexbox.md#justify-content): `start` on the grid stops the sharing:
+
+<img src="../../../../images/css/reference/layout/grid/auto-widths.webp" alt="Map and Golden apple in a grid 420 pixels wide. With auto auto both columns grow to fill it. With auto 1fr, Map's column fits its word and the other takes the rest. With justify-content: start, both fit their words and room is left at the right" width="720">
+
 **Values**
 
 Write one size for each column, with spaces between them.
@@ -111,19 +116,18 @@ Write one size for each column, with spaces between them.
 |---|---|---|
 | A length or percentage | that wide | `grid-template-columns: 120px 120px` |
 | `fr` | that many parts of the room that's left. With `420px` left, `1fr 2fr` makes `140px` and `280px` | `grid-template-columns: 1fr 2fr` |
-| `auto` | the column's size comes from its contents | `grid-template-columns: auto auto` |
+| `auto` | as wide as its contents, then a share of any room left over | `grid-template-columns: auto auto` |
 | `minmax(smallest, largest)` | never smaller than the first, or bigger than the second | `grid-template-columns: minmax(260px, 1fr) 1fr` |
 | `fit-content(length)` | fits its contents, up to that length | `grid-template-columns: fit-content(200px) 1fr` |
 | `repeat(count, sizes)` | the sizes, that many times | `grid-template-columns: repeat(5, 1fr)` |
 | `repeat(auto-fill, size)` | as many columns of that size as fit | `grid-template-columns: repeat(auto-fill, 90px)` |
 | `none` | no columns of your own | `grid-template-columns: none` |
 
-- **At the moment, don't mix `auto` with `fr`:** the columns can come out the wrong size.
 - `em` doesn't work here.
 
 **How it combines:** [gap](flexbox.md#gap) comes out of the width before `fr` shares it.
 
-**Default:** `none`, which makes one column · **Inherited:** no · **Animates:** yes
+**Default:** `none`, which makes one column as wide as the grid · **Inherited:** no · **Animates:** yes
 
 **Used in:** no guides at the moment
 
@@ -174,8 +178,8 @@ Gives names to parts of the grid, drawn as a little map: one quoted line for eac
                          ".      footer footer";
 }
 
-.top  { grid-column: header / header; grid-row: header / header; }
-.side { grid-column: menu / menu;     grid-row: menu / menu; }
+.top  { grid-column: header; grid-row: header; }
+.side { grid-column: menu;   grid-row: menu; }
 ```
 
 A name that appears in several cells makes one area that covers them. This is that map, with an element put in each
@@ -193,8 +197,7 @@ area:
 **How it combines:**
 
 - **Every line needs the same number of names,** or CrystalGUI skips the whole value.
-- **To put an element in an area, write its name twice,** as in `grid-column: menu / menu`. At the moment, the name on
-  its own only fills the area's first column or row.
+- **To put an element in an area, write its name** in [grid-column](#grid-column) and [grid-row](#grid-row), as above.
 - The web's `grid-area` property doesn't exist here.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
@@ -217,11 +220,14 @@ Chooses which columns an element sits in.
 columns and rows, numbered from `1` at the left and at the top, so four columns have five lines.
 [grid-column](#grid-column) counts the pink ones, left to right, and [grid-row](#grid-row) the gold ones, top to bottom:
 
-<img src="../../../../images/css/reference/layout/grid/lines.webp" alt="A grid of four columns and three rows with its lines numbered, 1 to 5 across the top and 1 to 4 down the side. An element at grid-column 2 / 4 covers from line 2 to line 4 across. One at grid-row 2 / 4 covers from line 2 to line 4 down" width="620">
+<img src="../../../../images/css/reference/layout/grid/lines.webp" alt="A grid of four columns and three rows with its lines numbered, 1 to 5 across the top and -5 to -1 across the bottom, and 1 to 4 down the left side and -4 to -1 down the right. An element at grid-column 2 / 4 covers from line 2 to line 4 across. One at grid-row 2 / 4 covers from line 2 to line 4 down" width="620">
+
+**A negative number counts the lines from the other end,** so `-1` is the last line, shown under and to the right of
+the grid above. `1 / -1` goes from the first line to the last, however many columns there are.
 
 Here are the ways to write it, on a grid of three columns:
 
-<img src="../../../../images/css/reference/layout/grid/placing.webp" alt="Six grids of three columns, with a gold element placed: over the last two columns, over two columns from the start, over two rows, in the third column, in the third column of the second row, and across all three" width="720">
+<img src="../../../../images/css/reference/layout/grid/placing.webp" alt="Six grids of three columns, with a gold element placed: over the last two columns, over two columns from the start, over two rows, in the third column, in the third column of the second row, and across all three with 1 / -1" width="720">
 
 **Values**
 
@@ -231,12 +237,12 @@ Here are the ways to write it, on a grid of three columns:
 | one line number | the column after that line | `grid-column: 3` |
 | `span count` | that many columns, from wherever the element lands | `grid-column: span 2` |
 | `start / span count` | that many columns from a line | `grid-column: 1 / span 2` |
-| `name / name` | the [area](#grid-template-areas) with that name | `grid-column: main / main` |
+| a negative number | a line counted from the end. `-1` is the last one | `grid-column: 1 / -1` |
+| a name | the [area](#grid-template-areas) with that name | `grid-column: main` |
 | `auto` | the next free cell | `grid-column: auto` |
 
-**At the moment, negative line numbers don't work.** To span the whole grid, count the lines: `1 / 4` for three columns.
-
-**How it combines:** elements you place go in first, and the others fill the cells around them.
+**How it combines:** negative numbers count only the columns and rows you set with the grid's template properties, not
+ones the grid adds by itself. Elements you place go in first, and the others fill the cells around them.
 
 **Default:** `auto` · **Inherited:** no · **Animates:** no
 
@@ -320,9 +326,10 @@ element is placed past your last column.
 }
 ```
 
-Each element gets a new `40px` column. With two sizes, the columns take them in turn:
+Each element gets a new `40px` column. Here that's the middle grid. Above it, with no size, the columns share the grid's
+width, and below it, they take two sizes in turn:
 
-<img src="../../../../images/css/reference/layout/grid/auto-columns.webp" alt="Four elements in columns the grid makes. With no size each column fits its word. At 40px all are 40 wide. At 40px 90px they take turns" width="720">
+<img src="../../../../images/css/reference/layout/grid/auto-columns.webp" alt="Four elements in columns the grid makes. With no size each column fits its word and shares the room left over. At 40px all are 40 wide. At 40px 90px they take turns" width="720">
 
 **Values**
 
@@ -330,7 +337,7 @@ Each element gets a new `40px` column. With two sizes, the columns take them in 
 |---|---|---|
 | one size | every added column | `grid-auto-columns: 40px` |
 | several sizes | taken in turn | `grid-auto-columns: 40px 80px` |
-| `none` | each column fits its contents | `grid-auto-columns: none` |
+| `none` | each column fits its contents, then takes a share of any room left over | `grid-auto-columns: none` |
 
 **How it combines:** columns you set with [grid-template-columns](#grid-template-columns) keep their own sizes.
 
