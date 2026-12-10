@@ -125,6 +125,38 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
         return new TransitionSpec(propertyName, duration, delay, easing, material);
     }
 
+    /**
+     * The entries {@code transition} gives, with each non-empty longhand list laid over them: one entry per name,
+     * every list repeating to reach it, as CSS pairs them.
+     */
+    public static List<TransitionSpec> overlay(@Nullable List<TransitionSpec> shorthand, @Nullable List<String> names,
+                                               @Nullable List<String> durations, @Nullable List<String> easings,
+                                               @Nullable List<String> delays) {
+        // Null is a property nothing declares
+        if (shorthand == null) shorthand = List.of();
+        if (names == null) names = List.of();
+        if (durations == null) durations = List.of();
+        if (easings == null) easings = List.of();
+        if (delays == null) delays = List.of();
+        if (names.isEmpty() && durations.isEmpty() && easings.isEmpty() && delays.isEmpty()) return shorthand;
+        int count = !names.isEmpty() ? names.size() : Math.max(1, shorthand.size());
+        List<TransitionSpec> out = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            TransitionSpec base = shorthand.isEmpty() ? null : shorthand.get(i % shorthand.size());
+            String name = names.isEmpty() ? base == null ? ALL : base.propertyNameOrAll() : names.get(i);
+            if (name.equals("none")) continue;
+            out.add(new TransitionSpec(name,
+                    !durations.isEmpty() ? parseTime(durations.get(i % durations.size()), name)
+                            : base == null ? 0L : base.durationNanos(),
+                    !delays.isEmpty() ? parseTime(delays.get(i % delays.size()), name)
+                            : base == null ? 0L : base.delayNanos(),
+                    !easings.isEmpty() ? parseTimingFunction(easings.get(i % easings.size()))
+                            : base == null ? parseTimingFunction("ease") : base.easing(),
+                    base == null ? null : base.material()));
+        }
+        return out;
+    }
+
     /** {@code 200ms} or {@code 0.3s} in nanoseconds; {@code entry} is what a complaint quotes. */
     public static long parseTime(String token, String entry) {
         Matcher m = TIME.matcher(token);

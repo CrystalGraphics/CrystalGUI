@@ -1,5 +1,6 @@
 package com.crystalgui.style.transition;
 
+import com.crystalgui.style.ElementStyle;
 import com.crystalgui.style.property.Shorthands;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -107,8 +108,13 @@ public final class TransitionEngine {
 
     @SuppressWarnings("unchecked")
     private <T> TransitionSpec findApplicableSpec(Styleable element, StyleProperty<T> property) {
-        List<TransitionSpec> specs = element.getStyle().getComputed(StylePropertyRegistry.TRANSITION);
-        if (specs == null || specs.isEmpty()) return null;
+        ElementStyle style = element.getStyle();
+        List<TransitionSpec> specs = TransitionSpec.overlay(style.getComputed(StylePropertyRegistry.TRANSITION),
+                style.getComputed(StylePropertyRegistry.TRANSITION_PROPERTY),
+                style.getComputed(StylePropertyRegistry.TRANSITION_DURATION),
+                style.getComputed(StylePropertyRegistry.TRANSITION_TIMING_FUNCTION),
+                style.getComputed(StylePropertyRegistry.TRANSITION_DELAY));
+        if (specs.isEmpty()) return null;
         TransitionSpec fallbackAll = null;
         for (var spec : specs) {
             if (spec.propertyNameOrAll().equals(property.name)) return spec;

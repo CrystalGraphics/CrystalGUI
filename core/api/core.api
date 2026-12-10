@@ -11208,6 +11208,10 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final TRANSFORM_ORIGIN_X Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSFORM_ORIGIN_Y Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSITION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TRANSITION_DELAY Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TRANSITION_DURATION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TRANSITION_PROPERTY Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TRANSITION_TIMING_FUNCTION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSLATE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final VISIBILITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WHITE_SPACE Lcom/crystalgui/style/property/StyleProperty;
@@ -13369,6 +13373,15 @@ com/crystalgui/style/transition/TransitionEngine
   method public tryStart (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)Z
   method public,static now ()J
   method public,static timeSource (Ljava/util/function/LongSupplier;)V
+com/crystalgui/style/transition/TransitionLonghand
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  method public <init> (Ljava/lang/String;Ljava/util/function/Predicate;)V
+  method public,static isDuration (Ljava/lang/String;)Z
+  method public,static isName (Ljava/lang/String;)Z
+  method public,static isTime (Ljava/lang/String;)Z
+  method public,static isTimingFunction (Ljava/lang/String;)Z
+  method public,static write (Ljava/util/List;)Ljava/lang/String;
 com/crystalgui/style/transition/TransitionSpec
   access public,final,record
   extends java/lang/Record
@@ -13382,6 +13395,7 @@ com/crystalgui/style/transition/TransitionSpec
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static overlay (Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;)Ljava/util/List;
   method public,static parse (Ljava/lang/String;)Ljava/util/List;
   method public,static parseTime (Ljava/lang/String;Ljava/lang/String;)J
   method public,static parseTimingFunction (Ljava/lang/String;)Lcom/crystalgraphics/easing/CgEasing;
