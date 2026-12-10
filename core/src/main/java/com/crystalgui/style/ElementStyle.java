@@ -559,8 +559,7 @@ public final class ElementStyle {
 
     public <T> void tickAnimationSlot(StyleProperty<T> p, T interpolatedValue, int sourceOrder) {
         dropComputed();
-        replaceAnimationSlot(p, interpolatedValue, sourceOrder);
-        computedSlots.put(p, StyleSlot.of(p, StyleOrigin.ANIMATION, 0, sourceOrder, interpolatedValue));
+        computedSlots.put(p, replaceAnimationSlot(p, interpolatedValue, sourceOrder));
     }
 
     /** Removes the ANIMATION shadow and lets the real (non-animated) winner take back over. */
@@ -575,10 +574,18 @@ public final class ElementStyle {
         host.onStyleChanged();
     }
 
-    private <T> void replaceAnimationSlot(StyleProperty<T> p, T value, int sourceOrder) {
+    /** The slot put in, in the place of the last one: this runs every frame an animation does. */
+    private <T> StyleSlot<T> replaceAnimationSlot(StyleProperty<T> p, T value, int sourceOrder) {
         var slots = candidates.computeIfAbsent(p, k -> new ArrayList<>());
-        slots.removeIf(s -> s.origin() == StyleOrigin.ANIMATION);
-        slots.add(StyleSlot.of(p, StyleOrigin.ANIMATION, 0, sourceOrder, value));
+        StyleSlot<T> made = StyleSlot.of(p, StyleOrigin.ANIMATION, 0, sourceOrder, value);
+        for (int i = 0; i < slots.size(); i++) {
+            if (slots.get(i).origin() == StyleOrigin.ANIMATION) {
+                slots.set(i, made);
+                return made;
+            }
+        }
+        slots.add(made);
+        return made;
     }
     public <T> StyleSlot<T> computeCandidateSlot(StyleProperty<T> p) {
         return computeCandidateSlot(p, false);
