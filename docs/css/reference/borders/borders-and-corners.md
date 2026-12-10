@@ -670,6 +670,51 @@ CSS's other names for these work too, such as `corner-start-start-shape` for the
 
 ---
 
+## border-shape
+
+`border-shape` gives an element another outline instead of its rectangle, such as a diamond, a circle or a hexagon. Its
+border, background and shadows follow that outline, and players can only click inside it.
+
+It uses the same shapes as [clip-path](../images/masks-and-clipping.md#clip-path), such as `polygon()` and `circle()`.
+The difference is the border: `clip-path` cuts it off, but `border-shape` draws it along the shape.
+
+With one shape, the border is a line along it. With two, the border colour fills the space between them:
+
+<p><img src="../../../../images/css/reference/borders/borders-and-corners/border-shape.webp" alt="Six cards. A gold line goes round a diamond. A gold line goes round a circle. A dashed gold line goes round an oval. A thick gold ring is between two circles. Gold fills the space between a rectangle and a diamond inside it. A glowing gold line goes round a hexagon" width="824"></p>
+
+```css
+.card {
+    border: 4px solid gold;
+    border-shape: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+```
+
+This turns the card into a diamond with a gold line round it. The four pairs of numbers are the diamond's points: the
+middle of the top, the middle of the right side, the middle of the bottom and the middle of the left side.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `none` | the element keeps its own outline | `border-shape: none` |
+| One shape | the element has this outline, and the border is a line along it. Half of the line is outside the shape | `border-shape: circle(40px)` |
+| Two shapes | the element has the first outline, and the border colour fills everything between the two | `border-shape: circle(40px) circle(30px)` |
+
+The shapes are [clip-path](../images/masks-and-clipping.md#clip-path)'s: `inset()`, `rect()`, `xywh()`, `circle()`,
+`ellipse()`, `polygon()` and `path()`.
+
+**How it combines:** the line's thickness, colour and style come from the **top** border:
+[border-top](#border-top). **With no border width, there's no line.**
+
+- **It replaces [border-radius](#border-radius) and [corner-shape](#corner-shape).**
+- **[outline](outlines.md#outline) stays a rectangle.**
+- **A [border-image](border-images.md#border-image) isn't drawn** on an element with a `border-shape`.
+
+**Default:** `none` · **Inherited:** no · **Animates:** yes, between two of the same kind of shape, as
+[clip-path](../images/masks-and-clipping.md#clip-path) does
+
+---
+
 ## stroke
 
 Sets the colour of the lines that a `SceneMarker` draws in a 3D view. The same property also outlines [pictures](../images/effects.md#stroke) and text.
