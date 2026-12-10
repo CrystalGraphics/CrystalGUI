@@ -96,6 +96,36 @@ public class SmallValueFormsTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void lineNamesBesideAreaRows() {
+        String shorthand = "grid-template: [top] \"a\" 10px [mid] [low] \"b\" [end] / [] 20px;";
+        computes(shorthand, LayoutProperties.GRID_TEMPLATE_ROWS,
+                styled("grid-template-rows: [top] 10px [mid low] auto [end];").computedStyle().get(LayoutProperties.GRID_TEMPLATE_ROWS));
+        computes(shorthand, LayoutProperties.GRID_TEMPLATE_COLUMNS,
+                styled("grid-template-columns: 20px;").computedStyle().get(LayoutProperties.GRID_TEMPLATE_COLUMNS));
+        computes("grid-template-areas: \"z\"; grid-template: \"a\" 10px 10px;", LayoutProperties.GRID_TEMPLATE_AREAS,
+                styled("grid-template-areas: \"z\";").computedStyle().get(LayoutProperties.GRID_TEMPLATE_AREAS));
+    }
+
+    @Test
+    public void theRestOfThePlaceShorthands() {
+        computes("place-content: baseline;", LayoutProperties.JUSTIFY_CONTENT, AlignContent.START);
+        computes("place-items: stretch legacy left;", LayoutProperties.JUSTIFY_ITEMS, AlignItems.START);
+        computes("align-items: safe normal;", LayoutProperties.ALIGN_ITEMS, AlignItems.STRETCH);
+    }
+
+    @Test
+    public void partsInTheWrongPlace() {
+        computes("transform-origin: 3px 4px; transform-origin: top 1px;", StylePropertyRegistry.TRANSFORM_ORIGIN_X,
+                styled("transform-origin: 3px 4px;").computedStyle().get(StylePropertyRegistry.TRANSFORM_ORIGIN_X));
+        computes("border-image-slice: 5; border-image-slice: 1 fill 2;", StylePropertyRegistry.BORDER_IMAGE_SLICE,
+                styled("border-image-slice: 5;").computedStyle().get(StylePropertyRegistry.BORDER_IMAGE_SLICE));
+        computes("gap: 4px; gap: 1px 2px 3px;", LayoutProperties.GAP,
+                styled("gap: 4px;").computedStyle().get(LayoutProperties.GAP));
+        computes("grid-row: 2; grid-row: 2 span first / last;", LayoutProperties.GRID_ROW,
+                styled("grid-row: 2;").computedStyle().get(LayoutProperties.GRID_ROW));
+    }
+
+    @Test
     public void eachDirectionOfOverscroll() {
         computes("overscroll-behavior: contain chain;", StylePropertyRegistry.OVERSCROLL_BEHAVIOR_X, OverscrollBehavior.CONTAIN);
         computes("overscroll-behavior: contain chain;", StylePropertyRegistry.OVERSCROLL_BEHAVIOR_Y, OverscrollBehavior.AUTO);

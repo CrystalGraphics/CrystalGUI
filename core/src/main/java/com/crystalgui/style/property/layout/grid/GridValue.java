@@ -59,8 +59,11 @@ public class GridValue extends StyleValue<Grid> {
         boolean span = false;
         Integer number = null;
         String name = null;
-        for (String token : value.split("\\s+")) {
-            if (token.equalsIgnoreCase("span") && !span) {
+        String[] tokens = value.split("\\s+");
+        for (int i = 0; i < tokens.length; i++) {
+            String token = tokens[i];
+            // `span` leads or trails; it never splits a number from its name
+            if (token.equalsIgnoreCase("span") && !span && (i == 0 || i == tokens.length - 1)) {
                 span = true;
             } else if (token.matches("[+-]?\\d{1,9}") && number == null) {
                 number = Integer.parseInt(token);
@@ -81,7 +84,7 @@ public class GridValue extends StyleValue<Grid> {
 
     /** A custom identifier: not a keyword CSS keeps for itself. */
     private static boolean isName(String token) {
-        return token.matches("(-?[A-Za-z_]|--)[\\w-]*") && !token.toLowerCase(Locale.ROOT)
+        return token.matches("(-?[\\p{L}_]|--)[\\p{L}\\p{N}_-]*") && !token.toLowerCase(Locale.ROOT)
                 .matches("auto|span|inherit|initial|unset|revert|revert-layer|default");
     }
 

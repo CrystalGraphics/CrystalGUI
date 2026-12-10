@@ -31,9 +31,8 @@ public class TransitionMaterialTest {
     }
 
     @Test
-    public void refusesWhatIsNotAMaterialOrHasNoDuration() {
+    public void refusesWhatIsNotAMaterialOrIsOutOfPlace() {
         assertThrows(IllegalArgumentException.class, () -> TransitionSpec.parse("mask 1s material(burn)"));
-        assertThrows(IllegalArgumentException.class, () -> TransitionSpec.parse("mask material(mymod:burn)"));
         assertThrows(IllegalArgumentException.class, () -> TransitionSpec.parse("mask material(mymod:burn) 1s"));
     }
 

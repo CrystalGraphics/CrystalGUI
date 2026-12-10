@@ -40,6 +40,14 @@ public class TimingFunctionTest {
     }
 
     @Test
+    public void aTransitionsPartsInAnyOrderAndAnyLeftOut() {
+        assertEquals("left 200ms 50ms linear", TransitionSpec.write(TransitionSpec.parse("linear 200ms left 50ms")));
+        assertEquals("display 0ms linear", TransitionSpec.write(TransitionSpec.parse("display linear allow-discrete")));
+        assertThrows(IllegalArgumentException.class, () -> TransitionSpec.parse("left 200"));
+        assertThrows(IllegalArgumentException.class, () -> TransitionSpec.parse("left 1s steps(0)"));
+    }
+
+    @Test
     public void whatCssRefuses() {
         for (String bad : new String[] {"steps(0)", "steps(1, jump-none)", "linear(1)", "cubic-bezier(-0.1, 0, 1, 1)"}) {
             assertThrows(bad, IllegalArgumentException.class, () -> TransitionSpec.parseTimingFunction(bad));

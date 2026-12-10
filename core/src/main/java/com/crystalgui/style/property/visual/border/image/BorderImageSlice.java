@@ -57,16 +57,18 @@ public record BorderImageSlice(Offset top, Offset right, Offset bottom, Offset l
     /** One to four offsets, with {@code fill} before or after them; null for anything else. */
     @Nullable
     public static BorderImageSlice parse(String raw) {
-        boolean fill = false;
+        // `fill` leads or trails the offsets, never splits them
+        boolean fill = false, trailing = false;
         List<Offset> offsets = new ArrayList<>(4);
         for (String token : CssParsingUtil.splitTopLevelSpaces(raw.trim().toLowerCase(Locale.ROOT))) {
             if (token.equals("fill")) {
                 if (fill) return null;
                 fill = true;
+                trailing = !offsets.isEmpty();
                 continue;
             }
             Offset offset = Offset.parse(token);
-            if (offset == null || offsets.size() == 4) return null;
+            if (offset == null || offsets.size() == 4 || trailing) return null;
             offsets.add(offset);
         }
         if (offsets.isEmpty()) return null;

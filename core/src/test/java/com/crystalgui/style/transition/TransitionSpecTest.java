@@ -74,8 +74,8 @@ public class TransitionSpecTest {
     }
 
     @Test
-    public void missingDurationThrows() {
-        assertThrows(IllegalArgumentException.class, () -> TransitionSpec.parse("color"));
+    public void aMissingDurationIsNone() {
+        assertEquals(0L, TransitionSpec.parse("color").get(0).durationNanos());
     }
 
     @Test

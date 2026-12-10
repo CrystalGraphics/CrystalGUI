@@ -41,11 +41,19 @@ public record PairShorthand(String name, StyleProperty<?> first, StyleProperty<?
         String b = v.size() == 2 ? v.get(1) : oneValue != null ? oneValue : v.get(0);
         StyleRule.Declaration one = Shorthand.declaration(first, v.get(0), important);
         StyleRule.Declaration two = Shorthand.declaration(second, b, important);
+        // `place-content: baseline` lines up the one axis that has baselines, and starts the other
+        if (v.size() == 1 && b.endsWith("baseline") && two.value().compute() == null) {
+            two = Shorthand.declaration(second, "start", important);
+        }
         // As CSS: a part either side refuses refuses the whole
         if (one.value().compute() == null || two.value().compute() == null) return false;
         out.add(one);
         out.add(two);
         return true;
+    }
+
+    private static boolean side(String word) {
+        return word.equalsIgnoreCase("left") || word.equalsIgnoreCase("right") || word.equalsIgnoreCase("center");
     }
 
     /** {@code safe center} and {@code last baseline} are one value each, as {@code place-content} writes them. */
@@ -55,7 +63,9 @@ public record PairShorthand(String name, StyleProperty<?> first, StyleProperty<?
             String word = words.get(i);
             boolean prefix = word.equalsIgnoreCase("safe") || word.equalsIgnoreCase("unsafe")
                     || word.equalsIgnoreCase("first") || word.equalsIgnoreCase("last");
-            out.add(prefix && i + 1 < words.size() ? word + " " + words.get(++i) : word);
+            String next = i + 1 < words.size() ? words.get(i + 1) : "";
+            boolean pair = prefix || word.equalsIgnoreCase("legacy") && side(next) || side(word) && next.equalsIgnoreCase("legacy");
+            out.add(pair && !next.isEmpty() ? word + " " + words.get(++i) : word);
         }
         return out;
     }

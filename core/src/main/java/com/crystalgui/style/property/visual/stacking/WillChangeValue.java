@@ -26,7 +26,7 @@ public final class WillChangeValue extends StyleValue<Set<WillChange>> {
         for (String token : trimmed.split(",")) {
             String name = token.trim();
             // `auto` is the whole value or nothing, and each item is one name
-            if (name.equals("auto") || name.indexOf(' ') >= 0) return null;
+            if (name.matches("auto|none|all|will-change") || name.indexOf(' ') >= 0) return null;
             for (WillChange change : WillChange.values()) {
                 if (change.name().replace('_', '-').toLowerCase(Locale.ROOT).equals(name)) changes.add(change);
             }
