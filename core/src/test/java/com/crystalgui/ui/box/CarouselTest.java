@@ -8,7 +8,8 @@ import java.util.List;
 
 import org.junit.Test;
 
-import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.Attribute;
@@ -42,6 +43,14 @@ public class CarouselTest extends UiDocumentTestBase {
 
     private UIElement button(int index) {
         return view.scrollControls().before().get(index);
+    }
+
+    private void key(int code) {
+        for (boolean down : new boolean[] {true, false}) {
+            document.input().consumeKeyboardEvent(
+                    new CgSystemInput.Keyboard.Event('\0', code, down, false, System.currentTimeMillis()));
+        }
+        frame();
     }
 
     private void press(UIElement element) {
@@ -88,6 +97,19 @@ public class CarouselTest extends UiDocumentTestBase {
         press(right);
         assertEquals(85f, view.scrollLeft(), 0.5f);
         assertTrue(left.isEnabled());
+    }
+
+    @Test
+    public void tabReachesTheControlsAndSpacePresses() {
+        build("");
+        view.scrollTo(100f, 0f);
+        for (int i = 0; i < 3; i++) frame();
+        document.focus().requestFocus(button(1));
+        key(CgKeyCodes.KEY_TAB);
+        assertEquals(markers().get(0), document.focus().focused());
+        key(CgKeyCodes.KEY_SPACE);
+        for (int i = 0; i < 3; i++) frame();
+        assertEquals(0f, view.scrollLeft(), 0.5f);
     }
 
     @Test

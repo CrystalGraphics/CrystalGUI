@@ -9,6 +9,7 @@ import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.box.ScrollSnap;
 import com.crystalgui.ui.event.MouseEvent;
+import com.crystalgui.ui.input.FocusPolicy;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -150,6 +151,7 @@ public final class ScrollControls {
         UIElement button = GeneratedBox.create(false);
         if (button == null) return null;
         owner.addControl(button, "::scroll-button(" + direction + ")");
+        button.setFocusPolicy(FocusPolicy.CLICK);
         onPress(button, () -> {
             Box box = owner.box();
             if (box == null || !button.isEnabled()) return;
@@ -225,7 +227,10 @@ public final class ScrollControls {
                 if (!href.startsWith("#")) continue;
                 UIElement target = owner.document().getElementById(href.substring(1));
                 if (target == null) continue;
-                if (link.followsLink()) onPress(link, () -> reveal(link, target));
+                if (link.followsLink()) {
+                    if (!link.focusPolicy().isFocusable()) link.setFocusPolicy(FocusPolicy.CLICK);
+                    onPress(link, () -> reveal(link, target));
+                }
                 markers.add(link);
                 targets.add(target);
             }
@@ -247,6 +252,7 @@ public final class ScrollControls {
             marker = GeneratedBox.create(false);
             marker.generatedOrigin = item;
             marker.pseudoName = MARKER;
+            marker.setFocusPolicy(FocusPolicy.CLICK);
             item.scrollMarker = marker;
             UIElement made = marker;
             onPress(marker, () -> reveal(made, item));
