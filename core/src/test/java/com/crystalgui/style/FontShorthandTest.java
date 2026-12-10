@@ -31,10 +31,11 @@ public class FontShorthandTest {
 
     @Test
     public void textDecorationTakesLinesAndAColour() {
-        assertEquals("text-decoration-line=underline overline;text-decoration-color=red;text-decoration-thickness=auto;",
+        assertEquals("text-decoration-line=underline overline;text-decoration-color=red;text-decoration-thickness=auto;text-decoration-style=solid;",
                 read("text-decoration: underline red overline"));
-        assertEquals("text-decoration-line=none;text-decoration-color=currentcolor;text-decoration-thickness=auto;",
+        assertEquals("text-decoration-line=none;text-decoration-color=currentcolor;text-decoration-thickness=auto;text-decoration-style=solid;",
                 read("text-decoration: none"));
-        assertTrue(read("text-decoration: underline wavy").isEmpty());
+        assertTrue(read("text-decoration: underline wavy").endsWith("text-decoration-style=wavy;"));
+        assertTrue(read("text-decoration: underline wavy dotted").isEmpty());
     }
 }

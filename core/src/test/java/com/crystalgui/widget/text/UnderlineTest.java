@@ -1,6 +1,7 @@
 package com.crystalgui.widget.text;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 import java.lang.reflect.Method;
 
@@ -42,6 +43,46 @@ public class UnderlineTest extends UiDocumentTestBase {
         frame();
         assertEquals(3f, underline(text).thickness(), 0.01f);
         assertEquals(0xFFFF0000, underline(text).argbColor());
+    }
+
+    /** Each style is the same line made of other rectangles, and a change of style lays the text out again. */
+    @Test
+    public void theStylesDrawTheLineInPieces() {
+        document.styles().addStylesheet(StyleSheet.parse("text { font-size: 20px; text-decoration: underline 2px; }"
+                + " .double { text-decoration-style: double; } .dotted { text-decoration-style: dotted; }"
+                + " .wavy { text-decoration: underline 2px wavy; }"));
+        UIText text = new UIText("underlined");
+        document.append(text);
+        frame();
+        CgTextDecorationRect solid = underline(text);
+        assertEquals(1, baked(text).decorations().length);
+
+        text.addClass("double");
+        frame();
+        CgTextDecorationRect[] both = baked(text).decorations();
+        assertEquals(2, both.length);
+        assertEquals(solid.y() + 4f, both[1].y(), 0.01f);
+        assertEquals(solid.x1(), both[1].x1(), 0.01f);
+
+        text.removeClass("double");
+        text.addClass("dotted");
+        frame();
+        CgTextDecorationRect[] dots = baked(text).decorations();
+        assertTrue(dots.length > 5);
+        assertEquals(2f, dots[0].x1() - dots[0].x0(), 0.01f);
+        assertEquals(dots[0].x0() + 4f, dots[1].x0(), 0.01f);
+        assertTrue(dots[dots.length - 1].x1() <= solid.x1() + 0.01f);
+
+        text.removeClass("dotted");
+        text.addClass("wavy");
+        frame();
+        float top = Float.MAX_VALUE, bottom = -Float.MAX_VALUE;
+        for (CgTextDecorationRect piece : baked(text).decorations()) {
+            top = Math.min(top, piece.y());
+            bottom = Math.max(bottom, piece.y());
+        }
+        assertEquals(solid.y(), top, 0.2f);
+        assertEquals(solid.y() + 5f, bottom, 0.2f);
     }
 
     private static CgBakedGlyphs baked(UIText text) {
