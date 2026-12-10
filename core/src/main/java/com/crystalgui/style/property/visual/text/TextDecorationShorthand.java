@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.text;
 
+import com.crystalgui.style.property.visual.text.DecorationLengthValue;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.Shorthand;
 import com.crystalgui.style.property.StyleProperty;
@@ -22,30 +23,38 @@ public final class TextDecorationShorthand implements Shorthand {
 
     @Override
     public List<StyleProperty<?>> longhands() {
-        return List.of(StylePropertyRegistry.TEXT_DECORATION_LINE, StylePropertyRegistry.TEXT_DECORATION_COLOR);
+        return List.of(StylePropertyRegistry.TEXT_DECORATION_LINE, StylePropertyRegistry.TEXT_DECORATION_COLOR,
+                StylePropertyRegistry.TEXT_DECORATION_THICKNESS);
     }
 
     @Override
     public boolean expand(List<StyleRule.Declaration> out, String value, boolean important) {
         StringBuilder lines = new StringBuilder();
-        String colour = null;
+        String colour = null, thickness = null;
         for (String word : CssParsingUtil.splitTopLevelSpaces(value)) {
             switch (word.toLowerCase(Locale.ROOT)) {
                 case "none", "underline", "overline", "line-through" -> lines.append(lines.isEmpty() ? "" : " ").append(word);
                 case "solid" -> { }
                 default -> {
+                    if (new DecorationLengthValue(word).compute() != null) {
+                        if (thickness != null) return false;
+                        thickness = word;
+                        continue;
+                    }
                     if (colour != null) return false;
                     colour = word;
                 }
             }
         }
-        if (lines.isEmpty() && colour == null) return false;
+        if (lines.isEmpty() && colour == null && thickness == null) return false;
         StyleRule.Declaration painted = Shorthand.declaration(StylePropertyRegistry.TEXT_DECORATION_COLOR,
                 colour == null ? "currentcolor" : colour, important);
         if (painted.value().compute() == null) return false;
         out.add(Shorthand.declaration(StylePropertyRegistry.TEXT_DECORATION_LINE,
                 lines.isEmpty() ? "none" : lines.toString(), important));
         out.add(painted);
+        out.add(Shorthand.declaration(StylePropertyRegistry.TEXT_DECORATION_THICKNESS,
+                thickness == null ? "auto" : thickness, important));
         return true;
     }
 }

@@ -188,6 +188,7 @@ public final class UIText extends UIElement implements Measurable {
     private float shapedLineHeight;
     private float shapedLetterSpacing;
     private int shapedClamp;
+    private float shapedThickness, shapedUnderlineOffset;
     private CgFontPalette shapedPalette;
 
     /**
@@ -394,6 +395,8 @@ public final class UIText extends UIElement implements Measurable {
                 || property == StylePropertyRegistry.TEXT_TRANSFORM
                 || property == StylePropertyRegistry.LETTER_SPACING
                 || property == StylePropertyRegistry.LINE_CLAMP
+                || property == StylePropertyRegistry.TEXT_DECORATION_THICKNESS
+                || property == StylePropertyRegistry.TEXT_UNDERLINE_OFFSET
                 || property == StylePropertyRegistry.FONT_PALETTE
                 || property == StylePropertyRegistry.FONT_VARIANT_EMOJI) {
             invalidateShaping();
@@ -556,6 +559,8 @@ public final class UIText extends UIElement implements Measurable {
                 || lineHeightPx() != shapedLineHeight
                 || computedStyle().get(StylePropertyRegistry.LETTER_SPACING) != shapedLetterSpacing
                 || computedStyle().get(StylePropertyRegistry.LINE_CLAMP) != shapedClamp
+                || Float.compare(ownDecorationThickness(), shapedThickness) != 0
+                || Float.compare(computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET), shapedUnderlineOffset) != 0
                 || !palette.equals(shapedPalette)) {
             paragraph = shape(currentText, family, styles);
             minContent = Float.NaN;
@@ -572,6 +577,8 @@ public final class UIText extends UIElement implements Measurable {
             shapedLineHeight = lineHeightPx();
             shapedLetterSpacing = computedStyle().get(StylePropertyRegistry.LETTER_SPACING);
             shapedClamp = computedStyle().get(StylePropertyRegistry.LINE_CLAMP);
+            shapedThickness = ownDecorationThickness();
+            shapedUnderlineOffset = computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET);
         }
         return paragraph;
     }
@@ -590,6 +597,8 @@ public final class UIText extends UIElement implements Measurable {
                 })
                 .lineHeightOverride(lineHeightPx())
                 .letterSpacing(computedStyle().get(StylePropertyRegistry.LETTER_SPACING))
+                .underlineThickness(Math.max(0f, ownDecorationThickness()))     // NaN, the font's, stays NaN
+                .underlineOffset(computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET))
                 .maxLines(computedStyle().get(StylePropertyRegistry.LINE_CLAMP))
                 .ellipsis(computedStyle().get(StylePropertyRegistry.LINE_CLAMP) > 0 ? ellipsisFor(resolveFamily()) : null);
     }
@@ -702,6 +711,16 @@ public final class UIText extends UIElement implements Measurable {
             return at == this ? HighlightStyle.decorationArgb(color) : style.argb(StylePropertyRegistry.TEXT_DECORATION_COLOR);
         }
         return HighlightStyle.decorationArgb(computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_COLOR));
+    }
+
+    /** The thickness of the nearest decorating box's lines; {@code NaN} for the font's. */
+    private float ownDecorationThickness() {
+        for (UIElement at = this; at != null; at = decoratedBy(at)) {
+            ComputedStyle style = at.computedStyle();
+            if (style.get(StylePropertyRegistry.TEXT_DECORATION_LINE).isEmpty()) continue;
+            return style.get(StylePropertyRegistry.TEXT_DECORATION_THICKNESS);
+        }
+        return computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_THICKNESS);
     }
 
     @Nullable
