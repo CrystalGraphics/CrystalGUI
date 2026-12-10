@@ -1,5 +1,7 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.PointerEvents;
+import com.crystalgui.style.property.visual.Visibility;
 import com.crystalgui.style.animation.AnimationList;
 import com.crystalgui.style.property.visual.paint.Satin;
 import com.crystalgui.style.property.visual.paint.Bevel;
@@ -835,6 +837,11 @@ public class StylePropertyRegistry {
     public static final StyleProperty<List<TransitionSpec>> TRANSITION =
             create("transition", List.of(), TransitionValue::new)
                     .setWriter(TransitionSpec::write);
+
+    public static final StyleProperty<Visibility> VISIBILITY =
+            create("visibility", Visibility.class, Visibility.VISIBLE).setInheritable(true);
+    public static final StyleProperty<PointerEvents> POINTER_EVENTS =
+            create("pointer-events", PointerEvents.class, PointerEvents.AUTO).setInheritable(true);
 
     // ── animation ────────────────────────────────────────────────────────────
     public static final StyleProperty<List<String>> ANIMATION_NAME = animation("animation-name", "none");
