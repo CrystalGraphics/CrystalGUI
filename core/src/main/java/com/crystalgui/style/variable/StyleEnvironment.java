@@ -52,7 +52,11 @@ public final class StyleEnvironment {
     @Nullable
     public String get(String name) {
         // The same instance every VarText names, so no string compare on the way to a variable
-        if (name == VarText.SCHEME) return theme.isLight() ? "light" : "dark";
+        if (name == VarText.SCHEME) {
+            // What `color-scheme` set, else the theme's own side
+            String set = own.isEmpty() ? null : own.get(name);
+            return "light".equals(set) || "dark".equals(set) ? set : theme.isLight() ? "light" : "dark";
+        }
         if (!own.isEmpty()) {
             String value = own.get(name);
             if (value != null || own.containsKey(name)) return value;
