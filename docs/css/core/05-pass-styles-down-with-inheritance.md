@@ -441,7 +441,7 @@ text inside it:
 | `font-style` | `font-style: italic;` | makes letters lean, in a `UIText`. At the moment, text fields and editors don't use it |
 | `text-align` | `text-align: center;` | puts text on the `left`, in the `center` or on the `right` of its element |
 | `white-space` | `white-space: nowrap;` | keeps text on one line. `normal` lets it use more than one |
-| `line-height` | `line-height: 1.5;` | sets how tall a line is, compared with its `font-size`. A `TextField` uses it, but at the moment, a `UIText` doesn't |
+| `line-height` | `line-height: 1.5;` | sets how tall a line is, compared with its `font-size` |
 | `text-shadow` | `text-shadow: 1px 1px 0px black;` | adds a shadow behind text. The lengths move it right and down, then set how blurry it is |
 | `text-decoration-line` | `text-decoration-line: underline;` | draws a line under text. `overline` draws one above it, `line-through` draws one through it, and `none` removes them |
 | `text-decoration-color` | `text-decoration-color: gold;` | sets the colour of that line. If nothing sets it, the line uses the text's own `color` |

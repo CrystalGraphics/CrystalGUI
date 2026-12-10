@@ -124,17 +124,19 @@ card:
 
 Sets how tall each line of text is, compared with the letters' size.
 
-A text box whose [height](../layout/size.md#height) is `auto`, with `line-height: normal`, then `2`. With `2`, the box is taller:
+The same two-line title at four line heights. The dashed line is the `UIText`'s own edges, which grow with the lines,
+and the space is shared above and below each line:
 
-<p><img src="../../../../images/css/reference/text/lines-and-wrapping/line-height.webp" alt="Two dark text boxes with the words Feed the wolves. The second box is taller" width="560"></p>
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/line-height.webp" alt="Four slate cards with the same two-line title, with line-height normal, 1, 1.5 and 2. The two lines are closest together at 1 and furthest apart at 2, and the dashed line around the text gets taller with them" width="724"></p>
 
 ```css
-texteditor {
-    line-height: 1.6;
+.story {
+    line-height: 1.5;
 }
 ```
 
-This makes each line in the code editor 1.6 times as tall as its [font-size](fonts.md#font-size), so there's more space between the lines.
+This makes each line of the story 1.5 times as tall as its [font-size](fonts.md#font-size), so long text is easier to
+read.
 
 **Values**
 
@@ -149,8 +151,10 @@ This makes each line in the code editor 1.6 times as tall as its [font-size](fon
 
 - **In the code editor,** it sets the height of every line. The built-in styles give it `1.4`.
 - **In a text box,** it sets how tall the box is when nothing sets its [height](../layout/size.md#height). The built-in styles make every text box
-  `32px` tall, so you'll only see a difference if you set its `height` to `auto`.
-- **At the moment, `UIText` doesn't use `line-height`.** Its lines are always as tall as the font asks for.
+  `32px` tall, so you'll only see a difference if you set its `height` to `auto`. Here it is `auto`, with
+  `line-height: normal`, then `2`:
+
+  <p><img src="../../../../images/css/reference/text/lines-and-wrapping/line-height-field.webp" alt="Two dark text boxes with the words Feed the wolves. The second box is taller" width="560"></p>
 
 **Default:** `normal` · **Inherited:** yes · **Animates:** yes
 
@@ -188,12 +192,10 @@ The `UIText` is as wide as the card, and its text is in the middle of that width
 nothing moves.** Give it a [width](../layout/size.md#width), or let its container stretch it. In a column, CrystalGUI's
 containers stretch each element to their own width unless [align-items](../layout/flexbox.md#align-items) says otherwise.
 
-- **At the moment, text that wraps onto several lines moves as one block.** Each line starts where the widest line
-  starts, so a shorter line isn't centred, or put on the right, on its own. Here's a title that wraps in a card `400px`
-  wide, with `center`, then `right`. The two lines move across together, and the short first line always starts where
-  the long second one does:
+- **Each line of a wrapped text is placed on its own,** so a short line is centred, or put on the right, by itself.
+  Here's the same title on the left, in the centre and on the right:
 
-  <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-align-wrapped.webp" alt="Two wide slate cards with a two-line title inside a dashed line as wide as the card. With center, both lines sit a little right of the left edge, and with right, they sit further right. In both, the short first line starts right above the start of the long second line, instead of being centred or against the right edge on its own" width="750"></p>
+  <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-align-wrapped.webp" alt="Three slate cards with the same title wrapped onto two lines. With left, both lines start at the left edge. With center, each line is centred, so the shorter one starts further in. With right, both lines end at the right edge" width="750"></p>
 
 - **To move the whole `UIText` instead,** use its container's [align-items](../layout/flexbox.md#align-items) or
   [justify-content](../layout/flexbox.md#justify-content).
