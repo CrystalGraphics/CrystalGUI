@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.border;
 
+import com.crystalgui.style.property.LineWidthKeywords;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.Shorthand;
@@ -88,12 +89,8 @@ public record BorderShorthand(String name, List<StyleProperty<?>> widths, List<S
         }
 
         private static @Nullable String widthOf(String token) {
-            return switch (token) {
-                case "thin" -> "1px";
-                case "medium" -> "3px";
-                case "thick" -> "5px";
-                default -> CssLength.parse(token) != null ? token : null;
-            };
+            String width = LineWidthKeywords.pixels(token);
+            return CssLength.parse(width) != null ? width : null;
         }
     }
 }

@@ -11019,6 +11019,11 @@ com/crystalgui/style/property/IValueInterpolator
   method public,static binary ()Lcom/crystalgui/style/property/IValueInterpolator;
   method public,static neverInterpolate ()Lcom/crystalgui/style/property/IValueInterpolator;
   method public,static snapToEnd ()Lcom/crystalgui/style/property/IValueInterpolator;
+com/crystalgui/style/property/LineWidthKeywords
+  access public,final
+  extends java/lang/Object
+  method public,static pixels (Ljava/lang/String;)Ljava/lang/String;
+  method public,static reading (Lcom/crystalgui/style/property/StyleProperty$ValueParser;)Lcom/crystalgui/style/property/StyleProperty$ValueParser;
 com/crystalgui/style/property/PairShorthand
   access public,final,record
   extends java/lang/Record
