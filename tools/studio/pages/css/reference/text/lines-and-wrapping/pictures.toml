@@ -167,6 +167,36 @@ panel = [
 ]
 
 [[picture]]
+name = "overflow-wrap"
+like = "lines-and-wrapping"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Visit Llanfairpwllgwyngyllgogery today" }] }] }] }
+panel = [
+    { css = "overflow-wrap: break-word;" },
+    { css = "overflow-wrap: normal;" },
+]
+
+[[picture]]
+name = "word-break"
+like = "lines-and-wrapping"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Visit Llanfairpwllgwyngyllgogery today" }] }] }] }
+panel = [
+    { css = "word-break: normal;" },
+    { css = "word-break: break-all;" },
+]
+
+[[picture]]
+name = "word-break-keep-all"
+like = "lines-and-wrapping"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "버섯 열 개를 모은 다음 야영지로 돌아가세요" }] }] }] }
+panel = [
+    { css = "word-break: normal;" },
+    { css = "word-break: keep-all;" },
+]
+
+[[picture]]
 name = "line-clamp"
 like = "lines-and-wrapping"
 columns = 1

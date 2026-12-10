@@ -23,6 +23,10 @@
   "inputs": "c46e7167ce7c8b01",
   "file": "a0d8658eb25bef41"
  },
+ "overflow-wrap": {
+  "inputs": "64d006df0824d2a3",
+  "file": "b4fe87ec765d3650"
+ },
  "text-align": {
   "inputs": "fc3067db959dadeb",
   "file": "f8c99241b136aa27"
@@ -58,6 +62,14 @@
  "white-space": {
   "inputs": "c971d9deca2fd613",
   "file": "7145c4a35986b9e1"
+ },
+ "word-break": {
+  "inputs": "3dd0e3a1b9e30116",
+  "file": "eec9386214bf3cd0"
+ },
+ "word-break-keep-all": {
+  "inputs": "6d29c66169abfa5b",
+  "file": "6efd43c9ceb24fe2"
  },
  "word-spacing": {
   "inputs": "cd073cc279fe786c",
