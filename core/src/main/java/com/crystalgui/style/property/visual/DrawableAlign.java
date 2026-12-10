@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.visual;
 
+import dev.vfyjxf.taffy.style.CalcExpression;
+import com.crystalgui.style.CssMath;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.StyleValue;
@@ -69,15 +71,14 @@ public record DrawableAlign(float xFactor, float xOffset, float yFactor, float y
             }
             boolean far = t.get(0).equals(across ? "right" : "bottom");
             if (!far && !t.get(0).equals(across ? "left" : "top") || !Value.isLength(t.get(1))) return null;
-            CssLength in = CssLength.parse(t.get(1));
-            if (in.unit() == CssLength.Unit.PERCENT) return new Axis(far ? 1f - in.fraction() : in.fraction(), 0f);
-            return new Axis(far ? 1f : 0f, far ? -in.value() : in.value());
+            float[] in = Value.share(t.get(1));
+            return far ? new Axis(1f - in[0], 0f - in[1]) : new Axis(in[0], in[1]);
         }
 
         public static String write(Axis axis, boolean across) {
             if (axis.offset == 0f) return percent(axis.factor);
             if (axis.factor == 1f) return (across ? "right " : "bottom ") + -axis.offset + "px";
-            return axis.offset + "px";
+            return axis.factor == 0f ? axis.offset + "px" : mix(axis.factor, axis.offset);
         }
     }
 
@@ -96,13 +97,18 @@ public record DrawableAlign(float xFactor, float xOffset, float yFactor, float y
         return Math.round(factor * 100000f) / 1000f + "%";
     }
 
+    private static String mix(float factor, float offset) {
+        return "calc(" + percent(factor) + (offset < 0f ? " - " : " + ") + Math.abs(offset) + "px)";
+    }
+
     private static boolean isEdge(float factor) {
         return factor == 0f || factor == 0.5f || factor == 1f;
     }
 
     private static String side(float factor, float offset, String start, String end) {
         if (offset == 0f) return start + " " + percent(factor);
-        return factor == 1f ? end + " " + -offset + "px" : start + " " + offset + "px";
+        if (factor == 1f) return end + " " + -offset + "px";
+        return start + " " + (factor == 0f ? offset + "px" : mix(factor, offset));
     }
 
     /**
@@ -164,9 +170,9 @@ public record DrawableAlign(float xFactor, float xOffset, float yFactor, float y
                 boolean far = word.equals("right") || word.equals("bottom");
                 float factor = far ? 1f : 0f, offset = 0f;
                 if (t.size() > 2 && i + 1 < t.size() && isLength(t.get(i + 1))) {
-                    CssLength in = CssLength.parse(t.get(++i));
-                    if (in.unit() == CssLength.Unit.PERCENT) factor = far ? 1f - in.fraction() : in.fraction();
-                    else offset = far ? -in.value() : in.value();
+                    float[] in = share(t.get(++i));
+                    factor = far ? 1f - in[0] : in[0];
+                    offset = far ? 0f - in[1] : in[1];
                 }
                 at[into] = factor;
                 at[into + 1] = offset;
@@ -182,10 +188,10 @@ public record DrawableAlign(float xFactor, float xOffset, float yFactor, float y
             else if (word.equals(end)) factor = 1f;
             else if (word.equals("center")) factor = 0.5f;
             else {
-                if (!isLength(word)) return false;
-                CssLength length = CssLength.parse(word);
-                factor = length.unit() == CssLength.Unit.PERCENT ? length.fraction() : 0f;
-                offset = length.unit() == CssLength.Unit.PERCENT ? 0f : length.value();
+                float[] length = share(word);
+                if (length == null) return false;
+                factor = length[0];
+                offset = length[1];
             }
             at[into] = factor;
             at[into + 1] = offset;
@@ -193,8 +199,26 @@ public record DrawableAlign(float xFactor, float xOffset, float yFactor, float y
         }
 
         private static boolean isLength(String word) {
+            return share(word) != null;
+        }
+
+        /** A length or percentage as the share and pixels a position holds, a {@code calc()} of both too; else null. */
+        @Nullable
+        private static float[] share(String word) {
             CssLength length = CssLength.parse(word);
-            return length != null && length.unit() != CssLength.Unit.EM;
+            if (length != null) {
+                return switch (length.unit()) {
+                    case PERCENT -> new float[] {length.fraction(), 0f};
+                    case PX -> new float[] {0f, length.value()};
+                    case EM -> null;
+                };
+            }
+            CalcExpression mixed = CssMath.mixed(word);
+            if (mixed == null) return null;
+            float pixels = mixed.resolve(0f), factor = (mixed.resolve(1000f) - pixels) / 1000f;
+            // Only a straight line has a share and pixels: a min() of the two does not
+            return Math.abs(mixed.resolve(333f) - (factor * 333f + pixels)) > 0.01f ? null
+                    : new float[] {factor, pixels};
         }
     }
 }
