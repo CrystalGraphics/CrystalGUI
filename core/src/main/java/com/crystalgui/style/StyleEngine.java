@@ -168,7 +168,8 @@ public final class StyleEngine {
 
     /** What every sheet's rules ask beyond an element and what is above it. The lists leave out sheets that don't. */
     private record Asked(List<InvalidationSets> siblings, List<InvalidationSets> empty, SharingTests sharing,
-                         boolean host, boolean slotted, @Nullable InvalidationSet belowHosts, @Nullable UpReaches up) {
+                         boolean host, boolean slotted, @Nullable InvalidationSet belowHosts, @Nullable UpReaches up,
+                         Map<String, Integer> layers) {
     }
 
     /** Null until it is needed after a sheet changes. */
@@ -624,7 +625,7 @@ public final class StyleEngine {
                 up.addAll(sheet.invalidation().up());
             }
         }
-        asked = new Asked(siblings, empty, tests, host, slotted, belowHosts, up);
+        asked = new Asked(siblings, empty, tests, host, slotted, belowHosts, up, layerRanks());
         return asked;
     }
 
@@ -1439,10 +1440,49 @@ public final class StyleEngine {
             } else if (!(asHost ? matcher.matchesHost(selector, from) : matcher.matchesOriginating(selector, from))) {
                 continue;
             }
+            int ranked = context * LAYER_SPAN
+                    + (rule.layer() == null ? 0 : asked().layers().getOrDefault(rule.layer(), 0));
             // ::highlight() is paint over the element's text, and no part of its own cascade
-            if (via == Via.ITSELF && pseudo != null) into.addHighlight(pseudo.name(), rule, sheet, index, near, context);
-            else into.add(rule, sheet, index, near, context);
+            if (via == Via.ITSELF && pseudo != null) into.addHighlight(pseudo.name(), rule, sheet, index, near, ranked);
+            else into.add(rule, sheet, index, near, ranked);
         }
+    }
+
+    /** Layers are this many apart inside one tree's context: more than any document names. */
+    private static final int LAYER_SPAN = 4096;
+
+    /**
+     * Each {@code @layer}'s rank across the sheets, below 0: a later one over an earlier, and a layer's own rules over
+     * those of the layers inside it. A rule in no layer is 0, over them all. Reversed by {@code !important}, with the
+     * context it is added to.
+     */
+    private Map<String, Integer> layerRanks() {
+        Map<String, Map<String, ?>> tree = new LinkedHashMap<>();
+        for (int i = 0; i < reachingSheets(); i++) {
+            for (String name : reachingSheet(i).layers()) {
+                Map<String, Map<String, ?>> at = tree;
+                for (String part : name.split("\\.")) {
+                    @SuppressWarnings("unchecked")
+                    Map<String, Map<String, ?>> under = (Map<String, Map<String, ?>>) at.computeIfAbsent(part,
+                            k -> new LinkedHashMap<String, Map<String, ?>>());
+                    at = under;
+                }
+            }
+        }
+        if (tree.isEmpty()) return Map.of();
+        List<String> lowestFirst = new ArrayList<>();
+        flatten(tree, "", lowestFirst);
+        Map<String, Integer> ranks = new HashMap<>();
+        for (int i = 0; i < lowestFirst.size(); i++) ranks.put(lowestFirst.get(i), i - lowestFirst.size());
+        return ranks;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void flatten(Map<String, Map<String, ?>> tree, String prefix, List<String> out) {
+        tree.forEach((name, under) -> {
+            flatten((Map<String, Map<String, ?>>) under, prefix + name + ".", out);
+            out.add(prefix + name);
+        });
     }
 
     /** The root of an {@code @scope} with no start, for {@code from}: what its sheet is installed for, {@code root}. */

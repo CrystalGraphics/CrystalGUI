@@ -21,7 +21,7 @@ import java.util.List;
  * @param scope     the {@code @scope} it is in, or null
  */
 public record StyleRule(Selector selector, List<Declaration> declarations, List<Variable> variables, int sourceOrder,
-                        SourcePlace place, @Nullable ScopeRule scope) {
+                        SourcePlace place, @Nullable ScopeRule scope, @Nullable String layer) {
 
     /**
      * One {@code property: value} pair. {@code important} is tracked per-declaration — a trailing

@@ -276,6 +276,9 @@ ranges without wrapping them in elements. It never matches the originating eleme
 **An attribute selector reads `Styleable.attributeText`** (a declared `ui.dom.Attribute`), is in `SharingTests`, and a
 change to a name a sheet asks for re-matches the whole tree.
 
+**`@layer` is a rank inside the tree's `context`** (`StyleEngine.layerRanks`), so `!important` reverses it with no
+code of its own. **Nesting is expanded by `CssSyntax`**, so nothing after it knows about `&`.
+
 **Not supported:** `@media`, and `:host-context()`.
 
 `PseudoClasses` — every built-in state, from `:hover` to `:popover-open` (`docs/CGUI_WIDGETS.md` has the table) —

@@ -12813,8 +12813,9 @@ com/crystalgui/style/sheet/SourcePlace
 com/crystalgui/style/sheet/StyleRule
   access public,final,record
   extends java/lang/Record
-  method public <init> (Lcom/crystalgui/style/selector/Selector;Ljava/util/List;Ljava/util/List;ILcom/crystalgui/style/sheet/SourcePlace;Lcom/crystalgui/style/selector/ScopeRule;)V
+  method public <init> (Lcom/crystalgui/style/selector/Selector;Ljava/util/List;Ljava/util/List;ILcom/crystalgui/style/sheet/SourcePlace;Lcom/crystalgui/style/selector/ScopeRule;Ljava/lang/String;)V
   method public declarations ()Ljava/util/List;
+  method public layer ()Ljava/lang/String;
   method public place ()Lcom/crystalgui/style/sheet/SourcePlace;
   method public scope ()Lcom/crystalgui/style/selector/ScopeRule;
   method public selector ()Lcom/crystalgui/style/selector/Selector;
@@ -12853,6 +12854,7 @@ com/crystalgui/style/sheet/StyleSheet
   method public hostRules ()Ljava/util/List;
   method public invalidation ()Lcom/crystalgui/style/invalidation/InvalidationSets;
   method public isEmpty ()Z
+  method public layers ()Ljava/util/List;
   method public revision ()I
   method public rootVariables ()Ljava/util/Map;
   method public sharingTests ()Lcom/crystalgui/style/selector/SharingTests;
@@ -12962,13 +12964,14 @@ com/crystalgui/style/sheet/syntax/CssSyntax$Declaration
 com/crystalgui/style/sheet/syntax/CssSyntax$Rule
   access public,final,record
   extends java/lang/Record
-  method public <init> (ILjava/util/List;Ljava/util/List;IIIILjava/lang/String;Lcom/crystalgui/style/sheet/syntax/CssSyntax$Scope;)V
+  method public <init> (ILjava/util/List;Ljava/util/List;IIIILjava/lang/String;Lcom/crystalgui/style/sheet/syntax/CssSyntax$Scope;Ljava/lang/String;)V
   method public atRule ()Ljava/lang/String;
   method public bodyEnd ()I
   method public bodyStart ()I
   method public declarations ()Ljava/util/List;
   method public end ()I
   method public isStray ()Z
+  method public layer ()Ljava/lang/String;
   method public order ()I
   method public scope ()Lcom/crystalgui/style/sheet/syntax/CssSyntax$Scope;
   method public selectors ()Ljava/util/List;
