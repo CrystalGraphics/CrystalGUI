@@ -73,6 +73,33 @@ values it accepts. `currentcolor` means the element's own text colour.
 
 ---
 
+### Placing an element by its edges
+
+For an element with [position](layout/position-and-stacking.md#position): `absolute` or `relative`:
+
+| Shorthand | What it sets | Example | What the example does | If you leave a value out |
+|---|---|---|---|---|
+| `inset` | [top, right, bottom and left](layout/position-and-stacking.md#top) | `inset: 8px` | puts an absolute element `8px` in from all four edges | it uses the value for the [opposite side](#one-to-four-values) |
+| `inset-inline` | `left`, then `right` | `inset-inline: 0` | stretches an absolute element across its container | the right uses the same value as the left |
+| `inset-block` | `top`, then `bottom` | `inset-block: 4px 12px` | keeps it `4px` from the top and `12px` from the bottom | the bottom uses the same value as the top |
+
+---
+
+### Names for one side
+
+CSS also has names that say *inline* (across the line you read) and *block* (down the page). CrystalGUI lays text out
+left to right and top to bottom, so each is another name for one side. They're handy in CSS copied from a website:
+
+| Name | Is the same as |
+|---|---|
+| `margin-inline-start`, `padding-inline-start`, `inset-inline-start`, `border-inline-start` | `margin-left`, `padding-left`, `left`, `border-left` |
+| `margin-inline-end` and the others ending `-inline-end` | the right side |
+| `margin-block-start` and the others ending `-block-start` | the top |
+| `margin-block-end` and the others ending `-block-end` | the bottom |
+| `inline-size`, `block-size`, and their `min-` and `max-` forms | `width`, `height`, and theirs |
+
+---
+
 ### Margins and padding
 
 A **margin** is the space around an element. **Padding** is the space between an element's edges and its contents.
@@ -143,6 +170,11 @@ yourself, a `2px` outline is just inside the element's edges.
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
 |---|---|---|---|---|
 | [flex](layout/flexbox.md#flex) | `flex-grow`, `flex-shrink` and `flex-basis` | `flex: 1 0 120px` | if its container is a row, the element starts `120px` wide. It can grow into empty space (`1`), but it doesn't shrink (`0`). In a column, this changes its height instead | `flex-grow` and `flex-shrink` are `1`, and `flex-basis` is `0` |
+| `flex-flow` | [flex-direction](layout/flexbox.md#flex-direction) and [flex-wrap](layout/flexbox.md#flex-wrap), **in any order** | `flex-flow: row wrap` | lays the elements out in a row that goes onto more lines when it's full | the direction is `column`, which is CrystalGUI's own default, and there's no wrapping |
+| `place-content` | [align-content](layout/flexbox.md#align-content), then [justify-content](layout/flexbox.md#justify-content) | `place-content: center` | centres the elements both ways | the second uses the same value as the first |
+| `place-items` | [align-items](layout/flexbox.md#align-items), then [justify-items](layout/flexbox.md#justify-items-and-justify-self) | `place-items: center` | in a grid, centres each element in its cell | the second uses the same value as the first |
+| `place-self` | [align-self](layout/flexbox.md#align-self), then [justify-self](layout/flexbox.md#justify-items-and-justify-self) | `place-self: end center` | in a grid, puts this element at the bottom middle of its cell | the second uses the same value as the first |
+| `grid-area` | [grid-row](layout/grid.md#grid-row) and [grid-column](layout/grid.md#grid-column), written `row start / column start / row end / column end` | `grid-area: 1 / 2 / 3 / 4` | covers rows 1 to 3 and columns 2 to 4. A single name, such as `grid-area: header`, puts the element in that named area | what's left out is `auto`, or the same name |
 | [overflow](layout/scrolling-and-resizing.md#overflow) | `overflow-x` (across), then `overflow-y` (down) | `overflow: hidden scroll` | on a [ScrollerView](element-types.md#containers-tabs-and-scrolling), shows the scrollbar for going up and down, even if everything fits. It never shows the one for going left and right | both use the same value |
 | [cursor](values/cursors.md#cursor) | the shape of the mouse pointer, and any pictures to use for it, which go **first** | `cursor: url("mymod:textures/gui/jewels.png") 8 8, pointer` | shows the picture as the pointer, with its point 8 pixels in from the top left. If the picture can't be used, you get the pointing hand | there's no picture, even if the element's container had one |
 
@@ -168,6 +200,7 @@ yourself, a `2px` outline is just inside the element's edges.
 
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
 |---|---|---|---|---|
+| [animation](motion/animations.md#animation) | all eight animation properties. The values can go **in any order**, and commas separate several animations | `animation: pulse 1s infinite` | plays the `pulse` keyframes every second, forever | each one left out is its default |
 | [transform-origin](motion/transforms.md#transform-origin) | the point that an element turns, resizes and slants around. The first value says how far across that point is, and the second says how far down. Words, such as `left` and `top`, can go **in any order** | `transform-origin: left bottom` | if [transform](motion/transforms.md#transform) turns the element, it turns around its bottom left corner instead of its middle | the one you leave out is `center` |
 | [fill](text/effects.md#fill) | [fill-color](text/effects.md#fill-color) and [fill-image](text/effects.md#fill-image), a colour **last** | `fill: gold` | fills the letters with gold | the colour is `currentcolor`, or there's no image |
 | [stroke](text/effects.md#stroke) | [stroke-color](text/effects.md#stroke-color) and [stroke-image](text/effects.md#stroke-image), a colour **last** | `stroke: gold` | draws a gold line around each letter, as thick as [stroke-width](text/effects.md#stroke-width) says | the colour is `transparent`, or there's no image |
