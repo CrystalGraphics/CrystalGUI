@@ -12,7 +12,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -37,6 +36,8 @@ public final class AnimationEngine {
     private static final class Running {
         AnimationSpec spec;
         Keyframes frames;
+        /** Every property the frames name, once each. */
+        StyleProperty<?>[] named;
         long start;
         /** When it was paused, or -1 while it runs. */
         long pausedAt = -1;
@@ -54,6 +55,9 @@ public final class AnimationEngine {
     private final Map<Styleable, Animated> active = new IdentityHashMap<>();
     private final Set<Styleable> changed = new LinkedHashSet<>();
     private final Function<String, Keyframes> keyframes;
+    /** What one element's animations come to this frame: a property and its value at the same index. Reused. */
+    private final List<StyleProperty<?>> sampled = new ArrayList<>();
+    private final List<Object> sampledValues = new ArrayList<>();
 
     public AnimationEngine(Function<String, Keyframes> keyframes) {
         this.keyframes = keyframes;
@@ -125,30 +129,48 @@ public final class AnimationEngine {
                 one.pausedAt = -1;
             }
             one.spec = spec;
+            if (one.frames != frames) one.named = named(frames);
             one.frames = frames;
             animated.running.add(one);
         }
         active.put(element, animated);
     }
 
-    private void apply(Styleable element, Animated animated, long now) {
-        Map<StyleProperty<?>, Object> values = new HashMap<>();
-        for (Running one : animated.running) sample(element, one, one.pausedAt >= 0 ? one.pausedAt : now, values);
-        Set<StyleProperty<?>> dropped = new HashSet<>(animated.shown.keySet());
-        dropped.removeAll(values.keySet());
-        for (StyleProperty<?> property : dropped) {
-            Object was = animated.shown.remove(property);
-            element.getStyle().endAnimationSlot(property);
-            notify(element, property, was, element.getStyle().getComputed(property));
+    private static StyleProperty<?>[] named(Keyframes frames) {
+        Set<StyleProperty<?>> named = new LinkedHashSet<>();
+        for (Keyframes.Frame frame : frames.frames()) {
+            for (StyleRule.Declaration declaration : frame.declarations()) named.add(declaration.property());
         }
-        for (var value : values.entrySet()) {
-            StyleProperty<?> property = value.getKey();
+        return named.toArray(new StyleProperty<?>[0]);
+    }
+
+    private void apply(Styleable element, Animated animated, long now) {
+        sampled.clear();
+        sampledValues.clear();
+        for (int i = 0; i < animated.running.size(); i++) {
+            Running one = animated.running.get(i);
+            sample(element, one, one.pausedAt >= 0 ? one.pausedAt : now);
+        }
+        // What no animation shows any more goes back to the cascade
+        if (!animated.shown.isEmpty()) {
+            var shown = animated.shown.entrySet().iterator();
+            while (shown.hasNext()) {
+                var had = shown.next();
+                if (sampled.contains(had.getKey())) continue;
+                shown.remove();
+                element.getStyle().endAnimationSlot(had.getKey());
+                notify(element, had.getKey(), had.getValue(), element.getStyle().getComputed(had.getKey()));
+            }
+        }
+        for (int i = 0; i < sampled.size(); i++) {
+            StyleProperty<?> property = sampled.get(i);
+            Object value = sampledValues.get(i);
             // another writer of the slot, a transition, may have taken it since: write again then
-            if (Objects.equals(animated.shown.get(property), value.getValue())
-                    && Objects.equals(element.getStyle().getComputed(property), value.getValue())) continue;
+            if (Objects.equals(animated.shown.get(property), value)
+                    && Objects.equals(element.getStyle().getComputed(property), value)) continue;
             Object was = element.getStyle().getComputed(property);
-            animated.shown.put(property, value.getValue());
-            write(element, property, was, value.getValue());
+            animated.shown.put(property, value);
+            write(element, property, was, value);
         }
     }
 
@@ -163,13 +185,13 @@ public final class AnimationEngine {
         element.computedChanged(property, (T) was, (T) now);
     }
 
-    /** {@code one} at {@code now}, into {@code out}, and the events it reached since the last. */
-    private void sample(Styleable element, Running one, long now, Map<StyleProperty<?>, Object> out) {
+    /** {@code one} at {@code now}, into {@link #sampled}, and the events it reached since the last. */
+    private void sample(Styleable element, Running one, long now) {
         AnimationSpec spec = one.spec;
         long elapsed = now - one.start - spec.delay();
         double iterations = spec.iterations();
         if (elapsed < 0) {
-            if (spec.backwards()) values(element, one.frames, spec, directed(spec, 0, 0), out);
+            if (spec.backwards()) values(element, one, directed(spec, 0, 0));
             return;
         }
         double position = spec.duration() <= 0 ? iterations : elapsed / (double) spec.duration();
@@ -185,7 +207,7 @@ public final class AnimationEngine {
             if (spec.forwards()) {
                 // The end of the last iteration, part of one for a fractional count
                 double last = Double.isInfinite(iterations) ? 0 : Math.max(0, Math.ceil(iterations) - 1);
-                values(element, one.frames, spec, directed(spec, (long) last, iterations == 0 ? 0 : iterations - last), out);
+                values(element, one, directed(spec, (long) last, iterations == 0 ? 0 : iterations - last));
             }
             return;
         }
@@ -195,7 +217,7 @@ public final class AnimationEngine {
             one.iteration = iteration;
             element.animationEvent(spec.name(), AnimationPhase.ITERATION);
         }
-        values(element, one.frames, spec, directed(spec, iteration, position - iteration), out);
+        values(element, one, directed(spec, iteration, position - iteration));
     }
 
     private static double directed(AnimationSpec spec, long iteration, double progress) {
@@ -203,15 +225,17 @@ public final class AnimationEngine {
         return backwards ? 1 - progress : progress;
     }
 
-    private static void values(Styleable element, Keyframes frames, AnimationSpec spec, double at,
-                               Map<StyleProperty<?>, Object> out) {
-        Set<StyleProperty<?>> named = new LinkedHashSet<>();
-        for (Keyframes.Frame frame : frames.frames()) {
-            for (StyleRule.Declaration declaration : frame.declarations()) named.add(declaration.property());
-        }
-        for (StyleProperty<?> property : named) {
-            Object value = between(element, frames, spec, property, at);
-            if (value != null) out.put(property, value);
+    private void values(Styleable element, Running one, double at) {
+        for (StyleProperty<?> property : one.named) {
+            Object value = between(element, one.frames, one.spec, property, at);
+            if (value == null) continue;
+            int had = sampled.indexOf(property);
+            if (had < 0) {
+                sampled.add(property);
+                sampledValues.add(value);
+            } else {
+                sampledValues.set(had, value);       // a later animation wins
+            }
         }
     }
 
