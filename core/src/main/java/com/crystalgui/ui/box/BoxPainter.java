@@ -1734,7 +1734,7 @@ public final class BoxPainter {
         ImageRendering rendering = rendering(style);
         CgPictureField field = images.pictureEffectsUnder(ctx, overlay, laid[0], laid[1], laid[2], laid[3], effect,
                 rendering);
-        images.image(ctx, overlay, laid[0], laid[1], laid[2], laid[3]).color(color)
+        images.image(ctx, overlay, laid[0], laid[1], laid[2], laid[3]).ink(style.get(StylePropertyRegistry.COLOR))
                 .pictureTint(style.get(StylePropertyRegistry.OVERLAY_TINT)).rendering(rendering).draw();
         if (field != null) ctx.canvas().pictureEffects(field, laid[0], laid[1], laid[2], laid[3], effect, WHITE, true);
         if (cut) ctx.canvas().restore();
