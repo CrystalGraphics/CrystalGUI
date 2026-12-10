@@ -472,3 +472,26 @@ on = ".scene"
 panel = [{ label = "", first = "" }]
 columns = 1
 clip = { seconds = 4.2, fps = 25, start = [["point", ".b", 100, 90]], later = [[0.4, ["scroll", ".b", 1]], [0.75, ["scroll", ".b", 1]], [1.1, ["scroll", ".b", 1]], [1.45, ["scroll", ".b", 1]], [2.5, ["scroll", ".b", -1]], [2.85, ["scroll", ".b", -1]], [3.2, ["scroll", ".b", -1]], [3.55, ["scroll", ".b", -1]]] }
+
+# A badge inside a list: absolute scrolls with it, fixed stays on its screen
+[[picture]]
+name = "fixed"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "screen", children = [{ kind = "scrollerview", class = "list a", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Pip" }] }, { class = "item", children = [{ kind = "text", text = "Sage" }] }, { class = "item", children = [{ kind = "text", text = "Wren" }] }, { class = "badge", children = [{ kind = "text", text = "3 new" }] }] }] }, { kind = "text", class = "cap", text = "position: absolute" }] }, { class = "col", children = [{ class = "screen", children = [{ kind = "scrollerview", class = "list b", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Pip" }] }, { class = "item", children = [{ kind = "text", text = "Sage" }] }, { class = "item", children = [{ kind = "text", text = "Wren" }] }, { class = "badge", children = [{ kind = "text", text = "3 new" }] }] }] }, { kind = "text", class = "cap", text = "position: fixed" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; gap: 36px; padding: 24px 30px; background: #2b303b; }
+.col { align-items: center; gap: 10px; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.screen { width: 260px; height: 230px; padding: 14px; background: #1d222b; transform: translate(0px, 0px); }
+.list { width: 170px; height: 150px; border: 2px solid #7f8da5; }
+.item { height: 38px; flex-shrink: 0; align-items: center; justify-content: center; background: #3a4150; }
+.item text { color: #e2e8f0; font-size: 18px; }
+.badge { right: 6px; bottom: 6px; padding: 8px 12px; border-radius: 6px; background: #5fae7f; z-index: 2; }
+.badge text { color: #10281b; font-size: 17px; white-space: nowrap; }
+.a .badge { position: absolute; }
+.b .badge { position: fixed; }
+"""
+on = ".scene"
+columns = 1
+panel = [{ label = "", first = "" }]
+clip = { seconds = 4.6, fps = 25, start = [["point", ".a", 80, 60]], later = [[0.4, ["scroll", ".a", 1]], [0.65, ["scroll", ".a", 1]], [0.9, ["scroll", ".a", 1]], [1.15, ["scroll", ".a", 1]], [1.7, ["point", ".b", 80, 60]], [2.0, ["scroll", ".b", 1]], [2.25, ["scroll", ".b", 1]], [2.5, ["scroll", ".b", 1]], [2.75, ["scroll", ".b", 1]], [3.6, ["scroll", ".b", -6]], [3.8, ["point", ".a", 80, 60]], [4.0, ["scroll", ".a", -6]]] }

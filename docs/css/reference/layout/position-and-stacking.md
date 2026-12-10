@@ -205,13 +205,40 @@ Chooses whether an element stays in line with the others, or is placed by its ed
 | `relative` | the element keeps its place in line. [top](#top), [left](#top) and the others nudge it from there, over its neighbours | `position: relative` |
 | `absolute` | the element leaves the line, takes no room in it, and is placed against the edges of its container | `position: absolute` |
 | `sticky` | the element scrolls with the others until it reaches an edge of the view, then stays there | `position: sticky` |
+| `fixed` | the element is placed against the edges of the screen, and nothing scrolls it | `position: fixed` |
 
 **How it combines:**
 
 - **An absolute element is placed against its own container,** the element it's directly inside. On the web it can be
   an element further up.
 - An absolute element is only as big as its contents, unless you set its size or two opposite edges.
-- The web's `fixed` and `static` don't exist here.
+- The web's `static` doesn't exist here.
+
+### fixed
+
+A fixed element is like Minecraft's hotbar: it stays at its place on the screen whatever moves under it.
+
+```css
+.toast {
+    position: fixed;
+    right: 8px;
+    bottom: 8px;
+}
+```
+
+The same list in two panels. The green badge is inside the list, `6px` from the bottom:
+
+<img src="../../../../images/css/reference/layout/position-and-stacking/fixed.webp" alt="A clip of two panels, each with a scrolling list holding a green badge. With absolute, the badge sits at the bottom of the list's contents and scrolls with them. With fixed, it stays at the bottom of the panel, outside the list" width="640">
+
+- **Its edges are the screen's,** and its percentages too: `width: 50%` is half the screen.
+- **It takes no room,** in line or in a scrolling list.
+- **Nothing cuts it off,** even inside an element with [overflow](scrolling-and-resizing.md#overflow): `hidden`.
+- **It's still painted with the element it's inside,** so a fixed badge in a window stays above that window.
+- **A transformed or filtered element around it takes the screen's place.** One with a
+  [transform](../motion/transforms.md), [filter](../images/filters.md) or [backdrop-filter](../images/filters.md) is
+  what the edges are measured from, as on the web. That's how each panel above stands in for a screen.
+- **An element that both clips and has a [z-index](#z-index)** still cuts it. That's different from the web.
+- **With no edge named,** it goes to the top left. On the web it stays where it would have been.
 
 ### sticky
 

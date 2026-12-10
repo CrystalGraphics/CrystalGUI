@@ -319,7 +319,8 @@ its middle:
 - **One turn of the wheel moves to the next element,** even when the turn is shorter than the element.
 - **Java's `scrollTo` goes to the nearest element,** and `scrollBy` goes on to the next one that way, as the wheel does.
 - **Dragging the scrollbar snaps when you let go.**
-- **The list stays on its element** when something before it changes size.
+- **The list stays on its element** when something before it changes size. If that element goes away, it moves to
+  another one as [scroll-behavior](#scroll-behavior) says.
 - **An element bigger than the list** can be scrolled through freely, as long as it still fills the list.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
