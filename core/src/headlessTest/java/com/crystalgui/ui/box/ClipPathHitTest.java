@@ -56,7 +56,7 @@ public class ClipPathHitTest {
             org.junit.Assert.assertEquals(css, read, com.crystalgui.style.property.visual.ClipPath.parse(read.toString()));
         }
         org.junit.Assert.assertNull(com.crystalgui.style.property.visual.ClipPath.parse("circle(1px 2px)"));
-        org.junit.Assert.assertNull(com.crystalgui.style.property.visual.ClipPath.parse("ellipse(1px)"));
+        org.junit.Assert.assertNull(com.crystalgui.style.property.visual.ClipPath.parse("ellipse(1px 2px 3px)"));
     }
 
     /** Inside and outside {@code polygon()}: a triangle's own corners cut the hit. */

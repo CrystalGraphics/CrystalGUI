@@ -35,7 +35,7 @@ public class ClipRectTest extends UiDocumentTestBase {
         UIElement card = new UIElement().addClass("c");
         document.append(card);
         frame();
-        float[] into = new float[6];
+        float[] into = new float[12];
         BoxPainter.clipRect(card.box(), card.computedStyle(), into);
         document.remove(card);
         return new float[] {into[0], into[1], into[2], into[3]};

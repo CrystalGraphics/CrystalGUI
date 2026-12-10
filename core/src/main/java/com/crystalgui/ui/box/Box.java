@@ -1409,20 +1409,14 @@ public final class Box {
         if (clip == null || clip.isNone()) return true;
         Vector4f p = new Vector4f(worldX, worldY, 0f, 1f);
         worldToLocal.transform(p);
-        return insideShape(clip, p.x, p.y, width(), height(), tree.hitClipPath);
+        return insideShape(clip, p.x, p.y);
     }
 
-    /** Whether {@code (px, py)} is inside {@code clip} over a box {@code width} by {@code height}; {@code r} is scratch. */
-    static boolean insideShape(ClipPath clip, float px, float py, float width, float height, float[] r) {
-        ClipPath.Polygon polygon = clip.polygon();
-        if (polygon != null) return polygon.contains(px, py, width, height);
-        BoxPainter.shapeRect(clip, width, height, r);
-        float x = px - r[0], y = py - r[1], w = r[2], h = r[3];
-        if (x < 0f || y < 0f || x >= w || y >= h) return false;
-        float rx = Math.min(r[4], w / 2f), ry = Math.min(r[5], h / 2f);
-        CornerShape round = CornerShape.ROUND;
-        return !outsideCorner(x, y, rx, ry, round) && !outsideCorner(w - x, y, rx, ry, round)
-                && !outsideCorner(w - x, h - y, rx, ry, round) && !outsideCorner(x, h - y, rx, ry, round);
+    private boolean insideShape(ClipPath clip, float x, float y) {
+        ClipPath.Outlines outlines = ClipGeometry.outlines(clip, this);
+        if (outlines != null) return outlines.contains(x, y);
+        ClipGeometry.rect(clip, this, tree.hitClipPath);
+        return ClipGeometry.inside(tree.hitClipPath, x, y);
     }
 
     /**
@@ -1435,7 +1429,7 @@ public final class Box {
     private boolean insideCorners(float x, float y) {
         float width = width(), height = height();
         BorderShape shape = node.computedStyle().get(StylePropertyRegistry.BORDER_SHAPE);
-        if (!shape.isNone()) return insideShape(shape.outer(), x, y, width, height, tree.hitClipPath);
+        if (!shape.isNone()) return insideShape(shape.outer(), x, y);
         BoxPainter.Radii r = BoxPainter.radiiOf(node.computedStyle(), width, height, tree.hitRadii);
         if (r.isZero()) return true;
         return !outsideCorner(x, y, r.rxTL, r.ryTL, r.shapeTL)
@@ -1459,7 +1453,16 @@ public final class Box {
         float[] radii = {r.rxTL, r.ryTL, r.rxTR, r.ryTR, r.rxBR, r.ryBR, r.rxBL, r.ryBL};
         CornerShape[] shapes = {r.shapeTL, r.shapeTR, r.shapeBR, r.shapeBL};
         BorderShape shape = node.computedStyle().get(StylePropertyRegistry.BORDER_SHAPE);
-        return new HitShape(worldToLocal, width, height, radii, shapes, shape.isNone() ? null : shape.outer());
+        ClipPath.Outlines outlines = null;
+        float[] rect = null;
+        if (!shape.isNone()) {
+            outlines = ClipGeometry.outlines(shape.outer(), this);
+            if (outlines == null) {
+                rect = new float[ClipGeometry.RECT];
+                ClipGeometry.rect(shape.outer(), this, rect);
+            }
+        }
+        return new HitShape(worldToLocal, width, height, radii, shapes, outlines, rect);
     }
 
     /**

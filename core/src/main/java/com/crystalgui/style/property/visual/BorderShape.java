@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual;
 
+import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 
@@ -31,13 +32,34 @@ public record BorderShape(ClipPath outer, @Nullable ClipPath inner) {
     /** {@code none} or one or two of {@code clip-path}'s shapes, or null otherwise. */
     @Nullable
     public static BorderShape parse(String raw) {
-        List<String> parts = CssParsingUtil.splitTopLevelSpaces(raw.trim());
+        List<String> parts = shapes(raw.trim());
         if (parts.isEmpty() || parts.size() > 2) return null;
         ClipPath outer = ClipPath.parse(parts.get(0));
         if (outer == null) return null;
         if (parts.size() == 1) return outer.isNone() ? NONE : new BorderShape(outer, null);
         ClipPath inner = ClipPath.parse(parts.get(1));
         return inner == null || inner.isNone() || outer.isNone() ? null : new BorderShape(outer, inner);
+    }
+
+    /** The shapes written, each with the geometry box beside it, before or after. */
+    private static List<String> shapes(String raw) {
+        List<String> out = new ArrayList<>(2);
+        String box = null, function = null;
+        for (String part : CssParsingUtil.splitTopLevelSpaces(raw)) {
+            boolean isFunction = part.endsWith(")");
+            if (isFunction ? function != null : box != null) {
+                out.add(joined(function, box));
+                function = box = null;
+            }
+            if (isFunction) function = part;
+            else box = part;
+        }
+        if (function != null || box != null) out.add(joined(function, box));
+        return out;
+    }
+
+    private static String joined(@Nullable String function, @Nullable String box) {
+        return function == null ? box : box == null ? function : function + " " + box;
     }
 
     @Override

@@ -538,122 +538,40 @@ public final class BoxPainter {
      */
     private boolean clipPath(Box box, ComputedStyle style, CgCanvas canvas) {
         if (!clipRect(box, style, clipPathRect)) return true;
-        ClipPath.Polygon polygon = style.get(StylePropertyRegistry.CLIP_PATH).polygon();
-        if (polygon != null) {
-            canvas.clip(shapePath(style.get(StylePropertyRegistry.CLIP_PATH), box.width(), box.height()));
+        ClipPath clip = style.get(StylePropertyRegistry.CLIP_PATH);
+        if (clip.isOutlined()) {
+            canvas.clip(ClipGeometry.path(clip, box, clipPathRect));
             return true;
         }
         float left = clipPathRect[0], top = clipPathRect[1], width = clipPathRect[2], height = clipPathRect[3];
         if (width <= 0f || height <= 0f) return false;
         float ring = outlineReach(box, style);
-        float rx = Math.min(clipPathRect[4], width / 2f), ry = Math.min(clipPathRect[5], height / 2f);
-        // Grown as the ring's own corners are, a square clip staying square
-        float gx = rx <= 0f ? 0f : rx + ring, gy = ry <= 0f ? 0f : ry + ring;
+        float[] g = clipPathRect;
         CgCornerRadii r = box.clipPathRadii;
-        if (r == null || r.topLeftX() != gx || r.topLeftY() != gy) box.clipPathRadii = r = CgCornerRadii.elliptical(gx, gy);
+        if (r == null || r.topLeftX() != ringed(g[4], ring) || r.topLeftY() != ringed(g[5], ring)
+                || r.topRightX() != ringed(g[6], ring) || r.topRightY() != ringed(g[7], ring)
+                || r.bottomRightX() != ringed(g[8], ring) || r.bottomRightY() != ringed(g[9], ring)
+                || r.bottomLeftX() != ringed(g[10], ring) || r.bottomLeftY() != ringed(g[11], ring)) {
+            box.clipPathRadii = r = new CgCornerRadii(ringed(g[4], ring), ringed(g[5], ring), ringed(g[6], ring),
+                    ringed(g[7], ring), ringed(g[8], ring), ringed(g[9], ring), ringed(g[10], ring), ringed(g[11], ring));
+        }
         canvas.clip(left - ring, top - ring, width + 2f * ring, height + 2f * ring, r);
         return true;
     }
 
-    /**
-     * The box's {@code clip-path} as {@code left, top, width, height, rx, ry} in its own space, or false for none.
-     * The radii are {@code round} resolved against the clip's width and height, unclamped.
-     */
+    /** Grown as the ring's own corners are, a square clip staying square. */
+    private static float ringed(float radius, float ring) {
+        return radius <= 0f ? 0f : radius + ring;
+    }
+
+    /** The box's {@code clip-path} as {@link ClipGeometry#rect} writes it, or false for none. */
     static boolean clipRect(Box box, ComputedStyle style, float[] into) {
         ClipPath clip = style.get(StylePropertyRegistry.CLIP_PATH);
         if (clip == null || clip.isNone()) return false;
-        shapeRect(clip, box.width(), box.height(), into);
+        ClipGeometry.rect(clip, box, into);
         return true;
     }
 
-    /** {@code clip}'s bounds and corner radii over a {@code w} by {@code h} box, as {@link #clipRect} gives them. */
-    static void shapeRect(ClipPath clip, float w, float h, float[] into) {
-        if (clip.polygon() != null) {
-            // The bounds: what an outline rings, and what is empty when the corners enclose nothing
-            float[] p = clip.polygon().resolve(w, h);
-            float left = p[0], top = p[1], right = p[0], bottom = p[1];
-            for (int i = 2; i < p.length; i += 2) {
-                left = Math.min(left, p[i]);
-                right = Math.max(right, p[i]);
-                top = Math.min(top, p[i + 1]);
-                bottom = Math.max(bottom, p[i + 1]);
-            }
-            into[0] = left;
-            into[1] = top;
-            into[2] = right - left;
-            into[3] = bottom - top;
-            into[4] = into[5] = 0f;
-            return;
-        }
-        ClipPath.Ellipse round = clip.ellipse();
-        if (round != null) {
-            // An ellipse is a rounded rectangle whose corners meet, for the paint and the hit test alike
-            float cx = round.centreX().resolve(w), cy = round.centreY().resolve(h);
-            float nearX = Math.min(Math.abs(cx), Math.abs(w - cx)), farX = Math.max(Math.abs(cx), Math.abs(w - cx));
-            float nearY = Math.min(Math.abs(cy), Math.abs(h - cy)), farY = Math.max(Math.abs(cy), Math.abs(h - cy));
-            float rx, ry;
-            if (round.circle()) {
-                // CSS resolves a circle's percentage against the box's diagonal over root two
-                rx = ry = round.radiusX() != null ? round.radiusX().resolve((float) Math.sqrt((w * w + h * h) / 2f))
-                        : round.farthestX() ? Math.max(farX, farY) : Math.min(nearX, nearY);
-            } else {
-                rx = round.radiusX() != null ? round.radiusX().resolve(w) : round.farthestX() ? farX : nearX;
-                ry = round.radiusY() != null ? round.radiusY().resolve(h) : round.farthestY() ? farY : nearY;
-            }
-            into[0] = cx - rx;
-            into[1] = cy - ry;
-            into[2] = 2f * rx;
-            into[3] = 2f * ry;
-            into[4] = rx;
-            into[5] = ry;
-            return;
-        }
-        into[0] = clip.left().resolve(w);
-        into[1] = clip.top().resolve(h);
-        float right = clip.right().resolve(w), bottom = clip.bottom().resolve(h);
-        switch (clip.reading()) {
-            case INSET -> {
-                into[2] = w - into[0] - right;
-                into[3] = h - into[1] - bottom;
-            }
-            case RECT -> {
-                into[2] = Math.max(0f, right - into[0]);
-                into[3] = Math.max(0f, bottom - into[1]);
-            }
-            case XYWH -> {
-                into[2] = Math.max(0f, right);
-                into[3] = Math.max(0f, bottom);
-            }
-        }
-        into[4] = clip.round().resolve(Math.max(0f, into[2]));
-        into[5] = clip.round().resolve(Math.max(0f, into[3]));
-    }
-
-    /** {@code clip} as a path over a {@code w} by {@code h} box; empty where it encloses nothing. */
-    static CgVectorPath shapePath(ClipPath clip, float w, float h) {
-        CgVectorPath.Builder path = CgVectorPath.builder();
-        ClipPath.Polygon polygon = clip.polygon();
-        if (polygon != null) {
-            float[] p = polygon.resolve(w, h);
-            for (int outline = 0; outline < polygon.outlines().size(); outline++) {
-                int from = polygon.outlines().get(outline);
-                path.moveTo(p[from], p[from + 1]);
-                for (int i = from + 2; i < polygon.end(outline); i += 2) path.lineTo(p[i], p[i + 1]);
-                path.close();
-            }
-            if (polygon.evenOdd()) path.fillRule(CgFillRule.EVEN_ODD);
-            return path.build();
-        }
-        float[] r = new float[6];
-        shapeRect(clip, w, h, r);
-        if (r[2] > 0f && r[3] > 0f) {
-            path.addRoundRect(r[0], r[1], r[2], r[3],
-                    CgCornerRadii.elliptical(Math.min(r[4], r[2] / 2f), Math.min(r[5], r[3] / 2f)));
-        }
-        return path.build();
-    }
-
-    /** The stroked outline's width: zero under {@code outline-style: none}. */
     private static float outlineStroke(ComputedStyle style, float width) {
         return style.get(StylePropertyRegistry.OUTLINE_STYLE).draws() ? outlineBand(style, width) : 0f;
     }
@@ -697,7 +615,7 @@ public final class BoxPainter {
     }
 
     /** @see #clipPath -- {@code left, top, width, height, rx, ry}. */
-    private final float[] clipPathRect = new float[6];
+    private final float[] clipPathRect = new float[ClipGeometry.RECT];
 
     /**
      * A shaped box's children, clipped to its padding box with its inner corners. The canvas's transform on entry is the
@@ -1027,7 +945,7 @@ public final class BoxPainter {
     private void shapeClip(Box box, ComputedStyle style, CgCanvas canvas) {
         BorderShape shape = style.get(StylePropertyRegistry.BORDER_SHAPE);
         if (!shape.isNone()) {
-            canvas.clip(shapePath(shape.inner() != null ? shape.inner() : shape.outer(), box.width(), box.height()));
+            canvas.clip(ClipGeometry.path(shape.inner() != null ? shape.inner() : shape.outer(), box, clipPathRect));
             return;
         }
         Radii r = radiiOf(style, box.width(), box.height());
@@ -1132,7 +1050,7 @@ public final class BoxPainter {
         BorderShape shape = style.get(StylePropertyRegistry.BORDER_SHAPE);
         if (!shape.isNone() || radii.shaped()) {
             ctx.canvas().save();
-            ctx.canvas().clip(!shape.isNone() ? shapePath(shape.outer(), box.width(), box.height())
+            ctx.canvas().clip(!shape.isNone() ? ClipGeometry.path(shape.outer(), box, clipPathRect)
                     : CornerShapes.outline(0f, 0f, box.width(), box.height(), radii));
             pane.draw();
             ctx.canvas().restore();
@@ -1207,7 +1125,7 @@ public final class BoxPainter {
     private void paintBorderShape(Box box, ComputedStyle style, CgUiPaintContext ctx, BorderShape shape) {
         CgCanvas canvas = ctx.canvas();
         float width = box.width(), height = box.height();
-        CgVectorPath outer = shapePath(shape.outer(), width, height);
+        CgVectorPath outer = ClipGeometry.path(shape.outer(), box, clipPathRect);
         CornerShapes.shadows(canvas, width, height, outer, box.boxShadows(style, false), false);
         canvas.save();
         canvas.clip(outer);
@@ -1218,7 +1136,7 @@ public final class BoxPainter {
         if (stroke <= 0f) return;
         int colour = style.get(StylePropertyRegistry.BORDER_TOP_COLOR).resolve(style.get(StylePropertyRegistry.COLOR));
         if (shape.inner() != null) {
-            CgVectorPath between = CgVectorPath.builder().add(outer).add(shapePath(shape.inner(), width, height))
+            CgVectorPath between = CgVectorPath.builder().add(outer).add(ClipGeometry.path(shape.inner(), box, clipPathRect))
                     .fillRule(CgFillRule.EVEN_ODD).build();
             canvas.fill(between, colour);
             return;
@@ -1637,7 +1555,7 @@ public final class BoxPainter {
                 || laid[0] + laid[2] > box.width() || laid[1] + laid[3] > box.height());
         if (cut) {
             ctx.canvas().save();
-            if (!outlined.isNone()) ctx.canvas().clip(shapePath(outlined.outer(), box.width(), box.height()));
+            if (!outlined.isNone()) ctx.canvas().clip(ClipGeometry.path(outlined.outer(), box, clipPathRect));
             else if (shape.isZero()) ctx.canvas().clip(0f, 0f, box.width(), box.height());
             else if (shape.shaped()) ctx.canvas().clip(CornerShapes.outline(0f, 0f, box.width(), box.height(), shape));
             else ctx.canvas().clip(0f, 0f, box.width(), box.height(), corners(box, shape));
@@ -1742,10 +1660,15 @@ public final class BoxPainter {
             y = outlineClip[1];
             width = Math.max(0f, outlineClip[2]);
             height = Math.max(0f, outlineClip[3]);
-            float rx = Math.min(outlineClip[4], width / 2f), ry = Math.min(outlineClip[5], height / 2f);
             ring = radii;
-            ring.rxTL = ring.rxTR = ring.rxBR = ring.rxBL = rx;
-            ring.ryTL = ring.ryTR = ring.ryBR = ring.ryBL = ry;
+            ring.rxTL = outlineClip[4];
+            ring.ryTL = outlineClip[5];
+            ring.rxTR = outlineClip[6];
+            ring.ryTR = outlineClip[7];
+            ring.rxBR = outlineClip[8];
+            ring.ryBR = outlineClip[9];
+            ring.rxBL = outlineClip[10];
+            ring.ryBL = outlineClip[11];
             ring.shapeTL = ring.shapeTR = ring.shapeBR = ring.shapeBL = CornerShape.ROUND;
         } else {
             // RESOLVED AGAIN rather than carried from paintBox: the children painted in between share the one scratch.
@@ -1759,7 +1682,7 @@ public final class BoxPainter {
     }
 
     /** @see #outlineArea -- the clip it rings, apart from {@link #clipPathRect}, which a child overwrites. */
-    private final float[] outlineClip = new float[6];
+    private final float[] outlineClip = new float[ClipGeometry.RECT];
 
     /** @see #outlineArea */
     private final float[] outlineArea = new float[4];
