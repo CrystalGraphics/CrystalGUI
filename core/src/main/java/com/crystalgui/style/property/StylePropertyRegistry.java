@@ -41,6 +41,8 @@ import com.crystalgui.style.property.visual.BackgroundRepeat;
 import com.crystalgui.style.property.visual.BoxOrigin;
 import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.BorderShape;
+import com.crystalgui.style.property.visual.MaskClip;
+import com.crystalgui.style.property.visual.MaskMode;
 import com.crystalgui.style.property.visual.BorderShapeProperty;
 import com.crystalgui.style.property.visual.ClipPathProperty;
 import com.crystalgui.style.property.visual.DrawableAlign;
@@ -201,8 +203,7 @@ public class StylePropertyRegistry {
                     .setWriter(DrawableAlign::write);
     /** CSS {@code background-repeat}, initially {@code repeat}. One value, for every layer. */
     public static final StyleProperty<BackgroundRepeat> BACKGROUND_REPEAT =
-            create("background-repeat", BackgroundRepeat.class, BackgroundRepeat.REPEAT)
-                    .parsing(parser -> raw -> parser.parse(BackgroundRepeat.oneWord(raw)));
+            create("background-repeat", BackgroundRepeat.class, BackgroundRepeat.REPEAT, BackgroundRepeat.Value::new);
     /** CSS {@code background-origin}: the area a background is sized and placed in, initially inside the border. */
     public static final StyleProperty<BoxOrigin> BACKGROUND_ORIGIN =
             create("background-origin", BoxOrigin.class, BoxOrigin.PADDING_BOX);
@@ -755,7 +756,31 @@ public class StylePropertyRegistry {
     // stylesheet opts in. Like the overlay set, deliberately NOT transition-enabled: enums don't
     // interpolate.
     public static final StyleProperty<BoxOrigin> MASK_ORIGIN =
-            create("mask-origin", BoxOrigin.class, BoxOrigin.BORDER_BOX);
+            create("mask-origin", BoxOrigin.class, BoxOrigin.BORDER_BOX)
+                    .parsing(parser -> raw -> parser.parse(svgBox(raw)));
+    /** CSS {@code mask-clip}. @see MaskClip */
+    public static final StyleProperty<MaskClip> MASK_CLIP = create("mask-clip", MaskClip.class, MaskClip.BORDER_BOX)
+            .parsing(parser -> raw -> parser.parse(svgBox(raw)));
+    /** CSS {@code mask-mode}. @see MaskMode */
+    public static final StyleProperty<MaskMode> MASK_MODE =
+            create("mask-mode", MaskMode.class, MaskMode.MATCH_SOURCE);
+    /** CSS {@code mask-border}: nine slices of an image as a mask, beside {@code mask-image}. */
+    public static final StyleProperty<CgUiImage> MASK_BORDER_SOURCE =
+            create(new ImageProperty("mask-border-source"));
+    public static final StyleProperty<BorderImageSlice> MASK_BORDER_SLICE =
+            create("mask-border-slice", BorderImageSlice.class, BorderImageSlice.parse("0"), BorderImageSlice.Value::new)
+                    .setWriter(BorderImageSlice::write);
+    public static final StyleProperty<BorderImageSides> MASK_BORDER_WIDTH =
+            create("mask-border-width", BorderImageSides.class, BorderImageSides.parse("auto", false),
+                    BorderImageSides.Width::new).setWriter(BorderImageSides::write);
+    public static final StyleProperty<BorderImageSides> MASK_BORDER_OUTSET =
+            create("mask-border-outset", BorderImageSides.class, BorderImageSides.OUTSET, BorderImageSides.Outset::new)
+                    .setWriter(BorderImageSides::write);
+    public static final StyleProperty<BorderImageRepeat> MASK_BORDER_REPEAT =
+            create("mask-border-repeat", BorderImageRepeat.class, BorderImageRepeat.INITIAL,
+                    BorderImageRepeat.Value::new).setWriter(BorderImageRepeat::write);
+    public static final StyleProperty<MaskMode> MASK_BORDER_MODE =
+            create("mask-border-mode", MaskMode.class, MaskMode.ALPHA);
     /** CSS {@code mask-size}, initially {@code auto}, as {@link #BACKGROUND_SIZE}. */
     public static final StyleProperty<DrawableFit> MASK_SIZE =
             create("mask-size", DrawableFit.class, DrawableFit.NONE, DrawableFit.Size::new)
@@ -765,8 +790,7 @@ public class StylePropertyRegistry {
                     .setWriter(DrawableAlign::write);
     /** CSS {@code mask-repeat}, initially {@code repeat}. */
     public static final StyleProperty<BackgroundRepeat> MASK_REPEAT =
-            create("mask-repeat", BackgroundRepeat.class, BackgroundRepeat.REPEAT)
-                    .parsing(parser -> raw -> parser.parse(BackgroundRepeat.oneWord(raw)));
+            create("mask-repeat", BackgroundRepeat.class, BackgroundRepeat.REPEAT, BackgroundRepeat.Value::new);
     // Grows (or, when negative, shrinks) the resolved mask box on all four sides — same shape and
     // LengthPercent model as `outline-offset`. Unlike the enum longhands above this IS transitionable,
     // since a length interpolates: animating it opens/closes the reveal region smoothly.
@@ -1150,4 +1174,13 @@ public class StylePropertyRegistry {
         return create(name, String.class, initialValue, StringValue::new);
     }
 
+
+    /** SVG's box names as the boxes they are for an element that is not SVG. */
+    private static String svgBox(String raw) {
+        return switch (raw.trim().toLowerCase(Locale.ROOT)) {
+            case "fill-box" -> "content-box";
+            case "stroke-box", "view-box" -> "border-box";
+            default -> raw;
+        };
+    }
 }

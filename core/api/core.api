@@ -11163,8 +11163,16 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final LIGHT_ANGLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LINE_CLAMP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LINE_HEIGHT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MASK_BORDER_MODE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MASK_BORDER_OUTSET Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MASK_BORDER_REPEAT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MASK_BORDER_SLICE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MASK_BORDER_SOURCE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MASK_BORDER_WIDTH Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MASK_CLIP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_COMPOSITE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_IMAGE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MASK_MODE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_OFFSET Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_ORIGIN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_POSITION Lcom/crystalgui/style/property/StyleProperty;
@@ -11638,19 +11646,36 @@ com/crystalgui/style/property/layout/length/LPSizeValue
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/layout/length/LPSize;
   method public,static toString (Lcom/crystalgui/style/property/layout/length/LPSize;)Ljava/lang/String;
 com/crystalgui/style/property/visual/BackgroundRepeat
-  access public,final,enum
-  extends java/lang/Enum
+  access public,final,record
+  extends java/lang/Record
   field public,static,final NO_REPEAT Lcom/crystalgui/style/property/visual/BackgroundRepeat;
   field public,static,final REPEAT Lcom/crystalgui/style/property/visual/BackgroundRepeat;
   field public,static,final REPEAT_X Lcom/crystalgui/style/property/visual/BackgroundRepeat;
   field public,static,final REPEAT_Y Lcom/crystalgui/style/property/visual/BackgroundRepeat;
   field public,static,final ROUND Lcom/crystalgui/style/property/visual/BackgroundRepeat;
   field public,static,final SPACE Lcom/crystalgui/style/property/visual/BackgroundRepeat;
+  method public <init> (Lcom/crystalgui/style/property/visual/BackgroundRepeat$Mode;Lcom/crystalgui/style/property/visual/BackgroundRepeat$Mode;)V
   method public across ()Z
   method public down ()Z
-  method public,static oneWord (Ljava/lang/String;)Ljava/lang/String;
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/BackgroundRepeat;
-  method public,static values ()[Lcom/crystalgui/style/property/visual/BackgroundRepeat;
+  method public toString ()Ljava/lang/String;
+  method public x ()Lcom/crystalgui/style/property/visual/BackgroundRepeat$Mode;
+  method public y ()Lcom/crystalgui/style/property/visual/BackgroundRepeat$Mode;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/BackgroundRepeat;
+com/crystalgui/style/property/visual/BackgroundRepeat$Mode
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final NO_REPEAT Lcom/crystalgui/style/property/visual/BackgroundRepeat$Mode;
+  field public,static,final REPEAT Lcom/crystalgui/style/property/visual/BackgroundRepeat$Mode;
+  field public,static,final ROUND Lcom/crystalgui/style/property/visual/BackgroundRepeat$Mode;
+  field public,static,final SPACE Lcom/crystalgui/style/property/visual/BackgroundRepeat$Mode;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/BackgroundRepeat$Mode;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/BackgroundRepeat$Mode;
+com/crystalgui/style/property/visual/BackgroundRepeat$Value
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  method public <init> (Ljava/lang/String;)V
 com/crystalgui/style/property/visual/BackgroundShorthand
   access public,final
   extends java/lang/Object
@@ -11900,6 +11925,23 @@ com/crystalgui/style/property/visual/DrawableFit$Size
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/MaskClip
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final BORDER_BOX Lcom/crystalgui/style/property/visual/MaskClip;
+  field public,static,final CONTENT_BOX Lcom/crystalgui/style/property/visual/MaskClip;
+  field public,static,final NO_CLIP Lcom/crystalgui/style/property/visual/MaskClip;
+  field public,static,final PADDING_BOX Lcom/crystalgui/style/property/visual/MaskClip;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/MaskClip;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/MaskClip;
+com/crystalgui/style/property/visual/MaskMode
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ALPHA Lcom/crystalgui/style/property/visual/MaskMode;
+  field public,static,final LUMINANCE Lcom/crystalgui/style/property/visual/MaskMode;
+  field public,static,final MATCH_SOURCE Lcom/crystalgui/style/property/visual/MaskMode;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/MaskMode;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/MaskMode;
 com/crystalgui/style/property/visual/MaskShorthand
   access public,final
   extends java/lang/Object
@@ -12218,6 +12260,7 @@ com/crystalgui/style/property/visual/border/image/BorderImageShorthand
   method public longhands ()Ljava/util/List;
   method public name ()Ljava/lang/String;
   method public,static border ()Lcom/crystalgui/style/property/visual/border/image/BorderImageShorthand;
+  method public,static mask ()Lcom/crystalgui/style/property/visual/border/image/BorderImageShorthand;
   method public,static outline ()Lcom/crystalgui/style/property/visual/border/image/BorderImageShorthand;
 com/crystalgui/style/property/visual/border/image/BorderImageSides
   access public,final,record

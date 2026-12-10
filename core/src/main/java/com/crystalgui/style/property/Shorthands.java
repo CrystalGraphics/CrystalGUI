@@ -110,6 +110,7 @@ public final class Shorthands {
             BorderImageShorthand.outline(),
             new CursorShorthand(),
             new MaskShorthand(),
+            BorderImageShorthand.mask(),
             // CSS's logical borders and radii, for the one writing mode there is
             new BorderShorthand("border-block-start", List.of(BORDER_TOP), List.of(BORDER_TOP_STYLE), List.of(BORDER_TOP_COLOR)),
             new AliasShorthand("border-block-start-width", BORDER_TOP),

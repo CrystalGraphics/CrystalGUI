@@ -5,6 +5,12 @@ import static com.crystalgui.style.property.StylePropertyRegistry.BORDER_IMAGE_R
 import static com.crystalgui.style.property.StylePropertyRegistry.BORDER_IMAGE_SLICE;
 import static com.crystalgui.style.property.StylePropertyRegistry.BORDER_IMAGE_SOURCE;
 import static com.crystalgui.style.property.StylePropertyRegistry.BORDER_IMAGE_WIDTH;
+import static com.crystalgui.style.property.StylePropertyRegistry.MASK_BORDER_MODE;
+import static com.crystalgui.style.property.StylePropertyRegistry.MASK_BORDER_OUTSET;
+import static com.crystalgui.style.property.StylePropertyRegistry.MASK_BORDER_REPEAT;
+import static com.crystalgui.style.property.StylePropertyRegistry.MASK_BORDER_SLICE;
+import static com.crystalgui.style.property.StylePropertyRegistry.MASK_BORDER_SOURCE;
+import static com.crystalgui.style.property.StylePropertyRegistry.MASK_BORDER_WIDTH;
 import static com.crystalgui.style.property.StylePropertyRegistry.OUTLINE_IMAGE_REPEAT;
 import static com.crystalgui.style.property.StylePropertyRegistry.OUTLINE_IMAGE_SLICE;
 import static com.crystalgui.style.property.StylePropertyRegistry.OUTLINE_IMAGE_SOURCE;
@@ -40,6 +46,10 @@ public final class BorderImageShorthand implements Shorthand {
     @Nullable
     private final StyleProperty<?> outsetProperty;
 
+    /** {@code mask-border-mode}, which only {@code mask-border} has. */
+    @Nullable
+    private StyleProperty<?> modeProperty;
+
     private BorderImageShorthand(String name, StyleProperty<?> source, StyleProperty<?> slice, StyleProperty<?> width,
                                  @Nullable StyleProperty<?> outset, StyleProperty<?> repeat) {
         this.name = name;
@@ -60,6 +70,13 @@ public final class BorderImageShorthand implements Shorthand {
                 OUTLINE_IMAGE_WIDTH, null, OUTLINE_IMAGE_REPEAT);
     }
 
+    public static BorderImageShorthand mask() {
+        BorderImageShorthand mask = new BorderImageShorthand("mask-border", MASK_BORDER_SOURCE, MASK_BORDER_SLICE,
+                MASK_BORDER_WIDTH, MASK_BORDER_OUTSET, MASK_BORDER_REPEAT);
+        mask.modeProperty = MASK_BORDER_MODE;
+        return mask;
+    }
+
     @Override
     public String name() {
         return name;
@@ -67,6 +84,9 @@ public final class BorderImageShorthand implements Shorthand {
 
     @Override
     public List<StyleProperty<?>> longhands() {
+        if (modeProperty != null) {
+            return List.of(sourceProperty, sliceProperty, widthProperty, outsetProperty, repeatProperty, modeProperty);
+        }
         return outsetProperty == null ? List.of(sourceProperty, sliceProperty, widthProperty, repeatProperty)
                 : List.of(sourceProperty, sliceProperty, widthProperty, outsetProperty, repeatProperty);
     }
@@ -78,8 +98,12 @@ public final class BorderImageShorthand implements Shorthand {
         int[] counts = new int[3];
         StringJoiner repeat = new StringJoiner(" ");
         int repeats = 0, slot = 0;
+        String mode = null;
         for (String token : tokens(value)) {
-            if (token.equals("/")) {
+            if (modeProperty != null && (token.equalsIgnoreCase("alpha") || token.equalsIgnoreCase("luminance"))) {
+                if (mode != null) return false;
+                mode = token;
+            } else if (token.equals("/")) {
                 // A slice has to come before the first slash
                 if (++slot > (outsetProperty == null ? 1 : 2) || counts[0] == 0) return false;
             } else if (BorderImageRepeat.keyword(token.toLowerCase(Locale.ROOT)) != null) {
@@ -96,7 +120,7 @@ public final class BorderImageShorthand implements Shorthand {
         // "30 /" says nothing after its slash; "30 / / 4px" leaves the width out (a bare // is a comment here)
         if (slot > 0 && counts[slot] == 0) return false;
         String slice = numbers[0].toString(), width = numbers[1].toString(), outset = numbers[2].toString();
-        if (source == null && counts[0] == 0 && repeats == 0) return false;
+        if (source == null && counts[0] == 0 && repeats == 0 && mode == null) return false;
         if (counts[0] > 0 && BorderImageSlice.parse(slice) == null) return false;
         if (counts[1] > 0 && BorderImageSides.parse(width, false) == null) return false;
         if (counts[2] > 0 && BorderImageSides.parse(outset, true) == null) return false;
@@ -115,6 +139,10 @@ public final class BorderImageShorthand implements Shorthand {
         }
         made.add(repeats > 0 ? Shorthand.declaration(repeatProperty, repeat.toString(), important)
                 : Shorthand.initial(repeatProperty, important));
+        if (modeProperty != null) {
+            made.add(mode != null ? Shorthand.declaration(modeProperty, mode, important)
+                    : Shorthand.initial(modeProperty, important));
+        }
         out.addAll(made);
         return true;
     }
