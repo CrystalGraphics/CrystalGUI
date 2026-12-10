@@ -186,6 +186,7 @@ public final class UIText extends UIElement implements Measurable {
     private FontStyle shapedFontStyle;
     private TextAlign shapedAlign;
     private float shapedLineHeight;
+    private float shapedLetterSpacing;
     private CgFontPalette shapedPalette;
 
     /**
@@ -390,6 +391,7 @@ public final class UIText extends UIElement implements Measurable {
                 || property == StylePropertyRegistry.FONT_WEIGHT
                 || property == StylePropertyRegistry.FONT_STYLE
                 || property == StylePropertyRegistry.TEXT_TRANSFORM
+                || property == StylePropertyRegistry.LETTER_SPACING
                 || property == StylePropertyRegistry.FONT_PALETTE
                 || property == StylePropertyRegistry.FONT_VARIANT_EMOJI) {
             invalidateShaping();
@@ -550,6 +552,7 @@ public final class UIText extends UIElement implements Measurable {
                 || !fontStyle.equals(shapedFontStyle)
                 || getStyle().getGeneralGroup().textAlign() != shapedAlign
                 || lineHeightPx() != shapedLineHeight
+                || computedStyle().get(StylePropertyRegistry.LETTER_SPACING) != shapedLetterSpacing
                 || !palette.equals(shapedPalette)) {
             paragraph = shape(currentText, family, styles);
             minContent = Float.NaN;
@@ -564,6 +567,7 @@ public final class UIText extends UIElement implements Measurable {
             shapedFontStyle = fontStyle;
             shapedAlign = getStyle().getGeneralGroup().textAlign();
             shapedLineHeight = lineHeightPx();
+            shapedLetterSpacing = computedStyle().get(StylePropertyRegistry.LETTER_SPACING);
         }
         return paragraph;
     }
@@ -580,7 +584,8 @@ public final class UIText extends UIElement implements Measurable {
                     case CENTER -> CgTextAlign.CENTER;
                     case RIGHT -> CgTextAlign.RIGHT;
                 })
-                .lineHeightOverride(lineHeightPx());
+                .lineHeightOverride(lineHeightPx())
+                .letterSpacing(computedStyle().get(StylePropertyRegistry.LETTER_SPACING));
     }
 
     /** {@code line-height} as the height of every line box; 0 for {@code normal}, which is the font's own. */

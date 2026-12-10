@@ -255,6 +255,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     private CgFontVariantEmoji measuredVariant;
     private String measuredText = null;
     private FontWeight measuredWeight;
+    private float measuredSpacing;
     private FontStyle measuredSlant;
     private float measuredFontSize = -1f;
     /** The packs {@link #prefixWidths} were measured against: 0 where the text can hold no token. */
@@ -1447,7 +1448,9 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         FontWeight weight = getStyle().getGeneralGroup().fontWeight();
         FontStyle slant = getStyle().getGeneralGroup().fontStyle();
         if (text.equals(measuredText) && fontSize == measuredFontSize && packs == measuredPacks
-                && variant == measuredVariant && weight.equals(measuredWeight) && slant.equals(measuredSlant)) return;
+                && variant == measuredVariant && weight.equals(measuredWeight) && slant.equals(measuredSlant)
+                && computedStyle().get(StylePropertyRegistry.LETTER_SPACING) == measuredSpacing) return;
+        this.measuredSpacing = computedStyle().get(StylePropertyRegistry.LETTER_SPACING);
         this.measuredWeight = weight;
         this.measuredSlant = slant;
         this.measuredPacks = packs;
@@ -1478,6 +1481,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
                         slant.italic(), slant.angle(), null, 0, null, 0f, 0))),
                         FontFamilyCache.resolveGroup(general.fontFamily(), Math.round(general.fontSize())));
         return builder
+                .letterSpacing(computedStyle().get(StylePropertyRegistry.LETTER_SPACING))
                 .palette(FontPalettes.resolve(general.fontPalette(), general.fontFamily()))
                 .variantEmoji(general.fontVariantEmoji())
                 .build();
