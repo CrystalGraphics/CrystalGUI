@@ -87,6 +87,15 @@ with `20px` of padding on each side, so there's `560px` inside, and `50%` of tha
 
 <img src="../../../../images/css/reference/layout/size/percent-width.webp" alt="A 600 pixel container with 20 pixels of padding, holding an element at width: 50%, which is 280 pixels" width="680">
 
+**Three more values take the width from the contents.** The same element holds a few words, then many, in a `230px`
+container:
+
+<img src="../../../../images/css/reference/layout/size/width-keywords.webp" alt="Four widths, each with few words and many. auto fills the container both times, wrapping the many. max-content is as wide as the words on one line, so the many stick out. min-content is as wide as the longest word, so every word is on its own line. fit-content is as wide as the few words, and fills the container and wraps for the many" width="760">
+
+- **`max-content`** puts all the words on one line, even if that's wider than the container.
+- **`min-content`** is as narrow as it can be without cutting a word: the width of the longest one.
+- **`fit-content`** is `max-content` when that fits in the container, and otherwise fills the container and wraps.
+
 **Values**
 
 | Value | What it does | Try |
@@ -95,15 +104,19 @@ with `20px` of padding on each side, so there's `560px` inside, and `50%` of tha
 | A length | that wide | `width: 300px` |
 | A percentage | that part of the container's width, inside its padding | `width: 50%` |
 | A number of `em` | that many times the element's own [font-size](../text/fonts.md#font-size). At `20px`, `12em` is `240px` | `width: 12em` |
+| `max-content` | as wide as its words on one line | `width: max-content` |
+| `min-content` | as wide as its longest word | `width: min-content` |
+| `fit-content` | as wide as its words, up to the container's width | `width: fit-content` |
 
-**To make an element only as wide as its words,** use [align-self](flexbox.md#align-self): `flex-start`, as in the last
-row.
+**To make an element only as wide as its words,** use `width: fit-content`, or
+[align-self](flexbox.md#align-self): `flex-start` in a container that stacks from top to bottom.
 
 **How it combines:**
 
 - [min-width](#min-width) and [max-width](#max-width) limit it.
 - In a row, [flex-grow](flexbox.md#flex-grow) can make the element wider than its `width`.
 - A negative width isn't allowed, and CrystalGUI skips it.
+- **At the moment,** `max-content`, `min-content` and `fit-content` don't work on elements inside a [grid](grid.md).
 
 **Default:** `auto` · **Inherited:** no · **Animates:** yes
 
@@ -176,6 +189,7 @@ Here's an element that asks for `width: 100px`, with a different smallest width 
 |---|---|---|
 | A length | never narrower than that | `min-width: 340px` |
 | A percentage | never narrower than that part of the container's width | `min-width: 50%` |
+| `max-content`, `min-content` or `fit-content` | never narrower than [width](#width) would be with that value | `min-width: max-content` |
 
 **How it combines:**
 
@@ -241,8 +255,10 @@ width in each row. In the last one it asks for `340px`, and gets `180px`:
 | `none` | no limit | `max-width: none` |
 | A length | never wider than that | `max-width: 220px` |
 | A percentage | never wider than that part of the container's width | `max-width: 50%` |
+| `max-content`, `min-content` or `fit-content` | never wider than [width](#width) would be with that value | `max-width: min-content` |
 
-**How it combines:** it wins over [width](#width), and [min-width](#min-width) wins over it.
+**How it combines:** it wins over [width](#width), and [min-width](#min-width) wins over it. **At the moment,** in a row,
+`max-content` is the only word of the three that works here.
 
 **Default:** `none` · **Inherited:** no · **Animates:** yes
 

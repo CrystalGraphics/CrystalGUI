@@ -208,6 +208,35 @@ css = """
 panel = [{ label = "", first = "" }]
 on = ".scene"
 
+# The widths that come from the contents, with few words and many
+[[picture]]
+name = "width-keywords"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame", children = [{ class = "item k0", children = [{ kind = "text", text = "Golden apple" }] }] }, { class = "frame", children = [{ class = "item k0", children = [{ kind = "text", text = "Golden apple pie for the whole village" }] }] }, { kind = "text", text = "width: auto", class = "cap" }] }, { class = "col", children = [{ class = "frame", children = [{ class = "item k1", children = [{ kind = "text", text = "Golden apple" }] }] }, { class = "frame", children = [{ class = "item k1", children = [{ kind = "text", text = "Golden apple pie for the whole village" }] }] }, { kind = "text", text = "width: max-content", class = "cap" }] }] }, { class = "line", children = [{ class = "col", children = [{ class = "frame", children = [{ class = "item k2", children = [{ kind = "text", text = "Golden apple" }] }] }, { class = "frame", children = [{ class = "item k2", children = [{ kind = "text", text = "Golden apple pie for the whole village" }] }] }, { kind = "text", text = "width: min-content", class = "cap" }] }, { class = "col", children = [{ class = "frame", children = [{ class = "item k3", children = [{ kind = "text", text = "Golden apple" }] }] }, { class = "frame", children = [{ class = "item k3", children = [{ kind = "text", text = "Golden apple pie for the whole village" }] }] }, { kind = "text", text = "width: fit-content", class = "cap" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 760px; }
+.line { gap: 40px; align-items: flex-start; margin-bottom: 14px; }
+.frame { width: 230px; }
+.col { width: 330px; align-items: flex-start; }
+.item { align-items: flex-start; }
+.k1 { width: max-content; } .k2 { width: min-content; } .k3 { width: fit-content; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
 # An element that asks for 100px, with smallest widths
 [[picture]]
 name = "limits"
