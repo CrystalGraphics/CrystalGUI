@@ -242,3 +242,24 @@ One click selects the whole code, so players can copy it.
 **Default:** `auto` · **Inherited:** yes · **Animates:** no
 
 **Used in:** no guides at the moment
+
+---
+
+## Long words and lines under them
+
+A text box can cut off words that don't fit with *…*, and draw lines under what's in it. Here, nobody's typing in the
+box, and its words are too long for it:
+
+<p><img src="../../../../images/css/reference/text/text-boxes/box-lines.webp" alt="Three dark text boxes with the words Feed the wolves before nightfall. The first cuts the words off at its edge. The second ends in an ellipsis. The third has a wavy gold underline" width="400"></p>
+
+```css
+textfield {
+    text-overflow: ellipsis;
+    text-decoration: underline wavy gold;
+}
+```
+
+- **The *…* goes away while a player types in the box,** and the box scrolls to keep their cursor in view.
+- [text-overflow](lines-and-wrapping.md#text-overflow) and
+  [text-decoration](lines-and-wrapping.md#text-decoration-line) have the rest of what they take.
+

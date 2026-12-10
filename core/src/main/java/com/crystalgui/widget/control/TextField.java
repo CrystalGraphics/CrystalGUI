@@ -1,5 +1,12 @@
 package com.crystalgui.widget.control;
 
+import java.util.Set;
+import java.util.EnumSet;
+import com.crystalgui.style.property.visual.text.TextOverflow;
+import com.crystalgui.style.property.visual.text.TextDecorationLine;
+import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.HighlightStyle;
+import com.crystalgraphics.api.text.CgTextDecoration;
 import com.crystalgui.style.property.visual.UserSelect;
 import com.crystalgui.style.property.visual.CaretShape;
 import java.util.List;
@@ -1491,15 +1498,52 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     }
 
     /** {@code s} laid out with the field's weight, slant, palette and emoji presentation, kept by the layout cache. */
+    private static Set<CgTextDecoration> decorations(Set<TextDecorationLine> lines) {
+        Set<CgTextDecoration> out = EnumSet.noneOf(CgTextDecoration.class);
+        for (TextDecorationLine line : lines) {
+            out.add(switch (line) {
+                case UNDERLINE -> CgTextDecoration.UNDERLINE;
+                case LINE_THROUGH -> CgTextDecoration.STRIKETHROUGH;
+                case OVERLINE -> CgTextDecoration.OVERLINE;
+            });
+        }
+        return out;
+    }
+
+    /**
+     * {@code text} cut to {@code room} with an ellipsis, where it is longer and {@code text-overflow: ellipsis} asks:
+     * only while the box is not being typed in, when it scrolls instead, as a browser's does.
+     */
+    private String cutToFit(String text, CgFontFamily family, float room) {
+        if (drawsFocused() || computedStyle().get(StylePropertyRegistry.TEXT_OVERFLOW) != TextOverflow.ELLIPSIS) return text;
+        int length = Math.min(text.length(), prefixWidths.length - 1);
+        if (length != text.length() || prefixWidths[length] <= room) return text;
+        String ellipsis = family.getPrimarySource().canDisplayCodePoint(0x2026) ? "\u2026" : "...";
+        float left = room - laid(ellipsis, family).totalWidth();
+        while (length > 0 && prefixWidths[length] > left) length--;
+        // Not between the two halves of one character
+        if (length > 0 && Character.isHighSurrogate(text.charAt(length - 1))) length--;
+        return text.substring(0, length) + ellipsis;
+    }
+
     private CgTextLayout laid(String s, CgFontFamily family) {
         var general = getStyle().getGeneralGroup();
         FontWeight weight = general.fontWeight();
         FontStyle slant = general.fontStyle();
-        var builder = weight.equals(FontWeight.NORMAL) && !slant.isSlanted()
+        // A box's own lines only: a browser's input takes no decoration from around it
+        ComputedStyle computed = computedStyle();
+        Set<TextDecorationLine> lines = computed.get(StylePropertyRegistry.TEXT_DECORATION_LINE);
+        var builder = weight.equals(FontWeight.NORMAL) && !slant.isSlanted() && lines.isEmpty()
                 ? CgTextLayout.of(s, family)
                 : CgTextLayout.of(new CgStyledText(s, List.of(new CgStyleSpan(0, s.length(), weight.value(),
-                        slant.italic(), slant.angle(), null, 0, null, 0f, 0))),
+                        slant.italic(), slant.angle(), decorations(lines), 0, null, 0f,
+                        HighlightStyle.decorationArgb(computed.get(StylePropertyRegistry.TEXT_DECORATION_COLOR))))),
                         FontFamilyCache.resolveGroup(general.fontFamily(), Math.round(general.fontSize())));
+        if (!lines.isEmpty()) {
+            builder.underlineThickness(Math.max(0f, computed.get(StylePropertyRegistry.TEXT_DECORATION_THICKNESS)))
+                    .decorationStyle(computed.get(StylePropertyRegistry.TEXT_DECORATION_STYLE))
+                    .underlineOffset(computed.get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET));
+        }
         return builder
                 .letterSpacing(computedStyle().get(StylePropertyRegistry.LETTER_SPACING))
                 .wordSpacing(computedStyle().get(StylePropertyRegistry.WORD_SPACING))
@@ -1726,6 +1770,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             // next frame. @see CgUiPaintContext#textDegradedDrawCount
             long degradedBefore = ctx.canvas().degradedDraws();
             CgFontFamily family = resolveFamily();
+            if (!showingPlaceholder) shown = cutToFit(shown, family, layout.contentBoxWidth());
             int shownColor = showingPlaceholder ? placeholderColor(styleGen.color()) : styleGen.color();
             CgTextDraw draw = ctx.canvas().textDraw()
                     .at(originX, originY)

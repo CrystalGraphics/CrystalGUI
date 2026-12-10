@@ -28,7 +28,8 @@ doesn't change that kind of text:
 
 | Properties | `UIText` | Text box | Code editor |
 |---|---|---|---|
-| [white-space](#white-space), [text-wrap](#text-wrap), [overflow-wrap](#overflow-wrap), [word-break](#word-break), [text-overflow](#text-overflow), [line-clamp](#line-clamp), [text-decoration-line](#text-decoration-line), [text-decoration-color](#text-decoration-color), [text-decoration-style](#text-decoration-style) | yes | no | no |
+| [white-space](#white-space), [text-wrap](#text-wrap), [overflow-wrap](#overflow-wrap), [word-break](#word-break), [line-clamp](#line-clamp) | yes | no | no |
+| [text-overflow](#text-overflow), [text-decoration-line](#text-decoration-line), [text-decoration-color](#text-decoration-color), [text-decoration-style](#text-decoration-style) | yes | yes | no |
 | [line-height](#line-height) | yes | yes | yes |
 | [text-align](#text-align), [letter-spacing](#letter-spacing), [word-spacing](#word-spacing), [text-offset](#text-offset) | yes | yes | no |
 
@@ -476,7 +477,9 @@ after it.
   a container's `text-overflow` never reaches the text. [white-space](#white-space) is inherited, so a container's `nowrap` does reach
   it, and the text stays on one line without *…*.
 
-- **At the moment, text boxes and the code editor don't use `text-overflow`.**
+- **A text box shows the `…` only while nobody's typing in it.** While they type, it scrolls instead. It needs no other
+  lines, because a text box is always one line. [Text boxes](text-boxes.md#long-words-and-lines-under-them) shows it. The
+  code editor doesn't use `text-overflow`.
 
 **Default:** `clip` · **Inherited:** no · **Animates:** no
 
@@ -610,7 +613,7 @@ the text and one over it.
 [text-decoration-thickness](#text-decoration-thickness) how thick it is.
 
 - **The `text-decoration` shorthand sets the lines, their colour and their thickness,** such as `text-decoration: underline gold 3px;`. Without a colour, the lines use the text's. Without a thickness, they're as thick as the font says.
-- **At the moment, text boxes and the code editor don't use `text-decoration-line`.**
+- **A text box draws its own lines,** not ones set on its container. The code editor doesn't draw any.
 
 **Default:** `none` · **Inherited:** yes · **Animates:** no
 
@@ -644,7 +647,7 @@ The letters keep their own colour, and the line under them is orange-red.
 
 **How it combines:** a colour on its own draws nothing. Set [text-decoration-line](#text-decoration-line) too.
 
-- **At the moment, text boxes and the code editor don't use `text-decoration-color`.**
+- **At the moment, the code editor doesn't use `text-decoration-color`.**
 
 **Default:** `currentcolor` · **Inherited:** yes · **Animates:** yes
 

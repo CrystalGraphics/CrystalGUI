@@ -91,3 +91,17 @@ panel = [
     { css = "caret-shape: block;" },
     { css = "caret-shape: underscore;\ncaret-width: 3px;" },
 ]
+
+# Long text in a box nobody is typing in: cut with an ellipsis, and underlined
+[[picture]]
+name = "box-lines"
+columns = 1
+on = "textfield"
+do = []
+panel = [
+    { css = "text-overflow: clip;" },
+    { css = "text-overflow: ellipsis;" },
+    { css = "text-decoration: underline wavy gold;" },
+]
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "textfield", class = "field", text = "Feed the wolves before nightfall" }] }] }
+
