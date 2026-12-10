@@ -86,6 +86,16 @@ public class SmallValueFormsTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void gridRowsAreStringsAndTracksTakeEm() {
+        computes("grid-auto-rows: 2em; font-size: 10px;", LayoutProperties.GRID_AUTO_ROWS,
+                styled("grid-auto-rows: 20px;").computedStyle().get(LayoutProperties.GRID_AUTO_ROWS));
+        computes("grid-auto-rows: 20px; grid-auto-rows: -4px;", LayoutProperties.GRID_AUTO_ROWS,
+                styled("grid-auto-rows: 20px;").computedStyle().get(LayoutProperties.GRID_AUTO_ROWS));
+        computes("grid-template-areas: \"a\"; grid-template-areas: none \"b\";", LayoutProperties.GRID_TEMPLATE_AREAS,
+                styled("grid-template-areas: \"a\";").computedStyle().get(LayoutProperties.GRID_TEMPLATE_AREAS));
+    }
+
+    @Test
     public void eachDirectionOfOverscroll() {
         computes("overscroll-behavior: contain chain;", StylePropertyRegistry.OVERSCROLL_BEHAVIOR_X, OverscrollBehavior.CONTAIN);
         computes("overscroll-behavior: contain chain;", StylePropertyRegistry.OVERSCROLL_BEHAVIOR_Y, OverscrollBehavior.AUTO);

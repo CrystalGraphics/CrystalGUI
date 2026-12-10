@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.layout.grid;
 
+import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.property.StyleValue;
 import dev.vfyjxf.taffy.style.LengthPercentage;
@@ -21,15 +22,28 @@ import java.util.List;
  * - fit-content(200px)
  * - Multiple values: 100px 1fr auto
  */
-public class GridAutoValue extends StyleValue<GridAuto> {
+public class GridAutoValue extends StyleValue<GridAuto> implements FontRelative<GridAuto> {
+
+    private final String written;
 
     public GridAutoValue(String rawValue) {
         super(rawValue);
+        written = rawValue;
     }
 
     @Override
     protected @Nullable GridAuto doCompute(String rawValue) {
-        return parse(rawValue);
+        return parse(FontRelative.inPixels(rawValue, REFERENCE_FONT_SIZE));
+    }
+
+    @Override
+    public boolean isFontRelative() {
+        return written != null && FontRelative.mentionsEm(written);
+    }
+
+    @Override
+    public GridAuto resolveAgainst(float fontSize) {
+        return parse(FontRelative.inPixels(written, fontSize));
     }
 
     public static GridAuto parse(String rawValue) {
