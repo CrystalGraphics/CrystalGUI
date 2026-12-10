@@ -251,10 +251,9 @@ use [background-color](#background-color) instead.
 **How it combines:** CrystalGUI draws the images in front of [background-color](#background-color), but behind the
 border and the contents.
 
-- **[border-radius](../borders/borders-and-corners.md#border-radius) rounds the corners of the images,** except for
-  icons, shapes and `paint()` . Those can be drawn past the round corners.
-- **The border is drawn in front of the images, so a thick border hides their edges.** At the moment, a see-through
-  border can hide them too. The [border](../borders/borders-and-corners.md#border) entry says what you see instead.
+- **[border-radius](../borders/borders-and-corners.md#border-radius) rounds the corners of the images.**
+- **The border is drawn in front of the images, so a thick border hides their edges.** A see-through border
+  shows them through it.
 - **If CrystalGUI can't use one of the images, it skips the whole line.** The log has a message that ends with
   `which the property does not take — skipping declaration`. It starts with the stylesheet's name and the number of the
   line where the rule starts, such as `mymod:quests:12`.
