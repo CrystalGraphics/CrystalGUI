@@ -58,4 +58,30 @@ public class ClipPathHitTest {
         org.junit.Assert.assertNull(com.crystalgui.style.property.visual.ClipPath.parse("circle(1px 2px)"));
         org.junit.Assert.assertNull(com.crystalgui.style.property.visual.ClipPath.parse("ellipse(1px)"));
     }
+
+    /** Inside and outside {@code polygon()}: a triangle's own corners cut the hit. */
+    @Test
+    public void aPolygonCutsTheHit() {
+        com.crystalgui.ui.dom.UIDocument document = new com.crystalgui.ui.dom.UIDocument();
+        document.styles().addStylesheet(com.crystalgui.style.sheet.StyleSheet.parse(
+                ".t { width: 100px; height: 100px; align-self: flex-start; clip-path: polygon(50% 0, 100% 100%, 0 100%); }"));
+        com.crystalgui.ui.dom.UIElement card = new com.crystalgui.ui.dom.UIElement().addClass("t");
+        document.append(card);
+        document.update(300f, 300f);
+        org.junit.Assert.assertSame(card.box(), document.boxes().hitTest(50f, 50f));
+        org.junit.Assert.assertSame(card.box(), document.boxes().hitTest(5f, 98f));
+        org.junit.Assert.assertNotSame(card.box(), document.boxes().hitTest(10f, 20f));
+        org.junit.Assert.assertNotSame(card.box(), document.boxes().hitTest(90f, 20f));
+        var read = com.crystalgui.style.property.visual.ClipPath.parse("polygon(evenodd, 0 0, 10px 0, 5px 100%)");
+        org.junit.Assert.assertEquals(read, com.crystalgui.style.property.visual.ClipPath.parse(read.toString()));
+        org.junit.Assert.assertNull(com.crystalgui.style.property.visual.ClipPath.parse("polygon(0 0, 1px)"));
+    }
+
+    @Test
+    public void aSumInsideAShapeIsOneValue() {
+        for (String css : new String[] {"polygon(0 0, calc(100% - 0%) 0, 50% 100%)", "inset(calc(2px + 2px) 0)",
+                "circle(calc(10px + 5px) at 50% 50%)"}) {
+            org.junit.Assert.assertNotNull(css, com.crystalgui.style.property.visual.ClipPath.parse(css));
+        }
+    }
 }

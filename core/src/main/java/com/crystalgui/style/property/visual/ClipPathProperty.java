@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.visual;
 
+import java.util.ArrayList;
+import java.util.List;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.property.visual.border.LengthPercent;
@@ -17,6 +19,19 @@ public final class ClipPathProperty extends StyleProperty<ClipPath> {
 
     private static ClipPath interpolate(ClipPath from, ClipPath to, float t) {
         if (from.isNone() || to.isNone()) return t < 0.5f ? from : to;
+        if (from.polygon() != null || to.polygon() != null) {
+            ClipPath.Polygon p = from.polygon(), q = to.polygon();
+            if (p == null || q == null || p.evenOdd() != q.evenOdd() || p.corners().size() != q.corners().size()) {
+                return t < 0.5f ? from : to;
+            }
+            List<LengthPercent> corners = new ArrayList<>(p.corners().size());
+            for (int i = 0; i < p.corners().size(); i++) {
+                LengthPercent each = lerp(p.corners().get(i), q.corners().get(i), t);
+                if (each == null) return t < 0.5f ? from : to;
+                corners.add(each);
+            }
+            return ClipPath.polygon(new ClipPath.Polygon(p.evenOdd(), corners));
+        }
         ClipPath.Ellipse a = from.ellipse(), b = to.ellipse();
         if (a != null || b != null) {
             if (a == null || b == null || a.circle() != b.circle() || a.radiusX() == null || b.radiusX() == null

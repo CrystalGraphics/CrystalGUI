@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.PointerEvents;
 import com.crystalgui.style.property.visual.Visibility;
 import com.crystalgui.style.property.visual.paint.PaintBlend;
@@ -1406,6 +1407,8 @@ public final class Box {
         if (!BoxPainter.clipRect(this, node.computedStyle(), r)) return true;
         Vector4f p = new Vector4f(worldX, worldY, 0f, 1f);
         worldToLocal.transform(p);
+        ClipPath.Polygon polygon = node.computedStyle().get(StylePropertyRegistry.CLIP_PATH).polygon();
+        if (polygon != null) return polygon.contains(p.x, p.y, width(), height());
         float x = p.x - r[0], y = p.y - r[1], w = r[2], h = r[3];
         if (x < 0f || y < 0f || x >= w || y >= h) return false;
         float rx = Math.min(r[4], w / 2f), ry = Math.min(r[5], h / 2f);
