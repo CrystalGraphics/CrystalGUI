@@ -1,0 +1,42 @@
+{
+ "box-model": {
+  "inputs": "94327b4a1cf1cfb6",
+  "file": "884638431a8a043d"
+ },
+ "box-sizing": {
+  "inputs": "ebc171a044d6ce69",
+  "file": "a6f194aa58e90d49"
+ },
+ "height-values": {
+  "inputs": "580f54fea5bb7e25",
+  "file": "f877cd6972978dae"
+ },
+ "limits": {
+  "inputs": "0ffbe4e12ca4c0f0",
+  "file": "2e98d8227df0bf1e"
+ },
+ "percent-height": {
+  "inputs": "9ba00746781c29ed",
+  "file": "774e989b7a564a22"
+ },
+ "ratios": {
+  "inputs": "4e396cdb98bdc918",
+  "file": "fca6955112a52a14"
+ },
+ "spill": {
+  "inputs": "e90d6f5bc3d17fbb",
+  "file": "ab0b02a9e79165b6"
+ },
+ "width-values": {
+  "inputs": "263cf1480e74ae1d",
+  "file": "82bc9fc1af59d728"
+ },
+ "zoom": {
+  "inputs": "0574a00993bce67e",
+  "file": "d49e7a207317e0ca"
+ },
+ "zoom-or-scale": {
+  "inputs": "3bc68eecacfaa469",
+  "file": "95dd6bbbfcc8cf7c"
+ }
+}
