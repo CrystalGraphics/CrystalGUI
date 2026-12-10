@@ -120,6 +120,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         /** The {@code round ...} that reads back, or nothing for square corners. */
         String written() {
             if (isZero()) return "";
+            if (equals(of(radii.get(0)))) return " round " + radii.get(0);
             StringBuilder out = new StringBuilder(" round");
             for (int i = 0; i < 8; i += 2) out.append(' ').append(radii.get(i));
             out.append(" /");
