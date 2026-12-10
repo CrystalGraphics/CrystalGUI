@@ -1253,8 +1253,12 @@ public final class BoxPainter {
         if (clipDepth == clipLists.size()) clipLists.add(new ArrayList<>(4));
         List<Box> clips = clipLists.get(clipDepth++);
         clips.clear();
+        // Nothing between a fixed box and what it is placed against cuts it
+        Box escaping = lifted.fixedIn;
         for (Box between = lifted.host(); between != null && between != context; between = between.host()) {
-            if (between.clips() || hasClipPath(between)) clips.add(between);
+            if (between == escaping) escaping = null;
+            if (escaping == null && (between.clips() || hasClipPath(between))) clips.add(between);
+            if (between.fixedIn != null) escaping = between.fixedIn;
         }
         return clips;
     }

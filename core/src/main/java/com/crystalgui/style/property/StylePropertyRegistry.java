@@ -6,7 +6,7 @@ import com.crystalgui.style.property.visual.transform.PerspectiveValue;
 import com.crystalgui.style.property.visual.scroll.ScrollbarGutter;
 import com.crystalgui.style.property.visual.scroll.ScrollTargetGroup;
 import com.crystalgui.style.property.visual.scroll.ScrollMarkerGroup;
-import com.crystalgui.style.property.visual.scroll.PositionSticky;
+import com.crystalgui.style.property.visual.scroll.PositionScheme;
 import com.crystalgui.style.property.layout.length.LPAProperty;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import com.crystalgui.style.property.visual.scroll.OverflowAnchor;
@@ -1030,9 +1030,9 @@ public class StylePropertyRegistry {
     public static final StyleProperty<ScrollbarGutter> SCROLLBAR_GUTTER =
             create("scrollbar-gutter", ScrollbarGutter.class, ScrollbarGutter.AUTO,
                     raw -> StyleValue.of(raw, ScrollbarGutter.parse(raw))).setWriter(ScrollbarGutter::toString);
-    /** Whether {@code position} said {@code sticky}. @see com.crystalgui.style.property.visual.scroll.PositionShorthand */
-    public static final StyleProperty<PositionSticky> POSITION_STICKY =
-            create("position-sticky", PositionSticky.class, PositionSticky.NONE);
+    /** Whether {@code position} said {@code sticky} or {@code fixed}. @see com.crystalgui.style.property.visual.scroll.PositionShorthand */
+    public static final StyleProperty<PositionScheme> POSITION_SCHEME =
+            create("position-scheme", PositionScheme.class, PositionScheme.NONE);
     public static final StyleProperty<OverflowAnchor> OVERFLOW_ANCHOR =
             create("overflow-anchor", OverflowAnchor.class, OverflowAnchor.AUTO);
     /** CSS {@code scroll-padding}: how far inside its edges a scroll container snaps and reveals to. */

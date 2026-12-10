@@ -11418,7 +11418,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final POINTER_EVENTS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final POSITION_ANCHOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final POSITION_AREA Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final POSITION_STICKY Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final POSITION_SCHEME Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final POSITION_TRY_FALLBACKS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final POSITION_TRY_ORDER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final POSITION_VISIBILITY Lcom/crystalgui/style/property/StyleProperty;
@@ -13257,6 +13257,14 @@ com/crystalgui/style/property/visual/scroll/OverflowAnchor
   field public,static,final NONE Lcom/crystalgui/style/property/visual/scroll/OverflowAnchor;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/scroll/OverflowAnchor;
   method public,static values ()[Lcom/crystalgui/style/property/visual/scroll/OverflowAnchor;
+com/crystalgui/style/property/visual/scroll/PositionScheme
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final FIXED Lcom/crystalgui/style/property/visual/scroll/PositionScheme;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/scroll/PositionScheme;
+  field public,static,final STICKY Lcom/crystalgui/style/property/visual/scroll/PositionScheme;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/scroll/PositionScheme;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/scroll/PositionScheme;
 com/crystalgui/style/property/visual/scroll/PositionShorthand
   access public,final
   extends java/lang/Object
@@ -13265,13 +13273,6 @@ com/crystalgui/style/property/visual/scroll/PositionShorthand
   method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
   method public longhands ()Ljava/util/List;
   method public name ()Ljava/lang/String;
-com/crystalgui/style/property/visual/scroll/PositionSticky
-  access public,final,enum
-  extends java/lang/Enum
-  field public,static,final NONE Lcom/crystalgui/style/property/visual/scroll/PositionSticky;
-  field public,static,final STICKY Lcom/crystalgui/style/property/visual/scroll/PositionSticky;
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/scroll/PositionSticky;
-  method public,static values ()[Lcom/crystalgui/style/property/visual/scroll/PositionSticky;
 com/crystalgui/style/property/visual/scroll/ScrollAxisLock
   access public,final,enum
   extends java/lang/Enum

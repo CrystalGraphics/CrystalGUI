@@ -42,6 +42,14 @@ parent, and it is silently wrong otherwise — wrong by an amount that depends o
 they are. `Box.centreIn(box, space)` and `Box.originIn(box, space)` are the conversion, through
 `worldToLocal`, which also carries the intervening transforms and scrolls that a subtraction never did.
 
+### `position: fixed` splits layout from hosting
+
+A fixed box stays hosted where it sits, so it paints, stacks and inherits opacity there, but the layout engine lays it
+out under `Box.fixedIn` (the screen, or the nearest ancestor with a transform or filter) and composing places it from
+that box. Its `x()` is relative to `fixedIn`. Anything walking up to ask where a box is or what scrolls it uses
+`placedIn()`, and anything asking what clips it skips the boxes between it and `fixedIn`. A stacking context that also
+clips still cuts it.
+
 ### The engine writes nothing into the cascade
 
 `BoxStyle` READS `ComputedStyle`. Where the old engine pushed geometry back at `IMPORTANT` origin — 117

@@ -59,7 +59,7 @@ final class AnchorLayout {
 
     void place(BoxTree tree, Box root) {
         for (Box box : placed) {
-            Box host = box.host();
+            Box host = box.placedIn();
             ComputedStyle style = box.node.computedStyle();
             Box anchor = anchorOf(box, style);
             if (host == null || anchor == null) {
@@ -92,8 +92,8 @@ final class AnchorLayout {
                 fits = true;
             }
         }
-        float x = atX - absoluteX(host) + host.scrollLeft() * host.zoom();
-        float y = atY - absoluteY(host) + host.scrollTop() * host.zoom();
+        float x = atX - absoluteX(host) + (box.fixedIn != null ? 0f : host.scrollLeft() * host.zoom());
+        float y = atY - absoluteY(host) + (box.fixedIn != null ? 0f : host.scrollTop() * host.zoom());
         if (x != box.x || y != box.y) {
             box.x = x;
             box.y = y;
@@ -164,18 +164,20 @@ final class AnchorLayout {
 
     private static float absoluteX(Box box) {
         float x = 0f;
-        for (Box at = box; at != null; at = at.host()) {
-            Box host = at.host();
-            x += at.x - (host == null ? 0f : host.scrollLeft() * host.zoom());
+        for (Box at = box; at != null; at = at.placedIn()) {
+            Box host = at.placedIn();
+            // A fixed box does not move with what scrolls what it is fixed to
+            x += at.x - (host == null || at.fixedIn != null ? 0f : host.scrollLeft() * host.zoom());
         }
         return x;
     }
 
     private static float absoluteY(Box box) {
         float y = 0f;
-        for (Box at = box; at != null; at = at.host()) {
-            Box host = at.host();
-            y += at.y - (host == null ? 0f : host.scrollTop() * host.zoom());
+        for (Box at = box; at != null; at = at.placedIn()) {
+            Box host = at.placedIn();
+            // A fixed box does not move with what scrolls what it is fixed to
+            y += at.y - (host == null || at.fixedIn != null ? 0f : host.scrollTop() * host.zoom());
         }
         return y;
     }
