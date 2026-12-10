@@ -210,8 +210,8 @@ the padding takes up another `20px` on each side. That leaves `256px` for the ti
 > **A colour isn't enough to make a border appear.** With only `border-color: gold`, the border is `0px` thick, so there's
 > nothing to see. Give it a width too, or use `border`, which sets both.
 
-At the moment, CrystalGUI can't draw dashed, dotted or double borders. You can write `border: 2px dashed gold`, but
-you'll see an unbroken line. [Draw a double line](#draw-a-double-line) shows another way to make two lines.
+The line doesn't have to be unbroken. `border: 2px dashed gold` draws dashes, and the
+[border-style](../reference/borders/borders-and-corners.md#border-style) entry shows the other kinds.
 
 ### The tip only has a border on its left side
 
