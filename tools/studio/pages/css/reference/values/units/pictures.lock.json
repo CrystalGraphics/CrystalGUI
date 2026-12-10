@@ -14,5 +14,13 @@
  "sums": {
   "inputs": "60dd9fbd036ed40c",
   "file": "f02b90b813d88dd7"
+ },
+ "viewport-narrow": {
+  "inputs": "924390453194f5f7",
+  "file": "a0c79dbe427f5600"
+ },
+ "viewport-wide": {
+  "inputs": "c142cc0ba6c447d0",
+  "file": "1a13640ea8bd88eb"
  }
 }
