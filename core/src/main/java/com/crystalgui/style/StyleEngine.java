@@ -946,7 +946,7 @@ public final class StyleEngine {
 
     /** What a match comes to in one environment, and at one font size when {@code fontRelative}. Never mutated. */
     record Resolved(StyleEnvironment environment, int fontBits, boolean fontRelative, List<StyleSlot<?>> slots,
-                    @Nullable Map<String, HighlightStyle> highlights) {
+                    @Nullable Map<String, HighlightStyle> highlights, @Nullable float[] container) {
     }
 
     /** One drain's environments and resolutions, shared by the elements that would work out the same. */
@@ -1081,7 +1081,7 @@ public final class StyleEngine {
     private void apply(Styleable element, Match match, StyleEnvironment environment) {
         GeneralGroup general = element.getStyle().getGeneralGroup();
         float fontSize = general.fontSize();
-        Resolved resolved = resolutionOf(match, environment, fontSize);
+        Resolved resolved = resolutionOf(match, environment, fontSize, element);
         put(element, match, resolved);
         restyled = true;
         if (!counts && resolved.highlights() != null) {
@@ -1090,7 +1090,7 @@ public final class StyleEngine {
         }
         if (!resolved.fontRelative()) return;
         float settled = general.fontSize();
-        if (settled != fontSize) put(element, match, resolutionOf(match, environment, settled));
+        if (settled != fontSize) put(element, match, resolutionOf(match, environment, settled, element));
     }
 
     private boolean restyled, counts;
@@ -1143,23 +1143,33 @@ public final class StyleEngine {
         return !Objects.equals(old, next);
     }
 
-    private Resolved resolutionOf(Match match, StyleEnvironment environment, float fontSize) {
+    private Resolved resolutionOf(Match match, StyleEnvironment environment, float fontSize, Styleable element) {
         int fontBits = Float.floatToIntBits(fontSize);
         List<Resolved> made = resolutions.computeIfAbsent(match, k -> new ArrayList<>(1));
         for (int i = 0; i < made.size(); i++) {
             Resolved each = made.get(i);
             if ((each.environment() == environment || match.isReady())
-                    && (!each.fontRelative() || each.fontBits() == fontBits)) {
+                    && (!each.fontRelative() || each.fontBits() == fontBits)
+                    && (each.container() == null || Arrays.equals(each.container(), containerSize(element)))) {
                 return each;
             }
         }
-        Resolved resolved = resolve(match, environment, fontSize);
+        Resolved resolved = resolve(match, environment, fontSize, element);
         made.add(resolved);
         return resolved;
     }
 
-    private Resolved resolve(Match match, StyleEnvironment environment, float fontSize) {
+    /** The content size container units are measured against for {@code element}, NaN before any layout. */
+    private float[] containerSize(Styleable element) {
+        Styleable container = element.containerAbove("");
+        // With no container above, the document is one
+        return container == null ? new float[] {viewportWidth, viewportHeight}
+                : containers.computeIfAbsent(container, Styleable::contentSize);
+    }
+
+    private Resolved resolve(Match match, StyleEnvironment environment, float fontSize, Styleable element) {
         boolean fontRelative = false;
+        float[] container = null;
         List<StyleSlot<?>> slots = match.ready();
         if (slots == null) {
             slots = new ArrayList<>(match.declarations().size());
@@ -1171,7 +1181,14 @@ public final class StyleEngine {
                 StyleValue<?> value = valueIn(each.value(), environment);
                 if (value instanceof ViewportValue<?> viewport) {
                     viewportUsed = true;
-                    value = viewport.at(viewportWidth, viewportHeight, rem);
+                    if (viewport.ofContainer()) {
+                        container = containerSize(element);
+                        value = viewport.at(viewportWidth, viewportHeight, rem,
+                                Float.isNaN(container[0]) ? viewportWidth : container[0],
+                                Float.isNaN(container[1]) ? viewportHeight : container[1]);
+                    } else {
+                        value = viewport.at(viewportWidth, viewportHeight, rem);
+                    }
                 }
                 fontRelative |= isFontRelative(value);
                 StyleSlot<?> slot = fill(each.slot(), value, fontSize);
@@ -1192,7 +1209,7 @@ public final class StyleEngine {
                 highlights.put(named.getKey(), new HighlightStyle(values));
             }
         }
-        return new Resolved(environment, Float.floatToIntBits(fontSize), fontRelative, slots, highlights);
+        return new Resolved(environment, Float.floatToIntBits(fontSize), fontRelative, slots, highlights, container);
     }
 
     /** {@code value} with {@code environment}'s variables; null, and said why, when that comes to nothing. */
