@@ -12461,6 +12461,14 @@ com/crystalgui/style/property/visual/text/FontRelativeLengthValue
   extends com/crystalgui/style/property/StyleValue
   method protected doCompute (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/text/FontShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
 com/crystalgui/style/property/visual/text/FontSizeValue
   access public,final
   extends com/crystalgui/style/property/StyleValue
@@ -12580,6 +12588,14 @@ com/crystalgui/style/property/visual/text/TextDecorationLineValue
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/text/TextDecorationShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
 com/crystalgui/style/property/visual/text/TextOverflow
   access public,final,enum
   extends java/lang/Enum
