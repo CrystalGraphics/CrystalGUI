@@ -2,7 +2,7 @@ package com.crystalgui.ui.box;
 
 import com.crystalgui.style.property.visual.transform.TransformStyle;
 import com.crystalgui.style.property.visual.transform.BackfaceVisibility;
-import com.crystalgui.style.property.visual.scroll.PositionSticky;
+import com.crystalgui.style.property.visual.scroll.PositionScheme;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import com.crystalgui.style.property.visual.border.CornerShape;
 import com.crystalgui.style.property.visual.BorderShape;
@@ -115,6 +115,34 @@ public final class Box {
     /** {@code position: sticky}, and how far it has moved this box, in device pixels. @see Sticky */
     boolean sticky;
     float stickyX, stickyY;
+    /**
+     * {@code position: fixed}: the box this one is laid out and placed against, an ancestor of its host. It is hosted,
+     * painted and stacked where it sits all the same. Null for every other box.
+     */
+    @Nullable
+    Box fixedIn;
+    /** The fixed boxes laid out against this one, or null. */
+    @Nullable
+    List<Box> holdsFixed;
+    /** A fixed box inside is not cut by this one, so its ink is not either. */
+    boolean letsFixedOut;
+    /** What {@link #containsFixed} said at the last sync, to notice a change of style. */
+    boolean containedFixed;
+
+    /** Whether a {@code position: fixed} box inside is placed against this one rather than the screen. */
+    boolean containsFixed() {
+        ComputedStyle style = node.computedStyle();
+        return !transform().isIdentity() || style.get(StylePropertyRegistry.PERSPECTIVE) > 0f
+                || !style.get(StylePropertyRegistry.FILTER).isNone()
+                || style.get(StylePropertyRegistry.BACKDROP_FILTER) != CgBackdropFilter.NONE
+                || preserves3d() || willChange(style, WillChange.TRANSFORM) || willChange(style, WillChange.FILTER);
+    }
+
+    /** The box this one is placed against: what a position is worked out from, and what scrolls it. */
+    @Nullable
+    Box placedIn() {
+        return fixedIn != null ? fixedIn : host();
+    }
     FloatRect border = new FloatRect(0f, 0f, 0f, 0f);
     FloatRect padding = new FloatRect(0f, 0f, 0f, 0f);
 
@@ -388,7 +416,7 @@ public final class Box {
     public void reclassify() {
         ComputedStyle style = node.computedStyle();
         ZIndex z = zIndex();
-        boolean context = host() == null || hostOverride != null || mirrorRoot || stacksByInsertion
+        boolean context = host() == null || hostOverride != null || mirrorRoot || stacksByInsertion || fixedIn != null
                 || !z.auto()
                 || opacity() < 1f
                 || !transform().isIdentity()
@@ -403,7 +431,7 @@ public final class Box {
                 || willChange(style, WillChange.TRANSFORM) || willChange(style, WillChange.OPACITY)
                 || willChange(style, WillChange.FILTER)
                 || followsPointer() || animatesOnCompositor();
-        boolean stuck = hostOverride == null && style.get(StylePropertyRegistry.POSITION_STICKY) == PositionSticky.STICKY;
+        boolean stuck = hostOverride == null && style.get(StylePropertyRegistry.POSITION_SCHEME) == PositionScheme.STICKY;
         if (sticky != stuck) {
             sticky = stuck;
             stickyX = stickyY = 0f;
@@ -1262,7 +1290,7 @@ public final class Box {
         tree.composeIfDirty();
         float shiftX = 0f, shiftY = 0f;
         // SCROLL CONTAINERS, as CSS's scrollIntoView: an `overflow: clip` box clips but never scrolls
-        for (Box ancestor = host(); ancestor != null; ancestor = ancestor.host()) {
+        for (Box ancestor = placedIn(); ancestor != null; ancestor = ancestor.placedIn()) {
             if (!ancestor.isScrollContainer()) continue;
             if (reach == Reach.NEAREST && ancestor != nearestScroller()) break;
             // IN THE ANCESTOR'S OWN SPACE, its CSS pixels, where this box's size is converted from device pixels at the
@@ -1296,7 +1324,7 @@ public final class Box {
     }
 
     private @Nullable Box nearestScroller() {
-        for (Box ancestor = host(); ancestor != null; ancestor = ancestor.host()) {
+        for (Box ancestor = placedIn(); ancestor != null; ancestor = ancestor.placedIn()) {
             if (ancestor.isScrollContainer()) return ancestor;
         }
         return null;
@@ -1472,10 +1500,15 @@ public final class Box {
      * they would have refused is refused here.
      */
     private static boolean reachable(Box lifted, Box context, float worldX, float worldY, boolean respectHitTest) {
+        Box escaping = lifted.fixedIn;
         for (Box between = lifted.host(); between != null && between != context; between = between.host()) {
             if (respectHitTest && !between.hitTestable()) return false;
-            if (between.clips() && !between.insideOverflow(worldX, worldY)) return false;
-            if (!between.insideClipPath(worldX, worldY)) return false;
+            if (between == escaping) escaping = null;
+            if (escaping == null) {
+                if (between.clips() && !between.insideOverflow(worldX, worldY)) return false;
+                if (!between.insideClipPath(worldX, worldY)) return false;
+            }
+            if (between.fixedIn != null) escaping = between.fixedIn;
         }
         return true;
     }

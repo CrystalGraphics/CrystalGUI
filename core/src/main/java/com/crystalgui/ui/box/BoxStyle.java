@@ -1,6 +1,6 @@
 package com.crystalgui.ui.box;
 
-import com.crystalgui.style.property.visual.scroll.PositionSticky;
+import com.crystalgui.style.property.visual.scroll.PositionScheme;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.TaffyBridge;
 import com.crystalgui.style.ZoomedLengths;
@@ -154,7 +154,7 @@ public final class BoxStyle {
         // Where the picture actually goes is the caller's business, written as a TRANSFORM on the
         // returned box; see BoxTree.mirror, which says so for exactly this reason.
         // A sticky box's insets are where it holds, not a relative offset. @see Sticky
-        boolean sticky = !hosted && c.get(StylePropertyRegistry.POSITION_STICKY) == PositionSticky.STICKY;
+        boolean sticky = !hosted && c.get(StylePropertyRegistry.POSITION_SCHEME) == PositionScheme.STICKY;
         LengthPercentageAuto free = LengthPercentageAuto.AUTO;
         bridge.setLeft(mirrorRoot ? LengthPercentageAuto.ZERO : sticky ? free : ZoomedLengths.of(c.get(LayoutProperties.LEFT), z));
         bridge.setTop(mirrorRoot ? LengthPercentageAuto.ZERO : sticky ? free : ZoomedLengths.of(c.get(LayoutProperties.TOP), z));

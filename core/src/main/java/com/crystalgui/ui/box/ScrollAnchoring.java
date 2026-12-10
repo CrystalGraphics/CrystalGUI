@@ -118,7 +118,7 @@ final class ScrollAnchoring {
 
     private static @Nullable UIElement examine(Box scroller, UIElement node) {
         Box box = node.box();
-        if (box == null || node.isScrollExempt()
+        if (box == null || box.fixedIn != null || node.isScrollExempt()
                 || node.computedStyle().get(StylePropertyRegistry.OVERFLOW_ANCHOR) == OverflowAnchor.NONE) {
             return null;
         }

@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.scroll.PositionScheme;
 import com.crystalgui.style.property.visual.DrawableAlign;
 import org.joml.Matrix3f;
 import org.joml.Vector4f;
@@ -236,6 +237,8 @@ public final class BoxTree {
         // From the geometry on screen, before anything here can move it
         scrolling.beforeLayout();
         boolean synced = structureDirty || root == null;
+        // A box built or destroyed alone could hold, or be, a fixed one
+        if (!synced && !toggled.isEmpty() && !fixed.isEmpty()) synced = true;
         if (!synced && !toggled.isEmpty()) {
             long syncing = CgTrace.stamp(UiTrace.FRAME);
             synced = !syncToggled();
@@ -278,6 +281,12 @@ public final class BoxTree {
             CgTrace.zoneDone(UiTrace.FRAME, "layout:restyle", restyled);
             CgTrace.add(UiTrace.FRAME, "layout-restyled-boxes", restyledBoxes);
         }
+        if (fixedStale) {
+            // Which box lays a fixed one out is the sync's to say
+            sync();
+            fixedStale = false;
+            transformsChanged();
+        }
         for (Mirror mirror : mirrors) pinMirrorSize(mirror);
         // The document's box IS the viewport, whatever its style says -- written after the style
         // refresh, which would otherwise hand it back its sheet's `auto` on the next restyle. And it
@@ -299,7 +308,7 @@ public final class BoxTree {
             layoutPasses++;
             long readBack = CgTrace.stamp(UiTrace.FRAME);
             readBoxes = 0;
-            read(root);
+            readAll();
             // Columns and tables learn their sizes from a layout and write them back: bounded, as each pass settles
             // one thing
             for (int pass = 0; !(columns.isEmpty() && tables.isEmpty()) && pass < 3
@@ -307,7 +316,7 @@ public final class BoxTree {
                 taffy.computeLayout(root.taffyId,
                         TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
                 layoutPasses++;
-                read(root);
+                readAll();
             }
             CgTrace.add(UiTrace.FRAME, "layout-read-boxes", readBoxes);
             CgTrace.zoneDone(UiTrace.FRAME, "layout:read", readBack);
@@ -379,6 +388,11 @@ public final class BoxTree {
         // A repaint in a subtree the walk skipped still has its flag; it is checked on its own, in this epoch.
         if (!repaints.isEmpty()) composeRepaints();
     }
+
+    /** The {@code position: fixed} boxes. */
+    private final List<Box> fixed = new ArrayList<>();
+    /** A restyle found a box that has become fixed, or stopped, or a box that now holds fixed ones, or stopped. */
+    private boolean fixedStale;
 
     /** The scroll containers, and what asks them to start somewhere. */
     private final ScrollSettling scrolling = new ScrollSettling();
@@ -510,13 +524,11 @@ public final class BoxTree {
         }
         overridden.sort((a, b) -> Integer.compare(a.hostedSequence, b.hostedSequence));
         for (Box box : overridden) box.hostOverride.hosted.add(box);
-        // The layout engine's child lists follow the hosting, rewritten only where they differ.
-        for (Box box : inOrder) {
-            inCssOrder(box.hosted);
-            NodeId[] wanted = new NodeId[box.hosted.size()];
-            for (int i = 0; i < wanted.length; i++) wanted[i] = box.hosted.get(i).taffyId;
-            if (!sameChildren(box.taffyId, wanted)) taffy.setChildren(box.taffyId, wanted);
-        }
+        placeFixed(inOrder);
+        // The layout engine's child lists follow the hosting, rewritten only where they differ. What leaves a list
+        // goes first, or taking it out of its old one would take it out of its new one
+        for (Box box : inOrder) inCssOrder(box.hosted);
+        for (Box box : inOrder) setTaffyChildren(box);
         // WHAT STACKS WHERE follows the hosting: a box hosted elsewhere is a stacking context, and every list may
         // have gained or lost a box.
         for (Box box : inOrder) box.reclassify();
@@ -643,10 +655,48 @@ public final class BoxTree {
         return box.hostOverride != null ? Integer.MAX_VALUE : box.node.computedStyle().get(StylePropertyRegistry.ORDER);
     }
 
+    /** What the layout engine lays out under {@code box}: what it hosts that is not fixed, and what is fixed to it. */
     private void setTaffyChildren(Box box) {
-        NodeId[] wanted = new NodeId[box.hosted.size()];
-        for (int i = 0; i < wanted.length; i++) wanted[i] = box.hosted.get(i).taffyId;
+        List<Box> under = box.hosted;
+        boolean moved = box.holdsFixed != null;
+        for (int i = 0; i < box.hosted.size() && !moved; i++) moved = box.hosted.get(i).fixedIn != null;
+        if (moved) {
+            under = new ArrayList<>(box.hosted.size() + 1);
+            for (Box child : box.hosted) {
+                if (child.fixedIn == null) under.add(child);
+            }
+            if (box.holdsFixed != null) under.addAll(box.holdsFixed);
+        }
+        NodeId[] wanted = new NodeId[under.size()];
+        for (int i = 0; i < wanted.length; i++) wanted[i] = under.get(i).taffyId;
         if (!sameChildren(box.taffyId, wanted)) taffy.setChildren(box.taffyId, wanted);
+    }
+
+    /** Finds each {@code position: fixed} box and what it is placed against: the screen, or a box that contains it. */
+    private void placeFixed(List<Box> inOrder) {
+        fixed.clear();
+        for (Box box : inOrder) {
+            box.fixedIn = null;
+            box.holdsFixed = null;
+            box.letsFixedOut = false;
+            box.containedFixed = box.containsFixed();
+        }
+        for (Box box : inOrder) {
+            // A copy or a promoted box is placed where it is put
+            if (!wantsFixed(box)) continue;
+            Box in = box.naturalHost;
+            while (in != root && !in.containedFixed) in = in.host();
+            box.fixedIn = in;
+            if (in.holdsFixed == null) in.holdsFixed = new ArrayList<>(1);
+            in.holdsFixed.add(box);
+            for (Box between = box.naturalHost; between != in; between = between.host()) between.letsFixedOut = true;
+            fixed.add(box);
+        }
+    }
+
+    private boolean wantsFixed(Box box) {
+        return box != root && box.naturalHost != null && box.hostOverride == null && boxes.get(box.node) == box
+                && box.node.computedStyle().get(StylePropertyRegistry.POSITION_SCHEME) == PositionScheme.FIXED;
     }
 
     private static void collectHosted(Box box, List<Box> into) {
@@ -861,6 +911,10 @@ public final class BoxTree {
             box.pinnedWidth = Float.NaN;
             box.pinnedHeight = Float.NaN;
             box.appliedStyle = computed;
+            if (wantsFixed(box) != (box.fixedIn != null)
+                    || !fixed.isEmpty() && box.containsFixed() != box.containedFixed) {
+                fixedStale = true;
+            }
             anchors.styled(box, computed);
             scrolling.styled(box, computed);
             columns.styled(box, computed);
@@ -897,6 +951,12 @@ public final class BoxTree {
      * subtree with no new layout anywhere (Yoga's {@code hasNewLayout}, carried up as a dirty descendant) is unchanged
      * and is not visited. A box's scroll range is its own layout's, so the same boxes are the only ones to clamp.
      */
+    /** The fixed boxes first: they are laid out where the walk down what hosts them may find nothing changed. */
+    private void readAll() {
+        for (int i = 0; i < fixed.size(); i++) read(fixed.get(i));
+        read(root);
+    }
+
     private void read(Box box) {
         NodeId id = box.taffyId;
         boolean fresh = !box.read;
@@ -961,9 +1021,15 @@ public final class BoxTree {
             hostScrollLeft = 0f;
             hostScrollTop = 0f;
         }
+        // A fixed box is placed in what it is fixed to, which no scroll between them moves
+        if (box.fixedIn != null) {
+            hostWorld = box.fixedIn.localToWorld;
+            hostScrollLeft = 0f;
+            hostScrollTop = 0f;
+        }
         // Layout and scroll are device pixels; a box's local space is its own CSS pixels. Its place is written in its
         // host's local units, then scaled by its zoom over its host's: world space stays device pixels
-        Box host = box.host();
+        Box host = box.placedIn();
         float hostZoom = host == null ? 1f : host.zoom;
         if (box.sticky) Sticky.place(box);
         box.composedLocalX = (box.x + box.stickyX - hostScrollLeft) / hostZoom;
@@ -1196,7 +1262,8 @@ public final class BoxTree {
         // A subtree is keepable only while nothing in it paints out of state the tree cannot see. Glass kept in a
         // picture filters that picture alone, which is redrawn with what changed. @see UIElement#paintsDynamically
         box.selfBackdrop = BoxPainter.backdrop(box.node, style) != CgBackdropFilter.NONE;
-        box.selfRetainable = !box.node.paintsDynamically();
+        // A fixed box is not part of what a scroll above it moves, so nothing replays it as though it were
+        box.selfRetainable = !box.node.paintsDynamically() && box.fixedIn == null;
         return true;
     }
 
@@ -1236,7 +1303,7 @@ public final class BoxTree {
         }
         if (x1 <= x0 || y1 <= y0) return;
 
-        if (box.clips()) {
+        if (box.clips() && !box.letsFixedOut) {
             // The PADDING box, which is what both clip paths use -- BoxPainter's scissor and the
             // default `overflow: hidden` mask alike -- or further under `overflow-clip-margin`.
             FloatRect b = box.overflowEdges();

@@ -178,7 +178,7 @@ public final class ScrollSnap {
 
     private static void collect(Box scroller, UIElement node, List<Area> out) {
         Box box = node.box();
-        if (box == null) return;
+        if (box == null || box.fixedIn != null) return;
         ScrollSnapAlign align = node.computedStyle().get(StylePropertyRegistry.SCROLL_SNAP_ALIGN);
         if (align.block() != ScrollSnapAlign.Edge.NONE || align.inline() != ScrollSnapAlign.Edge.NONE) {
             out.add(area(scroller, box, align));

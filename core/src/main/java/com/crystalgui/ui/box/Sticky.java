@@ -19,7 +19,7 @@ final class Sticky {
         box.stickyX = box.stickyY = 0f;
         Box holder = box.host();
         Box scroller = holder;
-        while (scroller != null && !scroller.isScrollContainer()) scroller = scroller.host();
+        while (scroller != null && !scroller.isScrollContainer()) scroller = scroller.placedIn();
         if (scroller == null) return;
         ComputedStyle style = box.node.computedStyle();
         box.stickyX = along(box, holder, scroller, true,
@@ -32,7 +32,7 @@ final class Sticky {
                                LengthPercentageAuto end) {
         if (start.isAuto() && end.isAuto()) return 0f;
         float held = 0f;     // the holder's place in the scroller's content
-        for (Box at = holder; at != scroller; at = at.host()) held += across ? at.x + at.stickyX : at.y + at.stickyY;
+        for (Box at = holder; at != scroller; at = at.placedIn()) held += across ? at.x + at.stickyX : at.y + at.stickyY;
         float position = held + (across ? box.x : box.y), size = across ? box.width : box.height;
 
         float before = across ? holder.border.left + holder.padding.left : holder.border.top + holder.padding.top;
