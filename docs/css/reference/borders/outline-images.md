@@ -306,6 +306,8 @@ element, as a border image would be. With `0`, it's just outside, and with `8px`
 
 **Default:** `none` · **Inherited:** no · **Animates:** only [the source](#outline-image-source)
 
+**Used in:** no guides at the moment
+
 ---
 
 ## outline-image-source
@@ -345,6 +347,8 @@ width.** CrystalGUI makes such an image as big as the outline, so each piece sho
 [slice](#outline-image-slice) to draw it round the edges only.
 
 **Default:** `none` · **Inherited:** no · **Animates:** yes
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -451,6 +455,8 @@ drawn.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
 
+**Used in:** no guides at the moment
+
 ---
 
 ## outline-image-width
@@ -487,6 +493,8 @@ Write one to four of these, in the same order as the slice:
 draws nothing.** Set `outline-width`, or give a length here.
 
 **Default:** `1` · **Inherited:** no · **Animates:** no. A changing `outline-width` makes a numbered width change with it
+
+**Used in:** no guides at the moment
 
 ---
 
