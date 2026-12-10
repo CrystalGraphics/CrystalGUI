@@ -219,11 +219,10 @@ values](../shorthands.md#one-to-four-values) says which sides each one sets.
 |---|---|---|
 | A length | sets how thick the border is, in `px` or `em`. CrystalGUI skips a length below `0` | `border-top-width: 4px` |
 | A percentage | sets how thick it is, as a percentage of the **width** of the space inside the element's container. This is the same for the top and bottom | `border-width: 2%` |
+| `thin`, `medium`, `thick` | `1px`, `3px` or `5px` | `border-width: thick` |
 | `0` | there's no border on that side | `border-left-width: 0` |
 
 - **A width only shows on a side with a [style](#border-style).**
-- **`thin`, `medium` and `thick` don't work here.** They only work in [border](#border), [outline](outlines.md#outline), and the properties for one
-  side, such as [border-top](#border-top).
 - **CrystalGUI rounds each length down to a whole number of the screen's own pixels,** which keeps the line sharp. Any
   length above `0` is always at least one of those pixels. Percentages aren't rounded like this.
 
