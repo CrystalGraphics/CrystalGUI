@@ -265,7 +265,7 @@ public class StylePropertyRegistry {
             create(new ShadowListProperty("picture-shadow", ShadowGrammar.TEXT_LEVEL_4));
     /**
      * Ours: Photoshop's Bevel &amp; Emboss on text and pictures, lit by {@code light-angle} and {@code light-altitude}.
-     * Inherited, as {@code stroke} is; initially {@code none}.
+     * Inherited, as {@code stroke} is; initially {@code none}. Animates, as {@link Bevel#interpolate} says.
      *
      * <pre>{@code
      * .title { bevel: inner 3px chisel gloss(ring); }
@@ -279,15 +279,15 @@ public class StylePropertyRegistry {
                 protected Bevel doCompute(String value) {
                     return Bevel.parse(value);
                 }
-            })).setInheritable(true);
-    /** Ours: Photoshop's Satin on text and pictures. Inherited, initially {@code none}. @see Satin */
+            })).setInheritable(true).setAllowTransition(true).setInterpolator(Bevel::interpolate);
+    /** Ours: Photoshop's Satin on text and pictures. Inherited, initially {@code none}, and animates. @see Satin */
     public static final StyleProperty<Satin> SATIN = create(new StyleProperty<>("satin", Satin.class, Satin.NONE,
             raw -> new StyleValue<Satin>(raw) {
                 @Override
                 protected Satin doCompute(String value) {
                     return Satin.parse(value);
                 }
-            })).setInheritable(true);
+            })).setInheritable(true).setAllowTransition(true).setInterpolator(Satin::interpolate);
     /** Ours: how high a {@code bevel}'s light stands, flat at 0 and overhead at 90. Inherited, initially {@code 30deg}. */
     public static final StyleProperty<Float> LIGHT_ALTITUDE = create(new StyleProperty<>("light-altitude", Float.class,
             CgEffect.LIGHT_ALTITUDE, raw -> new StyleValue<Float>(raw) {
