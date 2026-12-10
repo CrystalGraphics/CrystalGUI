@@ -54,6 +54,13 @@ the window is resized, the rules switch by themselves.
 | `width`, `height` | exactly that | `@media (width: 400px)` |
 | `orientation` | wider than it's tall (`landscape`), or not (`portrait`) | `@media (orientation: portrait)` |
 
+- **Join conditions with `and`,** such as `(min-width: 300px) and (max-width: 600px)`. A comma means *or*, and `not`
+  in front reverses the whole thing.
+- **An `@media` block goes at the top level of a stylesheet,** inside another `@media` or `@layer`, or
+  [inside a rule](#nesting). At the moment, `@scope` can't hold one.
+- **Other conditions are never true,** such as `(hover: hover)`. The one exception is
+  `(prefers-reduced-motion: no-preference)`, which always is.
+
 Two more conditions aren't about the window's size:
 
 | Condition | True when | Try |
@@ -80,13 +87,6 @@ This badge is dark navy in a dark theme, and pale yellow in a light one:
 - **`prefers-color-scheme` asks about the player's theme,** not one your app sets on an element. For that, use
   [light-dark()](../core/10-make-and-use-themes-with-global-variables.md).
 - **`2x` means each CSS pixel is two of the screen's own.** `192dpi` says the same.
-
-- **Join conditions with `and`,** such as `(min-width: 300px) and (max-width: 600px)`. A comma means *or*, and `not`
-  in front reverses the whole thing.
-- **An `@media` block goes at the top level of a stylesheet,** or inside another `@media` or `@layer`. At the moment,
-  it doesn't work inside a rule, and `@scope` can't hold one.
-- **Other conditions are never true,** such as `(hover: hover)`. The one exception is
-  `(prefers-reduced-motion: no-preference)`, which always is.
 
 ---
 
@@ -172,4 +172,16 @@ Write a rule inside another rule, and CrystalGUI joins the two selectors for you
 
 - **Declarations and rules can be mixed,** and rules can be nested as deep as you like.
 - **If the outer rule lists several selectors,** such as `.a, .b`, then `&:hover` means either of them while hovered.
-- **At the moment, `@media` and `@supports` can't go inside a rule.** Put them around it instead.
+- **`@media` can go inside a rule too.** Its declarations are that rule's, while the condition holds:
+
+  ```css
+  .shop {
+      flex-direction: row;
+
+      @media (max-width: 400px) {
+          flex-direction: column;
+      }
+  }
+  ```
+
+- **At the moment, `@supports` can't go inside a rule.** Put it around the rule instead.
