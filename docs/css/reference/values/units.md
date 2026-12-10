@@ -47,7 +47,7 @@ its space into columns. Each of those is a different kind of value, with units o
 
 | Kind | What it says | Its units | For example |
 |---|---|---|---|
-| [A length](#lengths) | how far: a width, a gap, the thickness of a line | `px`, `%`, `em`, `vw`, `vh`, `pt`, `pc`, `in`, `cm`, `mm`, `Q` | `width: 20px` |
+| [A length](#lengths) | how far: a width, a gap, the thickness of a line | `px`, `%`, `em`, `rem`, `vw`, `vh`, `pt`, `pc`, `in`, `cm`, `mm`, `Q` | `width: 20px` |
 | [A number](#numbers) | an amount that isn't a size, a turn or a time, such as how see-through an element is | none | `opacity: 0.5` |
 | [An angle](#angles) | how far something turns, or which way colours blend | `deg`, `turn`, `rad`, `grad` | `transform: rotate(45deg)` |
 | [A time](#times) | how long something takes | `s`, `ms` | `transition: transform 200ms` |
@@ -106,6 +106,7 @@ A **length** is a distance, such as how wide an element is or how much space is 
 | `px` | CSS pixels. [How big a CSS pixel is](#how-big-a-css-pixel-is) depends on the player's screen and settings | `12px`, `0.5px` |
 | `%` | a percentage of another size. [What that size is](#what-a-percentage-measures) depends on the property | `50%` |
 | `em` | a multiple of the element's own [font-size](../text/fonts.md#font-size). If its `font-size` is `20px`, `1.5em` is `30px`. [Only some properties accept it](#where-em-works) | `1.5em` |
+| `rem` | a multiple of the **root element's** [font-size](../text/fonts.md#font-size), which is `20px` unless a `:root` rule changes it. Unlike `em`, it's the same everywhere in your app. It works in every length property | `1.5rem` |
 | `vw`, `vh` | a percentage of your app's window: `1vw` is a hundredth of its width, and `1vh` of its height. [Sizes from the window](#sizes-from-the-window) has more | `50vw` |
 | `vmin`, `vmax` | the same, of whichever of the window's width and height is smaller or larger | `10vmin` |
 | `pt` | **points**, which printed text is measured in. 72 of them are 96 CSS pixels, so `12pt` is `16px` | `12pt` |
@@ -180,6 +181,7 @@ The same card with `width: 50vw` in a wide window, then in a narrow one. It's ha
 - **They work in `calc()` with `px`,** such as `height: calc(100vh - 40px)`.
 - **At the moment, they only work in a stylesheet's own rules:** not in an element's inline style, in a
   [CSS variable](../../core/09-reuse-colours-and-sizes-with-variables.md) or in `@keyframes`.
+- **`rem` has the same limits as these.**
 
 ---
 
@@ -235,7 +237,7 @@ Each of these bars is in an area `300px` wide, and has `--size: 80px`. Its width
 - **Put a space on both sides of `+` and `-`.** `calc(4px -2px)` doesn't work.
 - **Multiply or divide by a plain number,** such as `calc(100% / 3)`. Two lengths can't be multiplied.
 - **At the moment, every length in a sum has to use the same unit,** so `calc(100% - 8px)` doesn't work. `pt`, `pc`,
-  `in`, `cm`, `mm` and `Q` count as `px`, so they mix with it, and so do `vw`, `vh`, `vmin` and `vmax`.
+  `in`, `cm`, `mm` and `Q` count as `px`, so they mix with it, and so do `rem`, `vw`, `vh`, `vmin` and `vmax`.
 - **They give lengths, not plain numbers,** so you can't use one for [opacity](../images/filters.md#opacity).
 - **At the moment, a few places only read `px`,** such as the functions in
   [backdrop-filter](../images/filters.md#backdrop-filter).
