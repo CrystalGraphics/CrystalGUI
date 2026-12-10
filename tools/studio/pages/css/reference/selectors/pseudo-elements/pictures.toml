@@ -1,0 +1,66 @@
+# The pictures in docs/css/reference/selectors/pseudo-elements.md, in order.
+#   python tools/studio/studio.py take css/reference/selectors/pseudo-elements
+
+page = "docs/css/reference/selectors/pseudo-elements.md"
+images = "images/css/reference/selectors/pseudo-elements"
+examples = []
+
+[[picture]]
+name = "before-and-after"
+window = [20, 40, 760, 560]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "card", children = [{ kind = "text", class = "price", text = "40" }] }, { class = "card", children = [{ kind = "text", class = "required", text = "Name" }] }] }, { class = "line", children = [{ class = "card", children = [{ kind = "text", class = "new", text = "Wolf den" }] }, { class = "card", children = [{ kind = "text", class = "next", text = "Next" }] }] }, { class = "line", children = [{ class = "card", children = [{ kind = "text", class = "quote", text = "Feed the wolves" }] }, { class = "card", children = [{ kind = "text", class = "reward", text = "250" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 720px; height: 520px; align-items: center; justify-content: center; gap: 10px; background: #1e2227; }
+.line { flex-direction: row; gap: 10px; }
+.card { width: 345px; height: 160px; align-items: center; justify-content: center; background: #475569; }
+.card text { color: #f8fafc; font-size: 34px; }
+.price::before { content: "$ "; color: gold; }
+.required::after { content: " *"; color: tomato; }
+.new::before { content: "NEW  "; color: #7be08a; font-weight: bold; }
+.next::after { content: " \\2192"; }
+.quote::before { content: "\\201C"; color: gold; }
+.quote::after { content: "\\201D"; color: gold; }
+.reward::after { content: " XP"; color: #7cc4ff; }
+"""
+on = ".scene"
+crop = ".scene"
+scale = 3
+columns = 1
+panel = [{ label = "", first = "" }]
+
+[[picture]]
+name = "placeholder"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "textfield", class = "field", state = { placeholder = "Name your wolf" } }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 400px; height: 130px; align-items: center; justify-content: center; background: #1e2227; }
+textfield { width: 340px; height: 56px; color: #f8fafc; font-size: 30px; }
+textfield::placeholder { color: #d9a93f; }
+"""
+on = "textfield"
+window = [20, 40, 700, 420]
+crop = ".scene"
+scale = 4
+cursor = false
+columns = 1
+do = [["click", ".field", 330, 28]]
+panel = [{ label = "built in", change = [["textfield::placeholder", "textfield.off::placeholder"]] }, { label = "textfield::placeholder {\n  color: #d9a93f;\n}" }]
+
+[[picture]]
+name = "selection"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "textfield", class = "field", text = "Feed the wolves" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 400px; height: 130px; align-items: center; justify-content: center; background: #1e2227; }
+textfield { width: 340px; height: 56px; color: #f8fafc; font-size: 30px; }
+textfield::selection { background-color: #c0392baa; }
+"""
+on = "textfield"
+window = [20, 40, 700, 420]
+crop = ".scene"
+scale = 4
+cursor = false
+columns = 1
+do = [["press", ".field", 330, 28], ["point", ".field", 2, 28], ["release", ".field"]]
+panel = [{ label = "built in", change = [["textfield::selection", "textfield.off::selection"]] }, { label = "textfield::selection {\n  background-color: #c0392baa;\n}" }]
