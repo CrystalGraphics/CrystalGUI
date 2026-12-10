@@ -37,7 +37,7 @@ panel = [
     { css = "background: hsl(280 60% 55%);" },
     { css = "background: oklch(75% 0.12 200);" },
     { css = "background:\n  color-mix(in srgb, red, blue);" },
-    { css = "background: rgb(217 169 63 / 50%);", first = ".stage .scene { background-image: image(\"studio:textures/rotunda.png\"); }" },
+    { css = "background: rgb(217 169 63 / 50%);", first = ".stage .scene { background-image: image(\"studio:textures/rotunda.png\"); background-size: 100% 100%; }" },
     { css = "background:\n  oklch(from #d9a93f l c 200);" },
 ]
 

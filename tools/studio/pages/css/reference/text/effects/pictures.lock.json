@@ -1,6 +1,6 @@
 {
  "change": {
-  "inputs": "4ee393e9652631c1",
+  "inputs": "001c3adfaa27d3fb",
   "file": "f4e31d2808e419c3",
   "cursor": "40b74ba2c589d5ac"
  },
@@ -10,12 +10,12 @@
   "cursor": "40b74ba2c589d5ac"
  },
  "change-materials": {
-  "inputs": "dacfcb81ea362acb",
+  "inputs": "24a316d8a17c10af",
   "file": "8430a3fa65a3215b",
   "cursor": "40b74ba2c589d5ac"
  },
  "change-values": {
-  "inputs": "0966853ada85443c",
+  "inputs": "7d6e1874c5192e26",
   "file": "f1cc199db7be28a4",
   "cursor": "40b74ba2c589d5ac"
  },
@@ -36,16 +36,16 @@
   "file": "35c6b043f51f1934"
  },
  "default-outline-colours": {
-  "inputs": "d149f59fbeb6940d",
+  "inputs": "9e3ff9df059ce851",
   "file": "4e79bf7b9832f97a"
  },
  "default-outline-materials": {
-  "inputs": "04b68ad0e0ea9fa3",
+  "inputs": "f92cc7c8282350fe",
   "file": "a194750ce24ba0c7"
  },
  "default-outline-pictures": {
-  "inputs": "6bcf2f92c2476632",
-  "file": "b3d305ff92409367"
+  "inputs": "888b1d930c16120f",
+  "file": "ad2fd5daf3cb4fdb"
  },
  "default-shadow-colours": {
   "inputs": "04a16a3d7fe9779e",
@@ -64,11 +64,11 @@
   "file": "b11341af56b5a250"
  },
  "fill": {
-  "inputs": "cc8b3f2fc213c7aa",
+  "inputs": "ed7627c638329247",
   "file": "972752d02ae9479a"
  },
  "fill-blend-mode": {
-  "inputs": "e65764288987a1bd",
+  "inputs": "c6ed30a70aaa7b36",
   "file": "9e3fcad65bc5290d"
  },
  "fill-break": {
@@ -80,7 +80,7 @@
   "file": "49133e25f338f41d"
  },
  "fill-color": {
-  "inputs": "dcb8bf72f3f982b3",
+  "inputs": "91dbd52f8451fb19",
   "file": "a5748e26e3370281"
  },
  "fill-image-kinds": {
@@ -92,7 +92,7 @@
   "file": "65e1be2147566157"
  },
  "fill-opacity": {
-  "inputs": "b3efef24acafa569",
+  "inputs": "add007da9193882b",
   "file": "8c324266ee3e030f"
  },
  "inset-bevel": {
@@ -124,16 +124,16 @@
   "file": "1d42755d04812214"
  },
  "mc-outline-colours": {
-  "inputs": "f964ac7efc040bfd",
+  "inputs": "be593453b258dd68",
   "file": "42178d3e1b7e33f2"
  },
  "mc-outline-materials": {
-  "inputs": "22a75a3655bd10fa",
+  "inputs": "8472d21ad9892c5e",
   "file": "8412d107e4a5da47"
  },
  "mc-outline-pictures": {
-  "inputs": "6e7f43c9284ca8fb",
-  "file": "e7d791b195a749bf"
+  "inputs": "41b50b33cf7ab984",
+  "file": "2f40724c6a005956"
  },
  "mc-shadow-colours": {
   "inputs": "1fb3df66fb29d0f6",
@@ -160,7 +160,7 @@
   "file": "75e4cfd925811b95"
  },
  "stroke": {
-  "inputs": "f32902ba14bea8f1",
+  "inputs": "8f04d1224d7af19b",
   "file": "6324e69960450092"
  },
  "stroke-align": {
@@ -168,35 +168,35 @@
   "file": "bef3de87761e50f3"
  },
  "stroke-blend-mode": {
-  "inputs": "4266ec3c8fd80843",
+  "inputs": "fa6b19bf2fba08d4",
   "file": "08da2ae5f7a88648"
  },
  "stroke-break": {
-  "inputs": "da7a108cee8722d7",
+  "inputs": "6ca279d6cbbd6c12",
   "file": "c92994017ec21e7f"
  },
  "stroke-color": {
-  "inputs": "3e5bba16c3c71dae",
+  "inputs": "a31cc0a0c6a35526",
   "file": "0d80bc3652a41a41"
  },
  "stroke-image": {
-  "inputs": "fd31918849729f5e",
+  "inputs": "99d0ffade1da8e02",
   "file": "4c11cad4644cc762"
  },
  "stroke-image-kinds": {
-  "inputs": "345159d20371d401",
-  "file": "57472e8cb50388e0"
+  "inputs": "d8e249ccec59c863",
+  "file": "912ccbed5c001381"
  },
  "stroke-linejoin": {
-  "inputs": "c264751b5808e48c",
+  "inputs": "db805fbef599a694",
   "file": "9bcd4c08a4bfa34a"
  },
  "stroke-opacity": {
-  "inputs": "dc8c6f2bc99bd735",
+  "inputs": "068ee68e00a5cd68",
   "file": "be66193eb0688253"
  },
  "stroke-width": {
-  "inputs": "60afe4265072c33f",
+  "inputs": "ce2ea4e9e375f69a",
   "file": "00aff09b7f369f3b"
  },
  "text-shadow": {
@@ -220,7 +220,7 @@
   "file": "07f0635df1fe4a23"
  },
  "text-shadow-parts": {
-  "inputs": "daab6dc97ae5a599",
+  "inputs": "4886b7a1aa91e301",
   "file": "b5b18883a519c1d9"
  }
 }

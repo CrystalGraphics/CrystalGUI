@@ -88,10 +88,10 @@ columns = 3
 panel = [
     { setup = "gold", css = "bevel: inner 7px chisel\n  200% gloss(ring)\n  highlight(#fff4c0)\n  shadow(#6a3c00);" },
     { setup = "ruby", css = "bevel: inner 9px 160%\n  soften(1px);\ntext-shadow:\n  0 0 10px #ff80a0;" },
-    { setup = "sapphire", css = "stroke: #d8b050;\nstroke-width: 3px;\nbevel: inner 5px 200%;" },
+    { setup = "sapphire", css = "stroke: #d8b050;\nstroke-width: 3px;\nbevel: inner 5px 200%;", first = ".title { stroke-align: outset; }" },
     { setup = "emerald", css = "satin: 60deg 12px 6px\n  white 90% screen\n  contour(ring);\nbevel: inner 6px chisel\n  200%;" },
     { setup = "white", css = "bevel: emboss 6px 200%;\ntext-shadow:\n  light(6px) 6px black;" },
-    { setup = "night", css = "stroke: white;\nstroke-width: 2px;\ntext-shadow:\n  0 0 6px 2px #30c0ff,\n  0 0 20px 6px #3040ff\n  plus-lighter;" },
+    { setup = "night", css = "stroke: white;\nstroke-width: 2px;\ntext-shadow:\n  0 0 6px 2px #30c0ff,\n  0 0 20px 6px #3040ff\n  plus-lighter;", first = ".title { stroke-align: outset; }" },
 ]
 
 [[picture]]
@@ -140,15 +140,15 @@ clip = { seconds = 3.36, fps = 20, start = [] }
 moving = true
 columns = 3
 panel = [
-    { setup = "night", css = "stroke: #e0a424;\nstroke-width: 6px;\nbevel: stroke 6px 300%;" },
-    { setup = "night", css = "stroke: #c8d0e0;\nstroke-width: 6px;\nbevel: stroke 6px 300%\n  chisel;" },
-    { setup = "night", css = "stroke-image:\n  linear-gradient(\n    90deg, red, gold,\n    lime, aqua,\n    magenta);\nstroke-width: 6px;\nbevel: stroke 6px 300%;" },
-    { setup = "ruby", css = "stroke: #e0a424;\nstroke-width: 5px;\nbevel: stroke 5px 250%\n  gloss(ring)\n  highlight(#fff4c0)\n  shadow(#6a3c00);" },
-    { setup = "white", css = "stroke-image:\n  reflected-gradient(\n    white, #8aa0b8 45%,\n    #3a4658);\nstroke-width: 6px;\nbevel: stroke 6px 300%;" },
-    { setup = "night", css = "stroke: #34bc78;\nstroke-width: 7px;\nbevel: stroke 7px 250%\n  profile(ring-double);" },
-    { setup = "night", css = "stroke-image:\n  material(\n    mymod:fire-text);\nstroke-width: 6px;\nbevel: stroke 6px 300%;" },
-    { setup = "night", css = "stroke-image:\n  material(\n    mymod:lightning-text);\nstroke-width: 6px;\nbevel: stroke 6px 300%;" },
-    { setup = "white", css = "color: transparent;\nstroke-image:\n  material(\n    mymod:aura-picture);\nstroke-width: 6px;\nbevel: stroke 6px 300%;" },
+    { setup = "night", css = "stroke: #e0a424;\nstroke-width: 6px;\nbevel: stroke 6px 300%;", first = ".title { stroke-align: outset; }" },
+    { setup = "night", css = "stroke: #c8d0e0;\nstroke-width: 6px;\nbevel: stroke 6px 300%\n  chisel;", first = ".title { stroke-align: outset; }" },
+    { setup = "night", css = "stroke-image:\n  linear-gradient(\n    90deg, red, gold,\n    lime, aqua,\n    magenta);\nstroke-width: 6px;\nbevel: stroke 6px 300%;", first = ".title { stroke-align: outset; }" },
+    { setup = "ruby", css = "stroke: #e0a424;\nstroke-width: 5px;\nbevel: stroke 5px 250%\n  gloss(ring)\n  highlight(#fff4c0)\n  shadow(#6a3c00);", first = ".title { stroke-align: outset; }" },
+    { setup = "white", css = "stroke-image:\n  reflected-gradient(\n    white, #8aa0b8 45%,\n    #3a4658);\nstroke-width: 6px;\nbevel: stroke 6px 300%;", first = ".title { stroke-align: outset; }" },
+    { setup = "night", css = "stroke: #34bc78;\nstroke-width: 7px;\nbevel: stroke 7px 250%\n  profile(ring-double);", first = ".title { stroke-align: outset; }" },
+    { setup = "night", css = "stroke-image:\n  material(\n    mymod:fire-text);\nstroke-width: 6px;\nbevel: stroke 6px 300%;", first = ".title { stroke-align: outset; }" },
+    { setup = "night", css = "stroke-image:\n  material(\n    mymod:lightning-text);\nstroke-width: 6px;\nbevel: stroke 6px 300%;", first = ".title { stroke-align: outset; }" },
+    { setup = "white", css = "color: transparent;\nstroke-image:\n  material(\n    mymod:aura-picture);\nstroke-width: 6px;\nbevel: stroke 6px 300%;", first = ".title { stroke-align: outset; }" },
 ]
 
 [[picture]]
@@ -161,7 +161,7 @@ panel = [
     { setup = "white", css = "bevel: outer 6px 250%;" },
     { setup = "ruby", css = "bevel: emboss 9px 200%;" },
     { setup = "ruby", css = "bevel: pillow 9px 200%;" },
-    { setup = "gold", css = "stroke: #8a5a00;\nstroke-width: 4px;\nbevel: stroke 4px 300%;" },
+    { setup = "gold", css = "stroke: #8a5a00;\nstroke-width: 4px;\nbevel: stroke 4px 300%;", first = ".title { stroke-align: outset; }" },
     { setup = "emerald", css = "bevel: inner 11px chisel\n  300%;" },
     { setup = "gold", css = "bevel: inner 8px 200%\n  profile(ring-double);" },
 ]
@@ -205,7 +205,7 @@ panel = [
     { setup = "sapphire", css = "bevel: emboss 4px 200%\n  down;\ntext-shadow:\n  inset 0 0 6px black;" },
     { setup = "emerald", css = "bevel: inner 11px chisel\n  300%;\ntext-shadow:\n  0 0 12px 3px #40ffb0\n  plus-lighter;" },
     { setup = "white", css = "fill-image:\n  linear-gradient(\n    #ffffff, #8890a0 45%,\n    #e8ecf4 60%, #606878);\nbevel: inner 5px 200%;" },
-    { setup = "night", css = "stroke: #60e0ff;\nstroke-width: 2px;\nbevel: stroke 2px 300%;\ntext-shadow:\n  0 0 14px 4px #3060ff\n  plus-lighter;" },
+    { setup = "night", css = "stroke: #60e0ff;\nstroke-width: 2px;\nbevel: stroke 2px 300%;\ntext-shadow:\n  0 0 14px 4px #3060ff\n  plus-lighter;", first = ".title { stroke-align: outset; }" },
 ]
 
 [[picture]]
@@ -215,7 +215,7 @@ panel = [
     { setup = "blocky", css = "bevel: inner 5px chisel\n  250%;" },
     { setup = "blocky", css = "bevel: emboss 6px 250%;" },
     { setup = "blocky", css = "satin: 45deg 10px 4px\n  white 90% screen\n  contour(ring);" },
-    { setup = "blocky", css = "stroke: #3a2400;\nstroke-width: 4px;\nbevel: inner 4px 200%;" },
+    { setup = "blocky", css = "stroke: #3a2400;\nstroke-width: 4px;\nbevel: inner 4px 200%;", first = ".title { stroke-align: outset; }" },
     { setup = "blocky", css = "text-shadow:\n  0 0 12px 3px #ff8020\n  contour(ring-double);" },
     { setup = "blocky", css = "bevel: inner 8px 200%\n  profile(rounded-steps);\ntext-shadow:\n  light(7px) 2px black;" },
 ]
@@ -242,7 +242,7 @@ panel = [
     { setup = "sapphire", css = "bevel: outer 8px 200%;" },
     { setup = "sapphire", css = "bevel: emboss 8px 200%;" },
     { setup = "sapphire", css = "bevel: pillow 8px 200%;" },
-    { setup = "sapphire", css = "stroke: #c9a040;\nstroke-width: 4px;\nbevel: stroke 4px 300%;" },
+    { setup = "sapphire", css = "stroke: #c9a040;\nstroke-width: 4px;\nbevel: stroke 4px 300%;", first = ".title { stroke-align: outset; }" },
 ]
 
 [[picture]]
@@ -476,7 +476,7 @@ panel = [
     { setup = "sapphire", css = "bevel: inner 9px 200%\n  down;", first = ".title { bevel: inner 9px 200%; transition: bevel 1.2s; }" },
     { setup = "ruby", css = "bevel: pillow 9px 200%;", first = ".title { bevel: inner 9px 200%; transition: bevel 1.2s; }" },
     { setup = "emerald", css = "bevel: inner 11px chisel\n  300%;", first = ".title { bevel: inner 3px chisel; transition: bevel 1.2s; }" },
-    { setup = "night", css = "stroke: #e0a424;\nstroke-width: 6px;\nbevel: stroke 6px 300%;", first = ".title { stroke: #e0a424; stroke-width: 6px; bevel: stroke 6px 0%; transition: bevel 1.2s; }" },
+    { setup = "night", css = "stroke: #e0a424;\nstroke-width: 6px;\nbevel: stroke 6px 300%;", first = ".title { stroke: #e0a424; stroke-width: 6px; stroke-align: outset; bevel: stroke 6px 0%; transition: bevel 1.2s; }" },
     { setup = "gold", css = "satin: 150deg 18px 4px\n  #5a2000 80%;", first = ".title { satin: 20deg 4px 7px #5a2000 80%; transition: satin 1.2s; }" },
 ]
 columns = 3

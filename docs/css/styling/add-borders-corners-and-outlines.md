@@ -428,7 +428,7 @@ CrystalGUI, and you don't need its stylesheet to use this picture:
 
 ```css
 #claim:focus-visible {
-    outline: asset("crystalgui:ore", "focus-ring");
+    outline-image: asset("crystalgui:ore", "focus-ring");
     outline-offset: 3px;
 }
 ```
@@ -444,7 +444,7 @@ thick:
 
 ```css
 #claim:focus-visible {
-    outline: sprite("mymod:textures/gui/frame.png", "0 0 16 16", "4 4 4 4");
+    outline-image: sprite("mymod:textures/gui/frame.png", "0 0 16 16", "4 4 4 4");
 }
 ```
 

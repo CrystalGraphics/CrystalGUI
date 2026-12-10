@@ -107,8 +107,10 @@ Write one, two or three of these parts, **in any order**, with spaces between th
 | Part | What it does | If you leave it out | Try |
 |---|---|---|---|
 | **Width** | sets how thick the border is. You can use any length or percentage from [border-width](#border-width), or `thin` (`1px`), `medium` (`3px`) or `thick` (`5px`) | it's `3px` | `border: thin solid gold` |
-| **Style** | says whether there's a border. Use any value from [border-style](#border-style) | it's `solid` | `border: 2px solid` |
-| **Colour** | sets the border's colour. Use any value from [border-color](#border-color) | it's `currentcolor` | `border: 2px gold` |
+| **Style** | says whether there's a border. Use any value from [border-style](#border-style) | there's no border, because it's `none` | `border: 2px solid` |
+| **Colour** | sets the border's colour. Use any value from [border-color](#border-color) | it's `currentcolor` | `border: 2px solid gold` |
+
+**Always write a style, such as `solid`.** Without one, there's no border, however wide you make it.
 
 To remove the border, write `border: none` or `border: 0`.
 
@@ -167,14 +169,14 @@ Use the same parts as in [border](#border), in any order. They only change that 
 
 | Property | Example | What the example does |
 |---|---|---|
-| `border-top` | `border-top: 1px gold` | draws a thin gold line along the top. Its style is `solid`, because the example leaves it out |
+| `border-top` | `border-top: 1px solid gold` | draws a thin gold line along the top |
 | [border-right](#border-right) | `border-right: thick solid tomato` | draws an orange-red line down the right side, `5px` thick |
 | [border-bottom](#border-bottom) | `border-bottom: none` | removes the bottom border |
 | [border-left](#border-left) | `border-left: 6px solid currentcolor` | draws a line down the left side, `6px` thick, in the same colour as the element's text |
 
 **How it combines:** each one is a [shorthand](../shorthands.md) for that side's width, style and colour. `border-top`
 sets [border-top-width](#border-width), [border-top-style](#border-style) and [border-top-color](#border-color), for example. **It always sets all three.** If you
-leave a part out, the width is `3px`, the style is `solid` and the colour is `currentcolor`.
+leave a part out, the width is `3px`, the style is `none`, so nothing shows, and the colour is `currentcolor`.
 
 - **Put it below [border](#border).** If it's above, `border` replaces it.
 
@@ -203,6 +205,7 @@ part of its container's width. The others have two, three and four values:
 ```css
 .card {
     border-width: 1px 4px;
+    border-style: solid;
     border-color: gold;
 }
 ```
@@ -216,10 +219,11 @@ values](../shorthands.md#one-to-four-values) says which sides each one sets.
 
 | Value | What it does | Try |
 |---|---|---|
-| A length | sets how thick the border is, in `px` or `em`. A length below `0` counts as `0` | `border-top-width: 4px` |
+| A length | sets how thick the border is, in `px` or `em`. CrystalGUI skips a length below `0` | `border-top-width: 4px` |
 | A percentage | sets how thick it is, as a percentage of the **width** of the space inside the element's container. This is the same for the top and bottom | `border-width: 2%` |
-| `0` or `auto` | there's no border on that side | `border-left-width: 0` |
+| `0` | there's no border on that side | `border-left-width: 0` |
 
+- **A width only shows on a side with a [style](#border-style).**
 - **`thin`, `medium` and `thick` don't work here.** They only work in [border](#border), [outline](outlines.md#outline), and the properties for one
   side, such as [border-top](#border-top).
 - **CrystalGUI rounds each length down to a whole number of the screen's own pixels,** which keeps the line sharp. Any
@@ -231,7 +235,7 @@ values](../shorthands.md#one-to-four-values) says which sides each one sets.
 - **A width has no effect on a side whose style is `none` or `hidden`.** CrystalGUI uses `0` for it instead.
 - **[border](#border) sets the widths too**, so put `border-width`, or a single side's width, below it.
 
-**Default:** `auto`, which counts as `0` · **Inherited:** no · **Animates:** yes. Lengths change in steps,
+**Default:** `3px`, on a side with a [style](#border-style). A side with no style has no width · **Inherited:** no · **Animates:** yes. Lengths change in steps,
 because each one is rounded to a whole number of the screen's own pixels. Both widths have to use `px` or `em`, or both
 have to use `%`. If they don't, the width changes all at once, halfway through
 
@@ -307,10 +311,10 @@ values](../shorthands.md#one-to-four-values) says which sides each one sets.
 
 **How it combines:** `border-style` is a [shorthand](../shorthands.md) for the styles of the four sides.
 
-- **A style doesn't give a border its width.** Set a width too, or there's nothing to see.
+- **A side with a style and no width is `3px` wide.**
 - **[border](#border) sets the style too**, so put `border-style`, or a single side's style, below it.
 
-**Default:** `solid` · **Inherited:** no · **Animates:** no
+**Default:** `none` · **Inherited:** no · **Animates:** no
 
 **Used in:** [Add borders, round corners and outlines](../../styling/add-borders-corners-and-outlines.md)
 
@@ -597,10 +601,12 @@ Here, a marker draws lines around a block at the top of a tower. The last marker
 ```css
 scenemarker {
     stroke: gold;
+    stroke-align: outset;
 }
 
 scenemarker:occluded {
     stroke: tomato;
+    stroke-align: outset;
 }
 ```
 
@@ -643,6 +649,7 @@ All three use the same gold. `1.5px` is the built-in width:
 ```css
 scenemarker {
     stroke-width: 3px;
+    stroke-align: outset;
 }
 ```
 

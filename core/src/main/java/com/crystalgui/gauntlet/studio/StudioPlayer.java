@@ -902,7 +902,7 @@ public final class StudioPlayer {
                         .append("px; top: ").append((y + dy) / scale).append("px; width: ").append(w / scale)
                         .append("px; height: ").append(h / scale).append("px; background: image(\"").append(picture)
                         .append("\", \"").append(x).append(' ').append(y).append(' ').append(w).append(' ').append(h)
-                        .append("\"); image-rendering: pixelated; }\n");
+                        .append("\"); background-size: 100% 100%; image-rendering: pixelated; }\n");
             }
             under = StyleSheet.parse(css.toString());
             CgUiScreen.document().styles().addStylesheet(under);

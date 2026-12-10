@@ -28,7 +28,7 @@
   "file": "4afe76e7bdd11151"
  },
  "bevel-style": {
-  "inputs": "8044f6a5eba23b89",
+  "inputs": "4ed78097f57e27dc",
   "file": "07f0cf2c930cf5ae"
  },
  "bevel-technique": {
@@ -36,11 +36,11 @@
   "file": "f3e9f5d39deb271a"
  },
  "bevel-wall": {
-  "inputs": "f2531dd3d194a86d",
+  "inputs": "1a59fbef827ab8f0",
   "file": "755351b07eaae418"
  },
  "change-bevel": {
-  "inputs": "b7797d9624cf40d5",
+  "inputs": "05cd46e57ff0656f",
   "file": "9d95b50b51d3627a",
   "cursor": "40b74ba2c589d5ac"
  },
@@ -96,7 +96,7 @@
   "file": "83226bb8a0c4fdff"
  },
  "looks-wall": {
-  "inputs": "66f1daeb11c4b9b4",
+  "inputs": "6d3daa1308705ea5",
   "file": "a05ca8605a7c8e61"
  },
  "noise": {
@@ -104,15 +104,15 @@
   "file": "94503b9c1e9f383a"
  },
  "on-cat": {
-  "inputs": "d2853b790e2fb36a",
+  "inputs": "53dd95538880c5df",
   "file": "efa9d9ed6f068aba"
  },
  "on-mario": {
-  "inputs": "b786e645bee1da3d",
+  "inputs": "7ba4729d9dd21b78",
   "file": "332674da464db210"
  },
  "on-player": {
-  "inputs": "bc91fd90f58e9d0f",
+  "inputs": "ef0722ee7708a850",
   "file": "c5782b1e40bcfa94"
  },
  "on-star": {
@@ -120,11 +120,11 @@
   "file": "07744a79d19cdef4"
  },
  "on-sword": {
-  "inputs": "4d02dbbea815fbc6",
+  "inputs": "72bcbf349cc5031c",
   "file": "28ba749b4e9490d6"
  },
  "overview": {
-  "inputs": "c7816173ebbb84fd",
+  "inputs": "7cd4f83c4acccf6b",
   "file": "6aa124a2a22084f2"
  },
  "precise": {

@@ -25,6 +25,7 @@ colours become part of the cat:
     width: 265px;
     height: 110px;
     background-image: image("mymod:textures/gui/nyan-cat.png");
+    background-size: 100% 100%;
 }
 ```
 
@@ -78,7 +79,7 @@ as it is, so the word shows the bridge's own colours while the blue around it da
 
 **How it combines:** [opacity](filters.md#opacity) also works, and fades the blended element.
 
-- **Any value except `normal` makes the element a [stacking context](../layout/position-and-stacking.md),** so the elements
+- **Any value except `normal` makes the element a [stacking context](../layout/position-and-stacking.md#stacking-contexts),** so the elements
   inside it are layered with each other as one group.
 
 **Default:** `normal` · **Inherited:** no · **Animates:** no
@@ -102,6 +103,7 @@ gradient covers the screenshot. With the others, you see both:
     background-image:
         linear-gradient(to right, gold, #5b2a8e),
         url("mymod:textures/gui/bridge.png");
+    background-size: 100% 100%;
     background-blend-mode: multiply;
 }
 ```
@@ -115,6 +117,7 @@ blue:
 .card {
     background-color: #2f8cff;
     background-image: url("mymod:textures/gui/bridge.png");
+    background-size: 100% 100%;
     background-blend-mode: luminosity;
 }
 ```
@@ -292,6 +295,7 @@ orange outline:
     fill-color: transparent;
     stroke-color: #ffb000;
     stroke-width: 3px;
+    stroke-align: outset;
     stroke-blend-mode: screen;
 }
 ```

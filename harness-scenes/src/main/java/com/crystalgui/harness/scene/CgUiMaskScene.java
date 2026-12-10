@@ -119,7 +119,7 @@ public class CgUiMaskScene extends UiDocumentScene {
         add("grid", "mask: grid(20, #000000, 4);", partly(0.1, 0.6));
         add("cross-fade", "mask: cross-fade(#000000 50%, rgba(0, 0, 0, 0));", pixels(40, new int[]{30, 30, 128}));
         add("sliced picture", "mask: sprite(\"" + RIM + "\", \"0 0 48 48\", \"16 16 16 16\");", partly(0.85, 0.99));
-        add("picture region", "mask: image(\"crystalgui:textures/gui/ore_styles.png\", \"50 35 10 10\");",
+        add("picture region", "mask: image(\"crystalgui:textures/gui/ore_styles.png\", \"50 35 10 10\"); mask-size: 100% 100%;",
                 alphaOf("gui/ore_styles.png", 50, 35, 10, 10));
         add("sheet entry", "mask: asset(\"crystalgui:ore\", \"checkbox-check\");",
                 alphaOf("gui/ore_styles.png", 50, 35, 10, 10));

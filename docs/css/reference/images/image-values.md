@@ -88,11 +88,13 @@ For lengths and colours, see [Units](../values/units.md) and [Colours](../values
 
 ## url()
 
-Draws a whole picture from a file, stretched to fill the element:
+Draws a whole picture from a file. As a background, it keeps its own size and repeats across the element, unless
+`background-size` says otherwise. This one stretches it to fill the element:
 
 ```css
 .card {
     background-image: url("mymod:textures/gui/scroll.png");
+    background-size: 100% 100%;
 }
 ```
 
@@ -109,11 +111,12 @@ be read.
 
 ## image()
 
-Draws a picture from a file, or part of one. It stretches to fill the element:
+Draws a picture from a file, or part of one. Here, `background-size` stretches it to fill the element:
 
 ```css
 .card {
     background-image: image("mymod:textures/gui/scroll.png");
+    background-size: 100% 100%;
 }
 ```
 
@@ -203,6 +206,7 @@ another. You don't need a special function or property. Draw the file as you'd d
 ```css
 .card {
     background-image: url("mymod:textures/gui/nyan.webp");
+    background-size: 100% 100%;
 }
 ```
 
@@ -229,6 +233,7 @@ picture sharp:
 .card {
     image-rendering: smooth;
     background-image: image("mymod:textures/gui/scroll.png", "0 16 32 16");
+    background-size: 100% 100%;
 }
 ```
 
@@ -318,6 +323,7 @@ Write both inside `image-set()`, and say after each one which scale it's for:
     width: 48px;
     height: 48px;
     background-image: image-set("mymod:textures/gui/crest.png" 1x, "mymod:textures/gui/crest-2x.png" 2x);
+    background-size: 100% 100%;
 }
 ```
 
@@ -354,6 +360,7 @@ A choice doesn't have to be a file. Here, players at a scale of `1` get a plain 
 ```css
 .card {
     background-image: image-set(linear-gradient(135deg, #24405e, #5b3a8e) 1x, material(mymod:neon) 2x);
+    background-size: 100% 100%;
 }
 ```
 
@@ -602,6 +609,7 @@ Repeats a picture side by side until it fills the element, like wallpaper:
 ```css
 .card {
     background-image: pattern(url("mymod:textures/gui/nyan-cat.png"));
+    background-size: 100% 100%;
 }
 ```
 
@@ -653,6 +661,7 @@ over it. These copies are twice as big, so you can see more of the blue between 
 .card {
     background-color: #003366;
     background-image: pattern(url("mymod:textures/gui/nyan-cat.png"), 2);
+    background-size: 100% 100%;
 }
 ```
 
@@ -672,6 +681,7 @@ cats. The letters also have a white [outline](../text/effects.md#stroke), so the
     fill-image: pattern(url("mymod:textures/gui/nyan-cat.png"), 30deg);
     stroke-color: white;
     stroke-width: 3px;
+    stroke-align: outset;
     paint-order: stroke;
 }
 ```
@@ -689,6 +699,7 @@ file. Here are the same card and letters with it, without the turn:
 .card {
     background-color: #003366;
     background-image: pattern(url("mymod:textures/gui/nyan-cat.webp"));
+    background-size: 100% 100%;
 }
 
 .title {
@@ -696,6 +707,7 @@ file. Here are the same card and letters with it, without the turn:
     fill-image: pattern(url("mymod:textures/gui/nyan-cat.webp"));
     stroke-color: white;
     stroke-width: 3px;
+    stroke-align: outset;
     paint-order: stroke;
 }
 ```
@@ -720,6 +732,7 @@ It paints letters in the same way:
 .card {
     background-color: #003366;
     background-image: pattern(url("mymod:textures/gui/star.svg"), 30deg);
+    background-size: 100% 100%;
 }
 ```
 
@@ -775,6 +788,7 @@ second image:
 ```css
 .card {
     background-image: cross-fade(image("mymod:textures/gui/badge.png") 30%, image("mymod:textures/gui/scroll.png"));
+    background-size: 100% 100%;
 }
 ```
 
@@ -813,6 +827,7 @@ Here's the card's CSS:
     width: 140px;
     height: 140px;
     background-image: image("mymod:textures/gui/badge.png");
+    background-size: 100% 100%;
     transition: background-image 2s;
 }
 ```
@@ -822,6 +837,7 @@ While the mouse is over the card, it has this CSS:
 ```css
 .card:hover {
     background-image: image("mymod:textures/gui/scroll.png");
+    background-size: 100% 100%;
 }
 ```
 

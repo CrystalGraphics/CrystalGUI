@@ -1265,7 +1265,7 @@ Find what you see, then check what might be causing it:
 | `.options ::part(label)` | *Hide accepted quests*. The space means it looks at the parts of every element anywhere inside the options, and only the checkbox has one called `label` |
 | `slider:hover::part(fill)` | the line to the left of the handle, while the mouse is anywhere over the slider |
 
-**2.** `text-decoration-line` is inherited, so you could put it on the checkbox, and the words would still be
+**2.** `text-decoration-line` draws on all the text inside an element, so you could put it on the checkbox, and the words would still be
 underlined. The square has no text, so it wouldn't have a line either. **So this would work with or without
 `::part()`.** With it, the rule makes it clear that you only want to change the words:
 

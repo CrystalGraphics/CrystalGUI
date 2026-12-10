@@ -31,6 +31,7 @@ effects = """
     font-size: 40px;
     font-weight: bold;
     stroke-width: 6px;
+    stroke-align: outset;
     stroke-color: #7c3aed;
     text-shadow: 0 6px 4px black;
 }
@@ -143,7 +144,7 @@ css = """
 .side { flex-direction: column; align-items: center; gap: 10px; }
 .cap { color: #cbd5e1; font-size: 11px; }
 .plain { color: #f8fafc; font-size: 30px; font-weight: bold; }
-.scene .title { font-size: 30px; stroke-width: 5px; text-shadow: 0 5px 3px black; }
+.scene .title { font-size: 30px; stroke-width: 5px; stroke-align: outset; text-shadow: 0 5px 3px black; }
 """
 panel = [{ }]
 
@@ -166,12 +167,12 @@ css = """
 .art { width: 48px; height: 48px; background-size: contain; }
 .name { color: #f8fafc; font-size: 10px; }
 .yaml { color: #f4e9d8; font-size: 9px; }
-.icon { background-image: url("wolfpack:ui/emoji/icon.png"); }
-.bone { background-image: url("wolfpack:ui/emoji/bone.png"); }
-.happy { background-image: url("wolfpack:ui/emoji/happy.png"); }
-.howl { background-image: url("wolfpack:ui/emoji/howl.png"); }
-.paw { background-image: url("wolfpack:ui/emoji/paw.png"); }
-.wag { background-image: url("wolfpack:ui/emoji/wag.gif"); }
+.icon { background-image: url("wolfpack:ui/emoji/icon.png"); background-size: 100% 100%; }
+.bone { background-image: url("wolfpack:ui/emoji/bone.png"); background-size: 100% 100%; }
+.happy { background-image: url("wolfpack:ui/emoji/happy.png"); background-size: 100% 100%; }
+.howl { background-image: url("wolfpack:ui/emoji/howl.png"); background-size: 100% 100%; }
+.paw { background-image: url("wolfpack:ui/emoji/paw.png"); background-size: 100% 100%; }
+.wag { background-image: url("wolfpack:ui/emoji/wag.gif"); background-size: 100% 100%; }
 """
 moving = true
 panel = [{ }]
@@ -222,11 +223,11 @@ css = """
 .key { color: #cbd5e1; font-size: 11px; width: 52px; }
 .set { font-size: 32px; }
 .set { font-family: "IBM Plex Sans", "Segoe UI Symbol", "Twemoji"; font-variant-emoji: text; color: #f8fafc; }
-.gold .set { fill-image: linear-gradient(#fff8d0, #ffd54a 45%, #a86f08 52%, #ffe28a); stroke: #3a2400; stroke-width: 3px; text-shadow: 0 3px 0 #7a5200, 0 6px 6px black; }
+.gold .set { fill-image: linear-gradient(#fff8d0, #ffd54a 45%, #a86f08 52%, #ffe28a); stroke: #3a2400; stroke-width: 3px; stroke-align: outset; text-shadow: 0 3px 0 #7a5200, 0 6px 6px black; }
 .neon .set { fill-color: transparent; stroke: white; stroke-width: 1.5px; stroke-align: center; text-shadow: 0 0 0 7px distance-gradient(#ff2bd6, #ff2bd600); }
 .fire .set { fill-image: material(mymod:fire-text); bevel: inner 4px chisel 250%; text-shadow: 0 0 12px 3px #ff6000 plus-lighter; }
-.gem .set { fill-image: linear-gradient(90deg, #00f0ff, #7a00ff, #ff007a, #ffd000); bevel: inner 5px 250%; stroke: #14161b; stroke-width: 2px; }
-.jewel .set { fill-image: pattern(url("mymod:textures/gui/jewels.png"), 0.4); stroke: #d8b050; stroke-width: 3px; bevel: stroke 3px 300%; }
+.gem .set { fill-image: linear-gradient(90deg, #00f0ff, #7a00ff, #ff007a, #ffd000); bevel: inner 5px 250%; stroke: #14161b; stroke-width: 2px; stroke-align: outset; }
+.jewel .set { fill-image: pattern(url("mymod:textures/gui/jewels.png"), 0.4); stroke: #d8b050; stroke-width: 3px; stroke-align: outset; bevel: stroke 3px 300%; }
 """
 panel = [{ }]
 
@@ -244,11 +245,11 @@ css = """
 .key { color: #cbd5e1; font-size: 11px; width: 52px; }
 .set { font-size: 32px; }
 .set { font-family: "IBM Plex Sans", "Segoe UI Symbol", "Twemoji"; font-variant-emoji: emoji; color: #f8fafc; }
-.gold .set { fill-image: linear-gradient(#fff8d0, #ffd54a 45%, #a86f08 52%, #ffe28a); stroke: #3a2400; stroke-width: 3px; text-shadow: 0 3px 0 #7a5200, 0 6px 6px black; }
+.gold .set { fill-image: linear-gradient(#fff8d0, #ffd54a 45%, #a86f08 52%, #ffe28a); stroke: #3a2400; stroke-width: 3px; stroke-align: outset; text-shadow: 0 3px 0 #7a5200, 0 6px 6px black; }
 .neon .set { text-shadow: 0 0 0 7px distance-gradient(#ff2bd6, #ff2bd600); }
 .fire .set { fill-image: material(mymod:fire-text); bevel: inner 4px chisel 250%; text-shadow: 0 0 12px 3px #ff6000 plus-lighter; }
-.gem .set { fill-image: linear-gradient(90deg, #00f0ff, #7a00ff, #ff007a, #ffd000); bevel: inner 5px 250%; stroke: #14161b; stroke-width: 2px; }
-.jewel .set { fill-image: pattern(url("mymod:textures/gui/jewels.png"), 0.4); stroke: #d8b050; stroke-width: 3px; bevel: stroke 3px 300%; }
+.gem .set { fill-image: linear-gradient(90deg, #00f0ff, #7a00ff, #ff007a, #ffd000); bevel: inner 5px 250%; stroke: #14161b; stroke-width: 2px; stroke-align: outset; }
+.jewel .set { fill-image: pattern(url("mymod:textures/gui/jewels.png"), 0.4); stroke: #d8b050; stroke-width: 3px; stroke-align: outset; bevel: stroke 3px 300%; }
 .aura .set { text-shadow: 0 0 10px 8px material(mymod:aura-picture); }
 .ring .set { text-shadow: 0 0 0 7px pattern(url("mymod:textures/gui/mario.png"), 0.15); }
 """

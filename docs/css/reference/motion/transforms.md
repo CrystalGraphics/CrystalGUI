@@ -48,7 +48,7 @@ In the examples, `.card` is an element inside a page.
 
 - **An angle** is a number and a unit: `deg` (degrees, 360 in a full turn), `turn` (full turns), `rad` (radians) or
   `grad` (gradians, 400 in a full turn).
-- **A [stacking context](../layout/position-and-stacking.md)** is an element whose contents are layered as one group. Elements
+- **A [stacking context](../layout/position-and-stacking.md#stacking-contexts)** is an element whose contents are layered as one group. Elements
   outside the group can be in front of it or behind it, but not between its contents.
 
 For lengths, see [Units](../values/units.md).

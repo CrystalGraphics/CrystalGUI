@@ -1,7 +1,7 @@
 {
  "border": {
-  "inputs": "564a54aa7c6762c5",
-  "file": "68a834a1e0875d1c"
+  "inputs": "20899f8f940ebd29",
+  "file": "6e121a9ca1e0bd49"
  },
  "border-color": {
   "inputs": "1bd323bb5010c6ba",
@@ -17,7 +17,7 @@
   "file": "1d9bbc113a54f509"
  },
  "border-or-outline": {
-  "inputs": "4f591d1cab72d790",
+  "inputs": "75e45c0af2449dd5",
   "file": "2d1286392823cfdb"
  },
  "border-radius": {
@@ -42,7 +42,7 @@
   "file": "3a8e2a6653101551"
  },
  "border-radius-overflow": {
-  "inputs": "781981e89ff09257",
+  "inputs": "56d9c960113cbc17",
   "file": "f353f48a66ad03fd"
  },
  "border-radius-pill": {
@@ -50,8 +50,8 @@
   "file": "484858a846726307"
  },
  "border-side": {
-  "inputs": "d80dcd070cc4bafb",
-  "file": "35cf6059d12576cc"
+  "inputs": "85442eb2026cfba0",
+  "file": "67d35aa4ea1c689d"
  },
  "border-style": {
   "inputs": "e2e4f85ab6c41d03",
@@ -62,24 +62,24 @@
   "file": "19480d6927f18208"
  },
  "border-width": {
-  "inputs": "612e7f1fa7675b41",
+  "inputs": "d3cddf1c9305955f",
   "file": "2eb193784bf32a82"
  },
  "border-width-change": {
-  "inputs": "2a8e204b954f994f",
+  "inputs": "f0e4a8620a6602ed",
   "file": "588bfd080e29fb3f",
   "cursor": "40b74ba2c589d5ac"
  },
  "round-corners": {
-  "inputs": "9499b36e965da784",
+  "inputs": "6af92602f78e97b8",
   "file": "e1e8524100f275e0"
  },
  "stroke": {
-  "inputs": "c7f4ad1236bcb6a5",
+  "inputs": "d0b00a9e0185de40",
   "file": "6aab540631b59996"
  },
  "stroke-width": {
-  "inputs": "ab8c96bba92474dd",
+  "inputs": "2be2c3c0ac1d5d05",
   "file": "5dd544d1db565f06"
  }
 }

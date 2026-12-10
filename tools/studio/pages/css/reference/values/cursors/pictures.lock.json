@@ -1,7 +1,7 @@
 {
  "animated": {
-  "inputs": "0190f4f2e2039763",
-  "file": "bb32c37463ba7821",
+  "inputs": "51deb3ed5e20f4e5",
+  "file": "24df190fe4a27bec",
   "cursor": "40b74ba2c589d5ac"
  },
  "cursor": {
@@ -10,15 +10,15 @@
   "cursor": "40b74ba2c589d5ac"
  },
  "drag": {
-  "inputs": "12dcdccf231f128d",
+  "inputs": "713bacdeb730944a",
   "file": "0f2ed7072e0452b8"
  },
  "extra": {
-  "inputs": "45a0378bce53cda2",
+  "inputs": "dc585220f953ac2d",
   "file": "35054a716a5b3bb0"
  },
  "general": {
-  "inputs": "8e635da92e90821c",
+  "inputs": "f8084cf7dbfe2ac5",
   "file": "e3ad2568fb8bcf59"
  },
  "hotspot": {
@@ -26,16 +26,16 @@
   "file": "84324fcd92b31cfb"
  },
  "own": {
-  "inputs": "bcebf21130f8fbe4",
-  "file": "f0d2c67c578938e8",
+  "inputs": "8027a121830b78fe",
+  "file": "77bd555aec02f7ed",
   "cursor": "40b74ba2c589d5ac"
  },
  "resize": {
-  "inputs": "8ab3909a79bd3388",
+  "inputs": "4abe8ce5683761cd",
   "file": "3827e409a1253e61"
  },
  "select": {
-  "inputs": "39aae0d9c9fe2409",
+  "inputs": "805f48e94db91717",
   "file": "6dc7922ec8474ee2"
  },
  "set": {

@@ -112,10 +112,10 @@ narrow = true
 panel = [
     { setup = "crown", css = "bevel: inner 12px chisel\n  200% gloss(ring)\n  highlight(#fff4c0)\n  shadow(#6a3c00);" },
     { setup = "heart-smooth", css = "bevel: inner 22px 150%\n  soften(3px);\npicture-shadow:\n  0 0 16px 4px #ff80a0;" },
-    { setup = "shield", css = "satin: 20deg 26px 18px\n  #001840 70%;\nbevel: inner 8px 200%;\nstroke: #d8b050;\nstroke-width: 5px;" },
+    { setup = "shield", css = "satin: 20deg 26px 18px\n  #001840 70%;\nbevel: inner 8px 200%;\nstroke: #d8b050;\nstroke-width: 5px;", first = ".card { stroke-align: outset; }" },
     { setup = "gem", css = "satin: 60deg 22px 10px\n  white 90% screen\n  contour(ring);\nbevel: inner 14px chisel\n  200%;" },
     { setup = "coin", css = "bevel: inner 20px 200%\n  profile(ring-double);\npicture-shadow:\n  light(8px) 8px black;" },
-    { setup = "shield", css = "stroke: white;\nstroke-width: 4px;\npicture-shadow:\n  0 0 8px 3px #30c0ff,\n  0 0 26px 8px #3040ff\n  plus-lighter;" },
+    { setup = "shield", css = "stroke: white;\nstroke-width: 4px;\npicture-shadow:\n  0 0 8px 3px #30c0ff,\n  0 0 26px 8px #3040ff\n  plus-lighter;", first = ".card { stroke-align: outset; }" },
 ]
 columns = 3
 
@@ -142,7 +142,7 @@ panel = [
     { setup = "coin", css = "bevel: outer 12px 200%;" },
     { setup = "heart-smooth", css = "bevel: emboss 18px 200%;" },
     { setup = "heart-smooth", css = "bevel: pillow 18px 200%;" },
-    { setup = "crown", css = "stroke: #c9a040;\nstroke-width: 10px;\nbevel: stroke 10px 250%;" },
+    { setup = "crown", css = "stroke: #c9a040;\nstroke-width: 10px;\nbevel: stroke 10px 250%;", first = ".card { stroke-align: outset; }" },
     { setup = "gem", css = "bevel: inner 40px chisel\n  150%;" },
     { setup = "coin", css = "bevel: inner 20px 200%\n  profile(ring-double);" },
 ]
@@ -189,7 +189,7 @@ panel = [
     { setup = "shield", css = "bevel: emboss 6px 200%\n  down;\npicture-shadow:\n  inset 0 0 16px black;" },
     { setup = "gem", css = "bevel: inner 28px chisel\n  300%;\npicture-shadow:\n  0 0 18px 4px #40ffb0\n  plus-lighter;" },
     { setup = "crown", css = "fill-image:\n  linear-gradient(\n    #ffffff, #8890a0 45%,\n    #e8ecf4 60%, #606878);\nbevel: inner 8px 200%;" },
-    { setup = "shield", css = "stroke: white;\nstroke-width: 4px;\npicture-shadow:\n  0 0 8px 3px #30c0ff,\n  0 0 26px 8px #3040ff\n  plus-lighter;\nsatin: 90deg 24px 20px\n  #60e0ff screen;" },
+    { setup = "shield", css = "stroke: white;\nstroke-width: 4px;\npicture-shadow:\n  0 0 8px 3px #30c0ff,\n  0 0 26px 8px #3040ff\n  plus-lighter;\nsatin: 90deg 24px 20px\n  #60e0ff screen;", first = ".card { stroke-align: outset; }" },
 ]
 columns = 3
 
@@ -203,7 +203,7 @@ panel = [
     { setup = "cat", css = "picture-shadow:\n  0 0 18px 6px gold\n  contour(ring-double);" },
     { setup = "cat", css = "bevel: emboss 8px 250%;" },
     { setup = "cat", css = "picture-shadow:\n  0 0 4px 16px\n  distance-gradient(white,\n    #ff80e0 40%,\n    #ff80e000)\n  jitter(80%) plus-lighter;" },
-    { setup = "cat", css = "stroke: white;\nstroke-width: 3px;\npicture-shadow:\n  0 0 14px 6px #40e0ff\n  precise;" },
+    { setup = "cat", css = "stroke: white;\nstroke-width: 3px;\npicture-shadow:\n  0 0 14px 6px #40e0ff\n  precise;", first = ".card { stroke-align: outset; }" },
 ]
 columns = 3
 
@@ -229,7 +229,7 @@ panel = [
     { setup = "mario", css = "satin: 45deg 30px 12px\n  #4040ff 80%;" },
     { setup = "mario", css = "picture-shadow:\n  0 0 18px 6px gold\n  contour(ring-double);" },
     { setup = "mario", css = "bevel: outer 12px 250%;" },
-    { setup = "mario", css = "stroke: #d8b050;\nstroke-width: 7px;\nbevel: stroke 7px 300%;" },
+    { setup = "mario", css = "stroke: #d8b050;\nstroke-width: 7px;\nbevel: stroke 7px 300%;", first = ".card { stroke-align: outset; }" },
     { setup = "mario", css = "satin: 20deg 40px 14px\n  #40c0ff 80% overlay\n  contour(rounded-steps);\npicture-shadow:\n  0 0 20px 6px #40c0ff\n  range(40%);" },
 ]
 columns = 3
@@ -244,7 +244,7 @@ panel = [
     { setup = "sword", css = "satin: 45deg 20px 8px\n  white 80% screen\n  contour(ring);" },
     { setup = "sword", css = "picture-shadow:\n  0 0 18px 6px #60e0ff\n  contour(ring-double);" },
     { setup = "sword", css = "bevel: emboss 8px 250%;" },
-    { setup = "sword", css = "stroke: #d8b050;\nstroke-width: 5px;\nbevel: stroke 5px 300%;" },
+    { setup = "sword", css = "stroke: #d8b050;\nstroke-width: 5px;\nbevel: stroke 5px 300%;", first = "itemview::part(icon) { stroke-align: outset; }" },
     { setup = "sword", css = "picture-shadow:\n  0 0 4px 16px\n  distance-gradient(white,\n    #40e0ff 40%,\n    #40e0ff00)\n  jitter(80%) plus-lighter;" },
 ]
 columns = 3
@@ -260,7 +260,7 @@ panel = [
     { setup = "player", css = "satin: 45deg 20px 8px\n  white 80% screen;" },
     { setup = "player", css = "picture-shadow:\n  0 0 18px 6px gold\n  contour(ring-double);" },
     { setup = "player", css = "bevel: outer 8px 250%;" },
-    { setup = "player", css = "stroke: white;\nstroke-width: 3px;\npicture-shadow:\n  0 0 14px 6px #a040ff\n  precise;" },
+    { setup = "player", css = "stroke: white;\nstroke-width: 3px;\npicture-shadow:\n  0 0 14px 6px #a040ff\n  precise;", first = ".card { stroke-align: outset; }" },
     { setup = "player", css = "picture-shadow:\n  0 0 4px 14px\n  distance-gradient(white,\n    #40ff90 40%,\n    #40ff9000)\n  jitter(80%) plus-lighter;" },
 ]
 columns = 3
@@ -273,7 +273,7 @@ panel = [
     { setup = "shield", css = "bevel: outer 16px 200%;" },
     { setup = "shield", css = "bevel: emboss 16px 200%;" },
     { setup = "shield", css = "bevel: pillow 16px 200%;" },
-    { setup = "shield", css = "stroke: #c9a040;\nstroke-width: 10px;\nbevel: stroke 10px 250%;" },
+    { setup = "shield", css = "stroke: #c9a040;\nstroke-width: 10px;\nbevel: stroke 10px 250%;", first = ".card { stroke-align: outset; }" },
 ]
 columns = 3
 
@@ -542,7 +542,7 @@ panel = [
     { setup = "gem", css = "bevel: inner 24px 200%\n  down;", first = ".card { bevel: inner 24px 200%;  transition: bevel 1.2s; }" },
     { setup = "heart-smooth", css = "bevel: pillow 22px 200%;", first = ".card { bevel: inner 22px 200%;  transition: bevel 1.2s; }" },
     { setup = "crown", css = "bevel: inner 18px chisel\n  300%;", first = ".card { bevel: inner 4px chisel;  transition: bevel 1.2s; }" },
-    { setup = "shield", css = "stroke: #d8b050;\nstroke-width: 8px;\nbevel: stroke 8px 300%;", first = ".card { stroke: #d8b050; stroke-width: 8px; bevel: stroke 8px 0%;  transition: bevel 1.2s; }" },
+    { setup = "shield", css = "stroke: #d8b050;\nstroke-width: 8px;\nbevel: stroke 8px 300%;", first = ".card { stroke: #d8b050; stroke-width: 8px; stroke-align: outset; bevel: stroke 8px 0%;  transition: bevel 1.2s; }" },
     { setup = "coin", css = "satin: 150deg 36px 8px\n  #5a2000 80%;", first = ".card { satin: 20deg 8px 14px #5a2000 80%;  transition: satin 1.2s; }" },
 ]
 columns = 3

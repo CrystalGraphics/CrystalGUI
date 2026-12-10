@@ -92,12 +92,12 @@ Write one, two or three of these parts, **in any order**, with spaces between th
 | Part | What it does | If you leave it out | Try |
 |---|---|---|---|
 | **Width** | sets how thick the outline is. You can use any value from [outline-width](#outline-width), or `thin` (`1px`), `medium` (`3px`) or `thick` (`5px`) | it's `3px` | `outline: thin solid gold` |
-| **Style** | says whether there's an outline. Use any value from [outline-style](#outline-style) | it's `solid` | `outline: 2px solid` |
-| **Colour** | sets the outline's colour. Use any value from [outline-color](#outline-color) | it's `currentcolor` | `outline: 2px gold` |
+| **Style** | says whether there's an outline. Use any value from [outline-style](#outline-style) | there's no outline, because it's `none` | `outline: 2px solid` |
+| **Colour** | sets the outline's colour. Use any value from [outline-color](#outline-color) | it's `currentcolor` | `outline: 2px solid gold` |
 
 To remove the outline, write `outline: none` or `outline: 0`.
 
-**You can use one picture or gradient instead of those three parts.** The first row below uses `frame.png`, a picture
+**For a picture or a gradient, use [outline-image](outline-images.md#outline-image-source) instead.** `outline` doesn't take one. The first row below uses `frame.png`, a picture
 16 pixels wide and 16 tall. Here it is, eight times as big, with its pixels counted along the edges. Its corners are red
 squares, 4 pixels across. Its sides are gold strips, and its middle is see-through, so you see the dark background
 there:
@@ -106,9 +106,9 @@ there:
 
 | Value | What it does | Try |
 |---|---|---|
-| A picture of a frame | uses your own picture with [sprite()](../images/image-values.md#sprite). After the path come two parts in quotes. `"0 0 16 16"` is the area to use, written `"x y width height"`, so here it's all of `frame.png`. `"4 4 4 4"` is the sides, written `"left top right bottom"`: each one is how many pixels in from that edge the white line goes. The four corners keep their size, the sides stretch along the element's edges, and the middle stretches to fill it | `outline: sprite("mymod:textures/gui/frame.png", "0 0 16 16", "4 4 4 4")` |
-| A ready-made picture | uses a picture that already has a name. This thin white frame comes with Ore, CrystalGUI's Minecraft look. You can use it without Ore's stylesheet | `outline: asset("crystalgui:ore", "focus-ring")` |
-| A gradient | blends from one colour into another. Here, the middle is see-through, and it blends into gold at the corners | `outline: radial-gradient(transparent 60%, gold)` |
+| A picture of a frame | uses your own picture with [sprite()](../images/image-values.md#sprite). After the path come two parts in quotes. `"0 0 16 16"` is the area to use, written `"x y width height"`, so here it's all of `frame.png`. `"4 4 4 4"` is the sides, written `"left top right bottom"`: each one is how many pixels in from that edge the white line goes. The four corners keep their size, the sides stretch along the element's edges, and the middle stretches to fill it | `outline-image: sprite("mymod:textures/gui/frame.png", "0 0 16 16", "4 4 4 4")` |
+| A ready-made picture | uses a picture that already has a name. This thin white frame comes with Ore, CrystalGUI's Minecraft look. You can use it without Ore's stylesheet | `outline-image: asset("crystalgui:ore", "focus-ring")` |
+| A gradient | blends from one colour into another. Here, the middle is see-through, and it blends into gold at the corners | `outline-image: radial-gradient(transparent 60%, gold)` |
 
 **A picture or gradient used this way covers the element, in front of its contents.** It stretches over the whole area
 instead of only going round the edges, so use one with a see-through middle. Otherwise, it hides the contents. It follows
@@ -144,7 +144,7 @@ change [outline-offset](#outline-offset).
   `clip-path` shows. So does a picture or gradient.
 - **The outline isn't part of the element's size.** Clicking it outside the element's edges doesn't click the element.
 
-**Default:** there's no outline, because the width is `0` and there's no picture · **Inherited:** no · **Animates:** the
+**Default:** there's no outline, because the style is `none` and there's no picture · **Inherited:** no · **Animates:** the
 width and colour do, but the style doesn't. A picture fades into another picture, and so does a gradient. If both
 gradients have the same shape, their colours change smoothly instead
 
@@ -163,6 +163,7 @@ Sets how thick the outline is, on all four sides.
 ```css
 .card {
     outline-width: 3px;
+    outline-style: solid;
     outline-color: gold;
 }
 ```
@@ -173,10 +174,11 @@ This draws a gold line, `3px` thick. You can't choose a different width for each
 
 | Value | What it does | Try |
 |---|---|---|
-| A length | sets how thick the outline is, in `px`. A length below `0` counts as `0` | `outline-width: 3px` |
+| A length | sets how thick the outline is, in `px`. CrystalGUI skips a length below `0` | `outline-width: 3px` |
 | A percentage | sets how thick it is, as a percentage of the element's own **width** | `outline-width: 2%` |
 | `0` | there's no outline | `outline-width: 0` |
 
+- **A width only shows with a [style](#outline-style).**
 - **You can't use `em`,** or `thin`, `medium` or `thick`. To use one of those three words, put it in [outline](#outline) instead.
 - **CrystalGUI rounds the width down to a whole number of the screen's own pixels,** even if it's a percentage. Any
   width above `0` is always at least one of those pixels.
@@ -189,7 +191,7 @@ This draws a gold line, `3px` thick. You can't choose a different width for each
   thick the frame is: [Outline images](outline-images.md).
 - **[outline](#outline) sets the width too**, so put `outline-width` below it.
 
-**Default:** `0` · **Inherited:** no · **Animates:** yes, if both widths use `px`, or both use `%`. It changes in steps,
+**Default:** `3px`, but nothing shows without a [style](#outline-style) · **Inherited:** no · **Animates:** yes, if both widths use `px`, or both use `%`. It changes in steps,
 because the width is rounded. If the units are different, it changes all at once, halfway through
 
 **Used in:** [Add borders, round corners and outlines](../../styling/add-borders-corners-and-outlines.md)
@@ -226,11 +228,11 @@ This removes the card's gold outline while the card is disabled.
 
 You can't use `hidden` here, even though [border-style](borders-and-corners.md#border-style) accepts it.
 
-**How it combines:** a style doesn't give an outline its width. Set a width too, or there's nothing to see.
+**How it combines:** an outline with a style and no width is `3px` wide.
 
 - **[outline](#outline) sets the style too**, so put `outline-style` below it.
 
-**Default:** `solid` · **Inherited:** no · **Animates:** no
+**Default:** `none` · **Inherited:** no · **Animates:** no
 
 **Used in:** [Add borders, round corners and outlines](../../styling/add-borders-corners-and-outlines.md)
 

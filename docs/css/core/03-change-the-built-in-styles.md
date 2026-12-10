@@ -592,7 +592,7 @@ your rule beat a more specific one only because that one was on CrystalGUI's lis
 }
 
 :focus-visible {
-    outline: 2px var(--focus-ring, #0060df);
+    outline: 2px var(--focus-ring, #0060df) solid;
 }
 ```
 

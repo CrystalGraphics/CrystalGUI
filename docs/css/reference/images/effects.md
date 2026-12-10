@@ -352,6 +352,7 @@ a thick outline that changes colour as it goes round:
 ```css
 .card {
     stroke: gold;
+    stroke-align: outset;
 }
 ```
 
@@ -388,6 +389,7 @@ the widths count outwards from the picture and the last colour is the outermost:
 .card {
     stroke-color: white, tomato, gold;
     stroke-width: 2px, 5px, 8px;
+    stroke-align: outset;
 }
 ```
 
@@ -421,6 +423,7 @@ These outlines on the cat are `1px`, `4px` and `8px` thick:
 .card {
     stroke-color: white;
     stroke-width: 4px;
+    stroke-align: outset;
 }
 ```
 
@@ -463,6 +466,7 @@ with time. The second is an aura of swirling, crackling light. The third is a ne
 .card {
     stroke-image: material(mymod:flow);
     stroke-width: 3px;
+    stroke-align: outset;
 }
 ```
 
@@ -609,6 +613,7 @@ These outlines on the photo are fully solid, half see-through and mostly see-thr
 .card {
     stroke-color: white;
     stroke-width: 6px;
+    stroke-align: outset;
     stroke-opacity: 0.5;
 }
 ```
@@ -702,7 +707,7 @@ the third is wholly inside, over the photo's own edge:
 **How it combines:** it needs a colour and a width to be seen. [paint-order](#paint-order) decides whether a centred or
 inset outline is in front of the picture.
 
-**Default:** `outset` · **Inherited:** yes · **Animates:** no
+**Default:** `center` · **Inherited:** yes · **Animates:** no
 
 **Used in:** no guides at the moment
 
@@ -901,6 +906,7 @@ and the photo's outline from the neon to the ring:
 .card {
     stroke-image: material(mymod:flow);
     stroke-width: 6px;
+    stroke-align: outset;
     transition: stroke-image 0.8s;
 }
 

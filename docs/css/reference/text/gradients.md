@@ -110,6 +110,7 @@ Each goes on the word, with the rule at the end of this page:
     fill-image: linear-gradient(#fff8d0, #ffd54a 45%, #a86f08 52%, #ffe28a);
     stroke: #3a2400;
     stroke-width: 3px;
+    stroke-align: outset;
     text-shadow: 0 3px 0 #7a5200, 0 8px 12px #000000;
 }
 
@@ -118,6 +119,7 @@ Each goes on the word, with the rule at the end of this page:
     fill-image: linear-gradient(#ffffff, #8fb8e8 48%, #1c2c48 52%, #6a86b0 80%, #e8f2ff);
     stroke: #e8f2ff;
     stroke-width: 1px;
+    stroke-align: outset;
     text-shadow: 3px 3px 0 #101828, 0 0 18px #4a8fff80;
 }
 
@@ -126,6 +128,7 @@ Each goes on the word, with the rule at the end of this page:
     fill-image: linear-gradient(white, #bff0ff 40%, #4fb8f0 75%, #d8f8ff);
     stroke: #1a5a8a;
     stroke-width: 2px;
+    stroke-align: outset;
     text-shadow: 0 0 4px 6px distance-gradient(#e8fcff, #4fd8ff 45%, #1b5fd100), 0 0 22px #4fd8ff;
 }
 
@@ -152,6 +155,7 @@ Each goes on the word, with the rule at the end of this page:
     fill-image: linear-gradient(#f4ffb0, #8aff2a 55%, #1f8a1a);
     stroke: #0c2a08;
     stroke-width: 3px;
+    stroke-align: outset;
     text-shadow: 0 5px 0 #1f6a14, 0 0 6px 4px #b4ff3d, 0 10px 24px #3dff00;
 }
 ```
@@ -200,6 +204,7 @@ Each also has `font-family: "Minecraft"`, and a `font-size` that fills its card 
     fill-image: linear-gradient(#fff3a0, #ffb300 50%, #e5390d);
     stroke: #3a1000;
     stroke-width: 2px;
+    stroke-align: outset;
     text-shadow: 0 -3px 6px #ff9a2f, 0 -8px 12px #e5390d;
 }
 
@@ -209,6 +214,7 @@ Each also has `font-family: "Minecraft"`, and a `font-size` that fills its card 
     fill-image: linear-gradient(#f4ffb0, #5aff3d);
     stroke: #0f3a08;
     stroke-width: 3px;
+    stroke-align: outset;
     text-shadow: 0 4px 0 #1f6a14, 0 0 16px #8aff2a;
 }
 
@@ -218,6 +224,7 @@ Each also has `font-family: "Minecraft"`, and a `font-size` that fills its card 
     fill-image: linear-gradient(#fff8d0, #ffd54a 45%, #b87d0e 52%, #ffe28a);
     stroke: #5a3a05;
     stroke-width: 3px;
+    stroke-align: outset;
     text-shadow: 0 4px 0 #7a5200, 0 0 18px #ffd54a;
 }
 
@@ -227,6 +234,7 @@ Each also has `font-family: "Minecraft"`, and a `font-size` that fills its card 
     fill-image: linear-gradient(#ff6a6a, #8a0010);
     stroke: #1a0000;
     stroke-width: 3px;
+    stroke-align: outset;
     text-shadow: 0 5px 8px #000000, 0 0 20px #c4101080;
 }
 
@@ -236,6 +244,7 @@ Each also has `font-family: "Minecraft"`, and a `font-size` that fills its card 
     fill-image: linear-gradient(white, #ffe14a 40%, #ff5a00);
     stroke: #4a1500;
     stroke-width: 3px;
+    stroke-align: outset;
     text-shadow: 3px 3px 0 #000000;
 }
 
@@ -245,6 +254,7 @@ Each also has `font-family: "Minecraft"`, and a `font-size` that fills its card 
     fill-image: linear-gradient(90deg, #7affd8, #3ddcb0 30%, #b13dff);
     stroke: #0a1f1a;
     stroke-width: 2px;
+    stroke-align: outset;
     text-shadow: 0 0 12px #3ddcb0, 0 0 26px #b13dff;
 }
 ```
@@ -273,6 +283,7 @@ As the pointer reaches each word:
 .outline {
     color: #14161b;
     stroke-width: 6px;
+    stroke-align: outset;
     stroke-image: linear-gradient(gold, tomato);
     transition: stroke-image 0.8s;
 }
