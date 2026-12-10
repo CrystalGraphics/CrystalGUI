@@ -437,8 +437,8 @@ text inside it:
 | `color` | `color: gold;` | sets the text's colour. It's also the colour that `currentcolor` means |
 | `font-family` | `font-family: "Minecraft";` | chooses the font family, such as Minecraft's, which comes with CrystalGUI. [Use your own font](../styling/use-your-own-font.md) shows how to add your own |
 | `font-size` | `font-size: 16px;` | sets the text's size. The built-in styles set it on every element, so [it's normally only inherited by parts](#why-font-size-is-different) |
-| `font-weight` | `font-weight: bold;` | makes letters thicker, in a `UIText`. At the moment, text fields and editors don't use it |
-| `font-style` | `font-style: italic;` | makes letters lean, in a `UIText`. At the moment, text fields and editors don't use it |
+| `font-weight` | `font-weight: bold;` | makes letters thicker, in a `UIText` or a text box. At the moment, the code editor doesn't use it |
+| `font-style` | `font-style: italic;` | makes letters lean, in a `UIText` or a text box. At the moment, the code editor doesn't use it |
 | `text-align` | `text-align: center;` | puts text on the `left`, in the `center` or on the `right` of its element |
 | `white-space` | `white-space: nowrap;` | keeps text on one line. `normal` lets it use more than one |
 | `line-height` | `line-height: 1.5;` | sets how tall a line is, compared with its `font-size` |

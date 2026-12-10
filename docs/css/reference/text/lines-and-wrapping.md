@@ -199,7 +199,8 @@ containers stretch each element to their own width unless [align-items](../layou
 
 - **To move the whole `UIText` instead,** use its container's [align-items](../layout/flexbox.md#align-items) or
   [justify-content](../layout/flexbox.md#justify-content).
-- **At the moment, text boxes and the code editor don't use `text-align`.**
+- **A text box uses it while its text fits.** Longer text starts at the left, so players can read it from the beginning.
+- **At the moment, the code editor doesn't use `text-align`.**
 
 **Default:** `left` · **Inherited:** yes · **Animates:** no
 
