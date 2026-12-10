@@ -842,7 +842,7 @@ public class StylePropertyRegistry {
     public static final StyleProperty<LengthPercent> OUTLINE_WIDTH =
             create(new LengthPercentProperty("outline-width", LengthPercent.px(3f)));
     static {
-        OUTLINE_WIDTH.refusing(CssRefusals.NEGATIVE);
+        OUTLINE_WIDTH.refusing(CssRefusals.NEGATIVE).parsing(LineWidthKeywords::reading);
     }
     public static final StyleProperty<StyleColor> OUTLINE_COLOR =
              create(new StyleColorProperty("outline-color", StyleColor.CURRENT))
