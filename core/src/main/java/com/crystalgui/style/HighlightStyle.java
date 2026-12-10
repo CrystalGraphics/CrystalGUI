@@ -124,6 +124,11 @@ public final class HighlightStyle {
      */
     public static final Set<StyleProperty<?>> NOT_YET_PAINTABLE = Set.of();
 
+    /** What {@code ::before} and {@code ::after} take besides: what they write, and what they count. */
+    public static final Set<StyleProperty<?>> GENERATED = Set.of(StylePropertyRegistry.CONTENT,
+            StylePropertyRegistry.COUNTER_RESET, StylePropertyRegistry.COUNTER_INCREMENT,
+            StylePropertyRegistry.COUNTER_SET);
+
     /** No rule matched — every getter falls through to its inherited/absent answer. */
     public static final HighlightStyle EMPTY = new HighlightStyle(Collections.emptyMap());
 

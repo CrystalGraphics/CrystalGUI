@@ -75,11 +75,11 @@ property straight through to `TaffyBridge`.
 entry is visible rather than merely absent: `animation-{name,duration,timing-function,delay,iteration-count,direction,fill-mode,play-state}`, `backdrop-filter`, `background-blend-mode`, `bevel`, `background-color`, `background-image`, `background-tint`,
 `background-attachment`, `background-clip`, `background-origin`, `background-position-x`, `background-position-y`, `background-repeat`, `background-size`,
 `border-image-{source,slice,width,outset,repeat}`, `border-shape`, `border-{top,right,bottom,left}-color`, `border-{top,right,bottom,left}-style`, `box-shadow`, `caret-color`, `caret-shape`, `caret-width`, `clip-path`, `color`,
-`container-name`, `container-type`, `content`, `corner-{top-left,top-right,bottom-right,bottom-left}-shape`, `cursor`, `cursor-image`, `cycle-period`, `fill-blend-mode`, `fill-break`, `fill-color`, `fill-image`, `fill-opacity`, `filter`,
+`container-name`, `container-type`, `content`, `counter-{increment,reset,set}`, `corner-{top-left,top-right,bottom-right,bottom-left}-shape`, `cursor`, `cursor-image`, `cycle-period`, `fill-blend-mode`, `fill-break`, `fill-color`, `fill-image`, `fill-opacity`, `filter`,
 `font-family`, `font-palette`, `font-size`, `font-style`, `font-variant-emoji`, `font-weight`, `image-rendering`, `isolation`, `letter-spacing`, `light-altitude`, `light-angle`, `line-clamp`, `line-height`, `mask-border-{source,slice,width,outset,repeat,mode}`, `mask-clip`, `mask-composite`, `mask-image`, `mask-mode`, `mask-repeat`, `mask-size`,
 `mask-offset`, `mask-origin`, `mask-position`, `mix-blend-mode`, `object-fit`, `object-position`, `opacity`, `order`, `pointer-events`, `outline-color`, `outline-image-{source,slice,width,repeat}`, `outline-style`,
 `outline-offset-{top,right,bottom,left}`, `outline-width`, `overflow-clip-margin`, `overflow-wrap`, `overflow-x`, `overflow-y`, `overlay`, `overlay-size`,
-`overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior-{x,y}`, `paint-order`, `picture-shadow`, `resize`, `rotate`, `satin`, `scale`, `scroll-behavior`, `scroll-duration`, `scroll-snap-align`, `scroll-snap-type`, `scrollbar-color`, `scrollbar-width`,
+`overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior-{x,y}`, `paint-order`, `picture-shadow`, `quotes`, `resize`, `rotate`, `satin`, `scale`, `scroll-behavior`, `scroll-duration`, `scroll-snap-align`, `scroll-snap-type`, `scrollbar-color`, `scrollbar-width`,
 `selection-color`, `stroke-align`, `stroke-blend-mode`, `stroke-break`, `stroke-color`, `stroke-image`,
 `stroke-linejoin`, `stroke-opacity`, `stroke-width`, `text-align`, `text-decoration-color`, `text-decoration-line`, `text-decoration-style`, `text-decoration-thickness`, `text-underline-offset`,
 `text-offset-x`, `text-offset-y`, `text-overflow`, `text-raster`, `text-shadow`, `text-transform`, `text-wrap-style`, `tooltip-delay`,
@@ -272,7 +272,8 @@ paints the whole paragraph. `::part` arrived with spike S2 (`plan/engine-rewrite
 ranges without wrapping them in elements. It never matches the originating element (that is what
 `matchesOriginating` is for), and `StyleEngine` cascades it into a `HighlightStyle` kept apart from
 `ElementStyle`. **`::before` and `::after` are two reserved highlight names that also take `content`** (`GeneratedContent`): a text
-element shapes the string around its own text.
+element shapes the string around its own text. `counter()` and the quote words are written by `ui.dom.CounterWalk`, a
+walk of the whole flat tree after a style pass, made only once a pseudo has used one.
 
 **On a container the two are real elements** (`GeneratedBox`, a `UIText`), in a second shadow root, so no program
 walking `children()` sees them and their events are retargeted. `composedChildren()` is `[before, flat, after]`. They
