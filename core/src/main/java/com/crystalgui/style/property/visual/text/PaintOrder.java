@@ -46,7 +46,7 @@ public final class PaintOrder {
     /** Same as {@link #NORMAL}; spelled out because {@code paint-order: fill} is legal CSS. */
     public static final PaintOrder FILL = new PaintOrder("fill", List.of(new Item(Step.FILL, 0)));
     /**
-     * Stroke first, so the fill covers its inner half: what the web pairs with {@code -webkit-text-stroke}. With
+     * Stroke first, so the fill covers its inner half: which keeps a centred stroke from thinning the letters. With
      * {@code stroke-align: outset} there is nothing to hide, so it is an ordering choice rather than a workaround.
      */
     public static final PaintOrder STROKE = new PaintOrder("stroke", List.of(new Item(Step.STROKE, 0)));

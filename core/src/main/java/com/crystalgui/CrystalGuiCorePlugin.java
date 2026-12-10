@@ -5,7 +5,6 @@ import com.crystalgui.app.crystaleditor.CrystalEditor;
 import com.crystalgui.app.cues.CueSelector;
 import com.crystalgui.app.frameprofiler.FrameProfiler;
 import com.crystalgui.app.frameprofiler.FrameProfilerExtension;
-import com.crystalgui.app.effectgallery.EffectGallery;
 import com.crystalgui.app.gamegallery.GameGallery;
 import com.crystalgui.app.inspector.AppInspector;
 import com.crystalgui.app.machine.MachineExample;
@@ -54,7 +53,6 @@ public final class CrystalGuiCorePlugin implements CrystalGuiPlugin {
                 .application(MachineExample.KIND)
                 .application(ScreenExample.KIND)
                 .application(GameGallery.KIND)
-                .application(EffectGallery.KIND)
                 .application(FrameProfiler.KIND)
                 .application(AppInspector.KIND)
                 .application(InventoryScreen.KIND);

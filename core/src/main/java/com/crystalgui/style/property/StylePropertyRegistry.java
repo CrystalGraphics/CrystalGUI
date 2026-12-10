@@ -265,7 +265,7 @@ public class StylePropertyRegistry {
             create(new ShadowListProperty("picture-shadow", ShadowGrammar.TEXT_LEVEL_4));
     /**
      * Ours: Photoshop's Bevel &amp; Emboss on text and pictures, lit by {@code light-angle} and {@code light-altitude}.
-     * Inherited, as {@code stroke} is; initially {@code none}.
+     * Inherited, as {@code stroke} is; initially {@code none}. Animates, as {@link Bevel#interpolate} says.
      *
      * <pre>{@code
      * .title { bevel: inner 3px chisel gloss(ring); }
@@ -279,15 +279,15 @@ public class StylePropertyRegistry {
                 protected Bevel doCompute(String value) {
                     return Bevel.parse(value);
                 }
-            })).setInheritable(true);
-    /** Ours: Photoshop's Satin on text and pictures. Inherited, initially {@code none}. @see Satin */
+            })).setInheritable(true).setAllowTransition(true).setInterpolator(Bevel::interpolate);
+    /** Ours: Photoshop's Satin on text and pictures. Inherited, initially {@code none}, and animates. @see Satin */
     public static final StyleProperty<Satin> SATIN = create(new StyleProperty<>("satin", Satin.class, Satin.NONE,
             raw -> new StyleValue<Satin>(raw) {
                 @Override
                 protected Satin doCompute(String value) {
                     return Satin.parse(value);
                 }
-            })).setInheritable(true);
+            })).setInheritable(true).setAllowTransition(true).setInterpolator(Satin::interpolate);
     /** Ours: how high a {@code bevel}'s light stands, flat at 0 and overhead at 90. Inherited, initially {@code 30deg}. */
     public static final StyleProperty<Float> LIGHT_ALTITUDE = create(new StyleProperty<>("light-altitude", Float.class,
             CgEffect.LIGHT_ALTITUDE, raw -> new StyleValue<Float>(raw) {
@@ -295,7 +295,8 @@ public class StylePropertyRegistry {
         protected Float doCompute(String value) {
             return CssAngle.parseDegrees(value);
         }
-    })).setInheritable(true).setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t);
+    })).setInheritable(true).setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t)
+            .setWriter(degrees -> plainNumber(degrees) + "deg");
     /**
      * Ours: where the light is that every {@code light()} shadow of text and pictures is cast away from, as an angle
      * counterclockwise from the right, Photoshop's Global Light. Inherited, animated, initially {@code 120deg}.
@@ -311,7 +312,8 @@ public class StylePropertyRegistry {
         protected Float doCompute(String value) {
             return CssAngle.parseDegrees(value);
         }
-    })).setInheritable(true).setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t);
+    })).setInheritable(true).setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t)
+            .setWriter(degrees -> plainNumber(degrees) + "deg");
     // `normal | <number>`, matching CSS — the font's own line box, or a unitless multiple of
     // font-size. Inheritable alongside the other text properties, so a theme sets it once on a root.
     //
@@ -518,31 +520,6 @@ public class StylePropertyRegistry {
     public static final StyleProperty<WhiteSpace> WHITE_SPACE =
             create("white-space", WhiteSpace.class, WhiteSpace.NORMAL).setInheritable(true);
     /**
-     * How wide a {@code text-stroke} is, the web's {@code -webkit-text-stroke-width}. Inherited, initially zero, which makes the whole feature
-     * inert until a sheet asks for it.
-     *
-     * <p><b>Resolved against the font size, not against a box.</b> Every other
-     * {@link LengthPercent} here resolves against an axis of the element, because that is what a
-     * radius or an offset means. A stroke is a property of the LETTERFORM: the same declaration has
-     * to give the same-looking outline on a 10px label and a 48px heading, and a box-relative width
-     * would give one of them a hairline and the other a blob. So {@code 10%} is a tenth of the font
-     * size, and {@code 0.04em} is the same declaration by another spelling — this property takes
-     * {@code em} through {@code FontRelativeLengthValue}, which the shared {@link LengthPercent}
-     * parser must not, since its percentages are fractions of a BOX everywhere else.</p>
-     *
-     * <p>{@code CssTextStyle} resolves it to pixels at the font size, an outline layer's width.</p>
-     */
-    public static final StyleProperty<LengthPercent> TEXT_STROKE_WIDTH =
-            create(new LengthPercentProperty("text-stroke-width", LengthPercent.ZERO,
-                    FontRelativeLengthValue::new))
-                    .setInheritable(true);
-    /**
-     * The stroke's colour, the web's {@code -webkit-text-stroke-color}: inherited, initially
-     * {@code currentcolor}, which whoever draws resolves against {@code color}. @see TextStrokeShorthand
-     */
-    public static final StyleProperty<StyleColor> TEXT_STROKE_COLOR =
-             create(new StyleColorProperty("text-stroke-color", StyleColor.CURRENT)).setInheritable(true);
-    /**
      * CSS Fill and Stroke 3's {@code stroke-color}: a colour per stroke layer, the first on top. Inherited, initially
      * {@code transparent}. Text strokes its glyphs with them; an element that draws lines (a scene marker) takes the
      * first. {@code stroke} is the shorthand. @see StrokeColorList
@@ -578,7 +555,7 @@ public class StylePropertyRegistry {
     /**
      * CSS Fill and Stroke 3's {@code fill-color}: the glyphs' own colour, under any {@code fill-image}. Inherited,
      * initially {@code currentcolor}; {@code transparent} draws no colour layer at all, so with a stroke it is hollow
-     * text. {@code text-fill-color}, the web's {@code -webkit-text-fill-color}, is a shorthand of it alone.
+     * text.
      */
     public static final StyleProperty<StyleColor> FILL_COLOR =
              create(new StyleColorProperty("fill-color", StyleColor.CURRENT)).setInheritable(true);

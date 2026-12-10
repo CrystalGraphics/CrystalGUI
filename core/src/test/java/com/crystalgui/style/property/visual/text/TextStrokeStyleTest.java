@@ -1,9 +1,8 @@
 package com.crystalgui.style.property.visual.text;
 
-import com.crystalgui.style.property.Shorthands;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.border.LengthPercent;
-import com.crystalgui.style.property.visual.color.StyleColor;
+import com.crystalgui.style.property.visual.paint.StrokeWidthList;
 import com.crystalgui.style.sheet.DeclarationParser;
 import com.crystalgui.style.sheet.StyleRule;
 import org.junit.Test;
@@ -14,90 +13,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
 
-/**
- * The CSS surface of a text outline: the {@code text-stroke} shorthand, and the one thing about
- * these properties that has already been got wrong once.
- */
+/** A text outline's units and keywords. */
 public class TextStrokeStyleTest {
-
-    // ── the shorthand ────────────────────────────────────────────────────────────────────────
-
-    @Test
-    public void shorthandSplitsWidthAndColour() {
-        List<StyleRule.Declaration> out = DeclarationParser.parseBlock("text-stroke: 2px #0B5D8F;");
-
-        assertEquals(2, out.size());
-        assertSame(StylePropertyRegistry.TEXT_STROKE_WIDTH, out.get(0).property());
-        assertSame(StylePropertyRegistry.TEXT_STROKE_COLOR, out.get(1).property());
-        assertEquals(StyleColor.of(0xFF0B5D8F), out.get(1).value().compute());
-    }
-
-    @Test
-    public void shorthandIsOrderIndependent() {
-        List<StyleRule.Declaration> out = DeclarationParser.parseBlock("text-stroke: #0B5D8F 2px;");
-
-        assertEquals(2, out.size());
-        // Emitted width-then-colour whatever order they were written in, as CSS shorthands are.
-        assertSame(StylePropertyRegistry.TEXT_STROKE_WIDTH, out.get(0).property());
-        assertSame(StylePropertyRegistry.TEXT_STROKE_COLOR, out.get(1).property());
-    }
-
-    /** As every CSS shorthand: what it omits goes back to its initial, so the colour follows the text again. */
-    @Test
-    public void anOmittedHalfIsReset() {
-        List<StyleRule.Declaration> widthOnly = DeclarationParser.parseBlock("text-stroke: 1px;");
-        assertEquals(2, widthOnly.size());
-        assertEquals(StyleColor.CURRENT, widthOnly.get(1).value().compute());
-
-        List<StyleRule.Declaration> colourOnly = DeclarationParser.parseBlock("text-stroke: #FF0000;");
-        assertEquals(LengthPercent.ZERO, colourOnly.get(0).value().compute());
-        assertEquals(StyleColor.of(0xFFFF0000), colourOnly.get(1).value().compute());
-    }
-
-    @Test
-    public void shorthandNoneZeroesTheWidth() {
-        List<StyleRule.Declaration> out = DeclarationParser.parseBlock("text-stroke: none;");
-
-        assertSame(StylePropertyRegistry.TEXT_STROKE_WIDTH, out.get(0).property());
-        assertEquals(LengthPercent.ZERO, out.get(0).value().compute());
-    }
-
-    /**
-     * A colour function's own spaces must survive the shorthand's tokenizer. Splitting on
-     * whitespace tears {@code rgb(11, 93, 143)} into three pieces, none of which reads as a colour
-     * or a width, and all three are then dropped without a word.
-     */
-    @Test
-    public void shorthandKeepsAColourFunctionWhole() {
-        List<StyleRule.Declaration> out = DeclarationParser.parseBlock("text-stroke: 2px rgb(11, 93, 143);");
-
-        assertEquals(2, out.size());
-        assertSame(StylePropertyRegistry.TEXT_STROKE_COLOR, out.get(1).property());
-        assertEquals(StyleColor.of(0xFF0B5D8F), out.get(1).value().compute());
-    }
-
-    /** The halves are writable by name, as the web's {@code -webkit-text-stroke-width} and {@code -color} are. */
-    @Test
-    public void theLonghandsAreWritableByTheirOwnNames() {
-        List<StyleRule.Declaration> out =
-                DeclarationParser.parseBlock("text-stroke-width: 3px; text-stroke-color: #FF0000;");
-        assertEquals(2, out.size());
-        assertSame(StylePropertyRegistry.TEXT_STROKE_WIDTH, out.get(0).property());
-        assertSame(StylePropertyRegistry.TEXT_STROKE_COLOR, out.get(1).property());
-    }
-
-    @Test
-    public void transitionOnTheShorthandNameReachesBothLonghands() {
-        assertTrue(Shorthands.covers(
-                "text-stroke", StylePropertyRegistry.TEXT_STROKE_WIDTH));
-        assertTrue(Shorthands.covers(
-                "text-stroke", StylePropertyRegistry.TEXT_STROKE_COLOR));
-        assertTrue("both longhands allow transition, or the shorthand animates nothing",
-                StylePropertyRegistry.TEXT_STROKE_WIDTH.isAllowTransition()
-                        && StylePropertyRegistry.TEXT_STROKE_COLOR.isAllowTransition());
-    }
 
     // ── units ────────────────────────────────────────────────────────────────────────────────
 
@@ -130,22 +48,10 @@ public class TextStrokeStyleTest {
     }
 
     private static LengthPercent width(String value) {
-        List<StyleRule.Declaration> out = DeclarationParser.parseBlock("text-stroke-width: " + value + ";");
+        List<StyleRule.Declaration> out = DeclarationParser.parseBlock("stroke-width: " + value + ";");
         assertEquals("expected one width declaration for " + value, 1, out.size());
-        assertSame(StylePropertyRegistry.TEXT_STROKE_WIDTH, out.get(0).property());
-        return (LengthPercent) out.get(0).value().compute();
-    }
-
-    // ── colours ──────────────────────────────────────────────────────────────────────────────
-
-    /** {@code transparent} is a colour, not "unset": the initial is {@code currentcolor}, a different value. */
-    @Test
-    public void aTransparentStrokeIsNotTheInitial() {
-        assertEquals(StyleColor.CURRENT, StylePropertyRegistry.TEXT_STROKE_COLOR.initialValue);
-        List<StyleRule.Declaration> out = DeclarationParser.parseBlock("text-stroke-color: transparent;");
-        assertEquals(StyleColor.TRANSPARENT, out.get(0).value().compute());
-        List<StyleRule.Declaration> current = DeclarationParser.parseBlock("text-stroke-color: currentcolor;");
-        assertEquals(StyleColor.CURRENT, current.get(0).value().compute());
+        assertSame(StylePropertyRegistry.STROKE_WIDTH, out.get(0).property());
+        return ((StrokeWidthList) out.get(0).value().compute()).at(0);
     }
 
     // ── keywords ─────────────────────────────────────────────────────────────────────────────

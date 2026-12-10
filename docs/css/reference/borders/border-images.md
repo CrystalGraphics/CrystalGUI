@@ -304,6 +304,8 @@ leave out go back to the values in the table. Write any of the five on their own
 
 **Default:** `none` · **Inherited:** no · **Animates:** only [the source](#border-image-source)
 
+**Used in:** no guides at the moment
+
 ---
 
 ## border-image-source
@@ -350,6 +352,8 @@ the image that's already there, so the border looks like one unbroken picture:
 **How it combines:** a source needs a [slice](#border-image-slice) to look right.
 
 **Default:** `none` · **Inherited:** no · **Animates:** yes. Two gradients blend smoothly:
+
+**Used in:** no guides at the moment
 
 <p><img src="../../../../images/css/reference/borders/border-images/border-image-change.webp" alt="A clip of the pointer moving onto two cards with gold to orange-red borders, then away. The first border gradually turns blue to green. The second gradually turns purple at the bottom and pink at the top. Both turn back when the pointer leaves" width="480"></p>
 
@@ -435,6 +439,8 @@ drawn. With `jewels.png`, a slice of `16` and a `16px` border draw every pixel a
 
 **Default:** `100%` · **Inherited:** no · **Animates:** no
 
+**Used in:** no guides at the moment
+
 ---
 
 ## border-image-width
@@ -471,6 +477,8 @@ Write one to four of these, in the same order as the slice:
 
 **Default:** `1` · **Inherited:** no · **Animates:** no
 
+**Used in:** no guides at the moment
+
 ---
 
 ## border-image-outset
@@ -500,7 +508,11 @@ Percentages and negative values don't work.
 - **The part outside the element takes up no space,** and players can't click it.
 - **A container's [overflow](../scrolling-and-resizing.md#overflow) can cut it off.**
 
+**How it combines:** it moves out the picture that [border-image-source](#border-image-source) chooses, and does nothing without one.
+
 **Default:** `0` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 

@@ -237,7 +237,7 @@ final class DeclarationList extends UIElement {
      * must not capture and blur the surface behind it to draw nothing — so there was no value to write and the pick
      * failed outright. It starts where the glass lab starts.</p>
      */
-    private static final Map<String, String> STARTERS = Map.of(StyleFields.TEXT_STROKE, "2px #000000",
+    private static final Map<String, String> STARTERS = Map.of("stroke-color", "#000000", "stroke-width", "2px",
             StyleFields.BORDER_RADIUS, "8px", StyleFields.BORDER_WIDTH, "2px", StyleFields.OUTLINE_OFFSET, "4px",
             "backdrop-filter", GlassLab.DEFAULT, "filter", "blur(4px)");
     // `outline` had a width-and-colour entry here and could never reach it -- the registry holds `outline` itself,

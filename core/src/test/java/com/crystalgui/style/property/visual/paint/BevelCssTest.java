@@ -4,6 +4,7 @@ import com.crystalgraphics.api.paint.effect.CgBevel;
 import com.crystalgraphics.api.paint.effect.CgContour;
 import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgui.render.effect.CssEffects;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
@@ -13,6 +14,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 /** {@code bevel} and {@code light-altitude}, from CSS to the effect's two bevel steps. */
 public class BevelCssTest extends UiDocumentTestBase {
@@ -49,5 +51,22 @@ public class BevelCssTest extends UiDocumentTestBase {
         assertEquals(4f, steps.get(1).bevel().size(), 0f);
         assertEquals(90f, steps.get(1).lightAngle(), 0f);
         assertEquals(45f, steps.get(2).lightAltitude(), 0f);
+    }
+
+    @Test
+    public void transitionsWithoutAJump() {
+        assertTrue(StylePropertyRegistry.BEVEL.isAllowTransition());
+        Bevel to = Bevel.parse("inner 8px 200%");
+
+        Bevel rising = Bevel.interpolate(Bevel.NONE, to, 0.5f);
+        assertEquals(4f, rising.size(), 0f);
+        assertEquals(0.375f, rising.highlight().opacity(), 1e-3f);
+
+        Bevel turning = Bevel.interpolate(to, Bevel.parse("inner 8px 200% down"), 0.5f);
+        assertEquals("up turns into down through flat", 0f, turning.depth(), 0f);
+
+        Bevel swapping = Bevel.interpolate(to, Bevel.parse("pillow 8px"), 0.5f);
+        assertEquals("a new style comes in from unseen", CgBevel.Style.PILLOW, swapping.style());
+        assertEquals(0f, swapping.highlight().opacity(), 0f);
     }
 }

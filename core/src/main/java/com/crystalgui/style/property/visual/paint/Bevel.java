@@ -10,6 +10,7 @@ import com.crystalgui.style.property.visual.color.ColorValue;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * Ours: the computed {@code bevel} property, Photoshop's Bevel &amp; Emboss on text and pictures.
@@ -33,6 +34,15 @@ public record Bevel(CgBevel.Style style, float size, boolean sizeEm, float depth
 
     /** One side's colour, opacity and blend mode. */
     public record Side(int argb, float opacity, PaintBlend blend) {
+        private Side faded(float strength) {
+            return new Side(argb, opacity * Math.min(1f, Math.max(0f, strength)), blend);
+        }
+
+        private Side towards(Side to, float t) {
+            float clamped = Math.min(1f, Math.max(0f, t));
+            return new Side(CgColor.lerpArgbPremultiplied(argb, to.argb, clamped), lerp(opacity, to.opacity, clamped),
+                    blend);
+        }
     }
 
     /** Photoshop's: white screened and black multiplied, each at 75%. */
@@ -44,6 +54,43 @@ public record Bevel(CgBevel.Style style, float size, boolean sizeEm, float depth
 
     public boolean isNone() {
         return style == null;
+    }
+
+    /**
+     * Between two bevels, for a transition. Sizes, depth and colours move, {@code none} grows into a bevel, and
+     * {@code up} turns into {@code down} through flat. Where the two differ in something with no halfway (style,
+     * technique, curves, blend modes, {@code px} and {@code em}), the first fades out and the second fades in.
+     */
+    public static Bevel interpolate(Bevel from, Bevel to, float t) {
+        if (from.equals(to)) return to;
+        if (from.isNone()) from = to.flat();
+        if (to.isNone()) to = from.flat();
+        if (from.style != to.style || from.smooth != to.smooth || !Objects.equals(from.gloss, to.gloss)
+                || !Objects.equals(from.profile, to.profile) || (from.sizeEm != to.sizeEm && from.size > 0f && to.size > 0f)
+                || !from.highlight.blend().equals(to.highlight.blend())
+                || !from.shadow.blend().equals(to.shadow.blend())) {
+            return t < 0.5f ? from.faded(1f - 2f * t) : to.faded(2f * t - 1f);
+        }
+        float signed = lerp(from.up ? from.depth : -from.depth, to.up ? to.depth : -to.depth, t);
+        return new Bevel(from.style, Math.max(0f, lerp(from.size, to.size, t)), to.size > 0f ? to.sizeEm : from.sizeEm,
+                Math.abs(signed), from.smooth, signed != 0f ? signed > 0f : to.up,
+                Math.max(0f, lerp(from.soften, to.soften, t)), from.gloss, from.profile,
+                from.highlight.towards(to.highlight, t), from.shadow.towards(to.shadow, t));
+    }
+
+    /** This bevel before it has risen: no size and unseen. */
+    private Bevel flat() {
+        return new Bevel(style, 0f, sizeEm, depth, smooth, up, soften, gloss, profile, highlight.faded(0f),
+                shadow.faded(0f));
+    }
+
+    private Bevel faded(float strength) {
+        return new Bevel(style, size, sizeEm, depth, smooth, up, soften, gloss, profile, highlight.faded(strength),
+                shadow.faded(strength));
+    }
+
+    private static float lerp(float from, float to, float t) {
+        return from + (to - from) * t;
     }
 
     /** The engine's bevel, its sizes in pixels at {@code fontSize}. */

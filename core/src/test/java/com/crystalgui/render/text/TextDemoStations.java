@@ -1,4 +1,4 @@
-package com.crystalgui.app.effectgallery;
+package com.crystalgui.render.text;
 
 import com.crystalgraphics.api.material.CgBlendMode;
 import com.crystalgraphics.api.paint.effect.CgEffect;
@@ -22,14 +22,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * CrystalGraphics' text demo's seventeen styles ({@link CgTextDemo#stations()}), each written in CSS: what the Effect
- * Gallery's styles page shows beside the demo's own, and what its check, and the exactness test, compare step by step.
- *
- * <pre>{@code
- * for (String[] s : EffectStations.STATIONS) sheet.append('.').append(s[0]).append(" { ").append(s[1]).append(" }");
- * List<CgTextStyle> java = EffectStations.java();                       // the demo's, in the same order
- * String wrong = EffectStations.differences(EffectStations.looks(css), EffectStations.looks(java.get(i)));
- * }</pre>
+ * CrystalGraphics' text demo's seventeen styles ({@link CgTextDemo#stations()}), each written in CSS, and what compares
+ * one with the demo's step by step.
  *
  * <ul>
  *   <li>Lengths are px at each station's own size, where they equal the demo's units; a colour step's opacity is folded
@@ -37,9 +31,9 @@ import java.util.Map;
  *   <li>A step's id (a name an asset variant overrides it by, which draws nothing) is not compared.</li>
  * </ul>
  */
-public final class EffectStations {
+final class TextDemoStations {
 
-    private EffectStations() {
+    private TextDemoStations() {
     }
 
     private static final String MAT = "crystalgraphics:demo/text_";
@@ -181,11 +175,11 @@ public final class EffectStations {
     /**
      * What differs between the face a station's CSS gives its word and the demo's: the family it names, bold, and the
      * slant ({@code oblique} at the angle whose tangent is the demo's skew); empty where they agree. The default face
-     * counts as bold, as the gallery draws the demo's words. Spacing and case are not compared: no CSS property here
+     * counts as bold. Spacing and case are not compared: no CSS property here
      * says them yet.
      *
      * <pre>{@code
-     * String differs = EffectStations.faceDifferences(text.getStyle().getGeneralGroup(), EffectStations.java().get(0));
+     * String differs = TextDemoStations.faceDifferences(text.getStyle().getGeneralGroup(), TextDemoStations.java().get(0));
      * }</pre>
      */
     public static String faceDifferences(GeneralGroup css, CgTextStyle demo) {

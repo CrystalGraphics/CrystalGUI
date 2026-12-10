@@ -26,7 +26,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 
-/** CSS Fill and Stroke 3's strokes on text, beside the web's {@code text-stroke}: what parses, and the layers built. */
+/** CSS Fill and Stroke 3's strokes on text: what parses, and the layers built. */
 public class StrokePropertiesTest extends UiDocumentTestBase {
 
     private UIText text;
@@ -88,19 +88,6 @@ public class StrokePropertiesTest extends UiDocumentTestBase {
             assertEquals(0.5f, l.opacity(), 0f);
             assertEquals(CgBlendMode.ADDITIVE, l.blend());
         }
-    }
-
-    @Test
-    public void theWebsTextStrokeKeepsItsOwnRulesOnTop() {
-        List<CgEffect.Step> alone = outlines(style("text-stroke-width: 2px;"));
-        assertEquals("a width alone outlines in the text's colour", List.of(CgEffectPaint.colour(0xFF102030)),
-                alone.stream().map(CgEffect.Step::paint).toList());
-        assertEquals(CgEffect.Join.MITRE, alone.get(0).join());
-
-        List<CgEffect.Step> both = outlines(style("stroke-color: #00FF00; stroke-width: 6px; text-stroke: 2px #FF0000;"));
-        assertEquals(2, both.size());
-        assertEquals("-webkit-text-stroke over the list", CgEffectPaint.colour(0xFFFF0000), both.get(1).paint());
-        assertEquals("not clamped by CSS: CrystalGraphics decides what draws", 6f, both.get(0).width(), 0f);
     }
 
     @Test

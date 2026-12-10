@@ -201,7 +201,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
         dragPage(page("Drag", "Drag a chip onto a bin. Ghost follows the cursor; Escape cancels."));
         resizePage(page("resize", "In-flow boxes get 3 handles, like CSS. The Dialog page has all 8."));
         dialogPage(page("Dialog", "Drag to move, click to raise, X closes. New windows cascade."));
-        textCssPage(page("text-css", "CSS text properties, ::highlight() ranges, and text-stroke - scroll for the stroke rows."));
+        textCssPage(page("text-css", "CSS text properties, ::highlight() ranges, and strokes - scroll for the stroke rows."));
         focusPage(page("focus", "Tab enters the tablist ONCE. Arrows move inside it."));
         modalPage(page("modal", "showModal(): backdrop, focus trap, Escape. Everything else inert."));
         menuPage(page("menus", "Dropdown, context menu, submenu. Click outside or Escape to dismiss."));
@@ -418,7 +418,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
      * drawable the shader reads directly, these are real cascade writes: there is no other way in,
      * since a stroke is resolved from {@code ComputedStyle} per frame.</p>
      *
-     * <p>What it cannot show is the {@code text-fill-color} UNSET state once anything has set it —
+     * <p>What it cannot show is the {@code fill-color} UNSET state once anything has set it —
      * an inline candidate cannot be withdrawn here. The page opens with it unwritten so the
      * currentcolor fallback is what you see first; {@code text-css} keeps the dedicated rows.</p>
      */
@@ -627,8 +627,8 @@ public class CgUiGalleryScene extends UiDocumentScene {
                 g.fontWeight(textLabWeight);
                 g.fontStyle(textLabFontStyle);
                 g.color(textLabColor);
-                g.textStrokeWidth(width);
-                g.textStrokeColor(textLabStrokeColor);
+                g.strokeWidth(width);
+                g.stroke(textLabStrokeColor);
                 g.strokeAlign(textLabAlign);
                 g.paintOrder(textLabPaintOrder);
                 g.textShadow(textLabShadows());
@@ -1399,7 +1399,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
     }
 
     /**
-     * {@code text-stroke} and everything that steers it.
+     * {@code stroke} and everything that steers it.
      *
      * <p>Every row is large on purpose. The outline is read out of the glyph's distance field, which
      * carries real distance for {@code pxRange / 2} atlas texels either side of the outline — 0.0375
@@ -1426,15 +1426,14 @@ public class CgUiGalleryScene extends UiDocumentScene {
         pane.append(row(slot("paint fill"), txBox("Order", "tx-stroke-2 tx-align-center")));
         pane.append(row(slot("paint stroke"), txBox("Order", "tx-stroke-2 tx-align-center tx-paint-stroke")));
 
-        // A width with no colour: the stroke takes `color`, which is what the property's zero initial
-        // stands for. This row must not be black.
+        // `stroke-color: currentcolor` takes `color`. This row must not be black.
         pane.append(row(slot("currentcolor"), txBox("Inherits", "tx-stroke-current")));
 
-        // text-fill-color alone -- `color` still drives everything else, which is why the two are
+        // fill-color alone -- `color` still drives everything else, which is why the two are
         // separate properties.
         pane.append(row(slot("hollow"), txBox("Outline", "tx-stroke-2 tx-hollow")));
 
-        // Set on the WRAPPER. All five properties inherit, so the label inside takes them without the
+        // Set on the WRAPPER. All the stroke properties inherit, so the label inside takes them without the
         // sheet ever naming it.
         pane.append(row(slot("inherited"), txBox("From the parent", "tx-stroke-inherit")));
 
