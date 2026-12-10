@@ -3,6 +3,10 @@
   "inputs": "e67c49d0d84ccc24",
   "file": "05b434bd7fd3bfac"
  },
+ "clip-path-box": {
+  "inputs": "a74cf34c569bda1c",
+  "file": "31f8a6a60ced4550"
+ },
  "clip-path-change": {
   "inputs": "92cfd4159c05c137",
   "file": "496343ac7768bde2",
@@ -15,6 +19,10 @@
  "clip-path-corners": {
   "inputs": "a13b30fe1d02f6f2",
   "file": "31f3aeb60a80095a"
+ },
+ "clip-path-corners-each": {
+  "inputs": "40c42303157cfe6b",
+  "file": "e9efcc177dc74ec8"
  },
  "clip-path-inset": {
   "inputs": "ab8b877e273d8078",
@@ -35,6 +43,10 @@
  "clip-path-polygon": {
   "inputs": "ce14432b94b73a88",
   "file": "d2c3a0a02ca32751"
+ },
+ "clip-path-shape": {
+  "inputs": "bfe6cc0b7604f0b1",
+  "file": "33e76ae2cacda844"
  },
  "clip-path-sides": {
   "inputs": "425202cd05b99ccf",
