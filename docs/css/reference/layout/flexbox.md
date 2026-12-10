@@ -9,10 +9,58 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/layout/flexbox -->
 
-Flexbox arranges the elements inside a container in one line: a row going across, or a column going down. **Every
-element in CrystalGUI is already a flex container,** and it stacks its elements in a column unless you say otherwise.
+Look at the buttons in Minecraft's pause menu, or the slots in your hotbar. Each is a set of things in **one line**: the
+buttons go down the screen, and the slots go across it. **Flexbox is how CSS arranges elements in a line like that.** It
+decides which way the line goes, where the elements sit in it, and what happens to the room that's left over.
 
-<p><img src="../../../../images/css/reference/layout/flexbox/direction.webp" alt="Three numbered elements arranged four ways: down a column, up it, across a row from the left, and from the right" width="720"></p>
+The name is short for *flexible box*. The elements in the line aren't stuck at one size: they can stretch to fill the
+room that's left, or squeeze to fit when there isn't enough.
+
+### The container and the elements inside it
+
+Flexbox always involves two kinds of element: a **container**, and the **elements directly inside it**. You make them in
+Java, as you'd make anything else:
+
+```java
+UIElement menu = new UIElement();          // the container
+menu.addClass("menu");
+menu.append(new Button("Map"));            // the elements inside it
+menu.append(new Button("Quests"));
+Button close = new Button("Close");
+close.addClass("close");
+menu.append(close);
+```
+
+**Every container is already a flex container,** so there's nothing to switch on. Until you say otherwise, it puts its
+elements in a **column**, one under the other, each as wide as the container. Then you change that in CSS:
+
+```css
+.menu {
+    flex-direction: row;       /* side by side */
+    gap: 10px;                 /* with room between them */
+}
+
+.close {
+    margin-left: auto;         /* and this one at the far end */
+}
+```
+
+<p><img src="../../../../images/css/reference/layout/flexbox/intro.webp" alt="Three buttons, Map, Quests and Close. With no CSS they're in a column, each the full width. With flex-direction: row they sit side by side. With a gap they have room between them. With margin-left: auto, Close moves to the far end" width="740"></p>
+
+### Along the line and across it
+
+Everything in flexbox is about two directions. **Along** is the way the line goes. **Across** is the other way. They swap
+when you turn a row into a column:
+
+<p><img src="../../../../images/css/reference/layout/flexbox/along-across.webp" alt="In a row, along goes from left to right and across goes down. In a column, along goes down and across goes from left to right" width="720"></p>
+
+So [justify-content](#justify-content) always works along the line, and [align-items](#align-items) always works across
+it, whichever way that is on the screen.
+
+### When to use it
+
+Use flexbox when your elements make **one line**: a toolbar, a menu, a title with a button at its end, a column of
+settings. If they need to line up in columns **and** rows at the same time, as in an inventory, use a [grid](grid.md).
 
 | Set it on | Property | What it does |
 |---|---|---|
@@ -23,8 +71,6 @@ element in CrystalGUI is already a flex container,** and it stacks its elements 
 | the container | [flex-wrap](#flex-wrap), [align-content](#align-content) | more than one line |
 | an element inside | [align-self](#align-self) | lines up that one element |
 | an element inside | [flex-grow](#flex-grow), [flex-shrink](#flex-shrink), [flex-basis](#flex-basis), [flex](#flex) | how much of the room it takes |
-
-**Along** the line means across the screen in a row, and down it in a column. **Across** the line is the other way.
 
 **If you know CSS from the web:** here a container is already `display: flex`, the line starts as a `column`, and
 elements don't shrink.
@@ -41,7 +87,9 @@ Chooses which way the elements inside run.
 }
 ```
 
-The toolbar's elements sit side by side. The picture above shows all four values.
+The toolbar's elements sit side by side. Here are the same three elements with each value:
+
+<img src="../../../../images/css/reference/layout/flexbox/direction.webp" alt="Three numbered elements arranged four ways: down a column, up it, across a row from the left, and from the right" width="720">
 
 **Values**
 

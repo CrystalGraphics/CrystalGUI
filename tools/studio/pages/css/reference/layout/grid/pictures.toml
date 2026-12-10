@@ -9,6 +9,105 @@ examples = []
 window = [20, 20, 760, 720]
 crop = ".scene"
 
+# The same eight names, wrapped by flexbox and laid out by a grid
+[[picture]]
+name = "grid-or-flex"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame hold fx", children = [{ class = "item blue", children = [{ kind = "text", text = "Sword" }] }, { class = "item blue", children = [{ kind = "text", text = "Bow" }] }, { class = "item blue", children = [{ kind = "text", text = "Golden apple" }] }, { class = "item blue", children = [{ kind = "text", text = "Map" }] }, { class = "item blue", children = [{ kind = "text", text = "Enchanted book" }] }, { class = "item blue", children = [{ kind = "text", text = "Bone" }] }, { class = "item blue", children = [{ kind = "text", text = "Torch" }] }, { class = "item blue", children = [{ kind = "text", text = "Lead" }] }] }, { kind = "text", text = "flexbox, with flex-wrap: wrap", class = "cap" }] }, { class = "col", children = [{ class = "frame hold gd", children = [{ class = "item", children = [{ kind = "text", text = "Sword" }] }, { class = "item", children = [{ kind = "text", text = "Bow" }] }, { class = "item", children = [{ kind = "text", text = "Golden apple" }] }, { class = "item", children = [{ kind = "text", text = "Map" }] }, { class = "item", children = [{ kind = "text", text = "Enchanted book" }] }, { class = "item", children = [{ kind = "text", text = "Bone" }] }, { class = "item", children = [{ kind = "text", text = "Torch" }] }, { class = "item", children = [{ kind = "text", text = "Lead" }] }] }, { kind = "text", text = "grid, with three columns", class = "cap" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 720px; }
+.line { gap: 30px; align-items: flex-start; }
+.hold { width: 330px; gap: 6px; }
+.item { padding: 8px 8px; }
+.item text { font-size: 15px; white-space: nowrap; }
+.fx { flex-direction: row; flex-wrap: wrap; }
+.gd { display: grid; grid-template-columns: repeat(3, 1fr); }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# A grid of three columns and two rows, with its parts named
+[[picture]]
+name = "parts"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ class = "cellbox c1" }, { class = "cellbox c2" }, { class = "cellbox c3" }, { class = "cellbox c4" }, { class = "cellbox c5" }, { class = "cellbox c6" }, { class = "one", children = [{ kind = "text", text = "a cell" }] }, { class = "two", children = [{ kind = "text", text = "an area: two cells" }] }, { class = "ln l1", children = [{ kind = "text", text = "1" }] }, { class = "ln l2", children = [{ kind = "text", text = "2" }] }, { class = "ln l3", children = [{ kind = "text", text = "3" }] }, { class = "ln l4", children = [{ kind = "text", text = "4" }] }, { class = "name n1", children = [{ kind = "text", text = "column" }] }, { class = "name n2", children = [{ kind = "text", text = "column" }] }, { class = "name n3", children = [{ kind = "text", text = "column" }] }, { class = "name side r1", children = [{ kind = "text", text = "row" }] }, { class = "name side r2", children = [{ kind = "text", text = "row" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 620px; }
+.board { width: 560px; height: 280px; }
+.cellbox, .one, .two, .ln, .name { position: absolute; }
+.cellbox { width: 140px; height: 90px; border: 2px dashed #7f8da5; }
+.c1, .c4 { left: 80px; } .c2, .c5 { left: 220px; } .c3, .c6 { left: 360px; }
+.c1, .c2, .c3 { top: 70px; } .c4, .c5, .c6 { top: 160px; }
+.one { left: 86px; top: 76px; width: 128px; height: 78px; background: #5b8fd6; align-items: center; justify-content: center; }
+.two { left: 226px; top: 166px; width: 268px; height: 78px; background: #d9a93f; align-items: center; justify-content: center; }
+.one text, .two text { color: #1b140c; font-size: 18px; }
+.ln { top: 38px; width: 28px; align-items: center; }
+.ln text { color: #ef93ac; font-size: 18px; }
+.l1 { left: 66px; } .l2 { left: 206px; } .l3 { left: 346px; } .l4 { left: 486px; }
+.name { width: 80px; align-items: center; }
+.name text { color: #cbd5e1; font-size: 16px; }
+.n1 { left: 110px; top: 14px; } .n2 { left: 250px; top: 14px; } .n3 { left: 390px; top: 14px; }
+.side { left: 0; } .r1 { top: 104px; } .r2 { top: 194px; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# Six names, one line of CSS at a time
+[[picture]]
+name = "intro"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame bag s0", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue", children = [{ kind = "text", text = "Luna" }] }, { class = "item blue", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue", children = [{ kind = "text", text = "Moss" }] }, { class = "item blue", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "no CSS of yours", class = "cap" }] }, { class = "col", children = [{ class = "frame bag s1", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue", children = [{ kind = "text", text = "Luna" }] }, { class = "item blue", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue", children = [{ kind = "text", text = "Moss" }] }, { class = "item blue", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "display: grid + 3 columns", class = "cap" }] }] }, { class = "line", children = [{ class = "col", children = [{ class = "frame bag s2", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue", children = [{ kind = "text", text = "Luna" }] }, { class = "item blue", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue", children = [{ kind = "text", text = "Moss" }] }, { class = "item blue", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "+ gap: 8px", class = "cap" }] }, { class = "col", children = [{ class = "frame bag s3", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue", children = [{ kind = "text", text = "Luna" }] }, { class = "item blue", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue", children = [{ kind = "text", text = "Moss" }] }, { class = "item blue", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "+ Rex: grid-column: span 2", class = "cap" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 720px; }
+.line { gap: 30px; align-items: flex-start; }
+.bag { width: 320px; }
+.item { padding: 6px 0; }
+.s1, .s2, .s3 { display: grid; grid-template-columns: repeat(3, 1fr); }
+.s2, .s3 { gap: 8px; }
+.s3 .item:first-child { grid-column: span 2; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
 # grid-template-columns, six ways
 [[picture]]
 name = "columns"
