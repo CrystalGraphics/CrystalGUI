@@ -35,9 +35,18 @@
   "inputs": "c98bd77737e6a9d5",
   "file": "1b2b2ece00a5979d"
  },
+ "pointer-events": {
+  "inputs": "e005f5fcaab5591c",
+  "file": "eac15cec46717f75",
+  "cursor": "40b74ba2c589d5ac"
+ },
  "position": {
   "inputs": "488ada56ae0d3d7f",
   "file": "88bbe5caedef10bd"
+ },
+ "visibility": {
+  "inputs": "f50f5491e769cdfd",
+  "file": "a73e9eb0f287f559"
  },
  "z-index": {
   "inputs": "d75c4bef8ba5b60a",
