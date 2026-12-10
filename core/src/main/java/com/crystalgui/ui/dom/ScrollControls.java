@@ -178,7 +178,10 @@ public final class ScrollControls {
         HighlightStyle style = element.document().styles().highlightStyle(element, pseudo);
         if (style.isEmpty()) return null;
         GeneratedContent content = style.get(StylePropertyRegistry.CONTENT, GeneratedContent.NONE);
-        return content.picture() != null ? content.picture() : content.text(element::attributeText);
+        if (content.picture() != null) return content.picture();
+        if (!content.counts()) return content.text(element::attributeText);
+        // The counter walk's answer, empty until it has been round
+        return element.countedMarker == null ? "" : element.countedMarker;
     }
 
     private boolean canScroll(Box box, String direction) {

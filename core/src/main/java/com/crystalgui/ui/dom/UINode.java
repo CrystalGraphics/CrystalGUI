@@ -103,6 +103,9 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
     /** The element a {@code ::scroll-marker} stands for, and the marker an element has. @see ScrollControls */
     @Nullable
     UIElement generatedOrigin, scrollMarker;
+    /** What its {@code ::scroll-marker}'s counters come to. @see CounterWalk */
+    @Nullable
+    String countedMarker;
     /** {@code ::before} or {@code ::after} where this is such a box. */
     String pseudoName;
     private List<UIElement> flatWithGenerated;

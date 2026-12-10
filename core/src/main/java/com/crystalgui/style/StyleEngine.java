@@ -1086,7 +1086,8 @@ public final class StyleEngine {
         if (resolved.measured()) measured.add(element);
         if (!counts && resolved.highlights() != null) {
             counts = counts(resolved.highlights().get(GeneratedContent.BEFORE))
-                    || counts(resolved.highlights().get(GeneratedContent.AFTER));
+                    || counts(resolved.highlights().get(GeneratedContent.AFTER))
+                    || counts(resolved.highlights().get("::scroll-marker"));
         }
         if (!resolved.fontRelative()) return;
         float settled = general.fontSize();

@@ -55,6 +55,7 @@ final class CounterWalk implements GeneratedContent.Counting {
         change(element.computedStyle().get(StylePropertyRegistry.COUNTER_RESET),
                 element.computedStyle().get(StylePropertyRegistry.COUNTER_INCREMENT),
                 element.computedStyle().get(StylePropertyRegistry.COUNTER_SET));
+        marker(element);
         pseudo(element, GeneratedContent.BEFORE, at + 1);
         for (UIElement child : element.composedChildren()) {
             if (child.generatedFor() == null) element(child, at + 1);
@@ -62,6 +63,14 @@ final class CounterWalk implements GeneratedContent.Counting {
         pseudo(element, GeneratedContent.AFTER, at + 1);
         // What its children made goes with them
         while (!counters.isEmpty() && counters.get(counters.size() - 1).depth > at) counters.remove(counters.size() - 1);
+    }
+
+    /** A scroll marker reads the counters where its element is. */
+    private void marker(UIElement element) {
+        HighlightStyle style = document.styles().highlightStyle(element, ScrollControls.MARKER);
+        if (style.isEmpty()) return;
+        GeneratedContent content = style.get(StylePropertyRegistry.CONTENT, GeneratedContent.NONE);
+        if (content.counts()) element.countedMarker = content.text(element::attributeText, this);
     }
 
     private void pseudo(UIElement element, String name, int at) {
