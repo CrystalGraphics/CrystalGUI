@@ -2,6 +2,7 @@ package com.crystalgui.style.property;
 
 import com.crystalgui.style.property.visual.BackgroundPositionShorthand;
 import com.crystalgui.style.property.visual.text.TextWrapShorthand;
+import com.crystalgui.style.property.visual.text.TextWrapModeShorthand;
 import com.crystalgui.style.property.layout.GridLineShorthand;
 import com.crystalgui.style.animation.AnimationShorthand;
 import com.crystalgui.style.property.visual.text.FontShorthand;
@@ -46,6 +47,7 @@ public final class Shorthands {
             new TransitionShorthand(),
             new ContainerShorthand(),
             new TextWrapShorthand(),
+            new TextWrapModeShorthand(),
             new BackgroundPositionShorthand(),
             // The spelling sheets copied from the web use
             new AliasShorthand("-webkit-line-clamp", LINE_CLAMP),

@@ -242,6 +242,7 @@ overlap:
 | `normal` | the font's own spacing | `letter-spacing: normal` |
 | A length | adds that much space after every letter and space. A negative one brings them closer | `letter-spacing: -1px` |
 | A length in `em` | the same, counted in the text's own `font-size`. On `20px` text, `0.1em` is `2px` | `letter-spacing: 0.1em` |
+| A percentage | also counted in the text's own `font-size`: `10%` is the same as `0.1em` | `letter-spacing: 10%` |
 
 **How it combines:** it makes the text wider, so a wrapped text may need another line.
 
@@ -358,6 +359,9 @@ The same heading in a `UIText`, the dashed line. As usual, *night* is left on it
 
 - **The element keeps its size.** Only the places where lines end change.
 - **Only text of six lines or fewer is balanced,** as in browsers. Longer text wraps as usual.
+
+**`text-wrap-mode`** is CSS's other name for whether lines wrap: `text-wrap-mode: nowrap` is the same as
+`white-space: nowrap`.
 
 **Default:** `wrap` · **Inherited:** yes · **Animates:** no
 
