@@ -13050,6 +13050,7 @@ com/crystalgui/style/sheet/syntax/CssSyntax
   method public,static isCustomProperty (Ljava/lang/String;)Z
   method public,static isName (Ljava/lang/String;)Z
   method public,static rules (Ljava/lang/String;)Ljava/util/List;
+  method public,static rules (Ljava/lang/String;Ljava/util/function/Predicate;)Ljava/util/List;
 com/crystalgui/style/sheet/syntax/CssSyntax$Declaration
   access public,final,record
   extends java/lang/Record
