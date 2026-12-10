@@ -71,4 +71,14 @@ public class GridPlacementTest {
         at(0, 40, item("grid-auto-columns: 40px;", ""));
         at(100, 40, item("grid-template-columns: 100px; grid-auto-columns: 40px;", "grid-column: 2;"));
     }
+
+    @Test
+    public void onlyAutoRowsStretch() {
+        Box box = item("height: 200px; grid-template-rows: min-content auto;", "grid-row: 1;");
+        assertEquals("a min-content row keeps its content's height", 10f, box.height(), 0.5f);
+        box = item("height: 200px; grid-template-rows: max-content auto;", "grid-row: 1;");
+        assertEquals(10f, box.height(), 0.5f);
+        box = item("height: 200px; grid-template-rows: 30px auto;", "grid-row: 2;");
+        assertEquals(170f, box.height(), 0.5f);
+    }
 }
