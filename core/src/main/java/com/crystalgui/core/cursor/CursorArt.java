@@ -15,7 +15,7 @@ import javax.annotation.Nullable;
  * CursorArt art = CursorBitmaps.artFor(cursor);
  * if (art == null) return null;                       // nothing to show — the system arrow
  * if (cache.containsKey(art)) return cache.get(art);  // by ART, never by keyword
- * int[] argb = art.draw();                            // null when the shape is standard-only
+ * int[] argb = art.draw();                            // null when only a platform's own can show it
  * }</pre>
  *
  * <h3>{@link #name} is what a platform matches its own native set against</h3>
@@ -28,7 +28,7 @@ import javax.annotation.Nullable;
  * {@code slide-arrow} reached the LWJGL2 ones and not GLFW, {@code crosshair} the reverse.</p>
  *
  * @param name     stable identifier for the picture, matched by a platform against its native set
- * @param art      draws it, or {@code null} for a shape only a native can present — see {@link #draw()}
+ * @param art      draws it, or {@code null} for a shape only a native can present
  * @param hotspotX the click point within the image, from the left
  * @param hotspotY the click point within the image, <b>from the top</b>; an adapter whose images are
  *                 bottom-up (LWJGL2's are) flips it
@@ -41,11 +41,8 @@ public record CursorArt(String name, @Nullable Supplier<int[]> art, int hotspotX
     }
 
     /**
-     * A shape with no bitmap, presentable only by a platform holding a native of this name.
-     *
-     * <p>{@code crosshair} is one: GLFW ships a good one and duplicating it in pixels would be worse
-     * than what the OS provides. An adapter without it shows the system arrow, which is the documented
-     * outcome for any cursor a platform cannot present.</p>
+     * A shape with no bitmap, shown only by a platform that has its own of this name, and as the system arrow
+     * elsewhere. {@link CursorBitmaps} draws every shape of its own, so this is for a host adding one.
      */
     public static CursorArt standardOnly(String name) {
         return new CursorArt(name, null, CursorBitmaps.HOTSPOT, CursorBitmaps.HOTSPOT);

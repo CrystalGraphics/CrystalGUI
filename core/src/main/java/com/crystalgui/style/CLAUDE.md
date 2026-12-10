@@ -89,7 +89,7 @@ whole layout set from `LayoutProperties`.
 > `DeclarationParser` asks before the registry and `TransitionEngine` asks for `transition: <shorthand>`. A new one is
 > a line in `Shorthands.ALL`; it sets every longhand it names, an omitted part at its initial value, as CSS does.
 > `mask` sets `mask-image` and `mask-composite`; `mask-image` is the property named `mask`. `cursor: [url() [x y],]* <keyword>` sets `cursor` and `cursor-image`, the
-> pictures (first frame, 128 px at most); `GeneralGroup.cursor` sets both. `list-style-image` and `content` are no
+> pictures (128 px at most; an animated one plays); `GeneralGroup.cursor` sets both. `list-style-image` and `content` are no
 > properties: there are no lists or generated content.
 >
 > **Some longhands are not written by name**: `cursor-image`, `text-offset-x`/`-y`, `transform-origin-x`/`-y`, the eight

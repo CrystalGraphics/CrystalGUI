@@ -1,5 +1,8 @@
 package com.crystalgui.core.cursor;
 
+import com.crystalgraphics.image.CgImagePlayback;
+import com.crystalgraphics.image.CgImages;
+import com.crystalgraphics.platform.service.CgCursorService;
 import org.junit.Test;
 
 import static org.junit.Assert.*;
@@ -117,6 +120,47 @@ public class CursorArtTest {
                 assertEquals("right column", 0, alpha(art[i * n + n - 1]));
             }
         }
+    }
+
+    /** A keyword with no picture shows the system arrow, which for {@code none} is the opposite of what it says. */
+    @Test
+    public void everyKeywordButTheArrowsOwnHasAPicture() {
+        for (Cursor cursor : Cursor.values()) {
+            if (cursor == Cursor.AUTO || cursor == Cursor.DEFAULT) continue;
+            CursorArt art = CursorBitmaps.artFor(cursor);
+            assertNotNull(cursor.cssName, art);
+            int[] pixels = art.draw();
+            int shown = 0;
+            for (int px : pixels) if (alpha(px) > 128) shown++;
+            if (cursor == Cursor.NONE) assertEquals("none shows nothing", 0, shown);
+            else assertTrue(cursor.cssName + " draws " + shown + " pixels", shown > 20);
+            int n = CursorBitmaps.SIZE;
+            for (int i = 0; i < n; i++) {
+                assertEquals(cursor.cssName + " runs off the canvas", 0,
+                        alpha(pixels[i]) | alpha(pixels[(n - 1) * n + i]) | alpha(pixels[i * n]) | alpha(pixels[i * n + n - 1]));
+            }
+        }
+    }
+
+    /** Two 2x2 frames, red then blue, half a second each. */
+    private static final String TWO_FRAMES = "data:image/gif;base64,R0lGODlhAgACAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAMgAAACwAAAAAAgACAAAIBgABCAQQEAAh+QQBMgABACwAAAAAAgACAIEAAP8AAAAAAAAAAAAIBgABCAQQEAA7";
+
+    @Test
+    public void anAnimatedPictureFollowsItsFilesClock() throws InterruptedException {
+        CursorPicture picture = new CursorPicture(TWO_FRAMES, 0, 0);
+        for (int i = 0; i < 400 && picture.image() == null; i++) Thread.sleep(5);
+        assertNotNull("the picture never loaded", picture.image());
+
+        CgImagePlayback playback = CgImages.of(TWO_FRAMES).playback();
+        playback.pause();
+        playback.seek(0);
+        CgCursorService.Image first = picture.image();
+        assertSame("the same frame is the same object, so nothing is set again", first, picture.image());
+        playback.seek(600);
+        CgCursorService.Image second = picture.image();
+        assertEquals(0xFFFF0000, first.argb()[0]);
+        assertEquals(0xFF0000FF, second.argb()[0]);
+        assertNotEquals("an adapter caches by name", first.name(), second.name());
     }
 
     /** The fingers must actually be separate — that is the whole difference between this and the solid
