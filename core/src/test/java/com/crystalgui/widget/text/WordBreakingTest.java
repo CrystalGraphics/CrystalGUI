@@ -1,0 +1,66 @@
+package com.crystalgui.widget.text;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.dom.UIElement;
+
+/** {@code overflow-wrap} and {@code word-break}, seen in how tall and wide a narrow text comes out. */
+public class WordBreakingTest extends UiDocumentTestBase {
+
+    private static final String LONG = "Antidisestablishmentarianism";
+
+    /** {@code content} in a 90px column, styled by {@code css}. */
+    private UIText narrow(String content, String css) {
+        document.removeAll();
+        UIElement column = new UIElement().addClass("column");
+        UIText text = new UIText(content);
+        column.append(text);
+        document.styles().addStylesheet(StyleSheet.parse(
+                ".column { width: 90px; align-items: flex-start; } .column text { font-size: 20px; " + css + " }"));
+        document.append(column);
+        document.update(600, 600);
+        return text;
+    }
+
+    private float height(String content, String css) {
+        return narrow(content, css).box().height();
+    }
+
+    @Test
+    public void aLongWordSplitsByDefaultAndStaysWholeWhenAsked() {
+        float line = height("a", "");
+        assertTrue(height(LONG, "") > line * 1.5f);
+        assertEquals(line, height(LONG, "overflow-wrap: normal;"), 0.5f);
+        assertEquals(line, height(LONG, "word-wrap: normal;"), 0.5f);
+    }
+
+    /** The word after an overflowing one still goes to its own line. */
+    @Test
+    public void whatFollowsAWholeWordStillWraps() {
+        float line = height("a", "");
+        assertEquals(line * 2, height(LONG + " tail", "overflow-wrap: normal;"), 0.5f);
+        assertEquals(line * 3, height("head " + LONG + " tail", "overflow-wrap: normal;"), 0.5f);
+    }
+
+    /** Filling each line takes fewer lines than moving whole words down. */
+    @Test
+    public void breakAllFillsEachLine() {
+        String words = "aaaaaa bbbbbb cccccc dddddd eeeeee ffffff gggggg hhhhhh";
+        float line = height("a", "");
+        assertEquals(line * 8, height(words, ""), 0.5f);
+        assertTrue(height(words, "word-break: break-all;") < line * 7.5f);
+    }
+
+    @Test
+    public void keepAllKeepsCjkWordsWhole() {
+        String cjk = "漢字漢字漢字漢字漢字漢字";
+        float line = height("a", "");
+        assertTrue(height(cjk, "") > line * 1.5f);
+        assertEquals(line, height(cjk, "word-break: keep-all; overflow-wrap: normal;"), line * 0.5f);
+    }
+}

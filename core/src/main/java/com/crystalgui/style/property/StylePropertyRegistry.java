@@ -1,5 +1,7 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.text.OverflowWrap;
+import com.crystalgraphics.api.text.CgWordBreak;
 import com.crystalgui.style.property.visual.ObjectFit;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.property.visual.CaretShape;
@@ -881,6 +883,12 @@ public class StylePropertyRegistry {
     public static final StyleProperty<GeneratedContent> CONTENT =
             create("content", GeneratedContent.class, GeneratedContent.NONE, GeneratedContent.Value::new)
                     .setWriter(GeneratedContent::toString);
+    public static final StyleProperty<OverflowWrap> OVERFLOW_WRAP =
+            create("overflow-wrap", OverflowWrap.class, OverflowWrap.BREAK_WORD).setInheritable(true);
+    /** CSS's old {@code word-break: break-word} is {@code normal}, as {@code overflow-wrap} already breaks. */
+    public static final StyleProperty<CgWordBreak> WORD_BREAK =
+            create("word-break", CgWordBreak.class, CgWordBreak.NORMAL).setInheritable(true)
+                    .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("break-word") ? "normal" : raw));
     public static final StyleProperty<CaretShape> CARET_SHAPE =
             create("caret-shape", CaretShape.class, CaretShape.AUTO).setInheritable(true);
     public static final StyleProperty<Float> WORD_SPACING =
