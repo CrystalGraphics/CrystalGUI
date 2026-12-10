@@ -1,23 +1,23 @@
 {
  "block-margins": {
   "inputs": "f5b77e419516ae2b",
-  "file": "82676ae4e62b974b"
+  "file": "3fd5baaf7878e4c8"
  },
  "build-up": {
   "inputs": "d62cd08b7e550d0b",
-  "file": "be6c6c770633a141"
+  "file": "5967ec82e6582e94"
  },
  "contexts": {
   "inputs": "2f64702be25f50f5",
-  "file": "c488a19ff6e5bacd"
+  "file": "a4e7e1a6ff92bbec"
  },
  "direction": {
   "inputs": "6918b836fb973019",
-  "file": "1d19c8de4319b15e"
+  "file": "01f1343844a80c8d"
  },
  "display": {
   "inputs": "ce5540bfe083feff",
-  "file": "2ee769a264777d63"
+  "file": "e2b41b44a9906d52"
  },
  "edges": {
   "inputs": "db9b85b80fc69740",
@@ -29,11 +29,11 @@
  },
  "nudge": {
   "inputs": "54aac0e781fcdb9a",
-  "file": "f094a829f544d0e8"
+  "file": "4f354a55b6f3cd2b"
  },
  "offsets": {
   "inputs": "c98bd77737e6a9d5",
-  "file": "1b2b2ece00a5979d"
+  "file": "707021a083975174"
  },
  "pointer-events": {
   "inputs": "e005f5fcaab5591c",
@@ -42,7 +42,17 @@
  },
  "position": {
   "inputs": "488ada56ae0d3d7f",
-  "file": "88bbe5caedef10bd"
+  "file": "94bef4fc7a9d8a36"
+ },
+ "sticky": {
+  "inputs": "7c37d151746e7dc7",
+  "file": "303a18a0550e99da",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "sticky-bottom": {
+  "inputs": "bd0108e04995f160",
+  "file": "b3d43e9a37d003be",
+  "cursor": "40b74ba2c589d5ac"
  },
  "visibility": {
   "inputs": "f50f5491e769cdfd",
@@ -50,6 +60,6 @@
  },
  "z-index": {
   "inputs": "d75c4bef8ba5b60a",
-  "file": "eac18d16ada38857"
+  "file": "652e8993cd8e5e98"
  }
 }

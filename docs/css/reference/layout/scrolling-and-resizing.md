@@ -69,7 +69,17 @@ goes sideways.
 | [scroll-snap-type and scroll-snap-align](#scroll-snap-type-and-scroll-snap-align) | making a list stop on its elements |
 | [scrollbar-width](#scrollbar-width) | makes the scrollbars narrow, or hides them |
 | [scrollbar-color](#scrollbar-color) | sets the scrollbars' colours |
+| [scrollbar-gutter](#scrollbar-gutter) | keeps room for the scrollbar before there's one |
+| [scroll-snap-stop](#scroll-snap-stop) | stops a hard spin of the wheel on every element |
+| [scroll-padding](#scroll-padding) | keeps room at the list's edges when it snaps or reveals |
+| [scroll-margin](#scroll-margin) | keeps room round one element when the list goes to it |
+| [scroll-initial-target](#scroll-initial-target) | starts a list somewhere other than the top |
+| [overflow-anchor](#overflow-anchor) | keeps what you're reading still when something above it grows |
+| [scroll-axis-lock](#scroll-axis-lock) | whether a scroll may be held to one direction |
 | [resize](#resize) | lets players drag an element bigger or smaller |
+
+For dots and arrow buttons on a row of slides, see [Carousels and scroll markers](carousels.md). For a heading that
+stays at the top while its part of the list is on screen, see [position](position-and-stacking.md#position): `sticky`.
 
 ---
 
@@ -177,7 +187,7 @@ The same turns of the wheel, with each value:
 | `auto` | jumps there at once | `scroll-behavior: auto` |
 | `smooth` | glides there, over [scroll-duration](#scroll-duration) | `scroll-behavior: smooth` |
 
-**How it combines:** it applies to the wheel, the keyboard and Java's `scrollTo`. Dragging the scrollbar always follows
+**How it combines:** it applies to the wheel, the keyboard and Java's `scrollTo` and `scrollBy`. Dragging the scrollbar always follows
 the mouse at once.
 
 **Default:** `auto` · **Inherited:** no · **Animates:** no
@@ -291,6 +301,8 @@ its middle:
 |---|---|---|
 | `none` | no snapping | `scroll-snap-type: none` |
 | `x`, `y` or `both` | snaps across, down or both ways, only when a scroll ends near an element | `scroll-snap-type: y` |
+| `inline` or `block` | the same as `x` or `y` | `scroll-snap-type: block` |
+| `pair` | snaps both ways onto the same element, for a map of tiles | `scroll-snap-type: pair mandatory` |
 | `... mandatory` | always ends on an element | `scroll-snap-type: x mandatory` |
 | `... proximity` | the same as writing neither word | `scroll-snap-type: x proximity` |
 
@@ -305,11 +317,209 @@ its middle:
 | Two of these | the first is for down, the second for across | `scroll-snap-align: start center` |
 
 - **One turn of the wheel moves to the next element,** even when the turn is shorter than the element.
-- **At the moment, dragging the scrollbar doesn't snap.**
+- **Java's `scrollTo` goes to the nearest element,** and `scrollBy` goes on to the next one that way, as the wheel does.
+- **Dragging the scrollbar snaps when you let go.**
+- **The list stays on its element** when something before it changes size.
+- **An element bigger than the list** can be scrolled through freely, as long as it still fills the list.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
+
+---
+
+## scroll-snap-stop
+
+Chooses whether one hard spin of the wheel can fly past an element.
+
+```css
+.page {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+}
+```
+
+One hard turn of the wheel over each list:
+
+<img src="../../../../images/css/reference/layout/scrolling-and-resizing/scroll-snap-stop.webp" alt="A clip of two snapping lists of pet names. One hard turn of the wheel takes the left list past several names, and the right list stops on the very next one" width="600">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `normal` | a long scroll can pass it | `scroll-snap-stop: normal` |
+| `always` | a scroll stops here before it can go on | `scroll-snap-stop: always` |
+
+**How it combines:** it goes on the elements inside, beside `scroll-snap-align`. Java's `scrollTo` goes where you tell
+it, whatever this says.
+
+**Default:** `normal` · **Inherited:** no · **Animates:** no
+
+---
+
+<a id="scroll-padding-top"></a>
+
+## scroll-padding
+
+Keeps room just inside a list's edges, which a snap or a reveal stops short of. It's what you want when something of
+yours covers the top of the list, such as a heading that stays there.
+
+```css
+.pack {
+    scroll-padding-top: 30px;
+}
+```
+
+Here the name with the pink border is where each list was asked to stop:
+
+<img src="../../../../images/css/reference/layout/scrolling-and-resizing/scroll-padding.webp" alt="Three lists stopped at Fang. With nothing set, Fang is at the very top. With scroll-padding-top of 30px, the end of the name above shows. With scroll-margin-top of 14px, a smaller strip of it shows" width="700">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | no room | `scroll-padding: auto` |
+| A length | that much room | `scroll-padding: 30px` |
+| A percentage | a share of the list's width or height | `scroll-padding: 10%` |
+| One to four values | top, right, bottom, left, as [padding](spacing.md#padding) takes them | `scroll-padding: 30px 0 8px` |
+
+- **To set one side,** use `scroll-padding-top`, `-right`, `-bottom` or `-left`.
+- **It moves nothing on its own.** It only changes where a snap, a reveal or [overflow-anchor](#overflow-anchor) counts
+  the edge to be.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** yes
+
+---
+
+<a id="scroll-margin-top"></a>
+
+## scroll-margin
+
+Keeps room round **one element** when its list snaps to it or brings it into view. It goes on the element, where
+[scroll-padding](#scroll-padding) goes on the list.
+
+```css
+.card {
+    scroll-snap-align: start;
+    scroll-margin-top: 14px;
+}
+```
+
+The third list in the picture above uses it.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| A length | that much room. A negative one lets the element go that far past the edge | `scroll-margin: 14px` |
+| One to four values | top, right, bottom, left | `scroll-margin: 14px 0` |
+
+- **To set one side,** use `scroll-margin-top`, `-right`, `-bottom` or `-left`.
+
+**Default:** `0` · **Inherited:** no · **Animates:** yes
+
+---
+
+## scroll-initial-target
+
+Makes a list start at this element instead of at the top, such as today in a calendar.
+
+```css
+.today {
+    scroll-initial-target: nearest;
+}
+```
+
+<img src="../../../../images/css/reference/layout/scrolling-and-resizing/scroll-initial-target.webp" alt="Two lists of pet names. The first starts at Rex. The second starts at Moss, which is marked" width="460">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `none` | nothing special | `scroll-initial-target: none` |
+| `nearest` | the list around it starts here | `scroll-initial-target: nearest` |
+
+**How it combines:** it happens once, when the list first appears. After a player or your Java has scrolled the list,
+it has no say. Its [scroll-snap-align](#scroll-snap-type-and-scroll-snap-align) chooses whether it starts at the top,
+middle or bottom.
+
+**Default:** `none` · **Inherited:** no · **Animates:** no
+
+---
+
+## overflow-anchor
+
+Chooses whether a list keeps what you're reading still when something above it changes size. Think of a chat where a
+picture loads further up: without this, the words you're reading jump down.
+
+```css
+.log {
+    overflow-anchor: none;
+}
+```
+
+The green item above each view grows and shrinks:
+
+<img src="../../../../images/css/reference/layout/scrolling-and-resizing/overflow-anchor.webp" alt="A clip of two lists. As an item above grows, the names in the left list are pushed down. The names in the right list don't move" width="460">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | what's at the top of the view stays where it is | `overflow-anchor: auto` |
+| `none` | on a list, never adjust it. On an element, never hold this one still | `overflow-anchor: none` |
+
+- **Nothing is adjusted when the list is at its very top,** so new messages there are seen.
+- **A change to the element you're reading itself,** such as to its [margin](spacing.md#margin) or
+  [height](size.md#height), isn't undone.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** no
+
+---
+
+## scroll-axis-lock
+
+On the web, a slanted swipe on a touch screen can be held to one direction, and this property turns that off. The mouse
+wheel scrolls one direction at a time here, so both values look the same. It's here so that a stylesheet from the web
+loads without a warning.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | nothing here | `scroll-axis-lock: auto` |
+| `none` | nothing here | `scroll-axis-lock: none` |
+
+**Default:** `auto` · **Inherited:** no · **Animates:** no
+
+---
+
+## scrollbar-gutter
+
+Keeps a strip free for a `ScrollerView`'s scrollbar even when there's nothing to scroll, so the contents don't shift
+sideways when the bar appears.
+
+```css
+.log {
+    scrollbar-gutter: stable;
+}
+```
+
+Two names in each list, so none has a bar:
+
+<img src="../../../../images/css/reference/layout/scrolling-and-resizing/scrollbar-gutter.webp" alt="Three short lists with nothing to scroll. With auto the names reach both edges. With stable there's an empty strip on the right. With stable both-edges there's one on each side" width="700">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | room only while the bar shows | `scrollbar-gutter: auto` |
+| `stable` | room all the time | `scrollbar-gutter: stable` |
+| `stable both-edges` | the same room on the left too, so centred contents stay centred | `scrollbar-gutter: stable both-edges` |
+
+**How it combines:** with [scrollbar-width](#scrollbar-width): `none` there's no bar and no room.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** no
 
 ---
 
