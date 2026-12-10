@@ -1,5 +1,9 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.paint.Satin;
+import com.crystalgui.style.property.visual.paint.Bevel;
+import com.crystalgui.style.CssAngle;
+import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgui.style.property.visual.paint.PaintBlend;
 import com.crystalgraphics.api.text.CgFontVariantEmoji;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
@@ -259,6 +263,55 @@ public class StylePropertyRegistry {
      */
     public static final StyleProperty<ShadowList> PICTURE_SHADOW =
             create(new ShadowListProperty("picture-shadow", ShadowGrammar.TEXT_LEVEL_4));
+    /**
+     * Ours: Photoshop's Bevel &amp; Emboss on text and pictures, lit by {@code light-angle} and {@code light-altitude}.
+     * Inherited, as {@code stroke} is; initially {@code none}.
+     *
+     * <pre>{@code
+     * .title { bevel: inner 3px chisel gloss(ring); }
+     * .coin  { bevel: emboss 6px soften(1px); light-altitude: 45deg; }
+     * }</pre>
+     * @see Bevel
+     */
+    public static final StyleProperty<Bevel> BEVEL = create(new StyleProperty<>("bevel", Bevel.class, Bevel.NONE,
+            raw -> new StyleValue<Bevel>(raw) {
+                @Override
+                protected Bevel doCompute(String value) {
+                    return Bevel.parse(value);
+                }
+            })).setInheritable(true);
+    /** Ours: Photoshop's Satin on text and pictures. Inherited, initially {@code none}. @see Satin */
+    public static final StyleProperty<Satin> SATIN = create(new StyleProperty<>("satin", Satin.class, Satin.NONE,
+            raw -> new StyleValue<Satin>(raw) {
+                @Override
+                protected Satin doCompute(String value) {
+                    return Satin.parse(value);
+                }
+            })).setInheritable(true);
+    /** Ours: how high a {@code bevel}'s light stands, flat at 0 and overhead at 90. Inherited, initially {@code 30deg}. */
+    public static final StyleProperty<Float> LIGHT_ALTITUDE = create(new StyleProperty<>("light-altitude", Float.class,
+            CgEffect.LIGHT_ALTITUDE, raw -> new StyleValue<Float>(raw) {
+        @Override
+        protected Float doCompute(String value) {
+            return CssAngle.parseDegrees(value);
+        }
+    })).setInheritable(true).setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t);
+    /**
+     * Ours: where the light is that every {@code light()} shadow of text and pictures is cast away from, as an angle
+     * counterclockwise from the right, Photoshop's Global Light. Inherited, animated, initially {@code 120deg}.
+     *
+     * <pre>{@code
+     * .card { light-angle: 120deg; }
+     * .card text { text-shadow: light(4px) 2px black; }     // falls to the lower right
+     * }</pre>
+     */
+    public static final StyleProperty<Float> LIGHT_ANGLE = create(new StyleProperty<>("light-angle", Float.class,
+            CgEffect.LIGHT_ANGLE, raw -> new StyleValue<Float>(raw) {
+        @Override
+        protected Float doCompute(String value) {
+            return CssAngle.parseDegrees(value);
+        }
+    })).setInheritable(true).setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t);
     // `normal | <number>`, matching CSS — the font's own line box, or a unitless multiple of
     // font-size. Inheritable alongside the other text properties, so a theme sets it once on a root.
     //

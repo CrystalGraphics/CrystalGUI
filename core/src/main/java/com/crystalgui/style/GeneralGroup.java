@@ -1,5 +1,7 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.property.visual.paint.Satin;
+import com.crystalgui.style.property.visual.paint.Bevel;
 import com.crystalgui.style.property.visual.paint.PaintBlend;
 import com.crystalgraphics.api.text.CgFontVariantEmoji;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
@@ -619,6 +621,36 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
 
     public GeneralGroup boxShadow(ShadowList shadows) {
         set(StylePropertyRegistry.BOX_SHADOW, shadows);
+        return this;
+    }
+
+    /** Photoshop's Satin on this element's text and pictures: {@code satin}. */
+    public Satin satin() {
+        return getValueSave(StylePropertyRegistry.SATIN);
+    }
+
+    public GeneralGroup satin(Satin satin) {
+        set(StylePropertyRegistry.SATIN, satin);
+        return this;
+    }
+
+    /** Photoshop's Bevel &amp; Emboss on this element's text and pictures: {@code bevel}. */
+    public Bevel bevel() {
+        return getValueSave(StylePropertyRegistry.BEVEL);
+    }
+
+    public GeneralGroup bevel(Bevel bevel) {
+        set(StylePropertyRegistry.BEVEL, bevel);
+        return this;
+    }
+
+    /** Where the light is that {@code light()} shadows are cast from, in degrees: {@code light-angle}. */
+    public float lightAngle() {
+        return getValueSave(StylePropertyRegistry.LIGHT_ANGLE);
+    }
+
+    public GeneralGroup lightAngle(float degrees) {
+        set(StylePropertyRegistry.LIGHT_ANGLE, degrees);
         return this;
     }
 

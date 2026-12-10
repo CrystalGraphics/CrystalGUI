@@ -79,9 +79,9 @@ class KeepOpen(unittest.TestCase):
         self.assertEqual(self.what(), ("restart", ["core/src/main/Thing.java"]))
 
     def test_a_primitive_is_code_since_the_reloader_does_not_track_it(self):
-        write(self.root / "CrystalGraphics/core/src/main/resources/assets/crystalgraphics/shaders/ui/primitives/Text.primitive", "a")
+        write(self.root / "CrystalGraphics/core/src/main/resources/assets/crystalgraphics/shaders/ui/primitives/Effect.primitive", "a")
         self.was = keepopen.take(self.root, self.assets)
-        write(self.root / "CrystalGraphics/core/src/main/resources/assets/crystalgraphics/shaders/ui/primitives/Text.primitive", "ab")
+        write(self.root / "CrystalGraphics/core/src/main/resources/assets/crystalgraphics/shaders/ui/primitives/Effect.primitive", "ab")
         self.assertEqual(self.what()[0], "restart")
 
     def test_other_engine_resources_are_still_code(self):

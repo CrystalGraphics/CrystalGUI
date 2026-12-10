@@ -531,7 +531,7 @@ white gradient that fades out downwards, on top of the turning colours:
 
 <p><img src="../../../../images/css/reference/text/effects/fill-image-materials.webp" alt="A clip of three cards with the word Wolf: filled with colours that turn, filled with swirling cyan and magenta light, and filled with turning colours that are washed out to white at the top" width="880"></p>
 
-**A [material](../images/image-values.md#material) that paints text needs `Material { Primitive Text }`.** That line tells
+**A [material](../images/image-values.md#material) that paints text needs `Material { Primitive Effect }`.** That line tells
 CrystalGraphics that the shader paints one layer of an effect, such as a fill or an outline, and not a whole element. A
 shader without it can't be used here, and the log says so. This is `flow.shader`, then its material:
 
@@ -539,8 +539,8 @@ shader without it can't be used here, and the log says so. This is `flow.shader`
 // assets/mymod/shaders/ui/flow.shader
 #domain ui
 
-// For an outline, a fill or a shadow, which draw with the Text primitive
-Material { Primitive Text }
+// For an outline, a fill or a shadow, which draw with the Effect primitive
+Material { Primitive Effect }
 
 void surface(in CgUiInput i, inout CgUiSurface s) {
     vec2 p = i.param - 0.5;
@@ -855,7 +855,7 @@ These outlines are `9px` thick, round dark letters, so there's room to see the p
 | A [gradient](../images/gradients.md), of any of the six kinds | paints the outline with it | `stroke-image: conic-gradient(red, gold, red)` |
 | A [url()](../images/image-values.md#url) picture | stretches the picture over the text | `stroke-image: url("mymod:textures/gui/lava.png")` |
 | [pattern()](../images/image-values.md#pattern) | repeats a picture along it | `stroke-image: pattern(url("mymod:textures/gui/scales.png"), 0.5)` |
-| A [material()](../images/image-values.md#material) | paints it with a shader, which needs [`Material { Primitive Text }`](#fill-letters-with-a-material) | `stroke-image: material(mymod:flow)` |
+| A [material()](../images/image-values.md#material) | paints it with a shader, which needs [`Material { Primitive Effect }`](#fill-letters-with-a-material) | `stroke-image: material(mymod:flow)` |
 | Several, with commas | gives each outline its own. The first is on top | `stroke-image: material(mymod:flow), none` |
 
 It takes the same values as [fill-image](#fill-image), with the same limits on gradients.
@@ -1581,8 +1581,8 @@ the pixel is in the whole text, from `0` to `1`. Both repeat every `3.36` second
 #domain ui
 #include "crystalgraphics:shaders/lib/noise.glsl"
 
-// For an outline, a fill or a shadow, which draw with the Text primitive
-Material { Primitive Text }
+// For an outline, a fill or a shadow, which draw with the Effect primitive
+Material { Primitive Effect }
 
 // Flames licking up from the letters, in a fill, an outline or a shadow alike. close is the layer's coverage
 // (CgUiInput.distance.w): 1 on a fill or outline, and in a shadow 1 at the letter's edge falling to 0 at its far end, so
@@ -1619,8 +1619,8 @@ And this is `lightning-text.shader`, then its material:
 #domain ui
 #include "crystalgraphics:shaders/lib/noise.glsl"
 
-// For an outline, a fill or a shadow, which draw with the Text primitive
-Material { Primitive Text }
+// For an outline, a fill or a shadow, which draw with the Effect primitive
+Material { Primitive Effect }
 
 // Lightning, in a fill, an outline or a shadow alike; close is the layer's coverage (CgUiInput.distance.w): 1 on a fill
 // or outline, and in a shadow 1 at the letter's edge falling to 0 at its far end. Ten arcs, each struck anew 48 times a

@@ -1,5 +1,8 @@
 package com.crystalgui.render.effect;
 
+import com.crystalgui.style.property.visual.paint.Satin;
+import com.crystalgui.style.property.visual.paint.Bevel;
+import com.crystalgraphics.api.paint.effect.CgBevel;
 import com.crystalgraphics.api.material.CgBlendMode;
 import com.crystalgui.render.image.MaterialArguments;
 import com.crystalgraphics.api.paint.effect.CgEffect;
@@ -101,6 +104,8 @@ public final class CssEffects {
     public static boolean affectsPictures(ComputedStyle computed) {
         ShadowList shadows = computed.get(StylePropertyRegistry.PICTURE_SHADOW);
         return shadows != null && shadows.size() > 0 || strokes(computed)
+                || !computed.get(StylePropertyRegistry.BEVEL).isNone()
+                || !computed.get(StylePropertyRegistry.SATIN).isNone()
                 || computed.get(StylePropertyRegistry.FILL_IMAGE) != CgUiImage.NONE;
     }
 
@@ -135,7 +140,8 @@ public final class CssEffects {
                          List<Integer> highlightColors, CgUiImage fillImage, PaintBreak fillBreak, float fillOpacity,
                          PaintBlendList fillBlend, StrokeColorList strokeColors, CgUiImage strokeImage,
                          StrokeWidthList strokeWidths, StrokeLinejoin join, PaintBreak strokeBreak,
-                         float strokeOpacity, PaintBlendList strokeBlend, boolean picture) {
+                         float strokeOpacity, PaintBlendList strokeBlend, boolean picture, float lightAngle, Bevel bevel,
+                         float lightAltitude, Satin satin) {
 
         /** Text's: its fills, strokes, {@code text-shadow} and the highlights' shadows. */
         public static Inputs text(GeneralGroup general, ComputedStyle computed, int color, List<HighlightStyle> highlights) {
@@ -173,7 +179,10 @@ public final class CssEffects {
                     computed.get(StylePropertyRegistry.STROKE_IMAGE), computed.get(StylePropertyRegistry.STROKE_WIDTH),
                     computed.get(StylePropertyRegistry.STROKE_LINEJOIN), computed.get(StylePropertyRegistry.STROKE_BREAK),
                     computed.get(StylePropertyRegistry.STROKE_OPACITY),
-                    computed.get(StylePropertyRegistry.STROKE_BLEND_MODE), picture);
+                    computed.get(StylePropertyRegistry.STROKE_BLEND_MODE), picture,
+                    computed.get(StylePropertyRegistry.LIGHT_ANGLE), computed.get(StylePropertyRegistry.BEVEL),
+                    computed.get(StylePropertyRegistry.LIGHT_ALTITUDE),
+                    computed.get(StylePropertyRegistry.SATIN));
         }
     }
 
@@ -197,13 +206,13 @@ public final class CssEffects {
         int highlights = in.highlightShadows().size();
         for (int h = highlights - 1; h >= 0; h--) {
             addShadows(outer, "highlight" + h + ".", in.highlightShadows().get(h), in.highlightColors().get(h), false,
-                    stroked, h);
+                    stroked, h, in.lightAngle());
         }
-        addShadows(outer, "shadow", in.shadows(), in.fill(), false, stroked, -1);
-        addShadows(inner, "inset", in.shadows(), in.fill(), true, stroked, -1);
+        addShadows(outer, "shadow", in.shadows(), in.fill(), false, stroked, -1, in.lightAngle());
+        addShadows(inner, "inset", in.shadows(), in.fill(), true, stroked, -1, in.lightAngle());
         for (int h = highlights - 1; h >= 0; h--) {
             addShadows(inner, "highlight" + h + ".inset", in.highlightShadows().get(h), in.highlightColors().get(h), true,
-                    stroked, h);
+                    stroked, h, in.lightAngle());
         }
         // A picture's own fill is the picture itself, which the canvas draws between what is under it and over it; its
         // fill-image layers are overlays on it
@@ -224,6 +233,22 @@ public final class CssEffects {
             stack.addAll(inner);
         } else {
             stack = ordered(order, outer, fills, strokes, inner);
+        }
+        if (!in.satin().isNone()) {
+            if (stack.isEmpty() && !in.picture()) stack.add(new Part(CgEffect.fill("fill").paint(in.fill()), -1, 0));
+            Satin satin = in.satin();
+            double radians = Math.toRadians(satin.angle());
+            stack.add(new Part(CgEffect.satin("satin")
+                    .offset((float) (Math.cos(radians) * satin.distance()), (float) (-Math.sin(radians) * satin.distance()))
+                    .blur(satin.size() * 0.4f).paint(satin.argb()).opacity(satin.opacity()).blend(satin.blend().mode())
+                    .contour(satin.contour()).invert(satin.invert()), -1, 0));
+        }
+        // A bevel lights everything under it, as Photoshop stacks it: over the fills, strokes and inner shadows
+        if (!in.bevel().isNone()) {
+            if (stack.isEmpty() && !in.picture()) stack.add(new Part(CgEffect.fill("fill").paint(in.fill()), -1, 0));
+            CgBevel bevel = in.bevel().engine(in.fontSize());
+            stack.add(new Part(side(CgEffect.bevelHighlight("bevel-highlight"), in.bevel().highlight(), bevel, in), -1, 0));
+            stack.add(new Part(side(CgEffect.bevelShadow("bevel-shadow"), in.bevel().shadow(), bevel, in), -1, 0));
         }
         if (stack.isEmpty()) stack.add(new Part(CgEffect.fill("fill").paint(0), -1, 0));   // CSS asked for nothing
 
@@ -427,8 +452,13 @@ public final class CssEffects {
         };
     }
 
+    private static CgEffect.Step.Builder side(CgEffect.Step.Builder step, Bevel.Side side, CgBevel bevel, Inputs in) {
+        return step.bevel(bevel).paint(side.argb()).opacity(side.opacity()).blend(side.blend().mode())
+                .light(in.lightAngle(), in.lightAltitude());
+    }
+
     private static void addShadows(List<Part> out, String prefix, ShadowList shadows, int currentColor, boolean inset,
-                                   boolean stroked, int scope) {
+                                   boolean stroked, int scope, float lightAngle) {
         for (int i = shadows.size() - 1; i >= 0; i--) {
             Shadow s = shadows.get(i);
             if (s.inset() != inset) continue;
@@ -438,9 +468,22 @@ public final class CssEffects {
             int count = s.material() != null ? paints.size() : 1;
             for (int k = 0; k < count; k++) {
                 String id = prefix + i + (k == 0 ? "" : "-" + k);
-                CgEffect.Step.Builder layer = s.x() == 0f && s.y() == 0f
+                Shadow.Falloff falloff = s.falloff();
+                float x = s.x(), y = s.y();
+                if (falloff != null && falloff.cast()) {
+                    // Away from the light, y down
+                    double radians = Math.toRadians(lightAngle);
+                    x = (float) (-Math.cos(radians) * falloff.lightDistance());
+                    y = (float) (Math.sin(radians) * falloff.lightDistance());
+                }
+                CgEffect.Step.Builder layer = x == 0f && y == 0f && (falloff == null || !falloff.cast())
                         ? inset ? CgEffect.innerGlow(id) : CgEffect.outerGlow(id)
-                        : (inset ? CgEffect.innerShadow(id) : CgEffect.dropShadow(id)).offset(s.x(), s.y());
+                        : (inset ? CgEffect.innerShadow(id) : CgEffect.dropShadow(id)).offset(x, y);
+                if (falloff != null) {
+                    layer.contour(falloff.contour()).contourSmooth(falloff.antiAliased()).noise(falloff.noise())
+                            .range(falloff.range()).jitter(falloff.jitter()).precise(falloff.precise())
+                            .fromCentre(falloff.fromCentre()).knockout(falloff.knockout());
+                }
                 // `fill` casts from the shape alone; without it a shadow includes the stroke, as browsers draw it
                 layer.blur(s.sigma()).spread(s.spread()).outlined(stroked && !s.fromFill())
                         .blend(s.blend().mode());
@@ -496,6 +539,8 @@ public final class CssEffects {
             Shadow s = shadows.get(i);
             if (s.inset()) continue;
             float blurAndSpread = (float) Math.ceil(3.0 * s.sigma()) + Math.max(0f, s.spread()) + stroke;
+            // A shadow cast from the light may fall any way
+            if (s.falloff() != null && s.falloff().cast()) blurAndSpread += Math.abs(s.falloff().lightDistance());
             left = Math.max(left, blurAndSpread - s.x());
             right = Math.max(right, blurAndSpread + s.x());
             top = Math.max(top, blurAndSpread - s.y());

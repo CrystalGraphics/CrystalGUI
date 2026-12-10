@@ -477,6 +477,15 @@ panel = [
 ]
 
 [[picture]]
+name = "drop-shadow-spread"
+like = "filter"
+panel = [
+    { css = "background: none;\nfilter: drop-shadow(\n  0 0 0 2px #c9482b);" },
+    { css = "background: none;\nfilter: drop-shadow(\n  0 0 0 6px #c9482b);" },
+    { css = "background: none;\nfilter: drop-shadow(\n  0 0 6px 4px #c9482b);" },
+]
+
+[[picture]]
 name = "drop-shadow-shape"
 like = "filter"
 panel = [

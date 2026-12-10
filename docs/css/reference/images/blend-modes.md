@@ -1,7 +1,7 @@
 ---
 title: "Blend modes: mix colours with what's behind"
 description: Every blend mode, with a picture of each, and the properties that use them.
-sidebar_position: 7
+sidebar_position: 9
 kind: reference
 ---
 

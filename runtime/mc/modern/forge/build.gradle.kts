@@ -228,8 +228,8 @@ val main = sourceSets.main.get()
 if (legacyForge != null) {
     // Downgrade, then SHADE, then remap. jvmdg rewrites bytecode and adds a dependency on its own
     // stubs; the remapper only rewrites names, so it runs last, on the class files that ship. Not on
-    // `assemble` (J7): `./gradlew reobfShadeDowngradedShadowJar` still produces the fat jar.
-    the<ObfuscationExtension>().reobfuscate(tasks.named<AbstractArchiveTask>("shadeDowngradedShadowJar"), main) {
+    // `assemble` (J7): `./gradlew reobfDowngradedShadowJar` still produces the fat jar.
+    the<ObfuscationExtension>().reobfuscate(tasks.named<AbstractArchiveTask>("downgradedShadowJar"), main) {
         archiveClassifier.set("srg")
     }
 }

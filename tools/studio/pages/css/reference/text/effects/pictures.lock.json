@@ -5,17 +5,17 @@
   "cursor": "40b74ba2c589d5ac"
  },
  "change-grow": {
-  "inputs": "559de72497438e52",
+  "inputs": "9c57df23c0d842e0",
   "file": "93941b0434b2eb19",
   "cursor": "40b74ba2c589d5ac"
  },
  "change-materials": {
-  "inputs": "aac9b51f0886e00b",
+  "inputs": "dacfcb81ea362acb",
   "file": "8430a3fa65a3215b",
   "cursor": "40b74ba2c589d5ac"
  },
  "change-values": {
-  "inputs": "0a631adea4dc9ea6",
+  "inputs": "0966853ada85443c",
   "file": "f1cc199db7be28a4",
   "cursor": "40b74ba2c589d5ac"
  },
@@ -28,7 +28,7 @@
   "file": "ec83af8a5abe5ebf"
  },
  "default-fill-materials": {
-  "inputs": "404bd31193b44be2",
+  "inputs": "f2c903c83617fa33",
   "file": "919959004a00d1b4"
  },
  "default-fill-pictures": {
@@ -40,7 +40,7 @@
   "file": "4e79bf7b9832f97a"
  },
  "default-outline-materials": {
-  "inputs": "7f1f47854715a877",
+  "inputs": "04b68ad0e0ea9fa3",
   "file": "a194750ce24ba0c7"
  },
  "default-outline-pictures": {
@@ -52,7 +52,7 @@
   "file": "2e5c67ab5c299bee"
  },
  "default-shadow-materials": {
-  "inputs": "9fc94dc4b6af2be9",
+  "inputs": "b497ab23a97bf1a7",
   "file": "969a3287a3ad7a30"
  },
  "default-shadow-pictures": {
@@ -88,7 +88,7 @@
   "file": "1cf7d44e9e51bd8e"
  },
  "fill-image-materials": {
-  "inputs": "3fdd705b7c6ef28b",
+  "inputs": "93d35b23413e3d12",
   "file": "65e1be2147566157"
  },
  "fill-opacity": {
@@ -108,7 +108,7 @@
   "file": "cfea89b30fc55cd8"
  },
  "inset-paints": {
-  "inputs": "50166e4bc95f7a9c",
+  "inputs": "17ee17ac038e1529",
   "file": "574d9425682dc957"
  },
  "mc-fill-colours": {
@@ -116,7 +116,7 @@
   "file": "38420bf90b180571"
  },
  "mc-fill-materials": {
-  "inputs": "d191c41311e1235e",
+  "inputs": "deccd43fc47feb9a",
   "file": "424efab99959c771"
  },
  "mc-fill-pictures": {
@@ -128,7 +128,7 @@
   "file": "42178d3e1b7e33f2"
  },
  "mc-outline-materials": {
-  "inputs": "08a5130d295fe7eb",
+  "inputs": "22a75a3655bd10fa",
   "file": "8412d107e4a5da47"
  },
  "mc-outline-pictures": {
@@ -140,7 +140,7 @@
   "file": "27187b7d0666a707"
  },
  "mc-shadow-materials": {
-  "inputs": "44e0e4e76bdc221c",
+  "inputs": "df2ba9861148d455",
   "file": "063ada6ee63e4786"
  },
  "mc-shadow-pictures": {
@@ -180,7 +180,7 @@
   "file": "0d80bc3652a41a41"
  },
  "stroke-image": {
-  "inputs": "30eb70d5906d9e8a",
+  "inputs": "fd31918849729f5e",
   "file": "4c11cad4644cc762"
  },
  "stroke-image-kinds": {
@@ -208,11 +208,11 @@
   "file": "05b2d1c40cd6e62f"
  },
  "text-shadow-materials": {
-  "inputs": "b1ff264b623ffd17",
+  "inputs": "80deacd2c8f01fed",
   "file": "f88244b27d3915d1"
  },
  "text-shadow-materials-offset": {
-  "inputs": "976c361ff2d92f21",
+  "inputs": "1636cf146f95c779",
   "file": "bc439e724c4a0f1e"
  },
  "text-shadow-paints": {
