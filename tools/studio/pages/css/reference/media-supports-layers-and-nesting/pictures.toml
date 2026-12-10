@@ -34,3 +34,24 @@ css = """
 panel = [{ label = "", first = "" }]
 on = ".shop"
 crop = ".shop"
+
+# One set of @container rules in a narrow panel and a wide one
+[[picture]]
+name = "container"
+window = [20, 20, 760, 420]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "inventory narrow", children = [{ class = "items", children = [{ class = "item", children = [{ kind = "text", text = "Sword" }] }, { class = "item", children = [{ kind = "text", text = "Shield" }] }, { class = "item", children = [{ kind = "text", text = "Bow" }] }] }] }, { class = "inventory wide", children = [{ class = "items", children = [{ class = "item", children = [{ kind = "text", text = "Sword" }] }, { class = "item", children = [{ kind = "text", text = "Shield" }] }, { class = "item", children = [{ kind = "text", text = "Bow" }] }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; align-items: flex-start; gap: 36px; padding: 24px 30px; background: #22262d; }
+.inventory { container-type: inline-size; padding: 10px; background: #2b303b; border: 2px solid #7f8da5; }
+.narrow { width: 180px; }
+.wide { width: 420px; }
+.items { gap: 8px; }
+.item { background: #d9a93f; padding: 8px 22px; align-items: center; }
+.item text { color: #1b140c; font-size: 20px; }
+@container (min-width: 300px) { .items { flex-direction: row; } }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+crop = ".scene"
+

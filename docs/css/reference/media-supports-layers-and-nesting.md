@@ -1,20 +1,21 @@
 ---
-title: Media queries, @supports, layers and nesting
+title: Media and container queries, @supports, layers and nesting
 description: How to write CSS rules that depend on the window or the theme, group rules so one group beats another, and write rules inside rules.
 sidebar_position: 20
 kind: reference
 ---
 
-# Media queries, @supports, layers and nesting
+# Media and container queries, @supports, layers and nesting
 
 <!-- remake: python tools/studio/studio.py take css/reference/media-supports-layers-and-nesting -->
 
-A stylesheet is mostly a list of rules, such as `.card { color: gold; }`. These four tools change **when a rule
+A stylesheet is mostly a list of rules, such as `.card { color: gold; }`. These five tools change **when a rule
 applies**, **which of two rules wins**, and **how you write them**:
 
 | Tool | What it does |
 |---|---|
 | [@media](#media) | uses some rules only when the window is a certain size, or the player's theme is light or dark |
+| [@container](#container) | uses some rules only when a panel around the element is a certain size |
 | [@supports](#supports) | uses some rules only if CrystalGUI understands a property or selector |
 | [@layer](#layer) | puts rules in groups, so a later group beats an earlier one |
 | [nesting](#nesting) | lets you write a rule inside another rule, so you don't repeat the start of its selector |
@@ -87,6 +88,57 @@ This badge is dark navy in a dark theme, and pale yellow in a light one:
 - **`prefers-color-scheme` asks about the player's theme,** not one your app sets on an element. For that, use
   [light-dark()](../core/10-make-and-use-themes-with-global-variables.md).
 - **`2x` means each CSS pixel is two of the screen's own.** `192dpi` says the same.
+
+---
+
+## @container
+
+Uses some rules only when **a panel around the element** is a certain size. `@media` asks about the whole window.
+`@container` asks about one panel, so the same list can look right in a narrow sidebar and a wide window.
+
+First mark the panel to ask about with `container-type`. Then ask inside `@container`:
+
+```java
+UIElement inventory = new UIElement();
+inventory.addClass("inventory");
+UIElement items = new UIElement();
+items.addClass("items");
+for (String name : List.of("Sword", "Shield", "Bow")) {
+    UIElement item = new UIElement();
+    item.append(new UIText(name));
+    items.append(item);
+}
+inventory.append(items);
+```
+
+```css
+.inventory {
+    container-type: inline-size;
+}
+
+@container (min-width: 300px) {
+    .items {
+        flex-direction: row;
+    }
+}
+```
+
+The same rules in two panels. The `200px` one keeps its items in a column, and the `420px` one puts them in a row:
+
+<p><img src="../../../../images/css/reference/media-supports-layers-and-nesting/container.webp" alt="Two panels, each with the items Sword, Shield and Bow. In the narrow panel they're stacked in a column. In the wide panel they're side by side in a row" width="724"></p>
+
+| Write | What it does |
+|---|---|
+| `container-type: inline-size` | lets rules ask how wide the element is |
+| `container-type: size` | lets them ask how tall it is too |
+| `container-name: sidebar` | names it, so `@container sidebar (...)` asks it, not a nearer one |
+| `container: sidebar / inline-size` | both at once |
+
+- **It takes the same conditions as [@media](#media),** such as `(max-width: 200px)`, and answers them with the size of
+  the nearest panel above the element that has a `container-type`. With none above it, the rules aren't used.
+- **Give the panel a width that doesn't depend on what these rules change.** A browser stops the contents changing its
+  size. At the moment, CrystalGUI doesn't.
+- **It works inside a rule too,** like `@media`.
 
 ---
 
