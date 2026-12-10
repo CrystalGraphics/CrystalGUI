@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.animation.AnimationGrammar;
 import com.crystalgui.style.property.general.floats.TimeValue;
 import com.crystalgui.style.property.visual.table.TableSizing;
 import com.crystalgui.style.property.visual.table.EmptyCells;
@@ -1131,18 +1132,40 @@ public class StylePropertyRegistry {
                     }));
 
     // ── animation ────────────────────────────────────────────────────────────
-    public static final StyleProperty<List<String>> ANIMATION_NAME = animation("animation-name", "none");
-    public static final StyleProperty<List<String>> ANIMATION_DURATION = animation("animation-duration", "0s");
-    public static final StyleProperty<List<String>> ANIMATION_TIMING_FUNCTION = animation("animation-timing-function", "ease");
-    public static final StyleProperty<List<String>> ANIMATION_DELAY = animation("animation-delay", "0s");
-    public static final StyleProperty<List<String>> ANIMATION_ITERATION_COUNT = animation("animation-iteration-count", "1");
-    public static final StyleProperty<List<String>> ANIMATION_DIRECTION = animation("animation-direction", "normal");
-    public static final StyleProperty<List<String>> ANIMATION_FILL_MODE = animation("animation-fill-mode", "none");
-    public static final StyleProperty<List<String>> ANIMATION_PLAY_STATE = animation("animation-play-state", "running");
+    public static final StyleProperty<List<String>> ANIMATION_NAME = animation("animation-name", "none", AnimationGrammar.NAME);
+    public static final StyleProperty<List<String>> ANIMATION_DURATION = animation("animation-duration", "0s", AnimationGrammar.DURATION);
+    public static final StyleProperty<List<String>> ANIMATION_TIMING_FUNCTION = animation("animation-timing-function", "ease", AnimationGrammar.TIMING);
+    public static final StyleProperty<List<String>> ANIMATION_DELAY = animation("animation-delay", "0s", AnimationGrammar.DELAY);
+    public static final StyleProperty<List<String>> ANIMATION_ITERATION_COUNT = animation("animation-iteration-count", "1", AnimationGrammar.COUNT);
+    public static final StyleProperty<List<String>> ANIMATION_DIRECTION = animation("animation-direction", "normal", AnimationGrammar.DIRECTION);
+    public static final StyleProperty<List<String>> ANIMATION_FILL_MODE = animation("animation-fill-mode", "none", AnimationGrammar.FILL);
+    public static final StyleProperty<List<String>> ANIMATION_PLAY_STATE = animation("animation-play-state", "running", AnimationGrammar.STATE);
 
-    private static StyleProperty<List<String>> animation(String name, String initial) {
-        return create(name, List.of(initial), AnimationList::new).setWriter(AnimationList::write);
+    private static StyleProperty<List<String>> animation(String name, String initial, Predicate<String> item) {
+        return create(name, List.of(initial), raw -> new AnimationList(raw, item)).setWriter(AnimationList::write);
     }
+
+    public static final StyleProperty<List<String>> ANIMATION_COMPOSITION =
+            animation("animation-composition", "replace", AnimationGrammar.COMPOSITION);
+    // ── Scroll-driven animations. @see com.crystalgui.style.animation.AnimationTimeline ──
+    public static final StyleProperty<List<String>> ANIMATION_TIMELINE =
+            animation("animation-timeline", "auto", AnimationGrammar.TIMELINE);
+    public static final StyleProperty<List<String>> ANIMATION_RANGE_START =
+            animation("animation-range-start", "normal", AnimationGrammar.RANGE_EDGE);
+    public static final StyleProperty<List<String>> ANIMATION_RANGE_END =
+            animation("animation-range-end", "normal", AnimationGrammar.RANGE_EDGE);
+    public static final StyleProperty<List<String>> SCROLL_TIMELINE_NAME =
+            animation("scroll-timeline-name", "none", AnimationGrammar.TIMELINE_NAME);
+    public static final StyleProperty<List<String>> SCROLL_TIMELINE_AXIS =
+            animation("scroll-timeline-axis", "block", AnimationGrammar.AXIS);
+    public static final StyleProperty<List<String>> VIEW_TIMELINE_NAME =
+            animation("view-timeline-name", "none", AnimationGrammar.TIMELINE_NAME);
+    public static final StyleProperty<List<String>> VIEW_TIMELINE_AXIS =
+            animation("view-timeline-axis", "block", AnimationGrammar.AXIS);
+    public static final StyleProperty<List<String>> VIEW_TIMELINE_INSET =
+            animation("view-timeline-inset", "auto", AnimationGrammar.INSET);
+    /** CSS {@code timeline-scope}: names declared anywhere below this element, seen by all of it. */
+    public static final StyleProperty<List<String>> TIMELINE_SCOPE = create(dashedNames("timeline-scope", true));
 
     // ── transform ────────────────────────────────────────────────────────────
     //

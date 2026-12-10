@@ -1,5 +1,7 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.animation.AnimationTimeline;
+import com.crystalgui.style.animation.AnimationRange;
 import com.crystalgui.style.animation.AnimationPhase;
 import com.crystalgui.style.property.StyleProperty;
 import java.util.Collection;
@@ -65,6 +67,14 @@ public interface Styleable extends StyleScope {
     /** The content width and height it was last laid out at, {@code NaN} where it has no box. */
     default float[] contentSize() {
         return new float[] {Float.NaN, Float.NaN};
+    }
+
+    /**
+     * How far along {@code range} of a scroll or view timeline this element is: 0 at its start, 1 at its end, outside
+     * that before or after it; NaN where there is no such timeline.
+     */
+    default double timelineProgress(AnimationTimeline timeline, AnimationRange range) {
+        return Double.NaN;
     }
 
     /** Marks everything inside it to be matched again. False where it has left the document. */
