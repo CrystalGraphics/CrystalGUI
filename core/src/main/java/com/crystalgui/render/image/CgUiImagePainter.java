@@ -667,7 +667,7 @@ public final class CgUiImagePainter {
         return null;
     }
 
-    /** Whether {@code image} is one file, sheet entry, icon or material that cannot be read: it masks nothing. */
+    /** Whether {@code image} is one file, sheet entry, icon or material that cannot be read: as a mask, nothing shows. */
     public boolean failed(CgUiImage image) {
         return switch (image) {
             case CgUiImage.Picture p -> resolve(p).image.error() != null;
