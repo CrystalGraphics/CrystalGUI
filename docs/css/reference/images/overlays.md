@@ -13,7 +13,7 @@ An **overlay** is an image that's drawn in front of an element's contents. A bac
 instead. For example, the tick in a checkbox is an overlay, and the coloured square behind it is a background.
 
 Two other features hide part of an element or its contents, like cutting a shape out of paper. A **mask** uses an image
-to choose what to hide. **`clip-path`** cuts off everything outside a rectangle, which can have round corners, or outside a circle, an oval or a shape with straight sides. Neither
+to choose what to hide. **`clip-path`** cuts off everything outside a rectangle, which can have round corners, or outside a circle, an oval or a shape you draw. Neither
 of them changes an element's size, or moves the elements around it. [A mask](masks-and-clipping.md#mask) and [clip-path](masks-and-clipping.md#clip-path) have a page of their own.
 
 An overlay can move. Each card here has a different one on the same screenshot of a moon gate: a magic circle that
