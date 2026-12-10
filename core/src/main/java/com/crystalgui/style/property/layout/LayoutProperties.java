@@ -97,13 +97,13 @@ public class LayoutProperties {
     public static final StyleProperty<LengthPercentageAuto> PADDING_BOTTOM = padding("padding-bottom");
 
     public static final StyleProperty<LengthPercentageAuto> BORDER_LEFT = create("border-left-width", LengthPercentageAuto.AUTO)
-            .refusing(CssRefusals.NEGATIVE);
+            .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO));
     public static final StyleProperty<LengthPercentageAuto> BORDER_TOP = create("border-top-width", LengthPercentageAuto.AUTO)
-            .refusing(CssRefusals.NEGATIVE);
+            .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO));
     public static final StyleProperty<LengthPercentageAuto> BORDER_RIGHT = create("border-right-width", LengthPercentageAuto.AUTO)
-            .refusing(CssRefusals.NEGATIVE);
+            .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO));
     public static final StyleProperty<LengthPercentageAuto> BORDER_BOTTOM = create("border-bottom-width", LengthPercentageAuto.AUTO)
-            .refusing(CssRefusals.NEGATIVE);
+            .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO));
 
     public static final StyleProperty<LengthPercentageAuto> ROW_GAP = gap(create("row-gap", LengthPercentageAuto.AUTO));
     public static final StyleProperty<LengthPercentageAuto> COLUMN_GAP = gap(create("column-gap", LengthPercentageAuto.AUTO));

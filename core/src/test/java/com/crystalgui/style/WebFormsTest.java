@@ -77,6 +77,20 @@ public class WebFormsTest extends UiDocumentTestBase {
         taken("margin: -2px", "left: -4px", "transition: opacity 1s -0.5s", "backdrop-filter: blur(0)");
     }
 
+    @Test
+    public void aValueThatMeansNothingIsRefused() {
+        refused("border-width: auto", "grid-column: inherit", "grid-column: 1 2 3", "grid-column: 0",
+                "grid-auto-rows: banana", "grid-template-areas: banana", "backdrop-filter: luminosity(0.2) blur(4px)");
+        taken("grid-column: 2 header / -1", "grid-column: span 2 / 4", "grid-row: header", "grid-auto-rows: 20px auto",
+                "grid-template-areas: none");
+    }
+
+    @Test
+    public void notInsideHostTakesNoCombinator() {
+        assertTrue(StyleSheet.parse(":host(:not(.a .b)) { width: 1px; }").getRules().isEmpty());
+        assertEquals(1, StyleSheet.parse(":host(:not(.a, .b)) { width: 1px; }").getRules().size());
+    }
+
     private static void taken(String... declarations) {
         for (String each : declarations) assertNotNull(each + " should be taken", parsed(each));
     }
