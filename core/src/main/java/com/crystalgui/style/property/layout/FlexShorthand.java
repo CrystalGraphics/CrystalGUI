@@ -19,7 +19,7 @@ import java.util.Locale;
  *   flex: 0 0 120px;    a fixed 120px
  *   flex: auto;         1 1 auto
  *   flex: none;         0 0 auto
- *   flex: initial;      0 1 auto
+ *   flex: initial;      0 0 auto   this engine's initials, where CSS shrinks
  * </pre>
  *
  * <p>Easy to get wrong: {@code flex: 1} shrinks, because CSS's shorthand sets shrink to 1, while a bare
@@ -45,7 +45,7 @@ public final class FlexShorthand implements Shorthand {
             switch (v.get(0).toLowerCase(Locale.ROOT)) {
                 case "none" -> { grow = "0"; shrink = "0"; basis = "auto"; }
                 case "auto" -> { grow = "1"; shrink = "1"; basis = "auto"; }
-                default -> { grow = "0"; shrink = "1"; basis = "auto"; }
+                default -> { grow = "0"; shrink = "0"; basis = "auto"; }
             }
         } else {
             grow = null; shrink = null; basis = null;
