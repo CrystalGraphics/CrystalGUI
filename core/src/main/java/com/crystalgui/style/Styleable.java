@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.animation.AnimationPhase;
 import com.crystalgui.style.property.StyleProperty;
 import java.util.Collection;
 import java.util.Set;
@@ -37,6 +38,10 @@ public interface Styleable extends StyleScope {
     Collection<String> getClasses();
 
     boolean hasClass(String className);
+
+    /** One of its CSS animations started, began another iteration or ended. */
+    default void animationEvent(String name, AnimationPhase phase) {
+    }
 
     /**
      * Attribute {@code name}'s value as an {@code [name=value]} selector reads it, or null for one there is none of: a

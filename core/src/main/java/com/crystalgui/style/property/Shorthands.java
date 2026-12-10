@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.animation.AnimationShorthand;
 import com.crystalgui.style.property.layout.FlexShorthand;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.BackgroundShorthand;
@@ -31,6 +32,7 @@ import static com.crystalgui.style.property.layout.LayoutProperties.*;
 public final class Shorthands {
 
     private static final List<Shorthand> ALL = List.of(
+            new AnimationShorthand(),
             new EdgeShorthand("margin", MARGIN_TOP, MARGIN_RIGHT, MARGIN_BOTTOM, MARGIN_LEFT),
             new PairShorthand("margin-inline", MARGIN_LEFT, MARGIN_RIGHT),
             new PairShorthand("margin-block", MARGIN_TOP, MARGIN_BOTTOM),

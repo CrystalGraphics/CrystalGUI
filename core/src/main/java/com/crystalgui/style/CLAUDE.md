@@ -72,7 +72,7 @@ Properties also carry change listeners — this is how `LayoutProperties.init()`
 property straight through to `TaffyBridge`.
 
 **Registered CSS properties** (`StylePropertyRegistry`) — the full set, alphabetically, so a missing
-entry is visible rather than merely absent: `backdrop-filter`, `background-blend-mode`, `bevel`, `background-color`, `background-image`, `background-tint`,
+entry is visible rather than merely absent: `animation-{name,duration,timing-function,delay,iteration-count,direction,fill-mode,play-state}`, `backdrop-filter`, `background-blend-mode`, `bevel`, `background-color`, `background-image`, `background-tint`,
 `background-clip`, `background-origin`, `background-position`, `background-repeat`, `background-size`,
 `border-image-{source,slice,width,outset,repeat}`, `border-{top,right,bottom,left}-color`, `border-{top,right,bottom,left}-style`, `box-shadow`, `caret-color`, `caret-width`, `clip-path`, `color`,
 `cursor`, `cursor-image`, `cycle-period`, `fill-blend-mode`, `fill-break`, `fill-color`, `fill-image`, `fill-opacity`, `filter`,
@@ -366,6 +366,13 @@ in that theme, under the few variables that rules or inline styles defined.
 at `ANIMATION` origin via `startAnimationSlot`/`tickAnimationSlot`/`endAnimationSlot`. Easings are CrystalGraphics'
 shared stack, `com.crystalgraphics.easing`: `CgEasing`, the library `CgEasings` (Penner's families, CSS's keywords,
 `cubicBezier`, `linear`, `bake`), `CgCubicBezier`, `CgPiecewiseLinear`, and `CgKeyframes` for eased keyframes.
+
+### Animations
+
+`style/animation/` — `@keyframes` (kept per sheet, the last sheet's wins) and the `animation-*` longhands.
+`AnimationEngine` writes the same `ANIMATION` slot transitions do, after them, so an animation wins a property both
+move. It is told of a change by `ElementStyle.resolveTouched`, and `UIElement.onAnimation` says start, iteration and
+end.
 
 ### `transform`
 

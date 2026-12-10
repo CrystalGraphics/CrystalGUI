@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.CssWide;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.StyleProperty;
@@ -492,6 +493,12 @@ public final class ElementStyle {
 
         for (var p : touched) {
             resolveOne(p, oldRealValues.get(p), wasResolved.contains(p));
+        }
+        var styling = host.styleEngine();
+        if (styling != null && (touched.contains(StylePropertyRegistry.ANIMATION_NAME)
+                || touched.contains(StylePropertyRegistry.ANIMATION_PLAY_STATE)
+                || touched.contains(StylePropertyRegistry.ANIMATION_DURATION))) {
+            styling.animations().changed(host);
         }
         // KEPT when no displayed value moved: a re-match landing on the same values (a live label's class
         // toggled back, :blank re-asked) must not hand the box tree a new style to apply and relayout.

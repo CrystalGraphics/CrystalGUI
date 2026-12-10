@@ -1,5 +1,7 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.animation.AnimationEngine;
+import com.crystalgui.style.animation.Keyframes;
 import com.crystalgui.style.property.CssWideValue;
 import com.crystalgui.style.property.CssWide;
 import com.crystalgui.core.async.Published;
@@ -155,6 +157,22 @@ public final class StyleEngine {
 
     @Getter
     private final TransitionEngine transitionEngine = new TransitionEngine();
+    private final AnimationEngine animationEngine = new AnimationEngine(this::keyframes);
+
+    /** The {@code @keyframes} named {@code name}: the last sheet's that defines it, as CSS has it. */
+    @Nullable
+    public Keyframes keyframes(String name) {
+        for (int i = reachingSheets() - 1; i >= 0; i--) {
+            Keyframes found = reachingSheet(i).keyframes(name);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    /** Where an element says its {@code animation-*} values changed. */
+    AnimationEngine animations() {
+        return animationEngine;
+    }
 
     private final List<Installed> sheets = new ArrayList<>();
     /** Waiting to be matched. */
@@ -516,7 +534,7 @@ public final class StyleEngine {
      * }</pre>
      */
     public boolean isTransitioning() {
-        return transitionEngine.isAnimating();
+        return transitionEngine.isAnimating() || animationEngine.isAnimating();
     }
 
     /**
@@ -529,6 +547,7 @@ public final class StyleEngine {
         dirtyResolve.remove(element);
         themeStarts.remove(element);
         transitionEngine.onElementDetached(element);
+        animationEngine.onElementDetached(element);
     }
 
     /** Called from {@code UIDocument.frame}, before layout is recomputed — and again afterwards for
@@ -544,6 +563,9 @@ public final class StyleEngine {
         timed = CgTrace.stamp(UiTrace.FRAME);
         transitionEngine.tick(deltaSeconds);
         CgTrace.zoneDone(UiTrace.FRAME, "style:transitions", timed);
+        timed = CgTrace.stamp(UiTrace.FRAME);
+        animationEngine.tick();
+        CgTrace.zoneDone(UiTrace.FRAME, "style:animations", timed);
     }
 
     /**

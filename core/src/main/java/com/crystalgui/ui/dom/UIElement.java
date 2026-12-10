@@ -1,5 +1,8 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.core.signal.Signal;
+import com.crystalgui.style.animation.AnimationEvent;
+import com.crystalgui.style.animation.AnimationPhase;
 import java.util.Locale;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.property.Property;
@@ -142,6 +145,22 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     public final EventListenerGroup<UIElement, MouseEvent.Down> onMouseDown = events.getGroup(MouseEvent.Down.class);
     public final EventListenerGroup<UIElement, MouseEvent.Up> onMouseUp = events.getGroup(MouseEvent.Up.class);
     public final EventListenerGroup<UIElement, MouseEvent.Scroll> onMouseScroll = events.getGroup(MouseEvent.Scroll.class);
+
+    /**
+     * A CSS animation of this element started, began another iteration or ended.
+     *
+     * <pre>{@code
+     * toast.onAnimation.connect(event -> {
+     *     if (event.phase() == AnimationPhase.END) toast.remove();
+     * });
+     * }</pre>
+     */
+    public final Signal.Value<AnimationEvent> onAnimation = new Signal.Value<>();
+
+    @Override
+    public void animationEvent(String name, AnimationPhase phase) {
+        onAnimation.emit(new AnimationEvent(name, phase));
+    }
     public final EventListenerGroup<UIElement, MouseEvent.Move> onMouseMove = events.getGroup(MouseEvent.Move.class);
     public final EventListenerGroup<UIElement, MouseEvent.Enter> onMouseEnter = events.getGroup(MouseEvent.Enter.class);
     public final EventListenerGroup<UIElement, MouseEvent.Leave> onMouseLeave = events.getGroup(MouseEvent.Leave.class);

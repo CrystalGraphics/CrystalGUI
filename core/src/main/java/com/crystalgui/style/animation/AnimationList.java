@@ -1,0 +1,41 @@
+package com.crystalgui.style.animation;
+
+import com.crystalgui.style.property.StyleValue;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** The comma list every {@code animation-*} longhand holds, each item as written. */
+public final class AnimationList extends StyleValue<List<String>> {
+
+    public AnimationList(String raw) {
+        super(raw);
+    }
+
+    @Override
+    protected List<String> doCompute(String raw) {
+        List<String> out = split(raw, ',');
+        return out.isEmpty() || out.stream().anyMatch(String::isEmpty) ? null : List.copyOf(out);
+    }
+
+    /** {@code text} split at {@code at} outside brackets, each part trimmed; whitespace runs for {@code ' '}. */
+    static List<String> split(String text, char at) {
+        List<String> out = new ArrayList<>();
+        int depth = 0, from = 0;
+        for (int i = 0; i <= text.length(); i++) {
+            char c = i == text.length() ? at : text.charAt(i);
+            if (c == '(') depth++;
+            else if (c == ')') depth--;
+            else if (depth == 0 && (c == at || at == ' ' && Character.isWhitespace(c))) {
+                String part = text.substring(from, i).trim();
+                if (at != ' ' || !part.isEmpty()) out.add(part);
+                from = i + 1;
+            }
+        }
+        return out;
+    }
+
+    public static String write(List<String> items) {
+        return String.join(", ", items);
+    }
+}

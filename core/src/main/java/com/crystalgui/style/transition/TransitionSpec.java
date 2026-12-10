@@ -125,7 +125,8 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
         return new TransitionSpec(propertyName, duration, delay, easing, material);
     }
 
-    private static long parseTime(String token, String entry) {
+    /** {@code 200ms} or {@code 0.3s} in nanoseconds; {@code entry} is what a complaint quotes. */
+    public static long parseTime(String token, String entry) {
         Matcher m = TIME.matcher(token);
         if (!m.matches()) {
             throw new IllegalArgumentException(
@@ -137,7 +138,8 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
         return Math.round(millis * 1_000_000.0);
     }
 
-    private static CgEasing parseTimingFunction(String token) {
+    /** {@code ease}, {@code linear} and the other keywords, and {@code cubic-bezier()}; throws for anything else. */
+    public static CgEasing parseTimingFunction(String token) {
         Matcher bezier = CUBIC_BEZIER.matcher(token);
         if (bezier.matches()) {
             return CgEasings.cubicBezier(
