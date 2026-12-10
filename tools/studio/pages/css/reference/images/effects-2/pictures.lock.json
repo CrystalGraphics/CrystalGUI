@@ -1,15 +1,15 @@
 {
  "bevel-colours": {
   "inputs": "a8c4bb12040c694e",
-  "file": "8897681cfbdb0d17"
+  "file": "2f33095e89d8373c"
  },
  "bevel-depth": {
   "inputs": "c1b39a3a6b8f5017",
-  "file": "e5939ebe69c67a1f"
+  "file": "2bee8eb61214ae5b"
  },
  "bevel-direction": {
   "inputs": "b4de4cc918577bff",
-  "file": "04f73c8f15f16eff"
+  "file": "1054e92ff324bb01"
  },
  "bevel-gloss": {
   "inputs": "99f3f9a4cac1728a",
@@ -21,27 +21,27 @@
  },
  "bevel-size": {
   "inputs": "6162ee6380850f1e",
-  "file": "7ead61755f56278a"
+  "file": "213be6d0003a53e1"
  },
  "bevel-soften": {
   "inputs": "d21c90fcc91735b4",
-  "file": "f8493323266b672a"
+  "file": "4afe76e7bdd11151"
  },
  "bevel-style": {
   "inputs": "8044f6a5eba23b89",
-  "file": "5491784b1f358027"
+  "file": "07f0cf2c930cf5ae"
  },
  "bevel-technique": {
   "inputs": "f9cd8f36c95201ac",
-  "file": "ff738faa3807d0ec"
+  "file": "f3e9f5d39deb271a"
  },
  "bevel-wall": {
   "inputs": "f2531dd3d194a86d",
-  "file": "ca3a60874b910fbc"
+  "file": "755351b07eaae418"
  },
  "change-light": {
   "inputs": "017907a97a8306f3",
-  "file": "0aab08e327742d4f",
+  "file": "f89005aac0bd1559",
   "cursor": "40b74ba2c589d5ac"
  },
  "change-numbers": {
@@ -51,7 +51,7 @@
  },
  "change-words": {
   "inputs": "e3b921d2edb6979e",
-  "file": "5a9daedfcdc5cfe6",
+  "file": "49a7c1253a22aac9",
   "cursor": "40b74ba2c589d5ac"
  },
  "contour": {
@@ -72,7 +72,7 @@
  },
  "glow-wall": {
   "inputs": "4e80296f7730cb30",
-  "file": "5e1f7fe5480cbf26"
+  "file": "7baead0043f5b015"
  },
  "jitter": {
   "inputs": "5cb579260c5497d7",
@@ -84,15 +84,15 @@
  },
  "light-altitude": {
   "inputs": "8f64a81ba3607add",
-  "file": "72c7172593897e33"
+  "file": "1647f4a04ecd7bb1"
  },
  "light-angle": {
   "inputs": "6269b3ed5307d56c",
-  "file": "4000bd26b275a81a"
+  "file": "83226bb8a0c4fdff"
  },
  "looks-wall": {
   "inputs": "66f1daeb11c4b9b4",
-  "file": "bc4d620e9630a105"
+  "file": "a05ca8605a7c8e61"
  },
  "noise": {
   "inputs": "7dffa5f4f2789b07",
@@ -100,27 +100,27 @@
  },
  "on-cat": {
   "inputs": "d2853b790e2fb36a",
-  "file": "69b3a69e5686d590"
+  "file": "efa9d9ed6f068aba"
  },
  "on-mario": {
   "inputs": "b786e645bee1da3d",
-  "file": "2c344ab9c8197f93"
+  "file": "332674da464db210"
  },
  "on-player": {
   "inputs": "bc91fd90f58e9d0f",
-  "file": "2dad8b517c6630a5"
+  "file": "c5782b1e40bcfa94"
  },
  "on-star": {
   "inputs": "d82d6842a3007d0c",
-  "file": "d51a111605a7c12c"
+  "file": "07744a79d19cdef4"
  },
  "on-sword": {
   "inputs": "4d02dbbea815fbc6",
-  "file": "c9d50ceee406abe7"
+  "file": "28ba749b4e9490d6"
  },
  "overview": {
   "inputs": "c7816173ebbb84fd",
-  "file": "21a3cf2bf8f566b6"
+  "file": "6aa124a2a22084f2"
  },
  "precise": {
   "inputs": "57148f5bbeb369ee",
@@ -148,6 +148,6 @@
  },
  "satin-wall": {
   "inputs": "42da4b063882be14",
-  "file": "e62a7b43fe9a1cad"
+  "file": "5aa4c8b198568452"
  }
 }
