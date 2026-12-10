@@ -222,13 +222,5 @@
  "text-shadow-parts": {
   "inputs": "daab6dc97ae5a599",
   "file": "b5b18883a519c1d9"
- },
- "text-stroke": {
-  "inputs": "fce070cd947c2bdd",
-  "file": "8d8ff3bdfd71750e"
- },
- "text-stroke-width": {
-  "inputs": "3b09f2d2335a7be4",
-  "file": "2ce0d150a805dd1d"
  }
 }

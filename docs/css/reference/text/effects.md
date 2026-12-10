@@ -357,9 +357,6 @@ their page.
 | [paint-order](#paint-order) | chooses which layers are in front |
 | [text-shadow](#text-shadow) | draws glows and shadows |
 
-The web's older names for some of these work too: [The older names](#the-older-names) has
-[text-stroke](#text-stroke) and [text-fill-color](#text-fill-color).
-
 In the examples, `.title` is a `UIText`. **`currentcolor`** means the element's own [color](#color). For lengths and
 colours, see [Units](../values/units.md) and [Colours](../values/colours.md).
 
@@ -818,7 +815,8 @@ Black outlines of `1px`, `4px` and `8px` on `90px` text:
 | Value | What it does | Try |
 |---|---|---|
 | A length | sets how thick the outline is. `0` draws nothing | `stroke-width: 4px` |
-| A percentage | is a share of the text's [font-size](fonts.md#font-size). On `20px` text, `10%` is `2px` | `stroke-width: 10%` |
+| A length in `em` | `1em` is the whole [font-size](fonts.md#font-size). On `20px` text, `0.1em` is `2px` | `stroke-width: 0.1em` |
+| A percentage | is also a share of the [font-size](fonts.md#font-size), so `10%` is the same as `0.1em` | `stroke-width: 10%` |
 | Several, with commas | gives each outline in [stroke-color](#stroke-color) its own width. A short list starts again from its first | `stroke-width: 2px, 6px` |
 
 **Some outlines can only be so thick.** A font stores how far each pixel is from a letter's edge only up to a limit,
@@ -1072,7 +1070,7 @@ it covers their edges. With `inset`, it's all inside, so the letters keep their 
 | `center` | puts half outside and half inside | `stroke-align: center` |
 | `inset` | puts the whole outline inside. Small gaps, such as the middle of an *o*, close up first | `stroke-align: inset` |
 
-**How it combines:** it moves every outline, [text-stroke](#text-stroke)'s too.
+**How it combines:** it moves every outline.
 [paint-order](#paint-order) decides whether a centred or inset outline is in front of the fill.
 
 - **Don't use `inset` with `paint-order: stroke`.** The outline is then behind the letters, and completely inside them,
@@ -1433,141 +1431,6 @@ and grows as the pointer reaches the word, while the material keeps moving:
     text-shadow: 0 0 12px 10px material(mymod:aura-picture);
 }
 ```
-
----
-
-## The older names
-
-The web had these names before [fill-color](#fill-color) and [stroke](#stroke), and they work here too. Use whichever you
-know.
-
-| Older name | What it's like |
-|---|---|
-| [text-fill-color](#text-fill-color) | another way to write [fill-color](#fill-color) |
-| [text-stroke](#text-stroke) | one more outline, over those of [stroke](#stroke) |
-
-**`text-stroke` isn't the same property as `stroke`.** They differ in two ways: its colour starts as `currentcolor`, so a
-width alone draws an outline, and its width starts as `0`.
-
----
-
-## text-fill-color
-
-Fills the letters with a colour. It's the older name of [fill-color](#fill-color).
-
-```css
-.title {
-    text-fill-color: tomato;
-}
-```
-
-**Values**
-
-| Value | What it does | Try |
-|---|---|---|
-| Any value of [fill-color](#fill-color) | does the same as writing it there | `text-fill-color: transparent` |
-
-**How it combines:** it's a [shorthand](../shorthands.md) for [fill-color](#fill-color) alone, so whichever of the two is
-written later wins.
-
-**Default:** `currentcolor` · **Inherited:** yes · **Animates:** yes
-
-**Used in:** no guides at the moment
-
----
-
-## text-stroke
-
-Draws one outline round the letters, and sets how thick it is and its colour.
-
-The first has a black outline. The second has only a width, so its outline is the text's gold [color](#color). The third
-has both a `text-stroke` and a wider `stroke`: the `text-stroke` is drawn on top:
-
-<p><img src="../../../../images/css/reference/text/effects/text-stroke.webp" alt="Three cards with the word Wolf: with a black outline, in gold with a gold outline that makes it bolder, and with a black outline inside a wider red one" width="880"></p>
-
-```css
-.title {
-    text-stroke: 3px black;
-}
-```
-
-**Values**
-
-Write one or both of these parts, **in any order**:
-
-| Part | What it does | If you leave it out | Try |
-|---|---|---|---|
-| **Width** | sets how thick the outline is. Use any value from [text-stroke-width](#text-stroke-width) | it's `0`, so there's no outline | `text-stroke: 0.1em black` |
-| **Colour** | sets the outline's colour. Use any value from [text-stroke-color](#text-stroke-color) | it's `currentcolor` | `text-stroke: 2px` |
-
-`text-stroke: none` removes it.
-
-**How it combines:** `text-stroke` is a [shorthand](../shorthands.md) for [text-stroke-width](#text-stroke-width) and
-[text-stroke-color](#text-stroke-color), and **always sets both**. [stroke-align](#stroke-align),
-[stroke-linejoin](#stroke-linejoin) and [paint-order](#paint-order) change it as they change
-[stroke](#stroke)'s outlines. The [stroke-width](#stroke-width) limit on thick outlines applies too.
-
-**Default:** no outline · **Inherited:** yes · **Animates:** yes
-
-**Used in:** no guides at the moment
-
----
-
-## text-stroke-width
-
-Sets how thick [text-stroke](#text-stroke)'s outline is.
-
-On `90px` text, `2px` is a thin line. `0.08em` is about `7.2px`, and stays in proportion at any size: on the third card
-the text is half as big, so the outline is half as thick:
-
-<p><img src="../../../../images/css/reference/text/effects/text-stroke-width.webp" alt="Three cards with the word Wolf with a black outline: thin, then thick, then as thick in proportion on smaller text" width="880"></p>
-
-```css
-.title {
-    text-stroke-width: 0.08em;
-}
-```
-
-**Values**
-
-| Value | What it does | Try |
-|---|---|---|
-| A length | sets the thickness. `0` means no outline | `text-stroke-width: 1px` |
-| A length in `em` | `1em` is the whole [font-size](fonts.md#font-size). On `20px` text, `0.1em` is `2px` | `text-stroke-width: 0.1em` |
-| A percentage | is also a share of the [font-size](fonts.md#font-size), so `10%` is the same as `0.1em` | `text-stroke-width: 10%` |
-
-**How it combines:** it's the width of [text-stroke](#text-stroke)'s outline, not of [stroke](#stroke)'s. A width alone
-draws an outline in [color](#color).
-
-**Default:** `0` · **Inherited:** yes · **Animates:** yes
-
-**Used in:** no guides at the moment
-
----
-
-## text-stroke-color
-
-Sets the colour of [text-stroke](#text-stroke)'s outline.
-
-```css
-.title {
-    text-stroke-width: 2px;
-    text-stroke-color: #2b1d0c;
-}
-```
-
-**Values**
-
-| Value | What it does | Try |
-|---|---|---|
-| A colour | colours the outline. A completely see-through one removes it | `text-stroke-color: black` |
-| `currentcolor` | uses the text's own [color](#color) | `text-stroke-color: currentcolor` |
-
-**How it combines:** a colour alone draws nothing. Set a width too.
-
-**Default:** `currentcolor` · **Inherited:** yes · **Animates:** yes
-
-**Used in:** no guides at the moment
 
 ---
 

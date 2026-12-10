@@ -2,7 +2,7 @@ package com.crystalgui.style.property.visual.text;
 
 /**
  * CSS Fill and Stroke Level 3's {@code stroke-align}: which side of the glyph outline a
- * {@code text-stroke}'s width is spent on.
+ * {@code stroke-width}'s width is spent on.
  *
  * <p>The draft this comes from has been stalled since 2017 and no browser implements it, so the
  * names are borrowed rather than depended on. What the web has instead is

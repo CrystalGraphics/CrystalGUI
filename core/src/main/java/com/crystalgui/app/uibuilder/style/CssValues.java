@@ -385,7 +385,7 @@ public final class CssValues {
      *
      * <pre>{@code
      * CssValues.length(StylePropertyRegistry.FONT_SIZE, 34);          // 34   -- a plain float property
-     * CssValues.length(StylePropertyRegistry.TEXT_STROKE_WIDTH, 3);   // 3px  -- a LengthPercent
+     * CssValues.length(StylePropertyRegistry.OUTLINE_OFFSET_TOP, 3);   // 3px  -- a LengthPercent
      * }</pre>
      *
      * <p><b>Ask, never assume.</b> {@code font-size} is a plain float in this engine and its parser refuses

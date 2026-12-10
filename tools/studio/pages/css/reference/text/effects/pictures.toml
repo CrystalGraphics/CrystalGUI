@@ -785,26 +785,6 @@ panel = [
 ]
 
 [[picture]]
-name = "text-stroke"
-scale = 4
-columns = 3
-panel = [
-    { css = "text-stroke: 3px black;" },
-    { css = "text-stroke: 3px;\ncolor: gold;" },
-    { css = "text-stroke: 3px black;\nstroke: tomato;\nstroke-width: 8px;" },
-]
-
-[[picture]]
-name = "text-stroke-width"
-scale = 4
-columns = 3
-panel = [
-    { css = "text-stroke: black;\ntext-stroke-width: 2px;" },
-    { css = "text-stroke: black;\ntext-stroke-width: 0.08em;" },
-    { css = "font-size: 45px;\ntext-stroke: black;\ntext-stroke-width: 0.08em;" },
-]
-
-[[picture]]
 name = "inset-glows"
 scale = 4
 columns = 3

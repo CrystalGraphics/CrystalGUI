@@ -192,7 +192,7 @@ public final class FontFamilyCache {
      * <p>Measured before this, opening one page with large text: 40 distance-field misses on the frame
      * it appeared, zero distance-field batches, and about 420 frames to converge — during which text
      * draws from the bitmap tier, which carries no distance field and therefore no
-     * {@code text-stroke}.</p>
+     * {@code stroke}.</p>
      *
      * <p>Cheap to call on every miss: a miss is once per {@code (stack, size)} for the life of the
      * process, and {@code warmAscii} is fire-and-forget. Re-warming a face already warmed at another

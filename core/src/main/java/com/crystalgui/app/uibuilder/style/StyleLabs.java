@@ -40,6 +40,7 @@ public final class StyleLabs {
     private static final List<StyleProperty<?>> SAMPLED = List.of(
             StylePropertyRegistry.FONT_FAMILY, StylePropertyRegistry.FONT_WEIGHT, StylePropertyRegistry.FONT_STYLE,
             StylePropertyRegistry.PAINT_ORDER, StylePropertyRegistry.TEXT_DECORATION_LINE,
+            StylePropertyRegistry.STROKE_COLOR,
             // A SHADOW IS CAST BY GLYPHS: on an empty box it paints nothing at all.
             StylePropertyRegistry.TEXT_SHADOW);
 
@@ -62,9 +63,8 @@ public final class StyleLabs {
 
         // THE WHOLE EDGE AT ONCE, whichever row was pressed -- a corner, a side's width, the outline, by its shorthand or
         // a longhand a rule wrote: the lab is about the shape, and a lab that edited one of eight numbers would be the
-        // row it was opened from. Every group but the text's stroke, which is the typography lab's.
+        // row it was opened from.
         for (StyleFields.Group group : StyleFields.GROUPS) {
-            if (StyleFields.TEXT_STROKE.equals(group.name())) continue;
             DeclarationEditors.register(group.name(), BORDER_LAB_ROW);
             for (String longhand : group.longhands()) {
                 StyleProperty<?> property = StyleFields.propertyOf(longhand);
@@ -90,7 +90,7 @@ public final class StyleLabs {
         for (StyleProperty<?> type : List.of(
                 StylePropertyRegistry.FONT_FAMILY, StylePropertyRegistry.FONT_WEIGHT,
                 StylePropertyRegistry.FONT_STYLE, StylePropertyRegistry.PAINT_ORDER,
-                StylePropertyRegistry.TEXT_STROKE_WIDTH, StylePropertyRegistry.TEXT_STROKE_COLOR)) {
+                StylePropertyRegistry.STROKE_WIDTH, StylePropertyRegistry.STROKE_COLOR)) {
             DeclarationEditors.register(type, context -> chip(context, typography(context)));
         }
         DeclarationEditors.register(StylePropertyRegistry.TEXT_DECORATION_LINE,
@@ -100,7 +100,6 @@ public final class StyleLabs {
                 context -> DeclarationEditors.number(context, "px", TypographyLab.MIN_SIZE, TypographyLab.MAX_SIZE));
         DeclarationEditors.register(StylePropertyRegistry.CARET_WIDTH,
                 context -> DeclarationEditors.number(context, "px"));
-        DeclarationEditors.register(StyleFields.TEXT_STROKE, context -> chip(context, typography(context)));
     }
 
     /**
@@ -139,7 +138,7 @@ public final class StyleLabs {
                 .tooltip(name + " — press to open the lab");
         StyleChip chip = new StyleChip(descriptor, drawable(property) ? property : null);
         // THE SHORTHAND HAS NO PROPERTY, and List.of refuses to be asked about null.
-        if (property != null && SAMPLED.contains(property) || StyleFields.TEXT_STROKE.equals(name)) {
+        if (property != null && SAMPLED.contains(property)) {
             chip.sample("Ag");
             followFace(chip, property, context.node());
         }
@@ -154,14 +153,14 @@ public final class StyleLabs {
         if (property == StylePropertyRegistry.PAINT_ORDER) chip.painter(StyleLabs::paintOrderSample);
         // Glass over the swatch's flat band filters nothing: it needs something behind it.
         if (property == StylePropertyRegistry.BACKDROP_FILTER) GlassLab.sample(chip);
-        if (StyleFields.TEXT_STROKE.equals(name)) chip.painter((c, css) -> strokeSample(c, css, context.node()));
+        if (property == StylePropertyRegistry.STROKE_COLOR) chip.painter((c, css) -> strokeSample(c, css, context.node()));
         // THE EDGE ROWS DRAW THE ELEMENT'S EDGE, one sample for all of them with the row's own part lit. @see BorderSample
         BorderSample.Part part = borderPart(name);
         if (part != null) BorderSample.follow(chip, context.node(), part);
         if (property == StylePropertyRegistry.TEXT_DECORATION_LINE) {
             chip.painter((c, css) -> onSample(c, StylePropertyRegistry.TEXT_DECORATION_LINE, css));
         }
-        chip.unit(property == StylePropertyRegistry.TEXT_STROKE_WIDTH ? "px" : null);
+        chip.unit(property == StylePropertyRegistry.STROKE_WIDTH ? "px" : null);
         chip.onOpen(() -> lab.accept(chip));
         chip.bind(context.css());
         return new DeclarationEditors.Field(descriptor, context.css(), chip);
@@ -181,7 +180,7 @@ public final class StyleLabs {
 
     /** What a swatch cannot show: a length or a point applied to a 28x16 box draws the box. */
     private static final List<StyleProperty<?>> NO_SWATCH = List.of(
-            StylePropertyRegistry.TEXT_STROKE_WIDTH,
+            StylePropertyRegistry.STROKE_WIDTH,
             StylePropertyRegistry.TRANSFORM_ORIGIN_X, StylePropertyRegistry.TRANSFORM_ORIGIN_Y);
 
     /** Whether a swatch of this property says anything: a width applied to a small box does not. */
@@ -214,34 +213,32 @@ public final class StyleLabs {
     private static void paintOrderSample(StyleChip chip, String css) {
         UIElement sample = chip.sampleText();
         if (sample == null) return;
-        LiveEdits.setInline(sample, StylePropertyRegistry.TEXT_STROKE_WIDTH, SAMPLE_STROKE);
-        LiveEdits.setInline(sample, StylePropertyRegistry.TEXT_STROKE_COLOR, "#8A8D93");
+        LiveEdits.setInline(sample, StylePropertyRegistry.STROKE_WIDTH, SAMPLE_STROKE);
+        LiveEdits.setInline(sample, StylePropertyRegistry.STROKE_COLOR, "#8A8D93");
         if (css.isBlank()) LiveEdits.clearInline(sample, StylePropertyRegistry.PAINT_ORDER);
         else LiveEdits.setInline(sample, StylePropertyRegistry.PAINT_ORDER, css);
     }
 
     /**
-     * The sample outlined as the declaration says, at the width it says RELATIVE TO THE TEXT: a percentage is
-     * already a share of the em, and pixels become the share they are of the element's own font size, so the
-     * small sample carries the proportion the element does.
+     * The sample outlined in the declared color, at the element's width RELATIVE TO THE TEXT: a percentage is already
+     * a share of the em, and pixels become the share they are of the element's own font size, so the small sample
+     * carries the proportion the element does.
      */
     private static void strokeSample(StyleChip chip, String css, @Nullable UIElement node) {
         UIElement sample = chip.sampleText();
         if (sample == null) return;
-        String color = TypographyLab.color(css);
-        String width = TypographyLab.width(css);
-        if (css.isBlank() || color.isEmpty() || width.isEmpty()) {
-            LiveEdits.clearInline(sample, StylePropertyRegistry.TEXT_STROKE_WIDTH);
-            LiveEdits.clearInline(sample, StylePropertyRegistry.TEXT_STROKE_COLOR);
+        if (css.isBlank()) {
+            LiveEdits.clearInline(sample, StylePropertyRegistry.STROKE_COLOR);
+            LiveEdits.clearInline(sample, StylePropertyRegistry.STROKE_WIDTH);
             return;
         }
-        String share = width;
-        if (!width.endsWith("%")) {
+        String width = TypographyLab.width(TypographyLab.computed(node, StylePropertyRegistry.STROKE_WIDTH).get());
+        if (!width.isEmpty() && !width.endsWith("%")) {
             Float size = node == null ? null : node.getStyle().computed().get(StylePropertyRegistry.FONT_SIZE);
             float px = CssValues.number(width, 0f);
-            share = size == null || size <= 0f ? width : CssValues.write(px / size * 100f) + "%";
+            width = size == null || size <= 0f ? width : CssValues.write(px / size * 100f) + "%";
         }
-        LiveEdits.setInline(sample, StylePropertyRegistry.TEXT_STROKE_WIDTH, share);
-        LiveEdits.setInline(sample, StylePropertyRegistry.TEXT_STROKE_COLOR, color);
+        LiveEdits.setInline(sample, StylePropertyRegistry.STROKE_WIDTH, width.isEmpty() ? SAMPLE_STROKE : width);
+        LiveEdits.setInline(sample, StylePropertyRegistry.STROKE_COLOR, css);
     }
 }

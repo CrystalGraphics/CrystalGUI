@@ -149,7 +149,7 @@ In this table, the **space inside** an element doesn't include its padding or bo
 | [row-gap](../flexbox.md#gap), and the space between rows in [gap](../flexbox.md#gap) | the height of the space inside the element that has the property |
 | [column-gap](../flexbox.md#gap), and the space between columns in [gap](../flexbox.md#gap) | the width of the space inside the element that has the property |
 | [border-radius](../borders/borders-and-corners.md#border-radius), [transform-origin](../motion-and-transitions.md#transform-origin), and `translate()` in [transform](../motion-and-transitions.md#transform) | the element's own width going across, and its own height going down |
-| [text-stroke-width](../text/effects.md#text-stroke-width) | the element's own [font-size](../text/fonts.md#font-size) |
+| [stroke-width](../text/effects.md#stroke-width) | the element's own [font-size](../text/fonts.md#font-size) |
 
 If an element is directly inside a [grid](../grid.md), or has
 [position: absolute](../position-and-stacking.md#position), percentages that usually measure its container can measure a
@@ -170,7 +170,7 @@ CSS rules do that. They're called [**built-in styles**](../../core/03-change-the
 - the width of a [border](../borders/borders-and-corners.md#border)
 - `top`, `right`, `bottom` and `left`
 - [row-gap](../flexbox.md#gap) and [column-gap](../flexbox.md#gap)
-- [text-shadow](../text/effects.md#text-shadow), and the width of a [text-stroke](../text/effects.md#text-stroke)
+- [text-shadow](../text/effects.md#text-shadow), and [stroke-width](../text/effects.md#stroke-width)
 - `blur()` and `drop-shadow()` in [filter](../images/filters.md#filter)
 
 **Other length properties don't accept `em` at the moment.** For example, you can't use it in [font-size](../text/fonts.md#font-size),
