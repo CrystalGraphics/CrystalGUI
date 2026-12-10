@@ -272,6 +272,10 @@ final class SelectorParser {
         if (element && place != Place.TOP) throw wrong("a pseudo-element can't be inside brackets");
         if (types.get(at) == CssToken.IDENT) {
             String name = name(at++);
+            // `::before` and `::after`, one colon too, as CSS 2 wrote them
+            if (name.equalsIgnoreCase("before") || name.equalsIgnoreCase("after")) {
+                return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, "::" + name.toLowerCase(Locale.ROOT));
+            }
             // `::placeholder` and `::selection` are paint-only on the field they are written for, as a highlight is
             if (element && (name.equalsIgnoreCase("placeholder") || name.equalsIgnoreCase("selection"))) {
                 return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, name.toLowerCase(Locale.ROOT));
@@ -498,9 +502,8 @@ final class SelectorParser {
     }
 
     private static IllegalArgumentException unsupportedElement(String name) {
-        return wrong("'::" + name + "' isn't supported, only '::part(name)', '::slotted(.name)' and"
-                + " '::highlight(name)', '::placeholder' and '::selection' are. Use a real element, or an overlay, for '::before' and"
-                + " '::after'");
+        return wrong("'::" + name + "' isn't supported, only '::part(name)', '::slotted(.name)', '::highlight(name)',"
+                + " '::before', '::after', '::placeholder' and '::selection' are");
     }
 
     private IllegalArgumentException unexpected() {

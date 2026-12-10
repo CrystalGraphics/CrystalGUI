@@ -1,5 +1,6 @@
 package com.crystalgui.widget.text;
 
+import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.property.visual.text.TextTransform;
 import com.crystalgraphics.api.text.CgFontPalette;
 import com.crystalgui.style.property.visual.text.TextAlign;
@@ -371,8 +372,45 @@ public final class UIText extends UIElement implements Measurable {
     private String transformedFrom = "", transformed = "";
     private TextTransform transformedBy = TextTransform.NONE;
 
-    /** The string as it is drawn, through {@code text-transform}: what is shaped and measured. */
+    /** What {@code ::before} and {@code ::after} generate, and the whole drawn string, made when a part changes. */
+    private String lead = "", trail = "", joinedOwn = "", joined = "";
+
+    /**
+     * The string as it is drawn: what {@code ::before} generates, the text through {@code text-transform}, then what
+     * {@code ::after} does. What is shaped and measured; an offset into it is {@code lead} on from one into the text.
+     */
     private String content() {
+        String own = ownContent();
+        String before = generatedText(GeneratedContent.BEFORE), after = generatedText(GeneratedContent.AFTER);
+        if (before.isEmpty() && after.isEmpty()) {
+            lead = trail = "";
+            return own;
+        }
+        if (!before.equals(lead) || !after.equals(trail) || own != joinedOwn) {
+            lead = before;
+            trail = after;
+            joinedOwn = own;
+            joined = before + own + after;
+        }
+        return joined;
+    }
+
+    private String generatedText(String pseudo) {
+        if (styleEngine() == null) return "";
+        HighlightStyle style = styleEngine().highlightStyle(this, pseudo);
+        if (style.isEmpty()) return "";
+        String generated = style.get(StylePropertyRegistry.CONTENT, GeneratedContent.NONE).text();
+        if (generated == null) return "";
+        TextTransform by = computedStyle().get(StylePropertyRegistry.TEXT_TRANSFORM);
+        return by == TextTransform.NONE ? generated : by.apply(generated);
+    }
+
+    @Override
+    public void generatedContentChanged() {
+        invalidateShaping();
+    }
+
+    private String ownContent() {
         String raw = text.get();
         TextTransform by = computedStyle().get(StylePropertyRegistry.TEXT_TRANSFORM);
         if (by == TextTransform.NONE) return raw;
@@ -677,8 +715,12 @@ public final class UIText extends UIElement implements Measurable {
      * what keeps such an element on the fast path.</p>
      */
     private Map<String, HighlightStyle> resolveHighlightStyles() {
-        if (highlights.isEmpty() || styleEngine() == null) return Collections.emptyMap();
+        content();      // brings `lead` and `trail` up to date
+        boolean generates = !lead.isEmpty() || !trail.isEmpty();
+        if ((highlights.isEmpty() && !generates) || styleEngine() == null) return Collections.emptyMap();
         Map<String, HighlightStyle> resolved = new LinkedHashMap<>();
+        if (!lead.isEmpty()) resolved.put(GeneratedContent.BEFORE, styleEngine().highlightStyle(this, GeneratedContent.BEFORE));
+        if (!trail.isEmpty()) resolved.put(GeneratedContent.AFTER, styleEngine().highlightStyle(this, GeneratedContent.AFTER));
         for (String name : highlights.names()) {
             HighlightStyle style = styleEngine().highlightStyle(this, name);
             if (!style.isEmpty()) resolved.put(name, style);
@@ -776,13 +818,18 @@ public final class UIText extends UIElement implements Measurable {
         // ranges that may overlap across names.
         HighlightStyle[] perChar = new HighlightStyle[limit];
         this.highlightPerChar = perChar;
+        // A range is into the element's own text, which starts `lead` along; `limit` is of the whole drawn string
+        int own = Math.max(0, limit - lead.length() - trail.length());
         for (Map.Entry<String, HighlightStyle> entry : styles.entrySet()) {
             for (TextRange range : highlights.get(entry.getKey())) {
-                TextRange clipped = range.clippedTo(limit);
+                TextRange clipped = range.clippedTo(own);
                 if (clipped == null) continue;
-                for (int i = clipped.start(); i < clipped.end(); i++) perChar[i] = entry.getValue();
+                for (int i = clipped.start(); i < clipped.end(); i++) perChar[i + lead.length()] = entry.getValue();
             }
         }
+        HighlightStyle before = styles.get(GeneratedContent.BEFORE), after = styles.get(GeneratedContent.AFTER);
+        if (before != null) Arrays.fill(perChar, 0, Math.min(limit, lead.length()), before);
+        if (after != null) Arrays.fill(perChar, Math.max(0, limit - trail.length()), limit, after);
 
         List<CgStyleSpan> out = new ArrayList<>();
         int runStart = -1;
@@ -907,7 +954,11 @@ public final class UIText extends UIElement implements Measurable {
         if (x < 0f) return -1;
         float at = 0f;
         for (CgShapedRun run : lines.get(lineIndex)) {
-            if (x < at + run.totalAdvance()) return paragraphStart(lines, lineIndex) + offsetInRun(run, x - at);
+            if (x < at + run.totalAdvance()) {
+                // Into the element's own text: a point on generated content is on none of it
+                int offset = paragraphStart(lines, lineIndex) + offsetInRun(run, x - at) - lead.length();
+                return offset < 0 || offset >= ownContent().length() ? -1 : offset;
+            }
             at += run.totalAdvance();
         }
         return -1;

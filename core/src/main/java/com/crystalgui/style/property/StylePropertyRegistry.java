@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.property.visual.CaretShape;
 import com.crystalgui.style.property.visual.text.DecorationLengthValue;
 import java.util.function.Predicate;
@@ -873,6 +874,10 @@ public class StylePropertyRegistry {
             create("letter-spacing", Float.class, 0f, LetterSpacingValue::new).setInheritable(true)
                     .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t)
                     .setWriter(px -> px == 0f ? "normal" : plainNumber(px) + "px");
+    /** Read on {@code ::before} and {@code ::after} alone. @see GeneratedContent */
+    public static final StyleProperty<GeneratedContent> CONTENT =
+            create("content", GeneratedContent.class, GeneratedContent.NONE, GeneratedContent.Value::new)
+                    .setWriter(GeneratedContent::toString);
     public static final StyleProperty<CaretShape> CARET_SHAPE =
             create("caret-shape", CaretShape.class, CaretShape.AUTO).setInheritable(true);
     public static final StyleProperty<Float> WORD_SPACING =

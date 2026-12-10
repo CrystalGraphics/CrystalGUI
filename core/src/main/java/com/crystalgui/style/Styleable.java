@@ -40,6 +40,10 @@ public interface Styleable extends StyleScope {
     boolean hasClass(String className);
 
     /** One of its CSS animations started, began another iteration or ended. */
+    /** Its {@code ::before} or {@code ::after} style is another one: whoever draws them lays itself out again. */
+    default void generatedContentChanged() {
+    }
+
     default void animationEvent(String name, AnimationPhase phase) {
     }
 

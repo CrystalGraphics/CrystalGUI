@@ -24,7 +24,7 @@ public class SupportsRuleTest {
         assertEquals(1, kept("not (nonsense: 1)"));
         assertEquals(0, kept("(nonsense: 1)"));
         assertEquals(0, kept("(width: purple)"));
-        assertEquals(0, kept("selector(::before)"));
+        assertEquals(0, kept("selector(::marker)"));
         assertEquals(0, kept("(width: 10px) and (nonsense: 1)"));
         assertEquals(0, kept("nonsense"));
     }
