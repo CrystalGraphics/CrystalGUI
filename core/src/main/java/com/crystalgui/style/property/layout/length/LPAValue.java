@@ -39,7 +39,8 @@ public class LPAValue extends StyleValue<LengthPercentageAuto>
 
     @Override
     protected @Nullable LengthPercentageAuto doCompute(String rawValue) {
-        return parse(rawValue);
+        // With no element, an `em` in a mix is the reference size's, as one alone is
+        return parse(mixesEm ? FontRelative.inPixels(rawValue, FontRelative.REFERENCE_FONT_SIZE) : rawValue);
     }
 
     public static LengthPercentageAuto parse(String rawValue) {

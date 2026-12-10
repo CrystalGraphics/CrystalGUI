@@ -49,7 +49,8 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
 
     @Override
     protected @Nullable TaffyDimension doCompute(String rawValue) {
-        return parse(rawValue);
+        // With no element, an `em` in a mix is the reference size's, as one alone is
+        return parse(mixesEm ? FontRelative.inPixels(rawValue, FontRelative.REFERENCE_FONT_SIZE) : rawValue);
     }
 
     public static TaffyDimension parse(String rawValue) {
