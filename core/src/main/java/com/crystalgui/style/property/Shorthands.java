@@ -6,6 +6,7 @@ import com.crystalgui.style.property.visual.text.TextDecorationShorthand;
 import com.crystalgui.style.property.layout.FlexFlowShorthand;
 import com.crystalgui.style.property.layout.FlexShorthand;
 import com.crystalgui.style.property.layout.GridAreaShorthand;
+import com.crystalgui.style.property.layout.GridTemplateShorthand;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.BackgroundShorthand;
 import com.crystalgui.style.property.visual.MaskShorthand;
@@ -54,6 +55,8 @@ public final class Shorthands {
             new PairShorthand("place-self", ALIGN_SELF, JUSTIFY_SELF),
             new FlexFlowShorthand(),
             new GridAreaShorthand(),
+            new GridTemplateShorthand(false),
+            new GridTemplateShorthand(true),
             // The logical names, for the one writing mode there is: left to right, top to bottom
             new AliasShorthand("inline-size", WIDTH),
             new AliasShorthand("block-size", HEIGHT),
