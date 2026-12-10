@@ -1,5 +1,7 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.PointerEvents;
+import com.crystalgui.style.property.visual.Visibility;
 import com.crystalgui.style.property.visual.paint.PaintBlend;
 import com.crystalgui.render.image.MaterialArguments;
 import com.crystalgraphics.api.material.CgMaterialInstance;
@@ -1075,6 +1077,13 @@ public final class Box {
     private @Nullable Float transformOriginX;
     private @Nullable Float transformOriginY;
 
+    /** Whether {@code visibility} or {@code pointer-events} lets the pointer through this box, not its children. */
+    private boolean passesPointer() {
+        ComputedStyle style = node.computedStyle();
+        return style.get(StylePropertyRegistry.VISIBILITY) != Visibility.VISIBLE
+                || style.get(StylePropertyRegistry.POINTER_EVENTS) == PointerEvents.NONE;
+    }
+
     /** The node's {@code hit-test} attribute — off means this box AND everything it hosts is passed over. */
     public boolean hitTestable() {
         return node.get(Attribute.HIT_TEST);
@@ -1276,6 +1285,7 @@ public final class Box {
         // and no statement at all about what is inside.
         if (box.stackingOnly) return null;
         // An area whose shape is not its box (an image map's) answers where the box missed
+        if (respectHitTest && box.passesPointer()) return null;
         return (inside || box.node().hitsOutsideBox(worldX, worldY)) && !skip.test(box) ? box : null;
     }
 

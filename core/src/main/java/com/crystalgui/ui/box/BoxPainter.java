@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.Visibility;
 import com.crystalgui.style.property.visual.stacking.Isolation;
 import com.crystalgui.style.property.visual.paint.PaintBlendList;
 import com.crystalgui.style.property.visual.paint.PaintBlend;
@@ -296,9 +297,11 @@ public final class BoxPainter {
                 CgTrace.add(UiTrace.FRAME, "layers-elided", 1);
                 canvas.opacity(opacity);
                 ctx.beginSegment();
-                paintSelf(box, style, ctx, radii);
-                paintOverlay(box, style, ctx);
-                paintOutline(box, style, ctx);
+                if (visible(style)) {
+                    paintSelf(box, style, ctx, radii);
+                    paintOverlay(box, style, ctx);
+                    paintOutline(box, style, ctx);
+                }
                 ctx.endSegment();
                 place(box, ctx, BoxReplay.BEFORE, true);
                 return;
@@ -625,14 +628,16 @@ public final class BoxPainter {
                                 boolean glass) {
         int key = keyOf(box, node, ctx, BoxReplay.BEFORE);
         // Outside the segment, which a pass of its own would keep from being replayed
-        if (glass && paintBackdrop(box, style, ctx, radii)) placeGlass(box, ctx, key != SAME);
+        if (glass && visible(style) && paintBackdrop(box, style, ctx, radii)) placeGlass(box, ctx, key != SAME);
         if (key == SAME && !checked(box, BoxReplay.BEFORE) && box.replay.replay(BoxReplay.BEFORE, ctx)) {
             place(box, ctx, BoxReplay.BEFORE, false);
             return;
         }
         ctx.beginSegment();
-        paintSelf(box, style, ctx, radii);
-        node.paintContent(ctx, box);
+        if (visible(style)) {
+            paintSelf(box, style, ctx, radii);
+            node.paintContent(ctx, box);
+        }
         endSegment(box, node, ctx, BoxReplay.BEFORE, key);
         place(box, ctx, BoxReplay.BEFORE, true);
     }
@@ -645,9 +650,11 @@ public final class BoxPainter {
             return;
         }
         ctx.beginSegment();
-        node.paintDecoration(ctx, box);
-        paintOverlay(box, style, ctx);
-        paintOutline(box, style, ctx);
+        if (visible(style)) {
+            node.paintDecoration(ctx, box);
+            paintOverlay(box, style, ctx);
+            paintOutline(box, style, ctx);
+        }
         endSegment(box, node, ctx, BoxReplay.AFTER, key);
         place(box, ctx, BoxReplay.AFTER, true);
     }
@@ -753,6 +760,11 @@ public final class BoxPainter {
             primitives++;
         }
         return primitives <= 1;
+    }
+
+    /** Whether the box paints its own: a hidden one's children may still show. */
+    private static boolean visible(ComputedStyle style) {
+        return style.get(StylePropertyRegistry.VISIBILITY) == Visibility.VISIBLE;
     }
 
     private static PaintBlend blendOf(ComputedStyle style) {

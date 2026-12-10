@@ -11170,6 +11170,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final OVERSCROLL_BEHAVIOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final PAINT_ORDER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final PICTURE_SHADOW Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final POINTER_EVENTS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final RESIZE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SATIN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_BEHAVIOR Lcom/crystalgui/style/property/StyleProperty;
@@ -11196,6 +11197,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final TRANSFORM_ORIGIN_X Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSFORM_ORIGIN_Y Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSITION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final VISIBILITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WHITE_SPACE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WILL_CHANGE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ZOOM Lcom/crystalgui/style/property/StyleProperty;
@@ -11710,6 +11712,13 @@ com/crystalgui/style/property/visual/OverscrollBehavior
   field public,static,final NONE Lcom/crystalgui/style/property/visual/OverscrollBehavior;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/OverscrollBehavior;
   method public,static values ()[Lcom/crystalgui/style/property/visual/OverscrollBehavior;
+com/crystalgui/style/property/visual/PointerEvents
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/PointerEvents;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/PointerEvents;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/PointerEvents;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/PointerEvents;
 com/crystalgui/style/property/visual/Resize
   access public,final,enum
   extends java/lang/Enum
@@ -11729,6 +11738,14 @@ com/crystalgui/style/property/visual/ScrollBehavior
   field public,static,final SMOOTH Lcom/crystalgui/style/property/visual/ScrollBehavior;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ScrollBehavior;
   method public,static values ()[Lcom/crystalgui/style/property/visual/ScrollBehavior;
+com/crystalgui/style/property/visual/Visibility
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final COLLAPSE Lcom/crystalgui/style/property/visual/Visibility;
+  field public,static,final HIDDEN Lcom/crystalgui/style/property/visual/Visibility;
+  field public,static,final VISIBLE Lcom/crystalgui/style/property/visual/Visibility;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/Visibility;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/Visibility;
 com/crystalgui/style/property/visual/backdrop/BackdropFilterValue
   access public
   extends com/crystalgui/style/property/StyleValue
