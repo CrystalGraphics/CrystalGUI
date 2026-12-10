@@ -53,7 +53,7 @@ public final class TimelineShorthands {
         if (words.isEmpty()) return null;
         // The start is a phase with its offset, or either alone; what follows is the end
         AnimationRange.Phase phase = AnimationRange.named(words.get(0).toLowerCase(Locale.ROOT));
-        int split = words.size() > 1 && phase != null && AnimationRange.named(words.get(1).toLowerCase(Locale.ROOT)) == null
+        int split = words.size() > 1 && phase != null && phase != AnimationRange.Phase.NORMAL && AnimationRange.named(words.get(1).toLowerCase(Locale.ROOT)) == null
                 ? 2 : 1;
         String start = String.join(" ", words.subList(0, split));
         String end = String.join(" ", words.subList(split, words.size()));

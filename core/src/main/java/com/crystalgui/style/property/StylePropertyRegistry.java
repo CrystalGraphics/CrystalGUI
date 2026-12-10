@@ -1180,7 +1180,7 @@ public class StylePropertyRegistry {
         String text = raw.trim();
         if (text.equalsIgnoreCase("none")) return StyleValue.of(raw, List.<String>of());
         List<String> names = List.of(text.split("\\s+"));
-        for (String name : names) if (!AnimationGrammar.NAME.test(name)) return StyleValue.of(raw, null);
+        for (String name : names) if (!AnimationGrammar.NAME.test(name) || name.equalsIgnoreCase("none")) return StyleValue.of(raw, null);
         return StyleValue.of(raw, names);
     }).setWriter(names -> names.isEmpty() ? "none" : String.join(" ", names)));
 
