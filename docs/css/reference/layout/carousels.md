@@ -155,7 +155,7 @@ Six looks for the same four markers:
 - **States go after it,** such as `::scroll-marker:hover`.
 - **Pressing it brings the slide into view** at the place its [scroll-snap-align](scrolling-and-resizing.md#scroll-snap-type-and-scroll-snap-align)
   says, or its start if it says none.
-- **At the moment, the Tab key doesn't reach markers.**
+- **Players can Tab to markers and buttons,** and press them with Space or Enter.
 
 ---
 

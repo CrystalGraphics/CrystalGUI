@@ -1,5 +1,6 @@
 package com.crystalgui.ui.service;
 
+import com.crystalgui.ui.dom.ScrollControls;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.Interactivity;
 import com.crystalgui.ui.dom.UIElement;
@@ -501,7 +502,17 @@ public final class Focus {
 
     private static void walk(UIElement node, List<UIElement> out) {
         out.add(node);
-        for (UIElement child : ReadingSequence.of(node)) walk(child, out);
+        for (UIElement child : ReadingSequence.of(node)) {
+            // A carousel's controls are tabbed to where they are laid out: beside it
+            ScrollControls controls = child.scrollControls();
+            if (controls != null) {
+                for (UIElement each : controls.before()) walk(each, out);
+            }
+            walk(child, out);
+            if (controls != null) {
+                for (UIElement each : controls.after()) walk(each, out);
+            }
+        }
     }
 
     // ── Bookkeeping ──────────────────────────────────────────────────────────
