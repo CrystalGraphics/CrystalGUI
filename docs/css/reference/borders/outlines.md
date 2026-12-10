@@ -178,9 +178,9 @@ This draws a gold line, `3px` thick. You can't choose a different width for each
 | A percentage | sets how thick it is, as a percentage of the element's own **width** | `outline-width: 2%` |
 | `thin`, `medium`, `thick` | `1px`, `3px` or `5px` | `outline-width: thick` |
 | `0` | there's no outline | `outline-width: 0` |
+| A length in `em` | a multiple of the element's [font-size](../text/fonts.md#font-size). With `20px` text, `0.2em` is `4px` | `outline-width: 0.2em` |
 
 - **A width only shows with a [style](#outline-style).**
-- **You can't use `em`.**
 - **CrystalGUI rounds the width down to a whole number of the screen's own pixels,** even if it's a percentage. Any
   width above `0` is always at least one of those pixels.
 
@@ -317,8 +317,8 @@ Use one to four of these. [One to four values](../shorthands.md#one-to-four-valu
 |---|---|---|
 | A length | sets the gap between the element and its outline, in `px`. With `0`, the outline touches the outside of the element's edges. A negative length moves the outline inwards | `outline-offset: 4px` |
 | A percentage | sets the gap as a percentage of the element's own size. For the left and right, that's its width. For the top and bottom, it's its height | `outline-offset: 5%` |
+| A length in `em` | a multiple of the element's [font-size](../text/fonts.md#font-size). With `20px` text, `0.5em` is `10px` | `outline-offset: 0.5em` |
 
-- **You can't use `em` here.**
 - **To put the outline exactly inside the edges,** use its width as a negative offset. For example, use
   `outline-offset: -2px` for a `2px` outline. Any further in leaves a gap between the outline and the edges.
 - **CrystalGUI rounds each offset towards `0`, to a whole number of the screen's own pixels.** Any offset except `0` is
