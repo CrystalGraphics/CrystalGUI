@@ -224,6 +224,30 @@ panel = [
 columns = 3
 
 [[picture]]
+name = "corner-shape-keywords"
+panel = [
+    { css = "border-radius: 30px;\ncorner-shape: round;" },
+    { css = "border-radius: 30px;\ncorner-shape: squircle;" },
+    { css = "border-radius: 30px;\ncorner-shape: bevel;" },
+    { css = "border-radius: 30px;\ncorner-shape: scoop;" },
+    { css = "border-radius: 30px;\ncorner-shape: notch;" },
+    { css = "border-radius: 30px;\ncorner-shape: square;" },
+]
+columns = 3
+
+[[picture]]
+name = "corner-shape-borders"
+panel = [
+    { css = "border-radius: 24px;\ncorner-shape: scoop;\nborder: 4px solid gold;" },
+    { css = "border-radius: 24px;\ncorner-shape: bevel;\nborder: 4px dashed gold;" },
+    { css = "border-radius: 24px;\ncorner-shape: notch;\nborder: 9px double gold;" },
+    { css = "border-radius: 24px;\ncorner-shape: scoop;\nbox-shadow: 0 6px 16px gold;" },
+    { css = "border-radius: 24px;\ncorner-shape: bevel;\noutline: 3px solid gold;\noutline-offset: 4px;" },
+    { css = "border-radius: 0 28px;\ncorner-shape: bevel;\nborder: 4px solid gold;\nbox-shadow: inset 0 0 14px gold;" },
+]
+columns = 3
+
+[[picture]]
 name = "border-radius-curves"
 panel = [
     { css = "border-radius: 40px / 12px;" },
