@@ -66,6 +66,7 @@ goes sideways.
 | [overflow](#overflow) | whether contents that don't fit are cut off |
 | [scroll-behavior](#scroll-behavior), [scroll-duration](#scroll-duration) | whether a scroll jumps or glides |
 | [overscroll-behavior](#overscroll-behavior) | what the wheel does at the end of a list inside a list |
+| [scroll-snap-type and scroll-snap-align](#scroll-snap-type-and-scroll-snap-align) | making a list stop on its elements |
 | [scrollbar-width](#scrollbar-width) | makes the scrollbars narrow, or hides them |
 | [scrollbar-color](#scrollbar-color) | sets the scrollbars' colours |
 | [resize](#resize) | lets players drag an element bigger or smaller |
@@ -211,6 +212,68 @@ Here each pink list is at its end when the player turns the wheel again:
 player pauses, or moves the mouse, then turns the wheel again.
 
 **Default:** `auto` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## scroll-snap-type and scroll-snap-align
+
+Makes a scrolling list stop on its elements, such as one whole card at a time, instead of wherever the wheel leaves it.
+
+The container says which way it snaps, and each element inside says which part of it lines up:
+
+```java
+ScrollerView pets = new ScrollerView();
+pets.addClass("pets");
+for (String name : List.of("Rex", "Luna", "Fang")) {
+    UIElement card = new UIElement();
+    card.addClass("card");
+    card.append(new UIText(name));
+    pets.append(card);
+}
+```
+
+```css
+.pets {
+    height: 120px;
+    scroll-snap-type: y mandatory;
+}
+
+.card {
+    height: 100px;
+    scroll-snap-align: center;
+}
+```
+
+The same turns of the wheel in two lists. The left one stops between cards. The right one always ends with a card in
+its middle:
+
+<img src="../../../../images/css/reference/layout/scrolling-and-resizing/scroll-snap.webp" alt="A clip of two scrolling lists of pet names. Turning the wheel over the left list stops it partway between two cards. Turning it over the right list moves exactly one card at a time, each ending in the middle" width="720">
+
+**scroll-snap-type, on the list**
+
+| Value | What it does | Try |
+|---|---|---|
+| `none` | no snapping | `scroll-snap-type: none` |
+| `x`, `y` or `both` | snaps across, down or both ways, only when a scroll ends near an element | `scroll-snap-type: y` |
+| `... mandatory` | always ends on an element | `scroll-snap-type: x mandatory` |
+| `... proximity` | the same as writing neither word | `scroll-snap-type: x proximity` |
+
+**scroll-snap-align, on the elements inside**
+
+| Value | What it does | Try |
+|---|---|---|
+| `none` | isn't a stopping place | `scroll-snap-align: none` |
+| `start` | its top or left edge lines up with the list's | `scroll-snap-align: start` |
+| `center` | its middle lines up with the list's middle | `scroll-snap-align: center` |
+| `end` | its bottom or right edge lines up with the list's | `scroll-snap-align: end` |
+| Two of these | the first is for down, the second for across | `scroll-snap-align: start center` |
+
+- **One turn of the wheel moves to the next element,** even when the turn is shorter than the element.
+- **At the moment, dragging the scrollbar doesn't snap.**
+
+**Default:** `none` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
 
