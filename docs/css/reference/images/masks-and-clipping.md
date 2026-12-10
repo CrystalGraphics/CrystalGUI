@@ -10,7 +10,7 @@ kind: reference
 <!-- remake: python tools/studio/studio.py take css/reference/images/masks-and-clipping -->
 
 Two features hide part of an element or its contents, like cutting a shape out of paper. A **mask** uses an image
-to choose what to hide. **[clip-path](#clip-path)** cuts off everything outside a rectangle, which can have round corners. Neither
+to choose what to hide. **[clip-path](#clip-path)** cuts off everything outside a rectangle, which can have round corners, or outside a circle or an oval. Neither
 of them changes an element's size, or moves the elements around it.
 
 Here's the same picture of a fountain with each one, and with an [overlay](overlays.md#overlay), which draws in front
@@ -84,7 +84,7 @@ shaders:
 | [mask-size](#mask-size) | stretches the mask, or keeps its shape |
 | [mask-position](#mask-position) | chooses where the mask goes, if it doesn't fill its area |
 | [mask-offset](#mask-offset) | makes the mask's area bigger or smaller |
-| [clip-path](#clip-path) | cuts off everything outside a rectangle |
+| [clip-path](#clip-path) | cuts off everything outside a rectangle, a circle or an oval |
 
 In the examples, `.card` is an element with other elements inside it.
 
@@ -703,8 +703,8 @@ shapes](../../styling/draw-and-cut-shapes-with-overlays-masks-and-clip-path.md)
 
 ## clip-path
 
-Cuts an element down to a rectangle, like cropping a photo. Only the part inside the rectangle is drawn, for the element
-and everything inside it. The rest isn't drawn, and players can't click it.
+Cuts an element down to a shape, like cropping a photo: a rectangle, a [circle or an oval](#cut-to-a-circle-or-an-oval).
+Only the part inside the shape is drawn, for the element and everything inside it. The rest isn't drawn, and players can't click it.
 
 **`inset()` says where the rectangle is: how far each of its sides is from the element's own sides.** Here's
 `clip-path: inset(20px 40px 30px 60px)` on a card `240px` wide and `160px` tall. The faint picture is the whole card, so
@@ -752,17 +752,28 @@ Here's each distance on its own: top, right, bottom, then left:
   `path()` don't work either.
 - **If the distances are too big,** there's nothing left of the rectangle, so the element and its contents are hidden.
 
-**To cut an element to a circle or an oval,** write `circle()` or `ellipse()` instead of `inset()`:
+---
+
+### Cut to a circle or an oval
+
+Write `circle()` or `ellipse()` instead of `inset()`. Each shape has a size and a middle: the **radius** is how far the
+edge is from the middle, and `at` says where the middle goes. Here's one picture cut six ways:
+
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/clip-path-circle.webp" alt="Six pictures of a moon gate. A circle in the middle touching the top and bottom, a small circle, and a wider circle cut off at the top and bottom. A quarter circle in the top left corner, an oval filling the picture, and a flat oval low down" width="724"></p>
 
 | What to write | What's left | Try |
 |---|---|---|
-| `circle(<radius> at <position>)` | a circle. The radius is a length, a percentage, `closest-side` (the default) or `farthest-side` | `clip-path: circle(40px at 50% 50%)` |
-| `ellipse(<radius> <radius> at <position>)` | an oval, with one radius across and one down | `clip-path: ellipse(closest-side closest-side)` |
+| `circle(radius at x y)` | a circle. The radius is a length, a percentage, `closest-side` (what you get if you leave it out) or `farthest-side` | `clip-path: circle(40px at 50% 50%)` |
+| `ellipse(across down at x y)` | an oval, with one radius across and one down | `clip-path: ellipse(closest-side closest-side)` |
 
 - **Without `at`, the shape is in the middle.** The position is two lengths or percentages, or words such as `left top`.
 - **A circle's percentage radius** is measured against the element's width and height together, so `50%` isn't half the
   width unless the element is square.
 - **Players can't click outside the shape,** just as with `inset()`.
+
+---
+
+### With any of these shapes
 
 **How it combines:**
 
