@@ -57,6 +57,8 @@ public final class DeclarationParser {
         boolean important = declared.important();
 
         CssWide keyword = CssWide.of(value);
+        // On `color` itself, the current colour is the parent's
+        if (keyword == null && name.equals("color") && value.equalsIgnoreCase("currentcolor")) keyword = CssWide.INHERIT;
         if (name.equals("all")) {
             if (keyword == null) {
                 CrystalGuiCore.LOGGER.warn("{} takes initial, inherit, unset or revert, not '{}' — skipping declaration",

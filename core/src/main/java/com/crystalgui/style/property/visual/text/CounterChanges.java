@@ -33,7 +33,7 @@ public record CounterChanges(List<Change> changes) {
         List<Change> out = new ArrayList<>();
         for (int i = 0; i < words.length; i++) {
             String name = words[i];
-            if (!name.matches("-?[A-Za-z_][\\w-]*|--[\\w-]*") || name.equalsIgnoreCase("none")) return null;
+            if (!name.matches("-?[A-Za-z_][\\w-]*|--[\\w-]*") || name.matches("(?i)none|inherit|initial|unset|revert|revert-layer|default")) return null;
             int number = unsaid;
             if (i + 1 < words.length && words[i + 1].matches("[+-]?\\d{1,9}")) number = Integer.parseInt(words[++i]);
             out.add(new Change(name, number));
