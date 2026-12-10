@@ -11010,9 +11010,12 @@ com/crystalgui/style/property/EdgeShorthand
 com/crystalgui/style/property/FontRelative
   access public,abstract,interface
   extends java/lang/Object
+  field public,static,final IN_EM Ljava/util/regex/Pattern;
   field public,static,final REFERENCE_FONT_SIZE F
   method public,abstract isFontRelative ()Z
   method public,abstract resolveAgainst (F)Ljava/lang/Object;
+  method public,static inPixels (Ljava/lang/String;F)Ljava/lang/String;
+  method public,static mentionsEm (Ljava/lang/String;)Z
   method public,static multipleIn (Ljava/lang/String;)F
 com/crystalgui/style/property/IValueInterpolator
   access public,abstract,interface
@@ -11693,36 +11696,89 @@ com/crystalgui/style/property/visual/ClipPath
   access public,final,record
   extends java/lang/Record
   field public,static,final NONE Lcom/crystalgui/style/property/visual/ClipPath;
-  method public <init> (Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/ClipPath$Ellipse;Lcom/crystalgui/style/property/visual/ClipPath$Polygon;Lcom/crystalgui/style/property/visual/ClipPath$Reading;)V
+  method public <init> (Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/ClipPath$Corners;Lcom/crystalgui/style/property/visual/ClipPath$Ellipse;Lcom/crystalgui/style/property/visual/ClipPath$Polygon;Lcom/crystalgui/style/property/visual/ClipPath$Reading;Lcom/crystalgui/style/property/visual/ClipPath$Shape;Lcom/crystalgui/style/property/visual/ClipPath$GeometryBox;Z)V
   method public bottom ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
+  method public box ()Lcom/crystalgui/style/property/visual/ClipPath$GeometryBox;
   method public ellipse ()Lcom/crystalgui/style/property/visual/ClipPath$Ellipse;
+  method public in (Lcom/crystalgui/style/property/visual/ClipPath$GeometryBox;)Lcom/crystalgui/style/property/visual/ClipPath;
   method public isNone ()Z
+  method public isOutlined ()Z
   method public left ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
+  method public outlines (FF)Lcom/crystalgui/style/property/visual/ClipPath$Outlines;
+  method public ownsBox ()Z
   method public polygon ()Lcom/crystalgui/style/property/visual/ClipPath$Polygon;
   method public reading ()Lcom/crystalgui/style/property/visual/ClipPath$Reading;
   method public right ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
-  method public round ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
+  method public round ()Lcom/crystalgui/style/property/visual/ClipPath$Corners;
+  method public shape ()Lcom/crystalgui/style/property/visual/ClipPath$Shape;
   method public toString ()Ljava/lang/String;
   method public top ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
-  method public,static edges (Lcom/crystalgui/style/property/visual/ClipPath$Reading;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/property/visual/ClipPath;
+  method public,static edges (Lcom/crystalgui/style/property/visual/ClipPath$Reading;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/ClipPath$Corners;)Lcom/crystalgui/style/property/visual/ClipPath;
   method public,static ellipse (Lcom/crystalgui/style/property/visual/ClipPath$Ellipse;)Lcom/crystalgui/style/property/visual/ClipPath;
   method public,static inset (Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/property/visual/ClipPath;
   method public,static inset (Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/property/visual/ClipPath;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ClipPath;
   method public,static polygon (Lcom/crystalgui/style/property/visual/ClipPath$Polygon;)Lcom/crystalgui/style/property/visual/ClipPath;
+  method public,static shape (Lcom/crystalgui/style/property/visual/ClipPath$Shape;)Lcom/crystalgui/style/property/visual/ClipPath;
+com/crystalgui/style/property/visual/ClipPath$Corners
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final ZERO Lcom/crystalgui/style/property/visual/ClipPath$Corners;
+  method public <init> (Ljava/util/List;)V
+  method public isZero ()Z
+  method public radii ()Ljava/util/List;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static of (Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/property/visual/ClipPath$Corners;
 com/crystalgui/style/property/visual/ClipPath$Ellipse
   access public,final,record
   extends java/lang/Record
-  method public <init> (ZLcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;ZZLcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;)V
+  method public <init> (ZLcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/ClipPath$Extent;Lcom/crystalgui/style/property/visual/ClipPath$Extent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;)V
   method public centreX ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public centreY ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public circle ()Z
-  method public farthestX ()Z
-  method public farthestY ()Z
+  method public extentX ()Lcom/crystalgui/style/property/visual/ClipPath$Extent;
+  method public extentY ()Lcom/crystalgui/style/property/visual/ClipPath$Extent;
   method public radiusX ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public radiusY ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/property/visual/ClipPath$Extent
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final CLOSEST_CORNER Lcom/crystalgui/style/property/visual/ClipPath$Extent;
+  field public,static,final CLOSEST_SIDE Lcom/crystalgui/style/property/visual/ClipPath$Extent;
+  field public,static,final FARTHEST_CORNER Lcom/crystalgui/style/property/visual/ClipPath$Extent;
+  field public,static,final FARTHEST_SIDE Lcom/crystalgui/style/property/visual/ClipPath$Extent;
+  method public corner ()Z
+  method public farthest ()Z
+  method public toString ()Ljava/lang/String;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ClipPath$Extent;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/ClipPath$Extent;
+com/crystalgui/style/property/visual/ClipPath$GeometryBox
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final BORDER_BOX Lcom/crystalgui/style/property/visual/ClipPath$GeometryBox;
+  field public,static,final CONTENT_BOX Lcom/crystalgui/style/property/visual/ClipPath$GeometryBox;
+  field public,static,final HALF_BORDER_BOX Lcom/crystalgui/style/property/visual/ClipPath$GeometryBox;
+  field public,static,final MARGIN_BOX Lcom/crystalgui/style/property/visual/ClipPath$GeometryBox;
+  field public,static,final PADDING_BOX Lcom/crystalgui/style/property/visual/ClipPath$GeometryBox;
+  method public toString ()Ljava/lang/String;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ClipPath$GeometryBox;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/ClipPath$GeometryBox;
+com/crystalgui/style/property/visual/ClipPath$Outlines
+  access public,final,record
+  extends java/lang/Record
+  method public <init> ([F[IZ)V
+  method public contains (FF)Z
+  method public ends ()[I
+  method public evenOdd ()Z
+  method public isEmpty ()Z
+  method public points ()[F
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -11730,14 +11786,12 @@ com/crystalgui/style/property/visual/ClipPath$Polygon
   access public,final,record
   extends java/lang/Record
   method public <init> (ZLjava/util/List;)V
-  method public <init> (ZLjava/util/List;Ljava/util/List;Ljava/lang/String;)V
-  method public contains (FFFF)Z
+  method public <init> (ZLjava/util/List;Ljava/util/List;Ljava/lang/String;Lcom/crystalgui/style/property/visual/border/LengthPercent;)V
   method public corners ()Ljava/util/List;
-  method public end (I)I
   method public evenOdd ()Z
   method public outlines ()Ljava/util/List;
   method public path ()Ljava/lang/String;
-  method public resolve (FF)[F
+  method public round ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -11749,6 +11803,35 @@ com/crystalgui/style/property/visual/ClipPath$Reading
   field public,static,final XYWH Lcom/crystalgui/style/property/visual/ClipPath$Reading;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ClipPath$Reading;
   method public,static values ()[Lcom/crystalgui/style/property/visual/ClipPath$Reading;
+com/crystalgui/style/property/visual/ClipPath$Shape
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;ZLjava/util/List;)V
+  method public evenOdd ()Z
+  method public steps ()Ljava/util/List;
+  method public written ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/property/visual/ClipPath$Shape$Number
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Lcom/crystalgui/style/property/visual/border/LengthPercent;IF)V
+  method public axis ()I
+  method public length ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
+  method public value ()F
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/property/visual/ClipPath$Shape$Step
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (CLjava/util/List;)V
+  method public command ()C
+  method public numbers ()Ljava/util/List;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/property/visual/ClipPathProperty
   access public,final
   extends com/crystalgui/style/property/StyleProperty

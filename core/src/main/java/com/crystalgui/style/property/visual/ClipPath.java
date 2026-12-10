@@ -2,94 +2,444 @@ package com.crystalgui.style.property.visual;
 
 import com.crystalgraphics.render.ui.svg.CgSvgPath;
 import com.crystalgui.style.CssParsingUtil;
-import java.util.ArrayList;
-import java.util.List;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import javax.annotation.Nullable;
 
 /**
- * CSS {@code clip-path}, the {@code inset()} shape: what of a box and everything it hosts is drawn, cut in from
- * each edge of its border box.
+ * CSS {@code clip-path}: what of a box and everything it hosts is drawn and takes the pointer.
  *
  * <pre>{@code
- * .panel          { clip-path: inset(0 0 0 0 round 8px); transition: clip-path 250ms ease-out; }
- * .panel.__shut__ { clip-path: inset(0 0 50% 0 round 8px); }   // the bottom half cut away, corners kept
+ * .panel  { clip-path: inset(0 0 0 0 round 8px); transition: clip-path 250ms ease-out; }
+ * .shut   { clip-path: inset(0 0 50% 0 round 8px 8px 0 0); }
+ * .badge  { clip-path: circle(closest-side); }
+ * .gem    { clip-path: polygon(round 4px, 50% 0, 100% 50%, 50% 100%, 0 50%) content-box; }
+ * .banner { clip-path: shape(from 0 0, hline to 100%, vline to 80%, curve to 0 80% with 50% 120%, close); }
  * }</pre>
  *
- * <p>One to four values, in {@code margin}'s order: {@code inset(4px)}, {@code inset(0 10%)},
- * {@code inset(0 0 50%)}, {@code inset(1px 2px 3px 4px)}. Percentages are of the box's own height for top and
- * bottom and its width for the sides. {@code round <radius>} rounds the clip's four corners, so a rounded box cut
- * short keeps its corners at the cut; a percentage radius is of the clip's own width and height.</p>
+ * <p>The shapes are {@code inset()}, {@code rect()}, {@code xywh()}, {@code circle()}, {@code ellipse()},
+ * {@code polygon()}, {@code path()} and {@code shape()}, each measured in the border box unless a box is named
+ * beside it. A box named alone clips to that box with the element's own corners.</p>
  *
  * <ul>
- *   <li>Transitions component by component, but only between two {@code inset()}s whose units agree (a zero
- *       agrees with either); from {@code none} it snaps, so state both ends as insets.</li>
- *   <li>Clips painting only. Hit testing still sees the whole box, unlike the web's.</li>
+ *   <li>Transitions between two shapes of one kind whose units agree (a zero agrees with either); anything else
+ *       snaps, {@code none} and {@code shape()} included.</li>
  *   <li>The box's own stroked {@code outline} rings the clip rather than the box, with the clip's corners, so a
  *       panel revealed by its clip keeps its rim on every edge of what shows. The web's clips the outline away.</li>
- *   <li>One radius for all four corners; CSS's per-corner {@code round} lists are not read.</li>
  * </ul>
  *
- * @param top   null only on {@link #NONE}
- * @param round the corner radius, zero for square
+ * @param top     null unless this is {@code inset()}, {@code rect()} or {@code xywh()}
+ * @param round   their corners
+ * @param box     the box the shape is measured in, or null for the border box
+ * @param ownsBox a box named alone, whose corners are the element's
  */
 public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent right,
-                       @Nullable LengthPercent bottom, @Nullable LengthPercent left, LengthPercent round,
-                       @Nullable Ellipse ellipse, @Nullable Polygon polygon, Reading reading) {
+                       @Nullable LengthPercent bottom, @Nullable LengthPercent left, Corners round,
+                       @Nullable Ellipse ellipse, @Nullable Polygon polygon, Reading reading,
+                       @Nullable Shape shape, @Nullable GeometryBox box, boolean ownsBox) {
 
     /** What the four lengths say: {@code inset()}'s distances from each side, or {@code rect()}'s or {@code xywh()}'s. */
     public enum Reading {
         INSET, RECT, XYWH
     }
 
-    /** {@code polygon()}: its corners as {@code x, y} pairs against the box, and its fill rule. */
-    public record Polygon(boolean evenOdd, List<LengthPercent> corners, List<Integer> outlines, @Nullable String path) {
+    /**
+     * The box a shape is measured in. SVG's names mean what CSS says they do for an element that is not SVG:
+     * {@code fill-box} is the content box, {@code stroke-box} and {@code view-box} the border box.
+     */
+    public enum GeometryBox {
+        BORDER_BOX, PADDING_BOX, CONTENT_BOX, MARGIN_BOX, HALF_BORDER_BOX;
 
-        /** One outline, as {@code polygon()} is. */
-        public Polygon(boolean evenOdd, List<LengthPercent> corners) {
-            this(evenOdd, corners, List.of(0), null);
+        @Nullable
+        static GeometryBox of(String word) {
+            return switch (word) {
+                case "border-box", "stroke-box", "view-box" -> BORDER_BOX;
+                case "padding-box" -> PADDING_BOX;
+                case "content-box", "fill-box" -> CONTENT_BOX;
+                case "margin-box" -> MARGIN_BOX;
+                case "half-border-box" -> HALF_BORDER_BOX;
+                default -> null;
+            };
         }
 
-        /** Where outline {@code i} ends in {@link #corners}: where the next begins. */
-        public int end(int i) {
-            return i + 1 < outlines.size() ? outlines.get(i + 1) : corners.size();
+        @Override
+        public String toString() {
+            return name().toLowerCase(Locale.ROOT).replace('_', '-');
+        }
+    }
+
+    /** Corner radii as {@code border-radius} writes them: across and down, from the top left clockwise. */
+    public record Corners(List<LengthPercent> radii) {
+        public static final Corners ZERO = new Corners(List.of(LengthPercent.ZERO, LengthPercent.ZERO,
+                LengthPercent.ZERO, LengthPercent.ZERO, LengthPercent.ZERO, LengthPercent.ZERO,
+                LengthPercent.ZERO, LengthPercent.ZERO));
+
+        /** One radius everywhere. */
+        public static Corners of(LengthPercent radius) {
+            return new Corners(List.of(radius, radius, radius, radius, radius, radius, radius, radius));
         }
 
-        /** The corners in pixels over a {@code width x height} box, as {@code x0, y0, x1, y1, ...}. */
-        public float[] resolve(float width, float height) {
-            float[] out = new float[corners.size()];
-            for (int i = 0; i < out.length; i++) out[i] = corners.get(i).resolve(i % 2 == 0 ? width : height);
-            return out;
+        public boolean isZero() {
+            for (LengthPercent each : radii) {
+                if (each.value != 0f) return false;
+            }
+            return true;
         }
 
-        /** Whether {@code (x, y)} is inside, over a {@code width x height} box, by the fill rule. */
-        public boolean contains(float x, float y, float width, float height) {
-            float[] p = resolve(width, height);
-            int winding = 0;
-            for (int outline = 0; outline < outlines.size(); outline++) {
-                int from = outlines.get(outline), to = end(outline);
+        /** {@code <radius>{1,4} [/ <radius>{1,4}]}, or null. */
+        @Nullable
+        static Corners parse(String text) {
+            String[] halves = text.split("/", -1);
+            if (halves.length > 2) return null;
+            LengthPercent[] across = four(words(halves[0]));
+            LengthPercent[] down = halves.length == 2 ? four(words(halves[1])) : across;
+            if (across == null || down == null) return null;
+            List<LengthPercent> out = new ArrayList<>(8);
+            for (int corner = 0; corner < 4; corner++) {
+                out.add(across[corner]);
+                out.add(down[corner]);
+            }
+            return new Corners(List.copyOf(out));
+        }
+
+        @Nullable
+        private static LengthPercent[] four(String[] words) {
+            if (words.length == 0 || words.length > 4) return null;
+            LengthPercent[] read = new LengthPercent[words.length];
+            for (int i = 0; i < words.length; i++) {
+                read[i] = LengthPercent.parse(words[i]);
+                if (read[i] == null || read[i].value < 0f) return null;
+            }
+            LengthPercent a = read[0], b = words.length > 1 ? read[1] : a;
+            return new LengthPercent[]{a, b, words.length > 2 ? read[2] : a, words.length > 3 ? read[3] : b};
+        }
+
+        /** The {@code round ...} that reads back, or nothing for square corners. */
+        String written() {
+            if (isZero()) return "";
+            StringBuilder out = new StringBuilder(" round");
+            for (int i = 0; i < 8; i += 2) out.append(' ').append(radii.get(i));
+            out.append(" /");
+            for (int i = 1; i < 8; i += 2) out.append(' ').append(radii.get(i));
+            return out.toString();
+        }
+    }
+
+    /** Outlines in pixels: {@code points} as {@code x, y} pairs, outline {@code i} ending before {@code ends[i]}. */
+    public record Outlines(float[] points, int[] ends, boolean evenOdd) {
+
+        public boolean isEmpty() {
+            return points.length == 0;
+        }
+
+        /** Whether {@code (x, y)} is inside, by the fill rule. */
+        public boolean contains(float x, float y) {
+            int winding = 0, from = 0;
+            for (int to : ends) {
                 for (int i = from; i < to; i += 2) {
                     int next = i + 2 < to ? i + 2 : from;
-                    float x0 = p[i], y0 = p[i + 1], x1 = p[next], y1 = p[next + 1];
+                    float x0 = points[i], y0 = points[i + 1], x1 = points[next], y1 = points[next + 1];
                     if (y0 <= y == y1 <= y) continue;
                     if (x0 + (y - y0) / (y1 - y0) * (x1 - x0) > x) winding += y1 > y0 ? 1 : -1;
                 }
+                from = to;
             }
             return evenOdd ? (winding & 1) != 0 : winding != 0;
         }
     }
 
     /**
-     * {@code circle()} or {@code ellipse()}: a centre and a radius each way. A null radius is the distance to the
-     * closest side, or the farthest where {@code farthestX}/{@code farthestY} say so.
+     * {@code polygon()}, or {@code path()} flattened: corners as {@code x, y} pairs against the box, and the fill rule.
+     *
+     * @param round how far each corner of a {@code polygon()} is rounded
+     * @param path  {@code path()}'s own data, or null for {@code polygon()}
      */
+    public record Polygon(boolean evenOdd, List<LengthPercent> corners, List<Integer> outlines,
+                          @Nullable String path, LengthPercent round) {
+
+        /** Points a rounded corner is flattened to. */
+        private static final int ARC = 8;
+
+        /** One outline with sharp corners. */
+        public Polygon(boolean evenOdd, List<LengthPercent> corners) {
+            this(evenOdd, corners, List.of(0), null, LengthPercent.ZERO);
+        }
+
+        Outlines resolve(float width, float height) {
+            float[] p = new float[corners.size()];
+            for (int i = 0; i < p.length; i++) p[i] = corners.get(i).resolve(i % 2 == 0 ? width : height);
+            int[] ends = new int[outlines.size()];
+            for (int i = 0; i < ends.length; i++) ends[i] = i + 1 < ends.length ? outlines.get(i + 1) : p.length;
+            float radius = round.resolve(width);
+            if (radius <= 0f || path != null || p.length < 6) return new Outlines(p, ends, evenOdd);
+            float[] rounded = rounded(p, radius);
+            return new Outlines(rounded, new int[]{rounded.length}, evenOdd);
+        }
+
+        /** Each corner of one outline as an arc tangent to both its edges, no further than half way along either. */
+        private static float[] rounded(float[] p, float radius) {
+            int n = p.length / 2;
+            float[] out = new float[n * (ARC + 1) * 2];
+            int at = 0;
+            for (int i = 0; i < n; i++) {
+                float x = p[i * 2], y = p[i * 2 + 1];
+                float ax = p[((i + n - 1) % n) * 2] - x, ay = p[((i + n - 1) % n) * 2 + 1] - y;
+                float bx = p[((i + 1) % n) * 2] - x, by = p[((i + 1) % n) * 2 + 1] - y;
+                float la = (float) Math.hypot(ax, ay), lb = (float) Math.hypot(bx, by);
+                double angle = la <= 0f || lb <= 0f ? 0.0
+                        : Math.acos(Math.max(-1.0, Math.min(1.0, (ax * bx + ay * by) / (la * (double) lb))));
+                double tangent = Math.tan(angle / 2.0);
+                double cut = angle < 1e-3 || angle > Math.PI - 1e-3 ? 0.0
+                        : Math.min(radius / tangent, Math.min(la, lb) / 2.0);
+                for (int step = 0; step <= ARC; step++) {
+                    float t = step / (float) ARC;
+                    if (cut <= 0.0) {
+                        out[at++] = x;
+                        out[at++] = y;
+                        continue;
+                    }
+                    // A conic from one tangent point to the other, its weight the one that makes it a circle's arc
+                    double w = Math.sin(angle / 2.0);
+                    double sx = x + ax / la * cut, sy = y + ay / la * cut, ex = x + bx / lb * cut, ey = y + by / lb * cut;
+                    double u = (1 - t) * (1 - t), v = 2 * w * t * (1 - t), e = t * t, sum = u + v + e;
+                    out[at++] = (float) ((u * sx + v * x + e * ex) / sum);
+                    out[at++] = (float) ((u * sy + v * y + e * ey) / sum);
+                }
+            }
+            return out;
+        }
+    }
+
+    /**
+     * {@code shape()}: CSS's path commands, written as SVG path data once the box has a size.
+     *
+     * @param written the function as it was read, which reads back
+     */
+    public record Shape(String written, boolean evenOdd, List<Step> steps) {
+
+        /** One SVG command letter and its numbers. */
+        public record Step(char command, List<Number> numbers) {
+        }
+
+        /** A length against the width (0), height (1) or diagonal (2); or, with no length, a plain value. */
+        public record Number(@Nullable LengthPercent length, int axis, float value) {
+            float resolve(float width, float height) {
+                if (length == null) return value;
+                return length.resolve(axis == 0 ? width : axis == 1 ? height
+                        : (float) Math.sqrt((width * width + height * height) / 2f));
+            }
+        }
+
+        Outlines resolve(float width, float height) {
+            StringBuilder data = new StringBuilder();
+            for (Step step : steps) {
+                data.append(step.command());
+                for (Number number : step.numbers()) data.append(' ').append(number.resolve(width, height));
+            }
+            List<float[]> points = new ArrayList<>();
+            List<Integer> ends = new ArrayList<>();
+            for (CgSvgPath.Polyline line : CgSvgPath.parse(data.toString())) {
+                if (line.points().size() < 2) continue;
+                points.addAll(line.points());
+                ends.add(points.size() * 2);
+            }
+            float[] p = new float[points.size() * 2];
+            for (int i = 0; i < points.size(); i++) {
+                p[i * 2] = points.get(i)[0];
+                p[i * 2 + 1] = points.get(i)[1];
+            }
+            return new Outlines(p, ends.stream().mapToInt(Integer::intValue).toArray(), evenOdd);
+        }
+
+        /** {@code [nonzero | evenodd] from <x> <y>, <command>#}, or null. */
+        @Nullable
+        static Shape parse(String text) {
+            List<String> parts = CssParsingUtil.splitTopLevelCommas(
+                    text.substring("shape(".length(), text.length() - 1));
+            if (parts.size() < 2) return null;
+            String[] head = words(parts.get(0));
+            boolean ruled = head.length > 0 && (head[0].equals("evenodd") || head[0].equals("nonzero"));
+            int at = ruled ? 1 : 0;
+            if (head.length != at + 3 || !head[at].equals("from")) return null;
+            List<Step> steps = new ArrayList<>();
+            List<Number> start = pair(head, at + 1);
+            if (start == null) return null;
+            steps.add(new Step('M', start));
+            for (int i = 1; i < parts.size(); i++) {
+                Step step = step(words(parts.get(i)));
+                if (step == null) return null;
+                steps.add(step);
+            }
+            return new Shape(text, ruled && head[0].equals("evenodd"), List.copyOf(steps));
+        }
+
+        @Nullable
+        private static Step step(String[] w) {
+            if (w.length == 1 && w[0].equals("close")) return new Step('Z', List.of());
+            if (w.length < 3 || !w[1].equals("to") && !w[1].equals("by")) return null;
+            boolean by = w[1].equals("by");
+            return switch (w[0]) {
+                case "move" -> positioned('M', by, w, 4);
+                case "line" -> positioned('L', by, w, 4);
+                case "hline" -> along('H', by, w, 0, "left", "right");
+                case "vline" -> along('V', by, w, 1, "top", "bottom");
+                case "curve" -> curve(by, w);
+                case "smooth" -> smooth(by, w);
+                case "arc" -> arc(by, w);
+                default -> null;
+            };
+        }
+
+        private static Step command(char letter, boolean by, List<Number> numbers) {
+            return new Step(by ? Character.toLowerCase(letter) : letter, List.copyOf(numbers));
+        }
+
+        @Nullable
+        private static Step positioned(char letter, boolean by, String[] w, int length) {
+            if (w.length != length) return null;
+            List<Number> to = pair(w, 2);
+            return to == null ? null : command(letter, by, to);
+        }
+
+        @Nullable
+        private static Step along(char letter, boolean by, String[] w, int axis, String start, String end) {
+            if (w.length != 3) return null;
+            LengthPercent length = by ? LengthPercent.parse(w[2]) : side(w[2], start, end);
+            return length == null ? null : command(letter, by, List.of(new Number(length, axis, 0f)));
+        }
+
+        /** {@code curve to <p> with <c> [/ <c>]}: one control a quadratic, two a cubic. */
+        @Nullable
+        private static Step curve(boolean by, String[] w) {
+            if (w.length != 7 && w.length != 10 || !w[4].equals("with") || w.length == 10 && !w[7].equals("/")) {
+                return null;
+            }
+            List<Number> to = pair(w, 2), first = pair(w, 5), second = w.length == 10 ? pair(w, 8) : null;
+            if (to == null || first == null || w.length == 10 && second == null) return null;
+            List<Number> numbers = new ArrayList<>(first);
+            if (second != null) numbers.addAll(second);
+            numbers.addAll(to);
+            return command(second != null ? 'C' : 'Q', by, numbers);
+        }
+
+        /** {@code smooth to <p> [with <c>]}: the previous curve's control mirrored. */
+        @Nullable
+        private static Step smooth(boolean by, String[] w) {
+            if (w.length != 4 && (w.length != 7 || !w[4].equals("with"))) return null;
+            List<Number> to = pair(w, 2), control = w.length == 7 ? pair(w, 5) : null;
+            if (to == null || w.length == 7 && control == null) return null;
+            List<Number> numbers = new ArrayList<>();
+            if (control != null) numbers.addAll(control);
+            numbers.addAll(to);
+            return command(control != null ? 'S' : 'T', by, numbers);
+        }
+
+        /** {@code arc to <p> of <r> [<r>] [cw | ccw] [large | small] [rotate <angle>]}. */
+        @Nullable
+        private static Step arc(boolean by, String[] w) {
+            if (w.length < 6 || !w[4].equals("of")) return null;
+            List<Number> to = pair(w, 2);
+            LengthPercent rx = LengthPercent.parse(w[5]);
+            if (to == null || rx == null) return null;
+            int at = 6;
+            LengthPercent ry = at < w.length ? LengthPercent.parse(w[at]) : null;
+            boolean two = ry != null;
+            if (two) at++;
+            float sweep = 0f, large = 0f, angle = 0f;
+            while (at < w.length) {
+                switch (w[at]) {
+                    case "cw" -> sweep = 1f;
+                    case "ccw" -> sweep = 0f;
+                    case "large" -> large = 1f;
+                    case "small" -> large = 0f;
+                    case "rotate" -> {
+                        if (++at >= w.length) return null;
+                        Float read = degrees(w[at]);
+                        if (read == null) return null;
+                        angle = read;
+                    }
+                    default -> {
+                        return null;
+                    }
+                }
+                at++;
+            }
+            List<Number> numbers = new ArrayList<>();
+            numbers.add(new Number(rx, two ? 0 : 2, 0f));
+            numbers.add(new Number(two ? ry : rx, two ? 1 : 2, 0f));
+            numbers.add(new Number(null, 0, angle));
+            numbers.add(new Number(null, 0, large));
+            numbers.add(new Number(null, 0, sweep));
+            numbers.addAll(to);
+            return command('A', by, numbers);
+        }
+
+        @Nullable
+        private static Float degrees(String word) {
+            String unit = word.endsWith("deg") ? "deg" : word.endsWith("grad") ? "grad" : word.endsWith("rad") ? "rad"
+                    : word.endsWith("turn") ? "turn" : null;
+            if (unit == null) return word.equals("0") ? 0f : null;
+            try {
+                float value = Float.parseFloat(word.substring(0, word.length() - unit.length()));
+                return switch (unit) {
+                    case "grad" -> value * 0.9f;
+                    case "rad" -> (float) Math.toDegrees(value);
+                    case "turn" -> value * 360f;
+                    default -> value;
+                };
+            } catch (NumberFormatException malformed) {
+                return null;
+            }
+        }
+
+        @Nullable
+        private static List<Number> pair(String[] w, int at) {
+            if (at + 1 >= w.length) return null;
+            LengthPercent x = side(w[at], "left", "right"), y = side(w[at + 1], "top", "bottom");
+            return x == null || y == null ? null : List.of(new Number(x, 0, 0f), new Number(y, 1, 0f));
+        }
+    }
+
+    /** How far a {@code circle()} or {@code ellipse()} with no length reaches. */
+    public enum Extent {
+        CLOSEST_SIDE, FARTHEST_SIDE, CLOSEST_CORNER, FARTHEST_CORNER;
+
+        @Nullable
+        static Extent of(String word) {
+            return switch (word) {
+                case "closest-side" -> CLOSEST_SIDE;
+                case "farthest-side" -> FARTHEST_SIDE;
+                case "closest-corner" -> CLOSEST_CORNER;
+                case "farthest-corner" -> FARTHEST_CORNER;
+                default -> null;
+            };
+        }
+
+        public boolean farthest() {
+            return this == FARTHEST_SIDE || this == FARTHEST_CORNER;
+        }
+
+        public boolean corner() {
+            return this == CLOSEST_CORNER || this == FARTHEST_CORNER;
+        }
+
+        @Override
+        public String toString() {
+            return name().toLowerCase(Locale.ROOT).replace('_', '-');
+        }
+    }
+
+    /** {@code circle()} or {@code ellipse()}: a centre, and each way a radius or, where it is null, an extent. */
     public record Ellipse(boolean circle, @Nullable LengthPercent radiusX, @Nullable LengthPercent radiusY,
-                          boolean farthestX, boolean farthestY, LengthPercent centreX, LengthPercent centreY) {
+                          Extent extentX, Extent extentY, LengthPercent centreX, LengthPercent centreY) {
     }
 
     /** {@code none}: nothing clipped. */
-    public static final ClipPath NONE = new ClipPath(null, null, null, null, LengthPercent.ZERO, null, null, Reading.INSET);
+    public static final ClipPath NONE = new ClipPath(null, null, null, null, Corners.ZERO, null, null, Reading.INSET,
+            null, null, false);
 
     public static ClipPath inset(LengthPercent top, LengthPercent right, LengthPercent bottom, LengthPercent left) {
         return inset(top, right, bottom, left, LengthPercent.ZERO);
@@ -97,7 +447,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
 
     public static ClipPath inset(LengthPercent top, LengthPercent right, LengthPercent bottom, LengthPercent left,
                                  LengthPercent round) {
-        return new ClipPath(top, right, bottom, left, round, null, null, Reading.INSET);
+        return edges(Reading.INSET, top, right, bottom, left, Corners.of(round));
     }
 
     /**
@@ -105,43 +455,89 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
      * across from the left one. {@code xywh()} is read as {@code xywh(left top right bottom)}: a corner, then a size.
      */
     public static ClipPath edges(Reading reading, LengthPercent top, LengthPercent right, LengthPercent bottom,
-                                 LengthPercent left, LengthPercent round) {
-        return new ClipPath(top, right, bottom, left, round, null, null, reading);
+                                 LengthPercent left, Corners round) {
+        return new ClipPath(top, right, bottom, left, round, null, null, reading, null, null, false);
     }
 
     public static ClipPath ellipse(Ellipse ellipse) {
-        return new ClipPath(null, null, null, null, LengthPercent.ZERO, ellipse, null, Reading.INSET);
+        return new ClipPath(null, null, null, null, Corners.ZERO, ellipse, null, Reading.INSET, null, null, false);
     }
 
     public static ClipPath polygon(Polygon polygon) {
-        return new ClipPath(null, null, null, null, LengthPercent.ZERO, null, polygon, Reading.INSET);
+        return new ClipPath(null, null, null, null, Corners.ZERO, null, polygon, Reading.INSET, null, null, false);
+    }
+
+    public static ClipPath shape(Shape shape) {
+        return new ClipPath(null, null, null, null, Corners.ZERO, null, null, Reading.INSET, shape, null, false);
+    }
+
+    /** This shape measured in {@code box}. */
+    public ClipPath in(@Nullable GeometryBox box) {
+        return new ClipPath(top, right, bottom, left, round, ellipse, polygon, reading, shape, box, ownsBox);
     }
 
     public boolean isNone() {
-        return top == null && ellipse == null && polygon == null;
+        return top == null && ellipse == null && polygon == null && shape == null;
     }
 
-    /** {@code none} or {@code inset(<length-percentage>{1,4} [round <length-percentage>])}, or null otherwise. */
+    /** Whether this is outlines of points rather than a rectangle or an ellipse. */
+    public boolean isOutlined() {
+        return polygon != null || shape != null;
+    }
+
+    /** The outlines over a {@code width x height} box, from its own top left; null unless {@link #isOutlined}. */
+    @Nullable
+    public Outlines outlines(float width, float height) {
+        if (polygon != null) return polygon.resolve(width, height);
+        return shape != null ? shape.resolve(width, height) : null;
+    }
+
+    /** {@code none}, a shape, a box, or a shape and a box, or null otherwise. */
     @Nullable
     public static ClipPath parse(String raw) {
         String written = raw.trim();
-        // Before lowercasing: a path's commands mean different things in each case
-        if (written.regionMatches(true, 0, "path(", 0, 5) && written.endsWith(")")) {
-            return outline(written.substring(5, written.length() - 1));
+        if (written.equalsIgnoreCase("none")) return NONE;
+        GeometryBox box = null;
+        String function = null;
+        for (String part : CssParsingUtil.splitTopLevelSpaces(written)) {
+            GeometryBox named = GeometryBox.of(part.toLowerCase(Locale.ROOT));
+            if (named != null) {
+                if (box != null) return null;
+                box = named;
+            } else {
+                if (function != null || !part.endsWith(")")) return null;
+                function = part;
+            }
         }
-        String text = written.toLowerCase();
-        if (text.equals("none")) return NONE;
-        if (text.startsWith("circle(") && text.endsWith(")")) return round(true, text.substring(7, text.length() - 1));
-        if (text.startsWith("ellipse(") && text.endsWith(")")) return round(false, text.substring(8, text.length() - 1));
-        if (text.startsWith("polygon(") && text.endsWith(")")) return corners(text.substring(8, text.length() - 1));
+        if (function == null) {
+            if (box == null) return null;
+            LengthPercent zero = LengthPercent.ZERO;
+            return new ClipPath(zero, zero, zero, zero, Corners.ZERO, null, null, Reading.INSET, null, box, true);
+        }
+        ClipPath read = function(function);
+        return read == null || box == null ? read : read.in(box);
+    }
+
+    @Nullable
+    private static ClipPath function(String written) {
+        // Before lowercasing: a path's commands mean different things in each case
+        if (written.regionMatches(true, 0, "path(", 0, 5)) return outline(written.substring(5, written.length() - 1));
+        String text = written.toLowerCase(Locale.ROOT);
+        if (text.startsWith("circle(")) return round(true, text.substring(7, text.length() - 1));
+        if (text.startsWith("ellipse(")) return round(false, text.substring(8, text.length() - 1));
+        if (text.startsWith("polygon(")) return corners(text.substring(8, text.length() - 1));
+        if (text.startsWith("shape(")) {
+            Shape shape = Shape.parse(text);
+            return shape == null ? null : shape(shape);
+        }
         Reading reading = text.startsWith("inset(") ? Reading.INSET : text.startsWith("rect(") ? Reading.RECT
                 : text.startsWith("xywh(") ? Reading.XYWH : null;
-        if (reading == null || !text.endsWith(")")) return null;
+        if (reading == null) return null;
         String body = text.substring(text.indexOf('(') + 1, text.length() - 1).trim();
-        LengthPercent round = LengthPercent.ZERO;
+        Corners round = Corners.ZERO;
         int at = body.indexOf("round");
         if (at >= 0) {
-            round = LengthPercent.parse(body.substring(at + "round".length()));
+            round = Corners.parse(body.substring(at + "round".length()));
             if (round == null) return null;
             body = body.substring(0, at).trim();
         }
@@ -173,7 +569,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
     private static ClipPath outline(String body) {
         int quote = body.indexOf('"') >= 0 ? body.indexOf('"') : body.indexOf('\'');
         if (quote < 0 || !body.trim().endsWith(String.valueOf(body.charAt(quote)))) return null;
-        String before = body.substring(0, quote).replace(",", "").trim().toLowerCase();
+        String before = body.substring(0, quote).replace(",", "").trim().toLowerCase(Locale.ROOT);
         if (!before.isEmpty() && !before.equals("evenodd") && !before.equals("nonzero")) return null;
         String data = body.substring(quote + 1, body.lastIndexOf(body.charAt(quote)));
         List<LengthPercent> corners = new ArrayList<>();
@@ -187,17 +583,28 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
             }
         }
         return corners.isEmpty() ? null : polygon(new Polygon(before.equals("evenodd"), List.copyOf(corners),
-                List.copyOf(outlines), data));
+                List.copyOf(outlines), data, LengthPercent.ZERO));
     }
 
-    /** {@code [nonzero | evenodd,] <x> <y>, <x> <y>, ...}. */
+    /** {@code [nonzero | evenodd] [round <radius>], <x> <y>, <x> <y>, ...}. */
     @Nullable
     private static ClipPath corners(String body) {
         List<String> parts = CssParsingUtil.splitTopLevelCommas(body);
         if (parts.isEmpty()) return null;
         int first = 0;
-        boolean evenOdd = parts.get(0).trim().equals("evenodd");
-        if (evenOdd || parts.get(0).trim().equals("nonzero")) first = 1;
+        boolean evenOdd = false;
+        LengthPercent round = LengthPercent.ZERO;
+        String[] head = words(parts.get(0));
+        if (head.length > 0 && (head[0].equals("evenodd") || head[0].equals("nonzero") || head[0].equals("round"))) {
+            first = 1;
+            int at = 0;
+            if (!head[0].equals("round")) evenOdd = head[at++].equals("evenodd");
+            if (at < head.length) {
+                if (head.length != at + 2 || !head[at].equals("round")) return null;
+                round = LengthPercent.parse(head[at + 1]);
+                if (round == null || round.value < 0f) return null;
+            }
+        }
         List<LengthPercent> corners = new ArrayList<>();
         for (int i = first; i < parts.size(); i++) {
             String[] pair = words(parts.get(i));
@@ -208,28 +615,32 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
                 corners.add(length);
             }
         }
-        return corners.isEmpty() ? null : polygon(new Polygon(evenOdd, List.copyOf(corners)));
+        return corners.isEmpty() ? null
+                : polygon(new Polygon(evenOdd, List.copyOf(corners), List.of(0), null, round));
     }
 
-    /** {@code [<radius> [<radius>]] [at <position>]}, a radius a length, a percentage or a side keyword. */
+    /** {@code [<radius> [<radius>]] [at <position>]}, a radius a length, a percentage or an extent keyword. */
     @Nullable
     private static ClipPath round(boolean circle, String body) {
         String[] words = words(body);
         int at = 0;
         while (at < words.length && !words[at].equals("at")) at++;
-        if (at != 0 && at != (circle ? 1 : 2)) return null;
+        if (at > (circle ? 1 : 2)) return null;
         LengthPercent[] radius = new LengthPercent[2];
-        boolean[] farthest = new boolean[2];
+        Extent[] extent = {Extent.CLOSEST_SIDE, Extent.CLOSEST_SIDE};
         for (int i = 0; i < at; i++) {
-            if (words[i].equals("farthest-side")) farthest[i] = true;
-            else if (!words[i].equals("closest-side")) {
+            Extent named = Extent.of(words[i]);
+            if (named != null) {
+                extent[i] = named;
+            } else {
                 radius[i] = LengthPercent.parse(words[i]);
                 if (radius[i] == null || radius[i].value < 0f) return null;
             }
         }
-        if (circle) {
+        // One radius is both ways
+        if (at == 1) {
             radius[1] = radius[0];
-            farthest[1] = farthest[0];
+            extent[1] = extent[0];
         }
         LengthPercent x = LengthPercent.percent(0.5f), y = LengthPercent.percent(0.5f);
         if (at < words.length) {
@@ -246,7 +657,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
             y = side(second, "top", "bottom");
             if (x == null || y == null) return null;
         }
-        return ellipse(new Ellipse(circle, radius[0], radius[1], farthest[0], farthest[1], x, y));
+        return ellipse(new Ellipse(circle, radius[0], radius[1], extent[0], extent[1], x, y));
     }
 
     @Nullable
@@ -257,36 +668,45 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         return LengthPercent.parse(word);
     }
 
-    private static String radius(@Nullable LengthPercent length, boolean farthest) {
-        return length != null ? length.toString() : farthest ? "farthest-side" : "closest-side";
+    private static String radius(@Nullable LengthPercent length, Extent extent) {
+        return length != null ? length.toString() : extent.toString();
     }
 
     @Override
     public String toString() {
         if (isNone()) return "none";
+        if (ownsBox) return String.valueOf(box);
+        String measured = box == null ? "" : " " + box;
+        return written() + measured;
+    }
+
+    private String written() {
+        if (shape != null) return shape.written();
         if (polygon != null && polygon.path() != null) {
             return (polygon.evenOdd() ? "path(evenodd, \"" : "path(\"") + polygon.path() + "\")";
         }
         if (polygon != null) {
-            StringBuilder out = new StringBuilder(polygon.evenOdd() ? "polygon(evenodd, " : "polygon(");
+            StringBuilder out = new StringBuilder("polygon(");
+            if (polygon.evenOdd()) out.append("evenodd ");
+            if (polygon.round().value != 0f) out.append("round ").append(polygon.round());
+            if (out.length() > "polygon(".length()) out.append(", ");
             List<LengthPercent> p = polygon.corners();
             for (int i = 0; i < p.size(); i += 2) {
                 if (i > 0) out.append(", ");
                 out.append(p.get(i)).append(' ').append(p.get(i + 1));
             }
-            return out.append(')').toString();
+            return out.append(')').toString().replace(" , ", ", ");
         }
         if (ellipse != null) {
-            String radii = radius(ellipse.radiusX(), ellipse.farthestX())
-                    + (ellipse.circle() ? "" : " " + radius(ellipse.radiusY(), ellipse.farthestY()));
+            String radii = radius(ellipse.radiusX(), ellipse.extentX())
+                    + (ellipse.circle() ? "" : " " + radius(ellipse.radiusY(), ellipse.extentY()));
             return (ellipse.circle() ? "circle(" : "ellipse(") + radii + " at " + ellipse.centreX() + " "
                     + ellipse.centreY() + ")";
         }
-        String corners = round.value == 0f ? "" : " round " + round;
         return switch (reading) {
-            case INSET -> "inset(" + top + " " + right + " " + bottom + " " + left + corners + ")";
-            case RECT -> "rect(" + top + " " + right + " " + bottom + " " + left + corners + ")";
-            case XYWH -> "xywh(" + left + " " + top + " " + right + " " + bottom + corners + ")";
+            case INSET -> "inset(" + top + " " + right + " " + bottom + " " + left + round.written() + ")";
+            case RECT -> "rect(" + top + " " + right + " " + bottom + " " + left + round.written() + ")";
+            case XYWH -> "xywh(" + left + " " + top + " " + right + " " + bottom + round.written() + ")";
         };
     }
 }

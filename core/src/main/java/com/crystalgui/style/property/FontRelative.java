@@ -1,5 +1,7 @@
 package com.crystalgui.style.property;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import com.crystalgui.style.CssLength;
 /**
  * A parsed value that is a multiple of <b>the element's own font size</b> — CSS's {@code em}.
@@ -56,6 +58,22 @@ public interface FontRelative<T> {
     static float multipleIn(String raw) {
         CssLength length = CssLength.parse(raw);
         return length != null && length.unit() == CssLength.Unit.EM ? length.value() : Float.NaN;
+    }
+
+    /** A number written in {@code em} anywhere inside a longer value, as a shape's lengths are. */
+    Pattern IN_EM = Pattern.compile("(?<![\\w.])([+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+))em\\b", Pattern.CASE_INSENSITIVE);
+
+    static boolean mentionsEm(String raw) {
+        return IN_EM.matcher(raw).find();
+    }
+
+    /** {@code raw} with every {@code em} length written in pixels. */
+    static String inPixels(String raw, float fontSize) {
+        Matcher found = IN_EM.matcher(raw);
+        StringBuilder out = new StringBuilder();
+        while (found.find()) found.appendReplacement(out, (Float.parseFloat(found.group(1)) * fontSize) + "px");
+        found.appendTail(out);
+        return out.toString();
     }
 
     /** Whether this value was authored in {@code em}. False for every ordinary length. */

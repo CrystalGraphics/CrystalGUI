@@ -2,6 +2,7 @@ package com.crystalgui.style.property.visual;
 
 import javax.annotation.Nullable;
 
+import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleValue;
 
@@ -22,14 +23,27 @@ public final class BorderShapeProperty extends StyleProperty<BorderShape> {
                 from.inner() == null ? null : ClipPathProperty.interpolate(from.inner(), to.inner(), t));
     }
 
-    private static final class Value extends StyleValue<BorderShape> {
+    private static final class Value extends StyleValue<BorderShape> implements FontRelative<BorderShape> {
+        private final String written;
+
         Value(String raw) {
             super(raw);
+            written = raw;
         }
 
         @Override
         protected @Nullable BorderShape doCompute(String raw) {
-            return BorderShape.parse(raw);
+            return BorderShape.parse(FontRelative.inPixels(raw, REFERENCE_FONT_SIZE));
+        }
+
+        @Override
+        public boolean isFontRelative() {
+            return FontRelative.mentionsEm(written);
+        }
+
+        @Override
+        public BorderShape resolveAgainst(float fontSize) {
+            return BorderShape.parse(FontRelative.inPixels(written, fontSize));
         }
     }
 }
