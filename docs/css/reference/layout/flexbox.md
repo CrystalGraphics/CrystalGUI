@@ -285,11 +285,18 @@ Leaves room between the elements, and none before the first or after the last.
 }
 ```
 
+**With two numbers, the first goes between rows and the second between columns.** So the first is the up-and-down room
+(y), and the second the left-and-right room (x). That's standard CSS, in the same order as
+[margin](spacing.md#margin), where `10px 20px` also means top and bottom first, then left and right. It stays the same
+whichever way the line goes:
+
+<img src="../../../../images/css/reference/layout/flexbox/gap-axes.webp" alt="Six elements with gap: 16px 40px, in a row and in a column. In both, a gold strip shows 16 pixels between the rows and a pink strip shows 40 pixels between the columns. Only the order of the numbered elements differs" width="680">
+
 **In a row** that wraps:
 
 <img src="../../../../images/css/reference/layout/flexbox/gap.webp" alt="Six elements wrapped onto several rows, with no gap, 8 pixels, 24 pixels, and 6 pixels between rows with 30 between columns" width="720">
 
-**In a column** that wraps. The first number is still the room between rows, and the second between columns:
+**In a column** that wraps:
 
 <img src="../../../../images/css/reference/layout/flexbox/gap-column.webp" alt="Six elements in a column that wraps, with no gap, 8 pixels, 24 pixels, and 6 pixels between rows with 30 between columns" width="720">
 
@@ -298,7 +305,7 @@ Leaves room between the elements, and none before the first or after the last.
 | Value | What it does | Try |
 |---|---|---|
 | one length or percentage | that much room both ways | `gap: 8px` |
-| two | between rows, then between columns | `gap: 6px 30px` |
+| two | between rows (up and down), then between columns (left and right) | `gap: 6px 30px` |
 
 **One way at a time:** `row-gap` and `column-gap` each take one value.
 
@@ -359,6 +366,21 @@ Lets an element take a share of the room that's left over in the line.
 }
 ```
 
+**The number is how many parts of the left-over room the element takes.** It isn't a size, so it has no unit, and it
+only means something next to the other elements' numbers.
+
+Take a row `600px` wide, with three elements that start `100px` wide. Together they use `300px`, so `300px` is left
+over. With `flex-grow` set to `1`, `2` and `3`:
+
+1. Add the numbers up: `1 + 2 + 3` is `6` parts.
+2. Cut the left-over room into that many: `300px ÷ 6` makes each part `50px`.
+3. Give each element its parts: `50px`, `100px` and `150px` more. They end up `150px`, `200px` and `250px` wide.
+
+<img src="../../../../images/css/reference/layout/flexbox/grow-numbers.webp" alt="A 600 pixel row of three elements that start 100 pixels wide, leaving 300 over. With 1, 1 and 1 each gets 100 more. With 1, 2 and 3 they get 50, 100 and 150 more. With 0, 1 and 0 the middle one gets all 300, and with 0, 3 and 0 it gets the same 300" width="680">
+
+So equal numbers share equally, and `0` takes nothing. When only one element grows, it gets all the room, whether its
+number is `1` or `3`.
+
 **In a row**, growing makes elements wider:
 
 <img src="../../../../images/css/reference/layout/flexbox/grow.webp" alt="Three elements in a row. With no flex-grow they sit at the start. When Quests grows, it fills the row. When all grow, they share it. When Quests has 2 and the others 1, it takes twice as much of the spare room" width="720">
@@ -372,7 +394,8 @@ Lets an element take a share of the room that's left over in the line.
 | Value | What it does | Try |
 |---|---|---|
 | `0` | the element keeps its own size | `flex-grow: 0` |
-| A number | its share. An element with `2` takes twice as much of the left-over room as one with `1` | `flex-grow: 1` |
+| A number | that many parts of the left-over room | `flex-grow: 2` |
+| A number below `1`, when all of them add up to less than `1` | only that much of the room is shared: one element with `0.5` takes half | `flex-grow: 0.5` |
 
 **How it combines:**
 
@@ -398,6 +421,18 @@ Lets an element get smaller when the line is too short for everything in it.
 }
 ```
 
+This is the opposite of [flex-grow](#flex-grow), for when the elements' starting sizes add up to **more** than the line.
+**The number is how many parts of the extra the element gives up.** It has no unit either.
+
+Take a row `450px` wide, with three elements that start `200px` wide: `600px`, which is `150px` too much. With
+`flex-shrink` set to `0`, `1` and `2`, that's `3` parts of `50px`, so they give up nothing, `50px` and `100px`.
+
+<img src="../../../../images/css/reference/layout/flexbox/shrink-numbers.webp" alt="Three 200 pixel elements in a 450 pixel row. With 0 they stick out past the end. With 1, 1 and 1 each gives up 50. With 0, 1 and 2 they give up 0, 50 and 100. A 300 and a 100 pixel element, both 1, in a 300 pixel row give up 75 and 25" width="680">
+
+**A bigger element gives up more, even with the same number.** CrystalGUI multiplies each number by the element's
+starting size, not counting its padding and border, and shares the extra by that. In the last row of the picture,
+that's `1 × 300` against `1 × 100`, so the first gives up three quarters of the `100px`, which is `75px`.
+
 **In a row** that's too narrow, elements get narrower:
 
 <img src="../../../../images/css/reference/layout/flexbox/shrink.webp" alt="Three elements in a row too narrow for them. With flex-shrink: 0 the last one sticks out. With flex-shrink: 1 all three get narrower and their words wrap" width="640">
@@ -411,7 +446,7 @@ Lets an element get smaller when the line is too short for everything in it.
 | Value | What it does | Try |
 |---|---|---|
 | `0` | the element keeps its size, and the line overflows | `flex-shrink: 0` |
-| A number | how much it gives up, compared with the others. `2` gives up twice as much as `1` | `flex-shrink: 1` |
+| A number | that many parts of the extra. `2` gives up twice as much as a `1` of the same size | `flex-shrink: 1` |
 
 **How it combines:** an element can shrink narrower than its words, because [min-width](size.md#min-width) starts at
 `0`. Set a `min-width` to give it a floor.
@@ -433,8 +468,18 @@ Sets the size an element starts from, before it grows or shrinks.
 }
 ```
 
-Elements with these two lines are all the same size, whatever is in them. **In a row**, `flex-basis` is a starting
-width:
+**`flex-basis` is the size an element gets first, before any room is shared out or taken back.** Unlike the two numbers
+above, it's a size, such as `200px`, `50%` or `0`. [flex-grow](#flex-grow) adds to it, and
+[flex-shrink](#flex-shrink) takes from it.
+
+Each of these is a `600px` row where all three elements have `flex-grow: 1`:
+
+<img src="../../../../images/css/reference/layout/flexbox/basis-numbers.webp" alt="Three growing elements in a 600 pixel row. Starting from 0 each gets 200. Starting from 100 each, they get 100 more and are 200 again. Starting from 300, 0 and 0, each gets 100 more, ending 400, 100 and 100" width="680">
+
+With the two lines of CSS above, elements are the same size whatever is in them. With `auto`, what's in them is their
+starting size.
+
+**In a row**, `flex-basis` is a starting width:
 
 <img src="../../../../images/css/reference/layout/flexbox/basis.webp" alt="Three growing elements. With flex-basis auto, Quest log is wider because it started wider. With 0 all three are equal. With 200px on Map, it ends up much wider" width="720">
 
@@ -468,7 +513,16 @@ Sets [flex-grow](#flex-grow), [flex-shrink](#flex-shrink) and [flex-basis](#flex
 }
 ```
 
-Each column takes an equal share of the line. These pictures compare it with other values. With `flex: 1` all three
+Each column takes an equal share of the line.
+
+**With `flex: 1`, `2` or `3`, the number is the element's share of the whole line.** `flex: 2` means `flex-grow: 2` and
+`flex-basis: 0`. Every element starts from nothing, so the whole line is left over to be cut into parts: in a `600px`
+row, `1`, `2` and `3` make `100px`, `200px` and `300px`. [flex-grow](#flex-grow) on its own is different, because each
+element keeps its own size and only shares what's left:
+
+<img src="../../../../images/css/reference/layout/flexbox/flex-numbers.webp" alt="In a 600 pixel row, flex: 1, 2 and 3 make elements 100, 200 and 300 wide. flex-grow 1, 2 and 3 on elements that start 100 wide make them 150, 200 and 250" width="680">
+
+The next two pictures compare it with other values. With `flex: 1` all three
 are equal. With `flex: auto`, *Quest log* stays bigger, because it started bigger. In the last one, *Bag* has
 `flex: 2` and the other two have `flex: 1`.
 
