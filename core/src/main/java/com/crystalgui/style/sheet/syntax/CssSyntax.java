@@ -27,6 +27,7 @@ import java.util.Locale;
  * <ul>
  *   <li>a declaration with no {@code :} or no value is skipped to its {@code ;}. A custom property may be empty;</li>
  *   <li>{@code @layer}'s rules are read, each with its {@link Rule#layer};</li>
+ *   <li>{@code @media}'s rules are read, each with its {@link Rule#media};</li>
  *   <li>{@code @supports}'s rules are read, or left out by {@link #rules(String, java.util.function.Predicate)};</li>
  *   <li>{@code @scope}'s rules are read, and numbered with the rest, whatever its brackets say. Each has its
  *       {@link Rule#scope}. A declaration in it that is in no rule is a {@link Rule} that {@link Rule#isStray};</li>
@@ -100,23 +101,24 @@ public final class CssSyntax {
      * @param end       after its closing brace
      * @param atRule    {@code @media}, {@code @import}: the name of an at-rule, else null
      * @param scope     the innermost {@code @scope} it is in, or null
+     * @param media     the conditions of the {@code @media} blocks it is in, a line each, or null
      * @param layer     the {@code @layer} it is in, outer names first, joined by dots, or null. An {@code @layer} rule
      *                  holds the names it declares, joined by commas
      */
     public record Rule(int order, List<Selector> selectors, List<Declaration> declarations,
                        int start, int bodyStart, int bodyEnd, int end, @Nullable String atRule,
-                       @Nullable Scope scope, @Nullable String layer) {
+                       @Nullable Scope scope, @Nullable String layer, @Nullable String media) {
 
         static Rule at(String name, int start, int end) {
             return at(name, start, end, null);
         }
 
         static Rule at(String name, int start, int end, @Nullable String layer) {
-            return new Rule(-1, List.of(), List.of(), start, end, end, end, name, null, layer);
+            return new Rule(-1, List.of(), List.of(), start, end, end, end, name, null, layer, null);
         }
 
         private static Rule stray(int start, int end, Scope scope) {
-            return new Rule(-1, List.of(), List.of(), start, -1, -1, end, null, scope, null);
+            return new Rule(-1, List.of(), List.of(), start, -1, -1, end, null, scope, null, null);
         }
 
         /** Whether it is only text that is in an {@code @scope} and in no rule: a declaration with no selector. */
@@ -135,8 +137,10 @@ public final class CssSyntax {
     private String layer;
     private int layers;
     private Predicate<String> supported = condition -> true;
-    /** How many {@code @supports} blocks are being read. */
+    /** How many {@code @supports} and {@code @media} blocks are being read. */
     private int conditions;
+    /** The {@code @media} blocks being read, their conditions a line each, or null. */
+    private String media;
 
     private CssSyntax(String source) {
         this.source = source;
@@ -263,6 +267,18 @@ public final class CssSyntax {
             if (holds) out.addAll(inner);
             return null;
         }
+        if (atRule != null && atRule.equalsIgnoreCase("@media") && scope == null && depth == 0
+                && conditions < MAX_NESTED_SCOPES) {
+            String outer = media;
+            String written = source.substring(atRuleEnd, tokens.start()).trim();
+            media = outer == null ? written : outer + "\n" + written;
+            tokens.next();
+            conditions++;
+            rules(out, null);
+            conditions--;
+            media = outer;
+            return null;
+        }
         if (atRule != null && atRule.equalsIgnoreCase("@layer") && scope == null && depth == 0) {
             String written = source.substring(atRuleEnd, tokens.start()).trim();
             String outer = layer;
@@ -283,7 +299,7 @@ public final class CssSyntax {
             int bodyEnd = tokens.start();
             int end = tokens.end();
             if (tokens.type() == CssToken.RIGHT_BRACE) tokens.next();
-            return new Rule(-1, List.of(), descriptors, start, bodyStart, bodyEnd, end, atRule, null, null);
+            return new Rule(-1, List.of(), descriptors, start, bodyStart, bodyEnd, end, atRule, null, null, null);
         }
         if (atRule != null) {
             skipBlock();
@@ -298,7 +314,7 @@ public final class CssSyntax {
         int end = tokens.end();
         if (tokens.type() == CssToken.RIGHT_BRACE) tokens.next();
         out.add(numbered(new Rule(0, selectors, declarations,
-                selectors.isEmpty() ? start : selectors.get(0).start(), bodyStart, bodyEnd, end, null, scope, layer)));
+                selectors.isEmpty() ? start : selectors.get(0).start(), bodyStart, bodyEnd, end, null, scope, layer, media)));
         for (Rule each : nested) out.add(numbered(each));
         return null;
     }
@@ -307,7 +323,7 @@ public final class CssSyntax {
     private Rule numbered(Rule rule) {
         boolean kept = !rule.selectors().isEmpty() && !rule.declarations().isEmpty();
         return new Rule(kept ? order++ : -1, rule.selectors(), rule.declarations(), rule.start(), rule.bodyStart(),
-                rule.bodyEnd(), rule.end(), rule.atRule(), rule.scope(), rule.layer());
+                rule.bodyEnd(), rule.end(), rule.atRule(), rule.scope(), rule.layer(), rule.media());
     }
 
     private boolean inside(@Nullable Scope scope) {
@@ -496,7 +512,7 @@ public final class CssSyntax {
         int bodyEnd = tokens.start();
         int end = tokens.end();
         if (tokens.type() == CssToken.RIGHT_BRACE) tokens.next();
-        into.add(new Rule(0, selectors, declarations, from, bodyStart, bodyEnd, end, null, scope, layer));
+        into.add(new Rule(0, selectors, declarations, from, bodyStart, bodyEnd, end, null, scope, layer, media));
         into.addAll(inner);
     }
 

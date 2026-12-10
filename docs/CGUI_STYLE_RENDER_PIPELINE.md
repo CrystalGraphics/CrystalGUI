@@ -85,7 +85,7 @@ with ordinary calls, then calls this at the end of construction so any sheet ove
 **Supported**: type (a mod's own as `mymod|gauge`), class, id, universal and pseudo-class selectors, `:is()`, `:where()`, `:not()`, `:has()`,
 `:state()`, `:empty`, every position (`:first-child` to `:nth-last-of-type()`, and `of` in `:nth-child()` and
 `:nth-last-child()`), all four combinators, selector lists, `!important`. Attribute selectors over a declared
-`Attribute` (`[hidden]`, `[rarity=epic]`), CSS nesting with `&`, `@layer`, and `initial`/`inherit`/`unset`/`revert`/`all`. **Not supported** (§9): `@media`.
+`Attribute` (`[hidden]`, `[rarity=epic]`), CSS nesting with `&`, `@layer`, and `initial`/`inherit`/`unset`/`revert`/`all`. `@media` and `@supports`. **Not supported** (§9): `@container`.
 
 - **Specificity is three counts, compared in order** (`Specificity`): ids, then classes and states, then types and
   pseudo-elements. No number of classes beats an id. `:where()` adds nothing; `:is()` and `:not()` add their most
@@ -908,7 +908,7 @@ it rose out of.
 
 ## 9. Known Gaps vs. the Web
 
-- **No media queries.** External sheets (`StyleSheetRegistry.of("ns:path")`) and custom properties exist.
+- **No container queries.** External sheets (`StyleSheetRegistry.of("ns:path")`) and custom properties exist.
 - **`transform` has no `matrix()`**, and mismatched function lists snap rather than decompose; matching lists
   interpolate component-wise. Axis variants collapse into the two-argument form.
 - **`filter` takes no `url()`**, since there are no SVG filters to name, and no `calc()`. `backdrop-filter` has its own

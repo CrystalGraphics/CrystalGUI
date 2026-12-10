@@ -279,7 +279,10 @@ change to a name a sheet asks for re-matches the whole tree.
 **`@layer` is a rank inside the tree's `context`** (`StyleEngine.layerRanks`), so `!important` reverses it with no
 code of its own. **Nesting is expanded by `CssSyntax`**, so nothing after it knows about `&`.
 
-**Not supported:** `@media`, and `:host-context()`.
+**`@media` is asked as rules are matched** (`StyleEngine.viewport`, given by the document before its style pass); a
+resize re-matches everything only when an answer moves.
+
+**Not supported:** `:host-context()`.
 
 `PseudoClasses` — every built-in state, from `:hover` to `:popover-open` (`docs/CGUI_WIDGETS.md` has the table) —
 each bound to a real `UINode` getter. **A widget gets a pseudo-class for free by overriding the

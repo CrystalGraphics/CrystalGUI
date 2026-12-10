@@ -436,7 +436,7 @@ public final class StyleSheet {
                 int offset = base;
                 for (StyleRule each : imported(head, source, line, theme, imports, importing)) {
                     StyleRule moved = new StyleRule(each.selector(), each.declarations(), each.variables(),
-                            offset + each.sourceOrder(), each.place(), each.scope(), each.layer());
+                            offset + each.sourceOrder(), each.place(), each.scope(), each.layer(), each.media());
                     out.add(moved);
                     base = Math.max(base, moved.sourceOrder() + 1);
                 }
@@ -509,7 +509,8 @@ public final class StyleSheet {
                 try {
                     Selector read = scope == null ? Selector.parse(selector.text())
                             : Selector.parseScoped(selector.text());
-                    out.add(new StyleRule(read, declarations, variables, base + rule.order(), place, scope, rule.layer()));
+                    out.add(new StyleRule(read, declarations, variables, base + rule.order(), place, scope, rule.layer(),
+                            rule.media()));
                 } catch (IllegalArgumentException unparseable) {
                     CrystalGuiCore.LOGGER.warn("{}:{} Dropping the rule for '{}': {}", place.sheet(), place.line(),
                             selector.text(), unparseable.getMessage());

@@ -10611,6 +10611,7 @@ com/crystalgui/style/StyleEngine
   method public sheetsRevision ()I
   method public siblingsReached (Lcom/crystalgui/style/invalidation/SiblingGroup;ILcom/crystalgui/style/invalidation/InvalidationReach;)V
   method public takeComputedDropped ()Ljava/util/Set;
+  method public viewport (FF)V
   method public,static declarationIndexOf (J)I
   method public,static reloadStylesheets ()I
   method public,static ruleOrderOf (J)I
@@ -12925,6 +12926,10 @@ com/crystalgui/style/sheet/FontPalettes
   access public,final
   extends java/lang/Object
   method public,static resolve (Ljava/lang/String;Ljava/util/List;)Lcom/crystalgraphics/api/text/CgFontPalette;
+com/crystalgui/style/sheet/MediaQuery
+  access public,final
+  extends java/lang/Object
+  method public,static holds (Ljava/lang/String;FF)Z
 com/crystalgui/style/sheet/SheetUrls
   access public,final
   extends java/lang/Object
@@ -12946,9 +12951,10 @@ com/crystalgui/style/sheet/SourcePlace
 com/crystalgui/style/sheet/StyleRule
   access public,final,record
   extends java/lang/Record
-  method public <init> (Lcom/crystalgui/style/selector/Selector;Ljava/util/List;Ljava/util/List;ILcom/crystalgui/style/sheet/SourcePlace;Lcom/crystalgui/style/selector/ScopeRule;Ljava/lang/String;)V
+  method public <init> (Lcom/crystalgui/style/selector/Selector;Ljava/util/List;Ljava/util/List;ILcom/crystalgui/style/sheet/SourcePlace;Lcom/crystalgui/style/selector/ScopeRule;Ljava/lang/String;Ljava/lang/String;)V
   method public declarations ()Ljava/util/List;
   method public layer ()Ljava/lang/String;
+  method public media ()Ljava/lang/String;
   method public place ()Lcom/crystalgui/style/sheet/SourcePlace;
   method public scope ()Lcom/crystalgui/style/selector/ScopeRule;
   method public selector ()Lcom/crystalgui/style/selector/Selector;
@@ -13099,7 +13105,7 @@ com/crystalgui/style/sheet/syntax/CssSyntax$Declaration
 com/crystalgui/style/sheet/syntax/CssSyntax$Rule
   access public,final,record
   extends java/lang/Record
-  method public <init> (ILjava/util/List;Ljava/util/List;IIIILjava/lang/String;Lcom/crystalgui/style/sheet/syntax/CssSyntax$Scope;Ljava/lang/String;)V
+  method public <init> (ILjava/util/List;Ljava/util/List;IIIILjava/lang/String;Lcom/crystalgui/style/sheet/syntax/CssSyntax$Scope;Ljava/lang/String;Ljava/lang/String;)V
   method public atRule ()Ljava/lang/String;
   method public bodyEnd ()I
   method public bodyStart ()I
@@ -13107,6 +13113,7 @@ com/crystalgui/style/sheet/syntax/CssSyntax$Rule
   method public end ()I
   method public isStray ()Z
   method public layer ()Ljava/lang/String;
+  method public media ()Ljava/lang/String;
   method public order ()I
   method public scope ()Lcom/crystalgui/style/sheet/syntax/CssSyntax$Scope;
   method public selectors ()Ljava/util/List;
