@@ -66,6 +66,7 @@ goes sideways.
 | [overflow](#overflow) | whether contents that don't fit are cut off |
 | [scroll-behavior](#scroll-behavior), [scroll-duration](#scroll-duration) | whether a scroll jumps or glides |
 | [overscroll-behavior](#overscroll-behavior) | what the wheel does at the end of a list inside a list |
+| [scrollbar-width](#scrollbar-width) | makes the scrollbars narrow, or hides them |
 | [resize](#resize) | lets players drag an element bigger or smaller |
 
 ---
@@ -207,6 +208,36 @@ Here each pink list is at its end when the player turns the wheel again:
 
 **How it combines:** with `auto`, one spin of the wheel still stays on one list. The outer list moves only after the
 player pauses, or moves the mouse, then turns the wheel again.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## scrollbar-width
+
+Makes a `ScrollerView`'s scrollbars narrow, or hides them.
+
+The same list with the usual bar, a thin one, and none:
+
+<img src="../../../../images/css/reference/layout/scrolling-and-resizing/scrollbar-width.webp" alt="Three lists of wolf names. The first has an ordinary scrollbar on its right, the second a narrow one, and the third none" width="720">
+
+```css
+.chat {
+    scrollbar-width: thin;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | the usual scrollbar | `scrollbar-width: auto` |
+| `thin` | a bar `6px` wide | `scrollbar-width: thin` |
+| `none` | no bar. Players can still scroll with the wheel | `scrollbar-width: none` |
+
+**How it combines:** put it on the `ScrollerView` itself.
 
 **Default:** `auto` · **Inherited:** no · **Animates:** no
 

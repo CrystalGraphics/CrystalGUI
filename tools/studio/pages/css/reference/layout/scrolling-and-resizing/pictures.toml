@@ -273,3 +273,24 @@ on = ".list"
 columns = 3
 panel = [{ css = "scroll-behavior: smooth;\nscroll-duration: 100ms;" }, { css = "scroll-behavior: smooth;\nscroll-duration: 400ms;" }, { css = "scroll-behavior: smooth;\nscroll-duration: 1s;" }]
 clip = { seconds = 4.6, fps = 25, start = [["point", ".list", 100, 90]], later = [[0.4, ["scroll", ".list", 3]], [2.4, ["scroll", ".list", -3]]] }
+
+# The usual bar, a thin one, and none
+[[picture]]
+name = "scrollbar-width"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ kind = "scrollerview", class = "list w0", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue", children = [{ kind = "text", text = "Birch" }] }, { class = "item", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue", children = [{ kind = "text", text = "Pip" }] }, { class = "item", children = [{ kind = "text", text = "Rook" }] }, { class = "item blue", children = [{ kind = "text", text = "Sage" }] }, { class = "item", children = [{ kind = "text", text = "Wren" }] }, { class = "item blue", children = [{ kind = "text", text = "Yara" }] }] }, { kind = "text", text = "auto", class = "cap" }] }, { class = "col", children = [{ kind = "scrollerview", class = "list w1", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue", children = [{ kind = "text", text = "Birch" }] }, { class = "item", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue", children = [{ kind = "text", text = "Pip" }] }, { class = "item", children = [{ kind = "text", text = "Rook" }] }, { class = "item blue", children = [{ kind = "text", text = "Sage" }] }, { class = "item", children = [{ kind = "text", text = "Wren" }] }, { class = "item blue", children = [{ kind = "text", text = "Yara" }] }] }, { kind = "text", text = "thin", class = "cap" }] }, { class = "col", children = [{ kind = "scrollerview", class = "list w2", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue", children = [{ kind = "text", text = "Birch" }] }, { class = "item", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue", children = [{ kind = "text", text = "Pip" }] }, { class = "item", children = [{ kind = "text", text = "Rook" }] }, { class = "item blue", children = [{ kind = "text", text = "Sage" }] }, { class = "item", children = [{ kind = "text", text = "Wren" }] }, { class = "item blue", children = [{ kind = "text", text = "Yara" }] }] }, { kind = "text", text = "none", class = "cap" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 720px; height: 250px; align-items: center; justify-content: center; background: #2b303b; }
+.line { flex-direction: row; gap: 30px; }
+.col { align-items: center; gap: 10px; }
+.cap { color: #cbd5e1; font-size: 15px; }
+.list { width: 200px; height: 180px; border: 2px solid #7f8da5; }
+.item { background: #d9a93f; padding: 8px 10px; align-items: center; flex-shrink: 0; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.w1 { scrollbar-width: thin; }
+.w2 { scrollbar-width: none; }
+"""
+on = ".scene"
+columns = 1
+panel = [{ label = "", first = "" }]
