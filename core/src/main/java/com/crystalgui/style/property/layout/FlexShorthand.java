@@ -54,6 +54,8 @@ public final class FlexShorthand implements Shorthand {
                 if (isNumber(token) && !(basis != null && grow != null && shrink == null && v.indexOf(basis) == 1)) {
                     if (grow == null) grow = token;
                     else if (shrink == null) shrink = token;
+                    // A third number is the basis only as a bare zero
+                    else if (token.equals("0") && basis == null) basis = token;
                     else return false;
                 } else if (basis == null && (CssLength.parse(token) != null || isBasisKeyword(token))) {
                     basis = token;
@@ -68,7 +70,8 @@ public final class FlexShorthand implements Shorthand {
         }
         out.add(Shorthand.declaration(LayoutProperties.FLEX_GROW, grow, important));
         out.add(Shorthand.declaration(LayoutProperties.FLEX_SHRINK, shrink, important));
-        out.add(Shorthand.declaration(LayoutProperties.FLEX_BASIS, basis, important));
+        // A basis of the content's size is what `auto` gives an item with no size of its own
+        out.add(Shorthand.declaration(LayoutProperties.FLEX_BASIS, basis.equalsIgnoreCase("content") ? "auto" : basis, important));
         return true;
     }
 

@@ -85,6 +85,8 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
         // Shared with `transform`'s function-list parsing — a cubic-bezier(...) call and a
         // translate(...) call tokenise by the same rule.
         List<String> tokens = new ArrayList<>(CssParsingUtil.splitFunctionList(entry));
+        // `transition-behavior`: a discrete property such as display already transitions, so there is nothing to ask for
+        tokens.removeIf(token -> token.equalsIgnoreCase("allow-discrete") || token.equalsIgnoreCase("normal"));
         CgUiImage.Material material = null;
         if (!tokens.isEmpty() && tokens.get(tokens.size() - 1).toLowerCase(Locale.ROOT).startsWith("material(")) {
             String last = tokens.remove(tokens.size() - 1);

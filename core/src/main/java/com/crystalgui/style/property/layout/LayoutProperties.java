@@ -82,10 +82,10 @@ public class LayoutProperties {
     // property's default value stays consistent with.
     public static final StyleProperty<BoxSizing> BOX_SIZING = StylePropertyRegistry.create("box-sizing", BoxSizing.class, BoxSizing.BORDER_BOX);
 
-    public static final StyleProperty<LengthPercentageAuto> LEFT = create("left", LengthPercentageAuto.AUTO);
-    public static final StyleProperty<LengthPercentageAuto> TOP = create("top", LengthPercentageAuto.AUTO);
-    public static final StyleProperty<LengthPercentageAuto> RIGHT = create("right", LengthPercentageAuto.AUTO);
-    public static final StyleProperty<LengthPercentageAuto> BOTTOM = create("bottom", LengthPercentageAuto.AUTO);
+    public static final StyleProperty<LengthPercentageAuto> LEFT = inset("left");
+    public static final StyleProperty<LengthPercentageAuto> TOP = inset("top");
+    public static final StyleProperty<LengthPercentageAuto> RIGHT = inset("right");
+    public static final StyleProperty<LengthPercentageAuto> BOTTOM = inset("bottom");
 
     // margin/padding/border-width are four longhands each; `margin`, `margin-inline` and the rest are
     // shorthands over them (Shorthands), expanded before the cascade runs.
@@ -299,10 +299,22 @@ public class LayoutProperties {
      */
     private static <T> StyleProperty<T> positions(StyleProperty<T> property) {
         boolean items = property.initialValue instanceof AlignItems;
+        boolean across = property.name.startsWith("justify");
         property.parsing(parser -> raw -> {
             String text = raw.trim().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
-            if (text.startsWith("safe ")) text = text.substring(5);
-            else if (text.startsWith("unsafe ")) text = text.substring(7);
+            // `legacy` asks inheritance of SVG-era content; the position beside it is what applies
+            if (across && items) text = text.replaceFirst("^legacy ?| legacy$", "");
+            if (text.isEmpty()) text = "normal";
+            boolean guarded = text.startsWith("safe ") || text.startsWith("unsafe ");
+            if (guarded) text = text.substring(text.indexOf(' ') + 1);
+            // As CSS: `safe` goes with a position; left and right run across; a box's own side is an item's word,
+            // and content distributed along the line has no baseline to take
+            boolean refused = guarded && (text.equals("auto") || text.equals("normal") || text.equals("stretch")
+                    || text.endsWith("baseline") || text.startsWith("space-"))
+                    || !across && (text.equals("left") || text.equals("right"))
+                    || !items && text.startsWith("self-")
+                    || !items && across && text.endsWith("baseline");
+            if (refused) return StyleValue.of(raw, null);
             return parser.parse(switch (text) {
                 case "self-start", "left" -> "start";
                 case "self-end", "right", "last baseline" -> "end";
@@ -313,6 +325,11 @@ public class LayoutProperties {
             });
         });
         return property;
+    }
+
+    /** A position's offset, which a size's keywords are not. */
+    private static StyleProperty<LengthPercentageAuto> inset(String name) {
+        return create(name, LengthPercentageAuto.AUTO).refusing(raw -> raw.contains("-content") || raw.equals("stretch"));
     }
 
     /** CSS writes the packing as a word beside the direction: {@code row dense}, {@code dense}. */

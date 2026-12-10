@@ -73,6 +73,18 @@ public class SmallValueFormsTest extends UiDocumentTestBase {
         computes("flex: auto 4;", LayoutProperties.FLEX_GROW, 4f);
     }
 
+    /** What CSS refuses is refused whole, leaving the declaration before it. */
+    @Test
+    public void whatCssRefuses() {
+        computes("align-items: center; align-items: left;", LayoutProperties.ALIGN_ITEMS, AlignItems.CENTER);
+        computes("justify-content: center; justify-content: baseline;", LayoutProperties.JUSTIFY_CONTENT, AlignContent.CENTER);
+        computes("align-self: center; align-self: safe auto;", LayoutProperties.ALIGN_SELF, AlignItems.CENTER);
+        computes("justify-items: legacy right;", LayoutProperties.JUSTIFY_ITEMS, AlignItems.END);
+        computes("align-content: center; place-content: left start;", LayoutProperties.ALIGN_CONTENT, AlignContent.CENTER);
+        assertEquals(0f, styled("position: relative; left: min-content; width: 10px; height: 10px;").box().x(), 0.5f);
+        computes("flex: 1 2 0;", LayoutProperties.FLEX_SHRINK, 2f);
+    }
+
     @Test
     public void eachDirectionOfOverscroll() {
         computes("overscroll-behavior: contain chain;", StylePropertyRegistry.OVERSCROLL_BEHAVIOR_X, OverscrollBehavior.CONTAIN);
