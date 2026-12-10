@@ -148,6 +148,8 @@ panel = [
     { css = "text-offset: 0;" },
     { css = "text-offset: 0 8px;" },
     { css = "text-offset: 8px 0;" },
+    { css = "text-offset: 0 -8px;" },
+    { css = "font-family:\n  \"Minecraft\";" },
     { css = "font-family:\n  \"Minecraft\";\ntext-offset: 0 2px;" },
 ]
 
