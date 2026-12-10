@@ -196,6 +196,8 @@ public final class Box {
 
     /** Whether this box or anything it hosts filters what is behind it. @see #hasBackdrop */
     boolean hasBackdrop, selfBackdrop;
+    /** Whether a box inside blends with what is under it, past nothing isolated between. */
+    boolean blendsWithin;
     float wasM00, wasM01, wasM10, wasM11, wasM30 = Float.NaN, wasM31;
     @Nullable ComputedStyle wasStyle;
 
