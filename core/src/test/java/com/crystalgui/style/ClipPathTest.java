@@ -28,7 +28,7 @@ public class ClipPathTest {
                 ClipPath.parse("inset(0 0 50% 0 round 8px)"));
         assertNull("round with no radius was taken", ClipPath.parse("inset(0 round)"));
         assertSame(ClipPath.NONE, ClipPath.parse("none"));
-        assertNull("a shape it does not draw was taken", ClipPath.parse("path('M0 0 L1 1')"));
+        assertNull("a shape it does not draw was taken", ClipPath.parse("shape(from 0 0, line to 1px 1px)"));
         assertNull("five values were taken", ClipPath.parse("inset(1 2 3 4 5)"));
     }
 

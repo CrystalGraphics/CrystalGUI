@@ -537,10 +537,15 @@ public final class BoxPainter {
         ClipPath.Polygon polygon = style.get(StylePropertyRegistry.CLIP_PATH).polygon();
         if (polygon != null) {
             float[] p = polygon.resolve(box.width(), box.height());
-            CgVectorPath.Builder path = CgVectorPath.builder().moveTo(p[0], p[1]);
-            for (int i = 2; i < p.length; i += 2) path.lineTo(p[i], p[i + 1]);
+            CgVectorPath.Builder path = CgVectorPath.builder();
+            for (int outline = 0; outline < polygon.outlines().size(); outline++) {
+                int from = polygon.outlines().get(outline);
+                path.moveTo(p[from], p[from + 1]);
+                for (int i = from + 2; i < polygon.end(outline); i += 2) path.lineTo(p[i], p[i + 1]);
+                path.close();
+            }
             if (polygon.evenOdd()) path.fillRule(CgFillRule.EVEN_ODD);
-            canvas.clip(path.close().build());
+            canvas.clip(path.build());
             return true;
         }
         float left = clipPathRect[0], top = clipPathRect[1], width = clipPathRect[2], height = clipPathRect[3];

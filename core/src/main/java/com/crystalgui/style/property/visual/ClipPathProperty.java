@@ -21,7 +21,8 @@ public final class ClipPathProperty extends StyleProperty<ClipPath> {
         if (from.isNone() || to.isNone()) return t < 0.5f ? from : to;
         if (from.polygon() != null || to.polygon() != null) {
             ClipPath.Polygon p = from.polygon(), q = to.polygon();
-            if (p == null || q == null || p.evenOdd() != q.evenOdd() || p.corners().size() != q.corners().size()) {
+            if (p == null || q == null || p.evenOdd() != q.evenOdd() || p.corners().size() != q.corners().size()
+                    || !p.outlines().equals(q.outlines())) {
                 return t < 0.5f ? from : to;
             }
             List<LengthPercent> corners = new ArrayList<>(p.corners().size());
@@ -30,7 +31,7 @@ public final class ClipPathProperty extends StyleProperty<ClipPath> {
                 if (each == null) return t < 0.5f ? from : to;
                 corners.add(each);
             }
-            return ClipPath.polygon(new ClipPath.Polygon(p.evenOdd(), corners));
+            return ClipPath.polygon(new ClipPath.Polygon(p.evenOdd(), corners, p.outlines(), null));
         }
         ClipPath.Ellipse a = from.ellipse(), b = to.ellipse();
         if (a != null || b != null) {
