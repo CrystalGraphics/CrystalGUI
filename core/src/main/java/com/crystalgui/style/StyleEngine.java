@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.style.sheet.MediaQuery;
 import java.util.concurrent.ConcurrentHashMap;
 import com.crystalgui.style.animation.AnimationEngine;
@@ -1083,7 +1084,7 @@ public final class StyleEngine {
         return resolved;
     }
 
-    private static Resolved resolve(Match match, StyleEnvironment environment, float fontSize) {
+    private Resolved resolve(Match match, StyleEnvironment environment, float fontSize) {
         boolean fontRelative = false;
         List<StyleSlot<?>> slots = match.ready();
         if (slots == null) {
@@ -1094,6 +1095,10 @@ public final class StyleEngine {
                     continue;
                 }
                 StyleValue<?> value = valueIn(each.value(), environment);
+                if (value instanceof ViewportValue<?> viewport) {
+                    viewportUsed = true;
+                    value = viewport.at(viewportWidth, viewportHeight);
+                }
                 fontRelative |= isFontRelative(value);
                 StyleSlot<?> slot = fill(each.slot(), value, fontSize);
                 if (slot != null) slots.add(slot);
@@ -1474,6 +1479,8 @@ public final class StyleEngine {
     }
 
     private float viewportWidth, viewportHeight;
+    /** Whether any value has been resolved against that size, so a change restyles. */
+    private boolean viewportUsed;
     /** Each {@code @media} condition asked since the size last changed, and its answer. */
     private final Map<String, Boolean> media = new ConcurrentHashMap<>();
 
@@ -1493,7 +1500,7 @@ public final class StyleEngine {
             moved |= now != each.getValue();
             each.setValue(now);
         }
-        if (!moved) return;
+        if (!moved && !viewportUsed) return;
         treeChanged = true;
         markAllDirty();
     }
@@ -1686,7 +1693,7 @@ public final class StyleEngine {
                 return new Matched(keywordSlot(declaration.property(), wide.keyword(), origin, place, specificity,
                         proximity, order), null);
             }
-            if (value instanceof DeferredValue || isFontRelative(value)) {
+            if (value instanceof DeferredValue || value instanceof ViewportValue || isFontRelative(value)) {
                 return new Matched(StyleSlot.unset(declaration.property(), origin, place, specificity,
                         proximity, order), value);
             }

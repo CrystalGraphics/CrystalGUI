@@ -1,5 +1,6 @@
 package com.crystalgui.style.sheet;
 
+import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.CssWide;
 import com.crystalgui.style.property.CssWideValue;
@@ -91,8 +92,19 @@ public final class DeclarationParser {
         // A shorthand expands here, at parse time, into longhands that share this declaration's origin,
         // specificity and order -- so the cascade decides ties exactly as a browser's expansion does.
         Shorthand shorthand = Shorthands.byName(name);
+        // A viewport unit waits for the document's size; an inline style has no pass that would give it one
+        boolean viewport = text == null && place != SourcePlace.INLINE && ViewportValue.uses(value);
         if (shorthand != null) {
-            if (text != null) {
+            if (viewport) {
+                if (!shorthand.expand(new ArrayList<>(), ViewportValue.inPixels(value, 800f, 600f), important)) {
+                    CrystalGuiCore.LOGGER.warn("{} is '{}', which the shorthand does not take — skipping declaration",
+                            place.of(name), value);
+                    return;
+                }
+                for (StyleProperty<?> longhand : shorthand.longhands()) {
+                    out.add(inViewport(longhand, shorthand, value, important));
+                }
+            } else if (text != null) {
                 out.addAll(DeferredValue.expand(shorthand, text, important, place));
             } else if (!shorthand.expand(out, value, important)) {
                 CrystalGuiCore.LOGGER.warn("{} is '{}', which the shorthand does not take — skipping declaration",
@@ -113,7 +125,12 @@ public final class DeclarationParser {
                     property.getAuthoredThrough());
             return;
         }
-        out.add(declaration(property, value, text, important, place));
+        out.add(viewport ? inViewport(property, null, value, important) : declaration(property, value, text, important, place));
+    }
+
+    private static <T> StyleRule.Declaration inViewport(StyleProperty<T> property, @Nullable Shorthand shorthand,
+                                                        String value, boolean important) {
+        return new StyleRule.Declaration(property, new ViewportValue<>(property, shorthand, value), important);
     }
 
     private static <T> StyleRule.Declaration wide(StyleProperty<T> property, CssWide keyword, boolean important) {
