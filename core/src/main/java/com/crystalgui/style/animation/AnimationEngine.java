@@ -50,10 +50,14 @@ public final class AnimationEngine {
         long held, moved;
         int direction;
         boolean triggered, active;
+        /** Where it was last sampled: what it shows is a function of this alone. @see #position */
+        double position = Double.NaN;
     }
 
     private static final class Animated {
         final List<Running> running = new ArrayList<>();
+        /** Its styles were read again since it was last sampled. */
+        boolean stale = true;
         /** What is on the element now, by property, so a still frame writes nothing. */
         final Map<StyleProperty<?>, Object> shown = new HashMap<>();
     }
@@ -143,6 +147,7 @@ public final class AnimationEngine {
             one.frames = frames;
             animated.running.add(one);
         }
+        animated.stale = true;
         active.put(element, animated);
     }
 
@@ -155,6 +160,16 @@ public final class AnimationEngine {
     }
 
     private void apply(Styleable element, Animated animated, long now) {
+        // Nothing moved since the last frame: nothing is worked out again
+        boolean still = !animated.stale;
+        for (int i = 0; i < animated.running.size(); i++) {
+            Running one = animated.running.get(i);
+            double position = position(element, one, one.pausedAt >= 0 ? one.pausedAt : now);
+            still &= position == one.position;
+            one.position = position;
+        }
+        if (still && (animated.shown.isEmpty() || holds(element, animated))) return;
+        animated.stale = false;
         sampled.clear();
         sampledValues.clear();
         for (int i = 0; i < animated.running.size(); i++) {
@@ -184,6 +199,31 @@ public final class AnimationEngine {
         }
     }
 
+    /** What {@code one} shows at {@code now}, as one number: its timeline's progress, or its own time. */
+    private static double position(Styleable element, Running one, long now) {
+        AnimationSpec spec = one.spec;
+        if (spec.trigger() != null) {
+            long held = triggered(element, one, now);
+            return one.triggered ? held : -1;
+        }
+        if (spec.timeline().kind() != AnimationTimeline.Kind.AUTO) {
+            double progress = element.timelineProgress(spec.timeline(), spec.range());
+            return Double.isNaN(progress) ? -Double.MAX_VALUE : progress;
+        }
+        long elapsed = now - one.start - spec.delay();
+        if (elapsed < 0) return -1;
+        // Past its end it stays there
+        return Math.min(elapsed, spec.duration() * spec.iterations());
+    }
+
+    /** Whether everything shown is still on the element: a transition may have taken a slot. */
+    private static boolean holds(Styleable element, Animated animated) {
+        for (Map.Entry<StyleProperty<?>, Object> shown : animated.shown.entrySet()) {
+            if (!Objects.equals(element.getStyle().getComputed(shown.getKey()), shown.getValue())) return false;
+        }
+        return true;
+    }
+
     @SuppressWarnings("unchecked")
     private static <T> void write(Styleable element, StyleProperty<T> property, Object was, Object value) {
         element.getStyle().tickAnimationSlot(property, (T) value, 0);
@@ -202,7 +242,7 @@ public final class AnimationEngine {
             scrolled(element, one);
             return;
         }
-        long elapsed = spec.trigger() == null ? now - one.start - spec.delay() : triggered(element, one, now) - spec.delay();
+        long elapsed = spec.trigger() == null ? now - one.start - spec.delay() : one.held - spec.delay();
         // Not yet triggered: nothing, but for a backwards fill
         if (spec.trigger() != null && !one.triggered) elapsed = -1;
         double iterations = spec.iterations();
@@ -286,8 +326,8 @@ public final class AnimationEngine {
     private void scrolled(Styleable element, Running one) {
         AnimationSpec spec = one.spec;
         if (spec.timeline().kind() == AnimationTimeline.Kind.NONE) return;
-        double progress = element.timelineProgress(spec.timeline(), spec.range());
-        if (Double.isNaN(progress)) return;
+        double progress = one.position;
+        if (progress == -Double.MAX_VALUE) return;
         double iterations = Double.isInfinite(spec.iterations()) ? 1 : spec.iterations();
         if (progress < 0) {
             if (spec.backwards()) values(element, one, directed(spec, 0, 0));

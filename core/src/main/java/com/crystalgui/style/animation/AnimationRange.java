@@ -1,5 +1,7 @@
 package com.crystalgui.style.animation;
 
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Map;
 import com.crystalgui.style.CssLength;
 import org.jetbrains.annotations.Nullable;
 
@@ -23,10 +25,20 @@ public record AnimationRange(Edge start, Edge end) {
     /** {@code offset} into {@code phase}; null for the phase's own start or end. */
     public record Edge(Phase phase, @Nullable CssLength offset) {
         static final Edge NORMAL = new Edge(Phase.NORMAL, null);
+        private static final Map<String, Edge> READ = new ConcurrentHashMap<>();
 
         /** One {@code animation-range-start} or {@code -end} item, or null where it is none. */
         @Nullable
         public static Edge parse(String item) {
+            Edge had = READ.get(item);
+            if (had != null) return had;
+            Edge read = read(item);
+            if (read != null) READ.put(item, read);
+            return read;
+        }
+
+        @Nullable
+        private static Edge read(String item) {
             List<String> words = AnimationList.split(item.trim().toLowerCase(Locale.ROOT), ' ');
             if (words.isEmpty() || words.size() > 2) return null;
             Phase phase = named(words.get(0));

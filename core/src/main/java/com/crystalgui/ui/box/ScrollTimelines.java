@@ -21,6 +21,13 @@ import java.util.List;
  */
 public final class ScrollTimelines {
 
+    @SuppressWarnings("unchecked")
+    private static final StyleProperty<List<String>>[] TIMELINES = new StyleProperty[] {
+            StylePropertyRegistry.SCROLL_TIMELINE_NAME, StylePropertyRegistry.VIEW_TIMELINE_NAME};
+    @SuppressWarnings("unchecked")
+    private static final StyleProperty<List<String>>[] TRIGGERS =
+            new StyleProperty[] {StylePropertyRegistry.TIMELINE_TRIGGER_NAME};
+
     private ScrollTimelines() {
     }
 
@@ -31,8 +38,7 @@ public final class ScrollTimelines {
         boolean horizontal = timeline.axis().horizontal();
         CssLength insetStart = timeline.insetStart(), insetEnd = timeline.insetEnd();
         if (timeline.kind() == AnimationTimeline.Kind.NAMED) {
-            source = declarer(element, timeline.name(), StylePropertyRegistry.TIMELINE_SCOPE,
-                    StylePropertyRegistry.SCROLL_TIMELINE_NAME, StylePropertyRegistry.VIEW_TIMELINE_NAME);
+            source = declarer(element, timeline.name(), StylePropertyRegistry.TIMELINE_SCOPE, TIMELINES);
             if (source == null) return Double.NaN;
             int at = source.computedStyle().get(StylePropertyRegistry.SCROLL_TIMELINE_NAME).indexOf(timeline.name());
             view = at < 0;
@@ -76,7 +82,8 @@ public final class ScrollTimelines {
         for (Box each = box; each != null && each != scroller; each = each.host()) {
             at += horizontal ? each.x() : each.y();
         }
-        at -= horizontal ? scroller.border().left : scroller.border().top;
+        // The fields, as `border()` answers a scaled copy and this runs every frame
+        at -= (horizontal ? scroller.border.left : scroller.border.top) / scroller.zoom();
         float size = horizontal ? box.width() : box.height();
         float port = horizontal ? scroller.clientWidth() : scroller.clientHeight();
         float before = inset(insetStart, port), after = inset(insetEnd, port);
@@ -91,8 +98,7 @@ public final class ScrollTimelines {
      * once it was, still in its active range. -1 where there is no such trigger.
      */
     public static int trigger(UIElement element, String name, boolean wasActive) {
-        UIElement source = declarer(element, name, StylePropertyRegistry.TRIGGER_SCOPE,
-                StylePropertyRegistry.TIMELINE_TRIGGER_NAME);
+        UIElement source = declarer(element, name, StylePropertyRegistry.TRIGGER_SCOPE, TRIGGERS);
         if (source == null) return -1;
         int at = source.computedStyle().get(StylePropertyRegistry.TIMELINE_TRIGGER_NAME).indexOf(name);
         AnimationTimeline timeline = AnimationTimeline.parse(
@@ -165,10 +171,9 @@ public final class ScrollTimelines {
      * The element one of whose {@code names} properties holds {@code name}: itself or one above it, or below one whose
      * {@code scope} lets the name out.
      */
-    @SafeVarargs
     @Nullable
     private static UIElement declarer(UIElement element, String name, StyleProperty<List<String>> scope,
-                                      StyleProperty<List<String>>... names) {
+                                      StyleProperty<List<String>>[] names) {
         for (UIElement at = element; at != null; at = at.parentElement()) {
             if (declares(at, name, names)) return at;
             List<String> let = at.computedStyle().get(scope);

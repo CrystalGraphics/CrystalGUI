@@ -1,5 +1,7 @@
 package com.crystalgui.style.animation;
 
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Map;
 import com.crystalgui.style.CssLength;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,9 +49,21 @@ public record AnimationTimeline(Kind kind, String name, Scroller scroller, Axis 
     public static final AnimationTimeline AUTO = new AnimationTimeline(Kind.AUTO, "", Scroller.NEAREST, Axis.BLOCK, null, null);
     private static final AnimationTimeline NONE = new AnimationTimeline(Kind.NONE, "", Scroller.NEAREST, Axis.BLOCK, null, null);
 
+    /** What each item read before came to: a trigger asks every frame. */
+    private static final Map<String, AnimationTimeline> READ = new ConcurrentHashMap<>();
+
     /** One {@code animation-timeline} item, or null where it is none. */
     @Nullable
     public static AnimationTimeline parse(String item) {
+        AnimationTimeline had = READ.get(item);
+        if (had != null) return had;
+        AnimationTimeline read = read(item);
+        if (read != null) READ.put(item, read);
+        return read;
+    }
+
+    @Nullable
+    private static AnimationTimeline read(String item) {
         String text = item.trim();
         String lower = text.toLowerCase(Locale.ROOT);
         if (lower.equals("auto")) return AUTO;
