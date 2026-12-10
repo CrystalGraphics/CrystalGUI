@@ -714,6 +714,10 @@ public class StylePropertyRegistry {
      * game's inventory draws its player, 30 units a block where the inventory puts it), the rest fit it to the box.
      */
     public static final StyleProperty<DrawableFit> OBJECT_FIT = create("object-fit", DrawableFit.class, DrawableFit.FILL);
+    /** CSS {@code object-position}: where an {@code image}'s fitted picture sits, one of nine places. */
+    public static final StyleProperty<DrawableAlign> OBJECT_POSITION =
+            create("object-position", DrawableAlign.class, DrawableAlign.CENTER, DrawableAlign.Value::new)
+                    .setWriter(DrawableAlign::write);
 
     public static final StyleProperty<Float> CYCLE_PERIOD =
             create(FloatProperty.time("cycle-period", 1f).setRange(0.05f, Float.MAX_VALUE)).setAllowTransition(false);
