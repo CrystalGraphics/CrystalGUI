@@ -258,6 +258,48 @@ Other properties don't. For example, you can't use it in [color](../text/effects
 
 ---
 
+## Colour the controls with accent-color
+
+Controls highlight what's on or filled in, such as a checked checkbox or the filled part of a slider. The theme picks
+that colour. In CrystalGUI's own themes it's green on checkboxes, switches and sliders, and blue elsewhere.
+`accent-color` changes it all to one colour, for an element and everything inside it.
+
+```java
+UIElement options = new UIElement();
+options.addClass("options");
+Checkbox hide = new Checkbox();
+hide.setText("Hide accepted quests");
+options.append(hide);
+options.append(new Switch());
+```
+
+```css
+.options {
+    accent-color: #e0a030;
+}
+```
+
+The same controls without it, and with it:
+
+<p><img src="../../../../images/css/reference/values/colours/accent-color.webp" alt="Two columns of a checked checkbox, a switch that's on and a slider. In the first, they're filled in green. In the second, in gold" width="724"></p>
+
+| Value | What it does | Try |
+|---|---|---|
+| A colour | uses it as the accent, with a lighter shade of it for hover | `accent-color: tomato` |
+| `var(--...)` | uses a variable's colour, with no lighter shade | `accent-color: var(--quest-gold)` |
+
+- **It works in a stylesheet,** not in a style set from Java.
+- **At the moment, `auto` changes nothing.** An element keeps its container's accent colour.
+- **It sets the theme's `--accent`, `--accent-hover` and `--accent-soft` variables,** so your own rules can use them
+  too, such as `border-color: var(--accent)`. It also sets the variables that fill checkboxes, switches, sliders and
+  progress bars.
+
+**Default:** `auto` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
 ## Every colour name
 
 Here are all 148 names, in alphabetical order. Each name makes the same colour as the hex colour beside it. If a name
