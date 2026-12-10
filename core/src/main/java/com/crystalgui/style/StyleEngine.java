@@ -1478,10 +1478,12 @@ public final class StyleEngine {
     private final Map<String, Boolean> media = new ConcurrentHashMap<>();
 
     /**
-     * The size {@code @media} is answered against: the document's, given before its style pass. A change that moves
-     * an answer re-matches everything; one that moves none costs a few comparisons.
+     * The size {@code @media} is answered against: the document's in device pixels, given before its style pass, and
+     * read in CSS pixels by the zoom. A change that moves an answer re-matches everything; one that moves none costs a
+     * few comparisons.
      */
-    public void viewport(float width, float height) {
+    public void viewport(float deviceWidth, float deviceHeight) {
+        float width = deviceWidth / (deviceScale * pageZoom), height = deviceHeight / (deviceScale * pageZoom);
         if (width == viewportWidth && height == viewportHeight) return;
         viewportWidth = width;
         viewportHeight = height;
