@@ -1,5 +1,6 @@
 package com.crystalgui.widget.text;
 
+import com.crystalgui.style.property.visual.text.TextTransform;
 import com.crystalgraphics.api.text.CgFontPalette;
 import com.crystalgui.style.property.visual.text.TextAlign;
 import com.crystalgui.style.property.visual.text.LineHeightValue;
@@ -306,7 +307,7 @@ public final class UIText extends UIElement implements Measurable {
         measuredAt.addLast(width);
         while (measuredAt.size() > MEASURE_HISTORY) measuredAt.removeFirst();
 
-        if (text.get().isEmpty()) return Size.ZERO;
+        if (content().isEmpty()) return Size.ZERO;
         CgTextLayout laid = ensureShaped().layout(width, 0f);
         // a space hanging past the wrap width takes no room
         float inked = width > 0f ? Math.min(laid.totalWidth(), width) : laid.totalWidth();
@@ -315,7 +316,7 @@ public final class UIText extends UIElement implements Measurable {
 
     @Override
     public float baseline(float width) {
-        if (text.get().isEmpty()) return Float.NaN;
+        if (content().isEmpty()) return Float.NaN;
         CgFontMetrics metrics = ensureShaped().layout(wraps() ? width : 0f, 0f).metrics();
         // the half-leading paintContent hangs the text by
         return (lineBox(metrics) - metrics.getAscender() - metrics.getDescender()) / 2f + metrics.getAscender();
@@ -364,6 +365,22 @@ public final class UIText extends UIElement implements Measurable {
      * same family instance as a regular one — so the paragraph's own "has the family changed" check
      * answers no, and synthetic bold is <em>wider</em> than regular.</p>
      */
+    private String transformedFrom = "", transformed = "";
+    private TextTransform transformedBy = TextTransform.NONE;
+
+    /** The string as it is drawn, through {@code text-transform}: what is shaped and measured. */
+    private String content() {
+        String raw = text.get();
+        TextTransform by = computedStyle().get(StylePropertyRegistry.TEXT_TRANSFORM);
+        if (by == TextTransform.NONE) return raw;
+        if (by != transformedBy || !raw.equals(transformedFrom)) {
+            transformedBy = by;
+            transformedFrom = raw;
+            transformed = by.apply(raw);
+        }
+        return transformed;
+    }
+
     @Override
     public void computedChanged(StyleProperty<?> property, @Nullable Object oldValue,
                                 @Nullable Object newValue) {
@@ -372,6 +389,7 @@ public final class UIText extends UIElement implements Measurable {
                 || property == StylePropertyRegistry.FONT_FAMILY
                 || property == StylePropertyRegistry.FONT_WEIGHT
                 || property == StylePropertyRegistry.FONT_STYLE
+                || property == StylePropertyRegistry.TEXT_TRANSFORM
                 || property == StylePropertyRegistry.FONT_PALETTE
                 || property == StylePropertyRegistry.FONT_VARIANT_EMOJI) {
             invalidateShaping();
@@ -501,7 +519,7 @@ public final class UIText extends UIElement implements Measurable {
      * caches by {@code (paths, targetPx)}, so an unchanged font always returns the same instance.</p>
      */
     private CgShapedParagraph ensureShaped() {
-        String currentText = text.get();
+        String currentText = content();
         CgFontFamily family = resolveFamily();
         Map<String, HighlightStyle> styles = resolveHighlightStyles();
         Set<TextDecorationLine> decorations = ownDecorations();
@@ -577,7 +595,7 @@ public final class UIText extends UIElement implements Measurable {
      * ends has to be added back.
      */
     private int paragraphStart(List<List<CgShapedRun>> lines, int index) {
-        String content = text.get();
+        String content = content();
         int start = 0;
         for (int i = 1; i <= index; i++) {
             List<CgShapedRun> line = lines.get(i);
@@ -608,7 +626,7 @@ public final class UIText extends UIElement implements Measurable {
     private float minContentWidth() {
         ensureShaped(); // drops a stale value with the stale paragraph
         if (!Float.isNaN(minContent)) return minContent;
-        String content = text.get();
+        String content = content();
         CgFontFamily family = resolveFamily();
         BreakIterator breaks = BreakIterator.getLineInstance();
         breaks.setText(content);
@@ -807,7 +825,7 @@ public final class UIText extends UIElement implements Measurable {
      */
     public String displayedText() {
         Box box = box();
-        if (box == null || !isEllipsized()) return text.get();
+        if (box == null || !isEllipsized()) return content();
         return truncatedStringFor(resolveFamily(), box.contentBoxWidth());
     }
 
@@ -824,7 +842,7 @@ public final class UIText extends UIElement implements Measurable {
 
     /** How many style spans the last shaping used — zero meaning the plain, unspanned path. */
     public int styleSpanCount() {
-        return toCgSpans(resolveHighlightStyles(), text.get().length()).size();
+        return toCgSpans(resolveHighlightStyles(), content().length()).size();
     }
 
     // ── Hit testing ──────────────────────────────────────────────────────────
@@ -838,7 +856,7 @@ public final class UIText extends UIElement implements Measurable {
      */
     public int offsetAt(float localX, float localY) {
         Box box = box();
-        if (box == null || text.get().isEmpty()) return -1;
+        if (box == null || content().isEmpty()) return -1;
         CgTextLayout layout = ensureShaped().layout(wraps() ? box.contentBoxWidth() : 0f, 0f);
         List<List<CgShapedRun>> lines = layout.lines();
         if (lines.isEmpty()) return -1;
@@ -915,7 +933,7 @@ public final class UIText extends UIElement implements Measurable {
         paintHighlightBands(ctx, layout, contentX, contentY, contentWidth);
         contentX += leftover * general.textAlign().leadingFraction();
 
-        if (layout.lines().isEmpty() || text.get().isEmpty()) return;
+        if (layout.lines().isEmpty() || content().isEmpty()) return;
 
         // WHAT THE GLYPHS ACTUALLY GOT decides whether this paint was final -- see
         // CgUiPaintContext#textDegradedDrawCount. A shadow cell a worker has not built yet counts too.
@@ -1085,7 +1103,7 @@ public final class UIText extends UIElement implements Measurable {
 
     private CgTextLayout truncatedIfNeeded(CgFontFamily family, float contentWidth) {
         String display = truncatedStringFor(family, contentWidth);
-        if (display.equals(text.get())) return ensureShaped().layout(0f, 0f);
+        if (display.equals(content())) return ensureShaped().layout(0f, 0f);
         // A different, shorter string, so the retained paragraph cannot serve. Spans come along
         // clipped, which is what keeps a half-highlighted token from failing validation.
         //
@@ -1104,7 +1122,7 @@ public final class UIText extends UIElement implements Measurable {
      * is not a per-character mapping and cutting the glyph array splits clusters.</p>
      */
     private String truncatedStringFor(CgFontFamily family, float contentWidth) {
-        String source = text.get();
+        String source = content();
         if (!isEllipsized()) return source;
         if (contentWidth <= 0f || ensureShaped().layout(0f, 0f).totalWidth() <= contentWidth) {
             return source;
