@@ -167,6 +167,16 @@ panel = [
 ]
 
 [[picture]]
+name = "text-wrap"
+like = "lines-and-wrapping"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Feed the wolves at night" }] }] }] }
+panel = [
+    { css = "text-align: center;" },
+    { css = "text-align: center;\ntext-wrap: balance;" },
+]
+
+[[picture]]
 name = "overflow-wrap"
 like = "lines-and-wrapping"
 columns = 2
