@@ -126,6 +126,36 @@ shapes](../../styling/draw-and-cut-shapes-with-overlays-masks-and-clip-path.md)
 
 ---
 
+## overflow-clip-margin
+
+Lets contents that [overflow: clip](#overflow) would cut off show a little way past the element first. A glow or a
+badge that pokes out of a card can show, while a list that's far too long is still cut.
+
+<img src="../../../../images/css/reference/layout/scrolling-and-resizing/overflow-clip-margin.webp" alt="Six names in an element too short for them. With clip alone, they're cut off at its edge. With a margin of 12px, a little more shows below it, and with 30px, more still" width="520">
+
+```css
+.card {
+    overflow: clip;
+    overflow-clip-margin: 12px;
+}
+```
+
+This cuts the card's contents `12px` outside its padding box, instead of at its edge.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| A length | how far past the padding box, the area inside the border, contents still show. It can't be negative | `overflow-clip-margin: 12px` |
+| `content-box`, `padding-box` or `border-box` | the box the length is counted from. On its own, it cuts at that box | `overflow-clip-margin: content-box 4px` |
+
+- **It only works with `overflow: clip`.** With `hidden`, `scroll` or `auto`, it does nothing.
+- **Players can click what shows.**
+
+**Default:** `0px` · **Inherited:** no · **Animates:** no
+
+---
+
 ## scroll-behavior
 
 Chooses whether a `ScrollerView` jumps to where it's going, or glides there.

@@ -39,6 +39,27 @@ css = """
 panel = [{ label = "", first = "" }]
 on = ".scene"
 
+# overflow-clip-margin: how far past the box overflow: clip still shows
+[[picture]]
+name = "overflow-clip-margin"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ kind = "text", text = "clip", class = "cap" }, { class = "frame hold m0", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue", children = [{ kind = "text", text = "Birch" }] }] }] }, { class = "col", children = [{ kind = "text", text = "margin: 12px", class = "cap" }, { class = "frame hold m1", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue", children = [{ kind = "text", text = "Birch" }] }] }] }, { class = "col", children = [{ kind = "text", text = "margin: 30px", class = "cap" }, { class = "frame hold m2", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue", children = [{ kind = "text", text = "Birch" }] }] }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 520px; align-items: center; justify-content: center; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.line { flex-direction: row; align-items: flex-start; gap: 40px; }
+.col { align-items: center; gap: 10px; height: 180px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; overflow: clip; }
+.hold { width: 112px; height: 100px; }
+.item { padding: 4px 0; background: #d9a93f; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.m1 { overflow-clip-margin: 12px; }
+.m2 { overflow-clip-margin: 30px; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
 # A wide element in a narrow container
 [[picture]]
 name = "axes"
