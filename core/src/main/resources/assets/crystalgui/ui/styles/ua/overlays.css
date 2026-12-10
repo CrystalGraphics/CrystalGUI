@@ -4,6 +4,8 @@
  */
 
 textfield {
+    /* a field keeps its own alignment, as a browser's form controls do */
+    text-align: left;
     height: 32px;
     padding: 6px;
     align-items: center;

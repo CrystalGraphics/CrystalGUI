@@ -1,5 +1,10 @@
 package com.crystalgui.widget.control;
 
+import java.util.List;
+import com.crystalgui.style.property.visual.text.FontStyle;
+import com.crystalgui.style.property.visual.text.FontWeight;
+import com.crystalgraphics.api.text.CgStyleSpan;
+import com.crystalgraphics.api.text.CgStyledText;
 import com.crystalgraphics.api.text.CgFontVariantEmoji;
 import com.crystalgui.style.sheet.FontPalettes;
 import com.crystalgui.ui.service.Animation;
@@ -248,6 +253,8 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     private float[] prefixWidths = {0f};
     private CgFontVariantEmoji measuredVariant;
     private String measuredText = null;
+    private FontWeight measuredWeight;
+    private FontStyle measuredSlant;
     private float measuredFontSize = -1f;
     /** The packs {@link #prefixWidths} were measured against: 0 where the text can hold no token. */
     private int measuredPacks;
@@ -1430,8 +1437,12 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         int packs = CgEmojiTokens.mayHold(text) ? CgEmojiPacks.generation() : 0;
         if (packs != 0) document().animation().everyIfAbsent(this, packWatch);
         CgFontVariantEmoji variant = getStyle().getGeneralGroup().fontVariantEmoji();
+        FontWeight weight = getStyle().getGeneralGroup().fontWeight();
+        FontStyle slant = getStyle().getGeneralGroup().fontStyle();
         if (text.equals(measuredText) && fontSize == measuredFontSize && packs == measuredPacks
-                && variant == measuredVariant) return;
+                && variant == measuredVariant && weight.equals(measuredWeight) && slant.equals(measuredSlant)) return;
+        this.measuredWeight = weight;
+        this.measuredSlant = slant;
         this.measuredPacks = packs;
         this.measuredVariant = variant;
 
@@ -1449,10 +1460,17 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         return laid(s, resolveFamily()).totalWidth();
     }
 
-    /** {@code s} laid out with the field's palette and emoji presentation, kept by the layout cache. */
+    /** {@code s} laid out with the field's weight, slant, palette and emoji presentation, kept by the layout cache. */
     private CgTextLayout laid(String s, CgFontFamily family) {
         var general = getStyle().getGeneralGroup();
-        return CgTextLayout.of(s, family)
+        FontWeight weight = general.fontWeight();
+        FontStyle slant = general.fontStyle();
+        var builder = weight.equals(FontWeight.NORMAL) && !slant.isSlanted()
+                ? CgTextLayout.of(s, family)
+                : CgTextLayout.of(new CgStyledText(s, List.of(new CgStyleSpan(0, s.length(), weight.value(),
+                        slant.italic(), slant.angle(), null, 0, null, 0f, 0))),
+                        FontFamilyCache.resolveGroup(general.fontFamily(), Math.round(general.fontSize())));
+        return builder
                 .palette(FontPalettes.resolve(general.fontPalette(), general.fontFamily()))
                 .variantEmoji(general.fontVariantEmoji())
                 .build();
@@ -1473,7 +1491,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     public int indexAt(float localX) {
         ensureMeasured();
         // Must subtract the same nudge paintOverlay adds, or click-to-caret lands off by it.
-        float target = localX - textOriginX()
+        float target = localX - textOriginX() - alignShift()
                 - getStyle().getGeneralGroup().textOffsetX().resolve(box() == null ? 0f : box().width())
                 + displayOffset;
         int best = 0;
@@ -1503,6 +1521,15 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         Box layout = box();
         if (layout == null) return 0f;
         return layout.border().left + layout.padding().left;
+    }
+
+    /** How far {@code text-align} moves what the field shows: nothing once it overflows, as a browser's input has it. */
+    private float alignShift() {
+        Box layout = box();
+        float fraction = getStyle().getGeneralGroup().textAlign().leadingFraction();
+        if (layout == null || fraction == 0f) return 0f;
+        float shown = text.isEmpty() ? measure(placeholder, measuredFontSize) : caretX(text.length());
+        return Math.max(0f, layout.contentBoxWidth() - shown) * fraction;
     }
 
     /**
@@ -1608,7 +1635,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         float offsetX = styleGen.textOffsetX().resolve(box.width());
         float offsetY = styleGen.textOffsetY().resolve(box.height());
 
-        float originX = textOriginX() - displayOffset + offsetX;
+        float originX = textOriginX() + alignShift() - displayOffset + offsetX;
 
         // The primary font's, which the line is placed by; the family's are the tallest of every font it lists.
         // Only painting reads them: a dedicated server runs the cascade with no fonts.
