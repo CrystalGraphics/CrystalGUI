@@ -26,4 +26,36 @@ public class ClipPathHitTest {
         assertSame(child.box(), root.hitTest(20f, 20f));
         assertNotSame(child.box(), root.hitTest(80f, 20f));
     }
+
+    /** Inside and outside {@code circle()} and {@code ellipse()}, as drawn. */
+    @Test
+    public void aCircleAndAnEllipseCutTheHit() {
+        com.crystalgui.ui.dom.UIDocument document = new com.crystalgui.ui.dom.UIDocument();
+        document.styles().addStylesheet(com.crystalgui.style.sheet.StyleSheet.parse(
+                ".c { width: 100px; height: 60px; align-self: flex-start; clip-path: circle(20px at 30px 30px); }"
+                        + " .c.oval { clip-path: ellipse(closest-side closest-side); }"));
+        com.crystalgui.ui.dom.UIElement card = new com.crystalgui.ui.dom.UIElement().addClass("c");
+        document.append(card);
+        document.update(300f, 300f);
+        org.junit.Assert.assertSame(card.box(), document.boxes().hitTest(30f, 30f));
+        org.junit.Assert.assertSame(card.box(), document.boxes().hitTest(48f, 30f));
+        org.junit.Assert.assertNotSame(card.box(), document.boxes().hitTest(53f, 30f));
+        org.junit.Assert.assertNotSame("the circle's own corner", card.box(), document.boxes().hitTest(46f, 46f));
+        card.addClass("oval");
+        document.update(300f, 300f);
+        org.junit.Assert.assertSame(card.box(), document.boxes().hitTest(97f, 30f));
+        org.junit.Assert.assertNotSame(card.box(), document.boxes().hitTest(5f, 5f));
+    }
+
+    @Test
+    public void theShapesWriteBackWhatTheyRead() {
+        for (String css : new String[] {"circle(20px at 30px 30px)", "circle()", "ellipse(10px 40% at top right)",
+                "ellipse(farthest-side closest-side at 25% 75%)"}) {
+            var read = com.crystalgui.style.property.visual.ClipPath.parse(css);
+            org.junit.Assert.assertNotNull(css, read);
+            org.junit.Assert.assertEquals(css, read, com.crystalgui.style.property.visual.ClipPath.parse(read.toString()));
+        }
+        org.junit.Assert.assertNull(com.crystalgui.style.property.visual.ClipPath.parse("circle(1px 2px)"));
+        org.junit.Assert.assertNull(com.crystalgui.style.property.visual.ClipPath.parse("ellipse(1px)"));
+    }
 }
