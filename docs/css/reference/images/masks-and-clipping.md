@@ -328,8 +328,13 @@ Any image that [mask](#mask) takes, or `none`. To use several, put commas betwee
 While players point at this card, its two pictures still combine with `exclude`. With `mask:` in place of `mask-image:`,
 they would combine with `add`.
 
+**How it combines:** the later of `mask` and `mask-image` wins for the pictures. [mask-composite](#mask-composite)
+decides how several of them go together.
+
 **Default:** `none` · **Inherited:** no, but it also changes the elements inside · **Animates:** yes, in the same way as
 [mask](#mask)
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -415,7 +420,12 @@ This works with any image that [mask](#mask) takes, such as a `material()` or an
 - **One value for each layer, with commas.** If you write fewer, they're used again from the first. Extra ones are
   ignored.
 
+**How it combines:** it only matters with two layers or more. With one image, every value keeps the same parts. Writing
+[mask](#mask) afterwards sets it back to `add`.
+
 **Default:** `add` · **Inherited:** no · **Animates:** no, it changes at once
+
+**Used in:** no guides at the moment
 
 ---
 
