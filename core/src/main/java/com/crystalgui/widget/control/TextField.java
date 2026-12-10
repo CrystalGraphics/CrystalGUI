@@ -527,6 +527,12 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         return document().styles().highlightStyle(this, "placeholder").get(StylePropertyRegistry.COLOR, dim(own));
     }
 
+    /** {@code ::selection}'s {@code background-color}, or {@code selection-color} where no rule gives one. */
+    int selectionFill(int own) {
+        if (document() == null) return own;
+        return document().styles().highlightStyle(this, "selection").get(StylePropertyRegistry.BACKGROUND_COLOR, own);
+    }
+
     private static int dim(int argb) {
         int a = (argb >>> 24) & 0xFF;
         int r = ((argb >> 16) & 0xFF) / 2;
@@ -1685,7 +1691,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         if (drawsFocused() && hasSelection()) {
             float from = originX + prefixWidths[getSelectionStart()];
             float to = originX + prefixWidths[getSelectionEnd()];
-            ctx.canvas().fill(from, originY, to - from, inkHeight, styleGen.selectionColor());
+            ctx.canvas().fill(from, originY, to - from, inkHeight, selectionFill(styleGen.selectionColor()));
         }
 
         // A PLACEHOLDER IS A HINT, AND ONLY WHILE YOU ARE TYPING INTO IT.

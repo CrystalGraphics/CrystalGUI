@@ -272,9 +272,9 @@ final class SelectorParser {
         if (element && place != Place.TOP) throw wrong("a pseudo-element can't be inside brackets");
         if (types.get(at) == CssToken.IDENT) {
             String name = name(at++);
-            // `::placeholder` is paint-only on the field it is written for, as a highlight is
-            if (element && name.equalsIgnoreCase("placeholder")) {
-                return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, "placeholder");
+            // `::placeholder` and `::selection` are paint-only on the field they are written for, as a highlight is
+            if (element && (name.equalsIgnoreCase("placeholder") || name.equalsIgnoreCase("selection"))) {
+                return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, name.toLowerCase(Locale.ROOT));
             }
             if (element) throw unsupportedElement(name);
             return pseudoClass(name, afterPart || place == Place.BRACKETS_AFTER_PART);
@@ -499,7 +499,7 @@ final class SelectorParser {
 
     private static IllegalArgumentException unsupportedElement(String name) {
         return wrong("'::" + name + "' isn't supported, only '::part(name)', '::slotted(.name)' and"
-                + " '::highlight(name)' and '::placeholder' are. Use a real element, or an overlay, for '::before' and"
+                + " '::highlight(name)', '::placeholder' and '::selection' are. Use a real element, or an overlay, for '::before' and"
                 + " '::after'");
     }
 
