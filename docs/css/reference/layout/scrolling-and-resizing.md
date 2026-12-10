@@ -64,6 +64,14 @@ Chooses what happens to contents that don't fit in an element.
 | `clip` | cut off, and nothing can scroll it | `overflow: clip` |
 | `scroll`, `auto` | the same as `hidden` on an ordinary element | `overflow: auto` |
 
+**On a `ScrollerView`,** the value chooses when each scrollbar shows. It starts with `auto`:
+
+| Value | The scrollbar |
+|---|---|
+| `auto` | shows when the contents don't fit |
+| `scroll` | always shows |
+| `hidden`, `clip`, `visible` | never shows |
+
 **One way at a time:** `overflow-x` is left and right, and `overflow-y` is top and bottom. With two values, `overflow`
 sets x then y, as in `overflow: hidden visible`.
 
