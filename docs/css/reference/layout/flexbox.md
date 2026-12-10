@@ -165,10 +165,11 @@ Lines the elements up across the line.
 These pictures use two elements: `Aa`, with big text, and `ag`, with small text. **On their own**, each is only
 as big as its words and padding. Then each value moves or stretches them inside the dashed container.
 
-**In a row**, they're lined up from top to bottom. With `baseline`, `ag` moves down until the bottom of its line of
-text is level with the bottom of the line in `Aa`:
+**In a row**, they're lined up from top to bottom. With `baseline`, `ag` moves down until its letters stand on the same
+line as the letters in `Aa`. That line is the **baseline**: the one you'd write on in a ruled notebook, with only tails
+like the *g*'s going below it:
 
-<img src="../../../../images/css/reference/layout/flexbox/align-items.webp" alt="Aa and ag on their own, then in a row with stretch, flex-start, center, flex-end and baseline. stretch makes both as tall as the row, the next three put them at the top, middle and bottom, and baseline lines up the bottoms of their lines of text" width="720">
+<img src="../../../../images/css/reference/layout/flexbox/align-items.webp" alt="Aa and ag on their own, then in a row with stretch, flex-start, center, flex-end and baseline. stretch makes both as tall as the row, the next three put them at the top, middle and bottom, and baseline moves ag down so that its letters stand on the same line as the letters of Aa" width="720">
 
 **In a column**, they're lined up from left to right, and `stretch` makes both as wide as the container.
 `baseline` looks the same as `flex-start` here, because the elements are above one another, not side by side:
@@ -183,11 +184,8 @@ text is level with the bottom of the line in `Aa`:
 | `flex-start` | at the top of a row, or the left of a column | `align-items: flex-start` |
 | `center` | in the middle | `align-items: center` |
 | `flex-end` | at the bottom of a row, or the right of a column | `align-items: flex-end` |
-| `baseline` | in a row, the bottoms of the first lines of text line up | `align-items: baseline` |
+| `baseline` | in a row, the letters of each element's first line of text stand on one line | `align-items: baseline` |
 | `start`, `end` | the same as `flex-start` and `flex-end`, where the direction isn't reversed | `align-items: end` |
-
-**At the moment**, `baseline` lines up the bottom of each line of text, not the bottom of its letters. With two text
-sizes, the small letters end a little lower than the big ones.
 
 **How it combines:**
 
