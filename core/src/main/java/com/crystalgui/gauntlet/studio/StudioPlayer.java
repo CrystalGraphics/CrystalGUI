@@ -1,5 +1,10 @@
 package com.crystalgui.gauntlet.studio;
 
+import com.crystalgraphics.platform.service.CgCursorService;
+import com.crystalgui.core.cursor.Cursor;
+import com.crystalgui.core.cursor.CursorArt;
+import com.crystalgui.core.cursor.CursorBitmaps;
+import java.util.Base64;
 import com.crystalgraphics.mc.CgAssetReloader;
 import com.crystalgraphics.platform.input.CgInputStage;
 import com.crystalgraphics.platform.input.CgKeyCodes;
@@ -1061,14 +1066,62 @@ public final class StudioPlayer {
         float x = own ? card.pointerX : card == hostCard ? pointerX : AWAY;
         float y = own ? card.pointerY : card == hostCard ? pointerY : AWAY;
         if (gameScreen || x == AWAY && y == AWAY) return JsonNull.INSTANCE;
-        String[] cursor = new String[1];
-        if (own) CgUiScreen.run(() -> cursor[0] = card.elements.portal().cursorAt(0f, 0f).cssName);
-        else cursor[0] = CgUiScreen.document().input().currentCursor().cssName;
+        Cursor[] cursor = new Cursor[1];
+        CgCursorService.Image[] chosen = new CgCursorService.Image[1];
+        if (own) {
+            CgUiScreen.run(() -> {
+                cursor[0] = card.elements.portal().cursorAt(0f, 0f);
+                chosen[0] = card.elements.portal().cursorImageAt(0f, 0f);
+            });
+        } else {
+            cursor[0] = CgUiScreen.document().input().currentCursor();
+            chosen[0] = CgUiScreen.document().input().currentCursorImage();
+        }
         JsonObject at = new JsonObject();
         at.add("x", new JsonPrimitive(x - left));
         at.add("y", new JsonPrimitive(y - top));
-        at.add("cursor", new JsonPrimitive(cursor[0]));
+        at.add("cursor", new JsonPrimitive(cursor[0].cssName));
+        JsonObject art = art(cursor[0], chosen[0]);
+        if (art != null) at.add("art", art);
         return at;
+    }
+
+    /**
+     * The cursor's own pixels: a {@code url()} picture, or a keyword's shape. Null for the arrow and the pointing hand,
+     * which the computer's own show and the studio draws a likeness of.
+     */
+    @Nullable
+    private static JsonObject art(Cursor cursor, @Nullable CgCursorService.Image picture) {
+        int[] argb;
+        int width = CursorBitmaps.SIZE, height = CursorBitmaps.SIZE, hotX, hotY;
+        if (picture != null) {
+            argb = picture.argb();
+            width = picture.width();
+            height = picture.height();
+            hotX = picture.hotspotX();
+            hotY = picture.hotspotY();
+        } else {
+            CursorArt shape = cursor == Cursor.POINTER ? null : CursorBitmaps.artFor(cursor);
+            if (shape == null) return null;
+            argb = shape.draw();
+            hotX = shape.hotspotX();
+            hotY = shape.hotspotY();
+            if (argb == null) return null;
+        }
+        byte[] rgba = new byte[argb.length * 4];
+        for (int i = 0; i < argb.length; i++) {
+            rgba[i * 4] = (byte) (argb[i] >> 16);
+            rgba[i * 4 + 1] = (byte) (argb[i] >> 8);
+            rgba[i * 4 + 2] = (byte) argb[i];
+            rgba[i * 4 + 3] = (byte) (argb[i] >>> 24);
+        }
+        JsonObject art = new JsonObject();
+        art.add("width", new JsonPrimitive(width));
+        art.add("height", new JsonPrimitive(height));
+        art.add("x", new JsonPrimitive(hotX));
+        art.add("y", new JsonPrimitive(hotY));
+        art.add("rgba", new JsonPrimitive(Base64.getEncoder().encodeToString(rgba)));
+        return art;
     }
 
     /** Away first, so letting go presses nothing. */

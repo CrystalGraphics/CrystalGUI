@@ -276,6 +276,10 @@ starts with another shot's focus.
 After a command, the scene's view, time and weather still have to be right. Undo anything else it changes, because the
 next shots use the same world until the game restarts.
 
+**The cursor in a picture** is the one CrystalGUI chose: a `url()` picture or a keyword's own shape
+(`engine_cursor.py`). The arrow and the pointing hand are drawn by `cursor.py`, as the computer draws those itself.
+`cursor_size = 1.6` on a picture makes the engine's cursor bigger.
+
 ## Comparisons, diagrams and clips
 
 **A comparison** shows the same element with different CSS. Each panel's label is its exact CSS, and the panels arrange

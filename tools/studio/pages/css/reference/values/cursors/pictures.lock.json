@@ -1,0 +1,46 @@
+{
+ "animated": {
+  "inputs": "0190f4f2e2039763",
+  "file": "bb32c37463ba7821",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "cursor": {
+  "inputs": "4249259fd76bc545",
+  "file": "901901d0292936ab",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "drag": {
+  "inputs": "12dcdccf231f128d",
+  "file": "0f2ed7072e0452b8"
+ },
+ "extra": {
+  "inputs": "45a0378bce53cda2",
+  "file": "35054a716a5b3bb0"
+ },
+ "general": {
+  "inputs": "8e635da92e90821c",
+  "file": "e3ad2568fb8bcf59"
+ },
+ "hotspot": {
+  "inputs": "f6d6b1e1116e8ef8",
+  "file": "84324fcd92b31cfb"
+ },
+ "own": {
+  "inputs": "bcebf21130f8fbe4",
+  "file": "f0d2c67c578938e8",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "resize": {
+  "inputs": "8ab3909a79bd3388",
+  "file": "3827e409a1253e61"
+ },
+ "select": {
+  "inputs": "39aae0d9c9fe2409",
+  "file": "6dc7922ec8474ee2"
+ },
+ "set": {
+  "inputs": "c7d989aeea775d24",
+  "file": "4f035d1e798f06a9",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}

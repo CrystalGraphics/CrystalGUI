@@ -39,6 +39,7 @@ from PIL import Image, ImageColor
 import clips
 import compose
 import cursor
+import engine_cursor
 import keepopen
 import planner
 import preview
@@ -382,7 +383,7 @@ def assets_in(text):
 
 
 NOT_SHOT = {"name", "panel", "css", "css_file", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure",
-            "moment", "start", "change", "section", "setup", "zoom", "cursor", "label_size", "list_columns", "label_rule", "moments", "also", "before_deleting",
+            "moment", "start", "change", "section", "setup", "zoom", "cursor", "cursor_size", "label_size", "list_columns", "label_rule", "moments", "also", "before_deleting",
             "edges", "lossy", "lossless", "narrow", "identical"}
 
 
@@ -1348,7 +1349,7 @@ def make(page, picture, shots, out, results):
         plain = raws.load(raws.path(Path(result.get("dir", out)), shot["id"], frame))
         # The game leaves a still's pointer out of its result when it's away
         pointer = result.get("pointer") if frame is None else result["pointers"][frame]
-        shown = cursor.with_cursor(plain, pointer) if allowed else plain
+        shown = engine_cursor.with_cursor(plain, pointer, picture.get("cursor_size", 1)) if allowed else plain
         if shown is not plain:
             drawn.append(shot["id"])
         return shown
