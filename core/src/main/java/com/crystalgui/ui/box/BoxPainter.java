@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.border.BorderStyle;
 import com.crystalgui.style.property.visual.Visibility;
 import com.crystalgui.style.property.visual.stacking.Isolation;
 import com.crystalgui.style.property.visual.paint.PaintBlendList;
@@ -1315,10 +1316,29 @@ public final class BoxPainter {
         if (b.left <= 0f && b.top <= 0f && b.right <= 0f && b.bottom <= 0f) return draw;
         int current = style.get(StylePropertyRegistry.COLOR);
         return draw.border(b.left, b.top, b.right, b.bottom,
-                style.get(StylePropertyRegistry.BORDER_LEFT_COLOR).resolve(current),
-                style.get(StylePropertyRegistry.BORDER_TOP_COLOR).resolve(current),
-                style.get(StylePropertyRegistry.BORDER_RIGHT_COLOR).resolve(current),
-                style.get(StylePropertyRegistry.BORDER_BOTTOM_COLOR).resolve(current));
+                shaded(style.get(StylePropertyRegistry.BORDER_LEFT_COLOR).resolve(current),
+                        style.get(StylePropertyRegistry.BORDER_LEFT_STYLE), true),
+                shaded(style.get(StylePropertyRegistry.BORDER_TOP_COLOR).resolve(current),
+                        style.get(StylePropertyRegistry.BORDER_TOP_STYLE), true),
+                shaded(style.get(StylePropertyRegistry.BORDER_RIGHT_COLOR).resolve(current),
+                        style.get(StylePropertyRegistry.BORDER_RIGHT_STYLE), false),
+                shaded(style.get(StylePropertyRegistry.BORDER_BOTTOM_COLOR).resolve(current),
+                        style.get(StylePropertyRegistry.BORDER_BOTTOM_STYLE), false));
+    }
+
+    /**
+     * A side of {@code inset} or {@code outset}: lit from the top left, so {@code inset} darkens the top and left and
+     * {@code outset} the others. Chromium's {@code Color::Dark}, from {@code color.cc} (BSD-3-Clause).
+     */
+    static int shaded(int argb, BorderStyle style, boolean topLeft) {
+        if (style != BorderStyle.INSET && style != BorderStyle.OUTSET) return argb;
+        if ((style == BorderStyle.INSET) != topLeft) return argb;
+        int r = argb >> 16 & 0xFF, g = argb >> 8 & 0xFF, b = argb & 0xFF;
+        // Black has nothing to darken: Chromium shows a dim gray there
+        if (r == 0 && g == 0 && b == 0) return argb & 0xFF000000 | 0x545454;
+        float v = Math.max(r, Math.max(g, b)) / 255f;
+        float by = Math.max(0f, (v - 0.33f) / v);
+        return argb & 0xFF000000 | Math.round(r * by) << 16 | Math.round(g * by) << 8 | Math.round(b * by);
     }
 
     /** The box's corners as the canvas takes them, kept on the box while they hold; null when square. */
