@@ -12006,6 +12006,7 @@ com/crystalgui/style/property/visual/image/ImageKinds$Kind
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
   method public,static function (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/function/Function;)Lcom/crystalgui/style/property/visual/image/ImageKinds$Kind;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/paint/Bevel;Lcom/crystalgui/style/property/visual/paint/Bevel;F)Lcom/crystalgui/style/property/visual/paint/Bevel;
 com/crystalgui/style/property/visual/image/ImageProperty
   access public
   extends com/crystalgui/style/property/StyleProperty
@@ -12110,6 +12111,7 @@ com/crystalgui/style/property/visual/paint/PaintBlend
   field public,static,final EXCLUSION Lcom/crystalgui/style/property/visual/paint/PaintBlend;
   field public,static,final HARD_LIGHT Lcom/crystalgui/style/property/visual/paint/PaintBlend;
   field public,static,final HARD_MIX Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/paint/Satin;Lcom/crystalgui/style/property/visual/paint/Satin;F)Lcom/crystalgui/style/property/visual/paint/Satin;
   field public,static,final HUE Lcom/crystalgui/style/property/visual/paint/PaintBlend;
   field public,static,final LIGHTEN Lcom/crystalgui/style/property/visual/paint/PaintBlend;
   field public,static,final LIGHTER_COLOR Lcom/crystalgui/style/property/visual/paint/PaintBlend;

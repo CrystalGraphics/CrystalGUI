@@ -295,7 +295,8 @@ public class StylePropertyRegistry {
         protected Float doCompute(String value) {
             return CssAngle.parseDegrees(value);
         }
-    })).setInheritable(true).setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t);
+    })).setInheritable(true).setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t)
+            .setWriter(degrees -> plainNumber(degrees) + "deg");
     /**
      * Ours: where the light is that every {@code light()} shadow of text and pictures is cast away from, as an angle
      * counterclockwise from the right, Photoshop's Global Light. Inherited, animated, initially {@code 120deg}.
@@ -311,7 +312,8 @@ public class StylePropertyRegistry {
         protected Float doCompute(String value) {
             return CssAngle.parseDegrees(value);
         }
-    })).setInheritable(true).setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t);
+    })).setInheritable(true).setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t)
+            .setWriter(degrees -> plainNumber(degrees) + "deg");
     // `normal | <number>`, matching CSS — the font's own line box, or a unitless multiple of
     // font-size. Inheritable alongside the other text properties, so a theme sets it once on a root.
     //
