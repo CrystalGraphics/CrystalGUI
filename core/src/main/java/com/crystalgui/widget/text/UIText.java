@@ -308,7 +308,9 @@ public final class UIText extends UIElement implements Measurable {
 
         if (text.get().isEmpty()) return Size.ZERO;
         CgTextLayout laid = ensureShaped().layout(width, 0f);
-        return new Size(laid.totalWidth(), laid.totalHeight());
+        // a space hanging past the wrap width takes no room
+        float inked = width > 0f ? Math.min(laid.totalWidth(), width) : laid.totalWidth();
+        return new Size(inked, laid.totalHeight());
     }
 
     @Override
