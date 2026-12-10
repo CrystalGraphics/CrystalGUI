@@ -2,6 +2,8 @@ package com.crystalgui.ui.box;
 
 import com.crystalgui.style.property.visual.border.CornerShape;
 import com.crystalgui.style.property.visual.BorderShape;
+import com.crystalgui.style.property.visual.BoxOrigin;
+import com.crystalgui.style.property.visual.OverflowClipMargin;
 import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.PointerEvents;
 import com.crystalgui.style.property.visual.Visibility;
@@ -1140,6 +1142,46 @@ public final class Box {
                 || style.get(StylePropertyRegistry.OVERFLOW_Y) != Overflow.VISIBLE;
     }
 
+    /**
+     * Where {@code overflow} cuts, as how far in from each edge of the border box: the border, so the padding box, or
+     * under {@code overflow: clip} what {@code overflow-clip-margin} says, negative where it reaches outside.
+     */
+    FloatRect overflowEdges() {
+        ComputedStyle style = node.computedStyle();
+        OverflowClipMargin margin = style.get(StylePropertyRegistry.OVERFLOW_CLIP_MARGIN);
+        Overflow x = style.get(StylePropertyRegistry.OVERFLOW_X), y = style.get(StylePropertyRegistry.OVERFLOW_Y);
+        if (margin.equals(OverflowClipMargin.NONE) || x != Overflow.CLIP && x != Overflow.VISIBLE
+                || y != Overflow.CLIP && y != Overflow.VISIBLE) {
+            return border();
+        }
+        float left = 0f, right = 0f, top = 0f, bottom = 0f;
+        if (margin.box() != BoxOrigin.BORDER_BOX) {
+            FloatRect b = border();
+            left = b.left;
+            right = b.right;
+            top = b.top;
+            bottom = b.bottom;
+        }
+        if (margin.box() == BoxOrigin.CONTENT_BOX) {
+            FloatRect p = padding();
+            left += p.left;
+            right += p.right;
+            top += p.top;
+            bottom += p.bottom;
+        }
+        float out = margin.margin();
+        return new FloatRect(left - out, right - out, top - out, bottom - out);
+    }
+
+    /** Whether a world point is where this clipping box still lets its contents be: its corners, or its clip margin. */
+    private boolean insideOverflow(float worldX, float worldY) {
+        FloatRect edges = overflowEdges();
+        if (edges == border() || edges.equals(border())) return contains(worldX, worldY);
+        Vector4f p = new Vector4f(worldX, worldY, 0f, 1f);
+        worldToLocal.transform(p);
+        return p.x >= edges.left && p.y >= edges.top && p.x < width() - edges.right && p.y < height() - edges.bottom;
+    }
+
     /** How far up the tree a reveal may scroll — the web's {@code scrollIntoView({container})}. */
     public enum Reach {
         /** Every clipping ancestor, so the box ends up on screen. */
@@ -1272,7 +1314,7 @@ public final class Box {
         if (respectHitTest && !box.hitTestable()) return null;
         boolean inside = box.contains(worldX, worldY);
         // WHEN THE BOX CLIPS, nothing it paints lies outside it -- the rectangle and, as the painter masks, the corners.
-        if (!inside && box.clips()) return null;
+        if (!inside && box.clips() && !box.insideOverflow(worldX, worldY)) return null;
         // ...AND ITS clip-path, as the web's: what is cut away is neither drawn nor hit, the box or anything in it.
         if (!box.insideClipPath(worldX, worldY)) return null;
         Box hit = null;
@@ -1383,7 +1425,7 @@ public final class Box {
     private static boolean reachable(Box lifted, Box context, float worldX, float worldY, boolean respectHitTest) {
         for (Box between = lifted.host(); between != null && between != context; between = between.host()) {
             if (respectHitTest && !between.hitTestable()) return false;
-            if (between.clips() && !between.contains(worldX, worldY)) return false;
+            if (between.clips() && !between.insideOverflow(worldX, worldY)) return false;
             if (!between.insideClipPath(worldX, worldY)) return false;
         }
         return true;

@@ -42,6 +42,8 @@ import com.crystalgui.style.property.visual.BoxOrigin;
 import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.BorderShape;
 import com.crystalgui.style.property.visual.MaskClip;
+import com.crystalgui.style.property.visual.OverflowClipMargin;
+import com.crystalgui.style.property.visual.OverflowClipMarginValue;
 import com.crystalgui.style.property.visual.MaskMode;
 import com.crystalgui.style.property.visual.BorderShapeProperty;
 import com.crystalgui.style.property.visual.ClipPathProperty;
@@ -759,6 +761,9 @@ public class StylePropertyRegistry {
             create("mask-origin", BoxOrigin.class, BoxOrigin.BORDER_BOX)
                     .parsing(parser -> raw -> parser.parse(svgBox(raw)));
     /** CSS {@code mask-clip}. @see MaskClip */
+    /** CSS {@code overflow-clip-margin}. @see OverflowClipMargin */
+    public static final StyleProperty<OverflowClipMargin> OVERFLOW_CLIP_MARGIN = create("overflow-clip-margin",
+            OverflowClipMargin.class, OverflowClipMargin.NONE, OverflowClipMarginValue::new);
     public static final StyleProperty<MaskClip> MASK_CLIP = create("mask-clip", MaskClip.class, MaskClip.BORDER_BOX)
             .parsing(parser -> raw -> parser.parse(svgBox(raw)));
     /** CSS {@code mask-mode}. @see MaskMode */

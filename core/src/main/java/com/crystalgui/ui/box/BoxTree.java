@@ -1123,8 +1123,8 @@ public final class BoxTree {
 
         if (box.clips()) {
             // The PADDING box, which is what both clip paths use -- BoxPainter's scissor and the
-            // default `overflow: hidden` mask alike.
-            FloatRect b = box.border();
+            // default `overflow: hidden` mask alike -- or further under `overflow-clip-margin`.
+            FloatRect b = box.overflowEdges();
             worldAabb(box, b.left, b.top,
                     Math.max(b.left, box.width() - b.right), Math.max(b.top, box.height() - b.bottom), inkClip);
             x0 = Math.max(x0, inkClip[0]);

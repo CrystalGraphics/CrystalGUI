@@ -991,8 +991,12 @@ public final class BoxPainter {
     private final Matrix4f movedWorld = new Matrix4f();
 
     /** Clips to the box's padding box, in its own space: the transform now. */
+    private static float clipped(float radius, float inset) {
+        return radius <= 0f ? 0f : Math.max(0f, radius - inset);
+    }
+
     private static void paddingClip(Box box, CgCanvas canvas) {
-        FloatRect b = box.border();
+        FloatRect b = box.overflowEdges();
         canvas.clip(b.left, b.top, Math.max(0f, box.width() - b.left - b.right),
                 Math.max(0f, box.height() - b.top - b.bottom));
     }
@@ -1008,15 +1012,16 @@ public final class BoxPainter {
             return;
         }
         Radii r = radiiOf(style, box.width(), box.height());
-        FloatRect b = box.border();
+        FloatRect b = box.overflowEdges();
         if (r.shaped()) {
             canvas.clip(CornerShapes.inner(box.width(), box.height(), r, b.top, b.right, b.bottom, b.left));
             return;
         }
-        float tlx = Math.max(0f, r.rxTL - b.left), tly = Math.max(0f, r.ryTL - b.top);
-        float trx = Math.max(0f, r.rxTR - b.right), try_ = Math.max(0f, r.ryTR - b.top);
-        float brx = Math.max(0f, r.rxBR - b.right), bry = Math.max(0f, r.ryBR - b.bottom);
-        float blx = Math.max(0f, r.rxBL - b.left), bly = Math.max(0f, r.ryBL - b.bottom);
+        // A square corner stays square, however far out the clip reaches
+        float tlx = clipped(r.rxTL, b.left), tly = clipped(r.ryTL, b.top);
+        float trx = clipped(r.rxTR, b.right), try_ = clipped(r.ryTR, b.top);
+        float brx = clipped(r.rxBR, b.right), bry = clipped(r.ryBR, b.bottom);
+        float blx = clipped(r.rxBL, b.left), bly = clipped(r.ryBL, b.bottom);
         CgCornerRadii kept = box.clipRadii;
         if (kept == null || kept.topLeftX() != tlx || kept.topLeftY() != tly || kept.topRightX() != trx
                 || kept.topRightY() != try_ || kept.bottomRightX() != brx || kept.bottomRightY() != bry

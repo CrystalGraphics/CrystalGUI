@@ -88,6 +88,27 @@ public class ClipShapeTest extends UiDocumentTestBase {
         assertNotSame(z, document.boxes().hitTest(60f, 70f).node());
     }
 
+    /** Units of the window and the root work inside a shape, read as the sheet is. */
+    @Test
+    public void viewportUnitsWorkInAShape() {
+        hits("shape(from 0 0, hline to 100%, vline to 10vh, hline to 0, close)", 50, 20, 50, 40);
+        hits("inset(0 0 2rem 0)", 50, 50, 50, 70);
+    }
+
+    /** {@code overflow-clip-margin} lets a child be seen and pressed that far outside an {@code overflow: clip} box. */
+    @Test
+    public void theClipMarginReachesOutside() {
+        document.styles().addStylesheet(StyleSheet.parse(".p { width: 100px; height: 100px; overflow: clip;"
+                + " overflow-clip-margin: 10px; } .c { width: 200px; height: 20px; flex-shrink: 0; }"));
+        UIElement parent = new UIElement().addClass("p");
+        UIElement child = new UIElement().addClass("c");
+        parent.append(child);
+        document.append(parent);
+        document.update(400, 300);
+        assertSame(child, document.boxes().hitTest(105f, 10f).node());
+        assertNotSame(child, document.boxes().hitTest(115f, 10f).node());
+    }
+
     @Test
     public void whatCssRefusesIsRefused() {
         for (String bad : new String[] {"inset(0 round -2px)", "circle(1px 2px)", "shape(from 0 0)",
