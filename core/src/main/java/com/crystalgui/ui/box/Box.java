@@ -235,8 +235,8 @@ public final class Box {
      * lays out exactly as the original does. @see BoxStyle#apply(TaffyBridge, ComputedStyle, boolean, boolean)
      */
     boolean mirrorRoot;
-    /** {@code position-visibility} keeps this box and everything in it off screen. @see AnchorLayout */
-    boolean anchorHidden;
+    /** Keeps this box and everything in it off screen: {@code position-visibility}, or an empty table cell. */
+    boolean layoutHidden;
     /** What {@code ColumnLayout} gave a columned box, null for any other. */
     @Nullable
     ColumnLayout.State columns;
@@ -1314,7 +1314,7 @@ public final class Box {
      * painted in, taking this box as the stacking context whether or not it is one. @see StackingOrder
      */
     private @Nullable Box search(float worldX, float worldY, Predicate<Box> skip, boolean respectHitTest) {
-        if (anchorHidden) return null;
+        if (layoutHidden) return null;
         return search(this, worldX, worldY, skip, respectHitTest, true);
     }
 

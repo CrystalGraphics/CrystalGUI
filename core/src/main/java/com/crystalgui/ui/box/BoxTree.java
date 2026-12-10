@@ -285,6 +285,7 @@ public final class BoxTree {
         if (viewportMoved) taffy.markDirty(root.taffyId);
         if (taffy.isDirty(root.taffyId)) {
             long computed = CgTrace.stamp(UiTrace.FRAME);
+            if (!tables.isEmpty()) tables.unpin(taffy);
             taffy.computeLayout(root.taffyId,
                     TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
             CgTrace.zoneDone(UiTrace.FRAME, "layout:compute", computed);
@@ -293,9 +294,10 @@ public final class BoxTree {
             long readBack = CgTrace.stamp(UiTrace.FRAME);
             readBoxes = 0;
             read(root);
-            // A columned box learns its columns from its width, and its height from its children: bounded, as each
-            // pass settles one of them
-            for (int pass = 0; !columns.isEmpty() && pass < 3 && columns.apply(taffy); pass++) {
+            // Columns and tables learn their sizes from a layout and write them back: bounded, as each pass settles
+            // one thing
+            for (int pass = 0; !(columns.isEmpty() && tables.isEmpty()) && pass < 3
+                    && (columns.apply(taffy) | tables.apply(taffy)); pass++) {
                 taffy.computeLayout(root.taffyId,
                         TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
                 layoutPasses++;
@@ -369,6 +371,9 @@ public final class BoxTree {
         // A repaint in a subtree the walk skipped still has its flag; it is checked on its own, in this epoch.
         if (!repaints.isEmpty()) composeRepaints();
     }
+
+    /** The tables. */
+    private final TableLayout tables = new TableLayout();
 
     /** The columned boxes. */
     private final ColumnLayout columns = new ColumnLayout();
@@ -700,6 +705,7 @@ public final class BoxTree {
         if (taffy.containsNode(box.taffyId)) taffy.remove(box.taffyId);
         anchors.removed(box);
         columns.removed(box);
+        tables.removed(box);
         if (box == root) root = null;
     }
 
@@ -833,6 +839,7 @@ public final class BoxTree {
             box.appliedStyle = computed;
             anchors.styled(box, computed);
             columns.styled(box, computed);
+            tables.styled(box, computed);
             restyledBoxes++;
             taffy.markDirty(box.taffyId);
             transformsChanged(box);

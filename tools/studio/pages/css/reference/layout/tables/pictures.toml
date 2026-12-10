@@ -1,0 +1,100 @@
+# The pictures in docs/css/reference/layout/tables.md, in order.
+#   python tools/studio/studio.py take css/reference/layout/tables
+
+page = "docs/css/reference/layout/tables.md"
+images = "images/css/reference/layout/tables"
+examples = []
+
+[defaults]
+window = [20, 20, 760, 720]
+crop = ".scene"
+scale = 3
+setup = ""
+
+[[picture]]
+name = "border-spacing"
+columns = 2
+on = ".list"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "caption", children = [{ kind = "text", text = "Pack" }] }, { class = "pack-row", children = [{ class = "cell head", children = [{ kind = "text", text = "Name" }] }, { class = "cell head", children = [{ kind = "text", text = "Kills" }] }, { class = "cell head", children = [{ kind = "text", text = "Home" }] }] }, { class = "pack-row", children = [{ class = "cell", children = [{ kind = "text", text = "Rex" }] }, { class = "cell", children = [{ kind = "text", text = "12" }] }, { class = "cell", children = [{ kind = "text", text = "North ridge" }] }] }, { class = "pack-row", children = [{ class = "cell", children = [{ kind = "text", text = "Luna" }] }, { class = "cell", children = [{ kind = "text", text = "7" }] }, { class = "cell", children = [{ kind = "text", text = "Cave" }] }] }] }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 140px; align-items: center; justify-content: center; background: #22262d; }
+.list { display: table; }
+.pack-row { display: table-row; }
+.cell { display: table-cell; background: #3a404b; border: 1px solid #8a6a3a; padding: 3px 6px; }
+.cell text { color: #f4e9d8; font-size: 13px; }
+.head { background: #5c4526; }
+.caption { display: table-caption; align-items: center; }
+.caption text { color: #e2b34a; font-size: 13px; }
+'''
+panel = [
+    { css = "border-spacing: 0;" },
+    { css = "border-spacing: 6px;" },
+    { css = "border-spacing: 14px 2px;" },
+    { css = "border-collapse: collapse;" },
+]
+
+[[picture]]
+name = "width"
+columns = 2
+on = ".list"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "caption", children = [{ kind = "text", text = "Pack" }] }, { class = "pack-row", children = [{ class = "cell head", children = [{ kind = "text", text = "Name" }] }, { class = "cell head", children = [{ kind = "text", text = "Kills" }] }, { class = "cell head", children = [{ kind = "text", text = "Home" }] }] }, { class = "pack-row", children = [{ class = "cell", children = [{ kind = "text", text = "Rex" }] }, { class = "cell", children = [{ kind = "text", text = "12" }] }, { class = "cell", children = [{ kind = "text", text = "North ridge" }] }] }, { class = "pack-row", children = [{ class = "cell", children = [{ kind = "text", text = "Luna" }] }, { class = "cell", children = [{ kind = "text", text = "7" }] }, { class = "cell", children = [{ kind = "text", text = "Cave" }] }] }] }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 140px; align-items: center; justify-content: center; background: #22262d; }
+.list { display: table; }
+.pack-row { display: table-row; }
+.cell { display: table-cell; background: #3a404b; border: 1px solid #8a6a3a; padding: 3px 6px; }
+.cell text { color: #f4e9d8; font-size: 13px; }
+.head { background: #5c4526; }
+.caption { display: table-caption; align-items: center; }
+.caption text { color: #e2b34a; font-size: 13px; }
+'''
+panel = [
+    { css = "width: auto;" },
+    { css = "width: 220px;" },
+    { css = "width: 220px;\ntable-layout: fixed;" },
+    { css = "width: 150px;" },
+]
+
+[[picture]]
+name = "caption-side"
+columns = 2
+on = ".list"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "caption", children = [{ kind = "text", text = "Pack" }] }, { class = "pack-row", children = [{ class = "cell head", children = [{ kind = "text", text = "Name" }] }, { class = "cell head", children = [{ kind = "text", text = "Kills" }] }, { class = "cell head", children = [{ kind = "text", text = "Home" }] }] }, { class = "pack-row", children = [{ class = "cell", children = [{ kind = "text", text = "Rex" }] }, { class = "cell", children = [{ kind = "text", text = "12" }] }, { class = "cell", children = [{ kind = "text", text = "North ridge" }] }] }, { class = "pack-row", children = [{ class = "cell", children = [{ kind = "text", text = "Luna" }] }, { class = "cell", children = [{ kind = "text", text = "7" }] }, { class = "cell", children = [{ kind = "text", text = "Cave" }] }] }] }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 140px; align-items: center; justify-content: center; background: #22262d; }
+.list { display: table; }
+.pack-row { display: table-row; }
+.cell { display: table-cell; background: #3a404b; border: 1px solid #8a6a3a; padding: 3px 6px; }
+.cell text { color: #f4e9d8; font-size: 13px; }
+.head { background: #5c4526; }
+.caption { display: table-caption; align-items: center; }
+.caption text { color: #e2b34a; font-size: 13px; }
+'''
+panel = [
+    { css = "caption-side: top;" },
+    { css = "caption-side: bottom;" },
+]
+
+[[picture]]
+name = "empty-cells"
+columns = 2
+on = ".list"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "caption", children = [{ kind = "text", text = "Pack" }] }, { class = "pack-row", children = [{ class = "cell head", children = [{ kind = "text", text = "Name" }] }, { class = "cell head", children = [{ kind = "text", text = "Kills" }] }, { class = "cell head", children = [{ kind = "text", text = "Home" }] }] }, { class = "pack-row", children = [{ class = "cell", children = [{ kind = "text", text = "Rex" }] }, { class = "cell", children = [{ kind = "text", text = "12" }] }, { class = "cell", children = [{ kind = "text", text = "North ridge" }] }] }, { class = "pack-row", children = [{ class = "cell", children = [{ kind = "text", text = "Luna" }] }, { class = "cell" }, { class = "cell", children = [{ kind = "text", text = "Cave" }] }] }] }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 140px; align-items: center; justify-content: center; background: #22262d; }
+.list { display: table; }
+.pack-row { display: table-row; }
+.cell { display: table-cell; background: #3a404b; border: 1px solid #8a6a3a; padding: 3px 6px; }
+.cell text { color: #f4e9d8; font-size: 13px; }
+.head { background: #5c4526; }
+.caption { display: table-caption; align-items: center; }
+.caption text { color: #e2b34a; font-size: 13px; }
+'''
+panel = [
+    { css = "empty-cells: show;\nborder-spacing: 4px;" },
+    { css = "empty-cells: hide;\nborder-spacing: 4px;" },
+]
