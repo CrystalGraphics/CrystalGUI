@@ -1,6 +1,7 @@
 package com.crystalgui.ui.box;
 
 import com.crystalgui.style.property.visual.border.BorderStyle;
+import com.crystalgui.style.property.visual.OutlineStyle;
 import com.crystalgui.style.property.visual.Visibility;
 import com.crystalgui.style.property.visual.stacking.Isolation;
 import com.crystalgui.style.property.visual.paint.PaintBlendList;
@@ -1467,10 +1468,25 @@ public final class BoxPainter {
         // area is the offset edge grown by the width, and the inward stroke lands in the band
         Radii ring = outlineArea(box, style, stroke);
         int color = style.argb(StylePropertyRegistry.OUTLINE_COLOR);
+        CgCornerRadii corners = ring.isZero() ? null : (ringRadii = keep(ringRadii, ring));
+        BorderStyle line = lineStyle(style.get(StylePropertyRegistry.OUTLINE_STYLE));
+        float edge = BorderLines.edgeWidth(line, stroke);
+        int topLeft = BorderLines.edgeColour(line, color, true), bottomRight = BorderLines.edgeColour(line, color, false);
         CgCanvasBox rim = ctx.canvas().box(outlineArea[0], outlineArea[1], outlineArea[2], outlineArea[3])
-                .fill(color & 0x00FFFFFF).border(stroke, color);
-        if (!ring.isZero()) rim.radii(ringRadii = keep(ringRadii, ring));
+                .fill(color & 0x00FFFFFF)
+                .border(edge, edge, edge, edge, topLeft, bottomRight, bottomRight, topLeft);
+        if (corners != null) rim.radii(corners);
         rim.draw();
+        if (plain(line)) return;
+        ctx.canvas().save().translate(outlineArea[0], outlineArea[1]);
+        BorderLines.paint(ctx.canvas(), outlineArea[2], outlineArea[3], new float[]{stroke, stroke, stroke, stroke},
+                new int[]{color, color, color, color}, new BorderStyle[]{line, line, line, line}, corners);
+        ctx.canvas().restore();
+    }
+
+    /** An outline's line as a border's: {@code auto} is a solid line here. */
+    private static BorderStyle lineStyle(OutlineStyle style) {
+        return style == OutlineStyle.AUTO ? BorderStyle.SOLID : BorderStyle.valueOf(style.name());
     }
 
     /**
