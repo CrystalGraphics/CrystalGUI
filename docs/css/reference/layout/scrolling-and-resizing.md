@@ -9,12 +9,23 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/layout/scrolling-and-resizing -->
 
-When an element's contents don't fit, you can cut them off or let players scroll to them. Players scroll a
-**`ScrollerView`**, an element that shows a scrollbar and answers the mouse wheel:
+Think of Minecraft's chat, or a long list of recipes. There's more than fits, so you see part of it, and turn the mouse
+wheel for the rest. **That's scrolling.** Here you get it from a **`ScrollerView`**, an element that shows a scrollbar
+and answers the wheel:
 
 <p><img src="../../../../images/css/reference/layout/scrolling-and-resizing/scrollerview.webp" alt="A clip of a list of names being scrolled down and back up with the mouse wheel, its scrollbar moving with it" width="360"></p>
 
-You make one in Java, and give it a size in CSS:
+Contents that don't fit in a plain element spill out of it. CSS can cut them off, but to let players reach them, you
+need the `ScrollerView`:
+
+<p><img src="../../../../images/css/reference/layout/scrolling-and-resizing/build-up.webp" alt="A list of names too long for its element. In a plain element the names run out below. With overflow: hidden they're cut off. In a ScrollerView they're cut off and there's a scrollbar" width="620"></p>
+
+Its parts are the **view**, which is the part you can see, and the **scrollbar** beside it. The contents are whatever
+you add, and can be much longer than the view:
+
+<p><img src="../../../../images/css/reference/layout/scrolling-and-resizing/parts.webp" alt="A ScrollerView with its view, the part you can see, and its scrollbar labelled. The contents carry on below the view" width="640"></p>
+
+You make one in Java, add your elements to it, and give it a size in CSS:
 
 ```java
 ScrollerView list = new ScrollerView();
@@ -29,8 +40,26 @@ list.append(new UIText("Rex"));
 }
 ```
 
+**It needs a size to scroll in.** A `ScrollerView` as tall as its contents has nothing to scroll.
+
 **This is different from the web.** CSS alone can't make an element scroll here: `overflow: auto` on an ordinary
 element cuts its contents off, and the wheel does nothing.
+
+### Scrolling sideways
+
+A `ScrollerView` runs the way its [flex-direction](flexbox.md#flex-direction) says. Make it a row, and it scrolls
+sideways:
+
+```css
+.pack {
+    flex-direction: row;
+}
+```
+
+<p><img src="../../../../images/css/reference/layout/scrolling-and-resizing/across.webp" alt="A clip of a row of names scrolled sideways with the mouse wheel, its scrollbar along the bottom" width="360"></p>
+
+The wheel scrolls it sideways when there's nothing to scroll up or down. When there's both, **Shift and the wheel** goes
+sideways.
 
 | Property | What it does |
 |---|---|
@@ -72,8 +101,11 @@ Chooses what happens to contents that don't fit in an element.
 | `scroll` | always shows |
 | `hidden`, `clip`, `visible` | never shows |
 
+<img src="../../../../images/css/reference/layout/scrolling-and-resizing/bars.webp" alt="Four ScrollerViews. With auto and two names there's no bar. With auto and twelve there's one. With scroll and two names both bars show. With hidden and twelve names there's none" width="680">
+
 **One way at a time:** `overflow-x` is left and right, and `overflow-y` is top and bottom. With two values, `overflow`
-sets x then y, as in `overflow: hidden visible`.
+sets **x then y**, as in `overflow: hidden visible`. That's standard CSS, and the opposite way round from
+[gap](flexbox.md#gap) and [margin](spacing.md#margin), which count up and down first.
 
 **How it combines:**
 
@@ -131,6 +163,11 @@ Sets how long a smooth scroll takes. It's CrystalGUI's own: the web has no such 
     scroll-duration: 0.4s;
 }
 ```
+
+**The time is how long one glide takes,** so a bigger one is slower. `1s` is `1000ms`, ten times as long as `100ms`.
+The same turns of the wheel:
+
+<img src="../../../../images/css/reference/layout/scrolling-and-resizing/scroll-duration.webp" alt="Three lists scrolled together, gliding for 100 milliseconds, 400 milliseconds and 1 second. The first arrives almost at once and the last is still moving" width="720">
 
 **Values**
 
@@ -193,7 +230,7 @@ Lets players drag an element's edges to make it bigger or smaller.
 There's no handle to see. The mouse turns into a resize [cursor](../values/cursors.md#cursor) over the element's right
 edge, bottom edge and corner:
 
-<img src="../../../../images/css/reference/layout/scrolling-and-resizing/resizing.webp" alt="Three clips side by side of a player dragging an element's corner. With both, it gets wider and taller. With horizontal, only wider. With vertical, only taller" width="720">
+<img src="../../../../images/css/reference/layout/scrolling-and-resizing/resizing.webp" alt="Four clips of a player dragging an element's corner. With none it doesn't move. With both it gets wider and taller, with horizontal only wider, and with vertical only taller" width="720">
 
 **Values**
 
