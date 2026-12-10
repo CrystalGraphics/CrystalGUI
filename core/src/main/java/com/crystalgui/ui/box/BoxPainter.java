@@ -1,5 +1,9 @@
 package com.crystalgui.ui.box;
 
+import java.util.Set;
+import java.util.HashSet;
+import com.crystalgui.ui.dom.ViewTransition;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.style.property.visual.DrawableAlign;
 import com.crystalgui.style.property.visual.LayerList;
 import com.crystalgui.style.property.visual.BackgroundAttachment;
@@ -110,6 +114,45 @@ public final class BoxPainter {
         Box root = tree.root();
         if (root == null) return;
         paintBox(root, ctx, baseOf(ctx), true);
+        if (root.node() instanceof UIDocument document && document.viewTransition() != null) {
+            photograph(document.viewTransition(), ctx);
+        }
+    }
+
+    /** Boxes left out of the picture being taken: each has a picture of its own. */
+    @Nullable
+    private Set<Box> leftOut;
+
+    /** Takes each picture a view transition is waiting for: the box alone, at its own size, composited nowhere. */
+    private void photograph(ViewTransition transition, CgUiPaintContext ctx) {
+        List<ViewTransition.Capture> pending = transition.pending();
+        if (pending.isEmpty()) return;
+        Set<Box> named = new HashSet<>();
+        for (ViewTransition.Capture capture : pending) {
+            Box box = capture.element() == null ? null : capture.element().box();
+            if (box != null) named.add(box);
+        }
+        CgCanvas canvas = ctx.canvas();
+        for (ViewTransition.Capture capture : pending) {
+            Box box = capture.element() == null ? null : capture.element().box();
+            if (box == null || capture.picture() == null) continue;
+            Matrix4f world = box.localToWorld();
+            Matrix4f base = new Matrix4f().translation(-world.m30(), -world.m31(), 0f);
+            canvas.save().setTransform(1f, 0f, 0f, 1f, 0f, 0f);
+            try (CgKeptLayer.Walk walk = canvas.kept(capture.picture(), 0f, 0f, box.width, box.height, 1L)) {
+                walk.opacity(0f);
+                if (walk.draws()) {
+                    named.remove(box);
+                    leftOut = named;
+                    ctx.withoutRetention(() -> paintBox(box, ctx, base, true));
+                    leftOut = null;
+                    named.add(box);
+                }
+            } finally {
+                canvas.restore();
+            }
+        }
+        transition.photographed();
     }
 
     /**
@@ -148,7 +191,7 @@ public final class BoxPainter {
     private void paintBox(Box box, CgUiPaintContext ctx, Matrix4f base, boolean asContext) {
         UiSequence.checkpoint();
         float opacity = box.opacity();
-        if (opacity <= 0f || box.layoutHidden) return;
+        if (opacity <= 0f || box.layoutHidden || leftOut != null && leftOut.contains(box)) return;
         // NOTHING OF IT CAN SHOW: a row scrolled past its list's edge draws nothing the clip would keep.
         if (CULL.get()) {
             inkThrough(box, base);

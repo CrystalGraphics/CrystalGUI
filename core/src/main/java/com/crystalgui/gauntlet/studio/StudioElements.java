@@ -159,6 +159,19 @@ final class StudioElements {
     }
 
     /** Gives the text box {@code name} chooses its emoji button. */
+    boolean transition(String name, String className) {
+        ApplicationDocument document = document();
+        return document != null && document.ask(() -> {
+            UIElement found = select(document.document(), name);
+            if (found == null) return false;
+            found.document().startViewTransition(() -> {
+                if (found.hasClass(className)) found.removeClass(className);
+                else found.addClass(className);
+            });
+            return true;
+        });
+    }
+
     boolean showEmojiButton(String name) {
         ApplicationDocument document = document();
         return document != null && document.ask(() -> {

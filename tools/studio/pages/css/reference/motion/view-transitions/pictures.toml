@@ -1,0 +1,39 @@
+# The pictures in docs/css/reference/motion/view-transitions.md, in order.
+#   python tools/studio/studio.py take css/reference/motion/view-transitions
+#
+# "transition" does what the page's Java does: toggles the class inside document.startViewTransition.
+
+page = "docs/css/reference/motion/view-transitions.md"
+images = "images/css/reference/motion/view-transitions"
+examples = []
+
+[defaults]
+window = [20, 20, 640, 360]
+crop = ".scene"
+scale = 2
+setup = ""
+
+[[picture]]
+name = "view-transition"
+on = ".card"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Rex" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 300px; height: 130px; padding: 14px; background: #22262d; }
+.card {
+    view-transition-name: card;
+    align-self: flex-start;
+    width: 80px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    background: #5c4526;
+    border-radius: 6px;
+}
+.card.big { width: 160px; height: 90px; margin-left: 100px; background: #d9a93f; }
+.card text { color: #f4e9d8; font-size: 16px; }
+.card.big text { color: #2b2118; font-size: 28px; }
+::view-transition-group(card) { animation-duration: 0.8s; }
+"""
+panel = [{ label = "", first = "" }]
+clip = { seconds = 2.8, fps = 30, later = [[0.4, ["transition", ".card", "big"]], [1.6, ["transition", ".card", "big"]]] }
