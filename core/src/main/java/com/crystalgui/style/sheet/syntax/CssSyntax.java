@@ -29,7 +29,9 @@ import java.util.Locale;
  *       {@link Rule#scope}. A declaration in it that is in no rule is a {@link Rule} that {@link Rule#isStray};</li>
  *   <li>any other at-rule is skipped with its block, and is a {@link Rule} with {@link Rule#atRule} and nothing
  *       else;</li>
- *   <li>a rule nested in another is skipped with its block;</li>
+ *   <li>a rule nested in another is read as a rule of its own, after its parent, its selectors written out against the
+ *       parent's: {@code .card { &:hover { } .title { } }} is {@code .card:hover} and {@code .card .title}. A nested
+ *       at-rule is skipped;</li>
  *   <li>what the end of the text left open, it closes.</li>
  * </ul>
  */
@@ -113,6 +115,9 @@ public final class CssSyntax {
             return bodyStart < 0;
         }
     }
+
+    /** Rules nested deeper than this are skipped, rather than overflow the stack. */
+    private static final int MAX_NESTING = 32;
 
     private final String source;
     private final CssTokenizer tokens;
@@ -237,13 +242,22 @@ public final class CssSyntax {
         select(selectors, from, tokens.start());
         int bodyStart = tokens.end();
         tokens.next();
-        List<Declaration> declarations = block(bodyStart);
+        List<Rule> nested = new ArrayList<>();
+        List<Declaration> declarations = block(bodyStart, selectors, nested, scope, 1);
         int bodyEnd = tokens.start();
         int end = tokens.end();
         if (tokens.type() == CssToken.RIGHT_BRACE) tokens.next();
-        boolean kept = !selectors.isEmpty() && !declarations.isEmpty();
-        return new Rule(kept ? order++ : -1, selectors, declarations,
-                selectors.isEmpty() ? start : selectors.get(0).start(), bodyStart, bodyEnd, end, null, scope);
+        out.add(numbered(new Rule(0, selectors, declarations,
+                selectors.isEmpty() ? start : selectors.get(0).start(), bodyStart, bodyEnd, end, null, scope)));
+        for (Rule each : nested) out.add(numbered(each));
+        return null;
+    }
+
+    /** {@code rule} with its number, or -1 when it can do nothing: a parent's comes before its nested rules'. */
+    private Rule numbered(Rule rule) {
+        boolean kept = !rule.selectors().isEmpty() && !rule.declarations().isEmpty();
+        return new Rule(kept ? order++ : -1, rule.selectors(), rule.declarations(), rule.start(), rule.bodyStart(),
+                rule.bodyEnd(), rule.end(), rule.atRule(), rule.scope());
     }
 
     /** Reads {@code (start) to (limits)}, either of which can be left out, from {@code from..to}. */
@@ -299,15 +313,25 @@ public final class CssSyntax {
 
     /** Declarations up to the brace that ends the block, or the end of the text. */
     private List<Declaration> block(int from) {
+        return block(from, List.of(), null, null, 0);
+    }
+
+    /** As {@link #block(int)}, adding the rules nested in it to {@code nested}, written out against {@code parents}. */
+    private List<Declaration> block(int from, List<Selector> parents, @Nullable List<Rule> nested,
+                                    @Nullable Scope scope, int depth) {
         List<Declaration> out = new ArrayList<>();
         int start = from;
         while (true) {
             while (tokens.type().blank()) tokens.next();
             if (tokens.type() == CssToken.EOF || tokens.type() == CssToken.RIGHT_BRACE) return out;
             if (tokens.type() != CssToken.SEMICOLON) {
+                int item = tokens.start();
                 Declaration declaration = tokens.type() == CssToken.IDENT ? declaration(start) : null;
                 if (declaration != null) out.add(declaration);
-                else skipDeclaration();
+                else if (skipDeclaration(nested != null && !parents.isEmpty() && depth <= MAX_NESTING
+                        && source.charAt(item) != '@')) {
+                    nest(item, parents, nested, scope, depth);
+                }
             }
             if (tokens.type() == CssToken.SEMICOLON) tokens.next();
             start = tokens.start();
@@ -368,21 +392,105 @@ public final class CssSyntax {
         return new Declaration(name, said, important, start, end, nameStart, nameEnd, valueStart, valueEnd, limit);
     }
 
-    /** Skips what is not a declaration: to its {@code ;}, past a nested rule's block, or to the block's end. */
-    private void skipDeclaration() {
+    /**
+     * Skips what is not a declaration: to its {@code ;}, past a block, or to the end of the block it is in. With
+     * {@code stop}, it stops on a block's brace instead, and says so.
+     */
+    private boolean skipDeclaration(boolean stop) {
         int depth = 0;
         while (true) {
             CssToken type = tokens.type();
-            if (type == CssToken.EOF || type == CssToken.RIGHT_BRACE) return;
-            if (type == CssToken.SEMICOLON && depth == 0) return;
+            if (type == CssToken.EOF || type == CssToken.RIGHT_BRACE) return false;
+            if (type == CssToken.SEMICOLON && depth == 0) return false;
             if (type == CssToken.LEFT_BRACE) {
+                if (stop) return true;
                 skipBlock();
-                return;
+                return false;
             }
             if (type.opens()) depth++;
             else if (type.closes() && depth > 0) depth--;
             tokens.next();
         }
+    }
+
+    /** The rule whose selectors start at {@code from} and whose brace is current, and the rules nested in it. */
+    private void nest(int from, List<Selector> parents, List<Rule> into, @Nullable Scope scope, int depth) {
+        List<Selector> written = split(from, tokens.start());
+        String parent = parents.size() == 1 ? parents.get(0).text() : null;
+        StringBuilder list = new StringBuilder(":is(");
+        for (int i = 0; i < parents.size(); i++) list.append(i == 0 ? "" : ", ").append(parents.get(i).text());
+        String grouped = list.append(')').toString();
+        List<Selector> selectors = new ArrayList<>(written.size());
+        for (Selector each : written) {
+            selectors.add(new Selector(against(each.text(), parent, grouped), each.start(), each.end()));
+        }
+        int bodyStart = tokens.end();
+        tokens.next();
+        List<Rule> inner = new ArrayList<>();
+        List<Declaration> declarations = block(bodyStart, selectors, inner, scope, depth + 1);
+        int bodyEnd = tokens.start();
+        int end = tokens.end();
+        if (tokens.type() == CssToken.RIGHT_BRACE) tokens.next();
+        into.add(new Rule(0, selectors, declarations, from, bodyStart, bodyEnd, end, null, scope));
+        into.addAll(inner);
+    }
+
+    /** What {@code from..to} says, split at its commas. */
+    private List<Selector> split(int from, int to) {
+        List<Selector> out = new ArrayList<>();
+        CssTokenizer inside = new CssTokenizer(source.substring(from, to), true);
+        int depth = 0, at = from;
+        while (inside.next() != CssToken.EOF) {
+            if (inside.type().opens()) depth++;
+            else if (inside.type().closes()) depth--;
+            else if (inside.type() == CssToken.COMMA && depth == 0) {
+                select(out, at, from + inside.start());
+                at = from + inside.end();
+            }
+        }
+        select(out, at, to);
+        return out;
+    }
+
+    /** Whether {@code selector} has no combinator, so it can be written wherever an {@code &} is. */
+    private static boolean isCompound(String selector) {
+        int depth = 0;
+        for (int i = 0; i < selector.length(); i++) {
+            char c = selector.charAt(i);
+            if (c == '(' || c == '[') depth++;
+            else if (c == ')' || c == ']') depth--;
+            else if (depth == 0 && (Character.isWhitespace(c) || c == '>' || c == '+' || c == '~')) return false;
+        }
+        return true;
+    }
+
+    /**
+     * A nested selector against its parent: each {@code &} outside a string is the parent, and one with no {@code &}
+     * is below it, or after it by its leading combinator. {@code parent}, one selector, is written as it is where it
+     * means the same: first, or anywhere if it has no combinator and no type name that would run into what is before
+     * it. Otherwise, and for a list ({@code parent} null), it is {@code grouped}, in {@code :is()}.
+     */
+    private static String against(String child, @Nullable String parent, String grouped) {
+        StringBuilder out = new StringBuilder();
+        boolean found = false;
+        char quote = 0;
+        for (int i = 0; i < child.length(); i++) {
+            char c = child.charAt(i);
+            if (quote != 0) {
+                if (c == quote) quote = 0;
+            } else if (c == '"' || c == '\'') {
+                quote = c;
+            } else if (c == '&') {
+                found = true;
+                boolean starts = i == 0 || " >+~(,".indexOf(child.charAt(i - 1)) >= 0;
+                boolean joins = parent != null && ".#:[".indexOf(parent.charAt(0)) >= 0;
+                boolean plain = parent != null && (i == 0 || isCompound(parent) && (starts || joins));
+                out.append(plain ? parent : grouped);
+                continue;
+            }
+            out.append(c);
+        }
+        return found ? out.toString() : (parent == null ? grouped : parent) + ' ' + child;
     }
 
     /** From an opening brace, past the one that closes it. */
