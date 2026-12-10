@@ -29,6 +29,7 @@ import javax.annotation.Nullable;
 
 import lombok.Getter;
 
+import java.util.Collections;
 import java.util.ArrayList;
 import java.util.Set;
 import java.util.LinkedHashSet;
@@ -158,6 +159,13 @@ public final class StyleSheet {
     private final InvalidationSets invalidation = new InvalidationSets();
     private final SharingTests sharingTests = new SharingTests();
 
+    private volatile List<String> layers = List.of();
+
+    /** The {@code @layer}s it names, in the order first named; a nested one as {@code outer.inner}. */
+    public List<String> layers() {
+        return layers;
+    }
+
     /** What a change to anything in this sheet's selectors can reach. */
     public InvalidationSets invalidation() {
         return invalidation;
@@ -253,6 +261,7 @@ public final class StyleSheet {
         Imports imports = new Imports();
         List<StyleRule> rules = rulesOf(source, theme, imports);
         StyleSheet sheet = new StyleSheet(source, imports.waiting ? List.of() : rules, imports.files, origin, theme);
+        sheet.layers = List.copyOf(imports.layers);
         sheet.followWeb(imports);
         return sheet;
     }
@@ -263,6 +272,8 @@ public final class StyleSheet {
         final Set<String> files = new LinkedHashSet<>();
         /** One from the web has not landed, so the sheet has no rules yet. */
         boolean waiting;
+        /** Every {@code @layer} named, in the order first named. */
+        final Set<String> layers = new LinkedHashSet<>();
     }
 
     /** What it imports from the web landed or changed: read again at its next use. */
@@ -368,10 +379,15 @@ public final class StyleSheet {
                 int offset = base;
                 for (StyleRule each : imported(head, source, line, theme, imports, importing)) {
                     StyleRule moved = new StyleRule(each.selector(), each.declarations(), each.variables(),
-                            offset + each.sourceOrder(), each.place(), each.scope());
+                            offset + each.sourceOrder(), each.place(), each.scope(), each.layer());
                     out.add(moved);
                     base = Math.max(base, moved.sourceOrder() + 1);
                 }
+                continue;
+            }
+            // `@layer a, b;` before the imports is allowed, and only declares
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@layer")) {
+                if (rule.layer() != null) Collections.addAll(imports.layers, rule.layer().split(","));
                 continue;
             }
             leading = false;
@@ -431,7 +447,7 @@ public final class StyleSheet {
                 try {
                     Selector read = scope == null ? Selector.parse(selector.text())
                             : Selector.parseScoped(selector.text());
-                    out.add(new StyleRule(read, declarations, variables, base + rule.order(), place, scope));
+                    out.add(new StyleRule(read, declarations, variables, base + rule.order(), place, scope, rule.layer()));
                 } catch (IllegalArgumentException unparseable) {
                     CrystalGuiCore.LOGGER.warn("{}:{} Dropping the rule for '{}': {}", place.sheet(), place.line(),
                             selector.text(), unparseable.getMessage());
@@ -715,6 +731,7 @@ public final class StyleSheet {
         List<StyleRule> rules = rulesOf(next, theme, imports);
         source = next;
         imported = imports.files;
+        layers = List.copyOf(imports.layers);
         replaceRules(imports.waiting ? List.of() : rules);
         followWeb(imports);
     }

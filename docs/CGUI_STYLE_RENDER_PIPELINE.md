@@ -85,7 +85,7 @@ with ordinary calls, then calls this at the end of construction so any sheet ove
 **Supported**: type (a mod's own as `mymod|gauge`), class, id, universal and pseudo-class selectors, `:is()`, `:where()`, `:not()`, `:has()`,
 `:state()`, `:empty`, every position (`:first-child` to `:nth-last-of-type()`, and `of` in `:nth-child()` and
 `:nth-last-child()`), all four combinators, selector lists, `!important`. Attribute selectors over a declared
-`Attribute` (`[hidden]`, `[rarity=epic]`), and CSS nesting with `&`. **Not supported** (§9): `@media`.
+`Attribute` (`[hidden]`, `[rarity=epic]`), CSS nesting with `&`, `@layer`, and `initial`/`inherit`/`unset`/`revert`/`all`. **Not supported** (§9): `@media`.
 
 - **Specificity is three counts, compared in order** (`Specificity`): ids, then classes and states, then types and
   pseudo-elements. No number of classes beats an id. `:where()` adds nothing; `:is()` and `:not()` add their most
