@@ -1,5 +1,6 @@
 package com.crystalgui.widget.text;
 
+import com.crystalgui.style.property.visual.text.TextWrapStyle;
 import com.crystalgui.ui.dom.GeneratedBox;
 import com.crystalgraphics.api.text.CgDecorationStyle;
 import com.crystalgraphics.api.text.CgWordBreak;
@@ -980,11 +981,12 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
     public int offsetAt(float localX, float localY) {
         Box box = box();
         if (box == null || content().isEmpty()) return -1;
-        CgTextLayout layout = ensureShaped().layout(wraps() ? box.contentBoxWidth() : 0f, 0f);
+        float wrapAt = wraps() ? balanced(box.contentBoxWidth()) : 0f;
+        CgTextLayout layout = ensureShaped().layout(wrapAt, 0f);
         List<List<CgShapedRun>> lines = layout.lines();
         if (lines.isEmpty()) return -1;
 
-        float contentX = box.border().left + box.padding().left;
+        float contentX = box.border().left + box.padding().left + balancedShift(box.contentBoxWidth(), wrapAt);
         float contentY = box.border().top + box.padding().top;
         float y = localY - contentY;
         if (y < 0f) return -1;
@@ -1037,6 +1039,42 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
         return offsetAt(local.x(), local.y());
     }
 
+    /** The most lines {@code text-wrap: balance} shares out, as Chromium's does. */
+    private static final int MOST_BALANCED_LINES = 6;
+
+    private CgShapedParagraph balancedOf;
+    private float balancedFor, balancedWidth;
+
+    /**
+     * The width to wrap at inside {@code width}: with {@code text-wrap: balance}, the narrowest that takes no more
+     * lines, so they come out about even. The box keeps its size.
+     */
+    private float balanced(float width) {
+        if (width <= 0f || computedStyle().get(StylePropertyRegistry.TEXT_WRAP_STYLE) != TextWrapStyle.BALANCE) {
+            return width;
+        }
+        CgShapedParagraph shaped = ensureShaped();
+        if (shaped == balancedOf && width == balancedFor) return balancedWidth;
+        int lines = shaped.layout(width, 0f).lines().size();
+        float found = width;
+        if (lines > 1 && lines <= MOST_BALANCED_LINES) {
+            // Never narrower than the longest word, which a narrower width would split
+            float low = Math.min(width, Math.max(width / lines - 1f, minContentWidth() - 1f));
+            while (found - low > 1f) {
+                float middle = (low + found) / 2f;
+                if (shaped.layout(middle, 0f).lines().size() > lines) low = middle;
+                else found = middle;
+            }
+        }
+        balancedOf = shaped;
+        balancedFor = width;
+        return balancedWidth = found;
+    }
+
+    private float balancedShift(float width, float wrapAt) {
+        return wrapAt <= 0f ? 0f : (width - wrapAt) * getStyle().getGeneralGroup().textAlign().leadingFraction();
+    }
+
     // ── Painting ─────────────────────────────────────────────────────────────
 
     @Override
@@ -1050,9 +1088,15 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
 
         CgFontFamily family = resolveFamily();
         boolean wraps = wraps();
+        float wrapAt = wraps ? balanced(contentWidth) : 0f;
         CgTextLayout layout = wraps
-                ? ensureShaped().layout(contentWidth, 0f)
+                ? ensureShaped().layout(wrapAt, 0f)
                 : truncatedIfNeeded(family, contentWidth);
+        if (wraps) {
+            // The lines are aligned inside the narrower width, which then sits in the box as the text aligns
+            contentX += balancedShift(contentWidth, wrapAt);
+            contentWidth = wrapAt;
+        }
 
         // text-align is a distribution of what is LEFT OVER, which is why it is applied here rather
         // than inside the layout: the paragraph does not know how wide its box is.

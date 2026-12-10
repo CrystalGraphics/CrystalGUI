@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.text.TextWrapStyle;
 import com.crystalgui.style.property.visual.ScrollSnapAlign;
 import com.crystalgui.style.property.visual.ScrollSnapType;
 import com.crystalgraphics.api.text.CgDecorationStyle;
@@ -896,6 +897,8 @@ public class StylePropertyRegistry {
     public static final StyleProperty<ScrollSnapAlign> SCROLL_SNAP_ALIGN =
             create("scroll-snap-align", ScrollSnapAlign.class, ScrollSnapAlign.NONE,
                     raw -> StyleValue.of(raw, ScrollSnapAlign.parse(raw))).setWriter(ScrollSnapAlign::toString);
+    public static final StyleProperty<TextWrapStyle> TEXT_WRAP_STYLE =
+            create("text-wrap-style", TextWrapStyle.class, TextWrapStyle.AUTO).setInheritable(true);
     public static final StyleProperty<OverflowWrap> OVERFLOW_WRAP =
             create("overflow-wrap", OverflowWrap.class, OverflowWrap.BREAK_WORD).setInheritable(true);
     /** CSS's old {@code word-break: break-word} is {@code normal}, as {@code overflow-wrap} already breaks. */
