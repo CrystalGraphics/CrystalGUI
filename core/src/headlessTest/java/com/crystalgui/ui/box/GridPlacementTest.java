@@ -65,4 +65,10 @@ public class GridPlacementTest {
         at(0, 400, item("grid-template-rows: 40px;", ""));
         at(100, 300, item("grid-template-columns: 100px auto;", "grid-column: 2;"));
     }
+
+    @Test
+    public void anImplicitColumnOfASetSizeIsNotStretched() {
+        at(0, 40, item("grid-auto-columns: 40px;", ""));
+        at(100, 40, item("grid-template-columns: 100px; grid-auto-columns: 40px;", "grid-column: 2;"));
+    }
 }
