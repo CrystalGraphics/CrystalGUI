@@ -56,7 +56,11 @@ public record DrawableAlign(float xFactor, float xOffset, float yFactor, float y
         /** {@code center}, a side with how far in from it, or a length or percentage; null where {@code raw} is none. */
         @Nullable
         public static Axis parse(String raw, boolean across) {
-            List<String> t = CssParsingUtil.splitTopLevelSpaces(raw.trim().toLowerCase(Locale.ROOT));
+            // `x-start` and its kin are the physical sides: layout is left to right and top to bottom
+            String physical = raw.trim().toLowerCase(Locale.ROOT)
+                    .replace(across ? "x-start" : "y-start", across ? "left" : "top")
+                    .replace(across ? "x-end" : "y-end", across ? "right" : "bottom");
+            List<String> t = CssParsingUtil.splitTopLevelSpaces(physical);
             if (t.isEmpty() || t.size() > 2) return null;
             float[] at = {Float.NaN, 0f, Float.NaN, 0f};
             int into = across ? 0 : 2;

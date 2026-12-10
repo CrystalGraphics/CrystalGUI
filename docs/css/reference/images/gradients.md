@@ -429,6 +429,19 @@ Bands that touch make sharp stripes, and gaps between them blend:
 
 <p><img src="../../../../images/css/reference/images/gradients/stops-bands.webp" alt="Three cards. The first has three sharp stripes, gold, tomato and navy. The second has a band of gold and a band of navy with a soft blend between. The third has sharp gold and navy rings" width="880"></p>
 
+**A position can be in pixels.** A percentage stretches with the element, but `10px` stays `10px` on any size, which is
+what you want for stripes:
+
+<p><img src="../../../../images/css/reference/images/gradients/pixel-stops.webp" alt="Four cards: slanted gold and brown stripes; a solid gold strip 40 pixels wide on a brown card; gold and brown rings; and thin gold lines like ruled paper" width="671"></p>
+
+```css
+.warning {
+    background: repeating-linear-gradient(45deg, #e2b34a 0 10px, #2b2118 10px 20px);
+}
+```
+
+Pixels work in linear and radial gradients. A conic gradient goes round, so it takes percentages and angles.
+
 [linear-gradient()](#linear-gradient) below has every rule about positions, and they apply to the other gradients too.
 
 ---
@@ -757,7 +770,7 @@ The stars are the same as in [Pictures](#pictures).
 
 On letters, and in a picture's outlines and shadows, there are two things to know:
 
-- **A gradient can't go toward a corner, or use `px` for its size or position.** Use an angle or a side, and `%`.
+- **A gradient can't go toward a corner, or use `px` for its size, centre or stops.** Use an angle or a side, and `%`.
   Otherwise the whole line is left out.
 - **On letters, you choose what one gradient stretches across:** each letter, each line or all the text, with
   [fill-break](../text/effects.md#fill-break) and [stroke-break](../text/effects.md#stroke-break).

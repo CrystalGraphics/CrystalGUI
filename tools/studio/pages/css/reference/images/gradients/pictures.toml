@@ -692,3 +692,22 @@ panel = [
     { css = "background-image:\n  repeating-radial-gradient(\n  circle,\n  white 0%,\n  teal 10%,\n  white 20%);" },
     { css = "background-image:\n  repeating-radial-gradient(\n  circle closest-side,\n  white 0%,\n  teal 10%,\n  white 20%);" },
 ]
+
+# Stops in pixels keep their size on any element
+[[picture]]
+name = "pixel-stops"
+setup = ""
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { width: 212px; height: 106px; }
+'''
+panel = [
+    { css = "background:\n  repeating-linear-gradient(45deg,\n    #e2b34a 0 10px, #2b2118 10px 20px);" },
+    { css = "background:\n  linear-gradient(90deg,\n    #e2b34a 40px, #2b2118 40px);" },
+    { css = "background:\n  repeating-radial-gradient(circle,\n    #e2b34a 0 8px, #2b2118 8px 16px);" },
+    { css = "background:\n  repeating-linear-gradient(\n    #e2b34a 0 2px, transparent 2px 12px);" },
+]
+

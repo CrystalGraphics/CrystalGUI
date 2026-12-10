@@ -9554,7 +9554,9 @@ com/crystalgui/render/image/CgUiImage$Gradient$Stop
   access public,final,record
   extends java/lang/Record
   method public <init> (FI)V
+  method public <init> (FIZ)V
   method public argb ()I
+  method public pixels ()Z
   method public position ()F
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
