@@ -345,11 +345,7 @@ but hide it by giving it the same colour as the background.** Then change its co
 makes it turn gold gradually, over 0.2 seconds, and the diamond stays the same size. It only appears while you point
 inside the circle, because the space outside the round corners doesn't count as part of the item.
 
-> [!WARNING]
-> **At the moment, don't hide a border with `transparent` if the element has a background.** The background doesn't
-> always show through the border, so there can be a gap around it. The
-> [border](../reference/borders/borders-and-corners.md#border) entry says when. If the element has no background,
-> `transparent` works well.
+A `transparent` border hides it too, and works whatever the background is, because the background shows through it.
 
 ### Mark the card when players press Claim
 
