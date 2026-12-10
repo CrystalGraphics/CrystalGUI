@@ -10121,6 +10121,12 @@ com/crystalgui/style/CssLength$Unit
   field public,static,final PX Lcom/crystalgui/style/CssLength$Unit;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/CssLength$Unit;
   method public,static values ()[Lcom/crystalgui/style/CssLength$Unit;
+com/crystalgui/style/CssMath
+  access public,final
+  extends java/lang/Object
+  method public,static fold (Ljava/lang/String;)Ljava/lang/String;
+  method public,static is (Ljava/lang/String;)Z
+  method public,static mixed (Ljava/lang/String;)Ldev/vfyjxf/taffy/style/CalcExpression;
 com/crystalgui/style/CssParsingUtil
   access public,final
   extends java/lang/Object
@@ -11367,7 +11373,10 @@ com/crystalgui/style/property/ViewportValue
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Lcom/crystalgui/style/property/StyleProperty;Lcom/crystalgui/style/property/Shorthand;Ljava/lang/String;)V
   method public at (FFF)Lcom/crystalgui/style/property/StyleValue;
+  method public at (FFFFF)Lcom/crystalgui/style/property/StyleValue;
+  method public ofContainer ()Z
   method public,static inPixels (Ljava/lang/String;FFF)Ljava/lang/String;
+  method public,static inPixels (Ljava/lang/String;FFFFF)Ljava/lang/String;
   method public,static uses (Ljava/lang/String;)Z
 com/crystalgui/style/property/general/bools/BoolValue
   access public
