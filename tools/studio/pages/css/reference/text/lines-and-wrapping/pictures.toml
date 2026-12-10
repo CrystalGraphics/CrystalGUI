@@ -218,3 +218,23 @@ panel = [
     { css = "text-decoration-line: underline;" },
     { css = "text-decoration-line: underline;\ntext-decoration-color: tomato;" },
 ]
+
+[[picture]]
+name = "text-decoration-thickness"
+like = "text-decoration-color"
+columns = 3
+panel = [
+    { css = "text-decoration-line: underline;" },
+    { css = "text-decoration-line: underline;\ntext-decoration-thickness: 10px;" },
+    { css = "text-decoration-line: underline;\ntext-decoration-thickness: 18px;" },
+]
+
+[[picture]]
+name = "text-underline-offset"
+like = "text-decoration-color"
+columns = 3
+panel = [
+    { css = "text-decoration-line: underline;" },
+    { css = "text-decoration-line: underline;\ntext-underline-offset: 0px;" },
+    { css = "text-decoration-line: underline;\ntext-underline-offset: 22px;" },
+]

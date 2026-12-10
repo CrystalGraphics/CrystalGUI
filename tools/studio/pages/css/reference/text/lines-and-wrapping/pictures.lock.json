@@ -39,6 +39,10 @@
   "inputs": "a11f45357612a10a",
   "file": "116af11949b5b0f6"
  },
+ "text-decoration-thickness": {
+  "inputs": "4530fed8680cb3e2",
+  "file": "7dd8e6c0c7131235"
+ },
  "text-offset": {
   "inputs": "032f0ee200b53a7d",
   "file": "164352488bb5b662"
@@ -46,6 +50,10 @@
  "text-overflow": {
   "inputs": "04b5398c3ddbc7ec",
   "file": "9dae82404bd7eebd"
+ },
+ "text-underline-offset": {
+  "inputs": "a8c5d430fc640fb4",
+  "file": "0b39029c21b4c60b"
  },
  "white-space": {
   "inputs": "c971d9deca2fd613",
