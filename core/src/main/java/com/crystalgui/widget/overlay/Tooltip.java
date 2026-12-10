@@ -230,6 +230,9 @@ public class Tooltip extends UIElement {
     @Nullable
     private UIElement pendingAnchor;
 
+    /** Seconds the tip stays now that the pointer has left, or 0. @see #leave */
+    private float lingering;
+
     /** Seconds left on that wait. Only meaningful while {@link #pendingAnchor} is set. */
     private float pendingDelay;
     private boolean delayTickerRunning;
@@ -446,11 +449,11 @@ public class Tooltip extends UIElement {
         // A DESCENDANT THAT OVERHANGS THE ANCHOR, a menu or launcher parented to its button, is hover on the anchor
         // too, so the tip is withdrawn once the pointer is over the anchor's own box no longer.
         anchor.onMouseMove.attachListener((el, event) -> {
-            if ((tooltip.isShown() || tooltip.pendingAnchor == anchor) && !pointerOver(anchor)) tooltip.hide();
+            if ((tooltip.isShown() || tooltip.pendingAnchor == anchor) && !pointerOver(anchor)) tooltip.leave(anchor);
         }, false, false);
         anchor.onMouseLeave.attachListener((el, event) -> {
             tooltip.pressedSinceEnter = false;
-            tooltip.hide();
+            tooltip.leave(anchor);
         }, false, false);
         // A PRESS ANSWERS THE QUESTION, as in every toolkit: the tip goes, and stays gone until the pointer
         // leaves. Otherwise a dropdown opened its list under the hint for the thing just clicked. On the capture
@@ -462,6 +465,16 @@ public class Tooltip extends UIElement {
         @SuppressWarnings("unchecked")
         T self = (T) this;
         return self;
+    }
+
+    /** The pointer left {@code anchor}: gone now, or after its {@code interest-delay-end}. */
+    private void leave(UIElement anchor) {
+        float hold = anchor.computedStyle().get(StylePropertyRegistry.INTEREST_DELAY_END);
+        if (!(hold > 0f) || !isShown() || this.anchor != anchor) {
+            hide();
+        } else if (!(lingering > 0f)) {
+            lingering = hold;
+        }
     }
 
     /** Whether the pointer is inside {@code anchor}'s own box, which is not implied by hovering it: its descendants count. */
@@ -703,6 +716,7 @@ public class Tooltip extends UIElement {
         if (anchor == null || anchor.document() == null) return this;
         if (dragIsLive(anchor)) return hide();
         joinDocumentOf(anchor);
+        lingering = 0f;
         // Whatever was being waited for, this supersedes it -- including the ordinary case where the
         // ticker itself is the caller.
         cancelPendingShow();
@@ -768,7 +782,10 @@ public class Tooltip extends UIElement {
         joinDocumentOf(anchor);
         resolveStyleOnce();
 
-        float delay = getStyle().getGeneralGroup().tooltipDelay();
+        // Back before a lingering tip went: it is still up, and waits for nothing
+        if (lingering > 0f && this.anchor == anchor) return showFor(anchor);
+        float delay = anchor.computedStyle().get(StylePropertyRegistry.INTEREST_DELAY_START);
+        if (Float.isNaN(delay)) delay = getStyle().getGeneralGroup().tooltipDelay();
         // `!(delay > 0)` rather than `delay <= 0`, which is FALSE for NaN -- so a NaN would be taken as a
         // real wait and counted down forever, and the tooltip would simply never appear. The engine has
         // paid for that exact comparison once already, in TextEditor.lineHeight.
@@ -892,6 +909,7 @@ public class Tooltip extends UIElement {
      */
     public Tooltip hide() {
         cancelPendingShow();
+        lingering = 0f;
         this.anchor = null;
         UIDocument window = document();
         if (window != null) window.demote(this);
@@ -1037,6 +1055,14 @@ public class Tooltip extends UIElement {
                 hide();
                 placementTickerRunning = false;
                 return false;
+            }
+            if (lingering > 0f) {
+                lingering -= deltaSeconds;
+                if (!(lingering > 0f)) {
+                    hide();
+                    placementTickerRunning = false;
+                    return false;
+                }
             }
             // A DRAG CAN START UNDER A TIP THAT IS ALREADY UP, which neither show path would be called
             // again for. @see #dragIsLive

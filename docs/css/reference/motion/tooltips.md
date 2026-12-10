@@ -147,6 +147,34 @@ skips a plain number.
 
 ---
 
+## interest-delay
+
+How long the pointer waits before a tooltip shows, and how long the tooltip stays after it leaves. Unlike
+[tooltip-delay](#tooltip-delay), you set it on the element that has the tooltip:
+
+```css
+button.help {
+    interest-delay: 0s 400ms;
+}
+```
+
+The tooltip shows as soon as the pointer reaches the button, and stays for 400 milliseconds after it leaves. Moving
+back before then keeps it up.
+
+| Value | What it does | Try |
+|---|---|---|
+| two times | the wait before it shows, then how long it stays | `interest-delay: 0s 400ms` |
+| one time | both | `interest-delay: 200ms` |
+| `normal` | the tooltip's own delay, and gone at once | `interest-delay: normal` |
+
+`interest-delay-start` and `interest-delay-end` set one end each.
+
+- **Pressing the element still hides the tooltip at once.**
+
+**Default:** `normal` · **Inherited:** no · **Animates:** no
+
+---
+
 ## Place a box beside another
 
 CSS can put one element beside another without knowing where that one is. This is called **anchor positioning**. You
