@@ -1101,8 +1101,8 @@ public final class BoxPainter {
                 style.get(StylePropertyRegistry.BORDER_IMAGE_WIDTH), style.get(StylePropertyRegistry.BORDER_IMAGE_REPEAT),
                 -outsets[0], -outsets[1], box.width() + outsets[0] + outsets[2], box.height() + outsets[1] + outsets[3],
                 b.left, b.top, b.right, b.bottom, WHITE, rendering(style), outsetCorners(corners(box, radii), outsets),
-                () -> border(images.image(ctx, CgUiImage.NONE, 0f, 0f, box.width(), box.height())
-                        .radii(corners(box, radii)), box, style).draw());
+                () -> bordered(images.image(ctx, CgUiImage.NONE, 0f, 0f, box.width(), box.height())
+                        .radii(corners(box, radii)), ctx, box, style, corners(box, radii)));
     }
 
     private final float[] outsets = new float[4];
@@ -1152,20 +1152,21 @@ public final class BoxPainter {
         if (background == CgUiImage.NONE) {
             CgUiImagePainter.Draw draw = filled ? images.fill(ctx, backgroundColor, 0f, 0f, width, height)
                     : images.image(ctx, CgUiImage.NONE, 0f, 0f, width, height);
-            if (bordered) border(draw.radii(corners), box, style).draw();
+            if (bordered) bordered(draw.radii(corners), ctx, box, style, corners);
             else draw.radii(corners).draw();
             return;
         }
         PaintBlendList blends = painted.get(StylePropertyRegistry.BACKGROUND_BLEND_MODE);
         if (!blends.equals(PaintBlendList.NORMAL)) {
             paintBlendedBackground(box, painted, ctx, background, backgroundColor, blends, corners);
-            if (bordered) border(images.image(ctx, CgUiImage.NONE, 0f, 0f, width, height).radii(corners), box, style).draw();
+            if (bordered) bordered(images.image(ctx, CgUiImage.NONE, 0f, 0f, width, height).radii(corners), ctx, box, style, corners);
             return;
         }
         if (filled) images.fill(ctx, backgroundColor, 0f, 0f, width, height).radii(corners).draw();
         CgUiImagePainter.Draw draw = images.image(ctx, background, 0f, 0f, width, height)
                 .color(painted.get(StylePropertyRegistry.BACKGROUND_TINT)).radii(corners).rendering(rendering(style));
-        (bordered ? border(draw, box, style) : draw).draw();
+        if (bordered) bordered(draw, ctx, box, style, corners);
+        else draw.draw();
     }
 
     /**
@@ -1232,7 +1233,7 @@ public final class BoxPainter {
         } finally {
             canvas.restore();
         }
-        if (bordered) border(images.image(ctx, CgUiImage.NONE, 0f, 0f, width, height).radii(corners), box, style).draw();
+        if (bordered) bordered(images.image(ctx, CgUiImage.NONE, 0f, 0f, width, height).radii(corners), ctx, box, style, corners);
     }
 
     private void paintLayers(Box box, ComputedStyle painted, CgUiPaintContext ctx, CgUiImage background, int color,
@@ -1283,7 +1284,7 @@ public final class BoxPainter {
     }
 
     /** Each corner less the inset on its sides: the curve of a box inside a rounded one. */
-    private static CgCornerRadii insetCorners(CgCornerRadii r, float left, float top, float right, float bottom) {
+    static CgCornerRadii insetCorners(CgCornerRadii r, float left, float top, float right, float bottom) {
         return new CgCornerRadii(Math.max(0f, r.topLeftX() - left), Math.max(0f, r.topLeftY() - top),
                 Math.max(0f, r.topRightX() - right), Math.max(0f, r.topRightY() - top),
                 Math.max(0f, r.bottomRightX() - right), Math.max(0f, r.bottomRightY() - bottom),
@@ -1333,20 +1334,38 @@ public final class BoxPainter {
         return from != null && from.parentElement() == node ? from : node;
     }
 
-    /** {@code draw} with the box's border, each side at its own width and colour; as it was with none. */
-    private static CgUiImagePainter.Draw border(CgUiImagePainter.Draw draw, Box box, ComputedStyle style) {
+    /** Draws {@code draw} with the box's border, each side its own width, colour and line style. */
+    private static void bordered(CgUiImagePainter.Draw draw, CgUiPaintContext ctx, Box box, ComputedStyle style,
+                                 @Nullable CgCornerRadii corners) {
         FloatRect b = box.border();
-        if (b.left <= 0f && b.top <= 0f && b.right <= 0f && b.bottom <= 0f) return draw;
+        if (b.left <= 0f && b.top <= 0f && b.right <= 0f && b.bottom <= 0f) {
+            draw.draw();
+            return;
+        }
         int current = style.get(StylePropertyRegistry.COLOR);
-        return draw.border(b.left, b.top, b.right, b.bottom,
-                shaded(style.get(StylePropertyRegistry.BORDER_LEFT_COLOR).resolve(current),
-                        style.get(StylePropertyRegistry.BORDER_LEFT_STYLE), true),
-                shaded(style.get(StylePropertyRegistry.BORDER_TOP_COLOR).resolve(current),
-                        style.get(StylePropertyRegistry.BORDER_TOP_STYLE), true),
-                shaded(style.get(StylePropertyRegistry.BORDER_RIGHT_COLOR).resolve(current),
-                        style.get(StylePropertyRegistry.BORDER_RIGHT_STYLE), false),
-                shaded(style.get(StylePropertyRegistry.BORDER_BOTTOM_COLOR).resolve(current),
-                        style.get(StylePropertyRegistry.BORDER_BOTTOM_STYLE), false));
+        BorderStyle top = style.get(StylePropertyRegistry.BORDER_TOP_STYLE);
+        BorderStyle right = style.get(StylePropertyRegistry.BORDER_RIGHT_STYLE);
+        BorderStyle bottom = style.get(StylePropertyRegistry.BORDER_BOTTOM_STYLE);
+        BorderStyle left = style.get(StylePropertyRegistry.BORDER_LEFT_STYLE);
+        int topColour = style.get(StylePropertyRegistry.BORDER_TOP_COLOR).resolve(current);
+        int rightColour = style.get(StylePropertyRegistry.BORDER_RIGHT_COLOR).resolve(current);
+        int bottomColour = style.get(StylePropertyRegistry.BORDER_BOTTOM_COLOR).resolve(current);
+        int leftColour = style.get(StylePropertyRegistry.BORDER_LEFT_COLOR).resolve(current);
+        draw.border(BorderLines.edgeWidth(left, b.left), BorderLines.edgeWidth(top, b.top),
+                BorderLines.edgeWidth(right, b.right), BorderLines.edgeWidth(bottom, b.bottom),
+                BorderLines.edgeColour(left, leftColour, true), BorderLines.edgeColour(top, topColour, true),
+                BorderLines.edgeColour(right, rightColour, false), BorderLines.edgeColour(bottom, bottomColour, false))
+                .draw();
+        if (plain(top) && plain(right) && plain(bottom) && plain(left)) return;
+        BorderLines.paint(ctx.canvas(), box.width(), box.height(), new float[]{b.top, b.right, b.bottom, b.left},
+                new int[]{topColour, rightColour, bottomColour, leftColour}, new BorderStyle[]{top, right, bottom, left},
+                corners);
+    }
+
+    /** Whether one ring draws the whole side. */
+    private static boolean plain(BorderStyle style) {
+        return style != BorderStyle.DOUBLE && style != BorderStyle.GROOVE && style != BorderStyle.RIDGE
+                && !BorderLines.stroked(style);
     }
 
     /**
