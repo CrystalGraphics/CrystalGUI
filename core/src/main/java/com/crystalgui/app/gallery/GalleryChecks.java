@@ -18,7 +18,7 @@ import com.crystalgraphics.platform.service.CgModLoader;
 import com.crystalgui.core.CrystalGuiCore;
 
 /**
- * Every claim a gallery app makes (the Game Gallery, the Effect Gallery), as a check: a name, the page it belongs to,
+ * Every claim a gallery app makes (the Game Gallery), as a check: a name, the page it belongs to,
  * a sentence, and a run that measures and judges by numbers, never by eye. Each gallery's Checks page shows its own;
  * their gauntlet tests run them in every client prodSmoke starts.
  *

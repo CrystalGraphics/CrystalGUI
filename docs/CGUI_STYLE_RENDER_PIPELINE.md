@@ -877,16 +877,14 @@ itemview::part(icon) { picture-shadow: 0 0 6px gold; }                  /* an it
 ### Kept equal to CrystalGraphics' text styles
 
 **CSS compiles to `CgTextStyle` and nothing else draws text effects**, so the engine's own styles are the reference.
-`app.effectgallery.EffectStations` writes each of the seventeen styles of CrystalGraphics' text demo in CSS:
+The test's `TextDemoStations` writes each of the seventeen styles of CrystalGraphics' text demo in CSS:
 
 - **`TextDemoStationsCssTest`** builds each through `CssTextStyle` and compares its steps with the demo's by value, every
   field but a step's id. It also compares the face CSS gives the word (family, bold, `oblique` at the angle whose
   tangent is the demo's skew).
-- **The Effect Gallery's stations page** draws both side by side, and its check runs the same comparison on the client
-  (`--mode=effect-gallery -Dcrystalgui.gallery.page=stations`).
 
 A change to `CssEffects` that moves a step fails the test by station and field. The demo's letter spacing and case
-have no CSS property here yet; the page says so under those styles.
+have no CSS property here yet.
 
 ## 8e. Stacking order — what paints over what
 

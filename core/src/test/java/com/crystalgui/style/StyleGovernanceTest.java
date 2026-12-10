@@ -65,7 +65,6 @@ public class StyleGovernanceTest {
      * it once and quietly deleted its derivation.</p>
      */
     private static final List<String> FALLBACK_ONLY_PREFIXES =
-            // `--gallery-sample-`: the colours the Effect Gallery's samples paint with, which a theme leaves alone
             // `--framestats-`: a debug readout drawn on its own dark plate, so green/amber/red and the
             // plate they sit on are palette constants rather than shades of any theme's surface -- a
             // light theme inheriting these is the correct outcome, not an oversight.
@@ -74,7 +73,7 @@ public class StyleGovernanceTest {
             // `--gg-brand-`: the Game Gallery's mark, an emerald-to-blue gradient that is the same on every theme.
             // `--mc-`: Minecraft's own colours (a slot's bevel, its 16 text colours), drawn over its pictures, which
             // look the same on every theme.
-            List.of("--gallery-sample-", "--filetype-", "--graph-port-", "--framestats-", "--scene-", "--gg-brand-", "--mc-");
+            List.of("--filetype-", "--graph-port-", "--framestats-", "--scene-", "--gg-brand-", "--mc-");
     private static final Set<String> FALLBACK_ONLY_EXCEPTIONS =
             Set.of("--graph-port-label-hover-fg");
     private static final Set<String> FALLBACK_ONLY_EXACT = Set.of(

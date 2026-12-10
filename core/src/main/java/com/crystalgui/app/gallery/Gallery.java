@@ -11,12 +11,12 @@ import com.crystalgui.ui.dom.UIElement;
 
 /**
  * What one gallery app is to the shell it shares with the others ({@link GalleryPanel}): its brand, its pages in rail
- * order, how each page is built, its checks, and where it opens. The Game Gallery and the Effect Gallery are each one.
+ * order, how each page is built, its checks, and where it opens. The Game Gallery is one.
  *
  * <pre>{@code
- * static final Gallery GALLERY = Gallery.of("Effect Gallery", "Strokes, glows and shadows in CrystalGUI",
- *         "minecraft:blaze_powder", List.of(EffectPage.values()), EffectPage.TEXT, EffectPage.CHECKS,
- *         page -> switch ((EffectPage) page) { case TEXT -> new TextPage(); ... }, EffectPages::checks);
+ * static final Gallery GALLERY = Gallery.of("Block Gallery", "Blocks drawn in CrystalGUI",
+ *         "minecraft:stone", List.of(BlockPage.values()), BlockPage.CUBES, BlockPage.CHECKS,
+ *         page -> switch ((BlockPage) page) { case CUBES -> new CubesPage(); ... }, BlockPages::checks);
  * GalleryPanel panel = new GalleryPanel(GALLERY);
  * }</pre>
  *

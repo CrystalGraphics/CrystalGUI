@@ -24,7 +24,7 @@ import com.crystalgui.widget.text.UIText;
  * {@code ua/gallery.css}.
  *
  * <pre>{@code
- * GalleryPanel panel = new GalleryPanel(EffectGallery.GALLERY);   // an app's content, one per running app
+ * GalleryPanel panel = new GalleryPanel(GameGallery.GALLERY);   // an app's content, one per running app
  * GameGallery.KIND.open().at(GalleryPage.ITEMS).show().then(view ->
  *         GameGallery.panel(view).runChecks());                   // its checks, one after another, a frame at a time
  * }</pre>
