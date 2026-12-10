@@ -255,7 +255,7 @@ public final class CgUiImagePainter {
         private CgUiPaintContext ctx;
         @Nullable
         private CgUiImage image;
-        private int fill, color, pictureTint;
+        private int fill, color, pictureTint, ink;
         private ImageRendering rendering;
         private float x, y, width, height;
         @Nullable
@@ -275,6 +275,7 @@ public final class CgUiImagePainter {
             this.width = width;
             this.height = height;
             color = pictureTint = WHITE;
+            ink = 0;
             rendering = ImageRendering.AUTO;
             radii = null;
             border.clear();
@@ -284,6 +285,15 @@ public final class CgUiImagePainter {
         /** The tint and {@code currentColor}: the element's {@code color} for an icon or a mark. */
         public Draw color(int argb) {
             color = argb;
+            return this;
+        }
+
+        /**
+         * {@code currentColor} for the images that follow it, each part of a list or a cross-fade asked by itself, the
+         * rest keeping {@link #color}. 0, the default, leaves them all on {@code color}.
+         */
+        public Draw ink(int argb) {
+            ink = argb;
             return this;
         }
 
@@ -316,7 +326,11 @@ public final class CgUiImagePainter {
         public void draw() {
             Border edge = border.active() ? border : null;
             if (image == null) paintFill(ctx, fill, x, y, width, height, radii, edge);
-            else paint(ctx, image, x, y, width, height, color, pictureTint, rendering, radii, edge);
+            else {
+                CgUiImagePainter.this.ink = ink;
+                paint(ctx, image, x, y, width, height, color, pictureTint, rendering, radii, edge);
+                CgUiImagePainter.this.ink = 0;
+            }
         }
     }
 
@@ -345,6 +359,15 @@ public final class CgUiImagePainter {
         }
     }
 
+    /** {@link Draw#ink} of the draw being painted. */
+    private int ink;
+
+    /** Whether {@code image} is drawn by drawing other images. */
+    private static boolean composite(CgUiImage image) {
+        return image instanceof CgUiImage.Layers || image instanceof CgUiImage.CrossFade
+                || image instanceof CgUiImage.Change || image instanceof CgUiImage.ImageSet;
+    }
+
     private void paintFill(CgUiPaintContext ctx, int argb, float x, float y, float width, float height,
                            @Nullable CgCornerRadii radii, @Nullable Border border) {
         if (width <= 0f || height <= 0f) return;
@@ -357,6 +380,7 @@ public final class CgUiImagePainter {
                        int pictureTint, ImageRendering rendering, @Nullable CgCornerRadii radii, @Nullable Border border) {
         if (width <= 0f || height <= 0f) return;
         CgCanvas canvas = ctx.canvas();
+        if (ink != 0 && !composite(image) && image.followsColor()) color = ink;
         switch (image) {
             case CgUiImage.None none -> borderOnly(canvas, x, y, width, height, radii, border);
             case CgUiImage.Color c -> {
@@ -410,7 +434,8 @@ public final class CgUiImagePainter {
             }
             case CgUiImage.CrossFade f -> {
                 if (MaterialArguments.id(f) == null
-                        || !moving(canvas, f, x, y, width, height, CgColor.multiplyArgb(color, pictureTint), radii)) {
+                        || !moving(canvas, f, x, y, width, height,
+                        CgColor.multiplyArgb(ink != 0 && f.followsColor() ? ink : color, pictureTint), radii)) {
                     crossFade(ctx, f, x, y, width, height, color, pictureTint, rendering, radii);
                 }
                 borderOnly(canvas, x, y, width, height, radii, border);

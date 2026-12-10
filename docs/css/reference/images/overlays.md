@@ -86,8 +86,7 @@ card has this CSS too. Some have the words *Moon gate* inside:
 </details>
 
 These cards have a picture of a moon gate. The first has no overlay. The second has a see-through black colour, and the
-third has a gradient that gets darker towards the bottom. The last has a grid in front of a gradient. At the moment, its
-squares are [smaller than they should be](image-values.md#grid). Each overlay covers the picture and the
+third has a gradient that gets darker towards the bottom. The last has a grid in front of a gradient. Each overlay covers the picture and the
 words:
 
 <p><img src="../../../../images/css/reference/images/overlays/overlay.webp" alt="Four pictures of a moon gate with the words Moon gate. The first has its usual colours. The second is darker all over. The third gets darker towards the bottom. The last also has thin, pale lines in front of the darker part" width="480"></p>
@@ -130,11 +129,11 @@ So the overlay is in front of everything except the outline, and the elements in
 - **Players can still use what's behind it.** If they click the overlay, the click goes to the element or its contents.
 - **An [icon()](image-values.md#icon) or [shape()](image-values.md#shape) uses the element's
   [color](../text/effects.md#color),** unless you choose a colour in `icon()`. In an icon, that's only the parts that
-  use `currentColor`. **At the moment, this only works if it's the only image.** In a list, or while one overlay fades
-  into another, those parts and shapes are white.
-  The tick and the bin are gold, like `color`. The last bin has its own colour, so it's light blue:
+  use `currentColor`. In a list of images, each icon and shape gets it, and the pictures keep their own colours.
+  The tick and the first bin are gold, like `color`. The second bin has its own colour, so it's light blue. In the last
+  card's list, the tick is gold and the badge keeps its colours:
 
-  <p><img src="../../../../images/css/reference/images/overlays/overlay-colour.webp" alt="Three grey cards. The first has a gold tick. The second has a gold bin. The third has a light blue bin" width="724"></p>
+  <p><img src="../../../../images/css/reference/images/overlays/overlay-colour.webp" alt="Four grey cards. The first has a gold tick. The second has a gold bin. The third has a light blue bin. The fourth has a gold tick in front of a blue badge" width="724"></p>
 
 - **Round corners cut the overlay off,** as they cut the background. An image bigger than the element, such as one with
   [overlay-size](#overlay-size): `cover`, reaches past square corners unless [overflow](../layout/scrolling-and-resizing.md#overflow) is `hidden`.
