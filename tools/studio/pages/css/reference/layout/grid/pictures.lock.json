@@ -1,19 +1,23 @@
 {
  "areas": {
-  "inputs": "771b0593e9a92259",
+  "inputs": "07d29501f6225d3d",
   "file": "d3d90548be6edaec"
  },
  "auto-columns": {
-  "inputs": "048709a2ca209257",
-  "file": "46fa84750d041aad"
+  "inputs": "9924d2a875dfacfb",
+  "file": "88ad951fcdc03662"
  },
  "auto-rows": {
   "inputs": "858c0dd1260851e2",
   "file": "c3b390334592522f"
  },
+ "auto-widths": {
+  "inputs": "a196375f2b23f79f",
+  "file": "c681033f27b5e13a"
+ },
  "columns": {
   "inputs": "3b095f1c03d97a81",
-  "file": "814390761bb0e0c9"
+  "file": "8e456021ba7d4c36"
  },
  "content": {
   "inputs": "7091c9f8e2c883bf",
@@ -40,16 +44,16 @@
   "file": "61875ddf079ebe38"
  },
  "lines": {
-  "inputs": "6f93747e28daa679",
-  "file": "dfc789de118df2ca"
+  "inputs": "a881e10e623d1974",
+  "file": "1131bd80dea9cd38"
  },
  "parts": {
   "inputs": "9522777af4c7152b",
   "file": "0d0a24241aaa0b9f"
  },
  "placing": {
-  "inputs": "e66ecd1511d96fc5",
-  "file": "786fcbb332e7e693"
+  "inputs": "13507d210483d5a8",
+  "file": "8e42ad7d2097035b"
  },
  "row-placing": {
   "inputs": "cfcc03b0f5e4b6e4",

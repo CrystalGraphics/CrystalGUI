@@ -108,7 +108,7 @@ css = """
 panel = [{ label = "", first = "" }]
 on = ".scene"
 
-# grid-template-columns, six ways
+# grid-template-columns, seven ways
 [[picture]]
 name = "columns"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row", children = [{ kind = "text", text = "none", class = "key" }, { class = "frame bar g c0", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }] }] }, { class = "row", children = [{ kind = "text", text = "120px 120px 120px", class = "key" }, { class = "frame bar g c1", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }] }] }, { class = "row", children = [{ kind = "text", text = "1fr 2fr 1fr", class = "key" }, { class = "frame bar g c2", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }] }] }, { class = "row", children = [{ kind = "text", text = "repeat(2, 80px) 1fr", class = "key" }, { class = "frame bar g c3", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }] }] }, { class = "row", children = [{ kind = "text", text = "repeat(5, 1fr)", class = "key" }, { class = "frame bar g c4", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }, { class = "item violet n5", children = [{ kind = "text", text = "5" }] }] }] }, { class = "row", children = [{ kind = "text", text = "minmax(260px, 1fr) 1fr", class = "key" }, { class = "frame bar g c5", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }] }] }, { class = "row", children = [{ kind = "text", text = "repeat(auto-fill, 90px)", class = "key" }, { class = "frame bar g c6", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }, { class = "item violet n5", children = [{ kind = "text", text = "5" }] }] }] }] }] }
@@ -140,6 +140,38 @@ css = """
 .c4 { grid-template-columns: repeat(5, 1fr); }
 .c5 { grid-template-columns: minmax(260px, 1fr) 1fr; }
 .c6 { grid-template-columns: repeat(auto-fill, 90px); }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# auto columns, in a grid 420px wide
+[[picture]]
+name = "auto-widths"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row", children = [{ kind = "text", text = "auto auto", class = "key" }, { class = "frame bar g w0", children = [{ class = "item n1", children = [{ kind = "text", text = "Map" }] }, { class = "item blue n2", children = [{ kind = "text", text = "Golden apple" }] }] }] }, { class = "row", children = [{ kind = "text", text = "auto 1fr", class = "key" }, { class = "frame bar g w1", children = [{ class = "item n1", children = [{ kind = "text", text = "Map" }] }, { class = "item blue n2", children = [{ kind = "text", text = "Golden apple" }] }] }] }, { class = "row", children = [{ kind = "text", text = "justify-content: start, auto auto", class = "key" }, { class = "frame bar g w2", children = [{ class = "item n1", children = [{ kind = "text", text = "Map" }] }, { class = "item blue n2", children = [{ kind = "text", text = "Golden apple" }] }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 720px; }
+.g { display: grid; gap: 6px; }
+.item { padding: 8px 0; }
+
+.bar { width: 420px; }
+.key { width: 220px; }
+.w0 { grid-template-columns: auto auto; }
+.w1 { grid-template-columns: auto 1fr; }
+.w2 { justify-content: start; grid-template-columns: auto auto; }
 """
 panel = [{ label = "", first = "" }]
 on = ".scene"
@@ -202,10 +234,10 @@ css = """
 .hold { width: 520px; height: 260px; grid-template-columns: 130px 1fr 1fr; grid-template-rows: 50px 1fr 40px;
         grid-template-areas: "header header header" "menu main main" ". footer footer"; }
 .item { padding: 0; }
-.hd { grid-column: header / header; grid-row: header / header; }
-.sb { grid-column: menu / menu; grid-row: menu / menu; }
-.mn { grid-column: main / main; grid-row: main / main; }
-.ft { grid-column: footer / footer; grid-row: footer / footer; }
+.hd { grid-column: header; grid-row: header; }
+.sb { grid-column: menu; grid-row: menu; }
+.mn { grid-column: main; grid-row: main; }
+.ft { grid-column: footer; grid-row: footer; }
 """
 panel = [{ label = "", first = "" }]
 on = ".scene"
@@ -213,7 +245,7 @@ on = ".scene"
 # Where the gold element goes
 [[picture]]
 name = "placing"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame hold g p0", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "grid-column: 2 / 4", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g p1", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "grid-column: span 2", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g p2", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "grid-row: 1 / span 2", class = "cap" }] }] }, { class = "line", children = [{ class = "col", children = [{ class = "frame hold g p3", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "grid-column: 3 / 4", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g p4", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "column 3, row 2", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g p5", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "grid-column: 1 / 4", class = "cap" }] }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame hold g p0", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "grid-column: 2 / 4", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g p1", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "grid-column: span 2", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g p2", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "grid-row: 1 / span 2", class = "cap" }] }] }, { class = "line", children = [{ class = "col", children = [{ class = "frame hold g p3", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "grid-column: 3 / 4", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g p4", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "column 3, row 2", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g p5", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "grid-column: 1 / -1", class = "cap" }] }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
@@ -237,7 +269,7 @@ css = """
 .hold { width: 190px; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 40px; gap: 4px; }
 .item { padding: 0; }
 .p0 .a { grid-column: 2 / 4; } .p1 .a { grid-column: span 2; } .p2 .a { grid-row: 1 / span 2; }
-.p3 .a { grid-column: 3 / 4; } .p4 .a { grid-column: 3; grid-row: 2; } .p5 .a { grid-column: 1 / 4; }
+.p3 .a { grid-column: 3 / 4; } .p4 .a { grid-column: 3; grid-row: 2; } .p5 .a { grid-column: 1 / -1; }
 """
 panel = [{ label = "", first = "" }]
 on = ".scene"
@@ -372,7 +404,7 @@ on = ".scene"
 # The numbered lines, and elements placed by them
 [[picture]]
 name = "lines"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ class = "under u0" }, { class = "under u1" }, { class = "under u2" }, { class = "under u3" }, { class = "under u4" }, { class = "under u5" }, { class = "under u6" }, { class = "under u7" }, { class = "under u8" }, { class = "under u9" }, { class = "under u10" }, { class = "under u11" }, { class = "g over", children = [{ class = "item a", children = [{ kind = "text", text = "grid-column: 2 / 4" }] }, { class = "item b blue", children = [{ kind = "text", text = "grid-row: 2 / 4" }] }] }, { kind = "text", text = "1", class = "ln col0" }, { kind = "text", text = "2", class = "ln col1" }, { kind = "text", text = "3", class = "ln col2" }, { kind = "text", text = "4", class = "ln col3" }, { kind = "text", text = "5", class = "ln col4" }, { kind = "text", text = "1", class = "ln row0" }, { kind = "text", text = "2", class = "ln row1" }, { kind = "text", text = "3", class = "ln row2" }, { kind = "text", text = "4", class = "ln row3" }] }, { kind = "text", text = "pink: the lines between columns", class = "cap pink-t" }, { kind = "text", text = "gold: the lines between rows", class = "cap gold-t" }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ class = "under u0" }, { class = "under u1" }, { class = "under u2" }, { class = "under u3" }, { class = "under u4" }, { class = "under u5" }, { class = "under u6" }, { class = "under u7" }, { class = "under u8" }, { class = "under u9" }, { class = "under u10" }, { class = "under u11" }, { class = "g over", children = [{ class = "item a", children = [{ kind = "text", text = "grid-column: 2 / 4" }] }, { class = "item b blue", children = [{ kind = "text", text = "grid-row: 2 / 4" }] }] }, { kind = "text", text = "1", class = "ln col0" }, { kind = "text", text = "2", class = "ln col1" }, { kind = "text", text = "3", class = "ln col2" }, { kind = "text", text = "4", class = "ln col3" }, { kind = "text", text = "5", class = "ln col4" }, { kind = "text", text = "1", class = "ln row0" }, { kind = "text", text = "2", class = "ln row1" }, { kind = "text", text = "3", class = "ln row2" }, { kind = "text", text = "4", class = "ln row3" }, { kind = "text", text = "-5", class = "ln neg col0 low" }, { kind = "text", text = "-4", class = "ln neg col1 low" }, { kind = "text", text = "-3", class = "ln neg col2 low" }, { kind = "text", text = "-2", class = "ln neg col3 low" }, { kind = "text", text = "-1", class = "ln neg col4 low" }, { kind = "text", text = "-4", class = "ln neg row0 far" }, { kind = "text", text = "-3", class = "ln neg row1 far" }, { kind = "text", text = "-2", class = "ln neg row2 far" }, { kind = "text", text = "-1", class = "ln neg row3 far" }] }, { kind = "text", text = "pink: the lines between columns", class = "cap pink-t" }, { kind = "text", text = "gold: the lines between rows", class = "cap gold-t" }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
@@ -389,7 +421,7 @@ css = """
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
 .scene { width: 620px; }
-.board { width: 540px; height: 182px; }
+.board { width: 570px; height: 208px; }
 .under, .over, .ln { position: absolute; }
 .under { width: 120px; height: 50px; border: 1px dashed #7f8da5; }
 .u0 { left: 48px; top: 28px; }
@@ -422,6 +454,14 @@ css = """
 .row2 { left: 18px; top: 119px; }
 .row3 { left: 18px; top: 169px; }
 
+.low { top: 184px; left: auto; }
+.col0.low { left: 40px; }
+.col1.low { left: 160px; }
+.col2.low { left: 280px; }
+.col3.low { left: 400px; }
+.col4.low { left: 520px; }
+
+.far { left: 542px; }
 .col0, .col1, .col2, .col3, .col4 { color: #ef93ac; }
 .row0, .row1, .row2, .row3 { color: #e8bd55; }
 .pink-t { color: #ef93ac; } .gold-t { color: #e8bd55; }
@@ -460,10 +500,10 @@ css = """
 panel = [{ label = "", first = "" }]
 on = ".scene"
 
-# Columns the grid makes by itself, with grid-auto-flow: column
+# Columns the grid makes by itself, with grid-auto-flow: column, in grids 292px wide
 [[picture]]
 name = "auto-columns"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame hold g c0", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }] }, { kind = "text", text = "grid-auto-columns: none", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g c1", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }] }, { kind = "text", text = "grid-auto-columns: 40px", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g c2", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }] }, { kind = "text", text = "grid-auto-columns: 40px 90px", class = "cap" }] }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row", children = [{ kind = "text", text = "grid-auto-columns: none", class = "key" }, { class = "frame hold g c0", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }] }] }, { class = "row", children = [{ kind = "text", text = "grid-auto-columns: 40px", class = "key" }, { class = "frame hold g c1", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }] }] }, { class = "row", children = [{ kind = "text", text = "grid-auto-columns: 40px 90px", class = "key" }, { class = "frame hold g c2", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }] }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
@@ -483,10 +523,10 @@ css = """
 .g { display: grid; gap: 6px; }
 .item { padding: 8px 0; }
 
-.line { gap: 24px; align-items: flex-start; }
-.hold { grid-auto-flow: column; gap: 4px; }
+.key { width: 270px; }
+.hold { grid-auto-flow: column; gap: 4px; width: 292px; }
 .item { height: 36px; padding: 0; }
-.c0 { width: 150px; } .c1 { width: 188px; grid-auto-columns: 40px; } .c2 { width: 284px; grid-auto-columns: 40px 90px; }
+.c1 { grid-auto-columns: 40px; } .c2 { grid-auto-columns: 40px 90px; }
 """
 panel = [{ label = "", first = "" }]
 on = ".scene"
