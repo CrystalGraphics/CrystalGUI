@@ -1,15 +1,27 @@
 {
  "align-content": {
-  "inputs": "2317bd394e565368",
-  "file": "1e87e0d1f4f2bf63"
+  "inputs": "a603fad312a634ef",
+  "file": "34167d7740385430"
+ },
+ "align-content-column": {
+  "inputs": "6c9aa82146d3e497",
+  "file": "48fa348186f02c4d"
  },
  "align-items": {
-  "inputs": "64c3c49b3aa75c0b",
-  "file": "3ddefc3d2006ef01"
+  "inputs": "f75c6886bbac747f",
+  "file": "2e7a818a024f4bcb"
+ },
+ "align-items-column": {
+  "inputs": "334060bd4aacc4d5",
+  "file": "a692c48cf36dccca"
  },
  "align-self": {
-  "inputs": "c65c84bc44d3c712",
+  "inputs": "9a119da50c68fb36",
   "file": "69e81461584b3c57"
+ },
+ "align-self-column": {
+  "inputs": "c049fdc4b7a532f3",
+  "file": "8bb9d3e9affdb649"
  },
  "along-across": {
   "inputs": "3ccb8b917ed1b762",
@@ -19,17 +31,37 @@
   "inputs": "418fa86941bb54bb",
   "file": "195c486b0eeee0b4"
  },
+ "basis-column": {
+  "inputs": "a82376f60bbac9bc",
+  "file": "9938a14153ef0852"
+ },
  "direction": {
   "inputs": "3aa3faaed79ef784",
   "file": "b623f4cca578ce23"
+ },
+ "flex": {
+  "inputs": "7fa961e5f886bd84",
+  "file": "792117f8a62a8d79"
+ },
+ "flex-column": {
+  "inputs": "b1de2f1cc12670dc",
+  "file": "9ee8bbac1054a014"
  },
  "gap": {
   "inputs": "f792bca155d2349e",
   "file": "adf0af849a0bda16"
  },
+ "gap-column": {
+  "inputs": "78fbc80eb771c29b",
+  "file": "b89a38047debdfb3"
+ },
  "grow": {
   "inputs": "45762cd433e1f786",
   "file": "7063b0bdf5d8f7e9"
+ },
+ "grow-column": {
+  "inputs": "60bf7ded10566f12",
+  "file": "bfa8f0f9a8fbe784"
  },
  "intro": {
   "inputs": "3898b42789203817",
@@ -39,12 +71,24 @@
   "inputs": "7ec50edb24ab6d01",
   "file": "2ce8b469132823d8"
  },
+ "justify-content-column": {
+  "inputs": "1396ba2eea27222c",
+  "file": "bf889f22b48c1b83"
+ },
  "shrink": {
   "inputs": "a70e74e5f52ec6da",
   "file": "769e9bc128627333"
  },
+ "shrink-column": {
+  "inputs": "5a0de777357b3882",
+  "file": "5f2931f52ddac984"
+ },
  "wrap": {
   "inputs": "04ee97668c602ca6",
   "file": "a1a410d95a645017"
+ },
+ "wrap-column": {
+  "inputs": "c11254175ca68f33",
+  "file": "7cb9e8a99cc600e7"
  }
 }
