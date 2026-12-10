@@ -67,7 +67,9 @@ public class LayoutProperties {
     public static final StyleProperty<TaffyDisplay> DISPLAY = StylePropertyRegistry
             .create("display", TaffyDisplay.class, TaffyDisplay.FLEX)
             .setAllowTransition(true)
-            .setInterpolator(DISPLAY_ALLOW_DISCRETE);
+            .setInterpolator(DISPLAY_ALLOW_DISCRETE)
+            // A block is every formatting root here
+            .parsing(parser -> raw -> parser.parse(raw.trim().matches("(?i)flow|flow-root") ? "block" : raw));
     public static final StyleProperty<TaffyDirection> DIRECTION = StylePropertyRegistry.create("direction", TaffyDirection.class, TaffyDirection.INHERIT);
     public static final StyleProperty<TaffyDimension> FLEX_BASIS = create("flex-basis", TaffyDimension.auto())
             .refusing(CssRefusals.NEGATIVE)
@@ -165,9 +167,9 @@ public class LayoutProperties {
     public static final StyleProperty<AlignContent> JUSTIFY_CONTENT = positions(normal(StylePropertyRegistry.create("justify-content", AlignContent.class, AlignContent.AUTO)));
 
     public static final StyleProperty<GridTemplate> GRID_TEMPLATE_ROWS =
-            create("grid-template-rows", GridTemplate.EMPTY).setWriter(GridTemplateValue::write);
+            tracks(create("grid-template-rows", GridTemplate.EMPTY).setWriter(GridTemplateValue::write));
     public static final StyleProperty<GridTemplate> GRID_TEMPLATE_COLUMNS =
-            create("grid-template-columns", GridTemplate.EMPTY).setWriter(GridTemplateValue::write);
+            tracks(create("grid-template-columns", GridTemplate.EMPTY).setWriter(GridTemplateValue::write));
     public static final StyleProperty<GridTemplateAreas> GRID_TEMPLATE_AREAS =
             create("grid-template-areas", GridTemplateAreas.EMPTY)
                     .setWriter(GridTemplateAreasValue::write);
@@ -335,6 +337,16 @@ public class LayoutProperties {
             });
         });
         return property;
+    }
+
+    /** CSS's track list: no negative size, one set of line names between tracks, never names alone; {@code []} is none. */
+    private static StyleProperty<GridTemplate> tracks(StyleProperty<GridTemplate> property) {
+        return property
+                .parsing(parser -> raw -> parser.parse(raw.replaceAll("\\[\\s*\\]", " ").trim()))
+                .refusing(CssRefusals.NEGATIVE)
+                .refusing(raw -> raw.matches("(?s)(\\s*\\[[^\\]]*])+\\s*")
+                        || raw.matches("(?s).*\\[[^\\]]+]\\s*\\[[^\\]]+].*")
+                        || raw.matches("(?s).*\\[([^\\]]*\\s)?(auto|span)(\\s[^\\]]*)?].*"));
     }
 
     /** A position's offset, which a size's keywords are not. */

@@ -113,7 +113,8 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
             CgEasing read = easing == null ? timingFunctionOrNull(token) : null;
             if (read != null) {
                 easing = read;
-            } else if (propertyName == null && TransitionLonghand.isName(token) && token.indexOf('(') < 0) {
+            } else if (propertyName == null && TransitionLonghand.isName(token) && token.indexOf('(') < 0
+                    && !token.matches("(?i)initial|inherit|unset|revert|revert-layer")) {
                 propertyName = token;
             } else {
                 throw new IllegalArgumentException("Unexpected '" + token + "' in transition entry '" + entry + "'");
