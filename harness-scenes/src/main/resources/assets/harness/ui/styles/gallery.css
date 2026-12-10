@@ -508,3 +508,16 @@
 .anim-card.big { width: 200px; height: 90px; margin-left: 80px; background: #8a6a3a; }
 ::view-transition-group(anim-card) { animation-duration: 0.6s; }
 
+
+/* The scrolling page */
+.scrolling-row { flex-direction: row; gap: 40px; align-items: flex-start; }
+.scrolling-sections { width: 200px; height: 220px; }
+.scrolling-heading { position: sticky; top: 0; width: 100%; padding: 3px 6px; background-color: #3d5a8a; }
+.scrolling-track { flex-direction: row; width: 260px; height: 150px; overflow: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; scroll-marker-group: after; }
+.scrolling-slide { width: 260px; height: 150px; scroll-snap-align: start; align-items: center; justify-content: center; background-color: #3a4150; }
+.scrolling-slide::scroll-marker { content: ""; width: 10px; height: 10px; margin: 4px; border-radius: 5px; background-color: #64748b; }
+.scrolling-slide::scroll-marker:target-current { background-color: #ffffff; }
+.scrolling-track::scroll-button(left) { content: "<"; left: 4px; }
+.scrolling-track::scroll-button(right) { content: ">"; right: 4px; }
+.scrolling-track::scroll-button(*) { position: absolute; top: 62px; z-index: 2; width: 24px; height: 24px; line-height: 24px; text-align: center; background-color: #1b2130; }
+.scrolling-track::scroll-button(*):disabled { opacity: 0.3; }
