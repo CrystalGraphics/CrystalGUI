@@ -1069,6 +1069,8 @@ public class StylePropertyRegistry {
         LayoutProperties.init();
         Objects.requireNonNull(
                 com.crystalgui.style.property.visual.border.BorderRadiusProperties.TOP_LEFT_X);
+        Objects.requireNonNull(
+                com.crystalgui.style.property.visual.border.CornerShapeProperties.TOP_LEFT);
     }
 
     @SuppressWarnings("unchecked")

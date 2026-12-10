@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.border.CornerShape;
 import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.PointerEvents;
 import com.crystalgui.style.property.visual.Visibility;
@@ -1412,8 +1413,9 @@ public final class Box {
         float x = p.x - r[0], y = p.y - r[1], w = r[2], h = r[3];
         if (x < 0f || y < 0f || x >= w || y >= h) return false;
         float rx = Math.min(r[4], w / 2f), ry = Math.min(r[5], h / 2f);
-        return !outsideCorner(x, y, rx, ry) && !outsideCorner(w - x, y, rx, ry)
-                && !outsideCorner(w - x, h - y, rx, ry) && !outsideCorner(x, h - y, rx, ry);
+        CornerShape round = CornerShape.ROUND;
+        return !outsideCorner(x, y, rx, ry, round) && !outsideCorner(w - x, y, rx, ry, round)
+                && !outsideCorner(w - x, h - y, rx, ry, round) && !outsideCorner(x, h - y, rx, ry, round);
     }
 
     /**
@@ -1427,18 +1429,18 @@ public final class Box {
         float width = width(), height = height();
         BoxPainter.Radii r = BoxPainter.radiiOf(node.computedStyle(), width, height, tree.hitRadii);
         if (r.isZero()) return true;
-        return !outsideCorner(x, y, r.rxTL, r.ryTL)
-                && !outsideCorner(width - x, y, r.rxTR, r.ryTR)
-                && !outsideCorner(width - x, height - y, r.rxBR, r.ryBR)
-                && !outsideCorner(x, height - y, r.rxBL, r.ryBL);
+        return !outsideCorner(x, y, r.rxTL, r.ryTL, r.shapeTL)
+                && !outsideCorner(width - x, y, r.rxTR, r.ryTR, r.shapeTR)
+                && !outsideCorner(width - x, height - y, r.rxBR, r.ryBR, r.shapeBR)
+                && !outsideCorner(x, height - y, r.rxBL, r.ryBL, r.shapeBL);
     }
 
     /** {@link #insideCorners(float, float)} over radii already resolved, {@code rx, ry} from the top left clockwise. */
-    static boolean insideCorners(float x, float y, float width, float height, float[] r) {
-        return !outsideCorner(x, y, r[0], r[1])
-                && !outsideCorner(width - x, y, r[2], r[3])
-                && !outsideCorner(width - x, height - y, r[4], r[5])
-                && !outsideCorner(x, height - y, r[6], r[7]);
+    static boolean insideCorners(float x, float y, float width, float height, float[] r, CornerShape[] shapes) {
+        return !outsideCorner(x, y, r[0], r[1], shapes[0])
+                && !outsideCorner(width - x, y, r[2], r[3], shapes[1])
+                && !outsideCorner(width - x, height - y, r[4], r[5], shapes[2])
+                && !outsideCorner(x, height - y, r[6], r[7], shapes[3]);
     }
 
     /** Where this box takes the pointer, frozen for a reader that may not touch the tree. */
@@ -1446,17 +1448,19 @@ public final class Box {
         float width = width(), height = height();
         BoxPainter.Radii r = BoxPainter.radiiOf(node.computedStyle(), width, height, tree.hitRadii);
         float[] radii = {r.rxTL, r.ryTL, r.rxTR, r.ryTR, r.rxBR, r.ryBR, r.rxBL, r.ryBL};
-        return new HitShape(worldToLocal, width, height, radii);
+        CornerShape[] shapes = {r.shapeTL, r.shapeTR, r.shapeBR, r.shapeBL};
+        return new HitShape(worldToLocal, width, height, radii, shapes);
     }
 
     /**
-     * Whether a point {@code (dx, dy)} in from one corner falls outside that corner's ellipse.
+     * Whether a point {@code (dx, dy)} in from one corner falls outside that corner's curve.
      *
      * <p>Only the {@code rx} by {@code ry} square at the corner is curved at all; inside it the point is measured
      * against the quarter ellipse centred where the curve meets both edges.</p>
      */
-    private static boolean outsideCorner(float dx, float dy, float rx, float ry) {
+    private static boolean outsideCorner(float dx, float dy, float rx, float ry, CornerShape shape) {
         if (rx <= 0f || ry <= 0f || dx >= rx || dy >= ry) return false;
+        if (!shape.equals(CornerShape.ROUND)) return !shape.contains(dx / rx, dy / ry);
         float nx = (rx - dx) / rx;
         float ny = (ry - dy) / ry;
         return nx * nx + ny * ny > 1f;

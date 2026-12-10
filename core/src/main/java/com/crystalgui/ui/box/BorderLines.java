@@ -120,7 +120,7 @@ final class BorderLines {
      * Round dots a width apart, or dashes of three widths with gaps the same, stretched so a whole number fits
      * {@code length}. An open line starts and ends on a mark.
      */
-    private static CgStroke dashes(BorderStyle style, float width, float length, boolean closed) {
+    static CgStroke dashes(BorderStyle style, float width, float length, boolean closed) {
         CgStroke stroke = CgStroke.of(width);
         if (style == BorderStyle.DOTTED) {
             float step = closed ? length / Math.max(1, Math.round(length / (2f * width)))
