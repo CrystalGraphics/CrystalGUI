@@ -1,0 +1,30 @@
+{
+ "block-margins": {
+  "inputs": "f5b77e419516ae2b",
+  "file": "82676ae4e62b974b"
+ },
+ "direction": {
+  "inputs": "6918b836fb973019",
+  "file": "1d19c8de4319b15e"
+ },
+ "display": {
+  "inputs": "ce5540bfe083feff",
+  "file": "2ee769a264777d63"
+ },
+ "isolation": {
+  "inputs": "51409b48b44d4491",
+  "file": "0475a3855d8e99c1"
+ },
+ "offsets": {
+  "inputs": "c98bd77737e6a9d5",
+  "file": "1b2b2ece00a5979d"
+ },
+ "position": {
+  "inputs": "488ada56ae0d3d7f",
+  "file": "88bbe5caedef10bd"
+ },
+ "z-index": {
+  "inputs": "fdf92425b7f43b07",
+  "file": "d23bca50784c9bc8"
+ }
+}

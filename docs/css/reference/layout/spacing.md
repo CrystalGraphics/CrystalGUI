@@ -126,8 +126,9 @@ picture](#spacing) shows.
 
 **How it combines:**
 
-- **Margins that meet add up.** Two elements with `margin: 24px` are `48px` apart. On the web, margins above and below
-  can merge instead.
+- **Margins that meet add up** in a flex or grid container, which every container is until you say otherwise. Two
+  elements with `margin: 24px` are `48px` apart. In [display](position-and-stacking.md#display): `block`, margins above
+  and below merge instead.
 
   <img src="../../../../images/css/reference/layout/spacing/add-up.webp" alt="Two elements, one above the other, each with a 24 pixel margin. The room between them is 48 pixels" width="520">
 
