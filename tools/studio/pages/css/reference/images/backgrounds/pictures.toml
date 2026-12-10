@@ -389,3 +389,38 @@ panel = [
     { css = "background-repeat:\n  round repeat;" },
     { css = "background-repeat:\n  repeat round;" },
 ]
+
+# One value for each image
+[[picture]]
+name = "background-layers"
+setup = ""
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.card { width: 212px; height: 126px; background-color: #3a404b; background-image: image("mymod:textures/gui/badge.png"), image("mymod:textures/gui/scroll.png"); }
+'''
+panel = [
+    { css = "background-repeat:\n  no-repeat, repeat;\nbackground-position:\n  center, left top;" },
+    { css = "background-repeat:\n  repeat-x, no-repeat;\nbackground-position:\n  left bottom, center;" },
+    { css = "background-repeat: no-repeat;\nbackground-size:\n  48px, contain;\nbackground-position:\n  right 8px top 8px, center;" },
+    { css = "background-repeat:\n  no-repeat, repeat;\nbackground-size:\n  contain, 32px;\nbackground-position:\n  center, left top;" },
+]
+
+# Two lists scrolled down alike: one picture stays, the other goes with the rows
+[[picture]]
+name = "background-attachment"
+setup = ""
+stage = { class = "stage", children = [{ class = "line", children = [{ class = "col", children = [{ kind = "text", class = "cap", text = "background-attachment: scroll" }, { kind = "scrollerview", class = "list a", children = [{ class = "row", children = [{ kind = "text", text = "Rex" }] }, { class = "row", children = [{ kind = "text", text = "Luna" }] }, { class = "row", children = [{ kind = "text", text = "Fang" }] }, { class = "row", children = [{ kind = "text", text = "Moss" }] }, { class = "row", children = [{ kind = "text", text = "Ash" }] }, { class = "row", children = [{ kind = "text", text = "Birch" }] }, { class = "row", children = [{ kind = "text", text = "Nova" }] }, { class = "row", children = [{ kind = "text", text = "Pip" }] }, { class = "row", children = [{ kind = "text", text = "Rook" }] }, { class = "row", children = [{ kind = "text", text = "Sage" }] }] }] }, { class = "col", children = [{ kind = "text", class = "cap", text = "background-attachment: local" }, { kind = "scrollerview", class = "list b", children = [{ class = "row", children = [{ kind = "text", text = "Rex" }] }, { class = "row", children = [{ kind = "text", text = "Luna" }] }, { class = "row", children = [{ kind = "text", text = "Fang" }] }, { class = "row", children = [{ kind = "text", text = "Moss" }] }, { class = "row", children = [{ kind = "text", text = "Ash" }] }, { class = "row", children = [{ kind = "text", text = "Birch" }] }, { class = "row", children = [{ kind = "text", text = "Nova" }] }, { class = "row", children = [{ kind = "text", text = "Pip" }] }, { class = "row", children = [{ kind = "text", text = "Rook" }] }, { class = "row", children = [{ kind = "text", text = "Sage" }] }] }] }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.line { flex-direction: row; gap: 16px; padding: 12px; background: #22262d; }
+.col { align-items: center; gap: 6px; }
+.cap { font-size: 13px; }
+.list { width: 212px; height: 126px; overflow: auto; background: image("mymod:textures/gui/scroll.png") right 12px top 8px no-repeat #3a404b; }
+.list.b { background-attachment: local; }
+.row { padding: 4px 10px; font-size: 14px; }
+'''
+clip = { seconds = 3.6, fps = 25, start = [["point", ".a", 150, 90]], later = [[0.5, ["scroll", ".a", 1]], [0.9, ["scroll", ".a", 1]], [1.5, ["point", ".b", 150, 90]], [2.0, ["scroll", ".b", 1]], [2.4, ["scroll", ".b", 1]]] }
+crop = ".line"

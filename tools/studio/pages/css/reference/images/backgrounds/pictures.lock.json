@@ -3,6 +3,11 @@
   "inputs": "40a96380e48a1f92",
   "file": "a42ef27fc11e87d9"
  },
+ "background-attachment": {
+  "inputs": "7626c76219c257fc",
+  "file": "3258ea5e3d907da7",
+  "cursor": "40b74ba2c589d5ac"
+ },
  "background-clip": {
   "inputs": "b061326bb143beb5",
   "file": "ae1a160495ee0100"
@@ -19,6 +24,10 @@
   "inputs": "1cdd83d64fc9ea70",
   "file": "835e33b56236ac90",
   "cursor": "40b74ba2c589d5ac"
+ },
+ "background-layers": {
+  "inputs": "8e53fa7dc44a4609",
+  "file": "491cd9d44b9e35b2"
  },
  "background-origin": {
   "inputs": "2cd8a2028ec845a2",

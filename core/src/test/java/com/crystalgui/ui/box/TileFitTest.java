@@ -6,6 +6,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 import com.crystalgui.style.property.visual.BackgroundRepeat;
+import com.crystalgui.style.property.visual.LayerList;
 import com.crystalgui.style.property.StylePropertyRegistry;
 
 /** {@code background-repeat: round} and {@code space}, and the two-word spellings. */
@@ -52,7 +53,8 @@ public class TileFitTest {
     }
 
     private static void assertRepeat(String css, BackgroundRepeat expected) {
-        assertEquals(css, expected, StylePropertyRegistry.BACKGROUND_REPEAT.valueParser.parse(css).compute());
+        LayerList<BackgroundRepeat> read = StylePropertyRegistry.BACKGROUND_REPEAT.valueParser.parse(css).compute();
+        assertEquals(css, expected, read == null ? null : read.at(0));
     }
 
     /** Each direction is fitted its own way. */

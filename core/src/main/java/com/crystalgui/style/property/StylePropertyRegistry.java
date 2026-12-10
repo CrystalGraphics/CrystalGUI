@@ -1,5 +1,8 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.LayerList;
+import com.crystalgui.style.property.visual.BackgroundAttachment;
+import com.crystalgui.style.property.general.enums.EnumValue;
 import com.crystalgui.style.property.visual.ContainerType;
 import com.crystalgui.style.property.visual.text.TextWrapStyle;
 import com.crystalgui.style.property.visual.ScrollSnapAlign;
@@ -58,10 +61,10 @@ import com.crystalgui.style.property.visual.stacking.ZIndex;
 import com.crystalgui.style.property.visual.stacking.ZIndexProperty;
 import com.crystalgui.style.property.visual.Resize;
 import com.crystalgui.style.property.visual.OverscrollBehavior;
+import com.crystalgui.style.property.visual.UserSelect;
 import com.crystalgui.style.property.visual.ScrollBehavior;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.cursor.CursorImages;
-import com.crystalgui.style.property.visual.UserSelect;
 import com.crystalgui.style.property.visual.border.image.BorderImageRepeat;
 import com.crystalgui.style.property.visual.border.image.BorderImageSides;
 import com.crystalgui.style.property.visual.border.image.BorderImageSlice;
@@ -195,24 +198,29 @@ public class StylePropertyRegistry {
     public static final StyleProperty<Integer> BACKGROUND_TINT = create(new ColorProperty("background-tint", 0xFFFFFFFF));
     /**
      * CSS {@code background-size}. {@code auto}, the initial, draws a picture at its own size; a gradient, a sprite, an
-     * icon and anything else with no size of its own fills the positioning area. One value, for every layer.
+     * icon and anything else with no size of its own fills the positioning area. One per layer. @see LayerList
      */
-    public static final StyleProperty<DrawableFit> BACKGROUND_SIZE =
-            create("background-size", DrawableFit.class, DrawableFit.NONE, DrawableFit.Size::new)
-                    .setWriter(DrawableFit::write);
-    /** CSS {@code background-position}, initially the area's top left corner. One value, for every layer. */
-    public static final StyleProperty<DrawableAlign> BACKGROUND_POSITION =
-            create("background-position", DrawableAlign.class, DrawableAlign.TOP_LEFT, DrawableAlign.Value::new)
-                    .setWriter(DrawableAlign::write);
-    /** CSS {@code background-repeat}, initially {@code repeat}. One value, for every layer. */
-    public static final StyleProperty<BackgroundRepeat> BACKGROUND_REPEAT =
-            create("background-repeat", BackgroundRepeat.class, BackgroundRepeat.REPEAT, BackgroundRepeat.Value::new);
-    /** CSS {@code background-origin}: the area a background is sized and placed in, initially inside the border. */
-    public static final StyleProperty<BoxOrigin> BACKGROUND_ORIGIN =
-            create("background-origin", BoxOrigin.class, BoxOrigin.PADDING_BOX);
-    /** CSS {@code background-clip}: where the colour and images are cut off, initially at the border's outer edge. */
-    public static final StyleProperty<BoxOrigin> BACKGROUND_CLIP =
-            create("background-clip", BoxOrigin.class, BoxOrigin.BORDER_BOX);
+    public static final StyleProperty<LayerList<DrawableFit>> BACKGROUND_SIZE = create(
+            LayerList.property("background-size", DrawableFit.NONE, DrawableFit.Size::new, DrawableFit::write));
+    /** CSS {@code background-position-x}, initially the area's left edge. {@code background-position} sets it and -y. */
+    public static final StyleProperty<LayerList<DrawableAlign.Axis>> BACKGROUND_POSITION_X = create(
+            LayerList.property("background-position-x", DrawableAlign.Axis.START,
+                    raw -> StyleValue.of(raw, DrawableAlign.Axis.parse(raw, true)), a -> DrawableAlign.Axis.write(a, true)));
+    public static final StyleProperty<LayerList<DrawableAlign.Axis>> BACKGROUND_POSITION_Y = create(
+            LayerList.property("background-position-y", DrawableAlign.Axis.START,
+                    raw -> StyleValue.of(raw, DrawableAlign.Axis.parse(raw, false)), a -> DrawableAlign.Axis.write(a, false)));
+    /** CSS {@code background-repeat}, initially {@code repeat}. One per layer. */
+    public static final StyleProperty<LayerList<BackgroundRepeat>> BACKGROUND_REPEAT = create(
+            LayerList.property("background-repeat", BackgroundRepeat.REPEAT, BackgroundRepeat.Value::new, String::valueOf));
+    /** CSS {@code background-origin}: the area a layer is sized and placed in, initially inside the border. */
+    public static final StyleProperty<LayerList<BoxOrigin>> BACKGROUND_ORIGIN = create(
+            keywords("background-origin", BoxOrigin.class, BoxOrigin.PADDING_BOX));
+    /** CSS {@code background-clip}: where a layer is cut off, initially at the border's outer edge. The colour's is the last. */
+    public static final StyleProperty<LayerList<BoxOrigin>> BACKGROUND_CLIP = create(
+            keywords("background-clip", BoxOrigin.class, BoxOrigin.BORDER_BOX));
+    /** CSS {@code background-attachment}. @see BackgroundAttachment */
+    public static final StyleProperty<LayerList<BackgroundAttachment>> BACKGROUND_ATTACHMENT = create(
+            keywords("background-attachment", BackgroundAttachment.class, BackgroundAttachment.SCROLL));
     public static final StyleProperty<Float> OPACITY = create("opacity", 1f).setRange(0f, 1f)
             .parsing(CssNumbers::alpha);
     /**
@@ -768,18 +776,17 @@ public class StylePropertyRegistry {
     // behaviour — the mask stretched to the full border box — so this changes nothing until a
     // stylesheet opts in. Like the overlay set, deliberately NOT transition-enabled: enums don't
     // interpolate.
-    public static final StyleProperty<BoxOrigin> MASK_ORIGIN =
-            create("mask-origin", BoxOrigin.class, BoxOrigin.BORDER_BOX)
-                    .parsing(parser -> raw -> parser.parse(svgBox(raw)));
+    public static final StyleProperty<LayerList<BoxOrigin>> MASK_ORIGIN = create(LayerList.property("mask-origin",
+            BoxOrigin.BORDER_BOX, raw -> EnumValue.of(BoxOrigin.class).parse(svgBox(raw)), StylePropertyRegistry::keyword));
     /** CSS {@code mask-clip}. @see MaskClip */
     /** CSS {@code overflow-clip-margin}. @see OverflowClipMargin */
     public static final StyleProperty<OverflowClipMargin> OVERFLOW_CLIP_MARGIN = create("overflow-clip-margin",
             OverflowClipMargin.class, OverflowClipMargin.NONE, OverflowClipMarginValue::new);
-    public static final StyleProperty<MaskClip> MASK_CLIP = create("mask-clip", MaskClip.class, MaskClip.BORDER_BOX)
-            .parsing(parser -> raw -> parser.parse(svgBox(raw)));
+    public static final StyleProperty<LayerList<MaskClip>> MASK_CLIP = create(LayerList.property("mask-clip",
+            MaskClip.BORDER_BOX, raw -> EnumValue.of(MaskClip.class).parse(svgBox(raw)), StylePropertyRegistry::keyword));
     /** CSS {@code mask-mode}. @see MaskMode */
-    public static final StyleProperty<MaskMode> MASK_MODE =
-            create("mask-mode", MaskMode.class, MaskMode.MATCH_SOURCE);
+    public static final StyleProperty<LayerList<MaskMode>> MASK_MODE = create(
+            keywords("mask-mode", MaskMode.class, MaskMode.MATCH_SOURCE));
     /** CSS {@code mask-border}: nine slices of an image as a mask, beside {@code mask-image}. */
     public static final StyleProperty<CgUiImage> MASK_BORDER_SOURCE =
             create(new ImageProperty("mask-border-source"));
@@ -798,15 +805,13 @@ public class StylePropertyRegistry {
     public static final StyleProperty<MaskMode> MASK_BORDER_MODE =
             create("mask-border-mode", MaskMode.class, MaskMode.ALPHA);
     /** CSS {@code mask-size}, initially {@code auto}, as {@link #BACKGROUND_SIZE}. */
-    public static final StyleProperty<DrawableFit> MASK_SIZE =
-            create("mask-size", DrawableFit.class, DrawableFit.NONE, DrawableFit.Size::new)
-                    .setWriter(DrawableFit::write);
-    public static final StyleProperty<DrawableAlign> MASK_POSITION =
-            create("mask-position", DrawableAlign.class, DrawableAlign.TOP_LEFT, DrawableAlign.Value::new)
-                    .setWriter(DrawableAlign::write);
+    public static final StyleProperty<LayerList<DrawableFit>> MASK_SIZE = create(
+            LayerList.property("mask-size", DrawableFit.NONE, DrawableFit.Size::new, DrawableFit::write));
+    public static final StyleProperty<LayerList<DrawableAlign>> MASK_POSITION = create(
+            LayerList.property("mask-position", DrawableAlign.TOP_LEFT, DrawableAlign.Value::new, DrawableAlign::write));
     /** CSS {@code mask-repeat}, initially {@code repeat}. */
-    public static final StyleProperty<BackgroundRepeat> MASK_REPEAT =
-            create("mask-repeat", BackgroundRepeat.class, BackgroundRepeat.REPEAT, BackgroundRepeat.Value::new);
+    public static final StyleProperty<LayerList<BackgroundRepeat>> MASK_REPEAT = create(
+            LayerList.property("mask-repeat", BackgroundRepeat.REPEAT, BackgroundRepeat.Value::new, String::valueOf));
     // Grows (or, when negative, shrinks) the resolved mask box on all four sides — same shape and
     // LengthPercent model as `outline-offset`. Unlike the enum longhands above this IS transitionable,
     // since a length interpolates: animating it opens/closes the reveal region smoothly.
@@ -1207,6 +1212,15 @@ public class StylePropertyRegistry {
     }
 
     /** SVG's box names as the boxes they are for an element that is not SVG. */
+    private static <T extends Enum<T>> StyleProperty<LayerList<T>> keywords(String name, Class<T> type, T initial) {
+        return LayerList.property(name, initial, EnumValue.of(type), StylePropertyRegistry::keyword);
+    }
+
+    /** A constant as CSS spells it: {@code PADDING_BOX} is {@code padding-box}. */
+    private static String keyword(Enum<?> value) {
+        return value.name().toLowerCase(Locale.ROOT).replace('_', '-');
+    }
+
     private static String svgBox(String raw) {
         return switch (raw.trim().toLowerCase(Locale.ROOT)) {
             case "fill-box" -> "content-box";

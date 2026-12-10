@@ -73,7 +73,7 @@ property straight through to `TaffyBridge`.
 
 **Registered CSS properties** (`StylePropertyRegistry`) — the full set, alphabetically, so a missing
 entry is visible rather than merely absent: `animation-{name,duration,timing-function,delay,iteration-count,direction,fill-mode,play-state}`, `backdrop-filter`, `background-blend-mode`, `bevel`, `background-color`, `background-image`, `background-tint`,
-`background-clip`, `background-origin`, `background-position`, `background-repeat`, `background-size`,
+`background-attachment`, `background-clip`, `background-origin`, `background-position-x`, `background-position-y`, `background-repeat`, `background-size`,
 `border-image-{source,slice,width,outset,repeat}`, `border-shape`, `border-{top,right,bottom,left}-color`, `border-{top,right,bottom,left}-style`, `box-shadow`, `caret-color`, `caret-shape`, `caret-width`, `clip-path`, `color`,
 `container-name`, `container-type`, `content`, `corner-{top-left,top-right,bottom-right,bottom-left}-shape`, `cursor`, `cursor-image`, `cycle-period`, `fill-blend-mode`, `fill-break`, `fill-color`, `fill-image`, `fill-opacity`, `filter`,
 `font-family`, `font-palette`, `font-size`, `font-style`, `font-variant-emoji`, `font-weight`, `image-rendering`, `isolation`, `letter-spacing`, `light-altitude`, `light-angle`, `line-clamp`, `line-height`, `mask-border-{source,slice,width,outset,repeat,mode}`, `mask-clip`, `mask-composite`, `mask-image`, `mask-mode`, `mask-repeat`, `mask-size`,

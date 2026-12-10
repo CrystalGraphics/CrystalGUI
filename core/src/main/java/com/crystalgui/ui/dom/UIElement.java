@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.style.property.visual.BackgroundAttachment;
 import com.crystalgui.style.property.visual.ContainerType;
 import com.crystalgui.ui.box.ScrollSnap;
 import com.crystalgui.style.HighlightStyle;
@@ -1893,6 +1894,9 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         // directly during a thumb drag, so the box's own setter is not the only way in.
         Box box = box();
         if (box != null) box.tree().transformsChanged(box);
+        // A `local` background moves with the contents, so this element's own picture changed too
+        if (box != null && computedStyle().get(StylePropertyRegistry.BACKGROUND_ATTACHMENT).values()
+                .contains(BackgroundAttachment.LOCAL)) repaint();
     }
 
     /**

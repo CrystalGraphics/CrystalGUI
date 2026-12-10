@@ -40,6 +40,43 @@ public record DrawableAlign(float xFactor, float xOffset, float yFactor, float y
         return new DrawableAlign(xFactor, xOffset, yFactor, yOffset);
     }
 
+    /**
+     * One way's half of a position: a share of the leftover space plus pixels, as {@code background-position-x} and
+     * {@code -y} hold it.
+     *
+     * <pre>{@code
+     * background-position-x: right 8px;     // factor 1, offset -8
+     * background-position-y: 25%;           // factor 0.25
+     * }</pre>
+     */
+    public record Axis(float factor, float offset) {
+        /** The left or top edge. */
+        public static final Axis START = new Axis(0f, 0f);
+
+        /** {@code center}, a side with how far in from it, or a length or percentage; null where {@code raw} is none. */
+        @Nullable
+        public static Axis parse(String raw, boolean across) {
+            List<String> t = CssParsingUtil.splitTopLevelSpaces(raw.trim().toLowerCase(Locale.ROOT));
+            if (t.isEmpty() || t.size() > 2) return null;
+            float[] at = {Float.NaN, 0f, Float.NaN, 0f};
+            int into = across ? 0 : 2;
+            if (t.size() == 1) {
+                return Value.axis(at, into, t.get(0)) ? new Axis(at[into], at[into + 1]) : null;
+            }
+            boolean far = t.get(0).equals(across ? "right" : "bottom");
+            if (!far && !t.get(0).equals(across ? "left" : "top") || !Value.isLength(t.get(1))) return null;
+            CssLength in = CssLength.parse(t.get(1));
+            if (in.unit() == CssLength.Unit.PERCENT) return new Axis(far ? 1f - in.fraction() : in.fraction(), 0f);
+            return new Axis(far ? 1f : 0f, far ? -in.value() : in.value());
+        }
+
+        public static String write(Axis axis, boolean across) {
+            if (axis.offset == 0f) return percent(axis.factor);
+            if (axis.factor == 1f) return (across ? "right " : "bottom ") + -axis.offset + "px";
+            return axis.offset + "px";
+        }
+    }
+
     /** As CSS writes it: {@code left top}, {@code center}, {@code right center}, {@code right 4px top 30%}. */
     public static String write(DrawableAlign align) {
         if (align.xOffset == 0f && align.yOffset == 0f && isEdge(align.xFactor) && isEdge(align.yFactor)) {
@@ -50,17 +87,23 @@ public record DrawableAlign(float xFactor, float xOffset, float yFactor, float y
         return side(align.xFactor, align.xOffset, "left", "right") + " " + side(align.yFactor, align.yOffset, "top", "bottom");
     }
 
+    /** A share as CSS writes it, to a thousandth of a percent: {@code 0.3} is {@code 30.0%}, not {@code 30.000002%}. */
+    private static String percent(float factor) {
+        return Math.round(factor * 100000f) / 1000f + "%";
+    }
+
     private static boolean isEdge(float factor) {
         return factor == 0f || factor == 0.5f || factor == 1f;
     }
 
     private static String side(float factor, float offset, String start, String end) {
-        if (offset == 0f) return start + " " + factor * 100f + "%";
+        if (offset == 0f) return start + " " + percent(factor);
         return factor == 1f ? end + " " + -offset + "px" : start + " " + offset + "px";
     }
 
     /**
-     * CSS {@code <position>}: one to four keywords, lengths or percentages.
+     * CSS {@code <position>}: one, two or four keywords, lengths or percentages. {@link #background} also takes the three
+     * {@code background-position} alone allows.
      *
      * <pre>
      *   background-position: center;            background-position: 30% 10px;
@@ -75,8 +118,21 @@ public record DrawableAlign(float xFactor, float xOffset, float yFactor, float y
 
         @Override
         protected @Nullable DrawableAlign doCompute(String raw) {
+            return read(raw, false);
+        }
+
+        /** CSS {@code <bg-position>}: {@code <position>}, and three values such as {@code left 4px top}. */
+        @Nullable
+        public static DrawableAlign background(String raw) {
+            return read(raw, true);
+        }
+
+        @Nullable
+        private static DrawableAlign read(String raw, boolean three) {
             List<String> t = CssParsingUtil.splitTopLevelSpaces(raw.toLowerCase(Locale.ROOT));
-            if (t.isEmpty() || t.size() > 4) return null;
+            if (t.isEmpty() || t.size() > 4 || t.size() == 3 && !three) return null;
+            // Four is two sides, each with how far in from it
+            if (t.size() == 4 && !(isLength(t.get(1)) && isLength(t.get(3)))) return null;
             // Across's share and pixels, then down's; a NaN share is one not yet said. A local: workers parse too
             float[] at = {Float.NaN, 0f, Float.NaN, 0f};
             if (t.size() <= 2 && (isLength(t.get(0)) || t.size() == 2 && isLength(t.get(1)))) {

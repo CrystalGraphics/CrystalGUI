@@ -272,9 +272,12 @@ The CSS is the same as in the clip above, with the mask in each label.
   `mask: url("mymod:textures/gui/heart.png") center / 80% no-repeat content-box luminance`. That's the
   [position](#mask-position), `/` and the [size](#mask-size), the [repeat](#mask-repeat), the
   [box](#mask-origin) and the [mode](#mask-mode). A second box is [mask-clip](#mask-clip).
-- **[mask-origin](#mask-origin), [mask-clip](#mask-clip), [mask-mode](#mask-mode), [mask-repeat](#mask-repeat),
-  [mask-size](#mask-size), [mask-position](#mask-position) and [mask-offset](#mask-offset) are the same for every image
-  in a list.** [mask](#mask) puts them back to their defaults, so write them below it. It leaves `mask-offset` alone.
+- **Each image in a list can have its own** [mask-origin](#mask-origin), [mask-clip](#mask-clip),
+  [mask-mode](#mask-mode), [mask-repeat](#mask-repeat), [mask-size](#mask-size) and [mask-position](#mask-position):
+  write those with commas too. A list that's too short starts again from the front. [mask-offset](#mask-offset) is one
+  value for the whole mask. [mask](#mask) puts all but `mask-offset` back to their defaults, so write them below it:
+
+  <p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-each-layer.webp" alt="Two moon gate pictures, each cut by two heart masks: equal hearts in the top left and bottom right corners; and a large heart on the left with a small one on the right" width="480"></p>
 - **A stretched picture used as a mask is smoothed.** For sharp pixels, set
   [image-rendering](image-values.md#image-rendering) to `pixelated` on the same element.
 - **Players can still use the parts that a mask hides.**

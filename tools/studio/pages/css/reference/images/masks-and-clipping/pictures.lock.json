@@ -68,6 +68,10 @@
   "inputs": "8263db7ed3b2247a",
   "file": "b2210094df3aec40"
  },
+ "mask-each-layer": {
+  "inputs": "c369066099ba1c13",
+  "file": "ec42e8c7df17ecf5"
+ },
  "mask-files": {
   "inputs": "9b2c91ff01440cf5",
   "file": "2bb5967dcd52e682"

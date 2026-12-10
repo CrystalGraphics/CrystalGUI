@@ -1452,6 +1452,13 @@ public final class CgUiImagePainter {
      */
     public void fit(CgUiImage image, float boxX, float boxY, float boxWidth, float boxHeight, DrawableFit fit,
                     DrawableAlign align, float[] out) {
+        fit(image, boxX, boxY, boxWidth, boxHeight, fit, align.xFactor(), align.xOffset(), align.yFactor(),
+                align.yOffset(), out);
+    }
+
+    /** As above, the place given as {@link DrawableAlign}'s four numbers. */
+    public void fit(CgUiImage image, float boxX, float boxY, float boxWidth, float boxHeight, DrawableFit fit,
+                    float xFactor, float xOffset, float yFactor, float yOffset, float[] out) {
         float naturalWidth = fit == DrawableFit.FILL ? -1f : intrinsicWidth(image);
         float naturalHeight = fit == DrawableFit.FILL ? -1f : intrinsicHeight(image);
         boolean natural = naturalWidth > 0f && naturalHeight > 0f;
@@ -1493,8 +1500,8 @@ public final class CgUiImagePainter {
             }
         }
         // Leftover can be negative (cover): the alignment picks which side overflows
-        out[0] = boxX + align.xFactor() * (boxWidth - width) + align.xOffset();
-        out[1] = boxY + align.yFactor() * (boxHeight - height) + align.yOffset();
+        out[0] = boxX + xFactor * (boxWidth - width) + xOffset;
+        out[1] = boxY + yFactor * (boxHeight - height) + yOffset;
         out[2] = width;
         out[3] = height;
     }

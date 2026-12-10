@@ -9780,6 +9780,7 @@ com/crystalgui/render/image/CgUiImagePainter
   method public borderImage (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice;Lcom/crystalgui/style/property/visual/border/image/BorderImageSides;Lcom/crystalgui/style/property/visual/border/image/BorderImageRepeat;FFFFFFFFILcom/crystalgui/style/property/visual/image/ImageRendering;Lcom/crystalgraphics/api/vector/CgCornerRadii;Ljava/lang/Runnable;)V
   method public failed (Lcom/crystalgui/render/image/CgUiImage;)Z
   method public fill (Lcom/crystalgui/render/CgUiPaintContext;IFFFF)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
+  method public fit (Lcom/crystalgui/render/image/CgUiImage;FFFFLcom/crystalgui/style/property/visual/DrawableFit;FFFF[F)V
   method public fit (Lcom/crystalgui/render/image/CgUiImage;FFFFLcom/crystalgui/style/property/visual/DrawableFit;Lcom/crystalgui/style/property/visual/DrawableAlign;[F)V
   method public image (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/render/image/CgUiImage;FFFF)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
   method public in (Lcom/crystalgui/style/theme/ResolvedTheme;)V
@@ -10246,12 +10247,12 @@ com/crystalgui/style/GeneralGroup
   method public maskImage (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/style/GeneralGroup;
   method public maskOffset ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public maskOffset (Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/GeneralGroup;
-  method public maskOrigin ()Lcom/crystalgui/style/property/visual/BoxOrigin;
-  method public maskOrigin (Lcom/crystalgui/style/property/visual/BoxOrigin;)Lcom/crystalgui/style/GeneralGroup;
-  method public maskPosition ()Lcom/crystalgui/style/property/visual/DrawableAlign;
-  method public maskPosition (Lcom/crystalgui/style/property/visual/DrawableAlign;)Lcom/crystalgui/style/GeneralGroup;
-  method public maskSize ()Lcom/crystalgui/style/property/visual/DrawableFit;
-  method public maskSize (Lcom/crystalgui/style/property/visual/DrawableFit;)Lcom/crystalgui/style/GeneralGroup;
+  method public maskOrigin ()Lcom/crystalgui/style/property/visual/LayerList;
+  method public maskOrigin ([Lcom/crystalgui/style/property/visual/BoxOrigin;)Lcom/crystalgui/style/GeneralGroup;
+  method public maskPosition ()Lcom/crystalgui/style/property/visual/LayerList;
+  method public maskPosition ([Lcom/crystalgui/style/property/visual/DrawableAlign;)Lcom/crystalgui/style/GeneralGroup;
+  method public maskSize ()Lcom/crystalgui/style/property/visual/LayerList;
+  method public maskSize ([Lcom/crystalgui/style/property/visual/DrawableFit;)Lcom/crystalgui/style/GeneralGroup;
   method public mixBlendMode ()Lcom/crystalgui/style/property/visual/paint/PaintBlend;
   method public mixBlendMode (Lcom/crystalgui/style/property/visual/paint/PaintBlend;)Lcom/crystalgui/style/GeneralGroup;
   method public opacity ()F
@@ -11115,12 +11116,14 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final ANIMATION_PLAY_STATE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ANIMATION_TIMING_FUNCTION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKDROP_FILTER Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BACKGROUND_ATTACHMENT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_BLEND_MODE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_CLIP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_IMAGE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_ORIGIN Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final BACKGROUND_POSITION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BACKGROUND_POSITION_X Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BACKGROUND_POSITION_Y Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_REPEAT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_SIZE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_TINT Lcom/crystalgui/style/property/StyleProperty;
@@ -11541,8 +11544,11 @@ com/crystalgui/style/property/layout/grid/GridAutoProperty
 com/crystalgui/style/property/layout/grid/GridAutoValue
   access public
   extends com/crystalgui/style/property/StyleValue
+  implements com/crystalgui/style/property/FontRelative
   method protected doCompute (Ljava/lang/String;)Lcom/crystalgui/style/property/layout/grid/GridAuto;
   method public <init> (Ljava/lang/String;)V
+  method public isFontRelative ()Z
+  method public resolveAgainst (F)Lcom/crystalgui/style/property/layout/grid/GridAuto;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/layout/grid/GridAuto;
   method public,static toString (Lcom/crystalgui/style/property/layout/grid/GridAuto;)Ljava/lang/String;
   method public,static write (Lcom/crystalgui/style/property/layout/grid/GridAuto;)Ljava/lang/String;
@@ -11655,6 +11661,22 @@ com/crystalgui/style/property/layout/length/LPSizeValue
   method public <init> (Ljava/lang/String;)V
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/layout/length/LPSize;
   method public,static toString (Lcom/crystalgui/style/property/layout/length/LPSize;)Ljava/lang/String;
+com/crystalgui/style/property/visual/BackgroundAttachment
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final FIXED Lcom/crystalgui/style/property/visual/BackgroundAttachment;
+  field public,static,final LOCAL Lcom/crystalgui/style/property/visual/BackgroundAttachment;
+  field public,static,final SCROLL Lcom/crystalgui/style/property/visual/BackgroundAttachment;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/BackgroundAttachment;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/BackgroundAttachment;
+com/crystalgui/style/property/visual/BackgroundPositionShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
 com/crystalgui/style/property/visual/BackgroundRepeat
   access public,final,record
   extends java/lang/Record
@@ -11901,10 +11923,23 @@ com/crystalgui/style/property/visual/DrawableAlign
   method public,final toString ()Ljava/lang/String;
   method public,static of (FFFF)Lcom/crystalgui/style/property/visual/DrawableAlign;
   method public,static write (Lcom/crystalgui/style/property/visual/DrawableAlign;)Ljava/lang/String;
+com/crystalgui/style/property/visual/DrawableAlign$Axis
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final START Lcom/crystalgui/style/property/visual/DrawableAlign$Axis;
+  method public <init> (FF)V
+  method public factor ()F
+  method public offset ()F
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static parse (Ljava/lang/String;Z)Lcom/crystalgui/style/property/visual/DrawableAlign$Axis;
+  method public,static write (Lcom/crystalgui/style/property/visual/DrawableAlign$Axis;Z)Ljava/lang/String;
 com/crystalgui/style/property/visual/DrawableAlign$Value
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
+  method public,static background (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/DrawableAlign;
 com/crystalgui/style/property/visual/DrawableFit
   access public,final,record
   extends java/lang/Record
@@ -11935,6 +11970,18 @@ com/crystalgui/style/property/visual/DrawableFit$Size
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/LayerList
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/util/List;)V
+  method public at (I)Ljava/lang/Object;
+  method public values ()Ljava/util/List;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static declared (Lcom/crystalgui/style/property/StyleProperty;Ljava/util/List;Z)Lcom/crystalgui/style/sheet/StyleRule$Declaration;
+  method public,static of ([Ljava/lang/Object;)Lcom/crystalgui/style/property/visual/LayerList;
+  method public,static property (Ljava/lang/String;Ljava/lang/Object;Lcom/crystalgui/style/property/StyleProperty$ValueParser;Lcom/crystalgui/style/property/StyleProperty$ValueWriter;)Lcom/crystalgui/style/property/StyleProperty;
 com/crystalgui/style/property/visual/MaskClip
   access public,final,enum
   extends java/lang/Enum

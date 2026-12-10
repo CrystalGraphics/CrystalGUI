@@ -69,6 +69,7 @@ backgrounds. They change how Minecraft's own items and entities are shown.
 | [background-position](#background-position) | where a picture sits |
 | [background-repeat](#background-repeat) | whether it's drawn again to fill the element |
 | [background-origin](#background-origin) | the area the picture is placed in |
+| [background-attachment](#background-attachment) | whether it scrolls with the contents |
 | [background-clip](#background-clip) | where the colour and pictures are cut off |
 | [background-tint](#background-tint) | changes the colours of the images |
 | [object-fit](#object-fit) | chooses how a picture fills an `image` element, or how big an entity is in an `EntityView` |
@@ -162,8 +163,8 @@ you leave its part out. It always sets [background-tint](#background-tint) back 
 
 - **To change only one of them, put its property below `background`.** If it's above, `background` replaces it.
 - **You can't use `currentcolor`.**
-- **With several images, they share one position, size, repeat and box.** If you write different ones, CrystalGUI skips
-  the whole line.
+- **With several images, each can have its own parts,** such as `url(a.png) center no-repeat, url(b.png)`. See
+  [a value for each image](#a-value-for-each-image).
 - **A size needs a position before it,** such as `center / cover`.
 
 **Default:** there's no background, because the colour is `transparent` and there are no images · **Inherited:** no, but
@@ -333,7 +334,6 @@ A size works on gradients too, which have no size of their own. Give one a small
 <p><img src="../../../../images/css/reference/images/backgrounds/background-size-gradient.webp" alt="Three cards with the same diagonal gold and navy gradient: one filling the card; small triangles repeating at 24 by 24 pixels; and at 100% by 12 pixels, gold on the left and navy on the right meeting in a zigzag" width="724"></p>
 
 - A size can't be negative.
-- **It's one value for every image** in the list.
 
 **How it combines:** the area is chosen by [background-origin](#background-origin). Where the picture is smaller than the
 area, [background-repeat](#background-repeat) fills the rest.
@@ -378,8 +378,17 @@ Across comes first, then down. With words, either order works, and a way you lea
 
 `em` doesn't work here.
 
+**One way at a time:** `background-position-x` moves a picture across and leaves it where it is down, and
+`background-position-y` moves it down. Each takes `center`, a side with a distance, or a length or percentage:
+
+```css
+.card:hover {
+    background-position-x: right 8px;
+}
+```
+
 **How it combines:** when the picture repeats, the position says where one copy goes, and the others are laid out from
-it.
+it. `background-position` sets both of the one-way properties, so write them below it.
 
 **Default:** `left top` · **Inherited:** no · **Animates:** no
 
@@ -491,6 +500,64 @@ The same cards as above, in teal, with the map repeating. `border-box` paints un
 **Default:** `border-box` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
+
+---
+
+## background-attachment
+
+Chooses whether a background stays put when an element scrolls its contents, or scrolls with them.
+
+Two lists scrolled down in turn, each with the map in its corner. With `scroll`, the map stays where it is. With `local`,
+it moves up with the names, as if it were written on the same paper:
+
+<p><img src="../../../../images/css/reference/images/backgrounds/background-attachment.webp" alt="A clip of two lists of names with a treasure map in the corner of each. The first list scrolls and its map stays in place. Then the second scrolls and its map moves up and out of sight with the names" width="464"></p>
+
+```css
+.log {
+    background-image: url("mymod:textures/gui/scroll.png");
+    background-repeat: no-repeat;
+    background-attachment: local;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `scroll` | the background stays put on the element | `background-attachment: scroll` |
+| `local` | it scrolls with the contents, and its area covers all of them, so a repeating picture reaches the bottom of a long list | `background-attachment: local` |
+| `fixed` | the same as `scroll`. There's no page behind your app for a background to hold still against | `background-attachment: fixed` |
+
+**How it combines:** it only matters on an element that scrolls, such as a `ScrollerView`.
+
+**Default:** `scroll` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## A value for each image
+
+An element can have several background images, listed with commas. Every property on this page that places or sizes
+them can have a list too, one value for each image in the same order:
+
+<p><img src="../../../../images/css/reference/images/backgrounds/background-layers.webp" alt="Four cards, each with a blue badge over treasure maps: one badge in the middle of repeating maps; a row of badges along the bottom over one map; one small badge in the corner of a large map; and a huge badge over small repeating maps" width="640"></p>
+
+```css
+.card {
+    background-image: url("mymod:textures/gui/badge.png"), url("mymod:textures/gui/scroll.png");
+    background-repeat: no-repeat, repeat;
+    background-position: center, left top;
+}
+```
+
+The badge, written first, is on top. It's drawn once in the middle, and the maps behind it repeat from the corner.
+
+- **A list that's too short starts again from the front,** so one value covers every image.
+- **Values past the last image aren't used.**
+- It works for [background-size](#background-size), [background-position](#background-position),
+  [background-repeat](#background-repeat), [background-origin](#background-origin), [background-clip](#background-clip)
+  and [background-attachment](#background-attachment). The colour is cut off where the last image is.
 
 ---
 

@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.property.visual.LayerList;
 import com.crystalgui.style.property.visual.border.BorderStyle;
 import com.crystalgui.style.property.visual.OutlineStyle;
 import com.crystalgui.style.property.visual.paint.Satin;
@@ -795,30 +796,33 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
 
     // ── mask geometry longhands — same trio as overlay above, same semantics ─────────────────────
 
-    public BoxOrigin maskOrigin() {
+    public LayerList<BoxOrigin> maskOrigin() {
         return getValueSave(StylePropertyRegistry.MASK_ORIGIN);
     }
 
-    public GeneralGroup maskOrigin(BoxOrigin origin) {
-        set(StylePropertyRegistry.MASK_ORIGIN, origin);
+    /** One value for each mask layer, the list repeated: a single value is every layer's. */
+    public GeneralGroup maskOrigin(BoxOrigin... layers) {
+        set(StylePropertyRegistry.MASK_ORIGIN, LayerList.of(layers));
         return this;
     }
 
-    public DrawableFit maskSize() {
+    public LayerList<DrawableFit> maskSize() {
         return getValueSave(StylePropertyRegistry.MASK_SIZE);
     }
 
-    public GeneralGroup maskSize(DrawableFit fit) {
-        set(StylePropertyRegistry.MASK_SIZE, fit);
+    /** One value for each mask layer, the list repeated: a single value is every layer's. */
+    public GeneralGroup maskSize(DrawableFit... layers) {
+        set(StylePropertyRegistry.MASK_SIZE, LayerList.of(layers));
         return this;
     }
 
-    public DrawableAlign maskPosition() {
+    public LayerList<DrawableAlign> maskPosition() {
         return getValueSave(StylePropertyRegistry.MASK_POSITION);
     }
 
-    public GeneralGroup maskPosition(DrawableAlign position) {
-        set(StylePropertyRegistry.MASK_POSITION, position);
+    /** One value for each mask layer, the list repeated: a single value is every layer's. */
+    public GeneralGroup maskPosition(DrawableAlign... layers) {
+        set(StylePropertyRegistry.MASK_POSITION, LayerList.of(layers));
         return this;
     }
 

@@ -589,3 +589,19 @@ panel = [
     { css = "mask-repeat: round;" },
     { css = "mask-repeat: space;" },
 ]
+
+# Two mask images, each with its own size and place
+[[picture]]
+name = "mask-each-layer"
+setup = ""
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.card { width: 212px; height: 126px; background: image("studio:textures/moon-gate.png") center / cover; mask-image: url("mymod:textures/gui/heart.png"), url("mymod:textures/gui/heart.png"); mask-repeat: no-repeat; }
+'''
+panel = [
+    { css = "mask-position:\n  left top, right bottom;\nmask-size: 96px;" },
+    { css = "mask-position:\n  left, right;\nmask-size:\n  contain, 48px;" },
+]
