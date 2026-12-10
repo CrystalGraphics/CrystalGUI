@@ -215,8 +215,11 @@ public class UIImage extends UIElement implements Measurable {
         ComputedStyle style = computedStyle();
         images.in(getStyle().environment().theme());
         images.at(canvas.deviceScale());
-        DrawableFit fit = style.get(StylePropertyRegistry.OBJECT_FIT).size();
-        images.fit(image, x, y, width, height, fit, style.get(StylePropertyRegistry.OBJECT_POSITION), laid);
+        ObjectFit sized = style.get(StylePropertyRegistry.OBJECT_FIT);
+        images.fit(image, x, y, width, height, sized.size(), style.get(StylePropertyRegistry.OBJECT_POSITION), laid);
+        if (sized == ObjectFit.SCALE_DOWN && (laid[2] > width || laid[3] > height)) {
+            images.fit(image, x, y, width, height, DrawableFit.CONTAIN, style.get(StylePropertyRegistry.OBJECT_POSITION), laid);
+        }
         ImageRendering rendering = style.get(StylePropertyRegistry.IMAGE_RENDERING);
         long loading = canvas.incompleteDraws();
         CgEffect effect = effect();

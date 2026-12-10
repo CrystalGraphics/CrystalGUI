@@ -131,6 +131,8 @@ any order**, with commas between them:
 | **Picture size** (optional) | `"width height"`: the size of the picture you measured your area on. You only need it if a resource pack might replace the picture with a bigger one. [Keep the right area in a bigger picture](#keep-the-right-area-in-a-bigger-picture) shows why | the area counts the pixels of the file it finds | `image("mymod:textures/gui/scroll.png", "0 16 32 16", "64 64")` |
 | **Tint** (optional) | changes the picture's colours, like [background-tint](backgrounds.md#background-tint) | the colours don't change | `image("mymod:textures/gui/scroll.png", #c9a15a)` |
 
+- **`image()` with only a colour is that colour,** such as `image(gold)`. It's useful where a picture is asked for and
+  you want a flat one.
 - **CrystalGUI tells the area and the picture size apart by how many numbers they have:** four is an area, and two is a
   picture size.
 - **Don't put units in them.** Write `"0 16 32 16"`, not `"0px 16px 32px 16px"`.
