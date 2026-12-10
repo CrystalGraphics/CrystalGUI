@@ -2,6 +2,7 @@ package com.crystalgui.style.property.visual.transform;
 
 import com.crystalgui.style.CssAngle;
 import com.crystalgui.style.CssParsingUtil;
+import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 
@@ -30,15 +31,31 @@ import java.util.Locale;
  * is deliberately all-or-nothing: silently dropping one bad function out of a chain would produce a
  * transform the author never wrote.</p>
  */
-public class TransformValue extends StyleValue<Transform> {
+public class TransformValue extends StyleValue<Transform> implements FontRelative<Transform> {
+
+    private final String written;
+    /** Asked on every animated frame, so worked out once. */
+    private final boolean em;
 
     public TransformValue(String rawValue) {
         super(rawValue);
+        this.written = rawValue;
+        this.em = rawValue != null && FontRelative.mentionsEm(rawValue);
     }
 
     @Override
     protected @Nullable Transform doCompute(String rawValue) {
-        return parse(rawValue);
+        return parse(FontRelative.inPixels(rawValue, REFERENCE_FONT_SIZE));
+    }
+
+    @Override
+    public boolean isFontRelative() {
+        return em;
+    }
+
+    @Override
+    public Transform resolveAgainst(float fontSize) {
+        return parse(FontRelative.inPixels(written, fontSize));
     }
 
     static @Nullable Transform parse(String rawValue) {
@@ -193,7 +210,7 @@ public class TransformValue extends StyleValue<Transform> {
 
     private static @Nullable Transform.Op translateZ(String z) {
         LengthPercent length = LengthPercent.parse(z);
-        return length == null || length.percent ? null : Transform.Op.translateZ(length.value);
+        return length == null || z.contains("%") ? null : Transform.Op.translateZ(length.value);
     }
 
     private static @Nullable Transform.Op scaleZ(String z) {

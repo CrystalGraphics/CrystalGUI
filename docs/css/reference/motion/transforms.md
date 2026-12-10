@@ -112,7 +112,7 @@ element moves into it. Players click the card where they see it, not in its orig
 | `skewX(x)`, `skewY(y)` | `skewX` only slants the element by `x`. `skewY` only slants it by `y` | `skewX(10deg)` |
 | `matrix(a, b, c, d, e, f)` | all of the above in six plain numbers, as design tools often write it. A point `x` right of [transform-origin](#transform-origin) and `y` below it goes to `a*x + c*y + e` right and `b*x + d*y + f` down | `matrix(1, 0, 0, 1, 20, 0)` |
 
-- **The distances in `translate`** use `px` or `%`, but not `em`. A percentage of `x` is part of the element's own
+- **The distances in `translate`** use `px`, `em` or `%`. A percentage of `x` is part of the element's own
   width, and a percentage of `y` is part of its height. So `translateX(100%)` moves the element right by its whole
   width.
 - **`scale` takes a number or a percentage:** `150%` is the same as `1.5`.
