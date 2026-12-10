@@ -94,8 +94,19 @@ public final class ScrollSnap {
                 type.mandatory(), viewHeight(scroller));
         float newLeft = across == null || across.covers(true, left) ? left : across.x;
         float newTop = down == null || down.covers(false, top) ? top : down.y;
+        // Following the same element is instant; going to another one is a scroll like any other
+        boolean another = rested && (other(state.snappedAcross, across) || other(state.snappedDown, down));
+        if (another && (newLeft != left || newTop != top)) {
+            state.move(scroller, newLeft, newTop);
+            rest(scroller, across, down, state.aimLeft(), state.aimTop());
+            return;
+        }
         if (newLeft != left || newTop != top) scroller.setScroll(newLeft, newTop);
         rest(scroller, across, down, node.scrollLeft(), node.scrollTop());
+    }
+
+    private static boolean other(@Nullable UIElement was, @Nullable Area now) {
+        return was != null && now != null && now.node != was;
     }
 
     private static void rest(Box scroller, @Nullable Area across, @Nullable Area down, float left, float top) {

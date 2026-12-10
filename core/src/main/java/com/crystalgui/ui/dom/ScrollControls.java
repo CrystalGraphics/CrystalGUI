@@ -8,6 +8,8 @@ import com.crystalgui.style.property.visual.scroll.ScrollTargetGroup;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.box.ScrollSnap;
+import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgui.ui.event.KeyboardEvent;
 import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.ui.input.FocusPolicy;
 import org.jetbrains.annotations.Nullable;
@@ -44,6 +46,8 @@ public final class ScrollControls {
     private @Nullable UIElement pressed;
     private float pressedLeft, pressedTop;
     private boolean running = true;
+    /** Whether the content runs further across than down. */
+    private boolean across;
 
     private ScrollControls(UIElement owner) {
         this.owner = owner;
@@ -92,8 +96,15 @@ public final class ScrollControls {
         Box box = owner.box();
         if (box == null) return true;
         collect();
+        boolean runs = box.maxScrollLeft() > box.maxScrollTop();
+        if (runs != across) {
+            across = runs;
+            arrange();
+        }
         for (int i = 0; i < BUTTONS.length; i++) {
-            if (buttons[i] != null) buttons[i].set(Attribute.ENABLED, canScroll(box, BUTTONS[i]));
+            if (buttons[i] == null) continue;
+            buttons[i].set(Attribute.ENABLED, canScroll(box, BUTTONS[i]));
+            buttons[i].setPagesAlong(across ? i == 1 || i == 2 : i == 0 || i == 3);
         }
         mark();
         return true;
@@ -256,6 +267,7 @@ public final class ScrollControls {
             item.scrollMarker = marker;
             UIElement made = marker;
             onPress(marker, () -> reveal(made, item));
+            onArrow(made);
         }
         return marker;
     }
@@ -301,9 +313,34 @@ public final class ScrollControls {
             if (current < 0 || to[0] <= view.scrollLeft() + 1f && to[1] <= view.scrollTop() + 1f) current = i;
         }
         for (int i = 0; i < markers.size(); i++) {
-            markers.get(i).setTarget(i == current ? PseudoClasses.TARGET_CURRENT
+            UIElement marker = markers.get(i);
+            marker.setTarget(i == current ? PseudoClasses.TARGET_CURRENT
                     : i < current ? PseudoClasses.TARGET_BEFORE : PseudoClasses.TARGET_AFTER);
+            // A group is one tab stop, at its current marker; the arrows reach the rest
+            if (group != null) marker.setFocusPolicy(i == current ? FocusPolicy.CLICK : FocusPolicy.CLICK_NOT_TABBABLE);
         }
+    }
+
+    /** Arrows, Home and End move through the group, each scrolling to what it lands on. */
+    private void onArrow(UIElement marker) {
+        marker.events.getGroup(KeyboardEvent.Down.class).attachListener((el, event) -> {
+            int at = markers.indexOf(marker), count = markers.size();
+            if (at < 0 || event.getModifiers() != 0) return;
+            int next = switch (event.getKeyCode()) {
+                case CgKeyCodes.KEY_LEFT, CgKeyCodes.KEY_UP -> (at + count - 1) % count;
+                case CgKeyCodes.KEY_RIGHT, CgKeyCodes.KEY_DOWN -> (at + 1) % count;
+                case CgKeyCodes.KEY_HOME -> 0;
+                case CgKeyCodes.KEY_END -> count - 1;
+                default -> -1;
+            };
+            if (next < 0) return;
+            UIElement to = markers.get(next);
+            reveal(to, targets.get(next));
+            mark();
+            owner.document().focus().requestFocus(to);
+            event.preventDefault();
+            event.stopPropagation();
+        }, false, false);
     }
 
     private static void onPress(UIElement element, Runnable action) {

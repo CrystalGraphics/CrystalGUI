@@ -676,7 +676,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (name.equals(pseudoName)) return true;
         if (!pseudoName.startsWith("::scroll-button(")) return false;
         boolean first = pseudoName.endsWith("(up)") || pseudoName.endsWith("(left)");
-        return name.equals("::scroll-button(*)") || name.equals(first ? "::scroll-button(prev)" : "::scroll-button(next)");
+        return name.equals("::scroll-button(*)")
+                || pagesAlong && name.equals(first ? "::scroll-button(prev)" : "::scroll-button(next)");
     }
 
     // ── Carousel controls. @see ScrollControls ──────────────────────────────
@@ -715,6 +716,16 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     final void removeControl(UIElement control) {
         if (generatedRoot != null) generatedRoot.remove(control);
+    }
+
+    /** For a scroll button: whether it goes the way its container's content runs, as {@code prev} and {@code next} do. */
+    private boolean pagesAlong;
+
+    final void setPagesAlong(boolean along) {
+        if (pagesAlong == along) return;
+        pagesAlong = along;
+        StyleEngine engine = styleEngine();
+        if (engine != null) engine.markDirty(this);
     }
 
     /** True the first time, so a link is listened to once. */

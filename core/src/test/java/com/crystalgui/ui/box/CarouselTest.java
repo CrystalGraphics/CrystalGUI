@@ -106,10 +106,34 @@ public class CarouselTest extends UiDocumentTestBase {
         for (int i = 0; i < 3; i++) frame();
         document.focus().requestFocus(button(1));
         key(CgKeyCodes.KEY_TAB);
+        assertEquals(markers().get(1), document.focus().focused());      // the group's one stop: the current marker
+        key(CgKeyCodes.KEY_LEFT);
         assertEquals(markers().get(0), document.focus().focused());
         key(CgKeyCodes.KEY_SPACE);
         for (int i = 0; i < 3; i++) frame();
         assertEquals(0f, view.scrollLeft(), 0.5f);
+    }
+
+    @Test
+    public void theArrowsMoveThroughTheMarkers() {
+        build("");
+        document.focus().requestFocus(markers().get(0));
+        key(CgKeyCodes.KEY_END);
+        assertEquals(200f, view.scrollLeft(), 0.5f);
+        assertTrue(markers().get(2).isTargetCurrent());
+        key(CgKeyCodes.KEY_RIGHT);
+        assertEquals(markers().get(0), document.focus().focused());
+        assertEquals(0f, view.scrollLeft(), 0.5f);
+    }
+
+    @Test
+    public void prevAndNextAreTheWaysTheContentRuns() {
+        build(".view::scroll-button(up) { content: \"^\"; width: 10px; height: 10px; }"
+                + " .view::scroll-button(next) { height: 30px; } .view::scroll-button(prev) { height: 25px; }");
+        UIElement up = button(0), left = button(1), right = button(2);
+        assertEquals(10f, up.box().height(), 0.5f);
+        assertEquals(25f, left.box().height(), 0.5f);
+        assertEquals(30f, right.box().height(), 0.5f);
     }
 
     @Test

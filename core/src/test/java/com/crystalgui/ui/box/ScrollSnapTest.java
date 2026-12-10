@@ -2,6 +2,7 @@ package com.crystalgui.ui.box;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -101,6 +102,22 @@ public class ScrollSnapTest extends UiDocumentTestBase {
         view.composedChildren().get(0).addClass("wide");
         frame();
         assertEquals(260f, view.scrollLeft(), 0.5f);     // the third card, 60px further on
+    }
+
+    @Test
+    public void goingToAnotherElementAfterALayoutIsASmoothScroll() {
+        UIElement view = strip(new UIElement(), ".view { scroll-behavior: smooth; scroll-duration: 1s; }"
+                + " .card { scroll-snap-align: start; } .gone { display: none; } .wide { width: 160px; }");
+        view.scrollTo(100f, 0f);
+        for (int i = 0; i < 90; i++) frame();
+        assertEquals(100f, view.scrollLeft(), 0.5f);
+        view.composedChildren().get(1).addClass("gone");     // the element it rests on
+        view.composedChildren().get(0).addClass("wide");
+        frame();
+        frame();
+        assertTrue(view.scrollLeft() < 159f);               // on its way, not there
+        for (int i = 0; i < 90; i++) frame();
+        assertEquals(160f, view.scrollLeft(), 0.5f);
     }
 
     @Test
