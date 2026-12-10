@@ -293,9 +293,10 @@ after it.
 Moves the letters without moving their element.
 
 *Wolves* at `80px`. The dashed line is the `UIText`'s edges, which never move. `0 8px` draws the letters lower inside
-it, and `8px 0` further right. The last card has Minecraft's font with the `0 2px` that `crystalgui:ore` uses:
+it, `8px 0` further right, and `0 -8px` higher. The last two cards are Minecraft's font, whose letters sit high in their
+line: first as it is, then with the `0 2px` that `crystalgui:ore` uses to centre them:
 
-<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-offset.webp" alt="Four slate cards with a big word Wolves inside a dashed line. In the second, the letters sit lower inside the line. In the third, they're further right, past its edge. In the last, the word is in Minecraft's blocky font" width="880"></p>
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-offset.webp" alt="Six slate cards with a big word Wolves inside a dashed line. In the second, the letters sit lower inside the line; in the third, further right, past its edge; in the fourth, higher. The fifth and sixth are in Minecraft's blocky font, high in the line and then centred" width="880"></p>
 
 ```css
 .title {
