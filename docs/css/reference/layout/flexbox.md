@@ -119,7 +119,13 @@ Spreads the elements along the line, using the room that's left over.
 }
 ```
 
+**In a row**, the room is shared from left to right:
+
 <img src="../../../../images/css/reference/layout/flexbox/justify-content.webp" alt="Three elements in a row, six ways: at the start, in the middle, at the end, with the room between them, around them, and spread evenly" width="720">
+
+**In a column**, it's shared from top to bottom, so the container needs to be taller than its elements:
+
+<img src="../../../../images/css/reference/layout/flexbox/justify-content-column.webp" alt="Three elements in a column, six ways: at the top, in the middle, at the bottom, with the room between them, around them, and spread evenly" width="720">
 
 **Values**
 
@@ -155,7 +161,18 @@ Lines the elements up across the line.
 }
 ```
 
-<img src="../../../../images/css/reference/layout/flexbox/align-items.webp" alt="A big word and a small one in a row, five ways. stretch makes both as tall as the row. flex-start puts them at the top, center in the middle, flex-end at the bottom. baseline lines up the bottoms of their letters" width="720">
+These pictures use two elements: `Aa`, with big text, and `ag`, with small text. **On their own**, each is only
+as big as its words and padding. Then each value moves or stretches them inside the dashed container.
+
+**In a row**, they're lined up from top to bottom. With `baseline`, `ag` moves down until the bottom of its line of
+text is level with the bottom of the line in `Aa`:
+
+<img src="../../../../images/css/reference/layout/flexbox/align-items.webp" alt="Aa and ag on their own, then in a row with stretch, flex-start, center, flex-end and baseline. stretch makes both as tall as the row, the next three put them at the top, middle and bottom, and baseline lines up the bottoms of their lines of text" width="720">
+
+**In a column**, they're lined up from left to right, and `stretch` makes both as wide as the container.
+`baseline` looks the same as `flex-start` here, because the elements are above one another, not side by side:
+
+<img src="../../../../images/css/reference/layout/flexbox/align-items-column.webp" alt="Aa and ag on their own, then in a column with stretch, flex-start, center, flex-end and baseline. stretch makes both as wide as the column, the next three put them at the left, middle and right, and baseline looks like flex-start" width="720">
 
 **Values**
 
@@ -165,8 +182,11 @@ Lines the elements up across the line.
 | `flex-start` | at the top of a row, or the left of a column | `align-items: flex-start` |
 | `center` | in the middle | `align-items: center` |
 | `flex-end` | at the bottom of a row, or the right of a column | `align-items: flex-end` |
-| `baseline` | the bottoms of the first lines of text line up | `align-items: baseline` |
+| `baseline` | in a row, the bottoms of the first lines of text line up | `align-items: baseline` |
 | `start`, `end` | the same as `flex-start` and `flex-end`, where the direction isn't reversed | `align-items: end` |
+
+**At the moment**, `baseline` lines up the bottom of each line of text, not the bottom of its letters. With two text
+sizes, the small letters end a little lower than the big ones.
 
 **How it combines:**
 
@@ -189,7 +209,13 @@ Lines up one element across the line, whatever the container's [align-items](#al
 }
 ```
 
+**In a row**, each element picks where it sits from top to bottom:
+
 <img src="../../../../images/css/reference/layout/flexbox/align-self.webp" alt="Four elements in one row, each with its own align-self: one stretched, one at the top, one in the middle, one at the bottom" width="620">
+
+**In a column**, it picks where it sits from left to right:
+
+<img src="../../../../images/css/reference/layout/flexbox/align-self-column.webp" alt="The same four elements in a column: one as wide as the column, one at the left, one in the middle, one at the right" width="620">
 
 **Values**
 
@@ -218,7 +244,13 @@ When the elements [wrap](#flex-wrap) onto several lines, spreads those lines acr
 }
 ```
 
-<img src="../../../../images/css/reference/layout/flexbox/align-content.webp" alt="Five elements wrapped onto two rows, six ways: at the top, in the middle, at the bottom, with the room between the rows, around them, and stretched to fill" width="720">
+**In a row**, the lines are rows, and they're spread from top to bottom:
+
+<img src="../../../../images/css/reference/layout/flexbox/align-content.webp" alt="Five elements wrapped onto three rows, seven ways: at the top, in the middle, at the bottom, stretched to fill, and with the room between the rows, around them, and spread evenly" width="720">
+
+**In a column**, the lines are columns, and they're spread from left to right:
+
+<img src="../../../../images/css/reference/layout/flexbox/align-content-column.webp" alt="Five elements wrapped onto two columns, seven ways: at the left, in the middle, at the right, stretched to fill, and with the room between the columns, around them, and spread evenly" width="720">
 
 **Values**
 
@@ -253,7 +285,13 @@ Leaves room between the elements, and none before the first or after the last.
 }
 ```
 
+**In a row** that wraps:
+
 <img src="../../../../images/css/reference/layout/flexbox/gap.webp" alt="Six elements wrapped onto several rows, with no gap, 8 pixels, 24 pixels, and 6 pixels between rows with 30 between columns" width="720">
+
+**In a column** that wraps. The first number is still the room between rows, and the second between columns:
+
+<img src="../../../../images/css/reference/layout/flexbox/gap-column.webp" alt="Six elements in a column that wraps, with no gap, 8 pixels, 24 pixels, and 6 pixels between rows with 30 between columns" width="720">
 
 **Values**
 
@@ -287,7 +325,13 @@ Chooses whether elements that don't fit go onto another line.
 }
 ```
 
+**In a row**, new lines are new rows:
+
 <img src="../../../../images/css/reference/layout/flexbox/wrap.webp" alt="Seven elements in a narrow row. With nowrap they run out past the end. With wrap they go onto three rows. With wrap-reverse the new rows go above" width="640">
+
+**In a column**, new lines are new columns:
+
+<img src="../../../../images/css/reference/layout/flexbox/wrap-column.webp" alt="Seven elements in a short column. With nowrap they run out past the bottom. With wrap they go into three columns, left to right. With wrap-reverse the columns go right to left" width="640">
 
 **Values**
 
@@ -315,7 +359,13 @@ Lets an element take a share of the room that's left over in the line.
 }
 ```
 
-<img src="../../../../images/css/reference/layout/flexbox/grow.webp" alt="Three buttons in a row. With no flex-grow they sit at the start. When Quests grows, it fills the row. When all grow, they share it. When Quests has 2 and the others 1, it takes twice as much of the spare room" width="720">
+**In a row**, growing makes elements wider:
+
+<img src="../../../../images/css/reference/layout/flexbox/grow.webp" alt="Three elements in a row. With no flex-grow they sit at the start. When Quests grows, it fills the row. When all grow, they share it. When Quests has 2 and the others 1, it takes twice as much of the spare room" width="720">
+
+**In a column**, it makes them taller:
+
+<img src="../../../../images/css/reference/layout/flexbox/grow-column.webp" alt="Three elements in a tall column. With no flex-grow they sit at the top. When Quests grows, it fills the column. When all grow, they share it. When Quests has 2 and the others 1, it takes twice as much of the spare room" width="720">
 
 **Values**
 
@@ -348,7 +398,13 @@ Lets an element get smaller when the line is too short for everything in it.
 }
 ```
 
-<img src="../../../../images/css/reference/layout/flexbox/shrink.webp" alt="Three buttons in a row too narrow for them. With flex-shrink: 0 the last one sticks out. With flex-shrink: 1 all three get narrower and their words wrap" width="640">
+**In a row** that's too narrow, elements get narrower:
+
+<img src="../../../../images/css/reference/layout/flexbox/shrink.webp" alt="Three elements in a row too narrow for them. With flex-shrink: 0 the last one sticks out. With flex-shrink: 1 all three get narrower and their words wrap" width="640">
+
+**In a column** that's too short, they get shorter:
+
+<img src="../../../../images/css/reference/layout/flexbox/shrink-column.webp" alt="Three elements in a column too short for them. With flex-shrink: 0 the last one sticks out of the bottom. With flex-shrink: 1 all three get shorter and fit" width="640">
 
 **Values**
 
@@ -377,9 +433,14 @@ Sets the size an element starts from, before it grows or shrinks.
 }
 ```
 
-Elements with these two lines are all the same size, whatever is in them:
+Elements with these two lines are all the same size, whatever is in them. **In a row**, `flex-basis` is a starting
+width:
 
-<img src="../../../../images/css/reference/layout/flexbox/basis.webp" alt="Three growing buttons. With flex-basis auto, Quest log is wider because it started wider. With 0 all three are equal. With 200px on Map, it ends up much wider" width="720">
+<img src="../../../../images/css/reference/layout/flexbox/basis.webp" alt="Three growing elements. With flex-basis auto, Quest log is wider because it started wider. With 0 all three are equal. With 200px on Map, it ends up much wider" width="720">
+
+**In a column**, it's a starting height. *Quest log* is on two lines here, so with `auto` it starts taller:
+
+<img src="../../../../images/css/reference/layout/flexbox/basis-column.webp" alt="Three growing elements in a column. With flex-basis auto, Quest log is taller because it started taller. With 0 all three are equal. With 120px on Map, it ends up much taller" width="720">
 
 **Values**
 
@@ -407,7 +468,17 @@ Sets [flex-grow](#flex-grow), [flex-shrink](#flex-shrink) and [flex-basis](#flex
 }
 ```
 
-Each column takes an equal share of the line.
+Each column takes an equal share of the line. These pictures compare it with other values. With `flex: 1` all three
+are equal. With `flex: auto`, *Quest log* stays bigger, because it started bigger. In the last one, *Bag* has
+`flex: 2` and the other two have `flex: 1`.
+
+**In a row:**
+
+<img src="../../../../images/css/reference/layout/flexbox/flex.webp" alt="Three elements in a row, four ways: with no flex they stay at their own widths, with flex: 1 all are equal, with flex: auto Quest log is widest, and with flex: 2 on Bag it takes the biggest share" width="720">
+
+**In a column:**
+
+<img src="../../../../images/css/reference/layout/flexbox/flex-column.webp" alt="The same four ways in a column, where the shares are heights" width="720">
 
 **Values**
 
