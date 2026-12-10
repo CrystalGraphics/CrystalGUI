@@ -11387,6 +11387,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final OUTLINE_OFFSET_TOP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OUTLINE_STYLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OUTLINE_WIDTH Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final OVERFLOW_ANCHOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OVERFLOW_CLIP_MARGIN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OVERFLOW_WRAP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OVERFLOW_X Lcom/crystalgui/style/property/StyleProperty;
@@ -11403,6 +11404,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final POINTER_EVENTS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final POSITION_ANCHOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final POSITION_AREA Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final POSITION_STICKY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final POSITION_TRY_FALLBACKS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final POSITION_TRY_ORDER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final POSITION_VISIBILITY Lcom/crystalgui/style/property/StyleProperty;
@@ -11415,9 +11417,20 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final SCALE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLLBAR_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLLBAR_WIDTH Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SCROLL_AXIS_LOCK Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_BEHAVIOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_DURATION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SCROLL_INITIAL_TARGET Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SCROLL_MARGIN_BOTTOM Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SCROLL_MARGIN_LEFT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SCROLL_MARGIN_RIGHT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SCROLL_MARGIN_TOP Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SCROLL_PADDING_BOTTOM Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SCROLL_PADDING_LEFT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SCROLL_PADDING_RIGHT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SCROLL_PADDING_TOP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_SNAP_ALIGN Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SCROLL_SNAP_STOP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_SNAP_TYPE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_TIMELINE_AXIS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_TIMELINE_NAME Lcom/crystalgui/style/property/StyleProperty;
@@ -12360,38 +12373,6 @@ com/crystalgui/style/property/visual/ScrollBehavior
   field public,static,final SMOOTH Lcom/crystalgui/style/property/visual/ScrollBehavior;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ScrollBehavior;
   method public,static values ()[Lcom/crystalgui/style/property/visual/ScrollBehavior;
-com/crystalgui/style/property/visual/ScrollSnapAlign
-  access public,final,record
-  extends java/lang/Record
-  field public,static,final NONE Lcom/crystalgui/style/property/visual/ScrollSnapAlign;
-  method public <init> (Lcom/crystalgui/style/property/visual/ScrollSnapAlign$Edge;Lcom/crystalgui/style/property/visual/ScrollSnapAlign$Edge;)V
-  method public block ()Lcom/crystalgui/style/property/visual/ScrollSnapAlign$Edge;
-  method public inline ()Lcom/crystalgui/style/property/visual/ScrollSnapAlign$Edge;
-  method public toString ()Ljava/lang/String;
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ScrollSnapAlign;
-com/crystalgui/style/property/visual/ScrollSnapAlign$Edge
-  access public,final,enum
-  extends java/lang/Enum
-  field public,static,final CENTER Lcom/crystalgui/style/property/visual/ScrollSnapAlign$Edge;
-  field public,static,final END Lcom/crystalgui/style/property/visual/ScrollSnapAlign$Edge;
-  field public,static,final NONE Lcom/crystalgui/style/property/visual/ScrollSnapAlign$Edge;
-  field public,static,final START Lcom/crystalgui/style/property/visual/ScrollSnapAlign$Edge;
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ScrollSnapAlign$Edge;
-  method public,static values ()[Lcom/crystalgui/style/property/visual/ScrollSnapAlign$Edge;
-com/crystalgui/style/property/visual/ScrollSnapType
-  access public,final,record
-  extends java/lang/Record
-  field public,static,final NONE Lcom/crystalgui/style/property/visual/ScrollSnapType;
-  method public <init> (ZZZ)V
-  method public mandatory ()Z
-  method public toString ()Ljava/lang/String;
-  method public x ()Z
-  method public y ()Z
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ScrollSnapType;
 com/crystalgui/style/property/visual/ScrollbarColor
   access public,final,record
   extends java/lang/Record
@@ -13235,6 +13216,82 @@ com/crystalgui/style/property/visual/paint/StrokeWidthList$Value
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/scroll/OverflowAnchor
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/scroll/OverflowAnchor;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/scroll/OverflowAnchor;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/scroll/OverflowAnchor;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/scroll/OverflowAnchor;
+com/crystalgui/style/property/visual/scroll/PositionShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
+com/crystalgui/style/property/visual/scroll/PositionSticky
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/scroll/PositionSticky;
+  field public,static,final STICKY Lcom/crystalgui/style/property/visual/scroll/PositionSticky;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/scroll/PositionSticky;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/scroll/PositionSticky;
+com/crystalgui/style/property/visual/scroll/ScrollAxisLock
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/scroll/ScrollAxisLock;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/scroll/ScrollAxisLock;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/scroll/ScrollAxisLock;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/scroll/ScrollAxisLock;
+com/crystalgui/style/property/visual/scroll/ScrollInitialTarget
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final NEAREST Lcom/crystalgui/style/property/visual/scroll/ScrollInitialTarget;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/scroll/ScrollInitialTarget;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/scroll/ScrollInitialTarget;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/scroll/ScrollInitialTarget;
+com/crystalgui/style/property/visual/scroll/ScrollSnapAlign
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/scroll/ScrollSnapAlign;
+  method public <init> (Lcom/crystalgui/style/property/visual/scroll/ScrollSnapAlign$Edge;Lcom/crystalgui/style/property/visual/scroll/ScrollSnapAlign$Edge;)V
+  method public block ()Lcom/crystalgui/style/property/visual/scroll/ScrollSnapAlign$Edge;
+  method public inline ()Lcom/crystalgui/style/property/visual/scroll/ScrollSnapAlign$Edge;
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/scroll/ScrollSnapAlign;
+com/crystalgui/style/property/visual/scroll/ScrollSnapAlign$Edge
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final CENTER Lcom/crystalgui/style/property/visual/scroll/ScrollSnapAlign$Edge;
+  field public,static,final END Lcom/crystalgui/style/property/visual/scroll/ScrollSnapAlign$Edge;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/scroll/ScrollSnapAlign$Edge;
+  field public,static,final START Lcom/crystalgui/style/property/visual/scroll/ScrollSnapAlign$Edge;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/scroll/ScrollSnapAlign$Edge;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/scroll/ScrollSnapAlign$Edge;
+com/crystalgui/style/property/visual/scroll/ScrollSnapStop
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ALWAYS Lcom/crystalgui/style/property/visual/scroll/ScrollSnapStop;
+  field public,static,final NORMAL Lcom/crystalgui/style/property/visual/scroll/ScrollSnapStop;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/scroll/ScrollSnapStop;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/scroll/ScrollSnapStop;
+com/crystalgui/style/property/visual/scroll/ScrollSnapType
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/scroll/ScrollSnapType;
+  method public <init> (ZZZZ)V
+  method public mandatory ()Z
+  method public pair ()Z
+  method public toString ()Ljava/lang/String;
+  method public x ()Z
+  method public y ()Z
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/scroll/ScrollSnapType;
 com/crystalgui/style/property/visual/shadow/Shadow
   access public,final,record
   extends java/lang/Record
@@ -16627,7 +16684,16 @@ com/crystalgui/ui/box/Measurable$Size
 com/crystalgui/ui/box/ScrollSnap
   access public,final
   extends java/lang/Object
-  method public,static snap (Lcom/crystalgui/ui/box/Box;FF[F)V
+  method public,static snap (Lcom/crystalgui/ui/box/Box;FF[FZ)V
+com/crystalgui/ui/box/ScrollState
+  access public,final
+  extends java/lang/Object
+  method public <init> (Lcom/crystalgui/ui/dom/UIElement;)V
+  method public aimLeft ()F
+  method public aimTop ()F
+  method public hold (Z)V
+  method public moving ()Z
+  method public scroll (FFZ)V
 com/crystalgui/ui/box/ScrollTimelines
   access public,final
   extends java/lang/Object
@@ -17277,9 +17343,12 @@ com/crystalgui/ui/dom/UIElement
   method public,final partName ()Ljava/lang/String;
   method public,final removeSelf ()V
   method public,final retainsFocus ()Z
+  method public,final scrollBy (FF)V
   method public,final scrollLeft ()F
+  method public,final scrollState ()Lcom/crystalgui/ui/box/ScrollState;
   method public,final scrollTo (FF)V
   method public,final scrollTop ()F
+  method public,final scrolled ()Z
   method public,final setAttributes ()Ljava/util/Set;
   method public,final setBackdropBehind (Z)V
   method public,final setBox (Lcom/crystalgui/ui/box/Box;)V
@@ -21752,6 +21821,7 @@ com/crystalgui/widget/scene/tool/TransformTool
 com/crystalgui/widget/scroll/Scroller
   access public
   extends com/crystalgui/ui/dom/UIElement
+  field public,final onDragging Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onScrollIntent Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onValueChanged Lcom/crystalgui/core/signal/Signal$Value;
   field public,static,final HEAD_PART Ljava/lang/String;

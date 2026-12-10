@@ -1,6 +1,5 @@
 package com.crystalgui.widget.scroll;
 
-import com.crystalgui.ui.box.ScrollSnap;
 import com.crystalgui.style.property.visual.ScrollbarColor;
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.property.visual.ScrollbarWidth;
@@ -58,68 +57,17 @@ import javax.annotation.Nullable;
  */
 public class ScrollerView extends UIElement implements ViewState {
 
-    // The scroll extents live on the BOX now -- they are geometry, and geometry is not the node's.
-    // Wrapped here rather than spelled at each of the dozen call sites, and answering 0 with no box,
-    // which is the honest answer for a view nothing has laid out.
-    /**
-     * Where a smooth scroll is HEADING, not where it has got to.
-     *
-     * <p>Every relative nudge — a bar button, a track page, a wheel notch — applies to this rather
-     * than to the rendered offset, or a second click during an in-flight ease starts over from
-     * wherever the animation happened to be and repeated clicks do not accumulate.</p>
-     *
-     * <p>The old engine kept the target inside its scroll animation and exposed it. The animation is
-     * the {@code Animation} service's here and it does not answer that question, so the view keeps
-     * its own: written on every scroll it requests, and re-read from the box whenever something ELSE
-     * moved the scroll (a {@code scrollIntoView}, a drag, a direct write), which is what stops it
-     * drifting away from the truth. Compared with a tolerance because both are floats settled by an
-     * ease.</p>
-     */
-    /** Package-private, not private: where a smooth scroll is HEADED is the only thing that
-     *  separates "it settled correctly" from "it never moved", and the covering test sits here. */
+    /** Where a smooth scroll is heading, which is the offset itself when nothing is easing. */
     float getTargetScrollTop() {
-        return easing() ? targetTop : scrollTop();
+        return scrolled() ? scrollState().aimTop() : scrollTop();
     }
 
     /** @see #getTargetScrollTop() */
     float getTargetScrollLeft() {
-        return easing() ? targetLeft : scrollLeft();
+        return scrolled() ? scrollState().aimLeft() : scrollLeft();
     }
 
-    /**
-     * Whether a smooth scroll is still running.
-     *
-     * <p>The one question that separates "the target is a promise" from "the target is history".
-     * While nothing is easing the rendered offset IS the target, so reading the box is both simpler
-     * and immune to anything else having moved the scroll — a {@code scrollIntoView}, a drag, a
-     * direct write. Deliberately not a flag of our own: a flag would have to be cleared by whoever
-     * finished the animation, and a missed clear leaves every later nudge accumulating onto a target
-     * from a gesture that ended minutes ago.</p>
-     */
-    private boolean easing() {
-        return document() != null && document().animation().isAnimating();
-    }
-
-    /** {@link UIElement#scrollTo} plus the target this view nudges from. */
-    private void scrollAimingAt(float left, float top) {
-        // CLAMP THE TARGET, not only the position it produces. A target past maxScroll is somewhere
-        // the view can never arrive, so `getTargetScrollTop()` answers with a number the scroll then
-        // settles away from -- and a held step button accumulates one step per frame, so it runs off
-        // indefinitely while the view sits at the end. Releasing it then looks like the repeat kept
-        // running, because the reported target keeps changing after the button came up.
-        float[] to = {left, top};
-        // Snapped against the target in flight, so a second notch moves on from where the first is going
-        if (box() != null) {
-            ScrollSnap.snap(box(), easing() ? targetLeft : scrollLeft(), easing() ? targetTop : scrollTop(), to);
-        }
-        targetLeft = Math.max(0f, Math.min(maxScrollLeft(), to[0]));
-        targetTop = Math.max(0f, Math.min(maxScrollTop(), to[1]));
-        scrollTo(targetLeft, targetTop);
-    }
-
-    private float targetLeft;
-    private float targetTop;
-
+    // The scroll extents live on the box: geometry, which is not the node's. 0 with no box.
     private float maxScrollTop() {
         return box() == null ? 0f : box().maxScrollTop();
     }
@@ -304,22 +252,25 @@ public class ScrollerView extends UIElement implements ViewState {
             if (syncing) return;
             float top = v * maxScrollTop();
             if (verticalScroller.isDragging()) setScrollOffsets(scrollLeft(), top);
-            else scrollAimingAt(scrollLeft(), top);
+            else scrollTo(scrollLeft(), top);
         });
         horizontalScroller.attachListener(v -> {
             if (syncing) return;
             float left = v * maxScrollLeft();
             if (horizontalScroller.isDragging()) setScrollOffsets(left, scrollTop());
-            else scrollAimingAt(left, scrollTop());
+            else scrollTo(left, scrollTop());
         });
 
         // Relative nudges (buttons, track paging) apply to the TARGET, not the rendered offset —
         // otherwise a second click during an in-flight animation would start over from wherever the
         // ease had got to, and repeated clicks wouldn't accumulate.
         verticalScroller.onScrollIntent.connect(
-                f -> scrollAimingAt(scrollLeft(), getTargetScrollTop() + f * scrollHeight()));
+                f -> scrollBy(0f, f * scrollHeight()));
         horizontalScroller.onScrollIntent.connect(
-                f -> scrollAimingAt(getTargetScrollLeft() + f * scrollWidth(), scrollTop()));
+                f -> scrollBy(f * scrollWidth(), 0f));
+        // A drag writes the offset itself; letting go snaps from where it was left
+        verticalScroller.onDragging.connect(held -> scrollState().hold(held));
+        horizontalScroller.onDragging.connect(held -> scrollState().hold(held));
 
         // The wheel is handled HERE, not by the engine. A bare UIElement is programmatic-only however
         // its overflow is set; opting in is what makes something a scroll *view*. Relative to the
@@ -362,8 +313,8 @@ public class ScrollerView extends UIElement implements ViewState {
             if (latched != null && latched != this && isComposedAncestor(latched)) return;
 
             float before = horizontal ? getTargetScrollLeft() : getTargetScrollTop();
-            if (horizontal) scrollAimingAt(before + delta, scrollTop());
-            else scrollAimingAt(scrollLeft(), before + delta);
+            if (horizontal) scrollBy(delta, 0f);
+            else scrollBy(0f, delta);
             float after = horizontal ? getTargetScrollLeft() : getTargetScrollTop();
 
             // Claimed when it moved us, when the gesture is already ours, or when this view contains its
@@ -684,7 +635,7 @@ public class ScrollerView extends UIElement implements ViewState {
     }
 
     public ScrollerView setScroll(float left, float top) {
-        scrollAimingAt(left, top);
+        scrollTo(left, top);
         if (!syncing) refreshScrollers();
         return this;
     }

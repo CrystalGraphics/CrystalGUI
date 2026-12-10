@@ -5,7 +5,7 @@ import com.crystalgui.style.animation.AnimationRange;
 import com.crystalgui.style.animation.AnimationTimeline;
 import com.crystalgui.style.property.visual.BackgroundAttachment;
 import com.crystalgui.style.property.visual.ContainerType;
-import com.crystalgui.ui.box.ScrollSnap;
+import com.crystalgui.ui.box.ScrollState;
 import com.crystalgui.style.HighlightStyle;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.ui.box.Measurable;
@@ -130,6 +130,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     private float scrollLeft;
     private float scrollTop;
+    @Nullable
+    private ScrollState scrollState;
 
     /** The cascade's store for this node, created on first use. */
     @Nullable
@@ -1976,39 +1978,40 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     }
 
     /**
-     * Scrolls this node's content, honouring {@code scroll-behavior}.
+     * Scrolls this node's content to an offset, as the web's {@code scrollTo}: snapped by {@code scroll-snap-type} and
+     * eased by {@code scroll-behavior}.
      *
-     * <p>The behaviour is why this is on the node and {@link Box#setScroll} is not: {@code smooth}
-     * means a timeline, a timeline needs the document's animation service, and a box should not have
-     * to reach for one. A wheel notch and a keyboard page come through here; a scrollbar thumb drag
-     * calls the box directly, because easing toward a thumb the hand is already holding makes it lag
-     * by the animation's duration.</p>
+     * <pre>{@code
+     * list.scrollTo(0f, 0f);        // back to the top
+     * strip.scrollBy(40f, 0f);      // one wheel notch right, to the next snap point if it snaps
+     * }</pre>
+     *
+     * <p>A scrollbar thumb drag calls {@link Box#setScroll} instead: easing toward a thumb the hand is holding makes
+     * it lag by the animation's duration.</p>
      */
     public final void scrollTo(float left, float top) {
-        Box b = box();
-        if (b == null) return;
-        float[] to = {left, top};
-        ScrollSnap.snap(b, scrollLeft, scrollTop, to);
-        left = to[0];
-        top = to[1];
-        UIDocument doc = document();
-        ScrollBehavior behaviour = computedStyle().get(StylePropertyRegistry.SCROLL_BEHAVIOR);
-        if (doc == null || behaviour != ScrollBehavior.SMOOTH) {
-            b.setScroll(left, top);
-            return;
-        }
-        float targetLeft = Math.max(0f, Math.min(b.maxScrollLeft(), left));
-        float targetTop = Math.max(0f, Math.min(b.maxScrollTop(), top));
-        float fromLeft = scrollLeft;
-        float fromTop = scrollTop;
-        if (targetLeft == fromLeft && targetTop == fromTop) return;
-        float duration = Math.max(0.01f, computedStyle().get(StylePropertyRegistry.SCROLL_DURATION));
-        doc.animation().start(duration, CgEasings.LINEAR, t -> {
-            Box live = box();
-            if (live != null) {
-                live.setScroll(fromLeft + (targetLeft - fromLeft) * t, fromTop + (targetTop - fromTop) * t);
-            }
-        }, null);
+        if (box() != null) scrollState().scroll(left, top, false);
+    }
+
+    /**
+     * Scrolls by an amount from where the scroll is heading, so notches in quick succession add up. A snapping
+     * container goes on to the next point that way, and stops at a {@code scroll-snap-stop: always}.
+     */
+    public final void scrollBy(float left, float top) {
+        if (box() == null) return;
+        ScrollState state = scrollState();
+        state.scroll(state.aimLeft() + left, state.aimTop() + top, true);
+    }
+
+    /** What this node's scrolling remembers between frames, made on first use. */
+    public final ScrollState scrollState() {
+        if (scrollState == null) scrollState = new ScrollState(this);
+        return scrollState;
+    }
+
+    /** Whether {@link #scrollState} has been made: nothing has scrolled or snapped here otherwise. */
+    public final boolean scrolled() {
+        return scrollState != null;
     }
 
     // ── The fluent style writers ─────────────────────────────────────────────

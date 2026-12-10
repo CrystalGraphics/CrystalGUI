@@ -1,4 +1,4 @@
-package com.crystalgui.style.property.visual;
+package com.crystalgui.style.property.visual.scroll;
 
 import java.util.Locale;
 

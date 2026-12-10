@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.scroll.PositionSticky;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import com.crystalgui.style.property.visual.border.CornerShape;
 import com.crystalgui.style.property.visual.BorderShape;
@@ -109,6 +110,9 @@ public final class Box {
     float x, y, width, height, contentWidth, contentHeight;
     /** Its style's effective zoom: device pixels per CSS pixel of this box. Set with its layout style. */
     float zoom = 1f;
+    /** {@code position: sticky}, and how far it has moved this box, in device pixels. @see Sticky */
+    boolean sticky;
+    float stickyX, stickyY;
     FloatRect border = new FloatRect(0f, 0f, 0f, 0f);
     FloatRect padding = new FloatRect(0f, 0f, 0f, 0f);
 
@@ -378,7 +382,13 @@ public final class Box {
                 || willChange(style, WillChange.TRANSFORM) || willChange(style, WillChange.OPACITY)
                 || willChange(style, WillChange.FILTER)
                 || followsPointer() || animatesOnCompositor();
-        boolean absolute = style.get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE;
+        boolean stuck = hostOverride == null && style.get(StylePropertyRegistry.POSITION_STICKY) == PositionSticky.STICKY;
+        if (sticky != stuck) {
+            sticky = stuck;
+            stickyX = stickyY = 0f;
+        }
+        // A sticky box is positioned, so what scrolls under it paints under it
+        boolean absolute = stuck || style.get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE;
         if (context == stackingContext && absolute == positioned && z.equals(classifiedZ)) return;
         stackingContext = context;
         positioned = absolute;
@@ -1237,17 +1247,18 @@ public final class Box {
             // IN THE ANCESTOR'S OWN SPACE, its CSS pixels, where this box's size is converted from device pixels at the
             // ancestor's zoom. Comparing world positions, which are device pixels, against sizes revealed a box already
             // in view -- by exactly how far it sat from the ancestor, times the scale less one.
+            // The view is inset by its scroll-padding, and this box outset by its scroll-margin
             FloatRect b = ancestor.border();
-            float viewLeft = b.left;
-            float viewTop = b.top;
-            float viewRight = viewLeft + Math.max(0f, ancestor.width() - b.left - b.right);
-            float viewBottom = viewTop + Math.max(0f, ancestor.height() - b.top - b.bottom);
+            float viewLeft = b.left + ScrollSnap.padding(ancestor, true, false);
+            float viewTop = b.top + ScrollSnap.padding(ancestor, false, false);
+            float viewRight = viewLeft + ScrollSnap.viewWidth(ancestor);
+            float viewBottom = viewTop + ScrollSnap.viewHeight(ancestor);
 
             Vector2f origin = originIn(this, ancestor);
-            float left = origin.x + shiftX;
-            float top = origin.y + shiftY;
-            float right = left + width / ancestor.zoom;
-            float bottom = top + height / ancestor.zoom;
+            float left = origin.x + shiftX - ScrollSnap.margin(this, true, false);
+            float top = origin.y + shiftY - ScrollSnap.margin(this, false, false);
+            float right = origin.x + shiftX + width / ancestor.zoom + ScrollSnap.margin(this, true, true);
+            float bottom = origin.y + shiftY + height / ancestor.zoom + ScrollSnap.margin(this, false, true);
 
             float dx = 0f, dy = 0f;
             if (right > viewRight) dx = right - viewRight;

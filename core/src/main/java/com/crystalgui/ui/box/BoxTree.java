@@ -229,6 +229,8 @@ public final class BoxTree {
      */
     public void layout(float width, float height) {
         document.require("layout");
+        // From the geometry on screen, before anything here can move it
+        scrolling.beforeLayout();
         boolean synced = structureDirty || root == null;
         if (!synced && !toggled.isEmpty()) {
             long syncing = CgTrace.stamp(UiTrace.FRAME);
@@ -305,6 +307,8 @@ public final class BoxTree {
             }
             CgTrace.add(UiTrace.FRAME, "layout-read-boxes", readBoxes);
             CgTrace.zoneDone(UiTrace.FRAME, "layout:read", readBack);
+            composeIfDirty();
+            scrolling.afterLayout();
         }
         composeIfDirty();
     }
@@ -371,6 +375,9 @@ public final class BoxTree {
         // A repaint in a subtree the walk skipped still has its flag; it is checked on its own, in this epoch.
         if (!repaints.isEmpty()) composeRepaints();
     }
+
+    /** The scroll containers, and what asks them to start somewhere. */
+    private final ScrollSettling scrolling = new ScrollSettling();
 
     /** The tables. */
     private final TableLayout tables = new TableLayout();
@@ -704,6 +711,7 @@ public final class BoxTree {
         }
         if (taffy.containsNode(box.taffyId)) taffy.remove(box.taffyId);
         anchors.removed(box);
+        scrolling.removed(box);
         columns.removed(box);
         tables.removed(box);
         if (box == root) root = null;
@@ -838,6 +846,7 @@ public final class BoxTree {
             box.pinnedHeight = Float.NaN;
             box.appliedStyle = computed;
             anchors.styled(box, computed);
+            scrolling.styled(box, computed);
             columns.styled(box, computed);
             tables.styled(box, computed);
             restyledBoxes++;
@@ -940,8 +949,9 @@ public final class BoxTree {
         // host's local units, then scaled by its zoom over its host's: world space stays device pixels
         Box host = box.host();
         float hostZoom = host == null ? 1f : host.zoom;
-        box.composedLocalX = (box.x - hostScrollLeft) / hostZoom;
-        box.composedLocalY = (box.y - hostScrollTop) / hostZoom;
+        if (box.sticky) Sticky.place(box);
+        box.composedLocalX = (box.x + box.stickyX - hostScrollLeft) / hostZoom;
+        box.composedLocalY = (box.y + box.stickyY - hostScrollTop) / hostZoom;
         box.localToWorld.set(hostWorld).translate(box.composedLocalX, box.composedLocalY, 0f);
         if (box.zoom != hostZoom) box.localToWorld.scale(box.zoom / hostZoom, box.zoom / hostZoom, 1f);
         Transform transform = box.transform();
@@ -975,11 +985,18 @@ public final class BoxTree {
             Float pinnedY = box.transformOriginY();
             LengthPercent originX = style.get(StylePropertyRegistry.TRANSFORM_ORIGIN_X);
             LengthPercent originY = style.get(StylePropertyRegistry.TRANSFORM_ORIGIN_Y);
-            float width = box.width(), height = box.height();
+            float left = 0f, top = 0f, width = box.width(), height = box.height();
+            if (style.get(StylePropertyRegistry.TRANSFORM_BOX).isContent()) {
+                FloatRect border = box.border(), padding = box.padding();
+                left = border.left + padding.left;
+                top = border.top + padding.top;
+                width -= left + border.right + padding.right;
+                height -= top + border.bottom + padding.bottom;
+            }
             float aboutX = pinnedX != null ? pinnedX : originX == null ? 0f : originX.resolve(width);
             float aboutY = pinnedY != null ? pinnedY : originY == null ? 0f : originY.resolve(height);
-            if (pathed) transform = MotionPath.apply(box, style, transform, aboutX, aboutY);
-            transform.applyTo(box.localToWorld, 0f, 0f, width, height, aboutX, aboutY);
+            if (pathed) transform = MotionPath.apply(box, style, transform, left + aboutX, top + aboutY);
+            transform.applyTo(box.localToWorld, left, top, width, height, aboutX, aboutY);
         }
         box.localToWorld.invert(box.worldToLocal);
     }
