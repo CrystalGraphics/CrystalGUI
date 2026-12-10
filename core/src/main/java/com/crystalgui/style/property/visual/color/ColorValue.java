@@ -13,12 +13,10 @@ import com.crystalgui.style.property.StyleValue;
  * ColorValue.parseCssColor("gold");                  // 0xFFFFD700
  * ColorValue.parseCssColor("hsl(51 100% 50%)");      // gold again; oklab() and oklch() work too
  * ColorValue.parseCssColor("-1");                    // null: CSS has no integer colour
- * ColorValue.parseColor("-1");                       // 0xFFFFFFFF: a colour PROPERTY also takes ARGB literals
  * }</pre>
  *
- * <p>Easy to get wrong: a grammar where a bare number means something else, such as a shadow's lengths,
- * must use {@link #parseCssColor}, or its {@code 0} reads as a transparent colour. And {@code currentcolor}
- * is not an ARGB colour; a property that takes it holds a {@link StyleColor} ({@link StyleColorProperty}).</p>
+ * <p>Easy to get wrong: {@code currentcolor} is not an ARGB colour; a property that takes it holds a {@link StyleColor}
+ * ({@link StyleColorProperty}).</p>
  */
 public class ColorValue extends StyleValue<Integer> {
 
@@ -33,21 +31,7 @@ public class ColorValue extends StyleValue<Integer> {
 
     @Override
     protected Integer doCompute(String rawValue) {
-        return parseColor(rawValue);
-    }
-
-    /**
-     * A colour property's value, straight ARGB: a CSS {@code <color>}, or a decimal ARGB literal such as
-     * {@code -1} for opaque white. Null when it is neither.
-     */
-    public static Integer parseColor(String value) {
-        Integer css = parseCssColor(value);
-        if (css != null || value == null) return css;
-        try {
-            return Integer.parseInt(value.trim());
-        } catch (NumberFormatException notAColour) {
-            return null;
-        }
+        return parseCssColor(rawValue);
     }
 
     /**

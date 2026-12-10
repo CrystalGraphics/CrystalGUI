@@ -5,6 +5,7 @@
 
 .__sample-block__ {
     border-width: 2px;
+    border-style: solid;
     border-radius: 4px;
     border-color: var(--sample-block-border, #5A5D63);
     background-color: var(--sample-block-bg, #191A1C);
@@ -20,6 +21,7 @@ canvasview.__sample-canvas__ {
 
 textfield.__sample-field__ {
     outline-width: 2px;
+    outline-style: solid;
     outline-color: var(--searchfield-border, #3C3C3C);
 }
 
@@ -73,7 +75,7 @@ popover.__sample-popover__ {
     height: 18px;
     transform: rotate(45deg);
     background: var(--menu-bg, #4B4B4B);
-    outline: 2px var(--menu-border, #8C8C8C);
+    outline: 2px var(--menu-border, #8C8C8C) solid;
 }
 
 .__sample-line__ {

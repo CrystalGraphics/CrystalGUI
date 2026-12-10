@@ -64,7 +64,7 @@ fluidview {
 /* An itemslot is an item view too, but CSS knows it by its own tag: every rule names both */
 itemview, itemslot {
     flex-shrink: 0;
-    cycle-period: 1;
+    cycle-period: 1s;
 }
 
 itemview {
@@ -109,6 +109,7 @@ itemslot {
     width: 18px;
     height: 18px;
     border-width: 1px;
+    border-style: solid;
     border-top-color: var(--mc-slot-shade, #373737);
     border-left-color: var(--mc-slot-shade, #373737);
     border-bottom-color: var(--mc-slot-light, #FFFFFF);

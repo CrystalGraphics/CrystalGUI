@@ -1,5 +1,6 @@
 package com.crystalgui.harness.scene;
 
+import com.crystalgui.style.property.visual.border.BorderStyle;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
 import com.crystalgui.style.StyleEngine;
@@ -91,6 +92,7 @@ public class CgUiStylingScene extends UiDocumentScene {
             /* image(...)'s new optional crop-rect arg: a plain (non-9-slice) sub-region of the atlas. */
             .cropped-swatch {
                 background: image("crystalgui:textures/gui/gdp_styles.png", "154 165 16 16");
+                background-size: 100% 100%;
             }
 
             /* Background cross-fade demo (hover each swatch) — one entry per CgUiImage type
@@ -110,6 +112,7 @@ public class CgUiStylingScene extends UiDocumentScene {
             }
             .fade-color-texture:hover {
                 background: image("crystalgui:textures/gui/gdp_styles.png");
+                background-size: 100% 100%;
             }
 
             /* 9-slice <-> 9-slice with DIFFERENT border thicknesses (1,1,11,11 vs 5,6,9,10) —
@@ -128,6 +131,7 @@ public class CgUiStylingScene extends UiDocumentScene {
 //                background: sprite("crystalgui:textures/gui/gdp_styles.png", 154 165 16 16, 5 6 9 10);
                 border-radius: 24px;
                 border-width: 2px;
+                border-style: solid;
                 border-color: #000000
 
             }
@@ -140,6 +144,7 @@ public class CgUiStylingScene extends UiDocumentScene {
                 background: #3355AA;
                 border-radius: 24px;
                 border-width: 2px;
+                border-style: solid;
                 border-color: #000000;
                 transition: background 250ms ease-in-out, border-radius 250ms ease-in-out,
                             border-width 250ms ease-in-out, border-color 250ms ease-in-out;
@@ -148,6 +153,7 @@ public class CgUiStylingScene extends UiDocumentScene {
                 background: #E8B23D;
                 border-radius: 40px;
                 border-width: 5px;
+                border-style: solid;
                 border-color: #224488;
             }
 
@@ -155,11 +161,13 @@ public class CgUiStylingScene extends UiDocumentScene {
                 background: #3355AA;
                 border-radius: 40px;
                 border-width: 3px;
+                border-style: solid;
                 border-color: #224488;
                 transition: background 250ms ease-in-out;
             }
             .fade-sdf-texture:hover {
                 background: image("crystalgui:textures/gui/gdp_styles.png");
+                background-size: 100% 100%;
             }
 
             /* Per-corner radii, CSS border-radius order (TL TR BR BL): only the top edge is
@@ -170,6 +178,7 @@ public class CgUiStylingScene extends UiDocumentScene {
                 background: #EE8822;
                 border-radius: 14px 14px 0px 0px;
                 border-width: 2px;
+                border-style: solid;
                 border-color: #224488;
             }
             """;
@@ -242,6 +251,7 @@ public class CgUiStylingScene extends UiDocumentScene {
         UIElement roundedButton = new UIElement()
                 .generalStyle(s -> s.background(CgUiImage.color(0xFFEE8822))
                         .borderRadius(20f)
+                        .borderStyle(BorderStyle.SOLID)
                         .borderColor(0xFF224488))
                 .layout(l -> l.width(96).height(96).borderAll(6));
         root.append(roundedButton);

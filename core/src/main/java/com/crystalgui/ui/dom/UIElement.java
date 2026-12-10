@@ -1031,6 +1031,13 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         }
         // display: none is a structural fact -- a box exists or it does not.
         if (property == LayoutProperties.DISPLAY) displayChanged();
+        // Decorations are drawn by the text below, whose own style doesn't change with them
+        if (property == StylePropertyRegistry.TEXT_DECORATION_LINE
+                || property == StylePropertyRegistry.TEXT_DECORATION_COLOR
+                || property == StylePropertyRegistry.COLOR
+                && !computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_LINE).isEmpty()) {
+            for (UIElement node : composedSubtree()) node.repaint();
+        }
         // RESIZE IS AMBIENT, like overflow making any element a scroll container. The engine says WHEN
         // the handles should exist; the widget layer supplies them. @see ResizeHandles
         if (property == StylePropertyRegistry.RESIZE) {

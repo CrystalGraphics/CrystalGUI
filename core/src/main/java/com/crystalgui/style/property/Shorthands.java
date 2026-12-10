@@ -57,7 +57,6 @@ public final class Shorthands {
             BorderImageShorthand.outline(),
             new CursorShorthand(),
             new MaskShorthand(),
-            new AliasShorthand("mask-image", MASK),
             new BorderRadiusShorthand(),
             new PairShorthand("border-top-left-radius", BorderRadiusProperties.TOP_LEFT_X, BorderRadiusProperties.TOP_LEFT_Y),
             new PairShorthand("border-top-right-radius", BorderRadiusProperties.TOP_RIGHT_X,

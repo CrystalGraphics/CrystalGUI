@@ -53,6 +53,7 @@ public class CgUiVisualLayersScene extends UiDocumentScene {
                 background: #33AA66;
                 border-radius: 16px;
                 border-width: 3px;
+                border-style: solid;
                 border-color: #224488;
                 padding: 4;
                 transition: all 300ms;
@@ -111,6 +112,7 @@ public class CgUiVisualLayersScene extends UiDocumentScene {
                 background: #33AA66;
                 border-radius: 16px;
                 border-width: 3px;
+                border-style: solid;
                 border-color: #224488;
                 padding: 4;
                 overflow: hidden;

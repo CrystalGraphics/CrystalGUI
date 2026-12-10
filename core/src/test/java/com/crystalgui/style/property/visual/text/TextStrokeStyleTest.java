@@ -61,8 +61,7 @@ public class TextStrokeStyleTest {
         assertEquals(StrokeAlign.OUTSET, parseAlign("outset"));
         assertEquals(StrokeAlign.CENTER, parseAlign("center"));
         assertEquals(StrokeAlign.INSET, parseAlign("inset"));
-        assertEquals("outset is the initial — an outline that eats the letterform is never the "
-                        + "default", StrokeAlign.OUTSET,
+        assertEquals("center is the initial, as CSS Fill and Stroke has it", StrokeAlign.CENTER,
                 StylePropertyRegistry.STROKE_ALIGN.initialValue);
     }
 

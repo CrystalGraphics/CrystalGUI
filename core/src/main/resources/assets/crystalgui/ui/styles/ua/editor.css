@@ -5,7 +5,7 @@
 
 .__scroll-view__ {
     scroll-behavior: smooth;
-    scroll-duration: 0.18;
+    scroll-duration: 0.18s;
 }
 
 texteditor,
@@ -520,6 +520,7 @@ completionpopup {
     resize: both;
     background: var(--palette-bg, #252526);
     outline-width: 2px;
+    outline-style: solid;
     outline-color: var(--palette-border, #454545);
     padding: 4px;
     z-index: 900;
@@ -689,6 +690,7 @@ documentationpopup {
     resize: both;
     background: var(--doc-bg, #191A1C);
     outline-width: 2px;
+    outline-style: solid;
     outline-color: var(--doc-border, #393B40);
     padding: 18px;
     gap: 6px;
@@ -701,7 +703,7 @@ documentationpopup {
 /* The floor is for an auto-sized box only: UIResizer adds this class once a drag writes the width. */
 documentationpopup.__user-sized-width__ {
     min-width: 0;
-    max-width: auto;
+    max-width: none;
 }
 
 documentationpopup .__doc-problem__ {
@@ -714,7 +716,9 @@ documentationpopup .__doc-problem__ {
     padding-left: 18px;
     padding-right: 18px;
     background-color: var(--doc-problem-bg, #26282B);
+    background-clip: padding-box;
     border-width: 2px;
+    border-style: solid;
     border-color: #00000000;
     border-bottom-color: var(--doc-border, #393B40);
 }
@@ -725,7 +729,7 @@ documentationpopup .__doc-problem__.__no-message__ {
 
 documentationpopup .__doc-problem-message__ {
     font-size: 16px;
-    padding-bottom: -6px;
+    margin-bottom: -6px;
     color: var(--editor-fg, #BCBEC4);
     white-space: normal;
     max-width: 600px;
@@ -848,7 +852,7 @@ documentationpopup .__doc-scroll__ {
 }
 
 documentationpopup.__user-sized-height__ .__doc-scroll__ {
-    max-height: auto;
+    max-height: none;
     height: 0;
     flex-grow: 1;
     min-height: 0;

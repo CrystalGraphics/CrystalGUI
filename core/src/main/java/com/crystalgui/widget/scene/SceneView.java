@@ -618,7 +618,7 @@ public class SceneView extends UIElement {
             GeneralGroup g = marqueePart.getStyle().getGeneralGroup();
             float x = Math.min(m[0], m[2]), y = Math.min(m[1], m[3]);
             float mw = Math.abs(m[2] - m[0]), mh = Math.abs(m[3] - m[1]);
-            canvas.box(x, y, mw, mh).fill(g.backgroundColor()).border(g.outlineWidth().resolve(0f), g.outlineColor()).draw();
+            canvas.box(x, y, mw, mh).fill(g.backgroundColor()).border(g.drawnOutlineWidth(), g.outlineColor()).draw();
         }
     }
 
@@ -1003,7 +1003,7 @@ public class SceneView extends UIElement {
         if (o == null) return;
         GeneralGroup h = hoverPart.getStyle().getGeneralGroup(), s = selectionPart.getStyle().getGeneralGroup();
         int hoverColour = h.outlineColor(), selectColour = s.outlineColor();
-        float width = Math.max(h.outlineWidth().resolve(0f), s.outlineWidth().resolve(0f));
+        float width = Math.max(h.drawnOutlineWidth(), s.drawnOutlineWidth());
         o.thickness(width > 0f ? width : 2f);
         o.clear();
         SceneHit hit = hovered.get();

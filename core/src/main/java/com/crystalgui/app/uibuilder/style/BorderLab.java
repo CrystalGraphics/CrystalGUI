@@ -1,5 +1,7 @@
 package com.crystalgui.app.uibuilder.style;
 
+import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -72,7 +74,12 @@ public final class BorderLab {
             String written = shorthand(next);
             return written.equals(shorthand(px(radiusCss.get(), node))) ? radiusCss.get() : written;
         });
-        Property<String> widthCss = fields.value(StyleFields.BORDER_WIDTH);
+        Property<String> writtenWidth = fields.value(StyleFields.BORDER_WIDTH);
+        // A width draws nothing without a style, so the first width given to an unstyled border names one
+        Property<String> widthCss = Property.derived(writtenWidth::get, css -> {
+            writtenWidth.set(css);
+            if (css != null && !css.isBlank() && unstyled(node)) fields.value("border-style").set("solid");
+        }).editedIn(fields.history());
         Property<double[]> widths = sides(widthCss, StyleFields.group(StyleFields.BORDER_WIDTH));
         Property<String> offsetCss = fields.value(StyleFields.OUTLINE_OFFSET);
         Property<double[]> offsets = sides(offsetCss, StyleFields.group(StyleFields.OUTLINE_OFFSET));
@@ -187,9 +194,17 @@ public final class BorderLab {
                 color(fields.value("border-bottom-color"), 0));
     }
 
+    private static boolean unstyled(UIElement node) {
+        ComputedStyle style = node.computedStyle();
+        return !style.get(StylePropertyRegistry.BORDER_TOP_STYLE).draws()
+                && !style.get(StylePropertyRegistry.BORDER_RIGHT_STYLE).draws()
+                && !style.get(StylePropertyRegistry.BORDER_BOTTOM_STYLE).draws()
+                && !style.get(StylePropertyRegistry.BORDER_LEFT_STYLE).draws();
+    }
+
     private static void outline(PanelForm form, StyleFields fields, Property<double[]> offsets, Property<Boolean> linked,
                                 UIElement owner) {
-        // ONE DECLARATION, `outline: 1px #FFF`, as a sheet writes it: the width and the color are its two terms.
+        // ONE DECLARATION, `outline: 1px solid #FFF`, as a sheet writes it: the width and the color are the rows.
         Property<String> outlineCss = fields.value(StyleFields.OUTLINE);
         form.prop(ConfigDescriptor.number("lab.outline.width", "Width").range(0f, MAX_TYPED).softRange(0f, OFFSET_REACH)
                         .unit("px").integral(true),
@@ -235,13 +250,13 @@ public final class BorderLab {
     /** An outline's color term or its width term: whichever parses as a color, and whichever does not. */
     private static String outlineTerm(String css, boolean color) {
         for (String term : CssValues.terms(css == null ? "" : css)) {
-            if ((ColorValue.parseCssColor(term) != null) == color) return term;
+            if (!StyleFields.isLineStyle(term) && (ColorValue.parseCssColor(term) != null) == color) return term;
         }
         return "";
     }
 
     private static String outlineOf(String width, String color) {
-        return ((width.isEmpty() ? "0px" : width) + " " + color).trim();
+        return ((width.isEmpty() ? "0px" : width) + " solid " + color).trim();
     }
 
     /** A color declaration as a swatch, {@code fallback} while it is unset. */

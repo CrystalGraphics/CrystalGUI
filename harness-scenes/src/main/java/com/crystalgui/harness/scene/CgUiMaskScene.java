@@ -127,7 +127,7 @@ public class CgUiMaskScene extends UiDocumentScene {
         // Turned, so rasterised each frame, and after a mask that filled its layer: nothing of that one may show
         add("svg after another mask", "transform: rotate(180deg); mask: icon(\"crystalgui:folder\");",
                 pixels(2, new int[]{2, 2, 0}, new int[]{57, 2, 0}, new int[]{2, 57, 0}, new int[]{57, 57, 0}));
-        add("missing picture", "mask: url(crystalgui:textures/gallery/none.png);", pixels(2, new int[]{30, 30, 255}));
+        add("missing picture", "mask: url(crystalgui:textures/gallery/none.png); mask-size: 100% 100%;", pixels(2, new int[]{30, 30, 255}));
         // The border and the outline are masked with the rest, and nothing past the mask's rect shows
         add("whole element", "border: 6px solid #0000ff; outline: 4px solid #0000ff; outline-offset: 2px;"
                         + " mask: linear-gradient(to right, #000000 50%, transparent 50%);",

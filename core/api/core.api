@@ -4972,20 +4972,33 @@ com/crystalgui/core/cursor/CursorBitmaps
   field public,static,final HAND_HOTSPOT_Y I
   field public,static,final HOTSPOT I
   field public,static,final SIZE I
+  method public,static alias ()[I
   method public,static artFor (Lcom/crystalgui/core/cursor/Cursor;)Lcom/crystalgui/core/cursor/CursorArt;
+  method public,static cell ()[I
   method public,static closedHand ()[I
+  method public,static contextMenu ()[I
+  method public,static copy ()[I
+  method public,static crosshair ()[I
   method public,static diagonalNeswArrow ()[I
   method public,static diagonalNwseArrow ()[I
   method public,static fourWayArrow ()[I
+  method public,static help ()[I
   method public,static horizontalDoubleArrow ()[I
+  method public,static hourglass ()[I
+  method public,static noDrop ()[I
+  method public,static notAllowed ()[I
   method public,static openHand ()[I
   method public,static pivot ()[I
   method public,static pointingHand ()[I
   method public,static pointingHandPixelArt ()[I
+  method public,static progress ()[I
   method public,static skew ()[I
   method public,static slideArrow ()[I
   method public,static textBeam ()[I
   method public,static verticalDoubleArrow ()[I
+  method public,static verticalTextBeam ()[I
+  method public,static zoomIn ()[I
+  method public,static zoomOut ()[I
 com/crystalgui/core/cursor/CursorPicture
   access public,final,record
   extends java/lang/Record
@@ -9775,6 +9788,7 @@ com/crystalgui/render/image/CgUiImagePainter
   method public pictureEffectsUnder (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/render/image/CgUiImage;FFFFLcom/crystalgraphics/api/paint/effect/CgEffect;Lcom/crystalgui/style/property/visual/image/ImageRendering;)Lcom/crystalgraphics/api/canvas/CgPictureField;
   method public pictureField (Lcom/crystalgui/render/image/CgUiImage;IILcom/crystalgui/style/property/visual/image/ImageRendering;)Lcom/crystalgraphics/api/canvas/CgPictureField;
   method public pictureFieldBuilding (Lcom/crystalgui/render/image/CgUiImage;ILcom/crystalgui/style/property/visual/image/ImageRendering;)Z
+  method public sizesItself (Lcom/crystalgui/render/image/CgUiImage;)Z
   method public texture (Lcom/crystalgui/render/image/CgUiImage$Picture;)Lcom/crystalgraphics/gpu/resource/CgTexture2D;
   method public texture (Lcom/crystalgui/render/image/CgUiImage$Sheet;)Lcom/crystalgraphics/api/texture/CgTexture;
   method public,static changing (Lcom/crystalgraphics/api/canvas/CgCanvas;Lcom/crystalgui/render/image/CgUiImage$Change;)Lcom/crystalgraphics/api/material/CgMaterialInterface;
@@ -10177,6 +10191,7 @@ com/crystalgui/style/GeneralGroup
   method public borderRadius (F)Lcom/crystalgui/style/GeneralGroup;
   method public borderRightColor ()I
   method public borderRightColor (I)Lcom/crystalgui/style/GeneralGroup;
+  method public borderStyle (Lcom/crystalgui/style/property/visual/border/BorderStyle;)Lcom/crystalgui/style/GeneralGroup;
   method public borderTopColor ()I
   method public borderTopColor (I)Lcom/crystalgui/style/GeneralGroup;
   method public boxShadow ()Lcom/crystalgui/style/property/visual/shadow/ShadowList;
@@ -10191,6 +10206,7 @@ com/crystalgui/style/GeneralGroup
   method public color (I)Lcom/crystalgui/style/GeneralGroup;
   method public cursor ()Lcom/crystalgui/core/cursor/Cursor;
   method public cursor (Lcom/crystalgui/core/cursor/Cursor;)Lcom/crystalgui/style/GeneralGroup;
+  method public drawnOutlineWidth ()F
   method public fillBlendMode ()Lcom/crystalgui/style/property/visual/paint/PaintBlendList;
   method public fillBlendMode (Lcom/crystalgui/style/property/visual/paint/PaintBlendList;)Lcom/crystalgui/style/GeneralGroup;
   method public fillBreak ()Lcom/crystalgui/style/property/visual/paint/PaintBreak;
@@ -10223,10 +10239,10 @@ com/crystalgui/style/GeneralGroup
   method public lightAngle (F)Lcom/crystalgui/style/GeneralGroup;
   method public lineHeight ()F
   method public lineHeight (F)Lcom/crystalgui/style/GeneralGroup;
-  method public mask ()Lcom/crystalgui/render/image/CgUiImage;
-  method public mask (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/style/GeneralGroup;
   method public maskComposite ()Lcom/crystalgui/style/property/visual/image/MaskComposite;
   method public maskComposite (Lcom/crystalgui/style/property/visual/image/MaskComposite;)Lcom/crystalgui/style/GeneralGroup;
+  method public maskImage ()Lcom/crystalgui/render/image/CgUiImage;
+  method public maskImage (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/style/GeneralGroup;
   method public maskOffset ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public maskOffset (Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/GeneralGroup;
   method public maskOrigin ()Lcom/crystalgui/style/property/visual/BoxOrigin;
@@ -10239,16 +10255,18 @@ com/crystalgui/style/GeneralGroup
   method public mixBlendMode (Lcom/crystalgui/style/property/visual/paint/PaintBlend;)Lcom/crystalgui/style/GeneralGroup;
   method public opacity ()F
   method public opacity (F)Lcom/crystalgui/style/GeneralGroup;
-  method public outline ()Lcom/crystalgui/render/image/CgUiImage;
-  method public outline (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/style/GeneralGroup;
   method public outlineColor ()I
   method public outlineColor (I)Lcom/crystalgui/style/GeneralGroup;
+  method public outlineImage ()Lcom/crystalgui/render/image/CgUiImage;
+  method public outlineImage (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/style/GeneralGroup;
   method public outlineOffset (Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/GeneralGroup;
   method public outlineOffset (Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/GeneralGroup;
   method public outlineOffsetBottom ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public outlineOffsetLeft ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public outlineOffsetRight ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public outlineOffsetTop ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
+  method public outlineStyle ()Lcom/crystalgui/style/property/visual/OutlineStyle;
+  method public outlineStyle (Lcom/crystalgui/style/property/visual/OutlineStyle;)Lcom/crystalgui/style/GeneralGroup;
   method public outlineWidth ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public outlineWidth (Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/GeneralGroup;
   method public overflow (Lcom/crystalgui/style/property/visual/Overflow;)Lcom/crystalgui/style/GeneralGroup;
@@ -10884,6 +10902,11 @@ com/crystalgui/style/property/AliasShorthand
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/property/CssRefusals
+  access public,final
+  extends java/lang/Object
+  field public,static,final AUTO Ljava/util/function/Predicate;
+  field public,static,final NEGATIVE Ljava/util/function/Predicate;
 com/crystalgui/style/property/EdgeShorthand
   access public,final,record
   extends java/lang/Record
@@ -10961,6 +10984,8 @@ com/crystalgui/style/property/StyleProperty
   method public hashCode ()I
   method public isAllowTransition ()Z
   method public isInheritable ()Z
+  method public parsing (Ljava/util/function/UnaryOperator;)Lcom/crystalgui/style/property/StyleProperty;
+  method public refusing (Ljava/util/function/Predicate;)Lcom/crystalgui/style/property/StyleProperty;
   method public setAllowTransition (Z)Lcom/crystalgui/style/property/StyleProperty;
   method public setAuthoredThrough (Ljava/lang/String;)Lcom/crystalgui/style/property/StyleProperty;
   method public setInheritable (Z)Lcom/crystalgui/style/property/StyleProperty;
@@ -10983,8 +11008,13 @@ com/crystalgui/style/property/StylePropertyRegistry
   extends java/lang/Object
   field public,static,final BACKDROP_FILTER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_BLEND_MODE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BACKGROUND_CLIP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_IMAGE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BACKGROUND_ORIGIN Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BACKGROUND_POSITION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BACKGROUND_REPEAT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BACKGROUND_SIZE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_TINT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BEVEL Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_BOTTOM_COLOR Lcom/crystalgui/style/property/StyleProperty;
@@ -11025,11 +11055,12 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final LIGHT_ALTITUDE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LIGHT_ANGLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LINE_HEIGHT Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final MASK Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_COMPOSITE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MASK_IMAGE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_OFFSET Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_ORIGIN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_POSITION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MASK_REPEAT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_SIZE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MIX_BLEND_MODE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OBJECT_FIT Lcom/crystalgui/style/property/StyleProperty;
@@ -11149,7 +11180,6 @@ com/crystalgui/style/property/general/enums/EnumProperty
   method public <init> (Ljava/lang/String;Ljava/lang/Class;Ljava/lang/Enum;)V
   method public <init> (Ljava/lang/String;Ljava/lang/Class;Ljava/lang/Enum;Ljava/util/List;)V
   method public setCandidates (Ljava/util/List;)Lcom/crystalgui/style/property/general/enums/EnumProperty;
-  method public write (Ljava/lang/Enum;)Ljava/lang/String;
 com/crystalgui/style/property/general/enums/EnumValue
   access public
   extends com/crystalgui/style/property/StyleValue
@@ -11176,7 +11206,13 @@ com/crystalgui/style/property/general/floats/FloatProperty
   method public setMin (F)Lcom/crystalgui/style/property/general/floats/FloatProperty;
   method public setRange (FF)Lcom/crystalgui/style/property/general/floats/FloatProperty;
   method public setStep (F)Lcom/crystalgui/style/property/general/floats/FloatProperty;
+  method public,static time (Ljava/lang/String;F)Lcom/crystalgui/style/property/general/floats/FloatProperty;
 com/crystalgui/style/property/general/floats/FloatValue
+  access public
+  extends com/crystalgui/style/property/StyleValue
+  method protected doCompute (Ljava/lang/String;)Ljava/lang/Float;
+  method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/general/floats/TimeValue
   access public
   extends com/crystalgui/style/property/StyleValue
   method protected doCompute (Ljava/lang/String;)Ljava/lang/Float;
@@ -11424,6 +11460,17 @@ com/crystalgui/style/property/layout/length/LPSizeValue
   method public <init> (Ljava/lang/String;)V
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/layout/length/LPSize;
   method public,static toString (Lcom/crystalgui/style/property/layout/length/LPSize;)Ljava/lang/String;
+com/crystalgui/style/property/visual/BackgroundRepeat
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final NO_REPEAT Lcom/crystalgui/style/property/visual/BackgroundRepeat;
+  field public,static,final REPEAT Lcom/crystalgui/style/property/visual/BackgroundRepeat;
+  field public,static,final REPEAT_X Lcom/crystalgui/style/property/visual/BackgroundRepeat;
+  field public,static,final REPEAT_Y Lcom/crystalgui/style/property/visual/BackgroundRepeat;
+  method public across ()Z
+  method public down ()Z
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/BackgroundRepeat;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/BackgroundRepeat;
 com/crystalgui/style/property/visual/BackgroundShorthand
   access public,final
   extends java/lang/Object
@@ -11491,8 +11538,8 @@ com/crystalgui/style/property/visual/DrawableFit
   field public,static,final NONE Lcom/crystalgui/style/property/visual/DrawableFit;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/DrawableFit;
   method public,static values ()[Lcom/crystalgui/style/property/visual/DrawableFit;
-  method public,static writeMaskSize (Lcom/crystalgui/style/property/visual/DrawableFit;)Ljava/lang/String;
-com/crystalgui/style/property/visual/DrawableFit$MaskSize
+  method public,static write (Lcom/crystalgui/style/property/visual/DrawableFit;)Ljava/lang/String;
+com/crystalgui/style/property/visual/DrawableFit$Size
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
@@ -11786,7 +11833,6 @@ com/crystalgui/style/property/visual/color/ColorValue
   method protected doCompute (Ljava/lang/String;)Ljava/lang/Integer;
   method public <init> (Ljava/lang/String;)V
   method public,static isColor (Ljava/lang/String;)Z
-  method public,static parseColor (Ljava/lang/String;)Ljava/lang/Integer;
   method public,static parseCssColor (Ljava/lang/String;)Ljava/lang/Integer;
 com/crystalgui/style/property/visual/color/StyleColor
   access public,final,record

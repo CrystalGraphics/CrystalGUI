@@ -30,6 +30,7 @@ import com.crystalgui.style.GeneralGroup;
 import com.crystalgui.style.HighlightStyle;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.text.TextDecorationLine;
 import com.crystalgui.style.property.visual.text.TextOverflow;
@@ -47,6 +48,7 @@ import com.crystalgui.text.TextRange;
 import dev.vfyjxf.taffy.style.BoxSizing;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import dev.vfyjxf.taffy.style.TaffyDimension;
+import dev.vfyjxf.taffy.style.TaffyPosition;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -553,12 +555,41 @@ public final class UIText extends UIElement implements Measurable {
         return resolved;
     }
 
+    /**
+     * The lines drawn on this text: its own and every ancestor's, since a decoration isn't inherited but is drawn across
+     * its element's text, which can't remove it (CSS Text Decoration 3). One out of flow takes none from outside it.
+     */
     private Set<TextDecorationLine> ownDecorations() {
-        return computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_LINE);
+        Set<TextDecorationLine> lines = Collections.emptySet();
+        for (UIElement at = this; at != null; at = decoratedBy(at)) {
+            Set<TextDecorationLine> more = at.computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_LINE);
+            if (more.isEmpty() || lines.containsAll(more)) continue;
+            if (lines.isEmpty()) {
+                lines = more;
+            } else {
+                Set<TextDecorationLine> both = EnumSet.copyOf(lines);
+                both.addAll(more);
+                lines = both;
+            }
+        }
+        return lines;
     }
 
+    /** The colour of the nearest decorating box's lines, as {@code currentcolor} of that box. */
     private int ownDecorationColor() {
+        for (UIElement at = this; at != null; at = decoratedBy(at)) {
+            ComputedStyle style = at.computedStyle();
+            if (style.get(StylePropertyRegistry.TEXT_DECORATION_LINE).isEmpty()) continue;
+            StyleColor color = style.get(StylePropertyRegistry.TEXT_DECORATION_COLOR);
+            return at == this ? HighlightStyle.decorationArgb(color) : style.argb(StylePropertyRegistry.TEXT_DECORATION_COLOR);
+        }
         return HighlightStyle.decorationArgb(computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_COLOR));
+    }
+
+    @Nullable
+    private static UIElement decoratedBy(UIElement at) {
+        if (at.computedStyle().get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE) return null;
+        return at.inheritsFrom() instanceof UIElement parent ? parent : null;
     }
 
     /**

@@ -44,7 +44,7 @@ import com.crystalgui.style.property.visual.image.ImageValue;
  * {@code _MainTex} is the backdrop as the functions before it made it, and what follows works on its output. The pane
  * stays clipped to the box and its corners, and the lens, light and grain go over what the whole chain made.</p>
  *
- * <p>A function not written does nothing: no lens function, no lens. Lengths take {@code px} or a bare number, ratios
+ * <p>A function not written does nothing: no lens function, no lens. Lengths take {@code px} ({@code 0} alone), ratios
  * a number or a percentage, hues {@code deg}, {@code rad} or {@code turn}. An unknown function warns and is ignored;
  * a list with nothing recognisable is a parse failure, since {@code none} already spells "no filter".</p>
  */
@@ -81,6 +81,8 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
                 any = true;
                 continue;
             }
+            // A length needs its unit, as in CSS: only zero goes without
+            if ((name.equals("blur") || name.equals("bezel") || name.equals("edge-width")) && bare(argument)) return null;
             Float n = number(argument);
             CgFilter.Step step = switch (name) {
                 case "blur" -> n == null ? null : step(CgFilter.Fn.BLUR, Math.max(0f, n), 0);
@@ -96,7 +98,7 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
                     yield deg == null ? null : step(CgFilter.Fn.HUE_ROTATE, deg, 0);
                 }
                 case "tint" -> {
-                    Integer colour = ColorValue.parseColor(argument);
+                    Integer colour = ColorValue.parseCssColor(argument);
                     if (colour != null) tint = colour;
                     yield colour == null ? null : step(CgFilter.Fn.TINT, 0f, colour);
                 }
@@ -110,8 +112,8 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
                 any = true;
             } else if (lens.apply(name, n)) {
                 any = true;
-            } else if (name.equals("fallback") && ColorValue.parseColor(argument) != null) {
-                fallback = ColorValue.parseColor(argument);
+            } else if (name.equals("fallback") && ColorValue.parseCssColor(argument) != null) {
+                fallback = ColorValue.parseCssColor(argument);
                 any = true;
             } else if (!isKnown(name)) {
                 CrystalGuiCore.LOGGER.warn("Unknown backdrop-filter function {}() — ignored", name);
@@ -290,6 +292,15 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
                  "tint", "luminosity", "fallback" -> true;
             default -> false;
         };
+    }
+
+    /** A number other than zero with no unit. */
+    private static boolean bare(String argument) {
+        try {
+            return Float.parseFloat(argument.trim()) != 0f;
+        } catch (NumberFormatException hasUnit) {
+            return false;
+        }
     }
 
     @Nullable

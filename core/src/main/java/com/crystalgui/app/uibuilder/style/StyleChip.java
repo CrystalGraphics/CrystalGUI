@@ -265,7 +265,7 @@ public class StyleChip extends ValueControl<String> {
             // A DRAWABLE rather than the CSS text, and the BACKGROUND rather than the background COLOR:
             // the swatch's own band is a `background`, and a color set underneath it composites with it
             // -- #E8913A under the band came out #27180A.
-            Integer argb = ColorValue.parseColor(value);
+            Integer argb = ColorValue.parseCssColor(value);
             if (argb == null) {
                 LiveEdits.setInline(swatch, StylePropertyRegistry.BACKGROUND_IMAGE, value);
                 return;

@@ -6,29 +6,30 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Locale;
 
 /**
- * How a drawable is scaled into its layer box — CSS {@code object-fit}.
+ * How an image is sized in its layer box: CSS {@code background-size}'s keywords, shared by {@code mask-size},
+ * ours {@code overlay-size}, and {@code object-fit}.
  *
- * <p>{@code object-fit} rather than {@code background-size} is the honest analogue: this engine
- * fits <em>one</em> drawable into a box, it does not tile a repeating background.</p>
+ * <pre>
+ *   background-size: auto;        NONE: the image's own size; one with none fills
+ *   background-size: contain;     CONTAIN: the largest that fits inside
+ *   background-size: cover;       COVER: the smallest that covers
+ *   background-size: 100% 100%;   FILL: stretched to the box
+ * </pre>
  *
- * <p>{@link #CONTAIN}/{@link #COVER}/{@link #NONE} need the drawable's natural size
- * ({@code CgUiImagePainter.intrinsicWidth}/{@code intrinsicHeight}). Images with no natural size
- * — solid colours, SDF rounded rects — report {@code -1}, and every mode then degrades to
- * {@link #FILL} rather than drawing nothing.</p>
+ * <p>{@code object-fit} writes its own names for the same four ({@code fill}, {@code none}).</p>
  */
 public enum DrawableFit {
-    /** Stretch to exactly fill the box, ignoring aspect ratio. The default, and the engine's
-     * behaviour before this property existed. */
+    /** Stretched to exactly the box, ignoring aspect ratio. */
     FILL,
-    /** Scale uniformly to the largest size that fits entirely inside the box. */
+    /** Scaled uniformly to the largest size that fits entirely inside the box. */
     CONTAIN,
-    /** Scale uniformly to the smallest size that fully covers the box (overflowing it). */
+    /** Scaled uniformly to the smallest size that fully covers the box, overflowing it. */
     COVER,
-    /** Draw at natural size, unscaled. */
+    /** The image's natural size. */
     NONE;
 
-    /** {@code mask-size} as CSS writes it. */
-    public static String writeMaskSize(DrawableFit fit) {
+    /** As {@code background-size} writes it. */
+    public static String write(DrawableFit fit) {
         return switch (fit) {
             case FILL -> "100% 100%";
             case NONE -> "auto";
@@ -37,14 +38,10 @@ public enum DrawableFit {
         };
     }
 
-    /**
-     * CSS {@code mask-size}, the keyword forms: {@code auto} (natural size), {@code contain},
-     * {@code cover}, and {@code 100% 100%} to stretch. {@code overlay-size}, ours, keeps
-     * {@code object-fit}'s names.
-     */
-    public static final class MaskSize extends StyleValue<DrawableFit> {
+    /** CSS's keyword forms of a background size: {@code auto}, {@code contain}, {@code cover}, {@code 100% 100%}. */
+    public static final class Size extends StyleValue<DrawableFit> {
 
-        public MaskSize(String raw) {
+        public Size(String raw) {
             super(raw);
         }
 

@@ -113,7 +113,7 @@ public class ImageValue extends StyleValue<CgUiImage> {
         Float cellX = number(cells[0]);
         Float cellY = cells.length == 2 ? number(cells[1]) : cellX;
         if (cellX == null || cellY == null || cellX <= 0f || cellY <= 0f) return null;
-        Integer color = ColorValue.parseColor(parts.get(1).trim());
+        Integer color = ColorValue.parseCssColor(parts.get(1).trim());
         if (color == null) return null;
         float line = 1f;
         if (parts.size() == 3) {
@@ -399,7 +399,7 @@ public class ImageValue extends StyleValue<CgUiImage> {
                 before = fraction;
                 stop = stop.substring(0, lastSpace).trim();
             }
-            Integer color = ColorValue.parseColor(stop);
+            Integer color = ColorValue.parseCssColor(stop);
             if (color == null) return null;
             if (!Float.isNaN(before)) stops.add(new Gradient.Stop(before, color));
             stops.add(new Gradient.Stop(position, color));
@@ -422,7 +422,7 @@ public class ImageValue extends StyleValue<CgUiImage> {
                 icon = icon.monochrome(true);
                 continue;
             }
-            Integer tint = ColorValue.parseColor(arg);
+            Integer tint = ColorValue.parseCssColor(arg);
             if (tint == null) return null;
             icon = icon.tint(tint);
         }
@@ -536,7 +536,7 @@ public class ImageValue extends StyleValue<CgUiImage> {
                 picture = picture.reference(reference[0], reference[1]);
                 continue;
             }
-            Integer tint = ColorValue.parseColor(arg);
+            Integer tint = ColorValue.parseCssColor(arg);
             if (tint == null) return null;
             picture = picture.tint(tint);
         }

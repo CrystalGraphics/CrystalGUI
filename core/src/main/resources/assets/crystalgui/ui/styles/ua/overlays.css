@@ -24,6 +24,7 @@ textfield:invalid {
 }
 textfield.__conflict__ {
     border-width: 2px;
+    border-style: solid;
     border-color: var(--field-conflict-border, #F14C4C);
     outline-color: var(--field-conflict-border, #F14C4C);
 }
@@ -50,9 +51,10 @@ textfield:disabled {
 
 tooltip {
     /* Instant by default; a wait is opted into with __wait__, a class because a tooltip is not its anchor's child. */
-    tooltip-delay: 0;
+    tooltip-delay: 0s;
     background: var(--tooltip-bg, #2B2D30);
-    outline: 2px var(--tooltip-border, #43454A);
+    background-clip: padding-box;
+    outline: 2px var(--tooltip-border, #43454A) solid;
     border-radius: var(--radius-control, 8px);
     padding-left: 12px;
     padding-right: 12px;
@@ -109,7 +111,7 @@ tooltip::part(arrow) {
 }
 
 tooltip.__wait__ {
-    tooltip-delay: 0.5;
+    tooltip-delay: 0.5s;
 }
 
 /* max-width goes on the label: UIText wraps against its own width, not its box's. */
@@ -127,7 +129,7 @@ dialog {
     min-width: 160px;
     min-height: 80px;
     background: var(--dialog-bg, #2E2E2E);
-    outline: 2px #00000000;
+    outline: 2px #00000000 solid;
     color: var(--dialog-fg, #DDDDDD);
     z-index: 5;
     transform: scale(1, 1);
@@ -141,7 +143,7 @@ dialog.__open__ {
 
 dialog.__pulse__ {
     transform: scale(1.03, 1.03);
-    outline: 2px var(--dialog-pulse-border, #3574F0);
+    outline: 2px var(--dialog-pulse-border, #3574F0) solid;
 }
 dialog.__picker__ {
     background: var(--dialog-picker-bg, #2E2E2E76);
@@ -166,7 +168,7 @@ dropdown .__menu__,
 dropdown::part(menu) {
     min-width: 120px;
     background: var(--menu-bg, #4B4B4B);
-    outline: 2px var(--menu-border, #8C8C8C);
+    outline: 2px var(--menu-border, #8C8C8C) solid;
     color: var(--menu-fg, #DDDDDD);
     opacity: 0;
     transition: opacity 120ms ease, display 120ms ease;
@@ -253,10 +255,10 @@ menuitem.__has-submenu__::part(label) {
 }
 
 menuitem:focus-visible {
-    outline: 0;
+    outline: 0 solid;
 }
 menu:focus-visible {
-    outline: 2px var(--menu-border, #8C8C8C);
+    outline: 2px var(--menu-border, #8C8C8C) solid;
 }
 menuitem:disabled {
     background: #00000000;
@@ -373,7 +375,7 @@ dialog > .__content__ {
     min-height: 0;
     width: 100%;
     padding: 12px;
-    outline: 2px var(--dialog-edge, #26282B);
+    outline: 2px var(--dialog-edge, #26282B) solid;
     outline-offset: 0 -2px -2px -2px;
     overflow: hidden;
 }
@@ -468,10 +470,10 @@ dialog.__paste-attributes__ {
 }
 
 dialog.__user-sized-height__ {
-    max-height: auto;
+    max-height: none;
 }
 dialog.__user-sized-width__ {
-    max-width: auto;
+    max-width: none;
 }
 
 dialog.__paste-attributes__.__paste-narrow__ {
@@ -535,6 +537,7 @@ dialog.__paste-attributes__ button::part(label) {
 .__paste-section__ {
     min-width: 100%;
     border-width: 2px;
+    border-style: solid;
     border-color: var(--dialog-border, #43454A);
     border-radius: 8px;
     padding-top: 12px;
@@ -640,8 +643,9 @@ popover.__emoji-picker__ {
     padding: 0;
     gap: 0;
     border-radius: 10px;
-    outline: 0;
+    outline: 0 solid;
     border-width: 1px;
+    border-style: solid;
     border-color: var(--menu-separator, #323438);
     /* Discord's --shadow-high in each theme, scaled with the picker */
     box-shadow: 0 15px var(--popup-shadow-blur, 30px) var(--popup-shadow, #0000003D);
@@ -652,6 +656,7 @@ popover.__emoji-picker__ {
     gap: 15px;
     padding: 20px 20px 15px 20px;
     border-bottom-width: 1px;
+    border-bottom-style: solid;
     border-color: var(--menu-separator, #323438);
 }
 /* Discord's text input: a thin border, and the focus ring drawn inside it */
@@ -664,12 +669,14 @@ popover.__emoji-picker__ {
     gap: 9px;
     border-radius: 10px;
     border-width: 1px;
+    border-style: solid;
     border-color: var(--searchfield-border, #3C3C3C);
     outline-width: 0;
 }
 .__emoji-picker__ .__emoji-picker-header__ searchfield:focus-within {
     border-color: var(--searchfield-focus-border, #4A88C7);
     outline-width: 2px;
+    outline-style: solid;
     outline-offset: -2px;
 }
 .__emoji-picker__ .__emoji-picker-header__ searchfield::part(icon) {

@@ -33,6 +33,7 @@ public final class TextDecorationLineValue extends StyleValue<Set<TextDecoration
         EnumSet<TextDecorationLine> lines = EnumSet.noneOf(TextDecorationLine.class);
         for (String token : trimmed.split("\\s+")) {
             if (token.isEmpty()) continue;
+            if (token.indexOf('_') >= 0) throw new IllegalArgumentException("not a text-decoration-line: " + token);
             lines.add(TextDecorationLine.valueOf(token.replace('-', '_').toUpperCase(Locale.ROOT)));
         }
         return Collections.unmodifiableSet(lines);

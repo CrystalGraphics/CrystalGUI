@@ -316,6 +316,7 @@ frameprofiler .__frame-preview__ {
     padding: 8px;
     background-color: var(--profiler-strip-bg);
     border-width: 2px;
+    border-style: solid;
     border-color: var(--profiler-zone-ring);
     border-radius: var(--radius-control, 8px);
 }

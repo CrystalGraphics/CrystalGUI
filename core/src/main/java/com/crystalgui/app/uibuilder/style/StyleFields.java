@@ -1,5 +1,6 @@
 package com.crystalgui.app.uibuilder.style;
 
+import java.util.Locale;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -112,7 +113,7 @@ public final class StyleFields implements Declarations {
      *
      * <pre>{@code
      * StyleFields.groupOf("border-top-width");   // the border-width group
-     * StyleFields.group("outline").unpack("2px #FFFFFF");   // [2px, #FFFFFF, ""]
+     * StyleFields.group("outline").unpack("2px solid #FFFFFF");   // [2px, solid, #FFFFFF]
      * }</pre>
      */
     record Group(String name, List<String> longhands, Spelling spelling) {
@@ -124,9 +125,11 @@ public final class StyleFields implements Declarations {
                     return radiusShorthand(values);
                 }
                 case STROKE -> {
-                    // THE DRAWABLE FIRST, as the engine gives it precedence over the width and color.
-                    if (values.length > 2 && values[2] != null && !values[2].isEmpty()) return values[2];
-                    return ((values[0] == null ? "" : values[0]) + " " + (values[1] == null ? "" : values[1])).trim();
+                    String width = values[0] == null ? "" : values[0], color = values[2] == null ? "" : values[2];
+                    String style = values[1] == null ? "" : values[1];
+                    // A width or a colour alone draws nothing: the style's initial is none
+                    if (style.isEmpty() && !(width + color).isEmpty()) style = "solid";
+                    return (width + " " + style + " " + color).trim().replaceAll("\\s+", " ");
                 }
                 default -> {
                     boolean any = false;
@@ -150,13 +153,9 @@ public final class StyleFields implements Declarations {
                 case STROKE -> {
                     String[] out = new String[longhands.size()];
                     Arrays.fill(out, "");
-                    // A FUNCTION IS THE DRAWABLE, as OutlineShorthand reads it.
-                    if (out.length > 2 && css.indexOf('(') >= 0) {
-                        out[2] = css.trim();
-                        yield out;
-                    }
                     for (String term : CssValues.terms(css)) {
-                        if (ColorValue.isColor(term)) out[1] = term;
+                        if (ColorValue.isColor(term)) out[2] = term;
+                        else if (isLineStyle(term)) out[1] = term;
                         else out[0] = term;
                     }
                     yield out;
@@ -165,13 +164,20 @@ public final class StyleFields implements Declarations {
         }
     }
 
+    static boolean isLineStyle(String term) {
+        return switch (term.toLowerCase(Locale.ROOT)) {
+            case "none", "hidden", "auto", "solid", "dashed", "dotted", "double", "groove", "ridge", "inset", "outset" -> true;
+            default -> false;
+        };
+    }
+
     static final List<Group> GROUPS = List.of(
             new Group(BORDER_RADIUS, RADIUS_LONGHANDS, Spelling.CORNERS),
             new Group(BORDER_WIDTH, List.of("border-top-width", "border-right-width", "border-bottom-width",
                     "border-left-width"), Spelling.SIDES),
             new Group(OUTLINE_OFFSET, List.of("outline-offset-top", "outline-offset-right", "outline-offset-bottom",
                     "outline-offset-left"), Spelling.SIDES),
-            new Group(OUTLINE, List.of("outline-width", "outline-color", "outline-image-source"), Spelling.STROKE));
+            new Group(OUTLINE, List.of("outline-width", "outline-style", "outline-color"), Spelling.STROKE));
 
     /** The group a longhand belongs to, or null. */
     @Nullable

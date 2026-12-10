@@ -56,6 +56,7 @@ splitview > .__divider__:focus {
 
 tabview .__strip__ {
     background: asset("crystalgui:ore", "rect");
+    background-origin: border-box;
 }
 scrollerview .__corner__,
 scrollerview::part(corner) {
@@ -77,6 +78,7 @@ scroller::part(tail):hover {
 /* dropdown beside button: a Dropdown is a Button in Java, but the cascade matches tags. */
 button, dropdown {
     background: asset("crystalgui:ore", "button");
+    background-origin: border-box;
     color: #222222;
     text-shadow: none;
     min-height: 28px;
@@ -89,17 +91,21 @@ button, dropdown {
 }
 button:hover, dropdown:hover {
     background: asset("crystalgui:ore", "button-pressed");
+    background-origin: border-box;
 }
 button:active {
     background: asset("crystalgui:ore", "button-pressed");
+    background-origin: border-box;
     background-tint: #DDDDDD;
 }
 button:disabled, dropdown:disabled {
     background: asset("crystalgui:ore", "button-disabled");
+    background-origin: border-box;
     color: #666666;
 }
 button:focus-visible, dropdown:focus-visible {
-    outline: asset("crystalgui:ore", "focus-ring");
+    outline: 0 none;
+    outline-image: asset("crystalgui:ore", "focus-ring");
 }
 
 taskbar .__start-button__,
@@ -151,6 +157,7 @@ problemspanel .__view-options__:hover,
 problemspanel .__view-options__:active,
 navigatorview .__nav-search__ {
     background-image: none;
+    background-clip: padding-box;
 }
 
 checkbox {
@@ -168,34 +175,41 @@ checkbox::part(mark) {
     width: 24px;
     height: 24px;
     background: asset("crystalgui:ore", "checkbox-box");
+    background-origin: border-box;
 }
 checkbox:hover .__mark__,
 checkbox:hover::part(mark) {
     background: asset("crystalgui:ore", "checkbox-box-hover");
+    background-origin: border-box;
 }
 checkbox:active .__mark__,
 checkbox:active::part(mark) {
     background: asset("crystalgui:ore", "checkbox-box-pressed");
+    background-origin: border-box;
 }
 
 checkbox:checked .__mark__,
 checkbox:checked::part(mark) {
     background: asset("crystalgui:ore", "checkbox-box-green");
+    background-origin: border-box;
     overlay: asset("crystalgui:ore", "checkbox-check");
-    overlay-size: none;
+    overlay-size: auto;
 }
 checkbox:checked:hover .__mark__,
 checkbox:checked:hover::part(mark) {
     background: asset("crystalgui:ore", "checkbox-box-green-hover");
+    background-origin: border-box;
 }
 checkbox:checked:active .__mark__,
 checkbox:checked:active::part(mark) {
     background: asset("crystalgui:ore", "checkbox-box-green-pressed");
+    background-origin: border-box;
 }
 
 checkbox:focus-visible .__mark__,
 checkbox:focus-visible::part(mark) {
-    outline: asset("crystalgui:ore", "focus-ring");
+    outline: 0 none;
+    outline-image: asset("crystalgui:ore", "focus-ring");
 }
 
 checkbox:disabled {
@@ -204,6 +218,7 @@ checkbox:disabled {
 checkbox:disabled .__mark__,
 checkbox:disabled::part(mark) {
     background: asset("crystalgui:ore", "checkbox-box-disabled");
+    background-origin: border-box;
 }
 
 switch {
@@ -241,7 +256,8 @@ switch:disabled::part(knob) {
 }
 switch:focus-visible .__knob__,
 switch:focus-visible::part(knob) {
-    outline: asset("crystalgui:ore", "focus-ring");
+    outline: 0 none;
+    outline-image: asset("crystalgui:ore", "focus-ring");
 }
 
 /* Horizontal padding is half the thumb's width and the thumb's margins its negation: Slider.travelLength() assumes it. */
@@ -283,7 +299,8 @@ slider:active::part(thumb) {
 }
 slider:focus-visible .__thumb__,
 slider:focus-visible::part(thumb) {
-    outline: asset("crystalgui:ore", "focus-ring");
+    outline: 0 none;
+    outline-image: asset("crystalgui:ore", "focus-ring");
 }
 slider:disabled .__fill__,
 slider:disabled::part(fill) {
@@ -329,6 +346,7 @@ splitview.__vertical__ > .__divider__ {
 
 textfield {
     background: asset("crystalgui:ore", "textfield");
+    background-origin: border-box;
     color: #E0E0E0;
     selection-color: #43912C80;
     height: 28px;
@@ -336,7 +354,8 @@ textfield {
     align-items: center;
 }
 textfield:focus-visible {
-    outline: asset("crystalgui:ore", "focus-ring");
+    outline: 0 none;
+    outline-image: asset("crystalgui:ore", "focus-ring");
 }
 textfield:blank {
     color: #7A7A7A;
@@ -347,15 +366,20 @@ textfield:invalid {
 }
 textfield:disabled {
     background: asset("crystalgui:ore", "textfield");
+    background-origin: border-box;
     color: #888888;
 }
 
 tabview .__panes__ {
     background: asset("crystalgui:ore", "rect");
+    background-clip: padding-box;
+    background-origin: border-box;
 }
 
 tab {
     background: asset("crystalgui:ore", "tab-off");
+    background-clip: padding-box;
+    background-origin: border-box;
     height: 36px;
     padding: 6px;
     padding-bottom: 10px;
@@ -364,22 +388,29 @@ tab {
 }
 tab:hover {
     background: asset("crystalgui:ore", "tab-off-hover");
+    background-clip: padding-box;
+    background-origin: border-box;
 }
 tab:checked {
     background: asset("crystalgui:ore", "tab-on");
+    background-origin: border-box;
     padding-top: 10px;
     padding-bottom: 6px;
     color: #FFFFFF;
 }
 tab:checked:hover {
     background: asset("crystalgui:ore", "tab-on-hover");
+    background-origin: border-box;
 }
 tab:disabled {
     background: asset("crystalgui:ore", "tab-off");
+    background-clip: padding-box;
+    background-origin: border-box;
     color: #888888;
 }
 tab:focus-visible {
-    outline: asset("crystalgui:ore", "focus-ring");
+    outline: 0 none;
+    outline-image: asset("crystalgui:ore", "focus-ring");
 }
 tab:checked:focus-visible {
     outline-offset: -4px 0 0 0;
@@ -477,6 +508,7 @@ colorselector .__channel-row__ slider::part(thumb) {
     margin-left: -3px;
     margin-right: -3px;
     border-width: 2px;
+    border-style: solid;
     border-color: #C1C2C2;
     border-radius: 3px;
     background: #FFFFFF;
@@ -518,7 +550,7 @@ colorselector textfield {
 }
 
 colorselector .__side__ dropdown:focus-visible {
-    outline: 2px #C1C2C2;
+    outline: 2px #C1C2C2 solid;
     outline-offset: 0px;
 }
 
@@ -557,6 +589,6 @@ graphview colorselector .__hex-row__ textfield {
     color: var(--graph-text-bright, #D4D4D4);
 }
 graphview colorselector .__channel-row__ slider {
-    outline: 2px var(--graph-hairline, #282828);
+    outline: 2px var(--graph-hairline, #282828) solid;
     outline-offset: 0px;
 }

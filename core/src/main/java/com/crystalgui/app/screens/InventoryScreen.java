@@ -136,7 +136,8 @@ public final class InventoryScreen {
     private static String sheet() {
         StringBuilder css = new StringBuilder("""
                 .__inv__ { width: 176px; height: 166px;
-                    background: image("minecraft:textures/gui/container/inventory.png", "0 0 176 166", "256 256"); }
+                    background: image("minecraft:textures/gui/container/inventory.png", "0 0 176 166", "256 256");
+                    background-size: 100% 100%; }
                 .__inv-placed__ { position: absolute; }
                 .__inv__ itemslot { width: 18px; height: 18px; background-color: var(--mc-none, #00000000);
                     border-top-color: var(--mc-none, #00000000); border-right-color: var(--mc-none, #00000000);

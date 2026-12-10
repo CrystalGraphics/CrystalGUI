@@ -21,8 +21,9 @@ import java.util.List;
  *   background: none;                                 neither
  * </pre>
  *
- * <p>Also resets {@code background-tint}, which is ours, so a rule writing {@code background} states the
- * whole background. A colour paints under the image, as in CSS; to recolour the image itself, write
+ * <p>Also resets {@code background-size}, {@code -position}, {@code -repeat}, {@code -origin} and {@code -clip},
+ * and {@code background-tint}, which is ours, so a rule writing {@code background} states the whole background: write
+ * those longhands after it. A colour paints under the image, as in CSS; to recolour the image itself, write
  * {@code background-tint}.</p>
  */
 public final class BackgroundShorthand implements Shorthand {
@@ -35,7 +36,9 @@ public final class BackgroundShorthand implements Shorthand {
     @Override
     public List<StyleProperty<?>> longhands() {
         return List.of(StylePropertyRegistry.BACKGROUND_IMAGE, StylePropertyRegistry.BACKGROUND_COLOR,
-                StylePropertyRegistry.BACKGROUND_TINT);
+                StylePropertyRegistry.BACKGROUND_TINT, StylePropertyRegistry.BACKGROUND_SIZE,
+                StylePropertyRegistry.BACKGROUND_POSITION, StylePropertyRegistry.BACKGROUND_REPEAT,
+                StylePropertyRegistry.BACKGROUND_ORIGIN, StylePropertyRegistry.BACKGROUND_CLIP);
     }
 
     @Override
@@ -61,6 +64,11 @@ public final class BackgroundShorthand implements Shorthand {
         out.add(color == null ? Shorthand.initial(StylePropertyRegistry.BACKGROUND_COLOR, important)
                 : Shorthand.declaration(StylePropertyRegistry.BACKGROUND_COLOR, color, important));
         out.add(Shorthand.initial(StylePropertyRegistry.BACKGROUND_TINT, important));
+        out.add(Shorthand.initial(StylePropertyRegistry.BACKGROUND_SIZE, important));
+        out.add(Shorthand.initial(StylePropertyRegistry.BACKGROUND_POSITION, important));
+        out.add(Shorthand.initial(StylePropertyRegistry.BACKGROUND_REPEAT, important));
+        out.add(Shorthand.initial(StylePropertyRegistry.BACKGROUND_ORIGIN, important));
+        out.add(Shorthand.initial(StylePropertyRegistry.BACKGROUND_CLIP, important));
         return true;
     }
 }

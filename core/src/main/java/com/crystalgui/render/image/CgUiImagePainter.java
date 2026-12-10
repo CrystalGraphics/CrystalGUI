@@ -1433,6 +1433,20 @@ public final class CgUiImagePainter {
     }
 
     /**
+     * Whether {@code auto} draws {@code image} at a size of its own: a picture that isn't sliced. A gradient, a sprite,
+     * a sheet's sprite, an icon and anything generated have none and fill the area they are given.
+     */
+    public boolean sizesItself(CgUiImage image) {
+        return switch (image) {
+            case CgUiImage.ImageSet s -> sizesItself(s.pick(deviceScale).image());
+            case CgUiImage.Picture p -> p.slices() == null;
+            case CgUiImage.CrossFade f -> sizesItself(f.from()) && sizesItself(f.to());
+            case CgUiImage.Change c -> sizesItself(c.from()) && sizesItself(c.to());
+            default -> false;
+        };
+    }
+
+    /**
      * Where a sized image lands in a box, into {@code out} as {@code x, y, width, height}: {@code fill} stretches,
      * {@code contain} and {@code cover} scale its natural size, {@code none} keeps it; one with no natural size fills.
      */

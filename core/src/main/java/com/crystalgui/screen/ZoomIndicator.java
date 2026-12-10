@@ -27,7 +27,7 @@ final class ZoomIndicator {
                 flex-direction: row; align-items: center; gap: 2px;
                 padding: 8px 10px 8px 18px; border-radius: 12px;
                 background-color: var(--surface-overlay, #2B2C2F);
-                border: 1px var(--border-base, #46484C);
+                border: 1px var(--border-base, #46484C) solid;
                 opacity: 0; transition: opacity 0.2s;
             }
             .__zoom-indicator__.__shown__ { opacity: 1; }
@@ -46,7 +46,7 @@ final class ZoomIndicator {
                 min-height: 0px; padding: 7px 18px; margin-left: 10px;
                 font-size: 13px; color: var(--accent-fg, #A8C7FA);
                 background: #00000000; border-radius: 999px;
-                border: 1px var(--accent-fg, #A8C7FA);
+                border: 1px var(--accent-fg, #A8C7FA) solid;
                 transition: background-color 0.12s;
             }
             .__zoom-indicator__ button.__zoom-reset__:hover { background: #A8C7FA1F; }

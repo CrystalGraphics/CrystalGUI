@@ -350,7 +350,7 @@ public final class Box {
                 || !transform().isIdentity()
                 || !style.get(StylePropertyRegistry.FILTER).isNone()
                 || style.get(StylePropertyRegistry.BACKDROP_FILTER) != CgBackdropFilter.NONE
-                || style.get(StylePropertyRegistry.MASK) != CgUiImage.NONE
+                || style.get(StylePropertyRegistry.MASK_IMAGE) != CgUiImage.NONE
                 || style.get(StylePropertyRegistry.ISOLATION) == Isolation.ISOLATE
                 || style.get(StylePropertyRegistry.MIX_BLEND_MODE) != PaintBlend.NORMAL
                 || willChange(style, WillChange.TRANSFORM) || willChange(style, WillChange.OPACITY)

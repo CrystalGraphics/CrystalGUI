@@ -133,7 +133,7 @@ public final class ImageKinds {
 
     @Nullable
     private static CgUiImage parseColour(String css) {
-        Integer color = ColorValue.parseColor(css);
+        Integer color = ColorValue.parseCssColor(css);
         return color == null ? null : CgUiImage.color(color);
     }
 }

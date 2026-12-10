@@ -10,7 +10,8 @@
 .cue-selector-chips { flex-direction: row; gap: 12px; height: 48px; }
 .cue-selector-chip { flex-direction: row; align-items: center; gap: 12px; height: 48px; padding: 0 20px; border-radius: 24px;
     background-color: var(--surface-recessed, #131416); color: var(--fg-secondary, #9DA0A8); font-size: 22px; cursor: pointer;
-    border-width: 2px; border-color: var(--border-base, #2B2D31); }
+    border-width: 2px;
+    border-style: solid; border-color: var(--border-base, #2B2D31); }
 .cue-selector-chip:hover { background-color: var(--hover-bg, #2E3033); color: var(--fg, #DFE1E5); }
 .cue-selector-chip.cue-selector-chip-on { background-color: var(--accent-soft, #2E436E); border-color: var(--accent, #4C8DFF);
     color: var(--fg, #DFE1E5); }
@@ -19,7 +20,7 @@
 
 .cue-selector-columns { width: 100%; height: 0px; flex-grow: 1; flex-direction: row; gap: 20px; }
 .cue-selector-panel { width: 0px; flex-grow: 1; height: 100%; flex-direction: column; border-radius: 20px;
-    background-color: var(--surface-recessed, #131416); border-width: 2px; border-color: var(--border-base, #2B2D31); }
+    background-color: var(--surface-recessed, #131416); border-width: 2px; border-style: solid; border-color: var(--border-base, #2B2D31); }
 .cue-selector-header { width: 100%; padding: 20px 28px 12px 28px; color: var(--accent, #4C8DFF); font-size: 24px; }
 /* Three rows at the window's smallest: a picker showing no cue is no picker. */
 .cue-selector-tree { width: 100%; height: 0px; flex-grow: 1; min-height: 160px; background: none; padding: 8px 12px 12px 12px; }

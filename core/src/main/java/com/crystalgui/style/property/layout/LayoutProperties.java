@@ -1,5 +1,8 @@
 package com.crystalgui.style.property.layout;
 
+import java.util.Locale;
+import com.crystalgui.style.property.CssRefusals;
+import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.TaffyBridge;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.layout.grid.GridTemplateValue;
@@ -62,11 +65,14 @@ public class LayoutProperties {
             .setAllowTransition(true)
             .setInterpolator(DISPLAY_ALLOW_DISCRETE);
     public static final StyleProperty<TaffyDirection> DIRECTION = StylePropertyRegistry.create("direction", TaffyDirection.class, TaffyDirection.INHERIT);
-    public static final StyleProperty<TaffyDimension> FLEX_BASIS = create("flex-basis", TaffyDimension.auto());
-    public static final StyleProperty<Float> FLEX_GROW = StylePropertyRegistry.create("flex-grow", 0f);
-    public static final StyleProperty<Float> FLEX_SHRINK = StylePropertyRegistry.create("flex-shrink", 0f);
+    public static final StyleProperty<TaffyDimension> FLEX_BASIS = create("flex-basis", TaffyDimension.auto())
+            .refusing(CssRefusals.NEGATIVE);
+    public static final StyleProperty<Float> FLEX_GROW = StylePropertyRegistry.create("flex-grow", 0f)
+            .refusing(CssRefusals.NEGATIVE);
+    public static final StyleProperty<Float> FLEX_SHRINK = StylePropertyRegistry.create("flex-shrink", 0f)
+            .refusing(CssRefusals.NEGATIVE);
     public static final StyleProperty<FlexDirection> FLEX_DIRECTION = StylePropertyRegistry.create("flex-direction", FlexDirection.class, FlexDirection.COLUMN);
-    public static final StyleProperty<FlexWrap> FLEX_WRAP = StylePropertyRegistry.create("flex-wrap", FlexWrap.class, FlexWrap.NO_WRAP);
+    public static final StyleProperty<FlexWrap> FLEX_WRAP = nowrap(StylePropertyRegistry.create("flex-wrap", FlexWrap.class, FlexWrap.NO_WRAP));
     public static final StyleProperty<TaffyPosition> POSITION = StylePropertyRegistry.create("position", TaffyPosition.class, TaffyPosition.RELATIVE);
     // BORDER_BOX is a deliberate project default, NOT real CSS's actual initial value
     // (content-box) — see TaffyBridge.DEFAULT_TAFFY_STYLE's own explicit assignment, which this
@@ -85,23 +91,30 @@ public class LayoutProperties {
     public static final StyleProperty<LengthPercentageAuto> MARGIN_RIGHT = create("margin-right", LengthPercentageAuto.AUTO);
     public static final StyleProperty<LengthPercentageAuto> MARGIN_BOTTOM = create("margin-bottom", LengthPercentageAuto.AUTO);
 
-    public static final StyleProperty<LengthPercentageAuto> PADDING_LEFT = create("padding-left", LengthPercentageAuto.AUTO);
-    public static final StyleProperty<LengthPercentageAuto> PADDING_TOP = create("padding-top", LengthPercentageAuto.AUTO);
-    public static final StyleProperty<LengthPercentageAuto> PADDING_RIGHT = create("padding-right", LengthPercentageAuto.AUTO);
-    public static final StyleProperty<LengthPercentageAuto> PADDING_BOTTOM = create("padding-bottom", LengthPercentageAuto.AUTO);
+    public static final StyleProperty<LengthPercentageAuto> PADDING_LEFT = padding("padding-left");
+    public static final StyleProperty<LengthPercentageAuto> PADDING_TOP = padding("padding-top");
+    public static final StyleProperty<LengthPercentageAuto> PADDING_RIGHT = padding("padding-right");
+    public static final StyleProperty<LengthPercentageAuto> PADDING_BOTTOM = padding("padding-bottom");
 
-    public static final StyleProperty<LengthPercentageAuto> BORDER_LEFT = create("border-left-width", LengthPercentageAuto.AUTO);
-    public static final StyleProperty<LengthPercentageAuto> BORDER_TOP = create("border-top-width", LengthPercentageAuto.AUTO);
-    public static final StyleProperty<LengthPercentageAuto> BORDER_RIGHT = create("border-right-width", LengthPercentageAuto.AUTO);
-    public static final StyleProperty<LengthPercentageAuto> BORDER_BOTTOM = create("border-bottom-width", LengthPercentageAuto.AUTO);
+    public static final StyleProperty<LengthPercentageAuto> BORDER_LEFT = create("border-left-width", LengthPercentageAuto.AUTO)
+            .refusing(CssRefusals.NEGATIVE);
+    public static final StyleProperty<LengthPercentageAuto> BORDER_TOP = create("border-top-width", LengthPercentageAuto.AUTO)
+            .refusing(CssRefusals.NEGATIVE);
+    public static final StyleProperty<LengthPercentageAuto> BORDER_RIGHT = create("border-right-width", LengthPercentageAuto.AUTO)
+            .refusing(CssRefusals.NEGATIVE);
+    public static final StyleProperty<LengthPercentageAuto> BORDER_BOTTOM = create("border-bottom-width", LengthPercentageAuto.AUTO)
+            .refusing(CssRefusals.NEGATIVE);
 
-    public static final StyleProperty<LengthPercentageAuto> ROW_GAP = create("row-gap", LengthPercentageAuto.AUTO);
-    public static final StyleProperty<LengthPercentageAuto> COLUMN_GAP = create("column-gap", LengthPercentageAuto.AUTO);
+    public static final StyleProperty<LengthPercentageAuto> ROW_GAP = gap(create("row-gap", LengthPercentageAuto.AUTO));
+    public static final StyleProperty<LengthPercentageAuto> COLUMN_GAP = gap(create("column-gap", LengthPercentageAuto.AUTO));
     /** Two lengths, column then row — the pair its parser splits on whitespace. */
     public static final StyleProperty<LPSize> GAP = create("gap", LPSize.ZERO)
             // Row then column, as CSS reads it -- Taffy's width is the column gap. @see LPSizeValue
             .setWriter(gap -> writeLengthPercentage(gap.size().height)
-                    + " " + writeLengthPercentage(gap.size().width));
+                    + " " + writeLengthPercentage(gap.size().width))
+            .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO))
+            // normal is no gap, in either part
+            .parsing(parser -> raw -> parser.parse(raw.replaceAll("(?i)(?<![\\w-])normal(?![\\w-])", "0px")));
 
     /**
      * A Taffy {@code LengthPercentage} as the CSS its parser reads — {@code 4px} or {@code 50%}.
@@ -119,23 +132,27 @@ public class LayoutProperties {
         return value == Math.rint(value) ? String.valueOf((long) value) : String.valueOf(value);
     }
 
-    public static final StyleProperty<TaffyDimension> WIDTH = create("width", TaffyDimension.auto());
+    public static final StyleProperty<TaffyDimension> WIDTH = create("width", TaffyDimension.auto())
+            .refusing(CssRefusals.NEGATIVE);
 
-    public static final StyleProperty<TaffyDimension> HEIGHT = create("height", TaffyDimension.auto());
+    public static final StyleProperty<TaffyDimension> HEIGHT = create("height", TaffyDimension.auto())
+            .refusing(CssRefusals.NEGATIVE);
 
-    public static final StyleProperty<TaffyDimension> MIN_WIDTH = create("min-width", TaffyDimension.ZERO);
-    public static final StyleProperty<TaffyDimension> MIN_HEIGHT = create("min-height", TaffyDimension.ZERO);
+    public static final StyleProperty<TaffyDimension> MIN_WIDTH = create("min-width", TaffyDimension.ZERO)
+            .refusing(CssRefusals.NEGATIVE);
+    public static final StyleProperty<TaffyDimension> MIN_HEIGHT = create("min-height", TaffyDimension.ZERO)
+            .refusing(CssRefusals.NEGATIVE);
 
-    public static final StyleProperty<TaffyDimension> MAX_WIDTH = create("max-width", TaffyDimension.auto());
-    public static final StyleProperty<TaffyDimension> MAX_HEIGHT = create("max-height", TaffyDimension.auto());
+    public static final StyleProperty<TaffyDimension> MAX_WIDTH = maximum(create("max-width", TaffyDimension.auto()));
+    public static final StyleProperty<TaffyDimension> MAX_HEIGHT = maximum(create("max-height", TaffyDimension.auto()));
 
     public static final StyleProperty<Float> ASPECT_RATIO = StylePropertyRegistry.create(new AutoFloatProperty("aspect-ratio", Float.NaN));
-    public static final StyleProperty<AlignItems> ALIGN_ITEMS = StylePropertyRegistry.create("align-items", AlignItems.class, AlignItems.STRETCH, DEFAULT_ALIGN_ITEMS);
+    public static final StyleProperty<AlignItems> ALIGN_ITEMS = normal(StylePropertyRegistry.create("align-items", AlignItems.class, AlignItems.STRETCH, DEFAULT_ALIGN_ITEMS));
     public static final StyleProperty<AlignItems> ALIGN_SELF = StylePropertyRegistry.create("align-self", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS);
-    public static final StyleProperty<AlignContent> ALIGN_CONTENT = StylePropertyRegistry.create("align-content", AlignContent.class, AlignContent.FLEX_START);
-    public static final StyleProperty<AlignItems> JUSTIFY_ITEMS = StylePropertyRegistry.create("justify-items", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS);
+    public static final StyleProperty<AlignContent> ALIGN_CONTENT = normal(StylePropertyRegistry.create("align-content", AlignContent.class, AlignContent.FLEX_START));
+    public static final StyleProperty<AlignItems> JUSTIFY_ITEMS = normal(StylePropertyRegistry.create("justify-items", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS));
     public static final StyleProperty<AlignItems> JUSTIFY_SELF = StylePropertyRegistry.create("justify-self", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS);
-    public static final StyleProperty<AlignContent> JUSTIFY_CONTENT = StylePropertyRegistry.create("justify-content", AlignContent.class, AlignContent.FLEX_START);
+    public static final StyleProperty<AlignContent> JUSTIFY_CONTENT = normal(StylePropertyRegistry.create("justify-content", AlignContent.class, AlignContent.FLEX_START));
 
     public static final StyleProperty<GridTemplate> GRID_TEMPLATE_ROWS =
             create("grid-template-rows", GridTemplate.EMPTY).setWriter(GridTemplateValue::write);
@@ -148,7 +165,7 @@ public class LayoutProperties {
             create("grid-auto-rows", GridAuto.EMPTY).setWriter(GridAutoValue::write);
     public static final StyleProperty<GridAuto> GRID_AUTO_COLUMNS =
             create("grid-auto-columns", GridAuto.EMPTY).setWriter(GridAutoValue::write);
-    public static final StyleProperty<GridAutoFlow> GRID_AUTO_FLOW = StylePropertyRegistry.create("grid-auto-flow", GridAutoFlow.class, GridAutoFlow.ROW);
+    public static final StyleProperty<GridAutoFlow> GRID_AUTO_FLOW = dense(StylePropertyRegistry.create("grid-auto-flow", GridAutoFlow.class, GridAutoFlow.ROW));
     public static final StyleProperty<Grid> GRID_ROW = create("grid-row", Grid.EMPTY)
             .setWriter(LayoutProperties::writeGrid);
     public static final StyleProperty<Grid> GRID_COLUMN = create("grid-column", Grid.EMPTY)
@@ -243,6 +260,75 @@ public class LayoutProperties {
         createSetter(LayoutProperties.GRID_AUTO_FLOW, TaffyBridge::setGridAutoFlow);
         createSetter(LayoutProperties.GRID_ROW, TaffyBridge::setGridRow);
         createSetter(LayoutProperties.GRID_COLUMN, TaffyBridge::setGridColumn);
+    }
+
+    /** CSS says {@code normal} where these have no {@code auto}: as if unset. */
+    private static <T extends Enum<T>> StyleProperty<T> normal(StyleProperty<T> property) {
+        property.parsing(parser -> raw -> switch (raw.trim().toLowerCase(Locale.ROOT)) {
+            case "normal" -> StyleValue.of(raw, property.initialValue);
+            case "auto" -> StyleValue.of(raw, null);
+            default -> parser.parse(raw);
+        });
+        property.setWriter(value -> value.name().equals("AUTO") ? "normal"
+                : value.name().toLowerCase(Locale.ROOT).replace('_', '-'));
+        return property;
+    }
+
+    /** CSS writes the packing as a word beside the direction: {@code row dense}, {@code dense}. */
+    private static StyleProperty<GridAutoFlow> dense(StyleProperty<GridAutoFlow> property) {
+        property.parsing(parser -> raw -> switch (raw.trim().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ")) {
+            case "dense", "row dense", "dense row" -> StyleValue.of(raw, GridAutoFlow.ROW_DENSE);
+            case "column dense", "dense column" -> StyleValue.of(raw, GridAutoFlow.COLUMN_DENSE);
+            case "row-dense", "column-dense" -> StyleValue.of(raw, null);
+            default -> parser.parse(raw);
+        });
+        property.setWriter(value -> value.name().toLowerCase(Locale.ROOT).replace('_', ' '));
+        return property;
+    }
+
+    /** CSS spells it {@code nowrap}, and has no {@code no-wrap}. */
+    private static StyleProperty<FlexWrap> nowrap(StyleProperty<FlexWrap> property) {
+        property.parsing(parser -> raw -> switch (raw.trim().toLowerCase(Locale.ROOT)) {
+            case "nowrap" -> StyleValue.of(raw, FlexWrap.NO_WRAP);
+            case "no-wrap" -> StyleValue.of(raw, null);
+            default -> parser.parse(raw);
+        });
+        property.setWriter(value -> value == FlexWrap.NO_WRAP ? "nowrap" : value.name().toLowerCase(Locale.ROOT).replace('_', '-'));
+        return property;
+    }
+
+    /** {@code value} as it writes itself, with {@code word} where that is {@code auto}. */
+    private static String instead(Object value, String word) {
+        String written = String.valueOf(value);
+        return written.equalsIgnoreCase("auto") ? word : written;
+    }
+
+    /** {@code none}, {@code max-width}'s name for no limit, where the engine's type says {@code auto}. */
+    private static StyleProperty<TaffyDimension> maximum(StyleProperty<TaffyDimension> property) {
+        // none is read ahead of the refusals, so the auto it means is not refused as a written auto is
+        property.refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO))
+                .parsing(parser -> raw -> raw.trim().equalsIgnoreCase("none")
+                        ? StyleValue.of(raw, TaffyDimension.auto()) : parser.parse(raw));
+        property.setWriter(value -> instead(value, "none"));
+        return property;
+    }
+
+    /** {@code normal}, CSS's name for a gap not set. */
+    private static StyleProperty<LengthPercentageAuto> gap(StyleProperty<LengthPercentageAuto> property) {
+        // normal is read ahead of the refusals, so the auto it means is not refused as a written auto is
+        property.refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO))
+                .parsing(parser -> raw -> raw.trim().equalsIgnoreCase("normal")
+                        ? StyleValue.of(raw, LengthPercentageAuto.AUTO) : parser.parse(raw));
+        property.setWriter(value -> instead(value, "normal"));
+        return property;
+    }
+
+    private static StyleProperty<LengthPercentageAuto> padding(String name) {
+        StyleProperty<LengthPercentageAuto> property = create(name, LengthPercentageAuto.AUTO);
+        property.refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO));
+        // Unset is registered as auto, which CSS padding has no word for
+        property.setWriter(value -> instead(value, "0px"));
+        return property;
     }
 
     public static StyleProperty<LengthPercentageAuto> create(String name, LengthPercentageAuto initialValue) {

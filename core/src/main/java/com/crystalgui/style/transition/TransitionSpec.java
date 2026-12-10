@@ -86,6 +86,8 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
         }
 
         long duration = parseTime(tokens.get(1), entry);
+        // A delay may be negative, a duration may not
+        if (duration < 0) throw new IllegalArgumentException("Transition entry '" + entry + "' has a negative duration");
         long delay = 0;
         CgEasing easing = parseTimingFunction("ease"); // CSS default transition-timing-function
 

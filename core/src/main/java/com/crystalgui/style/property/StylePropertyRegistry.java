@@ -15,6 +15,7 @@ import com.crystalgui.style.property.general.enums.EnumProperty;
 import com.crystalgui.style.property.general.floats.FloatProperty;
 import com.crystalgui.style.property.general.ints.IntProperty;
 import com.crystalgui.style.property.general.strings.StringValue;
+import com.crystalgui.style.property.visual.BackgroundRepeat;
 import com.crystalgui.style.property.visual.BoxOrigin;
 import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.ClipPathProperty;
@@ -139,12 +140,11 @@ public class StylePropertyRegistry {
     // object-position. Defaults reproduce the engine's pre-existing behaviour exactly (stretch to
     // the full border box), so adding them changes nothing until a stylesheet opts in. Deliberately
     // NOT transition-enabled — enums don't interpolate.
-    // `background` has no equivalents yet: its rect doubles as the painted box and as the
-    // basis for percentage border-radius, so it can't be re-boxed without redefining border-radius.
     public static final StyleProperty<BoxOrigin> OVERLAY_ORIGIN =
             create("overlay-origin", BoxOrigin.class, BoxOrigin.BORDER_BOX);
     public static final StyleProperty<DrawableFit> OVERLAY_SIZE =
-            create("overlay-size", DrawableFit.class, DrawableFit.FILL);
+            create("overlay-size", DrawableFit.class, DrawableFit.FILL, DrawableFit.Size::new)
+                    .setWriter(DrawableFit::write);
     public static final StyleProperty<DrawableAlign> OVERLAY_POSITION =
             create("overlay-position", DrawableAlign.class, DrawableAlign.CENTER, DrawableAlign.Value::new)
                     .setWriter(DrawableAlign::write);
@@ -164,6 +164,26 @@ public class StylePropertyRegistry {
      * </pre>
      */
     public static final StyleProperty<Integer> BACKGROUND_TINT = create(new ColorProperty("background-tint", 0xFFFFFFFF));
+    /**
+     * CSS {@code background-size}. {@code auto}, the initial, draws a picture at its own size; a gradient, a sprite, an
+     * icon and anything else with no size of its own fills the positioning area. One value, for every layer.
+     */
+    public static final StyleProperty<DrawableFit> BACKGROUND_SIZE =
+            create("background-size", DrawableFit.class, DrawableFit.NONE, DrawableFit.Size::new)
+                    .setWriter(DrawableFit::write);
+    /** CSS {@code background-position}, initially the area's top left corner. One value, for every layer. */
+    public static final StyleProperty<DrawableAlign> BACKGROUND_POSITION =
+            create("background-position", DrawableAlign.class, DrawableAlign.TOP_LEFT, DrawableAlign.Value::new)
+                    .setWriter(DrawableAlign::write);
+    /** CSS {@code background-repeat}, initially {@code repeat}. One value, for every layer. */
+    public static final StyleProperty<BackgroundRepeat> BACKGROUND_REPEAT =
+            create("background-repeat", BackgroundRepeat.class, BackgroundRepeat.REPEAT);
+    /** CSS {@code background-origin}: the area a background is sized and placed in, initially inside the border. */
+    public static final StyleProperty<BoxOrigin> BACKGROUND_ORIGIN =
+            create("background-origin", BoxOrigin.class, BoxOrigin.PADDING_BOX);
+    /** CSS {@code background-clip}: where the colour and images are cut off, initially at the border's outer edge. */
+    public static final StyleProperty<BoxOrigin> BACKGROUND_CLIP =
+            create("background-clip", BoxOrigin.class, BoxOrigin.BORDER_BOX);
     public static final StyleProperty<Float> OPACITY = create("opacity", 1f).setRange(0f, 1f);
     /**
      * CSS {@code zoom}: scales every length of the element and what is under it, laid out again at that size rather than
@@ -586,7 +606,7 @@ public class StylePropertyRegistry {
                     .setInheritable(true).setWriter(PaintOrder::css);
     /** Which side of the outline a stroke's width is spent on. Inherited. @see StrokeAlign */
     public static final StyleProperty<StrokeAlign> STROKE_ALIGN =
-            create("stroke-align", StrokeAlign.class, StrokeAlign.OUTSET).setInheritable(true);
+            create("stroke-align", StrokeAlign.class, StrokeAlign.CENTER).setInheritable(true);
     /**
      * Whether glyphs are drawn from a bitmap rastered at their size or from a distance field; {@code auto} picks by
      * size. Inherited.
@@ -613,7 +633,8 @@ public class StylePropertyRegistry {
     public static final StyleProperty<TextOverflow> TEXT_OVERFLOW =
             create("text-overflow", TextOverflow.class, TextOverflow.CLIP);
     /**
-     * CSS {@code text-decoration-line}. Inherited, per spec, and initially empty.
+     * CSS {@code text-decoration-line}, initially empty. Not inherited: {@code UIText} draws its own and every ancestor's,
+     * as the web draws a decoration across its element's text.
      *
      * <p>The longhand rather than the {@code text-decoration} shorthand — see
      * {@link TextDecorationLine} for why the other three components are deliberately not offered.</p>
@@ -624,7 +645,7 @@ public class StylePropertyRegistry {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static final StyleProperty<Set<TextDecorationLine>> TEXT_DECORATION_LINE =
             create("text-decoration-line", (Class) Set.class, java.util.Collections.emptySet(),
-                    TextDecorationLineValue::new).setInheritable(true)
+                    TextDecorationLineValue::new)
                     // SPACE-SEPARATED KEYWORDS, and `none` for the empty set -- the parser reads the
                     // empty string as the empty set too, but an empty declaration is not something to
                     // write into a stylesheet or onto a clipboard.
@@ -648,12 +669,11 @@ public class StylePropertyRegistry {
      * both references use for version control, so a red filename in a project tree reads as "untracked",
      * not "broken" — the mark has to be a rule under the name rather than the name itself.</p>
      *
-     * <p>Inheritable, like {@code color} and like {@code text-decoration-line} beside it, so a rule on a
-     * row reaches the label inside it — which is the only reason this is usable from a decoration class
-     * that lands on the row rather than on its text.</p>
+     * <p>Not inherited. A rule on a row still reaches the label inside it: the row decorates that text, in its own
+     * colour.</p>
      */
     public static final StyleProperty<StyleColor> TEXT_DECORATION_COLOR =
-             create(new StyleColorProperty("text-decoration-color", StyleColor.CURRENT)).setInheritable(true);
+             create(new StyleColorProperty("text-decoration-color", StyleColor.CURRENT));
 
     // CSS `scroll-behavior`. Purely a paint/animation concern, so no Taffy listener.
     public static final StyleProperty<ScrollBehavior> SCROLL_BEHAVIOR =
@@ -663,7 +683,7 @@ public class StylePropertyRegistry {
             create("overscroll-behavior", OverscrollBehavior.class, OverscrollBehavior.AUTO);
     /** Seconds for a smooth scroll to substantially settle. CSS has no knob for this; browsers hard-code
      * their own curve, and this is ours — exposed so a theme can tune the feel. */
-    public static final StyleProperty<Float> SCROLL_DURATION = create("scroll-duration", 0.18f);
+    public static final StyleProperty<Float> SCROLL_DURATION = create(FloatProperty.time("scroll-duration", 0.18f));
     /**
      * Seconds of hovering before a {@code Tooltip} appears.
      *
@@ -677,7 +697,7 @@ public class StylePropertyRegistry {
      * transitionable: interpolating a delay while it is being waited out has no meaning.</p>
      */
     public static final StyleProperty<Float> TOOLTIP_DELAY =
-            create("tooltip-delay", 0f).setRange(0f, Float.MAX_VALUE).setAllowTransition(false);
+            create(FloatProperty.time("tooltip-delay", 0f).setRange(0f, Float.MAX_VALUE)).setAllowTransition(false);
     /**
      * Seconds an item view shows each alternative of what it holds (a tag, a recipe's choices) before the next, every
      * view in step, as JEI's slots cycle. A property, as {@link #TOOLTIP_DELAY} is: a timing value the sheet owns.
@@ -689,9 +709,9 @@ public class StylePropertyRegistry {
     public static final StyleProperty<DrawableFit> OBJECT_FIT = create("object-fit", DrawableFit.class, DrawableFit.FILL);
 
     public static final StyleProperty<Float> CYCLE_PERIOD =
-            create("cycle-period", 1f).setRange(0.05f, Float.MAX_VALUE).setAllowTransition(false);
-    /** The mask's image layers: {@code mask-image}. A sheet's {@code mask} is the shorthand over this and the next. */
-    public static final StyleProperty<CgUiImage> MASK = create(new ImageProperty("mask"));
+            create(FloatProperty.time("cycle-period", 1f).setRange(0.05f, Float.MAX_VALUE)).setAllowTransition(false);
+    /** CSS {@code mask-image}: the mask's image layers. {@code mask} is the shorthand over it and its geometry. */
+    public static final StyleProperty<CgUiImage> MASK_IMAGE = create(new ImageProperty("mask-image"));
     /** CSS {@code mask-composite}: how each mask layer combines with those below. @see MaskComposite */
     public static final StyleProperty<MaskComposite> MASK_COMPOSITE =
             create("mask-composite", MaskComposite.class, MaskComposite.ADD, MaskComposite.Value::new)
@@ -705,13 +725,16 @@ public class StylePropertyRegistry {
     // interpolate.
     public static final StyleProperty<BoxOrigin> MASK_ORIGIN =
             create("mask-origin", BoxOrigin.class, BoxOrigin.BORDER_BOX);
-    /** CSS {@code mask-size}: {@code auto}, {@code contain}, {@code cover}, or {@code 100% 100%} to stretch (the initial). */
+    /** CSS {@code mask-size}, initially {@code auto}, as {@link #BACKGROUND_SIZE}. */
     public static final StyleProperty<DrawableFit> MASK_SIZE =
-            create("mask-size", DrawableFit.class, DrawableFit.FILL, DrawableFit.MaskSize::new)
-                    .setWriter(DrawableFit::writeMaskSize);
+            create("mask-size", DrawableFit.class, DrawableFit.NONE, DrawableFit.Size::new)
+                    .setWriter(DrawableFit::write);
     public static final StyleProperty<DrawableAlign> MASK_POSITION =
-            create("mask-position", DrawableAlign.class, DrawableAlign.CENTER, DrawableAlign.Value::new)
+            create("mask-position", DrawableAlign.class, DrawableAlign.TOP_LEFT, DrawableAlign.Value::new)
                     .setWriter(DrawableAlign::write);
+    /** CSS {@code mask-repeat}, initially {@code repeat}. */
+    public static final StyleProperty<BackgroundRepeat> MASK_REPEAT =
+            create("mask-repeat", BackgroundRepeat.class, BackgroundRepeat.REPEAT);
     // Grows (or, when negative, shrinks) the resolved mask box on all four sides — same shape and
     // LengthPercent model as `outline-offset`. Unlike the enum longhands above this IS transitionable,
     // since a length interpolates: animating it opens/closes the reveal region smoothly.
@@ -728,15 +751,15 @@ public class StylePropertyRegistry {
              create(new StyleColorProperty("border-bottom-color", StyleColor.CURRENT));
     public static final StyleProperty<StyleColor> BORDER_LEFT_COLOR =
              create(new StyleColorProperty("border-left-color", StyleColor.CURRENT));
-    // Each side's style; `none` and `hidden` make the side's width 0. Initially solid here. @see BorderStyle
+    // Each side's style, initially none; `none` and `hidden` make the side's width 0. @see BorderStyle
     public static final StyleProperty<BorderStyle> BORDER_TOP_STYLE =
-            create("border-top-style", BorderStyle.class, BorderStyle.SOLID);
+            create("border-top-style", BorderStyle.class, BorderStyle.NONE);
     public static final StyleProperty<BorderStyle> BORDER_RIGHT_STYLE =
-            create("border-right-style", BorderStyle.class, BorderStyle.SOLID);
+            create("border-right-style", BorderStyle.class, BorderStyle.NONE);
     public static final StyleProperty<BorderStyle> BORDER_BOTTOM_STYLE =
-            create("border-bottom-style", BorderStyle.class, BorderStyle.SOLID);
+            create("border-bottom-style", BorderStyle.class, BorderStyle.NONE);
     public static final StyleProperty<BorderStyle> BORDER_LEFT_STYLE =
-            create("border-left-style", BorderStyle.class, BorderStyle.SOLID);
+            create("border-left-style", BorderStyle.class, BorderStyle.NONE);
     // A third drawable layer, drawn last (above `overlay`) and — unlike `border-width`, which feeds
     // Taffy — completely layout-free. That's exactly why CSS has `outline`: it's the standard way to
     // mark focus without resizing the element. Also frees `overlay` to stay a widget's own
@@ -799,12 +822,15 @@ public class StylePropertyRegistry {
     // LengthPercent, not Taffy's LengthPercentageAuto: like border-radius, this is a paint-time
     // quantity Taffy must never see (an outline is layout-free by definition).
     public static final StyleProperty<LengthPercent> OUTLINE_WIDTH =
-            create(new LengthPercentProperty("outline-width", LengthPercent.ZERO));
+            create(new LengthPercentProperty("outline-width", LengthPercent.px(3f)));
+    static {
+        OUTLINE_WIDTH.refusing(CssRefusals.NEGATIVE);
+    }
     public static final StyleProperty<StyleColor> OUTLINE_COLOR =
              create(new StyleColorProperty("outline-color", StyleColor.CURRENT));
-    /** CSS {@code outline-style}; {@code none} draws no stroke ring. Initially solid here. @see OutlineStyle */
+    /** CSS {@code outline-style}, initially {@code none}, which draws no stroke ring. @see OutlineStyle */
     public static final StyleProperty<OutlineStyle> OUTLINE_STYLE =
-            create("outline-style", OutlineStyle.class, OutlineStyle.SOLID);
+            create("outline-style", OutlineStyle.class, OutlineStyle.NONE);
     public static final StyleProperty<List<TransitionSpec>> TRANSITION =
             create("transition", List.of(), TransitionValue::new)
                     .setWriter(TransitionSpec::write);

@@ -27,6 +27,7 @@ graphnode {
     background: #00000000;
     border-radius: 10px;
     border-width: 2px;
+    border-style: solid;
     border-color: var(--node-edge);
     color: var(--node-text);
     font-size: 16px;
@@ -36,15 +37,15 @@ graphnode {
 }
 
 graphnode:hover {
-    outline: 2px var(--graph-node-hover-ring, #327090);
+    outline: 2px var(--graph-node-hover-ring, #327090) solid;
     outline-offset: 2px;
 }
 graphnode:checked {
-    outline: 4px var(--graph-selection-ring, #44C0FF);
+    outline: 4px var(--graph-selection-ring, #44C0FF) solid;
     outline-offset: 2px;
 }
 graphnode:checked:hover {
-    outline: 6px var(--graph-selection-ring, #44C0FF);
+    outline: 6px var(--graph-selection-ring, #44C0FF) solid;
     outline-offset: 2px;
 }
 
@@ -79,6 +80,7 @@ graphnode .__preview__ {
 graphview .__marquee__ {
     background-color: var(--graph-marquee-bg, #2C79C433);
     border-width: 2px;
+    border-style: solid;
     border-color: var(--graph-marquee-border, #44C0FF);
 }
 
@@ -164,6 +166,7 @@ graphview .__editor__ {
     padding-right: 34px;
     background: var(--graph-inline-editor-bg, #56565676);
     border-width: 2px;
+    border-style: solid;
     border-color: var(--node-edge);
     border-radius: 8px;
 }
@@ -234,7 +237,7 @@ graphview .__editor__ .__color__ .__swatch__ {
     width: 80px;
     height: 22px;
     min-height: 22px;
-    outline: 2px var(--node-hairline);
+    outline: 2px var(--node-hairline) solid;
     outline-offset: 0px;
 }
 graphview .__editor__ .__color__ { width: 80px; }
@@ -245,7 +248,7 @@ graphview colorselector .__hex-row__ text     { color: var(--colorpicker-channel
 
 graphview colorselector .__ring-handle__,
 graphview colorselector .__square-handle__{
-    outline: 2px var(--colorpicker-handle-shadow, #00000080);
+    outline: 2px var(--colorpicker-handle-shadow, #00000080) solid;
     outline-offset: 0px;
 }
 
@@ -258,17 +261,17 @@ graphview colorselector .__hex-row__ textfield {
 }
 
 graphview colorselector .__channel-row__ slider {
-    outline: 2px var(--node-hairline);
+    outline: 2px var(--node-hairline) solid;
     outline-offset: 0px;
 }
 graphview colorselector .__swatches__{
-    outline: 2px var(--node-hairline);
+    outline: 2px var(--node-hairline) solid;
     outline-offset: 0px;
     border-radius: 6px;
 }
 
 graphnode .__config-control__.__color__ .__swatch__ {
-    outline: 2px var(--node-hairline);
+    outline: 2px var(--node-hairline) solid;
     outline-offset: 0px;
     min-width: 266px;
 }
@@ -340,19 +343,19 @@ graphnode.__property-node__ nodeport {
 }
 
 graphnode.__property-node__.__property-linked__ {
-    outline: 4px var(--graph-exposed-ring, #7BD64B);
+    outline: 4px var(--graph-exposed-ring, #7BD64B) solid;
     outline-offset: 2px;
 }
 graphnode.__property-node__.__property-linked__:hover {
-    outline: 6px var(--graph-exposed-ring, #7BD64B);
+    outline: 6px var(--graph-exposed-ring, #7BD64B) solid;
     outline-offset: 2px;
 }
 graphnode.__property-node__.__property-linked__:checked {
-    outline: 4px var(--graph-selection-ring, #44C0FF);
+    outline: 4px var(--graph-selection-ring, #44C0FF) solid;
     outline-offset: 2px;
 }
 graphnode.__property-node__.__property-linked__:checked:hover {
-    outline: 6px var(--graph-selection-ring, #44C0FF);
+    outline: 6px var(--graph-selection-ring, #44C0FF) solid;
     outline-offset: 2px;
 }
 
@@ -371,6 +374,7 @@ graphnode.__property-node__ .__exposed-dot__ {
     background: var(--node-canvas);
     border-color: var(--node-edge);
     outline-width: 2px;
+    outline-style: solid;
     outline-color: var(--node-edge);
     border-radius: 6px;
 }
@@ -410,13 +414,13 @@ graphnode.__property-node__ .__exposed-dot__ {
     background: var(--node-header);
 }
 .__property-pill__ > .__capsule__:hover {
-    outline: 2px var(--graph-node-hover-ring, #327090);
+    outline: 2px var(--graph-node-hover-ring, #327090) solid;
 }
 .__property-pill__.__selected__ > .__capsule__ {
-    outline: 4px var(--graph-selection-ring, #44C0FF);
+    outline: 4px var(--graph-selection-ring, #44C0FF) solid;
 }
 .__property-pill__.__selected__ > .__capsule__:hover {
-    outline: 6px var(--graph-selection-ring, #44C0FF);
+    outline: 6px var(--graph-selection-ring, #44C0FF) solid;
 }
 .__property-pill__ .__dot__ {
     background: var(--graph-exposed-dot, #7BD64B);

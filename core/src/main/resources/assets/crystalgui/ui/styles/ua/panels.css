@@ -278,6 +278,7 @@ notificationsview .__notifications-empty__ {
     opacity: 1;
     background: var(--balloon-bg, #3C3F41);
     outline-width: 2px;
+    outline-style: solid;
     outline-color: var(--balloon-border, #4E5254);
     /* Must match NotificationBalloons.FADE_MS, which waits that long before detaching. */
     transition: opacity 150ms;
@@ -404,7 +405,7 @@ problemspanel .__problem__ .__line__ {
     font-size: 14px;
     color: var(--problems-tree-line-fg, #6B6E76);
     flex-shrink: 0;
-    padding-left: -6px;
+    margin-left: -6px;
 }
 
 problemspanel .__problem__ .__problem-count__ {
@@ -680,6 +681,7 @@ runpanel .__run-input__ {
     background-color: var(--field-bg, #131416);
     color: var(--field-fg, #DFE1E5);
     border-width: 2px;
+    border-style: solid;
     border-color: var(--accent, #3574F0);
 }
 
@@ -840,6 +842,7 @@ radarchart::part(axis-label) {
     gap: 16px;
     background-color: var(--menu-bg, #3C3F41);
     border-left-width: 2px;
+    border-left-style: solid;
     border-color: var(--menu-border, #4E5254);
     border-radius: 8px;
 }
