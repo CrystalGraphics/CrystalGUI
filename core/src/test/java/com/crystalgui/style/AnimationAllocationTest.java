@@ -29,4 +29,25 @@ public class AnimationAllocationTest extends UiDocumentTestBase {
         long each = (bean.getThreadAllocatedBytes(id) - before) / 200 / 100;
         assertTrue(each + " bytes an element a frame", each < 500);
     }
+
+    /** A scroll-driven and a triggered animation nothing is scrolling: only their timelines are read each frame. */
+    @Test
+    public void aStillScrollTimelineWritesNothing() {
+        document.styles().addStylesheet(StyleSheet.parse("@keyframes pulse { 0% { opacity: 0.2; width: 10px; }"
+                + " 100% { opacity: 1; width: 30px; } } .list { height: 100px; overflow: auto; }"
+                + " .c { height: 10px; animation: pulse linear both; animation-timeline: view(); }"
+                + " .d { height: 10px; timeline-trigger: --t view() contain; animation: pulse 1s both;"
+                + " animation-trigger: --t play-forwards; }"));
+        UIElement list = new UIElement().addClass("list");
+        document.append(list);
+        for (int i = 0; i < 100; i++) list.append(new UIElement().addClass(i % 2 == 0 ? "c" : "d"));
+        for (int i = 0; i < 300; i++) frame();
+        for (int i = 0; i < 3000; i++) document.calculateStyle(0.016f);
+        com.sun.management.ThreadMXBean bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+        long id = Thread.currentThread().getId();
+        long before = bean.getThreadAllocatedBytes(id);
+        for (int i = 0; i < 200; i++) document.calculateStyle(0.016f);
+        long each = (bean.getThreadAllocatedBytes(id) - before) / 200 / 100;
+        assertTrue(each + " bytes an element a frame", each < 200);
+    }
 }
