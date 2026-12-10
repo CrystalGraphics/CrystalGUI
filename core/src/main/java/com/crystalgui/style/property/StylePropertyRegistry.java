@@ -1008,12 +1008,15 @@ public class StylePropertyRegistry {
         if (text.equalsIgnoreCase("auto")) return StyleValue.of(raw, 0);
         return StyleValue.of(raw, text.matches("[0-9]{1,4}") && Integer.parseInt(text) > 0 ? Integer.valueOf(text) : null);
     }).setWriter(count -> count == 0 ? "auto" : String.valueOf(count));
-    /** CSS {@code column-width}: the width a column is at least about; null is {@code auto}. */
+    /** {@code column-width: auto}, a length no sheet can write. */
+    public static final CssLength AUTO_COLUMN_WIDTH = new CssLength(-1f, CssLength.Unit.PX);
+    /** CSS {@code column-width}: the width a column is at least about, or {@link #AUTO_COLUMN_WIDTH}. */
     public static final StyleProperty<CssLength> COLUMN_WIDTH = create(new StyleProperty<>("column-width", CssLength.class,
-            null, raw -> {
+            AUTO_COLUMN_WIDTH, raw -> {
+        if (raw.trim().equalsIgnoreCase("auto")) return StyleValue.of(raw, AUTO_COLUMN_WIDTH);
         CssLength length = CssLength.parse(raw);
         return StyleValue.of(raw, length == null || length.unit() == CssLength.Unit.PERCENT || length.value() < 0f ? null : length);
-    }).setWriter(length -> length == null ? "auto"
+    }).setWriter(length -> length.value() < 0f ? "auto"
             : plainNumber(length.value()) + (length.unit() == CssLength.Unit.EM ? "em" : "px")));
     public static final StyleProperty<ColumnFill> COLUMN_FILL = create("column-fill", ColumnFill.class, ColumnFill.BALANCE);
     public static final StyleProperty<ColumnSpan> COLUMN_SPAN = create("column-span", ColumnSpan.class, ColumnSpan.NONE);
@@ -1024,7 +1027,8 @@ public class StylePropertyRegistry {
     public static final StyleProperty<LengthPercent> COLUMN_RULE_WIDTH =
             create(new LengthPercentProperty("column-rule-width", LengthPercent.px(3f)));
     static {
-        COLUMN_RULE_WIDTH.refusing(CssRefusals.NEGATIVE).parsing(LineWidthKeywords::reading);
+        COLUMN_RULE_WIDTH.refusing(CssRefusals.NEGATIVE).parsing(LineWidthKeywords::reading)
+                .parsing(parser -> raw -> parser.parse(raw.contains("%") ? "!" : raw));
     }
     public static final StyleProperty<OutlineStyle> COLUMN_RULE_STYLE =
             create("column-rule-style", OutlineStyle.class, OutlineStyle.NONE)
@@ -1072,7 +1076,9 @@ public class StylePropertyRegistry {
             create("position-try-order", TryOrder.class, TryOrder.NORMAL);
     /** CSS {@code position-visibility}. */
     public static final StyleProperty<PositionVisibility> POSITION_VISIBILITY =
-            create("position-visibility", PositionVisibility.class, PositionVisibility.ANCHORS_VISIBLE);
+            create("position-visibility", PositionVisibility.class, PositionVisibility.ANCHORS_VISIBLE)
+                    // The specification's newer spelling
+                    .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("anchor-visible") ? "anchors-visible" : raw));
 
     public static final StyleProperty<OverflowWrap> OVERFLOW_WRAP =
             create("overflow-wrap", OverflowWrap.class, OverflowWrap.BREAK_WORD).setInheritable(true);

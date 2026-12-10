@@ -55,6 +55,12 @@ public record PositionTry(List<Fallback> fallbacks) {
             String text = entry.trim().toLowerCase(java.util.Locale.ROOT);
             if (text.startsWith("flip-")) {
                 for (String word : text.split("\\s+")) {
+                    boolean had = switch (word) {
+                        case "flip-block", "flip-y" -> block;
+                        case "flip-inline", "flip-x" -> inline;
+                        default -> start;
+                    };
+                    if (had) return null;
                     switch (word) {
                         case "flip-block", "flip-y" -> block = true;
                         case "flip-inline", "flip-x" -> inline = true;

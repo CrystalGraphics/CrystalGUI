@@ -42,7 +42,7 @@ public class ColumnLayoutTest extends UiDocumentTestBase {
 
     @Test
     public void aWidthChoosesTheCount() {
-        lay("columns: 100px;", 4);
+        lay("columns: auto 100px;", 4);
         assertEquals(150f, items[0].box().width(), 0.01f);
         assertAt(2, 170f, 0f);
         assertEquals(60f, list.box().height(), 0.01f);
