@@ -196,6 +196,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
         tabViewPage(page("TabView", "A TabView inside a TabView pane."));
         elementPage(page("UIElement", "The styleable div everything else is built from."));
         borderPage(page("borders", "Every line style, for borders and outlines, then corner-shape and border-shape."));
+        backgroundPage(page("backgrounds", "background-size, -position, -repeat, -origin and -clip, layers, and gradient stops."));
         transformPage(page("transform", "CSS transform + transform-origin. Layout never sees them; clicks follow."));
         edgesPage(page("edges", "Rotated and skewed quads, as large as the page allows: their edges are antialiased analytically, no MSAA. A sprite's slices keep their seams hard and soften only the outline."));
         tooltipPage(page("Tooltip", "Top layer: hover a row INSIDE the scroller - the tooltip escapes the clip."));
@@ -2146,6 +2147,16 @@ public class CgUiGalleryScene extends UiDocumentScene {
         pane.append(row(slot("corner-shape"),
                 swatches("corner-", "round", "squircle", "bevel", "scoop", "notch", "square")));
         pane.append(row(slot("border-shape"), swatches("shape-", "diamond", "hexagon", "ring")));
+    }
+
+    private void backgroundPage(UIElement pane) {
+        pane.append(row(slot("size"), swatches("bgsize-", "auto", "contain", "cover", "lengths")));
+        pane.append(row(slot("position"), swatches("bgpos-", "center", "right-bottom", "offset")));
+        pane.append(row(slot("repeat"), swatches("bgrepeat-", "repeat", "repeat-x", "round", "space")));
+        // a: origin content-box; b, c: clip padding-box, content-box
+        pane.append(row(slot("origin, clip"), swatches("bgbox-", "a", "b", "c")));
+        pane.append(row(slot("layers"), swatches("bglayer-", "two", "apart")));
+        pane.append(row(slot("stops"), swatches("bggrad-", "stripes", "rings", "lines")));
     }
 
     /** A labelled box a name, each styled by its {@code prefix + name} class. */
