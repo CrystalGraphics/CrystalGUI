@@ -2,6 +2,7 @@ package com.crystalgui.widget.text;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -18,6 +19,19 @@ public class TextLinesTest extends UiDocumentTestBase {
         document.append(text);
         frame();
         return text;
+    }
+
+    /** {@code pre} keeps one line per written line; {@code pre-wrap} wraps as well. */
+    @Test
+    public void preKeepsTheLinesAndPreWrapWraps() {
+        String content = "Feed the wolves at the frozen lake before nightfall";
+        assertEquals(40f, text(content, "white-space: pre; width: 200px; line-height: 2;").box().height(), 0.5f);
+        UIText wrapped = new UIText(content);
+        wrapped.setId("w");
+        document.styles().addStylesheet(StyleSheet.parse("#w { font-size: 20px; white-space: pre-wrap; width: 200px; line-height: 2; }"));
+        document.append(wrapped);
+        frame();
+        assertTrue("it wrapped: " + wrapped.box().height(), wrapped.box().height() > 70f);
     }
 
     @Test
