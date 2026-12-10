@@ -102,6 +102,8 @@ textfield {
 | **[Lines on the text](#lines-on-the-text)** | |
 | [text-decoration-line](#text-decoration-line) | draws a line under, over or through the text |
 | [text-decoration-color](#text-decoration-color) | sets that line's colour |
+| [text-decoration-thickness](#text-decoration-thickness) | sets how thick it is |
+| [text-underline-offset](#text-underline-offset) | moves an underline away from the letters |
 
 - **`currentcolor`** means the element's own [color](effects.md#color).
 
@@ -452,10 +454,10 @@ This draws a line under *Feed the wolves*, in the same colour as its letters.
 **You can use several of them,** with spaces between them: `text-decoration-line: underline overline` draws a line under
 the text and one over it.
 
-**How it combines:** each line is solid, and as thick as the font says. [text-decoration-color](#text-decoration-color)
-chooses its colour.
+**How it combines:** each line is solid. [text-decoration-color](#text-decoration-color) chooses its colour, and
+[text-decoration-thickness](#text-decoration-thickness) how thick it is.
 
-- **The `text-decoration` shorthand sets the lines and their colour,** such as `text-decoration: underline gold;`. Without a colour, the lines use the text's.
+- **The `text-decoration` shorthand sets the lines, their colour and their thickness,** such as `text-decoration: underline gold 3px;`. Without a colour, the lines use the text's. Without a thickness, they're as thick as the font says.
 - **At the moment, text boxes and the code editor don't use `text-decoration-line`.**
 
 **Default:** `none` · **Inherited:** yes · **Animates:** no
@@ -493,5 +495,67 @@ The letters keep their own colour, and the line under them is orange-red.
 - **At the moment, text boxes and the code editor don't use `text-decoration-color`.**
 
 **Default:** `currentcolor` · **Inherited:** yes · **Animates:** yes
+
+**Used in:** no guides at the moment
+
+---
+
+### text-decoration-thickness
+
+Sets how thick the lines that [text-decoration-line](#text-decoration-line) draws are.
+
+An underline as thick as the font says, then `10px`, then `18px`:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-decoration-thickness.webp" alt="Three slate cards with the word Wolves underlined, with a thin line, a thicker one and a very thick one" width="880"></p>
+
+```css
+.title {
+    text-decoration-line: underline;
+    text-decoration-thickness: 10px;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | as thick as the font says | `text-decoration-thickness: auto` |
+| `from-font` | the same as `auto` | `text-decoration-thickness: from-font` |
+| A length | that thick | `text-decoration-thickness: 0.2em` |
+
+**How it combines:** it changes overlines and line-throughs too.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### text-underline-offset
+
+Chooses how far below the letters an underline is. It's measured from the **baseline**, the line that letters such as
+*a* and *x* sit on, down to the top of the underline.
+
+The font's own place, then `0px`, then `22px`:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-underline-offset.webp" alt="Three slate cards with the word Wolves underlined. The first line is a little below the letters, the second touches their bottoms, and the third is well below them" width="880"></p>
+
+```css
+.title {
+    text-decoration-line: underline;
+    text-underline-offset: 22px;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | where the font puts its underline | `text-underline-offset: auto` |
+| A length | that far below the baseline. A negative one moves it up into the letters | `text-underline-offset: 0.3em` |
+
+**How it combines:** it only moves underlines.
+
+**Default:** `auto` · **Inherited:** yes · **Animates:** no
 
 **Used in:** no guides at the moment
