@@ -1,5 +1,6 @@
 package com.crystalgui.style.sheet;
 
+import com.crystalgui.style.property.CssWideValue;
 import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
@@ -68,7 +69,8 @@ public class ShippedSheetsParseTest {
                     for (StyleRule.Declaration d : out) {
                         StyleValue<?> value = d.value() instanceof DeferredValue<?> deferred
                                 ? deferred.resolve(environment) : d.value();
-                        if (value == null || value.compute() == null) {
+                        // `inherit` and its kin hold no value of their own
+                        if (value == null || !(value instanceof CssWideValue) && value.compute() == null) {
                             failures.add(d.property().name + " does not parse  " + where);
                         }
                     }

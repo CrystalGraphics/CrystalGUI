@@ -1164,6 +1164,26 @@ public class StylePropertyRegistry {
             animation("view-timeline-axis", "block", AnimationGrammar.AXIS);
     public static final StyleProperty<List<String>> VIEW_TIMELINE_INSET =
             animation("view-timeline-inset", "auto", AnimationGrammar.INSET);
+    // ── View transitions. @see com.crystalgui.ui.dom.ViewTransition ──
+    /** CSS {@code view-transition-name}: {@code none}, or the name it is followed by from one state to the next. */
+    public static final StyleProperty<String> VIEW_TRANSITION_NAME = create("view-transition-name", String.class, "none",
+            raw -> {
+                String name = raw.trim();
+                if (name.equalsIgnoreCase("none")) return StyleValue.of(raw, "none");
+                // `auto` and `match-element` name an element by itself, which a transition here cannot follow
+                return StyleValue.of(raw, AnimationGrammar.NAME.test(name) && name.charAt(0) != '"' && name.charAt(0) != '\''
+                        && !name.equalsIgnoreCase("auto") && !name.equalsIgnoreCase("match-element") ? name : null);
+            }).setWriter(name -> name);
+    /** CSS {@code view-transition-class}: classes {@code ::view-transition-group(.card)} chooses the parts by. */
+    public static final StyleProperty<List<String>> VIEW_TRANSITION_CLASS = create(new StyleProperty<List<String>>(
+            "view-transition-class", (Class<List<String>>) (Class<?>) List.class, List.<String>of(), raw -> {
+        String text = raw.trim();
+        if (text.equalsIgnoreCase("none")) return StyleValue.of(raw, List.<String>of());
+        List<String> names = List.of(text.split("\\s+"));
+        for (String name : names) if (!AnimationGrammar.NAME.test(name)) return StyleValue.of(raw, null);
+        return StyleValue.of(raw, names);
+    }).setWriter(names -> names.isEmpty() ? "none" : String.join(" ", names)));
+
     // ── Triggered animations. @see com.crystalgui.style.animation.AnimationTrigger ──
     public static final StyleProperty<List<String>> ANIMATION_TRIGGER =
             animation("animation-trigger", "none", AnimationGrammar.TRIGGER);

@@ -886,6 +886,34 @@ public final class UIDocument extends UIElement {
         input().paintCursorDecoration(ctx);
     }
 
+    /** The view transition running, if any. */
+    @Nullable
+    private ViewTransition viewTransition;
+
+    /**
+     * Runs {@code update} and animates what it changed, by each element's {@code view-transition-name}.
+     *
+     * <pre>{@code
+     * document.startViewTransition(() -> list.insertAt(0, row));
+     * }</pre>
+     *
+     * <p>One already running is skipped first. @see ViewTransition</p>
+     */
+    public ViewTransition startViewTransition(Runnable update) {
+        if (viewTransition != null) viewTransition.skipTransition();
+        return viewTransition = new ViewTransition(this, update);
+    }
+
+    /** The view transition running, or null. */
+    @Nullable
+    public ViewTransition viewTransition() {
+        return viewTransition;
+    }
+
+    void finished(ViewTransition transition) {
+        if (viewTransition == transition) viewTransition = null;
+    }
+
     /**
      * Hears every change to the composed structure (an insert, a remove, a move, a shadow root attached, a slot
      * reassigned, a {@code display} toggled), so a tree derived from this one is walked only on frames where

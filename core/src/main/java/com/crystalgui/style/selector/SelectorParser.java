@@ -69,15 +69,41 @@ final class SelectorParser {
     /** The token being read. */
     private int at;
 
-    private SelectorParser(String text) {
-        this.text = text;
-        CssTokenizer tokens = new CssTokenizer(text, false);
+    private SelectorParser(String written) {
+        this.text = viewTransitions(written);
+        CssTokenizer tokens = new CssTokenizer(this.text, false);
         while (tokens.next() != CssToken.EOF) {
             if (tokens.type() == CssToken.COMMENT) continue;
             types.add(tokens.type());
             starts.add(tokens.start());
             ends.add(tokens.end());
         }
+    }
+
+    private static final Pattern VIEW_TRANSITION =
+            Pattern.compile("(?::root|html)?::view-transition(-group|-old|-new)?(?:\\(\\s*([^)]*?)\\s*\\))?(?![\\w-])");
+
+    /**
+     * {@code ::view-transition-old(card)} as the temporary element it names: {@code view-transition-old._vt-card}, and
+     * {@code (*.big)} as {@code ._vtc-big}. @see com.crystalgui.ui.dom.ViewTransition
+     */
+    private static String viewTransitions(String selector) {
+        if (!selector.contains("::view-transition")) return selector;
+        Matcher found = VIEW_TRANSITION.matcher(selector);
+        StringBuilder out = new StringBuilder();
+        while (found.find()) {
+            StringBuilder element = new StringBuilder("view-transition");
+            if (found.group(1) != null) element.append(found.group(1));
+            String argument = found.group(2);
+            if (argument != null) {
+                String[] parts = argument.split("\\.");
+                if (!parts[0].isEmpty() && !parts[0].equals("*")) element.append("._vt-").append(parts[0]);
+                for (int i = 1; i < parts.length; i++) element.append("._vtc-").append(parts[i]);
+            }
+            found.appendReplacement(out, Matcher.quoteReplacement(element.toString()));
+        }
+        found.appendTail(out);
+        return out.toString();
     }
 
     static Selector parse(String text) {
