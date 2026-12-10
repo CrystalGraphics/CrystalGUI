@@ -251,12 +251,11 @@ others and shows clips of them.
 | `ms` | a time in milliseconds. There are 1,000 in a second | `200ms` |
 | `s` | a time in seconds | `0.3s` |
 
-- **Times** are used in [transition](../motion/transitions.md#transition). **There, they always need a unit, even
-  for `0s`.** A time also needs a digit before its decimal point, so write `0.2s`, not `.2s`.
-- **Three properties set a time without using these units.** In
+- **Times** are used in [transition](../motion/transitions.md#transition),
   [scroll-duration](../layout/scrolling-and-resizing.md#scroll-duration),
   [tooltip-delay](../motion/tooltips.md#tooltip-delay) and
-  [cycle-period](../images/backgrounds.md#cycle-period), write a plain number of seconds, such as `0.2`.
+  [cycle-period](../images/backgrounds.md#cycle-period). **They always need a unit, even for `0s`.**
+- In `transition`, a time also needs a digit before its decimal point, so write `0.2s`, not `.2s`.
 
 ---
 
