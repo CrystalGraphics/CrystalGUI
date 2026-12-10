@@ -62,7 +62,8 @@ public class GridValue extends StyleValue<Grid> {
                     return null;
                 }
 
-                return new Grid(new TaffyLine<>(start, GridPlacement.auto()));
+                // CSS: a lone name is both ends, so `grid-column: header` fills the area "header"
+                return new Grid(new TaffyLine<>(start, start.isNamedLine() && !trimmed.contains(" ") ? start : GridPlacement.auto()));
             }
         } catch (Exception e) {
             return null;

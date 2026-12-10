@@ -135,10 +135,7 @@ public class ResizeAndMoveTest extends UiDocumentTestBase {
      * fills its container. That is Figma's <em>Fill</em>, and it is what made a double-click on the
      * middle-right handle blow a 278px box out to the full artboard width.</p>
      *
-     * <p>{@code fit-content} does not rescue it: this engine stretches that as readily as {@code auto},
-     * which is measured below rather than assumed, since CSS says otherwise and the difference is
-     * invisible until something is wide enough to notice. Opting out of stretch is the operative half,
-     * and once it is done either spelling hugs.</p>
+     * <p>{@code fit-content} hugs by itself, as in CSS; {@code auto} has to opt out of stretch.</p>
      */
     @Test
     public void hugHasToOptOutOfStretch() {
@@ -152,9 +149,8 @@ public class ResizeAndMoveTest extends UiDocumentTestBase {
 
         assertEquals("no definite cross size is stretched — this is Fill, not Hug",
                 400f, cleared.box().width(), 0.5f);
-        assertEquals("fit-content is stretched here too, whatever CSS says about it",
-                400f, fitted.box().width(), 0.5f);
-        assertEquals("opting out of stretch is what actually hugs the content",
+        assertEquals("fit-content hugs", 60f, fitted.box().width(), 0.5f);
+        assertEquals("opting out of stretch hugs too",
                 60f, hugging.box().width(), 0.5f);
     }
 
