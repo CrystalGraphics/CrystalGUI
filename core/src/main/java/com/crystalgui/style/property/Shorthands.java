@@ -38,6 +38,8 @@ public final class Shorthands {
     private static final List<Shorthand> ALL = List.of(
             new AnimationShorthand(),
             new FontShorthand(),
+            // The spelling sheets copied from the web use
+            new AliasShorthand("-webkit-line-clamp", LINE_CLAMP),
             new TextDecorationShorthand(),
             new EdgeShorthand("inset", TOP, RIGHT, BOTTOM, LEFT),
             new PairShorthand("inset-inline", LEFT, RIGHT),
