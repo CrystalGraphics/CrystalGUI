@@ -521,7 +521,9 @@ public final class StyleSheet {
             String file = source.file(line);
             for (CssSyntax.Declaration declared : rule.declarations()) {
                 CssSyntax.Declaration each = withUrls(declared, file);
-                if (each.name().equalsIgnoreCase(AccentColor.NAME)) {
+                if (each.name().equalsIgnoreCase(ColorSchemes.NAME)) {
+                    ColorSchemes.declare(each, place, variables);
+                } else if (each.name().equalsIgnoreCase(AccentColor.NAME)) {
                     AccentColor.declare(each, place, variables);
                 } else if (!each.isCustom()) {
                     DeclarationParser.parse(declarations, each, place);
