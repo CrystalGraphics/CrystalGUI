@@ -870,6 +870,10 @@ public class StylePropertyRegistry {
             create("letter-spacing", Float.class, 0f, LetterSpacingValue::new).setInheritable(true)
                     .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t)
                     .setWriter(px -> px == 0f ? "normal" : plainNumber(px) + "px");
+    public static final StyleProperty<Float> WORD_SPACING =
+            create("word-spacing", Float.class, 0f, LetterSpacingValue::new).setInheritable(true)
+                    .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t)
+                    .setWriter(px -> px == 0f ? "normal" : plainNumber(px) + "px");
     public static final StyleProperty<Float> TEXT_DECORATION_THICKNESS =
             decorationLength("text-decoration-thickness");
     public static final StyleProperty<Float> TEXT_UNDERLINE_OFFSET =

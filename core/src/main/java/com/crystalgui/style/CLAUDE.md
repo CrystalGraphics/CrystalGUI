@@ -83,7 +83,7 @@ entry is visible rather than merely absent: `animation-{name,duration,timing-fun
 `selection-color`, `stroke-align`, `stroke-blend-mode`, `stroke-break`, `stroke-color`, `stroke-image`,
 `stroke-linejoin`, `stroke-opacity`, `stroke-width`, `text-align`, `text-decoration-color`, `text-decoration-line`, `text-decoration-thickness`, `text-underline-offset`,
 `text-offset-x`, `text-offset-y`, `text-overflow`, `text-raster`, `text-shadow`, `text-transform`, `tooltip-delay`,
-`transform`, `translate`, `transform-origin-x`, `transform-origin-y`, `transition`, `transition-{property,duration,timing-function,delay}`, `visibility`, `white-space`, `will-change`, `z-index`, `zoom` — plus the
+`transform`, `translate`, `transform-origin-x`, `transform-origin-y`, `transition`, `transition-{property,duration,timing-function,delay}`, `visibility`, `white-space`, `will-change`, `word-spacing`, `z-index`, `zoom` — plus the
 whole layout set from `LayoutProperties`.
 
 > **Shorthands are NOT in that list**, because they are not registered: each is a `Shorthand` in `Shorthands`, which

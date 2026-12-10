@@ -186,7 +186,7 @@ public final class UIText extends UIElement implements Measurable {
     private FontStyle shapedFontStyle;
     private TextAlign shapedAlign;
     private float shapedLineHeight;
-    private float shapedLetterSpacing;
+    private float shapedLetterSpacing, shapedWordSpacing;
     private int shapedClamp;
     private float shapedThickness, shapedUnderlineOffset;
     private CgFontPalette shapedPalette;
@@ -394,6 +394,7 @@ public final class UIText extends UIElement implements Measurable {
                 || property == StylePropertyRegistry.FONT_STYLE
                 || property == StylePropertyRegistry.TEXT_TRANSFORM
                 || property == StylePropertyRegistry.LETTER_SPACING
+                || property == StylePropertyRegistry.WORD_SPACING
                 || property == StylePropertyRegistry.LINE_CLAMP
                 || property == StylePropertyRegistry.TEXT_DECORATION_THICKNESS
                 || property == StylePropertyRegistry.TEXT_UNDERLINE_OFFSET
@@ -558,6 +559,7 @@ public final class UIText extends UIElement implements Measurable {
                 || getStyle().getGeneralGroup().textAlign() != shapedAlign
                 || lineHeightPx() != shapedLineHeight
                 || computedStyle().get(StylePropertyRegistry.LETTER_SPACING) != shapedLetterSpacing
+                || computedStyle().get(StylePropertyRegistry.WORD_SPACING) != shapedWordSpacing
                 || computedStyle().get(StylePropertyRegistry.LINE_CLAMP) != shapedClamp
                 || Float.compare(ownDecorationThickness(), shapedThickness) != 0
                 || Float.compare(computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET), shapedUnderlineOffset) != 0
@@ -576,6 +578,7 @@ public final class UIText extends UIElement implements Measurable {
             shapedAlign = getStyle().getGeneralGroup().textAlign();
             shapedLineHeight = lineHeightPx();
             shapedLetterSpacing = computedStyle().get(StylePropertyRegistry.LETTER_SPACING);
+            shapedWordSpacing = computedStyle().get(StylePropertyRegistry.WORD_SPACING);
             shapedClamp = computedStyle().get(StylePropertyRegistry.LINE_CLAMP);
             shapedThickness = ownDecorationThickness();
             shapedUnderlineOffset = computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET);
@@ -597,6 +600,7 @@ public final class UIText extends UIElement implements Measurable {
                 })
                 .lineHeightOverride(lineHeightPx())
                 .letterSpacing(computedStyle().get(StylePropertyRegistry.LETTER_SPACING))
+                .wordSpacing(computedStyle().get(StylePropertyRegistry.WORD_SPACING))
                 .underlineThickness(Math.max(0f, ownDecorationThickness()))     // NaN, the font's, stays NaN
                 .underlineOffset(computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET))
                 .maxLines(computedStyle().get(StylePropertyRegistry.LINE_CLAMP))
