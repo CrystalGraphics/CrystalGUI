@@ -1904,6 +1904,8 @@ public final class StyleEngine {
             for (int i = 0; i < declared.size(); i++) {
                 StyleRule.Declaration declaration = declared.get(i);
                 boolean content = name.startsWith("::") && HighlightStyle.GENERATED.contains(declaration.property());
+                // A carousel control is an element with a cascade of its own; its owner needs only its content
+                if (!content && name.startsWith("::scroll-")) continue;
                 if (!content && !HighlightStyle.ALLOWED.contains(declaration.property())) {
                     if (declaration.value().reportOnce()) refuseInHighlight(name, rule, declaration.property());
                     continue;

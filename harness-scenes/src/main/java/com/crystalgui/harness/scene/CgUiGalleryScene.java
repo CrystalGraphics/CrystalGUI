@@ -192,6 +192,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
         textFieldPage(page("TextField", "Two validation tiers, and a two-way binding you can watch."));
         textPage(page("UIText", "Self-sizing, or wrapping once an ancestor constrains its width."));
         scrollerPage(page("Scroller", "ScrollerView opts into the wheel; a bare element does not."));
+        scrollingPage(page("scrolling", "Sticky headings, snapping, and a carousel with its markers and buttons."));
         splitViewPage(page("SplitView", "Draggable dividers, nestable."));
         tabViewPage(page("TabView", "A TabView inside a TabView pane."));
         elementPage(page("UIElement", "The styleable div everything else is built from."));
@@ -1044,6 +1045,35 @@ public class CgUiGalleryScene extends UiDocumentScene {
     }
 
     private ScrollerView scroller;
+
+    private void scrollingPage(UIElement pane) {
+        UIElement row = new UIElement();
+        row.addClass("scrolling-row");
+        ScrollerView sections = new ScrollerView();
+        sections.addClass("scrolling-sections");
+        for (String kind : new String[] {"Wolves", "Cats", "Parrots"}) {
+            UIElement section = new UIElement();
+            UIText heading = new UIText(kind);
+            heading.addClass("scrolling-heading");
+            section.append(heading);
+            for (int i = 1; i <= 5; i++) section.append(new UIText(kind + " " + i));
+            sections.append(section);
+        }
+        row.append(sections);
+
+        UIElement hold = new UIElement();
+        UIElement track = new UIElement();
+        track.addClass("scrolling-track");
+        for (int i = 1; i <= 4; i++) {
+            UIElement slide = new UIElement();
+            slide.addClass("scrolling-slide");
+            slide.append(new UIText("slide " + i));
+            track.append(slide);
+        }
+        hold.append(track);
+        row.append(hold);
+        pane.append(row);
+    }
 
     private void scrollerPage(UIElement pane) {
         scroller = new ScrollerView();
