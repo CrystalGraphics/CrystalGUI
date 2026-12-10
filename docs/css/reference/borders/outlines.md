@@ -176,10 +176,11 @@ This draws a gold line, `3px` thick. You can't choose a different width for each
 |---|---|---|
 | A length | sets how thick the outline is, in `px`. CrystalGUI skips a length below `0` | `outline-width: 3px` |
 | A percentage | sets how thick it is, as a percentage of the element's own **width** | `outline-width: 2%` |
+| `thin`, `medium`, `thick` | `1px`, `3px` or `5px` | `outline-width: thick` |
 | `0` | there's no outline | `outline-width: 0` |
 
 - **A width only shows with a [style](#outline-style).**
-- **You can't use `em`,** or `thin`, `medium` or `thick`. To use one of those three words, put it in [outline](#outline) instead.
+- **You can't use `em`.**
 - **CrystalGUI rounds the width down to a whole number of the screen's own pixels,** even if it's a percentage. Any
   width above `0` is always at least one of those pixels.
 
