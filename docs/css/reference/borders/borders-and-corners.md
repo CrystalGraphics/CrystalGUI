@@ -307,7 +307,20 @@ values](../shorthands.md#one-to-four-values) says which sides each one sets.
 | `solid` | draws one unbroken line | `border-style: solid` |
 | `inset` | darkens the top and left sides, so the element looks pressed in | `border-style: inset` |
 | `outset` | darkens the right and bottom sides, so the element looks raised | `border-style: outset` |
-| `dotted`, `dashed`, `double`, `groove`, `ridge` | **at the moment, these all look the same as `solid`** | `border-style: dashed` |
+| `dotted` | draws round dots, each as wide as the border, about that far apart | `border-style: dotted` |
+| `dashed` | draws dashes three times as long as the border is wide, with gaps the same size | `border-style: dashed` |
+| `double` | draws two lines with a gap between them, each a third of the width | `border-style: double` |
+| `groove` | splits the border into two shaded halves, so it looks carved into the element | `border-style: groove` |
+| `ridge` | the opposite of `groove`, so the border looks raised | `border-style: ridge` |
+
+The five line styles on the same `12px` gold border. The card's background shows between the dots, dashes and double
+lines. Look at the top left of the last two cards: `groove` is dark on its outer half there, and `ridge` on its inner
+half:
+
+<p><img src="../../../../images/css/reference/borders/borders-and-corners/border-style-lines.webp" alt="Five cards with thick gold borders: round dots; short dashes; two thin lines; a border whose halves are shaded to look carved in; and one shaded to look raised" width="724"></p>
+
+- **With round corners, dots and dashes follow the curve,** as long as all four sides have the same style, width and
+  colour. If the sides differ, each side is drawn as a straight line.
 
 The same gold border as `solid`, `inset` and `outset`. Each of the last two darkens two sides, which makes the card look
 lit from the top left:

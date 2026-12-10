@@ -161,6 +161,17 @@ panel = [
 columns = 2
 
 [[picture]]
+name = "border-style-lines"
+panel = [
+    { css = "border: 12px dotted gold;" },
+    { css = "border: 12px dashed gold;" },
+    { css = "border: 12px double gold;" },
+    { css = "border: 12px groove gold;" },
+    { css = "border: 12px ridge gold;" },
+]
+columns = 3
+
+[[picture]]
 name = "border-style-inset-outset"
 panel = [
     { css = "border: 12px solid gold;\nborder-style: solid;" },
