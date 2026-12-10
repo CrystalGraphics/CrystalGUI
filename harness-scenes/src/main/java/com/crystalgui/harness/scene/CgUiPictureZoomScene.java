@@ -23,9 +23,8 @@ import java.util.logging.Logger;
 import javax.imageio.ImageIO;
 
 /**
- * The effect gallery's two "Files and icons" samples, the star file and the warning icon with their stroke and glow,
- * drawn at a UI scale of 5, as the gallery draws them at 500% zoom, and cropped from one frame: their edges at that
- * size without running the gallery.
+ * A star file and the warning icon, each with a stroke and a glow, drawn at a UI scale of 5 and cropped from one frame:
+ * their edges at that size.
  *
  * <p>Captures the whole frame, then writes {@code <tag>.png} ({@code -Dcrystalgui.harness.pictureZoom.tag}, {@code latest} by default) to the scene's
  * output folder, then {@code compare.png}: every tag there, oldest first, one labelled row each. Ends itself.</p>

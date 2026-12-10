@@ -1,5 +1,5 @@
 /* ua/gallery.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
- * The gallery apps' shell (app.gallery: the Game Gallery, the Effect Gallery): a TabView rail that stays put, the page
+ * The gallery apps' shell (app.gallery: the Game Gallery): a TabView rail that stays put, the page
  * shown scrolling beside it. The game
  * widgets' own geometry is ua/game.css.
  * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
@@ -733,77 +733,4 @@ gallery .gg-not-run {
 gallery .gg-pill.gg-skipped,
 gallery .gg-pill.gg-not-run {
     background-color: var(--gg-not-run-bg, #FFFFFF0F);
-}
-
-/* ── The Effect Gallery (app.effectgallery): samples, each with its CSS under it ───────────── */
-
-gallery .eg-word {
-    font-size: 40px;
-    color: var(--fg, #DFE1E5);
-    padding: 10px 14px;
-}
-
-gallery .eg-java-word {
-    width: 320px;
-    height: 84px;
-}
-
-gallery .eg-picture {
-    width: 72px;
-    height: 72px;
-    margin: 12px;
-}
-
-/* A picture beside itself with every effect: narrow enough to stay on one line when zoomed */
-gallery .eg-pair .gg-tile {
-    width: 340px;
-}
-
-/* An item in a pair as tall as the player beside it below: its stage the same 388px */
-gallery .eg-pair .eg-item {
-    width: 220px;
-    height: 220px;
-    margin: 64px 24px;
-}
-
-/* What Minecraft draws: the page's look, and every effect at once, each turned up so it reads. An item's goes on its
-   icon part; the player's on the picture itself */
-gallery .eg-item.eg-look::part(icon),
-gallery .eg-entity.eg-look {
-    stroke-color: var(--gallery-sample-ink, #1A0A40);
-    stroke-width: 2px;
-    picture-shadow: 0 0 6px 2px var(--gallery-sample-gold, #FFB020) plus-lighter;
-}
-
-gallery .eg-item.eg-all::part(icon),
-gallery .eg-entity.eg-all {
-    stroke-color: var(--gallery-sample-white, #FFFFFF);
-    stroke-width: 3px;
-    picture-shadow: 0 0 4px 2px var(--gallery-sample-white, #FFFFFF) plus-lighter, 0 0 18px 4px var(--gallery-sample-pink, #FF40C0) plus-lighter, 14px 16px 10px var(--gallery-sample-shade, #000000CC),
-        -9px 8px 0 2px var(--gallery-sample-cyan, #30C8FF), inset 10px 10px 8px var(--gallery-sample-deep, #000000E0), inset -6px -6px 6px var(--gallery-sample-sheen, #FFFFFFE0),
-        inset 0 0 18px 4px var(--gallery-sample-rose, #FF60C0B0);
-}
-
-/* The player walking, large enough to read its limbs from a distance */
-gallery .eg-entity {
-    width: 220px;
-    height: 300px;
-    margin: 24px;
-}
-
-gallery .eg-item {
-    width: 64px;
-    height: 64px;
-    margin: 16px;
-}
-
-gallery .eg-grid {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 6px 14px;
-}
-
-/* The Animated pictures page: a picture named relative to this sheet's folder */
-gallery .eg-relative {
-    background-image: url(../../../textures/gallery/flame.png);
 }

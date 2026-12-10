@@ -20,13 +20,12 @@ import com.crystalgui.desktop.app.DesktopApplicationHost;
 import com.crystalgui.screen.CgUiScreen;
 
 /**
- * A gallery app (the Game Gallery, the Effect Gallery) over an empty world, on the stand-in pictures host: everything
+ * A gallery app (the Game Gallery) over an empty world, on the stand-in pictures host: everything
  * above the draw point as in game, each Minecraft object a coloured square. Opens on a page and runs the gallery's
  * every check, which log as {@code gallery.<id>}.
  *
  * <pre>
  * --mode=game-gallery -Dcrystalgui.gallery.page=checks   // the page shown, by its name; the gallery's first by default
- * --mode=effect-gallery -Dcrystalgui.gallery.page=pictures
  * -Dcrystalgui.gallery.run=false                         // open it without running the checks
  * -Dcrystalgui.gallery.maximised=true                    // its window maximised: every page whole in a capture
  * -Dcrystalgui.gallery.exit=true                         // the harness exits once every check has answered

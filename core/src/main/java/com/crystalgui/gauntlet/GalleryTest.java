@@ -22,15 +22,14 @@ import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.screen.CgUiScreen;
 
 /**
- * A gallery app's gauntlet test, one per gallery under the app's id ({@code crystalgui:game-gallery},
- * {@code crystalgui:effect-gallery}): the app opens on the desktop in a world, its every check runs (each on its page),
+ * A gallery app's gauntlet test, one per gallery under the app's id ({@code crystalgui:game-gallery}): the app opens on the desktop in a world, its every check runs (each on its page),
  * and every built page is photographed as {@code <test>-<page>.png}. Each check lands in the report as
  * {@code gallery.<id>}.
  *
  * <pre>{@code
  * CgGauntlet.register(GameGallery.ID, () -> new GalleryTest(GameGallery.KIND, GameGallery.GALLERY, GameGallery::panel));
- * -Dcrystalgraphics.gauntlet=crystalgui:effect-gallery
- * prism.py smoke <labels> --no-desktop --tests crystalgui:game-gallery,crystalgui:effect-gallery
+ * -Dcrystalgraphics.gauntlet=crystalgui:game-gallery
+ * prism.py smoke <labels> --no-desktop --tests crystalgui:game-gallery
  * }</pre>
  */
 public final class GalleryTest extends DesktopRun {
