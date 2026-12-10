@@ -71,6 +71,7 @@ You can also name the parts of a grid and put elements in them by name:
 |---|---|---|
 | the grid | [grid-template-columns](#grid-template-columns), [grid-template-rows](#grid-template-rows) | the columns and rows |
 | the grid | [grid-template-areas](#grid-template-areas) | names for parts of the grid |
+| the grid | [grid-template and grid](#grid-template-and-grid) | several of these at once |
 | the grid | [grid-auto-rows](#grid-auto-rows), [grid-auto-columns](#grid-auto-columns) | the size of rows and columns the grid adds by itself |
 | the grid | [grid-auto-flow](#grid-auto-flow) | the order elements fill it in |
 | the grid | [gap](flexbox.md#gap) | room between the cells |
@@ -203,9 +204,56 @@ area:
 
 - **Every line needs the same number of names,** or CrystalGUI skips the whole value.
 - **To put an element in an area, write its name** in [grid-column](#grid-column) and [grid-row](#grid-row), as above.
-- The web's `grid-area` property doesn't exist here.
+- **[grid-area](../shorthands.md) puts it in both at once,** such as `grid-area: header`.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## grid-template and grid
+
+Set a grid's rows, columns and areas in one line, with a `/` between rows and columns.
+
+```css
+.screen {
+    grid-template: 40px 1fr / 120px 1fr;    /* two rows, then two columns */
+}
+```
+
+**To draw areas too,** write each row's names in quotes, with that row's height after them. This makes the map in the
+picture:
+
+```css
+.screen {
+    grid-template: "header header header" 40px
+                   "menu   main   main"   1fr
+                   ".      footer footer" 30px
+                 / 90px 1fr 1fr;
+}
+```
+
+<img src="../../../../images/css/reference/layout/grid/areas.webp" alt="A grid with a header across the top, a menu at the left, a large main part beside it, and a footer under the main part" width="580">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `rows / columns` | the sizes of both | `grid-template: 40px 1fr / 1fr 1fr` |
+| Quoted rows with heights, then `/ columns` | areas, rows and columns. A row with no height is as tall as its contents | `grid-template: "map list" 1fr / 2fr 1fr` |
+| `none` | no rows, columns or areas of your own | `grid-template: none` |
+
+**`grid` does all of that too, and can make rows or columns as they're needed** with `auto-flow`:
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto-flow size / columns` | your columns, and a new row of that size each time one is needed | `grid: auto-flow 32px / 1fr 1fr` |
+| `rows / auto-flow size` | your rows, and a new column each time one is needed | `grid: 1fr 1fr / auto-flow 80px` |
+
+- **`dense` after `auto-flow`** lets a later element fill a gap, as in [grid-auto-flow](#grid-auto-flow).
+- **What you leave out goes back to its default,** such as areas when you write only rows and columns.
+- **If CrystalGUI can't read one part,** it skips the whole line.
 
 **Used in:** no guides at the moment
 
