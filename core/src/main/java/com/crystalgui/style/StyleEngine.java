@@ -1093,6 +1093,15 @@ public final class StyleEngine {
         }
     }
 
+    /** The {@code ::before} or {@code ::after} written after {@code ::part()}, or null. */
+    @Nullable
+    private static String generatedAfterPart(Selector selector) {
+        for (SimpleSelector each : selector.subject().after()) {
+            if (each.kind() == SimpleSelector.Kind.HIGHLIGHT) return each.name();
+        }
+        return null;
+    }
+
     /** Whether {@code pseudo}'s style differs between the two resolutions. */
     private static boolean generated(@Nullable Resolved was, String pseudo, Resolved now) {
         HighlightStyle old = was == null || was.highlights() == null ? null : was.highlights().get(pseudo);
@@ -1503,8 +1512,11 @@ public final class StyleEngine {
             }
             int ranked = context * LAYER_SPAN
                     + (rule.layer() == null ? 0 : asked().layers().getOrDefault(rule.layer(), 0));
-            // ::highlight() is paint over the element's text, and no part of its own cascade
-            if (via == Via.ITSELF && pseudo != null) into.addHighlight(pseudo.name(), rule, sheet, index, near, ranked);
+            // ::highlight() is paint over the element's text, and no part of its own cascade; `::part(x)::before` is the
+            // part's
+            String painted = via == Via.ITSELF && pseudo != null ? pseudo.name()
+                    : via == Via.PART ? generatedAfterPart(selector) : null;
+            if (painted != null) into.addHighlight(painted, rule, sheet, index, near, ranked);
             else into.add(rule, sheet, index, near, ranked);
         }
     }

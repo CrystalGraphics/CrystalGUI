@@ -10,6 +10,9 @@ import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.dom.UINode;
+import com.crystalgui.widget.control.Button;
+import com.crystalgui.style.property.StylePropertyRegistry;
 
 /** {@code ::before} and {@code ::after} on text: drawn and measured around it, and never part of it. */
 public class GeneratedContentTest extends UiDocumentTestBase {
@@ -59,6 +62,33 @@ public class GeneratedContentTest extends UiDocumentTestBase {
         text.setEnabled(false);
         frame();
         assertEquals(true, text.box().width() > open + 40f);
+    }
+
+    /** A widget's own text is a part, and a rule reaches its {@code ::after} through it. */
+    @Test
+    public void aPartsTextGeneratesToo() {
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        document.styles().addStylesheet(StyleSheet.parse(
+                "button.next::part(label)::after { content: \" ->\"; } button.next::part(label) { color: #00ff00; }"));
+        Button button = new Button("Next");
+        document.append(button);
+        frame();
+        UIText label = label(button.shadowRoot());
+        assertEquals("Next", drawn(label));
+        button.addClass("next");
+        frame();
+        assertEquals("Next ->", drawn(label));
+        // The rule without `::after` still styles the part itself
+        assertEquals(0xFF00FF00, (int) label.computedStyle().get(StylePropertyRegistry.COLOR));
+    }
+
+    private static UIText label(UINode in) {
+        for (UINode child : in.children()) {
+            if (child instanceof UIText text) return text;
+            UIText deeper = label(child);
+            if (deeper != null) return deeper;
+        }
+        return null;
     }
 
     @Test

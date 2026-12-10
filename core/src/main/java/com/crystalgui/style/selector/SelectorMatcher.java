@@ -222,7 +222,11 @@ public final class SelectorMatcher {
 
     /** Whether {@code part} passes the tests after {@code selector}'s {@code ::part()}. */
     public boolean matchesAfterPart(Selector selector, Styleable part) {
-        return all(selector.subject().after(), part);
+        for (SimpleSelector test : selector.subject().after()) {
+            // A `::before` after the part says what is styled, not which part
+            if (test.kind() != SimpleSelector.Kind.HIGHLIGHT && !passes(test, part)) return false;
+        }
+        return true;
     }
 
     /** Whether {@code test}, on its own, is true of {@code element}. */
