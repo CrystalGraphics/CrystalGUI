@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.transform.TransformPartProperty;
 import com.crystalgui.style.property.visual.PointerEvents;
 import com.crystalgui.style.property.visual.Visibility;
 import com.crystalgui.style.animation.AnimationList;
@@ -875,6 +876,9 @@ public class StylePropertyRegistry {
     // inheriting element's listeners, which is exactly the invalidation this depends on.
     public static final StyleProperty<Transform> TRANSFORM =
             create(new TransformProperty("transform", Transform.IDENTITY));
+    public static final StyleProperty<Transform> TRANSLATE = create(new TransformPartProperty("translate"));
+    public static final StyleProperty<Transform> ROTATE = create(new TransformPartProperty("rotate"));
+    public static final StyleProperty<Transform> SCALE = create(new TransformPartProperty("scale"));
     // The two axes of `transform-origin`, which is how a sheet writes them; both start at the centre.
     public static final StyleProperty<LengthPercent> TRANSFORM_ORIGIN_X =
             create(new LengthPercentProperty("transform-origin-x", TransformOriginShorthand.CENTER))
