@@ -39,12 +39,13 @@ public final class MaskShorthand implements Shorthand {
     public List<StyleProperty<?>> longhands() {
         return List.of(StylePropertyRegistry.MASK_IMAGE, StylePropertyRegistry.MASK_COMPOSITE,
                 StylePropertyRegistry.MASK_POSITION, StylePropertyRegistry.MASK_SIZE,
-                StylePropertyRegistry.MASK_REPEAT, StylePropertyRegistry.MASK_ORIGIN);
+                StylePropertyRegistry.MASK_REPEAT, StylePropertyRegistry.MASK_ORIGIN, StylePropertyRegistry.MASK_CLIP,
+                StylePropertyRegistry.MASK_MODE, StylePropertyRegistry.MASK_BORDER_SOURCE);
     }
 
     /** What one layer says about where its image goes; null where it says nothing. */
     private record Geometry(@Nullable String position, @Nullable String size, @Nullable String repeat,
-                            @Nullable String origin) {
+                            @Nullable String origin, @Nullable String clip, @Nullable String mode) {
     }
 
     @Override
@@ -53,11 +54,13 @@ public final class MaskShorthand implements Shorthand {
         List<String> operators = new ArrayList<>();
         Geometry geometry = null;
         for (String layer : CssParsingUtil.splitTopLevelCommas(value)) {
-            String image = null, repeat = null, origin = null;
+            String image = null, repeat = null, origin = null, clip = null, mode = null;
+            int repeatAt = -1, at = 0;
             MaskComposite.Operator operator = null;
-            List<String> position = new ArrayList<>(2), size = new ArrayList<>(2);
+            List<String> position = new ArrayList<>(4), size = new ArrayList<>(2);
             boolean sizing = false, positionEnded = false, said = false;
             for (String token : tokens(layer)) {
+                at++;
                 String lower = token.toLowerCase(Locale.ROOT);
                 if (token.equals("/")) {
                     if (sizing || position.isEmpty()) return false;
@@ -68,16 +71,23 @@ public final class MaskShorthand implements Shorthand {
                     size.add(lower);
                     continue;
                 }
-                if (!positionEnded && !sizing && position.size() < 2 && isPosition(lower)) {
+                if (!positionEnded && !sizing && position.size() < 4 && isPosition(lower)) {
                     position.add(lower);
                     continue;
                 }
                 positionEnded |= !position.isEmpty();
                 MaskComposite.Operator o = MaskComposite.operator(token);
                 if (o != null && operator == null) operator = o;
-                else if (repeat == null && keyword(BackgroundRepeat.class, lower)) repeat = lower;
-                else if (origin == null && keyword(BoxOrigin.class, lower)) origin = lower;
-                else if (o == null && image == null) image = token;
+                else if (BackgroundRepeat.keyword(lower) && (repeat == null || repeatAt == at - 1 && !repeat.contains(" "))) {
+                    repeat = repeat == null ? lower : repeat + " " + lower;
+                    repeatAt = at;
+                }
+                // The first box is the origin and the clip; a second is the clip alone
+                else if (origin == null && isBox(lower)) origin = lower;
+                else if (clip == null && (isBox(lower) || lower.equals("no-clip"))) clip = lower;
+                else if (mode == null && (lower.equals("alpha") || lower.equals("luminance")
+                        || lower.equals("match-source"))) mode = lower;
+                else if (o == null && image == null && !isBox(lower)) image = token;
                 else return false;
                 said = true;
             }
@@ -85,19 +95,22 @@ public final class MaskShorthand implements Shorthand {
             images.add(image == null ? "none" : image);
             operators.add((operator == null ? MaskComposite.Operator.ADD : operator).css());
             Geometry here = new Geometry(position.isEmpty() ? null : String.join(" ", position),
-                    size.isEmpty() ? null : String.join(" ", size), repeat, origin);
+                    size.isEmpty() ? null : String.join(" ", size), repeat, origin, clip != null ? clip : origin, mode);
             if (geometry != null && !Objects.equals(geometry, here)) return false;
             geometry = here;
         }
         if (geometry == null) return false;
 
-        List<StyleRule.Declaration> made = new ArrayList<>(6);
+        List<StyleRule.Declaration> made = new ArrayList<>(9);
         made.add(Shorthand.declaration(StylePropertyRegistry.MASK_IMAGE, String.join(", ", images), important));
         made.add(Shorthand.declaration(StylePropertyRegistry.MASK_COMPOSITE, String.join(", ", operators), important));
         add(made, StylePropertyRegistry.MASK_POSITION, geometry.position(), important);
         add(made, StylePropertyRegistry.MASK_SIZE, geometry.size(), important);
         add(made, StylePropertyRegistry.MASK_REPEAT, geometry.repeat(), important);
         add(made, StylePropertyRegistry.MASK_ORIGIN, geometry.origin(), important);
+        add(made, StylePropertyRegistry.MASK_CLIP, geometry.clip(), important);
+        add(made, StylePropertyRegistry.MASK_MODE, geometry.mode(), important);
+        add(made, StylePropertyRegistry.MASK_BORDER_SOURCE, null, important);
         for (StyleRule.Declaration declaration : made) {
             if (declaration.value().compute() == null) return false;
         }
@@ -140,10 +153,10 @@ public final class MaskShorthand implements Shorthand {
                 || CssLength.parse(token) != null;
     }
 
-    private static boolean keyword(Class<? extends Enum<?>> type, String token) {
-        for (Enum<?> each : type.getEnumConstants()) {
-            if (each.name().toLowerCase(Locale.ROOT).replace('_', '-').equals(token)) return true;
-        }
-        return false;
+    private static boolean isBox(String token) {
+        return switch (token) {
+            case "border-box", "padding-box", "content-box", "fill-box", "stroke-box", "view-box" -> true;
+            default -> false;
+        };
     }
 }

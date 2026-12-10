@@ -43,11 +43,23 @@ public class TileFitTest {
 
     @Test
     public void twoWordsRead() {
-        for (String[] each : new String[][] {{"repeat no-repeat", "REPEAT_X"}, {"no-repeat repeat", "REPEAT_Y"},
-                {"round round", "ROUND"}, {"space", "SPACE"}}) {
-            assertEquals(each[0], BackgroundRepeat.valueOf(each[1]),
-                    StylePropertyRegistry.BACKGROUND_REPEAT.valueParser.parse(each[0]).compute());
-        }
-        assertEquals(null, StylePropertyRegistry.BACKGROUND_REPEAT.valueParser.parse("space no-repeat").compute());
+        assertRepeat("repeat no-repeat", BackgroundRepeat.REPEAT_X);
+        assertRepeat("no-repeat repeat", BackgroundRepeat.REPEAT_Y);
+        assertRepeat("round round", BackgroundRepeat.ROUND);
+        assertRepeat("space", BackgroundRepeat.SPACE);
+        assertRepeat("space no-repeat", new BackgroundRepeat(BackgroundRepeat.Mode.SPACE, BackgroundRepeat.Mode.NO_REPEAT));
+        assertRepeat("repeat-x round", null);
+    }
+
+    private static void assertRepeat(String css, BackgroundRepeat expected) {
+        assertEquals(css, expected, StylePropertyRegistry.BACKGROUND_REPEAT.valueParser.parse(css).compute());
+    }
+
+    /** Each direction is fitted its own way. */
+    @Test
+    public void theTwoDirectionsDiffer() {
+        float[][] mixed = fit(new BackgroundRepeat(BackgroundRepeat.Mode.ROUND, BackgroundRepeat.Mode.SPACE));
+        assertArrayEquals(new float[] {10f, 20f, 100f / 3f, 40f}, mixed[0], 0.01f);
+        assertArrayEquals(new float[] {100f / 3f, 60f}, mixed[1], 0.01f);
     }
 }

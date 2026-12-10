@@ -43,6 +43,8 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.BorderShape;
 import com.crystalgui.style.property.visual.ClipPath;
+import com.crystalgui.style.property.visual.MaskClip;
+import com.crystalgui.style.property.visual.MaskMode;
 import com.crystalgui.style.property.visual.BackgroundRepeat;
 import com.crystalgui.style.property.visual.BoxOrigin;
 import com.crystalgui.style.property.visual.DrawableFit;
@@ -279,7 +281,8 @@ public final class BoxPainter {
             Radii radii = radiiOf(style, box.width(), box.height());
             boolean clips = box.clips();
             boolean shaped = clips && (!radii.isZero() || !style.get(StylePropertyRegistry.BORDER_SHAPE).isNone());
-            boolean masked = style.get(StylePropertyRegistry.MASK_IMAGE) != CgUiImage.NONE;
+            boolean masked = style.get(StylePropertyRegistry.MASK_IMAGE) != CgUiImage.NONE
+                    || style.get(StylePropertyRegistry.MASK_BORDER_SOURCE) != CgUiImage.NONE;
             boolean square = clips && !shaped;
             // A SHAPE WITH NOTHING TO CLIP: it applies to the children and to nothing else.
             if (shaped && box.children().isEmpty()) {
@@ -376,6 +379,57 @@ public final class BoxPainter {
      */
     private void paintMasked(Box box, ComputedStyle style, CgFilter filter, CgUiPaintContext ctx, Matrix4f base,
                              Radii radii, boolean shaped, boolean square, boolean asContext, boolean glass) {
+        CgUiImage slices = style.get(StylePropertyRegistry.MASK_BORDER_SOURCE);
+        if (slices == CgUiImage.NONE) {
+            paintImageMasked(box, style, filter, ctx, base, radii, shaped, square, asContext, glass);
+            return;
+        }
+        // mask-border over everything mask-image leaves: nine slices of the image over the border box and its outset
+        CgCanvas canvas = ctx.canvas();
+        images.in(box.node().getStyle().environment().theme());
+        images.at(canvas.deviceScale());
+        sidesOutsets(box, style.get(StylePropertyRegistry.MASK_BORDER_OUTSET), maskOutsets);
+        float x = -maskOutsets[0], y = -maskOutsets[1];
+        float w = box.width() + maskOutsets[0] + maskOutsets[2], h = box.height() + maskOutsets[1] + maskOutsets[3];
+        long loading = canvas.incompleteDraws();
+        try (CgCanvasLayer layer = canvas.layer(x, y, w, h)) {
+            paintImageMasked(box, style, filter, ctx, base, radii, shaped, square, asContext, glass);
+            pose(canvas, poseScratch.set(base).mul(box.localToWorld()));
+            FloatRect b = box.border();
+            try (CgCanvasLayer alpha = canvas.layer(x, y, w, h).blend(CgBlendMode.MASK)) {
+                alphaOf(canvas, style.get(StylePropertyRegistry.MASK_BORDER_MODE), x, y, w, h,
+                        () -> images.borderImage(ctx, slices, style.get(StylePropertyRegistry.MASK_BORDER_SLICE),
+                                style.get(StylePropertyRegistry.MASK_BORDER_WIDTH),
+                                style.get(StylePropertyRegistry.MASK_BORDER_REPEAT), x, y, w, h, b.left, b.top,
+                                b.right, b.bottom, WHITE, maskRendering(style), null, () -> { }));
+            }
+        }
+        paintAgainIfLoading(box, ctx, loading);
+    }
+
+    private final float[] maskOutsets = new float[4];
+
+    /** Brightness as alpha, times the pixel's own: what the matrix reads once the mask is laid over black. */
+    private static final CgFilter LUMINANCE_TO_ALPHA = CgFilter.matrix(new float[] {
+            0f, 0f, 0f, 0f, 1f,
+            0f, 0f, 0f, 0f, 1f,
+            0f, 0f, 0f, 0f, 1f,
+            0.2126f, 0.7152f, 0.0722f, 0f, 0f});
+
+    /** {@code draw} into the open mask layer, its alpha or its brightness as {@code mode} says. */
+    private static void alphaOf(CgCanvas canvas, MaskMode mode, float x, float y, float w, float h, Runnable draw) {
+        if (mode != MaskMode.LUMINANCE) {
+            draw.run();
+            return;
+        }
+        try (CgCanvasLayer bright = canvas.layer(x, y, w, h).filter(LUMINANCE_TO_ALPHA)) {
+            canvas.fill(x, y, w, h, 0xFF000000);
+            draw.run();
+        }
+    }
+
+    private void paintImageMasked(Box box, ComputedStyle style, CgFilter filter, CgUiPaintContext ctx, Matrix4f base,
+                                  Radii radii, boolean shaped, boolean square, boolean asContext, boolean glass) {
         CgCanvas canvas = ctx.canvas();
         CgUiImage source = style.get(StylePropertyRegistry.MASK_IMAGE);
         // The mask is sized by the value written, an image-set's natural size being its resolution's
@@ -402,23 +456,28 @@ public final class BoxPainter {
                 || repeat.down() && (laid[1] > maskArea[1] || laid[1] + laid[3] < maskArea[1] + maskArea[3]);
         float[] bounds = maskTiled ? maskArea : maskTile;
         float x = bounds[0], y = bounds[1], w = bounds[2], h = bounds[3];
+        boolean bright = style.get(StylePropertyRegistry.MASK_MODE) == MaskMode.LUMINANCE;
+        MaskClip clipped = style.get(StylePropertyRegistry.MASK_CLIP);
         long loading = canvas.incompleteDraws();
         canvas.save();
         try {
             canvas.clip(x, y, w, h);
+            if (clipped != MaskClip.NO_CLIP) clipMask(box, style, clipped, canvas);
             try (CgCanvasLayer layer = canvas.layer(x, y, w, h)) {
-                CgPaint paint = maskTiled ? null : switch (source) {
+                CgPaint paint = maskTiled || bright ? null : switch (source) {
                     case CgUiImage.Gradient gradient -> gradient.paint(w, h);
                     case CgUiImage.Paint painted -> painted.paint();
                     default -> images.maskBrush(source, maskRendering(style));
                 };
-                if (source instanceof CgUiImage.Color c) layer.opacity((c.argb() >>> 24) / 255f);
+                if (!bright && source instanceof CgUiImage.Color c) layer.opacity((c.argb() >>> 24) / 255f);
                 else if (paint != null) layer.mask(paint);
                 paintUnmasked(box, style, filter, ctx, base, radii, shaped, square, asContext, glass);
-                if (paint == null && !(source instanceof CgUiImage.Color)) {
+                if (paint == null && (bright || !(source instanceof CgUiImage.Color))) {
                     pose(canvas, poseScratch.set(base).mul(box.localToWorld()));
+                    CgUiImage drawn = source;
                     try (CgCanvasLayer alpha = canvas.layer(x, y, w, h).blend(CgBlendMode.MASK)) {
-                        drawMask(ctx, source, style, x, y, w, h);
+                        alphaOf(canvas, style.get(StylePropertyRegistry.MASK_MODE), x, y, w, h,
+                                () -> drawMask(ctx, drawn, style, x, y, w, h));
                     }
                 }
             }
@@ -1214,7 +1273,10 @@ public final class BoxPainter {
 
     /** How far {@code border-image-outset} grows the box on each side, as {@code left, top, right, bottom}. */
     private static void borderImageOutsets(Box box, ComputedStyle style, float[] ltrb) {
-        BorderImageSides sides = style.get(StylePropertyRegistry.BORDER_IMAGE_OUTSET);
+        sidesOutsets(box, style.get(StylePropertyRegistry.BORDER_IMAGE_OUTSET), ltrb);
+    }
+
+    private static void sidesOutsets(Box box, BorderImageSides sides, float[] ltrb) {
         FloatRect b = box.border();
         ltrb[0] = sides.left().resolve(b.left, 0f, 0f);
         ltrb[1] = sides.top().resolve(b.top, 0f, 0f);
@@ -1306,10 +1368,11 @@ public final class BoxPainter {
             float size = tile[axis + 2], room = origin[axis + 2];
             step[axis] = size;
             if (!(size > 0f) || !(room > 0f)) continue;
-            if (repeat == BackgroundRepeat.ROUND) {
+            BackgroundRepeat.Mode mode = axis == 0 ? repeat.x() : repeat.y();
+            if (mode == BackgroundRepeat.Mode.ROUND) {
                 tile[axis + 2] = step[axis] = room / Math.max(1, Math.round(room / size));
                 tile[axis] = origin[axis];
-            } else if (repeat == BackgroundRepeat.SPACE) {
+            } else if (mode == BackgroundRepeat.Mode.SPACE) {
                 int fit = (int) (room / size);
                 // Fewer than two have no gap to share: one stays where its position put it, and is not repeated
                 if (fit < 2) {
@@ -1516,6 +1579,17 @@ public final class BoxPainter {
     // ── Mask ─────────────────────────────────────────────────────────────────
 
     /** Lays the {@code mask} drawable's rectangle out into {@link #laid}. */
+    /** The {@code mask-clip} box, grown by {@code mask-offset} as the mask's own area is. */
+    private void clipMask(Box box, ComputedStyle style, MaskClip clip, CgCanvas canvas) {
+        originBox(box, clip == MaskClip.PADDING_BOX ? BoxOrigin.PADDING_BOX
+                : clip == MaskClip.CONTENT_BOX ? BoxOrigin.CONTENT_BOX : BoxOrigin.BORDER_BOX, originBox);
+        LengthPercent offset = style.get(StylePropertyRegistry.MASK_OFFSET);
+        float dx = offset == null ? 0f : offset.resolve(box.width());
+        float dy = offset == null ? 0f : offset.resolve(box.height());
+        canvas.clip(originBox[0] - dx, originBox[1] - dy, Math.max(0f, originBox[2] + 2f * dx),
+                Math.max(0f, originBox[3] + 2f * dy));
+    }
+
     private void layMask(Box box, ComputedStyle style, CgUiImage source) {
         originBox(box, style.get(StylePropertyRegistry.MASK_ORIGIN), originBox);
         LengthPercent offset = style.get(StylePropertyRegistry.MASK_OFFSET);
