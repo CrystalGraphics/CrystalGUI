@@ -116,6 +116,17 @@ panel = [
 ]
 
 [[picture]]
+name = "outline-style-lines"
+panel = [
+    { css = "outline: 9px dotted gold;\noutline-offset: 3px;" },
+    { css = "outline: 9px dashed gold;\noutline-offset: 3px;" },
+    { css = "outline: 9px double gold;\noutline-offset: 3px;" },
+    { css = "outline: 9px groove gold;\noutline-offset: 3px;" },
+    { css = "outline: 9px ridge gold;\noutline-offset: 3px;" },
+]
+columns = 3
+
+[[picture]]
 name = "outline-color"
 panel = [
     { css = "outline: 4px solid;\noutline-color: currentcolor;" },

@@ -224,7 +224,16 @@ This removes the card's gold outline while the card is disabled.
 |---|---|---|
 | `none` | removes the outline. It doesn't remove a picture or a gradient, so use `outline: none` for those | `outline-style: none` |
 | `solid` | draws one unbroken line | `outline-style: solid` |
-| `auto`, `dotted`, `dashed`, `double`, `groove`, `ridge`, `inset`, `outset` | **at the moment, these all look the same as `solid`** | `outline-style: dashed` |
+| `dotted` | draws round dots, each as wide as the outline, about that far apart | `outline-style: dotted` |
+| `dashed` | draws dashes three times as long as the outline is wide, with gaps the same size | `outline-style: dashed` |
+| `double` | draws two lines with a gap between them, each a third of the width | `outline-style: double` |
+| `groove`, `ridge` | split the line into two shaded halves, so it looks carved in or raised | `outline-style: groove` |
+| `inset`, `outset` | darken two sides, so the element looks pressed in or raised | `outline-style: outset` |
+| `auto` | **at the moment, looks the same as `solid`** | `outline-style: auto` |
+
+The five line styles, on a `9px` gold outline `3px` away from the card:
+
+<p><img src="../../../../images/css/reference/borders/outlines/outline-style-lines.webp" alt="Five cards, each with a thick gold line around it and a gap between: round dots; dashes; two thin lines; a line whose halves are shaded to look carved in; and one shaded to look raised" width="724"></p>
 
 You can't use `hidden` here, even though [border-style](borders-and-corners.md#border-style) accepts it.
 
