@@ -17,9 +17,14 @@ public enum WhiteSpace {
     /** Wraps at the content box, as everything did before this property existed. */
     NORMAL,
     /** One line, however long. Overflows the box unless {@code text-overflow} truncates it. */
-    NOWRAP;
+    NOWRAP,
+    /** CSS {@code pre}: spaces and line breaks as written, and no wrapping. */
+    PRE,
+    /** CSS {@code pre-wrap}: spaces and line breaks as written, wrapping. */
+    PRE_WRAP;
 
+    // Spaces and line breaks are always kept as written, so `pre` draws as `nowrap` and `pre-wrap` as `normal`
     public boolean wraps() {
-        return this == NORMAL;
+        return this == NORMAL || this == PRE_WRAP;
     }
 }

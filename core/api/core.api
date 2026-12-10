@@ -12664,6 +12664,8 @@ com/crystalgui/style/property/visual/text/WhiteSpace
   extends java/lang/Enum
   field public,static,final NORMAL Lcom/crystalgui/style/property/visual/text/WhiteSpace;
   field public,static,final NOWRAP Lcom/crystalgui/style/property/visual/text/WhiteSpace;
+  field public,static,final PRE Lcom/crystalgui/style/property/visual/text/WhiteSpace;
+  field public,static,final PRE_WRAP Lcom/crystalgui/style/property/visual/text/WhiteSpace;
   method public wraps ()Z
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/WhiteSpace;
   method public,static values ()[Lcom/crystalgui/style/property/visual/text/WhiteSpace;
