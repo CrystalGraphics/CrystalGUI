@@ -34,4 +34,37 @@ public class TextMinContentTest extends UiDocumentTestBase {
         UIText again = text("a wonderful day", "width: min-content; ");
         assertTrue("three lines, not one a letter", again.box().height() < line * 3.5f);
     }
+
+    /** The element holding the text is as tall as the text wrapped at that width, wherever its column sits. */
+    @Test
+    public void aMinContentHolderIsAsTallAsItsWrappedText() {
+        holderIsAsTallAsItsText(".page { width: 230px; }", false);
+        holderIsAsTallAsItsText(".page { width: 230px; align-items: flex-start; }", false);
+        holderIsAsTallAsItsText(".stage { width: 400px; height: 400px; align-items: center; justify-content: center; } .page { width: 230px; }", true);
+        holderIsAsTallAsItsText(".stage { width: 400px; flex-direction: row; align-items: flex-start; } .page { width: 230px; }", true);
+    }
+
+    private void holderIsAsTallAsItsText(String css, boolean staged) {
+        document.removeAll();
+        StyleSheet sheet = StyleSheet.parse(css + " .holder { width: min-content; padding: 6px 10px; }");
+        document.styles().addStylesheet(sheet);
+        UIElement page = new UIElement().addClass("page");
+        UIElement holder = new UIElement().addClass("holder");
+        UIText text = new UIText("Golden apple pie for the whole village");
+        holder.append(text);
+        page.append(holder);
+        if (staged) {
+            UIElement stage = new UIElement().addClass("stage");
+            stage.append(page);
+            document.append(stage);
+        } else {
+            document.append(page);
+        }
+        frame();
+        String sizes = css + " holder " + holder.box().height() + " page " + page.box().height() + " text " + text.box().height();
+        assertTrue(sizes, text.box().height() > 60f);
+        assertEquals(sizes, text.box().height() + 12f, holder.box().height(), 1f);
+        assertEquals(sizes, holder.box().height(), page.box().height(), 1f);
+        document.styles().removeStylesheet(sheet);
+    }
 }

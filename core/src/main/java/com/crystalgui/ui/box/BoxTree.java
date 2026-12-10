@@ -15,6 +15,7 @@ import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.ui.dom.UIElement;
+import dev.vfyjxf.taffy.util.MeasureFunc;
 import dev.vfyjxf.taffy.geometry.FloatSize;
 import dev.vfyjxf.taffy.geometry.TaffySize;
 import dev.vfyjxf.taffy.style.AvailableSpace;
@@ -670,14 +671,22 @@ public final class BoxTree {
         if (box.node instanceof Measurable) {
             Measurable measurable = (Measurable) box.node;
             // Author code, as a page's script: asked and answering in its own CSS pixels, laid out in device pixels
-            taffy.setMeasureFunc(id, (known, available) -> {
-                float z = box.zoom;
-                Measurable.Size size = measurable.measure(new Measurable.Constraints(
-                        known.width / z, known.height / z,
-                        available.width.isDefinite() ? available.width.getValue() / z : Float.NaN,
-                        available.height.isDefinite() ? available.height.getValue() / z : Float.NaN,
-                        fitOf(available.width), fitOf(available.height)));
-                return new FloatSize(size.width() * z, size.height() * z);
+            taffy.setMeasureFunc(id, new MeasureFunc() {
+                @Override
+                public FloatSize measure(FloatSize known, TaffySize<AvailableSpace> available) {
+                    float z = box.zoom;
+                    Measurable.Size size = measurable.measure(new Measurable.Constraints(
+                            known.width / z, known.height / z,
+                            available.width.isDefinite() ? available.width.getValue() / z : Float.NaN,
+                            available.height.isDefinite() ? available.height.getValue() / z : Float.NaN,
+                            fitOf(available.width), fitOf(available.height)));
+                    return new FloatSize(size.width() * z, size.height() * z);
+                }
+
+                @Override
+                public float firstBaseline(float contentWidth) {
+                    return measurable.baseline(contentWidth / box.zoom) * box.zoom;
+                }
             });
         }
         return id;
