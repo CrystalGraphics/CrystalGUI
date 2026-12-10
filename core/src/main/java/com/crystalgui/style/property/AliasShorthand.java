@@ -20,7 +20,10 @@ public record AliasShorthand(String name, StyleProperty<?> longhand) implements 
 
     @Override
     public boolean expand(List<StyleRule.Declaration> out, String value, boolean important) {
-        out.add(Shorthand.declaration(longhand, value, important));
+        StyleRule.Declaration made = Shorthand.declaration(longhand, value, important);
+        // What the longhand would refuse under its own name is refused under this one
+        if (made.value().compute() == null) return false;
+        out.add(made);
         return true;
     }
 }
