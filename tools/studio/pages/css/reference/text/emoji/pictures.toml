@@ -1,0 +1,373 @@
+page = "docs/css/reference/text/emoji.md"
+images = "images/css/reference/text/emoji"
+examples = []
+
+[defaults]
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 440px; height: 100px; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #2b303b; }
+"""
+setup = "title"
+on = ".title"
+window = [20, 40, 700, 420]
+crop = ".scene"
+scale = 3
+
+[setups]
+title = """
+.title {
+    color: #f8fafc;
+    font-size: 28px;
+}
+"""
+field = """
+textfield {
+    width: 260px;
+}
+"""
+effects = """
+.title {
+    color: #f8fafc;
+    font-size: 40px;
+    font-weight: bold;
+    stroke-width: 6px;
+    stroke-color: #7c3aed;
+    text-shadow: 0 6px 4px black;
+}
+"""
+
+[[picture]]
+name = "intro"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 480px; height: 120px; flex-direction: column; justify-content: center; gap: 10px; padding-left: 20px; background: #2b303b; }
+"""
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", class = "title", text = "Steve: the wolves are hungry 🐺🦴" }, { kind = "text", class = "title", text = "Alex: on it <wolfpack:happy><wolfpack:paw>" }] }] }
+panel = [{ }]
+
+[[picture]]
+name = "standard"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 260px; height: 150px; flex-direction: column; gap: 8px; align-items: center; justify-content: center; background: #2b303b; }
+"""
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", class = "title", text = "😭 🔥 💔 💀 🫡 🥲 💪" }, { kind = "text", class = "title", text = "🗣️ ✌️ ☺️ 😊 🥀 🥹 🥺" }, { kind = "text", class = "title", text = "😂 😀 ❤️ 👍 👍🏽 🐺 🦴" }] }] }
+panel = [{ }]
+
+[[picture]]
+name = "presentation"
+setup = "title"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "side", children = [{ kind = "text", class = "plain", text = "❤ ☂ ✂ ☀ ⚠ ▶" }, { kind = "text", class = "cap", text = "font-variant-emoji: text" }] }, { class = "side", children = [{ kind = "text", class = "title", text = "❤ ☂ ✂ ☀ ⚠ ▶" }, { kind = "text", class = "cap", text = "font-variant-emoji: emoji" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 480px; height: 110px; flex-direction: row; align-items: center; justify-content: center; gap: 28px; background: #3a4150; }
+.side { flex-direction: column; align-items: center; gap: 10px; }
+.cap { color: #cbd5e1; font-size: 11px; }
+.plain { color: #f8fafc; font-size: 28px; font-family: "IBM Plex Sans", "Segoe UI Symbol", "Twemoji"; font-variant-emoji: text; }
+.scene .title { font-size: 28px; font-family: "IBM Plex Sans", "Segoe UI Symbol", "Twemoji"; font-variant-emoji: emoji; }
+"""
+panel = [{ }]
+
+[[picture]]
+name = "pack"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", class = "title", text = "<wolfpack:happy> <wolfpack:howl> <wolfpack:bone> <wolfpack:paw> <wolfpack:wag>" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 60px; align-items: center; justify-content: center; background: #2b303b; }
+.title { font-size: 52px; }
+"""
+moving = true
+clip = { seconds = 0.96, fps = 12.5, start = [] }
+panel = [{ }]
+
+[[picture]]
+name = "in-text"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 400px; height: 70px; align-items: center; justify-content: center; background: #2b303b; }
+"""
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", class = "title", text = "Feed the wolves 🐺🦴 <wolfpack:happy><wolfpack:bone>" }] }] }
+panel = [{ }]
+
+[[picture]]
+name = "shortcodes"
+cursor = false
+scale = 2
+window = [20, 20, 760, 720]
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "textfield", state = { placeholder = "Say something" } }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 460px; height: 300px; align-items: center; padding-top: 10px; background: #2b303b; }
+"""
+moving = true
+panel = [{ setup = "field", do = [["click", "textfield"], ["type", ":paw"]] }]
+
+[[picture]]
+name = "typed"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 300px; height: 70px; align-items: center; justify-content: center; background: #2b303b; }
+"""
+cursor = false
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "textfield", state = { placeholder = "Say something" } }] }] }
+panel = [{ setup = "field", do = [["click", "textfield"], ["type", "Good boy :happy: have a :bone:"]] }]
+
+[[picture]]
+name = "picker"
+clip = { seconds = 0.96, fps = 12.5, start = [] }
+cursor = false
+moving = true
+window = [20, 20, 820, 720]
+scale = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "textfield", state = { placeholder = "Say something" } }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 680px; height: 620px; align-items: flex-start; padding: 10px; background: #2b303b; }
+"""
+panel = [{ setup = "field", do = [["emojibutton", "textfield"], ["wait", 0.5], ["click", "textfield", 245, 15], ["wait", 0.5]] }]
+
+[[picture]]
+name = "search"
+like = "picker"
+cursor = false
+moving = true
+panel = [{ setup = "field", do = [["emojibutton", "textfield"], ["wait", 0.5], ["click", "textfield", 245, 15], ["wait", 0.5], ["type", "paw"], ["wait", 0.5]] }]
+
+[[picture]]
+name = "effects"
+setup = "effects"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "side", children = [{ kind = "text", class = "plain", text = "Wolves 🐺 <wolfpack:happy>" }, { kind = "text", class = "cap", text = "no effects" }] }, { class = "side", children = [{ kind = "text", class = "title", text = "Wolves 🐺 <wolfpack:happy>" }, { kind = "text", class = "cap", text = "outline and shadow" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 460px; height: 110px; flex-direction: row; align-items: center; justify-content: center; gap: 28px; background: #3a4150; }
+.side { flex-direction: column; align-items: center; gap: 10px; }
+.cap { color: #cbd5e1; font-size: 11px; }
+.plain { color: #f8fafc; font-size: 30px; font-weight: bold; }
+.scene .title { font-size: 30px; stroke-width: 5px; text-shadow: 0 5px 3px black; }
+"""
+panel = [{ }]
+
+[[picture]]
+name = "files"
+setup = "title"
+stage = { class = "stage", children = [{ class = "scene", children = [
+    { class = "file", children = [{ kind = "text", class = "art yaml", text = "name: Wolf Pack" }, { kind = "text", class = "name", text = "pack.yaml" }] },
+    { class = "file", children = [{ class = "art icon" }, { kind = "text", class = "name", text = "icon.png" }] },
+    { class = "file", children = [{ class = "art bone" }, { kind = "text", class = "name", text = "bone.png" }] },
+    { class = "file", children = [{ class = "art happy" }, { kind = "text", class = "name", text = "happy.png" }] },
+    { class = "file", children = [{ class = "art howl" }, { kind = "text", class = "name", text = "howl.png" }] },
+    { class = "file", children = [{ class = "art paw" }, { kind = "text", class = "name", text = "paw.png" }] },
+    { class = "file", children = [{ class = "art wag" }, { kind = "text", class = "name", text = "wag.gif" }] },
+] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 520px; height: 110px; flex-direction: row; align-items: center; justify-content: center; gap: 8px; background: #2b303b; }
+.file { width: 64px; height: 84px; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #3a4150; border-radius: 6px; }
+.art { width: 48px; height: 48px; background-size: contain; }
+.name { color: #f8fafc; font-size: 10px; }
+.yaml { color: #f4e9d8; font-size: 9px; }
+.icon { background-image: url("wolfpack:ui/emoji/icon.png"); }
+.bone { background-image: url("wolfpack:ui/emoji/bone.png"); }
+.happy { background-image: url("wolfpack:ui/emoji/happy.png"); }
+.howl { background-image: url("wolfpack:ui/emoji/howl.png"); }
+.paw { background-image: url("wolfpack:ui/emoji/paw.png"); }
+.wag { background-image: url("wolfpack:ui/emoji/wag.gif"); }
+"""
+moving = true
+panel = [{ }]
+
+[[picture]]
+name = "tones"
+clip = { seconds = 0.96, fps = 12.5, start = [] }
+like = "picker"
+moving = true
+panel = [{ setup = "field", do = [["emojibutton", "textfield"], ["wait", 0.5], ["click", "textfield", 245, 15], ["wait", 0.5], ["click", ".scene", 588, 83], ["wait", 0.5]] }]
+
+[[picture]]
+name = "picker-pack"
+clip = { seconds = 0.96, fps = 12.5, start = [] }
+like = "picker"
+moving = true
+panel = [{ setup = "field", do = [["emojibutton", "textfield"], ["wait", 0.5], ["click", "textfield", 245, 15], ["wait", 0.5], ["point", ".scene", 289, 362], ["wait", 0.5]] }]
+
+[[picture]]
+name = "variant-values"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row normal", children = [{ kind = "text", class = "key", text = "normal" }, { class = "cell", children = [{ kind = "text", class = "ch", text = "❤" }] }, { class = "cell", children = [{ kind = "text", class = "ch", text = "✂" }] }, { class = "cell", children = [{ kind = "text", class = "ch", text = "⚠" }] }, { class = "cell", children = [{ kind = "text", class = "ch", text = "⚡" }] }, { class = "cell", children = [{ kind = "text", class = "ch", text = "☕" }] }, { class = "cell", children = [{ kind = "text", class = "ch", text = "🐺" }] }] }, { class = "row text", children = [{ kind = "text", class = "key", text = "text" }, { class = "cell", children = [{ kind = "text", class = "ch", text = "❤" }] }, { class = "cell", children = [{ kind = "text", class = "ch", text = "✂" }] }, { class = "cell", children = [{ kind = "text", class = "ch", text = "⚠" }] }, { class = "cell", children = [{ kind = "text", class = "ch", text = "⚡" }] }, { class = "cell", children = [{ kind = "text", class = "ch", text = "☕" }] }, { class = "cell", children = [{ kind = "text", class = "ch", text = "🐺" }] }] }, { class = "row emoji", children = [{ kind = "text", class = "key", text = "emoji" }, { class = "cell", children = [{ kind = "text", class = "ch", text = "❤" }] }, { class = "cell", children = [{ kind = "text", class = "ch", text = "✂" }] }, { class = "cell", children = [{ kind = "text", class = "ch", text = "⚠" }] }, { class = "cell", children = [{ kind = "text", class = "ch", text = "⚡" }] }, { class = "cell", children = [{ kind = "text", class = "ch", text = "☕" }] }, { class = "cell", children = [{ kind = "text", class = "ch", text = "🐺" }] }] }, { class = "row unicode", children = [{ kind = "text", class = "key", text = "unicode" }, { class = "cell", children = [{ kind = "text", class = "ch", text = "❤" }] }, { class = "cell", children = [{ kind = "text", class = "ch", text = "✂" }] }, { class = "cell", children = [{ kind = "text", class = "ch", text = "⚠" }] }, { class = "cell", children = [{ kind = "text", class = "ch", text = "⚡" }] }, { class = "cell", children = [{ kind = "text", class = "ch", text = "☕" }] }, { class = "cell", children = [{ kind = "text", class = "ch", text = "🐺" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 330px; height: 190px; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #2b303b; }
+.row { flex-direction: row; align-items: center; gap: 6px; }
+.col { flex-direction: column; align-items: center; gap: 8px; }
+.cap { color: #cbd5e1; font-size: 10px; }
+.key { color: #cbd5e1; font-size: 12px; width: 64px; }
+.cell { width: 36px; height: 32px; align-items: center; justify-content: center; background: #3a4150; border-radius: 4px; }
+.ch { color: #f8fafc; font-size: 22px; font-family: "IBM Plex Sans", "Segoe UI Symbol", "Twemoji"; }
+.normal .ch { font-variant-emoji: normal; }
+.text .ch { font-variant-emoji: text; }
+.emoji .ch { font-variant-emoji: emoji; }
+.unicode .ch { font-variant-emoji: unicode; }
+"""
+panel = [{ }]
+
+[[picture]]
+name = "variant-effects"
+lossy = 85
+clip = { seconds = 3, fps = 15, start = [] }
+moving = true
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row gold", children = [{ kind = "text", class = "key", text = "gold" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤" }] }, { class = "row neon", children = [{ kind = "text", class = "key", text = "neon" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤" }] }, { class = "row fire", children = [{ kind = "text", class = "key", text = "fire" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤" }] }, { class = "row gem", children = [{ kind = "text", class = "key", text = "prism" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤" }] }, { class = "row jewel", children = [{ kind = "text", class = "key", text = "jewels" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 380px; height: 290px; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #232833; }
+.row { flex-direction: row; align-items: center; gap: 10px; }
+.key { color: #cbd5e1; font-size: 11px; width: 52px; }
+.set { font-size: 32px; }
+.set { font-family: "IBM Plex Sans", "Segoe UI Symbol", "Twemoji"; font-variant-emoji: text; color: #f8fafc; }
+.gold .set { fill-image: linear-gradient(#fff8d0, #ffd54a 45%, #a86f08 52%, #ffe28a); stroke: #3a2400; stroke-width: 3px; text-shadow: 0 3px 0 #7a5200, 0 6px 6px black; }
+.neon .set { fill-color: transparent; stroke: white; stroke-width: 1.5px; stroke-align: center; text-shadow: 0 0 0 7px distance-gradient(#ff2bd6, #ff2bd600); }
+.fire .set { fill-image: material(mymod:fire-text); bevel: inner 4px chisel 250%; text-shadow: 0 0 12px 3px #ff6000 plus-lighter; }
+.gem .set { fill-image: linear-gradient(90deg, #00f0ff, #7a00ff, #ff007a, #ffd000); bevel: inner 5px 250%; stroke: #14161b; stroke-width: 2px; }
+.jewel .set { fill-image: pattern(url("mymod:textures/gui/jewels.png"), 0.4); stroke: #d8b050; stroke-width: 3px; bevel: stroke 3px 300%; }
+"""
+panel = [{ }]
+
+[[picture]]
+name = "emoji-effects"
+window = [20, 20, 760, 720]
+lossy = 85
+clip = { seconds = 3, fps = 15, start = [] }
+moving = true
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row gold", children = [{ kind = "text", class = "key", text = "gold" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }, { class = "row neon", children = [{ kind = "text", class = "key", text = "neon" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }, { class = "row fire", children = [{ kind = "text", class = "key", text = "fire" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }, { class = "row gem", children = [{ kind = "text", class = "key", text = "prism" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }, { class = "row jewel", children = [{ kind = "text", class = "key", text = "jewels" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }, { class = "row aura", children = [{ kind = "text", class = "key", text = "aura" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }, { class = "row ring", children = [{ kind = "text", class = "key", text = "mario" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 380px; height: 400px; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #232833; }
+.row { flex-direction: row; align-items: center; gap: 10px; }
+.key { color: #cbd5e1; font-size: 11px; width: 52px; }
+.set { font-size: 32px; }
+.set { font-family: "IBM Plex Sans", "Segoe UI Symbol", "Twemoji"; font-variant-emoji: emoji; color: #f8fafc; }
+.gold .set { fill-image: linear-gradient(#fff8d0, #ffd54a 45%, #a86f08 52%, #ffe28a); stroke: #3a2400; stroke-width: 3px; text-shadow: 0 3px 0 #7a5200, 0 6px 6px black; }
+.neon .set { text-shadow: 0 0 0 7px distance-gradient(#ff2bd6, #ff2bd600); }
+.fire .set { fill-image: material(mymod:fire-text); bevel: inner 4px chisel 250%; text-shadow: 0 0 12px 3px #ff6000 plus-lighter; }
+.gem .set { fill-image: linear-gradient(90deg, #00f0ff, #7a00ff, #ff007a, #ffd000); bevel: inner 5px 250%; stroke: #14161b; stroke-width: 2px; }
+.jewel .set { fill-image: pattern(url("mymod:textures/gui/jewels.png"), 0.4); stroke: #d8b050; stroke-width: 3px; bevel: stroke 3px 300%; }
+.aura .set { text-shadow: 0 0 10px 8px material(mymod:aura-picture); }
+.ring .set { text-shadow: 0 0 0 7px pattern(url("mymod:textures/gui/mario.png"), 0.15); }
+"""
+panel = [{ }]
+
+[[picture]]
+name = "palette-teams"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col team blue", children = [{ kind = "text", class = "icons", text = "🛡️ ❤️" }, { kind = "text", class = "cap", text = "Blue team" }] }, { class = "col team red", children = [{ kind = "text", class = "icons", text = "🛡️ ❤️" }, { kind = "text", class = "cap", text = "Red team" }] }, { class = "col team green", children = [{ kind = "text", class = "icons", text = "🛡️ ❤️" }, { kind = "text", class = "cap", text = "Green team" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 330px; height: 100px; flex-direction: row; align-items: center; justify-content: center; gap: 10px; background: #2b303b; }
+.row { flex-direction: row; align-items: center; gap: 6px; }
+.col { flex-direction: column; align-items: center; gap: 8px; }
+.cap { color: #cbd5e1; font-size: 10px; }
+@font-palette-values --blue-team { font-family: "Twemoji"; override-colors: 792 #60a5fa; }
+.blue { font-palette: --blue-team; }
+@font-palette-values --red-team { font-family: "Twemoji"; override-colors: 301 #f87171, 178 #991b1b, 792 #f87171; }
+@font-palette-values --green-team { font-family: "Twemoji"; override-colors: 301 #4ade80, 178 #166534, 792 #22c55e; }
+.team { width: 94px; height: 72px; justify-content: center; background: #3a4150; border-radius: 6px; }
+.icons { font-size: 28px; }
+.red { font-palette: --red-team; }
+.green { font-palette: --green-team; }
+"""
+panel = [{ }]
+
+[[picture]]
+name = "palette-wolves"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col normal", children = [{ kind = "text", class = "wolf", text = "🐺" }, { kind = "text", class = "cap", text = "normal" }] }, { class = "col frost", children = [{ kind = "text", class = "wolf", text = "🐺" }, { kind = "text", class = "cap", text = "--frost" }] }, { class = "col ember", children = [{ kind = "text", class = "wolf", text = "🐺" }, { kind = "text", class = "cap", text = "--ember" }] }, { class = "col shadow", children = [{ kind = "text", class = "wolf", text = "🐺" }, { kind = "text", class = "cap", text = "--shadow" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 300px; height: 100px; flex-direction: row; align-items: center; justify-content: center; gap: 10px; background: #2b303b; }
+.row { flex-direction: row; align-items: center; gap: 6px; }
+.col { flex-direction: column; align-items: center; gap: 8px; }
+.cap { color: #cbd5e1; font-size: 10px; }
+@font-palette-values --frost { font-family: "Twemoji"; override-colors: 350 #60a5fa, 690 #dbeafe, 200 #1e3a8a; }
+@font-palette-values --ember { font-family: "Twemoji"; override-colors: 350 #c2410c, 690 #fdba74, 200 #431407; }
+@font-palette-values --shadow { font-family: "Twemoji"; override-colors: 350 #374151, 690 #6b7280, 200 #ef4444; }
+.wolf { font-size: 48px; }
+.frost { font-palette: --frost; }
+.ember { font-palette: --ember; }
+.shadow { font-palette: --shadow; }
+"""
+panel = [{ }]
+
+[[picture]]
+name = "numbers"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col plain", children = [{ kind = "text", class = "wolf", text = "🐺" }, { kind = "text", class = "cap", text = "as it is" }] }, { class = "col a", children = [{ kind = "text", class = "wolf", text = "🐺" }, { kind = "text", class = "cap", text = "350" }] }, { class = "col b", children = [{ kind = "text", class = "wolf", text = "🐺" }, { kind = "text", class = "cap", text = "690" }] }, { class = "col c", children = [{ kind = "text", class = "wolf", text = "🐺" }, { kind = "text", class = "cap", text = "200" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 300px; height: 100px; flex-direction: row; align-items: center; justify-content: center; gap: 10px; background: #2b303b; }
+.row { flex-direction: row; align-items: center; gap: 6px; }
+.col { flex-direction: column; align-items: center; gap: 8px; }
+.cap { color: #cbd5e1; font-size: 10px; }
+@font-palette-values --a { font-family: "Twemoji"; override-colors: 350 #ff00cc; }
+@font-palette-values --b { font-family: "Twemoji"; override-colors: 690 #ff00cc; }
+@font-palette-values --c { font-family: "Twemoji"; override-colors: 200 #ff00cc; }
+.wolf { font-size: 48px; }
+.a { font-palette: --a; }
+.b { font-palette: --b; }
+.c { font-palette: --c; }
+"""
+panel = [{ }]
+
+[[picture]]
+name = "shared"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row plain", children = [{ kind = "text", class = "key", text = "normal" }, { kind = "text", class = "set", text = "❤️ 💔 🍎 👑" }] }, { class = "row blue", children = [{ kind = "text", class = "key", text = "792 #3b82f6" }, { kind = "text", class = "set", text = "❤️ 💔 🍎 👑" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 300px; height: 110px; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #2b303b; }
+.row { flex-direction: row; align-items: center; gap: 6px; }
+.col { flex-direction: column; align-items: center; gap: 8px; }
+.cap { color: #cbd5e1; font-size: 10px; }
+@font-palette-values --blue-red { font-family: "Twemoji"; override-colors: 792 #3b82f6; }
+.key { color: #cbd5e1; font-size: 11px; width: 76px; }
+.set { font-size: 32px; }
+.blue { font-palette: --blue-red; }
+"""
+panel = [{ }]
+
+[[picture]]
+name = "palette-themes"
+clip = { seconds = 2, fps = 15, start = [] }
+moving = true
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row plain", children = [{ kind = "text", class = "key", text = "normal" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }, { class = "row frost", children = [{ kind = "text", class = "key", text = "--frost" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }, { class = "row ember", children = [{ kind = "text", class = "key", text = "--ember" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }, { class = "row toxic", children = [{ kind = "text", class = "key", text = "--toxic" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }, { class = "row gold", children = [{ kind = "text", class = "key", text = "--gold" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }, { class = "row stone", children = [{ kind = "text", class = "key", text = "--stone" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 380px; height: 340px; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #232833; }
+.row { flex-direction: row; align-items: center; gap: 10px; }
+.key { color: #cbd5e1; font-size: 11px; width: 52px; }
+.set { font-size: 32px; }
+@font-palette-values --frost { font-family: "Twemoji"; override-colors: 1089 #a8daf9, 346 #2470b7, 317 #62bbf3, 853 #42adf1, 941 #65bcf4, 792 #2f8ed5, 690 #b2dffa, 200 #1b579d, 915 #72c2f5, 1113 #b8e2fa, 350 #339ae2; }
+@font-palette-values --ember { font-family: "Twemoji"; override-colors: 1089 #f4a54e, 346 #992a06, 317 #ea6a24, 853 #e65011, 941 #eb6d26, 792 #c13909, 690 #f6ad54, 200 #781d04, 915 #ec772e, 1113 #f7b358, 350 #d2400a; }
+@font-palette-values --toxic { font-family: "Twemoji"; override-colors: 1089 #a4e36a, 346 #2d6b37, 317 #61c84c, 853 #43bc3e, 941 #64c94e, 792 #339439, 690 #ade76f, 200 #274836, 915 #70ce53, 1113 #b3e972, 350 #36a539; }
+@font-palette-values --gold { font-family: "Twemoji"; override-colors: 1089 #f0d07e, 346 #9a680a, 317 #e2ae3a, 853 #db9f1c, 941 #e2b03e, 792 #bb830e, 690 #f2d588, 200 #7d5206, 915 #e5b64a, 1113 #f3d88e, 350 #c98e10; }
+@font-palette-values --stone { font-family: "Twemoji"; override-colors: 1089 #c1c7d0, 346 #5a5f69, 317 #9ca2ae, 853 #8c929e, 941 #9ea4af, 792 #717782, 690 #c7ccd5, 200 #464b54, 915 #a5abb5, 1113 #cacfd8, 350 #7b828d; }
+.frost .set { font-palette: --frost; text-shadow: 0 0 8px 3px #38bdf8; }
+.ember .set { font-palette: --ember; text-shadow: 0 0 10px 3px #ff6000 plus-lighter; }
+.toxic .set { font-palette: --toxic; text-shadow: 0 0 0 6px distance-gradient(#8aff3a, #8aff3a00); }
+.gold .set { font-palette: --gold; text-shadow: 0 3px 0 #6b4200, 0 6px 6px black; }
+.stone .set { font-palette: --stone; text-shadow: 0 4px 4px black; }
+"""
+panel = [{ }]
+
+[[picture]]
+name = "theme-output"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row", children = [{ class = "col", children = [{ class = "swatch dark", children = [] }, { kind = "text", class = "cap", text = "dark #0b2a6f" }] }, { class = "col", children = [{ class = "swatch middle", children = [] }, { kind = "text", class = "cap", text = "middle #38a8f0" }] }, { class = "col", children = [{ class = "swatch light", children = [] }, { kind = "text", class = "cap", text = "light #f0fbff" }] }] }, { class = "row plain", children = [{ kind = "text", class = "key", text = "before" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }, { class = "row frost", children = [{ kind = "text", class = "key", text = "after" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 380px; height: 180px; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #232833; }
+.row { flex-direction: row; align-items: center; gap: 12px; }
+.col { flex-direction: column; align-items: center; gap: 5px; width: 96px; }
+.swatch { width: 64px; height: 22px; border-radius: 4px; }
+.dark { background: #0b2a6f; }
+.middle { background: #38a8f0; }
+.light { background: #f0fbff; }
+.cap { color: #cbd5e1; font-size: 10px; }
+.key { color: #cbd5e1; font-size: 11px; width: 42px; }
+.set { font-size: 32px; }
+@font-palette-values --frost { font-family: "Twemoji"; override-colors: 1089 #a8daf9, 346 #2470b7, 317 #62bbf3, 853 #42adf1, 941 #65bcf4, 792 #2f8ed5, 690 #b2dffa, 200 #1b579d, 915 #72c2f5, 1113 #b8e2fa, 350 #339ae2; }
+.frost .set { font-palette: --frost; }
+"""
+panel = [{ }]
