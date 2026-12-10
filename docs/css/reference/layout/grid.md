@@ -294,6 +294,24 @@ Here are the ways to write it, on a grid of three columns:
 | a name | the [area](#grid-template-areas) with that name | `grid-column: main` |
 | `auto` | the next free cell | `grid-column: auto` |
 
+**To change only one end,** write `grid-column-start` or `grid-column-end`. Each takes one line: a number, `span` and a
+count, a name or `auto`. The other end stays where it was:
+
+```css
+.map {
+    grid-column: 2 / 4;
+}
+
+.map.wide {
+    grid-column-end: 5;
+}
+```
+
+<img src="../../../../images/css/reference/layout/grid/one-end.webp" alt="Three grids of four columns. At grid-column 2 / 4 the gold element covers the second and third columns. With grid-column-end 5 it also covers the fourth. With grid-column-start 1 as well, it covers all four" width="720">
+
+`grid-row-start` and `grid-row-end` do the same for rows. A `grid-column`, `grid-row` or `grid-area` written later sets
+both ends again.
+
 **How it combines:** negative numbers count only the columns and rows you set with the grid's template properties, not
 ones the grid adds by itself. Elements you place go in first, and the others fill the cells around them.
 

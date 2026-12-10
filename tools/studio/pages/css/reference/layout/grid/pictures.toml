@@ -503,6 +503,29 @@ css = """
 panel = [{ label = "", first = "" }]
 on = ".scene"
 
+# One end changed, with the longhands
+[[picture]]
+name = "one-end"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame hold g q0", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }] }, { kind = "text", text = "grid-column: 2 / 4", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g q1", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }] }, { kind = "text", text = "and grid-column-end: 5", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g q2", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }] }, { kind = "text", text = "and grid-column-start: 1", class = "cap" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; padding: 20px; background: #2b303b; width: 720px; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.g { display: grid; }
+.hold { width: 200px; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 40px); gap: 4px; }
+.a { grid-column: 2 / 4; }
+.q1 .a { grid-column-end: 5; }
+.q2 .a { grid-column-end: 5; grid-column-start: 1; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
 # Columns the grid makes by itself, with grid-auto-flow: column, in grids 292px wide
 [[picture]]
 name = "auto-columns"
