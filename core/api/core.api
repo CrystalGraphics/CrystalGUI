@@ -11382,6 +11382,15 @@ com/crystalgui/style/property/layout/GridAreaShorthand
   method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
   method public longhands ()Ljava/util/List;
   method public name ()Ljava/lang/String;
+com/crystalgui/style/property/layout/GridLineShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
+  method public,static column ()Lcom/crystalgui/style/property/layout/GridLineShorthand;
+  method public,static row ()Lcom/crystalgui/style/property/layout/GridLineShorthand;
 com/crystalgui/style/property/layout/GridTemplateShorthand
   access public,final
   extends java/lang/Object
@@ -11418,7 +11427,11 @@ com/crystalgui/style/property/layout/LayoutProperties
   field public,static,final GRID_AUTO_FLOW Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final GRID_AUTO_ROWS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final GRID_COLUMN Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final GRID_COLUMN_END Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final GRID_COLUMN_START Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final GRID_ROW Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final GRID_ROW_END Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final GRID_ROW_START Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final GRID_TEMPLATE_AREAS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final GRID_TEMPLATE_COLUMNS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final GRID_TEMPLATE_ROWS Lcom/crystalgui/style/property/StyleProperty;

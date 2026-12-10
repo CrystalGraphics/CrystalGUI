@@ -237,9 +237,12 @@ final class DeclarationList extends UIElement {
      * must not capture and blur the surface behind it to draw nothing — so there was no value to write and the pick
      * failed outright. It starts where the glass lab starts.</p>
      */
-    private static final Map<String, String> STARTERS = Map.of("stroke-color", "#000000", "stroke-width", "2px",
-            StyleFields.BORDER_RADIUS, "8px", StyleFields.BORDER_WIDTH, "2px", StyleFields.OUTLINE_OFFSET, "4px",
-            "backdrop-filter", GlassLab.DEFAULT, "filter", "blur(4px)");
+    private static final Map<String, String> STARTERS = Map.ofEntries(Map.entry("stroke-color", "#000000"),
+            Map.entry("stroke-width", "2px"), Map.entry(StyleFields.BORDER_RADIUS, "8px"),
+            Map.entry(StyleFields.BORDER_WIDTH, "2px"), Map.entry(StyleFields.OUTLINE_OFFSET, "4px"),
+            Map.entry("backdrop-filter", GlassLab.DEFAULT), Map.entry("filter", "blur(4px)"),
+            Map.entry("grid-row-start", "auto"), Map.entry("grid-row-end", "auto"),
+            Map.entry("grid-column-start", "auto"), Map.entry("grid-column-end", "auto"));
     // `outline` had a width-and-colour entry here and could never reach it -- the registry holds `outline` itself,
     // as the drawable slot, whose parser reads no such value. It starts at its own initial, as it always did.
 

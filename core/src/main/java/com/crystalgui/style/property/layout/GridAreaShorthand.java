@@ -19,7 +19,9 @@ public final class GridAreaShorthand implements Shorthand {
 
     @Override
     public List<StyleProperty<?>> longhands() {
-        return List.of(LayoutProperties.GRID_ROW, LayoutProperties.GRID_COLUMN);
+        return List.of(LayoutProperties.GRID_ROW, LayoutProperties.GRID_COLUMN,
+                LayoutProperties.GRID_ROW_START, LayoutProperties.GRID_ROW_END,
+                LayoutProperties.GRID_COLUMN_START, LayoutProperties.GRID_COLUMN_END);
     }
 
     @Override
@@ -36,6 +38,7 @@ public final class GridAreaShorthand implements Shorthand {
         String columnEnd = part.length > 3 ? part[3] : isName(columnStart) ? columnStart : "auto";
         out.add(Shorthand.declaration(LayoutProperties.GRID_ROW, line(rowStart, rowEnd), important));
         out.add(Shorthand.declaration(LayoutProperties.GRID_COLUMN, line(columnStart, columnEnd), important));
+        for (StyleProperty<?> end : longhands().subList(2, 6)) out.add(Shorthand.initial(end, important));
         return true;
     }
 
