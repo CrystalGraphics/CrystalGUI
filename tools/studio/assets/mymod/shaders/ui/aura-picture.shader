@@ -1,8 +1,8 @@
 #domain ui
 #include "crystalgraphics:shaders/lib/noise.glsl"
 
-// For an outline, a fill or a shadow, which draw with the Text primitive
-Material { Primitive Text }
+// For an outline, a fill or a shadow, which draw with the Effect primitive
+Material { Primitive Effect }
 
 Properties {
     _Inner ("Inner colour", color) = #1af2ff

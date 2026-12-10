@@ -386,7 +386,7 @@ backs every multi-argument form.
 | `grid(cell, #colour, width?)` | `CgUiImage.Grid` | lines every `cell` px (`cell` or `cellX cellY`) |
 | `paint(ns:name)` | `CgUiImage.Painted` | a painter registered with `CgUiPainter.register` (the CSS Paint API's spelling) |
 | `cross-fade(a p%, b)` | `CgUiImage.CrossFade` | what a transition between unlike images writes |
-| `material(ns:id)` | `CgUiImage.Material` | a `#domain ui` material, its id without the `materials/` folder: `Primitive Element` behind a box, its UVs 0 to 1 and the tint its colour; `Primitive Text` on text. Loaded at its first draw, the element painting again once it has; one that fails is logged once and draws nothing. The border is drawn over it, unshaded. `mask` refuses it |
+| `material(ns:id)` | `CgUiImage.Material` | a `#domain ui` material, its id without the `materials/` folder: `Primitive Element` behind a box, its UVs 0 to 1 and the tint its colour; `Primitive Effect` on text. Loaded at its first draw, the element painting again once it has; one that fails is logged once and draws nothing. The border is drawn over it, unshaded. `mask` refuses it |
 
 **Glass is `backdrop-filter`**: `backdrop-filter: blur(8px) saturate(1.2) tint(#1C1D21CC)` is a `CgBackdropFilter`
 painted **under** the element's background (`NONE` when unset; `blur()` and `saturate()` are CSS's, the other twelve
@@ -532,7 +532,8 @@ CSS Backgrounds 3's: a list, the first on top, of `inset? && <x> <y> <blur>? <sp
 
 - **Not a layer**: `BoxPainter` draws the outer shadows before the background and the inset ones after it, as canvas
   boxes (`CgCanvasBox.shadows`), which clips them. `filter: drop-shadow()` is the other: it draws the element into a
-  layer and casts from every pixel painted, with no spread or `inset`, and its third length is a sigma.
+  layer and casts from every pixel painted, with no `inset`; its third length is a sigma, and a fourth, ours, grows
+  the layer's alpha before the blur (`CgGpuOps.dilate`).
 - **Takes no space and is not hit.** The box's ink grows by an outer shadow's offset, spread and 1.5 blur radii, so a
   layer or kept surface round it holds it; an ancestor's `overflow` clips it.
 - **A box with one never folds its opacity into its draws**: a faded panel and its shadow composite as one picture.
@@ -770,6 +771,15 @@ text-shadow: 0 0 12px material(mymod:aura);     /* a material paints it, in plac
   named goes after what is written, fills first.
 - A shadow's words stand anywhere in it, each once; `box-shadow` and `drop-shadow()` take none of them. A transition
   between shadows swaps them at halfway.
+- On `text-shadow` and `picture-shadow` (ours): `contour(<preset | points> [anti-aliased]?)` reshapes the falloff
+  (`CgContour`), `noise(<amount>)` speckles it, and `light(<length>)` stands where x and y do, casting away from the
+  inherited `light-angle`. `Shadow.Falloff` holds all three; `CssEffects` works the offset out.
+- `bevel` (ours, inherited): `<style> <size>` and in any order a depth %, `smooth|chisel`, `up|down`, `soften()`,
+  `gloss()`, `profile()`, `highlight()`, `shadow()`; lit by `light-angle` and `light-altitude`. `CssEffects` adds a
+  highlight and a shadow step over everything else.
+- `satin` (ours, inherited): `<angle> <distance> <size>` then a colour, opacity %, blend, `contour()`, `invert`.
+- `picture-shadow` and `text-shadow` also take `range(<%>)`, `jitter(<%>)`, `precise`, `from-center` (inset) and
+  `knockout` (outer). Ours.
 
 ### Fills: a colour, then images and materials
 
@@ -797,7 +807,7 @@ unless it is transparent, then each `fill-image` layer with the first on top, as
 - **A distance reaches no farther than the shape's distance field**, a few pixels past the edge of small text.
 - **`material(<id>)` loads where it draws**: the style holds the id, and `CgEffectPaint.drawnMaterial()` answers it once
   loaded; until then the layer is skipped and the draw is incomplete, so the canvas paints it again. It must be a UI
-  material on `Primitive Text`.
+  material on `Primitive Effect`.
 - **`fill-opacity` fades each layer, and `fill-blend-mode` (ours) blends each `fill-image` layer**, with any blend mode
   (*Blend modes*, below), the list repeating.
 - **A style with no layer at all gets one transparent fill**: an empty `CgTextStyle` would draw CrystalGraphics' default

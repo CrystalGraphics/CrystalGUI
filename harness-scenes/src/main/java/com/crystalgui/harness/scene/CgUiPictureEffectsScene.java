@@ -130,7 +130,7 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
             css.append(".").append(names[i]).append(" { background-image: paint(cgui_harness:star-").append(names[i])
                     .append("); }\n");
         }
-        // The effect materials' pipelines, built before their first draw: both of the Text primitive's field forms
+        // The effect materials' pipelines, built before their first draw: both of the Effect primitive's field forms
         CgPipelinePrecache.request(pipelines -> pipelines.addPass("crystalgraphics:shaders/demo/shape_fire.shader",
                 CgInstanceKind.QUAD));
         String[] materials = {"flames", "burning", "flicker"};

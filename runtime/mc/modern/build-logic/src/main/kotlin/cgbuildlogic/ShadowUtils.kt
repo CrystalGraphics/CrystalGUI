@@ -33,7 +33,6 @@ fun configureShadowJarBundling(project: Project) {
         afterEvaluate {
             tasks.named("shadowJar").configure {
                 dependsOn(":core:jar", "$common:jar", ":language:jar", ":taffy:jar")
-                dependsOn("bundleEngineBands")
 
                 // ShadowJar.configurations = empty list (no runtime classpath shadowing).
                 val configsSetter = (this as Any).javaClass.methods.first { m -> m.name == "setConfigurations" }
@@ -90,9 +89,6 @@ fun configureShadowJarBundling(project: Project) {
                 rootProject.file("lib/tree-sitter").listFiles()
                     ?.filter { it.name.endsWith(".jar") }
                     ?.forEach { copy.from(zipTree(it)) }
-
-                // The engine band this jar carries. One it does not is fetched: download/locations.json.
-                copy.from(tasks.named("bundleEngineBands"))
             }
         }
         tasks.named("assemble").configure { dependsOn(tasks.named("shadowJar")) }

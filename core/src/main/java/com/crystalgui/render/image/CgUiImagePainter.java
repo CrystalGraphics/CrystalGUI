@@ -1271,7 +1271,7 @@ public final class CgUiImagePainter {
                                               float height, @Nullable CgEffect effect, ImageRendering rendering) {
         if (effect == null) return null;
         int size = ctx.canvas().deviceSize(width, height);
-        CgPictureField field = pictureField(image, size, ctx.canvas().deviceLength(effect.reach()), rendering);
+        CgPictureField field = pictureField(image, size, ctx.canvas().deviceLength(effect.fieldReach()), rendering);
         if (pictureFieldBuilding(image, size, rendering)) ctx.canvas().loading();
         if (field != null) ctx.canvas().pictureEffects(field, x, y, width, height, effect, WHITE, false);
         return field;

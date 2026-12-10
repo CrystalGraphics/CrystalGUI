@@ -173,7 +173,7 @@ clip = { seconds = 0.84, fps = 25, start = [] }
 moving = true
 panel = [
     { css = "box-shadow:\n  0 0 12px 6px gold;" },
-    { css = "filter: drop-shadow(\n  0 0 12px gold);" },
+    { css = "filter: drop-shadow(\n  0 0 12px 6px gold);" },
     { css = "picture-shadow:\n  0 0 12px 6px gold;" },
     { css = "text-shadow:\n  0 0 12px 6px gold;" },
 ]

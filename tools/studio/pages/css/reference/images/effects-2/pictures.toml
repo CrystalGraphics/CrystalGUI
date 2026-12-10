@@ -1,0 +1,549 @@
+# The pictures in docs/css/reference/images/effects-2.md, in order.
+#   python tools/studio/studio.py take css/reference/images/effects-2
+#
+# Each panel's label is its exact CSS. The page shows each `[setups]` rule too, because a reader needs it for the same
+# result.
+
+page = "docs/css/reference/images/effects-2.md"
+images = "images/css/reference/images/effects-2"
+examples = []
+
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 180px; align-items: center; justify-content: center; background: #3a4150; }
+"""
+setup = "shield"
+on = ".card"
+window = [120, 80, 480, 360]
+crop = ".scene"
+
+[setups]
+shield = """
+.card {
+    width: 130px;
+    height: 130px;
+    overlay: url("mymod:textures/gui/shield.png");
+    overlay-size: contain;
+}
+"""
+gem = """
+.card {
+    width: 130px;
+    height: 130px;
+    overlay: url("mymod:textures/gui/gem.png");
+    overlay-size: contain;
+}
+"""
+crown = """
+.card {
+    width: 130px;
+    height: 130px;
+    overlay: url("mymod:textures/gui/crown.png");
+    overlay-size: contain;
+}
+"""
+heart-smooth = """
+.card {
+    width: 130px;
+    height: 130px;
+    overlay: url("mymod:textures/gui/heart-smooth.png");
+    overlay-size: contain;
+}
+"""
+coin = """
+.card {
+    width: 130px;
+    height: 130px;
+    overlay: url("mymod:textures/gui/coin.png");
+    overlay-size: contain;
+}
+"""
+glass = """
+.card {
+    width: 130px;
+    height: 130px;
+    overlay: url("mymod:textures/gui/glass.png");
+    overlay-size: contain;
+}
+"""
+cat = """
+.card {
+    width: 160px;
+    height: 100px;
+    overlay: url("mymod:textures/gui/nyan-cat.webp");
+    overlay-size: contain;
+    image-rendering: pixelated;
+}
+"""
+star = """
+.card {
+    width: 150px;
+    height: 130px;
+    overlay: url("mymod:textures/gui/star.webp");
+    overlay-size: contain;
+}
+"""
+mario = """
+.card {
+    width: 130px;
+    height: 130px;
+    overlay: url("mymod:textures/gui/mario.png");
+    overlay-size: contain;
+}
+"""
+sword = """
+.card {
+    width: 120px;
+    height: 120px;
+}
+"""
+player = """
+.card {
+    width: 80px;
+    height: 120px;
+}
+"""
+
+[[picture]]
+name = "overview"
+narrow = true
+panel = [
+    { setup = "crown", css = "bevel: inner 12px chisel\n  200% gloss(ring)\n  highlight(#fff4c0)\n  shadow(#6a3c00);" },
+    { setup = "heart-smooth", css = "bevel: inner 22px 150%\n  soften(3px);\npicture-shadow:\n  0 0 16px 4px #ff80a0;" },
+    { setup = "shield", css = "satin: 20deg 26px 18px\n  #001840 70%;\nbevel: inner 8px 200%;\nstroke: #d8b050;\nstroke-width: 5px;" },
+    { setup = "gem", css = "satin: 60deg 22px 10px\n  white 90% screen\n  contour(ring);\nbevel: inner 14px chisel\n  200%;" },
+    { setup = "coin", css = "bevel: inner 20px 200%\n  profile(ring-double);\npicture-shadow:\n  light(8px) 8px black;" },
+    { setup = "shield", css = "stroke: white;\nstroke-width: 4px;\npicture-shadow:\n  0 0 8px 3px #30c0ff,\n  0 0 26px 8px #3040ff\n  plus-lighter;" },
+]
+columns = 3
+
+[[picture]]
+name = "files"
+narrow = true
+panel = [
+    { setup = "shield" },
+    { setup = "gem" },
+    { setup = "crown" },
+    { setup = "heart-smooth" },
+    { setup = "coin" },
+    { setup = "glass" },
+]
+columns = 3
+
+[[picture]]
+name = "bevel-wall"
+narrow = true
+panel = [
+    { setup = "shield", css = "bevel: inner 12px;" },
+    { setup = "shield", css = "bevel: inner 20px chisel\n  200%;" },
+    { setup = "coin", css = "bevel: inner 8px down\n  200%;" },
+    { setup = "coin", css = "bevel: outer 12px 200%;" },
+    { setup = "heart-smooth", css = "bevel: emboss 18px 200%;" },
+    { setup = "heart-smooth", css = "bevel: pillow 18px 200%;" },
+    { setup = "crown", css = "stroke: #c9a040;\nstroke-width: 10px;\nbevel: stroke 10px 250%;" },
+    { setup = "gem", css = "bevel: inner 40px chisel\n  150%;" },
+    { setup = "coin", css = "bevel: inner 20px 200%\n  profile(ring-double);" },
+]
+columns = 3
+
+[[picture]]
+name = "satin-wall"
+narrow = true
+panel = [
+    { setup = "shield", css = "satin: 20deg 26px 18px;" },
+    { setup = "heart-smooth", css = "satin: 90deg 20px 12px\n  white 80% screen;" },
+    { setup = "gem", css = "satin: 45deg 30px 8px\n  white 90% screen\n  contour(ring);" },
+    { setup = "crown", css = "satin: 135deg 24px 10px\n  #5a2000 80%\n  contour(ring-double);" },
+    { setup = "coin", css = "satin: 0deg 40px 6px\n  #6a3c00 70%\n  contour(cone);" },
+    { setup = "shield", css = "satin: 60deg 18px 14px\n  #9fe8ff 90% screen\n  invert;" },
+    { setup = "heart-smooth", css = "satin: 19deg 28px 6px\n  #50001a 90%\n  contour(sawtooth);" },
+    { setup = "coin", css = "satin: 110deg 30px 12px\n  #ff40c0 80% overlay\n  contour(rounded-steps);" },
+    { setup = "gem", css = "satin: 0deg 14px 22px\n  white screen invert\n  contour(gaussian);" },
+]
+columns = 3
+
+[[picture]]
+name = "glow-wall"
+narrow = true
+panel = [
+    { setup = "shield", css = "picture-shadow:\n  0 0 24px 4px #60e0ff\n  contour(ring);" },
+    { setup = "coin", css = "picture-shadow:\n  0 0 26px 4px #ffd040\n  contour(ring-double);" },
+    { setup = "gem", css = "picture-shadow:\n  0 0 8px 26px\n  distance-gradient(white,\n    #40ffb0 40%,\n    #40ffb000)\n  jitter(70%) plus-lighter;" },
+    { setup = "heart-smooth", css = "picture-shadow:\n  inset 0 0 26px #fff0b0\n  from-center;" },
+    { setup = "crown", css = "picture-shadow:\n  0 0 22px 4px #ff60c0\n  precise;" },
+    { setup = "coin", css = "picture-shadow:\n  0 0 22px 8px black\n  noise(80%);" },
+    { setup = "shield", css = "picture-shadow:\n  0 0 20px 2px white\n  range(35%) plus-lighter;" },
+    { setup = "heart-smooth", css = "picture-shadow:\n  0 0 24px 6px #ff4060\n  contour(sawtooth);" },
+    { setup = "gem", css = "picture-shadow:\n  0 0 4px 4px white,\n  0 0 26px 12px #a040ff\n  contour(cone);" },
+]
+columns = 3
+
+[[picture]]
+name = "looks-wall"
+narrow = true
+panel = [
+    { setup = "coin", css = "bevel: inner 10px chisel\n  200% gloss(ring);\nsatin: 120deg 30px 16px\n  #7a4800 60%;" },
+    { setup = "heart-smooth", css = "bevel: inner 26px soften(4px)\n  highlight(white 100%\n    screen)\n  shadow(#60002080);\nsatin: 90deg 18px 10px\n  white 40% screen;" },
+    { setup = "shield", css = "bevel: emboss 6px 200%\n  down;\npicture-shadow:\n  inset 0 0 16px black;" },
+    { setup = "gem", css = "bevel: inner 28px chisel\n  300%;\npicture-shadow:\n  0 0 18px 4px #40ffb0\n  plus-lighter;" },
+    { setup = "crown", css = "fill-image:\n  linear-gradient(\n    #ffffff, #8890a0 45%,\n    #e8ecf4 60%, #606878);\nbevel: inner 8px 200%;" },
+    { setup = "shield", css = "stroke: white;\nstroke-width: 4px;\npicture-shadow:\n  0 0 8px 3px #30c0ff,\n  0 0 26px 8px #3040ff\n  plus-lighter;\nsatin: 90deg 24px 20px\n  #60e0ff screen;" },
+]
+columns = 3
+
+[[picture]]
+name = "on-cat"
+narrow = true
+clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
+panel = [
+    { setup = "cat", css = "bevel: inner 8px chisel\n  200%;" },
+    { setup = "cat", css = "satin: 90deg 16px 6px\n  white 80% screen\n  contour(ring);" },
+    { setup = "cat", css = "picture-shadow:\n  0 0 18px 6px gold\n  contour(ring-double);" },
+    { setup = "cat", css = "bevel: emboss 8px 250%;" },
+    { setup = "cat", css = "picture-shadow:\n  0 0 4px 16px\n  distance-gradient(white,\n    #ff80e0 40%,\n    #ff80e000)\n  jitter(80%) plus-lighter;" },
+    { setup = "cat", css = "stroke: white;\nstroke-width: 3px;\npicture-shadow:\n  0 0 14px 6px #40e0ff\n  precise;" },
+]
+columns = 3
+
+[[picture]]
+name = "on-star"
+narrow = true
+clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
+panel = [
+    { setup = "star", css = "bevel: inner 30px chisel\n  200%;" },
+    { setup = "star", css = "satin: 45deg 30px 12px\n  #4040ff 80%;" },
+    { setup = "star", css = "picture-shadow:\n  0 0 18px 6px gold\n  contour(ring-double);" },
+    { setup = "star", css = "bevel: inner 30px 200%\n  gloss(rolling-slope)\n  highlight(#ffe890)\n  shadow(#7a4800);" },
+    { setup = "star", css = "picture-shadow:\n  inset 0 0 30px #4050ff\n  from-center;" },
+    { setup = "star", css = "satin: 90deg 40px 8px\n  #ff30a0 90%\n  contour(ring-double);\npicture-shadow:\n  0 0 20px 6px #ff30a0\n  noise(60%);" },
+]
+columns = 3
+
+[[picture]]
+name = "on-mario"
+narrow = true
+panel = [
+    { setup = "mario", css = "bevel: inner 16px 200%;" },
+    { setup = "mario", css = "satin: 45deg 30px 12px\n  #4040ff 80%;" },
+    { setup = "mario", css = "picture-shadow:\n  0 0 18px 6px gold\n  contour(ring-double);" },
+    { setup = "mario", css = "bevel: outer 12px 250%;" },
+    { setup = "mario", css = "stroke: #d8b050;\nstroke-width: 7px;\nbevel: stroke 7px 300%;" },
+    { setup = "mario", css = "satin: 20deg 40px 14px\n  #40c0ff 80% overlay\n  contour(rounded-steps);\npicture-shadow:\n  0 0 20px 6px #40c0ff\n  range(40%);" },
+]
+columns = 3
+
+[[picture]]
+name = "on-sword"
+narrow = true
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "itemview", class = "card", state = { items = "minecraft:diamond_sword" } }] }] }
+on = "itemview::part(icon)"
+panel = [
+    { setup = "sword", css = "bevel: inner 8px chisel\n  200%;" },
+    { setup = "sword", css = "satin: 45deg 20px 8px\n  white 80% screen\n  contour(ring);" },
+    { setup = "sword", css = "picture-shadow:\n  0 0 18px 6px #60e0ff\n  contour(ring-double);" },
+    { setup = "sword", css = "bevel: emboss 8px 250%;" },
+    { setup = "sword", css = "stroke: #d8b050;\nstroke-width: 5px;\nbevel: stroke 5px 300%;" },
+    { setup = "sword", css = "picture-shadow:\n  0 0 4px 16px\n  distance-gradient(white,\n    #40e0ff 40%,\n    #40e0ff00)\n  jitter(80%) plus-lighter;" },
+]
+columns = 3
+
+[[picture]]
+name = "on-player"
+narrow = true
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "entityview", class = "card", state = { pose = "body -30 head -30 0 walk 0.421" } }] }] }
+moving = true
+clip = { seconds = 1.12, fps = 25, start = [] }
+panel = [
+    { setup = "player", css = "bevel: inner 8px 200%;" },
+    { setup = "player", css = "satin: 45deg 20px 8px\n  white 80% screen;" },
+    { setup = "player", css = "picture-shadow:\n  0 0 18px 6px gold\n  contour(ring-double);" },
+    { setup = "player", css = "bevel: outer 8px 250%;" },
+    { setup = "player", css = "stroke: white;\nstroke-width: 3px;\npicture-shadow:\n  0 0 14px 6px #a040ff\n  precise;" },
+    { setup = "player", css = "picture-shadow:\n  0 0 4px 14px\n  distance-gradient(white,\n    #40ff90 40%,\n    #40ff9000)\n  jitter(80%) plus-lighter;" },
+]
+columns = 3
+
+[[picture]]
+name = "bevel-style"
+narrow = true
+panel = [
+    { setup = "shield", css = "bevel: inner 16px 200%;" },
+    { setup = "shield", css = "bevel: outer 16px 200%;" },
+    { setup = "shield", css = "bevel: emboss 16px 200%;" },
+    { setup = "shield", css = "bevel: pillow 16px 200%;" },
+    { setup = "shield", css = "stroke: #c9a040;\nstroke-width: 10px;\nbevel: stroke 10px 250%;" },
+]
+columns = 3
+
+[[picture]]
+name = "bevel-size"
+narrow = true
+panel = [
+    { setup = "coin", css = "bevel: inner 4px 200%;" },
+    { setup = "coin", css = "bevel: inner 14px 200%;" },
+    { setup = "coin", css = "bevel: inner 40px 200%;" },
+]
+columns = 3
+
+[[picture]]
+name = "bevel-technique"
+narrow = true
+panel = [
+    { setup = "crown", css = "bevel: inner 18px 200%\n  smooth;" },
+    { setup = "crown", css = "bevel: inner 18px 200%\n  chisel;" },
+]
+columns = 2
+
+[[picture]]
+name = "bevel-depth"
+narrow = true
+panel = [
+    { setup = "gem", css = "bevel: inner 18px chisel\n  50%;" },
+    { setup = "gem", css = "bevel: inner 18px chisel\n  150%;" },
+    { setup = "gem", css = "bevel: inner 18px chisel\n  500%;" },
+]
+columns = 3
+
+[[picture]]
+name = "bevel-direction"
+narrow = true
+panel = [
+    { setup = "heart-smooth", css = "bevel: inner 18px 200%\n  up;" },
+    { setup = "heart-smooth", css = "bevel: inner 18px 200%\n  down;" },
+]
+columns = 2
+
+[[picture]]
+name = "bevel-soften"
+narrow = true
+panel = [
+    { setup = "crown", css = "bevel: inner 14px chisel\n  200% soften(0px);" },
+    { setup = "crown", css = "bevel: inner 14px chisel\n  200% soften(7px);" },
+    { setup = "crown", css = "bevel: inner 14px chisel\n  200% soften(16px);" },
+]
+columns = 3
+
+[[picture]]
+name = "bevel-gloss"
+narrow = true
+panel = [
+    { setup = "coin", css = "bevel: inner 18px 200%\n  gloss(linear);" },
+    { setup = "coin", css = "bevel: inner 18px 200%\n  gloss(ring);" },
+    { setup = "coin", css = "bevel: inner 18px 200%\n  gloss(rolling-slope);" },
+]
+columns = 3
+
+[[picture]]
+name = "bevel-profile"
+narrow = true
+panel = [
+    { setup = "coin", css = "bevel: inner 28px 200%\n  profile(linear);" },
+    { setup = "coin", css = "bevel: inner 28px 200%\n  profile(ring);" },
+    { setup = "coin", css = "bevel: inner 28px 200%\n  profile(rounded-steps);" },
+]
+columns = 3
+
+[[picture]]
+name = "bevel-colours"
+narrow = true
+panel = [
+    { setup = "shield", css = "bevel: inner 18px 200%;" },
+    { setup = "shield", css = "bevel: inner 18px 200%\n  highlight(#fff0a0)\n  shadow(#400060);" },
+    { setup = "shield", css = "bevel: inner 18px 200%\n  highlight(100%)\n  shadow(0%);" },
+]
+columns = 3
+
+[[picture]]
+name = "satin-angle"
+narrow = true
+panel = [
+    { setup = "coin", css = "satin: 0deg 30px 12px;" },
+    { setup = "coin", css = "satin: 45deg 30px 12px;" },
+    { setup = "coin", css = "satin: 90deg 30px 12px;" },
+]
+columns = 3
+
+[[picture]]
+name = "satin-distance"
+narrow = true
+panel = [
+    { setup = "coin", css = "satin: 90deg 8px 12px;" },
+    { setup = "coin", css = "satin: 90deg 28px 12px;" },
+    { setup = "coin", css = "satin: 90deg 60px 12px;" },
+]
+columns = 3
+
+[[picture]]
+name = "satin-size"
+narrow = true
+panel = [
+    { setup = "coin", css = "satin: 90deg 28px 2px;" },
+    { setup = "coin", css = "satin: 90deg 28px 12px;" },
+    { setup = "coin", css = "satin: 90deg 28px 30px;" },
+]
+columns = 3
+
+[[picture]]
+name = "satin-invert"
+narrow = true
+panel = [
+    { setup = "gem", css = "satin: 45deg 30px 10px;" },
+    { setup = "gem", css = "satin: 45deg 30px 10px\n  invert;" },
+]
+columns = 2
+
+[[picture]]
+name = "light-angle"
+narrow = true
+panel = [
+    { setup = "coin", css = "light-angle: 30deg;\nbevel: inner 16px 200%;\npicture-shadow:\n  light(10px) 6px black;" },
+    { setup = "coin", css = "light-angle: 120deg;\nbevel: inner 16px 200%;\npicture-shadow:\n  light(10px) 6px black;" },
+    { setup = "coin", css = "light-angle: 210deg;\nbevel: inner 16px 200%;\npicture-shadow:\n  light(10px) 6px black;" },
+]
+columns = 3
+
+[[picture]]
+name = "light-altitude"
+narrow = true
+panel = [
+    { setup = "coin", css = "light-altitude: 10deg;\nbevel: inner 16px 200%;" },
+    { setup = "coin", css = "light-altitude: 30deg;\nbevel: inner 16px 200%;" },
+    { setup = "coin", css = "light-altitude: 75deg;\nbevel: inner 16px 200%;" },
+]
+columns = 3
+
+[[picture]]
+name = "contour"
+narrow = true
+panel = [
+    { setup = "coin", css = "picture-shadow:\n  0 0 30px 4px #ffd040\n  contour(linear);" },
+    { setup = "coin", css = "picture-shadow:\n  0 0 30px 4px #ffd040\n  contour(cone);" },
+    { setup = "coin", css = "picture-shadow:\n  0 0 30px 4px #ffd040\n  contour(cone-inverted);" },
+    { setup = "coin", css = "picture-shadow:\n  0 0 30px 4px #ffd040\n  contour(gaussian);" },
+    { setup = "coin", css = "picture-shadow:\n  0 0 30px 4px #ffd040\n  contour(half-round);" },
+    { setup = "coin", css = "picture-shadow:\n  0 0 30px 4px #ffd040\n  contour(ring);" },
+    { setup = "coin", css = "picture-shadow:\n  0 0 30px 4px #ffd040\n  contour(ring-double);" },
+    { setup = "coin", css = "picture-shadow:\n  0 0 30px 4px #ffd040\n  contour(rolling-slope);" },
+    { setup = "coin", css = "picture-shadow:\n  0 0 30px 4px #ffd040\n  contour(rounded-steps);" },
+    { setup = "coin", css = "picture-shadow:\n  0 0 30px 4px #ffd040\n  contour(sawtooth);" },
+    { setup = "coin", css = "picture-shadow:\n  0 0 30px 4px #ffd040\n  contour(cove-deep);" },
+    { setup = "coin", css = "picture-shadow:\n  0 0 30px 4px #ffd040\n  contour(cove-shallow);" },
+]
+columns = 3
+
+[[picture]]
+name = "contour-points"
+narrow = true
+panel = [
+    { setup = "coin", css = "picture-shadow:\n  0 0 30px 4px #ffd040\n  contour(0 0, 50% 100%\n    corner, 100% 0);" },
+    { setup = "coin", css = "picture-shadow:\n  0 0 30px 4px #ffd040\n  contour(0 0, 30% 100%,\n    60% 20%, 100% 100%);" },
+]
+columns = 2
+
+[[picture]]
+name = "noise"
+narrow = true
+panel = [
+    { setup = "coin", css = "picture-shadow:\n  0 0 26px 6px black\n  noise(0%);" },
+    { setup = "coin", css = "picture-shadow:\n  0 0 26px 6px black\n  noise(40%);" },
+    { setup = "coin", css = "picture-shadow:\n  0 0 26px 6px black\n  noise(100%);" },
+]
+columns = 3
+
+[[picture]]
+name = "range"
+narrow = true
+panel = [
+    { setup = "shield", css = "picture-shadow:\n  0 0 24px 2px #60e0ff\n  range(100%);" },
+    { setup = "shield", css = "picture-shadow:\n  0 0 24px 2px #60e0ff\n  range(50%);" },
+    { setup = "shield", css = "picture-shadow:\n  0 0 24px 2px #60e0ff\n  range(25%);" },
+]
+columns = 3
+
+[[picture]]
+name = "jitter"
+narrow = true
+panel = [
+    { setup = "gem", css = "picture-shadow:\n  0 0 8px 26px\n  distance-gradient(white,\n    #40ffb0 40%,\n    #40ffb000)\n  jitter(0%);" },
+    { setup = "gem", css = "picture-shadow:\n  0 0 8px 26px\n  distance-gradient(white,\n    #40ffb0 40%,\n    #40ffb000)\n  jitter(40%);" },
+    { setup = "gem", css = "picture-shadow:\n  0 0 8px 26px\n  distance-gradient(white,\n    #40ffb0 40%,\n    #40ffb000)\n  jitter(100%);" },
+]
+columns = 3
+
+[[picture]]
+name = "precise"
+narrow = true
+panel = [
+    { setup = "crown", css = "picture-shadow:\n  0 0 22px 4px #ff60c0;" },
+    { setup = "crown", css = "picture-shadow:\n  0 0 22px 4px #ff60c0\n  precise;" },
+]
+columns = 2
+
+[[picture]]
+name = "from-center"
+narrow = true
+panel = [
+    { setup = "shield", css = "picture-shadow:\n  inset 0 0 30px white;" },
+    { setup = "shield", css = "picture-shadow:\n  inset 0 0 30px white\n  from-center;" },
+]
+columns = 2
+
+[[picture]]
+name = "knockout"
+narrow = true
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 180px; align-items: center; justify-content: center; background: #e8dcc0; }
+"""
+panel = [
+    { setup = "glass", css = "picture-shadow:\n  12px 14px 6px black;" },
+    { setup = "glass", css = "picture-shadow:\n  12px 14px 6px black\n  knockout;" },
+]
+columns = 2
+
+[[picture]]
+name = "change-light"
+narrow = true
+on = ".card:hover"
+panel = [
+    { setup = "coin", css = "light-angle: 400deg;", first = ".card { bevel: inner 18px 200%; light-angle: 40deg; transition: light-angle 2.4s linear; }" },
+    { setup = "crown", css = "light-angle: 400deg;", first = ".card { bevel: inner 12px chisel 200%; light-angle: 40deg; transition: light-angle 2.4s linear; }" },
+    { setup = "heart-smooth", css = "light-altitude: 80deg;", first = ".card { bevel: inner 22px 200%; light-altitude: 10deg; transition: light-altitude 2.4s; }" },
+]
+columns = 3
+clip = { seconds = 6.0, fps = 25, start = [["point", ".scene", 110, 176]], later = [
+    [0.2, ["glide", ".card", 65, 65, 0.4]],
+    [3.4, ["glide", ".scene", 110, 176, 0.4]],
+] }
+
+[[picture]]
+name = "change-numbers"
+narrow = true
+on = ".card:hover"
+panel = [
+    { setup = "shield", css = "picture-shadow:\n  0 0 24px 2px #60e0ff\n  range(25%);", first = ".card { picture-shadow: 0 0 24px 2px #60e0ff range(100%); transition: picture-shadow 1.2s; }" },
+    { setup = "coin", css = "picture-shadow:\n  0 0 26px 8px black\n  noise(100%);", first = ".card { picture-shadow: 0 0 26px 8px black noise(0%); transition: picture-shadow 1.2s; }" },
+    { setup = "gem", css = "picture-shadow:\n  0 0 8px 26px\n  distance-gradient(white,\n    #40ffb0 40%,\n    #40ffb000)\n  jitter(100%);", first = ".card { picture-shadow: 0 0 8px 26px distance-gradient(white, #40ffb0 40%, #40ffb000) jitter(0%); transition: picture-shadow 1.2s; }" },
+]
+columns = 3
+clip = { seconds = 4.0, fps = 25, start = [["point", ".scene", 110, 176]], later = [
+    [0.2, ["glide", ".card", 65, 65, 0.4]],
+    [2.4, ["glide", ".scene", 110, 176, 0.4]],
+] }
+
+[[picture]]
+name = "change-words"
+narrow = true
+on = ".card:hover"
+panel = [
+    { setup = "crown", css = "picture-shadow:\n  0 0 22px 4px #ff60c0\n  precise;", first = ".card { picture-shadow: 0 0 22px 4px #ff60c0; transition: picture-shadow 1.2s; }" },
+    { setup = "coin", css = "picture-shadow:\n  0 0 30px 4px #ffd040\n  contour(ring-double);", first = ".card { picture-shadow: 0 0 30px 4px #ffd040; transition: picture-shadow 1.2s; }" },
+    { setup = "heart-smooth", css = "bevel: inner 22px 200%;", first = ".card {  }" },
+]
+columns = 3
+clip = { seconds = 4.0, fps = 25, start = [["point", ".scene", 110, 176]], later = [
+    [0.2, ["glide", ".card", 65, 65, 0.4]],
+    [2.4, ["glide", ".scene", 110, 176, 0.4]],
+] }

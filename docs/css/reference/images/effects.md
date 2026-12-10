@@ -30,6 +30,9 @@ the player:
 - **Materials** paint an outline or a shadow with a **shader**, a small program that works out the colour of each pixel,
   so the effect can move. A [material()](image-values.md#material) goes where a colour would.
 
+[Picture effects, part 2](effects-2.md) goes further: it makes pictures look raised, glossy and lit, and changes how
+glows fade.
+
 **If you've used Photoshop, these are its layer styles,** written as CSS. Each one works from the picture's silhouette, as
 a layer style works from the layer's:
 
@@ -311,7 +314,7 @@ a thick outline that changes colour as it goes round:
 |---|---|---|
 | `none` | removes the outline | `stroke: none` |
 | A colour | draws the outline in it. Write it last | `stroke: gold` |
-| A [material()](image-values.md#material), then a colour if you want | paints the outline with a material. It needs [`Material { Primitive Text }`](#stroke-image) | `stroke: material(mymod:flow)` |
+| A [material()](image-values.md#material), then a colour if you want | paints the outline with a material. It needs [`Material { Primitive Effect }`](#stroke-image) | `stroke: material(mymod:flow)` |
 
 **How it combines:** `stroke` is a [shorthand](../shorthands.md) for [stroke-color](#stroke-color) and
 [stroke-image](#stroke-image). It doesn't set [stroke-width](#stroke-width), so write the width on its own line.
@@ -409,7 +412,7 @@ with time. The second is an aura of swirling, crackling light. The third is a ne
 }
 ```
 
-**A [material](image-values.md#material) that paints an outline needs `Material { Primitive Text }`.** That line tells
+**A [material](image-values.md#material) that paints an outline needs `Material { Primitive Effect }`.** That line tells
 CrystalGraphics that the shader paints one step of an effect, such as an outline or a shadow, and not a whole element. A
 shader without it can't be used here, and the log says so. This is `flow.shader`, then its material:
 
@@ -417,8 +420,8 @@ shader without it can't be used here, and the log says so. This is `flow.shader`
 // assets/mymod/shaders/ui/flow.shader
 #domain ui
 
-// For an outline, a fill or a shadow, which draw with the Text primitive
-Material { Primitive Text }
+// For an outline, a fill or a shadow, which draw with the Effect primitive
+Material { Primitive Effect }
 
 void surface(in CgUiInput i, inout CgUiSurface s) {
     vec2 p = i.param - 0.5;
@@ -446,8 +449,8 @@ uses noise for an aura of cyan and magenta light that swirls and crackles. It ha
 #domain ui
 #include "crystalgraphics:shaders/lib/noise.glsl"
 
-// For an outline, a fill or a shadow, which draw with the Text primitive
-Material { Primitive Text }
+// For an outline, a fill or a shadow, which draw with the Effect primitive
+Material { Primitive Effect }
 
 Properties {
     _Inner ("Inner colour", color) = #1af2ff
@@ -491,8 +494,8 @@ stretches and fades away from the picture's edge. It has three colour properties
 // assets/mymod/shaders/ui/neon-picture.shader
 #domain ui
 
-// For an outline, a fill or a shadow, which draw with the Text primitive
-Material { Primitive Text }
+// For an outline, a fill or a shadow, which draw with the Effect primitive
+Material { Primitive Effect }
 
 Properties {
     _First  ("First colour", color)  = #0dd9ff   // cyan
@@ -710,7 +713,7 @@ same as [text-shadow](../text/effects.md#text-shadow)'s, with spaces between the
 | `inset` | draws it inside the picture, in front of it. [Inner glows and shadows](#inner-glows-and-shadows) shows it | outside, behind it | `picture-shadow: inset 4px 4px 6px black` |
 | `plus-lighter` | adds its light to what's under it, as a glow does | covers it | `picture-shadow: 0 0 12px 4px gold plus-lighter` |
 | `fill` | casts it from the picture alone, not from its outline | the outline is part of the shape | `picture-shadow: 0 0 8px red fill` |
-| A [material()](image-values.md#material) | paints it, in place of the colour. It needs [`Material { Primitive Text }`](#stroke-image) | | `picture-shadow: 0 0 10px 8px material(mymod:aura-picture)` |
+| A [material()](image-values.md#material) | paints it, in place of the colour. It needs [`Material { Primitive Effect }`](#stroke-image) | | `picture-shadow: 0 0 10px 8px material(mymod:aura-picture)` |
 
 - **A shadow with no offset is a glow.**
 - **A shadow includes the outline,** unless it has `fill`.
@@ -730,7 +733,7 @@ and fades towards the middle:
 - **A big blur and no spread make a vignette,** as on the last Mario: the picture darkens towards its edges and stays
   as it is in the middle.
 - **A material takes the place of the colour,** as the swirling aura on the third star does. It needs
-  [`Material { Primitive Text }`](#stroke-image), as an outer shadow's does.
+  [`Material { Primitive Effect }`](#stroke-image), as an outer shadow's does.
 
 ```css
 .card {

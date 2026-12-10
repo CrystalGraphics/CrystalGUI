@@ -144,7 +144,7 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
     /**
      * {@code material(<id>)}: a UI material paints it, its id as an asset names it, loaded at its first draw. Behind a
      * box ({@code background-image}, {@code overlay}, {@code outline}) a {@code Primitive Element} material over the
-     * box, its UVs 0 to 1; on text ({@code fill-image}, {@code stroke-image}) a {@code Primitive Text} one.
+     * box, its UVs 0 to 1; on text ({@code fill-image}, {@code stroke-image}) a {@code Primitive Effect} one.
      *
      * <pre>{@code
      * .banner  { background-image: material(mymod:aurora); }

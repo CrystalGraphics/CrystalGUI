@@ -1,7 +1,7 @@
 ---
 title: "Gradients: blend colours into each other"
 description: Every gradient, where each one can go, and skies, charts, gems, letters and picture effects made with them.
-sidebar_position: 8
+sidebar_position: 9
 kind: reference
 ---
 

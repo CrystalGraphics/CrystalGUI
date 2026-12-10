@@ -40,7 +40,7 @@ prismInstanceJoml = 1710, 1165forge          # every label below Minecraft 1.19.
 | `runtime/mc/modern/` | Stonecutter tree — `common`, `forge`, `neoforge`, `fabric` branches; a node per version, each depending on CrystalGraphics' node of the same version |
 | `runtime/mc/legacy/` | Forge 1.8.9 / 1.10.2 / 1.12.2 tree |
 | `runtime/mc/shared/`, `forge-stubs/` | Java 8 pieces merged once: mixin plugin, the Forge and NeoForge `@Mod` classes |
-| `runtime/mc/modern/build-logic/` | convention plugins (`cg-java`, `cg-modern-loader`, `cg-modern-common`, `cg-legacy-loader`, `cg-single-jar`, `cg-descriptors`) and `cgbuildlogic/` (`ProdSmoke`, `uniminedDevRun`, `DevRunDowngrade`, `ShadowUtils`) |
+| `runtime/mc/modern/build-logic/` | convention plugins (`cg-java`, `cg-modern-loader`, `cg-modern-common`, `cg-legacy-loader`, `cg-single-jar`, `cg-descriptors`) and `cgbuildlogic/` (`ProdSmoke`, `uniminedDevRun`, `ShadowUtils`) |
 | `gradle/module_integration/` | how CrystalGraphics is wired in: `composite.settings` (substitutions), `integration` (compile deps), `crystalgraphics-run` (ModDevGradle dev runs) |
 | `download/locations.json` | every runtime download address — see `download/CLAUDE.md` |
 | `samples/fieldnotes/` | **a build of its own**, not in this one: a CrystalGUI app shipped as one jar over three loaders on `singlejar { targets {} }` — the worked example for a platform-abstract project. Its README says how to build and drive it |
