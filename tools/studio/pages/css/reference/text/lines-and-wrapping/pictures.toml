@@ -250,6 +250,18 @@ panel = [
 ]
 
 [[picture]]
+name = "text-decoration-style"
+like = "text-decoration-color"
+columns = 2
+panel = [
+    { css = "text-decoration: underline 6px solid;" },
+    { css = "text-decoration: underline 6px double;" },
+    { css = "text-decoration: underline 6px dotted;" },
+    { css = "text-decoration: underline 6px dashed;" },
+    { css = "text-decoration: underline 6px wavy;" },
+]
+
+[[picture]]
 name = "text-decoration-thickness"
 like = "text-decoration-color"
 columns = 3
