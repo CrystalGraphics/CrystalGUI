@@ -1,0 +1,232 @@
+---
+title: Position and stacking
+description: Every value for taking an element out of the line, placing it against edges, choosing what draws on top and mirroring a layout.
+sidebar_position: 5
+kind: reference
+---
+
+# Position and stacking
+
+<!-- remake: python tools/studio/studio.py take css/reference/layout/position-and-stacking -->
+
+Usually elements sit one after another in their container. These properties take one out of that line and place it
+where you like, such as a badge on the corner of a card, and choose which element draws on top when two overlap.
+
+<p><img src="../../../../images/css/reference/layout/position-and-stacking/offsets.webp" alt="Eight cards with a pink badge placed against their edges: at a corner, hanging off a corner, across the bottom, filling the card, in the middle, and hanging off the left" width="720"></p>
+
+| Property | What it does |
+|---|---|
+| [display](#display) | how an element arranges its contents, or hides it |
+| [position](#position) | whether the element stays in line or is placed by its edges |
+| [top, right, bottom, left](#top) | how far from each edge |
+| [z-index](#z-index) | what draws on top |
+| [isolation](#isolation) | keeps that order inside an element |
+| [direction](#direction) | mirrors the layout, for languages read from right to left |
+
+---
+
+## display
+
+Chooses how an element arranges the elements inside it, or takes it off the screen.
+
+```css
+.inventory {
+    display: grid;
+}
+```
+
+<img src="../../../../images/css/reference/layout/position-and-stacking/display.webp" alt="Three elements in a flex row, in a grid of two columns, and stacked in a block. In the last container the second element has display: none, and the third moves up into its place" width="720">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `flex` | arranges its elements in a row or column, as [Flexbox](flexbox.md) describes | `display: flex` |
+| `grid` | arranges them in columns and rows, as [Grid](grid.md) describes | `display: grid` |
+| `block` | stacks them from top to bottom, each as wide as the container. [gap](flexbox.md#gap) does nothing here | `display: block` |
+| `none` | the element isn't there: it takes no room, isn't drawn and can't be clicked | `display: none` |
+
+**How it combines:**
+
+- **In a `block`, margins above and below that meet merge into one,** as on the web. In `flex` and `grid` they add up.
+
+  <img src="../../../../images/css/reference/layout/position-and-stacking/block-margins.webp" alt="Two elements with a 20 pixel margin each. In a flex column they're 40 pixels apart, and in a block 20 pixels apart" width="560">
+
+- Web values such as `inline`, `inline-block` and `contents` don't exist here.
+
+**Default:** `flex`. The web starts at `block` or `inline` · **Inherited:** no · **Animates:** yes: an element fading to
+`none` stays until the [transition](../motion/transitions.md#transition) ends
+
+**Used in:** no guides at the moment
+
+---
+
+## position
+
+Chooses whether an element stays in line with the others, or is placed by its edges.
+
+```css
+.badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+}
+```
+
+<img src="../../../../images/css/reference/layout/position-and-stacking/position.webp" alt="Three elements in a column. Moved with relative and left or top, the middle one shifts but its place stays empty. With absolute it leaves the column, the third moves up, and it sits in the top right corner" width="720">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `relative` | the element keeps its place in line. [top](#top), [left](#top) and the others nudge it from there, over its neighbours | `position: relative` |
+| `absolute` | the element leaves the line, takes no room in it, and is placed against the edges of its container | `position: absolute` |
+
+**How it combines:**
+
+- **An absolute element is placed against its own container,** the element it's directly inside. On the web it can be
+  an element further up.
+- An absolute element is only as big as its contents, unless you set its size or two opposite edges.
+- The web's `fixed`, `sticky` and `static` don't exist here.
+
+**Default:** `relative`. The web starts at `static` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+<a id="right"></a><a id="bottom"></a><a id="left"></a>
+
+## top
+
+Sets how far an element is from the top of its place. `right`, `bottom` and `left` work the same way from their edges.
+
+```css
+.badge {
+    position: absolute;
+    top: -12px;
+    right: -12px;
+}
+```
+
+The badge hangs off the card's top right corner, as in the second card at the top of this page.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | that edge isn't set | `top: auto` |
+| A length | that far in from the edge. A negative length goes out past it | `top: -12px` |
+| A percentage | that part of the container's height, for `top` and `bottom`, or its width, for `left` and `right` | `left: 50%` |
+| A number of `em` | that many times the element's [font-size](../text/fonts.md#font-size) | `top: 1em` |
+
+**How it combines:**
+
+- **With `absolute`,** two opposite edges stretch the element between them: `left: 0; right: 0` is the container's
+  whole width.
+- **With `relative`,** the element moves from its own place, and `top` wins over `bottom`, `left` over `right`.
+- **To centre an absolute element,** write `top: 50%; left: 50%`, then move it back by half its own size with
+  [transform](../motion/transforms.md#transform): `translate(-50%, -50%)`.
+- The web's `inset` shorthand doesn't exist here, so write the four properties.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** yes
+
+**Used in:** no guides at the moment
+
+---
+
+## z-index
+
+Chooses what draws on top when elements overlap. A bigger number is nearer the player.
+
+```css
+.card:hover {
+    z-index: 1;
+}
+```
+
+<img src="../../../../images/css/reference/layout/position-and-stacking/z-index.webp" alt="Three overlapping cards. With no z-index, later ones cover earlier ones. Giving the first or second z-index: 1 brings it to the front. Giving the third z-index: -1 puts it behind the others" width="720">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | the usual order: later elements cover earlier ones, and absolute elements cover the ones in line | `z-index: auto` |
+| A whole number | above elements with a smaller number. A negative one goes behind the elements with none | `z-index: 1` |
+
+**How it combines:**
+
+- **It works on every element,** not only positioned ones.
+- **Numbers are compared inside a stacking context:** an element whose contents are layered as one group. Elements
+  outside the group can be in front of it or behind it, but not between its contents.
+- These make a stacking context: a `z-index` other than `auto`, [opacity](../images/filters.md#opacity) below `1`,
+  [transform](../motion/transforms.md#transform), [filter](../images/filters.md#filter),
+  [backdrop-filter](../images/filters.md#backdrop-filter), [mask](../images/masks-and-clipping.md#mask),
+  [mix-blend-mode](../images/blend-modes.md#mix-blend-mode), [isolation](#isolation): `isolate`, and
+  [will-change](../motion/transforms.md#will-change) naming `transform`, `opacity` or `filter`.
+- Players click whatever is drawn on top.
+- Tooltips, menus and other popups are above all of this.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** yes
+
+**Used in:** no guides at the moment
+
+---
+
+## isolation
+
+Makes an element a stacking context, without changing how it looks.
+
+```css
+.tray {
+    isolation: isolate;
+}
+```
+
+A shine inside the tray has `z-index: -1`, so that it sits behind the card. Without `isolation`, it goes behind the
+tray's own background too, and disappears:
+
+<img src="../../../../images/css/reference/layout/position-and-stacking/isolation.webp" alt="A tray holding a card and a gold shine behind it. Without isolation the shine isn't visible. With isolation: isolate it shows on the tray, behind the card" width="560">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | the element is only a stacking context if something else makes it one | `isolation: auto` |
+| `isolate` | it's always one | `isolation: isolate` |
+
+**How it combines:** it also keeps [mix-blend-mode](../images/blend-modes.md#mix-blend-mode) inside the element.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## direction
+
+Mirrors the layout of an element's contents, for languages that are read from right to left.
+
+```css
+.menu {
+    direction: rtl;
+}
+```
+
+<img src="../../../../images/css/reference/layout/position-and-stacking/direction.webp" alt="A panel written left to right and right to left. In the second, the row of numbers runs from the right and the Join button moves to the right. The title stays on the left" width="620">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `ltr` | rows run from left to right | `direction: ltr` |
+| `rtl` | rows run from right to left, and `flex-start` is the right | `direction: rtl` |
+| `inherit` | the same as the container | `direction: inherit` |
+
+**How it combines:** it moves elements, but doesn't align text. To put text on the right too, set
+[text-align](../text/lines-and-wrapping.md#text-align): `right`.
+
+**Default:** `inherit`, which is `ltr` unless something above says otherwise · **Inherited:** yes, through that default ·
+**Animates:** no
+
+**Used in:** no guides at the moment
