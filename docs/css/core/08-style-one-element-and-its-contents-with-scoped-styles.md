@@ -688,8 +688,8 @@ table, `sheet` and `styles` are the same as in step 5:
   the stylesheet a scope too, the rules only change elements that are in both.
 - **The scope that starts closest to an element wins, after points**, just as for scopes from Java.
 - **A line straight inside `@scope`, outside any rule, is skipped.** The log has a message with `it has no selector` in
-  it. Any other at-rule, such as `@media`, is skipped with everything inside it, and the log says `the only at-rule
-  that's supported is '@scope'`.
+  it. Any other at-rule, such as `@media`, is skipped with everything inside it, and the log says
+  `only '@scope' inside '@scope'`.
 - **`:host` chooses the element that a shadow tree belongs to,** from a stylesheet whose scope is that shadow root.
   `:host(.open)` only chooses it while it also has the class `open`. Ordinary rules in that stylesheet can't choose it.
 - **`::slotted(...)` chooses the elements from the light tree that a slot shows.** In a stylesheet whose scope is a
