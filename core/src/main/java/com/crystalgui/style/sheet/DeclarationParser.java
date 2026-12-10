@@ -96,7 +96,7 @@ public final class DeclarationParser {
         boolean viewport = text == null && place != SourcePlace.INLINE && ViewportValue.uses(value);
         if (shorthand != null) {
             if (viewport) {
-                if (!shorthand.expand(new ArrayList<>(), ViewportValue.inPixels(value, 800f, 600f), important)) {
+                if (!shorthand.expand(new ArrayList<>(), ViewportValue.inPixels(value, 800f, 600f, 20f), important)) {
                     CrystalGuiCore.LOGGER.warn("{} is '{}', which the shorthand does not take — skipping declaration",
                             place.of(name), value);
                     return;

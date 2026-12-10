@@ -976,7 +976,19 @@ public final class StyleEngine {
             environment = had;       // the same instance, so the same inputs are found by identity below
         }
 
+        // On the root itself a `rem` is the initial size, or `font-size: 2rem` there would never settle
+        rem = parent == null ? FontRelative.REFERENCE_FONT_SIZE : rootFontSize;
         if (match || resolve || moved && !matched.isReady()) apply(element, matched, environment);
+        if (parent == null) {
+            float size = style.getGeneralGroup().fontSize();
+            if (size != rootFontSize) {
+                rootFontSize = size;
+                if (viewportUsed) {
+                    treeChanged = true;
+                    markAllDirty();
+                }
+            }
+        }
         if (match || resolve || moved) style.resolveInline(environment);
         if (timed) {
             matchNanos += done - began;
@@ -1097,7 +1109,7 @@ public final class StyleEngine {
                 StyleValue<?> value = valueIn(each.value(), environment);
                 if (value instanceof ViewportValue<?> viewport) {
                     viewportUsed = true;
-                    value = viewport.at(viewportWidth, viewportHeight);
+                    value = viewport.at(viewportWidth, viewportHeight, rem);
                 }
                 fontRelative |= isFontRelative(value);
                 StyleSlot<?> slot = fill(each.slot(), value, fontSize);
@@ -1479,8 +1491,10 @@ public final class StyleEngine {
     }
 
     private float viewportWidth, viewportHeight;
-    /** Whether any value has been resolved against that size, so a change restyles. */
+    /** Whether any value has been resolved against that size, or the root's font size, so a change restyles. */
     private boolean viewportUsed;
+    /** The root element's font size, a {@code rem}; and the one in force for what is being resolved. */
+    private float rootFontSize = FontRelative.REFERENCE_FONT_SIZE, rem = FontRelative.REFERENCE_FONT_SIZE;
     /** Each {@code @media} condition asked since the size last changed, and its answer. */
     private final Map<String, Boolean> media = new ConcurrentHashMap<>();
 

@@ -9,11 +9,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * A sheet's value written in {@code vw}, {@code vh}, {@code vmin} or {@code vmax}: parsed again, with the units turned
- * into pixels, each time the style engine resolves it against the document's size.
+ * A sheet's value written in a unit measured against the document: {@code vw}, {@code vh}, {@code vmin},
+ * {@code vmax}, or {@code rem}, the root element's font size. Parsed again, with the units turned into pixels, each
+ * time the style engine resolves it.
  *
  * <pre>{@code
- * .panel { width: 50vw; padding: 2vh; height: calc(100vh - 20px); }
+ * .panel { width: 50vw; padding: 1rem; height: calc(100vh - 20px); }
  * }</pre>
  *
  * Not read in an inline style, a {@code var()}'s value or a {@code @keyframes} frame.
@@ -21,13 +22,13 @@ import java.util.regex.Pattern;
 public final class ViewportValue<T> extends StyleValue<T> {
 
     private static final Pattern UNIT =
-            Pattern.compile("(?i)(?<![\\w.#-])([+-]?(?:\\d+\\.?\\d*|\\.\\d+))(vw|vh|vmin|vmax)(?![\\w-])");
+            Pattern.compile("(?i)(?<![\\w.#-])([+-]?(?:\\d+\\.?\\d*|\\.\\d+))(vw|vh|vmin|vmax|rem)(?![\\w-])");
 
     private final StyleProperty<T> property;
     /** The shorthand the value was written for, whose expansion this is one longhand of, or null. */
     @Nullable
     private final Shorthand shorthand;
-    private float width = -1f, height = -1f;
+    private float width = -1f, height = -1f, rem = -1f;
     @Nullable
     private StyleValue<T> parsed;
 
@@ -37,13 +38,18 @@ public final class ViewportValue<T> extends StyleValue<T> {
         this.shorthand = shorthand;
     }
 
-    /** Whether {@code value} is written with a viewport unit. */
+    /** Whether {@code value} is written with one of these units. */
     public static boolean uses(String value) {
-        return value.indexOf('v') >= 0 || value.indexOf('V') >= 0 ? UNIT.matcher(value).find() : false;
+        // `v` or `m` is in every one of them, and in few other values
+        for (int i = 0; i < value.length(); i++) {
+            char c = Character.toLowerCase(value.charAt(i));
+            if (c == 'v' || c == 'm') return UNIT.matcher(value).find();
+        }
+        return false;
     }
 
-    /** {@code value} with each viewport unit as pixels of a document {@code width} by {@code height}. */
-    public static String inPixels(String value, float width, float height) {
+    /** {@code value} with each unit as pixels of a document {@code width} by {@code height}, its root {@code rem}. */
+    public static String inPixels(String value, float width, float height, float rem) {
         Matcher found = UNIT.matcher(value);
         StringBuilder out = new StringBuilder();
         while (found.find()) {
@@ -51,7 +57,8 @@ public final class ViewportValue<T> extends StyleValue<T> {
                 case "vw" -> width;
                 case "vh" -> height;
                 case "vmin" -> Math.min(width, height);
-                default -> Math.max(width, height);
+                case "vmax" -> Math.max(width, height);
+                default -> rem * 100f;
             };
             found.appendReplacement(out, Float.parseFloat(found.group(1)) * of / 100f + "px");
         }
@@ -59,14 +66,15 @@ public final class ViewportValue<T> extends StyleValue<T> {
         return out.toString();
     }
 
-    /** The value over a document {@code width} by {@code height} CSS pixels, or null if the property can't take it. */
+    /** The value in a document {@code width} by {@code height} CSS pixels, or null if the property can't take it. */
     @Nullable
     @SuppressWarnings("unchecked")
-    public synchronized StyleValue<T> at(float width, float height) {
-        if (width != this.width || height != this.height) {
+    public synchronized StyleValue<T> at(float width, float height, float rem) {
+        if (width != this.width || height != this.height || rem != this.rem) {
             this.width = width;
             this.height = height;
-            String pixels = inPixels(rawValue, width, height);
+            this.rem = rem;
+            String pixels = inPixels(rawValue, width, height, rem);
             if (shorthand == null) {
                 parsed = property.valueParser.parse(pixels);
             } else {
@@ -86,7 +94,7 @@ public final class ViewportValue<T> extends StyleValue<T> {
     @Override
     @Nullable
     protected T doCompute(String raw) {
-        StyleValue<T> at = at(800f, 600f);
+        StyleValue<T> at = at(800f, 600f, FontRelative.REFERENCE_FONT_SIZE);
         return at == null ? null : at.compute();
     }
 }
