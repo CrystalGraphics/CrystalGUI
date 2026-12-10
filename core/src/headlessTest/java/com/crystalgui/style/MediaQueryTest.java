@@ -22,7 +22,7 @@ public class MediaQueryTest {
         assertTrue(MediaQuery.holds("(max-width: 100px), (min-height: 200px)", 400, 300));
         assertTrue(MediaQuery.holds("not (max-width: 100px)", 400, 300));
         assertFalse(MediaQuery.holds("(min-width: 100px)\n(min-width: 500px)", 400, 300));
-        assertFalse(MediaQuery.holds("(hover: hover)", 400, 300));
+        assertFalse(MediaQuery.holds("(unheard-of: yes)", 400, 300));
     }
 
     @Test
@@ -99,4 +99,17 @@ public class MediaQueryTest {
         assertEquals(20f, card.box().width(), 0.5f);
         assertEquals(8f, card.box().height(), 0.5f);
     }
+    @Test
+    public void rangesJoinersAndWhatAGameScreenAlwaysAnswers() {
+        for (String yes : new String[] {"(width >= 400px)", "(300px < width <= 800px)", "(800px >= width)",
+                "(width < 100px) or (height > 100px)", "((width = 800px) and (not (hover: none)))",
+                "(min-aspect-ratio: 4/3)", "(hover)", "(pointer: fine)", "not print"}) {
+            assertTrue(yes, com.crystalgui.style.sheet.MediaQuery.holds(yes, 800f, 450f));
+        }
+        for (String no : new String[] {"(width > 800px)", "(900px < width)", "(hover: none)", "(prefers-contrast)",
+                "(width >= 1px) and (height >= 1px) or (hover)", "print", "(nonsense: 1)"}) {
+            assertFalse(no, com.crystalgui.style.sheet.MediaQuery.holds(no, 800f, 450f));
+        }
+    }
+
 }
