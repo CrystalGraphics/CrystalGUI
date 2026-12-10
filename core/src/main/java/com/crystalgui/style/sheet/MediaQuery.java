@@ -1,8 +1,14 @@
 package com.crystalgui.style.sheet;
 
 import com.crystalgui.style.CssLength;
+import com.crystalgui.style.CssMath;
+import com.crystalgui.style.CssParsingUtil;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -14,15 +20,26 @@ import java.util.regex.Pattern;
  * @media (min-width: 600px) and (orientation: landscape), (min-height: 500px) { ... }
  * }</pre>
  *
- * <p>It knows {@code width}, {@code height} and their {@code min-} and {@code max-} forms, {@code orientation},
- * {@code prefers-reduced-motion} (never reduced), {@code screen}, {@code all}, {@code not}, {@code and} and a comma
- * list. Anything else is false, as CSS has it.</p>
+ * <p>Ranges read too ({@code (400px <= width < 800px)}), as do {@code not}, {@code and}, {@code or}, brackets and a
+ * comma list. It knows {@code width}, {@code height} ({@code inline-size} and {@code block-size} for a container),
+ * {@code aspect-ratio}, {@code orientation}, {@code resolution}, {@code prefers-color-scheme}, and the answers every
+ * game screen gives: a mouse that hovers, motion and contrast as written. Anything else is false, as CSS has it.</p>
  */
 public final class MediaQuery {
 
-    private static final Pattern FEATURE = Pattern.compile("\\(\\s*([a-z-]+)\\s*:\\s*([^()]+?)\\s*\\)");
-
     private static final Pattern RESOLUTION = Pattern.compile("(\\d+(?:\\.\\d+)?|\\.\\d+)(x|dppx|dpi|dpcm)");
+
+    private static final Pattern RANGE_OPERATOR = Pattern.compile("<=|>=|<|>|=");
+
+    /** What a feature with one fixed answer is: the first is what a bare {@code (name)} asks about. */
+    private static final Map<String, String> FIXED = Map.ofEntries(
+            Map.entry("hover", "hover"), Map.entry("any-hover", "hover"),
+            Map.entry("pointer", "fine"), Map.entry("any-pointer", "fine"),
+            Map.entry("update", "fast"), Map.entry("overflow-block", "scroll"), Map.entry("overflow-inline", "scroll"),
+            Map.entry("scripting", "enabled"), Map.entry("color-gamut", "srgb"), Map.entry("dynamic-range", "standard"),
+            Map.entry("prefers-reduced-motion", "no-preference"), Map.entry("prefers-reduced-transparency", "no-preference"),
+            Map.entry("prefers-reduced-data", "no-preference"), Map.entry("prefers-contrast", "no-preference"),
+            Map.entry("forced-colors", "none"), Map.entry("inverted-colors", "none"));
 
     private MediaQuery() {
     }
@@ -40,53 +57,129 @@ public final class MediaQuery {
     public static boolean holds(String conditions, Screen screen) {
         for (String nested : conditions.split("\n")) {
             boolean any = false;
-            for (String query : nested.split(",")) any |= query(query.trim().toLowerCase(Locale.ROOT), screen);
+            for (String query : CssParsingUtil.splitTopLevelCommas(nested)) {
+                Boolean answer = condition(CssParsingUtil.splitTopLevelSpaces(query.trim().toLowerCase(Locale.ROOT)),
+                        screen);
+                any |= answer != null && answer;
+            }
             if (!any) return false;
         }
         return true;
     }
 
-    private static boolean query(String query, Screen screen) {
-        boolean negate = query.startsWith("not ");
-        if (negate) query = query.substring(4).trim();
-        if (query.startsWith("only ")) query = query.substring(5).trim();
-        if (query.isEmpty()) return false;
-        boolean all = true;
-        for (String part : query.split("\\s+and\\s+")) {
-            String each = part.trim();
-            if (each.equals("screen") || each.equals("all")) continue;
-            Matcher feature = FEATURE.matcher(each);
-            all &= feature.matches() && feature(feature.group(1), feature.group(2), screen);
+    /** The answer to one query's words, or null where they are not a query. */
+    @Nullable
+    private static Boolean condition(List<String> words, Screen screen) {
+        if (words.isEmpty()) return null;
+        int at = 0;
+        boolean negate = false;
+        if (words.get(0).equals("not") || words.get(0).equals("only")) {
+            negate = words.get(0).equals("not");
+            at = 1;
         }
-        return negate != all;
+        Boolean answer = null;
+        String joiner = null;
+        for (boolean expected = true; at < words.size(); at++, expected = !expected) {
+            String word = words.get(at);
+            if (!expected) {
+                // One kind of joiner in a row, as CSS has it
+                if (!word.equals("and") && !word.equals("or") || joiner != null && !joiner.equals(word)) return null;
+                joiner = word;
+                continue;
+            }
+            Boolean next = term(word, screen);
+            if (next == null) return null;
+            answer = answer == null ? next : "or".equals(joiner) ? Boolean.valueOf(answer | next)
+                    : Boolean.valueOf(answer & next);
+        }
+        return answer == null ? null : Boolean.valueOf(negate != answer);
     }
 
-    private static boolean feature(String name, String value, Screen screen) {
-        float width = screen.width(), height = screen.height();
-        if (name.equals("prefers-color-scheme")) return value.equals(screen.dark() ? "dark" : "light");
-        if (name.endsWith("resolution")) {
-            float asked = dppx(value);
-            return switch (name) {
-                case "min-resolution" -> screen.resolution() >= asked;
-                case "max-resolution" -> screen.resolution() <= asked;
-                case "resolution" -> screen.resolution() == asked;
-                default -> false;
-            };
+    @Nullable
+    private static Boolean term(String word, Screen screen) {
+        if (word.equals("screen") || word.equals("all")) return true;
+        if (word.equals("print")) return false;
+        if (!word.startsWith("(") || !word.endsWith(")")) return null;
+        String inside = word.substring(1, word.length() - 1).trim();
+        if (inside.startsWith("(") || inside.startsWith("not ")) {
+            return condition(CssParsingUtil.splitTopLevelSpaces(inside), screen);
         }
-        if (name.equals("orientation")) return value.equals(width > height ? "landscape" : "portrait");
-        if (name.equals("prefers-reduced-motion")) return value.equals("no-preference");
-        CssLength length = CssLength.parse(value);
-        if (length == null || length.unit() == CssLength.Unit.PERCENT) return false;
-        // An `em` in a query is the initial font size's
-        float px = length.unit() == CssLength.Unit.EM ? length.value() * 16f : length.value();
-        return switch (name) {
-            case "min-width" -> width >= px;
-            case "max-width" -> width <= px;
-            case "width" -> width == px;
-            case "min-height" -> height >= px;
-            case "max-height" -> height <= px;
-            case "height" -> height == px;
-            default -> false;
+        int colon = inside.indexOf(':');
+        if (colon > 0) {
+            String name = inside.substring(0, colon).trim(), value = inside.substring(colon + 1).trim();
+            if (name.startsWith("min-")) return compare(name.substring(4), ">=", value, screen);
+            if (name.startsWith("max-")) return compare(name.substring(4), "<=", value, screen);
+            return compare(name, "=", value, screen);
+        }
+        Matcher operator = RANGE_OPERATOR.matcher(inside);
+        if (!operator.find()) {
+            // `(hover)`: whether the feature is anything at all
+            String fixed = FIXED.get(inside);
+            return fixed != null ? !fixed.equals("none") && !fixed.equals("no-preference")
+                    : inside.equals("width") ? screen.width() > 0f : inside.equals("height") && screen.height() > 0f;
+        }
+        List<String> sides = new ArrayList<>(), operators = new ArrayList<>();
+        int from = 0;
+        do {
+            sides.add(inside.substring(from, operator.start()).trim());
+            operators.add(operator.group());
+            from = operator.end();
+        } while (operator.find());
+        sides.add(inside.substring(from).trim());
+        // `width >= 400px`, `400px <= width`, or one on each side
+        if (sides.size() == 2) {
+            return isFeature(sides.get(0)) ? compare(sides.get(0), operators.get(0), sides.get(1), screen)
+                    : compare(sides.get(1), mirrored(operators.get(0)), sides.get(0), screen);
+        }
+        return sides.size() == 3 && compare(sides.get(1), mirrored(operators.get(0)), sides.get(0), screen)
+                && compare(sides.get(1), operators.get(1), sides.get(2), screen);
+    }
+
+    private static boolean isFeature(String name) {
+        return name.endsWith("width") || name.endsWith("height") || name.endsWith("-size")
+                || name.equals("aspect-ratio") || name.equals("resolution");
+    }
+
+    private static String mirrored(String operator) {
+        return operator.replace('<', '~').replace('>', '<').replace('~', '>');
+    }
+
+    private static boolean compare(String name, String operator, String value, Screen screen) {
+        float width = screen.width(), height = screen.height();
+        float have, asked;
+        switch (name) {
+            case "width", "inline-size" -> have = width;
+            case "height", "block-size" -> have = height;
+            case "resolution" -> have = screen.resolution();
+            case "aspect-ratio" -> have = height <= 0f ? Float.NaN : width / height;
+            default -> {
+                if (!operator.equals("=")) return false;
+                if (name.equals("prefers-color-scheme")) return value.equals(screen.dark() ? "dark" : "light");
+                if (name.equals("orientation")) return value.equals(width > height ? "landscape" : "portrait");
+                return value.equals(FIXED.get(name));
+            }
+        }
+        if (name.equals("resolution")) {
+            asked = dppx(value);
+        } else if (name.equals("aspect-ratio")) {
+            String[] ratio = value.split("/");
+            try {
+                asked = Float.parseFloat(ratio[0].trim()) / (ratio.length > 1 ? Float.parseFloat(ratio[1].trim()) : 1f);
+            } catch (NumberFormatException e) {
+                return false;
+            }
+        } else {
+            CssLength length = CssLength.parse(CssMath.fold(value));
+            if (length == null || length.unit() == CssLength.Unit.PERCENT) return false;
+            // An `em` in a query is the initial font size's
+            asked = length.unit() == CssLength.Unit.EM ? length.value() * 16f : length.value();
+        }
+        return switch (operator) {
+            case ">=" -> have >= asked;
+            case "<=" -> have <= asked;
+            case ">" -> have > asked;
+            case "<" -> have < asked;
+            default -> have == asked;
         };
     }
 
