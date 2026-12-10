@@ -11196,6 +11196,8 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final SCROLLBAR_WIDTH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_BEHAVIOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_DURATION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SCROLL_SNAP_ALIGN Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SCROLL_SNAP_TYPE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SELECTION_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final STROKE_ALIGN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final STROKE_BLEND_MODE Lcom/crystalgui/style/property/StyleProperty;
@@ -11880,6 +11882,38 @@ com/crystalgui/style/property/visual/ScrollBehavior
   field public,static,final SMOOTH Lcom/crystalgui/style/property/visual/ScrollBehavior;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ScrollBehavior;
   method public,static values ()[Lcom/crystalgui/style/property/visual/ScrollBehavior;
+com/crystalgui/style/property/visual/ScrollSnapAlign
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/ScrollSnapAlign;
+  method public <init> (Lcom/crystalgui/style/property/visual/ScrollSnapAlign$Edge;Lcom/crystalgui/style/property/visual/ScrollSnapAlign$Edge;)V
+  method public block ()Lcom/crystalgui/style/property/visual/ScrollSnapAlign$Edge;
+  method public inline ()Lcom/crystalgui/style/property/visual/ScrollSnapAlign$Edge;
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ScrollSnapAlign;
+com/crystalgui/style/property/visual/ScrollSnapAlign$Edge
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final CENTER Lcom/crystalgui/style/property/visual/ScrollSnapAlign$Edge;
+  field public,static,final END Lcom/crystalgui/style/property/visual/ScrollSnapAlign$Edge;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/ScrollSnapAlign$Edge;
+  field public,static,final START Lcom/crystalgui/style/property/visual/ScrollSnapAlign$Edge;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ScrollSnapAlign$Edge;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/ScrollSnapAlign$Edge;
+com/crystalgui/style/property/visual/ScrollSnapType
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/ScrollSnapType;
+  method public <init> (ZZZ)V
+  method public mandatory ()Z
+  method public toString ()Ljava/lang/String;
+  method public x ()Z
+  method public y ()Z
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ScrollSnapType;
 com/crystalgui/style/property/visual/ScrollbarColor
   access public,final,record
   extends java/lang/Record
@@ -15693,6 +15727,10 @@ com/crystalgui/ui/box/Measurable$Size
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/ui/box/ScrollSnap
+  access public,final
+  extends java/lang/Object
+  method public,static snap (Lcom/crystalgui/ui/box/Box;FF[F)V
 com/crystalgui/ui/contract/Event
   access public,final
   extends java/lang/Object

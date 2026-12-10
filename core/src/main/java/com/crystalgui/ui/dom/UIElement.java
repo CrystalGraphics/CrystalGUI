@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.ui.box.ScrollSnap;
 import com.crystalgui.style.HighlightStyle;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.ui.box.Measurable;
@@ -1893,6 +1894,10 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     public final void scrollTo(float left, float top) {
         Box b = box();
         if (b == null) return;
+        float[] to = {left, top};
+        ScrollSnap.snap(b, scrollLeft, scrollTop, to);
+        left = to[0];
+        top = to[1];
         UIDocument doc = document();
         ScrollBehavior behaviour = computedStyle().get(StylePropertyRegistry.SCROLL_BEHAVIOR);
         if (doc == null || behaviour != ScrollBehavior.SMOOTH) {
