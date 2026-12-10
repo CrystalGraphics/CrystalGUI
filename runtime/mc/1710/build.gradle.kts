@@ -614,15 +614,15 @@ val langJar = tasks.register<Jar>("langJar") {
 }
 
 /**
- * Every mapping input TAKEN FROM `reobfJar` rather than re-derived: a thin jar must reobfuscate against
- * the same SRG, CSVs and reference classpath as the fat one, and a second spelling of that configuration
- * is a second thing to keep in step.
+ * The mappings TAKEN FROM `reobfJar` rather than re-derived, so a thin jar and the fat one name members
+ * alike. The reference classpath is its own: what the renamer reads supertypes from, [code]'s classpath
+ * over Minecraft.
  *
- * - Its PROPERTIES, never providers mapped off the task: those carry a dependency on `reobfJar` itself,
- *   which pulled the fat shadowJar into every singleJar -- and on a clean clone that failed, resolving
- *   taffy's jar before :taffy:jar had run.
+ * - Its PROPERTIES, never providers mapped off the task: those carry a dependency on `reobfJar` itself.
+ * - Never `reobfJar`'s reference classpath: it holds CrystalGraphics' dev jar, whose whole fat chain
+ *   then runs to rename a handful of classes.
  */
-fun com.gtnewhorizons.retrofuturagradle.mcp.ReobfuscatedJar.mappingsOfReobfJar() {
+fun com.gtnewhorizons.retrofuturagradle.mcp.ReobfuscatedJar.mappingsOfReobfJar(vararg code: SourceSet) {
     val fat = tasks.named<com.gtnewhorizons.retrofuturagradle.mcp.ReobfuscatedJar>("reobfJar").get()
     mcVersion.set(fat.mcVersion)
     srg.set(fat.srg)
@@ -632,7 +632,7 @@ fun com.gtnewhorizons.retrofuturagradle.mcp.ReobfuscatedJar.mappingsOfReobfJar()
     recompMcJar.set(fat.recompMcJar)
     extraSrgEntries.set(fat.extraSrgEntries)
     extraSrgFiles.from(fat.extraSrgFiles)
-    referenceClasspath.from(fat.referenceClasspath)
+    referenceClasspath.from(tasks.named("packagePatchedMc"), tasks.named("packageMcLauncher"), code.map { it.compileClasspath })
 }
 
 /**
@@ -647,7 +647,7 @@ val reobfLangThinJar = tasks.register<com.gtnewhorizons.retrofuturagradle.mcp.Re
     archiveClassifier.set("lang")
 
     inputJar.set(langJar.flatMap { it.archiveFile })
-    mappingsOfReobfJar()
+    mappingsOfReobfJar(sourceSets["main"], lang)
 }
 
 // ── The thin jar (J1) ────────────────────────────────────────────────────────────────────────────
@@ -677,7 +677,7 @@ val reobfThinJar = tasks.register<com.gtnewhorizons.retrofuturagradle.mcp.Reobfu
     archiveClassifier.set("thin")
 
     inputJar.set(tasks.named<Jar>("jar").flatMap { it.archiveFile })
-    mappingsOfReobfJar()
+    mappingsOfReobfJar(sourceSets["main"])
 }
 
 // Written out here rather than reusing `cgbuildlogic.CheckThinJar`, which the three 1.20.x loaders
