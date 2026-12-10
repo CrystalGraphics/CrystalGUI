@@ -332,10 +332,29 @@ public class ImageValue extends StyleValue<CgUiImage> {
     @Nullable
     private static Gradient.Length[] centre(String[] tokens, int at) {
         int count = tokens.length - at - 1;
+        if (count == 4) {
+            // `right 30% top 60px`: two sides, each with how far in from it
+            Gradient.Length x = null, y = null;
+            for (int i = at + 1; i < tokens.length; i += 2) {
+                String side = tokens[i];
+                Gradient.Length in = length(tokens[i + 1]);
+                boolean across = side.equals("left") || side.equals("right");
+                boolean far = side.equals("right") || side.equals("bottom");
+                if (in == null || !across && !side.equals("top") && !side.equals("bottom")) return null;
+                // Pixels in from the far side are a share and pixels at once, which a centre cannot hold
+                if (far && !in.percent()) return null;
+                if (far) in = new Gradient.Length(1f - in.value(), true);
+                if ((across ? x : y) != null) return null;
+                if (across) x = in;
+                else y = in;
+            }
+            return new Gradient.Length[]{x, y};
+        }
         if (count < 1 || count > 2) return null;
         String a = tokens[at + 1], b = count == 2 ? tokens[at + 2] : "center";
-        // `top left` and `top` alone name the vertical first; CSS reads either order of keywords
-        if (a.equals("top") || a.equals("bottom") || b.equals("left") || b.equals("right")) {
+        // `top left` and `top` alone name the vertical first; two keywords read in either order, a length never moves
+        if ((a.equals("top") || a.equals("bottom") || b.equals("left") || b.equals("right"))
+                && length(a) == null && length(b) == null) {
             String swap = a;
             a = b;
             b = swap;
@@ -529,6 +548,15 @@ public class ImageValue extends StyleValue<CgUiImage> {
     static CgUiImage parseImage(String args) {
         List<String> parts = CssParsingUtil.splitTopLevelCommas(args);
         if (parts.isEmpty()) return null;
+        String first = parts.get(0).trim();
+        boolean quoted = first.startsWith("\"") || first.startsWith("'");
+        if (!quoted) {
+            // CSS's `image(<color>)`: a solid colour
+            Integer solid = ColorValue.parseCssColor(first);
+            if (solid != null) return parts.size() == 1 ? CgUiImage.color(solid) : null;
+            // A path names a namespace, a folder or an extension: a bare word is a mistake
+            if (first.indexOf(':') < 0 && first.indexOf('.') < 0 && first.indexOf('/') < 0) return null;
+        }
         CgUiImage.Picture picture = CgUiImage.Picture.of(path(parts.get(0)));
         for (int i = 1; i < parts.size(); i++) {
             String arg = unquote(parts.get(i).trim());
@@ -613,9 +641,18 @@ public class ImageValue extends StyleValue<CgUiImage> {
         if (space <= 0 || !first.endsWith("%")) return null;
         Float percent = number(first.substring(space + 1, first.length() - 1));
         if (percent == null || percent < 0f || percent > 100f) return null;
-        CgUiImage from = layer(first.substring(0, space).trim()), to = layer(parts.get(1).trim());
+        CgUiImage from = faded(first.substring(0, space).trim()), to = faded(parts.get(1).trim());
         if (from == null || to == null) return null;
         return new CgUiImage.CrossFade(from, to, 1f - percent / 100f);
+    }
+
+    /** One side of a {@code cross-fade()}: an image, or a colour by name. */
+    @Nullable
+    private static CgUiImage faded(String value) {
+        CgUiImage image = layer(value);
+        if (image != null) return image;
+        Integer solid = ColorValue.parseCssColor(value);
+        return solid == null ? null : CgUiImage.color(solid);
     }
 
     // ── Tokens ────────────────────────────────────────────────────────────────

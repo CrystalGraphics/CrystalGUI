@@ -627,6 +627,7 @@ an `EntityView`, which shows a player, mob or other entity from Minecraft.
 | `contain` | makes the picture as big as it can be while all of it fits, which can leave space | `object-fit: contain` |
 | `cover` | fills the whole element and cuts off what doesn't fit | `object-fit: cover` |
 | `none` | keeps the picture at its own size | `object-fit: none` |
+| `scale-down` | keeps it at its own size, unless that's too big for the element. Then it's like `contain` | `object-fit: scale-down` |
 
 [object-position](#object-position) says where the picture sits when it doesn't fit exactly. The rest of this entry is
 about an `EntityView`.
