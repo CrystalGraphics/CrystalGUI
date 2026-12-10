@@ -284,7 +284,7 @@ equal*, *less or equal* and *greater or equal*; then plus or minus, times, divid
   where the address says, CrystalGUI writes `FontFamilyCache: font asset not found:` and the path in the log.
 - **A file's path isn't a name.** If you write one, such as `"wolfquest:wolf.ttf"`, it's skipped, and the log says the
   path `is a file, which font-family does not take`.
-- **There's no `font` shorthand.** Write `font-family`, [font-size](#font-size), [font-weight](#font-weight) and [font-style](#font-style) on their own.
+- **The `font` shorthand sets them together,** such as `font: italic bold 16px/1.5 "Minecraft", sans-serif;`: the style and weight first, then the size, the line height after a `/`, and the families. The size and a family are needed, and anything you leave out goes back to its default value.
 
 **Default:** `"IBM Plex Sans", "Twemoji"` · **Inherited:** yes · **Animates:** no
 

@@ -380,7 +380,7 @@ the text and one over it.
 **How it combines:** each line is solid, and as thick as the font says. [text-decoration-color](#text-decoration-color)
 chooses its colour.
 
-- **There's no `text-decoration` shorthand.** Write `text-decoration-line` and [text-decoration-color](#text-decoration-color) on their own.
+- **The `text-decoration` shorthand sets the lines and their colour,** such as `text-decoration: underline gold;`. Without a colour, the lines use the text's.
 - **At the moment, text boxes and the code editor don't use `text-decoration-line`.**
 
 **Default:** `none` · **Inherited:** yes · **Animates:** no
