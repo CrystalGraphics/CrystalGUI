@@ -9,16 +9,61 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/layout/grid -->
 
-A grid arranges the elements inside a container in columns and rows at once, like an inventory. Turn a container into
-one with [display](position-and-stacking.md#display): `grid`:
+Open your inventory in Minecraft. The slots are in **columns and rows at once**: nine across, and each one lines up with
+the one above and below it. **A grid is how CSS lays elements out like that.** You say what the columns are, and the
+elements fill them one after another, starting a new row when one is full.
 
-```css
-.screen {
-    display: grid;
-    grid-template-columns: 130px 1fr 1fr;
-    grid-template-rows: 50px 1fr 40px;
+[Flexbox](flexbox.md) can wrap elements onto new rows too, but each row is on its own, so nothing lines up from one row
+to the next. A grid lines them up:
+
+<p><img src="../../../../images/css/reference/layout/grid/grid-or-flex.webp" alt="Eight item names of different lengths. Wrapped by flexbox, each row is ragged and nothing lines up. In a grid with three columns, they line up in both directions" width="720"></p>
+
+### The parts of a grid
+
+<p><img src="../../../../images/css/reference/layout/grid/parts.webp" alt="A grid of three columns and two rows. The lines between and around the columns are numbered 1 to 4. One slot is marked as a cell, and two neighbouring slots as an area" width="620"></p>
+
+- **Columns** go down, and **rows** go across.
+- **A cell** is where one column crosses one row.
+- **An area** is a rectangle of cells that one element covers.
+- **Lines** are the edges of the columns and rows, numbered from `1`. Three columns have four lines. You use them to
+  say [where an element goes](#grid-column).
+
+### Make one
+
+As with flexbox, you make a **container** and the **elements directly inside it** in Java:
+
+```java
+UIElement bag = new UIElement();            // the container
+bag.addClass("bag");
+for (String name : List.of("Rex", "Luna", "Fang", "Moss", "Ash", "Pip")) {
+    bag.append(new UIText(name));           // the elements inside it
 }
 ```
+
+A container is a flexbox until you say otherwise. CSS turns it into a grid and gives it columns:
+
+```css
+.bag {
+    display: grid;                          /* make it a grid */
+    grid-template-columns: repeat(3, 1fr);  /* three columns, sharing the width equally */
+    gap: 8px;                               /* room between the cells */
+}
+
+.bag text:first-child {
+    grid-column: span 2;                    /* the first one covers two columns */
+}
+```
+
+<p><img src="../../../../images/css/reference/layout/grid/intro.webp" alt="Six names. With no CSS they're in a column. As a grid with three columns they make two rows. With a gap the cells separate. When the first spans two columns, the others move along to make room" width="720"></p>
+
+**You don't place every element.** The grid puts each one in the next free cell, and adds rows as it needs them.
+
+### When to use it
+
+Use a grid for anything that has to line up both ways: an inventory, a shop's shelves, a form with labels beside their
+fields, or a screen with a header, a menu and a main part. For one line of elements, [flexbox](flexbox.md) is simpler.
+
+You can also name the parts of a grid and put elements in them by name:
 
 <p><img src="../../../../images/css/reference/layout/grid/areas.webp" alt="A grid with a header across the top, a menu at the left, a large main part beside it, and a footer under the main part" width="580"></p>
 
@@ -119,7 +164,7 @@ Gives names to parts of the grid, drawn as a little map: one quoted line for eac
 .side { grid-column: menu / menu;     grid-row: menu / menu; }
 ```
 
-The picture at the top of this page is this map. A name that appears in several cells makes one area that covers them.
+The picture [above](#when-to-use-it) is this map. A name that appears in several cells makes one area that covers them.
 
 **Values**
 

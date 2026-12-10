@@ -9,6 +9,69 @@ examples = []
 window = [20, 20, 760, 720]
 crop = ".scene"
 
+# A menu's three buttons, one line of CSS at a time
+[[picture]]
+name = "intro"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row", children = [{ kind = "text", text = "no CSS of yours", class = "key" }, { class = "frame menu s0", children = [{ kind = "button", text = "Map", class = "m" }, { kind = "button", text = "Quests", class = "q" }, { kind = "button", text = "Close", class = "c" }] }] }, { class = "row", children = [{ kind = "text", text = "flex-direction: row", class = "key" }, { class = "frame menu s1", children = [{ kind = "button", text = "Map", class = "m" }, { kind = "button", text = "Quests", class = "q" }, { kind = "button", text = "Close", class = "c" }] }] }, { class = "row", children = [{ kind = "text", text = "+ gap: 10px", class = "key" }, { class = "frame menu s2", children = [{ kind = "button", text = "Map", class = "m" }, { kind = "button", text = "Quests", class = "q" }, { kind = "button", text = "Close", class = "c" }] }] }, { class = "row", children = [{ kind = "text", text = "+ margin-left: auto on Close", class = "key" }, { class = "frame menu s3", children = [{ kind = "button", text = "Map", class = "m" }, { kind = "button", text = "Quests", class = "q" }, { kind = "button", text = "Close", class = "c" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 740px; }
+.scene { align-items: flex-start; gap: 18px; }
+.menu { width: 400px; padding: 8px; }
+.menu button { padding: 8px 18px; font-size: 18px; }
+.s1, .s2, .s3 { flex-direction: row; }
+.s2, .s3 { gap: 10px; }
+.s3 .c { margin-left: auto; }
+.key { width: 270px; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# The two directions, in a row and in a column
+[[picture]]
+name = "along-across"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "side", children = [{ kind = "text", text = "across \u2193", class = "dir pink-t" }, { class = "box", children = [{ class = "frame r", children = [{ class = "item", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item green", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "along \u2192", class = "dir gold-t" }] }] }, { kind = "text", text = "a row", class = "cap" }] }, { class = "col", children = [{ class = "side", children = [{ kind = "text", text = "along \u2193", class = "dir gold-t" }, { class = "box", children = [{ class = "frame k", children = [{ class = "item", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item green", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "across \u2192", class = "dir pink-t" }] }] }, { kind = "text", text = "a column", class = "cap" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 720px; }
+.line { gap: 70px; }
+.side { flex-direction: row; align-items: center; gap: 12px; }
+.box { align-items: center; gap: 8px; }
+.r { width: 200px; height: 120px; flex-direction: row; gap: 6px; align-items: flex-start; }
+.k { width: 120px; height: 150px; gap: 6px; align-items: flex-start; }
+.item { padding: 6px 14px; }
+.dir { font-size: 18px; white-space: nowrap; }
+.gold-t { color: #e8bd55; } .pink-t { color: #ef93ac; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
 # The same three elements, each direction
 [[picture]]
 name = "direction"

@@ -11,6 +11,10 @@
   "inputs": "c65c84bc44d3c712",
   "file": "69e81461584b3c57"
  },
+ "along-across": {
+  "inputs": "3ccb8b917ed1b762",
+  "file": "741d4bf2176bda3b"
+ },
  "basis": {
   "inputs": "418fa86941bb54bb",
   "file": "195c486b0eeee0b4"
@@ -26,6 +30,10 @@
  "grow": {
   "inputs": "45762cd433e1f786",
   "file": "7063b0bdf5d8f7e9"
+ },
+ "intro": {
+  "inputs": "3898b42789203817",
+  "file": "d0064d8a0a126c08"
  },
  "justify-content": {
   "inputs": "7ec50edb24ab6d01",

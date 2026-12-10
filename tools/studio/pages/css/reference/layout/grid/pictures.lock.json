@@ -15,9 +15,21 @@
   "inputs": "9c9defb6b42413e3",
   "file": "0c9ba22a77083db4"
  },
+ "grid-or-flex": {
+  "inputs": "8d63f1791347ea8a",
+  "file": "4945e837ba90de24"
+ },
  "in-cells": {
   "inputs": "76853ac49233c401",
   "file": "d5421b3e0c159dbd"
+ },
+ "intro": {
+  "inputs": "6dbeff9ae25a1ed4",
+  "file": "61875ddf079ebe38"
+ },
+ "parts": {
+  "inputs": "9522777af4c7152b",
+  "file": "0d0a24241aaa0b9f"
  },
  "placing": {
   "inputs": "e66ecd1511d96fc5",
