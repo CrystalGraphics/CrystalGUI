@@ -3,7 +3,6 @@ package com.crystalgui.ui.box;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.scroll.ScrollInitialTarget;
-import com.crystalgui.style.property.visual.scroll.ScrollSnapAlign;
 
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -62,15 +61,7 @@ final class ScrollSettling {
         if (state.placed || scroller.node.scrollLeft() != 0f || scroller.node.scrollTop() != 0f) return;
         if (scroller.maxScrollLeft() <= 0f && scroller.maxScrollTop() <= 0f) return;
         state.placed = true;
-        scroller.tree().composeIfDirty();
-        ScrollSnapAlign align = target.node.computedStyle().get(StylePropertyRegistry.SCROLL_SNAP_ALIGN);
-        float[] across = ScrollSnap.span(scroller, target, true), down = ScrollSnap.span(scroller, target, false);
-        float width = ScrollSnap.viewWidth(scroller), height = ScrollSnap.viewHeight(scroller);
-        scroller.setScroll(place(align.inline(), across, width), place(align.block(), down, height));
-    }
-
-    private static float place(ScrollSnapAlign.Edge edge, float[] span, float view) {
-        return edge == ScrollSnapAlign.Edge.CENTER ? (span[0] + span[1] - view) / 2f
-                : edge == ScrollSnapAlign.Edge.END ? span[1] - view : span[0];
+        float[] to = ScrollSnap.offsetOf(scroller, target);
+        scroller.setScroll(to[0], to[1]);
     }
 }

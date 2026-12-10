@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.property.visual.scroll.ScrollTargetGroup;
 import java.util.Arrays;
 import java.util.Iterator;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
@@ -1124,6 +1125,24 @@ public final class StyleEngine {
                 || generated(before == null ? null : before.resolved(), GeneratedContent.AFTER, resolved)) {
             element.generatedContentChanged();
         }
+        if (controls(element, before == null ? null : before.resolved(), resolved)) element.scrollControlsChanged();
+    }
+
+    private static boolean controls(Styleable element, @Nullable Resolved before, Resolved now) {
+        ComputedStyle style = element.getStyle().computed();
+        if (style.get(StylePropertyRegistry.SCROLL_MARKER_GROUP).generates()
+                || style.get(StylePropertyRegistry.SCROLL_TARGET_GROUP) != ScrollTargetGroup.NONE) {
+            return true;
+        }
+        return scrollPseudos(before) || scrollPseudos(now) || element.hasScrollControls();
+    }
+
+    private static boolean scrollPseudos(@Nullable Resolved resolved) {
+        if (resolved == null || resolved.highlights() == null || resolved.highlights().isEmpty()) return false;
+        for (String name : resolved.highlights().keySet()) {
+            if (name.startsWith("::scroll-button(")) return true;
+        }
+        return false;
     }
 
     /** The {@code ::before} or {@code ::after} written after {@code ::part()}, or null. */
@@ -1603,15 +1622,17 @@ public final class StyleEngine {
             SimpleSelector pseudo = selector.pseudoElement();
             if (rule.media() != null && !conditionsHold(rule.media(), element)) continue;
             boolean gets = switch (via) {
+                // A state after the pseudo-element is the generated element's, and is not its owner's to hold
                 case ITSELF -> pseudo == null
-                        || pseudo.kind() == SimpleSelector.Kind.HIGHLIGHT && !pseudo.name().equals(BACKDROP);
+                        || pseudo.kind() == SimpleSelector.Kind.HIGHLIGHT && !pseudo.name().equals(BACKDROP)
+                        && selector.subject().after().isEmpty();
                 // What follows `::part()` is about the part, and not its host
                 case PART -> pseudo != null && pseudo.kind() == SimpleSelector.Kind.PART
                         && hasParts(element, pseudo.name()) && matcher.matchesAfterPart(selector, element);
                 case BACKDROP -> pseudo != null && pseudo.name().equals(BACKDROP);
                 case SLOT -> matcher.matchesSlotted(selector, element);
                 case GENERATED -> pseudo != null && pseudo.kind() == SimpleSelector.Kind.HIGHLIGHT
-                        && pseudo.name().equals(element.generatedName());
+                        && element.isPseudo(pseudo.name()) && matcher.matchesAfterPart(selector, element);
                 case GENERATED_PART -> pseudo != null && pseudo.kind() == SimpleSelector.Kind.PART
                         && hasParts(element.generatedFor(), pseudo.name())
                         && matcher.matchesAfterPart(selector, element.generatedFor())

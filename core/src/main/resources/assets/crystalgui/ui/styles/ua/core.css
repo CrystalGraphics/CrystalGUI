@@ -92,3 +92,8 @@ view-transition-new._vt-entering { animation-name: -ua-view-transition-in; }
 @keyframes -ua-view-transition-out { to { opacity: 0; } }
 @keyframes -ua-view-transition-in { from { opacity: 0; } }
 
+
+/* A carousel's markers run along it */
+*::scroll-marker-group {
+    flex-direction: row;
+}

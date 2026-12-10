@@ -58,7 +58,11 @@ public enum PseudoClasses {
     MODAL(Styleable::isModal),
     /** An open {@code Popover}, menus and dropdowns included, from its first frame with a box. */
     POPOVER_OPEN(Styleable::isPopoverOpen),
-    HAS_SLOTTED(Styleable::hasSlotted);
+    HAS_SLOTTED(Styleable::hasSlotted),
+    /** The scroll marker whose target the scroll has reached, and those before and after it in its group. */
+    TARGET_CURRENT(Styleable::isTargetCurrent),
+    TARGET_BEFORE(Styleable::isTargetBefore),
+    TARGET_AFTER(Styleable::isTargetAfter);
 
     final Predicate<Styleable> elementPredicate;
     PseudoClasses(Predicate<Styleable> predicate) {

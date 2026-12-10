@@ -216,7 +216,8 @@ final class SelectorParser {
         int first = at;
         while (at < end && types.get(at) != CssToken.WHITESPACE && !isDelimiter(at, '>') && !isDelimiter(at, '+')
                 && !isDelimiter(at, '~')) {
-            if (pseudoElement != null && pseudoElement.kind() != SimpleSelector.Kind.PART) {
+            if (pseudoElement != null && pseudoElement.kind() != SimpleSelector.Kind.PART
+                    && !pseudoElement.name().startsWith("::scroll-")) {
                 throw wrong("nothing can follow '::" + (pseudoElement.kind() == SimpleSelector.Kind.SLOTTED
                         ? "slotted" : "highlight") + "()'");
             }
@@ -318,6 +319,9 @@ final class SelectorParser {
             // `::placeholder` and `::selection` are paint-only on the field they are written for, as a highlight is
             if (element && (name.equalsIgnoreCase("placeholder") || name.equalsIgnoreCase("selection"))) {
                 return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, name.toLowerCase(Locale.ROOT));
+            }
+            if (element && (name.equalsIgnoreCase("scroll-marker") || name.equalsIgnoreCase("scroll-marker-group"))) {
+                return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, "::" + name.toLowerCase(Locale.ROOT));
             }
             if (element && name.equalsIgnoreCase("backdrop")) {
                 return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, BACKDROP);
@@ -475,6 +479,7 @@ final class SelectorParser {
         if (name.equals("part")) {
             return SimpleSelector.named(SimpleSelector.Kind.PART, names("::part(label)", from, close));
         }
+        if (name.equals("scroll-button")) return scrollButton(from, close);
         if (!name.equals("highlight")) throw unsupportedElement(name);
         // NOT A CSS NAME: it is a tree-sitter capture, and those have dots ("function.builtin"). Refusing one once lost
         // the whole user-agent sheet, so no element had a size and the window was black.
@@ -485,6 +490,21 @@ final class SelectorParser {
         }
         if (!valid) throw wrong("it needs one name, as '::highlight(keyword)' has");
         return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, argument);
+    }
+
+    /** {@code ::scroll-button(down)}, its flow-relative spellings read as the sides they are here. */
+    private SimpleSelector scrollButton(int from, int close) {
+        String argument = from == close ? "" : text.substring(starts.get(from), ends.get(close - 1)).trim()
+                .toLowerCase(Locale.ROOT);
+        String side = switch (argument) {
+            case "*", "up", "down", "left", "right", "prev", "next" -> argument;
+            case "block-start" -> "up";
+            case "block-end" -> "down";
+            case "inline-start" -> "left";
+            case "inline-end" -> "right";
+            default -> throw wrong("it needs a way, as '::scroll-button(down)' or '::scroll-button(*)' has");
+        };
+        return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, "::scroll-button(" + side + ")");
     }
 
     /** The names that tokens {@code from} up to {@code to} are, one space between them. */

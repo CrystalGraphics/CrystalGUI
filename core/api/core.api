@@ -10559,6 +10559,9 @@ com/crystalgui/style/PseudoClasses
   field public,static,final READ_ONLY Lcom/crystalgui/style/PseudoClasses;
   field public,static,final READ_WRITE Lcom/crystalgui/style/PseudoClasses;
   field public,static,final ROOT Lcom/crystalgui/style/PseudoClasses;
+  field public,static,final TARGET_AFTER Lcom/crystalgui/style/PseudoClasses;
+  field public,static,final TARGET_BEFORE Lcom/crystalgui/style/PseudoClasses;
+  field public,static,final TARGET_CURRENT Lcom/crystalgui/style/PseudoClasses;
   field public,static,final VALID Lcom/crystalgui/style/PseudoClasses;
   method public applies (Lcom/crystalgui/style/Styleable;)Z
   method public,static lookup (Ljava/lang/String;)Lcom/crystalgui/style/PseudoClasses;
@@ -10715,6 +10718,7 @@ com/crystalgui/style/Styleable
   method public generatedContentChanged ()V
   method public generatedFor ()Lcom/crystalgui/style/Styleable;
   method public generatedName ()Ljava/lang/String;
+  method public hasScrollControls ()Z
   method public hasSlotted ()Z
   method public inheritsFrom ()Lcom/crystalgui/style/Styleable;
   method public isIndeterminate ()Z
@@ -10723,12 +10727,17 @@ com/crystalgui/style/Styleable
   method public isOpen ()Z
   method public isPlaceholderShown ()Z
   method public isPopoverOpen ()Z
+  method public isPseudo (Ljava/lang/String;)Z
   method public isReadWrite ()Z
   method public isRoot ()Z
+  method public isTargetAfter ()Z
+  method public isTargetBefore ()Z
+  method public isTargetCurrent ()Z
   method public markContents (Lcom/crystalgui/style/StyleEngine;)Z
   method public matchesOpen ()Z
   method public matchesType (Ljava/lang/String;)Z
   method public onThemeLightChanged ()V
+  method public scrollControlsChanged ()V
   method public themeId ()Ljava/lang/String;
   method public timelineProgress (Lcom/crystalgui/style/animation/AnimationTimeline;Lcom/crystalgui/style/animation/AnimationRange;)D
   method public triggerState (Ljava/lang/String;Z)I
@@ -11417,6 +11426,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final SATIN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCALE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLLBAR_COLOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SCROLLBAR_GUTTER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLLBAR_WIDTH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_AXIS_LOCK Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_BEHAVIOR Lcom/crystalgui/style/property/StyleProperty;
@@ -11426,6 +11436,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final SCROLL_MARGIN_LEFT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_MARGIN_RIGHT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_MARGIN_TOP Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SCROLL_MARKER_GROUP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_PADDING_BOTTOM Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_PADDING_LEFT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_PADDING_RIGHT Lcom/crystalgui/style/property/StyleProperty;
@@ -11433,6 +11444,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final SCROLL_SNAP_ALIGN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_SNAP_STOP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_SNAP_TYPE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SCROLL_TARGET_GROUP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_TIMELINE_AXIS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_TIMELINE_NAME Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SELECTION_COLOR Lcom/crystalgui/style/property/StyleProperty;
@@ -13261,6 +13273,18 @@ com/crystalgui/style/property/visual/scroll/ScrollInitialTarget
   field public,static,final NONE Lcom/crystalgui/style/property/visual/scroll/ScrollInitialTarget;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/scroll/ScrollInitialTarget;
   method public,static values ()[Lcom/crystalgui/style/property/visual/scroll/ScrollInitialTarget;
+com/crystalgui/style/property/visual/scroll/ScrollMarkerGroup
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/scroll/ScrollMarkerGroup;
+  method public <init> (ZZLjava/lang/String;)V
+  method public before ()Z
+  method public generates ()Z
+  method public mode ()Ljava/lang/String;
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/scroll/ScrollMarkerGroup;
 com/crystalgui/style/property/visual/scroll/ScrollSnapAlign
   access public,final,record
   extends java/lang/Record
@@ -13301,6 +13325,24 @@ com/crystalgui/style/property/visual/scroll/ScrollSnapType
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/scroll/ScrollSnapType;
+com/crystalgui/style/property/visual/scroll/ScrollTargetGroup
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/scroll/ScrollTargetGroup;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/scroll/ScrollTargetGroup;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/scroll/ScrollTargetGroup;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/scroll/ScrollTargetGroup;
+com/crystalgui/style/property/visual/scroll/ScrollbarGutter
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/scroll/ScrollbarGutter;
+  method public <init> (ZZ)V
+  method public bothEdges ()Z
+  method public stable ()Z
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/scroll/ScrollbarGutter;
 com/crystalgui/style/property/visual/shadow/Shadow
   access public,final,record
   extends java/lang/Record
@@ -16704,6 +16746,7 @@ com/crystalgui/ui/box/Measurable$Size
 com/crystalgui/ui/box/ScrollSnap
   access public,final
   extends java/lang/Object
+  method public,static offsetOf (Lcom/crystalgui/ui/box/Box;Lcom/crystalgui/ui/box/Box;)[F
   method public,static snap (Lcom/crystalgui/ui/box/Box;FF[FZ)V
 com/crystalgui/ui/box/ScrollState
   access public,final
@@ -16878,6 +16921,7 @@ com/crystalgui/ui/dom/Attribute
   field public,static,final HIDDEN Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final HIT_TEST Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final HIT_TRANSPARENT Lcom/crystalgui/ui/dom/Attribute;
+  field public,static,final HREF Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final INERT Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final INVALID Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final KEEPS_MODIFIER_PRESS Lcom/crystalgui/ui/dom/Attribute;
@@ -17055,6 +17099,13 @@ com/crystalgui/ui/dom/ResizeHandles$Installer
   access public,abstract,interface
   extends java/lang/Object
   method public,abstract apply (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/style/property/visual/Resize;)V
+com/crystalgui/ui/dom/ScrollControls
+  access public,final
+  extends java/lang/Object
+  field public,static,final GROUP Ljava/lang/String;
+  field public,static,final MARKER Ljava/lang/String;
+  method public after ()Ljava/util/List;
+  method public before ()Ljava/util/List;
 com/crystalgui/ui/dom/SessionState
   access public,final
   extends java/lang/Object
@@ -17274,6 +17325,7 @@ com/crystalgui/ui/dom/UIElement
   method public generatedContentChanged ()V
   method public generatedFor ()Lcom/crystalgui/style/Styleable;
   method public generatedName ()Ljava/lang/String;
+  method public hasScrollControls ()Z
   method public hitsOutsideBox (FF)Z
   method public inheritsFrom ()Lcom/crystalgui/style/Styleable;
   method public inkOverflow ()Lcom/crystalgui/render/InkOverflow;
@@ -17282,6 +17334,10 @@ com/crystalgui/ui/dom/UIElement
   method public isChecked ()Z
   method public isEnabled ()Z
   method public isInvalid ()Z
+  method public isPseudo (Ljava/lang/String;)Z
+  method public isTargetAfter ()Z
+  method public isTargetBefore ()Z
+  method public isTargetCurrent ()Z
   method public isUserSizedHeight ()Z
   method public isUserSizedWidth ()Z
   method public layout (Ljava/util/function/Consumer;)Lcom/crystalgui/ui/dom/UIElement;
@@ -17302,6 +17358,7 @@ com/crystalgui/ui/dom/UIElement
   method public resizeContainingBlock ()Lcom/crystalgui/ui/dom/UIElement;
   method public resizeOriginLeft ()F
   method public resizeOriginTop ()F
+  method public scrollControlsChanged ()V
   method public scrollExtent (Z)F
   method public set (Lcom/crystalgui/ui/dom/Attribute;Ljava/lang/Object;)Lcom/crystalgui/ui/dom/UIElement;
   method public setDisplayed (Z)Lcom/crystalgui/ui/dom/UIElement;
@@ -17364,6 +17421,7 @@ com/crystalgui/ui/dom/UIElement
   method public,final removeSelf ()V
   method public,final retainsFocus ()Z
   method public,final scrollBy (FF)V
+  method public,final scrollControls ()Lcom/crystalgui/ui/dom/ScrollControls;
   method public,final scrollLeft ()F
   method public,final scrollState ()Lcom/crystalgui/ui/box/ScrollState;
   method public,final scrollTo (FF)V
@@ -21881,6 +21939,7 @@ com/crystalgui/widget/scroll/ScrollerView
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final SCROLL_VIEW_CLASS Ljava/lang/String;
   field public,static,final THIN_BARS_CLASS Ljava/lang/String;
+  field public,static,final V_GUTTER_BOTH_CLASS Ljava/lang/String;
   field public,static,final V_GUTTER_CLASS Ljava/lang/String;
   field public,static,final V_SCROLLER_PART Ljava/lang/String;
   implements com/crystalgui/ui/contract/ViewState

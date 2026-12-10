@@ -509,6 +509,11 @@ texteditor .__corner__ {
     padding-right: var(--scrollbar-gutter, 14px);
 }
 
+/* scrollbar-gutter: stable both-edges */
+.__scroll-view__.__v-gutter__.__v-gutter-both__ {
+    padding-left: var(--scrollbar-gutter, 14px);
+}
+
 /* scrollbar-width: thin */
 scrollerview.__thin-bars__::part(v-scroller) {
     width: 6px;
@@ -520,6 +525,10 @@ scrollerview.__thin-bars__::part(h-scroller) {
 
 scrollerview.__scroll-view__.__thin-bars__.__v-gutter__ {
     padding-right: 8px;
+}
+
+scrollerview.__scroll-view__.__thin-bars__.__v-gutter__.__v-gutter-both__ {
+    padding-left: 8px;
 }
 
 dockgroup texteditor {

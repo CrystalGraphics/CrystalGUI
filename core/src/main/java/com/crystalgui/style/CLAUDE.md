@@ -79,7 +79,7 @@ entry is visible rather than merely absent: `anchor-name`, `anchor-scope`, `bord
 `font-family`, `font-palette`, `font-size`, `font-style`, `font-variant-emoji`, `font-weight`, `image-rendering`, `interest-delay-{start,end}`, `isolation`, `letter-spacing`, `light-altitude`, `light-angle`, `line-clamp`, `line-height`, `mask-border-{source,slice,width,outset,repeat,mode}`, `mask-clip`, `mask-composite`, `mask-image`, `mask-mode`, `mask-repeat`, `mask-size`,
 `mask-offset`, `mask-origin`, `mask-position`, `mix-blend-mode`, `object-fit`, `object-position`, `opacity`, `order`, `pointer-events`, `outline-color`, `outline-image-{source,slice,width,repeat}`, `outline-style`,
 `outline-offset-{top,right,bottom,left}`, `outline-width`, `overflow-clip-margin`, `overflow-wrap`, `overflow-x`, `overflow-y`, `overlay`, `overlay-size`,
-`overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior-{x,y}`, `paint-order`, `picture-shadow`, `quotes`, `resize`, `rotate`, `satin`, `scale`, `scroll-behavior`, `scroll-duration`, `scroll-snap-align`, `scroll-snap-type`, `scrollbar-color`, `scrollbar-width`,
+`overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior-{x,y}`, `paint-order`, `picture-shadow`, `quotes`, `resize`, `rotate`, `satin`, `scale`, `scroll-behavior`, `scroll-duration`, `overflow-anchor`, `position-sticky`, `scroll-axis-lock`, `scroll-initial-target`, `scroll-margin-{top,right,bottom,left}`, `scroll-marker-group`, `scroll-padding-{top,right,bottom,left}`, `scroll-snap-align`, `scroll-snap-stop`, `scroll-snap-type`, `scroll-target-group`, `scrollbar-gutter`, `scrollbar-color`, `scrollbar-width`,
 `selection-color`, `stroke-align`, `stroke-blend-mode`, `stroke-break`, `stroke-color`, `stroke-image`,
 `stroke-linejoin`, `stroke-opacity`, `stroke-width`, `text-align`, `text-decoration-color`, `text-decoration-line`, `text-decoration-style`, `text-decoration-thickness`, `text-underline-offset`,
 `text-offset-x`, `text-offset-y`, `text-overflow`, `text-raster`, `text-shadow`, `text-transform`, `text-wrap-style`, `tooltip-delay`,
@@ -297,6 +297,11 @@ resize re-matches everything only when an answer moves.
 size (`containersResized`, one more style and layout where it moved). Any sheet with one turns style sharing off.
 
 `::backdrop` chooses a modal dialog's scrim besides its own rules (`setBackdrop`).
+
+**`::scroll-marker`, `::scroll-marker-group` and `::scroll-button()` are generated elements too** (`ui.dom.ScrollControls`),
+but the group and buttons are laid out as their scroll container's siblings, and a marker lives in the group while it
+matches the rules of the item it stands for. A state after one (`::scroll-marker:target-current`) is the generated
+element's own.
 
 **Not supported:** `:host-context()`.
 

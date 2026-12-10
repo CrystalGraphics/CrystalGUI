@@ -41,6 +41,9 @@ public final class Attribute<T> {
             .describedAs("Why its content is refused. It matches :invalid while this is set.");
 
     /** The HTML {@code inert} attribute: the subtree keeps its box and stops being interactive. */
+    /** A link to an element in the same document, {@code #its-id}: what a {@code scroll-target-group} scrolls to. */
+    public static final Attribute<String> HREF = of("href", String.class, "");
+
     public static final Attribute<Boolean> INERT = of("inert", Boolean.class, false)
             .describedAs("Takes no input and no focus, and neither does anything inside it.");
     /** Whether hit-testing may land on this subtree; {@code pointer-events: none} when false. */
