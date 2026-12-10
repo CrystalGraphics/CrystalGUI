@@ -14,7 +14,7 @@ import com.crystalgui.style.property.visual.border.LengthPercent;
  * .card { overflow: clip; overflow-clip-margin: content-box 2px; }
  * }</pre>
  *
- * <p>Read only where the overflow is {@code clip}: not {@code hidden}, {@code scroll} or {@code auto}.</p>
+ * <p>A negative margin cuts inside the box. Read only where the overflow is {@code clip}: not {@code hidden}, {@code scroll} or {@code auto}.</p>
  *
  * @param box    the box measured from
  * @param margin how far past it, in pixels
@@ -41,7 +41,7 @@ public record OverflowClipMargin(BoxOrigin box, float margin) {
                 continue;
             }
             LengthPercent length = LengthPercent.parse(part);
-            if (margin != null || length == null || length.percent && length.value != 0f || length.value < 0f) return null;
+            if (margin != null || length == null || length.percent && length.value != 0f) return null;
             margin = length.value;
         }
         if (box == null && margin == null) return null;
