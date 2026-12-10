@@ -28,7 +28,7 @@ doesn't change that kind of text:
 
 | Properties | `UIText` | Text box | Code editor |
 |---|---|---|---|
-| [white-space](#white-space), [text-overflow](#text-overflow), [line-clamp](#line-clamp), [text-decoration-line](#text-decoration-line), [text-decoration-color](#text-decoration-color) | yes | no | no |
+| [white-space](#white-space), [overflow-wrap](#overflow-wrap), [word-break](#word-break), [text-overflow](#text-overflow), [line-clamp](#line-clamp), [text-decoration-line](#text-decoration-line), [text-decoration-color](#text-decoration-color) | yes | no | no |
 | [line-height](#line-height) | yes | yes | yes |
 | [text-align](#text-align), [letter-spacing](#letter-spacing), [word-spacing](#word-spacing), [text-offset](#text-offset) | yes | yes | no |
 
@@ -97,6 +97,8 @@ textfield {
 | [letter-spacing](#letter-spacing) | moves the letters further apart, or closer together |
 | [word-spacing](#word-spacing) | moves the words further apart, or closer together |
 | [white-space](#white-space) | says whether the text can go onto more than one line |
+| [overflow-wrap](#overflow-wrap) | says whether a word too long for a line is split |
+| [word-break](#word-break) | says whether a line can end in the middle of a word |
 | [text-overflow](#text-overflow) | ends text that doesn't fit with *…* |
 | [line-clamp](#line-clamp) | shows only so many lines of a long text |
 | [text-offset](#text-offset) | moves the letters without moving their element |
@@ -316,6 +318,77 @@ This keeps *Feed the wolves* on one line, however narrow the card is.
 - **At the moment, `pre-line` doesn't work.**
 - **At the moment, text boxes and the code editor don't use `white-space`.** A text box always keeps its text on one
   line.
+
+**Default:** `normal` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### overflow-wrap
+
+Says what happens to a word that's too long to fit on a line by itself, such as a long place name.
+
+The same title in a `UIText`, the dashed line. With `break-word`, the long name is split onto the next line. With
+`normal`, it stays whole and goes past the edge:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/overflow-wrap.webp" alt="Two slate cards with the title Visit Llanfairpwllgwyngyllgogery today. In the first, the long name is split across two lines. In the second, it stays whole and runs past the card's right edge" width="700"></p>
+
+```css
+.sign {
+    overflow-wrap: normal;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `break-word` | splits a word that doesn't fit on a line by itself | `overflow-wrap: break-word` |
+| `anywhere` | the same as `break-word` | `overflow-wrap: anywhere` |
+| `normal` | keeps every word whole | `overflow-wrap: normal` |
+
+**How it combines:** the words that fit still wrap as usual.
+
+- **The default is `break-word`. A browser's is `normal`.**
+- **`word-wrap` works too,** for CSS copied from a website. It's this property's old name.
+
+**Default:** `break-word` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### word-break
+
+Says whether a line can end in the middle of a word.
+
+With `normal`, the long name moves to a new line before it's split. With `break-all`, each line is filled to the edge,
+and words are cut wherever the line ends:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/word-break.webp" alt="Two slate cards with the title Visit Llanfairpwllgwyngyllgogery today. With normal, Visit is alone on the first line and the long name starts on the second. With break-all, the long name starts beside Visit and is cut where each line ends" width="700"></p>
+
+Korean, Chinese and Japanese text can wrap between any two characters. `keep-all` keeps their words whole. Here's the
+same Korean sentence, *Collect ten mushrooms, then go back to camp*:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/word-break-keep-all.webp" alt="Two slate cards with a Korean sentence. With normal, a word is split between two lines. With keep-all, the line ends at a space and the word stays whole" width="700"></p>
+
+```css
+.chat {
+    word-break: break-all;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `normal` | ends lines between words, and between Korean, Chinese and Japanese characters | `word-break: normal` |
+| `break-all` | ends a line after any character | `word-break: break-all` |
+| `keep-all` | ends lines only between words, in every language | `word-break: keep-all` |
+
+**How it combines:** with `keep-all`, a word too long for a line is still split, unless
+[overflow-wrap](#overflow-wrap) is `normal`.
 
 **Default:** `normal` · **Inherited:** yes · **Animates:** no
 
