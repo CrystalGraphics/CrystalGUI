@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.property.CssWide;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleSlot;
@@ -485,7 +486,8 @@ public final class ElementStyle {
             realSlots.put(p, computeCandidateSlot(p, true));
             var shown = computeCandidateSlot(p, false);
             computedSlots.put(p, shown);
-            shownMoved |= !Objects.equals(oldShown == null ? null : oldShown.value(), shown == null ? null : shown.value());
+            shownMoved |= !Objects.equals(oldShown == null ? null : oldShown.value(), shown == null ? null : shown.value())
+                    || (oldShown == null ? null : oldShown.wide()) != (shown == null ? null : shown.wide());
         }
 
         for (var p : touched) {
@@ -587,7 +589,22 @@ public final class ElementStyle {
                 best = slot;
             }
         }
+        // `revert` rolls back to the origins under its own: an author's to the built-in styles, theirs to the defaults
+        while (best != null && best.wide() == CssWide.REVERT) {
+            int floor = Math.min(best.origin().priority, StyleOrigin.STYLESHEET.priority);
+            StyleSlot<?> under = null;
+            for (var slot : list) {
+                if (slot.origin().priority >= floor) continue;
+                if (under == null || StyleSlot.compare(under, slot) < 0) under = slot;
+            }
+            best = under;
+        }
         return cast(best);
+    }
+
+    /** Whether {@code slot} leaves {@code p} to the parent's value: it inherits, or it was written {@code inherit}. */
+    private static boolean fromParent(StyleProperty<?> p, @Nullable StyleSlot<?> slot) {
+        return slot != null && slot.wide() == CssWide.INHERIT || p.isInheritable();
     }
     /**
      * The value {@code p} settles to: the cascade's winner ignoring a transition in flight, else the parent's for an
@@ -599,7 +616,7 @@ public final class ElementStyle {
     public <T> T getSettled(StyleProperty<T> p) {
         StyleSlot<T> slot = computeCandidateSlot(p, true);
         if (slot != null && !slot.unset()) return slot.value();
-        if (p.isInheritable()) {
+        if (fromParent(p, slot)) {
             var parent = host.inheritsFrom();
             if (parent != null) return parent.getStyle().getSettled(p);
         }
@@ -645,7 +662,7 @@ public final class ElementStyle {
     public <T> T getComputed(StyleProperty<T> p) {
         var computedSlot = computedSlots.get(p);
         if (computedSlot != null && !computedSlot.unset()) return (T) computedSlot.value();
-        if (p.isInheritable()) {
+        if (fromParent(p, computedSlot)) {
             var parent = host.inheritsFrom();
             if (parent != null) return parent.getStyle().getComputed(p);
         }
@@ -741,7 +758,7 @@ public final class ElementStyle {
         } else if (computedCacheParent != parentNow) {
             // KEPT when nothing inherited moved: a new parent instance from a hover or a class change on a
             // container must not rebuild, reapply and relayout everything under it.
-            if (!ComputedStyle.sameInherited(computedCacheParent, parentNow)) {
+            if (computedCache.inheritsExplicitly() || !ComputedStyle.sameInherited(computedCacheParent, parentNow)) {
                 computedCache = ComputedStyle.of(this, parentNow, zoomBase);
             }
             computedCacheParent = parentNow;

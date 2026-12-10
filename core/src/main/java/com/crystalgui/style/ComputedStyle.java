@@ -1,5 +1,7 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.property.StyleSlot;
+import com.crystalgui.style.property.CssWide;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.color.StyleColor;
@@ -54,10 +56,25 @@ public final class ComputedStyle {
     static ComputedStyle of(ElementStyle style, @Nullable ComputedStyle inheritFrom, float zoomBase) {
         Map<StyleProperty<?>, Object> out = new HashMap<>();
         Set<StyleProperty<?>> registered = registered();
+        List<StyleProperty<?>> asked = null;
+        boolean explicit = false;
         for (StyleProperty<?> property : style.candidates.keySet()) {
             if (!registered.contains(property)) continue;
-            Object value = style.computeCandidate(property);
-            if (value != null) out.put(property, value);
+            StyleSlot<?> slot = style.computeCandidateSlot(property);
+            if (slot == null) continue;
+            if (slot.value() != null) {
+                out.put(property, slot.value());
+            } else if (slot.wide() == CssWide.INHERIT && !property.isInheritable()) {
+                explicit = true;
+                if (asked == null) asked = new ArrayList<>();
+                asked.add(property);
+            }
+        }
+        if (inheritFrom != null && asked != null) {
+            for (StyleProperty<?> property : asked) {
+                Object value = inheritFrom.values.get(property);
+                if (value != null) out.put(property, value);
+            }
         }
         if (inheritFrom != null) {
             for (StyleProperty<?> property : inheritable()) {
@@ -67,7 +84,9 @@ public final class ComputedStyle {
             }
         }
         Object zoom = out.get(StylePropertyRegistry.ZOOM);
-        return new ComputedStyle(Collections.unmodifiableMap(out), zoom == null ? zoomBase : zoomBase * (Float) zoom);
+        ComputedStyle made = new ComputedStyle(Collections.unmodifiableMap(out), zoom == null ? zoomBase : zoomBase * (Float) zoom);
+        made.inheritsExplicitly = explicit;
+        return made;
     }
 
     /**
@@ -124,6 +143,13 @@ public final class ComputedStyle {
             inheritable = known = List.copyOf(found);
         }
         return known;
+    }
+
+    private boolean inheritsExplicitly;
+
+    /** Whether a property that does not inherit was written {@code inherit}, so any new parent style rebuilds this one. */
+    boolean inheritsExplicitly() {
+        return inheritsExplicitly;
     }
 
     /** The value — never null for a property whose initial is not. */

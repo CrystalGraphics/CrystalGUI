@@ -1,5 +1,7 @@
 package com.crystalgui.style.property;
 
+import org.jetbrains.annotations.Nullable;
+
 import com.crystalgui.style.StyleOrigin;
 
 /**
@@ -27,29 +29,36 @@ public record StyleSlot<T> (
         int proximity,
         long sourceOrder,
         T value,
-        boolean unset
+        boolean unset,
+        /** {@code INHERIT} or {@code REVERT} for an unset candidate written as one, else null. */
+        @Nullable CssWide wide
 ) {
     /** Not from a scoped sheet: loses proximity to anything that is. */
     public static final int UNSCOPED = Integer.MAX_VALUE;
 
     public static <T> StyleSlot<T> of(StyleProperty<T> property, StyleOrigin origin, int specificity, long sourceOrder, T value) {
-        return new StyleSlot<>(property, origin, 0, specificity, UNSCOPED, sourceOrder, value, false);
+        return new StyleSlot<>(property, origin, 0, specificity, UNSCOPED, sourceOrder, value, false, null);
     }
 
     public static <T> StyleSlot<T> of(StyleProperty<T> property, StyleOrigin origin, int context, int specificity,
                                       int proximity, long sourceOrder, T value) {
-        return new StyleSlot<>(property, origin, context, specificity, proximity, sourceOrder, value, false);
+        return new StyleSlot<>(property, origin, context, specificity, proximity, sourceOrder, value, false, null);
     }
 
     /** A candidate that wins as one with a value would, and then leaves the property unset. */
     public static <T> StyleSlot<T> unset(StyleProperty<T> property, StyleOrigin origin, int context, int specificity,
                                          int proximity, long sourceOrder) {
-        return new StyleSlot<>(property, origin, context, specificity, proximity, sourceOrder, null, true);
+        return new StyleSlot<>(property, origin, context, specificity, proximity, sourceOrder, null, true, null);
     }
 
     /** This candidate, in the same place in the cascade, holding {@code value}. */
     public StyleSlot<T> withValue(T value) {
-        return new StyleSlot<>(property, origin, context, specificity, proximity, sourceOrder, value, false);
+        return new StyleSlot<>(property, origin, context, specificity, proximity, sourceOrder, value, false, null);
+    }
+
+    /** This unset candidate as one written {@code inherit} or {@code revert}. */
+    public StyleSlot<T> written(CssWide keyword) {
+        return new StyleSlot<>(property, origin, context, specificity, proximity, sourceOrder, null, true, keyword);
     }
 
     /** Whether it has neither a value nor {@link #unset}: one that must never compete. */
