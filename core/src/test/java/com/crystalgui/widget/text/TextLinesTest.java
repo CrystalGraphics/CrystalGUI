@@ -31,4 +31,16 @@ public class TextLinesTest extends UiDocumentTestBase {
         assertEquals("nothing at the left of the short line", -1, text.offsetAt(5f, 60f));
         assertNotEquals("its character is at the right", -1, text.offsetAt(298f, 60f));
     }
+
+    /** The space a line broke at hangs past the edge: right-aligned letters still reach it. */
+    @Test
+    public void aHangingSpaceDoesNotMoveARightAlignedLine() {
+        String content = "Feed the wolves at the frozen lake before nightfall";
+        UIText text = text(content, "text-align: right; line-height: 2; width: 300px;");
+        for (int line = 0; line < 2; line++) {
+            int at = text.offsetAt(299f, 40f * line + 20f);
+            assertNotEquals("line " + line + " reaches the edge", -1, at);
+            assertNotEquals("with a letter", ' ', content.charAt(at));
+        }
+    }
 }
