@@ -50,7 +50,8 @@ public final class FlexShorthand implements Shorthand {
         } else {
             grow = null; shrink = null; basis = null;
             for (String token : v) {
-                if (isNumber(token) && basis == null) {
+                // The basis may come first or last, the two numbers together
+                if (isNumber(token) && !(basis != null && grow != null && shrink == null && v.indexOf(basis) == 1)) {
                     if (grow == null) grow = token;
                     else if (shrink == null) shrink = token;
                     else return false;

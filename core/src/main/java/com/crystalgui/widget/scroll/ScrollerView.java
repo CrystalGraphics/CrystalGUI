@@ -369,7 +369,8 @@ public class ScrollerView extends UIElement implements ViewState {
             // Claimed when it moved us, when the gesture is already ours, or when this view contains its
             // overscroll; otherwise it chains to an outer scroller, as browsers do between gestures.
             boolean scrollable = (horizontal ? maxScrollLeft() : maxScrollTop()) > 0f;
-            OverscrollBehavior overscroll = getStyle().computed().get(StylePropertyRegistry.OVERSCROLL_BEHAVIOR);
+            OverscrollBehavior overscroll = getStyle().computed().get(horizontal
+                    ? StylePropertyRegistry.OVERSCROLL_BEHAVIOR_X : StylePropertyRegistry.OVERSCROLL_BEHAVIOR_Y);
             boolean contains = scrollable && overscroll != null && overscroll != OverscrollBehavior.AUTO;
             if (after != before || latched == this || contains) {
                 if (window != null && (after != before || latched == this)) window.input().latchWheel(this);

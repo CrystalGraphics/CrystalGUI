@@ -79,7 +79,7 @@ entry is visible rather than merely absent: `animation-{name,duration,timing-fun
 `font-family`, `font-palette`, `font-size`, `font-style`, `font-variant-emoji`, `font-weight`, `image-rendering`, `isolation`, `letter-spacing`, `light-altitude`, `light-angle`, `line-clamp`, `line-height`, `mask-border-{source,slice,width,outset,repeat,mode}`, `mask-clip`, `mask-composite`, `mask-image`, `mask-mode`, `mask-repeat`, `mask-size`,
 `mask-offset`, `mask-origin`, `mask-position`, `mix-blend-mode`, `object-fit`, `object-position`, `opacity`, `order`, `pointer-events`, `outline-color`, `outline-image-{source,slice,width,repeat}`, `outline-style`,
 `outline-offset-{top,right,bottom,left}`, `outline-width`, `overflow-clip-margin`, `overflow-wrap`, `overflow-x`, `overflow-y`, `overlay`, `overlay-size`,
-`overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior`, `paint-order`, `picture-shadow`, `resize`, `rotate`, `satin`, `scale`, `scroll-behavior`, `scroll-duration`, `scroll-snap-align`, `scroll-snap-type`, `scrollbar-color`, `scrollbar-width`,
+`overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior-{x,y}`, `paint-order`, `picture-shadow`, `resize`, `rotate`, `satin`, `scale`, `scroll-behavior`, `scroll-duration`, `scroll-snap-align`, `scroll-snap-type`, `scrollbar-color`, `scrollbar-width`,
 `selection-color`, `stroke-align`, `stroke-blend-mode`, `stroke-break`, `stroke-color`, `stroke-image`,
 `stroke-linejoin`, `stroke-opacity`, `stroke-width`, `text-align`, `text-decoration-color`, `text-decoration-line`, `text-decoration-style`, `text-decoration-thickness`, `text-underline-offset`,
 `text-offset-x`, `text-offset-y`, `text-overflow`, `text-raster`, `text-shadow`, `text-transform`, `text-wrap-style`, `tooltip-delay`,

@@ -3,6 +3,7 @@ package com.crystalgui.style.property.layout;
 import com.crystalgui.style.property.layout.grid.GridValue;
 import java.util.Locale;
 import com.crystalgui.style.property.LineWidthKeywords;
+import com.crystalgui.style.property.CssNumbers;
 import com.crystalgui.style.property.CssRefusals;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.TaffyBridge;
@@ -70,9 +71,9 @@ public class LayoutProperties {
     public static final StyleProperty<TaffyDimension> FLEX_BASIS = create("flex-basis", TaffyDimension.auto())
             .refusing(CssRefusals.NEGATIVE);
     public static final StyleProperty<Float> FLEX_GROW = StylePropertyRegistry.create("flex-grow", 0f)
-            .refusing(CssRefusals.NEGATIVE);
+            .refusing(CssRefusals.NEGATIVE).parsing(CssNumbers::plain);
     public static final StyleProperty<Float> FLEX_SHRINK = StylePropertyRegistry.create("flex-shrink", 0f)
-            .refusing(CssRefusals.NEGATIVE);
+            .refusing(CssRefusals.NEGATIVE).parsing(CssNumbers::plain);
     public static final StyleProperty<FlexDirection> FLEX_DIRECTION = StylePropertyRegistry.create("flex-direction", FlexDirection.class, FlexDirection.COLUMN);
     public static final StyleProperty<FlexWrap> FLEX_WRAP = nowrap(StylePropertyRegistry.create("flex-wrap", FlexWrap.class, FlexWrap.NO_WRAP));
     public static final StyleProperty<TaffyPosition> POSITION = StylePropertyRegistry.create("position", TaffyPosition.class, TaffyPosition.RELATIVE);
@@ -148,13 +149,16 @@ public class LayoutProperties {
     public static final StyleProperty<TaffyDimension> MAX_WIDTH = maximum(create("max-width", TaffyDimension.auto()));
     public static final StyleProperty<TaffyDimension> MAX_HEIGHT = maximum(create("max-height", TaffyDimension.auto()));
 
-    public static final StyleProperty<Float> ASPECT_RATIO = StylePropertyRegistry.create(new AutoFloatProperty("aspect-ratio", Float.NaN));
-    public static final StyleProperty<AlignItems> ALIGN_ITEMS = normal(StylePropertyRegistry.create("align-items", AlignItems.class, AlignItems.STRETCH, DEFAULT_ALIGN_ITEMS));
-    public static final StyleProperty<AlignItems> ALIGN_SELF = StylePropertyRegistry.create("align-self", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS);
-    public static final StyleProperty<AlignContent> ALIGN_CONTENT = normal(StylePropertyRegistry.create("align-content", AlignContent.class, AlignContent.FLEX_START));
-    public static final StyleProperty<AlignItems> JUSTIFY_ITEMS = normal(StylePropertyRegistry.create("justify-items", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS));
-    public static final StyleProperty<AlignItems> JUSTIFY_SELF = StylePropertyRegistry.create("justify-self", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS);
-    public static final StyleProperty<AlignContent> JUSTIFY_CONTENT = normal(StylePropertyRegistry.create("justify-content", AlignContent.class, AlignContent.AUTO));
+    public static final StyleProperty<Float> ASPECT_RATIO = StylePropertyRegistry.create(new AutoFloatProperty("aspect-ratio", Float.NaN))
+            .parsing(CssNumbers::ratio).setWriter(value -> Float.isNaN(value) ? "auto" : String.valueOf(value));
+    public static final StyleProperty<AlignItems> ALIGN_ITEMS = positions(normal(StylePropertyRegistry.create("align-items", AlignItems.class, AlignItems.STRETCH, DEFAULT_ALIGN_ITEMS)));
+    public static final StyleProperty<AlignItems> ALIGN_SELF = positions(StylePropertyRegistry.create("align-self", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS)
+            .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("normal") ? "auto" : raw)));
+    public static final StyleProperty<AlignContent> ALIGN_CONTENT = positions(normal(StylePropertyRegistry.create("align-content", AlignContent.class, AlignContent.FLEX_START)));
+    public static final StyleProperty<AlignItems> JUSTIFY_ITEMS = positions(normal(StylePropertyRegistry.create("justify-items", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS)));
+    public static final StyleProperty<AlignItems> JUSTIFY_SELF = positions(StylePropertyRegistry.create("justify-self", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS)
+            .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("normal") ? "auto" : raw)));
+    public static final StyleProperty<AlignContent> JUSTIFY_CONTENT = positions(normal(StylePropertyRegistry.create("justify-content", AlignContent.class, AlignContent.AUTO)));
 
     public static final StyleProperty<GridTemplate> GRID_TEMPLATE_ROWS =
             create("grid-template-rows", GridTemplate.EMPTY).setWriter(GridTemplateValue::write);
@@ -284,6 +288,30 @@ public class LayoutProperties {
         });
         property.setWriter(value -> value.name().equals("AUTO") ? "normal"
                 : value.name().toLowerCase(Locale.ROOT).replace('_', '-'));
+        return property;
+    }
+
+    /**
+     * CSS's other words for a position, as the ones the layout has: there is one writing mode, so
+     * {@code self-start}, {@code left} and {@code flow-start} are the start. {@code safe} and {@code unsafe} are read
+     * and not acted on. Items line up by {@code baseline}; content, which has none to line up, takes CSS's fallback, and
+     * {@code last baseline} is the end.
+     */
+    private static <T> StyleProperty<T> positions(StyleProperty<T> property) {
+        boolean items = property.initialValue instanceof AlignItems;
+        property.parsing(parser -> raw -> {
+            String text = raw.trim().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
+            if (text.startsWith("safe ")) text = text.substring(5);
+            else if (text.startsWith("unsafe ")) text = text.substring(7);
+            return parser.parse(switch (text) {
+                case "self-start", "left" -> "start";
+                case "self-end", "right", "last baseline" -> "end";
+                case "baseline", "first baseline" -> items ? "baseline" : "start";
+                case "flow-start" -> "flex-start";
+                case "flow-end" -> "flex-end";
+                default -> text;
+            });
+        });
         return property;
     }
 

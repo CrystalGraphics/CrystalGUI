@@ -212,13 +212,15 @@ public class StylePropertyRegistry {
     /** CSS {@code background-clip}: where the colour and images are cut off, initially at the border's outer edge. */
     public static final StyleProperty<BoxOrigin> BACKGROUND_CLIP =
             create("background-clip", BoxOrigin.class, BoxOrigin.BORDER_BOX);
-    public static final StyleProperty<Float> OPACITY = create("opacity", 1f).setRange(0f, 1f);
+    public static final StyleProperty<Float> OPACITY = create("opacity", 1f).setRange(0f, 1f)
+            .parsing(CssNumbers::alpha);
     /**
      * CSS {@code zoom}: scales every length of the element and what is under it, laid out again at that size rather than
      * transformed. Composes down the tree into {@link com.crystalgui.style.ComputedStyle#effectiveZoom}, as Blink's.
      * {@code .compact { zoom: 0.8; }}
      */
-    public static final StyleProperty<Float> ZOOM = create("zoom", 1f).setRange(0.01f, 100f);
+    public static final StyleProperty<Float> ZOOM = create("zoom", 1f).setRange(0.01f, 100f)
+            .parsing(CssNumbers::zoom);
     // Matches real CSS: `color` inherits by default. Layout/box-model properties below (z-index,
     // clip, and everything in LayoutProperties) do not — none of them are inherited in real CSS either.
     public static final StyleProperty<Integer> COLOR = create(new ColorProperty("color", -1)).setInheritable(true);
@@ -595,7 +597,7 @@ public class StylePropertyRegistry {
             create("stroke-break", PaintBreak.class, PaintBreak.BOUNDING_BOX).setInheritable(true);
     /** CSS Fill and Stroke 3's {@code stroke-opacity}: every stroke layer's own opacity, 0 to 1. Inherited. */
     public static final StyleProperty<Float> STROKE_OPACITY = create("stroke-opacity", 1f).setRange(0f, 1f)
-            .setInheritable(true);
+            .setInheritable(true).parsing(CssNumbers::alpha);
     /** {@code stroke-blend-mode}, ours: a blend for each stroke layer. Inherited. @see PaintBlendList */
     public static final StyleProperty<PaintBlendList> STROKE_BLEND_MODE =
             create("stroke-blend-mode", PaintBlendList.class, PaintBlendList.NORMAL, PaintBlendList.Value::new)
@@ -615,7 +617,7 @@ public class StylePropertyRegistry {
             create("fill-break", PaintBreak.class, PaintBreak.BOUNDING_BOX).setInheritable(true);
     /** CSS Fill and Stroke 3's {@code fill-opacity}: every fill layer's own opacity, 0 to 1. Inherited. */
     public static final StyleProperty<Float> FILL_OPACITY = create("fill-opacity", 1f).setRange(0f, 1f)
-            .setInheritable(true);
+            .setInheritable(true).parsing(CssNumbers::alpha);
     /** {@code fill-blend-mode}, ours: a blend for each {@code fill-image} layer. Inherited. @see PaintBlendList */
     public static final StyleProperty<PaintBlendList> FILL_BLEND_MODE =
             create("fill-blend-mode", PaintBlendList.class, PaintBlendList.NORMAL, PaintBlendList.Value::new)
@@ -707,8 +709,13 @@ public class StylePropertyRegistry {
     public static final StyleProperty<ScrollBehavior> SCROLL_BEHAVIOR =
             create("scroll-behavior", ScrollBehavior.class, ScrollBehavior.AUTO);
     // CSS `overscroll-behavior`: whether a scroll view at its end chains the wheel outward. Read by ScrollerView.
-    public static final StyleProperty<OverscrollBehavior> OVERSCROLL_BEHAVIOR =
-            create("overscroll-behavior", OverscrollBehavior.class, OverscrollBehavior.AUTO);
+    // `overscroll-behavior` sets the two. `chain` is CSS's newer word for `auto`.
+    public static final StyleProperty<OverscrollBehavior> OVERSCROLL_BEHAVIOR_X =
+            create("overscroll-behavior-x", OverscrollBehavior.class, OverscrollBehavior.AUTO)
+                    .parsing(StylePropertyRegistry::chaining);
+    public static final StyleProperty<OverscrollBehavior> OVERSCROLL_BEHAVIOR_Y =
+            create("overscroll-behavior-y", OverscrollBehavior.class, OverscrollBehavior.AUTO)
+                    .parsing(StylePropertyRegistry::chaining);
     /** Seconds for a smooth scroll to substantially settle. CSS has no knob for this; browsers hard-code
      * their own curve, and this is ours — exposed so a theme can tune the feel. */
     public static final StyleProperty<Float> SCROLL_DURATION = create(FloatProperty.time("scroll-duration", 0.18f));
@@ -1179,6 +1186,11 @@ public class StylePropertyRegistry {
         return create(name, String.class, initialValue, StringValue::new);
     }
 
+
+    private static StyleProperty.ValueParser<OverscrollBehavior> chaining(
+            StyleProperty.ValueParser<OverscrollBehavior> parser) {
+        return raw -> parser.parse(raw.trim().equalsIgnoreCase("chain") ? "auto" : raw);
+    }
 
     /** SVG's box names as the boxes they are for an element that is not SVG. */
     private static String svgBox(String raw) {
