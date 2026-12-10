@@ -133,7 +133,7 @@ css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { padding: 12px 26px 14px 12px; background: #22262d; }
 .board { position: relative; padding-left: 30px; padding-top: 22px; }
-.file { width: 192px; height: 192px; background-image: image("mymod:textures/gui/jewels.png"); }
+.file { width: 192px; height: 192px; background-image: image("mymod:textures/gui/jewels.png"); background-size: 100% 100%; }
 .cut { position: absolute; background: #ffffff; }
 .v1 { left: 94px; top: 22px; width: 1px; height: 192px; }
 .v2 { left: 158px; top: 22px; width: 1px; height: 192px; }
@@ -164,7 +164,7 @@ css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { padding: 12px 26px 14px 12px; background: #22262d; }
 .board { position: relative; padding-left: 30px; padding-top: 22px; }
-.file { width: 192px; height: 192px; background-image: image("mymod:textures/gui/energy.webp"); }
+.file { width: 192px; height: 192px; background-image: image("mymod:textures/gui/energy.webp"); background-size: 100% 100%; }
 .cut { position: absolute; background: #ffffff; }
 .v1 { left: 94px; top: 22px; width: 1px; height: 192px; }
 .v2 { left: 158px; top: 22px; width: 1px; height: 192px; }
@@ -193,7 +193,7 @@ css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { padding: 12px 26px 14px 12px; background: #22262d; }
 .board { position: relative; padding-left: 30px; padding-top: 22px; }
-.file { width: 188px; height: 188px; image-rendering: pixelated; background-image: image("mymod:textures/gui/nyan-frame.webp"); }
+.file { width: 188px; height: 188px; image-rendering: pixelated; background-image: image("mymod:textures/gui/nyan-frame.webp"); background-size: 100% 100%; }
 .cut { position: absolute; background: #ffffff; }
 .v1 { left: 78px; top: 22px; width: 1px; height: 188px; }
 .v2 { left: 170px; top: 22px; width: 1px; height: 188px; }

@@ -51,7 +51,7 @@ In the examples, `.card` is an element with other elements inside it.
 - **The overlay's area** is the part of the element that the image can use. Normally, that's
   the whole element, including its border.
 - **Solid** means you can't see through something at all. **See-through** means you can see at least partly through it.
-- **A [stacking context](../layout/position-and-stacking.md)** is an element whose contents are layered as one group. Elements
+- **A [stacking context](../layout/position-and-stacking.md#stacking-contexts)** is an element whose contents are layered as one group. Elements
   outside the group can be in front of it or behind it, but not between its contents.
 
 For lengths and colours, see [Units](../values/units.md) and [Colours](../values/colours.md).
@@ -269,10 +269,10 @@ counted along the edges. Its corners are see-through, so you see the dark backgr
 
 <p><img src="../../../../images/css/reference/images/overlays/badge-png.webp" alt="badge.png enlarged, with its pixels numbered 0, 8, 16, 24 and 32 along the top and left. It's a blue shield with a pale border and a gold star in the middle" width="196"></p>
 
-The card is wider than it is tall, so `fill` stretches the badge. `contain` fits all of it inside, and `cover` fills
-the card. `none` uses its own size, 32 by 32:
+The card is wider than it is tall, so `100% 100%` stretches the badge. `contain` fits all of it inside, and `cover` fills
+the card. `auto` uses its own size, 32 by 32:
 
-<p><img src="../../../../images/css/reference/images/overlays/overlay-size.webp" alt="Four pictures of a moon gate with a blue badge in front. With fill, the badge is stretched wide. With contain, all of it fits. With cover, it's wide enough for the card, and its top and bottom are cut off. With none, it's small" width="480"></p>
+<p><img src="../../../../images/css/reference/images/overlays/overlay-size.webp" alt="Four pictures of a moon gate with a blue badge in front. With 100% 100%, the badge is stretched wide. With contain, all of it fits. With cover, it's wide enough for the card, and its top and bottom are cut off. With auto, it's small" width="480"></p>
 
 <details>
 <summary>The rest of the CSS in this picture</summary>
@@ -303,12 +303,12 @@ The picture is as big as it can be inside the card, but it isn't stretched.
 
 | Value | What it does | Try |
 |---|---|---|
-| `fill` | stretches the image to fill its area. Icons and shapes don't stretch, so they go in the middle | `overlay-size: fill` |
+| `100% 100%` | stretches the image to fill its area. Icons and shapes don't stretch, so they go in the middle | `overlay-size: 100% 100%` |
 | `contain` | makes the image as big as it can be without changing its shape or going outside its area | `overlay-size: contain` |
 | `cover` | makes the image big enough to cover its whole area, without changing its shape. Parts of it can go outside the area | `overlay-size: cover` |
-| `none` | uses the image's own size. It can be smaller or bigger than its area | `overlay-size: none` |
+| `auto` | uses the image's own size. It can be smaller or bigger than its area | `overlay-size: auto` |
 
-**How it combines:** `contain`, `cover` and `none` only change images that have a size of their own:
+**How it combines:** `contain`, `cover` and `auto` only change images that have a size of their own:
 
 | Image | Its own size |
 |---|---|
@@ -326,7 +326,7 @@ of images.
 - **At the moment, parts that go outside the element aren't cut off,** even if it has `overflow: hidden`. To cut them
   off, add [clip-path: inset(0)](masks-and-clipping.md#clip-path).
 
-**Default:** `fill` · **Inherited:** no · **Animates:** no
+**Default:** `100% 100%` · **Inherited:** no · **Animates:** no
 
 **Used in:** [Use overlays, masks and clip-path to draw over elements or cut them into
 shapes](../../styling/draw-and-cut-shapes-with-overlays-masks-and-clip-path.md) and [Add icons](../../styling/icons.md)
@@ -351,7 +351,7 @@ Each card has a picture of a moon gate, and this CSS:
     width: 150px;
     height: 100px;
     overlay: image("mymod:textures/gui/badge.png");
-    overlay-size: none;
+    overlay-size: auto;
 }
 ```
 
@@ -360,7 +360,7 @@ Each card has a picture of a moon gate, and this CSS:
 ```css
 .card {
     overlay: icon("crystalgui:trash");
-    overlay-size: none;
+    overlay-size: auto;
     overlay-position: top right;
 }
 ```
@@ -385,7 +385,7 @@ Write one value, or two with a space between them:
 - **At the moment, you can't use other percentages or lengths**, such as `25%` or `10px`. To leave a small gap, use
   padding with [overlay-origin: content-box](#overlay-origin).
 
-**How it combines:** with [overlay-size: fill](#overlay-size), it has no effect, because the overlay fills its whole
+**How it combines:** with [overlay-size: 100% 100%](#overlay-size), it has no effect, because the overlay fills its whole
 area. It also has no effect on images that always fill their area, such as gradients.
 
 **Default:** `center` · **Inherited:** no · **Animates:** no

@@ -43,23 +43,23 @@ setup = "large"
 # The clip is the animation's own 12 frames, 70ms each.
 clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
 panel = [
-    { css = "background-image:\n  url(\"mymod:textures/gui/scroll.png\");" },
-    { css = "background-image:\n  url(\"mymod:ui/icons/potion.svg\");" },
-    { label = "background-image:\n  url(\"https://www.nyan.cat/cats/original.png\");", first = ".card { background-image: url(\"mymod:textures/gui/nyan.png\"); }" },
-    { label = "background-image:\n  url(\"https://www.nyan.cat/cats/original.webp\");", first = ".card { background-image: url(\"mymod:textures/gui/nyan.webp\"); }" },
+    { css = "background-image:\n  url(\"mymod:textures/gui/scroll.png\");", first = ".card { background-size: 100% 100%; }" },
+    { css = "background-image:\n  url(\"mymod:ui/icons/potion.svg\");", first = ".card { background-size: 100% 100%; }" },
+    { label = "background-image:\n  url(\"https://www.nyan.cat/cats/original.png\");\nbackground-size: 100% 100%;", first = ".card { background-image: url(\"mymod:textures/gui/nyan.png\"); background-size: 100% 100%; }" },
+    { label = "background-image:\n  url(\"https://www.nyan.cat/cats/original.webp\");\nbackground-size: 100% 100%;", first = ".card { background-image: url(\"mymod:textures/gui/nyan.webp\"); background-size: 100% 100%; }" },
 ]
 columns = 2
 
 [[picture]]
 name = "data"
 panel = [
-    { css = "background-image: url(\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mP4f50BAASvAdf+LcOSAAAAAElFTkSuQmCC\");" },
+    { css = "background-image: url(\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mP4f50BAASvAdf+LcOSAAAAAElFTkSuQmCC\");", first = ".card { background-size: 100% 100%; }" },
 ]
 
 [[picture]]
 name = "missing"
 panel = [
-    { css = "background-image:\n  url(\"mymod:textures/gui/scroll.png\");" },
-    { css = "background-image:\n  url(\"mymod:textures/gui/scrol.png\");" },
+    { css = "background-image:\n  url(\"mymod:textures/gui/scroll.png\");", first = ".card { background-size: 100% 100%; }" },
+    { css = "background-image:\n  url(\"mymod:textures/gui/scrol.png\");", first = ".card { background-size: 100% 100%; }" },
 ]
 columns = 2

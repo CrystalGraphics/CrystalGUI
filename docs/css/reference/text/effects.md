@@ -143,6 +143,7 @@ The picture cards have shortened labels. Here they are in full:
 .title {
     color: #14161b;
     stroke-width: 9px;
+    stroke-align: outset;
     stroke-image: pattern(url("mymod:textures/gui/jewels.png"), 0.5);
 }
 
@@ -150,6 +151,7 @@ The picture cards have shortened labels. Here they are in full:
 .title {
     color: #14161b;
     stroke-width: 9px;
+    stroke-align: outset;
     stroke-image: url("mymod:textures/gui/mario.png");
     stroke-break: glyph;
 }
@@ -158,6 +160,7 @@ The picture cards have shortened labels. Here they are in full:
 .title {
     color: #14161b;
     stroke-width: 9px;
+    stroke-align: outset;
     stroke-image: pattern(url("mymod:textures/gui/nyan-cat.webp"), 1);
 }
 
@@ -267,6 +270,7 @@ The picture cards have shortened labels. Here they are in full:
 .title {
     color: #14161b;
     stroke-width: 7px;
+    stroke-align: outset;
     stroke-image: pattern(url("mymod:textures/gui/jewels.png"), 0.5);
 }
 
@@ -274,6 +278,7 @@ The picture cards have shortened labels. Here they are in full:
 .title {
     color: #14161b;
     stroke-width: 7px;
+    stroke-align: outset;
     stroke-image: url("mymod:textures/gui/mario.png");
     stroke-break: glyph;
 }
@@ -282,6 +287,7 @@ The picture cards have shortened labels. Here they are in full:
 .title {
     color: #14161b;
     stroke-width: 7px;
+    stroke-align: outset;
     stroke-image: pattern(url("mymod:textures/gui/nyan-cat.webp"), 1);
 }
 
@@ -738,6 +744,7 @@ The first word has no outline, the second a thin gold one, and the third a thick
 .title {
     stroke: gold;
     stroke-width: 3px;
+    stroke-align: outset;
 }
 ```
 
@@ -776,6 +783,7 @@ the one next to the letters, and the last is the outermost:
 .title {
     stroke-color: black, tomato, gold;
     stroke-width: 2px, 5px, 8px;
+    stroke-align: outset;
 }
 ```
 
@@ -809,6 +817,7 @@ Black outlines of `1px`, `4px` and `8px` on `90px` text:
 .title {
     stroke-color: black;
     stroke-width: 4px;
+    stroke-align: outset;
 }
 ```
 
@@ -847,6 +856,7 @@ These outlines are `9px` thick, round dark letters, so there's room to see the p
 .title {
     stroke-image: conic-gradient(red, gold, red);
     stroke-width: 9px;
+    stroke-align: outset;
 }
 ```
 
@@ -872,6 +882,7 @@ the word, and the third the swirling aura:
 .title {
     stroke-image: material(mymod:flow);
     stroke-width: 4px;
+    stroke-align: outset;
 }
 ```
 
@@ -904,6 +915,7 @@ can only see once the outline is thick enough:
     color: #ffd257;
     stroke-color: tomato;
     stroke-width: 12px;
+    stroke-align: outset;
     stroke-linejoin: round;
 }
 ```
@@ -939,6 +951,7 @@ round dark letters. As with the fill, `clone` only splits a gradient up and down
 .title {
     stroke-image: linear-gradient(90deg, #ffe14a 50%, #ff33a1 50%);
     stroke-width: 3px;
+    stroke-align: outset;
     stroke-break: glyph;
 }
 ```
@@ -971,6 +984,7 @@ These `8px` black outlines are solid, half see-through and nearly invisible:
 .title {
     stroke-color: black;
     stroke-width: 8px;
+    stroke-align: outset;
     stroke-opacity: 0.5;
 }
 ```
@@ -1021,6 +1035,7 @@ Every word here has this rule, and each card's label is the CSS that's different
     font-weight: bold;
     color: #14161b;
     stroke-width: 8px;
+    stroke-align: outset;
     stroke-image: linear-gradient(90deg,
         white 0% 20%, #808080 20% 40%, black 40% 60%,
         #ff5030 60% 80%, #2f8cff 80% 100%);
@@ -1080,7 +1095,7 @@ it covers their edges. With `inset`, it's all inside, so the letters keep their 
 - **Don't use `inset` with `paint-order: stroke`.** The outline is then behind the letters, and completely inside them,
   so you can't see any of it.
 
-**Default:** `outset` · **Inherited:** yes · **Animates:** no
+**Default:** `center` · **Inherited:** yes · **Animates:** no
 
 **Used in:** no guides at the moment
 

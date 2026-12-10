@@ -57,7 +57,8 @@ Put the styles in `src/main/resources/assets/mymod/ui/styles/secret-map.css`:
 .map {
     width: 192px;
     height: 192px;
-    mask: image("minecraft:textures/map/map_background.png");       /* the torn edges */
+    mask: image("minecraft:textures/map/map_background.png");
+    mask-size: 100% 100%;       /* the torn edges */
 }
 
 .island {
@@ -84,7 +85,7 @@ Put the styles in `src/main/resources/assets/mymod/ui/styles/secret-map.css`:
 .locked .map {
     color: #ffd257;                             /* the padlock's colour */
     overlay: icon("mymod:lock");
-    overlay-size: none;                         /* the padlock's own size */
+    overlay-size: auto;                         /* the padlock's own size */
 }
 
 .locked .island {
@@ -250,7 +251,7 @@ There are two overlays, on different elements:
 - **The padlock on `.map`** is in front of everything inside `.map`, including the darkness. The mask covers the map's
   own overlay too, but the padlock is in the middle, where the paper is solid, so none of it is cut.
 
-Normally, an icon gets as big as it can, so the padlock would fill the map. `overlay-size: none` makes it use its own
+Normally, an icon gets as big as it can, so the padlock would fill the map. `overlay-size: auto` makes it use its own
 size instead. That's `48px`, from `width` and `height` in `lock.svg`. It goes in the middle unless you change
 `overlay-position`.
 
@@ -307,7 +308,7 @@ Add a tick to the corner of the map once it's unlocked:
 ```css
 .map {
     overlay: icon("crystalgui:general/greenCheckmark");
-    overlay-size: none;
+    overlay-size: auto;
     overlay-position: top right;
 }
 
@@ -370,6 +371,7 @@ see-through. Its colours don't matter. If you save it as
 ```css
 .map {
     mask: image("mymod:textures/gui/heart.png");
+    mask-size: 100% 100%;
 }
 ```
 

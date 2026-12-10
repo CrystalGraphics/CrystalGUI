@@ -91,7 +91,7 @@ In the examples, `.card` is an element with other elements inside it.
 - **The mask's area** is the part of the element that the image can use. Normally, that's
   the whole element, including its border.
 - **Solid** means you can't see through something at all. **See-through** means you can see at least partly through it.
-- **A [stacking context](../layout/position-and-stacking.md)** is an element whose contents are layered as one group. Elements
+- **A [stacking context](../layout/position-and-stacking.md#stacking-contexts)** is an element whose contents are layered as one group. Elements
   outside the group can be in front of it or behind it, but not between its contents.
 
 For lengths and colours, see [Units](../values/units.md) and [Colours](../values/colours.md).
@@ -133,6 +133,7 @@ Each card has this CSS:
 ```css
 .card {
     mask: image("mymod:textures/gui/heart.png");
+    mask-size: 100% 100%;
 }
 ```
 
@@ -260,14 +261,15 @@ The CSS is the same as in the clip above, with the mask in each label.
   and the glass of [backdrop-filter](filters.md#backdrop-filter).
 - **Nothing outside the mask's area shows,** such as an outline or a shadow around the element.
   [mask-offset](#mask-offset) can make the area bigger or smaller.
-- **A mask isn't repeated** to fill space it doesn't reach.
+- **A mask smaller than its area repeats** until the area is full. To draw it once, write `mask-repeat: no-repeat`.
 - **A picture that's still loading hides the element.** A picture that can't be read masks nothing, if it's the only
   image. In a list, it counts as completely see-through, and so does `none`.
 - **To turn a mask inside out,** so that it hides what it kept, see
   [Turn a mask inside out](#turn-a-mask-inside-out).
 - **[mask-image](#mask-image) sets only the images.** [mask](#mask) also sets [mask-composite](#mask-composite).
 - **[mask-origin](#mask-origin), [mask-size](#mask-size), [mask-position](#mask-position) and
-  [mask-offset](#mask-offset) are the same for every image in a list.** [mask](#mask) doesn't set them.
+  [mask-offset](#mask-offset) are the same for every image in a list.** [mask](#mask) puts the first three back to their
+  defaults, so write them below it. It leaves `mask-offset` alone.
 - **A stretched picture used as a mask is smoothed.** For sharp pixels, set
   [image-rendering](image-values.md#image-rendering) to `pixelated` on the same element.
 - **Players can still use the parts that a mask hides.**
@@ -300,6 +302,7 @@ heart-shaped part of the card is left:
 ```css
 .card {
     mask-image: url("mymod:textures/gui/heart.png");
+    mask-size: 100% 100%;
 }
 ```
 
@@ -322,6 +325,7 @@ Any image that [mask](#mask) takes, or `none`. To use several, put commas betwee
 
 .card:hover {
     mask-image: url("mymod:textures/gui/heart.png"), url("mymod:textures/gui/spotlight.png");
+    mask-size: 100% 100%;
 }
 ```
 
@@ -351,6 +355,7 @@ The first one you write is on top. Here are the two layers that these examples u
 ```css
 .card {
     mask: url("mymod:textures/gui/heart.png"), linear-gradient(90deg, white 50%, rgb(0 0 0 / 0) 50%);
+    mask-size: 100% 100%;
 }
 ```
 
@@ -379,6 +384,7 @@ In the second picture, each card has this CSS instead:
     height: 100px;
     border: 4px solid #ffd257;
     mask: url("mymod:textures/gui/heart.png"), linear-gradient(90deg, white 50%, rgb(0 0 0 / 0) 50%);
+    mask-size: 100% 100%;
 }
 ```
 
@@ -405,6 +411,7 @@ everything, and use `exclude`. `linear-gradient(white, white)` is a layer that's
 ```css
 .card {
     mask: url("mymod:textures/gui/heart.png") exclude, linear-gradient(white, white);
+    mask-size: 100% 100%;
 }
 ```
 
@@ -451,6 +458,8 @@ Each card has this CSS:
     padding: 14px;
     border: 10px solid #5c4526;
     mask: image("mymod:textures/gui/heart.png");
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
 }
 ```
 
@@ -460,6 +469,8 @@ Each card has this CSS:
 .card {
     padding: 12px;
     mask: image("mymod:textures/gui/heart.png");
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
     mask-origin: content-box;
 }
 ```
@@ -496,6 +507,9 @@ the same size is behind it, so you can see where the card is. `heart.png` is 48 
   only `100px` tall, so the top and bottom of the heart are cut off.
 - **`auto`** keeps it at its own size, `48px` wide and `48px` tall.
 
+These cards also have `mask-position: center` and `mask-repeat: no-repeat`. Without them, a mask starts at the top left
+corner, and one that's smaller than its area repeats until the area is full.
+
 <p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-size.webp" alt="Four brown rectangles with a heart-shaped piece of a fountain. With 100% 100%, the heart is stretched as wide as the rectangle. With contain, it's as tall as the rectangle and isn't stretched. With cover, it's so big that its top and bottom are cut off. With auto, it's a small heart in the middle" width="480"></p>
 
 <details>
@@ -508,6 +522,9 @@ In these pictures and the [mask-offset](#mask-offset) ones below, each card has 
     width: 150px;
     height: 100px;
     mask: image("mymod:textures/gui/heart.png");
+    mask-size: 100% 100%;
+    mask-position: center;
+    mask-repeat: no-repeat;
 }
 ```
 
@@ -517,6 +534,7 @@ In these pictures and the [mask-offset](#mask-offset) ones below, each card has 
 .card {
     mask: image("mymod:textures/gui/heart.png");
     mask-size: contain;
+    mask-repeat: no-repeat;
 }
 ```
 
@@ -539,7 +557,7 @@ or `50% 50%`.
 fills the mask's area. **With `contain` or `auto`, the element is hidden anywhere that the picture doesn't reach,** as
 the brown parts of the pictures show.
 
-**Default:** `100% 100%` · **Inherited:** no · **Animates:** no
+**Default:** `auto` · **Inherited:** no · **Animates:** no
 
 **Used in:** [Use overlays, masks and clip-path to draw over elements or cut them into
 shapes](../../styling/draw-and-cut-shapes-with-overlays-masks-and-clip-path.md)
@@ -570,6 +588,7 @@ Each card has this CSS, and `background: image("studio:textures/fountain.png")`:
     height: 100px;
     mask: image("mymod:textures/gui/heart.png");
     mask-size: auto;
+    mask-repeat: no-repeat;
 }
 ```
 
@@ -580,6 +599,7 @@ Each card has this CSS, and `background: image("studio:textures/fountain.png")`:
     mask: image("mymod:textures/gui/heart.png");
     mask-size: contain;
     mask-position: left;
+    mask-repeat: no-repeat;
 }
 ```
 
@@ -599,7 +619,7 @@ It has the same values as [overlay-position](overlays.md#overlay-position): one 
 **How it combines:** with [mask-size: 100% 100%](#mask-size), it has no effect, because the mask fills its whole area.
 It has no effect on colours either.
 
-**Default:** `center` · **Inherited:** no · **Animates:** no
+**Default:** `top left` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
 
@@ -626,6 +646,7 @@ shows where each card is. Each card is `150px` wide and `100px` tall:
 ```css
 .card {
     mask: image("mymod:textures/gui/heart.png");
+    mask-size: 100% 100%;
     mask-offset: -10px;
 }
 ```

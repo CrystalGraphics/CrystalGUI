@@ -1,62 +1,62 @@
 {
  "background-blend-mode": {
-  "inputs": "da88a9c50b3cdf63",
+  "inputs": "1e4c5ccb6d434860",
   "file": "85ca3d8c27a66f96"
  },
  "background-colour": {
-  "inputs": "4ce3c867f7682652",
+  "inputs": "f9e281aeb0bb6389",
   "file": "87c70c02c6cc26a7"
  },
  "colour": {
-  "inputs": "2fd156b3821691e3",
+  "inputs": "58bce5347c40da3f",
   "file": "4f96ee49ec0bbe77"
  },
  "compare": {
-  "inputs": "a7f146d09f7f2176",
+  "inputs": "a99c940ea63fc89e",
   "file": "646a7b447e3c9704"
  },
  "contrast": {
-  "inputs": "bf96c70c5a230f44",
+  "inputs": "608edc9c45706cc9",
   "file": "9565d2f91f967541"
  },
  "darken": {
-  "inputs": "0e520238dcc7dd30",
+  "inputs": "e985d49a3f6098c1",
   "file": "1ce9e2f06b7c89dd"
  },
  "letters": {
-  "inputs": "cdc0af7ad348badc",
+  "inputs": "9d5528fd1c47d484",
   "file": "2cb7287db986ebae"
  },
  "letters-darken": {
-  "inputs": "1b1b678bf045039e",
+  "inputs": "2013801f34c1b80a",
   "file": "532814ad125027ae"
  },
  "letters-lighten": {
-  "inputs": "00059b07f54e19f0",
+  "inputs": "9de29c5be6aca0a0",
   "file": "4775f89d2599acf0"
  },
  "letters-outline": {
-  "inputs": "7cd7bd5faa5b19cd",
+  "inputs": "67f12ab63b1d73de",
   "file": "a01d3197939575ae"
  },
  "letters-shadow": {
-  "inputs": "be2e17aded676e0a",
+  "inputs": "215175e1705ed4ba",
   "file": "94d23854b4f4729e"
  },
  "lighten": {
-  "inputs": "745793c264dfae5e",
+  "inputs": "88505461357c1bbf",
   "file": "17e994611c15edd9"
  },
  "overview": {
-  "inputs": "537cadbbdb0bab44",
+  "inputs": "4e9f9b3ccd5f5b93",
   "file": "a964c30c90b7c3cd"
  },
  "stripes": {
-  "inputs": "d1349006e2654b1e",
+  "inputs": "dc2bd88d9f142803",
   "file": "ed536204dfe81e6b"
  },
  "whole-element": {
-  "inputs": "b6835307ea84606b",
+  "inputs": "83a462df16306fc1",
   "file": "6b68ee1a0b422284"
  }
 }

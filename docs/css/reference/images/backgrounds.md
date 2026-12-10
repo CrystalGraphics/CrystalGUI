@@ -401,7 +401,7 @@ so this works on it too.
 
 ```css
 itemview {
-    cycle-period: 2;
+    cycle-period: 2s;
 }
 ```
 
@@ -437,9 +437,9 @@ itemview {
 
 | Value | What it does | Try |
 |---|---|---|
-| A number | sets how many seconds each item is shown. Anything below `0.05` counts as `0.05` | `cycle-period: 0.5` |
+| A time | sets how long each item is shown, in seconds (`s`) or milliseconds (`ms`). Anything below `0.05s` counts as `0.05s` | `cycle-period: 0.5s` |
 
-**Don't write a unit.** `2s` doesn't work.
+**Always write the unit.** `2` on its own doesn't work.
 
 **How it combines:** `cycle-period` has no effect on an `ItemView` that only shows one item.
 
@@ -449,6 +449,6 @@ itemview {
 - **A rule for `itemview` doesn't choose an `ItemSlot`,** because its type is `itemslot`. To change both, use
   `itemview, itemslot`.
 
-**Default:** `1` · **Inherited:** no · **Animates:** no
+**Default:** `1s` · **Inherited:** no · **Animates:** no
 
 **Used in:** [Use images and Minecraft's sprites](../../styling/images-and-sprites.md)

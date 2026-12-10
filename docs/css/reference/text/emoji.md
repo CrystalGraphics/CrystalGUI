@@ -262,6 +262,7 @@ A player without it sees `<wolfpack:happy>` as written.
     font-size: 40px;
     font-weight: bold;
     stroke-width: 6px;
+    stroke-align: outset;
     stroke-color: #7c3aed;
     text-shadow: 0 6px 4px black;
 }
@@ -316,6 +317,7 @@ Every row starts with the same two lines, then adds its own:
     fill-image: linear-gradient(#fff8d0, #ffd54a 45%, #a86f08 52%, #ffe28a);
     stroke: #3a2400;
     stroke-width: 3px;
+    stroke-align: outset;
     text-shadow: 0 3px 0 #7a5200, 0 6px 6px black;
 }
 
@@ -338,12 +340,14 @@ Every row starts with the same two lines, then adds its own:
     bevel: inner 5px 250%;
     stroke: #14161b;
     stroke-width: 2px;
+    stroke-align: outset;
 }
 
 .jewels {
     fill-image: pattern(url("mymod:textures/gui/jewels.png"), 0.4);
     stroke: #d8b050;
     stroke-width: 3px;
+    stroke-align: outset;
     bevel: stroke 3px 300%;
 }
 ```

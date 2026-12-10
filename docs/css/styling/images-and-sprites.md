@@ -53,7 +53,8 @@ Put the styles in `src/main/resources/assets/mymod/ui/styles/treasure-map.css`:
     gap: 14px;
     align-items: center;
     color: #3b2a17;
-    background: image("minecraft:textures/map/map_background.png") #2b2118;      /* a whole picture, in front of brown */
+    background: image("minecraft:textures/map/map_background.png") #2b2118;
+    background-size: 100% 100%;      /* a whole picture, in front of brown */
 }
 
 .map .title {
@@ -64,7 +65,8 @@ Put the styles in `src/main/resources/assets/mymod/ui/styles/treasure-map.css`:
     width: 72px;
     height: 72px;
     padding: 4px;
-    background: image("minecraft:textures/gui/container/inventory.png", "7 83 18 18", "256 256");    /* part of one */
+    background: image("minecraft:textures/gui/container/inventory.png", "7 83 18 18", "256 256");
+    background-size: 100% 100%;    /* part of one */
 }
 
 #dig {
@@ -307,6 +309,7 @@ spaces there. Then use its path:
 ```css
 .map {
     background: image("mymod:textures/gui/scroll.png");
+    background-size: 100% 100%;
 }
 ```
 
@@ -423,7 +426,7 @@ of seconds, without a unit:
 
 ```css
 .treasure {
-    cycle-period: 3;
+    cycle-period: 3s;
 }
 ```
 

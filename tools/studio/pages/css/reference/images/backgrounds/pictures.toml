@@ -17,7 +17,7 @@ examples = ["css/reference/backgrounds-and-images/stripes"]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Card" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
 """
 setup = "card"
 on = ".card"
@@ -68,7 +68,7 @@ css = """
 """
 panel = [
     { css = "background-color:\n  teal;" },
-    { css = "background-image:\n  image(\n  \"mymod:textures/gui/scroll.png\");" },
+    { css = "background-image:\n  image(\n  \"mymod:textures/gui/scroll.png\");", first = ".card { background-size: 100% 100%; }" },
     { css = "background-image:\n  icon(\"mymod:potion\");" },
     { css = "background-image:\n  shape(\"checkmark\");" },
     { css = "background-image:\n  grid(16px,\n  #ffffff44);" },
@@ -123,7 +123,7 @@ setup = "fading"
 on = ".card:hover"
 panel = [
     { css = "background-image:\n  linear-gradient(\n    navy, teal);" },
-    { css = "background-image:\n  image(\"mymod:textures/gui/scroll.png\");" },
+    { css = "background-image:\n  image(\"mymod:textures/gui/scroll.png\");", first = ".card:hover { background-size: 100% 100%; }" },
     { css = "background-image: none;" },
 ]
 clip = { seconds = 4.4, fps = 20, start = [["point", ".scene", 118, 106]], later = [
@@ -139,8 +139,8 @@ name = "background-tint"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); }
-.card { background-image: image("studio:textures/cottage.png"); }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
+.card { background-image: image("studio:textures/cottage.png"); background-size: 100% 100%; }
 """
 panel = [
     { css = "background-tint:\n  white;" },
@@ -195,5 +195,5 @@ css = """
 """
 setup = "items"
 on = "itemview"
-panel = [{ css = "cycle-period: 1;" }, { css = "cycle-period: 0.5;" }]
+panel = [{ css = "cycle-period: 1s;" }, { css = "cycle-period: 0.5s;" }]
 clip = { seconds = 4, fps = 10 }

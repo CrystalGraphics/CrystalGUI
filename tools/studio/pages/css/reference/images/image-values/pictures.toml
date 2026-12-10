@@ -17,7 +17,7 @@ examples = ["css/reference/backgrounds-and-images/stripes"]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Card" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
 """
 setup = "card"
 on = ".card"
@@ -59,6 +59,7 @@ badge-fading = """
     width: 140px;
     height: 140px;
     background-image: image("mymod:textures/gui/badge.png");
+    background-size: 100% 100%;
     transition: background-image 2s;
 }
 """
@@ -86,7 +87,7 @@ css = """
 setup = "large"
 columns = 2
 panel = [
-    { first = ".stage .card { width: 150px; }", css = "background-image:\n  url(\"mymod:textures/gui/scroll.png\");" },
+    { first = ".stage .card { width: 150px; }\n.card { background-size: 100% 100%; }", css = "background-image:\n  url(\"mymod:textures/gui/scroll.png\");" },
     { css = "background-image: sprite(\n  \"mymod:textures/gui/panel.png\",\n  \"0 0 16 16\", \"4 4 4 4\");" },
     { css = "background-image:\n  icon(\"mymod:potion\");" },
     { css = "background-image:\n  shape(\"chevron-down\");" },
@@ -108,7 +109,7 @@ clip = { seconds = 3.36, fps = 14.285714285714286, start = [] }
 columns = 2
 panel = [
     { css = "background-image:\n  material(mymod:neon);" },
-    { first = ".stage .card { width: 150px; }", css = "background-image:\n  url(\"mymod:textures/gui/nyan.webp\");" },
+    { first = ".stage .card { width: 150px; }\n.card { background-size: 100% 100%; }", css = "background-image:\n  url(\"mymod:textures/gui/nyan.webp\");" },
 ]
 
 [[picture]]
@@ -120,7 +121,7 @@ css = """
 .board { position: relative; padding-left: 30px; padding-top: 22px; }
 .chart { width: 256px; height: 256px; overlay: grid(64px, #ffffff80); }
 .outline { position: absolute; border: 3px solid #ff6347; }
-.chart { background-image: image("mymod:textures/gui/scroll.png"); }
+.chart { background-image: image("mymod:textures/gui/scroll.png"); background-size: 100% 100%; }
 .area { left: 30px; top: 86px; width: 128px; height: 64px; }
 .tick { position: absolute; font-size: 12px; color: #c8ccd4; }
 .across { top: 2px; width: 30px; text-align: center; }
@@ -146,10 +147,10 @@ css = """
 """
 setup = "square"
 panel = [
-    { css = "background-image: image(\n  \"mymod:textures/gui/scroll.png\");" },
-    { css = "background-image: image(\n  \"mymod:textures/gui/scroll.png\",\n  \"0 16 32 16\");" },
-    { css = "background-image: image(\n  \"mymod:textures/gui/scroll.png\",\n  #c9a15a);" },
-    { css = "background-image: image(\n  \"mymod:textures/gui/scroll.png\",\n  \"0 16 32 16\", #c9a15a);" },
+    { css = "background-image: image(\n  \"mymod:textures/gui/scroll.png\");", first = ".card { background-size: 100% 100%; }" },
+    { css = "background-image: image(\n  \"mymod:textures/gui/scroll.png\",\n  \"0 16 32 16\");", first = ".card { background-size: 100% 100%; }" },
+    { css = "background-image: image(\n  \"mymod:textures/gui/scroll.png\",\n  #c9a15a);", first = ".card { background-size: 100% 100%; }" },
+    { css = "background-image: image(\n  \"mymod:textures/gui/scroll.png\",\n  \"0 16 32 16\", #c9a15a);", first = ".card { background-size: 100% 100%; }" },
 ]
 columns = 2
 
@@ -164,7 +165,7 @@ css = """
 .board { position: relative; padding-left: 30px; padding-top: 22px; }
 .chart { width: 256px; height: 256px; overlay: grid(64px, #ffffff80); }
 .outline { position: absolute; border: 3px solid #ff6347; }
-.chart { background-image: image("mymod:textures/gui/big-scroll.png"); }
+.chart { background-image: image("mymod:textures/gui/big-scroll.png"); background-size: 100% 100%; }
 .wrong { left: 30px; top: 54px; width: 64px; height: 32px; }
 .right { left: 30px; top: 86px; width: 128px; height: 64px; border-color: #ffd700; }
 .tick { position: absolute; font-size: 12px; color: #c8ccd4; }
@@ -191,8 +192,8 @@ css = """
 .scene { width: 320px; height: 164px; align-items: center; justify-content: center; background: #22262d; }
 """
 panel = [
-    { css = "background-image: image(\n  \"mymod:textures/gui/big-scroll.png\",\n  \"0 16 32 16\");" },
-    { css = "background-image: image(\n  \"mymod:textures/gui/big-scroll.png\",\n  \"0 16 32 16\", \"64 64\");" },
+    { css = "background-image: image(\n  \"mymod:textures/gui/big-scroll.png\",\n  \"0 16 32 16\");", first = ".card { background-size: 100% 100%; }" },
+    { css = "background-image: image(\n  \"mymod:textures/gui/big-scroll.png\",\n  \"0 16 32 16\", \"64 64\");", first = ".card { background-size: 100% 100%; }" },
 ]
 
 # The two files as they are, at their own pixels
@@ -206,8 +207,8 @@ css = """
 columns = 2
 zoom = 3
 panel = [
-    { label = "crest.png, 48 wide", first = ".stage .card { width: 24px; height: 24px; border-radius: 0; background-image: image(\"mymod:textures/gui/crest.png\"); }" },
-    { label = "crest-2x.png, 96 wide", first = ".stage .card { width: 48px; height: 48px; border-radius: 0; background-image: image(\"mymod:textures/gui/crest-2x.png\"); }" },
+    { label = "crest.png, 48 wide", first = ".stage .card { width: 24px; height: 24px; border-radius: 0; background-image: image(\"mymod:textures/gui/crest.png\"); background-size: 100% 100%; }" },
+    { label = "crest-2x.png, 96 wide", first = ".stage .card { width: 48px; height: 48px; border-radius: 0; background-image: image(\"mymod:textures/gui/crest-2x.png\"); background-size: 100% 100%; }" },
 ]
 
 # One file against image-set(), at GUI scales 1 and 2
@@ -222,10 +223,10 @@ css = """
 columns = 2
 zoom = 3
 panel = [
-    { label = "one file, scale 1", scale = 1, first = ".stage .scene { width: 112px; height: 112px; } .stage .card { background-image: image(\"mymod:textures/gui/crest.png\"); }" },
-    { label = "one file, scale 2", scale = 2, first = ".stage .card { background-image: image(\"mymod:textures/gui/crest.png\"); }" },
-    { label = "image-set(), scale 1", scale = 1, first = ".stage .scene { width: 112px; height: 112px; } .stage .card { background-image: image-set(\"mymod:textures/gui/crest.png\" 1x, \"mymod:textures/gui/crest-2x.png\" 2x); }" },
-    { label = "image-set(), scale 2", scale = 2, first = ".stage .card { background-image: image-set(\"mymod:textures/gui/crest.png\" 1x, \"mymod:textures/gui/crest-2x.png\" 2x); }" },
+    { label = "one file, scale 1", scale = 1, first = ".stage .scene { width: 112px; height: 112px; } .stage .card { background-image: image(\"mymod:textures/gui/crest.png\"); background-size: 100% 100%; }" },
+    { label = "one file, scale 2", scale = 2, first = ".stage .card { background-image: image(\"mymod:textures/gui/crest.png\"); background-size: 100% 100%; }" },
+    { label = "image-set(), scale 1", scale = 1, first = ".stage .scene { width: 112px; height: 112px; } .stage .card { background-image: image-set(\"mymod:textures/gui/crest.png\" 1x, \"mymod:textures/gui/crest-2x.png\" 2x); background-size: 100% 100%; }" },
+    { label = "image-set(), scale 2", scale = 2, first = ".stage .card { background-image: image-set(\"mymod:textures/gui/crest.png\" 1x, \"mymod:textures/gui/crest-2x.png\" 2x); background-size: 100% 100%; }" },
 ]
 
 # Any image can be a choice: a gradient at scale 1, a material at 2
@@ -241,8 +242,8 @@ zoom = 2
 lossy = false
 clip = { seconds = 3.36, fps = 20, start = [] }
 panel = [
-    { label = "scale 1", scale = 1, first = ".stage .scene { width: 232px; height: 160px; } .stage .card { width: 100px; height: 64px; background-image: image-set(linear-gradient(135deg, #24405e, #5b3a8e) 1x, material(mymod:neon) 2x); }" },
-    { label = "scale 2", scale = 2, first = ".stage .scene { width: 116px; height: 80px; } .stage .card { width: 100px; height: 64px; background-image: image-set(linear-gradient(135deg, #24405e, #5b3a8e) 1x, material(mymod:neon) 2x); }" },
+    { label = "scale 1", scale = 1, first = ".stage .scene { width: 232px; height: 160px; } .stage .card { width: 100px; height: 64px; background-image: image-set(linear-gradient(135deg, #24405e, #5b3a8e) 1x, material(mymod:neon) 2x); background-size: 100% 100%; }" },
+    { label = "scale 2", scale = 2, first = ".stage .scene { width: 116px; height: 80px; } .stage .card { width: 100px; height: 64px; background-image: image-set(linear-gradient(135deg, #24405e, #5b3a8e) 1x, material(mymod:neon) 2x); background-size: 100% 100%; }" },
 ]
 
 # panel.png as it is, eight times as big, with its pixels counted along the top and the left
@@ -253,7 +254,7 @@ css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { padding: 12px 26px 14px 12px; background: #22262d; }
 .board { position: relative; padding-left: 30px; padding-top: 22px; }
-.file { width: 256px; height: 128px; background-image: image("mymod:textures/gui/panel.png"); }
+.file { width: 256px; height: 128px; background-image: image("mymod:textures/gui/panel.png"); background-size: 100% 100%; }
 .tick { position: absolute; font-size: 12px; color: #c8ccd4; }
 .across { top: 2px; width: 30px; text-align: center; }
 .down { left: 0px; width: 25px; text-align: right; }
@@ -282,7 +283,7 @@ css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { flex-direction: row; align-items: center; gap: 24px; padding: 18px 24px; background: #22262d; }
 .side { align-items: center; gap: 10px; }
-.file { position: relative; width: 128px; height: 128px; background-image: image("mymod:textures/gui/panel.png", "0 0 16 16"); }
+.file { position: relative; width: 128px; height: 128px; background-image: image("mymod:textures/gui/panel.png", "0 0 16 16"); background-size: 100% 100%; }
 .element { position: relative; width: 288px; height: 176px; background-image: sprite("mymod:textures/gui/panel.png", "0 0 128 128", "32 32 32 32", "256 128"); }
 .cut { position: absolute; background: #ff6347; }
 .file .v1 { left: 31px; top: 0px; width: 2px; height: 128px; }
@@ -327,7 +328,7 @@ css = """
 setup = "button"
 zoom = 2
 panel = [
-    { css = "background-image: image(\n  \"mymod:textures/gui/panel.png\",\n  \"0 0 16 16\");" },
+    { css = "background-image: image(\n  \"mymod:textures/gui/panel.png\",\n  \"0 0 16 16\");", first = ".card { background-size: 100% 100%; }" },
     { css = "background-image: sprite(\n  \"mymod:textures/gui/panel.png\",\n  \"0 0 16 16\", \"4 4 4 4\");" },
 ]
 
@@ -343,7 +344,8 @@ css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { align-items: center; gap: 6px; padding: 16px 24px; background: #22262d; }
 .pixels { position: relative; width: 256px; height: 128px; margin-bottom: 6px;
-    background-image: image("mymod:textures/gui/panel.png"); overlay: grid(8px, #ffffff2e); }
+    background-image: image("mymod:textures/gui/panel.png");
+    background-size: 100% 100%; overlay: grid(8px, #ffffff2e); }
 .outline { position: absolute; top: 0px; width: 128px; height: 128px; border: 3px solid #ff6347; }
 .panel { left: 0px; }
 .button { left: 128px; border-color: #ffd700; }
@@ -365,7 +367,7 @@ css = """
 .scene { flex-direction: row; gap: 36px; padding: 18px 24px; background: #22262d; }
 .sprite { align-items: center; gap: 10px; }
 .pixels { position: relative; width: 128px; height: 128px; overlay: grid(8px, #ffffff2e); }
-.button { background-image: image("mymod:textures/gui/panel.png", "16 0 16 16"); }
+.button { background-image: image("mymod:textures/gui/panel.png", "16 0 16 16"); background-size: 100% 100%; }
 .cut { position: absolute; background: #ff6347; }
 .v4, .v12 { top: 0px; width: 2px; height: 128px; }
 .h2, .h4, .h10, .h12 { left: 0px; width: 128px; height: 2px; }
@@ -418,7 +420,8 @@ css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { align-items: center; gap: 6px; padding: 16px 24px; background: #22262d; }
 .pixels { position: relative; width: 256px; height: 128px; margin-bottom: 6px;
-    background-image: image("mymod:textures/gui/theme.png"); overlay: grid(8px, #ffffff2e); }
+    background-image: image("mymod:textures/gui/theme.png");
+    background-size: 100% 100%; overlay: grid(8px, #ffffff2e); }
 .outline { position: absolute; top: 0px; border: 3px solid #ff6347; }
 .panel { left: 0px; width: 128px; height: 128px; }
 .gem { left: 128px; width: 64px; height: 64px; border-color: #ffd700; }
@@ -480,7 +483,7 @@ css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { padding: 12px 26px 14px 12px; background: #22262d; }
 .board { position: relative; padding-left: 30px; padding-top: 22px; }
-.file { width: 424px; height: 176px; background-image: image("mymod:textures/gui/nyan-cat.png"); outline: 1px solid #ffffff40; outline-offset: 0; }
+.file { width: 424px; height: 176px; background-image: image("mymod:textures/gui/nyan-cat.png"); background-size: 100% 100%; outline: 1px solid #ffffff40; outline-offset: 0; }
 .tick { position: absolute; font-size: 12px; color: #c8ccd4; }
 .across { top: 2px; width: 30px; text-align: center; }
 .down { left: 0px; width: 25px; text-align: right; }
@@ -507,12 +510,12 @@ css = """
 setup = "card"
 columns = 3
 panel = [
-    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"));" },
-    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"),\n  0.5);" },
-    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"),\n  2);" },
-    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"),\n  30deg);" },
-    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"),\n  26px 11px);" },
-    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"),\n  0.5, -45deg);" },
+    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"));", first = ".card { background-size: 100% 100%; }" },
+    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"),\n  0.5);", first = ".card { background-size: 100% 100%; }" },
+    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"),\n  2);", first = ".card { background-size: 100% 100%; }" },
+    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"),\n  30deg);", first = ".card { background-size: 100% 100%; }" },
+    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"),\n  26px 11px);", first = ".card { background-size: 100% 100%; }" },
+    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"),\n  0.5, -45deg);", first = ".card { background-size: 100% 100%; }" },
 ]
 
 # Two cards side by side, one lower than the other: each starts its own copies, or both share one sheet of them
@@ -528,8 +531,8 @@ css = """
 on = ".card"
 columns = 2
 panel = [
-    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"));" },
-    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"),\n  fixed);" },
+    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"));", first = ".card { background-size: 100% 100%; }" },
+    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"),\n  fixed);", first = ".card { background-size: 100% 100%; }" },
 ]
 
 # The see-through parts of the copies filled by the background colour
@@ -542,7 +545,7 @@ css = """
 """
 setup = "card"
 panel = [
-    { css = "background-color: #003366;\nbackground-image:\n  pattern(url(\"mymod:textures/gui/nyan-cat.png\"), 2);" },
+    { css = "background-color: #003366;\nbackground-image:\n  pattern(url(\"mymod:textures/gui/nyan-cat.png\"), 2);", first = ".card { background-size: 100% 100%; }" },
 ]
 
 # The same value on a card's background and on a word's letters
@@ -552,8 +555,8 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { flex-direction: row; align-items: center; gap: 24px; padding: 18px 24px; background: #22262d; }
-.card { width: 140px; height: 90px; border-radius: 8px; background-color: #003366; background-image: pattern(url("mymod:textures/gui/nyan-cat.png"), 30deg); }
-.title { font-size: 72px; font-weight: bold; stroke-color: white; stroke-width: 3px; paint-order: stroke; fill-color: #003366; fill-image: pattern(url("mymod:textures/gui/nyan-cat.png"), 30deg); }
+.card { width: 140px; height: 90px; border-radius: 8px; background-color: #003366; background-image: pattern(url("mymod:textures/gui/nyan-cat.png"), 30deg); background-size: 100% 100%; }
+.title { font-size: 72px; font-weight: bold; stroke-color: white; stroke-width: 3px; stroke-align: outset; paint-order: stroke; fill-color: #003366; fill-image: pattern(url("mymod:textures/gui/nyan-cat.png"), 30deg); }
 """
 
 # The letters picture again with a moving file, at its own 70 ms a frame, on the sky blue behind it
@@ -563,8 +566,8 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { flex-direction: row; align-items: center; gap: 24px; padding: 18px 24px; background: #22262d; }
-.card { width: 140px; height: 88px; border-radius: 8px; background-color: #003366; background-image: pattern(url("mymod:textures/gui/nyan-cat.webp")); }
-.title { font-size: 72px; font-weight: bold; stroke-color: white; stroke-width: 3px; paint-order: stroke; fill-color: #003366; fill-image: pattern(url("mymod:textures/gui/nyan-cat.webp")); }
+.card { width: 140px; height: 88px; border-radius: 8px; background-color: #003366; background-image: pattern(url("mymod:textures/gui/nyan-cat.webp")); background-size: 100% 100%; }
+.title { font-size: 72px; font-weight: bold; stroke-color: white; stroke-width: 3px; stroke-align: outset; paint-order: stroke; fill-color: #003366; fill-image: pattern(url("mymod:textures/gui/nyan-cat.webp")); }
 """
 clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
 
@@ -580,9 +583,9 @@ css = """
 setup = "card"
 columns = 3
 panel = [
-    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/star.svg\"));" },
-    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/star.svg\"),\n  3);" },
-    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/star.svg\"),\n  30deg);" },
+    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/star.svg\"));", first = ".card { background-size: 100% 100%; }" },
+    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/star.svg\"),\n  3);", first = ".card { background-size: 100% 100%; }" },
+    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/star.svg\"),\n  30deg);", first = ".card { background-size: 100% 100%; }" },
 ]
 
 # The same .svg on a card's background and on a word's letters
@@ -592,8 +595,8 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { flex-direction: row; align-items: center; gap: 24px; padding: 18px 24px; background: #22262d; }
-.card { width: 140px; height: 90px; border-radius: 8px; background-color: #003366; background-image: pattern(url("mymod:textures/gui/star.svg"), 30deg); }
-.title { font-size: 72px; font-weight: bold; stroke-color: white; stroke-width: 3px; paint-order: stroke; fill-color: #003366; fill-image: pattern(url("mymod:textures/gui/star.svg"), 30deg); }
+.card { width: 140px; height: 90px; border-radius: 8px; background-color: #003366; background-image: pattern(url("mymod:textures/gui/star.svg"), 30deg); background-size: 100% 100%; }
+.title { font-size: 72px; font-weight: bold; stroke-color: white; stroke-width: 3px; stroke-align: outset; paint-order: stroke; fill-color: #003366; fill-image: pattern(url("mymod:textures/gui/star.svg"), 30deg); }
 """
 
 # The potion's bottle uses currentColor, and what's in it has a colour of its own
@@ -637,10 +640,10 @@ panel = [
 name = "cross-fade"
 like = "image"
 panel = [
-    { css = "background-image: cross-fade(\n  image(\"mymod:textures/gui/badge.png\")\n  0%,\n  image(\"mymod:textures/gui/scroll.png\"));" },
-    { css = "background-image: cross-fade(\n  image(\"mymod:textures/gui/badge.png\")\n  30%,\n  image(\"mymod:textures/gui/scroll.png\"));" },
-    { css = "background-image: cross-fade(\n  image(\"mymod:textures/gui/badge.png\")\n  70%,\n  image(\"mymod:textures/gui/scroll.png\"));" },
-    { css = "background-image: cross-fade(\n  image(\"mymod:textures/gui/badge.png\")\n  100%,\n  image(\"mymod:textures/gui/scroll.png\"));" },
+    { css = "background-image: cross-fade(\n  image(\"mymod:textures/gui/badge.png\")\n  0%,\n  image(\"mymod:textures/gui/scroll.png\"));", first = ".card { background-size: 100% 100%; }" },
+    { css = "background-image: cross-fade(\n  image(\"mymod:textures/gui/badge.png\")\n  30%,\n  image(\"mymod:textures/gui/scroll.png\"));", first = ".card { background-size: 100% 100%; }" },
+    { css = "background-image: cross-fade(\n  image(\"mymod:textures/gui/badge.png\")\n  70%,\n  image(\"mymod:textures/gui/scroll.png\"));", first = ".card { background-size: 100% 100%; }" },
+    { css = "background-image: cross-fade(\n  image(\"mymod:textures/gui/badge.png\")\n  100%,\n  image(\"mymod:textures/gui/scroll.png\"));", first = ".card { background-size: 100% 100%; }" },
 ]
 columns = 2
 
@@ -655,7 +658,7 @@ css = """
 setup = "badge-fading"
 on = ".card:hover"
 panel = [
-    { css = "background-image:\n  image(\"mymod:textures/gui/scroll.png\");" },
+    { css = "background-image:\n  image(\"mymod:textures/gui/scroll.png\");", first = ".card:hover { background-size: 100% 100%; }" },
 ]
 clip = { seconds = 7.0, fps = 20, start = [["point", ".scene", 118, 176]], later = [
     [0.2, ["glide", ".card", 70, 70, 0.4]],
@@ -880,7 +883,7 @@ columns = 1
 name = "animated"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 setup = "square"
-panel = [{ label = "", first = ".card { background-image: url(\"mymod:textures/gui/nyan.webp\"); }" }]
+panel = [{ label = "", first = ".card { background-image: url(\"mymod:textures/gui/nyan.webp\"); background-size: 100% 100%; }" }]
 clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
 
 [[picture]]
@@ -889,7 +892,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
-.card { background-image: image("mymod:textures/gui/scroll.png", "0 16 32 16"); }
+.card { background-image: image("mymod:textures/gui/scroll.png", "0 16 32 16"); background-size: 100% 100%; }
 """
 columns = 2
 panel = [{ css = "image-rendering: pixelated;" }, { css = "image-rendering: smooth;" }]
@@ -901,7 +904,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 42px; height: 36px; align-items: center; justify-content: center; background: #22262d; }
-.stage .card { width: 28px; height: 28px; border-radius: 0; background-image: image("mymod:textures/gui/nyan.png"); }
+.stage .card { width: 28px; height: 28px; border-radius: 0; background-image: image("mymod:textures/gui/nyan.png"); background-size: 100% 100%; }
 """
 columns = 2
 zoom = 5

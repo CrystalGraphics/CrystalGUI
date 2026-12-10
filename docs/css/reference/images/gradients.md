@@ -327,6 +327,7 @@ The outlined words are also dark, with an outline:
 .title {
     color: #14161b;
     stroke-width: 5px;
+    stroke-align: outset;
 }
 ```
 

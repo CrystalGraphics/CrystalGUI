@@ -71,8 +71,8 @@ name = "cat-strokes"
 narrow = true
 clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
 panel = [
-    { setup = "cat", css = "stroke: white;\nstroke-width: 3px;" },
-    { setup = "cat", css = "stroke-color:\n  white, tomato, gold;\nstroke-width:\n  2px, 5px, 8px;" },
+    { setup = "cat", css = "stroke: white;\nstroke-width: 3px;", first = ".card { stroke-align: outset; }" },
+    { setup = "cat", css = "stroke-color:\n  white, tomato, gold;\nstroke-width:\n  2px, 5px, 8px;", first = ".card { stroke-align: outset; }" },
     { setup = "cat", css = "stroke: #ff5f6d;\nstroke-width: 8px;\nstroke-align: inset;" },
 ]
 columns = 3
@@ -84,7 +84,7 @@ clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
 panel = [
     { setup = "cat", css = "picture-shadow:\n  0 0 14px 6px gold;" },
     { setup = "cat", css = "picture-shadow:\n  6px 6px 0 #8540ff;" },
-    { setup = "cat", css = "stroke: white;\nstroke-width: 2px;\npicture-shadow:\n  0 0 10px 4px #4fd8ff;" },
+    { setup = "cat", css = "stroke: white;\nstroke-width: 2px;\npicture-shadow:\n  0 0 10px 4px #4fd8ff;", first = ".card { stroke-align: outset; }" },
 ]
 columns = 3
 
@@ -93,7 +93,7 @@ name = "cat-materials"
 narrow = true
 clip = { seconds = 3.36, fps = 20, start = [] }
 panel = [
-    { setup = "cat", css = "stroke:\n  material(mymod:flow);\nstroke-width: 6px;" },
+    { setup = "cat", css = "stroke:\n  material(mymod:flow);\nstroke-width: 6px;", first = ".card { stroke-align: outset; }" },
     { setup = "cat", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:aura-picture);" },
     { setup = "cat", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:neon-picture);" },
 ]
@@ -112,8 +112,8 @@ name = "star-strokes"
 narrow = true
 clip = { seconds = 0.84, fps = 25, start = [] }
 panel = [
-    { setup = "star", css = "stroke: #4fd8ff;\nstroke-width: 3px;" },
-    { setup = "star", css = "stroke-color:\n  #4fd8ff, tomato, gold;\nstroke-width:\n  2px, 5px, 8px;" },
+    { setup = "star", css = "stroke: #4fd8ff;\nstroke-width: 3px;", first = ".card { stroke-align: outset; }" },
+    { setup = "star", css = "stroke-color:\n  #4fd8ff, tomato, gold;\nstroke-width:\n  2px, 5px, 8px;", first = ".card { stroke-align: outset; }" },
     { setup = "star", css = "stroke: #ff5f6d;\nstroke-width: 8px;\nstroke-align: inset;" },
 ]
 columns = 3
@@ -125,7 +125,7 @@ clip = { seconds = 0.84, fps = 25, start = [] }
 panel = [
     { setup = "star", css = "picture-shadow:\n  0 0 14px 6px gold;" },
     { setup = "star", css = "picture-shadow:\n  6px 6px 0 #8540ff;" },
-    { setup = "star", css = "stroke: tomato;\nstroke-width: 2px;\npicture-shadow:\n  0 0 10px 4px #4fd8ff;" },
+    { setup = "star", css = "stroke: tomato;\nstroke-width: 2px;\npicture-shadow:\n  0 0 10px 4px #4fd8ff;", first = ".card { stroke-align: outset; }" },
 ]
 columns = 3
 
@@ -134,7 +134,7 @@ name = "star-materials"
 narrow = true
 clip = { seconds = 3.36, fps = 25, start = [] }
 panel = [
-    { setup = "star", css = "stroke:\n  material(mymod:flow);\nstroke-width: 6px;" },
+    { setup = "star", css = "stroke:\n  material(mymod:flow);\nstroke-width: 6px;", first = ".card { stroke-align: outset; }" },
     { setup = "star", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:aura-picture);" },
     { setup = "star", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:neon-picture);" },
 ]
@@ -153,8 +153,8 @@ name = "mario-strokes"
 scale = 4
 narrow = true
 panel = [
-    { setup = "mario", css = "stroke: white;\nstroke-width: 3px;" },
-    { setup = "mario", css = "stroke-color:\n  white, tomato, gold;\nstroke-width:\n  2px, 5px, 8px;" },
+    { setup = "mario", css = "stroke: white;\nstroke-width: 3px;", first = ".card { stroke-align: outset; }" },
+    { setup = "mario", css = "stroke-color:\n  white, tomato, gold;\nstroke-width:\n  2px, 5px, 8px;", first = ".card { stroke-align: outset; }" },
     { setup = "mario", css = "stroke: #ff5f6d;\nstroke-width: 8px;\nstroke-align: inset;" },
 ]
 columns = 3
@@ -166,7 +166,7 @@ narrow = true
 panel = [
     { setup = "mario", css = "picture-shadow:\n  0 0 14px 6px gold;" },
     { setup = "mario", css = "picture-shadow:\n  6px 6px 0 #8540ff;" },
-    { setup = "mario", css = "stroke: white;\nstroke-width: 2px;\npicture-shadow:\n  0 0 10px 4px #4fd8ff;" },
+    { setup = "mario", css = "stroke: white;\nstroke-width: 2px;\npicture-shadow:\n  0 0 10px 4px #4fd8ff;", first = ".card { stroke-align: outset; }" },
 ]
 columns = 3
 
@@ -175,7 +175,7 @@ name = "mario-materials"
 narrow = true
 clip = { seconds = 3.36, fps = 20, start = [] }
 panel = [
-    { setup = "mario", css = "stroke:\n  material(mymod:flow);\nstroke-width: 6px;" },
+    { setup = "mario", css = "stroke:\n  material(mymod:flow);\nstroke-width: 6px;", first = ".card { stroke-align: outset; }" },
     { setup = "mario", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:aura-picture);" },
     { setup = "mario", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:neon-picture);" },
 ]
@@ -196,8 +196,8 @@ narrow = true
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "itemview", class = "card", state = { items = "minecraft:diamond_sword" } }] }] }
 on = "itemview::part(icon)"
 panel = [
-    { setup = "sword", css = "stroke: white;\nstroke-width: 3px;" },
-    { setup = "sword", css = "stroke-color:\n  white, tomato, gold;\nstroke-width:\n  2px, 5px, 8px;" },
+    { setup = "sword", css = "stroke: white;\nstroke-width: 3px;", first = "itemview::part(icon) { stroke-align: outset; }" },
+    { setup = "sword", css = "stroke-color:\n  white, tomato, gold;\nstroke-width:\n  2px, 5px, 8px;", first = "itemview::part(icon) { stroke-align: outset; }" },
     { setup = "sword", css = "stroke: #ff5f6d;\nstroke-width: 8px;\nstroke-align: inset;" },
 ]
 columns = 3
@@ -210,7 +210,7 @@ on = "itemview::part(icon)"
 panel = [
     { setup = "sword", css = "picture-shadow:\n  0 0 14px 6px gold;" },
     { setup = "sword", css = "picture-shadow:\n  6px 6px 0 #8540ff;" },
-    { setup = "sword", css = "stroke: white;\nstroke-width: 2px;\npicture-shadow:\n  0 0 10px 4px #4fd8ff;" },
+    { setup = "sword", css = "stroke: white;\nstroke-width: 2px;\npicture-shadow:\n  0 0 10px 4px #4fd8ff;", first = "itemview::part(icon) { stroke-align: outset; }" },
 ]
 columns = 3
 
@@ -221,7 +221,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "
 on = "itemview::part(icon)"
 clip = { seconds = 3.36, fps = 20, start = [] }
 panel = [
-    { setup = "sword", css = "stroke:\n  material(mymod:flow);\nstroke-width: 6px;" },
+    { setup = "sword", css = "stroke:\n  material(mymod:flow);\nstroke-width: 6px;", first = "itemview::part(icon) { stroke-align: outset; }" },
     { setup = "sword", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:aura-picture);" },
     { setup = "sword", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:neon-picture);" },
 ]
@@ -246,8 +246,8 @@ on = ".card"
 moving = true
 clip = { seconds = 1.12, fps = 25, start = [] }
 panel = [
-    { setup = "player", css = "stroke: white;\nstroke-width: 3px;" },
-    { setup = "player", css = "stroke-color:\n  white, tomato, gold;\nstroke-width:\n  2px, 5px, 8px;" },
+    { setup = "player", css = "stroke: white;\nstroke-width: 3px;", first = ".card { stroke-align: outset; }" },
+    { setup = "player", css = "stroke-color:\n  white, tomato, gold;\nstroke-width:\n  2px, 5px, 8px;", first = ".card { stroke-align: outset; }" },
     { setup = "player", css = "stroke: #ff5f6d;\nstroke-width: 8px;\nstroke-align: inset;" },
 ]
 columns = 3
@@ -262,7 +262,7 @@ clip = { seconds = 1.12, fps = 25, start = [] }
 panel = [
     { setup = "player", css = "picture-shadow:\n  0 0 14px 6px gold;" },
     { setup = "player", css = "picture-shadow:\n  6px 6px 0 #8540ff;" },
-    { setup = "player", css = "stroke: white;\nstroke-width: 2px;\npicture-shadow:\n  0 0 10px 4px #4fd8ff;" },
+    { setup = "player", css = "stroke: white;\nstroke-width: 2px;\npicture-shadow:\n  0 0 10px 4px #4fd8ff;", first = ".card { stroke-align: outset; }" },
 ]
 columns = 3
 
@@ -274,7 +274,7 @@ on = ".card"
 moving = true
 clip = { seconds = 3.36, fps = 20, start = [] }
 panel = [
-    { setup = "player", css = "stroke:\n  material(mymod:flow);\nstroke-width: 6px;" },
+    { setup = "player", css = "stroke:\n  material(mymod:flow);\nstroke-width: 6px;", first = ".card { stroke-align: outset; }" },
     { setup = "player", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:aura-picture);" },
     { setup = "player", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:neon-picture);" },
 ]
@@ -295,8 +295,8 @@ name = "stroke"
 clip = { seconds = 3.36, fps = 20, start = [] }
 panel = [
     { setup = "mario", css = "stroke: none;" },
-    { setup = "mario", css = "stroke: gold;" },
-    { setup = "mario", css = "stroke:\n  material(mymod:flow);\nstroke-width: 6px;" },
+    { setup = "mario", css = "stroke: gold;", first = ".card { stroke-align: outset; }" },
+    { setup = "mario", css = "stroke:\n  material(mymod:flow);\nstroke-width: 6px;", first = ".card { stroke-align: outset; }" },
 ]
 columns = 3
 
@@ -305,9 +305,9 @@ name = "stroke-color"
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "itemview", class = "card", state = { items = "minecraft:diamond_sword" } }] }] }
 on = "itemview::part(icon)"
 panel = [
-    { setup = "sword", css = "stroke-color: gold;\nstroke-width: 4px;" },
-    { setup = "sword", css = "stroke-color:\n  white, tomato;\nstroke-width: 3px, 7px;" },
-    { setup = "sword", css = "stroke-color:\n  white, tomato, gold;\nstroke-width:\n  2px, 5px, 8px;" },
+    { setup = "sword", css = "stroke-color: gold;\nstroke-width: 4px;", first = "itemview::part(icon) { stroke-align: outset; }" },
+    { setup = "sword", css = "stroke-color:\n  white, tomato;\nstroke-width: 3px, 7px;", first = "itemview::part(icon) { stroke-align: outset; }" },
+    { setup = "sword", css = "stroke-color:\n  white, tomato, gold;\nstroke-width:\n  2px, 5px, 8px;", first = "itemview::part(icon) { stroke-align: outset; }" },
 ]
 columns = 3
 
@@ -315,9 +315,9 @@ columns = 3
 name = "stroke-width"
 clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
 panel = [
-    { setup = "cat", css = "stroke-color: white;\nstroke-width: 1px;" },
-    { setup = "cat", css = "stroke-color: white;\nstroke-width: 4px;" },
-    { setup = "cat", css = "stroke-color: white;\nstroke-width: 8px;" },
+    { setup = "cat", css = "stroke-color: white;\nstroke-width: 1px;", first = ".card { stroke-align: outset; }" },
+    { setup = "cat", css = "stroke-color: white;\nstroke-width: 4px;", first = ".card { stroke-align: outset; }" },
+    { setup = "cat", css = "stroke-color: white;\nstroke-width: 8px;", first = ".card { stroke-align: outset; }" },
 ]
 columns = 3
 
@@ -328,9 +328,9 @@ on = ".card"
 moving = true
 clip = { seconds = 3.36, fps = 20, start = [] }
 panel = [
-    { setup = "player", css = "stroke-image:\n  material(mymod:flow);\nstroke-width: 3px;" },
-    { setup = "player", css = "stroke-image:\n  material(mymod:aura-picture);\nstroke-width: 3px;" },
-    { setup = "player", css = "stroke-image:\n  material(mymod:neon-picture);\nstroke-width: 3px;" },
+    { setup = "player", css = "stroke-image:\n  material(mymod:flow);\nstroke-width: 3px;", first = ".card { stroke-align: outset; }" },
+    { setup = "player", css = "stroke-image:\n  material(mymod:aura-picture);\nstroke-width: 3px;", first = ".card { stroke-align: outset; }" },
+    { setup = "player", css = "stroke-image:\n  material(mymod:neon-picture);\nstroke-width: 3px;", first = ".card { stroke-align: outset; }" },
 ]
 columns = 3
 
@@ -338,9 +338,9 @@ columns = 3
 name = "stroke-opacity"
 scale = 4
 panel = [
-    { setup = "mario", css = "stroke-color: white;\nstroke-width: 6px;\nstroke-opacity: 1;" },
-    { setup = "mario", css = "stroke-color: white;\nstroke-width: 6px;\nstroke-opacity: 0.5;" },
-    { setup = "mario", css = "stroke-color: white;\nstroke-width: 6px;\nstroke-opacity: 0.2;" },
+    { setup = "mario", css = "stroke-color: white;\nstroke-width: 6px;\nstroke-opacity: 1;", first = ".card { stroke-align: outset; }" },
+    { setup = "mario", css = "stroke-color: white;\nstroke-width: 6px;\nstroke-opacity: 0.5;", first = ".card { stroke-align: outset; }" },
+    { setup = "mario", css = "stroke-color: white;\nstroke-width: 6px;\nstroke-opacity: 0.2;", first = ".card { stroke-align: outset; }" },
 ]
 columns = 3
 
@@ -390,9 +390,9 @@ panel = [
     { setup = "star", css = "picture-shadow:\n  0 0 14px 6px gold;" },
     { setup = "cat", css = "picture-shadow:\n  6px 8px 6px #8540ff;" },
     { setup = "star", css = "picture-shadow:\n  inset 6px 6px 8px\n  #c9482b;" },
-    { setup = "cat", css = "stroke: #8540ff;\nstroke-width: 4px;\npicture-shadow: 0 0 12px\n  4px #ff33a1\n  plus-lighter;" },
+    { setup = "cat", css = "stroke: #8540ff;\nstroke-width: 4px;\npicture-shadow: 0 0 12px\n  4px #ff33a1\n  plus-lighter;", first = ".card { stroke-align: outset; }" },
     { setup = "star", css = "picture-shadow:\n  0 0 0 4px #4fd8ff,\n  0 0 0 8px tomato,\n  0 0 14px 10px gold;" },
-    { setup = "cat", css = "stroke: white;\nstroke-width: 6px;\npicture-shadow:\n  0 0 8px 4px tomato\n  fill;" },
+    { setup = "cat", css = "stroke: white;\nstroke-width: 6px;\npicture-shadow:\n  0 0 8px 4px tomato\n  fill;", first = ".card { stroke-align: outset; }" },
 ]
 columns = 3
 
@@ -415,8 +415,8 @@ panel = [
 name = "change"
 on = ".card:hover"
 panel = [
-    { setup = "cat", css = "stroke-width: 8px;", first = ".card { stroke: gold; transition: stroke-width 0.6s; }" },
-    { setup = "star", css = "stroke-color: tomato;", first = ".card { stroke: #4fd8ff; stroke-width: 6px; transition: stroke-color 0.6s; }" },
+    { setup = "cat", css = "stroke-width: 8px;", first = ".card { stroke: gold; stroke-align: outset; transition: stroke-width 0.6s; }" },
+    { setup = "star", css = "stroke-color: tomato;", first = ".card { stroke: #4fd8ff; stroke-width: 6px; stroke-align: outset; transition: stroke-color 0.6s; }" },
     { setup = "mario", css = "picture-shadow:\n  0 0 16px 6px gold;", first = ".card { transition: picture-shadow 0.6s; }" },
 ]
 columns = 3
@@ -443,9 +443,9 @@ clip = { seconds = 3.36, fps = 25, start = [["point", ".scene", 110, 146]], late
 name = "change-materials"
 on = ".card:hover"
 panel = [
-    { setup = "cat", css = "stroke-image:\n  material(\n    mymod:aura-picture);", first = ".card { stroke-image: material(mymod:flow); stroke-width: 6px; transition: stroke-image 0.8s; }" },
+    { setup = "cat", css = "stroke-image:\n  material(\n    mymod:aura-picture);", first = ".card { stroke-image: material(mymod:flow); stroke-width: 6px; stroke-align: outset; transition: stroke-image 0.8s; }" },
     { setup = "star", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:neon-picture);", first = ".card { picture-shadow: 0 0 10px 8px material(mymod:aura-picture); transition: picture-shadow 0.8s; }" },
-    { setup = "mario", css = "stroke-image:\n  material(\n    mymod:flow);", first = ".card { stroke-image: material(mymod:neon-picture); stroke-width: 6px; transition: stroke-image 0.8s; }" },
+    { setup = "mario", css = "stroke-image:\n  material(\n    mymod:flow);", first = ".card { stroke-image: material(mymod:neon-picture); stroke-width: 6px; stroke-align: outset; transition: stroke-image 0.8s; }" },
 ]
 columns = 3
 clip = { seconds = 3.36, fps = 25, start = [["point", ".scene", 110, 146]], later = [
@@ -504,12 +504,12 @@ narrow = true
 clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
 columns = 3
 panel = [
-    { setup = "star", css = "stroke-image:\n  linear-gradient(\n    90deg, red, gold,\n    lime, aqua,\n    magenta);\nstroke-width: 6px;" },
-    { setup = "cat", css = "stroke-image:\n  linear-gradient(\n    #ffe600,\n    #ff007a 50%,\n    #4a00ff);\nstroke-width: 6px;" },
-    { setup = "mario", css = "stroke-image:\n  conic-gradient(\n    #00f0ff, #7a00ff,\n    #ff007a, #ffd000,\n    #00f0ff);\nstroke-width: 6px;" },
-    { setup = "star", css = "stroke-image:\n  distance-gradient(\n    white, #4fd8ff 40%,\n    #5a2bd1);\nstroke-width: 12px;" },
-    { setup = "star", css = "stroke-image:\n  pattern(url(\n    \"mymod:textures/gui/jewels.png\"),\n    0.25);\nstroke-width: 12px;" },
-    { setup = "mario", css = "stroke-image:\n  url(\n    \"mymod:textures/gui/jewels.png\");\nstroke-width: 10px;" },
+    { setup = "star", css = "stroke-image:\n  linear-gradient(\n    90deg, red, gold,\n    lime, aqua,\n    magenta);\nstroke-width: 6px;", first = ".card { stroke-align: outset; }" },
+    { setup = "cat", css = "stroke-image:\n  linear-gradient(\n    #ffe600,\n    #ff007a 50%,\n    #4a00ff);\nstroke-width: 6px;", first = ".card { stroke-align: outset; }" },
+    { setup = "mario", css = "stroke-image:\n  conic-gradient(\n    #00f0ff, #7a00ff,\n    #ff007a, #ffd000,\n    #00f0ff);\nstroke-width: 6px;", first = ".card { stroke-align: outset; }" },
+    { setup = "star", css = "stroke-image:\n  distance-gradient(\n    white, #4fd8ff 40%,\n    #5a2bd1);\nstroke-width: 12px;", first = ".card { stroke-align: outset; }" },
+    { setup = "star", css = "stroke-image:\n  pattern(url(\n    \"mymod:textures/gui/jewels.png\"),\n    0.25);\nstroke-width: 12px;", first = ".card { stroke-align: outset; }" },
+    { setup = "mario", css = "stroke-image:\n  url(\n    \"mymod:textures/gui/jewels.png\");\nstroke-width: 10px;", first = ".card { stroke-align: outset; }" },
 ]
 
 [[picture]]

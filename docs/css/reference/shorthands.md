@@ -94,7 +94,7 @@ A **margin** is the space around an element. **Padding** is the space between an
 |---|---|---|---|---|
 | [border](borders/borders-and-corners.md#border) | the width, style and colour of the border on all four sides. Its properties are [border-top-width](borders/borders-and-corners.md#border-width), [border-top-style](borders/borders-and-corners.md#border-style) and [border-top-color](borders/borders-and-corners.md#border-color), and the same three for `right`, `bottom` and `left`. The values can go **in any order** | `border: 2px solid gold` | draws a gold line around the element, `2px` thick | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
 | [border-top](borders/borders-and-corners.md#border-top) | [border-top-width](borders/borders-and-corners.md#border-width), [border-top-style](borders/borders-and-corners.md#border-style) and [border-top-color](borders/borders-and-corners.md#border-color). The values can go **in any order** | `border-top: 4px solid gold` | draws a gold line along the top, `4px` thick. The other sides don't change | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
-| [border-right](borders/borders-and-corners.md#border-right) | [border-right-width](borders/borders-and-corners.md#border-width), [border-right-style](borders/borders-and-corners.md#border-style) and [border-right-color](borders/borders-and-corners.md#border-color). The values can go **in any order** | `border-right: 1px gold` | draws a gold line down the right side, `1px` thick. Its style is `solid`, because the example leaves it out | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
+| [border-right](borders/borders-and-corners.md#border-right) | [border-right-width](borders/borders-and-corners.md#border-width), [border-right-style](borders/borders-and-corners.md#border-style) and [border-right-color](borders/borders-and-corners.md#border-color). The values can go **in any order** | `border-right: 1px solid gold` | draws a gold line down the right side, `1px` thick. Its style is `solid`, because the example leaves it out | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
 | [border-bottom](borders/borders-and-corners.md#border-bottom) | [border-bottom-width](borders/borders-and-corners.md#border-width), [border-bottom-style](borders/borders-and-corners.md#border-style) and [border-bottom-color](borders/borders-and-corners.md#border-color). The values can go **in any order** | `border-bottom: none` | removes the bottom border. The other sides don't change | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
 | [border-left](borders/borders-and-corners.md#border-left) | [border-left-width](borders/borders-and-corners.md#border-width), [border-left-style](borders/borders-and-corners.md#border-style) and [border-left-color](borders/borders-and-corners.md#border-color). The values can go **in any order** | `border-left: 6px solid tomato` | draws an orange-red line down the left side, `6px` thick. The other sides don't change | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
 | [border-width](borders/borders-and-corners.md#border-width) | `border-top-width`, `border-right-width`, `border-bottom-width` and `border-left-width` | `border-width: 1px 4px` | makes the border `1px` thick at the top and bottom, and `4px` thick on the left and right | it uses the value for the [opposite side](#one-to-four-values) |
@@ -219,12 +219,12 @@ Some shorthands also have a shorter way to write them, or accept their values in
 
 | What you write | What it does |
 |---|---|
-| `border: 2px` | draws a `2px` border in the element's own text colour |
-| `border: gold` | draws a gold border, `3px` thick |
+| `border: 2px solid` | draws a `2px` border in the element's own text colour |
+| `border: solid gold` | draws a gold border, `3px` thick |
 | `border: none` | removes the border from all four sides |
 | `border-radius: 40px / 12px` | makes every corner's curve `40px` wide and `12px` tall. The widths come before the `/`, and the heights come after it. Each side of the `/` can have one to four values |
 | `outline: none` | removes the outline |
-| `outline: linear-gradient(to right, gold, tomato)` | uses a gradient as the outline, instead of a width, style and colour. You can use a picture in the same way. The [outline](borders/outlines.md#outline) entry says how it's drawn |
+| `outline: solid` | draws an outline `3px` wide in the element's own text colour. A picture or a gradient is [outline-image](borders/outline-images.md#outline-image-source)'s |
 | `background: #2b2118` | makes the background dark brown, and removes any picture or gradient |
 | `background: none` | removes the background's colour, and any picture or gradient |
 | `flex: 1` | the same as `flex: 1 1 0px`. The element starts at `0`, then takes a share of the empty space |

@@ -111,9 +111,9 @@ css = """
 .title { font-size: 90px; font-weight: bold; color: #f8fafc; }
 """
 panel = [
-    { css = "color: #14161b;\nstroke-color:\n  white, tomato, gold;\nstroke-width:\n  3px, 6px, 9px;" },
-    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  linear-gradient(\n  90deg, red, gold,\n  lime, aqua,\n  magenta);" },
-    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  linear-gradient(\n  #ffe600 30%,\n  #ff007a 55%,\n  #2a00ff 80%);" },
+    { css = "color: #14161b;\nstroke-color:\n  white, tomato, gold;\nstroke-width:\n  3px, 6px, 9px;", first = ".title { stroke-align: outset; }" },
+    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  linear-gradient(\n  90deg, red, gold,\n  lime, aqua,\n  magenta);", first = ".title { stroke-align: outset; }" },
+    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  linear-gradient(\n  #ffe600 30%,\n  #ff007a 55%,\n  #2a00ff 80%);", first = ".title { stroke-align: outset; }" },
 ]
 
 [[picture]]
@@ -130,9 +130,9 @@ css = """
 """
 clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
 panel = [
-    { label = "color: #14161b;\nstroke-width: 9px;\nstroke-image: pattern(\n  url(jewels.png),\n  0.5);", first = ".stage .title { color: #14161b; stroke-width: 9px; stroke-image: pattern(url(\"mymod:textures/gui/jewels.png\"), 0.5); }" },
-    { label = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  url(mario.png);\nstroke-break: glyph;", first = ".stage .title { color: #14161b; stroke-width: 9px; stroke-image: url(\"mymod:textures/gui/mario.png\"); stroke-break: glyph; }" },
-    { label = "color: #14161b;\nstroke-width: 9px;\nstroke-image: pattern(\n  url(nyan-cat.webp),\n  1);", first = ".stage .title { color: #14161b; stroke-width: 9px; stroke-image: pattern(url(\"mymod:textures/gui/nyan-cat.webp\"), 1); }" },
+    { label = "color: #14161b;\nstroke-width: 9px;\nstroke-align: outset;\nstroke-image: pattern(\n  url(jewels.png),\n  0.5);", first = ".stage .title { color: #14161b; stroke-width: 9px; stroke-align: outset; stroke-image: pattern(url(\"mymod:textures/gui/jewels.png\"), 0.5); }" },
+    { label = "color: #14161b;\nstroke-width: 9px;\nstroke-align: outset;\nstroke-image:\n  url(mario.png);\nstroke-break: glyph;", first = ".stage .title { color: #14161b; stroke-width: 9px; stroke-align: outset; stroke-image: url(\"mymod:textures/gui/mario.png\"); stroke-break: glyph; }" },
+    { label = "color: #14161b;\nstroke-width: 9px;\nstroke-align: outset;\nstroke-image: pattern(\n  url(nyan-cat.webp),\n  1);", first = ".stage .title { color: #14161b; stroke-width: 9px; stroke-align: outset; stroke-image: pattern(url(\"mymod:textures/gui/nyan-cat.webp\"), 1); }" },
 ]
 
 [[picture]]
@@ -150,9 +150,9 @@ css = """
 clip = { seconds = 3.36, fps = 20, start = [] }
 moving = true
 panel = [
-    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  material(\n  mymod:fire-text);" },
-    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  material(\n  mymod:lightning-text);" },
-    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  material(\n  mymod:aura-picture);" },
+    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  material(\n  mymod:fire-text);", first = ".title { stroke-align: outset; }" },
+    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  material(\n  mymod:lightning-text);", first = ".title { stroke-align: outset; }" },
+    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  material(\n  mymod:aura-picture);", first = ".title { stroke-align: outset; }" },
 ]
 
 [[picture]]
@@ -302,9 +302,9 @@ css = """
 .title { font-family: "Minecraft"; font-size: 80px; color: #f8fafc; }
 """
 panel = [
-    { css = "color: #14161b;\nstroke-color:\n  white, tomato, gold;\nstroke-width:\n  2px, 4px, 7px;" },
-    { css = "color: #14161b;\nstroke-width: 7px;\nstroke-image:\n  linear-gradient(\n  90deg, red, gold,\n  lime, aqua,\n  magenta);" },
-    { css = "color: #14161b;\nstroke-width: 7px;\nstroke-image:\n  linear-gradient(\n  #ffe600 30%,\n  #ff007a 55%,\n  #2a00ff 80%);" },
+    { css = "color: #14161b;\nstroke-color:\n  white, tomato, gold;\nstroke-width:\n  2px, 4px, 7px;", first = ".title { stroke-align: outset; }" },
+    { css = "color: #14161b;\nstroke-width: 7px;\nstroke-image:\n  linear-gradient(\n  90deg, red, gold,\n  lime, aqua,\n  magenta);", first = ".title { stroke-align: outset; }" },
+    { css = "color: #14161b;\nstroke-width: 7px;\nstroke-image:\n  linear-gradient(\n  #ffe600 30%,\n  #ff007a 55%,\n  #2a00ff 80%);", first = ".title { stroke-align: outset; }" },
 ]
 
 [[picture]]
@@ -321,9 +321,9 @@ css = """
 """
 clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
 panel = [
-    { label = "color: #14161b;\nstroke-width: 7px;\nstroke-image: pattern(\n  url(jewels.png),\n  0.5);", first = ".stage .title { color: #14161b; stroke-width: 7px; stroke-image: pattern(url(\"mymod:textures/gui/jewels.png\"), 0.5); }" },
-    { label = "color: #14161b;\nstroke-width: 7px;\nstroke-image:\n  url(mario.png);\nstroke-break: glyph;", first = ".stage .title { color: #14161b; stroke-width: 7px; stroke-image: url(\"mymod:textures/gui/mario.png\"); stroke-break: glyph; }" },
-    { label = "color: #14161b;\nstroke-width: 7px;\nstroke-image: pattern(\n  url(nyan-cat.webp),\n  1);", first = ".stage .title { color: #14161b; stroke-width: 7px; stroke-image: pattern(url(\"mymod:textures/gui/nyan-cat.webp\"), 1); }" },
+    { label = "color: #14161b;\nstroke-width: 7px;\nstroke-align: outset;\nstroke-image: pattern(\n  url(jewels.png),\n  0.5);", first = ".stage .title { color: #14161b; stroke-width: 7px; stroke-align: outset; stroke-image: pattern(url(\"mymod:textures/gui/jewels.png\"), 0.5); }" },
+    { label = "color: #14161b;\nstroke-width: 7px;\nstroke-align: outset;\nstroke-image:\n  url(mario.png);\nstroke-break: glyph;", first = ".stage .title { color: #14161b; stroke-width: 7px; stroke-align: outset; stroke-image: url(\"mymod:textures/gui/mario.png\"); stroke-break: glyph; }" },
+    { label = "color: #14161b;\nstroke-width: 7px;\nstroke-align: outset;\nstroke-image: pattern(\n  url(nyan-cat.webp),\n  1);", first = ".stage .title { color: #14161b; stroke-width: 7px; stroke-align: outset; stroke-image: pattern(url(\"mymod:textures/gui/nyan-cat.webp\"), 1); }" },
 ]
 
 [[picture]]
@@ -341,9 +341,9 @@ css = """
 clip = { seconds = 3.36, fps = 20, start = [] }
 moving = true
 panel = [
-    { css = "color: #14161b;\nstroke-width: 7px;\nstroke-image:\n  material(\n  mymod:fire-text);" },
-    { css = "color: #14161b;\nstroke-width: 7px;\nstroke-image:\n  material(\n  mymod:lightning-text);" },
-    { css = "color: #14161b;\nstroke-width: 7px;\nstroke-image:\n  material(\n  mymod:aura-picture);" },
+    { css = "color: #14161b;\nstroke-width: 7px;\nstroke-image:\n  material(\n  mymod:fire-text);", first = ".title { stroke-align: outset; }" },
+    { css = "color: #14161b;\nstroke-width: 7px;\nstroke-image:\n  material(\n  mymod:lightning-text);", first = ".title { stroke-align: outset; }" },
+    { css = "color: #14161b;\nstroke-width: 7px;\nstroke-image:\n  material(\n  mymod:aura-picture);", first = ".title { stroke-align: outset; }" },
 ]
 
 [[picture]]
@@ -421,7 +421,7 @@ columns = 3
 panel = [
     { css = "fill: gold;" },
     { css = "fill:\n  linear-gradient(\n  to bottom, #fff3a0,\n  #ff8a00);" },
-    { css = "fill: none;\nstroke: white;\nstroke-width: 2px;" },
+    { css = "fill: none;\nstroke: white;\nstroke-width: 2px;", first = ".title { stroke-align: outset; }" },
 ]
 
 [[picture]]
@@ -431,7 +431,7 @@ columns = 3
 panel = [
     { css = "color: gold;" },
     { css = "color: gold;\nfill-color: tomato;" },
-    { css = "color: gold;\nfill-color: tomato;\nstroke:\n  currentcolor;\nstroke-width: 4px;" },
+    { css = "color: gold;\nfill-color: tomato;\nstroke:\n  currentcolor;\nstroke-width: 4px;", first = ".title { stroke-align: outset; }" },
 ]
 
 [[picture]]
@@ -499,9 +499,9 @@ name = "fill-opacity"
 scale = 4
 columns = 3
 panel = [
-    { css = "fill-color: gold;\nstroke: white;\nstroke-width: 2px;\nfill-opacity: 1;" },
-    { css = "fill-color: gold;\nstroke: white;\nstroke-width: 2px;\nfill-opacity: 0.5;" },
-    { css = "fill-color: gold;\nstroke: white;\nstroke-width: 2px;\nfill-opacity: 0.15;" },
+    { css = "fill-color: gold;\nstroke: white;\nstroke-width: 2px;\nfill-opacity: 1;", first = ".title { stroke-align: outset; }" },
+    { css = "fill-color: gold;\nstroke: white;\nstroke-width: 2px;\nfill-opacity: 0.5;", first = ".title { stroke-align: outset; }" },
+    { css = "fill-color: gold;\nstroke: white;\nstroke-width: 2px;\nfill-opacity: 0.15;", first = ".title { stroke-align: outset; }" },
 ]
 
 [[picture]]
@@ -510,7 +510,7 @@ scale = 4
 columns = 2
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
 .title { font-size: 90px; font-weight: bold; color: #f8fafc; fill-color: transparent; fill-image: linear-gradient(90deg, white 0% 20%, #808080 20% 40%, black 40% 60%, #ff5030 60% 80%, #2f8cff 80% 100%); }
 """
 panel = [
@@ -526,8 +526,8 @@ scale = 4
 columns = 3
 panel = [
     { css = "stroke: none;" },
-    { css = "stroke: gold;\nstroke-width: 3px;" },
-    { css = "stroke:\n  linear-gradient(\n  to bottom,\n  gold, tomato);\nstroke-width: 6px;" },
+    { css = "stroke: gold;\nstroke-width: 3px;", first = ".title { stroke-align: outset; }" },
+    { css = "stroke:\n  linear-gradient(\n  to bottom,\n  gold, tomato);\nstroke-width: 6px;", first = ".title { stroke-align: outset; }" },
 ]
 
 [[picture]]
@@ -535,9 +535,9 @@ name = "stroke-color"
 scale = 4
 columns = 3
 panel = [
-    { css = "stroke-color: gold;\nstroke-width: 4px;" },
-    { css = "stroke-color:\n  black, tomato;\nstroke-width:\n  3px, 8px;" },
-    { css = "stroke-color:\n  black, tomato, gold;\nstroke-width:\n  2px, 5px, 8px;" },
+    { css = "stroke-color: gold;\nstroke-width: 4px;", first = ".title { stroke-align: outset; }" },
+    { css = "stroke-color:\n  black, tomato;\nstroke-width:\n  3px, 8px;", first = ".title { stroke-align: outset; }" },
+    { css = "stroke-color:\n  black, tomato, gold;\nstroke-width:\n  2px, 5px, 8px;", first = ".title { stroke-align: outset; }" },
 ]
 
 [[picture]]
@@ -545,9 +545,9 @@ name = "stroke-width"
 scale = 4
 columns = 3
 panel = [
-    { css = "stroke-color: black;\nstroke-width: 1px;" },
-    { css = "stroke-color: black;\nstroke-width: 4px;" },
-    { css = "stroke-color: black;\nstroke-width: 8px;" },
+    { css = "stroke-color: black;\nstroke-width: 1px;", first = ".title { stroke-align: outset; }" },
+    { css = "stroke-color: black;\nstroke-width: 4px;", first = ".title { stroke-align: outset; }" },
+    { css = "stroke-color: black;\nstroke-width: 8px;", first = ".title { stroke-align: outset; }" },
 ]
 
 [[picture]]
@@ -555,9 +555,9 @@ name = "stroke-image"
 clip = { seconds = 3.36, fps = 20, start = [] }
 moving = true
 panel = [
-    { css = "stroke-image:\n  material(mymod:flow);\nstroke-width: 4px;" },
-    { css = "stroke-image:\n  material(\n  mymod:neon-picture);\nstroke-width: 4px;" },
-    { css = "stroke-image:\n  material(\n  mymod:aura-picture);\nstroke-width: 4px;" },
+    { css = "stroke-image:\n  material(mymod:flow);\nstroke-width: 4px;", first = ".title { stroke-align: outset; }" },
+    { css = "stroke-image:\n  material(\n  mymod:neon-picture);\nstroke-width: 4px;", first = ".title { stroke-align: outset; }" },
+    { css = "stroke-image:\n  material(\n  mymod:aura-picture);\nstroke-width: 4px;", first = ".title { stroke-align: outset; }" },
 ]
 
 [[picture]]
@@ -565,15 +565,15 @@ name = "stroke-image-kinds"
 scale = 4
 columns = 3
 panel = [
-    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  linear-gradient(\n  90deg, aqua,\n  magenta);" },
-    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  radial-gradient(\n  white, #ffb300 35%,\n  #e5195f);" },
-    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  conic-gradient(\n  red, yellow, lime,\n  aqua, blue,\n  magenta, red);" },
-    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  reflected-gradient(\n  white, #8aa0b8 45%,\n  #3a4658);" },
-    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  diamond-gradient(\n  white, #4fd8ff 40%,\n  #5a2bd1);" },
-    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  distance-gradient(\n  white, #7ffcff 30%,\n  #0048ff);" },
-    { label = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  url(rotunda.png);", first = ".stage .title { color: #14161b; stroke-width: 9px; stroke-image: url(\"studio:textures/rotunda.png\"); }" },
-    { label = "color: #14161b;\nstroke-width: 9px;\nstroke-image: pattern(\n  url(jewels.png),\n  0.5);", first = ".stage .title { color: #14161b; stroke-width: 9px; stroke-image: pattern(url(\"mymod:textures/gui/jewels.png\"), 0.5); }" },
-    { label = "color: #14161b;\nstroke-width: 9px;\nstroke-image: pattern(\n  url(crest.png),\n  0.5, 20deg);", first = ".stage .title { color: #14161b; stroke-width: 9px; stroke-image: pattern(url(\"mymod:textures/gui/crest.png\"), 0.5, 20deg); }" },
+    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  linear-gradient(\n  90deg, aqua,\n  magenta);", first = ".title { stroke-align: outset; }" },
+    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  radial-gradient(\n  white, #ffb300 35%,\n  #e5195f);", first = ".title { stroke-align: outset; }" },
+    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  conic-gradient(\n  red, yellow, lime,\n  aqua, blue,\n  magenta, red);", first = ".title { stroke-align: outset; }" },
+    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  reflected-gradient(\n  white, #8aa0b8 45%,\n  #3a4658);", first = ".title { stroke-align: outset; }" },
+    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  diamond-gradient(\n  white, #4fd8ff 40%,\n  #5a2bd1);", first = ".title { stroke-align: outset; }" },
+    { css = "color: #14161b;\nstroke-width: 9px;\nstroke-image:\n  distance-gradient(\n  white, #7ffcff 30%,\n  #0048ff);", first = ".title { stroke-align: outset; }" },
+    { label = "color: #14161b;\nstroke-width: 9px;\nstroke-align: outset;\nstroke-image:\n  url(rotunda.png);", first = ".stage .title { color: #14161b; stroke-width: 9px; stroke-align: outset; stroke-image: url(\"studio:textures/rotunda.png\"); }" },
+    { label = "color: #14161b;\nstroke-width: 9px;\nstroke-align: outset;\nstroke-image: pattern(\n  url(jewels.png),\n  0.5);", first = ".stage .title { color: #14161b; stroke-width: 9px; stroke-align: outset; stroke-image: pattern(url(\"mymod:textures/gui/jewels.png\"), 0.5); }" },
+    { label = "color: #14161b;\nstroke-width: 9px;\nstroke-align: outset;\nstroke-image: pattern(\n  url(crest.png),\n  0.5, 20deg);", first = ".stage .title { color: #14161b; stroke-width: 9px; stroke-align: outset; stroke-image: pattern(url(\"mymod:textures/gui/crest.png\"), 0.5, 20deg); }" },
 ]
 
 [[picture]]
@@ -586,10 +586,10 @@ css = """
 .title { font-family: "Minecraft"; font-size: 80px; color: #ffd257; }
 """
 panel = [
-    { css = "stroke-color: tomato;\nstroke-width: 4px;\nstroke-linejoin: miter;" },
-    { css = "stroke-color: tomato;\nstroke-width: 4px;\nstroke-linejoin: round;" },
-    { css = "stroke-color: tomato;\nstroke-width: 12px;\nstroke-linejoin: miter;" },
-    { css = "stroke-color: tomato;\nstroke-width: 12px;\nstroke-linejoin: round;" },
+    { css = "stroke-color: tomato;\nstroke-width: 4px;\nstroke-linejoin: miter;", first = ".title { stroke-align: outset; }" },
+    { css = "stroke-color: tomato;\nstroke-width: 4px;\nstroke-linejoin: round;", first = ".title { stroke-align: outset; }" },
+    { css = "stroke-color: tomato;\nstroke-width: 12px;\nstroke-linejoin: miter;", first = ".title { stroke-align: outset; }" },
+    { css = "stroke-color: tomato;\nstroke-width: 12px;\nstroke-linejoin: round;", first = ".title { stroke-align: outset; }" },
 ]
 
 [[picture]]
@@ -603,11 +603,11 @@ css = """
 .title { width: 270px; font-size: 48px; font-weight: bold; color: #f8fafc; }
 """
 panel = [
-    { css = "stroke-image:\n  linear-gradient(\n  to bottom,\n  #ffe14a 50%,\n  #ff33a1 50%);\nstroke-width: 3px;\ncolor: #1e293b;\nstroke-break:\n  bounding-box;" },
-    { css = "stroke-image:\n  linear-gradient(\n  to bottom,\n  #ffe14a 50%,\n  #ff33a1 50%);\nstroke-width: 3px;\ncolor: #1e293b;\nstroke-break: clone;" },
-    { css = "stroke-image:\n  linear-gradient(\n  to bottom,\n  #ffe14a 50%,\n  #ff33a1 50%);\nstroke-width: 3px;\ncolor: #1e293b;\nstroke-break: glyph;" },
-    { css = "stroke-image:\n  linear-gradient(\n  90deg,\n  #ffe14a 50%,\n  #ff33a1 50%);\nstroke-width: 3px;\ncolor: #1e293b;\nstroke-break:\n  bounding-box;" },
-    { css = "stroke-image:\n  linear-gradient(\n  90deg,\n  #ffe14a 50%,\n  #ff33a1 50%);\nstroke-width: 3px;\ncolor: #1e293b;\nstroke-break: glyph;" },
+    { css = "stroke-image:\n  linear-gradient(\n  to bottom,\n  #ffe14a 50%,\n  #ff33a1 50%);\nstroke-width: 3px;\ncolor: #1e293b;\nstroke-break:\n  bounding-box;", first = ".title { stroke-align: outset; }" },
+    { css = "stroke-image:\n  linear-gradient(\n  to bottom,\n  #ffe14a 50%,\n  #ff33a1 50%);\nstroke-width: 3px;\ncolor: #1e293b;\nstroke-break: clone;", first = ".title { stroke-align: outset; }" },
+    { css = "stroke-image:\n  linear-gradient(\n  to bottom,\n  #ffe14a 50%,\n  #ff33a1 50%);\nstroke-width: 3px;\ncolor: #1e293b;\nstroke-break: glyph;", first = ".title { stroke-align: outset; }" },
+    { css = "stroke-image:\n  linear-gradient(\n  90deg,\n  #ffe14a 50%,\n  #ff33a1 50%);\nstroke-width: 3px;\ncolor: #1e293b;\nstroke-break:\n  bounding-box;", first = ".title { stroke-align: outset; }" },
+    { css = "stroke-image:\n  linear-gradient(\n  90deg,\n  #ffe14a 50%,\n  #ff33a1 50%);\nstroke-width: 3px;\ncolor: #1e293b;\nstroke-break: glyph;", first = ".title { stroke-align: outset; }" },
 ]
 
 [[picture]]
@@ -615,9 +615,9 @@ name = "stroke-opacity"
 scale = 4
 columns = 3
 panel = [
-    { css = "stroke-color: black;\nstroke-width: 8px;\nstroke-opacity: 1;" },
-    { css = "stroke-color: black;\nstroke-width: 8px;\nstroke-opacity: 0.5;" },
-    { css = "stroke-color: black;\nstroke-width: 8px;\nstroke-opacity: 0.15;" },
+    { css = "stroke-color: black;\nstroke-width: 8px;\nstroke-opacity: 1;", first = ".title { stroke-align: outset; }" },
+    { css = "stroke-color: black;\nstroke-width: 8px;\nstroke-opacity: 0.5;", first = ".title { stroke-align: outset; }" },
+    { css = "stroke-color: black;\nstroke-width: 8px;\nstroke-opacity: 0.15;", first = ".title { stroke-align: outset; }" },
 ]
 
 [[picture]]
@@ -626,8 +626,8 @@ scale = 4
 columns = 2
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); }
-.title { font-size: 90px; font-weight: bold; color: #14161b; stroke-width: 8px; stroke-image: linear-gradient(90deg, white 0% 20%, #808080 20% 40%, black 40% 60%, #ff5030 60% 80%, #2f8cff 80% 100%); }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
+.title { font-size: 90px; font-weight: bold; color: #14161b; stroke-width: 8px; stroke-align: outset; stroke-image: linear-gradient(90deg, white 0% 20%, #808080 20% 40%, black 40% 60%, #ff5030 60% 80%, #2f8cff 80% 100%); }
 """
 panel = [
     { css = "stroke-blend-mode:\n  normal;" },
@@ -681,7 +681,7 @@ scale = 4
 columns = 3
 panel = [
     { css = "text-shadow:\n  4px 4px 0 black\n  inset;" },
-    { css = "stroke: white;\nstroke-width: 6px;\ntext-shadow:\n  10px 10px 0 #8540ff\n  fill;" },
+    { css = "stroke: white;\nstroke-width: 6px;\ntext-shadow:\n  10px 10px 0 #8540ff\n  fill;", first = ".title { stroke-align: outset; }" },
     { css = "text-shadow:\n  0 0 12px 6px #8540ff\n  plus-lighter;" },
 ]
 
@@ -740,7 +740,7 @@ clip = { seconds = 3.2, fps = 25, start = [["point", ".scene", 6, 6]], later = [
 on = ".title:hover"
 lossless = true
 panel = [
-    { css = "stroke-width: 8px;", first = ".title { stroke: black; transition: stroke-width 0.6s; }" },
+    { css = "stroke-width: 8px;", first = ".title { stroke: black; stroke-align: outset; transition: stroke-width 0.6s; }" },
     { css = "fill-image:\n  linear-gradient(\n  to bottom, #4fd8ff,\n  #8540ff);", first = ".title { fill-image: linear-gradient(to bottom, #fff3a0, #ff8a00); transition: fill-image 0.6s; }" },
     { css = "text-shadow:\n  0 0 16px 6px gold;", first = ".title { transition: text-shadow 0.6s; }" },
 ]
@@ -754,7 +754,7 @@ clip = { seconds = 3.36, fps = 25, start = [["point", ".scene", 6, 6]], later = 
 on = ".title:hover"
 panel = [
     { css = "text-shadow:\n  0 0 10px 8px\n  material(\n  mymod:aura-picture,\n  _Inner #ffe14a,\n  _Outer #ff3a1f);", first = ".title { text-shadow: 0 0 10px 8px material(mymod:aura-picture); transition: text-shadow 0.8s; }" },
-    { css = "stroke-image:\n  material(\n  mymod:neon-picture,\n  _First #3ff0b0,\n  _Second #0f9c88,\n  _Third #ee6ab7);", first = ".title { stroke-image: material(mymod:neon-picture); stroke-width: 4px; transition: stroke-image 0.8s; }" },
+    { css = "stroke-image:\n  material(\n  mymod:neon-picture,\n  _First #3ff0b0,\n  _Second #0f9c88,\n  _Third #ee6ab7);", first = ".title { stroke-image: material(mymod:neon-picture); stroke-width: 4px; stroke-align: outset; transition: stroke-image 0.8s; }" },
     { css = "fill-image:\n  material(\n  mymod:aura-picture,\n  _Inner #ffe14a,\n  _Outer #ff3a1f);", first = ".title { fill-image: material(mymod:aura-picture); transition: fill-image 0.8s; }" },
 ]
 
@@ -768,7 +768,7 @@ on = ".title:hover"
 panel = [
     { css = "fill-image:\n  material(\n  mymod:aura-picture);", first = ".title { fill-image: material(mymod:flow); transition: fill-image 0.8s; }" },
     { css = "text-shadow:\n  0 0 10px 8px\n  material(\n  mymod:neon-picture);", first = ".title { text-shadow: 0 0 10px 8px material(mymod:aura-picture); transition: text-shadow 0.8s; }" },
-    { css = "stroke-image:\n  material(mymod:flow);", first = ".title { stroke-image: material(mymod:neon-picture); stroke-width: 4px; transition: stroke-image 0.8s; }" },
+    { css = "stroke-image:\n  material(mymod:flow);", first = ".title { stroke-image: material(mymod:neon-picture); stroke-width: 4px; stroke-align: outset; transition: stroke-image 0.8s; }" },
 ]
 
 [[picture]]

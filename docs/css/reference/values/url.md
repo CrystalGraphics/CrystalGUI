@@ -14,7 +14,7 @@ hold the file itself, so you write down where it is, like the address on an enve
 address.** The address goes between its brackets, usually in quotes:
 
 ```css
-.panel { background-image: url("mymod:textures/gui/scroll.png"); }
+.panel { background-image: url("mymod:textures/gui/scroll.png"); background-size: 100% 100%; }
 ```
 
 `.panel` is an element that holds other elements, and [background-image](../images/backgrounds.md#background-image) draws a picture behind its
@@ -120,6 +120,7 @@ Write the whole address, starting with `https://`:
     width: 192px;
     height: 64px;
     background-image: url("https://example.com/banner.webp");
+    background-size: 100% 100%;
 }
 ```
 
@@ -145,6 +146,7 @@ This one is a whole PNG file, a picture of a single gold pixel:
 ```css
 .panel {
     background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mP4f50BAASvAdf+LcOSAAAAAElFTkSuQmCC");
+    background-size: 100% 100%;
 }
 ```
 

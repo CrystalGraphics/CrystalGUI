@@ -54,7 +54,7 @@ In the examples, `.page` is a page that fills its window, and `.card` is an elem
   `grad` (gradians, 400 in a full turn).
 - **Solid** means you can't see through a colour or an element at all. **See-through** means you can see at least partly
   through it.
-- **A [stacking context](../layout/position-and-stacking.md)** is an element whose contents are layered as one group. Elements
+- **A [stacking context](../layout/position-and-stacking.md#stacking-contexts)** is an element whose contents are layered as one group. Elements
   outside the group can be in front of it or behind it, but not between its contents.
 
 For lengths and colours, see [Units](../values/units.md) and [Colours](../values/colours.md).

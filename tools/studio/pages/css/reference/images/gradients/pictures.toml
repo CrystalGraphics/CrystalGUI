@@ -11,7 +11,7 @@ images = "images/css/reference/images/gradients"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
 """
 setup = "card"
 on = ".card"
@@ -135,7 +135,7 @@ css = """
 clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
 panel = [
     { setup = "cat", css = "picture-shadow: 0 0 6px 24px\n  distance-gradient(\n  white, #ffe14d 15%,\n  #ff7a18 35%,\n  #e5195f 60%,\n  #6a1bd100);" },
-    { setup = "cat", css = "stroke-width: 6px;\nstroke-image:\n  conic-gradient(\n  red, yellow, lime,\n  aqua, blue,\n  magenta, red);" },
+    { setup = "cat", css = "stroke-width: 6px;\nstroke-image:\n  conic-gradient(\n  red, yellow, lime,\n  aqua, blue,\n  magenta, red);", first = ".card { stroke-align: outset; }" },
     { setup = "cat", css = "picture-shadow: 0 0 0 22px\n  distance-gradient(\n  #00f0ff 0% 20%,\n  transparent 20% 40%,\n  #00f0ffaa 40% 58%,\n  transparent 58% 78%,\n  #00f0ff55 78% 92%,\n  transparent 92%);" },
 ]
 
@@ -150,7 +150,7 @@ css = """
 clip = { seconds = 0.84, fps = 25, start = [] }
 panel = [
     { setup = "star", css = "picture-shadow:\n  0 0 0 16px\n  distance-gradient(\n  white, #ffe600 15%,\n  #ff6a00 40%,\n  #e5004c 70%,\n  #4a0050),\n  0 0 20px 16px #ff2a00;" },
-    { setup = "star", css = "stroke-width: 8px;\nstroke-image:\n  distance-gradient(\n  white, #7ffcff 25%,\n  #0048ff);\npicture-shadow:\n  0 0 18px 10px #008cff;" },
+    { setup = "star", css = "stroke-width: 8px;\nstroke-image:\n  distance-gradient(\n  white, #7ffcff 25%,\n  #0048ff);\npicture-shadow:\n  0 0 18px 10px #008cff;", first = ".card { stroke-align: outset; }" },
     { setup = "star", css = "picture-shadow:\n  0 0 5px 18px\n  distance-gradient(\n  white, red 12%,\n  yellow 28%,\n  lime 44%,\n  aqua 60%,\n  blue 74%,\n  magenta 88%,\n  #ff00ff00);" },
 ]
 
@@ -166,7 +166,7 @@ css = """
 panel = [
     { setup = "mario", css = "picture-shadow: 0 0 4px 14px\n  distance-gradient(\n  white, #b8ff3d 25%,\n  #12b85a 60%,\n  #0a6a2a00);" },
     { setup = "mario", css = "fill-image:\n  linear-gradient(\n  135deg, #ff2bd6,\n  #ffd000 50%,\n  #00e5ff);\nfill-blend-mode: color;" },
-    { setup = "mario", css = "picture-shadow:\n  -8px 0 8px 2px #00e5ff,\n  8px 0 8px 2px #ff2bd6;\nstroke-width: 3px;\nstroke-image:\n  linear-gradient(\n  90deg, aqua, white,\n  magenta);" },
+    { setup = "mario", css = "picture-shadow:\n  -8px 0 8px 2px #00e5ff,\n  8px 0 8px 2px #ff2bd6;\nstroke-width: 3px;\nstroke-image:\n  linear-gradient(\n  90deg, aqua, white,\n  magenta);", first = ".card { stroke-align: outset; }" },
 ]
 
 # Letters: fills, outlines and glows, one word so only the gradient changes
@@ -200,7 +200,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.title { font-size: 64px; font-weight: bold; color: #14161b; stroke-width: 5px; }
+.title { font-size: 64px; font-weight: bold; color: #14161b; stroke-width: 5px; stroke-align: outset; }
 """
 panel = [
     { css = "stroke-image:\n  linear-gradient(\n  gold, tomato);" },
@@ -532,7 +532,7 @@ css = """
 """
 panel = [
     { css = "fill-image:\n  distance-gradient(\n  gold 0% 13%,\n  tomato 13% 26%,\n  #4a5cff 26%);" },
-    { css = "stroke-width: 9px;\nstroke-image:\n  distance-gradient(\n  gold 0% 33%,\n  tomato 33% 66%,\n  #4a5cff 66%);" },
+    { css = "stroke-width: 9px;\nstroke-image:\n  distance-gradient(\n  gold 0% 33%,\n  tomato 33% 66%,\n  #4a5cff 66%);", first = ".title { stroke-align: outset; }" },
     { css = "text-shadow:\n  0 0 0 12px\n  distance-gradient(\n  gold 0% 33%,\n  tomato 33% 66%,\n  #4a5cff 66%);" },
     { css = "text-shadow:\n  inset 0 0 0 9px\n  distance-gradient(\n  gold 0% 22%,\n  tomato 22% 44%,\n  #4a5cff 44%);" },
 ]
@@ -598,7 +598,7 @@ css = """
 .title { font-size: 100px; font-weight: bold; color: #ffffff; }
 """
 panel = [
-    { css = "stroke-width: 9px;\nstroke-image:\n  distance-gradient(\n  gold, tomato 50%,\n  #4a5cff);" },
+    { css = "stroke-width: 9px;\nstroke-image:\n  distance-gradient(\n  gold, tomato 50%,\n  #4a5cff);", first = ".title { stroke-align: outset; }" },
     { css = "stroke-width: 9px;\nstroke-align: center;\nstroke-image:\n  distance-gradient(\n  gold, tomato 50%,\n  #4a5cff);" },
     { css = "stroke-width: 9px;\nstroke-align: inset;\nstroke-image:\n  distance-gradient(\n  gold, tomato 50%,\n  #4a5cff);" },
 ]

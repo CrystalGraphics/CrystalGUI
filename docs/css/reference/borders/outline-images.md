@@ -47,6 +47,7 @@ It lights both edges of an outline too:
 ```css
 .card {
     outline-width: 16px;
+    outline-style: solid;
     outline-offset: 0;
     outline-image: material(mymod:neon-border) 16;
     border-radius: 999px;
@@ -70,6 +71,7 @@ The cards in the first row have this CSS:
     height: 110px;
     background: #5c4526;
     outline-width: 16px;
+    outline-style: solid;
     outline-offset: 0;
     outline-image: url("mymod:textures/gui/jewels.png") 16 round;
 }
@@ -83,6 +85,7 @@ The cards in the second row have this CSS:
     height: 110px;
     background: #5c4526;
     outline-width: 16px;
+    outline-style: solid;
     outline-offset: 0;
     outline-image: url("mymod:textures/gui/jewels.png") 16 fill round;
 }
@@ -96,6 +99,7 @@ The cards in the third row have this CSS:
     height: 110px;
     background: #5c4526;
     outline-width: 16px;
+    outline-style: solid;
     outline-offset: 0;
     outline-image: linear-gradient(45deg, #ff5f6d, #ffc371, #47cf73, #1fb6ff) 16;
 }
@@ -109,6 +113,7 @@ The cards in the fourth row have this CSS:
     height: 110px;
     background: #5c4526;
     outline-width: 16px;
+    outline-style: solid;
     outline-offset: 0;
     outline-image: url("mymod:textures/gui/energy.webp") 16 round;
 }
@@ -122,6 +127,7 @@ The cards in the fifth row have this CSS:
     height: 110px;
     background: #5c4526;
     outline-width: 24px;
+    outline-style: solid;
     outline-offset: 0;
     outline-image: url("mymod:textures/gui/nyan-frame.webp") 24 round;
     image-rendering: pixelated;
@@ -136,6 +142,7 @@ The cards in the sixth row have this CSS:
     height: 110px;
     background: #5c4526;
     outline-width: 16px;
+    outline-style: solid;
     outline-offset: 0;
     outline-image: material(mymod:neon-border) 16;
 }
@@ -261,9 +268,9 @@ Write `none`, or these parts with spaces between them:
 
 - **The source and the repeat can go anywhere in the line.** The slice has to come before the `/`.
 
-**`outline` can take an image too.** `outline: url("mymod:textures/gui/jewels.png")` sets the source and puts everything
-else back, including [outline-width](outlines.md#outline-width) to `0`. The picture then stretches over the element, as
-[the first card of the slice](#outline-image-slice) does. Use it for a picture that doesn't need cutting.
+**A picture with no slice stretches over the element,** as [the first card of the slice](#outline-image-slice) does.
+Use that for a picture that doesn't need cutting. [outline](outlines.md#outline) doesn't take a picture, and it puts all
+of these back.
 
 ---
 
@@ -389,6 +396,7 @@ The cards in the first and third clips have this CSS:
     color: #f4e9d8;
     background: #5c4526;
     outline-width: 16px;
+    outline-style: solid;
     outline-offset: 0;
     outline-image: linear-gradient(90deg, gold, tomato) 16;
     transition: outline-image-source 1s;
@@ -510,6 +518,7 @@ jewels fill each side, and with `space`, they have gaps between them:
 ```css
 .card {
     outline-width: 24px;
+    outline-style: solid;
     outline-image: url("mymod:textures/gui/jewels.png") 16;
     outline-image-repeat: round;
 }

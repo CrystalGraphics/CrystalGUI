@@ -15,7 +15,7 @@ examples = []
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }, { class = "corner" }, { class = "detail" }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
 """
@@ -98,7 +98,7 @@ clip = { seconds = 1.5708, fps = 19.098593, start = [] }
 lossy = 85
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 112px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); }
+.scene { width: 220px; height: 112px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
 """
@@ -127,7 +127,7 @@ name = "backdrop-filter-presets-change"
 # turns into its preset, then back. The page's words give the transition; the preset is on :hover
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
 .scene .card { transition: backdrop-filter 1s; }
@@ -361,7 +361,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
-.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); }
+.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 """
 setup = "filtered"
 panel = [{ css = "filter: none;" }, { css = "filter:\n  grayscale(1)\n  brightness(0.6);" }]
@@ -524,7 +524,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
-.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); }
+.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 """
 setup = "filtered"
 panel = [
@@ -539,7 +539,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
-.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); }
+.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 """
 setup = "filtered"
 clip = { seconds = 1.5708, fps = 19.098593, start = [] }
@@ -557,7 +557,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 setup = "glass"
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
 .scene .card { border: 1px solid #ffffff; }
@@ -574,7 +574,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 setup = "glass"
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
 .scene .card { border: 1px solid #ffffff; }
@@ -594,7 +594,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
-.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); }
+.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .scene .card { transition: filter 1s; }
 """
 setup = "filtered"
@@ -614,7 +614,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 setup = "glass"
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
 .scene .card { border: 1px solid #ffffff; }
@@ -637,7 +637,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 setup = "glass"
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
 .scene .card { border: 1px solid #ffffff; }
@@ -658,7 +658,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
-.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); }
+.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .scene .card { transition: filter 1s; }
 """
 setup = "filtered"
@@ -677,7 +677,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 setup = "glass"
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
 .scene .card { border: 1px solid #ffffff; }
