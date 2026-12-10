@@ -415,8 +415,10 @@ them. Two maps don't fit going down, so `space` draws one row:
 | `round` | resizes the copies so that a whole number fits across and down. They can change shape | `background-repeat: round` |
 | `space` | whole copies only, the first and last against the edges, with the room left shared between them. Where fewer than two fit, one stays at its position | `background-repeat: space` |
 
-**Two words** set across, then down, but only some pairs work: the same word twice, `repeat no-repeat`, which is
-`repeat-x`, and `no-repeat repeat`, which is `repeat-y`.
+**Two words** set across, then down, from `repeat`, `no-repeat`, `round` and `space`. `repeat-x` is the same as
+`repeat no-repeat`, and `repeat-y` as `no-repeat repeat`. Here are three other pairs:
+
+<p><img src="../../../../images/css/reference/images/backgrounds/background-repeat-pairs.webp" alt="Three cards of treasure maps: one row of whole maps with gaps between them; three maps resized to fill the width exactly, in two rows; and maps repeating across with the last one cut off, resized so two rows fit the height" width="724"></p>
 
 **How it combines:** with `repeat`, copies at the edges are cut off. `round` and `space` count the copies that fit in
 the area [background-origin](#background-origin) chooses. An image that fills the element, such as a gradient, has no room to
