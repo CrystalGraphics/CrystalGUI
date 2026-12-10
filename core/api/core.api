@@ -11137,6 +11137,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final FONT_WEIGHT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final IMAGE_RENDERING Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ISOLATION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final LETTER_SPACING Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LIGHT_ALTITUDE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LIGHT_ANGLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LINE_HEIGHT Lcom/crystalgui/style/property/StyleProperty;
@@ -12515,6 +12516,13 @@ com/crystalgui/style/property/visual/text/FontWeightValue
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/text/LetterSpacingValue
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  implements com/crystalgui/style/property/FontRelative
+  method public <init> (Ljava/lang/String;)V
+  method public isFontRelative ()Z
+  method public resolveAgainst (F)Ljava/lang/Float;
 com/crystalgui/style/property/visual/text/LineHeightProperty
   access public
   extends com/crystalgui/style/property/StyleProperty

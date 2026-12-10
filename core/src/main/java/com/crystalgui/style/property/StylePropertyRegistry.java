@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.text.LetterSpacingValue;
 import com.crystalgui.style.property.visual.text.TextTransform;
 import com.crystalgui.style.property.visual.transform.TransformPartProperty;
 import com.crystalgui.style.property.visual.PointerEvents;
@@ -840,6 +841,10 @@ public class StylePropertyRegistry {
             create("transition", List.of(), TransitionValue::new)
                     .setWriter(TransitionSpec::write);
 
+    public static final StyleProperty<Float> LETTER_SPACING =
+            create("letter-spacing", Float.class, 0f, LetterSpacingValue::new).setInheritable(true)
+                    .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t)
+                    .setWriter(px -> px == 0f ? "normal" : plainNumber(px) + "px");
     public static final StyleProperty<TextTransform> TEXT_TRANSFORM =
             create("text-transform", TextTransform.class, TextTransform.NONE).setInheritable(true);
     /** CSS {@code order}: where a flex or grid item goes among its siblings, lowest first, ties in document order. */
