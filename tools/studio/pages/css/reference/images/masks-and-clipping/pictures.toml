@@ -450,13 +450,10 @@ css = """
 .card { background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; }
 """
 setup = "cornered"
-name = "clip-path-isolation"
-panel = [{ css = """
+name = "clip-path-inside"
+panel = [{ css = "clip-path: none;" }, { css = """
 clip-path:
-  inset(26px round 8px);""" }, { css = """
-clip-path:
-  inset(26px round 8px);
-isolation: isolate;""" }]
+  inset(26px round 8px);""" }]
 
 # Each one changes to inset(0 0 50%) while players point at the scene
 [[picture]]

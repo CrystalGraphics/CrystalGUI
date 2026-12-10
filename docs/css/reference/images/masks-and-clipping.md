@@ -755,7 +755,7 @@ Here's each distance on its own: top, right, bottom, then left:
 **How it combines:**
 
 - **Players can't click the parts that are cut off.** A click there goes to whatever is behind them.
-- **It also cuts off an [overlay](overlays.md#overlay),** even where [border-radius](../borders/borders-and-corners.md#border-radius) and [overflow](../layout/scrolling-and-resizing.md#overflow) don't.
+- **It also cuts off an [overlay](overlays.md#overlay).**
 - **[border-radius](../borders/borders-and-corners.md#border-radius) doesn't round the rectangle.** To keep an element's
   round corners when you cut off part of it, use the same size after `round`. Both cards have the same
   `border-radius`. Only the second one also uses `round`:
@@ -771,14 +771,11 @@ Here's each distance on its own: top, right, bottom, then left:
   negative distance can make room for it.
 - **[overflow](../layout/scrolling-and-resizing.md#overflow) is different.** It only cuts off an element's contents, where they
   go past its sides. It doesn't cut off the element itself.
-- **At the moment, some elements inside aren't cut off:** ones with `position: absolute`, and ones that are stacking
-  contexts, such as elements with a [z-index](../layout/position-and-stacking.md#z-index), a [transform](../motion/transforms.md#transform) or an [opacity](filters.md#opacity) below `1`. Players can still see and click
-  them. **To cut them off too, add [isolation: isolate](../layout/position-and-stacking.md#isolation) to the element with
-  `clip-path`.**
-  Here, the gold circle has `position: absolute`. At the moment, the first `clip-path` doesn't cut it off. With
-  `isolation: isolate`, the second one does:
+- **It cuts off every element inside,** even ones drawn out of the usual order, such as with `position: absolute` or a
+  [z-index](../layout/position-and-stacking.md#z-index). Players can't click what's cut off. Here, the gold circle has `position: absolute`. In the
+  second picture, `clip-path` cuts off most of it:
 
-  <p><img src="../../../../images/css/reference/images/masks-and-clipping/clip-path-isolation.webp" alt="Two pictures of a moon gate, cut down to a smaller rectangle. In the first, there's a whole gold circle over its top right corner. In the second, with isolation: isolate, most of the circle is cut off" width="480"></p>
+  <p><img src="../../../../images/css/reference/images/masks-and-clipping/clip-path-inside.webp" alt="Two pictures of a moon gate. In the first, nothing is cut, and there's a whole gold circle over its top right corner. In the second, clip-path cuts the picture down to a smaller rectangle, and most of the circle is cut off with it" width="480"></p>
 
 **Default:** `none` · **Inherited:** no, but it also cuts off the elements inside · **Animates:** yes
 
