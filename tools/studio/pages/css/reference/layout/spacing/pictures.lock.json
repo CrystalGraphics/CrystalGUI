@@ -1,0 +1,26 @@
+{
+ "add-up": {
+  "inputs": "b7f5475ad6307934",
+  "file": "73a68ccc4bcd8d01"
+ },
+ "auto": {
+  "inputs": "7343750e20e1a64c",
+  "file": "5a414ea5a4b0d5b7"
+ },
+ "inline-block": {
+  "inputs": "605058d8aceea58e",
+  "file": "2a51ca4dd021159e"
+ },
+ "margin-values": {
+  "inputs": "cbe61cde6079a300",
+  "file": "a02eceaccbda9084"
+ },
+ "padding-percent": {
+  "inputs": "fb54d845c9434f1e",
+  "file": "9ad0b408da44f8b3"
+ },
+ "padding-values": {
+  "inputs": "c5024a26287044e5",
+  "file": "ab02cbf337a320f4"
+ }
+}
