@@ -12,7 +12,8 @@ import java.util.regex.Pattern;
 
 /**
  * A sheet's value written in a unit measured against something outside it: {@code vw}, {@code vh}, {@code vmin},
- * {@code vmax} (the document), {@code rem} (the root element's font size), or {@code cqw}, {@code cqh}, {@code cqi},
+ * {@code vmax}, {@code vi}, {@code vb} and their {@code s}, {@code l} and {@code d} forms (the document), {@code rem}
+ * and {@code rlh} (the root element's font size, and a normal line of it), or {@code cqw}, {@code cqh}, {@code cqi},
  * {@code cqb}, {@code cqmin}, {@code cqmax} (the nearest {@code container-type} element above, else the document).
  * Parsed again, with the units turned into pixels, each time the style engine resolves it.
  *
@@ -25,7 +26,7 @@ import java.util.regex.Pattern;
 public final class ViewportValue<T> extends StyleValue<T> {
 
     private static final Pattern UNIT =
-            Pattern.compile("(?i)(?<![\\w.#-])([+-]?(?:\\d+\\.?\\d*|\\.\\d+))(vw|vh|vmin|vmax|rem|cqw|cqh|cqi|cqb|cqmin|cqmax)(?![\\w-])");
+            Pattern.compile("(?i)(?<![\\w.#-])([+-]?(?:\\d+\\.?\\d*|\\.\\d+))([sld]?v(?:w|h|i|b|min|max)|rem|rlh|cqw|cqh|cqi|cqb|cqmin|cqmax)(?![\\w-])");
 
     private final StyleProperty<T> property;
     /** The shorthand the value was written for, whose expansion this is one longhand of, or null. */
@@ -50,10 +51,10 @@ public final class ViewportValue<T> extends StyleValue<T> {
 
     /** Whether {@code value} is written with one of these units. */
     public static boolean uses(String value) {
-        // `v` or `m` is in every one of them, and in few other values
+        // `v`, `m`, `q` or `h` is in every one of them
         for (int i = 0; i < value.length(); i++) {
             char c = Character.toLowerCase(value.charAt(i));
-            if (c == 'v' || c == 'm' || c == 'q') return UNIT.matcher(value).find();
+            if (c == 'v' || c == 'm' || c == 'q' || c == 'h') return UNIT.matcher(value).find();
         }
         return false;
     }
@@ -68,9 +69,13 @@ public final class ViewportValue<T> extends StyleValue<T> {
         Matcher found = UNIT.matcher(value);
         StringBuilder out = new StringBuilder();
         while (found.find()) {
-            float of = switch (found.group(2).toLowerCase(Locale.ROOT)) {
-                case "vw" -> width;
-                case "vh" -> height;
+            String unit = found.group(2).toLowerCase(Locale.ROOT);
+            // A game window has no bars that come and go, so the small, large and dynamic viewports are the one
+            if (unit.length() > 2 && unit.charAt(1) == 'v') unit = unit.substring(1);
+            float of = switch (unit) {
+                case "vw", "vi" -> width;
+                case "vh", "vb" -> height;
+                case "rlh" -> rem * 120f;
                 case "vmin" -> Math.min(width, height);
                 case "vmax" -> Math.max(width, height);
                 case "cqw", "cqi" -> across;
