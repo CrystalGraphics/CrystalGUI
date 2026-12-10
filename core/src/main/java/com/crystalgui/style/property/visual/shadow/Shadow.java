@@ -80,12 +80,13 @@ public record Shadow(float x, float y, float blur, float spread, StyleColor colo
 
     /**
      * What a shorter shadow list is padded with: {@code transparent 0 0 0 0}, keeping the counterpart's
-     * {@code inset} so the pair can still interpolate. Blink's {@code InterpolableShadow::RawCloneAndZero}.
+     * {@code inset} so the pair can still interpolate. Blink's {@code InterpolableShadow::RawCloneAndZero}. Its material
+     * is kept too: at no size it is hidden, and grows rather than appearing halfway.
      */
     public static Shadow neutralLike(Shadow counterpart) {
         Falloff f = counterpart.falloff();
         return new Shadow(0f, 0f, 0f, 0f, StyleColor.TRANSPARENT, counterpart.inset(), counterpart.fromFill(),
-                counterpart.blend(), null, f == null ? null
+                counterpart.blend(), counterpart.material(), f == null ? null
                 : new Falloff(f.contour(), f.antiAliased(), 0f, f.cast() ? 0f : Float.NaN, f.range(), 0f, f.precise(),
                 f.fromCentre(), f.knockout()));
     }
