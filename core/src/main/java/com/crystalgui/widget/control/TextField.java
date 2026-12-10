@@ -1,5 +1,6 @@
 package com.crystalgui.widget.control;
 
+import com.crystalgui.style.property.visual.CaretShape;
 import java.util.List;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.text.FontStyle;
@@ -1743,7 +1744,22 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             // glyphs do, for any `line-height`.
             // `caret-color`, `currentcolor` unless set: a search box reds its query when nothing matches, and a
             // red caret would read as the caret being wrong.
-            ctx.canvas().fill(x, originY, styleGen.caretWidth(), inkHeight, styleGen.caretColor());
+            CaretShape shape = computedStyle().get(StylePropertyRegistry.CARET_SHAPE);
+            if (shape == CaretShape.AUTO || shape == CaretShape.BAR) {
+                ctx.canvas().fill(x, originY, styleGen.caretWidth(), inkHeight, styleGen.caretColor());
+            } else {
+                // Over the character at the caret, or half an em past the end
+                float wide = caret + 1 < prefixWidths.length ? prefixWidths[caret + 1] - prefixWidths[caret]
+                        : styleGen.fontSize() * 0.5f;
+                if (shape == CaretShape.BLOCK) {
+                    // Half as opaque, so the character under it still reads
+                    int color = styleGen.caretColor();
+                    ctx.canvas().fill(x, originY, wide, inkHeight, color & 0xFFFFFF | (color >>> 25) << 24);
+                } else {
+                    float thick = Math.max(1f, styleGen.caretWidth());
+                    ctx.canvas().fill(x, originY + inkHeight - thick, wide, thick, styleGen.caretColor());
+                }
+            }
         }
 
         ctx.canvas().restore();
