@@ -49,6 +49,7 @@ import dev.vfyjxf.taffy.style.BoxSizing;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import dev.vfyjxf.taffy.style.TaffyDimension;
 import dev.vfyjxf.taffy.style.TaffyPosition;
+import java.text.BreakIterator;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -133,8 +134,8 @@ public final class UIText extends UIElement implements Measurable {
      */
     public static final String SYNTAX_CLASS = "__syntax__";
 
-    /** Narrow enough that every break opportunity breaks; the widest unbreakable run is the answer. */
-    private static final float MIN_CONTENT_WIDTH = 1f;
+    /** {@link #minContentWidth}, NaN until asked for. */
+    private float minContent = Float.NaN;
 
     private static final int ELLIPSIS_CODE_POINT = 0x2026;
     private static final String ELLIPSIS = String.valueOf((char) ELLIPSIS_CODE_POINT);
@@ -274,8 +275,8 @@ public final class UIText extends UIElement implements Measurable {
     @Override
     public Size measure(Constraints constraints) {
         float width = constraints.wrapWidth();
-        if (Float.isNaN(width)) width = constraints.wantsMinContentWidth() ? MIN_CONTENT_WIDTH : 0f;
         boolean wraps = wraps();
+        if (Float.isNaN(width)) width = wraps && constraints.wantsMinContentWidth() ? minContentWidth() : 0f;
         if (!wraps) width = 0f;   // one line however long; the ellipsis happens at paint
 
         // ONLY WHILE WRAPPING. `max-width` caps the BOX; it is not a wrap width, and applying it to
@@ -369,6 +370,7 @@ public final class UIText extends UIElement implements Measurable {
     private void invalidateShaping() {
         paragraph = null;
         truncated = null;
+        minContent = Float.NaN;
         markTreeDirty();
         // AND SAY SO, because a relayout is not evidence of a repaint: "abc" becoming "abd" measures
         // the same, so the box tree sees nothing move and a layer holding this label would keep the
@@ -510,6 +512,7 @@ public final class UIText extends UIElement implements Measurable {
                 || !fontStyle.equals(shapedFontStyle)
                 || !palette.equals(shapedPalette)) {
             paragraph = shape(currentText, family, styles);
+            minContent = Float.NaN;
             shapedPalette = palette;
             shapedText = currentText;
             shapedPacks = packs;
@@ -532,6 +535,26 @@ public final class UIText extends UIElement implements Measurable {
     }
 
     /** The one place plain and highlighted shaping diverge. */
+    /**
+     * CSS's min-content width: the widest run between two places a line may break. Not a wrap at a hair's width, which
+     * the breaker answers by splitting every word.
+     */
+    private float minContentWidth() {
+        ensureShaped(); // drops a stale value with the stale paragraph
+        if (!Float.isNaN(minContent)) return minContent;
+        String content = text.get();
+        CgFontFamily family = resolveFamily();
+        BreakIterator breaks = BreakIterator.getLineInstance();
+        breaks.setText(content);
+        float widest = 0f;
+        for (int from = breaks.first(), to = breaks.next(); to != BreakIterator.DONE; from = to, to = breaks.next()) {
+            String run = content.substring(from, to).stripTrailing();
+            if (!run.isEmpty()) widest = Math.max(widest, shape(run, family, Map.of()).layout(0f, 0f).totalWidth());
+        }
+        // Half a pixel over, so rounding never splits the widest run
+        return minContent = widest <= 0f ? 0f : widest + 0.5f;
+    }
+
     private CgShapedParagraph shape(String content, CgFontFamily family, Map<String, HighlightStyle> styles) {
         List<CgStyleSpan> spans = toCgSpans(styles, content.length());
         if (spans.isEmpty()) return styled(CgTextLayout.of(content, family)).shape();
