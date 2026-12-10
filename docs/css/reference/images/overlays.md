@@ -136,12 +136,12 @@ So the overlay is in front of everything except the outline, and the elements in
 
   <p><img src="../../../../images/css/reference/images/overlays/overlay-colour.webp" alt="Three grey cards. The first has a gold tick. The second has a gold bin. The third has a light blue bin" width="724"></p>
 
-- **At the moment, round corners and [overflow](../layout/scrolling-and-resizing.md#overflow) don't cut off the overlay.** To
-  make it match a [border-radius](../borders/borders-and-corners.md#border-radius) of `8px`, use [clip-path: inset(0 round 8px)](masks-and-clipping.md#clip-path).
-  Both cards have round corners. At the moment, the first overlay still has square corners. `clip-path` rounds the
-  second one:
+- **Round corners cut the overlay off,** as they cut the background. An image bigger than the element, such as one with
+  [overlay-size](#overlay-size): `cover`, reaches past square corners unless [overflow](../layout/scrolling-and-resizing.md#overflow) is `hidden`.
+  Each of these cards has a see-through heart as its overlay, which reaches past the first one's top and bottom.
+  `overflow: hidden` cuts that off in the second, and the third's round corners cut the heart off too:
 
-  <p><img src="../../../../images/css/reference/images/overlays/overlay-corners.webp" alt="Two pictures of a moon gate with a see-through blue overlay. In the first, the picture has round corners, but the overlay has square ones. In the second, both have round corners" width="480"></p>
+  <p><img src="../../../../images/css/reference/images/overlays/overlay-corners.webp" alt="Three cards, each with a see-through red heart over it. On the first, the heart sticks out above and below the card. On the second, it's cut off at the card's edges. The third has round corners, and the heart is cut off along them" width="724"></p>
 
 - **If CrystalGUI can't use one of the images, it skips the whole line.** The log has a message that ends with
   `which the property does not take — skipping declaration`.

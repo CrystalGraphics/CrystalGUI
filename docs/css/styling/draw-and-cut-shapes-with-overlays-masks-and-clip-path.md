@@ -334,11 +334,7 @@ To make a circle, start with an element that's as wide as it is tall, then round
 ```
 
 The map is now a circle, like a ship's window. `clip-path` cuts off everything the element draws, including its own
-background and overlay. Players can't click the parts that are cut off, but they can still click what a mask hides.
-
-> [!WARNING]
-> **At the moment, `clip-path` doesn't cut off some elements inside,** such as ones with `position: absolute` or an
-> `opacity` below `1`. To cut them off too, add `isolation: isolate` to the element with `clip-path`.
+background and overlay, and every element inside. Players can't click the parts that are cut off, but they can still click what a mask hides.
 
 ### Open it from the middle
 
@@ -409,7 +405,7 @@ but the paper is still square. `overlay-size` chooses how the picture fits:
 |---|---|
 | `fill` | it stretches to fill the whole element. This is what happens if you don't set `overlay-size` |
 | `contain` | it's as big as it can be inside the element, and keeps its shape |
-| `cover` | it keeps its shape, and is big enough to cover the whole element. At the moment, the parts that go outside the element aren't cut off, so add `clip-path: inset(0)` |
+| `cover` | it keeps its shape, and is big enough to cover the whole element. The parts that go outside the element still show, so add `overflow: hidden` to cut them off |
 | `none` | it's drawn at its own size. Each of the picture's pixels is `1px` |
 
 ### Fade out the bottom of a list
