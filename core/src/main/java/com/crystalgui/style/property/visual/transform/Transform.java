@@ -3,14 +3,15 @@ package com.crystalgui.style.property.visual.transform;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import org.joml.Matrix4f;
 
+import javax.annotation.Nullable;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 /**
- * A per-element 2D affine — CSS's {@code transform} — applied on top of whatever layout computed,
- * without disturbing it.
+ * CSS's {@code transform}, 2D and 3D, applied on top of whatever layout computed, without disturbing it.
  *
  * <p>Layout-free by construction: Taffy never sees this, so transforming an element cannot reflow its
  * siblings. That is what makes it usable for a zoomable canvas, and it is how LDLib2's node graph zooms
@@ -32,8 +33,7 @@ import java.util.List;
  * <h3>Known divergences from CSS</h3>
  * <ul>
  *   <li>{@code matrix()} is read as the translate, rotate, skewX and scale composing to it, so it writes back as
- *       those. The 3D functions are not supported.
- *   </li>
+ *       those. {@code matrix3d()} is kept as its sixteen numbers, and does not interpolate.</li>
  *   <li>The axis variants <b>collapse</b> into their two-argument form at parse time —
  *       {@code translateX(5px)} becomes {@code translate(5px, 0)}. CSS keeps them distinct so that
  *       interpolation only matches identical function names; collapsing means {@code translateX(10px)}
@@ -58,14 +58,80 @@ public final class Transform {
         /** Uses {@link Op#fx} as radians, clockwise. */
         ROTATE,
         /** Uses {@link Op#fx}/{@link Op#fy} as radians of shear along X and Y. */
-        SKEW
+        SKEW,
+        /** Uses {@link Op#fx} as pixels toward the viewer. */
+        TRANSLATE_Z,
+        /** Uses {@link Op#fx} as a multiplier of depth. */
+        SCALE_Z,
+        /** About the horizontal axis; {@link Op#fx} radians. */
+        ROTATE_X,
+        /** About the vertical axis; {@link Op#fx} radians. */
+        ROTATE_Y,
+        /** About any axis: {@link Op#fx} radians, {@link Op#lx}, {@link Op#ly}, {@link Op#fy} its x, y and z. */
+        ROTATE_AXIS,
+        /** {@code perspective()}: {@link Op#fx} pixels from the viewer, 0 for {@code none}. */
+        PERSPECTIVE,
+        /** {@code matrix3d()}: {@link Op#cells}, column by column. */
+        MATRIX_3D;
+
+        /** The 2D function this is a form of, or null: what a tool dividing a transform by function files it under. */
+        @Nullable
+        public Kind family() {
+            return switch (this) {
+                case TRANSLATE, TRANSLATE_Z -> TRANSLATE;
+                case SCALE, SCALE_Z -> SCALE;
+                case ROTATE, ROTATE_X, ROTATE_Y, ROTATE_AXIS -> ROTATE;
+                case SKEW -> SKEW;
+                case PERSPECTIVE, MATRIX_3D -> null;
+            };
+        }
     }
 
     /**
      * One CSS transform function. Only the fields its {@link Kind} documents are meaningful; the rest
      * hold the identity value for that slot so {@code equals} stays well-defined.
      */
-    public record Op(Kind kind, LengthPercent lx, LengthPercent ly, float fx, float fy) {
+    public record Op(Kind kind, LengthPercent lx, LengthPercent ly, float fx, float fy, @Nullable List<Float> cells) {
+
+        public Op(Kind kind, LengthPercent lx, LengthPercent ly, float fx, float fy) {
+            this(kind, lx, ly, fx, fy, null);
+        }
+
+        private static Op of(Kind kind, float value) {
+            return new Op(kind, LengthPercent.ZERO, LengthPercent.ZERO, value, 0f);
+        }
+
+        public static Op translateZ(float pixels) {
+            return of(Kind.TRANSLATE_Z, pixels);
+        }
+
+        public static Op scaleZ(float z) {
+            return of(Kind.SCALE_Z, z);
+        }
+
+        public static Op rotateX(float radians) {
+            return of(Kind.ROTATE_X, radians);
+        }
+
+        public static Op rotateY(float radians) {
+            return of(Kind.ROTATE_Y, radians);
+        }
+
+        /** {@code rotate3d(x, y, z, angle)}; an axis of no length turns nothing. */
+        public static Op rotate3d(float x, float y, float z, float radians) {
+            float length = (float) Math.sqrt(x * x + y * y + z * z);
+            if (length == 0f) return rotate(0f);
+            return new Op(Kind.ROTATE_AXIS, LengthPercent.px(x / length), LengthPercent.px(y / length), radians, z / length);
+        }
+
+        /** @param pixels how far the viewer is, or 0 for {@code perspective(none)}; below 1 counts as 1. */
+        public static Op perspective(float pixels) {
+            return of(Kind.PERSPECTIVE, pixels);
+        }
+
+        public static Op matrix3d(List<Float> sixteen) {
+            return new Op(Kind.MATRIX_3D, LengthPercent.ZERO, LengthPercent.ZERO, 0f, 0f, List.copyOf(sixteen));
+        }
 
         public static Op translate(LengthPercent x, LengthPercent y) {
             return new Op(Kind.TRANSLATE, x, y, 0f, 0f);
@@ -185,10 +251,27 @@ public final class Transform {
                 case SCALE -> target.scale(op.fx(), op.fy(), 1f);
                 case ROTATE -> target.rotateZ(op.fx());
                 case SKEW -> target.mul(shear(op.fx(), op.fy()));
+                // CSS's axes are JOML's: x right, y down, z toward the viewer, positive turns the same way
+                case TRANSLATE_Z -> target.translate(0f, 0f, op.fx());
+                case SCALE_Z -> target.scale(1f, 1f, op.fx());
+                case ROTATE_X -> target.rotateX(op.fx());
+                case ROTATE_Y -> target.rotateY(op.fx());
+                case ROTATE_AXIS -> target.rotate(op.fx(), op.lx().value, op.ly().value, op.fy());
+                case PERSPECTIVE -> perspective(target, op.fx());
+                case MATRIX_3D -> {
+                    float[] cells = new float[16];
+                    for (int i = 0; i < 16; i++) cells[i] = op.cells().get(i);
+                    target.mul(new Matrix4f().set(cells));
+                }
             }
         }
         target.translate(-px, -py, 0f);
         return target;
+    }
+
+    /** Post-multiplies the view from {@code distance} pixels away; nothing where it is 0. */
+    public static void perspective(Matrix4f target, float distance) {
+        if (distance != 0f) target.mul(new Matrix4f().m23(-1f / Math.max(1f, distance)));
     }
 
     /**
@@ -231,6 +314,18 @@ public final class Transform {
                 case SCALE -> sb.append("scale(").append(op.fx()).append(", ").append(op.fy()).append(')');
                 case ROTATE -> sb.append("rotate(").append(op.fx()).append("rad)");
                 case SKEW -> sb.append("skew(").append(op.fx()).append("rad, ").append(op.fy()).append("rad)");
+                case TRANSLATE_Z -> sb.append("translateZ(").append(op.fx()).append("px)");
+                case SCALE_Z -> sb.append("scaleZ(").append(op.fx()).append(')');
+                case ROTATE_X -> sb.append("rotateX(").append(op.fx()).append("rad)");
+                case ROTATE_Y -> sb.append("rotateY(").append(op.fx()).append("rad)");
+                case ROTATE_AXIS -> sb.append("rotate3d(").append(op.lx().value).append(", ").append(op.ly().value)
+                        .append(", ").append(op.fy()).append(", ").append(op.fx()).append("rad)");
+                case PERSPECTIVE -> sb.append("perspective(").append(op.fx() == 0f ? "none" : op.fx() + "px").append(')');
+                case MATRIX_3D -> {
+                    sb.append("matrix3d(");
+                    for (int i = 0; i < 16; i++) sb.append(i == 0 ? "" : ", ").append(op.cells().get(i));
+                    sb.append(')');
+                }
             }
         }
         return sb.toString();

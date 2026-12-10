@@ -29,6 +29,8 @@ final class StackingOrder {
 
     private static final Comparator<Box> BY_Z = Comparator.comparingInt(box -> box.zIndex().orZero());
 
+    private static final Comparator<Box> BY_DEPTH = Comparator.comparingDouble(box -> box.depth);
+
     final List<Box> negative = new ArrayList<>();
     final List<Box> zero = new ArrayList<>();
     final List<Box> positive = new ArrayList<>();
@@ -49,6 +51,8 @@ final class StackingOrder {
             order.negative.sort(BY_Z);
             order.positive.sort(BY_Z);
         }
+        // In a shared 3D space the farther is painted first, whatever the tree order
+        if (root.preserves3d()) order.zero.sort(BY_DEPTH);
         return order;
     }
 

@@ -1,5 +1,7 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.transform.TransformStyle;
+import com.crystalgui.style.property.visual.transform.BackfaceVisibility;
 import com.crystalgui.style.property.visual.scroll.PositionSticky;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import com.crystalgui.style.property.visual.border.CornerShape;
@@ -126,6 +128,23 @@ public final class Box {
 
     final Matrix4f localToWorld = new Matrix4f();
     final Matrix4f worldToLocal = new Matrix4f();
+    /** Out of the screen's plane, or in perspective; whether it then faces away; and how near it lies. */
+    boolean spatial, backFace;
+    float depth;
+
+    /** Whether this box's children share its 3D space: {@code transform-style}, unless something flattens them. */
+    boolean preserves3d() {
+        ComputedStyle style = node.computedStyle();
+        return style.get(StylePropertyRegistry.TRANSFORM_STYLE) == TransformStyle.PRESERVE_3D && opacity() >= 1f
+                && !clips() && style.get(StylePropertyRegistry.FILTER).isNone()
+                && style.get(StylePropertyRegistry.MASK_IMAGE) == CgUiImage.NONE;
+    }
+
+    /** Turned away, with {@code backface-visibility: hidden}: neither drawn nor hit. */
+    boolean turnedAway() {
+        return backFace
+                && node.computedStyle().get(StylePropertyRegistry.BACKFACE_VISIBILITY) == BackfaceVisibility.HIDDEN;
+    }
 
     /**
      * The WORLD-space rectangle this box's whole subtree can paint into â€” Blink calls it visual, or
@@ -374,6 +393,8 @@ public final class Box {
                 || opacity() < 1f
                 || !transform().isIdentity()
                 || !style.get(StylePropertyRegistry.OFFSET_PATH).isNone()
+                || style.get(StylePropertyRegistry.PERSPECTIVE) > 0f
+                || style.get(StylePropertyRegistry.TRANSFORM_STYLE) == TransformStyle.PRESERVE_3D
                 || !style.get(StylePropertyRegistry.FILTER).isNone()
                 || style.get(StylePropertyRegistry.BACKDROP_FILTER) != CgBackdropFilter.NONE
                 || style.get(StylePropertyRegistry.MASK_IMAGE) != CgUiImage.NONE
@@ -1201,7 +1222,7 @@ public final class Box {
         FloatRect edges = overflowEdges();
         if (edges == border() || edges.equals(border())) return contains(worldX, worldY);
         Vector4f p = new Vector4f(worldX, worldY, 0f, 1f);
-        worldToLocal.transform(p);
+        if (!Transform2D.flat(worldToLocal.transform(p))) return false;
         return p.x >= edges.left && p.y >= edges.top && p.x < width() - edges.right && p.y < height() - edges.bottom;
     }
 
@@ -1337,6 +1358,9 @@ public final class Box {
     private static @Nullable Box search(Box box, float worldX, float worldY, Predicate<Box> skip,
                                         boolean respectHitTest, boolean asContext) {
         if (respectHitTest && !box.hitTestable()) return null;
+        // Turned away: nothing of a flat one is there, and of a 3D one only what faces the viewer
+        boolean turned = box.turnedAway();
+        if (turned && !box.preserves3d()) return null;
         boolean inside = box.contains(worldX, worldY);
         // WHEN THE BOX CLIPS, nothing it paints lies outside it -- the rectangle and, as the painter masks, the corners.
         if (!inside && box.clips() && !box.insideOverflow(worldX, worldY)) return null;
@@ -1377,7 +1401,7 @@ public final class Box {
         if (box.stackingOnly) return null;
         // An area whose shape is not its box (an image map's) answers where the box missed
         if (respectHitTest && box.passesPointer()) return null;
-        return (inside || box.node().hitsOutsideBox(worldX, worldY)) && !skip.test(box) ? box : null;
+        return !turned && (inside || box.node().hitsOutsideBox(worldX, worldY)) && !skip.test(box) ? box : null;
     }
 
     /**
@@ -1462,7 +1486,7 @@ public final class Box {
      */
     private boolean contains(float worldX, float worldY) {
         Vector4f p = new Vector4f(worldX, worldY, 0f, 1f);
-        worldToLocal.transform(p);
+        if (!Transform2D.flat(worldToLocal.transform(p))) return false;
         if (p.x < 0f || p.y < 0f || p.x >= width() || p.y >= height()) return false;
         return insideCorners(p.x, p.y);
     }
@@ -1475,7 +1499,7 @@ public final class Box {
         ClipPath clip = node.computedStyle().get(StylePropertyRegistry.CLIP_PATH);
         if (clip == null || clip.isNone()) return true;
         Vector4f p = new Vector4f(worldX, worldY, 0f, 1f);
-        worldToLocal.transform(p);
+        if (!Transform2D.flat(worldToLocal.transform(p))) return false;
         return insideShape(clip, p.x, p.y);
     }
 

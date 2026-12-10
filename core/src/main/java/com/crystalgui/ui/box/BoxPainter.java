@@ -1,5 +1,9 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.core.data.Transform2D;
+import org.joml.Matrix3f;
+import org.joml.Vector4f;
+import java.util.function.Consumer;
 import java.util.Set;
 import java.util.HashSet;
 import com.crystalgui.ui.dom.ViewTransition;
@@ -181,7 +185,81 @@ public final class BoxPainter {
 
     /** Sets the canvas's transform to {@code m}'s affine part. */
     private static void pose(CgCanvas canvas, Matrix4f m) {
-        canvas.setTransform(m.m00(), m.m01(), m.m10(), m.m11(), m.m30(), m.m31());
+        float w = m.m33();
+        if (w == 1f || w == 0f) canvas.setTransform(m.m00(), m.m01(), m.m10(), m.m11(), m.m30(), m.m31());
+        else canvas.setTransform(m.m00() / w, m.m01() / w, m.m10() / w, m.m11() / w, m.m30() / w, m.m31() / w);
+    }
+
+    /** How many projected layers are open: world bounds mean nothing inside one. */
+    private int projecting;
+
+    private final Matrix4f tilt = new Matrix4f();
+
+    /**
+     * A box whose plane is in perspective: drawn flat into a layer, in its own units, and shown through the
+     * perspective. Under {@code preserve-3d} only what it draws itself goes in its plane: each child is placed in the
+     * same space and projected in its own right.
+     */
+    private void paintProjected(Box box, CgUiPaintContext ctx, Matrix4f base, boolean asContext, float opacity) {
+        Matrix4f at = new Matrix4f(base).mul(box.localToWorld());
+        Matrix3f placement = new Matrix3f(at.m00(), at.m01(), at.m03(), at.m10(), at.m11(), at.m13(), at.m30(),
+                at.m31(), at.m33());
+        boolean deep = box.preserves3d();
+        float[] reach = {box.localInkL, box.localInkT, box.localInkR, box.localInkB};
+        if (!deep && !box.clips()) reachOf(box, box, reach);
+        CgCanvas canvas = ctx.canvas();
+        UIElement node = box.node();
+        ComputedStyle style = node.computedStyle();
+        if (!deep) {
+            inPlane(box, ctx, placement, reach, inner -> paintBoxIn(box, ctx, inner, asContext, opacity, false));
+            return;
+        }
+        Radii radii = radiiOf(style, box.width(), box.height(), new Radii());
+        boolean shown = !box.turnedAway();
+        if (shown) inPlane(box, ctx, placement, reach, inner -> {
+            pose(canvas, poseScratch.set(inner).mul(box.localToWorld()));
+            paintOwnBefore(box, style, node, ctx, radii, true);
+        });
+        paintChildren(box, ctx, base, false, asContext);
+        if (shown) inPlane(box, ctx, placement, reach, inner -> {
+            pose(canvas, poseScratch.set(inner).mul(box.localToWorld()));
+            paintOwnAfter(box, style, node, ctx);
+        });
+    }
+
+    /** {@code draw} in {@code box}'s plane, given the base that carries world coordinates into it. */
+    private void inPlane(Box box, CgUiPaintContext ctx, Matrix3f placement, float[] reach, Consumer<Matrix4f> draw) {
+        float width = reach[2] - reach[0], height = reach[3] - reach[1];
+        if (!(width > 0f && height > 0f)) return;
+        CgCanvas canvas = ctx.canvas();
+        canvas.save().setTransform(1f, 0f, 0f, 1f, 0f, 0f);
+        projecting++;
+        try (CgCanvasLayer plane = canvas.projectedLayer(reach[0], reach[1], width, height, placement)) {
+            Matrix4f inner = baseOf(ctx).mul(box.worldToLocal());
+            ctx.withoutRetention(() -> draw.accept(inner));
+        } finally {
+            projecting--;
+            canvas.restore();
+        }
+    }
+
+    /** Grows {@code reach}, in {@code plane}'s units, by what {@code box}'s descendants draw. */
+    private static void reachOf(Box plane, Box box, float[] reach) {
+        for (Box child : box.hosted) {
+            if (child.layoutHidden) continue;
+            Matrix4f into = new Matrix4f(plane.worldToLocal()).mul(child.localToWorld());
+            Vector4f p = new Vector4f();
+            for (int corner = 0; corner < 4; corner++) {
+                into.transform(p.set((corner & 1) == 0 ? child.localInkL : child.localInkR,
+                        (corner & 2) == 0 ? child.localInkT : child.localInkB, 0f, 1f));
+                if (!Transform2D.flat(p)) continue;
+                reach[0] = Math.min(reach[0], p.x);
+                reach[1] = Math.min(reach[1], p.y);
+                reach[2] = Math.max(reach[2], p.x);
+                reach[3] = Math.max(reach[3], p.y);
+            }
+            if (!child.clips()) reachOf(plane, child, reach);
+        }
     }
 
     /**
@@ -192,17 +270,26 @@ public final class BoxPainter {
         UiSequence.checkpoint();
         float opacity = box.opacity();
         if (opacity <= 0f || box.layoutHidden || leftOut != null && leftOut.contains(box)) return;
+        if (box.turnedAway() && !box.preserves3d()) return;
         // NOTHING OF IT CAN SHOW: a row scrolled past its list's edge draws nothing the clip would keep.
-        if (CULL.get()) {
+        if (CULL.get() && projecting == 0) {
             inkThrough(box, base);
             if (ctx.canvas().outsideClip(ink[0], ink[1], ink[2], ink[3])) {
                 CgTrace.add(UiTrace.FRAME, "culled", 1);
                 return;
             }
         }
+        // IN PERSPECTIVE, as seen from what is being drawn into: the canvas only places a picture of it
+        if (box.spatial) {
+            tilt.set(base).mul(box.localToWorld());
+            if (Math.abs(tilt.m03()) * box.width() + Math.abs(tilt.m13()) * box.height() > 1e-4f * Math.abs(tilt.m33())) {
+                paintProjected(box, ctx, base, asContext, opacity);
+                return;
+            }
+        }
         // A BOX A COMPOSITOR MOVES (`will-change: transform`) is drawn in its own space, under a node that is a
         // whole-pixel translation to its corner: a move is the node's value.
-        if (NODES.get() && box.willChangeTransform()) {
+        if (NODES.get() && projecting == 0 && box.willChangeTransform()) {
             Matrix4f origin = nodeOrigin.set(base).mul(box.localToWorld());
             movedWorld.set(origin);
             // AT ITS CORNER AT REST: its own transform is drawn over the node, so a flight leaves the node where it is.
@@ -397,7 +484,7 @@ public final class BoxPainter {
             // Drawn at once where nothing comes between the filter and the opacity: the layer adds the filter's reach
             float x0 = glass ? box.inkX0 : box.sourceX0, y0 = glass ? box.inkY0 : box.sourceY0;
             float x1 = glass ? box.inkX1 : box.sourceX1, y1 = glass ? box.inkY1 : box.sourceY1;
-            try (CgCanvasLayer layer = canvas.layer(x0, y0, x1 - x0, y1 - y0)) {
+            try (CgCanvasLayer layer = projecting > 0 ? canvas.layer() : canvas.layer(x0, y0, x1 - x0, y1 - y0)) {
                 if (!fades) layer.opacity(opacity);
                 // Added with its coverage, as the web's plus-lighter composites an element
                 if (blended) layer.blend(blend == PaintBlend.PLUS_LIGHTER ? CgBlendMode.PLUS : blend.mode());

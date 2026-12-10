@@ -5103,6 +5103,7 @@ com/crystalgui/core/data/Transform2D
   extends java/lang/Object
   method public,static apply (Lorg/joml/Matrix4f;FF)Lorg/joml/Vector2f;
   method public,static apply (Lorg/joml/Matrix4f;FFLorg/joml/Vector2f;)Lorg/joml/Vector2f;
+  method public,static flat (Lorg/joml/Vector4f;)Z
 com/crystalgui/core/dispose/Disposable
   access public,abstract,interface
   extends java/lang/Object
@@ -11282,6 +11283,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final ANIMATION_TRIGGER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final AUTO_COLUMN_WIDTH Lcom/crystalgui/style/CssLength;
   field public,static,final BACKDROP_FILTER Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BACKFACE_VISIBILITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_ATTACHMENT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_BLEND_MODE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_CLIP Lcom/crystalgui/style/property/StyleProperty;
@@ -11410,6 +11412,8 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final OVERSCROLL_BEHAVIOR_X Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OVERSCROLL_BEHAVIOR_Y Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final PAINT_ORDER Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final PERSPECTIVE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final PERSPECTIVE_ORIGIN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final PICTURE_SHADOW Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final POINTER_EVENTS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final POSITION_ANCHOR Lcom/crystalgui/style/property/StyleProperty;
@@ -11479,6 +11483,8 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final TRANSFORM_BOX Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSFORM_ORIGIN_X Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSFORM_ORIGIN_Y Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TRANSFORM_ORIGIN_Z Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TRANSFORM_STYLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSITION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSITION_DELAY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSITION_DURATION Lcom/crystalgui/style/property/StyleProperty;
@@ -13865,6 +13871,18 @@ com/crystalgui/style/property/visual/text/WhiteSpace
   method public wraps ()Z
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/WhiteSpace;
   method public,static values ()[Lcom/crystalgui/style/property/visual/text/WhiteSpace;
+com/crystalgui/style/property/visual/transform/BackfaceVisibility
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final HIDDEN Lcom/crystalgui/style/property/visual/transform/BackfaceVisibility;
+  field public,static,final VISIBLE Lcom/crystalgui/style/property/visual/transform/BackfaceVisibility;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/transform/BackfaceVisibility;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/transform/BackfaceVisibility;
+com/crystalgui/style/property/visual/transform/PerspectiveValue
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  method public <init> (Ljava/lang/String;)V
+  method public,static lerp (FFF)F
 com/crystalgui/style/property/visual/transform/Transform
   access public,final
   extends java/lang/Object
@@ -13881,6 +13899,7 @@ com/crystalgui/style/property/visual/transform/Transform
   method public withTranslate (FF)Lcom/crystalgui/style/property/visual/transform/Transform;
   method public,static of (Ljava/util/List;)Lcom/crystalgui/style/property/visual/transform/Transform;
   method public,static of ([Lcom/crystalgui/style/property/visual/transform/Transform$Op;)Lcom/crystalgui/style/property/visual/transform/Transform;
+  method public,static perspective (Lorg/joml/Matrix4f;F)V
   method public,static rotate (F)Lcom/crystalgui/style/property/visual/transform/Transform;
   method public,static scale (F)Lcom/crystalgui/style/property/visual/transform/Transform;
   method public,static scale (FF)Lcom/crystalgui/style/property/visual/transform/Transform;
@@ -13888,16 +13907,26 @@ com/crystalgui/style/property/visual/transform/Transform
 com/crystalgui/style/property/visual/transform/Transform$Kind
   access public,final,enum
   extends java/lang/Enum
+  field public,static,final MATRIX_3D Lcom/crystalgui/style/property/visual/transform/Transform$Kind;
+  field public,static,final PERSPECTIVE Lcom/crystalgui/style/property/visual/transform/Transform$Kind;
   field public,static,final ROTATE Lcom/crystalgui/style/property/visual/transform/Transform$Kind;
+  field public,static,final ROTATE_AXIS Lcom/crystalgui/style/property/visual/transform/Transform$Kind;
+  field public,static,final ROTATE_X Lcom/crystalgui/style/property/visual/transform/Transform$Kind;
+  field public,static,final ROTATE_Y Lcom/crystalgui/style/property/visual/transform/Transform$Kind;
   field public,static,final SCALE Lcom/crystalgui/style/property/visual/transform/Transform$Kind;
+  field public,static,final SCALE_Z Lcom/crystalgui/style/property/visual/transform/Transform$Kind;
   field public,static,final SKEW Lcom/crystalgui/style/property/visual/transform/Transform$Kind;
   field public,static,final TRANSLATE Lcom/crystalgui/style/property/visual/transform/Transform$Kind;
+  field public,static,final TRANSLATE_Z Lcom/crystalgui/style/property/visual/transform/Transform$Kind;
+  method public family ()Lcom/crystalgui/style/property/visual/transform/Transform$Kind;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/transform/Transform$Kind;
   method public,static values ()[Lcom/crystalgui/style/property/visual/transform/Transform$Kind;
 com/crystalgui/style/property/visual/transform/Transform$Op
   access public,final,record
   extends java/lang/Record
   method public <init> (Lcom/crystalgui/style/property/visual/transform/Transform$Kind;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;FF)V
+  method public <init> (Lcom/crystalgui/style/property/visual/transform/Transform$Kind;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;FFLjava/util/List;)V
+  method public cells ()Ljava/util/List;
   method public fx ()F
   method public fy ()F
   method public kind ()Lcom/crystalgui/style/property/visual/transform/Transform$Kind;
@@ -13906,10 +13935,17 @@ com/crystalgui/style/property/visual/transform/Transform$Op
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static matrix3d (Ljava/util/List;)Lcom/crystalgui/style/property/visual/transform/Transform$Op;
+  method public,static perspective (F)Lcom/crystalgui/style/property/visual/transform/Transform$Op;
   method public,static rotate (F)Lcom/crystalgui/style/property/visual/transform/Transform$Op;
+  method public,static rotate3d (FFFF)Lcom/crystalgui/style/property/visual/transform/Transform$Op;
+  method public,static rotateX (F)Lcom/crystalgui/style/property/visual/transform/Transform$Op;
+  method public,static rotateY (F)Lcom/crystalgui/style/property/visual/transform/Transform$Op;
   method public,static scale (FF)Lcom/crystalgui/style/property/visual/transform/Transform$Op;
+  method public,static scaleZ (F)Lcom/crystalgui/style/property/visual/transform/Transform$Op;
   method public,static skew (FF)Lcom/crystalgui/style/property/visual/transform/Transform$Op;
   method public,static translate (Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/property/visual/transform/Transform$Op;
+  method public,static translateZ (F)Lcom/crystalgui/style/property/visual/transform/Transform$Op;
 com/crystalgui/style/property/visual/transform/TransformBox
   access public,final,enum
   extends java/lang/Enum
@@ -13938,6 +13974,13 @@ com/crystalgui/style/property/visual/transform/TransformProperty
   access public
   extends com/crystalgui/style/property/StyleProperty
   method public <init> (Ljava/lang/String;Lcom/crystalgui/style/property/visual/transform/Transform;)V
+com/crystalgui/style/property/visual/transform/TransformStyle
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final FLAT Lcom/crystalgui/style/property/visual/transform/TransformStyle;
+  field public,static,final PRESERVE_3D Lcom/crystalgui/style/property/visual/transform/TransformStyle;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/transform/TransformStyle;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/transform/TransformStyle;
 com/crystalgui/style/property/visual/transform/TransformValue
   access public
   extends com/crystalgui/style/property/StyleValue

@@ -13,6 +13,7 @@ import java.util.Locale;
 
 import static com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM_ORIGIN_X;
 import static com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM_ORIGIN_Y;
+import static com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM_ORIGIN_Z;
 
 /**
  * CSS {@code transform-origin: x [y]}: lengths, percentages or keywords, the omitted axis centred.
@@ -25,7 +26,7 @@ import static com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM_ORIG
  *   transform-origin: center bottom
  * </pre>
  *
- * <p>No third (Z) value: transforms here are 2D.</p>
+ * <p>A third value is a length toward the viewer: {@code transform-origin: center center -40px}.</p>
  */
 public final class TransformOriginShorthand implements Shorthand {
 
@@ -39,13 +40,20 @@ public final class TransformOriginShorthand implements Shorthand {
 
     @Override
     public List<StyleProperty<?>> longhands() {
-        return List.of(TRANSFORM_ORIGIN_X, TRANSFORM_ORIGIN_Y);
+        return List.of(TRANSFORM_ORIGIN_X, TRANSFORM_ORIGIN_Y, TRANSFORM_ORIGIN_Z);
     }
 
     @Override
     public boolean expand(List<StyleRule.Declaration> out, String value, boolean important) {
         List<String> t = CssParsingUtil.splitTopLevelSpaces(value);
-        if (t.isEmpty() || t.size() > 2) return false;
+        if (t.isEmpty() || t.size() > 3) return false;
+        float z = 0f;
+        if (t.size() == 3) {
+            LengthPercent third = LengthPercent.parse(t.get(2));
+            if (third == null || third.percent) return false;
+            z = third.value;
+            t = t.subList(0, 2);
+        }
         // `top left` is `left top`: only a keyword can arrive reversed, and only a vertical one leads it.
         boolean reversed = isVertical(t.get(0)) || (t.size() == 2 && isHorizontal(t.get(1)));
         // A reversed pair is two keywords: `top 1px` and `1px left` put a length on the wrong axis
@@ -57,6 +65,7 @@ public final class TransformOriginShorthand implements Shorthand {
         if (x == null || y == null) return false;
         out.add(new StyleRule.Declaration(TRANSFORM_ORIGIN_X, StyleValue.of(x.toString(), x), important));
         out.add(new StyleRule.Declaration(TRANSFORM_ORIGIN_Y, StyleValue.of(y.toString(), y), important));
+        out.add(new StyleRule.Declaration(TRANSFORM_ORIGIN_Z, StyleValue.of(Float.toString(z), z), important));
         return true;
     }
 
