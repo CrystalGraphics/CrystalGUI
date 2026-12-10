@@ -95,6 +95,19 @@ To give a colour a name of your own and use it in several places, see
 | `transparent` | a colour that's completely invisible | `transparent` |
 | `currentcolor` | the element's own [color](../text/effects.md#color). [Only some properties accept it](#where-currentcolor-works) | `currentcolor` |
 
+**`color-scheme` chooses the side yourself,** for an element and everything inside it, whatever the theme. A parchment
+panel in a dark theme can still take the light colours:
+
+```css
+.parchment {
+    color-scheme: light;
+    background: light-dark(#e8dcc0, #3b3326);
+    color: light-dark(#2b2118, #f4ead8);
+}
+```
+
+Its values are `light`, `dark`, and `normal` or `light dark`, which give the theme's side back.
+
 - **You can put commas between the parts of `rgb()` and `hsl()` instead,** such as `rgb(217, 169, 63)` or
   `hsl(40, 66%, 55%, 0.5)`. `rgba()` and `hsla()` work in exactly the same way as `rgb()` and `hsl()`.
 - **`hwb()`, `lab()`, `lch()`, `oklch()` and `oklab()` can end with `/` and how solid the colour is too,** as in

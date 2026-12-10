@@ -47,7 +47,7 @@ its space into columns. Each of those is a different kind of value, with units o
 
 | Kind | What it says | Its units | For example |
 |---|---|---|---|
-| [A length](#lengths) | how far: a width, a gap, the thickness of a line | `px`, `%`, `em`, `rem`, `vw`, `vh`, `pt`, `pc`, `in`, `cm`, `mm`, `Q` | `width: 20px` |
+| [A length](#lengths) | how far: a width, a gap, the thickness of a line | `px`, `%`, `em`, `rem`, `ch`, `lh`, `vw`, `vh`, `cqw`, `cqh`, `pt`, `pc`, `in`, `cm`, `mm`, `Q` | `width: 20px` |
 | [A number](#numbers) | an amount that isn't a size, a turn or a time, such as how see-through an element is | none | `opacity: 0.5` |
 | [An angle](#angles) | how far something turns, or which way colours blend | `deg`, `turn`, `rad`, `grad` | `transform: rotate(45deg)` |
 | [A time](#times) | how long something takes | `s`, `ms` | `transition: transform 200ms` |
@@ -107,6 +107,10 @@ A **length** is a distance, such as how wide an element is or how much space is 
 | `%` | a percentage of another size. [What that size is](#what-a-percentage-measures) depends on the property | `50%` |
 | `em` | a multiple of the element's own [font-size](../text/fonts.md#font-size). If its `font-size` is `20px`, `1.5em` is `30px`. [Only some properties accept it](#where-em-works) | `1.5em` |
 | `rem` | a multiple of the **root element's** [font-size](../text/fonts.md#font-size), which is `20px` unless a `:root` rule changes it. Unlike `em`, it's the same everywhere in your app. It works in every length property | `1.5rem` |
+| `ex`, `ch` | half an `em`: about the height of an `x`, and the width of a `0` | `20ch` |
+| `cap`, `ic` | `0.7em`, about the height of a capital letter, and `1em` | `2cap` |
+| `lh`, `rlh` | a line of text, counted as `1.2em`, or `1.2rem` for `rlh`, whatever [line-height](../text/lines-and-wrapping.md#line-height) says | `3lh` |
+| `cqw`, `cqh` | a percentage of a panel around the element: `1cqw` is a hundredth of its width. [Sizes from a panel](#sizes-from-a-panel) has more | `50cqw` |
 | `vw`, `vh` | a percentage of your app's window: `1vw` is a hundredth of its width, and `1vh` of its height. [Sizes from the window](#sizes-from-the-window) has more | `50vw` |
 | `vmin`, `vmax` | the same, of whichever of the window's width and height is smaller or larger | `10vmin` |
 | `pt` | **points**, which printed text is measured in. 72 of them are 96 CSS pixels, so `12pt` is `16px` | `12pt` |
@@ -182,6 +186,33 @@ The same card with `width: 50vw` in a wide window, then in a narrow one. It's ha
 - **At the moment, they only work in a stylesheet's own rules:** not in an element's inline style, in a
   [CSS variable](../../core/09-reuse-colours-and-sizes-with-variables.md) or in `@keyframes`.
 - **`rem` has the same limits as these.**
+- **Other ways to write them:** `vi` is `vw`, `vb` is `vh`, and `svw`, `lvh`, `dvh` and the rest are the same as
+  without the first letter. On the web they differ when a phone's address bar comes and goes.
+
+---
+
+### Sizes from a panel
+
+`cqw` and `cqh` measure the nearest panel above the element that has
+[container-type](../media-supports-layers-and-nesting.md#container), so a card can size its contents by its own width
+wherever you put it. `cqi` and `cqb` are the same two, and `cqmin` and `cqmax` take the smaller or larger.
+
+```css
+.card {
+    container-type: size;
+}
+
+.card .bar {
+    width: 50cqw;
+}
+```
+
+In a card `200px` wide the bar is `100px`, and in one `300px` wide it's `150px`.
+
+<p><img src="../../../../images/css/reference/values/units/container-units.webp" alt="Two slate cards, one wider than the other, each with a gold bar half its width" width="620"></p>
+
+- **With no such panel above, they measure your app's window.**
+- **They have the same limits as `vw`:** only in a stylesheet's own rules.
 
 ---
 
@@ -235,14 +266,20 @@ Each of these bars is in an area `300px` wide, and has `--size: 80px`. Its width
 | `min()` | the smallest of its values, so `min(80px, 50px)` is `50px` | `width: min(80px, 50px)` |
 | `max()` | the largest of its values, so `max(80px, 200px)` is `200px` | `width: max(80px, 200px)` |
 | `clamp()` | `clamp(smallest, wanted, largest)`: the wanted length, kept between the other two. `clamp(4px, 20px, 9px)` is `9px` | `width: clamp(4px, 20px, 9px)` |
+| `round()`, `mod()`, `rem()` | a value rounded to a step, or what's left over. `round(up, 11px, 5px)` is `15px` | `width: round(up, 11px, 5px)` |
+| `abs()`, `sign()` | the value without its minus sign, or `-1`, `0` or `1` | `width: abs(-20px)` |
+| `sin()`, `cos()`, `tan()`, `asin()`, `acos()`, `atan()`, `atan2()` | trigonometry, for placing things round a circle | `left: calc(50% + 60px * cos(45deg))` |
+| `pow()`, `sqrt()`, `hypot()`, `log()`, `exp()` | powers and roots, and the constants `pi` and `e` | `width: calc(10px * sqrt(16))` |
 
 - **Put a space on both sides of `+` and `-`.** `calc(4px -2px)` doesn't work.
 - **Multiply or divide by a plain number,** such as `calc(100% / 3)`. Two lengths can't be multiplied.
-- **At the moment, every length in a sum has to use the same unit,** so `calc(100% - 8px)` doesn't work. `pt`, `pc`,
-  `in`, `cm`, `mm` and `Q` count as `px`, so they mix with it, and so do `rem`, `vw`, `vh`, `vmin` and `vmax`.
-- **They give lengths, not plain numbers,** so you can't use one for [opacity](../images/filters.md#opacity).
-- **At the moment, a few places only read `px`,** such as the functions in
-  [backdrop-filter](../images/filters.md#backdrop-filter).
+- **A percentage and pixels can be mixed** where the layout can add them: widths, heights, spacing, `top` and its
+  kin, [gap](../layout/flexbox.md#gap), [border-radius](../borders/borders-and-corners.md#border-radius),
+  [transform](../motion/transforms.md#transform) and
+  [background-position](../images/backgrounds.md#background-position). `width: calc(100% - 8px)` is the width of the
+  container less `8px`. Other properties need one unit.
+- **They work with numbers, angles and times too,** such as `opacity: calc(1 / 3)`, `rotate: calc(45deg * 2)` and
+  `transition: opacity calc(0.1s * 2)`.
 
 ---
 

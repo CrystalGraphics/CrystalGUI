@@ -128,3 +128,22 @@ on = ".frame"
 crop = ".frame"
 columns = 1
 panel = [{ label = "", first = "" }]
+
+# Container units: the bar is half its card
+[[picture]]
+name = "container-units"
+window = [20, 20, 760, 320]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "box narrow", children = [{ class = "bar" }] }, { class = "box wide", children = [{ class = "bar" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; gap: 20px; padding: 24px; background: #1e2227; }
+.box { container-type: size; height: 110px; justify-content: center; background: #475569; }
+.narrow { width: 220px; }
+.wide { width: 360px; }
+.bar { width: 50cqw; height: 28px; margin-left: 12px; background: #d9a93f; }
+"""
+on = ".scene"
+crop = ".scene"
+scale = 3
+columns = 1
+panel = [{ label = "", first = "" }]
