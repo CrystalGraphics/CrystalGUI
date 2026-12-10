@@ -10,6 +10,7 @@ import com.crystalgui.style.property.visual.color.ColorValue;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * Ours: the computed {@code satin} property, Photoshop's Satin on text and pictures.
@@ -32,6 +33,28 @@ public record Satin(float angle, float distance, float size, int argb, float opa
 
     public boolean isNone() {
         return blend == null;
+    }
+
+    /**
+     * Between two satins, for a transition. The numbers and colour move, and {@code none} fades into a satin. Where
+     * the two differ in blend mode, curve or {@code invert}, the first fades out and the second fades in.
+     */
+    public static Satin interpolate(Satin from, Satin to, float t) {
+        if (from.equals(to)) return to;
+        if (from.isNone()) from = to.faded(0f);
+        if (to.isNone()) to = from.faded(0f);
+        float clamped = Math.min(1f, Math.max(0f, t));
+        if (!from.blend.equals(to.blend) || !Objects.equals(from.contour, to.contour) || from.invert != to.invert) {
+            return clamped < 0.5f ? from.faded(1f - 2f * clamped) : to.faded(2f * clamped - 1f);
+        }
+        return new Satin(from.angle + (to.angle - from.angle) * t, from.distance + (to.distance - from.distance) * t,
+                Math.max(0f, from.size + (to.size - from.size) * t),
+                CgColor.lerpArgbPremultiplied(from.argb, to.argb, clamped),
+                from.opacity + (to.opacity - from.opacity) * clamped, from.blend, from.contour, from.invert);
+    }
+
+    private Satin faded(float strength) {
+        return new Satin(angle, distance, size, argb, opacity * strength, blend, contour, invert);
     }
 
     /** Null where {@code raw} is no satin. */
