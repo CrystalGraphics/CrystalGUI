@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.OutlineStyle;
 import com.crystalgui.render.InkOverflow;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -88,7 +89,8 @@ public class InkBoundsTest extends UiDocumentTestBase {
     @Test
     public void anOutlineGrowsTheBoxItRings() {
         UIElement element = new UIElement().layout(l -> l.width(40).height(20));
-        element.generalStyle(g -> g.outlineWidth(LengthPercent.px(2f)).outlineOffset(LengthPercent.px(3f)));
+        element.generalStyle(g -> g.outlineStyle(OutlineStyle.SOLID)
+                .outlineWidth(LengthPercent.px(2f)).outlineOffset(LengthPercent.px(3f)));
         document.append(element);
         document.update(W, H);
 

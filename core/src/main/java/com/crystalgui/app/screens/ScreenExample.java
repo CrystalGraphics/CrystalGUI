@@ -29,7 +29,7 @@ public final class ScreenExample {
     private static final String PANEL = "__screen-example__";
 
     private static final StyleSheet SHEET = StyleSheet.parse("." + PANEL + " { width: 640px; padding: 32px; gap: 16px;"
-            + " background-color: var(--window-bg, #191A1C); outline: 2px var(--accent, #3574F0); }");
+            + " background-color: var(--window-bg, #191A1C); outline: 2px var(--accent, #3574F0) solid; }");
 
     public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Screen Example")
             .keywords("screen", "game", "example")

@@ -49,7 +49,7 @@ public class PictureEffectsCssTest extends UiDocumentTestBase {
 
     @Test
     public void strokesAndPictureShadowsGoAroundThePicture() {
-        CgEffect effect = effect("", "stroke-color: #2A1060; stroke-width: 3px;"
+        CgEffect effect = effect("", "stroke-color: #2A1060; stroke-width: 3px; stroke-align: outset;"
                 + " picture-shadow: 0 0 6px 2px #30C0FF plus-lighter, inset 2px 2px 2px #00000080;");
         assertEquals("a glow under, the stroke under the picture, the picture, the inner shadow over it",
                 List.of(CgEffect.Kind.OUTER_GLOW, CgEffect.Kind.STROKE, CgEffect.Kind.FILL, CgEffect.Kind.INNER_SHADOW),
@@ -70,20 +70,20 @@ public class PictureEffectsCssTest extends UiDocumentTestBase {
 
     @Test
     public void strokesInheritAndPictureShadowsDoNot() {
-        CgEffect effect = effect("stroke-color: gold; stroke-width: 2px; picture-shadow: 0 0 4px red;", "");
+        CgEffect effect = effect("stroke-color: gold; stroke-width: 2px; stroke-align: outset; picture-shadow: 0 0 4px red;", "");
         assertEquals("the parent's stroke reaches the picture, its shadow does not",
                 List.of(CgEffect.Kind.STROKE, CgEffect.Kind.FILL), kinds(effect));
     }
 
     @Test
     public void aStrokeImagePaintsAPicturesStrokeAndAFillImageOverlaysIt() {
-        CgEffect gradient = effect("", "stroke-image: linear-gradient(red, blue); stroke-width: 2px;");
+        CgEffect gradient = effect("", "stroke-image: linear-gradient(red, blue); stroke-width: 2px; stroke-align: outset;");
         assertEquals(CgEffectPaint.Kind.GRADIENT, gradient.steps().get(0).paint().kind());
         CgEffect overlay = effect("", "fill-image: linear-gradient(red, blue);");
         int top = overlay.steps().size() - 1;
         assertEquals("the overlay goes over the picture", "picture", overlay.steps().get(top - 1).id());
         assertEquals(CgEffectPaint.Kind.GRADIENT, overlay.steps().get(top).paint().kind());
-        CgEffect material = effect("", "stroke-image: material(mymod:flames); stroke-width: 2px;");
+        CgEffect material = effect("", "stroke-image: material(mymod:flames); stroke-width: 2px; stroke-align: outset;");
         assertEquals(CgEffectPaint.Kind.MATERIAL, material.steps().get(0).paint().kind());
     }
 

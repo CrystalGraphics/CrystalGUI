@@ -83,7 +83,7 @@ window.__failure__ {
 }
 
 taskbar :focus-visible {
-    outline: 2px var(--taskbar-focus-ring, #FFFFFF);
+    outline: 2px var(--taskbar-focus-ring, #FFFFFF) solid;
 }
 
 taskbar .__edge__ {
@@ -180,7 +180,7 @@ launcher {
     max-height: 640px;
     padding: 12px;
     gap: 8px;
-    outline: 2px var(--taskbar-border, #393B40);
+    outline: 2px var(--taskbar-border, #393B40) solid;
     border-radius: var(--radius-panel, 16px);
     font-size: 22px;
 }
@@ -539,8 +539,8 @@ taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135d
 .__window__ > .__resizer-bottom-right__ { bottom: -8px; right: -8px; }
 
 .__window__.__resizing__ {
-    max-width: auto;
-    max-height: auto;
+    max-width: none;
+    max-height: none;
 }
 
 .__window__ > .__title-bar__ {
@@ -771,7 +771,7 @@ taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135d
 
 tooltip.__taskbar-tip__ {
     background: var(--taskbar-tooltip-bg, #F9F9F9);
-    outline: 2px var(--taskbar-tooltip-border, #0000001A);
+    outline: 2px var(--taskbar-tooltip-border, #0000001A) solid;
 }
 
 tooltip.__taskbar-tip__ .__label__,
@@ -788,7 +788,9 @@ tooltip.__taskbar-tip__::part(label) {
 /* Transparency in the colours, never opacity: opacity dims the border with the fill. */
 .__snap-preview__ {
     background-color: var(--snap-preview-bg, #9AA0A640);
+    background-clip: padding-box;
     border-width: 2px;
+    border-style: solid;
     border-color: var(--snap-preview-border, #C8CDD2AA);
     border-radius: var(--radius-panel, 8px);
 }
@@ -827,7 +829,7 @@ taskbar > .__window-preview__.__closing__,
     flex-direction: row;
     gap: 8px;
     padding: 8px;
-    outline: 2px var(--taskbar-border, #393B40);
+    outline: 2px var(--taskbar-border, #393B40) solid;
     border-radius: var(--radius-panel, 16px);
     z-index: 100;
 }
@@ -838,7 +840,7 @@ taskbar > .__window-preview__.__closing__,
 
 .__preview-row__ > .__window-preview__ {
     position: relative;
-    outline: 0px;
+    outline: 0px solid;
     border-radius: var(--radius-control, 8px);
 }
 
@@ -853,7 +855,7 @@ taskbar > .__window-preview__.__closing__,
 
 menu.__jump-list__ {
     background: none;
-    outline: 2px var(--taskbar-border, #393B40);
+    outline: 2px var(--taskbar-border, #393B40) solid;
     border-radius: var(--radius-panel, 16px);
     padding-top: 8px;
     padding-bottom: 8px;
@@ -877,7 +879,7 @@ menu.__jump-list__.__rising__ {
 }
 
 menu.__jump-list__:focus-visible {
-    outline: 2px var(--taskbar-border, #393B40);
+    outline: 2px var(--taskbar-border, #393B40) solid;
 }
 
 menu.__jump-list__ menuitem:focus,
@@ -898,7 +900,7 @@ menu.__jump-list__ menuitem {
 .__window-preview__ {
     position: absolute;
     flex-direction: column;
-    outline: 2px var(--taskbar-border, #393B40);
+    outline: 2px var(--taskbar-border, #393B40) solid;
     border-radius: var(--radius-panel, 16px);
     padding: 12px;
     z-index: 100;
@@ -1003,7 +1005,7 @@ menu.__jump-list__ menuitem {
     gap: 16px;
     max-width: 80%;
     padding: 24px;
-    outline: 2px var(--taskbar-border, #393B40);
+    outline: 2px var(--taskbar-border, #393B40) solid;
     border-radius: var(--radius-panel, 16px);
 }
 
@@ -1012,6 +1014,7 @@ menu.__jump-list__ menuitem {
     flex-shrink: 0;
     padding: 12px;
     border-width: 4px;
+    border-style: solid;
     border-color: var(--switcher-entry-border, #00000000);
     border-radius: var(--radius-panel, 16px);
     background-color: transparent;
@@ -1020,6 +1023,7 @@ menu.__jump-list__ menuitem {
 
 .__switcher-entry__:hover {
     background-color: var(--taskbar-entry-hover-bg, #FFFFFF1A);
+    background-clip: padding-box;
 }
 
 .__switcher-entry__.__selected__ {
@@ -1136,7 +1140,7 @@ window.__failure__ {
     width: 640px;
     resize: none;
     background: var(--failure-bg, #16171A66);
-    outline: 0px #00000000;
+    outline: 0px #00000000 solid;
     --glass-fallback: var(--window-bg, #191A1C);
 }
 
@@ -1152,7 +1156,7 @@ window.__failure__ .__title-bar__ .__close__ {
 
 window.__failure__ > .__content__ {
     background: none;
-    outline: 0px #00000000;
+    outline: 0px #00000000 solid;
     padding: 0px;
 }
 
@@ -1180,7 +1184,7 @@ window.__failure__ .__failure-icon__ {
     padding: 8px;
     border-radius: 28px;
     background: var(--failure-icon-bg, #E8483F);
-    outline: 2px var(--failure-icon-rim, #B3261E);
+    outline: 2px var(--failure-icon-rim, #B3261E) solid;
     overlay: icon("crystalgui:x-bold");
     overlay-origin: content-box;
     overlay-size: contain;
@@ -1271,7 +1275,7 @@ window.__failure__ .__failure-footer__ button:active {
 window.__failure__ .__failure-footer__ button.__default__,
 window.__failure__ .__failure-footer__ button.__default__:hover,
 window.__failure__ .__failure-footer__ button.__default__:active {
-    outline: 2px var(--accent, #3574F0);
+    outline: 2px var(--accent, #3574F0) solid;
 }
 
 window.__failure__ .__title-bar__ > .__icon__ {
@@ -1329,7 +1333,7 @@ window.__failure__ .__title-bar__ .__pin__ {
     padding: 32px;
     gap: 16px;
     background-color: var(--window-bg, #191A1C);
-    outline: 2px var(--accent, #3574F0);
+    outline: 2px var(--accent, #3574F0) solid;
 }
 
 .__screen-fault-title__ {

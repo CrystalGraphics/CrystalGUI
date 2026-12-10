@@ -222,6 +222,7 @@ nodeport .__dot__ {
     height: var(--graph-dot);
     border-radius: 50%;
     border-width: var(--graph-dot-ring);
+    border-style: solid;
     flex-direction: row;
     align-items: center;
     justify-content: center;
@@ -293,6 +294,7 @@ searchfield::part(clear) {
     flex-direction: column;
     background: var(--insertmenu-bg, #191A1C);
     outline-width: 2px;
+    outline-style: solid;
     outline-color: var(--insertmenu-border, #5A5D63);
     border-radius: 12px;
     color: var(--insertmenu-target-fg, #DFE1E5);
@@ -320,7 +322,9 @@ searchfield::part(clear) {
     gap: 10px;
     background: var(--insertmenu-band-bg, #26282B);
     border-top-width: 2px;
+    border-top-style: solid;
     border-bottom-width: 2px;
+    border-bottom-style: solid;
     border-color: var(--insertmenu-divider, #393B40);
 }
 .__quick-input__ searchtree {
@@ -424,6 +428,7 @@ searchfield::part(clear) {
     padding-left: 20px;
     padding-right: 20px;
     border-top-width: 2px;
+    border-top-style: solid;
     border-color: var(--insertmenu-divider, #393B40);
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -535,6 +540,7 @@ colorselector .__ring-handle__{
     margin-top: -8px;
     border-radius: 10px;
     border-width: 2px;
+    border-style: solid;
     border-color: var(--colorpicker-handle-ring, #FFFFFF);
 }
 colorselector .__square-handle__{
@@ -545,6 +551,7 @@ colorselector .__square-handle__{
     margin-top: -4px;
     border-radius: 6px;
     border-width: 2px;
+    border-style: solid;
     border-color: var(--colorpicker-handle-ring, #FFFFFF);
 }
 
@@ -618,6 +625,7 @@ colorselector .__channel-row__ slider::part(thumb) {
     margin-left: -3px;
     margin-right: -3px;
     border-width: 2px;
+    border-style: solid;
     border-color: var(--colorpicker-thumb-ring, #C1C2C2);
     border-radius: 3px;
     background: var(--colorpicker-thumb, #FFFFFF);

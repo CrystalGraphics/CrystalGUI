@@ -29,7 +29,7 @@ public class ItemViewTest extends UiDocumentTestBase {
 
     @Test
     public void alternativesCycleOnTheSheetsPeriodEveryViewInStep() {
-        document.styles().addStylesheet(StyleSheet.parse("itemview { width: 16px; height: 16px; cycle-period: 2; }"));
+        document.styles().addStylesheet(StyleSheet.parse("itemview { width: 16px; height: 16px; cycle-period: 2s; }"));
         ItemView.clock = () -> now;
         ItemView a = new ItemView(CgIngredient.of(APPLE, BREAD, CAKE));
         ItemView b = new ItemView(CgIngredient.of(APPLE, BREAD, CAKE));

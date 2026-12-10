@@ -297,7 +297,7 @@ public class StyleEditingTest {
         assertTrue("of the CSS keywords, not the Java constants", overflow.options().contains("visible"));
 
         // A PROPERTY WITH NO LAB AND NO TYPE RULE is still editable, as text its own parser validates.
-        ConfigDescriptor other = DeclarationEditors.of(StylePropertyRegistry.MASK, "m", "mask",
+        ConfigDescriptor other = DeclarationEditors.of(StylePropertyRegistry.MASK_IMAGE, "m", "mask",
                 Property.of("")).descriptor();
         assertNotNull("anything else is still editable, as validated text", other.validator());
         assertFalse("a value the property cannot parse is refused",

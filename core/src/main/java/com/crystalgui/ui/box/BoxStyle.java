@@ -86,10 +86,13 @@ public final class BoxStyle {
      *                   origin rather than at the insets its source node carries
      */
     /** A side's used width: 0 when unset or when its style is {@code none} or {@code hidden}, as CSS computes it. */
+    private static final LengthPercentageAuto MEDIUM = LengthPercentageAuto.length(3f);
+
     private static LengthPercentageAuto borderWidth(ComputedStyle c, StyleProperty<LengthPercentageAuto> width,
                                                     StyleProperty<BorderStyle> style) {
-        if (!c.isSet(width) || !c.get(style).draws()) return LengthPercentageAuto.ZERO;
-        LengthPercentageAuto value = c.get(width);
+        if (!c.get(style).draws()) return LengthPercentageAuto.ZERO;
+        // CSS's medium, where a side has a style and no width
+        LengthPercentageAuto value = c.isSet(width) ? c.get(width) : MEDIUM;
         // Whole device pixels, as Blink's line widths
         if (value.isLength()) return LengthPercentageAuto.length(ZoomedLengths.lineWidth(value.getValue(), c.effectiveZoom()));
         return ZoomedLengths.of(value, c.effectiveZoom());

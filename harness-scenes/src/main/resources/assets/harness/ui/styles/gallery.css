@@ -56,7 +56,7 @@
 
 .color-side    { flex-direction: column; gap: 16px; width: 520px; }
 
-.color-swatch  { width: 100%; height: 80px; border-radius: 8px; border-width: 2px; border-color: #1A1A1A; }
+.color-swatch  { width: 100%; height: 80px; border-radius: 8px; border-width: 2px; border-style: solid; border-color: #1A1A1A; }
 
 .cfg-row       { flex-direction: row; gap: 32px; width: 100%; height: 0; flex-grow: 1; }
 
@@ -100,7 +100,7 @@
 
 .box-none-round   { border-radius: 12px; }
 
-.box-border-only  { border-radius: 12px; border-width: 4px; border-color: #C86464; }
+.box-border-only  { border-radius: 12px; border-width: 4px; border-style: solid; border-color: #C86464; }
 
 .rz            { width: 220px; height: 120px; background: #3A4450; padding: 12px;
 
@@ -157,12 +157,15 @@
                    background: linear-gradient(135deg, #4f83ff, #1f3a8a); }
 .tf-big-flat     { width: 680px; height: 260px; margin: 32px 96px 32px 48px; background-color: #d0d4dc; }
 .tf-big-rounded  { width: 680px; height: 180px; margin: 32px 96px 32px 48px; border-radius: 24px;
-                   border-width: 4px; border-color: #5b8dff; background-color: #2d4fa8; }
+                   border-width: 4px;
+                   border-style: solid; border-color: #5b8dff; background-color: #2d4fa8; }
 .tf-clip-outer      { width: 680px; height: 260px; margin: 32px 96px 32px 48px; border-radius: 60px;
-                      border-width: 6px; border-color: #ffb454; overflow: hidden; }
+                      border-width: 6px;
+                      border-style: solid; border-color: #ffb454; overflow: hidden; }
 .tf-clip-fill       { width: 840px; height: 400px; margin: -60px; background: linear-gradient(90deg, #ff5f6d, #6a5cff); }
 .tf-clip-inner      { width: 400px; height: 180px; margin: 240px 0 0 420px; border-radius: 48px;
-                      border-width: 4px; border-color: #ffffff; overflow: hidden; }
+                      border-width: 4px;
+                      border-style: solid; border-color: #ffffff; overflow: hidden; }
 .tf-clip-inner-fill { width: 520px; height: 280px; margin: -50px; background-color: #1b1f27; }
 
 .tf-hover      { transition: transform 160ms ease; }
@@ -204,7 +207,7 @@
 .tx-stroke-inherit .label { font-size: 144px; }
 
 .tx-stroke   { stroke-color: #0B5D8F; stroke-width: 0px; }
-.tx-stroke-2 { stroke-color: #0B5D8F; stroke-width: 4px; }
+.tx-stroke-2 { stroke-color: #0B5D8F; stroke-width: 4px; stroke-align: outset; }
 
 .tx-align-outset { stroke-align: outset; }
 .tx-align-center { stroke-align: center; }
@@ -219,6 +222,7 @@
     width: 920px;
     stroke-color: currentcolor;
     stroke-width: 4px;
+    stroke-align: outset;
     color: #E0A33C;
     background: #171C22;
     padding-left: 20px;
@@ -227,9 +231,9 @@
 
 .tx-hollow { fill-color: transparent; }
 
-.tx-stroke-huge { stroke-color: #B4541A; stroke-width: 16px; }
+.tx-stroke-huge { stroke-color: #B4541A; stroke-width: 16px; stroke-align: outset; }
 
-.tx-stroke-inherit { stroke-color: #2E7D4F; stroke-width: 4px; }
+.tx-stroke-inherit { stroke-color: #2E7D4F; stroke-width: 4px; stroke-align: outset; }
 
 .tx-small .label { font-size: 20px; }
 
@@ -261,7 +265,7 @@
 .tx-sh-current   { text-shadow: 0 0 18px; }
 .tx-sh-spread    { text-shadow: 0 0 12px 6px #D94F4F; }
 .tx-sh-inset     { text-shadow: 4px 4px 6px rgba(0, 0, 0, 0.85) inset; }
-.tx-sh-stroked   { text-shadow: 6px 6px 8px #000000; stroke-color: #0B5D8F; stroke-width: 4px; }
+.tx-sh-stroked   { text-shadow: 6px 6px 8px #000000; stroke-color: #0B5D8F; stroke-width: 4px; stroke-align: outset; }
 .tx-sh-underline { text-shadow: 0 6px 6px rgba(0, 0, 0, 0.8); text-decoration-line: underline; background: #C9D2DD; }
 .tx-sh-underline .label { color: #14181D; }
 .tx-sh-glow .label      { color: #FFF4DC; }
@@ -397,7 +401,8 @@
 
 .tl-swatches   { flex-direction: row; gap: 6px; align-items: center; }
 .tl-chip       { width: 34px; height: 34px; border-radius: 8px;
-                 border-width: 2px; border-color: #00000055; cursor: pointer; }
+                 border-width: 2px;
+                 border-style: solid; border-color: #00000055; cursor: pointer; }
 
 .tl-note       { width: 344px; font-size: 18px; color: #7E8691; }
 

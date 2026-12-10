@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.style.sheet.DeclarationParser;
 import static org.junit.Assert.assertNotEquals;
 import com.crystalgui.style.property.visual.OutlineStyle;
 import com.crystalgui.style.property.visual.color.StyleColor;
@@ -248,10 +249,8 @@ public class StyleSheetTest extends UiDocumentTestBase {
 
     /** Every form sets all seven longhands, as a CSS shorthand resets what it omits. */
     @Test
-    public void outlineWithFunctionValueResolvesToTheDrawableSlot() {
-        var decls = outlineDecls("asset(\"crystalgui:ore\", \"focus-ring\")");
-        assertEquals(7, decls.size());
-        assertNotEquals(CgUiImage.NONE, valueOf(decls, StylePropertyRegistry.OUTLINE_IMAGE_SOURCE));
+    public void outlineTakesNoPicture() {
+        assertEquals(0, DeclarationParser.parseBlock("outline: asset(\"crystalgui:ore\", \"focus-ring\")").size());
     }
 
     @Test
@@ -368,8 +367,8 @@ public class StyleSheetTest extends UiDocumentTestBase {
     public void maskShorthandStillParsesAlongsideItsLonghands() {
         var decls = StyleSheet.parse(".a { mask: #FFFFFF; mask-offset: -2px; }")
                 .getRules().get(0).declarations();
-        assertEquals(3, decls.size());
-        assertTrue(declares(decls, StylePropertyRegistry.MASK));
+        assertEquals(7, decls.size());
+        assertTrue(declares(decls, StylePropertyRegistry.MASK_IMAGE));
         assertTrue(declares(decls, StylePropertyRegistry.MASK_OFFSET));
     }
 

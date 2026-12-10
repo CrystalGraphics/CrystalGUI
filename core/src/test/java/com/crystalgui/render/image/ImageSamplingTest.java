@@ -74,7 +74,7 @@ public class ImageSamplingTest extends UiDocumentTestBase {
     }
 
     private static String picture(String rendering) {
-        return "background-image: url(" + RIM + ");" + (rendering.isEmpty() ? "" : " image-rendering: " + rendering + ";");
+        return "background-image: url(" + RIM + "); background-size: 100% 100%;" + (rendering.isEmpty() ? "" : " image-rendering: " + rendering + ";");
     }
 
     @Test
@@ -89,6 +89,15 @@ public class ImageSamplingTest extends UiDocumentTestBase {
         assertEquals(List.of("LINEAR x1"), sampled(96, picture("smooth")));
         assertEquals(List.of("NEAREST x1"), sampled(30, picture("pixelated")));
         assertEquals(List.of("NEAREST x1"), sampled(30, picture("crisp-edges")));
+    }
+
+    /** At its own size, the initial, a 48px picture is drawn again across a 96px box. */
+    @Test
+    public void aBackgroundPictureTilesAtItsOwnSize() {
+        String own = "background-image: url(" + RIM + ");";
+        assertEquals(List.of("NEAREST x4"), sampled(96, own));
+        assertEquals(List.of("NEAREST x1"), sampled(96, own + " background-repeat: no-repeat;"));
+        assertEquals(List.of("NEAREST x2"), sampled(96, own + " background-repeat: repeat-x;"));
     }
 
     @Test

@@ -19,9 +19,20 @@ public class FloatProperty extends StyleProperty<Float> {
     private float step = 0.1f;
 
     public FloatProperty(String name, float initialValue) {
-        super(name, Float.class, initialValue, FloatValue::new);
+        this(name, initialValue, FloatValue::new);
+    }
+
+    private FloatProperty(String name, float initialValue, ValueParser<Float> parser) {
+        super(name, Float.class, initialValue, parser);
         setAllowTransition(true);
         setInterpolator(this::interpolate);
+    }
+
+    /** A number of seconds written as CSS writes a time: {@code 2s}, {@code 500ms}. */
+    public static FloatProperty time(String name, float seconds) {
+        FloatProperty property = new FloatProperty(name, seconds, TimeValue::new);
+        property.setWriter(value -> (value == Math.rint(value) ? String.valueOf(value.longValue()) : value.toString()) + "s");
+        return property;
     }
 
     public FloatProperty setRange(float min, float max) {

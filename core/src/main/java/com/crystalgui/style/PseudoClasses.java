@@ -76,6 +76,7 @@ public enum PseudoClasses {
      *         parse time rather than silently never matching at paint time.
      */
     public static PseudoClasses lookup(String cssName) {
+        if (cssName.indexOf('_') >= 0) throw new IllegalArgumentException("no pseudo-class " + cssName);
         return valueOf(cssName.toUpperCase(Locale.ROOT).replace('-', '_'));
     }
 

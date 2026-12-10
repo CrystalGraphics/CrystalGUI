@@ -39,14 +39,14 @@
           "grid-column": "1 / span 2",
           "grid-row": "auto / auto",
           "height": "120px",
-          "justify-content": "SPACE_BETWEEN",
+          "justify-content": "space-between",
           "left": "12px",
           "line-height": "1.4",
           "margin-bottom": "4px",
           "margin-left": "4px",
           "margin-right": "4px",
           "margin-top": "4px",
-          "mask": "shape(\"checkmark\")",
+          "mask-image": "shape(\"checkmark\")",
           "max-width": "400px",
           "min-width": "40px",
           "opacity": "0.9",
@@ -70,7 +70,12 @@
           "transition": "opacity 240ms ease, transform 120ms ease-out",
           "white-space": "NOWRAP",
           "width": "180px",
-          "z-index": "3"
+          "z-index": "3",
+          "border-top-style": "solid",
+          "border-right-style": "solid",
+          "border-bottom-style": "solid",
+          "border-left-style": "solid",
+          "outline-style": "solid"
         }
       },
       {
@@ -97,7 +102,7 @@
           "height": "90px",
           "background-image": "image(\"crystalgui:textures/gui/ore_styles.png\", \"0 0 32 32\", #FFFFFFCC)",
           "overlay": "sprite(\"crystalgui:textures/gui/ore_styles.png\", \"0 0 16 16\", \"4 4 4 4\")",
-          "mask": "asset(\"crystalgui:ore\", \"button\")"
+          "mask-image": "asset(\"crystalgui:ore\", \"button\")"
         }
       },
       {
@@ -113,9 +118,9 @@
           "height": "90px",
           "backdrop-filter": "blur(12px) tint(#2B2D3088) bezel(8px) ior(1.5) specular(0.35) noise(0.04) saturate(1.35) luminosity(0.96) fallback(#2B2D30FF)",
           "filter": "grayscale(0.25) drop-shadow(#00000080 0px 4px 6px)",
-          "outline": "paint(test:stripes)",
+          "outline-image": "paint(test:stripes)",
           "overlay": "grid(16 24, #6EDCD024, 2)",
-          "mask": "linear-gradient(45deg, #FF0000FF 0%, #00FF00FF 33%, #0000FFFF 66%, #FFFFFF00 100%)"
+          "mask-image": "linear-gradient(45deg, #FF0000FF 0%, #00FF00FF 33%, #0000FFFF 66%, #FFFFFF00 100%)"
         }
       },
       {
@@ -130,7 +135,7 @@
           "background-image": "material(test:aurora)",
           "background-color": "#2B2B2B66",
           "overlay": "icon(\"crystalgui:x\", #FF8C00FF, monochrome)",
-          "mask": "shape(\"chevron-down\")",
+          "mask-image": "shape(\"chevron-down\")",
           "font-family": "crystalgui:IBMPlexSans.ttf, crystalgraphics:Minecraft.otf",
           "text-decoration-line": "underline line-through",
           "transition": "opacity 240ms ease, transform 120ms ease-out, background-color 80ms linear",

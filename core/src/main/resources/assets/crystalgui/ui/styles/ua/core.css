@@ -24,7 +24,7 @@ top-layer {
 /* Rounding is per widget, never on *: non-zero radii move every clip onto the mask path. */
 
 :focus-visible {
-    outline: 2px var(--focus-ring, #0060df);
+    outline: 2px var(--focus-ring, #0060df) solid;
 }
 
 /* No ring on a pane-sized widget: an editor, canvas or tree is marked by its tab, as in IntelliJ and VS Code. */

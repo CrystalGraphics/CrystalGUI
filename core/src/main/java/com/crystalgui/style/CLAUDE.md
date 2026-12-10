@@ -73,9 +73,10 @@ property straight through to `TaffyBridge`.
 
 **Registered CSS properties** (`StylePropertyRegistry`) — the full set, alphabetically, so a missing
 entry is visible rather than merely absent: `backdrop-filter`, `background-blend-mode`, `bevel`, `background-color`, `background-image`, `background-tint`,
+`background-clip`, `background-origin`, `background-position`, `background-repeat`, `background-size`,
 `border-image-{source,slice,width,outset,repeat}`, `border-{top,right,bottom,left}-color`, `border-{top,right,bottom,left}-style`, `box-shadow`, `caret-color`, `caret-width`, `clip-path`, `color`,
 `cursor`, `cursor-image`, `cycle-period`, `fill-blend-mode`, `fill-break`, `fill-color`, `fill-image`, `fill-opacity`, `filter`,
-`font-family`, `font-palette`, `font-size`, `font-style`, `font-variant-emoji`, `font-weight`, `image-rendering`, `isolation`, `light-altitude`, `light-angle`, `line-height`, `mask`, `mask-composite`, `mask-size`,
+`font-family`, `font-palette`, `font-size`, `font-style`, `font-variant-emoji`, `font-weight`, `image-rendering`, `isolation`, `light-altitude`, `light-angle`, `line-height`, `mask-composite`, `mask-image`, `mask-repeat`, `mask-size`,
 `mask-offset`, `mask-origin`, `mask-position`, `mix-blend-mode`, `object-fit`, `opacity`, `outline-color`, `outline-image-{source,slice,width,repeat}`, `outline-style`,
 `outline-offset-{top,right,bottom,left}`, `outline-width`, `overflow-x`, `overflow-y`, `overlay`, `overlay-size`,
 `overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior`, `paint-order`, `picture-shadow`, `resize`, `satin`, `scroll-behavior`, `scroll-duration`,
@@ -88,13 +89,18 @@ whole layout set from `LayoutProperties`.
 > **Shorthands are NOT in that list**, because they are not registered: each is a `Shorthand` in `Shorthands`, which
 > `DeclarationParser` asks before the registry and `TransitionEngine` asks for `transition: <shorthand>`. A new one is
 > a line in `Shorthands.ALL`; it sets every longhand it names, an omitted part at its initial value, as CSS does.
-> `mask` sets `mask-image` and `mask-composite`; `mask-image` is the property named `mask`. `cursor: [url() [x y],]* <keyword>` sets `cursor` and `cursor-image`, the
+> `mask` sets `mask-image`, `-composite`, `-position`, `-size`, `-repeat` and `-origin`. `cursor: [url() [x y],]* <keyword>` sets `cursor` and `cursor-image`, the
 > pictures (128 px at most; an animated one plays); `GeneralGroup.cursor` sets both. `list-style-image` and `content` are no
 > properties: there are no lists or generated content.
 >
 > **Some longhands are not written by name**: `cursor-image`, `text-offset-x`/`-y`, `transform-origin-x`/`-y`, the eight
 > `border-*-radius-x`/`-y` and `outline-offset-<edge>` are this engine's, not CSS's, so `setAuthoredThrough` sends a
 > sheet to the shorthand while `byName` keeps resolving them, which `InlineStyleCodec` requires.
+>
+> **Values are the web's alone.** A keyword is hyphenated (`flex_start` is nothing), and what CSS refuses is refused:
+> `StyleProperty.refusing(CssRefusals...)` where the value type could hold it, `parsing(...)` where CSS spells a value
+> differently from the Java constant (`nowrap`, `normal`, `row dense`). `WebFormsTest` holds the list.
+> **`text-decoration-*` is not inherited**: `UIText` draws its ancestors' decorations, and a change repaints below.
 >
 > **A colour whose CSS initial is `currentcolor`** (border sides, outline, caret, text decoration, stroke, fill) is a
 > `StyleColorProperty` holding a `StyleColor`; read the ARGB to paint with `ComputedStyle.argb(property)`.

@@ -43,8 +43,9 @@ scenemarker {
     height: 12px;
     stroke: var(--scene-marker, #FFFFFFFF);
     stroke-width: 1.5px;
+    stroke-align: outset;
 }
-scenemarker:hover { stroke: var(--scene-marker-hover, #FFAA00FF); }
+scenemarker:hover { stroke: var(--scene-marker-hover, #FFAA00FF); stroke-align: outset; }
 scenemarker:occluded { opacity: 0.35; }
 scenemarker > * {
     position: absolute;

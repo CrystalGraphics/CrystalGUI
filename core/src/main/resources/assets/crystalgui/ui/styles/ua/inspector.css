@@ -100,6 +100,7 @@
     background: var(--cfg-field);
     color: var(--cfg-value-text);
     border-width: 2px;
+    border-style: solid;
     border-color: var(--configkit-field-border, #343434);
     border-top-color: var(--cfg-field-border-top);
     border-bottom-color: var(--cfg-field-border-bottom);
@@ -133,6 +134,7 @@
 .__config-control__.__boolean__ checkbox::part(mark) {
     background: #00000000;
     border-width: 2px;
+    border-style: solid;
     border-color: var(--button-border, #393B40);
     border-radius: var(--radius-control, 4px);
 }
@@ -150,7 +152,7 @@
     height: var(--cfg-ctrl-h);
     flex-direction: column;
     border-radius: 4px;
-    outline: 2px var(--configkit-swatch-border, #1A1A1A);
+    outline: 2px var(--configkit-swatch-border, #1A1A1A) solid;
     outline-offset: 0px;
     cursor: pointer;
 }
@@ -218,6 +220,7 @@
     padding: 4px;
     background: var(--cfg-field);
     border-width: 2px;
+    border-style: solid;
     border-color: var(--configkit-field-border, #343434);
     border-top-color: var(--cfg-field-border-top);
     border-bottom-color: var(--cfg-field-border-bottom);
@@ -232,9 +235,9 @@
     padding-right: 4px;
     border-radius: var(--radius-control, 6px);
     background: var(--cfg-field);
-    outline: 2px var(--button-border, #393B40);
+    outline: 2px var(--button-border, #393B40) solid;
 }
-.__config-control__.__classchips__ .__chip__.__flagged__ { outline: 2px var(--warning, #CCA700); }
+.__config-control__.__classchips__ .__chip__.__flagged__ { outline: 2px var(--warning, #CCA700) solid; }
 .__config-control__.__classchips__ .__chip-label__ { color: var(--fg, #DFE1E5); }
 .__config-control__.__classchips__ .__chip-remove__ {
     width: 24px;
@@ -588,7 +591,6 @@ configuratorpanel.__scroll-view__.__v-gutter__ {
     width: 26px;
     height: 26px;
     min-width: 20px;
-    padding-right: -4px;
     flex-grow: 0;
     flex-shrink: 0;
     overlay: shape("plus");
@@ -682,13 +684,15 @@ configuratorpanel.__scroll-view__.__v-gutter__ {
 }
 
 treeview .__drop-target__ {
-    outline: 2px var(--tree-drop-border, #4A90D9);
+    outline: 2px var(--tree-drop-border, #4A90D9) solid;
 }
 treeview .__drop-before__ {
-    outline: linear-gradient(to bottom, var(--tree-drop-border, #4A90D9) 0%, var(--tree-drop-border, #4A90D9) 9%, transparent 9%);
+    outline: 0 none;
+    outline-image: linear-gradient(to bottom, var(--tree-drop-border, #4A90D9) 0%, var(--tree-drop-border, #4A90D9) 9%, transparent 9%);
 }
 treeview .__drop-after__ {
-    outline: linear-gradient(to top, var(--tree-drop-border, #4A90D9) 0%, var(--tree-drop-border, #4A90D9) 9%, transparent 9%);
+    outline: 0 none;
+    outline-image: linear-gradient(to top, var(--tree-drop-border, #4A90D9) 0%, var(--tree-drop-border, #4A90D9) 9%, transparent 9%);
 }
 
 treeview .__cut__ {

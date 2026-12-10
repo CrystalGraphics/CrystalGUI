@@ -20,7 +20,7 @@ public class TransparentKeywordTest {
 
     @Test
     public void transparentIsZeroAlphaBlack() {
-        Integer parsed = ColorValue.parseColor("transparent");
+        Integer parsed = ColorValue.parseCssColor("transparent");
         assertNotNull("`transparent` failed to parse — the declaration would be dropped", parsed);
         assertEquals("CSS Color 4 defines it as rgba(0,0,0,0)", 0x00000000, parsed.intValue());
     }
@@ -28,7 +28,7 @@ public class TransparentKeywordTest {
     /** Whitespace and case are the parser's job, not the stylesheet author's. */
     @Test
     public void transparentIsCaseAndWhitespaceInsensitive() {
-        assertEquals(Integer.valueOf(0), ColorValue.parseColor("  TRANSPARENT "));
+        assertEquals(Integer.valueOf(0), ColorValue.parseCssColor("  TRANSPARENT "));
     }
 
     /**
@@ -39,16 +39,16 @@ public class TransparentKeywordTest {
      */
     @Test
     public void ordinaryColoursStillParse() {
-        assertEquals(0xFF102030, ColorValue.parseColor("#102030").intValue());
-        assertEquals(0xFFFFFFFF, ColorValue.parseColor("#fff").intValue());
-        assertEquals(0x80FF0000, ColorValue.parseColor("#FF000080").intValue());
-        assertEquals(0xFF0A141E, ColorValue.parseColor("rgb(10, 20, 30)").intValue());
-        assertEquals(0x00000000, ColorValue.parseColor("rgba(0, 0, 0, 0)").intValue());
+        assertEquals(0xFF102030, ColorValue.parseCssColor("#102030").intValue());
+        assertEquals(0xFFFFFFFF, ColorValue.parseCssColor("#fff").intValue());
+        assertEquals(0x80FF0000, ColorValue.parseCssColor("#FF000080").intValue());
+        assertEquals(0xFF0A141E, ColorValue.parseCssColor("rgb(10, 20, 30)").intValue());
+        assertEquals(0x00000000, ColorValue.parseCssColor("rgba(0, 0, 0, 0)").intValue());
     }
 
     /** An unknown keyword still degrades rather than throwing. */
     @Test
     public void anUnknownKeywordIsStillNull() {
-        org.junit.Assert.assertNull(ColorValue.parseColor("notacolour"));
+        org.junit.Assert.assertNull(ColorValue.parseCssColor("notacolour"));
     }
 }

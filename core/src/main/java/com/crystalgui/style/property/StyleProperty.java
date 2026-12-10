@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 
 @SuppressWarnings("unchecked")
 @Accessors(chain = true)
@@ -21,6 +23,8 @@ public class StyleProperty<VALUE> {
     public final Class<VALUE> type;
     public final VALUE initialValue;
     public final ValueParser<VALUE> valueParser;
+    /** What {@link #valueParser} reads with: {@link #parsing} narrows it. */
+    private ValueParser<VALUE> reading;
     /** @see #write(Object) */
     @Nullable
     private ValueWriter<VALUE> valueWriter;
@@ -54,7 +58,8 @@ public class StyleProperty<VALUE> {
         this.name = name;
         this.type = type;
         this.initialValue = initialValue;
-        this.valueParser = valueParser;
+        this.reading = valueParser;
+        this.valueParser = raw -> reading.parse(raw);
     }
 
     public static <T> StyleProperty<T> of(String name, Class<T> type, T initialValue, ValueParser<T> valueParser) {
@@ -65,6 +70,24 @@ public class StyleProperty<VALUE> {
         return new StyleProperty<>(name, (Class<T>) initialValue.getClass(), initialValue, valueParser);
     }
 
+
+    /**
+     * Refuses what the grammar CSS gives this property has no place for, though the value type could hold it. Set where
+     * the property is declared, before anything parses with it.
+     *
+     * <pre>{@code
+     * PADDING_TOP.refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO));   // padding: -2px, padding: auto
+     * }</pre>
+     */
+    public StyleProperty<VALUE> refusing(Predicate<String> refused) {
+        return parsing(parser -> raw -> refused.test(raw) ? StyleValue.of(raw, null) : parser.parse(raw));
+    }
+
+    /** Reads through {@code wrap}, given what it read with until now: a keyword of CSS's the value type spells otherwise. */
+    public StyleProperty<VALUE> parsing(UnaryOperator<ValueParser<VALUE>> wrap) {
+        reading = wrap.apply(reading);
+        return this;
+    }
 
     /**
      * <b>This value as CSS its own {@link #valueParser} reads back</b> — the half the engine was missing.

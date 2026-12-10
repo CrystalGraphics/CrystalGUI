@@ -19,7 +19,8 @@
       "border-bottom-left-radius-y": "6px",
       "background-color": "#100010",
       "outline-width": "2px",
-      "outline-color": "#2D0A5F"
+      "outline-color": "#2D0A5F",
+      "outline-style": "solid"
     },
     "children": [
       {

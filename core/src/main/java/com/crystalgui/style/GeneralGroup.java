@@ -1,5 +1,7 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.property.visual.border.BorderStyle;
+import com.crystalgui.style.property.visual.OutlineStyle;
 import com.crystalgui.style.property.visual.paint.Satin;
 import com.crystalgui.style.property.visual.paint.Bevel;
 import com.crystalgui.style.property.visual.paint.PaintBlend;
@@ -120,11 +122,11 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
     // ── outline: layout-free focus/decoration ring, drawn above overlay ──────────────────────────
 
     /** {@code outline-image-source}, drawn in place of the stroke. */
-    public CgUiImage outline() {
+    public CgUiImage outlineImage() {
         return getValueSave(StylePropertyRegistry.OUTLINE_IMAGE_SOURCE);
     }
 
-    public GeneralGroup outline(CgUiImage image) {
+    public GeneralGroup outlineImage(CgUiImage image) {
         set(StylePropertyRegistry.OUTLINE_IMAGE_SOURCE, image);
         return this;
     }
@@ -170,6 +172,21 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
     public GeneralGroup outlineWidth(LengthPercent width) {
         set(StylePropertyRegistry.OUTLINE_WIDTH, width);
         return this;
+    }
+
+    public OutlineStyle outlineStyle() {
+        return getValueSave(StylePropertyRegistry.OUTLINE_STYLE);
+    }
+
+    /** The ring draws only with one: {@code outlineWidth} alone shows nothing. */
+    public GeneralGroup outlineStyle(OutlineStyle style) {
+        set(StylePropertyRegistry.OUTLINE_STYLE, style);
+        return this;
+    }
+
+    /** The stroke ring's width as drawn: {@code outlineWidth}, or none while the style draws nothing. */
+    public float drawnOutlineWidth() {
+        return outlineStyle().draws() ? outlineWidth().resolve(0f) : 0f;
     }
 
     /** As painted: {@code currentcolor} resolved against {@link #color()}. */
@@ -758,12 +775,12 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
         return this;
     }
 
-    public CgUiImage mask() {
-        return getValueSave(StylePropertyRegistry.MASK);
+    public CgUiImage maskImage() {
+        return getValueSave(StylePropertyRegistry.MASK_IMAGE);
     }
 
-    public GeneralGroup mask(CgUiImage image) {
-        set(StylePropertyRegistry.MASK, image);
+    public GeneralGroup maskImage(CgUiImage image) {
+        set(StylePropertyRegistry.MASK_IMAGE, image);
         return this;
     }
 
@@ -827,6 +844,15 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
         set(com.crystalgui.style.property.visual.border.BorderRadiusProperties.BOTTOM_RIGHT_Y, px);
         set(com.crystalgui.style.property.visual.border.BorderRadiusProperties.BOTTOM_LEFT_X, px);
         set(com.crystalgui.style.property.visual.border.BorderRadiusProperties.BOTTOM_LEFT_Y, px);
+        return this;
+    }
+
+    /** {@code border-style}: every side. A side draws only with one, and is 3px wide where no width is set. */
+    public GeneralGroup borderStyle(BorderStyle style) {
+        set(StylePropertyRegistry.BORDER_TOP_STYLE, style);
+        set(StylePropertyRegistry.BORDER_RIGHT_STYLE, style);
+        set(StylePropertyRegistry.BORDER_BOTTOM_STYLE, style);
+        set(StylePropertyRegistry.BORDER_LEFT_STYLE, style);
         return this;
     }
 

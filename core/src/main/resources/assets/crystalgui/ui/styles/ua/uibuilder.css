@@ -11,6 +11,7 @@ surface {
 
 artboard {
     border-width: 2px;
+    border-style: solid;
     background-color: var(--builder-page-bg, #2B2B31);
     border-color: var(--builder-page-edge, #4A4A54);
     overflow: hidden;
@@ -20,6 +21,7 @@ buildersurface {
     width: 100%;
     height: 100%;
     background-color: var(--builder-surface-bg, #1B1B1F);
+    background-clip: padding-box;
 }
 
 hoverhighlight, selectionoutline {
@@ -96,6 +98,7 @@ builderpane > buildersurface {
     height: 0;
     flex-grow: 1;
     border-width: 2px;
+    border-style: solid;
     border-color: #00000000;
     border-bottom-color: #00000000;
     border-top-color: var(--panel-header-sep, #00000000);
@@ -105,6 +108,7 @@ builderpane > buildersurface {
 resizehandles > * {
     background-color: var(--builder-handle-bg, #FFFFFF);
     border-width: 2px;
+    border-style: solid;
     border-color: var(--builder-selected, #3574F0);
     border-radius: 6px;
 }
@@ -123,6 +127,7 @@ transformbox {
 
 textedit > textfield {
     border-width: 2px;
+    border-style: solid;
     border-color: var(--builder-selected, #3574F0);
     background-color: var(--builder-page-bg, #2B2B31);
 }
@@ -233,6 +238,7 @@ insertmenu .__keycap__ {
     border-radius: 6px;
     background: var(--insertmenu-key-bg, #2B2B2B);
     outline-width: 2px;
+    outline-style: solid;
     outline-color: var(--insertmenu-key-border, #5A5D63);
     font-size: 16px;
     color: var(--insertmenu-key-fg, #9DA0A8);
@@ -291,6 +297,7 @@ hierarchypanel .__hierarchy-row__ .__rename__ {
     font-size: 20px;
     background-color: var(--tree-editor-bg, #1E1F22);
     border-width: 2px;
+    border-style: solid;
     border-color: var(--tree-editor-border, #4A88C7);
     border-radius: 4px;
 }
@@ -413,7 +420,7 @@ previewcard.__selected__ .__label__ {
 
 .__library-row__.__drop-target__ {
     border-radius: 6px;
-    outline: 2px var(--accent, #3574F0);
+    outline: 2px var(--accent, #3574F0) solid;
 }
 
 librarydetail {
@@ -424,6 +431,7 @@ librarydetail {
     gap: 12px;
     padding: 12px;
     border-width: 2px;
+    border-style: solid;
     border-color: #00000000;
     border-top-color: var(--panel-header-sep, #00000000);
 }
@@ -487,6 +495,7 @@ previewcard .__stage__ {
     height: 104px;
     border-radius: 10px;
     border-width: 1px;
+    border-style: solid;
     border-color: var(--border-base, #393B40);
     background-color: var(--builder-surface-bg, #1B1B1F);
 }
@@ -578,11 +587,11 @@ smartguides {
     align-items: center;
     padding: 2px 8px 4px 8px;
     border-radius: var(--radius-control, 6px);
-    outline: 2px var(--border-base, #393B40);
+    outline: 2px var(--border-base, #393B40) solid;
 }
-.__boxmodel__ .__bm-margin__ { outline: 2px var(--warning, #CCA700); }
-.__boxmodel__ .__bm-border__ { outline: 2px var(--border-strong, #5A5D63); background: var(--surface-recessed, #131416); }
-.__boxmodel__ .__bm-padding__ { outline: 2px var(--success, #3C8527); }
+.__boxmodel__ .__bm-margin__ { outline: 2px var(--warning, #CCA700) solid; }
+.__boxmodel__ .__bm-border__ { outline: 2px var(--border-strong, #5A5D63) solid; background: var(--surface-recessed, #131416); }
+.__boxmodel__ .__bm-padding__ { outline: 2px var(--success, #3C8527) solid; }
 .__boxmodel__ .__bm-row__ {
     align-self: stretch;
     flex-direction: row;
@@ -604,7 +613,7 @@ smartguides {
     min-width: 128px;
     height: 44px;
     border-radius: var(--radius-control, 6px);
-    outline: 2px var(--info, #3794FF);
+    outline: 2px var(--info, #3794FF) solid;
     background: var(--accent-soft, #2E436E);
 }
 .__boxmodel__ .__bm-head__ { position: relative; }
@@ -632,7 +641,8 @@ smartguides {
 
 .__configurator__.__set__ > .__label__ {
     font-weight: bold;
-    outline: linear-gradient(to right, var(--accent, #3574F0) 0%, var(--accent, #3574F0) 2%, transparent 2%);
+    outline: 0 none;
+    outline-image: linear-gradient(to right, var(--accent, #3574F0) 0%, var(--accent, #3574F0) 2%, transparent 2%);
 }
 
 .__style-targets__ {
@@ -725,7 +735,7 @@ smartguides {
     min-height: var(--cfg-ctrl-h);
     cursor: pointer;
 }
-.__style-chip__:hover .__style-chip-swatch__ { outline: 2px var(--fg-hint, #7A7A7A); }
+.__style-chip__:hover .__style-chip-swatch__ { outline: 2px var(--fg-hint, #7A7A7A) solid; }
 .__style-chip__:hover .__style-chip-text__ { color: var(--fg, #DFE1E5); }
 .__configurator__.__style-row__ > .__label__ {
     color: var(--fg-secondary, #9DA0A8);
@@ -852,7 +862,7 @@ smartguides {
     height: 264px;
     border-radius: 8px;
     overflow: hidden;
-    outline: 2px var(--configkit-field-border, #4A4D52);
+    outline: 2px var(--configkit-field-border, #4A4D52) solid;
 }
 .__lab-stage__.__dark__ { background: var(--lab-ground-dark, #000000); }
 .__lab-stage__.__light__ { background: var(--lab-ground-light, #FFFFFF); }
@@ -870,7 +880,7 @@ smartguides {
 .__lab-ground-pick__ { width: 44px; height: 24px; border-radius: 6px; }
 .__lab-ground-pick__.__light__ { background: var(--lab-ground-light, #FFFFFF); }
 .__lab-ground-pick__.__dark__ { background: var(--lab-ground-dark, #000000); }
-.__lab-ground-pick__.__active__ { outline: 2px var(--accent, #3574F0); }
+.__lab-ground-pick__.__active__ { outline: 2px var(--accent, #3574F0) solid; }
 
 .__lab-zoom__ {
     position: absolute;
@@ -956,10 +966,10 @@ smartguides {
 .__style-lab__.__transform-lab__ .__lab-specimen__ .__lab-sample__ { color: var(--lab-mark, #DFE1E5); }
 .__lab-stage__.__light__ .__lab-specimen__ { background: var(--lab-specimen-on-light, #00000014); }
 .__lab-stage__.__light__ .__lab-specimen__ .__lab-sample__ { color: var(--lab-mark-on-light, #1E1F22); }
-.__lab-stage__.__light__ .__lab-ghost__ { outline: 2px var(--lab-ghost-on-light, #8C8F94); outline-offset: -1px; }
+.__lab-stage__.__light__ .__lab-ghost__ { outline: 2px var(--lab-ghost-on-light, #8C8F94) solid; outline-offset: -1px; }
 .__style-lab__.__transform-lab__ .__lab-ghost__ {
     background: none;
-    outline: 2px var(--lab-ghost, #7A7A7A);
+    outline: 2px var(--lab-ghost, #7A7A7A) solid;
     outline-offset: -1px;
 }
 .__style-lab__.__transform-lab__ .__lab-ghost__ .__lab-sample__ { opacity: 0.25; }
@@ -993,7 +1003,8 @@ smartguides {
     font-size: 18px;
     white-space: normal;
     padding-top: 10px;
-    outline: linear-gradient(to bottom, var(--configkit-field-border, #4A4D52) 0%, transparent 1%);
+    outline: 0 none;
+    outline-image: linear-gradient(to bottom, var(--configkit-field-border, #4A4D52) 0%, transparent 1%);
 }
 .__lab-css__ {
     color: var(--fg-secondary, #9DA0A8);
@@ -1031,10 +1042,10 @@ smartguides {
     width: 24px;
     height: 24px;
     border-radius: 4px;
-    outline: 2px var(--border-strong, #5A5D63);
+    outline: 2px var(--border-strong, #5A5D63) solid;
 }
 .__gradient-stop__.__active__ .__gradient-stop-pointer__ { color: var(--accent, #3574F0); }
-.__gradient-stop__.__active__ .__gradient-stop-swatch__ { outline: 4px var(--accent, #3574F0); }
+.__gradient-stop__.__active__ .__gradient-stop-swatch__ { outline: 4px var(--accent, #3574F0) solid; }
 .__gradient-stop__.__removing__ { opacity: 0.35; }
 
 .__angle-field__ { flex-direction: row; align-items: center; gap: 12px; width: 100%; }
@@ -1046,7 +1057,7 @@ smartguides {
     position: relative;
     border-radius: 1998px;
     background: var(--configkit-field-bg, #2B2D30);
-    outline: 2px var(--configkit-field-border, #4A4D52);
+    outline: 2px var(--configkit-field-border, #4A4D52) solid;
     align-items: center;
     justify-content: center;
     cursor: pointer;
@@ -1131,7 +1142,7 @@ smartguides {
     border-radius: 6px;
     overflow: hidden;
     background: var(--configkit-field-bg, #2B2D30);
-    outline: 2px var(--configkit-field-border, #4A4D52);
+    outline: 2px var(--configkit-field-border, #4A4D52) solid;
     align-items: center;
     justify-content: center;
     cursor: pointer;
@@ -1175,6 +1186,7 @@ smartguides {
     justify-content: center;
     background: var(--configkit-band-bg, #3A3D42);
     border-width: 2px;
+    border-style: solid;
     border-color: var(--configkit-field-border, #4A4D52);
 }
 .__corner-puck__ {
@@ -1188,6 +1200,7 @@ smartguides {
     border-radius: 1998px;
     background: none;
     border-width: 3px;
+    border-style: solid;
     border-color: var(--accent, #3574F0);
     cursor: pointer;
 }
@@ -1197,6 +1210,7 @@ smartguides {
     border-radius: 1998px;
     background: none;
     border-width: 3px;
+    border-style: solid;
     border-color: var(--accent, #3574F0);
     cursor: pointer;
 }
@@ -1236,7 +1250,7 @@ smartguides {
     gap: 4px;
     border-radius: var(--radius-control, 8px);
     background: var(--configkit-field-bg, #2B2D30);
-    outline: 2px var(--border-field, #393B40);
+    outline: 2px var(--border-field, #393B40) solid;
 }
 .__layer-header__ {
     flex-direction: row;
@@ -1286,9 +1300,9 @@ smartguides {
     justify-content: center;
     overflow: hidden;
     background: var(--configkit-band-bg, #3A3D42);
-    outline: 2px var(--lab-specimen-bg, #FFFFFF14);
+    outline: 2px var(--lab-specimen-bg, #FFFFFF14) solid;
 }
-.__layer-row__.__active__ .__layer-sample__ { outline: 2px var(--accent, #3574F0); }
+.__layer-row__.__active__ .__layer-sample__ { outline: 2px var(--accent, #3574F0) solid; }
 .__layer-sample-plate__ {
     width: 28px;
     height: 20px;

@@ -53,10 +53,13 @@
     border-radius: 14px;
     border: 1px solid #ffffff1f;
     background: #ffffff0d;
+    background-clip: padding-box;
 }
 .place.bank {
     border: 1px solid #ffd25759;
     background: linear-gradient(160deg, #ffd2573d, #ffd2570f);
+    background-clip: padding-box;
+    background-origin: border-box;
 }
 .place.bank .caption {
     color: #ffe29a;
@@ -81,6 +84,7 @@
     font-size: 24px;
     color: #ffffff;
     background: #00000052;
+    background-clip: padding-box;
     border: 1px solid #ffffff33;
     outline: none;
     transition: border-color 0.16s;
@@ -115,6 +119,7 @@
     border: 1px solid #ffffff40;
     color: #f3f5fa;
     background: #ffffff1a;
+    background-clip: padding-box;
     transition: background-color 0.16s, color 0.16s, border-color 0.16s, transform 0.1s;
 }
 .action::part(label) {
@@ -122,6 +127,7 @@
 }
 .action:hover {
     background: #ffffff2e;
+    background-clip: padding-box;
 }
 .action:active {
     transform: scale(0.98);
@@ -137,6 +143,7 @@
 #withdraw:disabled, #deposit:disabled {
     color: #f3f5fa66;
     background: #ffffff0d;
+    background-clip: padding-box;
     border: 1px solid #ffffff1a;
     transform: scale(1);
 }
@@ -162,6 +169,8 @@
     border-radius: 14px;
     border: 1px solid #ffffff1f;
     background: radial-gradient(circle, #ffd25730, #ffd25700 70%);
+    background-clip: padding-box;
+    background-origin: border-box;
 }
 .pile {
     width: 100%;
@@ -298,10 +307,12 @@
     border: 1px solid #ffffff26;
     color: #f3f5fa;
     background: #ffffff0d;
+    background-clip: padding-box;
     transition: background-color 0.16s;
 }
 .back:hover {
     background: #ffffff26;
+    background-clip: padding-box;
 }
 .back::part(label) {
     font-size: 15px;

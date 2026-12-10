@@ -41,7 +41,7 @@ final class TextDemoStations {
     /** Each station's name and its CSS, in the demo's order: {@code {"neon", "color: ...; text-shadow: ..."}}. */
     public static final String[][] STATIONS = {
             {"damage", "font-family: \"Arial Black\"; font-style: oblique 29.7deg; font-size: 62.13333px;"
-                    + " stroke-width: 2.2px; stroke-color: #350C01; stroke-linejoin: round;"
+                    + " stroke-align: outset; stroke-width: 2.2px; stroke-color: #350C01; stroke-linejoin: round;"
                     + " paint-order: stroke; text-shadow: " + extrusion() + ";"
                     + " fill-color: transparent; fill-break: clone; fill-image: linear-gradient(to bottom,"
                     + " #FECE30 26.4%, #FFC530 31.7%, #FF7124 52.7%, #FF2F13 68.4%, #FE120C 78.9%);"},
@@ -51,50 +51,50 @@ final class TextDemoStations {
                     + " fill-color: transparent; stroke-width: 3px; stroke-color: #60E8FF; stroke-align: center;"
                     + " stroke-linejoin: round; text-shadow: 0 0 12px #40E0FF60 plus-lighter fill;"},
             {"galaxy", "font-weight: bold;"
-                    + " stroke-width: 2.5px; stroke-color: #E8D8FF; stroke-linejoin: round; paint-order: stroke;"
+                    + " stroke-align: outset; stroke-width: 2.5px; stroke-color: #E8D8FF; stroke-linejoin: round; paint-order: stroke;"
                     + " text-shadow: 0 0 24px 3px #7040FF90 plus-lighter fill;"
                     + " fill-color: transparent; fill-image: material(" + MAT + "galaxy);"},
             {"inferno", "font-weight: bold;"
-                    + " stroke-width: 2.5px; stroke-color: #2A0600; stroke-linejoin: round; paint-order: stroke;"
+                    + " stroke-align: outset; stroke-width: 2.5px; stroke-color: #2A0600; stroke-linejoin: round; paint-order: stroke;"
                     + " text-shadow: 0 -8px 20px 2px #FF4A00C0 plus-lighter fill;"
                     + " fill-color: transparent; fill-image: material(" + MAT + "fire);"},
             {"rainbow", "font-weight: bold;"
-                    + " stroke-width: 3px; stroke-color: #101010; stroke-linejoin: round; paint-order: stroke;"
+                    + " stroke-align: outset; stroke-width: 3px; stroke-color: #101010; stroke-linejoin: round; paint-order: stroke;"
                     + " text-shadow: 3px 4px 6px #00000090 fill;"
                     + " fill-color: transparent; fill-image: material(" + MAT + "rainbow);"},
             {"electric", "font-weight: bold; font-style: oblique 4.6deg;"
-                    + " stroke-width: 2px; stroke-color: #020818; stroke-linejoin: round; paint-order: stroke;"
+                    + " stroke-align: outset; stroke-width: 2px; stroke-color: #020818; stroke-linejoin: round; paint-order: stroke;"
                     + " text-shadow: 0 0 20px 3px #40A0FFA0 plus-lighter fill;"
                     + " fill-color: transparent; fill-image: material(" + MAT + "electric);"},
             {"embossed", "font-weight: bold;"
                     + " color: #9AA0A8; text-shadow: inset -2px -2px 2px #202428C0, inset 2px 2px 2px #FFFFFFD0,"
                     + " 2px 3px 4px #00000070;"},
             {"comic", "font-weight: bold; font-style: oblique -6.8deg;"
-                    + " color: #FFE030; stroke-width: 6px; stroke-color: #000; stroke-linejoin: round;"
+                    + " color: #FFE030; stroke-align: outset; stroke-width: 6px; stroke-color: #000; stroke-linejoin: round;"
                     + " text-shadow: 9px 9px #E01E3C;"},
-            {"stacked", "font-weight: bold; color: #101830; stroke-width: 4px, 8px, 12px, 16px; stroke-linejoin: round;"
+            {"stacked", "font-weight: bold; color: #101830; stroke-align: outset; stroke-width: 4px, 8px, 12px, 16px; stroke-linejoin: round;"
                     + " stroke-color: #FFF, #20D0F0, #2060E0, #5020A0;"},
             {"plasma", "font-weight: bold;"
-                    + " stroke-width: 3.5px; stroke-color: #120820; stroke-linejoin: round; paint-order: stroke;"
+                    + " stroke-align: outset; stroke-width: 3.5px; stroke-color: #120820; stroke-linejoin: round; paint-order: stroke;"
                     + " text-shadow: 3px 4px 8px #000000A0 fill;"
                     + " fill-color: transparent; fill-image: material(" + MAT + "plasma);"},
             {"hologram", "font-weight: bold; text-shadow: 0 0 20px 2px #20C0FF60 plus-lighter;"
                     + " fill-color: transparent; fill-image: material(" + MAT + "hologram); fill-blend-mode: plus-lighter;"},
             {"level-up", "font-weight: bold;"
-                    + " stroke-width: 2px; stroke-color: #6A4000; stroke-linejoin: round; paint-order: stroke;"
+                    + " stroke-align: outset; stroke-width: 2px; stroke-color: #6A4000; stroke-linejoin: round; paint-order: stroke;"
                     + " text-shadow: 0 0 18px 2px #FFC03090 plus-lighter fill; fill-color: transparent; fill-break: clone;"
                     + " fill-image: linear-gradient(to bottom, #FFF8D0, #FFC840 50%, #D08A10 52%, #FFE070);"},
             {"speed", "font-weight: bold; font-style: oblique 19.3deg;"
-                    + " color: #FFF; stroke-width: 2px; stroke-color: #0A1A40; stroke-linejoin: round;"
+                    + " color: #FFF; stroke-align: outset; stroke-width: 2px; stroke-color: #0A1A40; stroke-linejoin: round;"
                     + " text-shadow: -10px 0 #50A0FF99 fill, -20px 0 #3080FF59 fill, -30px 0 #3080FF2E fill;"},
             {"glitch", "font-weight: bold; text-shadow: 5px 1px #2080FFC0 plus-lighter, -5px 0 #FF2040C0 plus-lighter;"
                     + " fill-color: transparent; fill-image: material(" + MAT + "glitch);"},
             {"extrude", "font-weight: bold;"
-                    + " stroke-width: 1.5px; stroke-color: #FFE0D0; stroke-linejoin: round; paint-order: stroke;"
+                    + " stroke-align: outset; stroke-width: 1.5px; stroke-color: #FFE0D0; stroke-linejoin: round; paint-order: stroke;"
                     + " fill-color: transparent; fill-break: glyph; fill-image: linear-gradient(to bottom, #FF8A60, #E03A20);"
                     + " text-shadow: " + depth() + ", 16px 18px 12px #00000080 fill;"},
             {"critical", "font-family: \"Segoe UI\"; font-weight: bold; font-style: oblique 24.2deg; font-size: 50px;"
-                    + " stroke-width: 1.67px; stroke-color: #742C00; stroke-linejoin: round;"
+                    + " stroke-align: outset; stroke-width: 1.67px; stroke-color: #742C00; stroke-linejoin: round;"
                     + " text-shadow: inset 0 -4px 2.8px #FFA51B fill, 0 0 0.94px 1.87px #803400 fill,"
                     + " 0 0 0.94px 2.15px #914000 fill, 0 0 0.94px 2.82px #C96A00 fill, 0 0 1.06px 3.48px #EF9A40F0 fill;"
                     + " fill-color: transparent; fill-break: clone; fill-image:"

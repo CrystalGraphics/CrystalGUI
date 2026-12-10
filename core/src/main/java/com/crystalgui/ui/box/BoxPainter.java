@@ -35,7 +35,9 @@ import com.crystalgui.style.ZoomedLengths;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.ClipPath;
+import com.crystalgui.style.property.visual.BackgroundRepeat;
 import com.crystalgui.style.property.visual.BoxOrigin;
+import com.crystalgui.style.property.visual.DrawableFit;
 import com.crystalgui.style.property.visual.border.BorderRadiusProperties;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.border.image.BorderImageSides;
@@ -267,7 +269,7 @@ public final class BoxPainter {
             Radii radii = radiiOf(style, box.width(), box.height());
             boolean clips = box.clips();
             boolean shaped = clips && !radii.isZero();
-            boolean masked = style.get(StylePropertyRegistry.MASK) != CgUiImage.NONE;
+            boolean masked = style.get(StylePropertyRegistry.MASK_IMAGE) != CgUiImage.NONE;
             boolean square = clips && !shaped;
             // A SHAPE WITH NOTHING TO CLIP: it applies to the children and to nothing else.
             if (shaped && box.children().isEmpty()) {
@@ -361,7 +363,7 @@ public final class BoxPainter {
     private void paintMasked(Box box, ComputedStyle style, CgFilter filter, CgUiPaintContext ctx, Matrix4f base,
                              Radii radii, boolean shaped, boolean square, boolean asContext, boolean glass) {
         CgCanvas canvas = ctx.canvas();
-        CgUiImage source = style.get(StylePropertyRegistry.MASK);
+        CgUiImage source = style.get(StylePropertyRegistry.MASK_IMAGE);
         // The mask is sized by the value written, an image-set's natural size being its resolution's
         CgUiImage written = source;
         if (source != CgUiImage.NONE) {
@@ -376,13 +378,19 @@ public final class BoxPainter {
         CgTrace.add(UiTrace.FRAME, "layers-mask", 1);
         layMask(box, style, written);
         // Copied: what the box holds is laid through the same scratch
-        float x = laid[0], y = laid[1], w = laid[2], h = laid[3];
+        System.arraycopy(laid, 0, maskTile, 0, 4);
+        BackgroundRepeat repeat = style.get(StylePropertyRegistry.MASK_REPEAT);
+        // Tiled only where one copy leaves part of the area bare and repeat fills it
+        maskTiled = repeat.across() && (laid[0] > maskArea[0] || laid[0] + laid[2] < maskArea[0] + maskArea[2])
+                || repeat.down() && (laid[1] > maskArea[1] || laid[1] + laid[3] < maskArea[1] + maskArea[3]);
+        float[] bounds = maskTiled ? maskArea : maskTile;
+        float x = bounds[0], y = bounds[1], w = bounds[2], h = bounds[3];
         long loading = canvas.incompleteDraws();
         canvas.save();
         try {
             canvas.clip(x, y, w, h);
             try (CgCanvasLayer layer = canvas.layer(x, y, w, h)) {
-                CgPaint paint = switch (source) {
+                CgPaint paint = maskTiled ? null : switch (source) {
                     case CgUiImage.Gradient gradient -> gradient.paint(w, h);
                     case CgUiImage.Paint painted -> painted.paint();
                     default -> images.maskBrush(source, maskRendering(style));
@@ -455,7 +463,12 @@ public final class BoxPainter {
                                float h) {
         while (layer instanceof CgUiImage.ImageSet set) layer = CgUiImagePainter.chosen(set, ctx.canvas().deviceScale());
         if (layer == CgUiImage.NONE || images.failed(layer)) return;
-        images.image(ctx, layer, x, y, w, h).rendering(maskRendering(style)).draw();
+        if (!maskTiled) {
+            images.image(ctx, layer, x, y, w, h).rendering(maskRendering(style)).draw();
+            return;
+        }
+        tiles(ctx, layer, WHITE, maskRendering(style), style.get(StylePropertyRegistry.MASK_REPEAT),
+                maskTile[0], maskTile[1], maskTile[2], maskTile[3], x, y, w, h);
     }
 
     /** A mask is smooth unless its element asks for hard pixels: {@code auto} here is a browser's, at any size. */
@@ -557,9 +570,14 @@ public final class BoxPainter {
         return ZoomedLengths.offset(resolve(style.get(side), against), zoom) / zoom;
     }
 
+    /** How far an outline picture's area reaches: {@code outline-width} where one is set, not the stroke's medium. */
+    private static float pictureBand(ComputedStyle style, float width) {
+        return style.isSet(StylePropertyRegistry.OUTLINE_WIDTH) ? outlineBand(style, width) : 0f;
+    }
+
     /** How far past its offset edge the box's outline is drawn; negative for no outline. */
     private static float outlineGrowth(ComputedStyle style, float width) {
-        if (style.get(StylePropertyRegistry.OUTLINE_IMAGE_SOURCE) != CgUiImage.NONE) return outlineBand(style, width);
+        if (style.get(StylePropertyRegistry.OUTLINE_IMAGE_SOURCE) != CgUiImage.NONE) return pictureBand(style, width);
         float stroke = outlineStroke(style, width);
         return stroke > 0f ? stroke : -1f;
     }
@@ -716,6 +734,15 @@ public final class BoxPainter {
         // Nine pieces over the background
         if (style.get(StylePropertyRegistry.BORDER_IMAGE_SOURCE) != CgUiImage.NONE) return false;
         if ((style.get(StylePropertyRegistry.BACKGROUND_COLOR) >>> 24) != 0) primitives++;
+        // A background that doesn't cover the box has its border drawn separately, over it
+        FloatRect b = box.border();
+        if (primitives > 0 && (b.left > 0f || b.top > 0f || b.right > 0f || b.bottom > 0f)
+                && (style.get(StylePropertyRegistry.BACKGROUND_CLIP) != BoxOrigin.BORDER_BOX
+                || background != CgUiImage.NONE
+                && (style.get(StylePropertyRegistry.BACKGROUND_ORIGIN) != BoxOrigin.BORDER_BOX
+                || style.get(StylePropertyRegistry.BACKGROUND_SIZE) != DrawableFit.FILL))) {
+            return false;
+        }
         if (overlay != CgUiImage.NONE) primitives++;
         if (outlineGrowth(style, box.width()) >= 0f) {
             primitives++;
@@ -994,7 +1021,10 @@ public final class BoxPainter {
             shape.border(b.top, b.right, b.bottom, b.left, 0, 0, 0, 0);
         } else {
             UIElement from = backgroundNode(box.node());
-            if (from == box.node() && style.get(StylePropertyRegistry.BACKGROUND_COLOR) >>> 24 == 255) shape.covered();
+            if (from == box.node() && style.get(StylePropertyRegistry.BACKGROUND_COLOR) >>> 24 == 255
+                    && style.get(StylePropertyRegistry.BACKGROUND_CLIP) == BoxOrigin.BORDER_BOX) {
+                shape.covered();
+            }
         }
         shape.draw();
     }
@@ -1066,6 +1096,10 @@ public final class BoxPainter {
         CgUiImage background = painted == null ? CgUiImage.NONE : painted.get(StylePropertyRegistry.BACKGROUND_IMAGE);
         int backgroundColor = painted == null ? 0 : painted.get(StylePropertyRegistry.BACKGROUND_COLOR);
         boolean filled = (backgroundColor >>> 24) != 0;
+        if (painted != null && !coversBox(box, painted, ctx, background, filled)) {
+            paintPlacedBackground(box, style, painted, ctx, background, backgroundColor, bordered, corners);
+            return;
+        }
         if (background == CgUiImage.NONE) {
             CgUiImagePainter.Draw draw = filled ? images.fill(ctx, backgroundColor, 0f, 0f, width, height)
                     : images.image(ctx, CgUiImage.NONE, 0f, 0f, width, height);
@@ -1083,6 +1117,128 @@ public final class BoxPainter {
         CgUiImagePainter.Draw draw = images.image(ctx, background, 0f, 0f, width, height)
                 .color(painted.get(StylePropertyRegistry.BACKGROUND_TINT)).radii(corners).rendering(rendering(style));
         (bordered ? border(draw, box, style) : draw).draw();
+    }
+
+    /**
+     * Whether the background is the border box and nothing else, so one primitive draws it with the border: no clip
+     * inside the border, and one tile of every image exactly over the box.
+     */
+    private boolean coversBox(Box box, ComputedStyle painted, CgUiPaintContext ctx, CgUiImage background, boolean filled) {
+        BoxOrigin clip = painted.get(StylePropertyRegistry.BACKGROUND_CLIP);
+        if (clip != BoxOrigin.BORDER_BOX && (filled || background != CgUiImage.NONE)) {
+            originBox(box, clip, originBox);
+            if (originBox[2] != box.width() || originBox[3] != box.height()) return false;
+        }
+        if (background == CgUiImage.NONE) return true;
+        images.at(ctx.canvas().deviceScale());
+        if (background instanceof CgUiImage.Layers layers) {
+            for (CgUiImage layer : layers.layers()) {
+                if (!tileCoversBox(box, painted, layer)) return false;
+            }
+            return true;
+        }
+        return tileCoversBox(box, painted, background);
+    }
+
+    private boolean tileCoversBox(Box box, ComputedStyle painted, CgUiImage layer) {
+        layBackground(box, painted, layer);
+        return laid[0] == 0f && laid[1] == 0f && laid[2] == box.width() && laid[3] == box.height();
+    }
+
+    /** One tile of {@code layer}, as {@code background-origin}, {@code -size} and {@code -position} put it, in {@link #laid}. */
+    private void layBackground(Box box, ComputedStyle painted, CgUiImage layer) {
+        originBox(box, painted.get(StylePropertyRegistry.BACKGROUND_ORIGIN), originBox);
+        DrawableFit size = painted.get(StylePropertyRegistry.BACKGROUND_SIZE);
+        if (size == DrawableFit.NONE && !images.sizesItself(layer)) size = DrawableFit.FILL;
+        images.fit(layer, originBox[0], originBox[1], originBox[2], originBox[3], size,
+                painted.get(StylePropertyRegistry.BACKGROUND_POSITION), laid);
+    }
+
+    /** A background that is tiled, placed or clipped: the colour, each image's tiles inside the clip, then the border. */
+    private void paintPlacedBackground(Box box, ComputedStyle style, ComputedStyle painted, CgUiPaintContext ctx,
+                                       CgUiImage background, int color, boolean bordered,
+                                       @Nullable CgCornerRadii corners) {
+        CgCanvas canvas = ctx.canvas();
+        float width = box.width(), height = box.height();
+        images.at(canvas.deviceScale());
+        BoxOrigin clip = painted.get(StylePropertyRegistry.BACKGROUND_CLIP);
+        originBox(box, clip, originBox);
+        float x = originBox[0], y = originBox[1], w = originBox[2], h = originBox[3];
+        CgCornerRadii inner = corners;
+        if (corners != null && clip != BoxOrigin.BORDER_BOX) {
+            inner = insetCorners(corners, x, y, width - x - w, height - y - h);
+        }
+        canvas.save();
+        try {
+            if (inner == null) canvas.clip(x, y, w, h);
+            else canvas.clip(x, y, w, h, inner);
+            PaintBlendList blends = painted.get(StylePropertyRegistry.BACKGROUND_BLEND_MODE);
+            if (blends.equals(PaintBlendList.NORMAL)) {
+                paintLayers(box, painted, ctx, background, color, blends, x, y, w, h);
+            } else {
+                try (CgCanvasLayer group = canvas.layer(x, y, w, h)) {
+                    paintLayers(box, painted, ctx, background, color, blends, x, y, w, h);
+                }
+            }
+        } finally {
+            canvas.restore();
+        }
+        if (bordered) border(images.image(ctx, CgUiImage.NONE, 0f, 0f, width, height).radii(corners), box, style).draw();
+    }
+
+    private void paintLayers(Box box, ComputedStyle painted, CgUiPaintContext ctx, CgUiImage background, int color,
+                             PaintBlendList blends, float x, float y, float w, float h) {
+        if ((color >>> 24) != 0) images.fill(ctx, color, x, y, w, h).draw();
+        if (background == CgUiImage.NONE) return;
+        List<CgUiImage> layers = background instanceof CgUiImage.Layers l ? l.layers() : List.of(background);
+        int tint = painted.get(StylePropertyRegistry.BACKGROUND_TINT);
+        BackgroundRepeat repeat = painted.get(StylePropertyRegistry.BACKGROUND_REPEAT);
+        ImageRendering rendering = rendering(painted);
+        for (int i = layers.size() - 1; i >= 0; i--) {
+            CgUiImage layer = layers.get(i);
+            layBackground(box, painted, layer);
+            PaintBlend blend = blends.at(i);
+            if (blend == PaintBlend.NORMAL) {
+                tiles(ctx, layer, tint, rendering, repeat, laid[0], laid[1], laid[2], laid[3], x, y, w, h);
+                continue;
+            }
+            try (CgCanvasLayer over = ctx.canvas().layer(x, y, w, h)
+                    .blend(blend == PaintBlend.PLUS_LIGHTER ? CgBlendMode.PLUS : blend.mode())) {
+                tiles(ctx, layer, tint, rendering, repeat, laid[0], laid[1], laid[2], laid[3], x, y, w, h);
+            }
+        }
+    }
+
+    /** At most this many copies of one image, so a one-pixel tile on a screen-sized box cannot stall a frame. */
+    private static final int MOST_TILES = 4096;
+
+    /** {@code image} at {@code tx, ty, tw, th}, and again across {@code x, y, w, h} the ways {@code repeat} says. */
+    private void tiles(CgUiPaintContext ctx, CgUiImage image, int tint, ImageRendering rendering, BackgroundRepeat repeat,
+                       float tx, float ty, float tw, float th, float x, float y, float w, float h) {
+        if (!(tw > 0f) || !(th > 0f)) return;
+        float left = tx, top = ty, right = tx + tw, bottom = ty + th;
+        if (repeat.across()) {
+            left = tx - (float) Math.ceil((tx - x) / tw) * tw;
+            right = x + w;
+        }
+        if (repeat.down()) {
+            top = ty - (float) Math.ceil((ty - y) / th) * th;
+            bottom = y + h;
+        }
+        int drawn = 0;
+        for (float at = top; at < bottom && drawn < MOST_TILES; at += th) {
+            for (float along = left; along < right && drawn < MOST_TILES; along += tw, drawn++) {
+                images.image(ctx, image, along, at, tw, th).color(tint).rendering(rendering).draw();
+            }
+        }
+    }
+
+    /** Each corner less the inset on its sides: the curve of a box inside a rounded one. */
+    private static CgCornerRadii insetCorners(CgCornerRadii r, float left, float top, float right, float bottom) {
+        return new CgCornerRadii(Math.max(0f, r.topLeftX() - left), Math.max(0f, r.topLeftY() - top),
+                Math.max(0f, r.topRightX() - right), Math.max(0f, r.topRightY() - top),
+                Math.max(0f, r.bottomRightX() - right), Math.max(0f, r.bottomRightY() - bottom),
+                Math.max(0f, r.bottomLeftX() - left), Math.max(0f, r.bottomLeftY() - bottom));
     }
 
     /**
@@ -1159,10 +1315,21 @@ public final class BoxPainter {
         LengthPercent offset = style.get(StylePropertyRegistry.MASK_OFFSET);
         float offsetX = offset == null ? 0f : offset.resolve(originBox[2]);
         float offsetY = offset == null ? 0f : offset.resolve(originBox[3]);
+        DrawableFit size = style.get(StylePropertyRegistry.MASK_SIZE);
+        if (size == DrawableFit.NONE && !images.sizesItself(source)) size = DrawableFit.FILL;
         images.fit(source, originBox[0] - offsetX, originBox[1] - offsetY,
                 Math.max(0f, originBox[2] + 2f * offsetX), Math.max(0f, originBox[3] + 2f * offsetY),
-                style.get(StylePropertyRegistry.MASK_SIZE), style.get(StylePropertyRegistry.MASK_POSITION), laid);
+                size, style.get(StylePropertyRegistry.MASK_POSITION), laid);
+        // What the mask can reveal: the border box, grown or shrunk by mask-offset
+        maskArea[0] = -offsetX;
+        maskArea[1] = -offsetY;
+        maskArea[2] = Math.max(0f, box.width() + 2f * offsetX);
+        maskArea[3] = Math.max(0f, box.height() + 2f * offsetY);
     }
+
+    /** The mask's one tile, and the area it repeats over, from the last {@link #layMask}. */
+    private final float[] maskTile = new float[4], maskArea = new float[4];
+    private boolean maskTiled;
 
     // ── Overlay and outline ──────────────────────────────────────────────────
 
@@ -1214,7 +1381,7 @@ public final class BoxPainter {
      * Whole, it is clipped to the area's curves; sliced, bent round them, and the stroke where it cannot be read.
      */
     private void paintOutlineImage(Box box, ComputedStyle style, CgUiPaintContext ctx, CgUiImage source) {
-        float band = outlineBand(style, box.width());
+        float band = pictureBand(style, box.width());
         Radii ring = outlineArea(box, style, band);
         float x = outlineArea[0], y = outlineArea[1];
         float width = Math.max(0f, outlineArea[2]), height = Math.max(0f, outlineArea[3]);

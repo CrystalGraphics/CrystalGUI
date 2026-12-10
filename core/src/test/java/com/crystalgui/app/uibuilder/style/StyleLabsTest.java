@@ -131,7 +131,7 @@ public class StyleLabsTest {
         assertEquals("#E9A016", StylePropertyRegistry.COLOR.write(0xFFE9A016));
         assertEquals("alpha last, as CSS spells it", "#E9A01680", StylePropertyRegistry.COLOR.write(0x80E9A016));
         assertEquals("and it reads back as what it was", Integer.valueOf(0x80E9A016),
-                ColorValue.parseColor("#E9A01680"));
+                ColorValue.parseCssColor("#E9A01680"));
     }
 
     /**
@@ -169,11 +169,8 @@ public class StyleLabsTest {
     /**
      * <b>A shadow's leading zero is an offset, not a transparent color.</b>
      *
-     * <p>{@code ColorValue.parseColor} takes a decimal ARGB literal as well as a CSS color, so it reads
-     * {@code 0} as transparent black - which is right for a color property and wrong for any grammar
-     * where a bare number is a length. The lab read the X offset of {@code 0 1px 2px #000000} as its
-     * color: every shadow it added was invisible, and the picker opened at zero alpha, so choosing a
-     * color moved the value and nothing on screen.</p>
+     * <p>The lab once read the X offset of {@code 0 1px 2px #000000} as its color, so every shadow it added was
+     * invisible.</p>
      */
     @Test
     public void aShadowsLeadingZeroIsAnOffsetAndNotAColor() {
@@ -182,8 +179,6 @@ public class StyleLabsTest {
         assertEquals("and alpha survives", 0x80FF0000, ShadowLab.colorOf("0 0 4px #FF000080"));
 
         assertNull("CSS has no integer color", ColorValue.parseCssColor("0"));
-        assertEquals("which is exactly what the other parser would have answered",
-                Integer.valueOf(0), ColorValue.parseColor("0"));
     }
 
     /**

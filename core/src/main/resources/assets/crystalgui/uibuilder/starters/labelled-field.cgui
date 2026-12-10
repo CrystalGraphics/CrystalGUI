@@ -19,7 +19,8 @@
         "style": {
           "width": "120px",
           "outline-width": "2px",
-          "outline-color": "#3C3C3C"
+          "outline-color": "#3C3C3C",
+          "outline-style": "solid"
         },
         "state": {
           "placeholder": "Value"

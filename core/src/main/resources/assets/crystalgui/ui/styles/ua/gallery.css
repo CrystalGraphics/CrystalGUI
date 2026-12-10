@@ -28,7 +28,7 @@ gallery tabview.gg-tabs > .__strip__ {
     flex-shrink: 0;
     padding: 20px 14px 16px 14px;
     background-color: var(--surface-base, #26282B);
-    border-right: 1px var(--divider, #2B2D30);
+    border-right: 1px var(--divider, #2B2D30) solid;
 }
 
 gallery tabview.gg-tabs .__rail__ {
@@ -58,7 +58,7 @@ gallery .gg-brand {
     gap: 12px;
     padding: 4px 8px 20px 8px;
     margin-bottom: 8px;
-    border-bottom: 1px var(--divider, #2B2D30);
+    border-bottom: 1px var(--divider, #2B2D30) solid;
 }
 
 gallery .gg-brand-logo {
@@ -170,7 +170,7 @@ gallery .gg-sidebar-foot {
     flex-direction: column;
     gap: 8px;
     padding-top: 16px;
-    border-top: 1px var(--divider, #2B2D30);
+    border-top: 1px var(--divider, #2B2D30) solid;
 }
 
 gallery button.gg-run {
@@ -219,7 +219,8 @@ gallery .gg-header {
     padding: 28px 32px 28px 32px;
     border-radius: var(--radius-panel, 16px);
     background: linear-gradient(120deg, var(--gg-hero-start, #2A3A5E), var(--gg-hero-end, #1E1F22));
-    border: 1px var(--border-base, #393B40);
+    background-origin: border-box;
+    border: 1px var(--border-base, #393B40) solid;
 }
 
 gallery .gg-heading {
@@ -314,7 +315,7 @@ gallery .gg-card {
     padding: 22px 24px 24px 24px;
     border-radius: var(--radius-panel, 16px);
     background-color: var(--surface-base, #26282B);
-    border: 1px var(--divider, #2B2D30);
+    border: 1px var(--divider, #2B2D30) solid;
 }
 
 gallery .gg-card-head {
@@ -359,7 +360,8 @@ gallery .gg-stage {
     padding: 20px;
     border-radius: 12px;
     background: linear-gradient(180deg, var(--gg-stage-top, #1A1C20), var(--surface-recessed, #131416));
-    border: 1px var(--divider, #2B2D30);
+    background-origin: border-box;
+    border: 1px var(--divider, #2B2D30) solid;
 }
 
 /* A picture that frames itself fills its stage, clipped by the stage's edge alone */
@@ -391,7 +393,7 @@ gallery .gg-toolbar {
     padding: 14px 16px;
     border-radius: var(--radius-panel, 16px);
     background-color: var(--surface-base, #26282B);
-    border: 1px var(--divider, #2B2D30);
+    border: 1px var(--divider, #2B2D30) solid;
 }
 
 gallery .gg-search {
@@ -466,7 +468,7 @@ gallery .gg-cell {
     padding: 6px;
     border-radius: 8px;
     background-color: var(--surface-recessed, #131416);
-    border: 1px var(--gg-slot-edge, #2F3237);
+    border: 1px var(--gg-slot-edge, #2F3237) solid;
     transition: background-color 120ms ease-out;
 }
 
@@ -539,7 +541,7 @@ gallery .gg-tip-row {
     align-items: flex-start;
     gap: 20px;
     padding: 14px 0px;
-    border-top: 1px var(--divider, #2B2D30);
+    border-top: 1px var(--divider, #2B2D30) solid;
 }
 
 gallery .gg-column-head {
@@ -590,7 +592,7 @@ gallery .gg-themed-tip {
     font-size: 17px;
     border-radius: 10px;
     background-color: var(--surface-overlay, #2B2D30);
-    border: 1px var(--border-strong, #5A5D63);
+    border: 1px var(--border-strong, #5A5D63) solid;
 }
 
 /* ── Scenes ────────────────────────────────────────────────────────────────────────────── */
@@ -612,7 +614,7 @@ gallery .gg-scene-stage {
     padding: 0px;
     border-radius: 12px;
     overflow: hidden;
-    border: 1px var(--divider, #2B2D30);
+    border: 1px var(--divider, #2B2D30) solid;
 }
 
 gallery sceneview.gg-guidebook {
@@ -649,7 +651,7 @@ gallery .gg-stat {
     padding: 16px 20px;
     border-radius: 14px;
     background-color: var(--surface-base, #26282B);
-    border: 1px var(--divider, #2B2D30);
+    border: 1px var(--divider, #2B2D30) solid;
 }
 
 gallery .gg-card .gg-stat {
@@ -676,7 +678,7 @@ gallery .gg-check {
     align-items: flex-start;
     width: 100%;
     padding: 12px 0px;
-    border-top: 1px var(--divider, #2B2D30);
+    border-top: 1px var(--divider, #2B2D30) solid;
 }
 
 gallery .gg-check-words {

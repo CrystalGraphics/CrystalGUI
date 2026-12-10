@@ -65,7 +65,7 @@ public class StrokePropertiesTest extends UiDocumentTestBase {
     @Test
     public void stackedStrokesGoUnderTheFillTheFirstOnTop() {
         List<CgEffect.Step> layers = style("stroke-width: 4px, 8px; stroke-color: #FFFFFF, #0000FF;"
-                + " stroke-linejoin: round;").effect().steps();
+                + " stroke-align: outset; stroke-linejoin: round;").effect().steps();
         assertEquals(3, layers.size());
         assertEquals("the last listed is lowest", 8f, layers.get(0).width(), 0f);
         assertEquals(CgEffectPaint.colour(0xFF0000FF), layers.get(0).paint());
@@ -98,7 +98,7 @@ public class StrokePropertiesTest extends UiDocumentTestBase {
         assertEquals(new StrokeColorList(List.of(StyleColor.of(0xFFFFD700))),
                 out.get(0).value().compute());
 
-        style("stroke-color: #FF0000, #0000FF; stroke-width: 3px, 9px;");
+        style("stroke-color: #FF0000, #0000FF; stroke-width: 3px, 9px; stroke-align: outset;");
         GeneralGroup general = text.getStyle().getGeneralGroup();
         assertEquals(0xFFFF0000, general.stroke());
         assertEquals(LengthPercent.px(3f), general.strokeWidth());

@@ -266,10 +266,15 @@ public final class CornerBox extends ValueControl<double[]> {
             else LiveEdits.clearInline(this, width);
             LiveEdits.setInline(this, StyleFields.propertyOf(offsets.longhands().get(i)), scaled(edge.offsets()[i]));
         }
+        for (StyleProperty<?> style : BorderSample.LINE_STYLES) {
+            if (bordered) LiveEdits.setInline(this, style, "solid");
+            else LiveEdits.clearInline(this, style);
+        }
         paintColor(StylePropertyRegistry.BORDER_LEFT_COLOR, bordered, edge.borderColor());
         paintColor(StylePropertyRegistry.BORDER_RIGHT_COLOR, bordered, edge.borderColor());
         paintColor(StylePropertyRegistry.BORDER_TOP_COLOR, bordered, edge.topColor());
         paintColor(StylePropertyRegistry.BORDER_BOTTOM_COLOR, bordered, edge.bottomColor());
+        LiveEdits.setInline(this, StylePropertyRegistry.OUTLINE_STYLE, "solid");
         LiveEdits.setInline(this, StylePropertyRegistry.OUTLINE_WIDTH, scaled(edge.outlineWidth()));
         LiveEdits.setInline(this, StylePropertyRegistry.OUTLINE_COLOR, CssValues.color(edge.outlineColor()));
         // THE HANDLES SIT ON THE BORDER'S EDGES, which move with it.

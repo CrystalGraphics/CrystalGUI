@@ -137,6 +137,7 @@ slider::part(thumb) {
     background: var(--slider-thumb, #D0D1D4);
     border-radius: 50%;
     border-width: 4px;
+    border-style: solid;
     border-color: var(--slider-thumb-ring, #FFFFFF);
 }
 slider:hover .__thumb__,
@@ -355,6 +356,7 @@ tabview.__right__ .__strip-bar__ { left: 0; }
 
 tabview .__panes__ {
     background: var(--tab-pane-bg, #3A3A3A);
+    background-clip: padding-box;
 }
 tabview .__pane__ {
     width: 100%;
@@ -377,12 +379,14 @@ tab,
     align-items: center;
     flex-direction: row;
     background: var(--tab-bg, #6E6E6E);
+    background-clip: padding-box;
     color: var(--tab-fg, #DDDDDD);
     border-radius: var(--radius-control, 0px);
     text-shadow: none;
 
     /* A transparent border at rest, so selecting a tab changes its colour and not its layout. */
     border-width: 2px;
+    border-style: solid;
     border-color: #00000000;
 }
 
@@ -426,6 +430,7 @@ tab::part(close):hover {
 tab:hover,
 .__problem-tab__:hover {
     background: var(--tab-hover-bg, #8C8C8C);
+    background-clip: padding-box;
 }
 tab:checked,
 .__problem-tab__.__selected__ {
@@ -449,6 +454,7 @@ window.__tool-window__:focus-within .__problem-tab__.__selected__ {
 
 tab:disabled {
     background: var(--tab-disabled-bg, #4A4A4A);
+    background-clip: padding-box;
     color: var(--tab-disabled-fg, #6E6E6E);
 }
 
@@ -520,6 +526,7 @@ markupview .__markup-code__ {
     border-radius: 6px;
     overflow: auto;
     outline-width: 2px;
+    outline-style: solid;
     outline-color: var(--markup-pre-border, #393B40);
 }
 
