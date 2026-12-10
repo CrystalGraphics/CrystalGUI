@@ -1,5 +1,7 @@
 package com.crystalgui.style.property;
 
+import java.util.function.Predicate;
+import com.crystalgui.style.transition.TransitionLonghand;
 import com.crystalgui.style.property.visual.ScrollbarColor;
 import com.crystalgui.style.property.visual.ScrollbarWidth;
 import com.crystalgui.style.property.visual.text.LineClampValue;
@@ -847,6 +849,21 @@ public class StylePropertyRegistry {
     public static final StyleProperty<List<TransitionSpec>> TRANSITION =
             create("transition", List.of(), TransitionValue::new)
                     .setWriter(TransitionSpec::write);
+
+    /** Each lays over that part of {@link #TRANSITION}; empty leaves it. @see TransitionLonghand */
+    public static final StyleProperty<List<String>> TRANSITION_PROPERTY =
+            transitionPart("transition-property", TransitionLonghand::isName);
+    public static final StyleProperty<List<String>> TRANSITION_DURATION =
+            transitionPart("transition-duration", TransitionLonghand::isDuration);
+    public static final StyleProperty<List<String>> TRANSITION_TIMING_FUNCTION =
+            transitionPart("transition-timing-function", TransitionLonghand::isTimingFunction);
+    public static final StyleProperty<List<String>> TRANSITION_DELAY =
+            transitionPart("transition-delay", TransitionLonghand::isTime);
+
+    private static StyleProperty<List<String>> transitionPart(String name, Predicate<String> accepts) {
+        return create(name, List.<String>of(), raw -> new TransitionLonghand(raw, accepts))
+                .setWriter(TransitionLonghand::write);
+    }
 
     public static final StyleProperty<Float> LETTER_SPACING =
             create("letter-spacing", Float.class, 0f, LetterSpacingValue::new).setInheritable(true)

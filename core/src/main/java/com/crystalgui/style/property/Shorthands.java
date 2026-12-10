@@ -38,6 +38,7 @@ public final class Shorthands {
     private static final List<Shorthand> ALL = List.of(
             new AnimationShorthand(),
             new FontShorthand(),
+            new TransitionShorthand(),
             // The spelling sheets copied from the web use
             new AliasShorthand("-webkit-line-clamp", LINE_CLAMP),
             // Grid's old names for the gaps
