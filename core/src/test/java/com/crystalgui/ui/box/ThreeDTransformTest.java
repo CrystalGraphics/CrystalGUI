@@ -33,6 +33,14 @@ public class ThreeDTransformTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void emIsTheElementsOwnFontSizeAndADepthIsNoPercentage() {
+        place("", "font-size: 20px; translate: 2em 0 1em; transform: translateZ(10%);", "display: none;");
+        assertEquals(40f, first.computedStyle().get(StylePropertyRegistry.TRANSLATE).ops().get(0).lx().value, 0.01f);
+        assertEquals(20f, first.computedStyle().get(StylePropertyRegistry.TRANSLATE).ops().get(1).fx(), 0.01f);
+        assertEquals(Transform.IDENTITY, first.computedStyle().get(StylePropertyRegistry.TRANSFORM));
+    }
+
+    @Test
     public void perspectiveMakesTheNearerLarger() {
         // Halfway to the viewer is twice the size, about the stage's middle
         place("perspective: 200px;", "transform: translateZ(100px);", "display: none;");
