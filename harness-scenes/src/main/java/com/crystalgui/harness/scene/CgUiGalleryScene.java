@@ -2150,9 +2150,9 @@ public class CgUiGalleryScene extends UiDocumentScene {
 
     /** A labelled box a name, each styled by its {@code prefix + name} class. */
     private UIElement swatches(String prefix, String... names) {
-        UIElement swatches = new UIElement().addClass("swatches");
+        UIElement swatches = new UIElement().addClass("line-swatches");
         for (String name : names) {
-            UIElement swatch = new UIElement().addClass("swatch").addClass(prefix + name);
+            UIElement swatch = new UIElement().addClass("line-swatch").addClass(prefix + name);
             swatch.append(new UIText(name));
             swatches.append(swatch);
         }
