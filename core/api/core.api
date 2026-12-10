@@ -11126,6 +11126,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final BORDER_LEFT_STYLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_RIGHT_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_RIGHT_STYLE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BORDER_SHAPE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_TOP_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_TOP_STYLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BOX_SHADOW Lcom/crystalgui/style/property/StyleProperty;
@@ -11655,6 +11656,22 @@ com/crystalgui/style/property/visual/BackgroundShorthand
   method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
   method public longhands ()Ljava/util/List;
   method public name ()Ljava/lang/String;
+com/crystalgui/style/property/visual/BorderShape
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/BorderShape;
+  method public <init> (Lcom/crystalgui/style/property/visual/ClipPath;Lcom/crystalgui/style/property/visual/ClipPath;)V
+  method public inner ()Lcom/crystalgui/style/property/visual/ClipPath;
+  method public isNone ()Z
+  method public outer ()Lcom/crystalgui/style/property/visual/ClipPath;
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/BorderShape;
+com/crystalgui/style/property/visual/BorderShapeProperty
+  access public,final
+  extends com/crystalgui/style/property/StyleProperty
+  method public <init> (Ljava/lang/String;)V
 com/crystalgui/style/property/visual/BoxOrigin
   access public,final,enum
   extends java/lang/Enum
