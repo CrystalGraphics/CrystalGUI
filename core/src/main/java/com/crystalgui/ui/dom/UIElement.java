@@ -1067,6 +1067,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         }
         // display: none is a structural fact -- a box exists or it does not.
         if (property == LayoutProperties.DISPLAY) displayChanged();
+        // The box tree hosts siblings in `order`, so a change re-hosts them
+        if (property == StylePropertyRegistry.ORDER) structureChanged();
         // Decorations are drawn by the text below, whose own style doesn't change with them
         if (property == StylePropertyRegistry.TEXT_DECORATION_LINE
                 || property == StylePropertyRegistry.TEXT_DECORATION_COLOR
