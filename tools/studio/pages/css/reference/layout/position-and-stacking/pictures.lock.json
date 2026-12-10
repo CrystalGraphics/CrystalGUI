@@ -23,6 +23,11 @@
   "inputs": "db9b85b80fc69740",
   "file": "ea11aea933596f44"
  },
+ "fixed": {
+  "inputs": "e4da3b4376958519",
+  "file": "73719d22e1cf49a1",
+  "cursor": "40b74ba2c589d5ac"
+ },
  "isolation": {
   "inputs": "51409b48b44d4491",
   "file": "0475a3855d8e99c1"
@@ -46,12 +51,12 @@
  },
  "sticky": {
   "inputs": "7c37d151746e7dc7",
-  "file": "303a18a0550e99da",
+  "file": "d39e1b8c6fc7ce84",
   "cursor": "40b74ba2c589d5ac"
  },
  "sticky-bottom": {
   "inputs": "bd0108e04995f160",
-  "file": "b3d43e9a37d003be",
+  "file": "572c490c2e38eef9",
   "cursor": "40b74ba2c589d5ac"
  },
  "visibility": {
