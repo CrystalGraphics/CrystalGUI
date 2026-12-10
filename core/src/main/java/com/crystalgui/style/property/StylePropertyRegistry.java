@@ -32,7 +32,9 @@ import com.crystalgui.style.property.visual.ObjectFit;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.property.visual.text.CounterChanges;
 import com.crystalgui.style.property.visual.text.Quotes;
+import com.crystalgui.style.property.visual.CaretAnimation;
 import com.crystalgui.style.property.visual.CaretShape;
+import com.crystalgui.style.property.visual.Interactivity;
 import com.crystalgui.style.property.visual.text.DecorationLengthValue;
 import java.util.function.Predicate;
 import com.crystalgui.style.transition.TransitionLonghand;
@@ -430,7 +432,9 @@ public class StylePropertyRegistry {
      * the caret is wrong.
      */
     public static final StyleProperty<StyleColor> CARET_COLOR =
-             create(new StyleColorProperty("caret-color", StyleColor.CURRENT)).setInheritable(true);
+             create(new StyleColorProperty("caret-color", StyleColor.CURRENT)).setInheritable(true)
+                     // `auto` is the text colour here
+                     .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("auto") ? "currentcolor" : raw));
 
     // CSS spells this `::selection { background-color }`; there are no pseudo-elements here, so it is
     // a plain inheritable property instead. Fill only — text inside a selection keeps its `color`.
@@ -1093,6 +1097,10 @@ public class StylePropertyRegistry {
                     }));
     public static final StyleProperty<CaretShape> CARET_SHAPE =
             create("caret-shape", CaretShape.class, CaretShape.AUTO).setInheritable(true);
+    public static final StyleProperty<CaretAnimation> CARET_ANIMATION =
+            create("caret-animation", CaretAnimation.class, CaretAnimation.AUTO).setInheritable(true);
+    public static final StyleProperty<Interactivity> INTERACTIVITY =
+            create("interactivity", Interactivity.class, Interactivity.AUTO).setInheritable(true);
     public static final StyleProperty<Float> WORD_SPACING =
             create("word-spacing", Float.class, 0f, LetterSpacingValue::new).setInheritable(true)
                     .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t)
