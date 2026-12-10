@@ -655,3 +655,40 @@ panel = [
     { label = "fill-image", first = ".title { fill-image: linear-gradient(gold, tomato); transition: fill-image 1s; }\n.stage .card:hover .title { fill-image: linear-gradient(aqua, blue); }" },
     { label = "text-shadow", first = ".title { text-shadow: 0 0 0 10px distance-gradient(gold, tomato, #ff634700); transition: text-shadow 1s; }\n.stage .card:hover .title { text-shadow: 0 0 0 10px distance-gradient(aqua, blue, #0000ff00); }" },
 ]
+
+# Stripes, rings and rays from the three repeating gradients
+[[picture]]
+name = "repeating"
+scale = 3
+columns = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 240px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.card { width: 216px; height: 126px; }
+"""
+panel = [
+    { css = "background-image:\n  repeating-linear-gradient(\n  45deg,\n  gold 0% 8%,\n  navy 8% 16%);" },
+    { css = "background-image:\n  repeating-linear-gradient(\n  90deg,\n  crimson 0% 7%,\n  white 7% 14%);" },
+    { css = "background-image:\n  repeating-linear-gradient(\n  0deg,\n  teal 0%,\n  aqua 12%,\n  teal 24%);" },
+    { css = "background-image:\n  repeating-radial-gradient(\n  circle,\n  white 0%,\n  teal 10%,\n  white 20%);" },
+    { css = "background-image:\n  repeating-radial-gradient(\n  circle,\n  tomato 0% 8%,\n  white 8% 16%);" },
+    { css = "background-image:\n  repeating-radial-gradient(\n  circle at 0% 100%,\n  gold 0%,\n  rebeccapurple 12%,\n  gold 24%);" },
+    { css = "background-image:\n  repeating-conic-gradient(\n  orange 0%,\n  black 12.5%);" },
+    { css = "background-image:\n  repeating-conic-gradient(\n  gold 0% 5%,\n  tomato 5% 10%);" },
+    { css = "background-image:\n  repeating-linear-gradient(\n  90deg, #c0202088 0% 8%,\n  transparent 8% 20%),\n  repeating-linear-gradient(\n  #c0202088 0% 13%,\n  transparent 13% 33%),\n  linear-gradient(\n  #f5e6c8, #f5e6c8);" },
+]
+
+# A repeating radial gradient stops at its ending shape
+[[picture]]
+name = "repeating-ending"
+scale = 3
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 240px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.card { width: 216px; height: 126px; }
+"""
+panel = [
+    { css = "background-image:\n  repeating-radial-gradient(\n  circle,\n  white 0%,\n  teal 10%,\n  white 20%);" },
+    { css = "background-image:\n  repeating-radial-gradient(\n  circle closest-side,\n  white 0%,\n  teal 10%,\n  white 20%);" },
+]
