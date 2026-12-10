@@ -197,6 +197,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
         elementPage(page("UIElement", "The styleable div everything else is built from."));
         borderPage(page("borders", "Every line style, for borders and outlines, then corner-shape and border-shape."));
         backgroundPage(page("backgrounds", "background-size, -position, -repeat, -origin and -clip, layers, and gradient stops."));
+        animationPage(page("animations", "Pulsing, looping and paused @keyframes, a timeline following a list, and a view transition."));
         transformPage(page("transform", "CSS transform + transform-origin. Layout never sees them; clicks follow."));
         edgesPage(page("edges", "Rotated and skewed quads, as large as the page allows: their edges are antialiased analytically, no MSAA. A sprite's slices keep their seams hard and soften only the outline."));
         tooltipPage(page("Tooltip", "Top layer: hover a row INSIDE the scroller - the tooltip escapes the clip."));
@@ -2157,6 +2158,28 @@ public class CgUiGalleryScene extends UiDocumentScene {
         pane.append(row(slot("origin, clip"), swatches("bgbox-", "a", "b", "c")));
         pane.append(row(slot("layers"), swatches("bglayer-", "two", "apart")));
         pane.append(row(slot("stops"), swatches("bggrad-", "stripes", "rings", "lines")));
+    }
+
+    private void animationPage(UIElement pane) {
+        pane.append(row(slot("@keyframes"), swatches("anim-", "pulse", "loop", "paused")));
+        ScrollerView list = new ScrollerView();
+        list.addClass("anim-list");
+        for (int i = 1; i <= 16; i++) {
+            UIElement item = new UIElement().addClass("anim-item");
+            item.append(new UIText("row " + i));
+            list.append(item);
+        }
+        UIElement scene = new UIElement().addClass("anim-scrolled");
+        scene.append(new UIElement().addClass("anim-bar"));
+        scene.append(list);
+        pane.append(row(slot("scroll timelines"), scene));
+        UIElement card = new UIElement().addClass("anim-card");
+        card.append(new UIText("press me"));
+        card.onMouseDown.attachListener((el, event) -> el.document().startViewTransition(() -> {
+            if (el.hasClass("big")) el.removeClass("big");
+            else el.addClass("big");
+        }), false, false);
+        pane.append(row(slot("view transition"), card));
     }
 
     /** A labelled box a name, each styled by its {@code prefix + name} class. */
