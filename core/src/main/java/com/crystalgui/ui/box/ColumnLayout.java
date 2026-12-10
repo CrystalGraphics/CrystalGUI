@@ -103,7 +103,7 @@ final class ColumnLayout {
         float top = box.border.top + box.padding.top, y = top;
         List<Box> run = new ArrayList<>();
         List<float[]> rules = new ArrayList<>();
-        float limit = style.get(StylePropertyRegistry.COLUMN_FILL) == ColumnFill.AUTO && style.isSet(LayoutProperties.HEIGHT)
+        float limit = style.get(StylePropertyRegistry.COLUMN_FILL) == ColumnFill.AUTO && !style.get(LayoutProperties.HEIGHT).isAuto()
                 ? box.height - box.border.top - box.border.bottom - box.padding.top - box.padding.bottom : 0f;
         for (Box child : box.hosted) {
             ComputedStyle of = child.node.computedStyle();
@@ -126,7 +126,7 @@ final class ColumnLayout {
 
         state.rules = new float[rules.size() * 3];
         for (int i = 0; i < rules.size(); i++) System.arraycopy(rules.get(i), 0, state.rules, i * 3, 3);
-        if (!style.isSet(LayoutProperties.HEIGHT)) {
+        if (style.get(LayoutProperties.HEIGHT).isAuto()) {
             float height = y + box.padding.bottom + box.border.bottom;
             if (Float.isNaN(state.height) || Math.abs(height - state.height) > 0.01f) {
                 box.bridge.setHeight(TaffyDimension.length(height));

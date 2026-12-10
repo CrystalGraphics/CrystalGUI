@@ -1,5 +1,11 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.table.TableSizing;
+import com.crystalgui.style.property.visual.table.EmptyCells;
+import com.crystalgui.style.property.visual.table.CaptionSide;
+import com.crystalgui.style.property.visual.table.BorderSpacing;
+import com.crystalgui.style.property.visual.table.BorderCollapse;
+import com.crystalgui.style.property.visual.table.TableDisplay;
 import com.crystalgui.style.property.visual.column.BreakInside;
 import com.crystalgui.style.property.visual.column.ColumnBreak;
 import com.crystalgui.style.property.visual.column.ColumnSpan;
@@ -1010,6 +1016,22 @@ public class StylePropertyRegistry {
                             : raw.trim().equalsIgnoreCase("auto") ? "!" : raw));
     public static final StyleProperty<StyleColor> COLUMN_RULE_COLOR =
             create(new StyleColorProperty("column-rule-color", StyleColor.CURRENT));
+
+    // ── CSS tables. @see com.crystalgui.ui.box.TableLayout ──
+    /** The table part {@code display} names; written through it. */
+    public static final StyleProperty<TableDisplay> TABLE_DISPLAY =
+            create("table-display", TableDisplay.class, TableDisplay.NONE).setAuthoredThrough("display");
+    public static final StyleProperty<BorderCollapse> BORDER_COLLAPSE =
+            create("border-collapse", BorderCollapse.class, BorderCollapse.SEPARATE).setInheritable(true);
+    public static final StyleProperty<BorderSpacing> BORDER_SPACING = create("border-spacing", BorderSpacing.class,
+            BorderSpacing.NONE, raw -> StyleValue.of(raw, BorderSpacing.parse(raw)))
+            .setWriter(BorderSpacing::css).setInheritable(true);
+    public static final StyleProperty<CaptionSide> CAPTION_SIDE =
+            create("caption-side", CaptionSide.class, CaptionSide.TOP).setInheritable(true);
+    public static final StyleProperty<EmptyCells> EMPTY_CELLS =
+            create("empty-cells", EmptyCells.class, EmptyCells.SHOW).setInheritable(true);
+    public static final StyleProperty<TableSizing> TABLE_LAYOUT =
+            create("table-layout", TableSizing.class, TableSizing.AUTO);
 
     // ── CSS anchor positioning. @see com.crystalgui.ui.box.AnchorLayout ──
     /** CSS {@code anchor-name}: names this element is found by, such as {@code --button}. */

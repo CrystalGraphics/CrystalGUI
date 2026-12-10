@@ -40,7 +40,7 @@ final class AnchorLayout {
         } else if (placed.remove(box)) {
             // Back to where layout put it, which an unchanged node would not be read again for
             box.read = false;
-            box.anchorHidden = false;
+            box.layoutHidden = false;
         }
     }
 
@@ -60,7 +60,7 @@ final class AnchorLayout {
             ComputedStyle style = box.node.computedStyle();
             Box anchor = anchorOf(box, style);
             if (host == null || anchor == null) {
-                box.anchorHidden = false;
+                box.layoutHidden = false;
                 continue;
             }
             place(tree, root, box, host, anchor, style);
@@ -100,8 +100,8 @@ final class AnchorLayout {
         PositionVisibility visibility = style.get(StylePropertyRegistry.POSITION_VISIBILITY);
         boolean hidden = visibility == PositionVisibility.NO_OVERFLOW && !fits
                 || visibility == PositionVisibility.ANCHORS_VISIBLE && scrolledAway(anchor, ax, ay);
-        if (hidden != box.anchorHidden) {
-            box.anchorHidden = hidden;
+        if (hidden != box.layoutHidden) {
+            box.layoutHidden = hidden;
             tree.transformsChanged(box);
         }
     }

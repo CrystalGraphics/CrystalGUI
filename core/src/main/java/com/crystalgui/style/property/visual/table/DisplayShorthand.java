@@ -1,0 +1,59 @@
+package com.crystalgui.style.property.visual.table;
+
+import com.crystalgui.style.property.Shorthand;
+import com.crystalgui.style.property.StyleProperty;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.sheet.StyleRule;
+
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * CSS {@code display}, which the table values give a second meaning: how it is laid out, and what part of a table it
+ * is.
+ *
+ * <pre>{@code
+ * .scores      { display: table; }
+ * .scores .row { display: table-row; }
+ * .scores text { display: table-cell; }
+ * }</pre>
+ *
+ * <p>{@code table-column} and {@code table-column-group} show nothing.</p>
+ */
+public final class DisplayShorthand implements Shorthand {
+
+    @Override
+    public String name() {
+        return "display";
+    }
+
+    @Override
+    public List<StyleProperty<?>> longhands() {
+        return List.of(LayoutProperties.DISPLAY, StylePropertyRegistry.TABLE_DISPLAY);
+    }
+
+    @Override
+    public boolean expand(List<StyleRule.Declaration> out, String value, boolean important) {
+        String display = value.trim().toLowerCase(Locale.ROOT);
+        String part = switch (display) {
+            case "table" -> "table";
+            case "inline-table" -> "inline-table";
+            case "table-row" -> "row";
+            case "table-row-group" -> "row-group";
+            case "table-header-group" -> "header-group";
+            case "table-footer-group" -> "footer-group";
+            case "table-cell" -> "cell";
+            case "table-caption" -> "caption";
+            case "table-column", "table-column-group" -> "column";
+            default -> "none";
+        };
+        if (!part.equals("none")) display = part.equals("column") ? "none" : "flex";
+        else display = value;
+        StyleRule.Declaration laid = Shorthand.declaration(LayoutProperties.DISPLAY, display, important);
+        if (laid.value().compute() == null) return false;
+        out.add(laid);
+        out.add(Shorthand.declaration(StylePropertyRegistry.TABLE_DISPLAY, part, important));
+        return true;
+    }
+}
