@@ -292,8 +292,7 @@ The card on the left isn't turned, and the card on the right is turned by `45deg
   [gradients](../images/backgrounds.md#background-image), and `hue-rotate()` in
   [filter](../images/filters.md#filter) and [backdrop-filter](../images/filters.md#backdrop-filter).
 - **In `rotate()`, a positive angle turns the element clockwise,** and a negative angle turns it anticlockwise.
-- **Every angle except `0` needs a unit.** The only exception is `hue-rotate()` in [backdrop-filter](../images/filters.md#backdrop-filter), where an angle
-  without a unit is in degrees.
+- **Every angle except `0` needs a unit.**
 
 ---
 
