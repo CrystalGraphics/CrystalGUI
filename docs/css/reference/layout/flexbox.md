@@ -1,0 +1,395 @@
+---
+title: Flexbox
+description: Every value for putting elements in rows and columns, spreading and lining them up, wrapping them and sharing out room.
+sidebar_position: 3
+kind: reference
+---
+
+# Flexbox
+
+<!-- remake: python tools/studio/studio.py take css/reference/layout/flexbox -->
+
+Flexbox arranges the elements inside a container in one line: a row going across, or a column going down. **Every
+element in CrystalGUI is already a flex container,** and it stacks its elements in a column unless you say otherwise.
+
+<p><img src="../../../../images/css/reference/layout/flexbox/direction.webp" alt="Three numbered elements arranged four ways: down a column, up it, across a row from the left, and from the right" width="720"></p>
+
+| Set it on | Property | What it does |
+|---|---|---|
+| the container | [flex-direction](#flex-direction) | whether the line is a row or a column |
+| the container | [justify-content](#justify-content) | spreads the elements along the line |
+| the container | [align-items](#align-items) | lines them up across it |
+| the container | [gap](#gap) | room between them |
+| the container | [flex-wrap](#flex-wrap), [align-content](#align-content) | more than one line |
+| an element inside | [align-self](#align-self) | lines up that one element |
+| an element inside | [flex-grow](#flex-grow), [flex-shrink](#flex-shrink), [flex-basis](#flex-basis), [flex](#flex) | how much of the room it takes |
+
+**Along** the line means across the screen in a row, and down it in a column. **Across** the line is the other way.
+
+**If you know CSS from the web:** here a container is already `display: flex`, the line starts as a `column`, and
+elements don't shrink.
+
+---
+
+## flex-direction
+
+Chooses which way the elements inside run.
+
+```css
+.toolbar {
+    flex-direction: row;
+}
+```
+
+The toolbar's elements sit side by side. The picture above shows all four values.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `column` | from top to bottom | `flex-direction: column` |
+| `column-reverse` | from bottom to top | `flex-direction: column-reverse` |
+| `row` | from left to right | `flex-direction: row` |
+| `row-reverse` | from right to left | `flex-direction: row-reverse` |
+
+**How it combines:** it decides what "along" and "across" mean for every other property on this page.
+
+**Default:** `column`. The web starts at `row` · **Inherited:** no · **Animates:** no
+
+**Used in:** [Arrange elements in rows and columns](../../introduction/06-arrange-elements-in-rows-and-columns.md)
+
+---
+
+## justify-content
+
+Spreads the elements along the line, using the room that's left over.
+
+```css
+.toolbar {
+    flex-direction: row;
+    justify-content: space-between;
+}
+```
+
+<img src="../../../../images/css/reference/layout/flexbox/justify-content.webp" alt="Three elements in a row, six ways: at the start, in the middle, at the end, with the room between them, around them, and spread evenly" width="720">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `flex-start` | all at the start of the line | `justify-content: flex-start` |
+| `center` | all in the middle | `justify-content: center` |
+| `flex-end` | all at the end | `justify-content: flex-end` |
+| `space-between` | the first and last at the ends, with the room shared between the elements | `justify-content: space-between` |
+| `space-around` | the same room on both sides of each element, so the ends get half as much as between | `justify-content: space-around` |
+| `space-evenly` | the same room between the elements and at the ends | `justify-content: space-evenly` |
+| `start`, `end` | the same as `flex-start` and `flex-end`, where the direction isn't reversed | `justify-content: end` |
+
+**How it combines:**
+
+- It only has room to share if the elements don't fill the line. [flex-grow](#flex-grow) takes that room first.
+- An [auto margin](spacing.md#centre-and-push-with-auto) on an element takes the room first too.
+
+**Default:** `flex-start` · **Inherited:** no · **Animates:** no
+
+**Used in:** [Arrange elements in rows and columns](../../introduction/06-arrange-elements-in-rows-and-columns.md)
+
+---
+
+## align-items
+
+Lines the elements up across the line.
+
+```css
+.toolbar {
+    flex-direction: row;
+    align-items: center;
+}
+```
+
+<img src="../../../../images/css/reference/layout/flexbox/align-items.webp" alt="A big word and a small one in a row, five ways. stretch makes both as tall as the row. flex-start puts them at the top, center in the middle, flex-end at the bottom. baseline lines up the bottoms of their letters" width="720">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `stretch` | each element fills the line's whole height, or width in a column | `align-items: stretch` |
+| `flex-start` | at the top of a row, or the left of a column | `align-items: flex-start` |
+| `center` | in the middle | `align-items: center` |
+| `flex-end` | at the bottom of a row, or the right of a column | `align-items: flex-end` |
+| `baseline` | the bottoms of the first lines of text line up | `align-items: baseline` |
+| `start`, `end` | the same as `flex-start` and `flex-end`, where the direction isn't reversed | `align-items: end` |
+
+**How it combines:**
+
+- **`stretch` only works on an element with no size set** that way, such as `height: auto` in a row.
+- [align-self](#align-self) on an element wins over it.
+
+**Default:** `stretch` · **Inherited:** no · **Animates:** no
+
+**Used in:** [Arrange elements in rows and columns](../../introduction/06-arrange-elements-in-rows-and-columns.md)
+
+---
+
+## align-self
+
+Lines up one element across the line, whatever the container's [align-items](#align-items) says.
+
+```css
+.close {
+    align-self: flex-start;
+}
+```
+
+<img src="../../../../images/css/reference/layout/flexbox/align-self.webp" alt="Four elements in one row, each with its own align-self: one stretched, one at the top, one in the middle, one at the bottom" width="620">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | what the container's `align-items` says | `align-self: auto` |
+| Any value of [align-items](#align-items) | that, for this element | `align-self: center` |
+
+**How it combines:** in a column, `align-self: flex-start` makes an element only as wide as its contents.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## align-content
+
+When the elements [wrap](#flex-wrap) onto several lines, spreads those lines across the container.
+
+```css
+.grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: center;
+}
+```
+
+<img src="../../../../images/css/reference/layout/flexbox/align-content.webp" alt="Five elements wrapped onto two rows, six ways: at the top, in the middle, at the bottom, with the room between the rows, around them, and stretched to fill" width="720">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `flex-start` | the lines at the start | `align-content: flex-start` |
+| `center` | in the middle | `align-content: center` |
+| `flex-end` | at the end | `align-content: flex-end` |
+| `space-between` | the first and last at the edges | `align-content: space-between` |
+| `space-around`, `space-evenly` | room around each line | `align-content: space-around` |
+| `stretch` | the lines grow to fill the container | `align-content: stretch` |
+
+**How it combines:** it does nothing with `flex-wrap: no-wrap`, which has one line.
+
+**Default:** `flex-start`. The web starts at `stretch` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+<a id="row-gap"></a><a id="column-gap"></a>
+
+## gap
+
+Leaves room between the elements, and none before the first or after the last.
+
+```css
+.inventory {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+```
+
+<img src="../../../../images/css/reference/layout/flexbox/gap.webp" alt="Six elements wrapped onto several rows, with no gap, 8 pixels, 24 pixels, and 6 pixels between rows with 30 between columns" width="720">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| one length or percentage | that much room both ways | `gap: 8px` |
+| two | between rows, then between columns | `gap: 6px 30px` |
+
+**One way at a time:** `row-gap` and `column-gap` each take one value.
+
+**How it combines:**
+
+- The gaps are added to any [margins](spacing.md#margin).
+- `gap` doesn't take `em`, and a gap can't be negative.
+- In a grid it works the same way.
+
+**Default:** `0` · **Inherited:** no · **Animates:** yes
+
+**Used in:** [Arrange elements in rows and columns](../../introduction/06-arrange-elements-in-rows-and-columns.md)
+
+---
+
+## flex-wrap
+
+Chooses whether elements that don't fit go onto another line.
+
+```css
+.inventory {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+```
+
+<img src="../../../../images/css/reference/layout/flexbox/wrap.webp" alt="Seven elements in a narrow row. With no-wrap they run out past the end. With wrap they go onto three rows. With wrap-reverse the new rows go above" width="640">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `no-wrap` | one line, however long it gets | `flex-wrap: no-wrap` |
+| `wrap` | new lines below a row, or to the right of a column | `flex-wrap: wrap` |
+| `wrap-reverse` | new lines above, or to the left | `flex-wrap: wrap-reverse` |
+
+**Write `no-wrap` with a hyphen.** CrystalGUI skips the web's `nowrap` here.
+
+**How it combines:** [align-content](#align-content) spreads the lines, and [gap](#gap) keeps them apart.
+
+**Default:** `no-wrap` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## flex-grow
+
+Lets an element take a share of the room that's left over in the line.
+
+```css
+.search {
+    flex-grow: 1;
+}
+```
+
+<img src="../../../../images/css/reference/layout/flexbox/grow.webp" alt="Three buttons in a row. With no flex-grow they sit at the start. When Quests grows, it fills the row. When all grow, they share it. When Quests has 2 and the others 1, it takes twice as much of the spare room" width="720">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `0` | the element keeps its own size | `flex-grow: 0` |
+| A number | its share. An element with `2` takes twice as much of the left-over room as one with `1` | `flex-grow: 1` |
+
+**How it combines:**
+
+- It shares only the room that's **left over**, on top of each element's own size. For equal sizes, give them
+  [flex-basis](#flex-basis): `0` too.
+- [max-width](size.md#max-width) and [max-height](size.md#max-height) stop it.
+- To fill a container's whole height in a column, use `height: 0` and `flex-grow: 1`. Without `height: 0`, an element
+  with tall contents stays that tall.
+
+**Default:** `0` · **Inherited:** no · **Animates:** yes
+
+**Used in:** [Arrange elements in rows and columns](../../introduction/06-arrange-elements-in-rows-and-columns.md)
+
+---
+
+## flex-shrink
+
+Lets an element get smaller when the line is too short for everything in it.
+
+```css
+.label {
+    flex-shrink: 1;
+}
+```
+
+<img src="../../../../images/css/reference/layout/flexbox/shrink.webp" alt="Three buttons in a row too narrow for them. With flex-shrink: 0 the last one sticks out. With flex-shrink: 1 all three get narrower and their words wrap" width="640">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `0` | the element keeps its size, and the line overflows | `flex-shrink: 0` |
+| A number | how much it gives up, compared with the others. `2` gives up twice as much as `1` | `flex-shrink: 1` |
+
+**How it combines:** an element can shrink narrower than its words, because [min-width](size.md#min-width) starts at
+`0`. Set a `min-width` to give it a floor.
+
+**Default:** `0`. The web starts at `1` · **Inherited:** no · **Animates:** yes
+
+**Used in:** no guides at the moment
+
+---
+
+## flex-basis
+
+Sets the size an element starts from, before it grows or shrinks.
+
+```css
+.column {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+```
+
+Elements with these two lines are all the same size, whatever is in them:
+
+<img src="../../../../images/css/reference/layout/flexbox/basis.webp" alt="Three growing buttons. With flex-basis auto, Quest log is wider because it started wider. With 0 all three are equal. With 200px on Map, it ends up much wider" width="720">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | the element's own [width](size.md#width) in a row, or [height](size.md#height) in a column, or its contents | `flex-basis: auto` |
+| A length, percentage or `em` | starts at that size | `flex-basis: 200px` |
+| `0` | starts at nothing, so growing shares the whole line | `flex-basis: 0` |
+
+**How it combines:** along the line, it's used instead of `width` or `height`.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** yes
+
+**Used in:** no guides at the moment
+
+---
+
+## flex
+
+Sets [flex-grow](#flex-grow), [flex-shrink](#flex-shrink) and [flex-basis](#flex-basis) at once.
+
+```css
+.column {
+    flex: 1;
+}
+```
+
+Each column takes an equal share of the line.
+
+**Values**
+
+| Value | `flex-grow`, `flex-shrink`, `flex-basis` | Try |
+|---|---|---|
+| one number | that, `1`, `0` | `flex: 1` |
+| two numbers | those, then `0` | `flex: 2 0` |
+| a number and a size | the number, `1`, that size | `flex: 1 200px` |
+| two numbers and a size | all three | `flex: 1 0 200px` |
+| `none` | `0`, `0`, `auto` | `flex: none` |
+| `auto` | `1`, `1`, `auto` | `flex: auto` |
+| `initial` | `0`, `1`, `auto` | `flex: initial` |
+
+**The size goes last, and as the third part it needs a unit.** Write `flex: 1 1 0px`. With a bare `0` there, CrystalGUI
+skips the whole line.
+
+**How it combines:** it sets all three, so `flex: 1` also lets the element shrink.
+
+**Default:** `0 0 auto`. This isn't the same as `flex: initial` · **Inherited:** no · **Animates:** yes, as its three
+properties do
+
+**Used in:** no guides at the moment
+
+---
+
+<a id="justify-items"></a><a id="justify-self"></a>
+
+## justify-items and justify-self
+
+These two line elements up **inside a [grid](grid.md)** cell. In a flex container they do nothing: use
+[justify-content](#justify-content), or an [auto margin](spacing.md#centre-and-push-with-auto) for one element.
