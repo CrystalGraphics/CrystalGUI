@@ -842,6 +842,9 @@ public class StylePropertyRegistry {
 
     public static final StyleProperty<TextTransform> TEXT_TRANSFORM =
             create("text-transform", TextTransform.class, TextTransform.NONE).setInheritable(true);
+    /** CSS {@code order}: where a flex or grid item goes among its siblings, lowest first, ties in document order. */
+    public static final StyleProperty<Integer> ORDER = create("order", 0);
+
     public static final StyleProperty<Visibility> VISIBILITY =
             create("visibility", Visibility.class, Visibility.VISIBLE).setInheritable(true);
     public static final StyleProperty<PointerEvents> POINTER_EVENTS =

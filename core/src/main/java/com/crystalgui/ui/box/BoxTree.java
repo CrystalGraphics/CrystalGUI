@@ -480,6 +480,7 @@ public final class BoxTree {
         for (Box box : overridden) box.hostOverride.hosted.add(box);
         // The layout engine's child lists follow the hosting, rewritten only where they differ.
         for (Box box : inOrder) {
+            inCssOrder(box.hosted);
             NodeId[] wanted = new NodeId[box.hosted.size()];
             for (int i = 0; i < wanted.length; i++) wanted[i] = box.hosted.get(i).taffyId;
             if (!sameChildren(box.taffyId, wanted)) taffy.setChildren(box.taffyId, wanted);
@@ -589,7 +590,23 @@ public final class BoxTree {
         }
         box.hosted.clear();
         box.hosted.addAll(wanted);
+        inCssOrder(box.hosted);
         setTaffyChildren(box);
+    }
+
+    /** Sorts siblings by {@code order}, which layout, painting and hit testing all follow. Stable, and free at 0. */
+    private static void inCssOrder(List<Box> hosted) {
+        for (int i = 0; i < hosted.size(); i++) {
+            if (orderOf(hosted.get(i)) != 0) {
+                hosted.sort((a, b) -> Integer.compare(orderOf(a), orderOf(b)));
+                return;
+            }
+        }
+    }
+
+    // What is hosted from elsewhere keeps the place it was given
+    private static int orderOf(Box box) {
+        return box.hostOverride != null ? Integer.MAX_VALUE : box.node.computedStyle().get(StylePropertyRegistry.ORDER);
     }
 
     private void setTaffyChildren(Box box) {

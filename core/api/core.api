@@ -11150,6 +11150,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final MIX_BLEND_MODE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OBJECT_FIT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OPACITY Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final ORDER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OUTLINE_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OUTLINE_IMAGE_REPEAT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OUTLINE_IMAGE_SLICE Lcom/crystalgui/style/property/StyleProperty;
