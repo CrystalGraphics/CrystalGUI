@@ -1,7 +1,9 @@
 package com.crystalgui.style.property;
 
 import com.crystalgui.style.animation.AnimationShorthand;
+import com.crystalgui.style.property.layout.FlexFlowShorthand;
 import com.crystalgui.style.property.layout.FlexShorthand;
+import com.crystalgui.style.property.layout.GridAreaShorthand;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.BackgroundShorthand;
 import com.crystalgui.style.property.visual.MaskShorthand;
@@ -33,6 +35,33 @@ public final class Shorthands {
 
     private static final List<Shorthand> ALL = List.of(
             new AnimationShorthand(),
+            new EdgeShorthand("inset", TOP, RIGHT, BOTTOM, LEFT),
+            new PairShorthand("inset-inline", LEFT, RIGHT),
+            new PairShorthand("inset-block", TOP, BOTTOM),
+            new PairShorthand("place-content", ALIGN_CONTENT, JUSTIFY_CONTENT),
+            new PairShorthand("place-items", ALIGN_ITEMS, JUSTIFY_ITEMS),
+            new PairShorthand("place-self", ALIGN_SELF, JUSTIFY_SELF),
+            new FlexFlowShorthand(),
+            new GridAreaShorthand(),
+            // The logical names, for the one writing mode there is: left to right, top to bottom
+            new AliasShorthand("inline-size", WIDTH),
+            new AliasShorthand("block-size", HEIGHT),
+            new AliasShorthand("min-inline-size", MIN_WIDTH),
+            new AliasShorthand("min-block-size", MIN_HEIGHT),
+            new AliasShorthand("max-inline-size", MAX_WIDTH),
+            new AliasShorthand("max-block-size", MAX_HEIGHT),
+            new AliasShorthand("margin-inline-start", MARGIN_LEFT),
+            new AliasShorthand("margin-inline-end", MARGIN_RIGHT),
+            new AliasShorthand("margin-block-start", MARGIN_TOP),
+            new AliasShorthand("margin-block-end", MARGIN_BOTTOM),
+            new AliasShorthand("padding-inline-start", PADDING_LEFT),
+            new AliasShorthand("padding-inline-end", PADDING_RIGHT),
+            new AliasShorthand("padding-block-start", PADDING_TOP),
+            new AliasShorthand("padding-block-end", PADDING_BOTTOM),
+            new AliasShorthand("inset-inline-start", LEFT),
+            new AliasShorthand("inset-inline-end", RIGHT),
+            new AliasShorthand("inset-block-start", TOP),
+            new AliasShorthand("inset-block-end", BOTTOM),
             new EdgeShorthand("margin", MARGIN_TOP, MARGIN_RIGHT, MARGIN_BOTTOM, MARGIN_LEFT),
             new PairShorthand("margin-inline", MARGIN_LEFT, MARGIN_RIGHT),
             new PairShorthand("margin-block", MARGIN_TOP, MARGIN_BOTTOM),
