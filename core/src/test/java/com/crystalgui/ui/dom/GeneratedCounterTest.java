@@ -109,6 +109,7 @@ public class GeneratedCounterTest extends UiDocumentTestBase {
     public void theFormsCssTakesAndRefuses() {
         assertEquals("a", GeneratedContent.parse("\"a\" / \"spoken\"").text(name -> null));
         assertEquals("none", GeneratedContent.parse("attr(rank, \"none\")").text(name -> null));
+        assertEquals("none", GeneratedContent.parse("attr(rank, \"none\")").text(name -> ""));
         assertNull(GeneratedContent.parse("\"a\" / url(x.png)"));
         assertNull(GeneratedContent.parse("url(x.png) \"a\""));
         assertNull(GeneratedContent.parse("counter(a, runes)"));

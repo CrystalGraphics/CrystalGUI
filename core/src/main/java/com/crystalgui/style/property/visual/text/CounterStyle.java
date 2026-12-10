@@ -50,7 +50,7 @@ public enum CounterStyle {
             case LOWER_GREEK -> letters(value, GREEK);
             case DISC -> "•";
             case CIRCLE -> "◦";
-            case SQUARE -> "▪";
+            case SQUARE -> "■";   // not CSS's ▪, which draws as a colour emoji
         };
     }
 

@@ -1,11 +1,11 @@
 ---
-title: "Pseudo-elements: ::before, ::after, ::placeholder and ::selection"
+title: "Pseudo-elements: ::before, ::after, ::placeholder, ::selection and ::backdrop"
 description: How to style, or add, a piece of an element that has no element of its own, such as a price's dollar sign.
 sidebar_position: 17
 kind: reference
 ---
 
-# Pseudo-elements: ::before, ::after, ::placeholder and ::selection
+# Pseudo-elements: ::before, ::after, ::placeholder, ::selection and ::backdrop
 
 <!-- remake: python tools/studio/studio.py take css/reference/selectors/pseudo-elements -->
 
@@ -21,9 +21,11 @@ Each of these cards holds one piece of text. The dollar sign, the star, the arro
 | [::before and ::after](#before-and-after) | text or a small box added before or after what an element holds |
 | [::placeholder](#placeholder) | the hint an empty text box shows |
 | [::selection](#selection) | the part of a text box's text that's selected |
+| [::backdrop](#backdrop) | the sheet that dims everything behind a modal dialog |
 
 Two others have their own pages: [::part() styles the parts an element is made from](../../core/07-style-element-parts-with-part.md),
-and `::highlight()` styles ranges of text that Java marks.
+and `::highlight()` styles ranges of text that Java marks. After `::part()`, you can go on to `::before`, `::after`,
+`::placeholder` or `::selection`, such as `.search::part(field)::placeholder`.
 
 ---
 
@@ -134,11 +136,16 @@ Says what [::before and ::after](#before-and-after) add. It does nothing anywher
 |---|---|---|
 | Text in quotes | that text. Several in a row are joined | `content: "$ "` |
 | `attr(name)` | the value of one of the element's **attributes**, which its Java sets | `content: " (" attr(rarity) ")"` |
+| `attr(name, "text")` | the attribute's value, or the text if the element has none | `content: attr(rarity, "common")` |
+| `counter()` and `counters()` | a number CSS counts, on [its own page](counters-and-quotes.md#counter-and-counters) | `content: counter(quest) ". "` |
+| `open-quote` and `close-quote` | a quotation mark, which [quotes](counters-and-quotes.md#quotes) chooses | `content: open-quote` |
+| `url(...)` | a picture, [on a container](#show-a-picture) | `content: url(gem.png)` |
 | `""` | nothing you can see | `content: ""` |
 | `none` or `normal` | nothing | `content: none` |
 
 - **A backslash and a character's number add a character you can't type,** such as `\201C`, a curly opening quote.
-- **At the moment, pictures and counters don't work.**
+- **Text after a `/` is accepted and not used,** as in `content: "★" / "favourite"`. On the web, a screen reader
+  says it instead of the star.
 
 **Default:** `normal` · **Inherited:** no · **Animates:** no
 
@@ -168,7 +175,38 @@ name.set(RARITY, "rare");
 ```
 
 The element reads *Fang (rare)*. When Java sets another value, the text follows. An element with no value for the
-attribute gets an empty string there.
+attribute gets the attribute's starting value, here nothing.
+
+---
+
+### Show a picture
+
+`url(...)` adds a picture, at its own size. It works on a panel or another container, which gets a new image element
+before or after its contents:
+
+```java
+UIElement reward = new UIElement();
+reward.addClass("reward");
+reward.append(new UIText("Amulet"));
+```
+
+```css
+.reward {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+}
+
+.reward::before {
+    content: url(mymod:textures/gui/gem.png);
+}
+```
+
+<p><img src="../../../../images/css/reference/selectors/pseudo-elements/url.webp" alt="Three slate cards, each with a picture before a word: a green gem before Amulet, a gold coin before 250 gold and a white heart before Health" width="720"></p>
+
+- **A text element doesn't show it.** Put the text in a container, as above.
+- **It has to be the only value:** write words in the element, or in `::after`.
+- **Style it like any element,** such as [width](../layout/size.md#width) to size it.
 
 ---
 
@@ -195,21 +233,54 @@ textfield::placeholder {
 
 ## ::selection
 
-Colours the band behind the text a player has selected in a text box.
+Colours the text a player has selected in a text box, and the band behind it.
 
-The built-in band, then a red one:
+The built-in look, then a gold band with dark letters:
 
-<p><img src="../../../../images/css/reference/selectors/pseudo-elements/selection.webp" alt="Two dark text boxes with the words Feed the wolves selected. The band behind them is green in the first and red in the second" width="560"></p>
+<p><img src="../../../../images/css/reference/selectors/pseudo-elements/selection.webp" alt="Two dark text boxes with the words Feed the wolves selected. In the first, white letters sit on a green band. In the second, dark letters sit on a gold band" width="560"></p>
 
 ```css
 textfield::selection {
-    background-color: #c0392baa;
+    background-color: #d9a93f;
+    color: #1e2227;
 }
 ```
 
-**It takes** [background-color](../images/backgrounds.md#background-color) only. Without it, the band has the colour in
-[selection-color](../text/text-boxes.md#selection-color).
+**It takes**
 
-- **At the moment, the selected letters keep their own colour,** and the code editor doesn't use `::selection`.
+| Property | What it colours | Try |
+|---|---|---|
+| [background-color](../images/backgrounds.md#background-color) | the band. Without it, the band has the colour in [selection-color](../text/text-boxes.md#selection-color) | `background-color: #c0392baa` |
+| [color](../text/effects.md#color) | the selected letters. Without it, they keep their own | `color: white` |
+
+- **At the moment, the code editor doesn't use `::selection`.**
+
+**Used in:** no guides at the moment
+
+---
+
+## ::backdrop
+
+A **modal dialog** is a dialog that has to be answered before the player can use anything else, which Java opens with
+`showModal()`. Behind it, CrystalGUI puts a sheet that dims the rest. `::backdrop` chooses that sheet.
+
+```java
+Dialog dialog = new Dialog("Abandon the quest?");
+dialog.addClass("warning");
+document.append(dialog);
+dialog.showModal();
+```
+
+```css
+dialog.warning::backdrop {
+    background: #400a0aaa;
+}
+```
+
+Everything behind this dialog turns a dark, see-through red.
+
+- **It takes every property a panel takes,** such as [backdrop-filter](../images/filters.md#backdrop-filter) to blur what's behind.
+- **It follows the dialog's classes,** such as `dialog.warning`.
+- **A dialog opened with `show()` has none.**
 
 **Used in:** no guides at the moment
