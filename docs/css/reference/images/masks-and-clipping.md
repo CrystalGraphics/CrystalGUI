@@ -748,9 +748,21 @@ Here's each distance on its own: top, right, bottom, then left:
 - **A percentage distance** is part of the element's height for the top and bottom, and part of its width for the left
   and right. **A percentage after `round`** is part of the new rectangle's width and height, so `50%` makes an oval. If
   the rectangle is square, that's a circle.
-- **At the moment, you can only use one size after `round`,** so you can't give each corner its own. `circle()`,
-  `ellipse()`, `polygon()` and `path()` don't work either.
+- **At the moment, you can only use one size after `round`,** so you can't give each corner its own. `polygon()` and
+  `path()` don't work either.
 - **If the distances are too big,** there's nothing left of the rectangle, so the element and its contents are hidden.
+
+**To cut an element to a circle or an oval,** write `circle()` or `ellipse()` instead of `inset()`:
+
+| What to write | What's left | Try |
+|---|---|---|
+| `circle(<radius> at <position>)` | a circle. The radius is a length, a percentage, `closest-side` (the default) or `farthest-side` | `clip-path: circle(40px at 50% 50%)` |
+| `ellipse(<radius> <radius> at <position>)` | an oval, with one radius across and one down | `clip-path: ellipse(closest-side closest-side)` |
+
+- **Without `at`, the shape is in the middle.** The position is two lengths or percentages, or words such as `left top`.
+- **A circle's percentage radius** is measured against the element's width and height together, so `50%` isn't half the
+  width unless the element is square.
+- **Players can't click outside the shape,** just as with `inset()`.
 
 **How it combines:**
 
