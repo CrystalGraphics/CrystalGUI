@@ -202,12 +202,19 @@ final class SelectorParser {
                 (pseudoElement == null ? simple : after).add(next);
             } else if (pseudoElement == null) {
                 pseudoElement = next;
+            } else if (pseudoElement.kind() == SimpleSelector.Kind.PART && generates(next)) {
+                after.add(next);       // `::part(label)::before`
             } else {
                 throw wrong("it can only have one pseudo-element");
             }
         }
         if (at == first) throw at < end ? unexpected() : wrong("a selector is missing");
         return new CompoundSelector(simple, pseudoElement, after);
+    }
+
+    /** Whether {@code pseudoElement} is {@code ::before} or {@code ::after}, which a part may go on to. */
+    private static boolean generates(SimpleSelector pseudoElement) {
+        return pseudoElement.kind() == SimpleSelector.Kind.HIGHLIGHT && pseudoElement.name().startsWith("::");
     }
 
     private SimpleSelector type() {
