@@ -7,7 +7,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * One CSS {@code <length-percentage>} token: {@code px}, {@code %} or {@code em}, and a bare {@code 0}.
+ * One CSS {@code <length-percentage>} token: {@code px}, {@code %}, {@code em}, an absolute unit ({@code pt},
+ * {@code pc}, {@code in}, {@code cm}, {@code mm}, {@code q}, read as pixels), a bare {@code 0}, and {@code calc()},
+ * {@code min()}, {@code max()} or {@code clamp()} that comes to one of those ({@link CssMath}).
  *
  * <p>Every length-valued property parses through here, so the units a sheet may write are decided once.
  * A non-zero number with no unit is not a length, exactly as in CSS: {@code gap: 6} is dropped with a
@@ -33,20 +35,36 @@ public record CssLength(float value, Unit unit) {
 
     // A CSS <number> then its unit. Float.parseFloat alone also takes "10f", "10d", "NaN" and "0x1p3".
     private static final Pattern TOKEN =
-            Pattern.compile("([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?)(px|%|em)?");
+            Pattern.compile("([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?)(px|%|em|pt|pc|in|cm|mm|q)?");
 
     /** The token as a length, or null when it is not one. */
     public static @Nullable CssLength parse(@Nullable String raw) {
         if (raw == null) return null;
-        Matcher m = TOKEN.matcher(raw.trim().toLowerCase(Locale.ROOT));
+        String text = raw.trim().toLowerCase(Locale.ROOT);
+        if (CssMath.is(text)) return CssMath.of(text);
+        Matcher m = TOKEN.matcher(text);
         if (!m.matches()) return null;
         float number = Float.parseFloat(m.group(1));
         String unit = m.group(2);
         if (unit == null) return number == 0f ? ZERO : null;
+        return of(number, unit);
+    }
+
+    /** {@code number} of {@code unit}, lower case, or null for a unit there is none of. */
+    @Nullable
+    static CssLength of(float number, String unit) {
         return switch (unit) {
             case "px" -> new CssLength(number, Unit.PX);
             case "%" -> new CssLength(number, Unit.PERCENT);
-            default -> new CssLength(number, Unit.EM);
+            case "em" -> new CssLength(number, Unit.EM);
+            // CSS's absolute units, at its 96 pixels to the inch
+            case "pt" -> new CssLength(number * 96f / 72f, Unit.PX);
+            case "pc" -> new CssLength(number * 16f, Unit.PX);
+            case "in" -> new CssLength(number * 96f, Unit.PX);
+            case "cm" -> new CssLength(number * 96f / 2.54f, Unit.PX);
+            case "mm" -> new CssLength(number * 96f / 25.4f, Unit.PX);
+            case "q" -> new CssLength(number * 96f / 101.6f, Unit.PX);
+            default -> null;
         };
     }
 
