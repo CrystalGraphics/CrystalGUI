@@ -11194,6 +11194,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final OUTLINE_OFFSET_TOP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OUTLINE_STYLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OUTLINE_WIDTH Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final OVERFLOW_CLIP_MARGIN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OVERFLOW_WRAP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OVERFLOW_X Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OVERFLOW_Y Lcom/crystalgui/style/property/StyleProperty;
@@ -12009,6 +12010,24 @@ com/crystalgui/style/property/visual/OverflowClip
   method public isScissor ()Z
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/OverflowClip;
   method public,static values ()[Lcom/crystalgui/style/property/visual/OverflowClip;
+com/crystalgui/style/property/visual/OverflowClipMargin
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/OverflowClipMargin;
+  method public <init> (Lcom/crystalgui/style/property/visual/BoxOrigin;F)V
+  method public box ()Lcom/crystalgui/style/property/visual/BoxOrigin;
+  method public margin ()F
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/OverflowClipMargin;
+com/crystalgui/style/property/visual/OverflowClipMarginValue
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  implements com/crystalgui/style/property/FontRelative
+  method public <init> (Ljava/lang/String;)V
+  method public isFontRelative ()Z
+  method public resolveAgainst (F)Lcom/crystalgui/style/property/visual/OverflowClipMargin;
 com/crystalgui/style/property/visual/OverscrollBehavior
   access public,final,enum
   extends java/lang/Enum
