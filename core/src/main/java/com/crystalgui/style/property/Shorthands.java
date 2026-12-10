@@ -37,6 +37,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.crystalgui.style.property.visual.scroll.PositionShorthand;
 import static com.crystalgui.style.property.StylePropertyRegistry.*;
 import static com.crystalgui.style.property.layout.LayoutProperties.*;
 
@@ -59,6 +60,7 @@ public final class Shorthands {
             new PositionTryShorthand(),
             ColumnShorthands.COLUMNS,
             ColumnShorthands.RULE,
+            new PositionShorthand(),
             new DisplayShorthand(),
             new InterestDelayShorthand(),
             TimelineShorthands.RANGE,
@@ -195,6 +197,20 @@ public final class Shorthands {
             new PairShorthand("overflow", OVERFLOW_X, OVERFLOW_Y),
             new AliasShorthand("overflow-block", OVERFLOW_Y),
             new AliasShorthand("overflow-inline", OVERFLOW_X),
+            new EdgeShorthand("scroll-padding", SCROLL_PADDING_TOP, SCROLL_PADDING_RIGHT, SCROLL_PADDING_BOTTOM, SCROLL_PADDING_LEFT),
+            new PairShorthand("scroll-padding-block", SCROLL_PADDING_TOP, SCROLL_PADDING_BOTTOM),
+            new PairShorthand("scroll-padding-inline", SCROLL_PADDING_LEFT, SCROLL_PADDING_RIGHT),
+            new AliasShorthand("scroll-padding-block-start", SCROLL_PADDING_TOP),
+            new AliasShorthand("scroll-padding-block-end", SCROLL_PADDING_BOTTOM),
+            new AliasShorthand("scroll-padding-inline-start", SCROLL_PADDING_LEFT),
+            new AliasShorthand("scroll-padding-inline-end", SCROLL_PADDING_RIGHT),
+            new EdgeShorthand("scroll-margin", SCROLL_MARGIN_TOP, SCROLL_MARGIN_RIGHT, SCROLL_MARGIN_BOTTOM, SCROLL_MARGIN_LEFT),
+            new PairShorthand("scroll-margin-block", SCROLL_MARGIN_TOP, SCROLL_MARGIN_BOTTOM),
+            new PairShorthand("scroll-margin-inline", SCROLL_MARGIN_LEFT, SCROLL_MARGIN_RIGHT),
+            new AliasShorthand("scroll-margin-block-start", SCROLL_MARGIN_TOP),
+            new AliasShorthand("scroll-margin-block-end", SCROLL_MARGIN_BOTTOM),
+            new AliasShorthand("scroll-margin-inline-start", SCROLL_MARGIN_LEFT),
+            new AliasShorthand("scroll-margin-inline-end", SCROLL_MARGIN_RIGHT),
             new PairShorthand("overscroll-behavior", OVERSCROLL_BEHAVIOR_X, OVERSCROLL_BEHAVIOR_Y),
             new AliasShorthand("overscroll-behavior-block", OVERSCROLL_BEHAVIOR_Y),
             new AliasShorthand("overscroll-behavior-inline", OVERSCROLL_BEHAVIOR_X),

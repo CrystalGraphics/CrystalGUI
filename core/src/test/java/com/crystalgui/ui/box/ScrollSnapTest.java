@@ -5,8 +5,8 @@ import static org.junit.Assert.assertNull;
 
 import org.junit.Test;
 
-import com.crystalgui.style.property.visual.ScrollSnapAlign;
-import com.crystalgui.style.property.visual.ScrollSnapType;
+import com.crystalgui.style.property.visual.scroll.ScrollSnapAlign;
+import com.crystalgui.style.property.visual.scroll.ScrollSnapType;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
@@ -27,8 +27,9 @@ public class ScrollSnapTest extends UiDocumentTestBase {
         return view;
     }
 
+    /** A relative scroll to {@code left}, as a wheel makes. */
     private static float after(UIElement view, float left) {
-        view.scrollTo(left, 0f);
+        view.scrollBy(left - view.scrollLeft(), 0f);
         return view.scrollLeft();
     }
 
@@ -64,14 +65,63 @@ public class ScrollSnapTest extends UiDocumentTestBase {
     @Test
     public void aScrollerViewsTargetSnapsToo() {
         ScrollerView view = strip(new ScrollerView(), ".card { scroll-snap-align: start; }");
-        view.setScroll(20f, 0f);
+        view.setScroll(70f, 0f);
         frame();
         assertEquals(100f, view.scrollLeft(), 0.5f);
     }
 
     @Test
+    public void aScrollToGoesToTheNearestPoint() {
+        UIElement view = strip(new UIElement(), ".card { scroll-snap-align: start; }");
+        view.scrollTo(20f, 0f);
+        assertEquals(0f, view.scrollLeft(), 0.5f);
+        view.scrollTo(180f, 0f);
+        assertEquals(200f, view.scrollLeft(), 0.5f);
+    }
+
+    @Test
+    public void aStopCannotBePassed() {
+        UIElement view = strip(new UIElement(), ".card { scroll-snap-align: start; scroll-snap-stop: always; }");
+        assertEquals(100f, after(view, 340f), 0.5f);     // one card, however hard the flick
+        view.scrollTo(340f, 0f);
+        assertEquals(350f, view.scrollLeft(), 0.5f);     // a scrollTo is not a flick
+    }
+
+    @Test
+    public void paddingAndMarginMoveThePoints() {
+        UIElement view = strip(new UIElement(), ".view { scroll-padding-left: 10px; }"
+                + " .card { scroll-snap-align: start; scroll-margin-left: 5px; }");
+        assertEquals(85f, after(view, 20f), 0.5f);       // 100 - 10 - 5
+    }
+
+    @Test
+    public void aSnappedViewFollowsItsCard() {
+        UIElement view = strip(new UIElement(), ".card { scroll-snap-align: start; } .wide { width: 160px; }");
+        view.scrollTo(200f, 0f);
+        view.composedChildren().get(0).addClass("wide");
+        frame();
+        assertEquals(260f, view.scrollLeft(), 0.5f);     // the third card, 60px further on
+    }
+
+    @Test
+    public void aViewStartsAtItsTarget() {
+        UIElement view = strip(new UIElement(), ".view { scroll-snap-type: none; }"
+                + " .card:nth-child(3) { scroll-initial-target: nearest; }");
+        assertEquals(200f, view.scrollLeft(), 0.5f);
+    }
+
+    @Test
+    public void revealingKeepsTheMarginClear() {
+        UIElement view = strip(new UIElement(), ".view { scroll-snap-type: none; scroll-padding-right: 8px; }"
+                + " .card:nth-child(3) { scroll-margin-right: 4px; }");
+        view.composedChildren().get(2).box().scrollIntoView();
+        assertEquals(162f, view.scrollLeft(), 0.5f);     // 300 + 4 - (150 - 8)
+    }
+
+    @Test
     public void theValuesRead() {
         assertEquals("both proximity", ScrollSnapType.parse("both").toString());
+        assertEquals("pair mandatory", ScrollSnapType.parse("pair mandatory").toString());
         assertEquals("y mandatory", ScrollSnapType.parse("block mandatory").toString());
         assertNull(ScrollSnapType.parse("mandatory"));
         assertEquals("none center", ScrollSnapAlign.parse("none center").toString());

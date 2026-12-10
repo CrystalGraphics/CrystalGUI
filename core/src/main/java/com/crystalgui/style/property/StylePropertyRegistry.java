@@ -1,5 +1,12 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.scroll.PositionSticky;
+import com.crystalgui.style.property.layout.length.LPAProperty;
+import dev.vfyjxf.taffy.style.LengthPercentageAuto;
+import com.crystalgui.style.property.visual.scroll.OverflowAnchor;
+import com.crystalgui.style.property.visual.scroll.ScrollAxisLock;
+import com.crystalgui.style.property.visual.scroll.ScrollInitialTarget;
+import com.crystalgui.style.property.visual.scroll.ScrollSnapStop;
 import com.crystalgui.style.animation.AnimationGrammar;
 import com.crystalgui.style.property.general.floats.TimeValue;
 import com.crystalgui.style.property.visual.table.TableSizing;
@@ -23,8 +30,8 @@ import com.crystalgui.style.property.visual.BackgroundAttachment;
 import com.crystalgui.style.property.general.enums.EnumValue;
 import com.crystalgui.style.property.visual.ContainerType;
 import com.crystalgui.style.property.visual.text.TextWrapStyle;
-import com.crystalgui.style.property.visual.ScrollSnapAlign;
-import com.crystalgui.style.property.visual.ScrollSnapType;
+import com.crystalgui.style.property.visual.scroll.ScrollSnapAlign;
+import com.crystalgui.style.property.visual.scroll.ScrollSnapType;
 import com.crystalgraphics.api.text.CgDecorationStyle;
 import com.crystalgui.style.property.visual.text.OverflowWrap;
 import com.crystalgraphics.api.text.CgWordBreak;
@@ -36,6 +43,8 @@ import com.crystalgui.style.property.visual.CaretAnimation;
 import com.crystalgui.style.property.visual.CaretShape;
 import com.crystalgui.style.property.visual.Interactivity;
 import com.crystalgui.style.property.visual.ReadingFlow;
+import com.crystalgui.style.property.visual.FieldSizing;
+import com.crystalgui.style.property.visual.transform.TransformBox;
 import com.crystalgui.style.property.visual.motion.OffsetPath;
 import com.crystalgui.style.property.visual.motion.OffsetPoint;
 import com.crystalgui.style.property.visual.motion.OffsetRotate;
@@ -1000,6 +1009,40 @@ public class StylePropertyRegistry {
     public static final StyleProperty<ScrollSnapType> SCROLL_SNAP_TYPE =
             create("scroll-snap-type", ScrollSnapType.class, ScrollSnapType.NONE,
                     raw -> StyleValue.of(raw, ScrollSnapType.parse(raw))).setWriter(ScrollSnapType::toString);
+    public static final StyleProperty<ScrollSnapStop> SCROLL_SNAP_STOP =
+            create("scroll-snap-stop", ScrollSnapStop.class, ScrollSnapStop.NORMAL);
+    public static final StyleProperty<ScrollInitialTarget> SCROLL_INITIAL_TARGET =
+            create("scroll-initial-target", ScrollInitialTarget.class, ScrollInitialTarget.NONE);
+    public static final StyleProperty<ScrollAxisLock> SCROLL_AXIS_LOCK =
+            create("scroll-axis-lock", ScrollAxisLock.class, ScrollAxisLock.AUTO);
+    /** Whether {@code position} said {@code sticky}. @see com.crystalgui.style.property.visual.scroll.PositionShorthand */
+    public static final StyleProperty<PositionSticky> POSITION_STICKY =
+            create("position-sticky", PositionSticky.class, PositionSticky.NONE);
+    public static final StyleProperty<OverflowAnchor> OVERFLOW_ANCHOR =
+            create("overflow-anchor", OverflowAnchor.class, OverflowAnchor.AUTO);
+    /** CSS {@code scroll-padding}: how far inside its edges a scroll container snaps and reveals to. */
+    public static final StyleProperty<LengthPercentageAuto>
+            SCROLL_PADDING_TOP = scrollPadding("scroll-padding-top"),
+            SCROLL_PADDING_RIGHT = scrollPadding("scroll-padding-right"),
+            SCROLL_PADDING_BOTTOM = scrollPadding("scroll-padding-bottom"),
+            SCROLL_PADDING_LEFT = scrollPadding("scroll-padding-left");
+    /** CSS {@code scroll-margin}: room kept round an element when a scroll snaps to it or reveals it. */
+    public static final StyleProperty<LengthPercentageAuto>
+            SCROLL_MARGIN_TOP = scrollMargin("scroll-margin-top"),
+            SCROLL_MARGIN_RIGHT = scrollMargin("scroll-margin-right"),
+            SCROLL_MARGIN_BOTTOM = scrollMargin("scroll-margin-bottom"),
+            SCROLL_MARGIN_LEFT = scrollMargin("scroll-margin-left");
+
+    private static StyleProperty<LengthPercentageAuto> scrollPadding(String name) {
+        return create(new LPAProperty(name, LengthPercentageAuto.AUTO))
+                .refusing(CssRefusals.NEGATIVE.or(raw -> raw.contains("-content") || raw.equals("stretch")));
+    }
+
+    private static StyleProperty<LengthPercentageAuto> scrollMargin(String name) {
+        return create(new LPAProperty(name, LengthPercentageAuto.ZERO))
+                .refusing(CssRefusals.AUTO.or(raw -> raw.contains("%") || raw.contains("-content") || raw.equals("stretch")));
+    }
+
     public static final StyleProperty<ScrollSnapAlign> SCROLL_SNAP_ALIGN =
             create("scroll-snap-align", ScrollSnapAlign.class, ScrollSnapAlign.NONE,
                     raw -> StyleValue.of(raw, ScrollSnapAlign.parse(raw))).setWriter(ScrollSnapAlign::toString);
@@ -1103,6 +1146,12 @@ public class StylePropertyRegistry {
             create("caret-shape", CaretShape.class, CaretShape.AUTO).setInheritable(true);
     public static final StyleProperty<CaretAnimation> CARET_ANIMATION =
             create("caret-animation", CaretAnimation.class, CaretAnimation.AUTO).setInheritable(true);
+    /** CSS {@code field-sizing}. A {@code TextField} sets itself to {@code content}. */
+    public static final StyleProperty<FieldSizing> FIELD_SIZING =
+            create("field-sizing", FieldSizing.class, FieldSizing.FIXED);
+    /** CSS {@code transform-box}: the box a transform, its origin and its percentages are measured in. */
+    public static final StyleProperty<TransformBox> TRANSFORM_BOX =
+            create("transform-box", TransformBox.class, TransformBox.VIEW_BOX);
     public static final StyleProperty<Interactivity> INTERACTIVITY =
             create("interactivity", Interactivity.class, Interactivity.AUTO).setInheritable(true);
     public static final StyleProperty<Float> WORD_SPACING =

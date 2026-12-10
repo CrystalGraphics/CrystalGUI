@@ -82,6 +82,9 @@ public class Scroller extends UIElement {
      */
     public final Signal.Value<Float> onScrollIntent = new Signal.Value<>();
 
+    /** True as the thumb is taken, false as it is let go. */
+    public final Signal.Value<Boolean> onDragging = new Signal.Value<>();
+
     private final UIElement head;
     private final UIElement track;
     private final UIElement thumb;
@@ -428,6 +431,7 @@ public class Scroller extends UIElement {
         if (window == null) return;
         this.dragStartValue = this.value;
         this.dragging = true;
+        onDragging.emit(true);
         float travel = travelLength();
         // An anonymous class rather than a lambda so onDragEnd can clear the dragging flag — a
         // container reads it to decide between an instant landing and an eased one.
@@ -444,6 +448,7 @@ public class Scroller extends UIElement {
                     @Override
                     public void onDragEnd(float mx, float my) {
                         dragging = false;
+                        onDragging.emit(false);
                     }
                 });
     }

@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.scroll.PositionSticky;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.TaffyBridge;
 import com.crystalgui.style.ZoomedLengths;
@@ -152,10 +153,13 @@ public final class BoxStyle {
         // position -- where it would have sat in flow -- and a mirror root has no flow to fall back on.
         // Where the picture actually goes is the caller's business, written as a TRANSFORM on the
         // returned box; see BoxTree.mirror, which says so for exactly this reason.
-        bridge.setLeft(mirrorRoot ? LengthPercentageAuto.ZERO : ZoomedLengths.of(c.get(LayoutProperties.LEFT), z));
-        bridge.setTop(mirrorRoot ? LengthPercentageAuto.ZERO : ZoomedLengths.of(c.get(LayoutProperties.TOP), z));
-        bridge.setRight(ZoomedLengths.of(c.get(LayoutProperties.RIGHT), z));
-        bridge.setBottom(ZoomedLengths.of(c.get(LayoutProperties.BOTTOM), z));
+        // A sticky box's insets are where it holds, not a relative offset. @see Sticky
+        boolean sticky = !hosted && c.get(StylePropertyRegistry.POSITION_STICKY) == PositionSticky.STICKY;
+        LengthPercentageAuto free = LengthPercentageAuto.AUTO;
+        bridge.setLeft(mirrorRoot ? LengthPercentageAuto.ZERO : sticky ? free : ZoomedLengths.of(c.get(LayoutProperties.LEFT), z));
+        bridge.setTop(mirrorRoot ? LengthPercentageAuto.ZERO : sticky ? free : ZoomedLengths.of(c.get(LayoutProperties.TOP), z));
+        bridge.setRight(sticky ? free : ZoomedLengths.of(c.get(LayoutProperties.RIGHT), z));
+        bridge.setBottom(sticky ? free : ZoomedLengths.of(c.get(LayoutProperties.BOTTOM), z));
         bridge.setWidth(ZoomedLengths.of(c.get(LayoutProperties.WIDTH), z));
         bridge.setHeight(ZoomedLengths.of(c.get(LayoutProperties.HEIGHT), z));
         bridge.setMinWidth(ZoomedLengths.of(c.get(LayoutProperties.MIN_WIDTH), z));
