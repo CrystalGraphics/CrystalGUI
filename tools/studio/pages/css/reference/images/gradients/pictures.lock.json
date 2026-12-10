@@ -102,6 +102,14 @@
   "inputs": "a40dbe7c424a5774",
   "file": "1d163b091930132c"
  },
+ "repeating": {
+  "inputs": "2e5a3330a2ce6687",
+  "file": "cb6944a7ce77a906"
+ },
+ "repeating-ending": {
+  "inputs": "887ee023598c975c",
+  "file": "edd3cbf50907e990"
+ },
  "shapes": {
   "inputs": "6ac48530d2dea2af",
   "file": "c2f4ff046e07cf5b"

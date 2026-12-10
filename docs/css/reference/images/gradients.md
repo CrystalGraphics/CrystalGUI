@@ -833,8 +833,16 @@ same place make a hard edge, which is how you draw stripes:
 }
 ```
 
+Nine things they make. The top row is stripes and the middle row rings. The bottom row is two kinds of rays, then a
+tablecloth: two sets of see-through stripes laid over a plain colour:
+
+<p><img src="../../../../images/css/reference/images/gradients/repeating.webp" alt="Nine cards. Gold and navy diagonal stripes, red and white upright stripes, and soft teal bands. Teal and white rings, a red and white target, and gold and purple ripples from a corner. Orange and black rays, a thin gold and red sunburst, and a red checked tablecloth pattern" width="724"></p>
+
 - **The stops decide the size of one repeat.** In `.stripes`, the stripes repeat every `10%` of the gradient's line.
   Without a place for the last stop, it's `100%`, so there's nothing left to repeat.
 - **A repeating radial gradient stops repeating at its ending shape,** and its last colour fills the rest. This only
-  shows with a size such as `closest-side`.
+  shows with a size such as `closest-side`, in the second card below:
+
+  <p><img src="../../../../images/css/reference/images/gradients/repeating-ending.webp" alt="Two cards with teal and white rings. In the first, the rings reach every corner. In the second, with closest-side, they stop at the circle that touches the top and bottom, and the rest of the card is one colour" width="480"></p>
+
 - **Text and pictures' effects don't repeat them** at the moment: there they look like the ordinary gradient.
