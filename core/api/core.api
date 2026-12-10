@@ -11369,6 +11369,11 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final MIX_BLEND_MODE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OBJECT_FIT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OBJECT_POSITION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final OFFSET_ANCHOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final OFFSET_DISTANCE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final OFFSET_PATH Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final OFFSET_POSITION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final OFFSET_ROTATE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OPACITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ORDER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OUTLINE_COLOR Lcom/crystalgui/style/property/StyleProperty;
@@ -11402,6 +11407,8 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final POSITION_TRY_ORDER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final POSITION_VISIBILITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final QUOTES Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final READING_FLOW Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final READING_ORDER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final RESIZE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ROTATE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SATIN Lcom/crystalgui/style/property/StyleProperty;
@@ -12322,6 +12329,18 @@ com/crystalgui/style/property/visual/PointerEvents
   field public,static,final NONE Lcom/crystalgui/style/property/visual/PointerEvents;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/PointerEvents;
   method public,static values ()[Lcom/crystalgui/style/property/visual/PointerEvents;
+com/crystalgui/style/property/visual/ReadingFlow
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final FLEX_FLOW Lcom/crystalgui/style/property/visual/ReadingFlow;
+  field public,static,final FLEX_VISUAL Lcom/crystalgui/style/property/visual/ReadingFlow;
+  field public,static,final GRID_COLUMNS Lcom/crystalgui/style/property/visual/ReadingFlow;
+  field public,static,final GRID_ORDER Lcom/crystalgui/style/property/visual/ReadingFlow;
+  field public,static,final GRID_ROWS Lcom/crystalgui/style/property/visual/ReadingFlow;
+  field public,static,final NORMAL Lcom/crystalgui/style/property/visual/ReadingFlow;
+  field public,static,final SOURCE_ORDER Lcom/crystalgui/style/property/visual/ReadingFlow;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ReadingFlow;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/ReadingFlow;
 com/crystalgui/style/property/visual/Resize
   access public,final,enum
   extends java/lang/Enum
@@ -12970,6 +12989,74 @@ com/crystalgui/style/property/visual/image/MaskComposite$Value
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/motion/OffsetPath
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/motion/OffsetPath;
+  method public <init> (Ljava/lang/String;Lcom/crystalgui/style/property/visual/ClipPath;ZLcom/crystalgui/style/property/visual/motion/OffsetPath$Ray;)V
+  method public isNone ()Z
+  method public placed ()Z
+  method public ray ()Lcom/crystalgui/style/property/visual/motion/OffsetPath$Ray;
+  method public shape ()Lcom/crystalgui/style/property/visual/ClipPath;
+  method public toString ()Ljava/lang/String;
+  method public written ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/motion/OffsetPath;
+com/crystalgui/style/property/visual/motion/OffsetPath$Ray
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (FLcom/crystalgui/style/property/visual/motion/OffsetPath$Size;ZLcom/crystalgui/style/property/visual/DrawableAlign;)V
+  method public at ()Lcom/crystalgui/style/property/visual/DrawableAlign;
+  method public contain ()Z
+  method public degrees ()F
+  method public size ()Lcom/crystalgui/style/property/visual/motion/OffsetPath$Size;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/property/visual/motion/OffsetPath$Size
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final CLOSEST_CORNER Lcom/crystalgui/style/property/visual/motion/OffsetPath$Size;
+  field public,static,final CLOSEST_SIDE Lcom/crystalgui/style/property/visual/motion/OffsetPath$Size;
+  field public,static,final FARTHEST_CORNER Lcom/crystalgui/style/property/visual/motion/OffsetPath$Size;
+  field public,static,final FARTHEST_SIDE Lcom/crystalgui/style/property/visual/motion/OffsetPath$Size;
+  field public,static,final SIDES Lcom/crystalgui/style/property/visual/motion/OffsetPath$Size;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/motion/OffsetPath$Size;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/motion/OffsetPath$Size;
+com/crystalgui/style/property/visual/motion/OffsetPoint
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/motion/OffsetPoint;
+  field public,static,final NORMAL Lcom/crystalgui/style/property/visual/motion/OffsetPoint;
+  method public <init> (Lcom/crystalgui/style/property/visual/DrawableAlign;Z)V
+  method public at ()Lcom/crystalgui/style/property/visual/DrawableAlign;
+  method public auto ()Z
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static anchor (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/motion/OffsetPoint;
+  method public,static position (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/motion/OffsetPoint;
+com/crystalgui/style/property/visual/motion/OffsetRotate
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/motion/OffsetRotate;
+  method public <init> (ZF)V
+  method public auto ()Z
+  method public degrees ()F
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static lerp (Lcom/crystalgui/style/property/visual/motion/OffsetRotate;Lcom/crystalgui/style/property/visual/motion/OffsetRotate;F)Lcom/crystalgui/style/property/visual/motion/OffsetRotate;
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/motion/OffsetRotate;
+com/crystalgui/style/property/visual/motion/OffsetShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
 com/crystalgui/style/property/visual/paint/Bevel
   access public,final,record
   extends java/lang/Record

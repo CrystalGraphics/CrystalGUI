@@ -35,6 +35,10 @@ import com.crystalgui.style.property.visual.text.Quotes;
 import com.crystalgui.style.property.visual.CaretAnimation;
 import com.crystalgui.style.property.visual.CaretShape;
 import com.crystalgui.style.property.visual.Interactivity;
+import com.crystalgui.style.property.visual.ReadingFlow;
+import com.crystalgui.style.property.visual.motion.OffsetPath;
+import com.crystalgui.style.property.visual.motion.OffsetPoint;
+import com.crystalgui.style.property.visual.motion.OffsetRotate;
 import com.crystalgui.style.property.visual.text.DecorationLengthValue;
 import java.util.function.Predicate;
 import com.crystalgui.style.transition.TransitionLonghand;
@@ -1127,6 +1131,11 @@ public class StylePropertyRegistry {
             create("text-transform", TextTransform.class, TextTransform.NONE).setInheritable(true);
     /** CSS {@code order}: where a flex or grid item goes among its siblings, lowest first, ties in document order. */
     public static final StyleProperty<Integer> ORDER = create("order", 0);
+    /** CSS {@code reading-flow}: the order Tab walks this container's items in. */
+    public static final StyleProperty<ReadingFlow> READING_FLOW =
+            create("reading-flow", ReadingFlow.class, ReadingFlow.NORMAL);
+    /** CSS {@code reading-order}: an item's place in its container's {@code reading-flow}, lowest first. */
+    public static final StyleProperty<Integer> READING_ORDER = create("reading-order", 0);
 
     public static final StyleProperty<Visibility> VISIBILITY =
             create("visibility", Visibility.class, Visibility.VISIBLE).setInheritable(true);
@@ -1232,6 +1241,21 @@ public class StylePropertyRegistry {
     public static final StyleProperty<Transform> TRANSLATE = create(new TransformPartProperty("translate"));
     public static final StyleProperty<Transform> ROTATE = create(new TransformPartProperty("rotate"));
     public static final StyleProperty<Transform> SCALE = create(new TransformPartProperty("scale"));
+    /** CSS {@code offset-path}: places the element along a line in its containing block. @see OffsetPath */
+    public static final StyleProperty<OffsetPath> OFFSET_PATH =
+            create("offset-path", OffsetPath.class, OffsetPath.NONE, raw -> StyleValue.of(raw, OffsetPath.parse(raw)))
+                    .setWriter(OffsetPath::toString);
+    public static final StyleProperty<LengthPercent> OFFSET_DISTANCE =
+            create(new LengthPercentProperty("offset-distance", LengthPercent.ZERO));
+    public static final StyleProperty<OffsetRotate> OFFSET_ROTATE =
+            create("offset-rotate", OffsetRotate.class, OffsetRotate.AUTO, raw -> StyleValue.of(raw, OffsetRotate.parse(raw)))
+                    .setWriter(OffsetRotate::toString).setAllowTransition(true).setInterpolator(OffsetRotate::lerp);
+    public static final StyleProperty<OffsetPoint> OFFSET_ANCHOR =
+            create("offset-anchor", OffsetPoint.class, OffsetPoint.AUTO, raw -> StyleValue.of(raw, OffsetPoint.anchor(raw)))
+                    .setWriter(OffsetPoint::toString);
+    public static final StyleProperty<OffsetPoint> OFFSET_POSITION =
+            create("offset-position", OffsetPoint.class, OffsetPoint.NORMAL, raw -> StyleValue.of(raw, OffsetPoint.position(raw)))
+                    .setWriter(OffsetPoint::toString);
     // The two axes of `transform-origin`, which is how a sheet writes them; both start at the centre.
     public static final StyleProperty<LengthPercent> TRANSFORM_ORIGIN_X =
             create(new LengthPercentProperty("transform-origin-x", TransformOriginShorthand.CENTER))

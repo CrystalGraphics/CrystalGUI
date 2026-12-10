@@ -485,7 +485,8 @@ public final class Focus {
     }
 
     /**
-     * Document order over the COMPOSED tree — the sequence Tab walks.
+     * Document order over the COMPOSED tree, except where a container has a {@code reading-flow} — the sequence Tab
+     * walks.
      *
      * <p>Walked rather than cached. The old engine kept a {@code hasFocusableDescendant} memo per
      * element to prune this, which is a per-FRAME shape; a tab ring is asked on a keystroke, and a
@@ -494,8 +495,13 @@ public final class Focus {
      */
     private static List<UIElement> order(UIElement scope) {
         List<UIElement> out = new ArrayList<>();
-        for (UIElement node : scope.composedSubtree()) out.add(node);
+        walk(scope, out);
         return out;
+    }
+
+    private static void walk(UIElement node, List<UIElement> out) {
+        out.add(node);
+        for (UIElement child : ReadingSequence.of(node)) walk(child, out);
     }
 
     // ── Bookkeeping ──────────────────────────────────────────────────────────
