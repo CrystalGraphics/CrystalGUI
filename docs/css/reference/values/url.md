@@ -172,7 +172,7 @@ stylesheet hard to read.
 | `border-image` and `border-image-source`, which draw a picture as a border | a picture | `border-image-source: url("mymod:textures/gui/frame.png")` |
 | [image()](../images/image-values.md#image), [sprite()](../images/image-values.md#sprite) and [cross-fade()](../images/image-values.md#cross-fade) | a picture | `image(url("mymod:textures/gui/scroll.png"))` |
 | [image-set()](../images/image-values.md#image-set), which picks a picture to suit the player's scale | a picture | `image-set("map.png" 1x, "map-big.png" 2x)` |
-| `cursor`, which changes the mouse pointer | a picture, `128` pixels wide and tall at most | `cursor: url("mymod:textures/gui/badge.png"), pointer` |
+| [cursor](cursors.md#cursor), which changes the mouse pointer | a picture, `128` pixels wide and tall at most | `cursor: url("mymod:textures/gui/badge.png"), pointer` |
 | `@font-face`, which adds a font, in [its `src`](../text/fonts.md#font-family) | a font: TrueType, OpenType, WOFF or WOFF2 | `@font-face { font-family: "Title"; src: url("mymod:ui/fonts/Title.ttf"); }` |
 | `@import`, which reads another stylesheet into this one | a stylesheet | `@import url("colours.css");` |
 
@@ -183,7 +183,7 @@ another ordinary picture, and nothing is drawn. An SVG from the web or a `data:`
 10,000 elements, which are the shapes and groups it's made of. A very detailed drawing can be refused even within
 those limits.
 
-- **`cursor` needs a word after its picture,** such as `pointer`, which is used if the picture can't be used. Two numbers
+- **[cursor](cursors.md#cursor) needs a word after its picture,** such as `pointer`, which is used if the picture can't be used. Two numbers
   after the address say which pixel of the picture points at things, such as `url("…") 8 8`. An animated picture shows
   its first frame.
 - **`@import` goes at the top of a stylesheet,** before its rules. You can leave `url()` out:
@@ -234,7 +234,7 @@ first choice, with commas between them, and CrystalGUI uses the first one that w
 }
 ```
 
-- **In `cursor`,** if `compass.png` can't be used, players see `badge.png`. If neither picture can, they see the
+- **In [cursor](cursors.md#cursor),** if `compass.png` can't be used, players see `badge.png`. If neither picture can, they see the
   ordinary hand pointer, which is what the word `pointer` at the end asks for.
 - **In `src`,** if `Title.ttf` can't be loaded, CrystalGUI uses Arial from the player's computer, which
   `local("Arial")` names.

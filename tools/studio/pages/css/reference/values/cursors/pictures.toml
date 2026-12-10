@@ -1,0 +1,203 @@
+# The pictures in docs/css/reference/values/cursors.md, in order. Written by hand from one script's output.
+#   python tools/studio/studio.py take css/reference/values/cursors
+#
+# The keyword grids show CursorBitmaps' own drawings, saved as studio/textures/cursors/<keyword>.png.
+# In clips, the cursor is the engine's own picture (engine_cursor.py), except the arrow and the pointing hand.
+
+page = "docs/css/reference/values/cursors.md"
+images = "images/css/reference/values/cursors"
+examples = []
+
+[defaults]
+window = [20, 20, 760, 720]
+crop = ".scene"
+
+# The pointer changes over a button, a text box, something to drag and something locked
+[[picture]]
+name = "cursor"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "button", text = "Join", class = "join" }, { kind = "textfield", class = "name" }, { class = "grip", children = [{ kind = "text", text = "Drag me" }] }, { class = "locked", children = [{ kind = "text", text = "Locked" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+
+.scene { width: 560px; height: 176px; flex-direction: row; align-items: center; justify-content: center; gap: 24px; background: #22262d; }
+.join { width: 100px; height: 52px; }
+.name { width: 150px; height: 52px; }
+.grip { width: 110px; height: 52px; align-items: center; justify-content: center; background: #8a5a2b; border-radius: 8px; cursor: grab; }
+.locked { width: 100px; height: 52px; align-items: center; justify-content: center; background: #3a3f48; color: #8b919b; border-radius: 8px; cursor: not-allowed; }
+"""
+cursor_size = 1.4
+clip = { seconds = 6.0, fps = 25, start = [["point", ".scene", 30, 130]], later = [[0.4, ["glide", ".join", 62, 32, 0.6]], [1.8, ["glide", ".name", 75, 30, 0.6]], [3.0, ["glide", ".grip", 92, 42, 0.6]], [4.2, ["glide", ".locked", 84, 40, 0.6]], [5.3, ["glide", ".scene", 30, 130, 0.6]]] }
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# Waiting, asking and hiding
+[[picture]]
+name = "general"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "cell", children = [{ class = "art a0" }, { kind = "text", text = "none" }] }, { class = "cell", children = [{ class = "art a1" }, { kind = "text", text = "context-menu" }] }, { class = "cell", children = [{ class = "art a2" }, { kind = "text", text = "help" }] }, { class = "cell", children = [{ class = "art a3" }, { kind = "text", text = "progress" }] }, { class = "cell", children = [{ class = "art a4" }, { kind = "text", text = "wait" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.a0 { background-image: url("studio:textures/cursors/none.png"); }
+.a1 { background-image: url("studio:textures/cursors/context-menu.png"); }
+.a2 { background-image: url("studio:textures/cursors/help.png"); }
+.a3 { background-image: url("studio:textures/cursors/progress.png"); }
+.a4 { background-image: url("studio:textures/cursors/wait.png"); }
+.scene { width: 750px; flex-direction: row; flex-wrap: wrap; background: #3a4458; padding: 8px 0; }
+.cell { width: 150px; height: 112px; align-items: center; justify-content: center; gap: 8px; }
+.art { width: 64px; height: 64px; image-rendering: pixelated; background-size: 100% 100%; background-repeat: no-repeat; }
+.cell text { font-size: 16px; color: #e6eaf2; }
+"""
+scale = 3
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# Clicking, typing and picking
+[[picture]]
+name = "select"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "cell", children = [{ class = "art a0" }, { kind = "text", text = "pointer" }] }, { class = "cell", children = [{ class = "art a1" }, { kind = "text", text = "text" }] }, { class = "cell", children = [{ class = "art a2" }, { kind = "text", text = "vertical-text" }] }, { class = "cell", children = [{ class = "art a3" }, { kind = "text", text = "crosshair" }] }, { class = "cell", children = [{ class = "art a4" }, { kind = "text", text = "cell" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.a0 { background-image: url("studio:textures/cursors/pointer.png"); }
+.a1 { background-image: url("studio:textures/cursors/text.png"); }
+.a2 { background-image: url("studio:textures/cursors/vertical-text.png"); }
+.a3 { background-image: url("studio:textures/cursors/crosshair.png"); }
+.a4 { background-image: url("studio:textures/cursors/cell.png"); }
+.scene { width: 750px; flex-direction: row; flex-wrap: wrap; background: #3a4458; padding: 8px 0; }
+.cell { width: 150px; height: 112px; align-items: center; justify-content: center; gap: 8px; }
+.art { width: 64px; height: 64px; image-rendering: pixelated; background-size: 100% 100%; background-repeat: no-repeat; }
+.cell text { font-size: 16px; color: #e6eaf2; }
+"""
+scale = 3
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# Dragging
+[[picture]]
+name = "drag"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "cell", children = [{ class = "art a0" }, { kind = "text", text = "grab" }] }, { class = "cell", children = [{ class = "art a1" }, { kind = "text", text = "grabbing" }] }, { class = "cell", children = [{ class = "art a2" }, { kind = "text", text = "move" }] }, { class = "cell", children = [{ class = "art a3" }, { kind = "text", text = "copy" }] }, { class = "cell", children = [{ class = "art a4" }, { kind = "text", text = "alias" }] }, { class = "cell", children = [{ class = "art a5" }, { kind = "text", text = "no-drop" }] }, { class = "cell", children = [{ class = "art a6" }, { kind = "text", text = "not-allowed" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.a0 { background-image: url("studio:textures/cursors/grab.png"); }
+.a1 { background-image: url("studio:textures/cursors/grabbing.png"); }
+.a2 { background-image: url("studio:textures/cursors/move.png"); }
+.a3 { background-image: url("studio:textures/cursors/copy.png"); }
+.a4 { background-image: url("studio:textures/cursors/alias.png"); }
+.a5 { background-image: url("studio:textures/cursors/no-drop.png"); }
+.a6 { background-image: url("studio:textures/cursors/not-allowed.png"); }
+.scene { width: 600px; flex-direction: row; flex-wrap: wrap; background: #3a4458; padding: 8px 0; }
+.cell { width: 150px; height: 112px; align-items: center; justify-content: center; gap: 8px; }
+.art { width: 64px; height: 64px; image-rendering: pixelated; background-size: 100% 100%; background-repeat: no-repeat; }
+.cell text { font-size: 16px; color: #e6eaf2; }
+"""
+scale = 3
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# Resizing: keywords with one shape share a cell
+[[picture]]
+name = "resize"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "cell", children = [{ class = "art a0" }, { kind = "text", text = "ew-resize" }] }, { class = "cell", children = [{ class = "art a1" }, { kind = "text", text = "ns-resize" }] }, { class = "cell", children = [{ class = "art a2" }, { kind = "text", text = "nwse-resize" }] }, { class = "cell", children = [{ class = "art a3" }, { kind = "text", text = "nesw-resize" }] }, { class = "cell", children = [{ class = "art a4" }, { kind = "text", text = "col-resize" }] }, { class = "cell", children = [{ class = "art a5" }, { kind = "text", text = "row-resize" }] }, { class = "cell", children = [{ class = "art a6" }, { kind = "text", text = "all-scroll" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.a0 { background-image: url("studio:textures/cursors/ew-resize.png"); }
+.a1 { background-image: url("studio:textures/cursors/ns-resize.png"); }
+.a2 { background-image: url("studio:textures/cursors/nwse-resize.png"); }
+.a3 { background-image: url("studio:textures/cursors/nesw-resize.png"); }
+.a4 { background-image: url("studio:textures/cursors/col-resize.png"); }
+.a5 { background-image: url("studio:textures/cursors/row-resize.png"); }
+.a6 { background-image: url("studio:textures/cursors/all-scroll.png"); }
+.scene { width: 600px; flex-direction: row; flex-wrap: wrap; background: #3a4458; padding: 8px 0; }
+.cell { width: 150px; height: 112px; align-items: center; justify-content: center; gap: 8px; }
+.art { width: 64px; height: 64px; image-rendering: pixelated; background-size: 100% 100%; background-repeat: no-repeat; }
+.cell text { font-size: 16px; color: #e6eaf2; }
+"""
+scale = 3
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# Zooming, and CrystalGUI's own three
+[[picture]]
+name = "extra"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "cell", children = [{ class = "art a0" }, { kind = "text", text = "zoom-in" }] }, { class = "cell", children = [{ class = "art a1" }, { kind = "text", text = "zoom-out" }] }, { class = "cell", children = [{ class = "art a2" }, { kind = "text", text = "slide-arrow" }] }, { class = "cell", children = [{ class = "art a3" }, { kind = "text", text = "skew" }] }, { class = "cell", children = [{ class = "art a4" }, { kind = "text", text = "pivot" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.a0 { background-image: url("studio:textures/cursors/zoom-in.png"); }
+.a1 { background-image: url("studio:textures/cursors/zoom-out.png"); }
+.a2 { background-image: url("studio:textures/cursors/slide-arrow.png"); }
+.a3 { background-image: url("studio:textures/cursors/skew.png"); }
+.a4 { background-image: url("studio:textures/cursors/pivot.png"); }
+.scene { width: 750px; flex-direction: row; flex-wrap: wrap; background: #3a4458; padding: 8px 0; }
+.cell { width: 150px; height: 112px; align-items: center; justify-content: center; gap: 8px; }
+.art { width: 64px; height: 64px; image-rendering: pixelated; background-size: 100% 100%; background-repeat: no-repeat; }
+.cell text { font-size: 16px; color: #e6eaf2; }
+"""
+scale = 3
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# paw.png, 32 by 32, and the click point at 14 4
+[[picture]]
+name = "hotspot"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "file", children = [{ class = "art" }, { class = "point" }] }, { class = "notes", children = [{ kind = "text", text = "paw.png, 32 \u00d7 32", class = "dim" }, { kind = "text", text = "click point: 14 4", class = "red" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+
+.scene { width: 520px; height: 300px; flex-direction: row; align-items: center; justify-content: center; gap: 28px; background: #22262d; }
+.file { width: 256px; height: 256px; background: #3a4458; }
+.art { position: absolute; left: 0; top: 0; width: 256px; height: 256px; background-image: url("wolfpack:textures/cursors/paw.png"); image-rendering: pixelated; background-size: 100% 100%; background-repeat: no-repeat; }
+.point { position: absolute; left: 108px; top: 28px; width: 16px; height: 16px; border-radius: 8px; border: 3px solid #ff4f5e; }
+.notes { gap: 14px; }
+.dim { color: #aab2c0; }
+.red { color: #ff7b86; }
+"""
+scale = 3
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# The paw takes over inside the den
+[[picture]]
+name = "own"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "den", children = [{ kind = "text", text = "Wolf den" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+
+.scene { width: 420px; height: 220px; align-items: center; justify-content: center; background: #22262d; }
+.den { width: 260px; height: 140px; align-items: center; justify-content: center; background: #4a3628; border-radius: 14px; outline: 3px #8a6a4a; cursor: url("wolfpack:textures/cursors/paw.png") 14 4, pointer; }
+"""
+cursor_size = 1.6
+clip = { seconds = 4.2, fps = 25, start = [["point", ".scene", 30, 200]], later = [[0.4, ["glide", ".den", 70, 50, 0.6]], [1.4, ["glide", ".den", 200, 100, 0.8]], [2.5, ["glide", ".den", 120, 80, 0.6]], [3.4, ["glide", ".scene", 30, 200, 0.6]]] }
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# wag.gif wags while it points
+[[picture]]
+name = "animated"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "den", children = [{ kind = "text", text = "Good dog" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+
+.scene { width: 420px; height: 220px; align-items: center; justify-content: center; background: #22262d; }
+.den { width: 300px; height: 160px; align-items: center; justify-content: center; background: #2f4a3a; border-radius: 14px; outline: 3px #5f8a6a; cursor: url("wolfpack:textures/cursors/wag.gif") 18 5, pointer; }
+"""
+cursor_size = 2.2
+clip = { seconds = 3.84, fps = 25, start = [["point", ".den", 70, 60]], later = [[0.3, ["glide", ".den", 230, 60, 1.4]], [2.0, ["glide", ".den", 70, 60, 1.4]]] }
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# A set of cursors across one UI
+[[picture]]
+name = "set"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "tile pet", children = [{ kind = "text", text = "Pet" }] }, { class = "tile treat", children = [{ kind = "text", text = "Treat" }] }, { class = "tile scratch", children = [{ kind = "text", text = "Scratch" }] }, { class = "tile play", children = [{ kind = "text", text = "Play" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+
+.scene { width: 560px; height: 170px; flex-direction: row; align-items: center; justify-content: center; gap: 16px; background: #22262d; }
+.tile { width: 118px; height: 96px; align-items: center; justify-content: center; border-radius: 12px; }
+.pet { background: #4a3628; cursor: url("wolfpack:textures/cursors/paw.png") 14 4, pointer; }
+.treat { background: #5a4a24; cursor: url("wolfpack:textures/cursors/bone.png") 7 6, pointer; }
+.scratch { background: #54262c; cursor: url("wolfpack:textures/cursors/claw.png") 5 5, pointer; }
+.play { background: #2f4a3a; cursor: url("wolfpack:textures/cursors/wag.gif") 18 5, pointer; }
+"""
+cursor_size = 1.8
+clip = { seconds = 6.4, fps = 25, start = [["point", ".scene", 20, 150]], later = [[0.4, ["glide", ".pet", 80, 64, 0.6]], [1.7, ["glide", ".treat", 80, 64, 0.6]], [3.0, ["glide", ".scratch", 80, 64, 0.6]], [4.3, ["glide", ".play", 80, 64, 0.6]], [5.7, ["glide", ".scene", 20, 150, 0.6]]] }
+panel = [{ label = "", first = "" }]
+on = ".scene"
