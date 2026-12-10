@@ -923,6 +923,19 @@ public final class UIDocument extends UIElement {
     public void calculateStyle(float deltaSeconds) {
         require("the style pass");
         styles.calculateStyle(deltaSeconds);
+        boolean moved = styles.takeRestyled() | countersStale;
+        countersStale = false;
+        if (!moved || !styles.counts()) return;
+        CounterWalk.update(this);
+        // A box it made has yet to be matched
+        if (styles.hasPendingMatches()) styles.calculateStyle(0f);
+    }
+
+    /** Whether the tree or an attribute moved since counters were last walked. */
+    private boolean countersStale;
+
+    void countersStale() {
+        countersStale = true;
     }
 
     /**

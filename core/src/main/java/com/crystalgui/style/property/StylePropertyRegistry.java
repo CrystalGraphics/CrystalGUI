@@ -12,6 +12,8 @@ import com.crystalgui.style.property.visual.text.OverflowWrap;
 import com.crystalgraphics.api.text.CgWordBreak;
 import com.crystalgui.style.property.visual.ObjectFit;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
+import com.crystalgui.style.property.visual.text.CounterChanges;
+import com.crystalgui.style.property.visual.text.Quotes;
 import com.crystalgui.style.property.visual.CaretShape;
 import com.crystalgui.style.property.visual.text.DecorationLengthValue;
 import java.util.function.Predicate;
@@ -937,6 +939,19 @@ public class StylePropertyRegistry {
     public static final StyleProperty<GeneratedContent> CONTENT =
             create("content", GeneratedContent.class, GeneratedContent.NONE, GeneratedContent.Value::new)
                     .setWriter(GeneratedContent::toString);
+    /** CSS counters. @see CounterChanges */
+    public static final StyleProperty<CounterChanges> COUNTER_RESET = counter("counter-reset", 0);
+    public static final StyleProperty<CounterChanges> COUNTER_INCREMENT = counter("counter-increment", 1);
+    public static final StyleProperty<CounterChanges> COUNTER_SET = counter("counter-set", 0);
+    public static final StyleProperty<Quotes> QUOTES =
+            create("quotes", Quotes.class, Quotes.AUTO, Quotes.Value::new).setInheritable(true)
+                    .setWriter(Quotes::toString);
+
+    private static StyleProperty<CounterChanges> counter(String name, int unsaid) {
+        return create(name, CounterChanges.class, CounterChanges.NONE, raw -> new CounterChanges.Value(raw, unsaid))
+                .setWriter(CounterChanges::toString);
+    }
+
     /** CSS {@code text-decoration-style}; not inherited, as its siblings are not. */
     public static final StyleProperty<CgDecorationStyle> TEXT_DECORATION_STYLE =
             create("text-decoration-style", CgDecorationStyle.class, CgDecorationStyle.SOLID);

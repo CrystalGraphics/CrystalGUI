@@ -552,6 +552,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     /** After {@link #set} changed {@code key}, for an element whose drawing reads attributes. */
     protected void attributeSet(Attribute<?> key) {
+        if (document != null) document.countersStale();
         if (generatedBefore != null || generatedAfter != null) generatedContentChanged();     // content: attr()
     }
 
@@ -570,24 +571,51 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         generatedAfter = generate(generatedAfter, GeneratedContent.AFTER);
     }
 
+    /** Whether this generated box shows a picture. */
+    private boolean pictureBox;
+
+    /** What {@code counter()} and the quote words come to here, as {@link CounterWalk} last found them. */
+    @Nullable
+    private String countedBefore, countedAfter;
+
+    /** The string {@code pseudo}'s {@code content} writes here, or null for none. */
+    @Nullable
+    protected String generatedString(String pseudo, GeneratedContent content) {
+        if (!content.counts()) return content.text(this::attributeText);
+        return GeneratedContent.BEFORE.equals(pseudo) ? countedBefore : countedAfter;
+    }
+
+    /** Takes what {@code pseudo} counts to; whether it moved. */
+    boolean counted(String pseudo, @Nullable String text) {
+        boolean before = GeneratedContent.BEFORE.equals(pseudo);
+        if (Objects.equals(before ? countedBefore : countedAfter, text)) return false;
+        if (before) countedBefore = text;
+        else countedAfter = text;
+        return true;
+    }
+
     /** {@code had}, made, kept or removed as {@code pseudo}'s {@code content} now says. */
     @Nullable
     private UIElement generate(@Nullable UIElement had, String pseudo) {
         HighlightStyle style = document.styles().highlightStyle(this, pseudo);
-        String content = style.isEmpty() ? null
-                : style.get(StylePropertyRegistry.CONTENT, GeneratedContent.NONE).text(this::attributeText);
+        GeneratedContent wanted = style.isEmpty() ? GeneratedContent.NONE
+                : style.get(StylePropertyRegistry.CONTENT, GeneratedContent.NONE);
+        String picture = wanted.picture();
+        String content = picture != null ? picture : generatedString(pseudo, wanted);
         UIElement made = had;
-        if (content == null) {
-            if (had == null) return null;
-            if (had == generatedBefore) generatedBefore = null;
+        // A box that shows the other kind of content is made again
+        if (made != null && (content == null || made.pictureBox != (picture != null))) {
+            if (made == generatedBefore) generatedBefore = null;
             else generatedAfter = null;
-            generatedRoot.remove(had);
+            generatedRoot.remove(made);
             structureChanged();
-            return null;
+            made = null;
         }
+        if (content == null) return null;
         if (made == null) {
-            made = GeneratedBox.create();
+            made = GeneratedBox.create(picture != null);
             if (made == null) return null;
+            made.pictureBox = picture != null;
             made.pseudoName = pseudo;
             if (generatedRoot == null) {
                 generatedRoot = new ShadowRoot(this, false);

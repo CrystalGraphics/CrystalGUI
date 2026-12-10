@@ -410,7 +410,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
         if (style.isEmpty()) return "";
         GeneratedContent content = style.get(StylePropertyRegistry.CONTENT, GeneratedContent.NONE);
         readsAttributes |= content.readsAttributes();
-        String generated = content.text(this::attributeText);
+        String generated = generatedString(pseudo, content);
         if (generated == null) return "";
         TextTransform by = computedStyle().get(StylePropertyRegistry.TEXT_TRANSFORM);
         return by == TextTransform.NONE ? generated : by.apply(generated);

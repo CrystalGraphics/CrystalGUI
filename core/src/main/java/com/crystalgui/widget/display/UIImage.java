@@ -1,5 +1,6 @@
 package com.crystalgui.widget.display;
 
+import com.crystalgui.ui.dom.GeneratedBox;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.canvas.CgPictureField;
 import com.crystalgraphics.api.paint.effect.CgEffect;
@@ -67,7 +68,7 @@ import java.util.regex.Pattern;
  *   <li>A picture still loading measures zero and is laid out again when it lands.</li>
  * </ul>
  */
-public class UIImage extends UIElement implements Measurable {
+public class UIImage extends UIElement implements Measurable, GeneratedBox {
 
     public static final Name NAME = Name.of("image");
 
@@ -114,6 +115,12 @@ public class UIImage extends UIElement implements Measurable {
     public UIImage(CgUiImage image) {
         this();
         source(image);
+    }
+
+    /** As a container's {@code ::before} or {@code ::after} with {@code content: url()}. */
+    @Override
+    public void generate(String address) {
+        src.set(address);
     }
 
     /** The picture, as text: a path or a CSS image; empty shows nothing. */

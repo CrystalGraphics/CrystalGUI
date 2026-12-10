@@ -392,6 +392,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
         }
         UIDocument doc = document;
         if (doc == null) return;
+        doc.countersStale();
         // With ambient children among them, these are not the positions CSS counts
         if (ambientChildren > 0) doc.styles().childrenMoved(this, 0, 0);
         else doc.styles().childrenMoved(this, index, children.size() - index - (came ? 1 : 0));

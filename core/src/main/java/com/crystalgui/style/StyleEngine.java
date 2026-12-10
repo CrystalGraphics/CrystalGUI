@@ -1081,9 +1081,32 @@ public final class StyleEngine {
         float fontSize = general.fontSize();
         Resolved resolved = resolutionOf(match, environment, fontSize);
         put(element, match, resolved);
+        restyled = true;
+        if (!counts && resolved.highlights() != null) {
+            counts = counts(resolved.highlights().get(GeneratedContent.BEFORE))
+                    || counts(resolved.highlights().get(GeneratedContent.AFTER));
+        }
         if (!resolved.fontRelative()) return;
         float settled = general.fontSize();
         if (settled != fontSize) put(element, match, resolutionOf(match, environment, settled));
+    }
+
+    private boolean restyled, counts;
+
+    private static boolean counts(@Nullable HighlightStyle pseudo) {
+        return pseudo != null && pseudo.get(StylePropertyRegistry.CONTENT, GeneratedContent.NONE).counts();
+    }
+
+    /** Whether any element has had a {@code counter()} or a quote word to write. */
+    public boolean counts() {
+        return counts;
+    }
+
+    /** Whether anything has been restyled since this was last asked. */
+    public boolean takeRestyled() {
+        boolean was = restyled;
+        restyled = false;
+        return was;
     }
 
     private static void put(Styleable element, Match match, Resolved resolved) {
@@ -1795,7 +1818,7 @@ public final class StyleEngine {
             List<StyleRule.Declaration> declared = rule.declarations();
             for (int i = 0; i < declared.size(); i++) {
                 StyleRule.Declaration declaration = declared.get(i);
-                boolean content = declaration.property() == StylePropertyRegistry.CONTENT && name.startsWith("::");
+                boolean content = name.startsWith("::") && HighlightStyle.GENERATED.contains(declaration.property());
                 if (!content && !HighlightStyle.ALLOWED.contains(declaration.property())) {
                     if (declaration.value().reportOnce()) refuseInHighlight(name, rule, declaration.property());
                     continue;

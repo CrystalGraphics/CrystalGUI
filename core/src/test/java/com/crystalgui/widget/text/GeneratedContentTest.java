@@ -125,7 +125,7 @@ public class GeneratedContentTest extends UiDocumentTestBase {
         assertEquals(null, literal("none"));
         assertEquals("a<x>", GeneratedContent.parse("\"a<\" attr(id) \">\"").text(name -> "x"));
         assertEquals("\"a\" attr(id)", GeneratedContent.parse("'a' attr( id )").toString());
-        assertEquals(null, GeneratedContent.parse("counter(x)"));
+        assertEquals(null, GeneratedContent.parse("attr(a b)"));
     }
 
     private static String drawn(UIText text) {
