@@ -61,8 +61,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * <ul>
  *   <li>A picture's shadows are {@code picture-shadow}, text's {@code text-shadow} and each {@code ::highlight}'s.
  *       {@code fill-*} is text's alone.</li>
- *   <li>Colours and materials paint a picture's effects; a gradient {@code stroke-image} can't, and is left out, logged
- *       once.</li>
+ *   <li>A colour, a gradient, a picture, a {@code pattern()} or a material paints an effect; any other image is left
+ *       out, logged once.</li>
  *   <li>Pass the colour actually drawn: an unset stroke colour and a {@code currentcolor} shadow take it.</li>
  * </ul>
  */

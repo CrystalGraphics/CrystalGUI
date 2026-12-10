@@ -466,3 +466,75 @@ clip = { seconds = 3.36, fps = 25, start = [["point", ".scene", 110, 146]], late
     [0.2, ["glide", ".card", 75, 45, 0.4]],
     [2.2, ["glide", ".scene", 110, 146, 0.4]],
 ] }
+
+[[picture]]
+name = "fill-image"
+narrow = true
+clip = { seconds = 3.36, fps = 20, start = [] }
+moving = true
+columns = 3
+panel = [
+    { setup = "star", css = "fill-image:\n  linear-gradient(\n    #ffe600,\n    #ff007a 50%,\n    #4a00ff);" },
+    { setup = "mario", css = "fill-image:\n  linear-gradient(\n    transparent 40%,\n    #1a0040);" },
+    { setup = "cat", css = "fill-image:\n  linear-gradient(\n    90deg, red, gold,\n    lime, aqua,\n    magenta);\nfill-opacity: 0.6;" },
+    { setup = "star", css = "fill-image:\n  conic-gradient(\n    #00f0ff, #7a00ff,\n    #ff007a, #ffd000,\n    #00f0ff);" },
+    { setup = "mario", css = "fill-image:\n  pattern(url(\n    \"mymod:textures/gui/jewels.png\"),\n    0.25);\nfill-blend-mode: overlay;" },
+    { setup = "star", css = "fill-image:\n  pattern(url(\n    \"mymod:textures/gui/jewels.png\"),\n    0.5);" },
+    { setup = "star", css = "fill-image:\n  material(\n    mymod:fire-text);" },
+    { setup = "cat", css = "fill-image:\n  material(\n    mymod:aura-picture);\nfill-opacity: 0.7;" },
+    { setup = "mario", css = "fill-image:\n  radial-gradient(\n    circle, transparent 35%,\n    #ff3a1f);" },
+]
+
+[[picture]]
+name = "fill-blend"
+scale = 3
+columns = 3
+panel = [
+    { setup = "mario", css = "fill-image:\n  linear-gradient(\n    #ffe600,\n    #ff007a 50%,\n    #4a00ff);\nfill-blend-mode: normal;" },
+    { setup = "mario", css = "fill-image:\n  linear-gradient(\n    #ffe600,\n    #ff007a 50%,\n    #4a00ff);\nfill-blend-mode: multiply;" },
+    { setup = "mario", css = "fill-image:\n  linear-gradient(\n    #ffe600,\n    #ff007a 50%,\n    #4a00ff);\nfill-blend-mode: screen;" },
+    { setup = "mario", css = "fill-image:\n  linear-gradient(\n    #ffe600,\n    #ff007a 50%,\n    #4a00ff);\nfill-blend-mode: overlay;" },
+    { setup = "mario", css = "fill-image:\n  linear-gradient(\n    #ffe600,\n    #ff007a 50%,\n    #4a00ff);\nfill-blend-mode: color;" },
+    { setup = "mario", css = "fill-image:\n  linear-gradient(\n    #ffe600,\n    #ff007a 50%,\n    #4a00ff);\nfill-blend-mode: difference;" },
+]
+
+[[picture]]
+name = "stroke-paints"
+narrow = true
+clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
+columns = 3
+panel = [
+    { setup = "star", css = "stroke-image:\n  linear-gradient(\n    90deg, red, gold,\n    lime, aqua,\n    magenta);\nstroke-width: 6px;" },
+    { setup = "cat", css = "stroke-image:\n  linear-gradient(\n    #ffe600,\n    #ff007a 50%,\n    #4a00ff);\nstroke-width: 6px;" },
+    { setup = "mario", css = "stroke-image:\n  conic-gradient(\n    #00f0ff, #7a00ff,\n    #ff007a, #ffd000,\n    #00f0ff);\nstroke-width: 6px;" },
+    { setup = "star", css = "stroke-image:\n  distance-gradient(\n    white, #4fd8ff 40%,\n    #5a2bd1);\nstroke-width: 12px;" },
+    { setup = "star", css = "stroke-image:\n  pattern(url(\n    \"mymod:textures/gui/jewels.png\"),\n    0.25);\nstroke-width: 12px;" },
+    { setup = "mario", css = "stroke-image:\n  url(\n    \"mymod:textures/gui/jewels.png\");\nstroke-width: 10px;" },
+]
+
+[[picture]]
+name = "stroke-blend-wall"
+scale = 3
+columns = 3
+panel = [
+    { setup = "mario", css = "stroke-color: #8540ff;\nstroke-width: 8px;\nstroke-align: inset;\nstroke-blend-mode: multiply;" },
+    { setup = "mario", css = "stroke-color: #8540ff;\nstroke-width: 8px;\nstroke-align: inset;\nstroke-blend-mode: screen;" },
+    { setup = "mario", css = "stroke-color: #8540ff;\nstroke-width: 8px;\nstroke-align: inset;\nstroke-blend-mode: overlay;" },
+    { setup = "mario", css = "stroke-color: #8540ff;\nstroke-width: 8px;\nstroke-align: inset;\nstroke-blend-mode: difference;" },
+    { setup = "mario", css = "stroke-color: #8540ff;\nstroke-width: 8px;\nstroke-align: inset;\nstroke-blend-mode: color;" },
+    { setup = "mario", css = "stroke-color: #8540ff;\nstroke-width: 8px;\nstroke-align: inset;\nstroke-blend-mode: hard-mix;" },
+]
+
+[[picture]]
+name = "shadow-paints"
+narrow = true
+clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
+columns = 3
+panel = [
+    { setup = "star", css = "picture-shadow:\n  0 0 4px 14px\n  distance-gradient(white,\n    #40ffb0 40%,\n    #40ffb000);" },
+    { setup = "cat", css = "picture-shadow:\n  8px 8px 0\n  linear-gradient(\n    90deg, red, gold,\n    lime, aqua,\n    magenta);" },
+    { setup = "star", css = "picture-shadow:\n  0 0 8px 12px\n  conic-gradient(\n    #00f0ff, #7a00ff,\n    #ff007a, #ffd000,\n    #00f0ff);" },
+    { setup = "cat", css = "picture-shadow:\n  0 0 0 10px\n  pattern(url(\n    \"mymod:textures/gui/jewels.png\"),\n    0.25);" },
+    { setup = "mario", css = "picture-shadow:\n  inset 0 0 18px 6px\n  #ff007a multiply;" },
+    { setup = "mario", css = "picture-shadow:\n  inset 0 0 18px 6px\n  #40e0ff screen;" },
+]
