@@ -57,4 +57,29 @@ public class MediaQueryTest {
         document.update(600f, 600f);
         assertEquals(20f, card.box().width(), 0.5f);
     }
+
+    @Test
+    public void resolutionAndColourScheme() {
+        MediaQuery.Screen sharpLight = new MediaQuery.Screen(400, 300, 2f, false);
+        assertTrue(MediaQuery.holds("(min-resolution: 2x) and (prefers-color-scheme: light)", sharpLight));
+        assertTrue(MediaQuery.holds("(resolution: 192dpi)", sharpLight));
+        assertFalse(MediaQuery.holds("(max-resolution: 1.5dppx)", sharpLight));
+        assertFalse(MediaQuery.holds("(prefers-color-scheme: dark)", sharpLight));
+        assertTrue(MediaQuery.holds("(prefers-color-scheme: dark)", 400, 300));
+    }
+
+    /** The scale a document is shown at is its resolution. */
+    @Test
+    public void theUiScaleIsTheResolution() {
+        UIDocument document = new UIDocument();
+        document.styles().addStylesheet(StyleSheet.parse(
+                ".c { align-self: flex-start; width: 10px; height: 4px; } @media (min-resolution: 2x) { .c { width: 30px; } }"));
+        UIElement card = new UIElement().addClass("c");
+        document.append(card);
+        document.update(600f, 400f);
+        assertEquals(10f, card.box().width(), 0.5f);
+        document.styles().setZoom(2f, 1f);
+        document.update(600f, 400f);
+        assertEquals(30f, card.box().width(), 0.5f);
+    }
 }

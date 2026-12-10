@@ -13023,6 +13023,18 @@ com/crystalgui/style/sheet/MediaQuery
   access public,final
   extends java/lang/Object
   method public,static holds (Ljava/lang/String;FF)Z
+  method public,static holds (Ljava/lang/String;Lcom/crystalgui/style/sheet/MediaQuery$Screen;)Z
+com/crystalgui/style/sheet/MediaQuery$Screen
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (FFFZ)V
+  method public dark ()Z
+  method public height ()F
+  method public resolution ()F
+  method public width ()F
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/sheet/SheetUrls
   access public,final
   extends java/lang/Object
