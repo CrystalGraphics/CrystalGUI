@@ -99,6 +99,12 @@ Says what [::before and ::after](#before-and-after) add. It does nothing anywher
 - **A backslash and a character's number add a character you can't type,** such as `\201C`, a curly opening quote.
 - **At the moment, pictures and counters don't work.**
 
+**Default:** `normal` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
 ### Show an attribute's value
 
 An **attribute** is a named value that an element carries, such as how rare an item is. Your Java declares it once, then
@@ -122,10 +128,6 @@ name.set(RARITY, "rare");
 
 The element reads *Fang (rare)*. When Java sets another value, the text follows. An element with no value for the
 attribute gets an empty string there.
-
-**Default:** `normal` · **Inherited:** no · **Animates:** no
-
-**Used in:** no guides at the moment
 
 ---
 
