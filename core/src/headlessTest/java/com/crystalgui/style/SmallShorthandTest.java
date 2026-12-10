@@ -58,4 +58,16 @@ public class SmallShorthandTest {
         assertEquals(200f, c.width(), 0.5f);
         assertEquals(30f, c.height(), 0.5f);
     }
+
+    @Test
+    public void theLogicalBordersAreThePhysicalOnes() {
+        Box c = child("", "width: 40px; height: 20px; border-inline-start: 3px solid red; border-block: 2px solid red;");
+        assertEquals(3f, c.border().left, 0.5f);
+        assertEquals(0f, c.border().right, 0.5f);
+        assertEquals(2f, c.border().top, 0.5f);
+        assertEquals(2f, c.border().bottom, 0.5f);
+        c = child("", "width: 40px; height: 20px; border-style: solid; border-inline-width: 4px 6px;");
+        assertEquals(4f, c.border().left, 0.5f);
+        assertEquals(6f, c.border().right, 0.5f);
+    }
 }
