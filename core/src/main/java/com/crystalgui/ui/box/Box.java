@@ -1348,6 +1348,7 @@ public final class Box {
         for (Box between = lifted.host(); between != null && between != context; between = between.host()) {
             if (respectHitTest && !between.hitTestable()) return false;
             if (between.clips() && !between.contains(worldX, worldY)) return false;
+            if (!between.insideClipPath(worldX, worldY)) return false;
         }
         return true;
     }

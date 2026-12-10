@@ -949,9 +949,14 @@ public final class BoxPainter {
         List<Box> clips = clipLists.get(clipDepth++);
         clips.clear();
         for (Box between = lifted.host(); between != null && between != context; between = between.host()) {
-            if (between.clips()) clips.add(between);
+            if (between.clips() || hasClipPath(between)) clips.add(between);
         }
         return clips;
+    }
+
+    private static boolean hasClipPath(Box box) {
+        ClipPath clip = box.node().computedStyle().get(StylePropertyRegistry.CLIP_PATH);
+        return clip != null && !clip.isNone();
     }
 
     /** @see #clipsBetween */
@@ -973,9 +978,12 @@ public final class BoxPainter {
         canvas.save();
         try {
             pose(canvas, poseScratch.set(base).mul(clip.localToWorld()));
-            if (radiiOf(style, clip.width(), clip.height()).isZero()) paddingClip(clip, canvas);
-            else shapeClip(clip, style, canvas);
-            paintClipped(lifted, clips, at - 1, ctx, base);
+            if (clip.clips()) {
+                if (radiiOf(style, clip.width(), clip.height()).isZero()) paddingClip(clip, canvas);
+                else shapeClip(clip, style, canvas);
+            }
+            // false when its clip-path leaves nothing
+            if (clipPath(clip, style, canvas)) paintClipped(lifted, clips, at - 1, ctx, base);
         } finally {
             canvas.restore();
         }
@@ -1341,6 +1349,15 @@ public final class BoxPainter {
         originBox(box, style.get(StylePropertyRegistry.OVERLAY_ORIGIN), originBox);
         images.fit(overlay, originBox[0], originBox[1], originBox[2], originBox[3],
                 style.get(StylePropertyRegistry.OVERLAY_SIZE), style.get(StylePropertyRegistry.OVERLAY_POSITION), laid);
+        // Cut by the box's corners as its background is, and by its padding box's overflow
+        Radii shape = radiiOf(style, box.width(), box.height());
+        boolean cut = !shape.isZero() || box.clips() && (laid[0] < 0f || laid[1] < 0f
+                || laid[0] + laid[2] > box.width() || laid[1] + laid[3] > box.height());
+        if (cut) {
+            ctx.canvas().save();
+            if (shape.isZero()) ctx.canvas().clip(0f, 0f, box.width(), box.height());
+            else ctx.canvas().clip(0f, 0f, box.width(), box.height(), corners(box, shape));
+        }
         // A mark takes the box's `color`; a picture keeps its own palette, multiplied by `overlay-tint`
         int color = overlay.followsColor() ? style.get(StylePropertyRegistry.COLOR) : WHITE;
         long loading = ctx.canvas().incompleteDraws();
@@ -1352,6 +1369,7 @@ public final class BoxPainter {
         images.image(ctx, overlay, laid[0], laid[1], laid[2], laid[3]).color(color)
                 .pictureTint(style.get(StylePropertyRegistry.OVERLAY_TINT)).rendering(rendering).draw();
         if (field != null) ctx.canvas().pictureEffects(field, laid[0], laid[1], laid[2], laid[3], effect, WHITE, true);
+        if (cut) ctx.canvas().restore();
         paintAgainIfLoading(box, ctx, loading);
     }
 
