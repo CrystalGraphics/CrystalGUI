@@ -282,9 +282,13 @@ to fire, and the glow of the other grows:
   doesn't.
 - **[opacity](../images/filters.md#opacity) and [filter](../images/filters.md#filter) change the shadow too.**
 
+**How it combines:** a shadow outside the element is drawn behind it, and an `inset` one over its background and under its text.
+
 **Default:** `none` · **Inherited:** no · **Animates:** yes. The lengths and colours change smoothly. A shadow that
 appears from `none` grows and fades in. If a shadow changes between outside and `inset`, the whole value switches
 halfway through. A material that changes into another material or a colour switches halfway too.
+
+**Used in:** no guides at the moment
 
 In this clip, each label is the CSS for while the pointer is over the card. Before it gets there, the first card has
 `box-shadow: 0 2px 4px black`, the second has `none`, and the third has `box-shadow: 0 8px 12px black`. The first two

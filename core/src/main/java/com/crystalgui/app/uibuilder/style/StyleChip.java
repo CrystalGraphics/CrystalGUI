@@ -120,7 +120,7 @@ public class StyleChip extends ValueControl<String> {
      * empty box.
      *
      * <pre>{@code
-     * chip.sample("Ag");   // font-weight, font-family, text-stroke-color
+     * chip.sample("Ag");   // font-weight, font-family, stroke-color
      * }</pre>
      */
     public StyleChip sample(String text) {
@@ -253,7 +253,7 @@ public class StyleChip extends ValueControl<String> {
         }
         // THE SWATCH IS THE VALUE, applied: a gradient chip draws the gradient, a radius chip is rounded.
         //
-        // A COLOR IS THE EXCEPTION, and it has to be: applying `text-stroke-color` to an empty box paints
+        // A COLOR IS THE EXCEPTION, and it has to be: applying `caret-color` to an empty box paints
         // nothing at all, which is what made that chip an unexplainable grey rectangle. A color is shown as
         // a patch OF that color, which is what every picker in the application does.
         if (property instanceof ColorProperty || property instanceof StyleColorProperty) {

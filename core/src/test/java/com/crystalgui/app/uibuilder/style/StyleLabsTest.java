@@ -469,25 +469,25 @@ public class StyleLabsTest {
         assertNotNull("the live layer applies", node.getStyle().getComputed(StylePropertyRegistry.TEXT_SHADOW));
     }
 
-    /** The stroke is two longhands inline, switched off together and shown as the one row it is. */
+    /** The outline is longhands inline, switched off together and shown as the one row it is. */
     @Test
-    public void anInlineStrokeSwitchesOffAsOneRow() {
+    public void anInlineOutlineSwitchesOffAsOneRow() {
         StyleFields inline = StyleFields.on(null, StyleTargets.of(node, sheets).chosen(""), node);
-        inline.value("text-stroke").set("2px #FF0000");
+        inline.value("outline").set("2px #FF0000");
         frame();
 
-        assertTrue(inline.setEnabled("text-stroke", false));
+        assertTrue(inline.setEnabled("outline", false));
         frame();
         JsonElement saved = NodeFields.inlineStyleOf(node);
         assertTrue("the width kept where it stands, commented",
-                CssValues.isOff(saved.getAsJsonObject().get("text-stroke-width").getAsString()));
-        assertTrue("and the color", CssValues.isOff(saved.getAsJsonObject().get("text-stroke-color").getAsString()));
-        StyleFields.Declared hidden = inline.declared("text-stroke");
+                CssValues.isOff(saved.getAsJsonObject().get("outline-width").getAsString()));
+        assertTrue("and the color", CssValues.isOff(saved.getAsJsonObject().get("outline-color").getAsString()));
+        StyleFields.Declared hidden = inline.declared("outline");
         assertTrue("one row, switched off", hidden != null && hidden.disabled());
 
-        assertTrue(inline.setEnabled("text-stroke", true));
+        assertTrue(inline.setEnabled("outline", true));
         frame();
-        StyleFields.Declared shown = inline.declared("text-stroke");
+        StyleFields.Declared shown = inline.declared("outline");
         assertTrue("and back on", shown != null && !shown.disabled());
     }
 }

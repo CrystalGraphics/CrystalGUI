@@ -445,18 +445,33 @@ text inside it:
 | `text-shadow` | `text-shadow: 1px 1px 0px black;` | adds a shadow behind text. The lengths move it right and down, then set how blurry it is |
 | `text-decoration-line` | `text-decoration-line: underline;` | draws a line under text. `overline` draws one above it, `line-through` draws one through it, and `none` removes them |
 | `text-decoration-color` | `text-decoration-color: gold;` | sets the colour of that line. If nothing sets it, the line uses the text's own `color` |
-| `text-stroke-width` | `text-stroke-width: 1px;` | draws an outline around letters, and sets how thick it is. The shorthand `text-stroke: 1px black` sets its thickness and colour |
-| `text-stroke-color` | `text-stroke-color: black;` | sets the outline's colour. If nothing sets it, the outline uses the text's own `color` |
+| `stroke-color` | `stroke-color: black;` | draws an outline of this colour around letters and pictures. A `SceneMarker` draws its lines with it |
+| `stroke-width` | `stroke-width: 2px;` | sets how thick that outline is. It starts at `1px` |
+| `stroke-image` | `stroke-image: linear-gradient(gold, tomato);` | paints outlines with a gradient, a picture or a material |
+| `stroke-linejoin` | `stroke-linejoin: round;` | rounds an outline's corners |
+| `stroke-break` | `stroke-break: glyph;` | chooses what an outline's gradient stretches over, such as each letter |
+| `stroke-opacity` | `stroke-opacity: 0.5;` | makes outlines see-through |
+| `stroke-blend-mode` | `stroke-blend-mode: plus-lighter;` | chooses how an outline mixes with what's under it |
 | `stroke-align` | `stroke-align: inset;` | puts the outline outside (`outset`), inside (`inset`) or on (`center`) the edges of the letters |
 | `paint-order` | `paint-order: stroke;` | draws the outline behind the letters. With `normal` or `fill`, it's in front |
-| `text-fill-color` | `text-fill-color: gold;` | fills letters with this colour, not `color`. Their outline doesn't use it |
+| `fill-color` | `fill-color: gold;` | fills letters with this colour, not `color`. Their outline doesn't use it |
+| `fill-image` | `fill-image: linear-gradient(gold, tomato);` | paints letters and pictures with a gradient, a picture or a material |
+| `fill-break` | `fill-break: glyph;` | chooses what that gradient stretches over on text |
+| `fill-opacity` | `fill-opacity: 0.5;` | makes that paint see-through |
+| `fill-blend-mode` | `fill-blend-mode: multiply;` | chooses how that paint mixes with what's under it |
+| `bevel` | `bevel: inner 3px;` | makes letters and pictures look raised |
+| `satin` | `satin: 45deg 6px 4px;` | lays soft folds of shade inside letters and pictures |
+| `light-angle` | `light-angle: 45deg;` | turns the light that lights a bevel |
+| `light-altitude` | `light-altitude: 60deg;` | raises that light higher or lower |
+| `image-rendering` | `image-rendering: pixelated;` | keeps an enlarged picture's pixels sharp |
+| `text-raster` | `text-raster: bitmap;` | chooses how letters are drawn. Change it only if text looks wrong while it grows |
+| `font-variant-emoji` | `font-variant-emoji: text;` | draws symbols that can also be emoji as plain letters |
+| `font-palette` | `font-palette: dark;` | chooses the colours of a font that comes with several sets, such as an emoji font |
 | `text-offset` | `text-offset: 0px 1px;` | moves text right, then down, without moving its element. A negative length moves it the other way. If you only write one length, it only moves right or left |
 | `caret-color` | `caret-color: gold;` | in a `TextField`, sets the colour of the line that shows where players are typing |
 | `caret-width` | `caret-width: 2px;` | sets how thick that line is |
 | `selection-color` | `selection-color: #d9a93f80;` | in a `TextField`, sets the colour behind the text that players select. The `80` makes it see-through |
 | `cursor` | `cursor: pointer;` | changes the mouse pointer while it's over the element |
-| `stroke` | `stroke: gold;` | sets the colour of the line that a `SceneMarker` draws |
-| `stroke-width` | `stroke-width: 2px;` | sets how thick that line is |
 
 **All the other properties aren't inherited**, including sizes, `padding`, `margin`, borders, backgrounds, `opacity` and
 `transition`. `opacity`, `transform` and `filter` change how the elements inside look too, but those elements don't

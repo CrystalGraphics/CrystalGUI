@@ -57,7 +57,7 @@ import com.crystalgui.ui.dom.UIElement;
  *       slot that put the value on screen.</li>
  *   <li>Writing a property the rule does not declare yet <b>adds</b> it; writing an empty value removes it.</li>
  *   <li>A {@link Group} is one field on both targets -- {@code border-radius}, {@code border-width},
- *       {@code outline-offset}, {@code outline}, {@code text-stroke}. A sheet holds the shorthand and an element its
+ *       {@code outline-offset}, {@code outline}. A sheet holds the shorthand and an element its
  *       longhands, so an inline target reads and writes them behind that one name, in one edit.</li>
  * </ul>
  */
@@ -72,11 +72,6 @@ public final class StyleFields implements Declarations {
     public record Declared(@Nullable StyleProperty<?> property, String name, String value, boolean important,
                            boolean disabled) {
     }
-
-    /** The shorthand a sheet must use and an element cannot hold. @see #valueOf */
-    static final String TEXT_STROKE = "text-stroke";
-    private static final String STROKE_WIDTH = "text-stroke-width";
-    private static final String STROKE_COLOR = "text-stroke-color";
 
     /** A width and a color as one declaration -- or, spelled with a function, the drawable ring the engine also takes. */
     static final String OUTLINE = "outline";
@@ -105,7 +100,7 @@ public final class StyleFields implements Declarations {
         /** {@code border-width}, {@code outline-offset}: four sides, top, right, bottom, left, collapsed as CSS allows. */
         SIDES,
         /**
-         * {@code text-stroke}, {@code outline}: a width and a color, whichever term parses as a color being the color. An
+         * {@code outline}: a width and a color, whichever term parses as a color being the color. An
          * {@code outline} spelled with a function is its drawable, a third longhand that takes the place of both.
          */
         STROKE
@@ -129,7 +124,7 @@ public final class StyleFields implements Declarations {
                     return radiusShorthand(values);
                 }
                 case STROKE -> {
-                    // THE DRAWABLE FIRST, as the engine gives it precedence over the stroke.
+                    // THE DRAWABLE FIRST, as the engine gives it precedence over the width and color.
                     if (values.length > 2 && values[2] != null && !values[2].isEmpty()) return values[2];
                     return ((values[0] == null ? "" : values[0]) + " " + (values[1] == null ? "" : values[1])).trim();
                 }
@@ -176,8 +171,7 @@ public final class StyleFields implements Declarations {
                     "border-left-width"), Spelling.SIDES),
             new Group(OUTLINE_OFFSET, List.of("outline-offset-top", "outline-offset-right", "outline-offset-bottom",
                     "outline-offset-left"), Spelling.SIDES),
-            new Group(OUTLINE, List.of("outline-width", "outline-color", "outline-image-source"), Spelling.STROKE),
-            new Group(TEXT_STROKE, List.of(STROKE_WIDTH, STROKE_COLOR), Spelling.STROKE));
+            new Group(OUTLINE, List.of("outline-width", "outline-color", "outline-image-source"), Spelling.STROKE));
 
     /** The group a longhand belongs to, or null. */
     @Nullable

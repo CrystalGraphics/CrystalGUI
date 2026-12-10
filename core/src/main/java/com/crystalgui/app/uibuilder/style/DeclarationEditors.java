@@ -75,7 +75,7 @@ public final class DeclarationEditors {
 
     private static final Map<StyleProperty<?>, Editor> OVERRIDES = new ConcurrentHashMap<>();
 
-    /** Editors for a name no property claims: a shorthand a sheet writes, such as {@code text-stroke}. */
+    /** Editors for a name no property claims: a shorthand a sheet writes, such as {@code border-radius}. */
     private static final Map<String, Editor> NAMED = new ConcurrentHashMap<>();
 
     private DeclarationEditors() {
@@ -96,7 +96,7 @@ public final class DeclarationEditors {
      * registry does not hold. Its context's {@code property} is null and its {@code name} is this one.
      *
      * <pre>{@code
-     * DeclarationEditors.register("text-stroke", context -> strokeChip(context));
+     * DeclarationEditors.register("border-radius", context -> radiusChip(context));
      * }</pre>
      */
     public static void register(String name, Editor editor) {

@@ -250,8 +250,10 @@ uses `currentcolor`, it uses its **own** `color`, not its parent's.
 - every [border](../borders/borders-and-corners.md#border) property that can set a colour, such as `border`, [border-left](../borders/borders-and-corners.md#border-left), [border-color](../borders/borders-and-corners.md#border-color) and
   [border-left-color](../borders/borders-and-corners.md#border-color)
 - [outline](../borders/outlines.md#outline) and [outline-color](../borders/outlines.md#outline-color)
-- [text-shadow](../text/effects.md#text-shadow), [text-stroke](../text/effects.md#text-stroke) and [text-stroke-color](../text/effects.md#text-stroke-color)
-- [text-decoration-color](../text/lines-and-wrapping.md#text-decoration-color), [text-fill-color](../text/effects.md#text-fill-color), [caret-color](../text/text-boxes.md#caret-color) and [stroke](../borders/borders-and-corners.md#stroke)
+- [text-shadow](../text/effects.md#text-shadow), [box-shadow](../borders/box-shadow.md#box-shadow) and
+  [picture-shadow](../images/effects.md#picture-shadow)
+- [text-decoration-color](../text/lines-and-wrapping.md#text-decoration-color), [fill-color](../text/effects.md#fill-color), [caret-color](../text/text-boxes.md#caret-color), [stroke](../text/effects.md#stroke) and
+  [stroke-color](../text/effects.md#stroke-color)
 - `drop-shadow()` in [filter](../images/filters.md#filter)
 
 Other properties don't. For example, you can't use it in [color](../text/effects.md#color) or [background](../images/backgrounds.md#background).

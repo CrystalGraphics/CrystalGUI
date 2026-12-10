@@ -53,7 +53,7 @@ import com.crystalgui.widget.composite.SearchTree;
  *       own name and the other spellings {@link StyleFamilies#search} knows find their properties.</li>
  *   <li>Every row ends in the kind of value it takes — {@code color}, {@code length}, {@code keyword}.</li>
  *   <li>What is offered is what a sheet can WRITE: a longhand spelled only through a shorthand is offered as the
- *       shorthand — {@code text-stroke}, never {@code text-stroke-width} — so a pick is always a name a rule
+ *       shorthand — {@code text-offset}, never {@code text-offset-x} — so a pick is always a name a rule
  *       accepts.</li>
  *   <li>The footer says what the highlighted property is: its family, its initial value, and whether it is
  *       already declared here.</li>

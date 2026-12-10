@@ -231,21 +231,15 @@ public class StylesTabTest extends UiDocumentTestBase {
 
     /**
      * <b>A layered value is a line a layer, as DevTools breaks one</b>: its widest line is the floor, a panel narrower
-     * than that scrolls sideways rather than breaking a shadow, and the stroke an element holds as two longhands is one
-     * row.
+     * than that scrolls sideways rather than breaking a shadow.
      */
     @Test
     public void aLayeredValueIsALineALayerAndScrollsBelowItsWidestLine() {
         LiveEdits.setInline(drawn(card), StylePropertyRegistry.TEXT_SHADOW,
                 "#CF0600FF 1px -14px 24.49px, #00AA00FF 0px 4px 12.25px, #0000FFFF 3px 3px 9px, #FFFFFFFF 0px 0px 2px");
-        LiveEdits.setInline(drawn(card), StylePropertyRegistry.TEXT_STROKE_WIDTH, "2px");
-        LiveEdits.setInline(drawn(card), StylePropertyRegistry.TEXT_STROKE_COLOR, "#8F0FE3");
         inspector.layout(l -> l.width(150f).minWidth(150f).maxWidth(150f));
         document.update(W, H);
         inspect(card);
-
-        assertNotNull("one stroke row", control("style.text-stroke"));
-        assertNull("and no longhand rows", control("style.text-stroke-width"));
 
         UIElement lines = null;
         for (UIElement each : control("style.text-shadow").composedSubtree()) {
@@ -264,24 +258,24 @@ public class StylesTabTest extends UiDocumentTestBase {
     }
 
     /**
-     * <b>A shorthand is offered by the name a sheet writes</b>: the stroke is picked as {@code text-stroke} and lands as
-     * its one row, never as longhands a rule would refuse.
+     * <b>A shorthand is offered by the name a sheet writes</b>: the offsets are picked as {@code outline-offset} and land
+     * as one row, never as longhands a rule would refuse.
      */
     @Test
-    public void theStrokeIsPickedByItsShorthand() {
-        assertEquals("text-stroke", PropertyPalette.written(StylePropertyRegistry.TEXT_STROKE_WIDTH));
-        String kind = PropertyPalette.kind("text-stroke");
-        assertTrue("its longhands' kinds: " + kind, kind.contains("length") && kind.contains("color"));
+    public void aGroupIsPickedByItsShorthand() {
+        assertEquals("outline-offset", PropertyPalette.written(StylePropertyRegistry.OUTLINE_OFFSET_TOP));
+        String kind = PropertyPalette.kind("outline-offset");
+        assertTrue("its longhands' kinds: " + kind, kind.contains("length"));
 
         DeclarationList list = null;
         for (UIElement each : inspector.composedSubtree()) {
             if (each instanceof DeclarationList found) list = found;
         }
         assertNotNull(list);
-        list.pick("text-stroke");
+        list.pick("outline-offset");
         frame();
         frame();
-        assertNotNull("one stroke row", control("style.text-stroke"));
+        assertNotNull("one row", control("style.outline-offset"));
     }
 
     /**

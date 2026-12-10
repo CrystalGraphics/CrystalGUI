@@ -225,28 +225,6 @@ public class StyleEditingTest {
         assertEquals("0.5", fields.valueOf("opacity"));
     }
 
-    /**
-     * <b>{@code text-stroke} is one field on either target.</b>
-     *
-     * <p>A sheet refuses the longhands ({@code getAuthoredThrough}) and an element cannot hold the shorthand,
-     * which the registry never registers. {@link StyleFields} answers both, so a lab binds one name.</p>
-     */
-    @Test
-    public void theStrokeIsOneFieldOnEitherTarget() {
-        StyleFields inline = StyleFields.on(null, StyleTargets.of(node, sheets).chosen(""), node);
-        inline.value("text-stroke").set("3px #FFFFFF");
-        assertEquals("the element carries the longhands", 3f,
-                CssValues.number(inline.valueOf("text-stroke-width"), 0f), 1e-6);
-        assertEquals("#FFFFFF", inline.valueOf("text-stroke-color"));
-        assertEquals("and reads back as the shorthand", 3f,
-                CssValues.number(TypographyLab.width(inline.valueOf("text-stroke")), 0f), 1e-6);
-        assertEquals("#FFFFFF", TypographyLab.color(inline.valueOf("text-stroke")));
-
-        StyleFields rule = StyleFields.on(null, ruleTarget(StyleTargets.of(node, sheets)), node);
-        rule.value("text-stroke").set("3px #FFFFFF");
-        assertTrue("the sheet holds the shorthand", buffer.toString().contains("text-stroke: 3px #FFFFFF"));
-    }
-
     @Test
     public void aReadOnlySheetRefusesTheWrite() {
         StyleTargets targets = StyleTargets.of(node, sheets);

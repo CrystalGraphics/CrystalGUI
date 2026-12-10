@@ -407,7 +407,7 @@ The letters keep their own colour, and the line under them is orange-red.
 | Value | What it does | Try |
 |---|---|---|
 | A colour | colours the lines | `text-decoration-color: #d9a93f` |
-| `currentcolor` | uses the colour the letters are filled with: their [color](effects.md#color), or their [text-fill-color](effects.md#text-fill-color) if they have one | `text-decoration-color: currentcolor` |
+| `currentcolor` | uses the colour the letters are filled with: their [color](effects.md#color), or their [fill-color](effects.md#fill-color) if they have one | `text-decoration-color: currentcolor` |
 
 **How it combines:** a colour on its own draws nothing. Set [text-decoration-line](#text-decoration-line) too.
 

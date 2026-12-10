@@ -3,6 +3,7 @@ package com.crystalgui.style.property.visual.paint;
 import com.crystalgraphics.api.paint.effect.CgContour;
 import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgui.render.effect.CssEffects;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
@@ -37,5 +38,15 @@ public class SatinCssTest extends UiDocumentTestBase {
         assertEquals("90 degrees parts them up and down", -10f, step.offsetY(), 1e-3f);
         assertEquals(0f, step.offsetX(), 1e-3f);
         assertTrue(step.blur() > 0f);
+    }
+
+    @Test
+    public void transitionsWithoutAJump() {
+        assertTrue(StylePropertyRegistry.SATIN.isAllowTransition());
+        Satin to = Satin.parse("90deg 10px 6px");
+
+        assertEquals(0.25f, Satin.interpolate(Satin.NONE, to, 0.5f).opacity(), 1e-3f);
+        assertEquals(15f, Satin.interpolate(to, Satin.parse("90deg 20px 6px"), 0.5f).distance(), 0f);
+        assertEquals(0f, Satin.interpolate(to, Satin.parse("90deg 10px 6px invert"), 0.5f).opacity(), 0f);
     }
 }

@@ -117,70 +117,6 @@ com/crystalgui/app/cues/CueSelector
   extends java/lang/Object
   field public,static,final ID Ljava/lang/String;
   field public,static,final KIND Lcom/crystalgui/application/ApplicationKind;
-com/crystalgui/app/effectgallery/EffectGallery
-  access public,final
-  extends java/lang/Object
-  field public,static,final GALLERY Lcom/crystalgui/app/gallery/Gallery;
-  field public,static,final ID Ljava/lang/String;
-  field public,static,final KIND Lcom/crystalgui/application/ApplicationKind;
-  method public,static panel (Lcom/crystalgui/application/ApplicationView;)Lcom/crystalgui/app/gallery/GalleryPanel;
-com/crystalgui/app/effectgallery/EffectGallery$Instance
-  access public,final
-  extends java/lang/Object
-  implements com/crystalgui/application/Application
-  method public content ()Lcom/crystalgui/ui/dom/UIElement;
-com/crystalgui/app/effectgallery/EffectPage
-  access public,final,enum
-  extends java/lang/Enum
-  field public,static,final ANIMATED Lcom/crystalgui/app/effectgallery/EffectPage;
-  field public,static,final CHECKS Lcom/crystalgui/app/effectgallery/EffectPage;
-  field public,static,final CSS Lcom/crystalgui/app/effectgallery/EffectPage;
-  field public,static,final KINDS Lcom/crystalgui/app/effectgallery/EffectPage;
-  field public,static,final PAINTS Lcom/crystalgui/app/effectgallery/EffectPage;
-  field public,static,final PERFORMANCE Lcom/crystalgui/app/effectgallery/EffectPage;
-  field public,static,final PICTURES Lcom/crystalgui/app/effectgallery/EffectPage;
-  field public,static,final SHADOWS Lcom/crystalgui/app/effectgallery/EffectPage;
-  field public,static,final STATIONS Lcom/crystalgui/app/effectgallery/EffectPage;
-  field public,static,final STROKES Lcom/crystalgui/app/effectgallery/EffectPage;
-  implements com/crystalgui/app/gallery/GalleryRoute
-  method public apis ()Ljava/util/List;
-  method public built ()Z
-  method public icon ()Ljava/lang/String;
-  method public id ()Ljava/lang/String;
-  method public lead ()Ljava/lang/String;
-  method public section ()Ljava/lang/String;
-  method public title ()Ljava/lang/String;
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/app/effectgallery/EffectPage;
-  method public,static values ()[Lcom/crystalgui/app/effectgallery/EffectPage;
-com/crystalgui/app/effectgallery/EffectStations
-  access public,final
-  extends java/lang/Object
-  field public,static,final STATIONS [[Ljava/lang/String;
-  method public,static compare (Lcom/crystalgraphics/text/style/CgTextStyle;Lcom/crystalgraphics/text/style/CgTextStyle;)Ljava/lang/String;
-  method public,static differences (Ljava/util/List;Ljava/util/List;)Ljava/lang/String;
-  method public,static faceDifferences (Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgraphics/text/style/CgTextStyle;)Ljava/lang/String;
-  method public,static java ()Ljava/util/List;
-  method public,static looks (Lcom/crystalgraphics/text/style/CgTextStyle;)Ljava/util/List;
-com/crystalgui/app/effectgallery/EffectStations$Look
-  access public,final,record
-  extends java/lang/Record
-  method public <init> (Lcom/crystalgraphics/api/paint/effect/CgEffect$Kind;Lcom/crystalgraphics/api/paint/effect/CgEffectPaint;FLcom/crystalgraphics/api/material/CgBlendMode;FLcom/crystalgraphics/api/paint/effect/CgEffect$Join;Lcom/crystalgraphics/api/paint/effect/CgEffect$Align;FFZFFZ)V
-  method public align ()Lcom/crystalgraphics/api/paint/effect/CgEffect$Align;
-  method public blend ()Lcom/crystalgraphics/api/material/CgBlendMode;
-  method public blur ()F
-  method public inset ()Z
-  method public join ()Lcom/crystalgraphics/api/paint/effect/CgEffect$Join;
-  method public kind ()Lcom/crystalgraphics/api/paint/effect/CgEffect$Kind;
-  method public offsetX ()F
-  method public offsetY ()F
-  method public opacity ()F
-  method public outlined ()Z
-  method public paint ()Lcom/crystalgraphics/api/paint/effect/CgEffectPaint;
-  method public spread ()F
-  method public width ()F
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,final toString ()Ljava/lang/String;
 com/crystalgui/app/frameprofiler/BuffersTab
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -9416,7 +9352,7 @@ com/crystalgui/render/effect/CssEffects
 com/crystalgui/render/effect/CssEffects$Inputs
   access public,final,record
   extends java/lang/Record
-  method public <init> (FIIFILcom/crystalgui/style/property/visual/text/StrokeAlign;Lcom/crystalgui/style/property/visual/text/PaintOrder;Lcom/crystalgui/style/property/visual/shadow/ShadowList;Ljava/util/List;Ljava/util/List;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/paint/PaintBreak;FLcom/crystalgui/style/property/visual/paint/PaintBlendList;Lcom/crystalgui/style/property/visual/paint/StrokeColorList;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/paint/StrokeWidthList;Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;Lcom/crystalgui/style/property/visual/paint/PaintBreak;FLcom/crystalgui/style/property/visual/paint/PaintBlendList;ZFLcom/crystalgui/style/property/visual/paint/Bevel;FLcom/crystalgui/style/property/visual/paint/Satin;)V
+  method public <init> (FIILcom/crystalgui/style/property/visual/text/StrokeAlign;Lcom/crystalgui/style/property/visual/text/PaintOrder;Lcom/crystalgui/style/property/visual/shadow/ShadowList;Ljava/util/List;Ljava/util/List;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/paint/PaintBreak;FLcom/crystalgui/style/property/visual/paint/PaintBlendList;Lcom/crystalgui/style/property/visual/paint/StrokeColorList;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/paint/StrokeWidthList;Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;Lcom/crystalgui/style/property/visual/paint/PaintBreak;FLcom/crystalgui/style/property/visual/paint/PaintBlendList;ZFLcom/crystalgui/style/property/visual/paint/Bevel;FLcom/crystalgui/style/property/visual/paint/Satin;)V
   method public align ()Lcom/crystalgui/style/property/visual/text/StrokeAlign;
   method public bevel ()Lcom/crystalgui/style/property/visual/paint/Bevel;
   method public currentColor ()I
@@ -9441,8 +9377,6 @@ com/crystalgui/render/effect/CssEffects$Inputs
   method public strokeImage ()Lcom/crystalgui/render/image/CgUiImage;
   method public strokeOpacity ()F
   method public strokeWidths ()Lcom/crystalgui/style/property/visual/paint/StrokeWidthList;
-  method public webkitColor ()I
-  method public webkitPx ()F
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -10376,10 +10310,6 @@ com/crystalgui/style/GeneralGroup
   method public textRaster (Lcom/crystalgraphics/text/style/CgTextStyle$Raster;)Lcom/crystalgui/style/GeneralGroup;
   method public textShadow ()Lcom/crystalgui/style/property/visual/shadow/ShadowList;
   method public textShadow (Lcom/crystalgui/style/property/visual/shadow/ShadowList;)Lcom/crystalgui/style/GeneralGroup;
-  method public textStrokeColor ()I
-  method public textStrokeColor (I)Lcom/crystalgui/style/GeneralGroup;
-  method public textStrokeWidth ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
-  method public textStrokeWidth (Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/GeneralGroup;
   method public tooltipDelay ()F
   method public tooltipDelay (F)Lcom/crystalgui/style/GeneralGroup;
   method public transform ()Lcom/crystalgui/style/property/visual/transform/Transform;
@@ -11146,8 +11076,6 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final TEXT_OVERFLOW Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_RASTER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_SHADOW Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final TEXT_STROKE_COLOR Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final TEXT_STROKE_WIDTH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TOOLTIP_DELAY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSFORM Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSFORM_ORIGIN_X Lcom/crystalgui/style/property/StyleProperty;
@@ -12078,6 +12006,7 @@ com/crystalgui/style/property/visual/paint/Bevel
   method public up ()Z
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/paint/Bevel;Lcom/crystalgui/style/property/visual/paint/Bevel;F)Lcom/crystalgui/style/property/visual/paint/Bevel;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/paint/Bevel;
 com/crystalgui/style/property/visual/paint/Bevel$Side
   access public,final,record
@@ -12182,6 +12111,7 @@ com/crystalgui/style/property/visual/paint/Satin
   method public toString ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/paint/Satin;Lcom/crystalgui/style/property/visual/paint/Satin;F)Lcom/crystalgui/style/property/visual/paint/Satin;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/paint/Satin;
 com/crystalgui/style/property/visual/paint/StrokeColorList
   access public,final,record
@@ -12488,14 +12418,6 @@ com/crystalgui/style/property/visual/text/TextOverflow
   field public,static,final ELLIPSIS Lcom/crystalgui/style/property/visual/text/TextOverflow;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextOverflow;
   method public,static values ()[Lcom/crystalgui/style/property/visual/text/TextOverflow;
-com/crystalgui/style/property/visual/text/TextStrokeShorthand
-  access public,final
-  extends java/lang/Object
-  implements com/crystalgui/style/property/Shorthand
-  method public <init> ()V
-  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
-  method public longhands ()Ljava/util/List;
-  method public name ()Ljava/lang/String;
 com/crystalgui/style/property/visual/text/WhiteSpace
   access public,final,enum
   extends java/lang/Enum

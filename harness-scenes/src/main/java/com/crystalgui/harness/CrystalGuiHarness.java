@@ -15,7 +15,7 @@ import com.crystalgui.harness.scene.CgUiMaterialsScene;
 import com.crystalgui.harness.scene.CgUiPictureEffectsScene;
 import com.crystalgui.harness.scene.CgUiPictureMontageScene;
 import com.crystalgui.harness.scene.CgUiPictureZoomScene;
-import com.crystalgui.app.effectgallery.EffectGallery;
+import com.crystalgui.harness.scene.CgUiTextRasterScene;
 import com.crystalgui.app.gamegallery.GameGallery;
 import com.crystalgui.harness.scene.GalleryScene;
 import com.crystalgui.harness.scene.CgUiDesktopScene;
@@ -61,8 +61,18 @@ public final class CrystalGuiHarness implements HarnessExtension {
             () -> new CgUiPictureEffectsScene()
         );
         reg.register(
+            SceneDescriptor.builder("cgui-text-raster")
+                .description("The wiki's text-raster pictures: a glyph's bitmap and distance field, and each seen close up in 3D")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .build(),
+            () -> new CgUiTextRasterScene()
+        );
+        reg.register(
             SceneDescriptor.builder("cgui-picture-zoom")
-                .description("The effect gallery's star file and icon, stroked and glowing, magnified 5x into one PNG")
+                .description("A star file and an icon, stroked and glowing, magnified 5x into one PNG")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
                 .needsFbo(false)
@@ -127,17 +137,6 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .needsDepthBuffer(true)
                 .build(),
             () -> new GalleryScene(GameGallery.KIND, GameGallery.GALLERY, GameGallery::panel)
-        );
-
-        reg.register(
-            SceneDescriptor.builder("effect-gallery")
-                .description("Effect Gallery over an empty world: strokes, shadows, glows, gradients and materials on text and pictures, and every check run and logged (-Dcrystalgui.gallery.page=...)")
-                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
-                .category(SceneDescriptor.Category.SCENE)
-                .needsFbo(false)
-                .needsDepthBuffer(true)
-                .build(),
-            () -> new GalleryScene(EffectGallery.KIND, EffectGallery.GALLERY, EffectGallery::panel)
         );
 
         reg.register(

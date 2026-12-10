@@ -32,8 +32,8 @@ public class LabOptionsAreAcceptedTest {
     public void everyNumberALabWritesParses() {
         accepts(StylePropertyRegistry.FONT_SIZE,
                 List.of(CssValues.length(StylePropertyRegistry.FONT_SIZE, 34)));
-        accepts(StylePropertyRegistry.TEXT_STROKE_WIDTH,
-                List.of(CssValues.length(StylePropertyRegistry.TEXT_STROKE_WIDTH, 3)));
+        accepts(StylePropertyRegistry.OUTLINE_OFFSET_TOP,
+                List.of(CssValues.length(StylePropertyRegistry.OUTLINE_OFFSET_TOP, 3)));
         accepts(StylePropertyRegistry.OPACITY, List.of(CssValues.length(StylePropertyRegistry.OPACITY, 0.5)));
     }
 

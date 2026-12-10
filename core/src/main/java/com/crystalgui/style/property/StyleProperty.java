@@ -42,7 +42,7 @@ public class StyleProperty<VALUE> {
      *
      * <p>The property still cascades, inherits, interpolates and serialises under its real name —
      * only {@code DeclarationParser} refuses it, so a sheet has one spelling while the engine keeps
-     * the two independent values a partial override needs. {@code text-stroke: red} in a hover rule
+     * the two independent values a partial override needs. {@code stroke: red} in a hover rule
      * has to be able to leave the width alone, which a single combined value cannot express.</p>
      */
     @Setter @Getter

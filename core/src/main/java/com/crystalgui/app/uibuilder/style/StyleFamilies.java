@@ -25,7 +25,7 @@ import com.crystalgui.style.property.StylePropertyRegistry;
  * never empty on purpose: a property registered today is offered today.</p>
  *
  * <p><b>Longhands only.</b> The shorthands a sheet may write ({@code margin}, {@code border-radius},
- * {@code text-stroke}) are not registered properties at all — {@code DeclarationParser} turns them into
+ * {@code text-offset}) are not registered properties at all — {@code DeclarationParser} turns them into
  * these — so the palette offers what can actually be written, and a declaration a person hand-wrote as a
  * shorthand is shown under the family its longhands are in.</p>
  */
@@ -164,8 +164,8 @@ public final class StyleFamilies {
         prefixes.put("border-", Family.BORDER);          // widths, colors and the eight radius longhands
         prefixes.put("outline-", Family.BORDER);
         prefixes.put("text-decoration", Family.TEXT);
-        prefixes.put("text-stroke", Family.TEXT);
-        prefixes.put("text-fill", Family.TEXT);
+        prefixes.put("stroke", Family.TEXT);
+        prefixes.put("fill", Family.TEXT);
         prefixes.put("text-offset", Family.TEXT);
         prefixes.put("font-", Family.TEXT);
         prefixes.put("overlay-", Family.FILL);
@@ -192,9 +192,9 @@ public final class StyleFamilies {
             // COLOR, THEN SIZE, then every row drawn as a sample in one unbroken run, then how the text is laid
             // out, the decoration's color, and what editing it looks like.
             "color", "font-size",
-            "font-family", "font-weight", "font-style", "text-stroke", "text-decoration-line",
+            "font-family", "font-weight", "font-style", "stroke-color", "text-decoration-line",
             "text-shadow", "paint-order",
-            "stroke-align", "text-raster", "text-align", "white-space", "text-overflow", "text-offset-x", "text-offset-y",
+            "stroke-width", "stroke-align", "text-raster", "text-align", "white-space", "text-overflow", "text-offset-x", "text-offset-y",
             "text-decoration-color",
             "line-height", "caret-color", "caret-width", "selection-color",
             "background-image", "background-color", "background-tint", "opacity", "overlay", "mask",

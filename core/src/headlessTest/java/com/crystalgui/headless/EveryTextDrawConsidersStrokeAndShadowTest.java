@@ -16,7 +16,7 @@ import java.util.stream.Stream;
 import static org.junit.Assert.assertTrue;
 
 /**
- * <b>A widget that paints its own glyphs has to decide about {@code text-stroke} and {@code text-shadow}.</b>
+ * <b>A widget that paints its own glyphs has to decide about {@code stroke} and {@code text-shadow}.</b>
  *
  * <p>Both are INHERITABLE, so a declaration on any ancestor reaches every piece of text under it the way
  * CSS does. A widget that draws text and never asks leaves the property parsing, cascading and computing

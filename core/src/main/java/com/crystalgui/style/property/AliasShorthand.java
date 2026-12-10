@@ -8,7 +8,7 @@ import java.util.List;
  * Another name for one longhand: the web's legacy spelling of a property this engine writes by CSS's name.
  *
  * <pre>
- *   text-fill-color: transparent;      fill-color: transparent
+ *   mask-image: url(x.png);            mask: url(x.png)
  * </pre>
  */
 public record AliasShorthand(String name, StyleProperty<?> longhand) implements Shorthand {

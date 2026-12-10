@@ -19,7 +19,7 @@ import java.util.List;
  * }</pre>
  *
  * <ul>
- *   <li>A percentage is of the font size, as {@code text-stroke-width}'s is, not of the viewport as the spec has it:
+ *   <li>A percentage is of the font size, not of the viewport as the spec has it:
  *       on text, a stroke that scales with the letters is what a percentage is for.</li>
  *   <li>Negative widths are refused; a zero width draws no stroke for its layer.</li>
  * </ul>

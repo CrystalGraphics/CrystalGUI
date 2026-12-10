@@ -215,7 +215,7 @@ with an unknown one is dropped with a warning; the rest of its list and of the s
 - **Shorthands expand at parse time** (`Shorthands`): `margin`, `padding`, `border-width`, `border-style`,
   `border-color`, `margin-inline`/`-block`, `padding-inline`/`-block`, `border`, `border-<side>`, `border-radius`,
   `border-<corner>-radius`, `outline`, `outline-offset`, `background`, `overflow`, `flex`, `transform-origin`,
-  `text-offset`, `text-stroke`. A shorthand sets every longhand it names, omitted parts at their initial value, and a
+  `text-offset`. A shorthand sets every longhand it names, omitted parts at their initial value, and a
   later longhand in the same rule outranks it (`DECLARATION_ORDER_MULTIPLIER`). `transition: margin` animates all
   four edges.
 - A longhand CSS lacks (`text-offset-x`, `transform-origin-y`, `border-top-left-radius-x`, `outline-offset-top`) is
@@ -674,9 +674,9 @@ through `@font-face`, whose `url()` is read like any other (`mymod:ui/fonts/Titl
   default `font-family` is `"IBM Plex Sans", "Twemoji"`. A stack nothing of which loads (text measured before the
   user-agent sheet is parsed) draws in the platform's sans-serif, else the shipped IBM Plex Sans file.
 
-## 8d. Text outlines — `stroke-*` and `text-stroke`
+## 8d. Text outlines — `stroke-*`
 
-**Text has two sources of strokes, both drawn by `CssEffects`.** CSS Fill and Stroke 3's list, the first on top:
+**CSS Fill and Stroke 3's list, the first on top, drawn by `CssEffects`:**
 
 ```css
 stroke-width: 4px, 8px, 12px, 16px;              /* a width per layer, repeated; % and em of the font size */
@@ -688,39 +688,27 @@ stroke-opacity: 0.5;  stroke-blend-mode: plus-lighter;
 stroke: gold;                                    /* the shorthand: colour and images, not the width */
 ```
 
-And the web's one `-webkit-text-stroke`, spelled without the prefix (`text-stroke`, `-width`, `-color`; the prefixed
-names are not properties here), drawn over the list. It stays its own properties because its colour starts at
-`currentcolor`, where the list's starts transparent: `text-stroke-width: 2px` alone outlines in the text's colour.
 An element that draws one line (a scene marker) takes the list's first layer: `GeneralGroup.stroke()`,
 `strokeWidth()`.
 
-`text-stroke`'s own properties, all inheritable:
+And where they go, all inheritable:
 
 ```css
-text-stroke: 2px #0B5D8F;      /* width and/or colour, order-independent */
-text-stroke: 0.04em;           /* width only -- the colour falls back to the text's `color` */
-text-stroke: 4%;               /* the same width: a percentage is of the font size */
-text-stroke: #0B5D8F;          /* colour only -- the width is left alone */
-text-stroke: none;             /* width 0; the colour is untouched */
 stroke-align: outset | center | inset;   /* initial: outset */
 paint-order: normal | stroke;  /* initial: normal -- the fill paints over the stroke; outset goes under an opaque fill */
 ```
 
 - `text-raster: auto | bitmap | msdf` (inherited, `auto`: by size) picks what glyphs are drawn from. `bitmap` suits many
   glyphs at one size, as the emoji picker's; a stroke, a skew or a rotation still takes the distance field.
-- `text-stroke` is `-webkit-text-stroke` without the prefix; `stroke-align` and `paint-order` are separate.
 - **`px` is absolute; `em` and `%` are font-relative and equal** (`FontRelativeLengthValue`). The shared
   `LengthPercent.parse` must never learn `em`: its percentages are of the box.
-- `text-stroke-width` and `text-stroke-color` cascade under those names but only the shorthand writes them
-  (`getAuthoredThrough()`), so a colour-only declaration leaves the width alone. `transition: text-stroke` reaches
-  both (`TextStrokeShorthand.transitionNameMatches`).
 - **One class builds every effect, one the text style**: `CssEffects` (`render/effect`) turns the paint properties into
   CrystalGraphics' `CgEffect` (the fills, the strokes as stroke steps, each shadow as a shadow or glow step, in
   `paint-order`), for text and for pictures alike; `CssTextStyle`, one per text widget, puts it in a `CgTextStyle` with
   the size and `text-raster`, rebuilding only when an input changes. A shadow with no offset is an outer glow, and `inset`
   makes either inner: `0 0 8px` is an outer glow, `inset 0 0 4px` an inner glow, `2px 2px` a drop shadow.
 
-### Four things that are easy to get wrong
+### Three things that are easy to get wrong
 
 **CSS hands every width to CrystalGraphics as written, and CrystalGraphics decides what draws**
 (`CgTextStyle.MAX_FIELD_WIDTH_EM`): a round, outside colour outline under a fill draws at any width, as a shadow's
@@ -735,9 +723,6 @@ per face:
 Both share the 80px atlas scale, so one atlas holds both and the range travels per placement. Ask
 `CgFontRegistry.maxStrokeWidthEm(family)` or `UIText.maxStrokeWidthEm()`; `CgTextStyle.MAX_FIELD_WIDTH_EM` is the
 narrow band. The shader keeps a texel of headroom and is told the field's real range (`pxRange` minus one).
-
-**A transparent colour is not an absent one**: `#00000000` equals the initial `0`, so `UIText` asks
-`ComputedStyle.isSet` (`TextStrokeStyleTest`).
 
 **An inward stroke closes the letterform where it is thin**: geometry, not a field defect (`CGUI_INVARIANTS.md`
 § *Rendering, GL and shaders*). `outset` never touches the letterform, which is why it is the initial.
@@ -785,7 +770,7 @@ text-shadow: 0 0 12px material(mymod:aura);     /* a material paints it, in plac
 
 **Text's fill is CSS Fill and Stroke 3's**, built by `CssEffects` into `FILL` steps, bottom to top: `fill-color`
 unless it is transparent, then each `fill-image` layer with the first on top, as `background-color` and
-`background-image` stack on a box. `text-fill-color` is a shorthand of `fill-color` alone; `fill` sets both.
+`background-image` stack on a box. `fill` sets both.
 
 - **A layer, and a shadow of `text-shadow` or `picture-shadow`, is a paint**: any gradient, a `url()` picture (an
   animated one plays), `pattern()` or `material(<id>)`, `PaintImageProperty` refusing the rest at parse. All of them
@@ -877,16 +862,14 @@ itemview::part(icon) { picture-shadow: 0 0 6px gold; }                  /* an it
 ### Kept equal to CrystalGraphics' text styles
 
 **CSS compiles to `CgTextStyle` and nothing else draws text effects**, so the engine's own styles are the reference.
-`app.effectgallery.EffectStations` writes each of the seventeen styles of CrystalGraphics' text demo in CSS:
+The test's `TextDemoStations` writes each of the seventeen styles of CrystalGraphics' text demo in CSS:
 
 - **`TextDemoStationsCssTest`** builds each through `CssTextStyle` and compares its steps with the demo's by value, every
   field but a step's id. It also compares the face CSS gives the word (family, bold, `oblique` at the angle whose
   tangent is the demo's skew).
-- **The Effect Gallery's stations page** draws both side by side, and its check runs the same comparison on the client
-  (`--mode=effect-gallery -Dcrystalgui.gallery.page=stations`).
 
 A change to `CssEffects` that moves a step fails the test by station and field. The demo's letter spacing and case
-have no CSS property here yet; the page says so under those styles.
+have no CSS property here yet.
 
 ## 8e. Stacking order — what paints over what
 

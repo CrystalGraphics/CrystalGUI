@@ -279,10 +279,13 @@ polished metal. The curves are the same ones [contour()](#contour) takes:
 
 ### How bevel behaves
 
-**Default:** `none` · **Inherited:** yes · **Animates:** no
+**How it combines:** it draws over the picture, its outline, its shadows and its [satin](#satin).
+
+**Default:** `none` · **Inherited:** yes · **Animates:** yes
+
+**Used in:** no guides at the moment
 
 - **It's inherited,** so a bevel on a panel bevels every picture and every word inside it.
-- **It draws over** the picture, its outline, its shadows and its [satin](#satin).
 - **It doesn't take up any space,** even where `outer` or `emboss` draw past the picture.
 
 <details>
@@ -380,10 +383,13 @@ A curve is what turns soft folds into rings and stripes, as in [Make it glossy w
 
 ### How satin behaves
 
-**Default:** `none` · **Inherited:** yes · **Animates:** no
+**How it combines:** it's drawn over the picture, its outline and its shadows, and under its [bevel](#bevel).
+
+**Default:** `none` · **Inherited:** yes · **Animates:** yes
+
+**Used in:** no guides at the moment
 
 - **It stays inside the picture.**
-- **It's drawn over** the picture, its outline and its shadows, and under its [bevel](#bevel).
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -432,7 +438,11 @@ Here each coin has a bevel and a `light()` shadow, so both move together as the 
 
 ### How light-angle behaves
 
+**How it combines:** it turns the light of every [bevel](#bevel), and of every shadow written with `light()`.
+
 **Default:** `120deg`, the upper left · **Inherited:** yes · **Animates:** yes
+
+**Used in:** no guides at the moment
 
 Set it on a container to light everything inside it from the same side.
 
@@ -457,7 +467,11 @@ one softens it:
 
 ### How light-altitude behaves
 
+**How it combines:** it changes how a [bevel](#bevel) is lit, and nothing else.
+
 **Default:** `30deg` · **Inherited:** yes · **Animates:** yes
+
+**Used in:** no guides at the moment
 
 ### Move the light
 
@@ -735,11 +749,30 @@ A shadow's numbers move smoothly, and so do `range()`, `noise()` and `jitter()`:
 
 <p><img src="../../../../images/css/reference/images/effects-2/change-numbers.webp" alt="A clip. As the pointer reaches each card, a shield's glow grows into a solid rim, a coin's black shadow turns grainy, and a gem's glow breaks into dust" width="880"></p>
 
+### Bevels and satins glide
+
+A [bevel](#bevel)'s size, depth and colours move smoothly, and so do a [satin](#satin)'s angle, distance, size and
+colour. A bevel can rise out of nothing, and `up` turns into `down` through flat. Where two have no halfway, such as
+`inner` and `pillow`, or two curves, the first fades out and then the second fades in:
+
+```css
+.card {
+    bevel: inner 8px 200%;
+    transition: bevel 1.2s;
+}
+
+.card:hover {
+    bevel: inner 8px 200% down;
+}
+```
+
+<p><img src="../../../../images/css/reference/images/effects-2/change-bevel.webp" alt="A clip. As the pointer reaches each card, a coin rises into a bevel, a gem's bevel turns inside out, a heart's bevel fades into pillowed edges, a crown's cut faces grow wide, a shield's outline rises, and the folds of satin on a coin slide round" width="880"></p>
+
 ### Words swap
 
-`precise`, `from-center`, `knockout` and a shadow's curve can't be part of the way, so they swap halfway through the
-transition. [bevel](#bevel) and [satin](#satin) don't wait at all: they change as soon as the pointer arrives:
+A shadow's `precise`, `from-center`, `knockout` and curve can't be part of the way, so they swap halfway through the
+transition:
 
-<p><img src="../../../../images/css/reference/images/effects-2/change-words.webp" alt="A clip. A crown's soft glow turns hard-edged halfway through, a coin's glow turns into two rings halfway through, and a heart's bevel appears at once" width="880"></p>
+<p><img src="../../../../images/css/reference/images/effects-2/change-words.webp" alt="A clip. A crown's soft glow turns hard-edged halfway through, a coin's glow turns into two rings halfway through, and a heart's inner glow moves to its middle halfway through" width="880"></p>
 
 The light moves smoothly too, as [Move the light](#move-the-light) shows.

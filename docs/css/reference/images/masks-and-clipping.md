@@ -261,7 +261,6 @@ The CSS is the same as in the clip above, with the mask in each label.
 - **Nothing outside the mask's area shows,** such as an outline or a shadow around the element.
   [mask-offset](#mask-offset) can make the area bigger or smaller.
 - **A mask isn't repeated** to fill space it doesn't reach.
-- **[filter](filters.md#filter) is applied before the mask, and [opacity](filters.md#opacity) after it.**
 - **A picture that's still loading hides the element.** A picture that can't be read masks nothing, if it's the only
   image. In a list, it counts as completely see-through, and so does `none`.
 - **To turn a mask inside out,** so that it hides what it kept, see
@@ -274,6 +273,8 @@ The CSS is the same as in the clip above, with the mask in each label.
 - **Players can still use the parts that a mask hides.**
 - **A colour name by itself isn't an image,** so `transparent` by itself doesn't work as a mask. Write `rgb(0 0 0 / 0)`.
 - Any value except `none` makes the element a stacking context.
+
+**How it combines:** [filter](filters.md#filter) is applied before the mask, and [opacity](filters.md#opacity) after it.
 
 **Default:** `none` · **Inherited:** no, but it also changes the elements inside · **Animates:** yes. A colour changes
 gradually into another colour, and one image fades into another

@@ -540,12 +540,12 @@ slot.append(new UIText("label"));
 
 - Reads `color`, `font-size`, `font-family`, `text-align`, and `text-offset` (a paint-time nudge, after the wrap width
   is read; percentages per axis of its own box). Wraps at the font's own metrics, not a set `line-height`.
-- **Draws text outlines**: `text-stroke`, `stroke-align`, `paint-order` (`CGUI_STYLE_RENDER_PIPELINE.md` §8d).
+- **Draws text outlines**: `stroke-color`, `stroke-width`, `stroke-align`, `paint-order` (`CGUI_STYLE_RENDER_PIPELINE.md` §8d).
 
   ```css
-  text { text-stroke: 2px #0B5D8F; }                        /* outline outside the letterform */
-  text { text-stroke: 1px #0B5D8F; stroke-align: inset; }   /* an inline, inside it */
-  text { text-stroke: 2px #FFF; color: transparent; }   /* hollow: the stroke names its own colour */
+  text { stroke: #0B5D8F; stroke-width: 2px; }          /* outline outside the letterform */
+  text { stroke: #0B5D8F; stroke-align: inset; }        /* 1px, inside it */
+  text { stroke: #FFF; fill-color: transparent; }       /* hollow */
   ```
 
   A round, outside colour stroke under a fill draws at any width; any other caps at **0.131em** for most faces and
@@ -692,8 +692,7 @@ tv.footer().append(runButton);                  // pinned below
 ```
 
 - `header()` and `footer()` are empty, and take no room, until filled. A side rail's bar lies over the rail's outer
-  edge between them; the galleries' shell is the worked example (`app.gallery.GalleryPanel`, the Game Gallery's and
-  the Effect Gallery's).
+  edge between them; the galleries' shell is the worked example (`app.gallery.GalleryPanel`, the Game Gallery's).
 
 - **When tabs do not fit** (IntelliJ's "Show tabs in"): `SCROLL` pans the rail and fades the overflowing end;
   `SQUEEZE` shares the width equally, capped at natural width, cutting labels; `WRAP` breaks into rows. The mode is a
