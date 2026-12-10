@@ -9,11 +9,41 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/layout/spacing -->
 
-Two properties keep things apart. [padding](#padding) is the room **inside** an element, between its edge and its
-contents. [margin](#margin) is the room **outside** it, which keeps other elements away.
-[Size](size.md) shows how they fit around the contents.
+Look at your inventory: each item has a little room around it inside its slot, and the slots are set apart from the
+text above them. **Spacing is that empty room.** In CSS there's room inside an element and room outside it:
 
-<p><img src="../../../../images/css/reference/layout/spacing/auto.webp" alt="Four containers with one element each, centred, centred across, pushed right and pushed to the bottom by auto margins. Below them, a row of buttons with Close pushed to the far end" width="720"></p>
+- **[padding](#padding)** is the room **inside** an element, between its edge and its contents.
+- **[margin](#margin)** is the room **outside** it, which keeps other elements away.
+
+<p><img src="../../../../images/css/reference/layout/size/box-model.webp" alt="Four rectangles inside each other. The contents are in the middle, with padding around them, then a border, then a margin outside the border" width="640"></p>
+
+You make the elements in Java, and space them in CSS:
+
+```java
+UIElement list = new UIElement();
+list.addClass("quests");
+for (String name : new String[]{"Feed", "Walk", "Brush"}) {
+    UIElement quest = new UIElement();
+    quest.addClass("quest");
+    quest.append(new UIText(name));
+    list.append(quest);
+}
+```
+
+```css
+.quest {
+    padding: 12px;
+}
+```
+
+Here are those three quests with no room, then with `padding`, then with `margin`, then with a third way to space them,
+[gap](flexbox.md#gap):
+
+<p><img src="../../../../images/css/reference/layout/spacing/which.webp" alt="Three quests four ways. With nothing they touch. With padding 12px each has green room inside its own edges. With margin 12px there's empty room around each, 24 between two. With gap 12px there's 12 between them and none at the ends" width="720"></p>
+
+**Which to use:** `padding` gives an element's contents room inside it, and its background covers that room. `margin`
+pushes one element away from its neighbours. `gap`, set on the container, leaves the same room between all of them, and
+none at the ends.
 
 | Property | What it does |
 |---|---|
@@ -46,7 +76,12 @@ The quest's contents are `12px` in from each edge. The green part is the padding
 
 **Values**
 
-Write one to four values, with spaces between them:
+Write one to four values, with spaces between them. Each number on the green below is the one that sets that side:
+
+<img src="../../../../images/css/reference/layout/spacing/sides.webp" alt="Four elements with the number of each side written on it. 30px puts 30 on all sides. 30px 60px puts 30 above and below and 60 at the sides. 20px 60px 44px puts 20 above, 60 at the sides and 44 below. 20px 70px 44px 40px puts 20 above, 70 right, 44 below and 40 left" width="680">
+
+To remember it: start at the **top** and go round like a clock. One number goes on every side. With two or three, a
+side you haven't written takes the number of the side opposite. This is standard CSS, and [margin](#margin) and [gap](flexbox.md#gap) count the same way: up and down first.
 
 | How many | Which sides they set | Try |
 |---|---|---|
@@ -60,10 +95,12 @@ Each value is:
 | Value | What it does | Try |
 |---|---|---|
 | A length | that much room | `padding: 12px` |
-| A number of `em` | that many times the element's [font-size](../text/fonts.md#font-size) | `padding: 1em` |
+| A number of `em` | that many times the element's [font-size](../text/fonts.md#font-size). At `20px`, `1em` is `20px` | `padding: 1em` |
 | A percentage | that part of the **container's width**, on every side, top and bottom too | `padding: 10%` |
 
-<img src="../../../../images/css/reference/layout/spacing/padding-percent.webp" alt="The same element with padding: 10% in a 200 pixel container and in a 400 pixel one. In the wider container its padding is twice as thick, above and below as well as at the sides" width="720">
+A tenth of a `200px` container is `20px`, and of a `400px` one `40px`:
+
+<img src="../../../../images/css/reference/layout/spacing/padding-percent.webp" alt="padding: 10% in a 200 pixel container makes 20 pixels on every side, and in a 400 pixel container 40" width="720">
 
 **One side at a time:** `padding-top`, `padding-right`, `padding-bottom` and `padding-left` each take one value.
 
@@ -105,7 +142,7 @@ One to four values, which set the sides in the same order as [padding](#padding)
 | A length | that much room | `margin: 24px` |
 | A negative length | pulls the element that way, over its neighbour | `margin-top: -20px` |
 | A number of `em` | that many times the element's [font-size](../text/fonts.md#font-size) | `margin: 1em` |
-| A percentage | that part of the container's width, on every side | `margin: 5%` |
+| A percentage | that part of the container's width, on every side. In a `400px` container, `5%` is `20px` | `margin: 5%` |
 | `auto` | takes a share of the room that's left over | `margin: auto` |
 
 **One side at a time:** `margin-top`, `margin-right`, `margin-bottom` and `margin-left` each take one value.
@@ -121,16 +158,25 @@ An `auto` margin takes whatever room is left on that side, so it moves the eleme
 | `margin-left: auto` | the right |
 | `margin-top: auto` | the bottom |
 
-In a row of buttons, `margin-left: auto` on the last one pushes it to the far end, as [the first
-picture](#spacing) shows.
+**In a container that stacks from top to bottom:**
+
+<img src="../../../../images/css/reference/layout/spacing/auto.webp" alt="Five containers with one element each: with no margin it fills the width at the top, then it's centred, centred across at the top, at the right, and at the bottom" width="720">
+
+**In a row**, the element also fills the height until a margin above or below is `auto`:
+
+<img src="../../../../images/css/reference/layout/spacing/auto-row.webp" alt="The same five in rows: with no margin the element is full height at the left, then centred, full height in the middle, full height at the right, and at the bottom" width="720">
+
+The most common use is one button at the far end of a row:
+
+<img src="../../../../images/css/reference/layout/spacing/auto-push.webp" alt="A row of Map, Quests and Close. With no margin all three sit at the start. With margin-left: auto, Close moves to the far end" width="620">
 
 **How it combines:**
 
 - **Margins that meet add up** in a flex or grid container, which every container is until you say otherwise. Two
   elements with `margin: 24px` are `48px` apart. In [display](position-and-stacking.md#display): `block`, margins above
-  and below merge instead.
+  and below merge instead, and they're `24px` apart.
 
-  <img src="../../../../images/css/reference/layout/spacing/add-up.webp" alt="Two elements, one above the other, each with a 24 pixel margin. The room between them is 48 pixels" width="520">
+  <img src="../../../../images/css/reference/layout/spacing/add-up.webp" alt="Two elements, one above the other. With no margin they touch. With a 24 pixel margin each they're 48 apart, and in display: block they're 24 apart" width="680">
 
 - The margin is outside the [width](size.md#width), and a background doesn't reach it.
 - A margin of `auto` turns off the stretching that [align-items](flexbox.md#align-items) would do on that element.
@@ -151,7 +197,8 @@ Sets the left and right padding together.
 }
 ```
 
-<img src="../../../../images/css/reference/layout/spacing/inline-block.webp" alt="padding-inline pads the sides, padding-block pads above and below, margin-inline leaves room at the sides, and margin-block above and below" width="720">
+
+<img src="../../../../images/css/reference/layout/spacing/padding-inline.webp" alt="An element with no padding, with padding-inline 48px on both sides, and with 8px on the left and 60px on the right" width="680">
 
 **Values**
 
@@ -160,7 +207,7 @@ One value sets both sides. Two set the left, then the right. Each is what [paddi
 | Value | What it does | Try |
 |---|---|---|
 | one value | the same left and right | `padding-inline: 48px` |
-| two values | left, then right | `padding-inline: 8px 40px` |
+| two values | left, then right | `padding-inline: 8px 60px` |
 
 **How it combines:** it's a shorthand for `padding-left` and `padding-right`, so a later one of those replaces its side.
 
@@ -179,6 +226,8 @@ Sets the top and bottom padding together.
     padding-block: 32px;
 }
 ```
+
+<img src="../../../../images/css/reference/layout/spacing/padding-block.webp" alt="An element with no padding, with 32px above and below, and with 4px above and 44px below" width="680">
 
 **Values**
 
@@ -205,7 +254,9 @@ Sets the left and right margins together.
 }
 ```
 
-The panel is centred across its container.
+The panel is centred across its container. With lengths, it leaves that much room at the sides:
+
+<img src="../../../../images/css/reference/layout/spacing/margin-inline.webp" alt="An element with no margin, with 40px on both sides, and with 8px on the left and 70px on the right" width="680">
 
 **Values**
 
@@ -231,6 +282,8 @@ Sets the top and bottom margins together.
     margin-block: 28px;
 }
 ```
+
+<img src="../../../../images/css/reference/layout/spacing/margin-block.webp" alt="An element with no margin, with 28px above and below, and with 8px above and 44px below" width="680">
 
 **Values**
 

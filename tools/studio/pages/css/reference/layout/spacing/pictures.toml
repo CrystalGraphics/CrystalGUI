@@ -9,10 +9,96 @@ examples = []
 window = [20, 20, 760, 720]
 crop = ".scene"
 
+# Three quests, with each kind of room
+[[picture]]
+name = "which"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame list a", children = [{ class = "pad q", children = [{ class = "inner", children = [{ kind = "text", text = "Feed" }] }] }, { class = "pad q", children = [{ class = "inner", children = [{ kind = "text", text = "Walk" }] }] }, { class = "pad q", children = [{ class = "inner", children = [{ kind = "text", text = "Brush" }] }] }] }, { kind = "text", text = "none", class = "cap" }] }, { class = "col", children = [{ class = "frame list b", children = [{ class = "pad q", children = [{ class = "inner", children = [{ kind = "text", text = "Feed" }] }] }, { class = "pad q", children = [{ class = "inner", children = [{ kind = "text", text = "Walk" }] }] }, { class = "pad q", children = [{ class = "inner", children = [{ kind = "text", text = "Brush" }] }] }] }, { kind = "text", text = "padding: 12px", class = "cap" }] }, { class = "col", children = [{ class = "frame list c", children = [{ class = "pad q", children = [{ class = "inner", children = [{ kind = "text", text = "Feed" }] }] }, { class = "pad q", children = [{ class = "inner", children = [{ kind = "text", text = "Walk" }] }] }, { class = "pad q", children = [{ class = "inner", children = [{ kind = "text", text = "Brush" }] }] }] }, { kind = "text", text = "margin: 12px", class = "cap" }] }, { class = "col", children = [{ class = "frame list d", children = [{ class = "pad q", children = [{ class = "inner", children = [{ kind = "text", text = "Feed" }] }] }, { class = "pad q", children = [{ class = "inner", children = [{ kind = "text", text = "Walk" }] }] }, { class = "pad q", children = [{ class = "inner", children = [{ kind = "text", text = "Brush" }] }] }] }, { kind = "text", text = "gap: 12px", class = "cap" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 720px; }
+.pad { background: #4f8f6b; }
+.inner { background: #5b8fd6; padding: 6px 10px; align-items: center; justify-content: center; }
+.inner text { color: #f8fafc; font-size: 18px; }
+
+.line { gap: 24px; align-items: flex-start; }
+.list { width: 150px; }
+.q { padding: 0; }
+.b .q { padding: 12px; }
+.c .q { margin: 12px; }
+.d { gap: 12px; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# Which number sets which side
+[[picture]]
+name = "sides"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "pad s0", children = [{ class = "inner mid", children = [{ kind = "text", text = "Quest" }] }, { kind = "text", text = "30", class = "n s0t" }, { kind = "text", text = "30", class = "n s0b" }, { kind = "text", text = "30", class = "n s0l" }, { kind = "text", text = "30", class = "n s0r" }] }, { kind = "text", text = "padding: 30px", class = "cap" }] }, { class = "col", children = [{ class = "pad s1", children = [{ class = "inner mid", children = [{ kind = "text", text = "Quest" }] }, { kind = "text", text = "30", class = "n s1t" }, { kind = "text", text = "30", class = "n s1b" }, { kind = "text", text = "60", class = "n s1l" }, { kind = "text", text = "60", class = "n s1r" }] }, { kind = "text", text = "padding: 30px 60px", class = "cap" }] }] }, { class = "line", children = [{ class = "col", children = [{ class = "pad s2", children = [{ class = "inner mid", children = [{ kind = "text", text = "Quest" }] }, { kind = "text", text = "20", class = "n s2t" }, { kind = "text", text = "44", class = "n s2b" }, { kind = "text", text = "60", class = "n s2l" }, { kind = "text", text = "60", class = "n s2r" }] }, { kind = "text", text = "padding: 20px 60px 44px", class = "cap" }] }, { class = "col", children = [{ class = "pad s3", children = [{ class = "inner mid", children = [{ kind = "text", text = "Quest" }] }, { kind = "text", text = "20", class = "n s3t" }, { kind = "text", text = "44", class = "n s3b" }, { kind = "text", text = "40", class = "n s3l" }, { kind = "text", text = "70", class = "n s3r" }] }, { kind = "text", text = "padding: 20px 70px 44px 40px", class = "cap" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 680px; }
+.pad { background: #4f8f6b; }
+.inner { background: #5b8fd6; padding: 6px 10px; align-items: center; justify-content: center; }
+.inner text { color: #f8fafc; font-size: 18px; }
+
+.line { align-items: center; gap: 30px; }
+.mid { width: 80px; height: 34px; padding: 0; }
+.n { position: absolute; color: #ffffff; font-size: 15px; white-space: nowrap; }
+.scene { gap: 26px; }
+.s0 { width: 140px; height: 94px; padding: 30px 30px 30px 30px; }
+.s0t { left: 58px; top: 6px; }
+.s0b { left: 58px; top: 70px; }
+.s0l { left: 3px; top: 38px; }
+.s0r { left: 113px; top: 38px; }
+.s1 { width: 200px; height: 94px; padding: 30px 60px 30px 60px; }
+.s1t { left: 88px; top: 6px; }
+.s1b { left: 88px; top: 70px; }
+.s1l { left: 18px; top: 38px; }
+.s1r { left: 158px; top: 38px; }
+.s2 { width: 200px; height: 98px; padding: 20px 60px 44px 60px; }
+.s2t { left: 88px; top: 1px; }
+.s2b { left: 88px; top: 67px; }
+.s2l { left: 18px; top: 28px; }
+.s2r { left: 158px; top: 28px; }
+.s3 { width: 190px; height: 98px; padding: 20px 70px 44px 40px; }
+.s3t { left: 68px; top: 1px; }
+.s3b { left: 68px; top: 67px; }
+.s3l { left: 8px; top: 28px; }
+.s3r { left: 143px; top: 28px; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
 # One, two and four values. Green is the padding
 [[picture]]
 name = "padding-values"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "pad a", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding: 0", class = "cap" }] }, { class = "col", children = [{ class = "pad b", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding: 12px", class = "cap" }] }, { class = "col", children = [{ class = "pad c", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding: 36px", class = "cap" }] }, { class = "col", children = [{ class = "pad d", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding: 8px 40px", class = "cap" }] }] }, { class = "line", children = [{ class = "col", children = [{ class = "pad e", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding: 4px 16px 40px 48px", class = "cap" }] }, { class = "col", children = [{ class = "pad f", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding-left: 48px", class = "cap" }] }, { class = "col", children = [{ class = "pad g", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding-top: 40px", class = "cap" }] }, { class = "col", children = [{ class = "pad h", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding: 1em", class = "cap" }] }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "pad a", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding: 0", class = "cap" }] }, { class = "col", children = [{ class = "pad b", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding: 12px", class = "cap" }] }, { class = "col", children = [{ class = "pad c", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding: 36px", class = "cap" }] }, { class = "col", children = [{ class = "pad d", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding: 8px 40px", class = "cap" }] }] }, { class = "line", children = [{ class = "col", children = [{ class = "pad e", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding: 4px 16px 40px 48px", class = "cap" }] }, { class = "col", children = [{ class = "pad f", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding-left: 48px", class = "cap" }] }, { class = "col", children = [{ class = "pad g", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding-top: 40px", class = "cap" }] }, { class = "col", children = [{ class = "pad h", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding: 1em = 20px", class = "cap" }] }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
@@ -35,7 +121,8 @@ css = """
 
 .line { align-items: center; gap: 34px; }
 .a { padding: 0; } .b { padding: 12px; } .c { padding: 36px; } .d { padding: 8px 40px; }
-.e { padding: 4px 16px 40px 48px; } .f { padding-left: 48px; } .g { padding-top: 40px; } .h { padding: 1em; }
+.e { padding: 4px 16px 40px 48px; } .f { padding-left: 48px; } .g { padding-top: 40px; }
+.h { font-size: 20px; padding: 1em; }
 """
 panel = [{ label = "", first = "" }]
 on = ".scene"
@@ -43,7 +130,7 @@ on = ".scene"
 # padding: 10% is a tenth of the container's width, on all four sides
 [[picture]]
 name = "padding-percent"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame a", children = [{ class = "pad p", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }] }, { kind = "text", text = "a 200px container", class = "cap" }] }, { class = "col", children = [{ class = "frame b", children = [{ class = "pad p", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }] }, { kind = "text", text = "a 400px container", class = "cap" }] }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame a", children = [{ class = "pad p", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }] }, { kind = "text", text = "a 200px container: 20px", class = "cap" }] }, { class = "col", children = [{ class = "frame b", children = [{ class = "pad p", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }] }, { kind = "text", text = "a 400px container: 40px", class = "cap" }] }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
@@ -65,7 +152,8 @@ css = """
 .inner text { color: #f8fafc; font-size: 18px; }
 
 .line { gap: 40px; }
-.a { width: 200px; } .b { width: 400px; }
+.a { width: 200px; padding: 0; border: 0 none; background: #46506a; }
+.b { width: 400px; padding: 0; border: 0 none; background: #46506a; }
 .p { padding: 10%; }
 """
 panel = [{ label = "", first = "" }]
@@ -100,10 +188,10 @@ css = """
 panel = [{ label = "", first = "" }]
 on = ".scene"
 
-# auto margins take the room that's left over
+# auto margins in a container that stacks from top to bottom
 [[picture]]
 name = "auto"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame room", children = [{ class = "item a", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "margin: auto", class = "cap" }] }, { class = "col", children = [{ class = "frame room", children = [{ class = "item b", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "margin: 0 auto", class = "cap" }] }, { class = "col", children = [{ class = "frame room", children = [{ class = "item c", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "margin-left: auto", class = "cap" }] }, { class = "col", children = [{ class = "frame room", children = [{ class = "item d", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "margin-top: auto", class = "cap" }] }] }, { class = "col", children = [{ class = "frame bar", children = [{ class = "item plain", children = [{ kind = "text", text = "Map" }] }, { class = "item plain", children = [{ kind = "text", text = "Quests" }] }, { class = "item push", children = [{ kind = "text", text = "Close" }] }] }, { kind = "text", text = "margin-left: auto on the last button of a row", class = "cap" }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame room down", children = [{ class = "item z", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "no margin", class = "cap" }] }, { class = "col", children = [{ class = "frame room down", children = [{ class = "item a", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "margin: auto", class = "cap" }] }, { class = "col", children = [{ class = "frame room down", children = [{ class = "item b", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "margin: 0 auto", class = "cap" }] }, { class = "col", children = [{ class = "frame room down", children = [{ class = "item c", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "margin-left: auto", class = "cap" }] }, { class = "col", children = [{ class = "frame room down", children = [{ class = "item d", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "margin-top: auto", class = "cap" }] }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
@@ -120,20 +208,72 @@ css = """
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
 .scene { width: 720px; }
-.room { width: 150px; height: 130px; }
-.bar { width: 660px; flex-direction: row; gap: 8px; }
-.plain { background: #8896ab; }
-.line { gap: 20px; }
+.room { width: 124px; height: 130px; }
+.line { gap: 14px; }
 .a { margin: auto; } .b { margin: 0 auto; } .c { margin-left: auto; } .d { margin-top: auto; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# The same auto margins where the container puts its element in a row
+[[picture]]
+name = "auto-row"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame room across", children = [{ class = "item z", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "no margin", class = "cap" }] }, { class = "col", children = [{ class = "frame room across", children = [{ class = "item a", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "margin: auto", class = "cap" }] }, { class = "col", children = [{ class = "frame room across", children = [{ class = "item b", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "margin: 0 auto", class = "cap" }] }, { class = "col", children = [{ class = "frame room across", children = [{ class = "item c", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "margin-left: auto", class = "cap" }] }, { class = "col", children = [{ class = "frame room across", children = [{ class = "item d", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "margin-top: auto", class = "cap" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 720px; }
+.room { width: 124px; height: 130px; }
+.line { gap: 14px; }
+.a { margin: auto; } .b { margin: 0 auto; } .c { margin-left: auto; } .d { margin-top: auto; }
+.across { flex-direction: row; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# One button pushed to the far end of a row
+[[picture]]
+name = "auto-push"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "frame bar", children = [{ class = "item plain", children = [{ kind = "text", text = "Map" }] }, { class = "item plain", children = [{ kind = "text", text = "Quests" }] }, { class = "item other", children = [{ kind = "text", text = "Close" }] }] }, { kind = "text", text = "no margin", class = "cap" }] }, { class = "col", children = [{ class = "frame bar", children = [{ class = "item plain", children = [{ kind = "text", text = "Map" }] }, { class = "item plain", children = [{ kind = "text", text = "Quests" }] }, { class = "item push", children = [{ kind = "text", text = "Close" }] }] }, { kind = "text", text = "margin-left: auto on Close", class = "cap" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 620px; }
+.bar { width: 560px; flex-direction: row; gap: 8px; }
+.plain { background: #8896ab; }
 .push { margin-left: auto; }
 """
 panel = [{ label = "", first = "" }]
 on = ".scene"
 
-# Two margins that meet stay two: 24px and 24px make 48px
+# Two margins that meet: added up, or merged
 [[picture]]
 name = "add-up"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "frame stack", children = [{ class = "outer", children = [{ class = "item", children = [{ kind = "text", text = "One" }] }] }, { class = "outer", children = [{ class = "item", children = [{ kind = "text", text = "Two" }] }] }] }, { class = "notes", children = [{ kind = "text", text = "each element: margin: 24px", class = "cap" }, { kind = "text", text = "between them: 48px", class = "cap" }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame stack none", children = [{ class = "outer", children = [{ class = "item", children = [{ kind = "text", text = "One" }] }] }, { class = "outer", children = [{ class = "item", children = [{ kind = "text", text = "Two" }] }] }] }, { kind = "text", text = "no margin: 0 apart", class = "cap" }] }, { class = "col", children = [{ class = "frame stack flex", children = [{ class = "outer", children = [{ class = "item", children = [{ kind = "text", text = "One" }] }] }, { class = "outer", children = [{ class = "item", children = [{ kind = "text", text = "Two" }] }] }] }, { kind = "text", text = "flex: 24 + 24 = 48 apart", class = "cap" }] }, { class = "col", children = [{ class = "frame stack blocks", children = [{ class = "outer", children = [{ class = "item", children = [{ kind = "text", text = "One" }] }] }, { class = "outer", children = [{ class = "item", children = [{ kind = "text", text = "Two" }] }] }] }, { kind = "text", text = "display: block: 24 apart", class = "cap" }] }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
@@ -149,18 +289,20 @@ css = """
 .green { background: #5fae7f; }
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
-.scene { width: 520px; }
-.scene { flex-direction: row; gap: 30px; }
-.stack { width: 220px; padding: 0; }
+.scene { width: 680px; }
+.line { gap: 40px; align-items: flex-start; }
+.stack { width: 190px; padding: 0; }
 .outer { margin: 24px; background: #7c5c8f; }
+.none .outer { margin: 0; }
+.blocks { display: block; }
 """
 panel = [{ label = "", first = "" }]
 on = ".scene"
 
-# inline is left and right, block is top and bottom
+# Left and right padding
 [[picture]]
-name = "inline-block"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "pad a", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding-inline: 48px", class = "cap" }] }, { class = "col", children = [{ class = "pad b", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding-block: 32px", class = "cap" }] }, { class = "col", children = [{ class = "frame", children = [{ class = "item c", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "margin-inline: 40px", class = "cap" }] }, { class = "col", children = [{ class = "frame", children = [{ class = "item d", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "margin-block: 28px", class = "cap" }] }] }] }] }
+name = "padding-inline"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "pad p0", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "none", class = "cap" }] }, { class = "col", children = [{ class = "pad p1", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding-inline: 48px", class = "cap" }] }, { class = "col", children = [{ class = "pad p2", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding-inline: 8px 60px", class = "cap" }] }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
@@ -176,13 +318,107 @@ css = """
 .green { background: #5fae7f; }
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
-.scene { width: 720px; }
+.scene { width: 680px; }
 .pad { background: #4f8f6b; }
 .inner { background: #5b8fd6; padding: 6px 10px; align-items: center; justify-content: center; }
 .inner text { color: #f8fafc; font-size: 18px; }
+.line { align-items: center; gap: 44px; }
+.pad { padding: 0; }
+.p1 { padding-inline: 48px; }
+.p2 { padding-inline: 8px 60px; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
 
-.line { align-items: center; gap: 34px; }
-.a { padding-inline: 48px; } .b { padding-block: 32px; } .c { margin-inline: 40px; } .d { margin-block: 28px; }
+# Top and bottom padding
+[[picture]]
+name = "padding-block"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "pad p0", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "none", class = "cap" }] }, { class = "col", children = [{ class = "pad p1", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding-block: 32px", class = "cap" }] }, { class = "col", children = [{ class = "pad p2", children = [{ class = "inner", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "padding-block: 4px 44px", class = "cap" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 680px; }
+.pad { background: #4f8f6b; }
+.inner { background: #5b8fd6; padding: 6px 10px; align-items: center; justify-content: center; }
+.inner text { color: #f8fafc; font-size: 18px; }
+.line { align-items: center; gap: 44px; }
+.pad { padding: 0; }
+.p1 { padding-block: 32px; }
+.p2 { padding-block: 4px 44px; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# Left and right margins
+[[picture]]
+name = "margin-inline"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame", children = [{ class = "item m0", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "none", class = "cap" }] }, { class = "col", children = [{ class = "frame", children = [{ class = "item m1", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "margin-inline: 40px", class = "cap" }] }, { class = "col", children = [{ class = "frame", children = [{ class = "item m2", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "margin-inline: 8px 70px", class = "cap" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 680px; }
+.pad { background: #4f8f6b; }
+.inner { background: #5b8fd6; padding: 6px 10px; align-items: center; justify-content: center; }
+.inner text { color: #f8fafc; font-size: 18px; }
+.line { align-items: center; gap: 44px; }
+.pad { padding: 0; }
+.m1 { margin-inline: 40px; }
+.m2 { margin-inline: 8px 70px; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# Top and bottom margins
+[[picture]]
+name = "margin-block"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame", children = [{ class = "item m0", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "none", class = "cap" }] }, { class = "col", children = [{ class = "frame", children = [{ class = "item m1", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "margin-block: 28px", class = "cap" }] }, { class = "col", children = [{ class = "frame", children = [{ class = "item m2", children = [{ kind = "text", text = "Quest" }] }] }, { kind = "text", text = "margin-block: 8px 44px", class = "cap" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 680px; }
+.pad { background: #4f8f6b; }
+.inner { background: #5b8fd6; padding: 6px 10px; align-items: center; justify-content: center; }
+.inner text { color: #f8fafc; font-size: 18px; }
+.line { align-items: center; gap: 44px; }
+.pad { padding: 0; }
+.m1 { margin-block: 28px; }
+.m2 { margin-block: 8px 44px; }
 """
 panel = [{ label = "", first = "" }]
 on = ".scene"
