@@ -431,6 +431,14 @@ columns = 3
 
 # Shapes with straight sides
 [[picture]]
+name = "clip-path-path"
+panel = [
+    { css = 'clip-path: path("M75 95C-10 40 20-10 75 28C130-10 160 40 75 95Z");' },
+    { css = 'clip-path: path("M10 0H140Q150 0 150 10V60Q150 70 140 70H60L35 100L40 70H10Q0 70 0 60V10Q0 0 10 0Z");' },
+    { css = 'clip-path: path(evenodd, "M75 0a50 50 0 1 1-.1 0zM75 25a25 25 0 1 1-.1 0z");' },
+]
+
+[[picture]]
 name = "clip-path-polygon"
 panel = [
     { css = "clip-path: polygon(50% 0,\n  100% 50%, 50% 100%, 0 50%);" },
