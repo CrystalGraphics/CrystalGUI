@@ -140,3 +140,10 @@ clip = { seconds = 3.4, fps = 20, start = [["point", ".stage", 40, 300]], later 
     [0.3, ["glide", ".card", 0.5]],
     [2.1, ["glide", ".stage", 40, 300, 0.5]],
 ] }
+
+# One part changed on its own
+[[picture]]
+name = "transition-duration"
+like = "transition"
+panel = [{ css = "transition: transform 0.3s;" }, { css = "transition: transform 0.3s;\ntransition-duration: 2s;" }]
+clip = { seconds = 3.0, fps = 30, start = [["point", ".track"]] }

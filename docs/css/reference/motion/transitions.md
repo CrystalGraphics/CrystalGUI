@@ -207,11 +207,53 @@ shader: mymod:shaders/ui/wipe.shader
   first change happens all at once. That's why `.card` sets [opacity](../images/filters.md#opacity) in the example. **An inherited value doesn't
   count.** Once the element has had a value of its own, it can change back to an inherited one gradually, such as its
   container's [color](../text/effects.md#color).
-- **CrystalGUI doesn't check the property's name.** If you misspell the name, or choose a property that can't animate,
-  the change happens all at once, and the log doesn't say why.
+- **If you misspell the property's name,** the change happens all at once, and the log says that no property has that
+  name. If you name a property that can't animate, the log doesn't say anything.
 - **If CrystalGUI can't use one transition item,** it skips the whole `transition`. The log says why, such as
   `Transition entry 'opacity' is missing a duration`.
 
 **Default:** `none` · **Inherited:** no, so set it on the element that changes · **Animates:** no
 
 **Used in:** [Use transitions to make style changes smooth](../../styling/smooth-style-changes-with-transitions.md)
+
+---
+
+## transition-property, transition-duration, transition-timing-function and transition-delay
+
+Each of these sets one part of [transition](#transition), for when a rule should change only that part.
+
+Both cards have `transition: transform 0.3s`. The second also has `transition-duration: 2s`, so it makes the same move
+more slowly:
+
+<img src="../../../../images/css/reference/motion/transitions/transition-duration.webp" alt="A clip of two cards moving to the right. The first, with transition: transform 0.3s, arrives quickly. The second, which adds transition-duration: 2s, takes two seconds" width="300">
+
+```css
+.card {
+    transition: transform 0.3s ease-out;
+}
+
+.card.slow {
+    transition-duration: 2s;    /* still transform, still ease-out */
+}
+```
+
+**Values**
+
+| Property | What you write | Try |
+|---|---|---|
+| `transition-property` | a property, `all`, `none` or a shorthand | `transition-property: opacity` |
+| `transition-duration` | a time, not below `0s` | `transition-duration: 2s` |
+| `transition-timing-function` | one of the easings in [transition](#transition)'s table | `transition-timing-function: linear` |
+| `transition-delay` | a time. It can be negative | `transition-delay: 0.1s` |
+
+**How it combines:**
+
+- **They work without `transition` too.** `transition-property: opacity` with `transition-duration: 0.2s` is the same
+  as `transition: opacity 0.2s`. Without a duration, nothing is gradual.
+- **A `transition` that comes later takes all four back.**
+- **For more than one property,** write several values with commas, such as `transition-property: opacity, transform`.
+  A shorter list in another of the four starts again from its first value.
+
+**Default:** none of them is set, so `transition` decides · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
