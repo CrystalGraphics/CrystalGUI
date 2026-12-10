@@ -12055,8 +12055,11 @@ com/crystalgui/style/property/visual/border/LengthPercentProperty
 com/crystalgui/style/property/visual/border/LengthPercentValue
   access public
   extends com/crystalgui/style/property/StyleValue
+  implements com/crystalgui/style/property/FontRelative
   method protected doCompute (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public <init> (Ljava/lang/String;)V
+  method public isFontRelative ()Z
+  method public resolveAgainst (F)Lcom/crystalgui/style/property/visual/border/LengthPercent;
 com/crystalgui/style/property/visual/border/image/BorderImageRepeat
   access public,final,record
   extends java/lang/Record
