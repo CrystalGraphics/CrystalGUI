@@ -170,16 +170,23 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
         return Math.round(millis * 1_000_000.0);
     }
 
-    /** {@code ease}, {@code linear} and the other keywords, and {@code cubic-bezier()}; throws for anything else. */
+    /**
+     * Any CSS easing function: {@code ease} and its kin, {@code cubic-bezier()}, {@code steps()} and
+     * {@code linear()}; throws for anything else.
+     */
     public static CgEasing parseTimingFunction(String token) {
         Matcher bezier = CUBIC_BEZIER.matcher(token);
         if (bezier.matches()) {
-            return CgEasings.cubicBezier(
-                    Double.parseDouble(bezier.group(1)),
-                    Double.parseDouble(bezier.group(2)),
-                    Double.parseDouble(bezier.group(3)),
-                    Double.parseDouble(bezier.group(4)));
+            double x1 = Double.parseDouble(bezier.group(1)), x2 = Double.parseDouble(bezier.group(3));
+            // Time runs one way only: a control point may overshoot up and down, never across
+            if (x1 < 0 || x1 > 1 || x2 < 0 || x2 > 1) {
+                throw new IllegalArgumentException("cubic-bezier() x values are 0 to 1: " + token);
+            }
+            return CgEasings.cubicBezier(x1, Double.parseDouble(bezier.group(2)),
+                    x2, Double.parseDouble(bezier.group(4)));
         }
+        CssTimingFunction other = CssTimingFunction.parse(token);
+        if (other != null) return other;
         return switch (token.toLowerCase(Locale.ROOT)) {
             case "linear" -> CgEasings.LINEAR;
             case "ease" -> CgEasings.cubicBezier(0.25, 0.1, 0.25, 1.0);
@@ -222,9 +229,10 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
         return (nanos / 1_000_000L) + "ms";
     }
 
-    /** The keyword or {@code cubic-bezier(...)} that {@code parseTimingFunction} would answer with. */
+    /** The CSS that {@code parseTimingFunction} would answer {@code easing} for. */
     private static String timingFunction(CgEasing easing) {
         if (easing == CgEasings.LINEAR) return "linear";
+        if (easing instanceof CssTimingFunction written) return written.css();
         if (easing instanceof CgCubicBezier bezier) {
             return "cubic-bezier(" + bezier.getX1() + ", " + bezier.getY1() + ", "
                     + bezier.getX2() + ", " + bezier.getY2() + ")";

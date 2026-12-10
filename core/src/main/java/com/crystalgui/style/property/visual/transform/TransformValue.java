@@ -49,11 +49,41 @@ public class TransformValue extends StyleValue<Transform> {
 
         List<Transform.Op> ops = new ArrayList<>();
         for (String token : CssParsingUtil.splitFunctionList(trimmed)) {
+            if (token.regionMatches(true, 0, "matrix(", 0, 7)) {
+                if (!matrix(token, ops)) return null;
+                continue;
+            }
             Transform.Op op = parseFunction(token);
             if (op == null) return null;
             ops.add(op);
         }
         return ops.isEmpty() ? null : Transform.of(ops);
+    }
+
+    /**
+     * {@code matrix(a, b, c, d, e, f)} as the translate, rotate, skewX and scale that compose to it, so it transitions
+     * against them.
+     */
+    private static boolean matrix(String token, List<Transform.Op> into) {
+        if (!token.endsWith(")")) return false;
+        List<String> args = CssParsingUtil.splitTopLevelCommas(token.substring(7, token.length() - 1));
+        if (args.size() != 6) return false;
+        float[] m = new float[6];
+        for (int i = 0; i < 6; i++) {
+            Float each = number(args.get(i));
+            if (each == null || args.get(i).trim().endsWith("%")) return false;
+            m[i] = each;
+        }
+        float a = m[0], b = m[1], c = m[2], d = m[3];
+        float sx = (float) Math.hypot(a, b);
+        float angle = (float) Math.atan2(b, a);
+        float cos = (float) Math.cos(angle), sin = (float) Math.sin(angle);
+        float shear = cos * c + sin * d, sy = -sin * c + cos * d;
+        into.add(Transform.Op.translate(LengthPercent.px(m[4]), LengthPercent.px(m[5])));
+        if (angle != 0f) into.add(Transform.Op.rotate(angle));
+        if (shear != 0f && sy != 0f) into.add(Transform.Op.skew((float) Math.atan(shear / sy), 0f));
+        into.add(Transform.Op.scale(sx, sy));
+        return true;
     }
 
     /** @return the op, or {@code null} if {@code token} is not a supported {@code name(args)} call. */
@@ -89,7 +119,6 @@ public class TransformValue extends StyleValue<Transform> {
             case "skewx" -> args.size() == 1 ? skew(args.get(0), "0") : null;
             case "skewy" -> args.size() == 1 ? skew("0", args.get(0)) : null;
 
-            // matrix() is deliberately unsupported — see Transform's "known divergences".
             default -> null;
         };
     }
@@ -117,11 +146,13 @@ public class TransformValue extends StyleValue<Transform> {
         return (rx == null || ry == null) ? null : Transform.Op.skew(rx, ry);
     }
 
-    /** A bare unitless multiplier. {@code scale(200%)} is valid CSS but has no use here, so it is not
-     * accepted — a percentage would silently read as the number 200 without this rejecting it. */
+    /** A multiplier: a number, or a percentage of one. */
     private static @Nullable Float number(String raw) {
+        String text = raw.trim();
+        boolean percent = text.endsWith("%");
         try {
-            return Float.parseFloat(raw.trim());
+            float value = Float.parseFloat(percent ? text.substring(0, text.length() - 1) : text);
+            return percent ? value / 100f : value;
         } catch (NumberFormatException e) {
             return null;
         }

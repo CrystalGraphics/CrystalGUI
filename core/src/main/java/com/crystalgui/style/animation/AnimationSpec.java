@@ -9,14 +9,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /** One of an element's animations, read from the {@code animation-*} longhands. */
 record AnimationSpec(String name, long duration, CgEasing easing, long delay, double iterations, boolean reverse,
                      boolean alternate, boolean forwards, boolean backwards, boolean paused) {
 
-    private static final Pattern STEPS = Pattern.compile("(?i)steps\\(\\s*(\\d+)\\s*(?:,\\s*([a-z-]+)\\s*)?\\)");
 
     /** The animations {@code style} asks for, {@code none}s left out. */
     static List<AnimationSpec> of(ElementStyle style) {
@@ -65,22 +62,10 @@ record AnimationSpec(String name, long duration, CgEasing easing, long delay, do
 
     @Nullable
     static CgEasing easing(String token) {
-        String word = token.toLowerCase(Locale.ROOT);
-        if (word.equals("step-start")) return steps(1, true);
-        if (word.equals("step-end")) return steps(1, false);
-        Matcher steps = STEPS.matcher(token);
-        if (steps.matches()) {
-            String where = steps.group(2) == null ? "end" : steps.group(2).toLowerCase(Locale.ROOT);
-            return steps(Math.max(1, Integer.parseInt(steps.group(1))), where.equals("start") || where.equals("jump-start"));
-        }
         try {
             return TransitionSpec.parseTimingFunction(token);
         } catch (IllegalArgumentException e) {
             return null;
         }
-    }
-
-    private static CgEasing steps(int count, boolean fromStart) {
-        return t -> Math.min(1.0, (Math.floor(t * count) + (fromStart ? 1 : 0)) / count);
     }
 }

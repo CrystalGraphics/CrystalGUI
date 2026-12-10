@@ -31,8 +31,9 @@ import java.util.List;
  *
  * <h3>Known divergences from CSS</h3>
  * <ul>
- *   <li>{@code matrix()} is unsupported. Everything else 2D is: {@code translate}, {@code scale},
- *       {@code rotate}, {@code skew}, and the {@code X}/{@code Y} variants of each.</li>
+ *   <li>{@code matrix()} is read as the translate, rotate, skewX and scale composing to it, so it writes back as
+ *       those. The 3D functions are not supported.
+ *   </li>
  *   <li>The axis variants <b>collapse</b> into their two-argument form at parse time —
  *       {@code translateX(5px)} becomes {@code translate(5px, 0)}. CSS keeps them distinct so that
  *       interpolation only matches identical function names; collapsing means {@code translateX(10px)}
