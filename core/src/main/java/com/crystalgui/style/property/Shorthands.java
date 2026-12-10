@@ -42,6 +42,7 @@ public final class Shorthands {
             new AnimationShorthand(),
             new FontShorthand(),
             new TransitionShorthand(),
+            new ContainerShorthand(),
             new TextWrapShorthand(),
             // The spelling sheets copied from the web use
             new AliasShorthand("-webkit-line-clamp", LINE_CLAMP),

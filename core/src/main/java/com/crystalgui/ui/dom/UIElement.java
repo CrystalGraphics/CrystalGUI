@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.style.property.visual.ContainerType;
 import com.crystalgui.ui.box.ScrollSnap;
 import com.crystalgui.style.HighlightStyle;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
@@ -611,6 +612,35 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     @Nullable
     public String generatedName() {
         return pseudoName;
+    }
+
+    @Override
+    @Nullable
+    public Styleable containerAbove(String name) {
+        for (UIElement at = composedParent(); at != null; at = at.composedParent()) {
+            ComputedStyle style = at.computedStyle();
+            if (style.get(StylePropertyRegistry.CONTAINER_TYPE) == ContainerType.NORMAL) continue;
+            if (name.isEmpty() || List.of(style.get(StylePropertyRegistry.CONTAINER_NAME).split("\\s+")).contains(name)) {
+                return at;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public float[] contentSize() {
+        Box laid = box();
+        return laid == null ? new float[] {Float.NaN, Float.NaN} : new float[] {laid.contentBoxWidth(),
+                laid.height() - laid.border().top - laid.border().bottom - laid.padding().top - laid.padding().bottom};
+    }
+
+    @Override
+    public boolean markContents(StyleEngine engine) {
+        if (document == null) return false;
+        for (UIElement inside : composedSubtree()) {
+            if (inside != this) engine.markDirty(inside);
+        }
+        return true;
     }
 
     /** Every key something has set on this node, for the codec. */

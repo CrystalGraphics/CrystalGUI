@@ -56,6 +56,22 @@ public interface Styleable extends StyleScope {
         return null;
     }
 
+    /** The nearest {@code container-type} ancestor, of that name unless it is empty; null for none. */
+    @Nullable
+    default Styleable containerAbove(String name) {
+        return null;
+    }
+
+    /** The content width and height it was last laid out at, {@code NaN} where it has no box. */
+    default float[] contentSize() {
+        return new float[] {Float.NaN, Float.NaN};
+    }
+
+    /** Marks everything inside it to be matched again. False where it has left the document. */
+    default boolean markContents(StyleEngine engine) {
+        return false;
+    }
+
     default void animationEvent(String name, AnimationPhase phase) {
     }
 

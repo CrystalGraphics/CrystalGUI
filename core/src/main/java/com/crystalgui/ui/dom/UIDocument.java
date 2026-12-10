@@ -807,6 +807,7 @@ public final class UIDocument extends UIElement {
         CgTrace.zoneDone(UiTrace.FRAME, "frame:layout", timed);
         // Before endFrame, so a placement made here is what the hover diff and the paint both see.
         timed = CgTrace.stamp(UiTrace.FRAME);
+        restyleForContainers(width, height);
         settleAfterLayout(width, height, deltaSeconds);
         CgTrace.zoneDone(UiTrace.FRAME, "frame:afterLayout", timed);
         timed = CgTrace.stamp(UiTrace.FRAME);
@@ -863,6 +864,14 @@ public final class UIDocument extends UIElement {
     /** A frame's worth of work with nothing drawn: style, then layout. */
     public void update(float width, float height) {
         styles.viewport(width, height);
+        calculateStyle(0f);
+        layout(width, height);
+        restyleForContainers(width, height);
+    }
+
+    /** One more style and layout where a {@code @container} was asked about a size the layout then changed. */
+    private void restyleForContainers(float width, float height) {
+        if (!styles.containersResized()) return;
         calculateStyle(0f);
         layout(width, height);
     }
