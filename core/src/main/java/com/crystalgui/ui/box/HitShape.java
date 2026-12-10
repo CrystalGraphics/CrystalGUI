@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.border.CornerShape;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
@@ -21,20 +22,22 @@ public final class HitShape {
     private final float height;
     /** {@code rx, ry} per corner, from the top left clockwise; all zero for a square box. */
     private final float[] radii;
+    private final CornerShape[] shapes;
 
-    HitShape(Matrix4f worldToLocal, float width, float height, float[] radii) {
+    HitShape(Matrix4f worldToLocal, float width, float height, float[] radii, CornerShape[] shapes) {
         this.worldToLocal = new Matrix4f(worldToLocal);
         this.width = width;
         this.height = height;
         this.radii = radii;
+        this.shapes = shapes;
     }
 
-    /** Whether the world point falls on the box: inside its border box and its rounded corners. */
+    /** Whether the world point falls on the box: inside its border box and its corners. */
     public boolean contains(float worldX, float worldY) {
         Vector4f p = new Vector4f(worldX, worldY, 0f, 1f);
         worldToLocal.transform(p);
         if (p.x < 0f || p.y < 0f || p.x >= width || p.y >= height) return false;
-        return Box.insideCorners(p.x, p.y, width, height, radii);
+        return Box.insideCorners(p.x, p.y, width, height, radii, shapes);
     }
 
     @Override

@@ -15,6 +15,7 @@ import com.crystalgui.style.property.visual.MaskShorthand;
 import com.crystalgui.style.property.visual.OutlineShorthand;
 import com.crystalgui.style.property.visual.border.BorderRadiusProperties;
 import com.crystalgui.style.property.visual.border.BorderRadiusShorthand;
+import com.crystalgui.style.property.visual.border.CornerShapeProperties;
 import com.crystalgui.style.property.visual.border.image.BorderImageShorthand;
 import com.crystalgui.style.property.visual.cursor.CursorShorthand;
 import com.crystalgui.style.property.visual.border.BorderShorthand;
@@ -141,6 +142,20 @@ public final class Shorthands {
             new PairShorthand("border-end-start-radius", BorderRadiusProperties.BOTTOM_LEFT_X, BorderRadiusProperties.BOTTOM_LEFT_Y),
             new PairShorthand("border-end-end-radius", BorderRadiusProperties.BOTTOM_RIGHT_X, BorderRadiusProperties.BOTTOM_RIGHT_Y),
             new BorderRadiusShorthand(),
+            new EdgeShorthand("corner-shape", CornerShapeProperties.TOP_LEFT, CornerShapeProperties.TOP_RIGHT, CornerShapeProperties.BOTTOM_RIGHT,
+                    CornerShapeProperties.BOTTOM_LEFT),
+            new PairShorthand("corner-top-shape", CornerShapeProperties.TOP_LEFT, CornerShapeProperties.TOP_RIGHT),
+            new PairShorthand("corner-right-shape", CornerShapeProperties.TOP_RIGHT, CornerShapeProperties.BOTTOM_RIGHT),
+            new PairShorthand("corner-bottom-shape", CornerShapeProperties.BOTTOM_LEFT, CornerShapeProperties.BOTTOM_RIGHT),
+            new PairShorthand("corner-left-shape", CornerShapeProperties.TOP_LEFT, CornerShapeProperties.BOTTOM_LEFT),
+            new PairShorthand("corner-block-start-shape", CornerShapeProperties.TOP_LEFT, CornerShapeProperties.TOP_RIGHT),
+            new PairShorthand("corner-block-end-shape", CornerShapeProperties.BOTTOM_LEFT, CornerShapeProperties.BOTTOM_RIGHT),
+            new PairShorthand("corner-inline-start-shape", CornerShapeProperties.TOP_LEFT, CornerShapeProperties.BOTTOM_LEFT),
+            new PairShorthand("corner-inline-end-shape", CornerShapeProperties.TOP_RIGHT, CornerShapeProperties.BOTTOM_RIGHT),
+            new AliasShorthand("corner-start-start-shape", CornerShapeProperties.TOP_LEFT),
+            new AliasShorthand("corner-start-end-shape", CornerShapeProperties.TOP_RIGHT),
+            new AliasShorthand("corner-end-start-shape", CornerShapeProperties.BOTTOM_LEFT),
+            new AliasShorthand("corner-end-end-shape", CornerShapeProperties.BOTTOM_RIGHT),
             new PairShorthand("border-top-left-radius", BorderRadiusProperties.TOP_LEFT_X, BorderRadiusProperties.TOP_LEFT_Y),
             new PairShorthand("border-top-right-radius", BorderRadiusProperties.TOP_RIGHT_X,
                     BorderRadiusProperties.TOP_RIGHT_Y),

@@ -45,6 +45,8 @@ import com.crystalgui.style.property.visual.BackgroundRepeat;
 import com.crystalgui.style.property.visual.BoxOrigin;
 import com.crystalgui.style.property.visual.DrawableFit;
 import com.crystalgui.style.property.visual.border.BorderRadiusProperties;
+import com.crystalgui.style.property.visual.border.CornerShape;
+import com.crystalgui.style.property.visual.border.CornerShapeProperties;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.border.image.BorderImageSides;
 import com.crystalgui.style.property.visual.image.MaskComposite;
@@ -804,6 +806,13 @@ public final class BoxPainter {
         if (!box.children().isEmpty()) return false;
         if (node.paintsItsOwnContent()) return false;
         if (backdrop(node, style) != CgBackdropFilter.NONE) return false;
+        // A shaped box draws its border over its background, as paths
+        if (!style.get(CornerShapeProperties.TOP_LEFT).equals(CornerShape.ROUND)
+                || !style.get(CornerShapeProperties.TOP_RIGHT).equals(CornerShape.ROUND)
+                || !style.get(CornerShapeProperties.BOTTOM_RIGHT).equals(CornerShape.ROUND)
+                || !style.get(CornerShapeProperties.BOTTOM_LEFT).equals(CornerShape.ROUND)) {
+            return false;
+        }
 
         // Its shadows overlap each other and the background
         if (!style.get(StylePropertyRegistry.BOX_SHADOW).isEmpty()) return false;
@@ -996,6 +1005,10 @@ public final class BoxPainter {
     private void shapeClip(Box box, ComputedStyle style, CgCanvas canvas) {
         Radii r = radiiOf(style, box.width(), box.height());
         FloatRect b = box.border();
+        if (r.shaped()) {
+            canvas.clip(CornerShapes.inner(box.width(), box.height(), r, b.top, b.right, b.bottom, b.left));
+            return;
+        }
         float tlx = Math.max(0f, r.rxTL - b.left), tly = Math.max(0f, r.ryTL - b.top);
         float trx = Math.max(0f, r.rxTR - b.right), try_ = Math.max(0f, r.ryTR - b.top);
         float brx = Math.max(0f, r.rxBR - b.right), bry = Math.max(0f, r.ryBR - b.bottom);
@@ -1088,6 +1101,13 @@ public final class BoxPainter {
         CgBackdropFilter backdrop = backdrop(box.node(), style);
         if (backdrop == CgBackdropFilter.NONE) return false;
         CgCanvasBox pane = ctx.canvas().box(0f, 0f, box.width(), box.height()).backdropFilter(backdrop);
+        if (radii.shaped()) {
+            ctx.canvas().save();
+            ctx.canvas().clip(CornerShapes.outline(0f, 0f, box.width(), box.height(), radii));
+            pane.draw();
+            ctx.canvas().restore();
+            return true;
+        }
         CgCornerRadii corners = corners(box, radii);
         if (corners != null) pane.radii(corners);
         pane.draw();
@@ -1097,12 +1117,54 @@ public final class BoxPainter {
     private void paintSelf(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii) {
         long loading = ctx.canvas().incompleteDraws();
         CgUiImage borderImage = style.get(StylePropertyRegistry.BORDER_IMAGE_SOURCE);
+        if (radii.shaped()) {
+            paintShaped(box, style, ctx, radii, borderImage);
+            paintAgainIfLoading(box, ctx, loading);
+            return;
+        }
         // CSS's order: outer shadows under the background, inset ones over it
         paintBoxShadow(box, style, ctx, radii, false);
         paintBackground(box, style, ctx, radii, borderImage == CgUiImage.NONE);
         paintBoxShadow(box, style, ctx, radii, true);
         if (borderImage != CgUiImage.NONE) paintBorderImage(box, style, ctx, borderImage, radii);
         paintAgainIfLoading(box, ctx, loading);
+    }
+
+    /** Never filled: what a background already clipped to its shape is painted with. */
+    private static final Radii SQUARE = new Radii();
+
+    /** {@link #paintSelf} for corners only a path can draw: the same order, each part held to the outline. */
+    private void paintShaped(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii, CgUiImage borderImage) {
+        CgCanvas canvas = ctx.canvas();
+        float width = box.width(), height = box.height();
+        FloatRect b = box.border();
+        float[] widths = {b.top, b.right, b.bottom, b.left};
+        CornerShapes.shadows(canvas, width, height, radii, widths, box.boxShadows(style, false), false);
+        CgVectorPath outline = CornerShapes.outline(0f, 0f, width, height, radii);
+        canvas.save();
+        canvas.clip(outline);
+        paintBackground(box, style, ctx, SQUARE, false);
+        canvas.restore();
+        CornerShapes.shadows(canvas, width, height, radii, widths, box.boxShadows(style, true), true);
+        if (borderImage != CgUiImage.NONE) {
+            canvas.save();
+            canvas.clip(outline);
+            paintBorderImage(box, style, ctx, borderImage, SQUARE);
+            canvas.restore();
+            return;
+        }
+        if (b.left <= 0f && b.top <= 0f && b.right <= 0f && b.bottom <= 0f) return;
+        int current = style.get(StylePropertyRegistry.COLOR);
+        CornerShapes.border(canvas, width, height, widths,
+                new int[]{style.get(StylePropertyRegistry.BORDER_TOP_COLOR).resolve(current),
+                        style.get(StylePropertyRegistry.BORDER_RIGHT_COLOR).resolve(current),
+                        style.get(StylePropertyRegistry.BORDER_BOTTOM_COLOR).resolve(current),
+                        style.get(StylePropertyRegistry.BORDER_LEFT_COLOR).resolve(current)},
+                new BorderStyle[]{style.get(StylePropertyRegistry.BORDER_TOP_STYLE),
+                        style.get(StylePropertyRegistry.BORDER_RIGHT_STYLE),
+                        style.get(StylePropertyRegistry.BORDER_BOTTOM_STYLE),
+                        style.get(StylePropertyRegistry.BORDER_LEFT_STYLE)},
+                radii);
     }
 
     /** One side of CSS {@code box-shadow}: the canvas clips an outer one out of the box and an inset one into it. */
@@ -1514,6 +1576,7 @@ public final class BoxPainter {
         if (cut) {
             ctx.canvas().save();
             if (shape.isZero()) ctx.canvas().clip(0f, 0f, box.width(), box.height());
+            else if (shape.shaped()) ctx.canvas().clip(CornerShapes.outline(0f, 0f, box.width(), box.height(), shape));
             else ctx.canvas().clip(0f, 0f, box.width(), box.height(), corners(box, shape));
         }
         // A mark takes the box's `color`; a picture keeps its own palette, multiplied by `overlay-tint`
@@ -1548,6 +1611,13 @@ public final class BoxPainter {
         int color = style.argb(StylePropertyRegistry.OUTLINE_COLOR);
         CgCornerRadii corners = ring.isZero() ? null : (ringRadii = keep(ringRadii, ring));
         BorderStyle line = lineStyle(style.get(StylePropertyRegistry.OUTLINE_STYLE));
+        if (ring.shaped()) {
+            ctx.canvas().save().translate(outlineArea[0], outlineArea[1]);
+            CornerShapes.border(ctx.canvas(), outlineArea[2], outlineArea[3], new float[]{stroke, stroke, stroke, stroke},
+                    new int[]{color, color, color, color}, new BorderStyle[]{line, line, line, line}, ring);
+            ctx.canvas().restore();
+            return;
+        }
         float edge = BorderLines.edgeWidth(line, stroke);
         int topLeft = BorderLines.edgeColour(line, color, true), bottomRight = BorderLines.edgeColour(line, color, false);
         CgCanvasBox rim = ctx.canvas().box(outlineArea[0], outlineArea[1], outlineArea[2], outlineArea[3])
@@ -1613,6 +1683,7 @@ public final class BoxPainter {
             ring = radii;
             ring.rxTL = ring.rxTR = ring.rxBR = ring.rxBL = rx;
             ring.ryTL = ring.ryTR = ring.ryBR = ring.ryBL = ry;
+            ring.shapeTL = ring.shapeTR = ring.shapeBR = ring.shapeBL = CornerShape.ROUND;
         } else {
             // RESOLVED AGAIN rather than carried from paintBox: the children painted in between share the one scratch.
             ring = radiiOf(style, width, height);
@@ -1786,6 +1857,36 @@ public final class BoxPainter {
     /** The eight resolved corner radii of a box. Filled by {@link #radiiOf}. */
     static final class Radii {
         float rxTL, ryTL, rxTR, ryTR, rxBR, ryBR, rxBL, ryBL;
+        CornerShape shapeTL = CornerShape.ROUND, shapeTR = CornerShape.ROUND, shapeBR = CornerShape.ROUND,
+                shapeBL = CornerShape.ROUND;
+
+        /** Whether any corner that curves does so some other way than round. @see CornerShapes */
+        boolean shaped() {
+            return shaped(rxTL, ryTL, shapeTL) || shaped(rxTR, ryTR, shapeTR) || shaped(rxBR, ryBR, shapeBR)
+                    || shaped(rxBL, ryBL, shapeBL);
+        }
+
+        private static boolean shaped(float rx, float ry, CornerShape shape) {
+            return rx > 0f && ry > 0f && !shape.equals(CornerShape.ROUND);
+        }
+
+        /** A copy for the outline that many units inside this one; negative grows it. */
+        Radii inset(float top, float right, float bottom, float left) {
+            Radii in = new Radii();
+            in.rxTL = shrink(rxTL, left, shapeTL); in.ryTL = shrink(ryTL, top, shapeTL);
+            in.rxTR = shrink(rxTR, right, shapeTR); in.ryTR = shrink(ryTR, top, shapeTR);
+            in.rxBR = shrink(rxBR, right, shapeBR); in.ryBR = shrink(ryBR, bottom, shapeBR);
+            in.rxBL = shrink(rxBL, left, shapeBL); in.ryBL = shrink(ryBL, bottom, shapeBL);
+            in.shapeTL = shapeTL;
+            in.shapeTR = shapeTR;
+            in.shapeBR = shapeBR;
+            in.shapeBL = shapeBL;
+            return in;
+        }
+
+        private static float shrink(float r, float by, CornerShape shape) {
+            return r <= 0f ? 0f : Math.max(0f, r - by * shape.innerShrink());
+        }
 
         boolean isZero() {
             return rxTL == 0f && ryTL == 0f && rxTR == 0f && ryTR == 0f && rxBR == 0f && ryBR == 0f && rxBL == 0f && ryBL == 0f;
@@ -1843,6 +1944,15 @@ public final class BoxPainter {
             into.rxTL *= f; into.ryTL *= f; into.rxTR *= f; into.ryTR *= f;
             into.rxBR *= f; into.ryBR *= f; into.rxBL *= f; into.ryBL *= f;
         }
+        into.shapeTL = style.get(CornerShapeProperties.TOP_LEFT);
+        into.shapeTR = style.get(CornerShapeProperties.TOP_RIGHT);
+        into.shapeBR = style.get(CornerShapeProperties.BOTTOM_RIGHT);
+        into.shapeBL = style.get(CornerShapeProperties.BOTTOM_LEFT);
+        // A square corner has no radius to draw, whatever it was given
+        if (into.shapeTL.square()) into.rxTL = into.ryTL = 0f;
+        if (into.shapeTR.square()) into.rxTR = into.ryTR = 0f;
+        if (into.shapeBR.square()) into.rxBR = into.ryBR = 0f;
+        if (into.shapeBL.square()) into.rxBL = into.ryBL = 0f;
         return into;
     }
 
