@@ -51,7 +51,7 @@ In the examples, `.card` is an element with other elements inside it.
 - **The overlay's area** is the part of the element that the image can use. Normally, that's
   the whole element, including its border.
 - **Solid** means you can't see through something at all. **See-through** means you can see at least partly through it.
-- **A [stacking context](../position-and-stacking.md)** is an element whose contents are layered as one group. Elements
+- **A [stacking context](../layout/position-and-stacking.md)** is an element whose contents are layered as one group. Elements
   outside the group can be in front of it or behind it, but not between its contents.
 
 For lengths and colours, see [Units](../values/units.md) and [Colours](../values/colours.md).
@@ -117,9 +117,9 @@ one is in front.** You can also use one colour, as a hex colour or with `rgb()`,
 So the overlay is in front of everything except the outline, and the elements in the next point.
 
 - **Some elements inside are drawn in front of the overlay:** ones with `position: absolute`, and ones that are stacking
-  contexts, such as elements with a [z-index](../position-and-stacking.md#z-index), a [transform](../motion-and-transitions.md#transform) or an [opacity](filters.md#opacity) below `1`. If their `z-index` is negative,
+  contexts, such as elements with a [z-index](../layout/position-and-stacking.md#z-index), a [transform](../motion-and-transitions.md#transform) or an [opacity](filters.md#opacity) below `1`. If their `z-index` is negative,
   they're behind it. To put the overlay in front of them all, add [isolation:
-  isolate](../position-and-stacking.md#isolation) to the element with the overlay.
+  isolate](../layout/position-and-stacking.md#isolation) to the element with the overlay.
   Here, the gold circle has `position: absolute`, so it's in front of the first overlay. The second card has
   `isolation: isolate`, so its overlay is in front of the circle too:
 
@@ -136,7 +136,7 @@ So the overlay is in front of everything except the outline, and the elements in
 
   <p><img src="../../../../images/css/reference/images/overlays/overlay-colour.webp" alt="Three grey cards. The first has a gold tick. The second has a gold bin. The third has a light blue bin" width="724"></p>
 
-- **At the moment, round corners and [overflow](../scrolling-and-resizing.md#overflow) don't cut off the overlay.** To
+- **At the moment, round corners and [overflow](../layout/scrolling-and-resizing.md#overflow) don't cut off the overlay.** To
   make it match a [border-radius](../borders/borders-and-corners.md#border-radius) of `8px`, use [clip-path: inset(0 round 8px)](masks-and-clipping.md#clip-path).
   Both cards have round corners. At the moment, the first overlay still has square corners. `clip-path` rounds the
   second one:

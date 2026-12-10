@@ -480,7 +480,7 @@ nine pieces.
 
 - **In the element, each pixel of a side or a corner is `1px`.** So the panel's corners are always `4px` wide and `4px`
   tall, whatever the element's size.
-- **The sides start at the left:** left, top, right, bottom. That isn't the order [margin](../spacing.md#margin) and [padding](../spacing.md#padding) use, which
+- **The sides start at the left:** left, top, right, bottom. That isn't the order [margin](../layout/spacing.md#margin) and [padding](../layout/spacing.md#padding) use, which
   start at the top.
 - **If your file holds only one picture,** the area is the whole file, such as `"0 0 16 16"` for a file 16 pixels wide
   and 16 tall.

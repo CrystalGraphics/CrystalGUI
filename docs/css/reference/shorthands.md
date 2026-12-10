@@ -19,7 +19,7 @@ add padding on all four sides of an element. In these examples, `.panel` is an e
 }
 ```
 
-[padding](spacing.md#padding) is a shorthand for those four properties, so one line does the same job:
+[padding](layout/spacing.md#padding) is a shorthand for those four properties, so one line does the same job:
 
 ```css
 .panel {
@@ -79,12 +79,12 @@ A **margin** is the space around an element. **Padding** is the space between an
 
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
 |---|---|---|---|---|
-| [margin](spacing.md#margin) | `margin-top`, `margin-right`, `margin-bottom` and `margin-left` | `margin: 8px 16px` | adds an `8px` margin above and below the element, and a `16px` margin on its left and right | it uses the value for the [opposite side](#one-to-four-values) |
-| [margin-inline](spacing.md#margin-inline) | [margin-left](spacing.md#margin), then [margin-right](spacing.md#margin) | `margin-inline: 8px 24px` | adds an `8px` margin on the left, and a `24px` margin on the right | the right uses the same value as the left |
-| [margin-block](spacing.md#margin-block) | [margin-top](spacing.md#margin), then [margin-bottom](spacing.md#margin) | `margin-block: 4px 12px` | adds a `4px` margin above the element, and a `12px` margin below it | the bottom uses the same value as the top |
-| [padding](spacing.md#padding) | `padding-top`, `padding-right`, `padding-bottom` and `padding-left` | `padding: 10px 20px 14px` | adds `10px` of padding at the top, `20px` on the left and right, and `14px` at the bottom | it uses the value for the [opposite side](#one-to-four-values) |
-| [padding-inline](spacing.md#padding-inline) | [padding-left](spacing.md#padding), then [padding-right](spacing.md#padding) | `padding-inline: 12px 32px` | adds `12px` of padding on the left, and `32px` on the right | the right uses the same value as the left |
-| [padding-block](spacing.md#padding-block) | [padding-top](spacing.md#padding), then [padding-bottom](spacing.md#padding) | `padding-block: 6px` | adds `6px` of padding at the top, and `6px` at the bottom | the bottom uses the same value as the top |
+| [margin](layout/spacing.md#margin) | `margin-top`, `margin-right`, `margin-bottom` and `margin-left` | `margin: 8px 16px` | adds an `8px` margin above and below the element, and a `16px` margin on its left and right | it uses the value for the [opposite side](#one-to-four-values) |
+| [margin-inline](layout/spacing.md#margin-inline) | [margin-left](layout/spacing.md#margin), then [margin-right](layout/spacing.md#margin) | `margin-inline: 8px 24px` | adds an `8px` margin on the left, and a `24px` margin on the right | the right uses the same value as the left |
+| [margin-block](layout/spacing.md#margin-block) | [margin-top](layout/spacing.md#margin), then [margin-bottom](layout/spacing.md#margin) | `margin-block: 4px 12px` | adds a `4px` margin above the element, and a `12px` margin below it | the bottom uses the same value as the top |
+| [padding](layout/spacing.md#padding) | `padding-top`, `padding-right`, `padding-bottom` and `padding-left` | `padding: 10px 20px 14px` | adds `10px` of padding at the top, `20px` on the left and right, and `14px` at the bottom | it uses the value for the [opposite side](#one-to-four-values) |
+| [padding-inline](layout/spacing.md#padding-inline) | [padding-left](layout/spacing.md#padding), then [padding-right](layout/spacing.md#padding) | `padding-inline: 12px 32px` | adds `12px` of padding on the left, and `32px` on the right | the right uses the same value as the left |
+| [padding-block](layout/spacing.md#padding-block) | [padding-top](layout/spacing.md#padding), then [padding-bottom](layout/spacing.md#padding) | `padding-block: 6px` | adds `6px` of padding at the top, and `6px` at the bottom | the bottom uses the same value as the top |
 
 ---
 
@@ -143,14 +143,14 @@ yourself, a `2px` outline is just inside the element's edges.
 
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
 |---|---|---|---|---|
-| [flex](flexbox.md#flex) | `flex-grow`, `flex-shrink` and `flex-basis` | `flex: 1 0 120px` | if its container is a row, the element starts `120px` wide. It can grow into empty space (`1`), but it doesn't shrink (`0`). In a column, this changes its height instead | `flex-grow` and `flex-shrink` are `1`, and `flex-basis` is `0` |
-| [overflow](scrolling-and-resizing.md#overflow) | `overflow-x` (across), then `overflow-y` (down) | `overflow: hidden scroll` | on a [ScrollerView](element-types.md#containers-tabs-and-scrolling), shows the scrollbar for going up and down, even if everything fits. It never shows the one for going left and right | both use the same value |
-| [cursor](scrolling-and-resizing.md#cursor) | the shape of the mouse pointer, and any pictures to use for it, which go **first** | `cursor: url("mymod:textures/gui/jewels.png") 8 8, pointer` | shows the picture as the pointer, with its point 8 pixels in from the top left. If the picture can't be used, you get the pointing hand | there's no picture, even if the element's container had one |
+| [flex](layout/flexbox.md#flex) | `flex-grow`, `flex-shrink` and `flex-basis` | `flex: 1 0 120px` | if its container is a row, the element starts `120px` wide. It can grow into empty space (`1`), but it doesn't shrink (`0`). In a column, this changes its height instead | `flex-grow` and `flex-shrink` are `1`, and `flex-basis` is `0` |
+| [overflow](layout/scrolling-and-resizing.md#overflow) | `overflow-x` (across), then `overflow-y` (down) | `overflow: hidden scroll` | on a [ScrollerView](element-types.md#containers-tabs-and-scrolling), shows the scrollbar for going up and down, even if everything fits. It never shows the one for going left and right | both use the same value |
+| [cursor](layout/scrolling-and-resizing.md#cursor) | the shape of the mouse pointer, and any pictures to use for it, which go **first** | `cursor: url("mymod:textures/gui/jewels.png") 8 8, pointer` | shows the picture as the pointer, with its point 8 pixels in from the top left. If the picture can't be used, you get the pointing hand | there's no picture, even if the element's container had one |
 
-- **In [flex](flexbox.md#flex), the size always goes last.** At the moment, `flex: 120px 1` doesn't work. <!-- wrong -->
-- **In [flex](flexbox.md#flex), a size of `0` always needs a unit, such as `0px`.** Without one, CrystalGUI doesn't use it as the size:
+- **In [flex](layout/flexbox.md#flex), the size always goes last.** At the moment, `flex: 120px 1` doesn't work. <!-- wrong -->
+- **In [flex](layout/flexbox.md#flex), a size of `0` always needs a unit, such as `0px`.** Without one, CrystalGUI doesn't use it as the size:
   - `flex: 1 0px` sets the size to `0`, and lets the element shrink.
-  - In `flex: 1 0`, the `0` sets [flex-shrink](flexbox.md#flex), so **the element can't shrink**. The size is also `0`, but only because
+  - In `flex: 1 0`, the `0` sets [flex-shrink](layout/flexbox.md#flex), so **the element can't shrink**. The size is also `0`, but only because
     you left it out. There's no message in the game's log.
   - To set all three values, write `flex: 1 1 0px`. At the moment, if you write `flex: 1 1 0`, <!-- wrong -->
     CrystalGUI skips the whole line. The game's log has a message that ends with
@@ -159,7 +159,7 @@ yourself, a `2px` outline is just inside the element's edges.
   contents in a `ScrollerView`. That's a Java class for an element that players can scroll. In Java,
   `new ScrollerView()` makes one. Then append your contents to it. In CSS, choose it with its type, `scrollerview`, or
   give it a class. That's also the element to use `overflow: hidden scroll` on.
-- **[gap](flexbox.md#gap) also uses one or two values, but it isn't a shorthand,** so it doesn't set `row-gap` or
+- **[gap](layout/flexbox.md#gap) also uses one or two values, but it isn't a shorthand,** so it doesn't set `row-gap` or
   `column-gap`. If an element has `row-gap` as well as `gap`, its `row-gap` sets the space between rows, whichever one
   you write first. `column-gap` does the same for the space between columns.
 
@@ -181,7 +181,7 @@ properties that the shorthand sets.
 
 ## One to four values
 
-With [margin](spacing.md#margin), [padding](spacing.md#padding), [border-width](borders/borders-and-corners.md#border-width), [border-style](borders/borders-and-corners.md#border-style), [border-color](borders/borders-and-corners.md#border-color) and [outline-offset](borders/outlines.md#outline-offset), you can set all four
+With [margin](layout/spacing.md#margin), [padding](layout/spacing.md#padding), [border-width](borders/borders-and-corners.md#border-width), [border-style](borders/borders-and-corners.md#border-style), [border-color](borders/borders-and-corners.md#border-color) and [outline-offset](borders/outlines.md#outline-offset), you can set all four
 sides with one to four values. **They start at the top and go clockwise:**
 
 | What you write | Top | Right | Bottom | Left |
@@ -194,7 +194,7 @@ sides with one to four values. **They start at the top and go clockwise:**
 **Any side you leave out uses the value of the opposite side.** If there's only one value, all four sides use it.
 
 - **If CrystalGUI can't use one of the values, it only skips the sides that use that value.** The game's log names each
-  side separately, such as [padding-left](spacing.md#padding).
+  side separately, such as [padding-left](layout/spacing.md#padding).
 - **If there are more than four values, CrystalGUI skips the whole shorthand.** The game's log has a message with
   `which the shorthand does not take` in it.
 

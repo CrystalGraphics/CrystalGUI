@@ -123,7 +123,7 @@ Write the whole address, starting with `https://`:
 }
 ```
 
-Use your file's own address in place of this one. [width](../size.md#width) and [height](../size.md#height) give the element its size while the picture is
+Use your file's own address in place of this one. [width](../layout/size.md#width) and [height](../layout/size.md#height) give the element its size while the picture is
 still on its way. [Files from the web](#files-from-the-web) says why that matters, and when `http://` works.
 
 ---
@@ -246,8 +246,8 @@ have to match too.
 
 ## Files from the web
 
-A web file takes time to arrive. Until a picture has arrived, **nothing is drawn**, so give its element a [width](../size.md#width) and a
-[height](../size.md#height). Until a web font has arrived, your text is drawn in a different font: the one that comes after it in
+A web file takes time to arrive. Until a picture has arrived, **nothing is drawn**, so give its element a [width](../layout/size.md#width) and a
+[height](../layout/size.md#height). Until a web font has arrived, your text is drawn in a different font: the one that comes after it in
 [font-family](../text/fonts.md#font-family), or the computer's own `sans-serif` font if there's none. A stylesheet that has an `@import` from the web
 has none of its rules until the stylesheet it imports has arrived.
 

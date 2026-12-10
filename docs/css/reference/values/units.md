@@ -55,7 +55,7 @@ its space into columns. Each of those is a different kind of value, with units o
 | [A resolution](../images/image-values.md#image-set) | which [scale](#how-big-a-css-pixel-is) a picture is for, in [image-set()](../images/image-values.md#image-set), which picks one to suit the player. There it's called a **mark** | `x`, `dppx`, `dpi`, `dpcm` | `background-image: image-set("map.png" 1x, "map-big.png" 2x)` |
 
 **You don't choose the kind: the property does.** `width` takes a length, and [opacity](../images/filters.md#opacity) takes a number. Each property
-has its own section on one of the reference pages, such as [width](../size.md#width). That section is called its
+has its own section on one of the reference pages, such as [width](../layout/size.md#width). That section is called its
 **entry**, and it says what the property accepts, including any words you can use, such as `center`. Colours are values
 too, and have a page of their own: [Colours](colours.md).
 
@@ -68,7 +68,7 @@ In the examples, `.panel` is an element that holds other elements, and `.title` 
   another one](colours.md#make-a-colour-from-another-one).
 - **If CrystalGUI can't use a value, it usually skips that whole line,** as if you hadn't written it. If you set all
   four sides or corners at once, it can [skip only some of them](../shorthands.md#one-to-four-values). For most
-  properties, the game's log has a message like this one, for a [width](../size.md#width) with no unit:
+  properties, the game's log has a message like this one, for a [width](../layout/size.md#width) with no unit:
 
   ```text
   mymod:quests:12 '.panel { width }' is '400', which the property does not take — skipping declaration
@@ -132,7 +132,7 @@ screen**, which opens like Minecraft's inventory:
 - **On Minecraft 1.12.2 and older,** CrystalGUI doesn't know the computer's display scale, so it counts as 100%.
 - **If the game window is small,** CrystalGUI can use a smaller scale for its desktop than the one the player chose, so
   that the desktop still fits. This also makes its apps smaller.
-- **In your own CSS,** [zoom](../size.md#zoom) changes the scale of an element and the elements inside it.
+- **In your own CSS,** [zoom](../layout/size.md#zoom) changes the scale of an element and the elements inside it.
 
 ---
 
@@ -142,17 +142,17 @@ In this table, the **space inside** an element doesn't include its padding or bo
 
 | Property | `100%` is |
 |---|---|
-| [width](../size.md#width), [min-width](../size.md#min-width), [max-width](../size.md#max-width) | the width of the space inside the element's container |
-| `height`, [min-height](../size.md#min-height), [max-height](../size.md#max-height) | the height of the space inside the element's container. The [height](../size.md#height) entry says when the container has no height to measure |
-| [margin](../spacing.md#margin) and [padding](../spacing.md#padding), **on all four sides** | the **width** of the space inside the element's container, even for the top and bottom |
-| `top`, `right`, `bottom` and `left` | explained in the [position](../position-and-stacking.md#position) entry, because it depends on the element's `position` |
-| [row-gap](../flexbox.md#gap), and the space between rows in [gap](../flexbox.md#gap) | the height of the space inside the element that has the property |
-| [column-gap](../flexbox.md#gap), and the space between columns in [gap](../flexbox.md#gap) | the width of the space inside the element that has the property |
+| [width](../layout/size.md#width), [min-width](../layout/size.md#min-width), [max-width](../layout/size.md#max-width) | the width of the space inside the element's container |
+| `height`, [min-height](../layout/size.md#min-height), [max-height](../layout/size.md#max-height) | the height of the space inside the element's container. The [height](../layout/size.md#height) entry says when the container has no height to measure |
+| [margin](../layout/spacing.md#margin) and [padding](../layout/spacing.md#padding), **on all four sides** | the **width** of the space inside the element's container, even for the top and bottom |
+| `top`, `right`, `bottom` and `left` | explained in the [position](../layout/position-and-stacking.md#position) entry, because it depends on the element's `position` |
+| [row-gap](../layout/flexbox.md#gap), and the space between rows in [gap](../layout/flexbox.md#gap) | the height of the space inside the element that has the property |
+| [column-gap](../layout/flexbox.md#gap), and the space between columns in [gap](../layout/flexbox.md#gap) | the width of the space inside the element that has the property |
 | [border-radius](../borders/borders-and-corners.md#border-radius), [transform-origin](../motion-and-transitions.md#transform-origin), and `translate()` in [transform](../motion-and-transitions.md#transform) | the element's own width going across, and its own height going down |
 | [stroke-width](../text/effects.md#stroke-width) | the element's own [font-size](../text/fonts.md#font-size) |
 
-If an element is directly inside a [grid](../grid.md), or has
-[position: absolute](../position-and-stacking.md#position), percentages that usually measure its container can measure a
+If an element is directly inside a [grid](../layout/grid.md), or has
+[position: absolute](../layout/position-and-stacking.md#position), percentages that usually measure its container can measure a
 different area. Those two links say which. For properties that aren't in this table, see their own entries.
 
 ---
@@ -165,17 +165,17 @@ CSS rules do that. They're called [**built-in styles**](../../core/03-change-the
 
 **These accept `em`:**
 
-- [width](../size.md#width), [height](../size.md#height), [min-width](../size.md#min-width), [min-height](../size.md#min-height), [max-width](../size.md#max-width), [max-height](../size.md#max-height) and [flex-basis](../flexbox.md#flex)
-- [margin](../spacing.md#margin) and [padding](../spacing.md#padding)
+- [width](../layout/size.md#width), [height](../layout/size.md#height), [min-width](../layout/size.md#min-width), [min-height](../layout/size.md#min-height), [max-width](../layout/size.md#max-width), [max-height](../layout/size.md#max-height) and [flex-basis](../layout/flexbox.md#flex)
+- [margin](../layout/spacing.md#margin) and [padding](../layout/spacing.md#padding)
 - the width of a [border](../borders/borders-and-corners.md#border)
 - `top`, `right`, `bottom` and `left`
-- [row-gap](../flexbox.md#gap) and [column-gap](../flexbox.md#gap)
+- [row-gap](../layout/flexbox.md#gap) and [column-gap](../layout/flexbox.md#gap)
 - [text-shadow](../text/effects.md#text-shadow), and [stroke-width](../text/effects.md#stroke-width)
 - `blur()` and `drop-shadow()` in [filter](../images/filters.md#filter)
 
 **Other length properties don't accept `em` at the moment.** For example, you can't use it in [font-size](../text/fonts.md#font-size),
-[border-radius](../borders/borders-and-corners.md#border-radius), [outline](../borders/outlines.md#outline), [transform](../motion-and-transitions.md#transform), [backdrop-filter](../images/filters.md#backdrop-filter) or grid columns and rows. You can't use it in [gap](../flexbox.md#gap) either,
-even though you can in [row-gap](../flexbox.md#gap) and [column-gap](../flexbox.md#gap).
+[border-radius](../borders/borders-and-corners.md#border-radius), [outline](../borders/outlines.md#outline), [transform](../motion-and-transitions.md#transform), [backdrop-filter](../images/filters.md#backdrop-filter) or grid columns and rows. You can't use it in [gap](../layout/flexbox.md#gap) either,
+even though you can in [row-gap](../layout/flexbox.md#gap) and [column-gap](../layout/flexbox.md#gap).
 
 ---
 
@@ -254,8 +254,8 @@ others and shows clips of them.
 - **Times** are used in [transition](../motion-and-transitions.md#transition). **There, they always need a unit, even
   for `0s`.** A time also needs a digit before its decimal point, so write `0.2s`, not `.2s`.
 - **Three properties set a time without using these units.** In
-  [scroll-duration](../scrolling-and-resizing.md#scroll-duration),
-  [tooltip-delay](../scrolling-and-resizing.md#tooltip-delay) and
+  [scroll-duration](../layout/scrolling-and-resizing.md#scroll-duration),
+  [tooltip-delay](../layout/scrolling-and-resizing.md#tooltip-delay) and
   [cycle-period](../images/backgrounds.md#cycle-period), write a plain number of seconds, such as `0.2`.
 
 ---
@@ -307,7 +307,7 @@ list of columns is different:
 | `fr` | one piece of the space that's left. `2fr` is two of them | `grid-template-columns: 1fr 2fr`, on an element with `display: grid` |
 
 - **Rows work the same way,** with `grid-template-rows`, which splits the grid's height from top to bottom.
-- **A gap between columns isn't cut up either.** With a [gap](../flexbox.md#gap) of `30px`, `1fr 2fr` splits 270 of the 300 pixels, into 90
+- **A gap between columns isn't cut up either.** With a [gap](../layout/flexbox.md#gap) of `30px`, `1fr 2fr` splits 270 of the 300 pixels, into 90
   and 180.
-- **`fr`** only works in [grid](../grid.md) columns and rows, in properties such as `grid-template-columns` and
+- **`fr`** only works in [grid](../layout/grid.md) columns and rows, in properties such as `grid-template-columns` and
   `grid-template-rows`.

@@ -124,7 +124,7 @@ card:
 
 Sets how tall each line of text is, compared with the letters' size.
 
-A text box whose [height](../size.md#height) is `auto`, with `line-height: normal`, then `2`. With `2`, the box is taller:
+A text box whose [height](../layout/size.md#height) is `auto`, with `line-height: normal`, then `2`. With `2`, the box is taller:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/line-height.webp" alt="Two dark text boxes with the words Feed the wolves. The second box is taller" width="560"></p>
 
@@ -148,7 +148,7 @@ This makes each line in the code editor 1.6 times as tall as its [font-size](fon
 **How it combines:**
 
 - **In the code editor,** it sets the height of every line. The built-in styles give it `1.4`.
-- **In a text box,** it sets how tall the box is when nothing sets its [height](../size.md#height). The built-in styles make every text box
+- **In a text box,** it sets how tall the box is when nothing sets its [height](../layout/size.md#height). The built-in styles make every text box
   `32px` tall, so you'll only see a difference if you set its `height` to `auto`.
 - **At the moment, `UIText` doesn't use `line-height`.** Its lines are always as tall as the font asks for.
 
@@ -185,8 +185,8 @@ The `UIText` is as wide as the card, and its text is in the middle of that width
 | `right` | puts it against the right edge | `text-align: right` |
 
 **How it combines:** it moves the text inside the `UIText`'s own width. **If the `UIText` is only as wide as its text,
-nothing moves.** Give it a [width](../size.md#width), or let its container stretch it. In a column, CrystalGUI's
-containers stretch each element to their own width unless [align-items](../flexbox.md#align-items) says otherwise.
+nothing moves.** Give it a [width](../layout/size.md#width), or let its container stretch it. In a column, CrystalGUI's
+containers stretch each element to their own width unless [align-items](../layout/flexbox.md#align-items) says otherwise.
 
 - **At the moment, text that wraps onto several lines moves as one block.** Each line starts where the widest line
   starts, so a shorter line isn't centred, or put on the right, on its own. Here's a title that wraps in a card `400px`
@@ -195,8 +195,8 @@ containers stretch each element to their own width unless [align-items](../flexb
 
   <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-align-wrapped.webp" alt="Two wide slate cards with a two-line title inside a dashed line as wide as the card. With center, both lines sit a little right of the left edge, and with right, they sit further right. In both, the short first line starts right above the start of the long second line, instead of being centred or against the right edge on its own" width="750"></p>
 
-- **To move the whole `UIText` instead,** use its container's [align-items](../flexbox.md#align-items) or
-  [justify-content](../flexbox.md#justify-content).
+- **To move the whole `UIText` instead,** use its container's [align-items](../layout/flexbox.md#align-items) or
+  [justify-content](../layout/flexbox.md#justify-content).
 - **At the moment, text boxes and the code editor don't use `text-align`.**
 
 **Default:** `left` · **Inherited:** yes · **Animates:** no
@@ -231,7 +231,7 @@ This keeps *Feed the wolves* on one line, however narrow the card is.
 | `nowrap` | keeps the text on one line, even if it goes past the element's edge | `white-space: nowrap` |
 
 **How it combines:** with `nowrap`, the text past the edge is still drawn, unless a container's
-[overflow](../scrolling-and-resizing.md#overflow) cuts it off. To end it with *…* instead, use
+[overflow](../layout/scrolling-and-resizing.md#overflow) cuts it off. To end it with *…* instead, use
 [text-overflow](#text-overflow).
 
 - **`pre`, `pre-wrap` and `pre-line` don't work.**
@@ -273,7 +273,7 @@ after it.
 
 **How it combines:** **`ellipsis` needs all three lines of the example, on the `UIText` itself:**
 
-- **A width** that's narrower than the text. A [width](../size.md#width), a [max-width](../size.md#max-width), or a container that stretches the `UIText` all
+- **A width** that's narrower than the text. A [width](../layout/size.md#width), a [max-width](../layout/size.md#max-width), or a container that stretches the `UIText` all
   work.
 - **`white-space: nowrap`.** Text that can wrap onto another line always fits, so there's nothing to cut off.
 - **`text-overflow` on the `UIText`, not on a container.** It's the only property on this page that isn't inherited, so
@@ -320,7 +320,7 @@ Each one can be a length in `px`, or a percentage. **A percentage is of the elem
 
 **How it combines:** **only the letters move.** The element's size and position stay the same, so nothing around it
 moves, and players still click the element where it was. That's why it's the right fix for a font whose letters sit too
-high or too low in their line. [padding](../spacing.md#padding) would move the element's contents, but the font's letters would still sit
+high or too low in their line. [padding](../layout/spacing.md#padding) would move the element's contents, but the font's letters would still sit
 unevenly. The optional stylesheet `crystalgui:ore` writes `text-offset: 0 2px` for Minecraft's font, whose letters sit
 too high.
 

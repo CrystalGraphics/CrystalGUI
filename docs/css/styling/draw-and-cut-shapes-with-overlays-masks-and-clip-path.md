@@ -287,7 +287,7 @@ changes are smooth.
 |---|---|
 | draw an image in front of an element's contents | `overlay` |
 | round the corners of an element's background and border | [border-radius](../reference/borders/borders-and-corners.md#border-radius) |
-| cut off contents that go past an element's sides or its round corners | [overflow: hidden](../reference/scrolling-and-resizing.md#overflow) |
+| cut off contents that go past an element's sides or its round corners | [overflow: hidden](../reference/layout/scrolling-and-resizing.md#overflow) |
 | cut off part of an element and its contents, or uncover it smoothly | `clip-path` |
 | give an element a shape that isn't a rectangle or an oval, such as torn edges | `mask` |
 
