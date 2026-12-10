@@ -14,7 +14,6 @@ import com.crystalgui.render.image.CgUiImagePainter;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.LayoutProperties;
-import com.crystalgui.style.property.visual.DrawableAlign;
 import com.crystalgui.style.property.visual.DrawableFit;
 import com.crystalgui.style.property.visual.image.ImageRendering;
 import com.crystalgui.style.property.visual.image.ImageValue;
@@ -57,7 +56,8 @@ import java.util.regex.Pattern;
  *   <li>{@link #src} takes a picture's path, as {@code url()} does, or one CSS image written whole.</li>
  *   <li>One side given and the other {@code auto} keeps the picture's shape. A picture with no size of its own (a
  *       gradient) measures zero, so give it a width and a height.</li>
- *   <li>{@code object-fit} says how it fills a box of another shape, centred; {@code fill}, the initial, stretches.
+ *   <li>{@code object-fit} says how it fills a box of another shape and {@code object-position} where it sits,
+ *       centred at first; {@code fill}, the initial, stretches.
  *       What overflows, and the corners {@code border-radius} cuts, are clipped.</li>
  *   <li>Effects follow the picture's shape, and a picture that is cut (by its fit or by {@code border-radius}) has its
  *       effects cut with it: ring a rounded picture with {@code border} or {@code outline}. A nine-sliced or tiled
@@ -215,7 +215,7 @@ public class UIImage extends UIElement implements Measurable {
         images.in(getStyle().environment().theme());
         images.at(canvas.deviceScale());
         DrawableFit fit = style.get(StylePropertyRegistry.OBJECT_FIT);
-        images.fit(image, x, y, width, height, fit, DrawableAlign.CENTER, laid);
+        images.fit(image, x, y, width, height, fit, style.get(StylePropertyRegistry.OBJECT_POSITION), laid);
         ImageRendering rendering = style.get(StylePropertyRegistry.IMAGE_RENDERING);
         long loading = canvas.incompleteDraws();
         CgEffect effect = effect();
