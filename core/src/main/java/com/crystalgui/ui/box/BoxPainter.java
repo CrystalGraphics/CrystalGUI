@@ -374,10 +374,12 @@ public final class BoxPainter {
             images.at(canvas.deviceScale());
             while (source instanceof CgUiImage.ImageSet set) source = CgUiImagePainter.chosen(set, canvas.deviceScale());
         }
-        if (source == CgUiImage.NONE || images.failed(source)) {
+        if (source == CgUiImage.NONE) {
             paintUnmasked(box, style, filter, ctx, base, radii, shaped, square, asContext, glass);
             return;
         }
+        // A mask that can't be read lets nothing through, as CSS has it
+        if (images.failed(source)) return;
         CgTrace.add(UiTrace.FRAME, "layers-mask", 1);
         layMask(box, style, written);
         // Copied: what the box holds is laid through the same scratch

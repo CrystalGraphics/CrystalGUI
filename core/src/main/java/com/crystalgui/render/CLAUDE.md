@@ -184,7 +184,7 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
   (`smooth`, or `auto` drawn below its file's size) is decoded no larger than it is drawn (an array holds no mips); a
   nearest one is never resampled. **Give a brush a nine-slice or tiling only where it has one**: the canvas draws
   either as pieces and reads the whole file. A file that
-  cannot be read draws the missing-texture checkerboard and masks nothing.
+  cannot be read draws the missing-texture checkerboard, and as a mask lets nothing through.
 - **An `http(s)` `url()` is a web picture** (`CgImages`): nothing until its bytes land, its size from the web cache
   meanwhile, and nothing drawn if it fails. `CgUiImagePainter.loadState` is what a widget shows a spinner or a broken
   mark from.

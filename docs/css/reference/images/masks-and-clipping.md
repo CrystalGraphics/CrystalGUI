@@ -262,8 +262,8 @@ The CSS is the same as in the clip above, with the mask in each label.
 - **Nothing outside the mask's area shows,** such as an outline or a shadow around the element.
   [mask-offset](#mask-offset) can make the area bigger or smaller.
 - **A mask smaller than its area repeats** until the area is full. To draw it once, write `mask-repeat: no-repeat`.
-- **A picture that's still loading hides the element.** A picture that can't be read masks nothing, if it's the only
-  image. In a list, it counts as completely see-through, and so does `none`.
+- **A picture that's still loading hides the element,** and so does one that can't be read. In a list, a picture that
+  can't be read counts as completely see-through, and so does `none`.
 - **To turn a mask inside out,** so that it hides what it kept, see
   [Turn a mask inside out](#turn-a-mask-inside-out).
 - **[mask-image](#mask-image) sets only the images.** [mask](#mask) also sets [mask-composite](#mask-composite).
