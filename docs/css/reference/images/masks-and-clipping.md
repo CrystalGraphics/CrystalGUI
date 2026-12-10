@@ -854,6 +854,31 @@ A diamond, a slanted edge, a six-sided badge, a banner with a notch, an arrow an
 
 ---
 
+### Cut to a curved shape
+
+Write `path()` with **SVG path data**: the text that drawing programs save a shape as, in an `.svg` file's `d="..."`.
+Its letters are commands, such as `M` to move to a point, `L` for a straight line and `C` for a curve, and its numbers
+are pixels from the element's top left corner.
+
+A heart, a speech bubble and a ring, on a card that's `150px` wide and `100px` tall:
+
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/clip-path-path.webp" alt="Three pictures of a moon gate, cut to a heart, to a speech bubble with its point at the bottom left, and to a ring with a round hole in the middle" width="724"></p>
+
+```css
+.heart {
+    clip-path: path("M75 95C-10 40 20-10 75 28C130-10 160 40 75 95Z");
+}
+```
+
+- **The numbers are pixels, so the shape doesn't grow with the element.** Draw it at the element's size, or use
+  `polygon()` with percentages.
+- **`path(evenodd, "...")`** makes a shape drawn inside another one a hole, as in the ring.
+- **To make your own,** draw a shape in a vector program such as [Inkscape](https://inkscape.org), save it as SVG, and
+  copy the `d` of its `<path>`.
+- **Players can't click outside the shape.**
+
+---
+
 ### With any of these shapes
 
 **How it combines:**
