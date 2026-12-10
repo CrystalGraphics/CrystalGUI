@@ -11126,6 +11126,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final ANIMATION_NAME Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ANIMATION_PLAY_STATE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ANIMATION_TIMING_FUNCTION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final AUTO_COLUMN_WIDTH Lcom/crystalgui/style/CssLength;
   field public,static,final BACKDROP_FILTER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_ATTACHMENT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_BLEND_MODE Lcom/crystalgui/style/property/StyleProperty;

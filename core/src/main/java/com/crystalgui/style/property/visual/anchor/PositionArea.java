@@ -81,11 +81,11 @@ public record PositionArea(int xFirst, int xLast, int yFirst, int yLast) {
 
     @Nullable
     private static Run run(String word, boolean across) {
-        // Layout is left to right and top to bottom, so the logical words are the physical ones
+        // Layout is left to right and top to bottom, so the logical and self- words are the physical ones
+        word = word.replace("self-", "");
         String side = across
                 ? word.replace("x-start", "left").replace("x-end", "right").replace("inline-start", "left").replace("inline-end", "right")
                 : word.replace("y-start", "top").replace("y-end", "bottom").replace("block-start", "top").replace("block-end", "bottom");
-        side = side.replace("self-", "");
         side = side.replace("start", across ? "left" : "top").replace("end", across ? "right" : "bottom");
         String low = across ? "left" : "top", high = across ? "right" : "bottom";
         if (side.equals("center")) return Run.CENTER;

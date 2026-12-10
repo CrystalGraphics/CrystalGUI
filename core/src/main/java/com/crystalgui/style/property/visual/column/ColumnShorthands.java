@@ -92,7 +92,7 @@ public final class ColumnShorthands {
                                StyleProperty<?> second, String b) {
         StyleRule.Declaration one = Shorthand.declaration(first, a, important);
         StyleRule.Declaration two = Shorthand.declaration(second, b, important);
-        if (one.value().compute() == null && !a.equals("auto") || two.value().compute() == null) return false;
+        if (one.value().compute() == null || two.value().compute() == null) return false;
         out.add(one);
         out.add(two);
         return true;

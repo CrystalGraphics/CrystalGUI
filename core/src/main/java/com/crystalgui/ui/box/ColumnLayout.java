@@ -31,7 +31,7 @@ final class ColumnLayout {
     private final Set<Box> containers = new LinkedHashSet<>();
 
     static boolean columned(ComputedStyle style) {
-        return style.get(StylePropertyRegistry.COLUMN_COUNT) > 0 || style.get(StylePropertyRegistry.COLUMN_WIDTH) != null;
+        return style.get(StylePropertyRegistry.COLUMN_COUNT) > 0 || style.get(StylePropertyRegistry.COLUMN_WIDTH).value() >= 0f;
     }
 
     /** As a box's style is applied, which also drops what was pinned on it. */
@@ -82,7 +82,7 @@ final class ColumnLayout {
                 ? Math.max(0f, box.columnGapPx(style, width)) : font;
         int count = style.get(StylePropertyRegistry.COLUMN_COUNT);
         CssLength wanted = style.get(StylePropertyRegistry.COLUMN_WIDTH);
-        if (wanted != null) {
+        if (wanted.value() >= 0f) {
             float ideal = wanted.unit() == CssLength.Unit.EM ? wanted.value() * font : wanted.value() * box.zoom();
             int fit = Math.max(1, (int) ((width + gap) / (Math.max(1f, ideal) + gap)));
             count = count > 0 ? Math.min(count, fit) : fit;
