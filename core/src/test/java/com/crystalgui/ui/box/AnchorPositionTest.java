@@ -1,0 +1,67 @@
+package com.crystalgui.ui.box;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+
+import org.junit.Test;
+
+import com.crystalgui.style.property.visual.anchor.PositionArea;
+import com.crystalgui.style.property.visual.anchor.PositionTry;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.dom.UIElement;
+
+/** CSS anchor positioning: where {@code position-area} puts a box, and what it tries when it does not fit. */
+public class AnchorPositionTest extends UiDocumentTestBase {
+
+    private UIElement anchor, tip;
+
+    private void lay(String anchorAt, String tipCss) {
+        document.styles().addStylesheet(StyleSheet.parse(
+                ".anchor { position: absolute; width: 40px; height: 20px; anchor-name: --a; " + anchorAt + " }"
+                        + ".tip { position: absolute; width: 60px; height: 30px; position-anchor: --a; " + tipCss + " }"));
+        anchor = new UIElement().addClass("anchor");
+        tip = new UIElement().addClass("tip");
+        document.append(anchor);
+        document.append(tip);
+        document.update(400, 300);
+    }
+
+    private void assertTipAt(float x, float y) {
+        assertEquals("x", x, tip.box().x(), 0.01f);
+        assertEquals("y", y, tip.box().y(), 0.01f);
+    }
+
+    @Test
+    public void aboveIsCentredOnTheAnchor() {
+        lay("left: 100px; top: 100px;", "position-area: top; margin-bottom: 4px;");
+        assertTipAt(90f, 66f);
+    }
+
+    @Test
+    public void belowAndSpanRightLinesUpTheLeftEdges() {
+        lay("left: 100px; top: 100px;", "position-area: bottom span-right;");
+        assertTipAt(100f, 120f);
+    }
+
+    @Test
+    public void aFlipTakesItsMarginWithIt() {
+        lay("left: 100px; top: 10px;", "position-area: top; margin-bottom: 4px; position-try-fallbacks: flip-block;");
+        assertTipAt(90f, 34f);
+    }
+
+    @Test
+    public void anotherAreaIsTriedInOrder() {
+        lay("left: 100px; top: 10px;", "position-area: top; position-try: left, right;");
+        assertTipAt(40f, 5f);
+    }
+
+    @Test
+    public void theAreasAreReadInEitherOrder() {
+        assertEquals(PositionArea.parse("top span-right"), PositionArea.parse("span-right top"));
+        assertEquals(PositionArea.parse("block-end"), PositionArea.parse("bottom"));
+        assertEquals("center", PositionArea.parse("center").css().split(" ")[0]);
+        assertNull(PositionArea.parse("left right"));
+        assertNull(PositionTry.parse("flip-block, sideways"));
+    }
+}

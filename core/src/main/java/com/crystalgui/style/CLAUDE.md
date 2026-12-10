@@ -72,7 +72,7 @@ Properties also carry change listeners — this is how `LayoutProperties.init()`
 property straight through to `TaffyBridge`.
 
 **Registered CSS properties** (`StylePropertyRegistry`) — the full set, alphabetically, so a missing
-entry is visible rather than merely absent: `animation-{name,duration,timing-function,delay,iteration-count,direction,fill-mode,play-state}`, `backdrop-filter`, `background-blend-mode`, `bevel`, `background-color`, `background-image`, `background-tint`,
+entry is visible rather than merely absent: `anchor-name`, `anchor-scope`, `animation-{name,duration,timing-function,delay,iteration-count,direction,fill-mode,play-state}`, `position-anchor`, `position-area`, `position-try-fallbacks`, `position-try-order`, `position-visibility`, `backdrop-filter`, `background-blend-mode`, `bevel`, `background-color`, `background-image`, `background-tint`,
 `background-attachment`, `background-clip`, `background-origin`, `background-position-x`, `background-position-y`, `background-repeat`, `background-size`,
 `border-image-{source,slice,width,outset,repeat}`, `border-shape`, `border-{top,right,bottom,left}-color`, `border-{top,right,bottom,left}-style`, `box-shadow`, `caret-color`, `caret-shape`, `caret-width`, `clip-path`, `color`,
 `container-name`, `container-type`, `content`, `counter-{increment,reset,set}`, `corner-{top-left,top-right,bottom-right,bottom-left}-shape`, `cursor`, `cursor-image`, `cycle-period`, `fill-blend-mode`, `fill-break`, `fill-color`, `fill-image`, `fill-opacity`, `filter`,
