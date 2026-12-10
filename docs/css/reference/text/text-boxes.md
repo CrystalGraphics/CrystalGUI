@@ -164,8 +164,8 @@ This puts see-through gold behind the selected letters. The `80` at the end make
 **How it combines:** only the space behind the letters changes. **The selected letters keep their own [color](effects.md#color).** The
 selection only shows while the text box has focus, which means it gets the player's key presses.
 
-- **In web CSS, this is `::selection { background-color: … }`.** That doesn't work in CrystalGUI, so use
-  `selection-color`.
+- **Web CSS's `::selection` works too:** `textfield::selection { background-color: #d9a93f80; }` does the same, and
+  wins over `selection-color`. At the moment, `::selection` can't change the selected letters' colour.
 - **At the moment, the code editor doesn't use `selection-color`.** It draws its selection in its own colour.
 
 **Default:** `#3C852780`, a see-through green · **Inherited:** yes · **Animates:** yes
