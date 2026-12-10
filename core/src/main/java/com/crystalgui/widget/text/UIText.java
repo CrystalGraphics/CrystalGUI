@@ -355,7 +355,7 @@ public final class UIText extends UIElement implements Measurable {
             return;
         }
         // ANYTHING ELSE IS READ AT PAINT TIME, so the picture changed and the box did not. Colour,
-        // the whole text-stroke family, paint-order, the shadow, the decorations and the
+        // the whole stroke family, paint-order, the shadow, the decorations and the
         // offsets all land here -- and a kept layer would otherwise hold the old paint until some
         // unrelated event forced a frame. A repaint rather than an allowlist: this reports false from
         // paintsDynamically, so anything missed is invisible until someone recolours a label inside a
@@ -884,7 +884,7 @@ public final class UIText extends UIElement implements Measurable {
     }
 
     /**
-     * The widest {@code text-stroke} this label can actually draw, in em.
+     * The widest stroke this label can actually draw, in em.
      *
      * <p>A wider declaration is clamped to this rather than refused, so read it to show a real cap
      * instead of letting an author drag a slider past the point where nothing changes:</p>

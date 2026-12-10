@@ -445,11 +445,11 @@ text inside it:
 | `text-shadow` | `text-shadow: 1px 1px 0px black;` | adds a shadow behind text. The lengths move it right and down, then set how blurry it is |
 | `text-decoration-line` | `text-decoration-line: underline;` | draws a line under text. `overline` draws one above it, `line-through` draws one through it, and `none` removes them |
 | `text-decoration-color` | `text-decoration-color: gold;` | sets the colour of that line. If nothing sets it, the line uses the text's own `color` |
-| `text-stroke-width` | `text-stroke-width: 1px;` | draws an outline around letters, and sets how thick it is. The shorthand `text-stroke: 1px black` sets its thickness and colour |
-| `text-stroke-color` | `text-stroke-color: black;` | sets the outline's colour. If nothing sets it, the outline uses the text's own `color` |
+| `stroke-color` | `stroke-color: black;` | draws an outline of this colour around letters |
+| `stroke-width` | `stroke-width: 2px;` | sets how thick that outline is. It starts at `1px` |
 | `stroke-align` | `stroke-align: inset;` | puts the outline outside (`outset`), inside (`inset`) or on (`center`) the edges of the letters |
 | `paint-order` | `paint-order: stroke;` | draws the outline behind the letters. With `normal` or `fill`, it's in front |
-| `text-fill-color` | `text-fill-color: gold;` | fills letters with this colour, not `color`. Their outline doesn't use it |
+| `fill-color` | `fill-color: gold;` | fills letters with this colour, not `color`. Their outline doesn't use it |
 | `text-offset` | `text-offset: 0px 1px;` | moves text right, then down, without moving its element. A negative length moves it the other way. If you only write one length, it only moves right or left |
 | `caret-color` | `caret-color: gold;` | in a `TextField`, sets the colour of the line that shows where players are typing |
 | `caret-width` | `caret-width: 2px;` | sets how thick that line is |

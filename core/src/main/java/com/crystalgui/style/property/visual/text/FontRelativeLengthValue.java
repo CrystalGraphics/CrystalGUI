@@ -12,9 +12,9 @@ import javax.annotation.Nullable;
  * so this accepts both.
  *
  * <pre>
- *   text-stroke: 0.04em;   -&gt; percent(0.04)   // a 25th of the font size
- *   text-stroke: 4%;       -&gt; percent(0.04)   // identical
- *   text-stroke: 2px;      -&gt; px(2)           // absolute, and NOT the same thing
+ *   stroke-width: 0.04em;   -&gt; percent(0.04)   // a 25th of the font size
+ *   stroke-width: 4%;       -&gt; percent(0.04)   // identical
+ *   stroke-width: 2px;      -&gt; px(2)           // absolute, and NOT the same thing
  * </pre>
  *
  * <p>{@code LengthPercent.parse} itself must never learn {@code em}: it also backs

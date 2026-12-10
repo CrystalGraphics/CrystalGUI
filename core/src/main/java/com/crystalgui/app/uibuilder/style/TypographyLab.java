@@ -94,9 +94,10 @@ public final class TypographyLab {
                 return css == null || css.isBlank() ? element.get() : css;
             }));
         }
-        Property<String> stroke = fields.value(StyleFields.TEXT_STROKE);
-        LiveEdits.follow(line, StylePropertyRegistry.TEXT_STROKE_WIDTH, stroke.map(TypographyLab::width));
-        LiveEdits.follow(line, StylePropertyRegistry.TEXT_STROKE_COLOR, stroke.map(TypographyLab::color));
+        Property<String> stroke = fields.value("stroke-width");
+        Property<String> strokeColor = fields.value("stroke-color");
+        LiveEdits.follow(line, StylePropertyRegistry.STROKE_WIDTH, stroke);
+        LiveEdits.follow(line, StylePropertyRegistry.STROKE_COLOR, strokeColor);
 
         lab.form().prop(ConfigDescriptor.text("lab.text", "Text"),
                 text.map(shown -> shown, typed -> typed == null || typed.isBlank() ? "Handgloves" : typed));
@@ -133,16 +134,17 @@ public final class TypographyLab {
                         .unit(() -> isEm(stroke.get()) ? "%" : "px")
                         .step(0.1f).decimals(1),
                 stroke.map(css -> (double) CssValues.number(width(css), 0f), amount -> {
-                    String now = stroke.get();
+                    // A width alone draws nothing, since stroke-color starts transparent
+                    if (strokeColor.get().isBlank()) strokeColor.set("#FFFFFF");
                     float dragged = (float) CssValues.dragged(amount);
-                    return (isEm(now) ? CssValues.write(dragged) + "%" : CssValues.px(dragged)) + " " + colorOr(now);
+                    return isEm(stroke.get()) ? CssValues.write(dragged) + "%" : CssValues.px(dragged);
                 }));
-        lab.form().prop(ConfigDescriptor.color("lab.stroke-color", "Stroke color"), stroke.map(
+        lab.form().prop(ConfigDescriptor.color("lab.stroke-color", "Stroke color"), strokeColor.map(
                 css -> {
-                    Integer parsed = ColorValue.parseCssColor(colorOr(css));
+                    Integer parsed = ColorValue.parseCssColor(color(css));
                     return parsed == null ? 0xFFFFFFFF : parsed;
                 },
-                argb -> widthOr(stroke.get()) + " " + CssValues.color(argb)));
+                CssValues::color));
         // THE ONE CONVERSION: switching the unit is the only act that changes what the number means.
         lab.form().prop(ConfigDescriptor.select("lab.unit", "Stroke unit", UNITS), stroke.map(
                 css -> UNITS.get(isEm(css) ? 1 : 0),
@@ -151,7 +153,7 @@ public final class TypographyLab {
                     float size = fontSize(fields, node);
                     float number = CssValues.number(width(now), 0f);
                     float px = isEm(now) ? number / 100f * size : number;
-                    return spell(px, size, UNITS.indexOf(unit) == 1) + " " + colorOr(now);
+                    return spell(px, size, UNITS.indexOf(unit) == 1);
                 }));
         // WHERE THE STROKE GOES decides whether the order means anything: an outset stroke never overlaps the fill,
         // so paint order only shows once part of the stroke is inside the letter.
@@ -249,32 +251,20 @@ public final class TypographyLab {
         });
     }
 
-    /** The width term of a {@code text-stroke}, or "" — a width is whichever term is not a color. */
+    /** The first width of a {@code stroke-width}, or "". */
     static String width(String stroke) {
         for (String term : CssValues.terms(stroke)) {
-            if (ColorValue.parseCssColor(term) == null) return term;
+            return term.endsWith(",") ? term.substring(0, term.length() - 1) : term;
         }
         return "";
     }
 
-    /** The color term of a {@code text-stroke}, or "". */
+    /** The first color of a {@code stroke-color}, or "". */
     static String color(String stroke) {
         for (String term : CssValues.terms(stroke)) {
             if (ColorValue.parseCssColor(term) != null) return term;
         }
         return "";
-    }
-
-    /** The width, keeping a zero's unit so dialling a stroke to nothing and back does not lose it. */
-    private static String widthOr(String stroke) {
-        String width = width(stroke);
-        return width.isEmpty() ? "0px" : width;
-    }
-
-    /** The color, or white — what a stroke draws when none is named. */
-    private static String colorOr(String stroke) {
-        String color = color(stroke);
-        return color.isEmpty() ? "#FFFFFF" : color;
     }
 
     private static boolean isEm(String stroke) {

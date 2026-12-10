@@ -65,7 +65,7 @@ public class ColourFunctionsTest extends UiDocumentTestBase {
     public void colorFunctionWorksWhereverAColourIsRead() {
         styled(".leaf { color: color(srgb 1 0 0); border: 2px solid color(srgb 0 1 0);"
                 + " background: color(srgb 0 0 1); box-shadow: 0 0 4px color(srgb 1 0 0 / 50%);"
-                + " text-shadow: 1px 1px color(srgb 0 1 0); text-stroke: 1px color(srgb 0 0 1);"
+                + " text-shadow: 1px 1px color(srgb 0 1 0); stroke: color(srgb 0 0 1);"
                 + " outline: 1px solid color(srgb 1 1 0); fill: color(srgb 0 1 1);"
                 + " background-image: linear-gradient(color(srgb 1 0 0), color(display-p3 0 0 1) 80%); }");
         ComputedStyle style = leaf.computedStyle();
@@ -74,7 +74,7 @@ public class ColourFunctionsTest extends UiDocumentTestBase {
         assertEquals(0xFF0000FF, (int) style.get(StylePropertyRegistry.BACKGROUND_COLOR));
         assertEquals(0xFFFFFF00, style.get(StylePropertyRegistry.OUTLINE_COLOR).literalArgb());
         assertEquals(0xFF00FFFF, style.get(StylePropertyRegistry.FILL_COLOR).literalArgb());
-        assertEquals(0xFF0000FF, style.get(StylePropertyRegistry.TEXT_STROKE_COLOR).literalArgb());
+        assertEquals(0xFF0000FF, style.get(StylePropertyRegistry.STROKE_COLOR).colors().get(0).literalArgb());
         assertEquals(0x80FF0000, style.get(StylePropertyRegistry.BOX_SHADOW).get(0).color().literalArgb());
         assertTrue(style.get(StylePropertyRegistry.BACKGROUND_IMAGE) instanceof CgUiImage.Gradient);
         // A colour written where an image goes

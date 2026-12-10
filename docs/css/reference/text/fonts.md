@@ -113,7 +113,7 @@ doesn't change the text inside it: that text already has its own size. **Put the
 - **The parts of an element are the exception.** A button's word *Accept* gets its size from the button, so
   `button { font-size: 16px; }` changes it.
 - **`em` in other properties is a share of this size:** `1em` is the whole `font-size`, and `0.1em` is a tenth of it.
-  For example, on `20px` text, `text-stroke-width: 0.1em` is `2px`.
+  For example, on `20px` text, `stroke-width: 0.1em` is `2px`.
 
 **Default:** `20px`, from the built-in styles. Without them, it's `16px` · **Inherited:** yes, but the built-in styles
 set it on every element · **Animates:** yes

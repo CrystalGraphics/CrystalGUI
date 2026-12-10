@@ -14,7 +14,6 @@ import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.GeneralGroup;
 import com.crystalgui.style.HighlightStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
-import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.visual.paint.PaintBlendList;
 import com.crystalgui.style.property.visual.paint.PaintBreak;
@@ -37,7 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * CSS's paint around a shape as one CrystalGraphics {@link CgEffect}, bottom to top: the fills ({@code fill-color},
  * {@code fill-image}, {@code fill-break}, {@code fill-opacity}, {@code fill-blend-mode}), the strokes
  * ({@code stroke-color}, {@code stroke-image}, {@code stroke-width}, {@code stroke-linejoin}, {@code stroke-break},
- * {@code stroke-opacity}, {@code stroke-blend-mode}, and the web's {@code -webkit-text-stroke}), {@code stroke-align},
+ * {@code stroke-opacity}, {@code stroke-blend-mode}), {@code stroke-align},
  * {@code paint-order} and the shadows. A shadow with no offset is a glow. Text's shape is its glyphs
  * ({@code CssTextStyle} puts this effect in a {@code CgTextStyle}); a picture's is its silhouette, and its one fill the
  * picture itself.
@@ -61,7 +60,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <ul>
  *   <li>A picture's shadows are {@code picture-shadow}, text's {@code text-shadow} and each {@code ::highlight}'s.
- *       {@code fill-*} and {@code -webkit-text-stroke} are text's alone.</li>
+ *       {@code fill-*} is text's alone.</li>
  *   <li>Colours and materials paint a picture's effects; a gradient {@code stroke-image} can't, and is left out, logged
  *       once.</li>
  *   <li>Pass the colour actually drawn: an unset stroke colour and a {@code currentcolor} shadow take it.</li>
@@ -135,7 +134,7 @@ public final class CssEffects {
      * @param highlightShadows each scoped {@code ::highlight}'s {@code text-shadow}, beside its colour
      * @param picture         a picture's: its one fill is the picture
      */
-    public record Inputs(float fontSize, int fill, int currentColor, float webkitPx, int webkitColor, StrokeAlign align,
+    public record Inputs(float fontSize, int fill, int currentColor, StrokeAlign align,
                          PaintOrder order, ShadowList shadows, List<ShadowList> highlightShadows,
                          List<Integer> highlightColors, CgUiImage fillImage, PaintBreak fillBreak, float fillOpacity,
                          PaintBlendList fillBlend, StrokeColorList strokeColors, CgUiImage strokeImage,
@@ -146,12 +145,6 @@ public final class CssEffects {
         /** Text's: its fills, strokes, {@code text-shadow} and the highlights' shadows. */
         public static Inputs text(GeneralGroup general, ComputedStyle computed, int color, List<HighlightStyle> highlights) {
             float fontSize = general.fontSize();
-            // -webkit-text-stroke's width and colour start at 0 and `currentcolor`: a width alone outlines in the text's
-            // colour. The spec's stroke-color starts transparent, so the two stay separate properties.
-            LengthPercent webkit = general.textStrokeWidth();
-            float webkitPx = webkit == null || fontSize <= 0f ? 0f : Math.max(0f, webkit.resolve(fontSize));
-            int webkitColor = computed.get(StylePropertyRegistry.TEXT_STROKE_COLOR).resolve(color);
-            if ((webkitColor >>> 24) == 0) webkitPx = 0f;
             int fill = computed.get(StylePropertyRegistry.FILL_COLOR).resolve(color);
             List<ShadowList> hs = new ArrayList<>(highlights.size());
             List<Integer> hc = new ArrayList<>(highlights.size());
@@ -159,20 +152,19 @@ public final class CssEffects {
                 hs.add(orNone(h.textShadow()));
                 hc.add(h.color(fill));
             }
-            return of(general, computed, fontSize, fill, color, webkitPx, webkitColor, orNone(general.textShadow()), hs, hc,
-                    false);
+            return of(general, computed, fontSize, fill, color, orNone(general.textShadow()), hs, hc, false);
         }
 
         /** A picture's: its strokes and {@code picture-shadow}; its fill is the picture. */
         public static Inputs picture(GeneralGroup general, ComputedStyle computed, int color) {
-            return of(general, computed, general.fontSize(), color, color, 0f, 0,
+            return of(general, computed, general.fontSize(), color, color,
                     orNone(computed.get(StylePropertyRegistry.PICTURE_SHADOW)), List.of(), List.of(), true);
         }
 
         private static Inputs of(GeneralGroup general, ComputedStyle computed, float fontSize, int fill, int currentColor,
-                                 float webkitPx, int webkitColor, ShadowList shadows, List<ShadowList> hs,
+                                 ShadowList shadows, List<ShadowList> hs,
                                  List<Integer> hc, boolean picture) {
-            return new Inputs(fontSize, fill, currentColor, webkitPx, webkitColor, general.strokeAlign(),
+            return new Inputs(fontSize, fill, currentColor, general.strokeAlign(),
                     general.paintOrder(), shadows, hs, hc, computed.get(StylePropertyRegistry.FILL_IMAGE),
                     computed.get(StylePropertyRegistry.FILL_BREAK), computed.get(StylePropertyRegistry.FILL_OPACITY),
                     computed.get(StylePropertyRegistry.FILL_BLEND_MODE), computed.get(StylePropertyRegistry.STROKE_COLOR),
@@ -320,8 +312,7 @@ public final class CssEffects {
     }
 
     /**
-     * The stroke steps, bottom to top: the spec's list (the first on top), then {@code -webkit-text-stroke}'s one stroke
-     * over them. Each list layer's colour, then its image over it at the same width; colours and images line up from the
+     * The stroke steps, bottom to top, the list's first on top. Each list layer's colour, then its image over it at the same width; colours and images line up from the
      * end, as background layers do, and the widths and blends repeat.
      */
     private static List<Part> strokes(Inputs in) {
@@ -350,10 +341,6 @@ public final class CssEffects {
                         .paint(paint).join(join).align(edge).opacity(in.strokeOpacity() * paints.get(k).weight())
                         .blend(blend), -1, i + 1));
             }
-        }
-        if (in.webkitPx() > 0f) {
-            out.add(new Part(CgEffect.stroke("stroke").width(in.webkitPx()).paint(in.webkitColor()).join(join)
-                    .align(edge), -1, 0));
         }
         return out;
     }
@@ -503,8 +490,7 @@ public final class CssEffects {
     public static float outwardPx(GeneralGroup general) {
         float fontSize = general.fontSize();
         if (fontSize <= 0f) return 0f;
-        LengthPercent webkit = general.textStrokeWidth();
-        float px = webkit == null ? 0f : Math.max(0f, webkit.resolve(fontSize));
+        float px = 0f;
         List<StyleColor> colors = general.strokeColor().colors();
         CgUiImage image = general.strokeImage();
         int images = image instanceof CgUiImage.Layers l ? l.layers().size() : 1;

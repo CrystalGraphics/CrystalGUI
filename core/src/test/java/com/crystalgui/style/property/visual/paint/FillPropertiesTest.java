@@ -99,10 +99,7 @@ public class FillPropertiesTest extends UiDocumentTestBase {
     }
 
     @Test
-    public void legacyNamesAndTheShorthand() {
-        List<StyleRule.Declaration> alias = DeclarationParser.parseBlock("text-fill-color: transparent;");
-        assertSame(StylePropertyRegistry.FILL_COLOR, alias.get(0).property());
-
+    public void theShorthand() {
         List<StyleRule.Declaration> colour = DeclarationParser.parseBlock("fill: gold;");
         assertSame(StylePropertyRegistry.FILL_COLOR, colour.get(0).property());
         assertSame(StylePropertyRegistry.FILL_IMAGE, colour.get(1).property());

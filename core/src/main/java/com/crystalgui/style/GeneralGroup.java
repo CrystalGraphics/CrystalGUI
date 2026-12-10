@@ -204,31 +204,6 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
         return getValueSave(StylePropertyRegistry.COLOR);
     }
 
-    // ── Text stroke ─────────────────────────────────────────────────────────────────────────
-    // Every one of these inherits, so a sheet sets them on a container and the labels inside take
-    // them. Do NOT put any of them on a `*` rule: `font-size` already demonstrates what that does,
-    // by planting a candidate on every element and defeating the inheritance it looks like it is
-    // helping. @see AGENTS.md's invariant table.
-
-    public LengthPercent textStrokeWidth() {
-        return getValueSave(StylePropertyRegistry.TEXT_STROKE_WIDTH);
-    }
-
-    public GeneralGroup textStrokeWidth(LengthPercent width) {
-        set(StylePropertyRegistry.TEXT_STROKE_WIDTH, width);
-        return this;
-    }
-
-    /** As painted: {@code currentcolor} resolved against {@link #color()}. */
-    public int textStrokeColor() {
-        return this.<StyleColor>getValueSave(StylePropertyRegistry.TEXT_STROKE_COLOR).resolve(color());
-    }
-
-    public GeneralGroup textStrokeColor(int argb) {
-        set(StylePropertyRegistry.TEXT_STROKE_COLOR, StyleColor.of(argb));
-        return this;
-    }
-
     /**
      * The first stroke layer's colour as drawn, {@code currentcolor} resolved against {@link #color()}: what an element
      * that draws one line (a scene marker) strokes it with.
