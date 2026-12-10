@@ -1015,6 +1015,8 @@ public final class StudioPlayer {
                     () -> !card.failed.isEmpty() || card.elements.look(on) != null);
             // As the page's Java does, such as feedPanel.setTheme(...): ["theme", ".panel", "mymod:winter-den"]
             case "theme" -> forCard(card, name, () -> card.elements.setTheme(on, action.get(2).getAsString()));
+            // As Java does: textField.setEmojiButton(true)
+            case "emojibutton" -> forCard(card, name, () -> card.elements.showEmojiButton(on));
             default -> throw new StudioFault("no action is called " + verb);
         }
     }

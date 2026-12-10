@@ -3,6 +3,8 @@ package com.crystalgui.harness;
 import com.crystalgraphics.harness.HarnessExtension;
 import com.crystalgraphics.harness.SceneRegistry;
 import com.crystalgraphics.harness.config.SceneDescriptor;
+import com.crystalgraphics.platform.CgPlatform;
+import com.crystalgraphics.platform.service.CgGameDirectory;
 import com.crystalgui.harness.scene.CgGpuTraceProbeScene;
 import com.crystalgui.harness.scene.CgUiClientSurfaceProbeScene;
 import com.crystalgui.harness.scene.CgSceneBlendScene;
@@ -36,6 +38,7 @@ import com.crystalgui.harness.scene.RpgConsoleScene;
 import com.crystalgui.harness.scene.StudioScene;
 import com.crystalgui.harness.scene.VfxLabScene;
 
+import java.nio.file.Path;
 import java.util.List;
 
 /**
@@ -49,6 +52,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
 
     @Override
     public void registerScenes(SceneRegistry reg) {
+        studioGameFolder();
         reg.register(
             SceneDescriptor.builder("cgui-picture-effects")
                 .description("A picture's outline, glows and shadows from its silhouette: CgCanvas.pictureEffects on a star")
@@ -421,5 +425,19 @@ public final class CrystalGuiHarness implements HarnessExtension {
     @Override
     public List<String> shaderNamespaces() {
         return List.of("crystalgui");
+    }
+
+    /**
+     * A studio run's game folder is its own, so no picture shows this machine's emoji packs, emoji history or
+     * preferences. Provided before the engine reads any of them.
+     */
+    private static void studioGameFolder() {
+        String studio = System.getProperty("crystalgui.studio.folder");
+        if (studio == null) return;
+        Path game = Path.of(studio, "game").toAbsolutePath();
+        CgPlatform.provide(CgGameDirectory.HOST, new CgGameDirectory.Host() {
+            @Override public Path game() { return game; }
+            @Override public Path world() { return null; }
+        });
     }
 }
