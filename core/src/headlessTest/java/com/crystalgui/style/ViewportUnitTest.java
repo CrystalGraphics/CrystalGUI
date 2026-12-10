@@ -23,7 +23,9 @@ public class ViewportUnitTest {
         assertEquals(45f, card.box().height(), 0.5f);
         assertEquals(4f, card.box().y(), 0.5f);
         assertEquals(6f, card.box().x(), 0.5f);
+        document.styles().resetRematchCountForTesting();
         document.update(1000f, 500f);
+        assertEquals("only what asked is resolved again, and nothing matched", 0, document.styles().rematchCountForTesting());
         assertEquals(500f, card.box().width(), 0.5f);
         assertEquals(55f, card.box().height(), 0.5f);
     }

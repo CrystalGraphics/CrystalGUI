@@ -555,6 +555,7 @@ public final class StyleEngine {
         dirtyMatch.remove(element);
         dirtyResolve.remove(element);
         themeStarts.remove(element);
+        measured.remove(element);
         transitionEngine.onElementDetached(element);
         animationEngine.onElementDetached(element);
     }
@@ -946,7 +947,7 @@ public final class StyleEngine {
 
     /** What a match comes to in one environment, and at one font size when {@code fontRelative}. Never mutated. */
     record Resolved(StyleEnvironment environment, int fontBits, boolean fontRelative, List<StyleSlot<?>> slots,
-                    @Nullable Map<String, HighlightStyle> highlights, @Nullable float[] container) {
+                    @Nullable Map<String, HighlightStyle> highlights, @Nullable float[] container, boolean measured) {
     }
 
     /** One drain's environments and resolutions, shared by the elements that would work out the same. */
@@ -999,10 +1000,7 @@ public final class StyleEngine {
             float size = style.getGeneralGroup().fontSize();
             if (size != rootFontSize) {
                 rootFontSize = size;
-                if (viewportUsed) {
-                    treeChanged = true;
-                    markAllDirty();
-                }
+                remeasure();
             }
         }
         if (match || resolve || moved) style.resolveInline(environment);
@@ -1084,6 +1082,7 @@ public final class StyleEngine {
         Resolved resolved = resolutionOf(match, environment, fontSize, element);
         put(element, match, resolved);
         restyled = true;
+        if (resolved.measured()) measured.add(element);
         if (!counts && resolved.highlights() != null) {
             counts = counts(resolved.highlights().get(GeneratedContent.BEFORE))
                     || counts(resolved.highlights().get(GeneratedContent.AFTER));
@@ -1170,6 +1169,7 @@ public final class StyleEngine {
     private Resolved resolve(Match match, StyleEnvironment environment, float fontSize, Styleable element) {
         boolean fontRelative = false;
         float[] container = null;
+        boolean sized = false;
         List<StyleSlot<?>> slots = match.ready();
         if (slots == null) {
             slots = new ArrayList<>(match.declarations().size());
@@ -1180,7 +1180,7 @@ public final class StyleEngine {
                 }
                 StyleValue<?> value = valueIn(each.value(), environment);
                 if (value instanceof ViewportValue<?> viewport) {
-                    viewportUsed = true;
+                    sized = true;
                     if (viewport.ofContainer()) {
                         container = containerSize(element);
                         value = viewport.at(viewportWidth, viewportHeight, rem,
@@ -1209,7 +1209,7 @@ public final class StyleEngine {
                 highlights.put(named.getKey(), new HighlightStyle(values));
             }
         }
-        return new Resolved(environment, Float.floatToIntBits(fontSize), fontRelative, slots, highlights, container);
+        return new Resolved(environment, Float.floatToIntBits(fontSize), fontRelative, slots, highlights, container, sized);
     }
 
     /** {@code value} with {@code environment}'s variables; null, and said why, when that comes to nothing. */
@@ -1644,8 +1644,8 @@ public final class StyleEngine {
     }
 
     private float viewportWidth, viewportHeight;
-    /** Whether any value has been resolved against that size, or the root's font size, so a change restyles. */
-    private boolean viewportUsed;
+    /** Whose values were resolved against that size or the root's font size: all a change of either resolves again. */
+    private final Set<Styleable> measured = Collections.newSetFromMap(new IdentityHashMap<>());
     /** The root element's font size, a {@code rem}; and the one in force for what is being resolved. */
     private float rootFontSize = FontRelative.REFERENCE_FONT_SIZE, rem = FontRelative.REFERENCE_FONT_SIZE;
     /** Each {@code @media} condition asked since the size last changed, and its answer. */
@@ -1661,9 +1661,19 @@ public final class StyleEngine {
         if (width == viewportWidth && height == viewportHeight) return;
         viewportWidth = width;
         viewportHeight = height;
-        if (!reaskMedia() && !viewportUsed) return;
-        treeChanged = true;
-        markAllDirty();
+        if (reaskMedia()) {
+            treeChanged = true;
+            markAllDirty();
+        } else {
+            remeasure();
+        }
+    }
+
+    /** Resolves again what was measured against the document, with nothing re-matched. */
+    private void remeasure() {
+        if (measured.isEmpty()) return;
+        resolutions.clear();
+        for (Styleable element : measured) markUnresolved(element);
     }
 
     /** Answers every {@code @media} condition asked so far again; whether one changed. */
