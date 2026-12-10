@@ -11181,6 +11181,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final ROTATE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SATIN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCALE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SCROLLBAR_WIDTH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_BEHAVIOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_DURATION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SELECTION_COLOR Lcom/crystalgui/style/property/StyleProperty;
@@ -11777,6 +11778,14 @@ com/crystalgui/style/property/visual/ScrollBehavior
   field public,static,final SMOOTH Lcom/crystalgui/style/property/visual/ScrollBehavior;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ScrollBehavior;
   method public,static values ()[Lcom/crystalgui/style/property/visual/ScrollBehavior;
+com/crystalgui/style/property/visual/ScrollbarWidth
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/ScrollbarWidth;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/ScrollbarWidth;
+  field public,static,final THIN Lcom/crystalgui/style/property/visual/ScrollbarWidth;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ScrollbarWidth;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/ScrollbarWidth;
 com/crystalgui/style/property/visual/Visibility
   access public,final,enum
   extends java/lang/Enum
@@ -20619,6 +20628,7 @@ com/crystalgui/widget/scroll/ScrollerView
   field public,static,final H_SCROLLER_PART Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final SCROLL_VIEW_CLASS Ljava/lang/String;
+  field public,static,final THIN_BARS_CLASS Ljava/lang/String;
   field public,static,final V_GUTTER_CLASS Ljava/lang/String;
   field public,static,final V_SCROLLER_PART Ljava/lang/String;
   implements com/crystalgui/ui/contract/ViewState

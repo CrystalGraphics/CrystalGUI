@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.ScrollbarWidth;
 import com.crystalgui.style.property.visual.text.LineClampValue;
 import com.crystalgui.style.property.visual.text.LetterSpacingValue;
 import com.crystalgui.style.property.visual.text.TextTransform;
@@ -853,6 +854,8 @@ public class StylePropertyRegistry {
     public static final StyleProperty<Integer> LINE_CLAMP =
             create("line-clamp", Integer.class, 0, LineClampValue::new)
                     .setWriter(lines -> lines == 0 ? "none" : String.valueOf(lines));
+    public static final StyleProperty<ScrollbarWidth> SCROLLBAR_WIDTH =
+            create("scrollbar-width", ScrollbarWidth.class, ScrollbarWidth.AUTO);
     public static final StyleProperty<TextTransform> TEXT_TRANSFORM =
             create("text-transform", TextTransform.class, TextTransform.NONE).setInheritable(true);
     /** CSS {@code order}: where a flex or grid item goes among its siblings, lowest first, ties in document order. */

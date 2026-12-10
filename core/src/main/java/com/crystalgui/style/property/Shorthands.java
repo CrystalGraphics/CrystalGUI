@@ -40,6 +40,10 @@ public final class Shorthands {
             new FontShorthand(),
             // The spelling sheets copied from the web use
             new AliasShorthand("-webkit-line-clamp", LINE_CLAMP),
+            // Grid's old names for the gaps
+            new AliasShorthand("grid-gap", GAP),
+            new AliasShorthand("grid-row-gap", ROW_GAP),
+            new AliasShorthand("grid-column-gap", COLUMN_GAP),
             new TextDecorationShorthand(),
             new EdgeShorthand("inset", TOP, RIGHT, BOTTOM, LEFT),
             new PairShorthand("inset-inline", LEFT, RIGHT),
