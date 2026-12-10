@@ -795,7 +795,7 @@ the map is faint, and the dark background shows through.
 
 To use one colour as an image, write a hex colour or `rgb()`, not a colour name.
 
-**A [transition](../motion-and-transitions.md#transition) can fade one picture into another for you.** When
+**A [transition](../motion/transitions.md#transition) can fade one picture into another for you.** When
 [background-image](backgrounds.md#background-image) changes from one picture to another, CrystalGUI draws a cross-fade between them, and changes its
 percentage as the transition runs. In this clip, the card starts with the badge. While the mouse is over it, its
 `background-image` changes to the map, so the badge fades into the map. When the mouse leaves, the map fades back into
@@ -965,7 +965,7 @@ change in ways a picture file can't.
 
 A material can also [change an element's picture](filters.md#a-material-as-a-filter) or
 [what's behind it](filters.md#a-material-as-the-glass), [draw a box's shadow](#put-a-material-on-a-box-shadow), and
-[draw the change from one picture to another](../motion-and-transitions.md#transition).
+[draw the change from one picture to another](../motion/transitions.md#transition).
 
 > **Writing shaders is an intermediate topic, and it takes practice.** Shaders belong to **CrystalGraphics**, the engine
 > CrystalGUI draws with. This section shows enough to put one behind an element, and you don't need any of it to use the
@@ -1346,7 +1346,7 @@ Each `switched` keyword doubles how many variants are built ahead, so don't add 
 
 ### Blend between two sets of values
 
-Both looks come from one material, so a [transition](../motion-and-transitions.md#transition) can blend from one to the
+Both looks come from one material, so a [transition](../motion/transitions.md#transition) can blend from one to the
 other. These colours change over `0.6s` when the mouse is on the card, and change back when it leaves:
 
 ```css

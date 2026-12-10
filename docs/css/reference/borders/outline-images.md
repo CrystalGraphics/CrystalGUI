@@ -363,7 +363,7 @@ A picture fades into whatever replaces it. Going to `none`, it fades into the or
 
 <p><img src="../../../../images/css/reference/borders/outline-images/fade.webp" alt="A clip of the pointer moving onto two cards with the jewel frame, then away. The first frame fades into a gold to orange-red outline. The second fades into a plain brown outline. Both fade back when the pointer leaves" width="500"></p>
 
-A [transition](../motion-and-transitions.md#transition) can also draw the change with a material of your own, such as
+A [transition](../motion/transitions.md#transition) can also draw the change with a material of your own, such as
 `mymod:wipe`, which sweeps the new image across:
 
 <p><img src="../../../../images/css/reference/borders/outline-images/wipe.webp" alt="A clip of the pointer moving onto a card with a gold to orange-red outline. A leaning line sweeps across, leaving a purple and pink outline behind. The outline goes back when the pointer leaves" width="250"></p>

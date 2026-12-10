@@ -1340,7 +1340,7 @@ contents](../../core/05-pass-styles-down-with-inheritance.md)
 ## How effects change
 
 Colours, widths, opacities, images and shadows change gradually with
-[transition](../motion-and-transitions.md#transition). In this clip, the pointer reaches each word. The first outline
+[transition](../motion/transitions.md#transition). In this clip, the pointer reaches each word. The first outline
 grows from `1px` to `8px`, the second's gradient slides from yellow and orange to cyan and violet, and a glow fades in
 round the third:
 

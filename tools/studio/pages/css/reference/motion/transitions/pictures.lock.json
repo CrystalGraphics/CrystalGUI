@@ -1,0 +1,37 @@
+{
+ "overview-change": {
+  "inputs": "5b9e1ffc58c8fc90",
+  "file": "f5efbd4d4e27d30c",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "transition": {
+  "inputs": "5cc7151e6284e55b",
+  "file": "649d7830e73c603c",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "transition-property": {
+  "inputs": "f6476312a6667036",
+  "file": "4805be4fade5f554",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "transition-time": {
+  "inputs": "2e4d9d5a15a7f06c",
+  "file": "39ea387bb51a3c0c",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "transition-delay": {
+  "inputs": "19f14ca86190f07e",
+  "file": "2e44466942e534b2",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "transition-easing": {
+  "inputs": "4ac08233cfaf4b19",
+  "file": "79ec1721766a697b",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "transition-material": {
+  "inputs": "36dfa59082ee9c9e",
+  "file": "94f52136b28420f0",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}

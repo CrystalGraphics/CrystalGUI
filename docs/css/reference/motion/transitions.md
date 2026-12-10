@@ -1,0 +1,215 @@
+---
+title: Transitions
+description: Every value for making style changes happen gradually with CSS.
+sidebar_position: 12
+kind: reference
+---
+
+# Transitions
+
+<!-- remake: python tools/studio/studio.py take css/reference/motion/transitions -->
+
+A transition makes a change to an element's style happen gradually, instead of all at once. In this clip, the card
+moves to the right while players point at the dark strip. Without [transition](#transition), it would jump there:
+
+<p><img src="../../../../images/css/reference/motion/transitions/overview-change.webp" alt="A clip of a gold card sliding smoothly from the left end of a dark strip to the right end" width="570"></p>
+
+<details>
+<summary>The rest of the CSS in this clip</summary>
+
+The card is inside `.track`, the dark strip. It has this CSS, as well as the CSS in the label:
+
+```css
+.card {
+    width: 90px;
+    height: 60px;
+    border-radius: 10px;
+    background: #d9a93f;
+    transform: translateX(0);
+}
+
+.track:hover .card {
+    transform: translateX(220px);
+}
+```
+
+</details>
+
+In the examples, `.card` is an element inside a page.
+
+- **Solid** means you can't see through an element at all. **See-through** means you can see at least partly through
+  it.
+
+---
+
+## transition
+
+Makes changes to the properties you choose happen gradually, instead of all at once.
+
+<img src="../../../../images/css/reference/motion/transitions/transition.webp" alt="A clip of two cards moving to the right. With transition: none, the first moves all at once. With transition: transform 1s, the second takes one second" width="300">
+
+<details>
+<summary>The rest of the CSS in these clips</summary>
+
+In every clip, each card is inside an element with the class `track`. When the mouse starts pointing at a `.track`, its
+card moves to the right. Each panel was recorded separately, then they were lined up to start at the same moment. In
+each panel, the card has this CSS, as well as the CSS in the label:
+
+```css
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+    transform: translateX(0);
+}
+
+.track:hover .card {
+    transform: translateX(220px);
+}
+```
+
+In the clip that compares properties, the card also changes colour:
+
+```css
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+    transform: translateX(0);
+}
+
+.track:hover .card {
+    background: #3f8fd9;
+    transform: translateX(220px);
+}
+```
+
+</details>
+
+```css
+.card {
+    opacity: 0.7;
+    transition: opacity 0.2s ease-out;
+}
+
+.card:hover {
+    opacity: 1;
+}
+```
+
+When you point at the card, it takes 0.2 seconds to become solid. When you stop pointing at it, it takes 0.2 seconds to
+become see-through again.
+
+**Values**
+
+`none` turns transitions off. Otherwise, write the parts below **in this order**, with spaces between them. Together,
+they make one **transition item**. To use more than one transition item, put a comma between them.
+
+| Part | What it does | Try |
+|---|---|---|
+| **Property** | chooses which property changes gradually. Write one property, `all`, or a shorthand, which includes every property it sets. The property has to be one that can animate. To find out, open the property from the [CSS home page](../../README.md), then look for *Animates* | `opacity 0.2s` |
+| **Time** | sets how long the change takes, in seconds (`s`) or milliseconds (`ms`). Always include the unit. For a time below 1, write a `0` before the decimal point, such as `0.2s`. With `0s` or less, the property changes all at once | `opacity 200ms` |
+| **Delay** (optional) | sets how long to wait before the change starts. With a negative delay, the change starts right away, but partway through, as if it had already been happening for that long. If you leave out the delay, there's no wait | `opacity 0.2s 0.1s` |
+| **Easing** (optional) | chooses when the change speeds up or slows down. If you leave it out, it's `ease` | `opacity 0.2s 0.1s ease-out` |
+| **Material** (optional) | draws a change of picture with a shader of your own. It comes last in the item | `background-image 0.8s material(mymod:wipe)` |
+
+These cards have a different **property** in each `transition`:
+
+<img src="../../../../images/css/reference/motion/transitions/transition-property.webp" alt="A clip of three cards that move to the right and turn blue. With transform 1s, the card turns blue at once, then moves gradually. With background 1s, it moves at once, then turns blue gradually. With all 1s, both changes are gradual" width="300">
+
+These have a different **time**:
+
+<img src="../../../../images/css/reference/motion/transitions/transition-time.webp" alt="A clip of three cards moving to the right. 0.3s is the fastest, and 2s is the slowest" width="300">
+
+And these have a different **delay**:
+
+<img src="../../../../images/css/reference/motion/transitions/transition-delay.webp" alt="A clip of three cards that each have a 1s transition. The first starts moving straight away. The second waits for 0.5s. The third, with a delay of -0.5s, starts partway along" width="300">
+
+**Easing** can be one of these:
+
+| Easing | How the change happens |
+|---|---|
+| `linear` | stays at the same speed the whole time |
+| `ease` | speeds up quickly, then slows down gently |
+| `ease-in` | starts slowly, then speeds up |
+| `ease-out` | starts quickly, then slows down |
+| `ease-in-out` | starts and ends slowly, and is fastest in the middle |
+| `cubic-bezier(x1, y1, x2, y2)` | follows a curve that you make with four numbers. `x1` and `x2` are about how much time has passed, so keep them between `0` and `1`. `y1` and `y2` are about how much of the change has happened, so they can go outside that range. That can make the change go past its final value, then come back, as in `cubic-bezier(0.34, 1.56, 0.64, 1)` |
+
+<img src="../../../../images/css/reference/motion/transitions/transition-easing.webp" alt="A clip of six cards moving to the right, one for each kind of easing. They all take one second, but they speed up and slow down at different times. The last goes past its final place, then comes back" width="300">
+
+A **material** can draw a change from one picture to another itself, instead of the fade. Here a line sweeps across
+the card, and the new picture follows it:
+
+<img src="../../../../images/css/reference/motion/transitions/transition-material.webp" alt="A clip of a blue card. The mouse glides onto it, and a leaning line sweeps across, leaving gold behind. The mouse leaves, and the line sweeps again, bringing the blue back" width="600">
+
+```css
+.card {
+    background-image: linear-gradient(135deg, #24405e, #5b3a8e);
+    transition: background-image 0.8s ease material(mymod:wipe);
+}
+
+.card:hover {
+    background-image: linear-gradient(135deg, #d9a93f, #8a3b1f);
+}
+```
+
+This is its shader, then its material, made the way
+[material()](../images/image-values.md#write-a-shader-and-its-material) shows:
+
+```glsl
+// assets/mymod/shaders/ui/wipe.shader
+#domain ui
+
+Properties {
+    _To       ("To", sampler2D) = "black"
+    _Progress ("Progress", float) = 0
+}
+
+void surface(in CgUiInput i, inout CgUiSurface s) {
+    float edge = i.uv.x + i.uv.y * 0.25;                          // a line that leans
+    if (edge < _Progress * 1.25) s.color = texture(_To, i.uv);
+}
+```
+
+```yaml
+# assets/mymod/materials/wipe.yaml
+# material(mymod:wipe) in CSS names this file, not the .shader. This file then names the shader.
+_v: 1                                  # the version of the file's format
+shader: mymod:shaders/ui/wipe.shader
+```
+
+- **`_MainTex` is the old picture, and `_To` the new one.** `s.color` starts as the old one.
+- **`_Progress` goes from `0` to `1`** over the transition, with its easing. The shader has to declare both `_To` and
+  `_Progress`.
+- **`i.uv` is where this pixel is,** from `0` to `1`: across from the left, and up from the bottom.
+- **It works on [background-image](../images/backgrounds.md#background-image), [overlay](../images/overlays.md#overlay), [outline](../borders/outlines.md#outline) and [mask](../images/masks-and-clipping.md#mask).** On other properties, CrystalGUI ignores the
+  material. Any image works on both sides, gradients and materials included.
+- **While the material loads, or if it fails,** the pictures fade into each other.
+
+**How it combines:**
+
+- **A property uses the first transition item that names that property, or names a shorthand that sets it.** In
+  `margin 1s, margin-left 2s`, [margin-left](../layout/spacing.md#margin) takes 1 second, because [margin](../layout/spacing.md#margin) comes first. `all` is only used for
+  properties that no other transition item includes, wherever you write `all`.
+- **A rule replaces the whole value.** While you point at the card, a `transition` in `.card:hover` replaces the whole
+  `transition` from `.card`.
+- **CrystalGUI uses the `transition` from the style that the element is changing to.** If `.card:hover` has its own
+  `transition`, CrystalGUI uses that one when you start pointing at the card. When you stop, it uses the one from
+  `.card`.
+- **If the property changes again partway through,** the new transition starts from the property's value at that moment,
+  and takes its full time.
+- **Give the property a starting value too.** If neither CSS nor Java has set the property on that element before, its
+  first change happens all at once. That's why `.card` sets [opacity](../images/filters.md#opacity) in the example. **An inherited value doesn't
+  count.** Once the element has had a value of its own, it can change back to an inherited one gradually, such as its
+  container's [color](../text/effects.md#color).
+- **CrystalGUI doesn't check the property's name.** If you misspell the name, or choose a property that can't animate,
+  the change happens all at once, and the log doesn't say why.
+- **If CrystalGUI can't use one transition item,** it skips the whole `transition`. The log says why, such as
+  `Transition entry 'opacity' is missing a duration`.
+
+**Default:** `none` · **Inherited:** no, so set it on the element that changes · **Animates:** no
+
+**Used in:** [Use transitions to make style changes smooth](../../styling/smooth-style-changes-with-transitions.md)

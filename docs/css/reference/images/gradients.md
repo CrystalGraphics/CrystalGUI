@@ -690,7 +690,7 @@ outline, and the colours move with it. Gold is always on the inner side:
 
 ### Making it grow
 
-A [transition](../motion-and-transitions.md#transition) on a shadow's numbers grows its colours smoothly. As the pointer
+A [transition](../motion/transitions.md#transition) on a shadow's numbers grows its colours smoothly. As the pointer
 reaches these cards, Nyan Cat's spread goes from `3px` to `26px`, and the word's from `2px` to `10px`:
 
 <p><img src="../../../../images/css/reference/images/gradients/distance-grow.webp" alt="A clip of the pointer reaching Nyan Cat and the word Burn. A thin blue edge round each grows into a glow from white through cyan to dark blue, and shrinks again when the pointer leaves" width="592"></p>
@@ -765,7 +765,7 @@ On letters, and in a picture's outlines and shadows, there are two things to kno
 
 ## How gradients change
 
-With a [transition](../motion-and-transitions.md#transition), colours slide from one gradient to another when both are
+With a [transition](../motion/transitions.md#transition), colours slide from one gradient to another when both are
 the same function, with the same direction, size and position, and the same number of colours. Between any other two,
 one fades into the other. As the pointer reaches these cards, the first
 changes to another `linear-gradient()` and the second to a `radial-gradient()`:

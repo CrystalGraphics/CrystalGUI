@@ -1,0 +1,121 @@
+# The pictures in docs/css/reference/motion/transforms.md, in order.
+#   python tools/studio/studio.py take css/reference/motion/transforms
+#   python tools/studio/studio.py prove css/reference/motion/transforms     tests the page's words, with proof.py
+#
+# Each panel's label is its exact CSS. The page shows each `[setups]` rule too,
+# because a reader needs it for the same result. The rest only arranges the picture.
+
+page = "docs/css/reference/motion/transforms.md"
+images = "images/css/reference/motion/transforms"
+examples = []
+
+[defaults]
+on = ".card"
+window = [120, 80, 480, 360]
+crop = ".scene"
+
+[setups]
+moved = """
+.card {
+    width: 76px;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #2b1d0c;
+    background: #d9a93f;
+}
+"""
+
+# ── transform: an outline stays in the card's original place ──────────────────────────────────────────────────────────
+
+# The introduction: moved, resized, turned and slanted, each beside an outline of the card's original place
+[[picture]]
+name = "overview"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "place", children = [{ class = "card", children = [{ kind = "text", text = "Card" }] }, { class = "original" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.original { position: absolute; left: 0; top: 0; width: 76px; height: 48px; border-radius: 8px; outline: 1px #ffffff; }
+"""
+setup = "moved"
+panel = [
+    { css = "transform:\n  translate(40px, 10px);" },
+    { css = "transform: scale(1.5);" },
+    { css = "transform: rotate(30deg);" },
+    { css = "transform: skewX(20deg);" },
+]
+columns = 2
+
+[[picture]]
+name = "transform"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "place", children = [{ class = "card", children = [{ kind = "text", text = "Card" }] }, { class = "original" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.original { position: absolute; left: 0; top: 0; width: 76px; height: 48px; border-radius: 8px; outline: 1px #ffffff; }
+"""
+setup = "moved"
+panel = [
+    { css = "transform: none;" },
+    { css = "transform:\n  translate(0, -4px);" },
+    { css = "transform:\n  translate(0, -4px)\n  rotate(3deg);" },
+]
+
+[[picture]]
+name = "translate"
+like = "transform"
+panel = [
+    { css = "transform:\n  translate(30px, -20px);" },
+    { css = "transform:\n  translateX(100%);" },
+    { css = "transform:\n  translateY(-30px);" },
+]
+
+[[picture]]
+name = "scale"
+like = "transform"
+panel = [
+    { css = "transform: scale(0.6);" },
+    { css = "transform: scale(1.5);" },
+    { css = "transform: scaleX(1.5);" },
+    { css = "transform: scaleY(1.5);" },
+    { css = "transform: scale(-1, 1);" },
+    { css = "transform: scale(1, -1);" },
+]
+columns = 3
+
+[[picture]]
+name = "rotate"
+like = "transform"
+panel = [
+    { css = "transform: rotate(45deg);" },
+    { css = "transform: rotate(-15deg);" },
+    { css = "transform: rotate(0.5turn);" },
+]
+
+[[picture]]
+name = "skew"
+like = "transform"
+panel = [
+    { css = "transform: skewX(20deg);" },
+    { css = "transform: skewY(20deg);" },
+    { css = "transform:\n  skew(20deg, 10deg);" },
+]
+
+[[picture]]
+name = "transform-order"
+like = "transform"
+panel = [
+    { css = "transform:\n  translate(20px)\n  scale(2);" },
+    { css = "transform:\n  scale(2)\n  translate(20px);" },
+    { css = "transform:\n  rotate(90deg)\n  translate(20px);" },
+]
+
+[[picture]]
+name = "transform-origin"
+like = "transform"
+panel = [
+    { css = "transform: rotate(30deg);\ntransform-origin: center;" },
+    { css = "transform: rotate(30deg);\ntransform-origin: top left;" },
+    { css = "transform: rotate(30deg);\ntransform-origin: 20px 100%;" },
+]

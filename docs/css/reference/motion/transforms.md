@@ -1,0 +1,257 @@
+---
+title: Transforms
+description: Every value for moving, turning, resizing and slanting elements with CSS.
+sidebar_position: 11
+kind: reference
+---
+
+# Transforms
+
+<!-- remake: python tools/studio/studio.py take css/reference/motion/transforms -->
+
+A transform moves, resizes, turns or slants an element, without moving the elements around it.
+
+Here's the same card moved, resized, turned and slanted. The white outline is where the card would be without its
+[transform](#transform):
+
+<p><img src="../../../../images/css/reference/motion/transforms/overview.webp" alt="Four gold cards with the word Card, each beside a white outline of its original place. The first has moved right and down. The second is bigger. The third is turned. The fourth leans to the left" width="700"></p>
+
+<details>
+<summary>The rest of the CSS in this picture</summary>
+
+Each label is the CSS that's different in that card. Each card has this CSS too:
+
+```css
+.card {
+    width: 76px;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #2b1d0c;
+    background: #d9a93f;
+}
+```
+
+</details>
+
+| Property | What it does |
+|---|---|
+| [transform](#transform) | moves, resizes, turns or slants an element without moving the elements around it |
+| [transform-origin](#transform-origin) | sets the point that an element turns, resizes and slants around |
+| [will-change](#will-change) | makes moving an element less work for the game |
+
+To make a transform happen gradually, such as when a player points at an element, use
+[transition](transitions.md#transition).
+
+In the examples, `.card` is an element inside a page.
+
+- **An angle** is a number and a unit: `deg` (degrees, 360 in a full turn), `turn` (full turns), `rad` (radians) or
+  `grad` (gradians, 400 in a full turn).
+- **A [stacking context](../layout/position-and-stacking.md)** is an element whose contents are layered as one group. Elements
+  outside the group can be in front of it or behind it, but not between its contents.
+
+For lengths, see [Units](../values/units.md).
+
+---
+
+## transform
+
+Moves, resizes, turns or slants an element and all the elements inside it, without moving the elements around it.
+
+<img src="../../../../images/css/reference/motion/transforms/transform.webp" alt="Three cards. The first is in its original place. The second is 4 pixels higher. The third is 4 pixels higher, and turned slightly clockwise" width="724">
+
+<details>
+<summary>The rest of the CSS in these pictures</summary>
+
+In the `transform` and [transform-origin](#transform-origin) pictures, the white outline shows the card's original place. In each panel,
+the card has this CSS, as well as the CSS in the label:
+
+```css
+.card {
+    width: 76px;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #2b1d0c;
+    background: #d9a93f;
+}
+```
+
+</details>
+
+```css
+.card {
+    transform: translate(0, -4px) rotate(3deg);
+}
+```
+
+This moves the card up `4px` and turns it slightly clockwise. The card's original place stays empty, because no other
+element moves into it. Players click the card where they see it, not in its original place.
+
+**Values**
+
+`none` leaves the element as it is. Otherwise, write one or more of these functions, with spaces between them:
+
+| Function | What it does | Try |
+|---|---|---|
+| `translate(x, y)` | moves the element right by `x` and down by `y`. Use a negative distance to move it left or up. If you leave out `y`, it's `0` | `translate(10px, -4px)` |
+| `translateX(x)`, `translateY(y)` | `translateX` only moves the element right or left. `translateY` only moves it down or up | `translateY(-4px)` |
+| `scale(x, y)` | makes the element `x` times as wide and `y` times as tall. If you leave out `y`, it's the same as `x`. `1` is the normal size, and `0` makes the element too small to see. A negative `x` also flips the element left to right, and a negative `y` flips it top to bottom | `scale(1.1)` |
+| `scaleX(x)`, `scaleY(y)` | `scaleX` only changes the element's width. `scaleY` only changes its height | `scaleX(1.5)` |
+| `rotate(angle)` | turns the element clockwise. A negative angle turns it anticlockwise | `rotate(45deg)` |
+| `skew(x, y)` | slants the element by two angles. A positive `x` slides its top to the left and its bottom to the right. A positive `y` slides its left side up and its right side down. If you leave out `y`, it's `0` | `skew(10deg)` |
+| `skewX(x)`, `skewY(y)` | `skewX` only slants the element by `x`. `skewY` only slants it by `y` | `skewX(10deg)` |
+
+- **The distances in `translate`** use `px` or `%`, but not `em`. A percentage of `x` is part of the element's own
+  width, and a percentage of `y` is part of its height. So `translateX(100%)` moves the element right by its whole
+  width.
+- **`scale` uses plain numbers,** not percentages.
+- **Angles need a unit,** except for `0`.
+- **Use a comma between the numbers inside a function,** and a space between functions. If CrystalGUI can't use one of
+  the functions, it skips the whole `transform`.
+
+<p><img src="../../../../images/css/reference/motion/transforms/translate.webp" alt="The first card is up and to the right of its outline. With translateX(100%), it's a whole card's width to the right. With translateY(-30px), it's higher" width="724"></p>
+
+<p><img src="../../../../images/css/reference/motion/transforms/scale.webp" alt="Six cards. scale(0.6) is smaller than the outline, and scale(1.5) is bigger. scaleX(1.5) is only wider, and scaleY(1.5) is only taller. scale(-1, 1) is flipped left to right, and scale(1, -1) is flipped top to bottom" width="724"></p>
+
+<p><img src="../../../../images/css/reference/motion/transforms/rotate.webp" alt="rotate(45deg) turns the card clockwise. rotate(-15deg) turns it slightly anticlockwise. rotate(0.5turn) turns it upside down" width="724"></p>
+
+<p><img src="../../../../images/css/reference/motion/transforms/skew.webp" alt="skewX(20deg) slides the card's top to the left and its bottom to the right. skewY(20deg) slides its left side up and its right side down. skew(20deg, 10deg) does both, but less up and down" width="724"></p>
+
+**How it combines:** a function can change the direction or distance that later functions move the element, so their
+order matters:
+
+| Value | What happens |
+|---|---|
+| `translate(20px) scale(2)` | the element moves `20px` to the right, then doubles in size there |
+| `scale(2) translate(20px)` | the element doubles in size, and so does the distance it moves. It moves `40px` to the right |
+| `rotate(90deg) translate(20px)` | the element turns first, so its *right* now points down. It moves `20px` down |
+
+<img src="../../../../images/css/reference/motion/transforms/transform-order.webp" alt="Three cards. With translate(20px) scale(2), the card is twice as big, and a little to the right of its outline. With scale(2) translate(20px), it's twice as far to the right. With rotate(90deg) translate(20px), it's turned and lower down" width="724">
+
+- **A rule replaces the whole value.** If `.card` uses `rotate(3deg)` and `.card:hover` uses `scale(1.1)`, the card
+  isn't turned while you point at it. To make the card bigger and keep it turned, use `scale(1.1) rotate(3deg)` in the
+  `.card:hover` rule.
+- **A parent's `transform` changes its children too.** If a child has its own `transform`, CrystalGUI applies the
+  child's first, then the parent's.
+- Any value except `none` makes the element a stacking context, even a value that doesn't change how the element looks,
+  such as `scale(1)`.
+
+**Default:** `none` · **Inherited:** no, but it also moves, resizes, turns or slants the elements inside · **Animates:**
+yes
+
+To change smoothly, both transforms need the same functions in the same order. `scale(1)` to `scale(1.1)` works, but
+`none` to `scale(1.1)` doesn't, because `none` has no functions. Without matching functions, the `transform` switches to
+its new value all at once, halfway through the change. Some functions with different names still match:
+
+- `translate`, `translateX` and `translateY` match each other
+- `scale`, `scaleX` and `scaleY` match each other
+- `skew`, `skewX` and `skewY` match each other
+
+Each distance in `translate` also has to use the same unit before and after the change. A distance that you leave out,
+or write as `0` with no unit, counts as `0px`.
+
+**Used in:** [Use opacity and transforms to fade, move, turn and scale
+elements](../../styling/fade-move-and-turn-with-opacity-and-transforms.md)
+
+---
+
+## transform-origin
+
+Sets the point that [transform](#transform) turns, resizes and slants an element around.
+
+<img src="../../../../images/css/reference/motion/transforms/transform-origin.webp" alt="Three turned cards. The first turns around its middle. The second turns around its top-left corner, which stays still. The third turns around a point 20 pixels along its bottom edge" width="724">
+
+```css
+.card {
+    transform: rotate(10deg);
+    transform-origin: top left;
+}
+```
+
+The card turns around its top-left corner, so that corner stays still.
+
+**Values**
+
+Write one value, or two with a space between them:
+
+| Value | What it does | Try |
+|---|---|---|
+| `left`, `right` | puts the point at the element's left or right side | `transform-origin: left` |
+| `top`, `bottom` | puts the point at the element's top or bottom | `transform-origin: bottom` |
+| `center` | puts the point in the middle, either across or down the element | `transform-origin: center` |
+| A length or percentage | sets how far across the point is from the left side, or how far down it is from the top. A percentage is part of the element's own width or height. You can write `0` without a unit, but you can't use `em` | `transform-origin: 20px 100%` |
+
+- **With one value,** `top` and `bottom` set how far down the point is. Any other value sets how far across it is. The
+  direction you don't set is `center`.
+- **With two values,** one sets how far across the point is, and the other sets how far down it is. `left` and `right`
+  always set how far across, and `top` and `bottom` always set how far down. If you use any of these four words, you can
+  write the two values in either order: `top left` and `left top` are the same. If you don't use any of them, the first
+  value sets how far across, and the second sets how far down.
+- **Some values can't be used:** two values for the same direction, such as `left right`, or more than two values.
+
+**How it combines:** `transform-origin` is a shorthand that always sets both directions: how far across the point is,
+and how far down. You can't set only one direction, because CrystalGUI's names for them, `transform-origin-x` and
+`transform-origin-y`, don't work in CSS.
+
+- `transform-origin` has no effect unless the element has a [transform](#transform).
+- It doesn't change how far `translate` moves the element. It only changes the point that `rotate`, `scale` and `skew`
+  turn, resize and slant the element around.
+
+**Default:** `50% 50%`, the middle of the element · **Inherited:** no · **Animates:** yes. A direction changes smoothly
+if it uses the same unit before and after the change. If it doesn't, only that direction switches all at once, halfway
+through the change
+
+**Used in:** [Use opacity and transforms to fade, move, turn and scale
+elements](../../styling/fade-move-and-turn-with-opacity-and-transforms.md)
+
+---
+
+## will-change
+
+Tells CrystalGUI that an element will move a lot, so CrystalGUI can save a picture of the element and move the picture
+instead.
+
+```css
+.card {
+    will-change: transform;
+}
+```
+
+CrystalGUI draws the card, and the elements inside it, into a saved picture. As long as the card and those elements look
+the same, CrystalGUI can move that picture without drawing them again. **`will-change` doesn't change how the card
+looks, and doesn't move it.**
+
+**Values**
+
+With `auto`, CrystalGUI decides for itself when to save a picture, such as while a player drags an element. Otherwise,
+write one or more of these values, with commas between them:
+
+| Value | What it does | Try |
+|---|---|---|
+| [transform](#transform) | makes CrystalGUI save a picture of the element, so moving it is less work. It also makes the element a stacking context | `will-change: transform` |
+| [opacity](../images/filters.md#opacity) | only makes the element a stacking context | `will-change: opacity` |
+| [filter](../images/filters.md#filter) | only makes the element a stacking context | `will-change: filter` |
+| `scroll-position` | is allowed, but has no effect | `will-change: scroll-position` |
+
+CrystalGUI ignores any other name, and the log doesn't mention it.
+
+**How it combines:** the order of the values doesn't matter, so `transform, opacity` and `opacity, transform` are the
+same.
+
+- **When the element changes how it looks, CrystalGUI has to draw its picture again.** The same happens when an element
+  inside it does. So `will-change: transform` helps most with an element that moves a lot but always looks the same.
+- **Each saved picture uses graphics memory,** so only use `will-change: transform` on elements that move a lot.
+- **CrystalGUI can't move a saved picture of an element if it, or an element inside it, has
+  [backdrop-filter](../images/filters.md#backdrop-filter).** CrystalGUI has to draw the glass and its backdrop
+  together. There are two exceptions:
+  - **A page that fills its window,** because the window draws that page's glass.
+  - **Glass inside an element with a [filter](../images/filters.md#filter),** if that element is the one being moved
+    or is inside it. The glass can't show anything outside the element with the `filter`.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** no
+
+**Used in:** [Use opacity and transforms to fade, move, turn and scale
+elements](../../styling/fade-move-and-turn-with-opacity-and-transforms.md)

@@ -806,7 +806,7 @@ button:active::part(label) {
 
 This says ***"Find every button, but only while it's being pressed. Move its label down 2 pixels."*** `transform` can
 move an element, and `translate(0, 2px)` moves it `0` to the right and `2px` down. The [transform
-entry](../reference/motion-and-transitions.md#transform) explains its other values.
+entry](../reference/motion/transforms.md#transform) explains its other values.
 
 The starter's `.accept` rule already sets the word's **colour**, without using `::part()`. **So why does moving the word need
 `::part()`?** Make your guess, then save. Press and hold the left mouse button on an **Accept** button. **To see the

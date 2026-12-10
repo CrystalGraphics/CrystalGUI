@@ -169,12 +169,12 @@ yourself, a `2px` outline is just inside the element's edges.
 
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
 |---|---|---|---|---|
-| [transform-origin](motion-and-transitions.md#transform-origin) | the point that an element turns, resizes and slants around. The first value says how far across that point is, and the second says how far down. Words, such as `left` and `top`, can go **in any order** | `transform-origin: left bottom` | if [transform](motion-and-transitions.md#transform) turns the element, it turns around its bottom left corner instead of its middle | the one you leave out is `center` |
+| [transform-origin](motion/transforms.md#transform-origin) | the point that an element turns, resizes and slants around. The first value says how far across that point is, and the second says how far down. Words, such as `left` and `top`, can go **in any order** | `transform-origin: left bottom` | if [transform](motion/transforms.md#transform) turns the element, it turns around its bottom left corner instead of its middle | the one you leave out is `center` |
 | [fill](text/effects.md#fill) | [fill-color](text/effects.md#fill-color) and [fill-image](text/effects.md#fill-image), a colour **last** | `fill: gold` | fills the letters with gold | the colour is `currentcolor`, or there's no image |
 | [stroke](text/effects.md#stroke) | [stroke-color](text/effects.md#stroke-color) and [stroke-image](text/effects.md#stroke-image), a colour **last** | `stroke: gold` | draws a gold line around each letter, as thick as [stroke-width](text/effects.md#stroke-width) says | the colour is `transparent`, or there's no image |
 | [text-offset](text/lines-and-wrapping.md#text-offset) | how far the text moves across, then down | `text-offset: 2px 4px` | moves the text `2px` to the right and `4px` down. Negative values move it left or up | the text doesn't move up or down |
 
-You can also use a shorthand's name in [transition](motion-and-transitions.md#transition). It includes all the
+You can also use a shorthand's name in [transition](motion/transitions.md#transition). It includes all the
 properties that the shorthand sets.
 
 ---

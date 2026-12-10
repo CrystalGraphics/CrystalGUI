@@ -287,7 +287,7 @@ home page](../README.md), then look for *Animates*. Its entry also says which va
 As the menu's `width` changes, CrystalGUI works out the layout again and again until the change is finished. That's why
 *Welcome back!* moves as the menu opens. It also takes more work than changing `opacity` or
 `transform`, which don't affect the layout. If an element doesn't need to push other elements, change its
-[transform](../reference/motion-and-transitions.md#transform) instead. [Use opacity and transforms to fade, move, turn
+[transform](../reference/motion/transforms.md#transform) instead. [Use opacity and transforms to fade, move, turn
 and scale elements](fade-move-and-turn-with-opacity-and-transforms.md) shows how.
 
 ---
@@ -319,7 +319,7 @@ so the names still all fade out together.
 ### Make it bounce
 
 An easing can make a change go past its final value, then come back. For that, you need
-[cubic-bezier()](../reference/motion-and-transitions.md#transition):
+[cubic-bezier()](../reference/motion/transitions.md#transition):
 
 ```css
 .menu:hover {
@@ -416,7 +416,7 @@ given an element a transition, such as one of CrystalGUI's own.
 
 ## Related guides
 
-- [The transition entry](../reference/motion-and-transitions.md#transition) explains every value, and has clips that
+- [The transition entry](../reference/motion/transitions.md#transition) explains every value, and has clips that
   compare them.
 - [Use opacity and transforms to fade, move, turn and scale
   elements](fade-move-and-turn-with-opacity-and-transforms.md) shows changes that don't move other elements.
