@@ -163,20 +163,15 @@ columns = 2
 [[picture]]
 name = "border-style-lines"
 panel = [
+    { css = "border: 12px solid gold;" },
     { css = "border: 12px dotted gold;" },
     { css = "border: 12px dashed gold;" },
     { css = "border: 12px double gold;" },
     { css = "border: 12px groove gold;" },
     { css = "border: 12px ridge gold;" },
-]
-columns = 3
-
-[[picture]]
-name = "border-style-inset-outset"
-panel = [
-    { css = "border: 12px solid gold;\nborder-style: solid;" },
-    { css = "border: 12px solid gold;\nborder-style: inset;" },
-    { css = "border: 12px solid gold;\nborder-style: outset;" },
+    { css = "border: 12px inset gold;" },
+    { css = "border: 12px outset gold;" },
+    { css = "border: 8px dashed gold;\nborder-radius: 24px;" },
 ]
 columns = 3
 
