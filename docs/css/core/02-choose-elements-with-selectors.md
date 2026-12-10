@@ -1300,10 +1300,6 @@ Your quest board now shows players which quests they've accepted!
 
   [Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle](07-style-element-parts-with-part.md) shows
   how to change it.
-- **An element by an attribute.** In a web browser, `[...]` chooses elements by what's written in their HTML, such as
-  `[disabled]`. CrystalGUI doesn't support it, and the log says
-  `Dropping the rule for '[disabled]': attribute selectors aren't supported. Use a class or ':state()'`. Use a class,
-  as `QuestPage` does with `new`. [Lesson 6: Use states to style elements when they're hovered, pressed or disabled](06-style-hovered-pressed-and-disabled-states.md) explains `:state()`.
 
 ---
 
@@ -2646,10 +2642,7 @@ wolfquest|quest-panel { outline: 2px solid red; }
    What CSS can't choose:
 
    The parts of an element, such as the word on a button. Ordinary selectors can't choose them,
-   but ::part() can. The guide to ::part() explains how.
-
-   An element by an attribute, such as [disabled]. CrystalGUI doesn't support attribute
-   selectors. Use a class, or :state() for a state of your own. */
+   but ::part() can. The guide to ::part() explains how. */
 ```
 
 </details>

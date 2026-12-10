@@ -38,6 +38,15 @@ public interface Styleable extends StyleScope {
 
     boolean hasClass(String className);
 
+    /**
+     * Attribute {@code name}'s value as an {@code [name=value]} selector reads it, or null for one there is none of: a
+     * string as it is, an enum hyphenated, anything else its {@code toString()}.
+     */
+    @Nullable
+    default String attributeText(String name) {
+        return null;
+    }
+
     /** The type a selector's type component matches against. */
     String tagName();
 

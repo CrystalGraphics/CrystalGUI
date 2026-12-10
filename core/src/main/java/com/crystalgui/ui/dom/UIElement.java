@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import java.util.Locale;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.property.Property;
 import com.crystalgui.ui.contract.SlotBindings;
@@ -478,6 +479,16 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     }
 
     /** Sets, reporting one {@code attributeChanged}; a value equal to the current one reports nothing. */
+    @Override
+    @Nullable
+    public String attributeText(String name) {
+        Attribute<?> key = Attribute.named(name);
+        if (key == null) return null;
+        Object value = get(key);
+        if (value instanceof Enum<?> named) return named.name().toLowerCase(Locale.ROOT).replace('_', '-');
+        return value == null ? null : value.toString();
+    }
+
     public <T> UIElement set(Attribute<T> key, T value) {
         Objects.requireNonNull(key, "key");
         Object current = attributes.containsKey(key) ? attributes.get(key) : key.initial();
@@ -500,6 +511,12 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             if (key == Attribute.SCROLL_EXEMPT && box != null) box.tree().transformsChanged(box);
             if (key != Attribute.THEME) invalidateStyleMatch();
             else if (document != null) document.styles().onThemeSet(this);
+            // An attribute selector can reach anywhere from here, `:has()` upward too: only for a name a sheet asks
+            if (document != null && document.styles().readsAttribute(key.name())) {
+                UIElement top = this;
+                while (top.parent() instanceof UIElement above) top = above;
+                top.markSubtreeDirty(document.styles());
+            }
             m.observe(() -> TreeObserver.Dispatch.attributeChanged(observer, this));
         } finally {
             m.end();

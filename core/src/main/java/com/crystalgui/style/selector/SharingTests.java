@@ -133,7 +133,7 @@ public final class SharingTests {
             for (SimpleSelector test : tests) {
                 switch (test.kind()) {
                     // With everything in its brackets: what those read of the siblings is in the answer
-                    case NTH, EMPTY -> add(new Test(test, null, false, false), keys);
+                    case NTH, EMPTY, ATTRIBUTE -> add(new Test(test, null, false, false), keys);
                     // What is below the element, or after it
                     case HAS -> {
                         add(new Test(test, null, false, false), keys);

@@ -232,6 +232,7 @@ public final class SelectorMatcher {
             case TYPE -> element.matchesType(test.name());
             case ID -> element.getId().equals(test.name());
             case CLASS -> element.hasClass(test.name());
+            case ATTRIBUTE -> attributeMatches(test, element);
             case PSEUDO_CLASS -> test.pseudoClass().applies(element);
             case STATE -> element.customStates().contains(test.name());
             case IS, WHERE -> any(test.list(), element);
@@ -598,4 +599,10 @@ public final class SelectorMatcher {
         }
         return keep.indexes.get(element);
     }
+    private static boolean attributeMatches(SimpleSelector test, Styleable element) {
+        String actual = element.attributeText(test.name());
+        if (test.value() == null) return actual != null && !actual.isEmpty() && !actual.equals("false");
+        return actual != null && test.value().matches(actual);
+    }
+
 }

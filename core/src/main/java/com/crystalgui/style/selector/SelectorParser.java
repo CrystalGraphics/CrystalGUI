@@ -55,6 +55,9 @@ final class SelectorParser {
         ANCHOR
     }
 
+    private static final Pattern ATTRIBUTE = Pattern.compile(
+            "([\\w-]+)(?:\\s*([~|^$*]?=)\\s*(?:\"([^\"]*)\"|'([^']*)'|([\\w-]+))(?:\\s+([iIsS]))?)?");
+
     private final String text;
     private final List<CssToken> types = new ArrayList<>();
     private final List<Integer> starts = new ArrayList<>();
@@ -97,7 +100,7 @@ final class SelectorParser {
         SelectorList list = new SelectorList(List.of(
                 new Selector(List.of(new CompoundSelector(List.of(scope), null, List.of())), List.of())));
         return new CompoundSelector(List.of(
-                new SimpleSelector(SimpleSelector.Kind.WHERE, "where", null, list, null)), null, List.of());
+                new SimpleSelector(SimpleSelector.Kind.WHERE, "where", null, list, null, null)), null, List.of());
     }
 
     /** The compound a {@code :has()} entry starts from, which only the element asked about passes. */
@@ -229,9 +232,7 @@ final class SelectorParser {
         CssToken type = types.get(at);
         if (type == CssToken.HASH) return SimpleSelector.named(SimpleSelector.Kind.ID, name(at++).substring(1));
         if (type == CssToken.COLON) return pseudo(end, place, afterPart, nesting);
-        if (type == CssToken.LEFT_BRACKET) {
-            throw wrong("attribute selectors aren't supported. Use a class or ':state()'");
-        }
+        if (type == CssToken.LEFT_BRACKET) return attribute(end);
         if (type == CssToken.NUMBER && textOf(at).startsWith(".")) {
             throw wrong("'" + textOf(at) + "': a class can't start with a number");
         }
@@ -239,6 +240,26 @@ final class SelectorParser {
         at++;
         if (at == end || types.get(at) != CssToken.IDENT) throw wrong("'.' needs a class straight after it");
         return SimpleSelector.named(SimpleSelector.Kind.CLASS, name(at++));
+    }
+
+    /** {@code [name]}, {@code [name=value]} and the other operators, with an {@code i} after to ignore case. */
+    private SimpleSelector attribute(int end) {
+        int open = at++;
+        int close = open;
+        while (close < end && types.get(close) != CssToken.RIGHT_BRACKET) close++;
+        if (close == end) throw wrong("'[' needs its ']'");
+        String inside = text.substring(ends.get(open), starts.get(close)).trim();
+        at = close + 1;
+        Matcher read = ATTRIBUTE.matcher(inside);
+        if (!read.matches()) throw wrong("'[" + inside + "]' isn't an attribute selector");
+        String name = read.group(1);
+        if (name.equalsIgnoreCase("class") || name.equalsIgnoreCase("id")) {
+            throw wrong("write a class as '.name' and an id as '#name'");
+        }
+        if (read.group(2) == null) return SimpleSelector.attribute(name, null);
+        String value = read.group(3) != null ? read.group(3) : read.group(4) != null ? read.group(4) : read.group(5);
+        return SimpleSelector.attribute(name,
+                new SimpleSelector.Value(read.group(2), value, "i".equalsIgnoreCase(read.group(6))));
     }
 
     private SimpleSelector pseudo(int end, Place place, boolean afterPart, int nesting) {
@@ -296,11 +317,11 @@ final class SelectorParser {
             if (why != null) throw wrong("':" + name + "' isn't supported: " + why);
             throw wrong("':" + name + "' isn't supported. A state of an element's own is ':state(" + name + ")'");
         }
-        return new SimpleSelector(SimpleSelector.Kind.PSEUDO_CLASS, name, state, null, null);
+        return new SimpleSelector(SimpleSelector.Kind.PSEUDO_CLASS, name, state, null, null, null);
     }
 
     private static SimpleSelector first(String name, Nth.Side side, boolean ofType) {
-        return new SimpleSelector(SimpleSelector.Kind.NTH, name, null, null, new Nth(0, 1, side, ofType, null));
+        return new SimpleSelector(SimpleSelector.Kind.NTH, name, null, null, new Nth(0, 1, side, ofType, null), null);
     }
 
     private static IllegalArgumentException notOfPart(String name) {
@@ -317,13 +338,13 @@ final class SelectorParser {
                 if (inside == Place.BRACKETS_AFTER_PART) throw notOfPart(name);
                 SelectorList host = oneCompound(":host(.open)", from, close, inside, nesting);
                 if (notWithCombinator(host)) throw wrong("':not()' inside ':host()' can't have a space, '>', '+' or '~'");
-                return new SimpleSelector(SimpleSelector.Kind.HOST, name, null, host, null);
+                return new SimpleSelector(SimpleSelector.Kind.HOST, name, null, host, null, null);
             case "has":
                 if (inside == Place.BRACKETS_AFTER_PART) throw notOfPart(name);
                 if (inside == Place.IN_HAS) throw wrong("':has()' can't be used inside ':has()'");
                 // Not forgiving: one entry that can't be read drops the selector
                 return new SimpleSelector(SimpleSelector.Kind.HAS, name, null,
-                        list(from, close, false, Place.IN_HAS, nesting + 1, Lead.ANCHOR), null);
+                        list(from, close, false, Place.IN_HAS, nesting + 1, Lead.ANCHOR), null, null);
             case "is": kind = SimpleSelector.Kind.IS; break;
             case "where": kind = SimpleSelector.Kind.WHERE; break;
             case "not": kind = SimpleSelector.Kind.NOT; break;
@@ -331,7 +352,7 @@ final class SelectorParser {
             default: throw wrong("':" + name + "()' isn't supported");
         }
         boolean forgiving = kind != SimpleSelector.Kind.NOT;
-        return new SimpleSelector(kind, name, null, list(from, close, forgiving, inside, nesting + 1, Lead.NONE), null);
+        return new SimpleSelector(kind, name, null, list(from, close, forgiving, inside, nesting + 1, Lead.NONE), null, null);
     }
 
     /** Whether a {@code :not()} in {@code list}'s one compound holds a combinator, which CSS refuses inside {@code :host()}. */
@@ -386,7 +407,7 @@ final class SelectorParser {
             offset = read.group(3) == null ? 0 : number(read.group(2) + read.group(3));
         }
         Nth.Side side = name.startsWith("nth-last") ? Nth.Side.END : Nth.Side.START;
-        return new SimpleSelector(SimpleSelector.Kind.NTH, name, null, null, new Nth(step, offset, side, ofType, list));
+        return new SimpleSelector(SimpleSelector.Kind.NTH, name, null, null, new Nth(step, offset, side, ofType, list), null);
     }
 
     /** As an int, or the nearest one. */
@@ -399,7 +420,7 @@ final class SelectorParser {
         if (name.equals("slotted")) {
             SelectorList slotted = oneCompound("::slotted(.title)", from, close, Place.BRACKETS, nesting);
             if (hasIn(slotted)) throw wrong("':has()' can't be in '::slotted()'");
-            return new SimpleSelector(SimpleSelector.Kind.SLOTTED, name, null, slotted, null);
+            return new SimpleSelector(SimpleSelector.Kind.SLOTTED, name, null, slotted, null, null);
         }
         if (name.equals("part")) {
             return SimpleSelector.named(SimpleSelector.Kind.PART, onlyName("::part(label)", from, close));
