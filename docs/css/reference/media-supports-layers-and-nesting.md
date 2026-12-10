@@ -56,8 +56,8 @@ the window is resized, the rules switch by themselves.
 
 - **Join conditions with `and`,** such as `(min-width: 300px) and (max-width: 600px)`. A comma means *or*, and `not`
   in front reverses the whole thing.
-- **An `@media` block goes at the top level of a stylesheet,** inside another `@media` or `@layer`, or
-  [inside a rule](#nesting). At the moment, `@scope` can't hold one.
+- **An `@media` block goes at the top level of a stylesheet,** inside another `@media`, `@layer` or `@scope`, or
+  [inside a rule](#nesting).
 - **Other conditions are never true,** such as `(hover: hover)`. The one exception is
   `(prefers-reduced-motion: no-preference)`, which always is.
 
@@ -184,4 +184,4 @@ Write a rule inside another rule, and CrystalGUI joins the two selectors for you
   }
   ```
 
-- **At the moment, `@supports` can't go inside a rule.** Put it around the rule instead.
+- **`@supports` works inside a rule the same way.**
