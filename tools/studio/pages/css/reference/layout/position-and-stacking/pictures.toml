@@ -320,3 +320,37 @@ css = """
 """
 panel = [{ label = "", first = "" }]
 on = ".scene"
+
+# A pop-up with z-index: 999 inside A, and B beside it with z-index: 2
+[[picture]]
+name = "contexts"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame deck k0", children = [{ class = "a", children = [{ kind = "text", text = "A", class = "name" }, { class = "pop", children = [{ kind = "text", text = "999" }] }] }, { class = "b", children = [{ kind = "text", text = "B: 2", class = "name" }] }] }, { kind = "text", text = "A has no z-index", class = "cap" }] }, { class = "col", children = [{ class = "frame deck k1", children = [{ class = "a", children = [{ kind = "text", text = "A", class = "name" }, { class = "pop", children = [{ kind = "text", text = "999" }] }] }, { class = "b", children = [{ kind = "text", text = "B: 2", class = "name" }] }] }, { kind = "text", text = "A has z-index: 1", class = "cap" }] }, { class = "col", children = [{ class = "frame deck k2", children = [{ class = "a", children = [{ kind = "text", text = "A", class = "name" }, { class = "pop", children = [{ kind = "text", text = "999" }] }] }, { class = "b", children = [{ kind = "text", text = "B: 2", class = "name" }] }] }, { kind = "text", text = "A has z-index: 3", class = "cap" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 720px; }
+.line { gap: 30px; }
+.deck { width: 190px; height: 160px; isolation: isolate; padding: 0; }
+.a, .b { position: absolute; width: 112px; height: 100px; align-items: flex-start; padding: 6px 10px; }
+.a { left: 10px; top: 14px; background: #d9a93f; }
+.b { left: 66px; top: 46px; background: #5b8fd6; z-index: 2; align-items: flex-end; justify-content: flex-end; }
+.name { color: #1b140c; font-size: 18px; white-space: nowrap; }
+.pop { position: absolute; left: 40px; top: 46px; width: 90px; height: 38px; background: #d9728f; z-index: 999;
+       align-items: center; justify-content: center; }
+.pop text { color: #1b140c; font-size: 18px; }
+.k1 .a { z-index: 1; } .k2 .a { z-index: 3; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
