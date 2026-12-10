@@ -9,10 +9,38 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/layout/position-and-stacking -->
 
-Usually elements sit one after another in their container. These properties take one out of that line and place it
-where you like, such as a badge on the corner of a card, and choose which element draws on top when two overlap.
+Think of the little red number on a phone app's icon. It isn't beside the icon with the others: it's stuck on its
+corner, on top. Usually elements sit one after another in their container, **in line**. **Positioning takes one out of
+that line and puts it where you like,** and **stacking** chooses which element draws on top when two overlap.
 
-<p><img src="../../../../images/css/reference/layout/position-and-stacking/offsets.webp" alt="Eight cards with a pink badge placed against their edges: at a corner, hanging off a corner, across the bottom, filling the card, in the middle, and hanging off the left" width="720"></p>
+You make the card and its badge in Java, with the badge **inside** the card, then place it in CSS:
+
+```java
+UIElement card = new UIElement();          // the container
+card.addClass("card");
+card.append(new UIText("Quest"));
+
+UIElement badge = new UIElement();         // the element to place
+badge.addClass("badge");
+badge.append(new UIText("New"));
+card.append(badge);
+```
+
+```css
+.badge {
+    position: absolute;                    /* out of the line */
+    top: -12px;                            /* 12px past the card's top edge */
+    right: -12px;                          /* and past its right edge */
+}
+```
+
+<p><img src="../../../../images/css/reference/layout/position-and-stacking/build-up.webp" alt="A card with the word Quest and a New badge. In line, the badge is under the word. With position: absolute it leaves the line and sits in the middle. With top and right at 8px it moves to the corner, and at -12px it hangs off it" width="720"></p>
+
+With no edge set, an absolute element lands where the container's alignment puts it, here the middle.
+
+**When to use it:** for what sits **on top of** something else, such as a badge, a close button in a corner or a label
+over a picture. For elements that sit beside each other, use [flexbox](flexbox.md) or [grid](grid.md), which keep them
+from overlapping by themselves.
 
 | Property | What it does |
 |---|---|
@@ -109,15 +137,27 @@ Sets how far an element is from the top of its place. `right`, `bottom` and `lef
 }
 ```
 
-The badge hangs off the card's top right corner, as in the second card at the top of this page.
+The badge hangs off the card's top right corner.
 
+**With `absolute`, each number is the distance in from the edge it names,** measured from that edge of the container:
+
+<img src="../../../../images/css/reference/layout/position-and-stacking/edges.webp" alt="A rectangle holding two elements. One is 40 pixels from the top and 80 from the left. The other is 30 from the bottom and 60 from the right" width="580">
+
+Here are common ways to use them:
+
+<img src="../../../../images/css/reference/layout/position-and-stacking/offsets.webp" alt="Eight cards with a pink badge placed against their edges: at a corner, hanging off a corner, across the bottom, filling the card, in the middle, and hanging off the left" width="720">
+
+**With `relative`, the number pushes the element away from that edge of its own place.** So `left: 40px` moves it
+**right**, and a negative number moves it the other way. The outline is where it was:
+
+<img src="../../../../images/css/reference/layout/position-and-stacking/nudge.webp" alt="Four elements moved from their own places: top 20px moves down, left 40px moves right, bottom 20px moves up and right 40px moves left" width="720">
 **Values**
 
 | Value | What it does | Try |
 |---|---|---|
 | `auto` | that edge isn't set | `top: auto` |
 | A length | that far in from the edge. A negative length goes out past it | `top: -12px` |
-| A percentage | that part of the container's height, for `top` and `bottom`, or its width, for `left` and `right` | `left: 50%` |
+| A percentage | that part of the container's height, for `top` and `bottom`, or its width, for `left` and `right`. In a container `200px` wide, `left: 50%` is `100px` | `left: 50%` |
 | A number of `em` | that many times the element's [font-size](../text/fonts.md#font-size) | `top: 1em` |
 
 **How it combines:**
@@ -125,8 +165,9 @@ The badge hangs off the card's top right corner, as in the second card at the to
 - **With `absolute`,** two opposite edges stretch the element between them: `left: 0; right: 0` is the container's
   whole width.
 - **With `relative`,** the element moves from its own place, and `top` wins over `bottom`, `left` over `right`.
-- **To centre an absolute element,** write `top: 50%; left: 50%`, then move it back by half its own size with
-  [transform](../motion/transforms.md#transform): `translate(-50%, -50%)`.
+- **To centre an absolute element,** write `top: 50%; left: 50%`, which puts its **top left corner** in the middle. Then
+  move it back by half its own width and height with [transform](../motion/transforms.md#transform):
+  `translate(-50%, -50%)`.
 - The web's `inset` shorthand doesn't exist here, so write the four properties.
 
 **Default:** `auto` · **Inherited:** no · **Animates:** yes
@@ -145,7 +186,9 @@ Chooses what draws on top when elements overlap. A bigger number is nearer the p
 }
 ```
 
-<img src="../../../../images/css/reference/layout/position-and-stacking/z-index.webp" alt="Three overlapping cards. With no z-index, later ones cover earlier ones. Giving the first or second z-index: 1 brings it to the front. Giving the third z-index: -1 puts it behind the others" width="720">
+Only the order of the numbers matters, so `3`, `2` and `1` stack the same way as `30`, `20` and `10`:
+
+<img src="../../../../images/css/reference/layout/position-and-stacking/z-index.webp" alt="Three overlapping cards. With no z-index, later ones cover earlier ones. Giving the first or second z-index: 1 brings it to the front. Giving the third -1 puts it behind. Giving them 3, 2 and 1 reverses the order" width="720">
 
 **Values**
 
