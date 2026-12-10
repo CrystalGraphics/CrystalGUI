@@ -416,6 +416,41 @@ panel = [
 ]
 columns = 3
 
+# Corners each of their own size, and corners as extents
+[[picture]]
+name = "clip-path-corners-each"
+panel = [
+    { css = "clip-path:\n  inset(0 round\n    40px 0);" },
+    { css = "clip-path:\n  inset(0 round\n    40px 8px 0 24px);" },
+    { css = "clip-path:\n  inset(0 round\n    60px / 20px);" },
+    { css = "clip-path:\n  circle(closest-corner\n    at 30px 50px);" },
+    { css = "clip-path:\n  ellipse(\n    closest-corner\n    at 40% 60%);" },
+    { css = "clip-path:\n  polygon(round 18px,\n    50% 0, 100% 100%,\n    0 100%);" },
+]
+columns = 3
+
+# shape(): CSS's own path commands, which grow with the element
+[[picture]]
+name = "clip-path-shape"
+panel = [
+    { css = "clip-path: shape(\n  from 0 0,\n  hline to 100%,\n  vline to 70%,\n  curve to 0 70%\n    with 50% 130%,\n  close);" },
+    { css = "clip-path: shape(\n  from 0 30%,\n  curve to 100% 30%\n    with 50% -30%,\n  vline to 100%,\n  hline to 0,\n  close);" },
+    { css = "clip-path: shape(\n  from 0 0,\n  hline to 100%,\n  vline to 100%,\n  hline to 0,\n  arc to 0 0\n    of 50px ccw,\n  close);" },
+]
+columns = 3
+
+# Which box a shape is measured in. The card has a gold border and some padding
+[[picture]]
+name = "clip-path-box"
+panel = [
+    { css = "border: 10px solid gold;\npadding: 14px;\nclip-path: border-box;" },
+    { css = "border: 10px solid gold;\npadding: 14px;\nclip-path: padding-box;" },
+    { css = "border: 10px solid gold;\npadding: 14px;\nclip-path: content-box;" },
+    { css = "border: 10px solid gold;\npadding: 14px;\nclip-path: circle(closest-side)\n  content-box;" },
+
+]
+columns = 4
+
 # Circles and ovals, at several sizes and places
 [[picture]]
 name = "clip-path-circle"

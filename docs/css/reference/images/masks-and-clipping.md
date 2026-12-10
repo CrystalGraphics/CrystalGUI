@@ -742,7 +742,8 @@ shapes](../../styling/draw-and-cut-shapes-with-overlays-masks-and-clip-path.md)
 ## clip-path
 
 Cuts an element down to a shape, like cropping a photo: a rectangle, a [circle or an oval](#cut-to-a-circle-or-an-oval),
-[any shape with straight sides](#cut-to-any-shape-with-straight-sides) or [a curved one](#cut-to-a-curved-shape).
+[any shape with straight sides](#cut-to-any-shape-with-straight-sides), [a curved one](#cut-to-a-curved-shape) or
+[one that grows with the element](#cut-to-a-curved-shape-that-grows-with-the-element).
 Only the part inside the shape is drawn, for the element and everything inside it. The rest isn't drawn, and players can't click it.
 
 **`inset()` says where the rectangle is: how far each of its sides is from the element's own sides.** Here's
@@ -777,17 +778,20 @@ sides. Write these parts inside the brackets, **with spaces between them, not co
 | Part | What it does | If you leave it out | Try |
 |---|---|---|---|
 | **Distances** | one to four lengths or percentages. They say how far to move each side inwards, in the same order as [padding](../layout/spacing.md#padding): top, right, bottom, then left. A negative distance moves a side outwards | you have to write at least one. [Shorthands](../shorthands.md) says how one, two or three values work | `clip-path: inset(0 10px)` |
-| **`round`, then a length or percentage** (optional) | rounds all four of the rectangle's corners by the same amount | the corners are square | `clip-path: inset(4px round 12px)` |
+| **`round`, then the corners' sizes** (optional) | rounds the rectangle's corners. Write them as in [border-radius](../borders/borders-and-corners.md#border-radius): one to four sizes, and a `/` for curves that are wider than they're tall | the corners are square | `clip-path: inset(4px round 12px)` |
+
+Corners can each have their own size, as in the first three of these. The others are explained further down:
+
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/clip-path-corners-each.webp" alt="Six pictures of a moon gate. Two opposite corners are very round. Each corner is a different size. The corners are wide, flat curves. A circle cuts off the right side. An oval cuts off the right side and the top. A triangle with round corners" width="724"></p>
 
 Here's each distance on its own: top, right, bottom, then left:
 
 <p><img src="../../../../images/css/reference/images/masks-and-clipping/clip-path-sides.webp" alt="Four pictures of a moon gate. The first is cut off at the top, the second on the right, the third at the bottom and the fourth on the left" width="480"></p>
 
-- **Use `px` or `%`,** but not `em`. `0` doesn't need a unit.
+- **Use `px`, `%` or `em`.** `0` doesn't need a unit. `1em` is the element's [font-size](../text/fonts.md#font-size), so on `20px` text, `1em` is `20px`.
 - **A percentage distance** is part of the element's height for the top and bottom, and part of its width for the left
   and right. **A percentage after `round`** is part of the new rectangle's width and height, so `50%` makes an oval. If
   the rectangle is square, that's a circle.
-- **At the moment, you can only use one size after `round`,** so you can't give each corner its own.
 - **If the distances are too big,** there's nothing left of the rectangle, so the element and its contents are hidden.
 
 ---
@@ -820,8 +824,8 @@ edge is from the middle, and `at` says where the middle goes. Here's one picture
 
 | What to write | What's left | Try |
 |---|---|---|
-| `circle(radius at x y)` | a circle. The radius is a length, a percentage, `closest-side` (what you get if you leave it out) or `farthest-side` | `clip-path: circle(40px at 50% 50%)` |
-| `ellipse(across down at x y)` | an oval, with one radius across and one down | `clip-path: ellipse(closest-side closest-side)` |
+| `circle(radius at x y)` | a circle. The radius is a length, a percentage or one of these words: `closest-side` (what you get if you leave it out), `farthest-side`, `closest-corner` or `farthest-corner`. The words make the circle reach that side or corner | `clip-path: circle(40px at 50% 50%)` |
+| `ellipse(across down at x y)` | an oval, with one radius across and one down. If you write only one, it's used for both | `clip-path: ellipse(closest-side closest-side)` |
 
 - **Without `at`, the shape is in the middle.** The position is two lengths or percentages, or words such as `left top`.
 - **A circle's percentage radius** is measured against the element's width and height together, so `50%` isn't half the
@@ -848,6 +852,7 @@ A diamond, a slanted edge, a six-sided badge, a banner with a notch, an arrow an
 
 - **Corners are separated by commas,** and each corner's two numbers by a space.
 - **`polygon(evenodd, ...)`** leaves a hole wherever the lines go round an area twice, as in the star's middle.
+- **`polygon(round 18px, ...)`** rounds every corner, by that much. The triangle [above](#clip-path) uses it.
 - **Players can't click outside the shape.**
 - **A change blends** between two polygons with the same number of corners.
 
@@ -875,6 +880,57 @@ A heart, a speech bubble and a ring, on a card that's `150px` wide and `100px` t
 - **To make your own,** draw a shape in a vector program such as [Inkscape](https://inkscape.org), save it as SVG, and
   copy the `d` of its `<path>`.
 - **Players can't click outside the shape.**
+
+---
+
+### Cut to a curved shape that grows with the element
+
+`shape()` draws a curved outline too, but you write it in CSS, so it can use percentages and grow with the element.
+Start with `from` and a point. Then list steps, separated by commas, and CSS follows them like directions for a pen:
+
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/clip-path-shape.webp" alt="Three pictures of a moon gate. The first has a curved bottom edge. The second has a curved top edge. The third has a half circle cut out of its left side" width="724"></p>
+
+```css
+.banner {
+    clip-path: shape(from 0 0, hline to 100%, vline to 70%, curve to 0 70% with 50% 130%, close);
+}
+```
+
+This starts at the top left corner, goes across to the right edge, then down to `70%` of the height. It curves back to
+the left edge, pulled down towards the point `50% 130%`, and `close` goes straight back to the start.
+
+| Step | What it draws |
+|---|---|
+| `move to x y` | nothing. It only moves the pen |
+| `line to x y` | a straight line |
+| `hline to x` and `vline to y` | a line straight across, or straight down |
+| `curve to x y with a b` | a curve pulled towards the point `a b`. Add `/ c d` for a second point |
+| `smooth to x y` | a curve that carries on smoothly from the one before it |
+| `arc to x y of r` | part of a circle with radius `r`. Add `cw` or `ccw` to choose which way round, and `large` for the longer way |
+| `close` | a straight line back to the start |
+
+- **`by` instead of `to`** counts from where the pen is, not from the element's top left corner.
+- **A change between two `shape()` values isn't smooth.**
+
+---
+
+### Choose which box the shape is measured in
+
+An element has a **border box**, out to the outside of its border, a **padding box** inside the border, and a
+**content box** inside the padding. A shape is measured in the border box, unless you write another box beside it. A
+box on its own cuts the element to that box:
+
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/clip-path-box.webp" alt="Four pictures of a moon gate with a thick gold border and some padding. The first keeps the border. The second cuts it off. The third also cuts off the padding. The fourth is a small circle inside the padding" width="724"></p>
+
+| Value | The box | Try |
+|---|---|---|
+| `border-box` | the whole element | `clip-path: border-box` |
+| `padding-box` | everything inside the border | `clip-path: padding-box` |
+| `content-box` | everything inside the padding | `clip-path: circle(closest-side) content-box` |
+| `margin-box` | the element and its [margin](../layout/spacing.md#margin) | `clip-path: inset(0) margin-box` |
+| `half-border-box` | as far as the middle of the border | `clip-path: half-border-box` |
+
+A box on its own keeps the element's [round corners](../borders/borders-and-corners.md#border-radius).
 
 ---
 
