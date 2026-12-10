@@ -945,7 +945,9 @@ public final class BoxTree {
         box.localToWorld.set(hostWorld).translate(box.composedLocalX, box.composedLocalY, 0f);
         if (box.zoom != hostZoom) box.localToWorld.scale(box.zoom / hostZoom, box.zoom / hostZoom, 1f);
         Transform transform = box.transform();
-        box.transformed = !transform.isIdentity();
+        // A path places a box even where it has no transform of its own
+        boolean pathed = !box.mirrorRoot && !box.node.computedStyle().get(StylePropertyRegistry.OFFSET_PATH).isNone();
+        box.transformed = pathed || !transform.isIdentity();
         if (box.transformed) {
             if (box.restToWorld == null) box.restToWorld = new Matrix4f();
             box.restToWorld.set(box.localToWorld);
@@ -974,9 +976,10 @@ public final class BoxTree {
             LengthPercent originX = style.get(StylePropertyRegistry.TRANSFORM_ORIGIN_X);
             LengthPercent originY = style.get(StylePropertyRegistry.TRANSFORM_ORIGIN_Y);
             float width = box.width(), height = box.height();
-            transform.applyTo(box.localToWorld, 0f, 0f, width, height,
-                    pinnedX != null ? pinnedX : originX == null ? 0f : originX.resolve(width),
-                    pinnedY != null ? pinnedY : originY == null ? 0f : originY.resolve(height));
+            float aboutX = pinnedX != null ? pinnedX : originX == null ? 0f : originX.resolve(width);
+            float aboutY = pinnedY != null ? pinnedY : originY == null ? 0f : originY.resolve(height);
+            if (pathed) transform = MotionPath.apply(box, style, transform, aboutX, aboutY);
+            transform.applyTo(box.localToWorld, 0f, 0f, width, height, aboutX, aboutY);
         }
         box.localToWorld.invert(box.worldToLocal);
     }

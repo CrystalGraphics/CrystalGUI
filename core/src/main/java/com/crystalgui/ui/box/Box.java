@@ -369,6 +369,7 @@ public final class Box {
                 || !z.auto()
                 || opacity() < 1f
                 || !transform().isIdentity()
+                || !style.get(StylePropertyRegistry.OFFSET_PATH).isNone()
                 || !style.get(StylePropertyRegistry.FILTER).isNone()
                 || style.get(StylePropertyRegistry.BACKDROP_FILTER) != CgBackdropFilter.NONE
                 || style.get(StylePropertyRegistry.MASK_IMAGE) != CgUiImage.NONE
