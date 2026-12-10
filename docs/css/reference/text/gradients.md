@@ -1,7 +1,7 @@
 ---
 title: "Text gradients: colour letters, outlines and glows"
 description: Gradient fills, outlines, glows and finished titles for text, each with its CSS.
-sidebar_position: 5
+sidebar_position: 6
 kind: reference
 ---
 

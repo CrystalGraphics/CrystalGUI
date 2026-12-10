@@ -1,7 +1,7 @@
 ---
 title: Text boxes: the caret and selection
 description: Every value for how a text box shows where players are typing, and the text they've selected.
-sidebar_position: 4
+sidebar_position: 5
 kind: reference
 ---
 
