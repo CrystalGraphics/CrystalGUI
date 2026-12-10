@@ -50,7 +50,7 @@ public final class GridTemplateShorthand implements Shorthand {
         if (first.indexOf('"') >= 0 || first.indexOf('\'') >= 0) return areas(out, important, first, second);
         if (second == null) return false;
         boolean rowsFlow = flows(first), columnsFlow = flows(second);
-        if (!rowsFlow && !columnsFlow) return add(out, important, first, second, "none", null, null);
+        if (!rowsFlow && !columnsFlow) return add(out, important, unnamed(first), unnamed(second), "none", null, null);
         if (!grid || rowsFlow && columnsFlow) return false;
         // `auto-flow` says which way items go; what is left on that side is the size of each track made for them
         String flowing = (rowsFlow ? first : second).toLowerCase(Locale.ROOT);
@@ -65,27 +65,74 @@ public final class GridTemplateShorthand implements Shorthand {
         return side.toLowerCase(Locale.ROOT).matches(".*(?<![\\w-])auto-flow(?![\\w-]).*");
     }
 
-    /** {@code "a b" <height>? "c d" <height>?}, then the columns. */
+    /** {@code [names]? "a b" <height>? [names]?}, row after row, then the columns. */
     private boolean areas(List<StyleRule.Declaration> out, boolean important, String first, @Nullable String columns) {
+        // Beside areas the columns are written out: no `none`, and nothing repeated
+        if (columns != null && (columns.equalsIgnoreCase("none") || columns.toLowerCase(Locale.ROOT).contains("repeat("))) {
+            return false;
+        }
         StringBuilder areas = new StringBuilder(), rows = new StringBuilder();
+        List<String> names = new ArrayList<>();
+        // What the row still being read may take: a height, then closing names
+        boolean height = false, closed = true;
         int i = 0;
         while (i < first.length()) {
-            char quote = first.charAt(i);
-            if (Character.isWhitespace(quote)) {
+            char c = first.charAt(i);
+            if (Character.isWhitespace(c)) {
                 i++;
-                continue;
+            } else if (c == '"' || c == '\'') {
+                int close = first.indexOf(c, i + 1);
+                if (close < 0) return false;
+                if (height) rows.append(" auto");
+                names(rows, names);
+                areas.append(areas.isEmpty() ? "" : " ").append(first, i, close + 1);
+                height = true;
+                closed = false;
+                i = close + 1;
+            } else if (c == '[') {
+                int close = first.indexOf(']', i);
+                if (close < 0) return false;
+                // A row's names close it once; the next ones open the row after
+                boolean closing = !closed;
+                if (height) rows.append(" auto");
+                height = false;
+                String inside = first.substring(i + 1, close).trim();
+                if (!inside.isEmpty()) names.add(inside);
+                i = close + 1;
+                if (closing) closed = true;
+                else if (!names.isEmpty() && i < first.length() && first.substring(i).trim().isEmpty()) return false;
+            } else {
+                if (!height) return false;
+                int end = i, depth = 0;
+                while (end < first.length() && (depth > 0 || " \"'[".indexOf(first.charAt(end)) < 0)) {
+                    if (first.charAt(end) == '(') depth++;
+                    if (first.charAt(end) == ')') depth--;
+                    end++;
+                }
+                String size = first.substring(i, end);
+                if (size.equalsIgnoreCase("none") || size.regionMatches(true, 0, "repeat(", 0, 7)) return false;
+                names(rows, names);
+                rows.append(rows.isEmpty() ? "" : " ").append(size);
+                height = false;
+                i = end;
             }
-            if (quote != '"' && quote != '\'') return false;
-            int close = first.indexOf(quote, i + 1);
-            if (close < 0) return false;
-            areas.append(areas.isEmpty() ? "" : " ").append(first, i, close + 1);
-            int next = close + 1;
-            while (next < first.length() && first.charAt(next) != '"' && first.charAt(next) != '\'') next++;
-            String height = first.substring(close + 1, next).trim();
-            rows.append(rows.isEmpty() ? "" : " ").append(height.isEmpty() ? "auto" : height);
-            i = next;
         }
-        return add(out, important, rows.toString(), columns == null ? "none" : columns, areas.toString(), null, null);
+        if (height) rows.append(" auto");
+        names(rows, names);
+        if (areas.isEmpty()) return false;
+        return add(out, important, rows.toString().trim(), columns == null ? "none" : unnamed(columns), areas.toString(), null, null);
+    }
+
+    /** Names read since the last track, as one set before the next. */
+    private static void names(StringBuilder rows, List<String> names) {
+        if (names.isEmpty()) return;
+        rows.append(rows.isEmpty() ? "" : " ").append('[').append(String.join(" ", names)).append(']');
+        names.clear();
+    }
+
+    /** CSS allows {@code []}, naming nothing. */
+    private static String unnamed(String tracks) {
+        return tracks.replaceAll("\\[\\s*\\]", " ").trim();
     }
 
     private boolean add(List<StyleRule.Declaration> out, boolean important, String rows, String columns, String areas,

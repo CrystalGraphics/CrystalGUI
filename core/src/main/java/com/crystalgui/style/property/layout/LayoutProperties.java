@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.layout;
 
+import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.layout.grid.GridValue;
 import java.util.Locale;
 import com.crystalgui.style.property.LineWidthKeywords;
@@ -69,7 +70,9 @@ public class LayoutProperties {
             .setInterpolator(DISPLAY_ALLOW_DISCRETE);
     public static final StyleProperty<TaffyDirection> DIRECTION = StylePropertyRegistry.create("direction", TaffyDirection.class, TaffyDirection.INHERIT);
     public static final StyleProperty<TaffyDimension> FLEX_BASIS = create("flex-basis", TaffyDimension.auto())
-            .refusing(CssRefusals.NEGATIVE);
+            .refusing(CssRefusals.NEGATIVE)
+            // The content's size is what `auto` gives an item with no size of its own
+            .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("content") ? "auto" : raw));
     public static final StyleProperty<Float> FLEX_GROW = StylePropertyRegistry.create("flex-grow", 0f)
             .refusing(CssRefusals.NEGATIVE).parsing(CssNumbers::plain);
     public static final StyleProperty<Float> FLEX_SHRINK = StylePropertyRegistry.create("flex-shrink", 0f)
@@ -112,6 +115,7 @@ public class LayoutProperties {
     public static final StyleProperty<LengthPercentageAuto> COLUMN_GAP = gap(create("column-gap", LengthPercentageAuto.ZERO));
     /** Two lengths, column then row — the pair its parser splits on whitespace. */
     public static final StyleProperty<LPSize> GAP = create("gap", LPSize.ZERO)
+            .refusing(raw -> CssParsingUtil.splitTopLevelSpaces(raw.trim()).size() > 2)
             // Row then column, as CSS reads it -- Taffy's width is the column gap. @see LPSizeValue
             .setWriter(gap -> writeLengthPercentage(gap.size().height)
                     + " " + writeLengthPercentage(gap.size().width))
@@ -168,9 +172,13 @@ public class LayoutProperties {
             create("grid-template-areas", GridTemplateAreas.EMPTY)
                     .setWriter(GridTemplateAreasValue::write);
     public static final StyleProperty<GridAuto> GRID_AUTO_ROWS =
-            create("grid-auto-rows", GridAuto.EMPTY).setWriter(GridAutoValue::write).refusing(CssRefusals.NEGATIVE);
+            create("grid-auto-rows", GridAuto.EMPTY).setWriter(GridAutoValue::write).refusing(CssRefusals.NEGATIVE)
+            // A flexible size is never the smallest
+            .refusing(raw -> raw.matches("(?s).*minmax\\(\\s*[\\d.]+fr.*"));
     public static final StyleProperty<GridAuto> GRID_AUTO_COLUMNS =
-            create("grid-auto-columns", GridAuto.EMPTY).setWriter(GridAutoValue::write).refusing(CssRefusals.NEGATIVE);
+            create("grid-auto-columns", GridAuto.EMPTY).setWriter(GridAutoValue::write).refusing(CssRefusals.NEGATIVE)
+            // A flexible size is never the smallest
+            .refusing(raw -> raw.matches("(?s).*minmax\\(\\s*[\\d.]+fr.*"));
     public static final StyleProperty<GridAutoFlow> GRID_AUTO_FLOW = dense(StylePropertyRegistry.create("grid-auto-flow", GridAutoFlow.class, GridAutoFlow.ROW));
     public static final StyleProperty<Grid> GRID_ROW = create("grid-row", Grid.EMPTY)
             .setWriter(LayoutProperties::writeGrid);
@@ -302,14 +310,16 @@ public class LayoutProperties {
         boolean across = property.name.startsWith("justify");
         property.parsing(parser -> raw -> {
             String text = raw.trim().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
-            // `legacy` asks inheritance of SVG-era content; the position beside it is what applies
-            if (across && items) text = text.replaceFirst("^legacy ?| legacy$", "");
-            if (text.isEmpty()) text = "normal";
+            // `justify-items` alone takes `legacy`, which asks inheritance of SVG-era content: the position applies
+            if (property.name.equals("justify-items")) {
+                if (text.equals("legacy")) text = "normal";
+                else text = text.replaceFirst("^legacy (?=(left|right|center)$)|(?<=^(left|right|center)) legacy$", "");
+            }
             boolean guarded = text.startsWith("safe ") || text.startsWith("unsafe ");
             if (guarded) text = text.substring(text.indexOf(' ') + 1);
             // As CSS: `safe` goes with a position; left and right run across; a box's own side is an item's word,
             // and content distributed along the line has no baseline to take
-            boolean refused = guarded && (text.equals("auto") || text.equals("normal") || text.equals("stretch")
+            boolean refused = guarded && (text.equals("auto") || text.equals("stretch")
                     || text.endsWith("baseline") || text.startsWith("space-"))
                     || !across && (text.equals("left") || text.equals("right"))
                     || !items && text.startsWith("self-")

@@ -48,6 +48,8 @@ public final class TransformOriginShorthand implements Shorthand {
         if (t.isEmpty() || t.size() > 2) return false;
         // `top left` is `left top`: only a keyword can arrive reversed, and only a vertical one leads it.
         boolean reversed = isVertical(t.get(0)) || (t.size() == 2 && isHorizontal(t.get(1)));
+        // A reversed pair is two keywords: `top 1px` and `1px left` put a length on the wrong axis
+        if (reversed && t.size() == 2 && !(isKeyword(t.get(0)) && isKeyword(t.get(1)))) return false;
         String rawX = reversed ? (t.size() == 2 ? t.get(1) : "center") : t.get(0);
         String rawY = reversed ? t.get(0) : (t.size() == 2 ? t.get(1) : "center");
         LengthPercent x = resolve(rawX, false);
@@ -77,5 +79,9 @@ public final class TransformOriginShorthand implements Shorthand {
             case "bottom" -> vertical ? LengthPercent.percent(1f) : null;
             default -> LengthPercent.parse(token);
         };
+    }
+
+    private static boolean isKeyword(String token) {
+        return isHorizontal(token) || isVertical(token) || token.equalsIgnoreCase("center");
     }
 }

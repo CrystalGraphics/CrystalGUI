@@ -99,30 +99,35 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
         if (tokens.isEmpty()) {
             throw new IllegalArgumentException("Empty transition entry");
         }
-        String propertyName = tokens.get(0);
-        warnIfUnknown(propertyName);
-        if (tokens.size() < 2) {
-            throw new IllegalArgumentException("Transition entry '" + entry + "' is missing a duration");
+        // CSS's parts come in any order and each may be left out; of two times the first is the duration
+        String propertyName = null;
+        Long duration = null, delay = null;
+        CgEasing easing = null;
+        for (String token : tokens) {
+            if (TIME.matcher(token).matches()) {
+                if (duration == null) duration = parseTime(token, entry);
+                else if (delay == null) delay = parseTime(token, entry);
+                else throw new IllegalArgumentException("Transition entry '" + entry + "' has three times");
+                continue;
+            }
+            CgEasing read = easing == null ? timingFunctionOrNull(token) : null;
+            if (read != null) {
+                easing = read;
+            } else if (propertyName == null && TransitionLonghand.isName(token) && token.indexOf('(') < 0) {
+                propertyName = token;
+            } else {
+                throw new IllegalArgumentException("Unexpected '" + token + "' in transition entry '" + entry + "'");
+            }
         }
-
-        long duration = parseTime(tokens.get(1), entry);
         // A delay may be negative, a duration may not
-        if (duration < 0) throw new IllegalArgumentException("Transition entry '" + entry + "' has a negative duration");
-        long delay = 0;
-        CgEasing easing = parseTimingFunction("ease"); // CSS default transition-timing-function
-
-        int next = 2;
-        if (next < tokens.size() && TIME.matcher(tokens.get(next)).matches()) {
-            delay = parseTime(tokens.get(next), entry);
-            next++;
+        if (duration != null && duration < 0) {
+            throw new IllegalArgumentException("Transition entry '" + entry + "' has a negative duration");
         }
-        if (next < tokens.size()) {
-            easing = parseTimingFunction(tokens.get(next));
-            next++;
-        }
-        if (next != tokens.size()) {
-            throw new IllegalArgumentException("Unexpected trailing tokens in transition entry '" + entry + "'");
-        }
+        if (propertyName == null) propertyName = ALL;
+        warnIfUnknown(propertyName);
+        if (duration == null) duration = 0L;
+        if (delay == null) delay = 0L;
+        if (easing == null) easing = parseTimingFunction("ease"); // CSS default transition-timing-function
 
         return new TransitionSpec(propertyName, duration, delay, easing, material);
     }
@@ -170,6 +175,15 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
         boolean seconds = m.group(2).equalsIgnoreCase("s");
         double millis = seconds ? value * 1000.0 : value;
         return Math.round(millis * 1_000_000.0);
+    }
+
+    @Nullable
+    private static CgEasing timingFunctionOrNull(String token) {
+        try {
+            return parseTimingFunction(token);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     /**
