@@ -107,6 +107,21 @@
       },
       {
         "kind": "element",
+        "id": "gradients-and-patterns",
+        "style": {
+          "position": "ABSOLUTE",
+          "left": "336px",
+          "top": "330px",
+          "width": "150px",
+          "height": "90px",
+          "background-image": "reflected-gradient(red, blue)",
+          "overlay": "diamond-gradient(at 20% 30%, red, blue)",
+          "mask-image": "distance-gradient(red, gold 25% 50%, blue)",
+          "fill-image": "pattern(url(\"crystalgui:textures/gui/ore_styles.png\"), 0.5)"
+        }
+      },
+      {
+        "kind": "element",
         "id": "composite-materials",
         "style": {
           "background-image": "cross-fade(#3574F0FF 40%, #2E436EFF)",
@@ -118,7 +133,7 @@
           "height": "90px",
           "backdrop-filter": "blur(12px) tint(#2B2D3088) bezel(8px) ior(1.5) specular(0.35) noise(0.04) saturate(1.35) luminosity(0.96) fallback(#2B2D30FF)",
           "filter": "grayscale(0.25) drop-shadow(#00000080 0px 4px 6px)",
-          "outline-image": "paint(test:stripes)",
+          "outline-image-source": "paint(test:stripes)",
           "overlay": "grid(16 24, #6EDCD024, 2)",
           "mask-image": "linear-gradient(45deg, #FF0000FF 0%, #00FF00FF 33%, #0000FFFF 66%, #FFFFFF00 100%)"
         }
