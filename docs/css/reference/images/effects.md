@@ -328,9 +328,10 @@ see-through, and [fill-blend-mode](../text/effects.md#fill-blend-mode), which ta
 
 <p><img src="../../../../images/css/reference/images/effects/fill-blend.webp" alt="A man in a red cap six times under a sunset gradient, mixed by normal, multiply, screen, overlay, color and difference" width="880"></p>
 
-- **It draws over the picture and under the outline,** and shadows are cast from the same shape as before.
 - **[fill-color](../text/effects.md#fill-color) does nothing to a picture.** For one flat colour, write a gradient of that
   colour twice, such as `linear-gradient(gold, gold)`.
+
+**How it combines:** it draws over the picture and under the outline, and shadows are cast from the same shape as before.
 
 **Default:** `none` · **Inherited:** yes · **Animates:** yes. A gradient of the same kind slides to the other, a
 material's values blend, and a different image fades in
@@ -618,6 +619,8 @@ These outlines on the photo are fully solid, half see-through and mostly see-thr
 |---|---|---|
 | A number from `0` to `1` | `1` is solid, and `0` is invisible | `stroke-opacity: 0.5` |
 
+**How it combines:** it makes every outline see-through, on top of any see-through colour.
+
 **Default:** `1` · **Inherited:** yes · **Animates:** yes
 
 **Used in:** no guides at the moment
@@ -662,6 +665,8 @@ outline looks the same in every mode.
 | `plus-lighter` | adds its light to what's under it | `stroke-blend-mode: plus-lighter` |
 | Any other [blend mode](blend-modes.md#every-mode) | mixes it as that mode says | `stroke-blend-mode: multiply` |
 | Several, with commas | gives each outline its own, one for each layer in [stroke-color](#stroke-color) | `stroke-blend-mode: normal, plus-lighter` |
+
+**How it combines:** it mixes each layer of [stroke-color](#stroke-color) and [stroke-image](#stroke-image) with what's drawn under it.
 
 **Default:** `normal` · **Inherited:** yes · **Animates:** no
 
@@ -831,8 +836,12 @@ and `picture-shadow` follows the picture alone. [box-shadow's page](../borders/b
 - **It's not inherited.** A shadow on a container doesn't reach the pictures inside it.
 - **Players can't point at it or click it,** and it doesn't move anything.
 
+**How it combines:** a shadow includes the [outline](#stroke), the first shadow in a list is on top, and a [bevel](effects-2.md#bevel) draws over them all.
+
 **Default:** `none` · **Inherited:** no · **Animates:** yes. The lengths and colours change smoothly. A material that's
 the same on both sides blends its values, and a different one fades in
+
+**Used in:** no guides at the moment
 
 ---
 

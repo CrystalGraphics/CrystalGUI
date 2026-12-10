@@ -72,6 +72,7 @@ too:
 | [font-family](#font-family) | chooses the font |
 | [font-weight](#font-weight) | makes the letters bold |
 | [font-style](#font-style) | makes the letters lean |
+| [text-raster](#text-raster) | chooses how the letters are drawn |
 | [@font-face](#font-face) | gives your font files a family name |
 
 - **A font** is a set of letters drawn in one style. The text on this page is in one font, and its code is in another.
@@ -504,5 +505,50 @@ an element, so they're called **descriptors**.
   `Skipping an @font-face with no` and what's missing, with the stylesheet and line. A rule with a value it doesn't
   take, such as `font-weight: 1200`, is skipped too. A descriptor CrystalGUI doesn't read, such as `unicode-range`, is <!-- wrong -->
   ignored with a warning, and the rest of the rule still works.
+
+**Used in:** no guides at the moment
+
+---
+
+### text-raster
+
+Chooses how letters are drawn on the screen.
+
+CrystalGUI has two ways to draw a letter:
+
+- **A bitmap** is a small picture of the letter, made at exactly the size it's shown. Small text drawn this way is crisp.
+- **A distance field** records how far each point is from the letter's edge, so the letter can be drawn at any size. Text
+  drawn this way stays sharp when it grows.
+
+You can usually leave this to CrystalGUI. It uses a bitmap for letters under 33 screen pixels tall, and a distance field
+for bigger ones. Here's the same `14px` word drawn both ways, enlarged so that you can see each pixel. Look at the tops of the *W*
+and the *l*: the bitmap's end cleanly, and the distance field's fade out over a pixel:
+
+<p><img src="../../../../images/css/reference/text/fonts/text-raster.webp" alt="The word Wolves twice, enlarged. As a bitmap its edges are firm. As a distance field they're smoother and softer" width="880"></p>
+
+The time to set it is when text grows, because a stretched bitmap looks blurry:
+
+```css
+.title {
+    text-raster: msdf;
+}
+
+.title:hover {
+    transform: scale(2);
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | picks by the size on the screen | `text-raster: auto` |
+| `msdf` | always uses a distance field | `text-raster: msdf` |
+| `bitmap` | uses a bitmap at any size, which suits many symbols at one big size, such as an emoji picker | `text-raster: bitmap` |
+
+**How it combines:** an outline, a [bevel](effects-2.md#bevel), a slant that CrystalGUI makes for
+[font-style](#font-style), or a turned element needs a distance field, so `bitmap` is ignored there.
+
+**Default:** `auto` · **Inherited:** yes · **Animates:** no
 
 **Used in:** no guides at the moment

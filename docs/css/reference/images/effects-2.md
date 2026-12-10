@@ -279,10 +279,13 @@ polished metal. The curves are the same ones [contour()](#contour) takes:
 
 ### How bevel behaves
 
+**How it combines:** it draws over the picture, its outline, its shadows and its [satin](#satin).
+
 **Default:** `none` · **Inherited:** yes · **Animates:** yes
 
+**Used in:** no guides at the moment
+
 - **It's inherited,** so a bevel on a panel bevels every picture and every word inside it.
-- **It draws over** the picture, its outline, its shadows and its [satin](#satin).
 - **It doesn't take up any space,** even where `outer` or `emboss` draw past the picture.
 
 <details>
@@ -380,10 +383,13 @@ A curve is what turns soft folds into rings and stripes, as in [Make it glossy w
 
 ### How satin behaves
 
+**How it combines:** it's drawn over the picture, its outline and its shadows, and under its [bevel](#bevel).
+
 **Default:** `none` · **Inherited:** yes · **Animates:** yes
 
+**Used in:** no guides at the moment
+
 - **It stays inside the picture.**
-- **It's drawn over** the picture, its outline and its shadows, and under its [bevel](#bevel).
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -432,7 +438,11 @@ Here each coin has a bevel and a `light()` shadow, so both move together as the 
 
 ### How light-angle behaves
 
+**How it combines:** it turns the light of every [bevel](#bevel), and of every shadow written with `light()`.
+
 **Default:** `120deg`, the upper left · **Inherited:** yes · **Animates:** yes
+
+**Used in:** no guides at the moment
 
 Set it on a container to light everything inside it from the same side.
 
@@ -457,7 +467,11 @@ one softens it:
 
 ### How light-altitude behaves
 
+**How it combines:** it changes how a [bevel](#bevel) is lit, and nothing else.
+
 **Default:** `30deg` · **Inherited:** yes · **Animates:** yes
+
+**Used in:** no guides at the moment
 
 ### Move the light
 

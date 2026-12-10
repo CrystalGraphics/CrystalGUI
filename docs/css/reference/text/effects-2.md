@@ -273,10 +273,13 @@ polished metal. The curves are the same ones [contour()](#contour) takes:
 
 ### How bevel behaves
 
+**How it combines:** it draws over the letters, their outline, their shadows and their [satin](#satin).
+
 **Default:** `none` · **Inherited:** yes · **Animates:** yes
 
+**Used in:** no guides at the moment
+
 - **It's inherited,** so a bevel on a panel bevels every word and picture inside it.
-- **It draws over** the letters, their outline, their shadows and their [satin](#satin).
 - **It doesn't take up any space,** and doesn't move the text.
 
 <details>
@@ -370,10 +373,13 @@ satin](#make-letters-glossy-with-satin). `invert` swaps the painted and unpainte
 
 ### How satin behaves
 
+**How it combines:** it's drawn over the letters, their outline and their shadows, and under their [bevel](#bevel).
+
 **Default:** `none` · **Inherited:** yes · **Animates:** yes
 
+**Used in:** no guides at the moment
+
 - **It stays inside the letters.**
-- **It's drawn over** the letters, their outline and their shadows, and under their [bevel](#bevel).
 
 ---
 
@@ -397,7 +403,11 @@ Here each word has a bevel and a `light()` shadow, so both move together as the 
 
 ### How light-angle behaves
 
+**How it combines:** it turns the light of every [bevel](#bevel), and of every shadow written with `light()`.
+
 **Default:** `120deg`, the upper left · **Inherited:** yes · **Animates:** yes
+
+**Used in:** no guides at the moment
 
 Set it on a container to light everything inside it from the same side.
 
@@ -422,7 +432,11 @@ one softens it:
 
 ### How light-altitude behaves
 
+**How it combines:** it changes how a [bevel](#bevel) is lit, and nothing else.
+
 **Default:** `30deg` · **Inherited:** yes · **Animates:** yes
+
+**Used in:** no guides at the moment
 
 ### Move the light
 

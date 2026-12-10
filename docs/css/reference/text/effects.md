@@ -660,6 +660,8 @@ These gold fills, with a white outline, are solid, half see-through and nearly i
 |---|---|---|
 | A number from `0` to `1` | `1` is solid, and `0` is invisible | `fill-opacity: 0.5` |
 
+**How it combines:** it makes the fill's colour and images see-through, and leaves the outline as it is.
+
 **Default:** `1` · **Inherited:** yes · **Animates:** yes
 
 **Used in:** no guides at the moment
@@ -978,6 +980,8 @@ These `8px` black outlines are solid, half see-through and nearly invisible:
 | Value | What it does | Try |
 |---|---|---|
 | A number from `0` to `1` | `1` is solid, and `0` is invisible | `stroke-opacity: 0.5` |
+
+**How it combines:** it makes every outline see-through, on top of any see-through colour.
 
 **Default:** `1` · **Inherited:** yes · **Animates:** yes
 
