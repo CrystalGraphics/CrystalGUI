@@ -92,11 +92,36 @@ Says what [::before and ::after](#before-and-after) add. It does nothing anywher
 | Value | What it adds | Try |
 |---|---|---|
 | Text in quotes | that text. Several in a row are joined | `content: "$ "` |
+| `attr(name)` | the value of one of the element's **attributes**, which its Java sets | `content: " (" attr(rarity) ")"` |
 | `""` | nothing you can see | `content: ""` |
 | `none` or `normal` | nothing | `content: none` |
 
 - **A backslash and a character's number add a character you can't type,** such as `\201C`, a curly opening quote.
-- **At the moment, `attr()`, pictures and counters don't work.**
+- **At the moment, pictures and counters don't work.**
+
+### Show an attribute's value
+
+An **attribute** is a named value that an element carries, such as how rare an item is. Your Java declares it once, then
+sets it on elements:
+
+```java
+private static final Attribute<String> RARITY = Attribute.of("rarity", String.class, "");
+```
+
+```java
+UIText name = new UIText("Fang");
+name.addClass("loot");
+name.set(RARITY, "rare");
+```
+
+```css
+.loot::after {
+    content: " (" attr(rarity) ")";
+}
+```
+
+The element reads *Fang (rare)*. When Java sets another value, the text follows. An element with no value for the
+attribute gets an empty string there.
 
 **Default:** `normal` · **Inherited:** no · **Animates:** no
 
