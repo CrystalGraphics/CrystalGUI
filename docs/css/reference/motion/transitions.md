@@ -14,6 +14,8 @@ moves to the right while players point at the dark strip. Without [transition](#
 
 <p><img src="../../../../images/css/reference/motion/transitions/overview-change.webp" alt="A clip of a gold card sliding smoothly from the left end of a dark strip to the right end" width="570"></p>
 
+To make something move on its own, without a style change to start it, use an [animation](animations.md).
+
 <details>
 <summary>The rest of the CSS in this clip</summary>
 
