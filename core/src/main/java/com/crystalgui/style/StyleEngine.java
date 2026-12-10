@@ -1,5 +1,7 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.sheet.MediaQuery;
+import java.util.concurrent.ConcurrentHashMap;
 import com.crystalgui.style.animation.AnimationEngine;
 import com.crystalgui.style.animation.Keyframes;
 import com.crystalgui.style.property.CssWideValue;
@@ -1440,6 +1442,7 @@ public final class StyleEngine {
             StyleRule rule = rules.get(i);
             Selector selector = rule.selector();
             SimpleSelector pseudo = selector.pseudoElement();
+            if (rule.media() != null && !mediaHolds(rule.media())) continue;
             boolean gets = switch (via) {
                 case ITSELF -> pseudo == null || pseudo.kind() == SimpleSelector.Kind.HIGHLIGHT;
                 // What follows `::part()` is about the part, and not its host
@@ -1468,6 +1471,34 @@ public final class StyleEngine {
             if (via == Via.ITSELF && pseudo != null) into.addHighlight(pseudo.name(), rule, sheet, index, near, ranked);
             else into.add(rule, sheet, index, near, ranked);
         }
+    }
+
+    private float viewportWidth, viewportHeight;
+    /** Each {@code @media} condition asked since the size last changed, and its answer. */
+    private final Map<String, Boolean> media = new ConcurrentHashMap<>();
+
+    /**
+     * The size {@code @media} is answered against: the document's, given before its style pass. A change that moves
+     * an answer re-matches everything; one that moves none costs a few comparisons.
+     */
+    public void viewport(float width, float height) {
+        if (width == viewportWidth && height == viewportHeight) return;
+        viewportWidth = width;
+        viewportHeight = height;
+        boolean moved = false;
+        for (Map.Entry<String, Boolean> each : media.entrySet()) {
+            boolean now = MediaQuery.holds(each.getKey(), width, height);
+            moved |= now != each.getValue();
+            each.setValue(now);
+        }
+        if (!moved) return;
+        treeChanged = true;
+        markAllDirty();
+    }
+
+    // Asked from workers too
+    private boolean mediaHolds(String condition) {
+        return media.computeIfAbsent(condition, k -> MediaQuery.holds(k, viewportWidth, viewportHeight));
     }
 
     /** Layers are this many apart inside one tree's context: more than any document names. */

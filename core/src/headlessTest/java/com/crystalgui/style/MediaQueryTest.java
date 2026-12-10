@@ -1,0 +1,45 @@
+package com.crystalgui.style;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+import com.crystalgui.style.sheet.MediaQuery;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
+
+/** {@code @media} against the document's size, restyling as it changes. */
+public class MediaQueryTest {
+
+    @Test
+    public void queries() {
+        assertTrue(MediaQuery.holds("(min-width: 400px)", 400, 300));
+        assertFalse(MediaQuery.holds("(min-width: 401px)", 400, 300));
+        assertTrue(MediaQuery.holds("screen and (max-height: 300px) and (orientation: landscape)", 400, 300));
+        assertTrue(MediaQuery.holds("(max-width: 100px), (min-height: 200px)", 400, 300));
+        assertTrue(MediaQuery.holds("not (max-width: 100px)", 400, 300));
+        assertFalse(MediaQuery.holds("(min-width: 100px)\n(min-width: 500px)", 400, 300));
+        assertFalse(MediaQuery.holds("(hover: hover)", 400, 300));
+    }
+
+    @Test
+    public void aResizeRestyles() {
+        UIDocument document = new UIDocument();
+        document.styles().addStylesheet(StyleSheet.parse(".c { width: 10px; height: 5px; align-self: flex-start; }"
+                + " @media (min-width: 500px) { .c { width: 30px; } @media (min-height: 500px) { .c { height: 9px; } } }"));
+        UIElement card = new UIElement().addClass("c");
+        document.append(card);
+        document.update(300f, 300f);
+        assertEquals(10f, card.box().width(), 0.5f);
+        document.update(600f, 300f);
+        assertEquals(30f, card.box().width(), 0.5f);
+        assertEquals(5f, card.box().height(), 0.5f);
+        document.update(600f, 600f);
+        assertEquals(9f, card.box().height(), 0.5f);
+        document.update(300f, 300f);
+        assertEquals(10f, card.box().width(), 0.5f);
+    }
+}

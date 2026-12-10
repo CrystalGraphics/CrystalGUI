@@ -800,6 +800,7 @@ public final class UIDocument extends UIElement {
         long timed = CgTrace.stamp(UiTrace.FRAME);
         animation().tick(deltaSeconds);
         CgTrace.zoneDone(UiTrace.FRAME, "frame:hooks", timed);
+        styles.viewport(width, height);
         calculateStyle(deltaSeconds);
         timed = CgTrace.stamp(UiTrace.FRAME);
         layout(width, height);
@@ -861,6 +862,7 @@ public final class UIDocument extends UIElement {
 
     /** A frame's worth of work with nothing drawn: style, then layout. */
     public void update(float width, float height) {
+        styles.viewport(width, height);
         calculateStyle(0f);
         layout(width, height);
     }
