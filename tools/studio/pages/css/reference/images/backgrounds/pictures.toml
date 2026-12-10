@@ -298,6 +298,8 @@ panel = [
     { css = "background-repeat: repeat-x;" },
     { css = "background-repeat: repeat-y;" },
     { css = "background-repeat: no-repeat;" },
+    { css = "background-repeat: round;" },
+    { css = "background-repeat: space;" },
 ]
 
 # Where the map is placed

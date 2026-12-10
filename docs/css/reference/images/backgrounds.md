@@ -391,7 +391,11 @@ it.
 
 Chooses whether a background picture smaller than its element is drawn again to fill it.
 
-<p><img src="../../../../images/css/reference/images/backgrounds/background-repeat.webp" alt="Four cards: the treasure map repeated all over; in one row across the top; in one column down the left; and once in the top left corner" width="724"></p>
+The map is 64 pixels, and the card `212px` wide and `126px` tall, which isn't a whole number of maps. `repeat` cuts off the
+copies at the edges. `round` resizes the maps so that whole ones fit, and `space` keeps their size and puts gaps between
+them. Two maps don't fit going down, so `space` draws one row:
+
+<p><img src="../../../../images/css/reference/images/backgrounds/background-repeat.webp" alt="Six cards: the treasure map repeated all over with copies cut off at the edges; in one row across the top; in one column down the left; once in the top left corner; resized so that exactly three fit across and two down; and whole maps with even gaps between them" width="724"></p>
 
 ```css
 .card {
@@ -408,10 +412,14 @@ Chooses whether a background picture smaller than its element is drawn again to 
 | `repeat-x` | one row of copies, across | `background-repeat: repeat-x` |
 | `repeat-y` | one column of copies, down | `background-repeat: repeat-y` |
 | `no-repeat` | one copy | `background-repeat: no-repeat` |
+| `round` | resizes the copies so that a whole number fits across and down. They can change shape | `background-repeat: round` |
+| `space` | whole copies only, the first and last against the edges, with the room left shared between them. Where fewer than two fit, one stays at its position | `background-repeat: space` |
 
-The web's `space` and `round` don't work.
+**Two words** set across, then down, but only some pairs work: the same word twice, `repeat no-repeat`, which is
+`repeat-x`, and `no-repeat repeat`, which is `repeat-y`.
 
-**How it combines:** copies at the edges are cut off. An image that fills the element, such as a gradient, has no room to
+**How it combines:** with `repeat`, copies at the edges are cut off. `round` and `space` count the copies that fit in
+the area [background-origin](#background-origin) chooses. An image that fills the element, such as a gradient, has no room to
 repeat into.
 
 **Default:** `repeat` · **Inherited:** no · **Animates:** no
