@@ -238,3 +238,15 @@ panel = [
     { css = "text-decoration-line: underline;\ntext-underline-offset: 0px;" },
     { css = "text-decoration-line: underline;\ntext-underline-offset: 22px;" },
 ]
+
+[[picture]]
+name = "word-spacing"
+like = "lines-and-wrapping"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Feed the wolves" }] }] }] }
+panel = [
+    { css = "word-spacing: normal;" },
+    { css = "word-spacing: 12px;" },
+    { css = "word-spacing: 30px;" },
+    { css = "word-spacing: -6px;" },
+]

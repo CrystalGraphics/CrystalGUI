@@ -30,7 +30,7 @@ doesn't change that kind of text:
 |---|---|---|---|
 | [white-space](#white-space), [text-overflow](#text-overflow), [line-clamp](#line-clamp), [text-decoration-line](#text-decoration-line), [text-decoration-color](#text-decoration-color) | yes | no | no |
 | [line-height](#line-height) | yes | yes | yes |
-| [text-align](#text-align), [letter-spacing](#letter-spacing), [text-offset](#text-offset) | yes | yes | no |
+| [text-align](#text-align), [letter-spacing](#letter-spacing), [word-spacing](#word-spacing), [text-offset](#text-offset) | yes | yes | no |
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -95,6 +95,7 @@ textfield {
 | [line-height](#line-height) | sets how tall each line of text is |
 | [text-align](#text-align) | puts the text on the left, in the centre or on the right |
 | [letter-spacing](#letter-spacing) | moves the letters further apart, or closer together |
+| [word-spacing](#word-spacing) | moves the words further apart, or closer together |
 | [white-space](#white-space) | says whether the text can go onto more than one line |
 | [text-overflow](#text-overflow) | ends text that doesn't fit with *…* |
 | [line-clamp](#line-clamp) | shows only so many lines of a long text |
@@ -238,6 +239,40 @@ overlap:
 **How it combines:** it makes the text wider, so a wrapped text may need another line.
 
 - **At the moment, the code editor doesn't use `letter-spacing`.**
+
+**Default:** `normal` · **Inherited:** yes · **Animates:** yes
+
+**Used in:** no guides at the moment
+
+---
+
+### word-spacing
+
+Moves a text's words further apart, or closer together. It changes the width of the spaces, and leaves the letters
+inside each word as they are.
+
+*Feed the wolves* with no extra space, with `12px` and `30px` more in each space, then with `6px` less, which closes
+the gaps:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/word-spacing.webp" alt="Four slate cards with the words Feed the wolves. The first is ordinary. In the second and third, the gaps between the words are wider and wider. In the fourth, the words run into each other" width="880"></p>
+
+```css
+.title {
+    word-spacing: 12px;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `normal` | the font's own space | `word-spacing: normal` |
+| A length | adds that much to every space. A negative one brings the words closer | `word-spacing: -2px` |
+| A length in `em` | the same, counted in the text's own `font-size`. On `20px` text, `0.5em` is `10px` | `word-spacing: 0.5em` |
+
+**How it combines:** it adds to [letter-spacing](#letter-spacing), which also changes each space.
+
+- **At the moment, the code editor doesn't use `word-spacing`.**
 
 **Default:** `normal` · **Inherited:** yes · **Animates:** yes
 
