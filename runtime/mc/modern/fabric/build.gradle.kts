@@ -146,7 +146,7 @@ if (!stubMode && providers.gradleProperty("cgDevMods").isPresent && devMods.isNo
 // 9.2 MB mod carrying core and language and NOT taffy, tree-sitter, the engine bands or jvmdg's
 // stubs -- against 30 MB on Forge. It installs, Knot accepts it, and the first widget constructed
 // dies on a NodeId field descriptor. The shadow pipeline is where all of that is assembled, so the
-// shipped jar has to come off the END of it: shadowJar -> downgradeShadowJar -> shade -> remap.
+// shipped jar has to come off the END of it: shadowJar -> downgradedShadowJar -> remap.
 //
 // Remap LAST, for the reason forge reobfuscates last: a remapper rewrites names, so it has to run on
 // the class files that will actually ship -- after jvmdg has rewritten Java 21 constructs and after
@@ -161,7 +161,7 @@ if (!stubMode && providers.gradleProperty("cgDevMods").isPresent && devMods.isNo
 // `:runtime:mc:modern:fabric:1.20.1:runClient --dry-run` builds neither `jar` nor `remapJar`. A dev run resolves from
 // runtimeClasspath and the source-set outputs, so that copy served the shipped jar alone, and the
 // shipped jar now comes from a pipeline that assembles far more than it did.
-val shadedShadowJar = tasks.named<AbstractArchiveTask>("shadeDowngradedShadowJar")
+val shadedShadowJar = tasks.named<AbstractArchiveTask>("downgradedShadowJar")
 
 if (!stubMode && remaps) tasks.named<RemapJarTask>("remapJar") {
     inputFile.set(shadedShadowJar.flatMap { it.archiveFile })

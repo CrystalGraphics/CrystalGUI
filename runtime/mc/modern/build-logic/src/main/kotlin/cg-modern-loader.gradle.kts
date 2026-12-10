@@ -18,8 +18,7 @@ import cgbuildlogic.stubMode
 import cgbuildlogic.useNodeCoordinates
 import org.gradle.process.CommandLineArgumentProvider
 import java.io.File
-import xyz.wagyourtail.jvmdg.gradle.task.DowngradeJar
-import xyz.wagyourtail.jvmdg.gradle.task.ShadeJar
+import cgbuildlogic.DowngradeShadeJar
 import java.time.Duration
 
 plugins {
@@ -469,54 +468,25 @@ extra["cgGraphicsNodes"] = mapOf(
  */
 val shippedLibs: Configuration by configurations.creating { isCanBeConsumed = false; isCanBeResolved = true }
 
-// The shipping jar, with every bundled class at Java 17.
+// The fat jar with every bundled class at Java 17 and jvmdg's stubs shaded in.
 //
-// Downgrading the SHADOW jar rather than :core's own covers taffy and the common node in one pass and
-// needs one classpath. DowngradeJar.classpath must be set explicitly: it defaults to this module's
-// compileClasspath, and jvmdg walks supertypes to decide what needs a stub -- an incomplete classpath
-// is 1,800 lines of "Could not find class" and silently no stubs.
-val downgradeShadowJar = tasks.register<DowngradeJar>("downgradeShadowJar") {
+// The SHADOW jar rather than :core's own covers taffy and the common node in one pass. The classpath is
+// what jvmdg resolves supertypes against: an incomplete one is silently no stubs.
+val downgradedShadowJar = tasks.register<DowngradeShadeJar>("downgradedShadowJar") {
     group = "build"
-    description = "Rewrites the shadow JAR's classes to Java 17."
-    val shadow = tasks.named<org.gradle.api.tasks.bundling.Jar>("shadowJar")
-    dependsOn(shadow)
-    inputFile.set(shadow.flatMap { it.archiveFile })
-    classpath = configurations.getByName("compileClasspath")
-    archiveClassifier.set("java17")
-}
-
-/**
- * The jvmdg RUNTIME the downgrade just made this jar depend on.
- *
- * Downgrading does not only lower the class-file version: where the source used a newer construct
- * with no Java 17 spelling, jvmdg rewrites the reference to a STUB of its own. A pattern-matching
- * switch in `TaffyBridge` became a reference to
- * `xyz.wagyourtail.jvmdg.j21.stub.java_base.J_L_MatchException`, and that class ships in jvmdg's API
- * jar, which nothing was bundling:
- *
- *     NoClassDefFoundError: xyz/wagyourtail/jvmdg/j21/stub/java_base/J_L_MatchException
- *         at com.crystalgui.style.TaffyBridge.<clinit>
- *
- * It fails at the first widget constructed, which on this loader is mod construction itself. A dev run
- * never downgrades at all, so nothing there can show it. mc1710 has always shaded this; 1.20.x was
- * downgrading and not shading, which is the half-measure that produces a jar that loads and then dies.
- */
-val shadeDowngradedShadowJar = tasks.register<ShadeJar>("shadeDowngradedShadowJar") {
-    group = "build"
-    description = "Bundles jvmdg's runtime stubs that downgradeShadowJar's output now references."
-    inputFile.set(downgradeShadowJar.flatMap { it.archiveFile })
-    // NAMED, never defaulted: the default is the archive base name, and `crystalgui-mc1201-forge`
-    // has hyphens in it -- not a legal package identifier, so the module system rejects the jar and
-    // the launch dies before the early display with nothing in any log. Same prefix taffy relocates
-    // under, for one shaded namespace rather than two.
-    shadePath.set({ _: String -> "com/crystalgui/shadow" })
+    description = "The shadow jar at Java 17, with jvmdg's runtime stubs."
+    inputFile.set(tasks.named<org.gradle.api.tasks.bundling.Jar>("shadowJar").flatMap { it.archiveFile })
+    classpath.from(configurations.named("compileClasspath"))
+    // NAMED, never defaulted: the default is the archive base name, and a hyphenated one is not a legal
+    // package, so the module system rejects the jar before any log. The prefix taffy relocates under.
+    shadePath.set { "com/crystalgui/shadow" }
     archiveClassifier.set("java17-shaded")
 }
 
 // NOT ON `assemble` (J7). The fat per-loader jar is nobody's shipping artifact any more -- the merged
 // single jar is -- and it is the most expensive thing in this build: shadow, downgrade and shade over
 // core, language and every engine band, once per loader. The chain stays defined because Fabric's
-// `remapJar` still ends on it, so `./gradlew shadeDowngradedShadowJar` builds one on request.
+// `remapJar` still ends on it, so `./gradlew downgradedShadowJar` builds one on request.
 
 /**
  * A server run task's game directory.
