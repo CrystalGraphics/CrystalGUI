@@ -54,7 +54,7 @@ import java.util.function.Consumer;
  * <p>Supported syntax: {@code selector, selector { name: value; --name: value !important; }}, with id, class, type
  * and pseudo-class selectors, positions, {@code :is()}, {@code :where()}, {@code :not()}, {@code :state()},
  * {@code :host}, {@code ::part()}, {@code ::slotted()}, {@code ::highlight()}, all four combinators, and {@code @scope}.
- * Not attribute selectors, or other at-rules.
+ * Not other at-rules.
  *
  * <p>A sheet is read once and shared by every document: what a {@code var()} in it comes to is each element's own
  * business ({@link DeferredValue}).
@@ -469,7 +469,8 @@ public final class StyleSheet {
             if (rule.atRule() != null) {
                 SourcePlace at = source.place(line, rule.atRule());
                 CrystalGuiCore.LOGGER.warn("{}:{} Skipping '{}' and everything inside it: the at-rules that are"
-                        + " supported are '@import', '@scope', '@font-face' and '@font-palette-values'", at.sheet(), at.line(),
+                        + " supported are '@import', '@media', '@supports', '@layer', '@scope', '@keyframes', '@font-face' and"
+                        + " '@font-palette-values', and only '@scope' inside '@scope'", at.sheet(), at.line(),
                         rule.atRule());
                 continue;
             }
