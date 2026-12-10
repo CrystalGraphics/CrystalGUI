@@ -1,0 +1,73 @@
+package com.crystalgui.style;
+
+import static org.junit.Assert.assertEquals;
+
+import org.junit.Test;
+
+import com.crystalgui.style.property.StyleProperty;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.property.visual.OverscrollBehavior;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.dom.UIElement;
+import dev.vfyjxf.taffy.style.AlignContent;
+import dev.vfyjxf.taffy.style.AlignItems;
+
+/** The other ways CSS writes small values, each reaching the computed style or the layout. */
+public class SmallValueFormsTest extends UiDocumentTestBase {
+
+    private UIElement shown;
+    private StyleSheet sheet;
+
+    private UIElement styled(String css) {
+        if (shown != null) {
+            document.remove(shown);
+            document.styles().removeStylesheet(sheet);
+        }
+        sheet = StyleSheet.parse(".a { " + css + " }");
+        document.styles().addStylesheet(sheet);
+        shown = new UIElement().addClass("a");
+        document.append(shown);
+        document.update(400, 300);
+        return shown;
+    }
+
+    private <T> void computes(String css, StyleProperty<T> property, T expected) {
+        assertEquals(css, expected, styled(css).computedStyle().get(property));
+    }
+
+    @Test
+    public void alignmentWords() {
+        computes("align-items: self-end;", LayoutProperties.ALIGN_ITEMS, AlignItems.END);
+        computes("justify-self: self-start;", LayoutProperties.JUSTIFY_SELF, AlignItems.START);
+        computes("align-self: safe center;", LayoutProperties.ALIGN_SELF, AlignItems.CENTER);
+        computes("justify-content: right;", LayoutProperties.JUSTIFY_CONTENT, AlignContent.END);
+        computes("justify-content: flow-end;", LayoutProperties.JUSTIFY_CONTENT, AlignContent.FLEX_END);
+        computes("place-content: last baseline unsafe center;", LayoutProperties.ALIGN_CONTENT, AlignContent.END);
+        computes("place-content: last baseline unsafe center;", LayoutProperties.JUSTIFY_CONTENT, AlignContent.CENTER);
+    }
+
+    @Test
+    public void numbers() {
+        computes("opacity: 40%;", StylePropertyRegistry.OPACITY, 0.4f);
+        computes("opacity: 0.5; opacity: 10px;", StylePropertyRegistry.OPACITY, 0.5f);
+        computes("zoom: 150%;", StylePropertyRegistry.ZOOM, 1.5f);
+        assertEquals(50f, styled("width: 100px; aspect-ratio: 16 / 8;").box().height(), 0.5f);
+        assertEquals(50f, styled("width: 100px; aspect-ratio: auto 2;").box().height(), 0.5f);
+    }
+
+    @Test
+    public void flexInEitherOrder() {
+        computes("flex: 40px 3 2;", LayoutProperties.FLEX_GROW, 3f);
+        computes("flex: 40px 3 2;", LayoutProperties.FLEX_SHRINK, 2f);
+        computes("flex: auto 4;", LayoutProperties.FLEX_GROW, 4f);
+    }
+
+    @Test
+    public void eachDirectionOfOverscroll() {
+        computes("overscroll-behavior: contain chain;", StylePropertyRegistry.OVERSCROLL_BEHAVIOR_X, OverscrollBehavior.CONTAIN);
+        computes("overscroll-behavior: contain chain;", StylePropertyRegistry.OVERSCROLL_BEHAVIOR_Y, OverscrollBehavior.AUTO);
+        computes("overscroll-behavior-block: none;", StylePropertyRegistry.OVERSCROLL_BEHAVIOR_Y, OverscrollBehavior.NONE);
+    }
+}

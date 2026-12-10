@@ -10972,6 +10972,13 @@ com/crystalgui/style/property/AliasShorthand
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/property/CssNumbers
+  access public,final
+  extends java/lang/Object
+  method public,static alpha (Lcom/crystalgui/style/property/StyleProperty$ValueParser;)Lcom/crystalgui/style/property/StyleProperty$ValueParser;
+  method public,static plain (Lcom/crystalgui/style/property/StyleProperty$ValueParser;)Lcom/crystalgui/style/property/StyleProperty$ValueParser;
+  method public,static ratio (Lcom/crystalgui/style/property/StyleProperty$ValueParser;)Lcom/crystalgui/style/property/StyleProperty$ValueParser;
+  method public,static zoom (Lcom/crystalgui/style/property/StyleProperty$ValueParser;)Lcom/crystalgui/style/property/StyleProperty$ValueParser;
 com/crystalgui/style/property/CssRefusals
   access public,final
   extends java/lang/Object
@@ -11203,7 +11210,8 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final OVERLAY_POSITION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OVERLAY_SIZE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OVERLAY_TINT Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final OVERSCROLL_BEHAVIOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final OVERSCROLL_BEHAVIOR_X Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final OVERSCROLL_BEHAVIOR_Y Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final PAINT_ORDER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final PICTURE_SHADOW Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final POINTER_EVENTS Lcom/crystalgui/style/property/StyleProperty;
