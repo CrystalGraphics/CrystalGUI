@@ -279,7 +279,7 @@ polished metal. The curves are the same ones [contour()](#contour) takes:
 
 ### How bevel behaves
 
-**Default:** `none` · **Inherited:** yes · **Animates:** no
+**Default:** `none` · **Inherited:** yes · **Animates:** yes
 
 - **It's inherited,** so a bevel on a panel bevels every picture and every word inside it.
 - **It draws over** the picture, its outline, its shadows and its [satin](#satin).
@@ -380,7 +380,7 @@ A curve is what turns soft folds into rings and stripes, as in [Make it glossy w
 
 ### How satin behaves
 
-**Default:** `none` · **Inherited:** yes · **Animates:** no
+**Default:** `none` · **Inherited:** yes · **Animates:** yes
 
 - **It stays inside the picture.**
 - **It's drawn over** the picture, its outline and its shadows, and under its [bevel](#bevel).
@@ -735,11 +735,30 @@ A shadow's numbers move smoothly, and so do `range()`, `noise()` and `jitter()`:
 
 <p><img src="../../../../images/css/reference/images/effects-2/change-numbers.webp" alt="A clip. As the pointer reaches each card, a shield's glow grows into a solid rim, a coin's black shadow turns grainy, and a gem's glow breaks into dust" width="880"></p>
 
+### Bevels and satins glide
+
+A [bevel](#bevel)'s size, depth and colours move smoothly, and so do a [satin](#satin)'s angle, distance, size and
+colour. A bevel can rise out of nothing, and `up` turns into `down` through flat. Where two have no halfway, such as
+`inner` and `pillow`, or two curves, the first fades out and then the second fades in:
+
+```css
+.card {
+    bevel: inner 8px 200%;
+    transition: bevel 1.2s;
+}
+
+.card:hover {
+    bevel: inner 8px 200% down;
+}
+```
+
+<p><img src="../../../../images/css/reference/images/effects-2/change-bevel.webp" alt="A clip. As the pointer reaches each card, a coin rises into a bevel, a gem's bevel turns inside out, a heart's bevel fades into pillowed edges, a crown's cut faces grow wide, a shield's outline rises, and the folds of satin on a coin slide round" width="880"></p>
+
 ### Words swap
 
-`precise`, `from-center`, `knockout` and a shadow's curve can't be part of the way, so they swap halfway through the
-transition. [bevel](#bevel) and [satin](#satin) don't wait at all: they change as soon as the pointer arrives:
+A shadow's `precise`, `from-center`, `knockout` and curve can't be part of the way, so they swap halfway through the
+transition:
 
-<p><img src="../../../../images/css/reference/images/effects-2/change-words.webp" alt="A clip. A crown's soft glow turns hard-edged halfway through, a coin's glow turns into two rings halfway through, and a heart's bevel appears at once" width="880"></p>
+<p><img src="../../../../images/css/reference/images/effects-2/change-words.webp" alt="A clip. A crown's soft glow turns hard-edged halfway through, a coin's glow turns into two rings halfway through, and a heart's inner glow moves to its middle halfway through" width="880"></p>
 
 The light moves smoothly too, as [Move the light](#move-the-light) shows.

@@ -1,0 +1,500 @@
+# The pictures in docs/css/reference/text/effects-2.md, in order.
+#   python tools/studio/studio.py take css/reference/text/effects-2
+#
+# Each panel's label is its exact CSS, on the title. The page shows each [setups] rule too, because a reader needs it
+# for the same result.
+
+page = "docs/css/reference/text/effects-2.md"
+images = "images/css/reference/text/effects-2"
+examples = []
+
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", class = "title", text = "Wolf" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 240px; height: 150px; align-items: center; justify-content: center; background: #3a4150; }
+"""
+setup = "white"
+on = ".title"
+window = [120, 80, 480, 360]
+crop = ".scene"
+narrow = true
+columns = 3
+scale = 3
+
+[setups]
+white = """
+.title {
+    font-size: 90px;
+    font-weight: bold;
+    color: #e8ecf4;
+}
+"""
+gold = """
+.title {
+    font-size: 90px;
+    font-weight: bold;
+    color: #e0a424;
+}
+"""
+ruby = """
+.title {
+    font-size: 90px;
+    font-weight: bold;
+    color: #d6304c;
+}
+"""
+sapphire = """
+.title {
+    font-size: 90px;
+    font-weight: bold;
+    color: #2e6cc4;
+}
+"""
+emerald = """
+.title {
+    font-size: 90px;
+    font-weight: bold;
+    color: #34bc78;
+}
+"""
+night = """
+.title {
+    font-size: 90px;
+    font-weight: bold;
+    color: #1c2434;
+}
+"""
+pale = """
+.title {
+    font-size: 90px;
+    font-weight: bold;
+    color: #ffffff;
+    fill-opacity: 0.3;
+}
+"""
+blocky = """
+.title {
+    font-family: "Minecraft";
+    font-size: 80px;
+    color: #e0a424;
+}
+"""
+
+[[picture]]
+name = "overview"
+narrow = true
+columns = 3
+panel = [
+    { setup = "gold", css = "bevel: inner 7px chisel\n  200% gloss(ring)\n  highlight(#fff4c0)\n  shadow(#6a3c00);" },
+    { setup = "ruby", css = "bevel: inner 9px 160%\n  soften(1px);\ntext-shadow:\n  0 0 10px #ff80a0;" },
+    { setup = "sapphire", css = "stroke: #d8b050;\nstroke-width: 3px;\nbevel: inner 5px 200%;" },
+    { setup = "emerald", css = "satin: 60deg 12px 6px\n  white 90% screen\n  contour(ring);\nbevel: inner 6px chisel\n  200%;" },
+    { setup = "white", css = "bevel: emboss 6px 200%;\ntext-shadow:\n  light(6px) 6px black;" },
+    { setup = "night", css = "stroke: white;\nstroke-width: 2px;\ntext-shadow:\n  0 0 6px 2px #30c0ff,\n  0 0 20px 6px #3040ff\n  plus-lighter;" },
+]
+
+[[picture]]
+name = "source"
+narrow = true
+clip = { seconds = 3.36, fps = 20, start = [] }
+moving = true
+columns = 3
+panel = [
+    { setup = "white", css = "fill-image:\n  linear-gradient(\n    #ffe600,\n    #ff007a 50%,\n    #4a00ff);" },
+    { setup = "white", css = "fill-image:\n  linear-gradient(\n    90deg, red, gold,\n    lime, aqua,\n    magenta);" },
+    { setup = "white", css = "fill-image:\n  conic-gradient(\n    #00f0ff, #7a00ff,\n    #ff007a, #ffd000,\n    #00f0ff);" },
+    { setup = "white", css = "fill-image:\n  radial-gradient(\n    circle, white,\n    #ffb300 40%,\n    #e5195f);" },
+    { setup = "white", css = "fill-image:\n  reflected-gradient(\n    white, #8aa0b8 45%,\n    #3a4658);" },
+    { setup = "white", css = "fill-image:\n  diamond-gradient(\n    white, #4fd8ff 40%,\n    #5a2bd1);" },
+    { setup = "white", css = "fill-image:\n  material(\n    mymod:fire-text);" },
+    { setup = "white", css = "fill-image:\n  material(\n    mymod:lightning-text);" },
+    { setup = "white", css = "fill-image:\n  material(\n    mymod:aura-picture);" },
+]
+
+[[picture]]
+name = "fills-wall"
+narrow = true
+clip = { seconds = 3.36, fps = 20, start = [] }
+moving = true
+columns = 3
+panel = [
+    { setup = "white", css = "fill-image:\n  linear-gradient(\n    #ffe600,\n    #ff007a 50%,\n    #4a00ff);\nbevel: inner 8px chisel\n  200%;" },
+    { setup = "white", css = "fill-image:\n  linear-gradient(\n    90deg, red, gold,\n    lime, aqua,\n    magenta);\nbevel: emboss 7px 200%;" },
+    { setup = "white", css = "fill-image:\n  conic-gradient(\n    #00f0ff, #7a00ff,\n    #ff007a, #ffd000,\n    #00f0ff);\nbevel: inner 9px 250%\n  profile(ring);" },
+    { setup = "white", css = "fill-image:\n  radial-gradient(\n    circle, white,\n    #ffb300 40%,\n    #e5195f);\nbevel: inner 8px 200%\n  gloss(ring);" },
+    { setup = "white", css = "fill-image:\n  reflected-gradient(\n    white, #8aa0b8 45%,\n    #3a4658);\nbevel: inner 5px chisel\n  250%;" },
+    { setup = "white", css = "fill-image:\n  diamond-gradient(\n    white, #4fd8ff 40%,\n    #5a2bd1);\nbevel: pillow 8px 200%;" },
+    { setup = "white", css = "fill-image:\n  material(\n    mymod:fire-text);\nbevel: inner 8px 200%;" },
+    { setup = "white", css = "fill-image:\n  material(\n    mymod:lightning-text);\nbevel: inner 9px chisel\n  250%;" },
+    { setup = "white", css = "fill-image:\n  material(\n    mymod:aura-picture);\nbevel: emboss 6px 250%;\ntext-shadow:\n  0 0 14px 3px #40e0ff\n  plus-lighter;" },
+    { setup = "white", css = "fill-image:\n  material(\n    mymod:aura-picture,\n    _Inner #ffe14a,\n    _Outer #ff3a1f);\nbevel: inner 9px chisel\n  200% gloss(ring);" },
+    { setup = "white", css = "fill-image:\n  material(\n    mymod:flow);\nbevel: inner 8px 250%;" },
+    { setup = "white", css = "fill-image:\n  material(\n    mymod:fire-text);\nbevel: inner 10px chisel\n  300%;\ntext-shadow:\n  0 0 14px 3px #ff6000\n  plus-lighter;" },
+]
+
+[[picture]]
+name = "outline-wall"
+narrow = true
+clip = { seconds = 3.36, fps = 20, start = [] }
+moving = true
+columns = 3
+panel = [
+    { setup = "night", css = "stroke: #e0a424;\nstroke-width: 6px;\nbevel: stroke 6px 300%;" },
+    { setup = "night", css = "stroke: #c8d0e0;\nstroke-width: 6px;\nbevel: stroke 6px 300%\n  chisel;" },
+    { setup = "night", css = "stroke-image:\n  linear-gradient(\n    90deg, red, gold,\n    lime, aqua,\n    magenta);\nstroke-width: 6px;\nbevel: stroke 6px 300%;" },
+    { setup = "ruby", css = "stroke: #e0a424;\nstroke-width: 5px;\nbevel: stroke 5px 250%\n  gloss(ring)\n  highlight(#fff4c0)\n  shadow(#6a3c00);" },
+    { setup = "white", css = "stroke-image:\n  reflected-gradient(\n    white, #8aa0b8 45%,\n    #3a4658);\nstroke-width: 6px;\nbevel: stroke 6px 300%;" },
+    { setup = "night", css = "stroke: #34bc78;\nstroke-width: 7px;\nbevel: stroke 7px 250%\n  profile(ring-double);" },
+    { setup = "night", css = "stroke-image:\n  material(\n    mymod:fire-text);\nstroke-width: 6px;\nbevel: stroke 6px 300%;" },
+    { setup = "night", css = "stroke-image:\n  material(\n    mymod:lightning-text);\nstroke-width: 6px;\nbevel: stroke 6px 300%;" },
+    { setup = "white", css = "color: transparent;\nstroke-image:\n  material(\n    mymod:aura-picture);\nstroke-width: 6px;\nbevel: stroke 6px 300%;" },
+]
+
+[[picture]]
+name = "bevel-wall"
+columns = 3
+panel = [
+    { setup = "sapphire", css = "bevel: inner 6px;" },
+    { setup = "sapphire", css = "bevel: inner 9px chisel\n  200%;" },
+    { setup = "gold", css = "bevel: inner 5px down\n  200%;" },
+    { setup = "white", css = "bevel: outer 6px 250%;" },
+    { setup = "ruby", css = "bevel: emboss 9px 200%;" },
+    { setup = "ruby", css = "bevel: pillow 9px 200%;" },
+    { setup = "gold", css = "stroke: #8a5a00;\nstroke-width: 4px;\nbevel: stroke 4px 300%;" },
+    { setup = "emerald", css = "bevel: inner 11px chisel\n  300%;" },
+    { setup = "gold", css = "bevel: inner 8px 200%\n  profile(ring-double);" },
+]
+
+[[picture]]
+name = "satin-wall"
+columns = 3
+panel = [
+    { setup = "sapphire", css = "satin: 20deg 10px 7px;" },
+    { setup = "ruby", css = "satin: 90deg 8px 5px\n  white 80% screen;" },
+    { setup = "emerald", css = "satin: 45deg 12px 3px\n  white 90% screen\n  contour(ring);" },
+    { setup = "gold", css = "satin: 135deg 10px 4px\n  #5a2000 80%\n  contour(ring-double);" },
+    { setup = "gold", css = "satin: 0deg 16px 3px\n  #6a3c00 70%\n  contour(cone);" },
+    { setup = "sapphire", css = "satin: 60deg 8px 6px\n  #9fe8ff 90% screen\n  invert;" },
+    { setup = "ruby", css = "satin: 19deg 12px 3px\n  #50001a 90%\n  contour(sawtooth);" },
+    { setup = "white", css = "satin: 110deg 12px 5px\n  #ff40c0 80%\n  contour(rounded-steps);" },
+    { setup = "emerald", css = "satin: 0deg 6px 9px\n  white screen invert\n  contour(gaussian);" },
+]
+
+[[picture]]
+name = "glow-wall"
+columns = 3
+panel = [
+    { setup = "sapphire", css = "text-shadow:\n  0 0 16px 3px #60e0ff\n  contour(ring);" },
+    { setup = "gold", css = "text-shadow:\n  0 0 18px 3px #ffd040\n  contour(ring-double);" },
+    { setup = "emerald", css = "text-shadow:\n  0 0 3px 9px\n  distance-gradient(white,\n    #40ffb0 40%,\n    #40ffb000)\n  jitter(70%) plus-lighter;" },
+    { setup = "night", css = "text-shadow:\n  inset 0 0 8px #ffe080\n  from-center;" },
+    { setup = "gold", css = "text-shadow:\n  0 0 9px 2px #ff60c0\n  precise;" },
+    { setup = "gold", css = "text-shadow:\n  0 0 14px 5px black\n  noise(80%);" },
+    { setup = "sapphire", css = "text-shadow:\n  0 0 14px 2px white\n  range(35%) plus-lighter;" },
+    { setup = "ruby", css = "text-shadow:\n  0 0 16px 4px #ff4060\n  contour(sawtooth);" },
+    { setup = "white", css = "text-shadow:\n  0 0 3px 2px #a040ff,\n  0 0 18px 8px #a040ff\n  contour(cone);" },
+]
+
+[[picture]]
+name = "looks-wall"
+columns = 3
+panel = [
+    { setup = "gold", css = "bevel: inner 6px chisel\n  200% gloss(ring);\nsatin: 120deg 14px 8px\n  #7a4800 60%;" },
+    { setup = "ruby", css = "bevel: inner 10px soften(2px)\n  highlight(white 100%\n    screen);\nsatin: 90deg 8px 5px\n  white 40% screen;" },
+    { setup = "sapphire", css = "bevel: emboss 4px 200%\n  down;\ntext-shadow:\n  inset 0 0 6px black;" },
+    { setup = "emerald", css = "bevel: inner 11px chisel\n  300%;\ntext-shadow:\n  0 0 12px 3px #40ffb0\n  plus-lighter;" },
+    { setup = "white", css = "fill-image:\n  linear-gradient(\n    #ffffff, #8890a0 45%,\n    #e8ecf4 60%, #606878);\nbevel: inner 5px 200%;" },
+    { setup = "night", css = "stroke: #60e0ff;\nstroke-width: 2px;\nbevel: stroke 2px 300%;\ntext-shadow:\n  0 0 14px 4px #3060ff\n  plus-lighter;" },
+]
+
+[[picture]]
+name = "on-minecraft"
+columns = 3
+panel = [
+    { setup = "blocky", css = "bevel: inner 5px chisel\n  250%;" },
+    { setup = "blocky", css = "bevel: emboss 6px 250%;" },
+    { setup = "blocky", css = "satin: 45deg 10px 4px\n  white 90% screen\n  contour(ring);" },
+    { setup = "blocky", css = "stroke: #3a2400;\nstroke-width: 4px;\nbevel: inner 4px 200%;" },
+    { setup = "blocky", css = "text-shadow:\n  0 0 12px 3px #ff8020\n  contour(ring-double);" },
+    { setup = "blocky", css = "bevel: inner 8px 200%\n  profile(rounded-steps);\ntext-shadow:\n  light(7px) 2px black;" },
+]
+
+[[picture]]
+name = "on-line"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", class = "title", text = "Dragon Slayer" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 90px; align-items: center; justify-content: center; background: #3a4150; }
+.title { font-size: 44px; }
+"""
+columns = 2
+panel = [
+    { setup = "gold", css = "font-size: 44px;\nbevel: inner 4px chisel\n  250%;" },
+    { setup = "ruby", css = "font-size: 44px;\nbevel: inner 5px;\ntext-shadow:\n  0 0 8px 2px #ff80a0;" },
+]
+
+[[picture]]
+name = "bevel-style"
+columns = 3
+panel = [
+    { setup = "sapphire", css = "bevel: inner 8px 200%;" },
+    { setup = "sapphire", css = "bevel: outer 8px 200%;" },
+    { setup = "sapphire", css = "bevel: emboss 8px 200%;" },
+    { setup = "sapphire", css = "bevel: pillow 8px 200%;" },
+    { setup = "sapphire", css = "stroke: #c9a040;\nstroke-width: 4px;\nbevel: stroke 4px 300%;" },
+]
+
+[[picture]]
+name = "bevel-size"
+columns = 3
+panel = [
+    { setup = "gold", css = "bevel: inner 2px 200%;" },
+    { setup = "gold", css = "bevel: inner 5px 200%;" },
+    { setup = "gold", css = "bevel: inner 11px 200%;" },
+]
+
+[[picture]]
+name = "bevel-technique"
+columns = 2
+panel = [
+    { setup = "emerald", css = "bevel: inner 11px 130%\n  smooth;" },
+    { setup = "emerald", css = "bevel: inner 11px 130%\n  chisel;" },
+]
+
+[[picture]]
+name = "bevel-depth"
+columns = 3
+panel = [
+    { setup = "emerald", css = "bevel: inner 8px chisel\n  50%;" },
+    { setup = "emerald", css = "bevel: inner 8px chisel\n  150%;" },
+    { setup = "emerald", css = "bevel: inner 8px chisel\n  500%;" },
+]
+
+[[picture]]
+name = "bevel-direction"
+columns = 2
+panel = [
+    { setup = "ruby", css = "bevel: inner 8px 200%\n  up;" },
+    { setup = "ruby", css = "bevel: inner 8px 200%\n  down;" },
+]
+
+[[picture]]
+name = "bevel-gloss"
+columns = 3
+panel = [
+    { setup = "gold", css = "bevel: inner 8px 200%\n  gloss(linear);" },
+    { setup = "gold", css = "bevel: inner 8px 200%\n  gloss(ring);" },
+    { setup = "gold", css = "bevel: inner 8px 200%\n  gloss(rolling-slope);" },
+]
+
+[[picture]]
+name = "bevel-profile"
+columns = 3
+panel = [
+    { setup = "gold", css = "bevel: inner 10px 200%\n  profile(linear);" },
+    { setup = "gold", css = "bevel: inner 10px 200%\n  profile(ring);" },
+    { setup = "gold", css = "bevel: inner 10px 200%\n  profile(rounded-steps);" },
+]
+
+[[picture]]
+name = "bevel-colours"
+columns = 3
+panel = [
+    { setup = "sapphire", css = "bevel: inner 8px 200%;" },
+    { setup = "sapphire", css = "bevel: inner 8px 200%\n  highlight(#fff0a0)\n  shadow(#400060);" },
+    { setup = "sapphire", css = "bevel: inner 8px 200%\n  highlight(100%)\n  shadow(0%);" },
+]
+
+[[picture]]
+name = "satin-angle"
+columns = 3
+panel = [
+    { setup = "gold", css = "satin: 0deg 12px 5px;" },
+    { setup = "gold", css = "satin: 45deg 12px 5px;" },
+    { setup = "gold", css = "satin: 90deg 12px 5px;" },
+]
+
+[[picture]]
+name = "satin-distance"
+columns = 3
+panel = [
+    { setup = "gold", css = "satin: 90deg 3px 5px;" },
+    { setup = "gold", css = "satin: 90deg 10px 5px;" },
+    { setup = "gold", css = "satin: 90deg 22px 5px;" },
+]
+
+[[picture]]
+name = "satin-size"
+columns = 3
+panel = [
+    { setup = "gold", css = "satin: 90deg 12px 1px;" },
+    { setup = "gold", css = "satin: 90deg 12px 5px;" },
+    { setup = "gold", css = "satin: 90deg 12px 9px;" },
+]
+
+[[picture]]
+name = "satin-invert"
+columns = 2
+panel = [
+    { setup = "emerald", css = "satin: 45deg 12px 4px;" },
+    { setup = "emerald", css = "satin: 45deg 12px 4px\n  invert;" },
+]
+
+[[picture]]
+name = "light-angle"
+columns = 3
+panel = [
+    { setup = "gold", css = "light-angle: 30deg;\nbevel: inner 8px 200%;\ntext-shadow:\n  light(6px) 3px black;" },
+    { setup = "gold", css = "light-angle: 120deg;\nbevel: inner 8px 200%;\ntext-shadow:\n  light(6px) 3px black;" },
+    { setup = "gold", css = "light-angle: 210deg;\nbevel: inner 8px 200%;\ntext-shadow:\n  light(6px) 3px black;" },
+]
+
+[[picture]]
+name = "light-altitude"
+columns = 3
+panel = [
+    { setup = "gold", css = "light-altitude: 10deg;\nbevel: inner 8px 200%;" },
+    { setup = "gold", css = "light-altitude: 30deg;\nbevel: inner 8px 200%;" },
+    { setup = "gold", css = "light-altitude: 75deg;\nbevel: inner 8px 200%;" },
+]
+
+[[picture]]
+name = "contour"
+columns = 3
+panel = [
+    { setup = "sapphire", css = "text-shadow:\n  0 0 18px 3px #ffd040\n  contour(linear);" },
+    { setup = "sapphire", css = "text-shadow:\n  0 0 18px 3px #ffd040\n  contour(cone);" },
+    { setup = "sapphire", css = "text-shadow:\n  0 0 18px 3px #ffd040\n  contour(cone-inverted);" },
+    { setup = "sapphire", css = "text-shadow:\n  0 0 18px 3px #ffd040\n  contour(gaussian);" },
+    { setup = "sapphire", css = "text-shadow:\n  0 0 18px 3px #ffd040\n  contour(half-round);" },
+    { setup = "sapphire", css = "text-shadow:\n  0 0 18px 3px #ffd040\n  contour(ring);" },
+    { setup = "sapphire", css = "text-shadow:\n  0 0 18px 3px #ffd040\n  contour(ring-double);" },
+    { setup = "sapphire", css = "text-shadow:\n  0 0 18px 3px #ffd040\n  contour(rolling-slope);" },
+    { setup = "sapphire", css = "text-shadow:\n  0 0 18px 3px #ffd040\n  contour(rounded-steps);" },
+    { setup = "sapphire", css = "text-shadow:\n  0 0 18px 3px #ffd040\n  contour(sawtooth);" },
+    { setup = "sapphire", css = "text-shadow:\n  0 0 18px 3px #ffd040\n  contour(cove-deep);" },
+    { setup = "sapphire", css = "text-shadow:\n  0 0 18px 3px #ffd040\n  contour(cove-shallow);" },
+]
+
+[[picture]]
+name = "contour-points"
+columns = 2
+panel = [
+    { setup = "sapphire", css = "text-shadow:\n  0 0 18px 3px #ffd040\n  contour(0 0, 50% 100%\n    corner, 100% 0);" },
+    { setup = "sapphire", css = "text-shadow:\n  0 0 18px 3px #ffd040\n  contour(0 0, 30% 100%,\n    60% 20%, 100% 100%);" },
+]
+
+[[picture]]
+name = "noise"
+columns = 3
+panel = [
+    { setup = "gold", css = "text-shadow:\n  0 0 14px 5px black\n  noise(0%);" },
+    { setup = "gold", css = "text-shadow:\n  0 0 14px 5px black\n  noise(40%);" },
+    { setup = "gold", css = "text-shadow:\n  0 0 14px 5px black\n  noise(100%);" },
+]
+
+[[picture]]
+name = "range"
+columns = 3
+panel = [
+    { setup = "sapphire", css = "text-shadow:\n  0 0 16px 2px #60e0ff\n  range(100%);" },
+    { setup = "sapphire", css = "text-shadow:\n  0 0 16px 2px #60e0ff\n  range(50%);" },
+    { setup = "sapphire", css = "text-shadow:\n  0 0 16px 2px #60e0ff\n  range(25%);" },
+]
+
+[[picture]]
+name = "jitter"
+columns = 3
+panel = [
+    { setup = "emerald", css = "text-shadow:\n  0 0 3px 9px\n  distance-gradient(white,\n    #40ffb0 40%,\n    #40ffb000)\n  jitter(0%);" },
+    { setup = "emerald", css = "text-shadow:\n  0 0 3px 9px\n  distance-gradient(white,\n    #40ffb0 40%,\n    #40ffb000)\n  jitter(40%);" },
+    { setup = "emerald", css = "text-shadow:\n  0 0 3px 9px\n  distance-gradient(white,\n    #40ffb0 40%,\n    #40ffb000)\n  jitter(100%);" },
+]
+
+[[picture]]
+name = "precise"
+columns = 2
+panel = [
+    { setup = "gold", css = "text-shadow:\n  0 0 9px 2px #ff60c0;" },
+    { setup = "gold", css = "text-shadow:\n  0 0 9px 2px #ff60c0\n  precise;" },
+]
+
+[[picture]]
+name = "from-center"
+columns = 2
+panel = [
+    { setup = "night", css = "text-shadow:\n  inset 0 0 8px #ffe080;" },
+    { setup = "night", css = "text-shadow:\n  inset 0 0 8px #ffe080\n  from-center;" },
+]
+
+[[picture]]
+name = "knockout"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 240px; height: 150px; align-items: center; justify-content: center; background: #e8dcc0; }
+"""
+columns = 2
+panel = [
+    { setup = "pale", css = "text-shadow:\n  7px 8px black;" },
+    { setup = "pale", css = "text-shadow:\n  7px 8px black\n  knockout;" },
+]
+
+[[picture]]
+name = "change-light"
+on = ".title:hover"
+panel = [
+    { setup = "gold", css = "light-angle: 400deg;", first = ".title { bevel: inner 8px 200%; light-angle: 40deg; transition: light-angle 2.4s linear; }" },
+    { setup = "emerald", css = "light-angle: 400deg;", first = ".title { bevel: inner 8px chisel 200%; light-angle: 40deg; transition: light-angle 2.4s linear; }" },
+    { setup = "ruby", css = "light-altitude: 80deg;", first = ".title { bevel: inner 9px 200%; light-altitude: 10deg; transition: light-altitude 2.4s; }" },
+]
+columns = 3
+clip = { seconds = 6.0, fps = 25, start = [["point", ".scene", 120, 146]], later = [
+    [0.2, ["glide", ".title", 90, 55, 0.4]],
+    [3.4, ["glide", ".scene", 120, 146, 0.4]],
+] }
+
+[[picture]]
+name = "change-numbers"
+on = ".title:hover"
+panel = [
+    { setup = "sapphire", css = "text-shadow:\n  0 0 16px 2px #60e0ff\n  range(25%);", first = ".title { text-shadow: 0 0 16px 2px #60e0ff range(100%); transition: text-shadow 1.2s; }" },
+    { setup = "gold", css = "text-shadow:\n  0 0 14px 5px black\n  noise(100%);", first = ".title { text-shadow: 0 0 14px 5px black noise(0%); transition: text-shadow 1.2s; }" },
+    { setup = "emerald", css = "text-shadow:\n  0 0 3px 9px\n  distance-gradient(white,\n    #40ffb0 40%,\n    #40ffb000)\n  jitter(100%);", first = ".title { text-shadow: 0 0 3px 9px distance-gradient(white, #40ffb0 40%, #40ffb000) jitter(0%); transition: text-shadow 1.2s; }" },
+]
+columns = 3
+clip = { seconds = 4.0, fps = 25, start = [["point", ".scene", 120, 146]], later = [
+    [0.2, ["glide", ".title", 90, 55, 0.4]],
+    [2.4, ["glide", ".scene", 120, 146, 0.4]],
+] }
+
+[[picture]]
+name = "change-bevel"
+on = ".title:hover"
+panel = [
+    { setup = "gold", css = "bevel: inner 8px 200%;", first = ".title { transition: bevel 1.2s; }" },
+    { setup = "sapphire", css = "bevel: inner 9px 200%\n  down;", first = ".title { bevel: inner 9px 200%; transition: bevel 1.2s; }" },
+    { setup = "ruby", css = "bevel: pillow 9px 200%;", first = ".title { bevel: inner 9px 200%; transition: bevel 1.2s; }" },
+    { setup = "emerald", css = "bevel: inner 11px chisel\n  300%;", first = ".title { bevel: inner 3px chisel; transition: bevel 1.2s; }" },
+    { setup = "night", css = "stroke: #e0a424;\nstroke-width: 6px;\nbevel: stroke 6px 300%;", first = ".title { stroke: #e0a424; stroke-width: 6px; bevel: stroke 6px 0%; transition: bevel 1.2s; }" },
+    { setup = "gold", css = "satin: 150deg 18px 4px\n  #5a2000 80%;", first = ".title { satin: 20deg 4px 7px #5a2000 80%; transition: satin 1.2s; }" },
+]
+columns = 3
+clip = { seconds = 4.0, fps = 25, start = [["point", ".scene", 120, 146]], later = [
+    [0.2, ["glide", ".title", 90, 55, 0.4]],
+    [2.4, ["glide", ".scene", 120, 146, 0.4]],
+] }
+
+[[picture]]
+name = "change-words"
+on = ".title:hover"
+panel = [
+    { setup = "gold", css = "text-shadow:\n  0 0 9px 2px #ff60c0\n  precise;", first = ".title { text-shadow: 0 0 9px 2px #ff60c0; transition: text-shadow 1.2s; }" },
+    { setup = "sapphire", css = "text-shadow:\n  0 0 18px 3px #ffd040\n  contour(ring-double);", first = ".title { text-shadow: 0 0 18px 3px #ffd040; transition: text-shadow 1.2s; }" },
+    { setup = "night", css = "text-shadow:\n  inset 0 0 10px #ffe080\n  from-center;", first = ".title { text-shadow: inset 0 0 10px #ffe080; transition: text-shadow 1.2s; }" },
+]
+columns = 3
+clip = { seconds = 4.0, fps = 25, start = [["point", ".scene", 120, 146]], later = [
+    [0.2, ["glide", ".title", 90, 55, 0.4]],
+    [2.4, ["glide", ".scene", 120, 146, 0.4]],
+] }

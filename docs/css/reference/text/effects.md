@@ -31,6 +31,9 @@ There are four kinds of effect, and the sections below try them in two fonts:
   each pixel, so the effect can move. A [material()](../images/image-values.md#material) goes where a colour or a gradient
   would.
 
+[Text effects, part 2](effects-2.md) goes further: it makes letters look raised, glossy and lit, and changes how
+glows fade.
+
 **If you've used Photoshop, these are its layer styles,** written as CSS:
 
 | Photoshop | Here |

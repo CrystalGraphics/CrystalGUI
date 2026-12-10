@@ -1,0 +1,150 @@
+{
+ "bevel-colours": {
+  "inputs": "f5ef2905f1ea58bf",
+  "file": "ce64caee9c95fc6b"
+ },
+ "bevel-depth": {
+  "inputs": "89b77c677358fa95",
+  "file": "820d4dc86952f93f"
+ },
+ "bevel-direction": {
+  "inputs": "c5bd2c0b24994364",
+  "file": "2b077523128b5eec"
+ },
+ "bevel-gloss": {
+  "inputs": "1f87997c523bd492",
+  "file": "74933fbd191077da"
+ },
+ "bevel-profile": {
+  "inputs": "0cc12fa2d5f9e5c5",
+  "file": "8975eb8aceecb1d4"
+ },
+ "bevel-size": {
+  "inputs": "e447da119f54c215",
+  "file": "62637f806592c485"
+ },
+ "bevel-style": {
+  "inputs": "740303ce1d7a0398",
+  "file": "6de3d49fd381bdd9"
+ },
+ "bevel-technique": {
+  "inputs": "3fa013fab254814d",
+  "file": "82c5b92b1cc5488d"
+ },
+ "bevel-wall": {
+  "inputs": "ba8eb8edecab90c5",
+  "file": "d6c745aac9a0b235"
+ },
+ "change-bevel": {
+  "inputs": "80364598122c5a66",
+  "file": "12075f737b0eb764",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "change-light": {
+  "inputs": "b9346950cf56060a",
+  "file": "f317aa956ae9698a",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "change-numbers": {
+  "inputs": "f8792df64afe7018",
+  "file": "c011a2d6140c3a71",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "change-words": {
+  "inputs": "3f0118d5a7a348ae",
+  "file": "9563a33717cb6bdb",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "contour": {
+  "inputs": "41c0d8bc7d21d4bd",
+  "file": "41f56eaf03e7d640"
+ },
+ "contour-points": {
+  "inputs": "c62cbfb5ba43f60b",
+  "file": "74d9ce51c6fc715d"
+ },
+ "fills-wall": {
+  "inputs": "78cd3599a013a13b",
+  "file": "007cd1ab7a698e23"
+ },
+ "from-center": {
+  "inputs": "8cc636b20515edc2",
+  "file": "1aea2fdb110da00a"
+ },
+ "glow-wall": {
+  "inputs": "9c95fd61f097c9a1",
+  "file": "7022e787ed181b95"
+ },
+ "jitter": {
+  "inputs": "af6617179f467c14",
+  "file": "a16a9ec82b0f4265"
+ },
+ "knockout": {
+  "inputs": "0dedcd36516ebba8",
+  "file": "2a23c21784ae31bc"
+ },
+ "light-altitude": {
+  "inputs": "a0d1d367124c67c6",
+  "file": "22549b9b60e54c8c"
+ },
+ "light-angle": {
+  "inputs": "d51c54849b5770a4",
+  "file": "ab5ccc80941a6868"
+ },
+ "looks-wall": {
+  "inputs": "d184f4efbf19657f",
+  "file": "a5893424eb5e38d3"
+ },
+ "noise": {
+  "inputs": "e8dcd154b9fc2012",
+  "file": "6cf4e06039b000f5"
+ },
+ "on-line": {
+  "inputs": "f54dcfd2c2af3040",
+  "file": "bf9c81ddec59e4c2"
+ },
+ "on-minecraft": {
+  "inputs": "4d18cad2aea2a975",
+  "file": "fc855611a573eee5"
+ },
+ "outline-wall": {
+  "inputs": "44b5c555c491ec8d",
+  "file": "7b4ba8eca2686eb1"
+ },
+ "overview": {
+  "inputs": "d6f71ba262729d28",
+  "file": "d7c74d84033c5c0b"
+ },
+ "precise": {
+  "inputs": "597a123ac7fdcae4",
+  "file": "d23a474598eacd4d"
+ },
+ "range": {
+  "inputs": "9cab608616d6aaff",
+  "file": "58559719863e6ea7"
+ },
+ "satin-angle": {
+  "inputs": "0a4a7ac27548a140",
+  "file": "7c0375cb5dca2f3d"
+ },
+ "satin-distance": {
+  "inputs": "d7d08895cfe01a2f",
+  "file": "73723c6e579adc20"
+ },
+ "satin-invert": {
+  "inputs": "2a64423c5f539c93",
+  "file": "f4948b073c9836d2"
+ },
+ "satin-size": {
+  "inputs": "2785b48296503a98",
+  "file": "e09014ae95f7b55b"
+ },
+ "satin-wall": {
+  "inputs": "e8cfadc8ac7f8d0d",
+  "file": "33e92068b98f853d"
+ },
+ "source": {
+  "inputs": "b0c0593a151c4e9f",
+  "file": "3e97c5a009f1c794"
+ }
+}
