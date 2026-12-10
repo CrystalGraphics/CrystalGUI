@@ -1,0 +1,44 @@
+package com.crystalgui.style.property.layout;
+
+import com.crystalgui.style.CssParsingUtil;
+import com.crystalgui.style.property.Shorthand;
+import com.crystalgui.style.property.StyleProperty;
+import com.crystalgui.style.sheet.StyleRule;
+
+import java.util.List;
+import java.util.Locale;
+
+/** {@code flex-flow: row wrap}: the direction and the wrapping, either first, either left out. */
+public final class FlexFlowShorthand implements Shorthand {
+
+    @Override
+    public String name() {
+        return "flex-flow";
+    }
+
+    @Override
+    public List<StyleProperty<?>> longhands() {
+        return List.of(LayoutProperties.FLEX_DIRECTION, LayoutProperties.FLEX_WRAP);
+    }
+
+    @Override
+    public boolean expand(List<StyleRule.Declaration> out, String value, boolean important) {
+        String direction = null, wrap = null;
+        List<String> words = CssParsingUtil.splitTopLevelSpaces(value);
+        for (String word : words) {
+            String lower = word.toLowerCase(Locale.ROOT);
+            if (lower.startsWith("row") || lower.startsWith("column")) {
+                if (direction != null) return false;
+                direction = lower;
+            } else {
+                if (wrap != null) return false;
+                wrap = lower;
+            }
+        }
+        if (words.isEmpty()) return false;
+        // What is left out is CSS's initial, but the direction is this engine's
+        out.add(Shorthand.declaration(LayoutProperties.FLEX_DIRECTION, direction == null ? "column" : direction, important));
+        out.add(Shorthand.declaration(LayoutProperties.FLEX_WRAP, wrap == null ? "nowrap" : wrap, important));
+        return true;
+    }
+}
