@@ -10,7 +10,7 @@ kind: reference
 <!-- remake: python tools/studio/studio.py take css/reference/images/masks-and-clipping -->
 
 Two features hide part of an element or its contents, like cutting a shape out of paper. A **mask** uses an image
-to choose what to hide. **[clip-path](#clip-path)** cuts off everything outside a rectangle, which can have round corners, or outside a circle, an oval or a shape with straight sides. Neither
+to choose what to hide. **[clip-path](#clip-path)** cuts off everything outside a rectangle, which can have round corners, or outside a circle, an oval or a shape you draw. Neither
 of them changes an element's size, or moves the elements around it.
 
 Here's the same picture of a fountain with each one, and with an [overlay](overlays.md#overlay), which draws in front
@@ -85,7 +85,7 @@ shaders:
 | [mask-position](#mask-position) | chooses where the mask goes, if it doesn't fill its area |
 | [mask-repeat](#mask-repeat) | whether a small mask is drawn again |
 | [mask-offset](#mask-offset) | makes the mask's area bigger or smaller |
-| [clip-path](#clip-path) | cuts off everything outside a rectangle, a circle, an oval or a polygon |
+| [clip-path](#clip-path) | cuts off everything outside a rectangle, a circle, an oval or a shape you draw |
 
 In the examples, `.card` is an element with other elements inside it.
 
@@ -742,7 +742,7 @@ shapes](../../styling/draw-and-cut-shapes-with-overlays-masks-and-clip-path.md)
 ## clip-path
 
 Cuts an element down to a shape, like cropping a photo: a rectangle, a [circle or an oval](#cut-to-a-circle-or-an-oval),
-or [any shape with straight sides](#cut-to-any-shape-with-straight-sides).
+[any shape with straight sides](#cut-to-any-shape-with-straight-sides) or [a curved one](#cut-to-a-curved-shape).
 Only the part inside the shape is drawn, for the element and everything inside it. The rest isn't drawn, and players can't click it.
 
 **`inset()` says where the rectangle is: how far each of its sides is from the element's own sides.** Here's
@@ -788,7 +788,6 @@ Here's each distance on its own: top, right, bottom, then left:
   and right. **A percentage after `round`** is part of the new rectangle's width and height, so `50%` makes an oval. If
   the rectangle is square, that's a circle.
 - **At the moment, you can only use one size after `round`,** so you can't give each corner its own.
-- **At the moment, `path()` doesn't work.**
 - **If the distances are too big,** there's nothing left of the rectangle, so the element and its contents are hidden.
 
 ---
