@@ -43,7 +43,7 @@ public final class ColumnShorthands {
             if (words.isEmpty() || words.size() > 2) return false;
             for (String word : words) {
                 if (word.equals("auto")) continue;
-                if (word.matches("[0-9]+") && count == null) count = word;
+                if (word.matches("0*[1-9][0-9]*") && count == null) count = word;
                 else if (width == null && CssLength.parse(word) != null) width = word;
                 else return false;
             }
