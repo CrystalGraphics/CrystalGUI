@@ -699,3 +699,219 @@ css = """
 """
 panel = [{ label = "", first = "" }]
 on = ".scene"
+
+# A 600px row of three elements that start 100px wide
+[[picture]]
+name = "grow-numbers"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "before growing", class = "cap" }, { class = "frame bar b0", children = [{ class = "item b0i0", children = [{ kind = "text", text = "100" }] }, { class = "item blue b0i1", children = [{ kind = "text", text = "100" }] }, { class = "item green b0i2", children = [{ kind = "text", text = "100" }] }, { class = "spare", children = [{ kind = "text", text = "300px left over" }] }] }, { kind = "text", text = "flex-grow: 1, 1 and 1", class = "cap" }, { class = "frame bar b1", children = [{ class = "item b1i0", children = [{ kind = "text", text = "100 + 100" }] }, { class = "item blue b1i1", children = [{ kind = "text", text = "100 + 100" }] }, { class = "item green b1i2", children = [{ kind = "text", text = "100 + 100" }] }] }, { kind = "text", text = "flex-grow: 1, 2 and 3", class = "cap" }, { class = "frame bar b2", children = [{ class = "item b2i0", children = [{ kind = "text", text = "100 + 50" }] }, { class = "item blue b2i1", children = [{ kind = "text", text = "100 + 100" }] }, { class = "item green b2i2", children = [{ kind = "text", text = "100 + 150" }] }] }, { kind = "text", text = "flex-grow: 0, 1 and 0", class = "cap" }, { class = "frame bar b3", children = [{ class = "item b3i0", children = [{ kind = "text", text = "100" }] }, { class = "item blue b3i1", children = [{ kind = "text", text = "100 + 300" }] }, { class = "item green b3i2", children = [{ kind = "text", text = "100" }] }] }, { kind = "text", text = "flex-grow: 0, 3 and 0", class = "cap" }, { class = "frame bar b4", children = [{ class = "item b4i0", children = [{ kind = "text", text = "100" }] }, { class = "item blue b4i1", children = [{ kind = "text", text = "100 + 300" }] }, { class = "item green b4i2", children = [{ kind = "text", text = "100" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 680px; }
+.scene { align-items: flex-start; gap: 8px; padding: 20px 34px; }
+.cap { margin-top: 8px; }
+.bar { flex-direction: row; }
+.item { height: 42px; padding: 0; }
+.item text { font-size: 16px; white-space: nowrap; }
+.spare { width: 300px; height: 42px; align-items: center; justify-content: center; }
+.spare text { color: #cbd5e1; font-size: 16px; white-space: nowrap; }
+
+.b0i0 { flex-basis: 100px; flex-grow: 0; flex-shrink: 0; }
+.b0i1 { flex-basis: 100px; flex-grow: 0; flex-shrink: 0; }
+.b0i2 { flex-basis: 100px; flex-grow: 0; flex-shrink: 0; }
+.b0 { width: 612px; }
+.b1i0 { flex-basis: 100px; flex-grow: 1; flex-shrink: 0; }
+.b1i1 { flex-basis: 100px; flex-grow: 1; flex-shrink: 0; }
+.b1i2 { flex-basis: 100px; flex-grow: 1; flex-shrink: 0; }
+.b1 { width: 612px; }
+.b2i0 { flex-basis: 100px; flex-grow: 1; flex-shrink: 0; }
+.b2i1 { flex-basis: 100px; flex-grow: 2; flex-shrink: 0; }
+.b2i2 { flex-basis: 100px; flex-grow: 3; flex-shrink: 0; }
+.b2 { width: 612px; }
+.b3i0 { flex-basis: 100px; flex-grow: 0; flex-shrink: 0; }
+.b3i1 { flex-basis: 100px; flex-grow: 1; flex-shrink: 0; }
+.b3i2 { flex-basis: 100px; flex-grow: 0; flex-shrink: 0; }
+.b3 { width: 612px; }
+.b4i0 { flex-basis: 100px; flex-grow: 0; flex-shrink: 0; }
+.b4i1 { flex-basis: 100px; flex-grow: 3; flex-shrink: 0; }
+.b4i2 { flex-basis: 100px; flex-grow: 0; flex-shrink: 0; }
+.b4 { width: 612px; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# Elements that want more than the row has
+[[picture]]
+name = "shrink-numbers"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "flex-shrink: 0, 0 and 0. Three 200px elements in a 450px row: 150px too much", class = "cap" }, { class = "frame bar b0", children = [{ class = "item b0i0", children = [{ kind = "text", text = "200" }] }, { class = "item blue b0i1", children = [{ kind = "text", text = "200" }] }, { class = "item green b0i2", children = [{ kind = "text", text = "200" }] }] }, { kind = "text", text = "flex-shrink: 1, 1 and 1", class = "cap" }, { class = "frame bar b1", children = [{ class = "item b1i0", children = [{ kind = "text", text = "200 \u2212 50" }] }, { class = "item blue b1i1", children = [{ kind = "text", text = "200 \u2212 50" }] }, { class = "item green b1i2", children = [{ kind = "text", text = "200 \u2212 50" }] }] }, { kind = "text", text = "flex-shrink: 0, 1 and 2", class = "cap" }, { class = "frame bar b2", children = [{ class = "item b2i0", children = [{ kind = "text", text = "200" }] }, { class = "item blue b2i1", children = [{ kind = "text", text = "200 \u2212 50" }] }, { class = "item green b2i2", children = [{ kind = "text", text = "200 \u2212 100" }] }] }, { kind = "text", text = "both flex-shrink: 1, but 300px and 100px, in a 300px row", class = "cap" }, { class = "frame bar b3", children = [{ class = "item b3i0", children = [{ kind = "text", text = "300 \u2212 75" }] }, { class = "item blue b3i1", children = [{ kind = "text", text = "100 \u2212 25" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 680px; }
+.scene { align-items: flex-start; gap: 8px; padding: 20px 34px; }
+.cap { margin-top: 8px; }
+.bar { flex-direction: row; }
+.item { height: 42px; padding: 0; }
+.item text { font-size: 16px; white-space: nowrap; }
+.spare { width: 300px; height: 42px; align-items: center; justify-content: center; }
+.spare text { color: #cbd5e1; font-size: 16px; white-space: nowrap; }
+
+.b0i0 { flex-basis: 200px; flex-grow: 0; flex-shrink: 0; }
+.b0i1 { flex-basis: 200px; flex-grow: 0; flex-shrink: 0; }
+.b0i2 { flex-basis: 200px; flex-grow: 0; flex-shrink: 0; }
+.b0 { width: 462px; }
+.b1i0 { flex-basis: 200px; flex-grow: 0; flex-shrink: 1; }
+.b1i1 { flex-basis: 200px; flex-grow: 0; flex-shrink: 1; }
+.b1i2 { flex-basis: 200px; flex-grow: 0; flex-shrink: 1; }
+.b1 { width: 462px; }
+.b2i0 { flex-basis: 200px; flex-grow: 0; flex-shrink: 0; }
+.b2i1 { flex-basis: 200px; flex-grow: 0; flex-shrink: 1; }
+.b2i2 { flex-basis: 200px; flex-grow: 0; flex-shrink: 2; }
+.b2 { width: 462px; }
+.b3i0 { flex-basis: 300px; flex-grow: 0; flex-shrink: 1; }
+.b3i1 { flex-basis: 100px; flex-grow: 0; flex-shrink: 1; }
+.b3 { width: 312px; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# flex-grow: 1 on all three, from different starting sizes
+[[picture]]
+name = "basis-numbers"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "flex-basis: 0, 0 and 0", class = "cap" }, { class = "frame bar b0", children = [{ class = "item b0i0", children = [{ kind = "text", text = "0 + 200" }] }, { class = "item blue b0i1", children = [{ kind = "text", text = "0 + 200" }] }, { class = "item green b0i2", children = [{ kind = "text", text = "0 + 200" }] }] }, { kind = "text", text = "flex-basis: 100px, 100px and 100px", class = "cap" }, { class = "frame bar b1", children = [{ class = "item b1i0", children = [{ kind = "text", text = "100 + 100" }] }, { class = "item blue b1i1", children = [{ kind = "text", text = "100 + 100" }] }, { class = "item green b1i2", children = [{ kind = "text", text = "100 + 100" }] }] }, { kind = "text", text = "flex-basis: 300px, 0 and 0", class = "cap" }, { class = "frame bar b2", children = [{ class = "item b2i0", children = [{ kind = "text", text = "300 + 100" }] }, { class = "item blue b2i1", children = [{ kind = "text", text = "0 + 100" }] }, { class = "item green b2i2", children = [{ kind = "text", text = "0 + 100" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 680px; }
+.scene { align-items: flex-start; gap: 8px; padding: 20px 34px; }
+.cap { margin-top: 8px; }
+.bar { flex-direction: row; }
+.item { height: 42px; padding: 0; }
+.item text { font-size: 16px; white-space: nowrap; }
+.spare { width: 300px; height: 42px; align-items: center; justify-content: center; }
+.spare text { color: #cbd5e1; font-size: 16px; white-space: nowrap; }
+
+.b0i0 { flex-basis: 0px; flex-grow: 1; flex-shrink: 0; }
+.b0i1 { flex-basis: 0px; flex-grow: 1; flex-shrink: 0; }
+.b0i2 { flex-basis: 0px; flex-grow: 1; flex-shrink: 0; }
+.b0 { width: 612px; }
+.b1i0 { flex-basis: 100px; flex-grow: 1; flex-shrink: 0; }
+.b1i1 { flex-basis: 100px; flex-grow: 1; flex-shrink: 0; }
+.b1i2 { flex-basis: 100px; flex-grow: 1; flex-shrink: 0; }
+.b1 { width: 612px; }
+.b2i0 { flex-basis: 300px; flex-grow: 1; flex-shrink: 0; }
+.b2i1 { flex-basis: 0px; flex-grow: 1; flex-shrink: 0; }
+.b2i2 { flex-basis: 0px; flex-grow: 1; flex-shrink: 0; }
+.b2 { width: 612px; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# The same numbers, starting from nothing and from 100px
+[[picture]]
+name = "flex-numbers"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "flex: 1, flex: 2 and flex: 3, which all start from 0", class = "cap" }, { class = "frame bar b0", children = [{ class = "item b0i0", children = [{ kind = "text", text = "100" }] }, { class = "item blue b0i1", children = [{ kind = "text", text = "200" }] }, { class = "item green b0i2", children = [{ kind = "text", text = "300" }] }] }, { kind = "text", text = "flex-grow: 1, 2 and 3, on elements that start 100px wide", class = "cap" }, { class = "frame bar b1", children = [{ class = "item b1i0", children = [{ kind = "text", text = "100 + 50" }] }, { class = "item blue b1i1", children = [{ kind = "text", text = "100 + 100" }] }, { class = "item green b1i2", children = [{ kind = "text", text = "100 + 150" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 680px; }
+.scene { align-items: flex-start; gap: 8px; padding: 20px 34px; }
+.cap { margin-top: 8px; }
+.bar { flex-direction: row; }
+.item { height: 42px; padding: 0; }
+.item text { font-size: 16px; white-space: nowrap; }
+.spare { width: 300px; height: 42px; align-items: center; justify-content: center; }
+.spare text { color: #cbd5e1; font-size: 16px; white-space: nowrap; }
+
+.b0i0 { flex-basis: 0px; flex-grow: 1; flex-shrink: 1; }
+.b0i1 { flex-basis: 0px; flex-grow: 2; flex-shrink: 1; }
+.b0i2 { flex-basis: 0px; flex-grow: 3; flex-shrink: 1; }
+.b0 { width: 612px; }
+.b1i0 { flex-basis: 100px; flex-grow: 1; flex-shrink: 0; }
+.b1i1 { flex-basis: 100px; flex-grow: 2; flex-shrink: 0; }
+.b1i2 { flex-basis: 100px; flex-grow: 3; flex-shrink: 0; }
+.b1 { width: 612px; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# Which number is which: gap: 16px 40px in a row and in a column
+[[picture]]
+name = "gap-axes"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "pad", children = [{ class = "grid across", children = [{ class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }, { class = "item blue", children = [{ kind = "text", text = "6" }] }, { class = "between-cols" }, { class = "between-rows" }] }] }, { kind = "text", text = "flex-direction: row", class = "cap" }] }, { class = "col", children = [{ class = "pad", children = [{ class = "grid down", children = [{ class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }, { class = "item blue", children = [{ kind = "text", text = "6" }] }, { class = "between-cols" }, { class = "between-rows" }] }] }, { kind = "text", text = "flex-direction: column", class = "cap" }] }] }, { kind = "text", text = "gold: 16px between rows, the first number (up and down)", class = "cap gold-t" }, { kind = "text", text = "pink: 40px between columns, the second number (left and right)", class = "cap pink-t" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 680px; }
+.line { gap: 56px; margin-bottom: 8px; }
+.pad { border: 2px dashed #7f8da5; padding: 6px; }
+.grid { width: 260px; height: 104px; flex-wrap: wrap; align-content: flex-start; gap: 16px 40px; }
+.across { flex-direction: row; }
+.down { flex-direction: column; }
+.item { width: 60px; height: 44px; padding: 0; }
+.between-cols { position: absolute; left: 60px; top: 0; width: 40px; height: 104px; background: rgba(239, 147, 172, 0.55); }
+.between-rows { position: absolute; left: 0; top: 44px; width: 260px; height: 16px; background: rgba(232, 189, 85, 0.75); }
+.gold-t { color: #e8bd55; } .pink-t { color: #ef93ac; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
