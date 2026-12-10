@@ -29,7 +29,7 @@ has no caret and no selection:
 | Properties | `UIText` | Text box | Code editor |
 |---|---|---|---|
 | [caret-color](#caret-color), [selection-color](#selection-color) | – | yes | no |
-| [caret-width](#caret-width) | – | yes | yes |
+| [caret-width](#caret-width), [caret-shape](#caret-shape) | – | yes | yes |
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -56,6 +56,7 @@ textfield {
 | **[Where players type](#where-players-type)** | |
 | [caret-color](#caret-color) | sets the colour of the line that shows where players are typing |
 | [caret-width](#caret-width) | sets how thick that line is |
+| [caret-shape](#caret-shape) | turns it into a block, or a line under the letter |
 | [selection-color](#selection-color) | sets the colour behind the text players select |
 
 - **`currentcolor`** means the element's own [color](effects.md#color).
@@ -134,6 +135,38 @@ textfield {
 **How it combines:** text boxes and the code editor both use it. The built-in styles give the code editor `2px`.
 
 **Default:** `1px` · **Inherited:** yes · **Animates:** yes
+
+**Used in:** no guides at the moment
+
+---
+
+### caret-shape
+
+Chooses what the caret looks like.
+
+The caret just before the *o* in *wolves*, as a bar, a block and an underscore:
+
+<p><img src="../../../../images/css/reference/text/text-boxes/caret-shape.webp" alt="Three dark text boxes with the words Feed the wolves. In the first, an upright line stands before the o. In the second, a pale block covers the o. In the third, a short line lies under it" width="560"></p>
+
+```css
+textfield {
+    caret-shape: block;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | the control's own: a bar, unless the code editor's Java says otherwise | `caret-shape: auto` |
+| `bar` | an upright line between two letters | `caret-shape: bar` |
+| `block` | covers the letter after the caret | `caret-shape: block` |
+| `underscore` | a line under that letter, as thick as [caret-width](#caret-width) | `caret-shape: underscore` |
+
+**How it combines:** in a text box, the block is half see-through, so the letter under it still shows. Its colour is
+[caret-color](#caret-color)'s.
+
+**Default:** `auto` · **Inherited:** yes · **Animates:** no
 
 **Used in:** no guides at the moment
 

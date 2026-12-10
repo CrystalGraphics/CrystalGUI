@@ -275,6 +275,7 @@ When players point at the card, its gold outline gradually turns orange-red.
 | A colour | colours the outline. You can't use a whole number as a colour here | `outline-color: #d9a93f` |
 | `currentcolor` | uses the element's own [color](../text/effects.md#color), even if the element inherited it | `outline-color: currentcolor` |
 | `transparent` | makes the outline invisible | `outline-color: transparent` |
+| `auto` | the same as `currentcolor` | `outline-color: auto` |
 
 **How it combines:** a colour doesn't give an outline its width. Set a width too, or there's nothing to see.
 

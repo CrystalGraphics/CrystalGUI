@@ -69,3 +69,14 @@ panel = [
     { css = "selection-color: #3C852780;" },
     { css = "selection-color: #d9a93f80;" },
 ]
+
+# Clicked just before the o, so the block and the underscore have a letter to cover
+[[picture]]
+name = "caret-shape"
+columns = 1
+do = [["click", ".field", 150, 28]]
+panel = [
+    { css = "caret-shape: bar;\ncaret-width: 3px;" },
+    { css = "caret-shape: block;" },
+    { css = "caret-shape: underscore;\ncaret-width: 3px;" },
+]
