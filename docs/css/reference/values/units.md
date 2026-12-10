@@ -47,7 +47,7 @@ its space into columns. Each of those is a different kind of value, with units o
 
 | Kind | What it says | Its units | For example |
 |---|---|---|---|
-| [A length](#lengths) | how far: a width, a gap, the thickness of a line | `px`, `%`, `em` | `width: 20px` |
+| [A length](#lengths) | how far: a width, a gap, the thickness of a line | `px`, `%`, `em`, `pt`, `pc`, `in`, `cm`, `mm`, `Q` | `width: 20px` |
 | [A number](#numbers) | an amount that isn't a size, a turn or a time, such as how see-through an element is | none | `opacity: 0.5` |
 | [An angle](#angles) | how far something turns, or which way colours blend | `deg`, `turn`, `rad`, `grad` | `transform: rotate(45deg)` |
 | [A time](#times) | how long something takes | `s`, `ms` | `transition: transform 200ms` |
@@ -64,12 +64,8 @@ In the examples, `.panel` is an element that holds other elements, and `.title` 
 - **Don't put a space between a number and its unit.** For example, `width: 20 px` doesn't work. <!-- wrong -->
 - **Units can use capital letters,** so `20PX` is the same as `20px`. The only exception is `fr`, which has to be
   lowercase.
-- **`calc()` does a sum, where all its lengths use the same unit.** `width: calc(16px * 3);` is `48px`, and
-  `calc(var(--space) * 2)` doubles a [CSS variable](../../core/09-reuse-colours-and-sizes-with-variables.md). `min()`
-  and `max()` choose the smallest or largest of their values, and `clamp(4px, 20px, 9px)` keeps the middle value
-  between the other two, so it's `9px`. **At the moment, they can't mix units,** such as `calc(100% - 8px)`.
-- **Print and ruler units work too.** `pt`, `pc`, `in`, `cm`, `mm` and `Q` are counted at 96 pixels to an inch, so
-  `12pt` is `16px`.
+- **A length can be written as a sum,** such as `calc(16px * 3)`. See
+  [Sums](#sums-calc-min-max-and-clamp).
 - **If CrystalGUI can't use a value, it usually skips that whole line,** as if you hadn't written it. If you set all
   four sides or corners at once, it can [skip only some of them](../shorthands.md#one-to-four-values). For most
   properties, the game's log has a message like this one, for a [width](../layout/size.md#width) with no unit:
@@ -110,6 +106,12 @@ A **length** is a distance, such as how wide an element is or how much space is 
 | `px` | CSS pixels. [How big a CSS pixel is](#how-big-a-css-pixel-is) depends on the player's screen and settings | `12px`, `0.5px` |
 | `%` | a percentage of another size. [What that size is](#what-a-percentage-measures) depends on the property | `50%` |
 | `em` | a multiple of the element's own [font-size](../text/fonts.md#font-size). If its `font-size` is `20px`, `1.5em` is `30px`. [Only some properties accept it](#where-em-works) | `1.5em` |
+| `pt` | **points**, which printed text is measured in. 72 of them are 96 CSS pixels, so `12pt` is `16px` | `12pt` |
+| `pc` | **picas**. One is `16px` | `2pc` |
+| `in` | **inches**, counted as `96px` each. On screen it isn't a real inch | `1in` |
+| `cm` | **centimetres**, counted from the inch, so `1cm` is about `37.8px` | `2cm` |
+| `mm` | **millimetres**. `10mm` is `1cm` | `5mm` |
+| `Q` | **quarter-millimetres**. `40Q` is `1cm` | `40Q` |
 | `0` | no distance. It doesn't need a unit, but it can have one. **In most properties, every other length needs a unit.** A property's entry says if it's different | `0` |
 
 Numbers can have a decimal point. They can also be negative, such as `-4px`, in properties that accept negative lengths.
@@ -180,6 +182,43 @@ CSS rules do that. They're called [**built-in styles**](../../core/03-change-the
 **Other length properties don't accept `em` at the moment.** For example, you can't use it in [font-size](../text/fonts.md#font-size),
 [border-radius](../borders/borders-and-corners.md#border-radius), [outline](../borders/outlines.md#outline), [transform](../motion/transforms.md#transform), [backdrop-filter](../images/filters.md#backdrop-filter) or grid columns and rows. You can't use it in [gap](../layout/flexbox.md#gap) either,
 even though you can in [row-gap](../layout/flexbox.md#gap) and [column-gap](../layout/flexbox.md#gap).
+
+---
+
+## Sums: calc(), min(), max() and clamp()
+
+A recipe can say *twice as much flour as sugar* instead of giving the grams. **CSS can do the same with a length: you
+write how to work it out, and CrystalGUI does the sum.** That's most use with a [CSS
+variable](../../core/09-reuse-colours-and-sizes-with-variables.md), where one number decides several sizes:
+
+```css
+.panel {
+    --space: 8px;
+    padding: var(--space);
+    margin-bottom: calc(var(--space) * 2);    /* 16px, and it follows --space */
+}
+```
+
+Each of these bars is in an area `300px` wide, and has `--size: 80px`. Its width is worked out from that:
+
+<p><img src="../../../../images/css/reference/values/units/sums.webp" alt="Four gold bars. calc of the size times 2 is 160 pixels long. min of the size and 50 pixels is 50. max of the size and 200 pixels is 200. clamp of 100 pixels, the size and 200 pixels is 100" width="650"></p>
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `calc()` | does the sum inside it, with `+`, `-`, `*`, `/` and brackets | `width: calc(16px * 3)` |
+| `min()` | the smallest of its values, so `min(80px, 50px)` is `50px` | `width: min(80px, 50px)` |
+| `max()` | the largest of its values, so `max(80px, 200px)` is `200px` | `width: max(80px, 200px)` |
+| `clamp()` | `clamp(smallest, wanted, largest)`: the wanted length, kept between the other two. `clamp(4px, 20px, 9px)` is `9px` | `width: clamp(4px, 20px, 9px)` |
+
+- **Put a space on both sides of `+` and `-`.** `calc(4px -2px)` doesn't work.
+- **Multiply or divide by a plain number,** such as `calc(100% / 3)`. Two lengths can't be multiplied.
+- **At the moment, every length in a sum has to use the same unit,** so `calc(100% - 8px)` doesn't work. `pt`, `pc`,
+  `in`, `cm`, `mm` and `Q` count as `px`, so they mix with it.
+- **They give lengths, not plain numbers,** so you can't use one for [opacity](../images/filters.md#opacity).
+- **At the moment, a few places only read `px`,** such as the functions in
+  [backdrop-filter](../images/filters.md#backdrop-filter).
 
 ---
 
