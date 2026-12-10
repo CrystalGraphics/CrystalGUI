@@ -54,7 +54,7 @@ In the examples, `.page` is a page that fills its window, and `.card` is an elem
   `grad` (gradians, 400 in a full turn).
 - **Solid** means you can't see through a colour or an element at all. **See-through** means you can see at least partly
   through it.
-- **A [stacking context](../position-and-stacking.md)** is an element whose contents are layered as one group. Elements
+- **A [stacking context](../layout/position-and-stacking.md)** is an element whose contents are layered as one group. Elements
   outside the group can be in front of it or behind it, but not between its contents.
 
 For lengths and colours, see [Units](../values/units.md) and [Colours](../values/colours.md).
@@ -105,7 +105,7 @@ panel, the card has this CSS, as well as the CSS in the label:
 
 At `0`, CrystalGUI doesn't draw the element, but **the element still takes up space, and players can still click it**.
 To hide an element so that it doesn't take up space and players can't click it, use
-[display: none](../position-and-stacking.md#display).
+[display: none](../layout/position-and-stacking.md#display).
 
 **How it combines:** CrystalGUI multiplies an element's `opacity` by its parent's `opacity`. If both are `0.5`, the
 child looks the same as an element with an `opacity` of `0.25`.
@@ -472,7 +472,7 @@ before it.
 - **The filter comes before the element's `clip-path` and `opacity` .**
   [clip-path](masks-and-clipping.md#clip-path) can cut off its blur or shadow, and [opacity](#opacity)
   makes the shadow see-through too.
-- **An element's own [overflow](../scrolling-and-resizing.md#overflow) can't cut off its blur or shadow,** because it's
+- **An element's own [overflow](../layout/scrolling-and-resizing.md#overflow) can't cut off its blur or shadow,** because it's
   used before the filter. A parent's `overflow` can.
 - **If you turn, resize or slant the element with [transform](../motion-and-transitions.md#transform),** its blur and
   shadow change too. For example, if you turn it upside down, a shadow that was below it is now above it.

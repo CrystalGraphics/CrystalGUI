@@ -278,7 +278,7 @@ to fire, and the glow of the other grows:
 
 - **A shadow takes up no space,** and players can't point at or click it outside the element.
 - **It's drawn with its element,** so an element drawn later, such as the next one in a row, can cover it.
-- **A container's [overflow](../scrolling-and-resizing.md#overflow) can cut it off.** The element's own `overflow`
+- **A container's [overflow](../layout/scrolling-and-resizing.md#overflow) can cut it off.** The element's own `overflow`
   doesn't.
 - **[opacity](../images/filters.md#opacity) and [filter](../images/filters.md#filter) change the shadow too.**
 

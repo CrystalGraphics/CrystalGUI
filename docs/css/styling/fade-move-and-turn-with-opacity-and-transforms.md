@@ -288,7 +288,7 @@ background, give `background` a see-through colour instead, such as `#e6cf8b66`.
 
 > [!WARNING]
 > **`opacity` doesn't turn off an element.** Even at `0`, players can still click it, and it still takes up space. To
-> remove it completely, use [display: none](../reference/position-and-stacking.md#display). To stop players using a
+> remove it completely, use [display: none](../reference/layout/position-and-stacking.md#display). To stop players using a
 > button, disable it in Java with `setEnabled(false)`.
 
 ---

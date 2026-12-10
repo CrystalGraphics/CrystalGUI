@@ -78,7 +78,7 @@ as it is, so the word shows the bridge's own colours while the blue around it da
 
 **How it combines:** [opacity](filters.md#opacity) also works, and fades the blended element.
 
-- **Any value except `normal` makes the element a [stacking context](../position-and-stacking.md),** so the elements
+- **Any value except `normal` makes the element a [stacking context](../layout/position-and-stacking.md),** so the elements
   inside it are layered with each other as one group.
 
 **Default:** `normal` · **Inherited:** no · **Animates:** no

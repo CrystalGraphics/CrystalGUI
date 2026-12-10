@@ -75,7 +75,7 @@ In the examples, `.card` is an element inside a page.
   `grad` (gradians, 400 in a full turn).
 - **Solid** means you can't see through an element at all. **See-through** means you can see at least partly through
   it.
-- **A [stacking context](position-and-stacking.md)** is an element whose contents are layered as one group. Elements
+- **A [stacking context](layout/position-and-stacking.md)** is an element whose contents are layered as one group. Elements
   outside the group can be in front of it or behind it, but not between its contents.
 
 For lengths, see [Units](values/units.md).
@@ -386,7 +386,7 @@ shader: mymod:shaders/ui/wipe.shader
 **How it combines:**
 
 - **A property uses the first transition item that names that property, or names a shorthand that sets it.** In
-  `margin 1s, margin-left 2s`, [margin-left](spacing.md#margin) takes 1 second, because [margin](spacing.md#margin) comes first. `all` is only used for
+  `margin 1s, margin-left 2s`, [margin-left](layout/spacing.md#margin) takes 1 second, because [margin](layout/spacing.md#margin) comes first. `all` is only used for
   properties that no other transition item includes, wherever you write `all`.
 - **A rule replaces the whole value.** While you point at the card, a `transition` in `.card:hover` replaces the whole
   `transition` from `.card`.

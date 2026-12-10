@@ -506,7 +506,7 @@ Write one to four of these, in the same order as the slice:
 Percentages and negative values don't work.
 
 - **The part outside the element takes up no space,** and players can't click it.
-- **A container's [overflow](../scrolling-and-resizing.md#overflow) can cut it off.**
+- **A container's [overflow](../layout/scrolling-and-resizing.md#overflow) can cut it off.**
 
 **How it combines:** it moves out the picture that [border-image-source](#border-image-source) chooses, and does nothing without one.
 

@@ -116,9 +116,9 @@ To remove the border, write `border: none` or `border: 0`.
 all four sides. **It always sets all three**, even if you leave some of them out.
 
 - **To make one side different,** put that side's property **below** `border`. If it's above, `border` replaces it.
-- **The border is part of the element's [width](../size.md#width) and [height](../size.md#height).** If the borders and padding are too big to fit, the
+- **The border is part of the element's [width](../layout/size.md#width) and [height](../layout/size.md#height).** If the borders and padding are too big to fit, the
   element gets bigger. To add them on top of its `width` and `height` instead, use [box-sizing:
-  content-box](../size.md#box-sizing).
+  content-box](../layout/size.md#box-sizing).
 - **CrystalGUI draws the border in front of the background, but behind the contents.**
 - **Where two sides meet, they share the corner.** A straight line from the corner's outer point to its inner one
   divides them. You can see it when the two sides have different colours.
@@ -497,14 +497,14 @@ Here are the first three, and then the [pill](#make-a-pill) from above:
   <p><img src="../../../../images/css/reference/borders/borders-and-corners/border-radius-border.webp" alt="Three cards with round outer corners and gold borders. As the border gets thicker, its inner corners get less round. The thickest one's inner corners are square" width="724"></p>
 
 - **Text and elements inside the element can still stick out past its round corners.** To cut them off, use [overflow:
-  hidden](../scrolling-and-resizing.md#overflow). They're cut off along the border's inner corners. The element's own
+  hidden](../layout/scrolling-and-resizing.md#overflow). They're cut off along the border's inner corners. The element's own
   background colours, gradients and pictures always follow its round corners.
   The cottage is an element inside the card, so only `overflow: hidden` cuts off its corners:
 
   <p><img src="../../../../images/css/reference/borders/borders-and-corners/border-radius-overflow.webp" alt="Two cards with a picture of a cottage inside. With overflow: visible, the cottage has square corners. With overflow: hidden, its corners are round too" width="480"></p>
 
 - **Players can't point at or click the element outside its round corners.** They can still click an element inside it
-  that sticks out there, unless [overflow](../scrolling-and-resizing.md#overflow) cuts that element off.
+  that sticks out there, unless [overflow](../layout/scrolling-and-resizing.md#overflow) cuts that element off.
 - **An [outline](outlines.md#outline) follows round corners,** unless it's a picture or a gradient. The element's own
   [backdrop-filter](../images/filters.md#backdrop-filter) follows them too, except on an open page that fills its
   window.

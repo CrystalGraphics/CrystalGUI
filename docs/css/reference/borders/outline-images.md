@@ -293,7 +293,7 @@ leave out go back to the values in the table. It doesn't set [outline-width](out
   outline image replaces it, so show players where they are in another way, such as a different image while
   it has [keyboard focus](../../core/06-style-hovered-pressed-and-disabled-states.md).
 - **It takes up no space,** and players can't click the part outside the element.
-- **A container's [overflow](../scrolling-and-resizing.md#overflow) can cut it off.**
+- **A container's [overflow](../layout/scrolling-and-resizing.md#overflow) can cut it off.**
 - **It follows [border-radius](borders-and-corners.md#border-radius),** with each curve grown or shrunk by the offset and
   the width. A square corner stays square.
 - **It follows [clip-path](../images/masks-and-clipping.md#clip-path),** going round the area that shows.

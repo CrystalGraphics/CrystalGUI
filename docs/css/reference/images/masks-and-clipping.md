@@ -91,7 +91,7 @@ In the examples, `.card` is an element with other elements inside it.
 - **The mask's area** is the part of the element that the image can use. Normally, that's
   the whole element, including its border.
 - **Solid** means you can't see through something at all. **See-through** means you can see at least partly through it.
-- **A [stacking context](../position-and-stacking.md)** is an element whose contents are layered as one group. Elements
+- **A [stacking context](../layout/position-and-stacking.md)** is an element whose contents are layered as one group. Elements
   outside the group can be in front of it or behind it, but not between its contents.
 
 For lengths and colours, see [Units](../values/units.md) and [Colours](../values/colours.md).
@@ -681,7 +681,7 @@ you can see what's cut off. The gold line goes around the rectangle that's kept,
 
 <p><img src="../../../../images/css/reference/images/masks-and-clipping/clip-path-inset.webp" alt="A picture of a moon gate, faint except for a rectangle inside it, which has a gold line around it. The gap above the rectangle is labelled 20px, the gap on its right 40px, the gap below it 30px and the gap on its left 60px" width="272"></p>
 
-The distances go in the same order as [padding](../spacing.md#padding): top, right, bottom, then left. So the
+The distances go in the same order as [padding](../layout/spacing.md#padding): top, right, bottom, then left. So the
 rectangle starts `20px` below the card's top edge, `40px` in from its right edge, `30px` up from its bottom edge and
 `60px` in from its left edge. That leaves a rectangle `140px` wide and `110px` tall.
 
@@ -706,7 +706,7 @@ sides. Write these parts inside the brackets, **with spaces between them, not co
 
 | Part | What it does | If you leave it out | Try |
 |---|---|---|---|
-| **Distances** | one to four lengths or percentages. They say how far to move each side inwards, in the same order as [padding](../spacing.md#padding): top, right, bottom, then left. A negative distance moves a side outwards | you have to write at least one. [Shorthands](../shorthands.md) says how one, two or three values work | `clip-path: inset(0 10px)` |
+| **Distances** | one to four lengths or percentages. They say how far to move each side inwards, in the same order as [padding](../layout/spacing.md#padding): top, right, bottom, then left. A negative distance moves a side outwards | you have to write at least one. [Shorthands](../shorthands.md) says how one, two or three values work | `clip-path: inset(0 10px)` |
 | **`round`, then a length or percentage** (optional) | rounds all four of the rectangle's corners by the same amount | the corners are square | `clip-path: inset(4px round 12px)` |
 
 Here's each distance on its own: top, right, bottom, then left:
@@ -724,7 +724,7 @@ Here's each distance on its own: top, right, bottom, then left:
 **How it combines:**
 
 - **Players can't click the parts that are cut off.** A click there goes to whatever is behind them.
-- **It also cuts off an [overlay](overlays.md#overlay),** even where [border-radius](../borders/borders-and-corners.md#border-radius) and [overflow](../scrolling-and-resizing.md#overflow) don't.
+- **It also cuts off an [overlay](overlays.md#overlay),** even where [border-radius](../borders/borders-and-corners.md#border-radius) and [overflow](../layout/scrolling-and-resizing.md#overflow) don't.
 - **[border-radius](../borders/borders-and-corners.md#border-radius) doesn't round the rectangle.** To keep an element's
   round corners when you cut off part of it, use the same size after `round`. Both cards have the same
   `border-radius`. Only the second one also uses `round`:
@@ -738,11 +738,11 @@ Here's each distance on its own: top, right, bottom, then left:
 
 - **It cuts off a [filter](filters.md#filter)'s blur or shadow too,** because the filter comes first. A
   negative distance can make room for it.
-- **[overflow](../scrolling-and-resizing.md#overflow) is different.** It only cuts off an element's contents, where they
+- **[overflow](../layout/scrolling-and-resizing.md#overflow) is different.** It only cuts off an element's contents, where they
   go past its sides. It doesn't cut off the element itself.
 - **At the moment, some elements inside aren't cut off:** ones with `position: absolute`, and ones that are stacking
-  contexts, such as elements with a [z-index](../position-and-stacking.md#z-index), a [transform](../motion-and-transitions.md#transform) or an [opacity](filters.md#opacity) below `1`. Players can still see and click
-  them. **To cut them off too, add [isolation: isolate](../position-and-stacking.md#isolation) to the element with
+  contexts, such as elements with a [z-index](../layout/position-and-stacking.md#z-index), a [transform](../motion-and-transitions.md#transform) or an [opacity](filters.md#opacity) below `1`. Players can still see and click
+  them. **To cut them off too, add [isolation: isolate](../layout/position-and-stacking.md#isolation) to the element with
   `clip-path`.**
   Here, the gold circle has `position: absolute`. At the moment, the first `clip-path` doesn't cut it off. With
   `isolation: isolate`, the second one does:
