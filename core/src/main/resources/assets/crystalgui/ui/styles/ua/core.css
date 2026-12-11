@@ -110,3 +110,4 @@ g, path, rect, circle, ellipse, line, polyline, polygon {
 
 /* A run of SVG text is its text's size: font-size does not inherit through `* { font-size }` */
 svg|tspan { font-size: inherit; }
+foreignobject { overflow: hidden; transform-origin: 0 0; }

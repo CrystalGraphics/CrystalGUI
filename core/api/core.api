@@ -23907,6 +23907,12 @@ com/crystalgui/widget/svg/SvgFilterPrimitive
   method public <init> (Ljava/lang/String;)V
   method public attribute (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgFilterPrimitive;
   method public primitive ()Ljava/lang/String;
+com/crystalgui/widget/svg/SvgForeignObject
+  access public,final
+  extends com/crystalgui/ui/dom/UIElement
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method public <init> ()V
+  method public at (FFFF)Lcom/crystalgui/widget/svg/SvgForeignObject;
 com/crystalgui/widget/svg/SvgGradient
   access public,final
   extends com/crystalgui/widget/svg/SvgNode

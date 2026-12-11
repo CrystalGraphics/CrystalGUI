@@ -228,4 +228,20 @@ public class SvgElementTest extends UiDocumentTestBase {
         org.joml.Matrix4f m = dot.computedStyle().get(transform).applyTo(new org.joml.Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
         assertEquals(50f, m.m30(), 0.5f);
     }
+
+    @Test
+    public void aForeignObjectHoldsLaidOutElementsScaledWithTheViewBox() {
+        SvgElement svg = svg();
+        svg.viewBox(0, 0, 25, 25);
+        SvgForeignObject object = new SvgForeignObject().at(10, 10, 20, 20);
+        object.append(new com.crystalgui.widget.text.UIText("hi"));
+        svg.append(object);
+        frame();
+        frame();
+        assertTrue("it has a box of its own", object.box() != null);
+        assertEquals(20f, object.box().width(), 0.5f);
+        org.joml.Matrix4f m = object.computedStyle().get(com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM)
+                .applyTo(new org.joml.Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
+        assertTrue("scaled up by the viewBox: a 25-unit viewBox in 100x50", m.m00() > 1f);
+    }
 }
