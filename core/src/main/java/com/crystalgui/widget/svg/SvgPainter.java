@@ -507,7 +507,7 @@ final class SvgPainter {
         var list = style.get(StylePropertyRegistry.FILTER);
         if (list.isNone()) return null;
         CgFilter filter = list.toCg(style.get(StylePropertyRegistry.COLOR),
-                id -> root.find(id) instanceof SvgFilter svgFilter ? svgFilter.compile() : CgFilter.NONE);
+                id -> root.find(id) instanceof SvgFilter svgFilter ? svgFilter.compile(geometry, vw, vh) : CgFilter.NONE);
         if (filter.isNone()) return null;
         // The filter's region, in the shape's own units: what a primitive draws outside it is not there
         for (int i = 0; i < list.size(); i++) {

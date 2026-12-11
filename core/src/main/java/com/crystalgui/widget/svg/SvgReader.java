@@ -159,6 +159,7 @@ final class SvgReader {
                             e.hasAttribute("width") ? fractionOf(e, "width") : 1.2f,
                             e.hasAttribute("height") ? fractionOf(e, "height") : 1.2f, user);
                 }
+                filter.primitiveBox("objectBoundingBox".equals(e.getAttribute("primitiveUnits")));
                 made = filter;
             }
             case "marker" -> {

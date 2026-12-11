@@ -161,14 +161,14 @@ public class SvgReaderTest extends UiDocumentTestBase {
         document.styles().addStylesheet(StyleSheet.DEFAULT);
         SvgElement svg = SvgElement.parse("""
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="100" height="100">
-                  <filter id="f"><feGaussianBlur stdDeviation="2 1"/><feColorMatrix type="saturate" values="0"/>
+                  <filter id="f" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2 1"/><feColorMatrix type="saturate" values="0"/>
                     <feFlood flood-color="red"/></filter>
                   <rect id="a" width="10" height="10" filter="url(#f)"/>
                 </svg>""");
         document.append(svg);
         frame();
         var filter = (SvgFilter) svg.find("f");
-        assertEquals("one graph step of blur, matrix and flood", 3, filter.compile().ops().get(0).graph().nodes().size());
+        assertEquals("one graph step of blur, matrix and flood", 3, filter.compile(null, 10f, 10f).ops().get(0).graph().nodes().size());
         assertEquals("f", ((SvgShape) svg.find("a")).computedStyle().get(StylePropertyRegistry.FILTER).get(0).referenceId());
     }
 
@@ -227,18 +227,18 @@ public class SvgReaderTest extends UiDocumentTestBase {
         document.styles().addStylesheet(StyleSheet.DEFAULT);
         SvgElement svg = SvgElement.parse("""
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="100" height="100">
-                  <filter id="f" x="0" y="0" width="2" height="2">
+                  <filter id="f" x="0" y="0" width="2" height="2" color-interpolation-filters="sRGB">
                     <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="b"/>
                     <feOffset in="b" dx="1" dy="1" result="o"/>
                     <feFlood flood-color="black" result="c"/>
                     <feComposite in="c" in2="o" operator="in" result="s"/>
                     <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
-                    <feTile/></filter>
+                    <feBogus/></filter>
                   <rect width="10" height="10" filter="url(#f)"/></svg>""");
         document.append(svg);
         frame();
         var filter = (SvgFilter) svg.find("f");
-        var graph = filter.compile().ops().get(0).graph();
+        var graph = filter.compile(null, 10f, 10f).ops().get(0).graph();
         assertEquals(java.util.List.of(com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.BLUR,
                 com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.OFFSET, com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.FLOOD,
                 com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.COMPOSITE, com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.MERGE),
@@ -247,5 +247,39 @@ public class SvgReaderTest extends UiDocumentTestBase {
         assertEquals("the blur reads SourceAlpha", com.crystalgraphics.api.paint.effect.CgFilterGraph.SOURCE_ALPHA, graph.nodes().get(0).inputs()[0]);
         float[] region = filter.regionFor(null, 10f, 10f);
         assertEquals("no bounds: the whole svg", 10f, region[2], 0f);
+    }
+
+    @Test
+    public void filtersWorkInLinearRgbByDefaultAndConvertAtTheEdges() {
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        SvgElement svg = SvgElement.parse("""
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="100" height="100">
+                  <filter id="f"><feGaussianBlur stdDeviation="2"/></filter>
+                  <rect width="10" height="10" filter="url(#f)"/></svg>""");
+        document.append(svg);
+        frame();
+        var kinds = ((SvgFilter) svg.find("f")).compile(null, 10f, 10f).ops().get(0).graph().nodes().stream()
+                .map(com.crystalgraphics.api.paint.effect.CgFilterGraph.Node::kind).toList();
+        assertEquals(java.util.List.of(com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.CONVERT,
+                com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.BLUR,
+                com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.CONVERT), kinds);
+    }
+
+    @Test
+    public void aSubregionCutsAPrimitiveAndATileReadsItsInputsRect() {
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        SvgElement svg = SvgElement.parse("""
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="100" height="100">
+                  <filter id="f" x="0" y="0" width="100" height="100" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                    <feFlood x="1" y="2" width="3" height="4" result="a"/><feTile in="a"/></filter>
+                  <rect width="10" height="10" filter="url(#f)"/></svg>""");
+        document.append(svg);
+        frame();
+        var nodes = ((SvgFilter) svg.find("f")).compile(null, 10f, 10f).ops().get(0).graph().nodes();
+        assertEquals(com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.CROP, nodes.get(1).kind());
+        assertEquals(3f, nodes.get(1).values()[2], 0f);
+        var tile = nodes.get(2);
+        assertEquals(com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.TILE, tile.kind());
+        assertEquals("the tile is the flood's subregion", 4f, tile.values()[3], 0f);
     }
 }
