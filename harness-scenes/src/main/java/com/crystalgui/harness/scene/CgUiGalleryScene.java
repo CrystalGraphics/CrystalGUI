@@ -209,6 +209,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
         dialogPage(page("Dialog", "Drag to move, click to raise, X closes. New windows cascade."));
         textCssPage(page("text-css", "CSS text properties, ::highlight() ranges, and strokes - scroll for the stroke rows."));
         textLinesPage(page("text-lines", "Justify, indent, tabs, hyphens, hanging punctuation, CJK spacing, emphasis and underlines."));
+        fontsPage(page("fonts", "Variants, features, variable axes, synthesis, text-box and vertical-align."));
         focusPage(page("focus", "Tab enters the tablist ONCE. Arrows move inside it."));
         modalPage(page("modal", "showModal(): backdrop, focus trap, Escape. Everything else inert."));
         menuPage(page("menus", "Dropdown, context menu, submenu. Click outside or Escape to dismiss."));
@@ -2181,6 +2182,31 @@ public class CgUiGalleryScene extends UiDocumentScene {
         pane.append(row(slot("corner-shape"),
                 swatches("corner-", "round", "squircle", "bevel", "scoop", "notch", "square")));
         pane.append(row(slot("border-shape"), swatches("shape-", "diamond", "hexagon", "ring")));
+    }
+
+    private void fontsPage(UIElement pane) {
+        pane.append(row(slot("variants"), font("Wolf Den", "font-caps"), font("Wolf Den", "font-all-caps"),
+                font("2nd", "font-super"), font("2nd", "font-sub"), font("3/10", "font-fraction"),
+                font("10", "font-zero")));
+        pane.append(row(slot("features"), font("a bag", "font-set"), font("AVATAR", "font-unkerned"),
+                font("-> != >=", "font-mono"), font("-> != >=", "font-unjoined")));
+        pane.append(row(slot("axes, size"), font("Wolves", "font-thin"), font("Wolves", "font-narrow"),
+                font("axes", "font-adjusted"), font("Wolves", "font-slanted"), font("large", "font-large")));
+        UIElement table = new UIElement().addClass("font-table");
+        UIElement line = new UIElement().addClass("font-line");
+        for (String align : List.of("tall", "top", "middle", "bottom")) {
+            UIElement cell = new UIElement().addClass("font-cell").addClass("font-cell-" + align);
+            cell.append(new UIText(align.equals("tall") ? "one\ntwo\nthree" : align));
+            line.append(cell);
+        }
+        table.append(line);
+        pane.append(row(slot("line box"), font("HOWL", "font-untrimmed"), font("HOWL", "font-trimmed"), table));
+    }
+
+    private static UIText font(String words, String style) {
+        UIText text = new UIText(words);
+        text.addClass("font-sample").addClass(style);
+        return text;
     }
 
     private void textLinesPage(UIElement pane) {

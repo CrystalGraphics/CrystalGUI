@@ -563,3 +563,29 @@
 .lines-skip { text-decoration: underline; font-size: 20px; }
 .lines-under { text-decoration: underline; text-underline-position: under; text-decoration-inset: 6px; font-size: 20px; }
 .lines-spelling { text-decoration-line: spelling-error; font-size: 20px; }
+
+/* ── fonts ── */
+.font-sample { text-offset: 0 0; font-family: "IBM Plex Sans"; font-size: 28px; margin-right: 24px; align-self: center; white-space: nowrap; }
+.font-caps { font-variant-caps: small-caps; }
+.font-all-caps { font-variant-caps: all-small-caps; }
+.font-super { font-variant-position: super; }
+.font-sub { font-variant-position: sub; }
+.font-fraction { font-variant-numeric: diagonal-fractions; }
+.font-zero { font-variant-numeric: slashed-zero; }
+.font-set { font-feature-settings: "ss01", "ss02"; }
+.font-unkerned { font-kerning: none; }
+.font-mono { font-family: "JetBrains Mono"; }
+.font-unjoined { font-family: "JetBrains Mono"; font-variant-ligatures: none; }
+.font-thin { font-variation-settings: "wght" 100; }
+.font-narrow { font-width: condensed; }
+.font-adjusted { font-size-adjust: 0.7; }
+.font-slanted { font-family: "Minecraft"; font-style: italic; }
+.font-large { font-size: xx-large; }
+.font-untrimmed { line-height: 1.8; background-color: #475569; }
+.font-trimmed { line-height: 1.8; text-box: cap alphabetic; background-color: #475569; }
+.font-table { display: table; border-spacing: 4px; }
+.font-line { display: table-row; }
+.font-cell { display: table-cell; width: 90px; padding: 4px; background-color: #475569; }
+.font-cell-top { vertical-align: top; }
+.font-cell-middle { vertical-align: middle; }
+.font-cell-bottom { vertical-align: bottom; }
