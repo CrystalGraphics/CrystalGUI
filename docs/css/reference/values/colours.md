@@ -207,7 +207,9 @@ Write `color-mix(in space, first colour, second colour)`:
   `decreasing hue` always goes down.
 - **A CSS variable works in either colour,** so you can make shades of a colour you set once. For example,
   `color-mix(in oklab, var(--gold) 80%, black)` is a darker `--gold`.
-- **`color-mix()` can't use `currentcolor`.**
+- **`currentcolor` works in either colour** on the properties that take a plain colour, such as
+  [background-color](../images/backgrounds.md#background-color). It doesn't on a border's, outline's or letter's
+  colour.
 
 ---
 
@@ -267,8 +269,13 @@ uses `currentcolor`, it uses its **own** `color`, not its parent's.
 - [text-decoration-color](../text/lines-and-wrapping.md#text-decoration-color), [fill-color](../text/effects.md#fill-color), [caret-color](../text/text-boxes.md#caret-color), [stroke](../text/effects.md#stroke) and
   [stroke-color](../text/effects.md#stroke-color)
 - `drop-shadow()` in [filter](../images/filters.md#filter)
+- [color](../text/effects.md#color), where it means the colour the element would inherit
+- [background](../images/backgrounds.md#background), [background-color](../images/backgrounds.md#background-color),
+  [background-tint](../images/backgrounds.md#background-tint), [overlay-tint](../images/overlays.md#overlay-tint) and
+  [selection-color](../text/text-boxes.md#selection-color)
 
-Other properties don't. For example, you can't use it in [color](../text/effects.md#color) or [background](../images/backgrounds.md#background).
+Other properties don't, such as a gradient's colours. In `@keyframes` and in a style set from Java, it's black on the
+properties in the last two lines.
 
 ---
 

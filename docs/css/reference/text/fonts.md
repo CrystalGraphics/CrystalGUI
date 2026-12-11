@@ -321,6 +321,8 @@ bold:
 | `normal` | the letters' usual thickness. It's the same as `400` | `font-weight: normal` |
 | `bold` | thicker letters. It's the same as `700` | `font-weight: bold` |
 | A number from `1` to `1000` | the weight: a smaller number is thinner, and a bigger one is thicker. It can have a decimal point, such as `550.5` | `font-weight: 300` |
+| `bolder` | one step thicker than the weight the element inherits: `400` if that's under `350`, `700` if it's under `550`, otherwise `900` | `font-weight: bolder` |
+| `lighter` | one step thinner than the inherited weight: `100` if that's under `550`, `400` if it's under `750`, otherwise `700` | `font-weight: lighter` |
 
 **How it combines:** how a weight looks depends on the font.
 
@@ -332,7 +334,8 @@ bold:
 - **A family with one weight**, such as one you declare from a single ordinary file, draws `600` and up bold by making
   its letters thicker, and anything lower at its usual thickness.
 - **At the moment, the code editor doesn't use `font-weight`.**
-- **`bolder` and `lighter` don't work.** Write a number, `normal` or `bold`.
+- **`bolder` and `lighter` follow the container.** Inside a container at `400`, `bolder` draws `700`. If the
+  container changes to `800`, the same element draws `900`.
 
 **A weight changes smoothly, through every weight in between.** When the pointer reaches this card, the word goes
 from `100` to `700` over `1s`, because it has `transition: font-weight 1s`, and back when the pointer leaves:
@@ -442,6 +445,7 @@ what you gave it.
 | `capitalize` | each word starts with a capital, and the other letters stay as they were | `text-transform: capitalize` |
 | `full-width` | letters, digits, signs and spaces in the wide forms that line up with Chinese and Japanese text, so `A1` becomes `Ａ１` | `text-transform: full-width` |
 | `full-size-kana` | small Japanese kana at full size, so `っ` shows as `つ` | `text-transform: full-size-kana` |
+| One of the three cases with `full-width`, `full-size-kana` or both | all of them at once | `text-transform: uppercase full-width` |
 
 Write one value. CSS also lets you combine them, which doesn't work here.
 

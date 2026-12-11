@@ -424,3 +424,23 @@ css = '''
 '''
 clip = { seconds = 3.6, fps = 25, start = [["point", ".a", 150, 90]], later = [[0.5, ["scroll", ".a", 1]], [0.9, ["scroll", ".a", 1]], [1.5, ["point", ".b", 150, 90]], [2.0, ["scroll", ".b", 1]], [2.4, ["scroll", ".b", 1]]] }
 crop = ".line"
+
+# A text element's background drawn through its letters
+[[picture]]
+name = "background-clip-text"
+scale = 4
+setup = ""
+columns = 3
+narrow = true
+on = ".title"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Quest", class = "title" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.title { font-size: 64px; font-weight: bold; color: transparent; }
+"""
+panel = [
+    { css = "background:\n  linear-gradient(\n  #fff3a0, #e5390d)\n  text;" },
+    { css = "background-image:\n  image(\"studio:textures/bridge.png\");\nbackground-size: 100% 100%;\nbackground-clip: text;" },
+    { css = "background:\n  repeating-linear-gradient(\n  45deg,\n  white 0% 8%,\n  #ff4f70 8% 16%)\n  text;" },
+]

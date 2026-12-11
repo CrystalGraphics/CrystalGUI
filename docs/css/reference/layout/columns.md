@@ -1,6 +1,8 @@
 ---
 title: Columns
+description: Every property for flowing an element's children into columns.
 sidebar_position: 7
+kind: reference
 ---
 
 # Columns

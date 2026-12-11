@@ -1,6 +1,8 @@
 ---
 title: Tables
+description: Every value and property for lining elements up in rows and columns.
 sidebar_position: 8
+kind: reference
 ---
 
 # Tables
@@ -28,7 +30,7 @@ for (Wolf wolf : wolves) {
 Use a table when each row is one record and the columns have to line up. To arrange panels in a layout, use a
 [grid](grid.md).
 
-## display
+## The table values of display
 
 | Value | The element is | Try |
 |---|---|---|

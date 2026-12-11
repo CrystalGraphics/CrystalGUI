@@ -125,5 +125,13 @@
  "stops-bands": {
   "inputs": "0b9c0a6e91ef73b9",
   "file": "49deba433d42c02b"
+ },
+ "stops-hint": {
+  "inputs": "86ea79f489232740",
+  "file": "ecf98a425bb5054f"
+ },
+ "stops-space": {
+  "inputs": "d1e79d758bf4e658",
+  "file": "f359451d46f17e42"
  }
 }
