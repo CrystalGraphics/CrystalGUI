@@ -62,6 +62,7 @@ public class CgUiSvgScene extends UiDocumentScene {
         row.append(cell("Filters", SvgElement.parse(FILTERS)));
         row.append(cell("Filter graph", SvgElement.parse(GRAPH)));
         row.append(cell("Noise and lights", SvgElement.parse(SHADED)));
+        row.append(cell("Subregions and tiles", SvgElement.parse(TILED)));
         row.append(cell("Patterns", SvgElement.parse(PATTERNS)));
         row.append(cell("Text", SvgElement.parse(TEXTS)));
         row.append(cell("SMIL", SvgElement.parse(SMIL)));
@@ -237,6 +238,24 @@ public class CgUiSvgScene extends UiDocumentScene {
               <rect x="3" y="40" width="30" height="24" fill="#40c080" filter="url(#warp)"/>
               <rect x="37" y="40" width="30" height="24" fill="#c0a040" filter="url(#posterize)"/>
               <circle cx="82" cy="52" r="11" fill="#60a0ff" filter="url(#sharp)"/>
+            </svg>
+            """;
+
+    private static final String TILED = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+              <defs>
+                <filter id="tile" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+                  <feFlood flood-color="#ff8040" x="0" y="0" width="10" height="10" result="a"/>
+                  <feOffset in="a" dx="5" dy="5" result="b" x="0" y="0" width="20" height="20"/>
+                  <feTile in="b"/></filter>
+                <filter id="linear" x="0" y="0" width="1" height="1">
+                  <feFlood flood-color="#808080"/></filter>
+                <filter id="srgb" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+                  <feFlood flood-color="#808080"/></filter>
+              </defs>
+              <rect x="4" y="4" width="50" height="50" fill="black" filter="url(#tile)"/>
+              <rect x="60" y="4" width="16" height="30" fill="black" filter="url(#linear)"/>
+              <rect x="80" y="4" width="16" height="30" fill="black" filter="url(#srgb)"/>
             </svg>
             """;
 

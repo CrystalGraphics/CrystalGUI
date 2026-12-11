@@ -25,12 +25,15 @@ import com.crystalgui.ui.dom.UIElement;
  *
  * <ul>
  *   <li>These primitives are drawn: {@code feGaussianBlur}, {@code feOffset}, {@code feFlood}, {@code feMerge},
- *       {@code feBlend}, {@code feComposite} (all but {@code arithmetic}), {@code feMorphology} (of the alpha, as white),
- *       {@code feColorMatrix}, {@code feDropShadow} and {@code feComponentTransfer} with {@code linear} functions.
- *       Inputs are {@code SourceGraphic}, {@code SourceAlpha}, the one before, or a {@code result} by name.</li>
- *   <li>Any other primitive, a named {@code in}/{@code in2} other than the previous result or
- *       {@code SourceGraphic}, a {@code table}, {@code discrete} or {@code gamma} function: left out, and named once in
- *       a warning. {@code x}, {@code y}, {@code width}, {@code height} and the filter units are not read.</li>
+ *       {@code feBlend}, {@code feComposite}, {@code feMorphology}, {@code feColorMatrix}, {@code feDropShadow},
+ *       {@code feComponentTransfer}, {@code feTurbulence}, {@code feConvolveMatrix}, {@code feDisplacementMap},
+ *       {@code feDiffuseLighting}, {@code feSpecularLighting}, {@code feTile} and {@code feImage} of a file.
+ *       Inputs are {@code SourceGraphic}, {@code SourceAlpha}, the one before, or a {@code result} by name; any other
+ *       name reads the one before, as Chromium does.</li>
+ *   <li>Each primitive works in its {@code color-interpolation-filters} space (linearRGB by default) and is cut to its
+ *       {@code x y width height}; {@code primitiveUnits} makes lengths fractions of the shape's bounds.</li>
+ *   <li>An {@code feImage} of an element ({@code #id}), a {@code data:} or web address draws nothing, named once in a
+ *       warning.</li>
  *   <li>The tag is {@code filter}.</li>
  * </ul>
  */
@@ -70,24 +73,86 @@ public final class SvgFilter extends SvgNode {
         return new float[] {bx + rx * bw, by + ry * bh, rw * bw, rh * bh};
     }
 
-    /** The graph its primitives make, as one filter step. */
-    CgFilter compile() {
+    private boolean primitiveBox;
+    private static final java.util.Map<String, com.crystalgraphics.gpu.resource.CgTexture2D> IMAGES = new java.util.HashMap<>();
+
+    /** Whether lengths and subregions on the primitives are fractions of the shape's bounds ({@code primitiveUnits}). */
+    public SvgFilter primitiveBox(boolean objectBoundingBox) {
+        primitiveBox = objectBoundingBox;
+        repaint();
+        return this;
+    }
+
+    private static boolean same(float[] a, float[] b) {
+        for (int i = 0; i < 4; i++) if (Math.abs(a[i] - b[i]) > 1e-3f) return false;
+        return true;
+    }
+
+    /** A length or fraction as written, a percentage of {@code whole}. */
+    private static float length(@javax.annotation.Nullable String text, float whole, float fallback) {
+        if (text == null || text.isBlank()) return fallback;
+        String t = text.trim();
+        try {
+            if (t.endsWith("%")) return Float.parseFloat(t.substring(0, t.length() - 1)) / 100f * whole;
+            float[] n = SvgReader.numbersOf(t);
+            return n.length > 0 ? n[0] : fallback;
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+
+    /**
+     * The graph its primitives make, as one filter step, for a shape of {@code bounds} (null: the whole {@code svg}, which
+     * is {@code vw} by {@code vh}). Each primitive works in its own {@code color-interpolation-filters} space and is cut
+     * to its subregion, as Chromium does.
+     */
+    CgFilter compile(@javax.annotation.Nullable com.crystalgraphics.api.vector.CgVectorPath bounds, float vw, float vh) {
         CgFilterGraph.Builder g = CgFilterGraph.builder();
+        float[] region = regionFor(bounds, vw, vh);
+        boolean box = primitiveBox && bounds != null && !bounds.isEmpty();
+        float bx = box ? bounds.minX() : 0f, by = box ? bounds.minY() : 0f;
+        float bw = box ? bounds.maxX() - bx : 1f, bh = box ? bounds.maxY() - by : 1f;
+        float bd = (float) Math.sqrt((bw * bw + bh * bh) / 2f);
         java.util.Map<String, Integer> named = new java.util.HashMap<>();
+        java.util.Map<Integer, float[]> rects = new java.util.HashMap<>();
         int previous = CgFilterGraph.SOURCE_GRAPHIC;
         boolean any = false;
         for (UIElement child : children()) {
             if (!(child instanceof SvgFilterPrimitive p)) continue;
+            g.space(p.computedStyle().get(SvgProperties.COLOR_INTERPOLATION_FILTERS) == SvgProperties.Interpolation.LINEARRGB);
             int in = input(p.attribute("in"), previous, named, p);
             int in2 = input(p.attribute("in2"), previous, named, p);
-            int made = -3;
-            switch (p.primitive()) {
+            // The subregion: what the inputs cover, or the filter region; the attributes then move each side
+            float[] sub = region.clone();
+            String name = p.primitive();
+            boolean generates = name.equals("feFlood") || name.equals("feImage") || name.equals("feTurbulence") || name.equals("feTile");
+            if (!generates) {
+                float[] a = rects.getOrDefault(in, region), b = name.equals("feMerge") || p.attribute("in2") != null
+                        ? rects.getOrDefault(in2, region) : a;
+                float x0 = Math.min(a[0], b[0]), y0 = Math.min(a[1], b[1]);
+                float x1 = Math.max(a[0] + a[2], b[0] + b[2]), y1 = Math.max(a[1] + a[3], b[1] + b[3]);
+                sub = new float[] {x0, y0, x1 - x0, y1 - y0};
+            }
+            boolean explicit = p.attribute("x") != null || p.attribute("y") != null || p.attribute("width") != null
+                    || p.attribute("height") != null;
+            if (explicit) {
+                float whole = box ? 1f : vw, wholeY = box ? 1f : vh;
+                float x = length(p.attribute("x"), whole, Float.NaN), y = length(p.attribute("y"), wholeY, Float.NaN);
+                float w = length(p.attribute("width"), whole, Float.NaN), h = length(p.attribute("height"), wholeY, Float.NaN);
+                if (!Float.isNaN(x)) sub[0] = box ? bx + x * bw : x;
+                if (!Float.isNaN(y)) sub[1] = box ? by + y * bh : y;
+                if (!Float.isNaN(w)) sub[2] = box ? w * bw : w;
+                if (!Float.isNaN(h)) sub[3] = box ? h * bh : h;
+            }
+            float ux = box ? bw : 1f, uy = box ? bh : 1f;
+            int made;
+            switch (name) {
                 case "feGaussianBlur" -> {
                     float[] s = p.numbers("stdDeviation");
-                    float x = s.length > 0 ? s[0] : 0f, y = s.length > 1 ? s[1] : x;
+                    float x = (s.length > 0 ? s[0] : 0f) * ux, y = (s.length > 1 ? s[1] : s.length > 0 ? s[0] : 0f) * uy;
                     made = x <= 0f && y <= 0f ? in : g.blur(in, Math.max(0f, x), Math.max(0f, y));
                 }
-                case "feOffset" -> made = g.offset(in, p.number("dx", 0f), p.number("dy", 0f));
+                case "feOffset" -> made = g.offset(in, p.number("dx", 0f) * ux, p.number("dy", 0f) * uy);
                 case "feFlood" -> made = g.flood(floodColor(p));
                 case "feMerge" -> {
                     java.util.List<Integer> inputs = new java.util.ArrayList<>();
@@ -96,36 +161,26 @@ public final class SvgFilter extends SvgNode {
                             inputs.add(input(m.attribute("in"), previous, named, p));
                         }
                     }
-                    if (inputs.isEmpty()) made = in;
-                    else made = g.merge(inputs.stream().mapToInt(Integer::intValue).toArray());
+                    made = inputs.isEmpty() ? in : g.merge(inputs.stream().mapToInt(Integer::intValue).toArray());
                 }
                 case "feBlend" -> made = g.blend(in, in2, blendMode(p.attribute("mode")));
                 case "feComposite" -> {
                     String operator = p.attribute("operator") == null ? "over" : p.attribute("operator");
-                    CgFilterGraph.Operator op = switch (operator) {
-                        case "in" -> CgFilterGraph.Operator.IN;
-                        case "out" -> CgFilterGraph.Operator.OUT;
-                        case "atop" -> CgFilterGraph.Operator.ATOP;
-                        case "xor" -> CgFilterGraph.Operator.XOR;
-                        case "over" -> CgFilterGraph.Operator.OVER;
-                        default -> null;
-                    };
-                    if (operator.equals("arithmetic")) {
-                        made = g.arithmetic(in, in2, p.number("k1", 0f), p.number("k2", 0f), p.number("k3", 0f), p.number("k4", 0f));
-                    } else if (operator.equals("lighter")) {
-                        made = g.composite(in, in2, CgFilterGraph.Operator.LIGHTER);
-                    } else if (op == null) {
-                        warn("feComposite operator=" + operator, "it");
-                        made = in;
-                    } else {
-                        made = g.composite(in, in2, op);
+                    switch (operator) {
+                        case "arithmetic" -> made = g.arithmetic(in, in2, p.number("k1", 0f), p.number("k2", 0f), p.number("k3", 0f), p.number("k4", 0f));
+                        case "lighter" -> made = g.composite(in, in2, CgFilterGraph.Operator.LIGHTER);
+                        case "in" -> made = g.composite(in, in2, CgFilterGraph.Operator.IN);
+                        case "out" -> made = g.composite(in, in2, CgFilterGraph.Operator.OUT);
+                        case "atop" -> made = g.composite(in, in2, CgFilterGraph.Operator.ATOP);
+                        case "xor" -> made = g.composite(in, in2, CgFilterGraph.Operator.XOR);
+                        default -> made = g.composite(in, in2, CgFilterGraph.Operator.OVER);
                     }
                 }
                 case "feMorphology" -> {
                     float[] r = p.numbers("radius");
-                    float rx = r.length > 0 ? r[0] : 0f, ry = r.length > 1 ? r[1] : rx;
+                    float rx = (r.length > 0 ? r[0] : 0f) * ux, ry = (r.length > 1 ? r[1] : r.length > 0 ? r[0] : 0f) * uy;
                     boolean erode = "erode".equals(p.attribute("operator"));
-                    made = rx <= 0f && ry <= 0f ? in : g.morphology(in, erode ? -rx : rx, erode ? -ry : ry);
+                    made = rx <= 0f && ry <= 0f ? in : g.morphology(in, erode ? -Math.max(rx, 1e-3f) : Math.max(rx, 0f), erode ? -Math.max(ry, 1e-3f) : Math.max(ry, 0f));
                 }
                 case "feColorMatrix" -> {
                     float[] m = colorMatrixOf(p);
@@ -133,46 +188,50 @@ public final class SvgFilter extends SvgNode {
                 }
                 case "feDropShadow" -> {
                     float[] s = p.numbers("stdDeviation");
-                    float x = s.length > 0 ? s[0] : 2f, y = s.length > 1 ? s[1] : x;
-                    made = g.dropShadow(in, p.number("dx", 2f), p.number("dy", 2f), x, y, 0f, floodColor(p));
+                    float x = (s.length > 0 ? s[0] : 2f) * ux, y = (s.length > 1 ? s[1] : s.length > 0 ? s[0] : 2f) * uy;
+                    made = g.dropShadow(in, p.number("dx", 2f) * ux, p.number("dy", 2f) * uy, x, y, 0f, floodColor(p));
                 }
                 case "feComponentTransfer" -> made = componentTransfer(g, in, p);
                 case "feTurbulence" -> {
                     float[] f = p.numbers("baseFrequency");
                     float fx = f.length > 0 ? f[0] : 0f, fy = f.length > 1 ? f[1] : fx;
-                    made = g.turbulence(fx, fy, (int) p.number("numOctaves", 1f), p.number("seed", 0f),
-                            "fractalNoise".equals(p.attribute("type")));
+                    // A frequency is per unit: in a bounding box's units it is per box
+                    made = g.turbulence(fx / ux, fy / uy, (int) p.number("numOctaves", 1f), p.number("seed", 0f),
+                            "fractalNoise".equals(p.attribute("type")), "stitch".equals(p.attribute("stitchTiles")), sub);
                 }
                 case "feConvolveMatrix" -> {
                     float[] order = p.numbers("order");
                     int ox = order.length > 0 ? (int) order[0] : 3, oy = order.length > 1 ? (int) order[1] : ox;
                     float[] kernel = p.numbers("kernelMatrix");
-                    if (ox < 1 || oy < 1 || ox > 5 || oy > 5 || kernel.length != ox * oy) {
-                        warn("feConvolveMatrix order=" + ox + "x" + oy, "a kernel that is not 1x1 to 5x5 with one value a cell: it passes the picture");
-                        made = in;
+                    if (ox < 1 || oy < 1 || kernel.length != ox * oy) {
+                        // Chromium draws nothing for a filter primitive in error
+                        made = g.flood(0x00000000);
                     } else {
                         float sum = 0f;
                         for (float k : kernel) sum += k;
-                        float divisor = p.number("divisor", sum == 0f ? 1f : sum);
                         String edge = p.attribute("edgeMode");
-                        made = g.convolve(in, ox, oy, kernel, divisor, p.number("bias", 0f),
+                        made = g.convolve(in, ox, oy, kernel, p.number("divisor", sum == 0f ? 1f : sum), p.number("bias", 0f),
                                 (int) p.number("targetX", ox / 2), (int) p.number("targetY", oy / 2),
                                 "wrap".equals(edge) ? 1 : "none".equals(edge) ? 2 : 0, "true".equals(p.attribute("preserveAlpha")));
                     }
                 }
-                case "feDisplacementMap" -> made = g.displace(in, in2, p.number("scale", 0f),
+                case "feDisplacementMap" -> made = g.displace(in, in2, p.number("scale", 0f) * (box ? bd : 1f),
                         channelOf(p.attribute("xChannelSelector")), channelOf(p.attribute("yChannelSelector")));
-                case "feDiffuseLighting", "feSpecularLighting" -> made = lighting(g, in, p);
-                case "feTile", "feImage" -> {
-                    warn(p.primitive(), "it: it needs the primitive subregion, which is not read");
-                    made = in;
+                case "feDiffuseLighting", "feSpecularLighting" -> made = lighting(g, in, p, box, bx, by, bw, bh, bd);
+                case "feTile" -> {
+                    float[] from = rects.getOrDefault(in, region);
+                    made = g.tile(in, from[0], from[1], from[2], from[3]);
                 }
+                case "feImage" -> made = image(g, p, sub);
                 default -> {
-                    warn(p.primitive(), "it");
+                    warn(name, "it");
                     made = in;
                 }
             }
             any = true;
+            // What lies outside the subregion is cut; the filter region is already the layer
+            if (!same(sub, region)) made = g.crop(made, sub[0], sub[1], sub[2], sub[3]);
+            rects.put(made, sub);
             previous = made;
             String result = p.attribute("result");
             if (result != null && !result.isBlank()) named.put(result.trim(), made);
@@ -187,16 +246,38 @@ public final class SvgFilter extends SvgNode {
         return switch (name.trim()) {
             case "SourceGraphic" -> CgFilterGraph.SOURCE_GRAPHIC;
             case "SourceAlpha" -> CgFilterGraph.SOURCE_ALPHA;
-            case "BackgroundImage", "BackgroundAlpha", "FillPaint", "StrokePaint" -> {
-                warn(at.primitive() + " in=" + name, "reading it: SourceGraphic is read instead");
-                yield CgFilterGraph.SOURCE_GRAPHIC;
-            }
             default -> {
+                // A name nothing made, BackgroundImage and the paints among them, reads the result before it
                 Integer found = named.get(name.trim());
-                if (found == null) warn(at.primitive() + " in=" + name, "reading a result that is not made before it");
                 yield found == null ? previous : found;
             }
         };
+    }
+
+    /** {@code feImage} of a file: the picture fitted into the subregion. An element's {@code #id} is not drawn. */
+    private int image(CgFilterGraph.Builder g, SvgFilterPrimitive p, float[] sub) {
+        String href = p.attribute("href") != null ? p.attribute("href") : p.attribute("xlink:href");
+        if (href == null || href.startsWith("#") || href.startsWith("data:") || href.contains("://")) {
+            warn("feImage href=" + href, "an image that is an element, a data: or a web address; it draws nothing");
+            return g.flood(0x00000000);
+        }
+        com.crystalgraphics.image.CgImage image = com.crystalgraphics.image.CgImages.of(href).loadNow(1 << 22);
+        if (!image.ready() || image.width() <= 0 || image.height() <= 0) return g.flood(0x00000000);
+        com.crystalgraphics.gpu.resource.CgTexture2D texture;
+        synchronized (IMAGES) {
+            texture = IMAGES.get(href);
+            if (texture == null) {
+                var frames = image.frames();
+                int w = frames.width(), h = frames.height();
+                texture = com.crystalgraphics.api.texture.CgTextures.of("svg.feImage",
+                        com.crystalgraphics.gpu.resource.CgTextureDesc.of(w, h, com.crystalgraphics.platform.rhi.format.CgFormat.RGBA8_UNORM));
+                texture.write(0, 0, 0, w, h, com.crystalgraphics.platform.rhi.format.CgFormat.RGBA8_UNORM, frames.pixels(0).duplicate());
+                IMAGES.put(href, texture);
+            }
+        }
+        String aspect = p.attribute("preserveAspectRatio") == null ? "xMidYMid meet" : p.attribute("preserveAspectRatio");
+        float[] f = SvgPainter.fit(0f, 0f, image.width(), image.height(), aspect, sub[0], sub[1], sub[2], sub[3]);
+        return g.image(texture, f[0], f[1], image.width() * f[2], image.height() * f[3]);
     }
 
     private static int floodColor(SvgFilterPrimitive p) {
@@ -295,7 +376,8 @@ public final class SvgFilter extends SvgNode {
         return any ? g.transfer(in, fns[0], fns[1], fns[2], fns[3]) : in;
     }
 
-    private int lighting(CgFilterGraph.Builder g, int in, SvgFilterPrimitive p) {
+    private int lighting(CgFilterGraph.Builder g, int in, SvgFilterPrimitive p, boolean box, float bx, float by, float bw,
+                         float bh, float bd) {
         boolean specular = p.primitive().equals("feSpecularLighting");
         int rgb = 0xFFFFFF;
         var color = p.computedStyle().get(SvgProperties.LIGHTING_COLOR);
@@ -312,12 +394,13 @@ public final class SvgFilter extends SvgNode {
                 }
                 case "fePointLight" -> {
                     return g.light(in, specular, constant, exponent, scale, rgb, CgFilterGraph.LightType.POINT,
-                            l.number("x", 0f), l.number("y", 0f), l.number("z", 0f));
+                            bx + l.number("x", 0f) * bw, by + l.number("y", 0f) * bh, l.number("z", 0f) * bd);
                 }
                 case "feSpotLight" -> {
                     return g.light(in, specular, constant, exponent, scale, rgb, CgFilterGraph.LightType.SPOT,
-                            l.number("x", 0f), l.number("y", 0f), l.number("z", 0f), l.number("pointsAtX", 0f),
-                            l.number("pointsAtY", 0f), l.number("pointsAtZ", 0f), l.number("specularExponent", 1f),
+                            bx + l.number("x", 0f) * bw, by + l.number("y", 0f) * bh, l.number("z", 0f) * bd,
+                            bx + l.number("pointsAtX", 0f) * bw, by + l.number("pointsAtY", 0f) * bh, l.number("pointsAtZ", 0f) * bd,
+                            l.number("specularExponent", 1f),
                             l.attribute("limitingConeAngle") == null ? -1f : Math.abs(l.number("limitingConeAngle", 0f)));
                 }
                 default -> {
