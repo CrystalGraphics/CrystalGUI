@@ -1,6 +1,8 @@
 ---
 title: View transitions
+description: Every part of animating a change from how the screen looked to how it looks.
 sidebar_position: 5
+kind: reference
 ---
 
 # View transitions
@@ -39,6 +41,8 @@ after the call, not during it.
 | Value | What it does | Try |
 |---|---|---|
 | A name | follows this element from before the change to after it | `view-transition-name: card` |
+| `match-element` | follows this element, with no name for you to make up. Use it on many elements at once, such as every row of a list | `view-transition-name: match-element` |
+| `auto` | follows the element by its id, and works as `match-element` if it has none | `view-transition-name: auto` |
 | `none` | doesn't. This is the default | `view-transition-name: none` |
 
 ## ::view-transition-group, -old and -new
@@ -60,6 +64,23 @@ While a transition runs, CrystalGUI adds temporary elements for each name, which
 Use `*` for every name, such as `::view-transition-group(*)`. They take a quarter of a second unless you say otherwise.
 
 `view-transition-class: panel` puts an element in a group of your own, which `::view-transition-group(.panel)` chooses.
+
+## :active-view-transition
+
+While a view transition runs, `:root:active-view-transition` matches. Give `startViewTransition` words of your own,
+called **types**, and `:active-view-transition-type()` matches those, so one change can move differently from another:
+
+```java
+document.startViewTransition(() -> show(next), "forwards");
+```
+
+```css
+:root:active-view-transition-type(forwards) .page {
+    view-transition-name: page;
+}
+```
+
+Here `.page` is only followed while a `forwards` transition runs. List several types with commas to match any of them.
 
 ## From Java
 

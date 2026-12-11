@@ -232,6 +232,55 @@ shader: mymod:shaders/ui/wipe.shader
 
 ---
 
+## @starting-style
+
+Gives an element a style to change **from** when it first appears. An element that has just been added, or was
+`display: none`, has no earlier style, so without this a transition has nothing to start at and it appears at once.
+
+In this clip, the card is shown while the pointer is over the dark panel. Each time, it fades in and rises:
+
+<p><img src="../../../../images/css/reference/motion/transitions/starting-style.webp" alt="A clip of the pointer moving onto a dark panel, where a gold card fades in while rising into the middle, then disappears when the pointer leaves" width="300"></p>
+
+```css
+.card {
+    display: none;
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.6s, transform 0.6s;
+}
+
+.track:hover .card {
+    display: flex;
+}
+
+@starting-style {
+    .card {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+}
+```
+
+You can also write it inside the rule it belongs to:
+
+```css
+.card {
+    opacity: 1;
+    transition: opacity 0.6s;
+
+    @starting-style {
+        opacity: 0;
+    }
+}
+```
+
+- **Its rules are only used on that first appearance.** A later change, such as a class added to an element already
+  shown, doesn't go back to it.
+- **It needs a [transition](#transition)** on the properties it sets. Without one, you see no difference.
+- **Nothing happens when an element goes away.** It still disappears at once.
+
+---
+
 ## transition-property, transition-duration, transition-timing-function and transition-delay
 
 Each of these sets one part of [transition](#transition), for when a rule should change only that part.

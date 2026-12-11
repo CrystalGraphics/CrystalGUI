@@ -412,8 +412,8 @@ The photo:
 
 ## Colour stops
 
-The colours in a gradient are its **colour stops**. Every gradient takes them the same way: two or more, with commas
-between them, each with a position along the gradient if you want one. The pictures on the rest of this page use this
+The colours in a gradient are its **colour stops**. Every gradient takes them the same way: with commas between them,
+each with a position along the gradient if you want one. One colour on its own fills the whole gradient. The pictures on the rest of this page use this
 card:
 
 ```css
@@ -442,6 +442,36 @@ what you want for stripes:
 
 Pixels work in linear and radial gradients. A conic gradient goes round, so it takes percentages and angles.
 
+**A position on its own, between two colours, moves the middle of their blend.** It's called a **hint**. Without one,
+the two colours are half mixed halfway between them. `gold, 20%, navy` is half mixed at `20%` instead, so the card is
+mostly navy, and `80%` leaves it mostly gold:
+
+<p><img src="../../../../images/css/reference/images/gradients/stops-hint.webp" alt="Three cards blending gold on the left into navy on the right. In the first the blend is even. With the hint at 20% the card is mostly navy, and at 80% mostly gold" width="880"></p>
+
+```css
+.card {
+    background-image: linear-gradient(to right, gold, 20%, navy);
+}
+```
+
+**`in` and a colour space choose how the colours between two stops are worked out.** Write it with the direction or the
+shape, or on its own before the first colour. Blue to yellow goes through grey as usual, through a clearer blue-green
+with `in oklab`, and round through purple, pink and orange with `in oklch longer hue`:
+
+<p><img src="../../../../images/css/reference/images/gradients/stops-space.webp" alt="Three cards from blue to yellow. The first is grey in the middle, the second goes through light blue-green, and the third goes through purple, pink and orange" width="880"></p>
+
+```css
+.card {
+    background-image: linear-gradient(to right in oklab, blue, yellow);
+}
+```
+
+The spaces are the ones [color-mix()](../values/colours.md#mix-two-colours) takes, with its
+`shorter hue`, `longer hue`, `increasing hue` and `decreasing hue` for `hsl`, `hwb`, `lch` and `oklch`.
+
+Two gradients with a hint or a colour space [change](#how-gradients-change) by fading one into the other, not by
+sliding.
+
 [linear-gradient()](#linear-gradient) below has every rule about positions, and they apply to the other gradients too.
 
 ---
@@ -453,7 +483,7 @@ Blends colours into each other in a straight line. Write these parts inside the 
 | Part | What it does | If you leave it out | Try |
 |---|---|---|---|
 | **Direction** (optional) | says which way the gradient goes | it goes from top to bottom | `linear-gradient(to right, gold, tomato)` |
-| **Colours** | two or more colours, in order. You can add a percentage after each one, to say how far along the gradient it goes | the first is at `0%` and the last is at `100%`. Any others are spread evenly between the colours beside them | `linear-gradient(gold 20%, tomato 80%)` |
+| **Colours** | one or more colours, in order. You can add a percentage after each one, to say how far along the gradient it goes | the first is at `0%` and the last is at `100%`. Any others are spread evenly between the colours beside them | `linear-gradient(gold 20%, tomato 80%)` |
 
 **The direction** can be one of these:
 
@@ -562,7 +592,7 @@ it goes around. **Put a space between those two parts, then a comma before the c
 |---|---|---|---|
 | **Start** (optional) | `from`, then an angle: where the first colour is. `0deg` is straight up, and a bigger angle turns it further clockwise | it starts straight up | `conic-gradient(from 90deg, gold, tomato)` |
 | **Position** (optional) | `at`, then the point it goes around, as in [radial-gradient()](#radial-gradient). Put this after the start | it goes around the middle | `conic-gradient(at 25% 25%, gold, tomato)` |
-| **Colours** | two or more colours, in order, going clockwise. You can add a percentage or an angle after each one, to say how far around it goes. `25%` is a quarter of the way around, the same as `90deg` | the first is at `0%`, and the last is at `100%`, all the way around. Any others are spread evenly between the colours beside them | `conic-gradient(gold, tomato 90deg, navy)` |
+| **Colours** | one or more colours, in order, going clockwise. You can add a percentage or an angle after each one, to say how far around it goes. `25%` is a quarter of the way around, the same as `90deg` | the first is at `0%`, and the last is at `100%`, all the way around. Any others are spread evenly between the colours beside them | `conic-gradient(gold, tomato 90deg, navy)` |
 
 - **The last colour meets the first one with a sharp line.** To blend all the way around instead, end with the first
   colour again, as in `conic-gradient(gold, tomato, navy, gold)`.

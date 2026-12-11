@@ -439,7 +439,7 @@ While players point at the card, the picture is darker.
 | Another colour | keeps the red, green and blue that the colour has, and reduces the rest. For example, `red` removes all the green and blue | `overlay-tint: gold` |
 | A see-through colour | also makes the overlay more see-through | `overlay-tint: #ffffff80` |
 
-A tint can't make an overlay brighter. You can use any colour except `currentcolor`. You can't use `none`, so use
+A tint can't make an overlay brighter. You can use any colour. You can't use `none`, so use
 `white` to remove a tint.
 
 **How it combines:** CrystalGUI multiplies each colour in the overlay by the tint.

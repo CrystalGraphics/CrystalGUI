@@ -162,7 +162,6 @@ Here, the grid is in front of the gradient, and the gradient is in front of the 
 you leave its part out. It always sets [background-tint](#background-tint) back to white, which doesn't change the images.
 
 - **To change only one of them, put its property below `background`.** If it's above, `background` replaces it.
-- **You can't use `currentcolor`.**
 - **With several images, each can have its own parts,** such as `url(a.png) center no-repeat, url(b.png)`. See
   [a value for each image](#a-value-for-each-image).
 - **A size needs a position before it,** such as `center / cover`.
@@ -197,8 +196,9 @@ This fills the card with a see-through dark brown, so you can still see some of 
 |---|---|---|
 | A colour | fills the element with that colour. [Colours](../values/colours.md) has every way to write one | `background-color: gold` |
 | `transparent` | removes the colour | `background-color: transparent` |
+| `currentcolor` | the element's own [color](../text/effects.md#color), which can be inside [color-mix()](../values/colours.md#mix-two-colours) | `background-color: currentcolor` |
 
-You can't use `none` or `currentcolor`. A whole number counts as a colour, but it's hard to tell which one.
+You can't use `none`. A whole number counts as a colour, but it's hard to tell which one.
 
 **How it combines:** CrystalGUI draws the colour first, then the [images](#background-image), then the border. The
 contents are in front of all three.
@@ -493,8 +493,25 @@ The same cards as above, in teal, with the map repeating. `border-box` paints un
 | `border-box` | cut off at the border's outer edge | `background-clip: border-box` |
 | `padding-box` | cut off at the border's inner edge | `background-clip: padding-box` |
 | `content-box` | cut off at the padding's inner edge | `background-clip: content-box` |
+| `text` | on a text element, shows the background through its letters and nowhere else | `background-clip: text` |
 
 **How it combines:** it cuts off the colour as well as the pictures. A solid border hides what's under it either way.
+
+**`text` makes letters out of the background.** The letters' own colour is drawn over it, so make it `transparent`.
+Here the letters show a gradient, a picture and stripes:
+
+<p><img src="../../../../images/css/reference/images/backgrounds/background-clip-text.webp" alt="The word Quest three times: filled with a yellow to red gradient, with a picture of a bridge, and with slanted pink and white stripes" width="880"></p>
+
+```css
+.title {
+    color: transparent;
+    background: linear-gradient(#fff3a0, #e5390d) text;
+}
+```
+
+- **Put it on the element that has the text,** a `UIText` in Java. On a container, the background is drawn as usual.
+- **A gradient with positions in pixels can't fill letters.** Use percentages.
+- [fill-image](../text/effects.md#fill-image) fills letters too, and keeps the element's background.
 
 **Default:** `border-box` · **Inherited:** no · **Animates:** no
 
@@ -591,7 +608,7 @@ darker version of it.
 | Another colour | keeps the red, green and blue that the colour has, and reduces the rest. For example, `red` removes all the green and blue | `background-tint: gold` |
 | A see-through colour | also makes the images more see-through | `background-tint: #ffffff80` |
 
-A tint can't make an image brighter. You can use any colour except `currentcolor`. You can't use `none`, so use `white`
+A tint can't make an image brighter. You can use any colour. You can't use `none`, so use `white`
 to remove a tint.
 
 **How it combines:** CrystalGUI multiplies each colour in the images by the tint.

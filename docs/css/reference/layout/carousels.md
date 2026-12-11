@@ -123,7 +123,7 @@ The marker for one element. Pressing it scrolls the track to that element.
 }
 ```
 
-**It needs [content](../values/content-and-counters.md#content), or there's no marker.** `""` is an empty one, which you
+**It needs [content](../selectors/pseudo-elements.md#content), or there's no marker.** `""` is an empty one, which you
 give a size and a colour. Text makes a labelled one.
 
 Six looks for the same four markers:

@@ -236,9 +236,27 @@ Other places to try when the element would go off the screen. They're tried in o
 | `flip-inline` | the other side, left for right | `position-try-fallbacks: flip-inline` |
 | `flip-start` | swaps the directions, so below becomes right of | `position-try-fallbacks: flip-start` |
 | a `position-area` | that place | `position-try-fallbacks: right, left` |
+| the name of a `@position-try` rule | that rule's place and margin, and flipped too if you add a flip | `position-try-fallbacks: --under-with-room` |
 
 `position-try-order: most-height` takes the one with the most room instead of the first (`most-width` for across).
 `position-try` writes the order and the fallbacks together, such as `position-try: most-height flip-block`.
+
+A `@position-try` rule is a fallback you name yourself. This one puts the tip underneath, with `8px` of space:
+
+```css
+@position-try --under-with-room {
+    position-area: bottom;
+    margin-top: 8px;
+}
+
+.tip {
+    position-area: top;
+    position-try-fallbacks: --under-with-room, left;
+}
+```
+
+It takes `position-area`, [margin](../layout/spacing.md#margin) and the four margin sides, in pixels. What it leaves out stays as the element has
+it. It can't change the element's size.
 
 ### position-visibility
 
@@ -246,7 +264,10 @@ Other places to try when the element would go off the screen. They're tried in o
 |---|---|
 | `anchors-visible` | while its anchor is scrolled out of sight. This is the default |
 | `no-overflow` | while it doesn't fit anywhere it may go |
+| `anchor-valid` | while [position-anchor](#place-a-box-beside-another) names an anchor that isn't there |
 | `always` | never |
+
+You can list more than one, such as `anchors-visible no-overflow`.
 
 ### anchor-scope
 

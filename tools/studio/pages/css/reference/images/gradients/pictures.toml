@@ -711,3 +711,24 @@ panel = [
     { css = "background:\n  repeating-linear-gradient(\n    #e2b34a 0 2px, transparent 2px 12px);" },
 ]
 
+# A hint moves the half-way mix
+[[picture]]
+name = "stops-hint"
+scale = 4
+columns = 3
+panel = [
+    { css = "background-image:\n  linear-gradient(to right,\n  gold, navy);" },
+    { css = "background-image:\n  linear-gradient(to right,\n  gold, 20%, navy);" },
+    { css = "background-image:\n  linear-gradient(to right,\n  gold, 80%, navy);" },
+]
+
+# The colour space the stops are mixed in
+[[picture]]
+name = "stops-space"
+scale = 4
+columns = 3
+panel = [
+    { css = "background-image:\n  linear-gradient(to right,\n  blue, yellow);" },
+    { css = "background-image:\n  linear-gradient(to right\n  in oklab,\n  blue, yellow);" },
+    { css = "background-image:\n  linear-gradient(to right\n  in oklch longer hue,\n  blue, yellow);" },
+]
