@@ -202,6 +202,84 @@ final class SvgPainter {
         if (strokeFirst && stroke != null && (line >>> 24) != 0) canvas.stroke(geometry, stroke, linePaintOrColour);
         if ((fill >>> 24) != 0) canvas.fill(filled, fillPaint != null ? fillPaint : CgPaint.color(fill));
         if (!strokeFirst && stroke != null && (line >>> 24) != 0) canvas.stroke(geometry, stroke, linePaintOrColour);
+        if (shape.markable() && !inMarker) markers(style, geometry, stroke == null ? 1f : style.get(StylePropertyRegistry.STROKE_WIDTH).at(0).resolve(diagonal));
+    }
+
+    private boolean inMarker;
+
+    /** {@code marker-start}, {@code -mid} and {@code -end}: a copy of each named marker at its vertices. */
+    private void markers(ComputedStyle style, CgVectorPath geometry, float strokeWidth) {
+        SvgMarker start = marker(style.get(SvgProperties.MARKER_START));
+        SvgMarker mid = marker(style.get(SvgProperties.MARKER_MID));
+        SvgMarker end = marker(style.get(SvgProperties.MARKER_END));
+        if (start == null && mid == null && end == null) return;
+        java.util.List<SvgPaths.Vertex> vertices = SvgPaths.vertices(geometry);
+        inMarker = true;
+        try {
+            for (int i = 0; i < vertices.size(); i++) {
+                SvgPaths.Vertex vertex = vertices.get(i);
+                SvgMarker marker = i == 0 ? start : i == vertices.size() - 1 ? end : mid;
+                if (marker == null) continue;
+                float turn = vertex.out();
+                if (i == vertices.size() - 1) {
+                    turn = vertex.in();
+                } else if (i > 0) {
+                    // Halfway between arriving and leaving, round the shorter way
+                    float d = vertex.out() - vertex.in();
+                    while (d > Math.PI) d -= 2 * Math.PI;
+                    while (d < -Math.PI) d += 2 * Math.PI;
+                    turn = vertex.in() + d / 2f;
+                }
+                drawMarker(marker, vertex.x(), vertex.y(), turn, strokeWidth, i == 0);
+            }
+        } finally {
+            inMarker = false;
+        }
+    }
+
+    @javax.annotation.Nullable
+    private SvgMarker marker(String written) {
+        if (written == null || !written.regionMatches(true, 0, "url(", 0, 4) || !written.endsWith(")")) return null;
+        String id = written.substring(4, written.length() - 1).trim().replace("\"", "").replace("'", "");
+        return id.startsWith("#") && root.find(id.substring(1)) instanceof SvgMarker marker ? marker : null;
+    }
+
+    private void drawMarker(SvgMarker marker, float x, float y, float radians, float strokeWidth, boolean atStart) {
+        float angle = 0f;
+        String orient = marker.orient();
+        if (orient.startsWith("auto")) {
+            angle = (float) Math.toDegrees(radians) + (orient.equals("auto-start-reverse") && atStart ? 180f : 0f);
+        } else {
+            float[] n = SvgReader.numbersOf(orient);
+            if (n.length > 0) angle = n[0];
+        }
+        float unit = marker.userSpace() ? 1f : strokeWidth;
+        float[] box = marker.viewBox();
+        float[] f = box == null ? new float[] {0f, 0f, 1f, 1f}
+                : fit(box[0], box[1], box[2], box[3], marker.aspect(), 0f, 0f, marker.width(), marker.height());
+        float bw = box == null ? marker.width() : box[2], bh = box == null ? marker.height() : box[3];
+        // Vertex, turn, the stroke-width scale, then the viewBox into the marker's viewport, its ref on the vertex
+        Matrix4f m = new Matrix4f().translate(x, y, 0f).rotateZ((float) Math.toRadians(angle)).scale(unit, unit, 1f);
+        float refX = box == null ? marker.refX() : marker.refX() * f[2] + f[0];
+        float refY = box == null ? marker.refY() : marker.refY() * f[3] + f[1];
+        m.translate(-refX, -refY, 0f);
+        canvas.save();
+        matrices.push(new Matrix4f(ctm));
+        try {
+            canvas.concat(m.m00(), m.m01(), m.m10(), m.m11(), m.m30(), m.m31());
+            ctm.mul(m);
+            // The viewport clips what overflows it
+            canvas.clip(0f, 0f, marker.width(), marker.height());
+            if (box != null) {
+                canvas.translate(f[0], f[1]);
+                canvas.scale(f[2], f[3]);
+                ctm.translate(f[0], f[1], 0f).scale(f[2], f[3], 1f);
+            }
+            children(marker);
+        } finally {
+            ctm = matrices.pop();
+            canvas.restore();
+        }
     }
 
     /** The clip the node names, applied until the canvas level it is drawn at is restored. */

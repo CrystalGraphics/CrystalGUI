@@ -55,6 +55,7 @@ public class CgUiSvgScene extends UiDocumentScene {
         row.append(cell("Parsed, with a symbol", SvgElement.parse(PARSED)));
         row.append(cell("Gradients", SvgElement.parse(GRADIENTS)));
         row.append(cell("Clip and mask", SvgElement.parse(CLIPS)));
+        row.append(cell("Markers", SvgElement.parse(MARKERS)));
         return row;
     }
 
@@ -89,6 +90,20 @@ public class CgUiSvgScene extends UiDocumentScene {
               <rect width="100" height="50" fill="#f06040" clip-path="url(#two)"/>
               <rect x="10" y="52" width="18" height="18" fill="#40c0f0" style="clip-path: url(#half)"/>
               <rect x="0" y="72" width="100" height="24" fill="#80e060" mask="url(#m)"/>
+            </svg>
+            """;
+
+    private static final String MARKERS = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+                  <path d="M0 0 L10 5 L0 10 z" fill="#ff7050"/></marker>
+                <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3">
+                  <circle cx="5" cy="5" r="5" fill="#ffe060"/></marker>
+              </defs>
+              <path d="M10 80 L40 30 C50 10 70 10 80 40 L90 85" fill="none" stroke="#80c0ff" stroke-width="4"
+                    marker-start="url(#dot)" marker-mid="url(#dot)" marker-end="url(#arrow)"/>
+              <line x1="10" y1="95" x2="90" y2="95" stroke="#60e0a0" stroke-width="3" marker-end="url(#arrow)"/>
             </svg>
             """;
 

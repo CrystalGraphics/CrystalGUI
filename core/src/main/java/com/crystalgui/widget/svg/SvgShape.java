@@ -45,6 +45,11 @@ public final class SvgShape extends SvgNode {
         }
     }
 
+    /** Whether markers go on it: a path or a line, a polyline or a polygon. */
+    boolean markable() {
+        return kind == Kind.PATH || kind == Kind.LINE || kind == Kind.POLYLINE || kind == Kind.POLYGON;
+    }
+
     private final Kind kind;
     private float x1, y1, x2, y2;
     private float[] points = new float[0];
