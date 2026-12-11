@@ -7,6 +7,8 @@ import com.crystalgui.style.property.visual.table.DisplayShorthand;
 import com.crystalgui.style.property.visual.column.ColumnShorthands;
 import com.crystalgui.style.property.visual.column.PageBreakShorthand;
 import com.crystalgui.style.property.visual.text.TextSpacingShorthand;
+import com.crystalgui.style.property.visual.border.CornerShorthand;
+import com.crystalgui.style.property.visual.border.SideRadiusShorthand;
 import com.crystalgui.style.property.visual.rule.GapShorthands;
 import com.crystalgui.style.property.visual.anchor.PositionTryShorthand;
 import com.crystalgui.style.property.visual.BackgroundPositionShorthand;
@@ -56,7 +58,7 @@ import static com.crystalgui.style.property.layout.LayoutProperties.*;
  */
 public final class Shorthands {
 
-    private static final List<Shorthand> ALL = java.util.stream.Stream.concat(java.util.stream.Stream.of(
+    private static final List<Shorthand> ALL = java.util.stream.Stream.of(java.util.stream.Stream.of(
             new AnimationShorthand(),
             new FontShorthand(),
             new FontVariantShorthand(),
@@ -232,7 +234,8 @@ public final class Shorthands {
             new TextSpacingShorthand(),
             new PageBreakShorthand("page-break-before", StylePropertyRegistry.BREAK_BEFORE, false),
             new PageBreakShorthand("page-break-after", StylePropertyRegistry.BREAK_AFTER, false),
-            new PageBreakShorthand("page-break-inside", StylePropertyRegistry.BREAK_INSIDE, true)), GapShorthands.ALL.stream()).toList();
+            new PageBreakShorthand("page-break-inside", StylePropertyRegistry.BREAK_INSIDE, true)), GapShorthands.ALL.stream(),
+            SideRadiusShorthand.all().stream(), CornerShorthand.all().stream()).flatMap(x -> x).toList();
 
     // Threads: filled once by the static initialiser
     private static final Map<String, Shorthand> BY_NAME = new HashMap<>();

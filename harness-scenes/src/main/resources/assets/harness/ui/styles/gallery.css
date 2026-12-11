@@ -464,6 +464,12 @@
 .corner-scoop { border: 3px solid gold; border-radius: 18px; corner-shape: scoop; }
 .corner-notch { border: 3px solid gold; border-radius: 18px; corner-shape: notch; }
 .corner-square { border: 3px solid gold; border-radius: 18px; corner-shape: square; }
+.corner-set-all { border: 3px solid gold; corner: scoop 18px; }
+.corner-set-top { border: 3px solid gold; corner-top: bevel 18px; }
+.corner-set-left { border: 3px solid gold; border-left-radius: 24px / 8px; }
+.corner-set-one { border: 3px solid gold; corner-bottom-right: notch 20px 10px; }
+.corner-set-inline-end { border: 3px solid gold; corner-inline-end: scoop 16px; }
+.corner-set-sides { border: 3px solid gold; border-top-radius: 4px 24px; border-bottom-radius: 24px 4px; }
 .shape-diamond { border: 3px solid gold; border-shape: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 .shape-hexagon { border: 3px solid gold; border-shape: polygon(20% 0, 80% 0, 100% 50%, 80% 100%, 20% 100%, 0 50%); }
 .shape-ring { border: 1px solid gold; border-shape: circle(26px) circle(19px); }

@@ -34,9 +34,9 @@ public class GapDecorationWptTest {
     private static final Pattern CALL = Pattern.compile(
             "test_(valid|invalid)_value\\(\\s*(property|\"[a-z-]+\"|'[a-z-]+')\\s*,\\s*(\"([^\"]*)\"|'([^']*)')");
 
-    private static Path folder() {
+    private static Path folder(String inside) {
         for (Path p = Paths.get("").toAbsolutePath(); p != null; p = p.getParent()) {
-            Path found = p.resolve("research_repos/wpt-css/css/css-gaps/parsing");
+            Path found = p.resolve("research_repos/wpt-css/css/" + inside);
             if (Files.isDirectory(found)) return found;
         }
         return null;
@@ -53,12 +53,22 @@ public class GapDecorationWptTest {
 
     @Test
     public void everyValueWptAcceptsReadsAndEveryOneItRefusesDoesNot() throws IOException {
-        Path folder = folder();
+        check("css-gaps/parsing", "", "");
+    }
+
+    /** The side shorthands of border-radius, from WPT's tentative corner sizing tests. */
+    @Test
+    public void theSideRadiiReadAsWptSaysTheyDo() throws IOException {
+        check("css-borders/tentative/parsing", "border-", "radius");
+    }
+
+    private static void check(String inside, String prefix, String contains) throws IOException {
+        Path folder = folder(inside);
         assumeTrue("no wpt-css checkout", folder != null);
         List<String> wrong = new ArrayList<>();
         int checked = 0;
         try (Stream<Path> files = Files.list(folder)) {
-            for (Path file : (Iterable<Path>) files.filter(f -> f.toString().endsWith("valid.html"))::iterator) {
+            for (Path file : (Iterable<Path>) files.filter(f -> f.getFileName().toString().startsWith(prefix) && f.getFileName().toString().contains(contains) && f.toString().endsWith("valid.html"))::iterator) {
                 String text = Files.readString(file);
                 List<String> names = new ArrayList<>();
                 Matcher list = PROPERTIES.matcher(text);

@@ -2182,6 +2182,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
         pane.append(row(slot("outline"), swatches("ring-", styles)));
         pane.append(row(slot("corner-shape"),
                 swatches("corner-", "round", "squircle", "bevel", "scoop", "notch", "square")));
+        pane.append(row(slot("corner, sides"), swatches("corner-set-", "all", "top", "left", "one", "inline-end", "sides")));
         pane.append(row(slot("border-shape"), swatches("shape-", "diamond", "hexagon", "ring")));
     }
 
