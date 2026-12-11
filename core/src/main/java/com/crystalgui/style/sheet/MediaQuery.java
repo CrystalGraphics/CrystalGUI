@@ -67,11 +67,16 @@ public final class MediaQuery {
 
     /** Whether {@code conditions} hold on {@code screen}: one per nested block, a line each. */
     public static boolean holds(String conditions, Screen screen) {
+        return holds(conditions, screen, new ArrayList<>());
+    }
+
+    /** As above, the custom queries being asked already in {@code asking}: one asking itself answers false. */
+    static boolean holds(String conditions, Screen screen, List<String> asking) {
         for (String nested : conditions.split("\n")) {
             boolean any = false;
             for (String query : CssParsingUtil.splitTopLevelCommas(nested)) {
                 Boolean answer = condition(CssParsingUtil.splitTopLevelSpaces(query.trim().toLowerCase(Locale.ROOT)),
-                        screen);
+                        screen, asking);
                 any |= answer != null && answer;
             }
             if (!any) return false;
@@ -81,7 +86,7 @@ public final class MediaQuery {
 
     /** The answer to one query's words, or null where they are not a query. */
     @Nullable
-    private static Boolean condition(List<String> words, Screen screen) {
+    private static Boolean condition(List<String> words, Screen screen, List<String> asking) {
         if (words.isEmpty()) return null;
         int at = 0;
         boolean negate = false;
@@ -99,7 +104,7 @@ public final class MediaQuery {
                 joiner = word;
                 continue;
             }
-            Boolean next = term(word, screen);
+            Boolean next = term(word, screen, asking);
             if (next == null) return null;
             answer = answer == null ? next : "or".equals(joiner) ? Boolean.valueOf(answer | next)
                     : Boolean.valueOf(answer & next);
@@ -108,14 +113,15 @@ public final class MediaQuery {
     }
 
     @Nullable
-    private static Boolean term(String word, Screen screen) {
+    private static Boolean term(String word, Screen screen, List<String> asking) {
         if (word.equals("screen") || word.equals("all")) return true;
         if (word.equals("print")) return false;
         if (!word.startsWith("(") || !word.endsWith(")")) return null;
         String inside = word.substring(1, word.length() - 1).trim();
         if (inside.startsWith("(") || inside.startsWith("not ")) {
-            return condition(CssParsingUtil.splitTopLevelSpaces(inside), screen);
+            return condition(CssParsingUtil.splitTopLevelSpaces(inside), screen, asking);
         }
+        if (inside.startsWith("--")) return CustomMedia.holds(inside, screen, asking);
         int colon = inside.indexOf(':');
         if (colon > 0) {
             String name = inside.substring(0, colon).trim(), value = inside.substring(colon + 1).trim();

@@ -43,6 +43,7 @@ import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Optional;
@@ -444,6 +445,7 @@ public final class StyleSheet {
         int base = 0;
         List<FontFaceRule> faces = new ArrayList<>();
         List<CounterStyleRule> counterStyles = new ArrayList<>();
+        Map<String, String> customMedia = new LinkedHashMap<>();
         List<FontPaletteRule> palettes = new ArrayList<>();
         List<FontFeatureValues.Rule> featureValues = new ArrayList<>();
         Map<CssSyntax.Scope, Optional<ScopeRule>> scopes = new HashMap<>();
@@ -512,6 +514,18 @@ public final class StyleSheet {
                             source.place(line, "@counter-style").of(counterName));
                 } else {
                     counterStyles.add(made);
+                }
+                continue;
+            }
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@custom-media")) {
+                String[] read = CustomMedia.parse(source.text().substring(rule.start(), rule.end())
+                        .substring("@custom-media".length()));
+                if (read == null) {
+                    SourcePlace at = source.place(line, "@custom-media");
+                    CrystalGuiCore.LOGGER.warn("{}:{} '@custom-media' takes a name written with two hyphens and a query:"
+                            + " '@custom-media --narrow (max-width: 600px);'", at.sheet(), at.line());
+                } else {
+                    customMedia.put(read[0].toLowerCase(Locale.ROOT), read[1]);
                 }
                 continue;
             }
@@ -621,6 +635,7 @@ public final class StyleSheet {
         Object key = name.equals(UNNAMED) ? source : name;
         FontFaces.declare(key, faces);
         CounterStyles.declare(key, counterStyles);
+        CustomMedia.declare(key, customMedia);
         FontPalettes.declare(key, palettes);
         FontFeatureValues.declare(key, featureValues);
         return out;
