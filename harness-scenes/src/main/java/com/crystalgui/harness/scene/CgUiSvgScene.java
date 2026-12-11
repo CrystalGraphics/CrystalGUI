@@ -61,6 +61,7 @@ public class CgUiSvgScene extends UiDocumentScene {
         row.append(cell("Markers", SvgElement.parse(MARKERS)));
         row.append(cell("Filters", SvgElement.parse(FILTERS)));
         row.append(cell("Filter graph", SvgElement.parse(GRAPH)));
+        row.append(cell("Noise and lights", SvgElement.parse(SHADED)));
         row.append(cell("Patterns", SvgElement.parse(PATTERNS)));
         row.append(cell("Text", SvgElement.parse(TEXTS)));
         row.append(cell("SMIL", SvgElement.parse(SMIL)));
@@ -206,6 +207,36 @@ public class CgUiSvgScene extends UiDocumentScene {
               <circle cx="28" cy="28" r="16" fill="#60c0ff" filter="url(#classic)"/>
               <circle cx="72" cy="28" r="14" fill="#c04040" filter="url(#outline)"/>
               <rect x="14" y="58" width="72" height="28" fill="#80ff80" filter="url(#tint)"/>
+            </svg>
+            """;
+
+    private static final String SHADED = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+              <defs>
+                <filter id="noise" x="0" y="0" width="1" height="1"><feTurbulence baseFrequency="0.06" numOctaves="3" type="fractalNoise"/></filter>
+                <filter id="cloud" x="0" y="0" width="1" height="1"><feTurbulence baseFrequency="0.05" numOctaves="2"/>
+                  <feColorMatrix type="matrix" values="0 0 0 0 0.4  0 0 0 0 0.7  0 0 0 0 1  0 0 0 1 0"/></filter>
+                <filter id="lit" x="-0.1" y="-0.1" width="1.2" height="1.2">
+                  <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="h"/>
+                  <feSpecularLighting in="h" surfaceScale="4" specularConstant="1" specularExponent="20" lighting-color="#ffffff" result="s">
+                    <feDistantLight azimuth="225" elevation="45"/></feSpecularLighting>
+                  <feComposite in="s" in2="SourceAlpha" operator="in" result="sIn"/>
+                  <feComposite in="SourceGraphic" in2="sIn" operator="arithmetic" k1="0" k2="1" k3="1" k4="0"/>
+                </filter>
+                <filter id="warp" x="0" y="0" width="1" height="1">
+                  <feTurbulence baseFrequency="0.04" numOctaves="1" result="n"/>
+                  <feDisplacementMap in="SourceGraphic" in2="n" scale="12" xChannelSelector="R" yChannelSelector="G"/></filter>
+                <filter id="posterize"><feComponentTransfer>
+                  <feFuncR type="discrete" tableValues="0 0.5 1"/><feFuncG type="discrete" tableValues="0 0.5 1"/><feFuncB type="gamma" amplitude="1" exponent="2" offset="0"/>
+                </feComponentTransfer></filter>
+                <filter id="sharp"><feConvolveMatrix order="3" kernelMatrix="0 -1 0 -1 5 -1 0 -1 0"/></filter>
+              </defs>
+              <rect x="3" y="3" width="30" height="30" fill="#888" filter="url(#noise)"/>
+              <rect x="37" y="3" width="30" height="30" fill="#888" filter="url(#cloud)"/>
+              <circle cx="82" cy="18" r="13" fill="#d05050" filter="url(#lit)"/>
+              <rect x="3" y="40" width="30" height="24" fill="#40c080" filter="url(#warp)"/>
+              <rect x="37" y="40" width="30" height="24" fill="#c0a040" filter="url(#posterize)"/>
+              <circle cx="82" cy="52" r="11" fill="#60a0ff" filter="url(#sharp)"/>
             </svg>
             """;
 
