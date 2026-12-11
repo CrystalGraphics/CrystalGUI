@@ -38,6 +38,16 @@ own shadow tree (`::slotted()`, `:host`). The higher wins; it's negated for `!im
 comes to nothing makes. Never read a null value as *no candidate*. `replaceOrPutCandidate` **no-ops when the pushed
 value is unchanged** — which is what makes widget-driven geometry feedback loops settle instead of oscillating.
 
+### What the style pass must not do
+
+- **Never call `computed()` inside it** (a listener, `computedChanged`, a check after resolving): it builds the
+  element's whole `ComputedStyle`, for every element. Read the one property with `getComputed`.
+- **A longhand that a shorthand resets on nearly every element is `elideReset()`** (the `background-*` seven): the
+  cascade stores its initial only where something else sets it.
+- **Nothing per rule tried may allocate**, as `::part()`'s name check once did with a `split`.
+
+Measure with `plan/crystalgui/css-selectors/tools/StyleBench.java`.
+
 ### Writing styles — the origin pipelines
 
 `StyleGroup` is the fluent write surface, and every write carries an origin. The static pipelines are
