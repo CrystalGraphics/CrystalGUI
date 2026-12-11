@@ -1,13 +1,13 @@
 package com.crystalgui.style.property.visual.text;
 
 /** A CSS string inside a value, read and written. */
-final class CssStrings {
+public final class CssStrings {
 
     private CssStrings() {
     }
 
     /** Reads to the closing {@code quote}, with CSS's escapes; the index after it, or -1 for an open string. */
-    static int read(String value, int from, char quote, StringBuilder out) {
+    public static int read(String value, int from, char quote, StringBuilder out) {
         for (int i = from; i < value.length(); i++) {
             char c = value.charAt(i);
             if (c == quote) return i + 1;
@@ -28,7 +28,7 @@ final class CssStrings {
         return -1;
     }
 
-    static String write(String text) {
+    public static String write(String text) {
         return '"' + text.replace("\\", "\\\\").replace("\"", "\\\"") + '"';
     }
 }
