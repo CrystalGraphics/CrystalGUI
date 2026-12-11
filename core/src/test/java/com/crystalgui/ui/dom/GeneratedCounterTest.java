@@ -112,7 +112,25 @@ public class GeneratedCounterTest extends UiDocumentTestBase {
         assertEquals("none", GeneratedContent.parse("attr(rank, \"none\")").text(name -> ""));
         assertNull(GeneratedContent.parse("\"a\" / url(x.png)"));
         assertNull(GeneratedContent.parse("url(x.png) \"a\""));
-        assertNull(GeneratedContent.parse("counter(a, runes)"));
+        // a style no sheet names is decimal when it is used, as in CSS; one that is no identifier is refused
+        assertEquals("1", GeneratedContent.parse("counter(a, runes)").text(name -> "",
+                new GeneratedContent.Counting() {
+                    @Override
+                    public int[] counter(String name) {
+                        return new int[] {1};
+                    }
+
+                    @Override
+                    public String openQuote(boolean written) {
+                        return "";
+                    }
+
+                    @Override
+                    public String closeQuote(boolean written) {
+                        return "";
+                    }
+                }));
+        assertNull(GeneratedContent.parse("counter(a, 12)"));
         assertNull(GeneratedContent.parse("open"));
         assertEquals("counters(a, \".\", lower-roman) open-quote",
                 GeneratedContent.parse("counters(a, '.', lower-roman) open-quote").toString());

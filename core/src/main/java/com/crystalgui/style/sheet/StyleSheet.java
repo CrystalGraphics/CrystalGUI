@@ -23,6 +23,8 @@ import com.crystalgui.style.selector.SharingTests;
 import com.crystalgui.style.selector.SimpleSelector;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.property.StyleValue;
+import com.crystalgui.style.property.visual.text.CounterStyleRule;
+import com.crystalgui.style.property.visual.text.CounterStyles;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
 import com.crystalgui.style.sheet.syntax.CssTokenizer;
 import com.crystalgui.style.sheet.syntax.CssToken;
@@ -441,6 +443,7 @@ public final class StyleSheet {
         // Where this sheet's own rules start in the order, after what it imports
         int base = 0;
         List<FontFaceRule> faces = new ArrayList<>();
+        List<CounterStyleRule> counterStyles = new ArrayList<>();
         List<FontPaletteRule> palettes = new ArrayList<>();
         List<FontFeatureValues.Rule> featureValues = new ArrayList<>();
         Map<CssSyntax.Scope, Optional<ScopeRule>> scopes = new HashMap<>();
@@ -493,6 +496,25 @@ public final class StyleSheet {
                 continue;
             }
             leading = false;
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@counter-style")) {
+                String written = source.text().substring(rule.start(), rule.bodyStart() > rule.start() ? rule.bodyStart() : rule.end());
+                String counterName = written.substring("@counter-style".length()).replace("{", "").trim();
+                List<String[]> descriptors = new ArrayList<>();
+                for (CssSyntax.Declaration each : rule.declarations()) descriptors.add(new String[] {each.name(), each.value()});
+                CounterStyleRule made;
+                try {
+                    made = CounterStyleRule.parse(counterName, descriptors);
+                } catch (NumberFormatException wrong) {
+                    made = null;
+                }
+                if (made == null) {
+                    CrystalGuiCore.LOGGER.warn("{} is not a usable @counter-style — skipping it",
+                            source.place(line, "@counter-style").of(counterName));
+                } else {
+                    counterStyles.add(made);
+                }
+                continue;
+            }
             if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@font-face")) {
                 FontFaceRule.parse(rule.declarations(), source.place(line, "@font-face"), source.file(line))
                         .ifPresent(faces::add);
@@ -532,11 +554,16 @@ public final class StyleSheet {
                 if (read != null) featureValues.add(read);
                 continue;
             }
+            // The web's printing and its cross-document navigations: read, and nothing here prints or navigates
+            if (rule.atRule() != null && (rule.atRule().equalsIgnoreCase("@page")
+                    || rule.atRule().equalsIgnoreCase("@view-transition"))) {
+                continue;
+            }
             if (rule.atRule() != null) {
                 SourcePlace at = source.place(line, rule.atRule());
                 CrystalGuiCore.LOGGER.warn("{}:{} Skipping '{}' and everything inside it: the at-rules that are"
-                        + " supported are '@import', '@media', '@supports', '@starting-style', '@property', '@position-try', '@layer', '@scope', '@keyframes', '@font-face' and"
-                        + " '@font-palette-values', '@font-feature-values'; inside '@scope', only '@scope', '@media' and '@supports'", at.sheet(),
+                        + " supported are '@import', '@media', '@supports', '@starting-style', '@property', '@position-try', '@layer', '@scope', '@keyframes', '@font-face', '@counter-style' and"
+                        + " '@font-palette-values', '@font-feature-values', and '@page' and '@view-transition', which are read and do nothing; inside '@scope', only '@scope', '@media' and '@supports'", at.sheet(),
                         at.line(),
                         rule.atRule());
                 continue;
@@ -593,6 +620,7 @@ public final class StyleSheet {
         // A sheet parsed again replaces its faces; one with no name is known by its text
         Object key = name.equals(UNNAMED) ? source : name;
         FontFaces.declare(key, faces);
+        CounterStyles.declare(key, counterStyles);
         FontPalettes.declare(key, palettes);
         FontFeatureValues.declare(key, featureValues);
         return out;

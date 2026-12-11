@@ -34,7 +34,7 @@ public record GeneratedContent(@Nullable List<Piece> pieces) {
      * @param extra     an {@code attr()}'s fallback or a {@code counters()}'s separator
      * @param style     how a counter's number is written
      */
-    public record Piece(Kind kind, String value, String extra, CounterStyle style) {
+    public record Piece(Kind kind, String value, String extra, CounterFormat style) {
         static Piece of(Kind kind, String value) {
             return new Piece(kind, value, "", CounterStyle.DECIMAL);
         }
@@ -231,7 +231,11 @@ public record GeneratedContent(@Nullable List<Piece> pieces) {
                     return null;
                 }
                 String separator = all ? unquoted(args.get(1)) : "";
-                CounterStyle style = args.size() > styleAt ? CounterStyle.of(args.get(styleAt)) : CounterStyle.DECIMAL;
+                String written = args.size() > styleAt ? args.get(styleAt) : null;
+                // A predefined style is known now; any other identifier is a sheet's @counter-style, found when it is used
+                CounterFormat style = written == null ? CounterStyle.DECIMAL : CounterStyle.of(written) != null
+                        ? CounterStyle.of(written)
+                        : written.matches("-?[A-Za-z_][\\w-]*") ? new CounterStyles.Named(written) : null;
                 return separator == null || style == null ? null
                         : new Piece(all ? Kind.COUNTERS : Kind.COUNTER, first, separator, style);
             }

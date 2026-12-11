@@ -53,10 +53,25 @@ import java.util.regex.Pattern;
  * @param italic       {@code font-style: italic}: an italic design, which an {@code oblique} uses only when the family
  *                     has no other face. {@code oblique} declares a face that answers obliques
  * @param range        {@code unicode-range}; null for every character
+ * @param adjust       the descriptors that describe the file and how it loads: read and checked, kept for what draws
+ *                     with them
  * @param place        where it is written
  */
 public record FontFaceRule(String family, List<Source> sources, CgFontCapabilities capabilities, boolean italic,
-                           @Nullable CodePointCoverage range, SourcePlace place) {
+                           @Nullable CodePointCoverage range, Adjustments adjust, SourcePlace place) {
+
+    /**
+     * {@code font-display}, {@code font-stretch}, {@code font-variant}, {@code font-feature-settings},
+     * {@code font-variation-settings}, {@code size-adjust} and the three metric overrides, as the rule wrote them. A
+     * percentage is a fraction (1 is 100%); {@code normal} for an override is NaN.
+     */
+    public record Adjustments(String display, float minWidth, float maxWidth, @Nullable String variant,
+                              @Nullable String features, @Nullable String variations, float sizeAdjust, float ascent,
+                              float descent, float lineGap) {
+
+        public static final Adjustments NONE = new Adjustments("auto", 1f, 1f, null, null, null, 1f, Float.NaN,
+                Float.NaN, Float.NaN);
+    }
 
     /**
      * One entry of {@code src}.
@@ -79,6 +94,8 @@ public record FontFaceRule(String family, List<Source> sources, CgFontCapabiliti
         float minWeight = 400, maxWeight = 400, minSlope = 0, maxSlope = 0;
         boolean italic = false;
         CodePointCoverage unicodeRange = null;
+        String display = "auto", variant = null, features = null, variations = null;
+        float minWidth = 1f, maxWidth = 1f, sizeAdjust = 1f, ascent = Float.NaN, descent = Float.NaN, lineGap = Float.NaN;
         for (CssSyntax.Declaration each : descriptors) {
             String name = each.name().toLowerCase(Locale.ROOT);
             String value = each.value().trim();
@@ -104,6 +121,41 @@ public record FontFaceRule(String family, List<Source> sources, CgFontCapabiliti
                         else CrystalGuiCore.LOGGER.warn("{} is '{}', which is not a list of U+ ranges — ignoring it",
                                 place.of(name), value);
                     }
+                    case "font-display" -> {
+                        if (value.toLowerCase(Locale.ROOT).matches("auto|block|swap|fallback|optional")) {
+                            display = value.toLowerCase(Locale.ROOT);
+                        } else {
+                            ignoring(place, name, value);
+                        }
+                    }
+                    case "font-stretch", "font-width" -> {
+                        float[] range = widths(value);
+                        if (range == null) ignoring(place, name, value);
+                        else {
+                            minWidth = range[0];
+                            maxWidth = range[1];
+                        }
+                    }
+                    case "font-variant" -> variant = value;
+                    case "font-feature-settings" -> features = value;
+                    case "font-variation-settings" -> variations = value;
+                    case "size-adjust" -> {
+                        Float read = percentage(value, false);
+                        if (read == null) ignoring(place, name, value);
+                        else sizeAdjust = read;
+                    }
+                    case "ascent-override", "descent-override", "line-gap-override" -> {
+                        Float read = value.equalsIgnoreCase("normal") ? Float.NaN : percentage(value, false);
+                        if (read == null) {
+                            ignoring(place, name, value);
+                        } else if (name.startsWith("ascent")) {
+                            ascent = read;
+                        } else if (name.startsWith("descent")) {
+                            descent = read;
+                        } else {
+                            lineGap = read;
+                        }
+                    }
                     default -> CrystalGuiCore.LOGGER.warn("{} is not an @font-face descriptor CrystalGUI reads — ignoring it",
                             place.of(name));
                 }
@@ -119,7 +171,49 @@ public record FontFaceRule(String family, List<Source> sources, CgFontCapabiliti
             return Optional.empty();
         }
         return Optional.of(new FontFaceRule(family, List.copyOf(sources),
-                new CgFontCapabilities(minWeight, maxWeight, minSlope, maxSlope), italic, unicodeRange, place));
+                new CgFontCapabilities(minWeight, maxWeight, minSlope, maxSlope), italic, unicodeRange,
+                new Adjustments(display, minWidth, maxWidth, variant, features, variations, sizeAdjust, ascent, descent,
+                        lineGap), place));
+    }
+
+    private static void ignoring(SourcePlace place, String name, String value) {
+        CrystalGuiCore.LOGGER.warn("{} is '{}', which is not a value of it — ignoring the descriptor", place.of(name), value);
+    }
+
+    /** {@code 110%} as 1.1, or null where it is not a percentage (or is negative). */
+    @Nullable
+    private static Float percentage(String value, boolean allowNegative) {
+        String text = value.trim();
+        if (!text.endsWith("%")) return null;
+        try {
+            float read = Float.parseFloat(text.substring(0, text.length() - 1)) / 100f;
+            return read < 0f && !allowNegative ? null : read;
+        } catch (NumberFormatException wrong) {
+            return null;
+        }
+    }
+
+    /** {@code font-width}'s keywords or one or two percentages, as fractions; null where it is neither. */
+    @Nullable
+    private static float[] widths(String value) {
+        String text = value.trim().toLowerCase(Locale.ROOT);
+        float keyword = switch (text) {
+            case "ultra-condensed" -> 0.5f;
+            case "extra-condensed" -> 0.625f;
+            case "condensed" -> 0.75f;
+            case "semi-condensed" -> 0.875f;
+            case "normal" -> 1f;
+            case "semi-expanded" -> 1.125f;
+            case "expanded" -> 1.25f;
+            case "extra-expanded" -> 1.5f;
+            case "ultra-expanded" -> 2f;
+            default -> Float.NaN;
+        };
+        if (!Float.isNaN(keyword)) return new float[] {keyword, keyword};
+        String[] words = text.split("\\s+");
+        if (words.length > 2) return null;
+        Float low = percentage(words[0], false), high = words.length == 2 ? percentage(words[1], false) : low;
+        return low == null || high == null || low > high ? null : new float[] {low, high};
     }
 
     private static final Pattern RANGE = Pattern.compile("[uU]\\+([0-9a-fA-F?]{1,6})(?:-([0-9a-fA-F]{1,6}))?");
