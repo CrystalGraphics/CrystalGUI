@@ -135,8 +135,7 @@ public class SelectorParserTest {
         refused("button::part(label) text", "pseudo-element");
         refused("button::part(label) > text", "pseudo-element");
         refused("button::part(label)::part(icon)", "one pseudo-element");
-        refused("button::part(label icon)", "one name");
-        refused("button::part()", "one name");
+        refused("button::part()", "needs a name");
         refused("text::highlight(a b)", "one name");
         refused("text::highlight()", "one name");
         refused("text::highlight(kw):hover", "::highlight()");
@@ -404,7 +403,7 @@ public class SelectorParserTest {
         assertEquals(SimpleSelector.Kind.TYPE, type.kind());
         assertEquals("mymod:gauge", type.name());
         assertEquals(1, Specificity.types(Selector.parse("mymod|gauge").specificity()));
-        refused("*|gauge", "'*|' isn't supported");
+        refused("*|gauge", "'*|' takes '*' alone");
         refused("mymod|", "'|' needs a type straight after it");
         refused("mymod|.big", "'|' needs a type straight after it");
     }
