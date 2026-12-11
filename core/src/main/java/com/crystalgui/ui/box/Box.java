@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.transform.TransformStyle;
 import com.crystalgui.style.property.visual.transform.BackfaceVisibility;
 import com.crystalgui.style.property.visual.scroll.PositionScheme;
@@ -1219,7 +1220,8 @@ public final class Box {
         // Either axis clips both: CSS computes the other `visible` to `auto`.
         ComputedStyle style = node.computedStyle();
         return style.get(StylePropertyRegistry.OVERFLOW_X) != Overflow.VISIBLE
-                || style.get(StylePropertyRegistry.OVERFLOW_Y) != Overflow.VISIBLE;
+                || style.get(StylePropertyRegistry.OVERFLOW_Y) != Overflow.VISIBLE
+                || WebCompat.containsPaint(style.get(WebCompat.CONTAIN));
     }
 
     /**

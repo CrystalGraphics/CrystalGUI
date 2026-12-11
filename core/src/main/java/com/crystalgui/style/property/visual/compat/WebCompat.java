@@ -36,8 +36,10 @@ import java.util.function.Predicate;
  *       {@code shape-outside}, {@code shape-margin}, {@code shape-image-threshold}, {@code object-view-box},
  *       {@code link-parameters}, {@code view-transition-group}, {@code view-transition-scope}, {@code window-drag},
  *       {@code frame-sizing}, {@code touch-action}.</li>
- *   <li><b>No effect yet</b>: {@code contain}, {@code contain-intrinsic-*}, {@code content-visibility},
- *       {@code color-scheme}, {@code appearance}, {@code print-color-adjust}, {@code forced-color-adjust},
+ *   <li><b>Paint containment</b>: {@code contain: paint}, {@code strict} and {@code content} clip what the box hosts to
+ *       its border box, as {@code overflow: clip} does; the rest of {@code contain} does nothing.</li>
+ *   <li><b>No effect yet</b>: {@code contain-intrinsic-*}, {@code content-visibility},
+ *       {@code appearance}, {@code print-color-adjust}, {@code forced-color-adjust},
  *       {@code image-orientation}, {@code text-rendering}, {@code text-size-adjust}, {@code text-fit},
  *       {@code text-decoration-skip-spaces}, {@code white-space-collapse}, {@code margin-trim},
  *       {@code interpolate-size}, {@code transition-behavior}, {@code column-height}, {@code column-wrap},
@@ -249,6 +251,15 @@ public final class WebCompat {
             v.equals("none") || v.equals("strict") || v.equals("content")
                     || some("size", "layout", "style", "paint", "inline-size").test(v)
                     && !(v.matches(".*(^| )size( |$).*") && v.contains("inline-size")));
+
+    /** Whether a {@code contain} value contains paint: {@code paint}, {@code strict} or {@code content}. */
+    public static boolean containsPaint(String contain) {
+        for (String word : contain.trim().split("\\s+")) {
+            if (word.equals("paint") || word.equals("strict") || word.equals("content")) return true;
+        }
+        return false;
+    }
+
     public static final StyleProperty<String> CONTENT_VISIBILITY = keyword("content-visibility", "visible", false,
             "visible", "auto", "hidden");
     public static final StyleProperty<String> CONTAIN_INTRINSIC_WIDTH = intrinsic("contain-intrinsic-width");
