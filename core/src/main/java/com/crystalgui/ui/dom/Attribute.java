@@ -43,6 +43,10 @@ public final class Attribute<T> {
     /** The HTML {@code inert} attribute: the subtree keeps its box and stops being interactive. */
     /** A link to an element in the same document, {@code #its-id}: what a {@code scroll-target-group} scrolls to. */
     public static final Attribute<String> HREF = of("href", String.class, "");
+    /** What {@code :required} and {@code :optional} read: a control the player has to fill in. */
+    public static final Attribute<Boolean> REQUIRED = of("required", Boolean.class, false);
+    /** What {@code :default} reads: the control Enter presses, or the choice taken when none is made. */
+    public static final Attribute<Boolean> DEFAULT = of("default", Boolean.class, false);
 
     public static final Attribute<Boolean> INERT = of("inert", Boolean.class, false)
             .describedAs("Takes no input and no focus, and neither does anything inside it.");

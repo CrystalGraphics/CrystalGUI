@@ -26,6 +26,28 @@ public class MediaQueryTest {
     }
 
     @Test
+    public void theScreenFeaturesChromiumHasAnswerForAScreenLikeThisOne() {
+        assertTrue(MediaQuery.holds("(color)", 400, 300));
+        assertTrue(MediaQuery.holds("(min-color: 8) and (max-color: 8)", 400, 300));
+        assertTrue(MediaQuery.holds("(color >= 8)", 400, 300));
+        assertFalse(MediaQuery.holds("(monochrome)", 400, 300));
+        assertTrue(MediaQuery.holds("(monochrome: 0)", 400, 300));
+        assertFalse(MediaQuery.holds("(color-index)", 400, 300));
+        assertFalse(MediaQuery.holds("(grid)", 400, 300));
+        assertTrue(MediaQuery.holds("(min-device-width: 400px) and (max-device-height: 300px)", 400, 300));
+        assertTrue(MediaQuery.holds("(device-aspect-ratio: 4/3)", 400, 300));
+        assertTrue(MediaQuery.holds("(scan: progressive)", 400, 300));
+        assertTrue(MediaQuery.holds("(display-mode: standalone)", 400, 300));
+        assertTrue(MediaQuery.holds("(display-state: normal)", 400, 300));
+        assertTrue(MediaQuery.holds("(navigation-controls: none)", 400, 300));
+        assertTrue(MediaQuery.holds("(device-posture: continuous)", 400, 300));
+        assertTrue(MediaQuery.holds("(horizontal-viewport-segments: 1) and (vertical-viewport-segments: 1)", 400, 300));
+        assertTrue(MediaQuery.holds("(prefers-bold-text: no-preference)", 400, 300));
+        assertFalse(MediaQuery.holds("(prefers-bold-text: bold)", 400, 300));
+        assertFalse(MediaQuery.holds("(video-dynamic-range: high)", 400, 300));
+    }
+
+    @Test
     public void aResizeRestyles() {
         UIDocument document = new UIDocument();
         document.styles().addStylesheet(StyleSheet.parse(".c { width: 10px; height: 5px; align-self: flex-start; }"

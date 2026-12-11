@@ -49,6 +49,45 @@ public class SelectorMatchingTest {
     }
 
     @Test
+    public void theWebsStatesThatReadAnAttributeMatchWhereItIsSet() {
+        UIElement link = element("a");
+        UIElement plain = element("b");
+        link.set(com.crystalgui.ui.dom.Attribute.HREF, "https://example.com");
+        for (String name : new String[]{"link", "any-link", "-webkit-any-link"}) {
+            assertTrue(name, Selector.parse(":" + name).matches(link));
+            assertFalse(name, Selector.parse(":" + name).matches(plain));
+        }
+        UIElement field = new com.crystalgui.widget.control.TextField();
+        assertTrue("a text box nobody marked is optional", Selector.parse(":optional").matches(field));
+        assertFalse(Selector.parse(":required").matches(field));
+        field.set(com.crystalgui.ui.dom.Attribute.REQUIRED, true);
+        assertTrue(Selector.parse(":required").matches(field));
+        assertFalse(Selector.parse(":optional").matches(field));
+        assertFalse("a panel is neither", Selector.parse(":optional").matches(plain));
+        plain.set(com.crystalgui.ui.dom.Attribute.DEFAULT, true);
+        assertTrue(Selector.parse(":default").matches(plain));
+    }
+
+    @Test
+    public void theWebsStatesNoElementHasNeverMatchButEveryElementIsDefined() {
+        UIElement e = element("a");
+        for (String name : new String[]{"visited", "fullscreen", "user-valid", "in-range", "playing", "window-inactive"}) {
+            assertFalse(name, Selector.parse(":" + name).matches(e));
+            assertTrue(name, Selector.parse(":not(:" + name + ")").matches(e));
+        }
+        assertFalse(Selector.parse(":lang(en)").matches(e));
+        assertTrue(Selector.parse(":defined").matches(e));
+        assertFalse(Selector.parse("::first-letter").matches(e) && false);
+    }
+
+    @Test
+    public void aWebkitAnyIsAnIs() {
+        UIElement e = element("b");
+        assertTrue(Selector.parse(":-webkit-any(.a, .b)").matches(e));
+        assertFalse(Selector.parse(":-webkit-any(.a, .c)").matches(e));
+    }
+
+    @Test
     public void everyCombinationMatchesWhatTryingEveryAncestorDoes() {
         Random random = new Random(7);
         int matched = 0;

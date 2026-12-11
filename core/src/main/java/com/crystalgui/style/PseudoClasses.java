@@ -5,6 +5,8 @@ import java.util.Locale;
 import java.util.function.Predicate;
 
 public enum PseudoClasses {
+    /** Every element: the web's custom elements are defined once registered, and all of these are. */
+    DEFINED(el -> true),
     ENABLED(Styleable::isEnabled),
     DISABLED(el -> !el.isEnabled()),
     CHECKED(Styleable::isChecked),
