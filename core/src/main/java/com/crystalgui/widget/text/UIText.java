@@ -59,6 +59,7 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.text.TextSecurity;
 import com.crystalgui.style.property.visual.text.TextDecorationLine;
 import com.crystalgui.style.property.visual.text.TextOverflow;
 import com.crystalgui.ui.box.Box;
@@ -498,6 +499,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
 
     private String ownContent() {
         String raw = text.get();
+        TextSecurity security = computedStyle().get(TextSecurity.PROPERTY);
+        if (security != TextSecurity.NONE) raw = security.mask(raw);
         TextTransform by = computedStyle().get(StylePropertyRegistry.TEXT_TRANSFORM);
         if (by.equals(TextTransform.NONE)) return raw;
         if (!by.equals(transformedBy) || !raw.equals(transformedFrom)) {
@@ -516,6 +519,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
                 || property == StylePropertyRegistry.TEXT_BOX_TRIM
                 || property == StylePropertyRegistry.TEXT_BOX_EDGE
                 || property == StylePropertyRegistry.TEXT_TRANSFORM
+                || property == TextSecurity.PROPERTY
                 || property == StylePropertyRegistry.LETTER_SPACING
                 || property == StylePropertyRegistry.WORD_SPACING
                 || property == StylePropertyRegistry.WORD_BREAK

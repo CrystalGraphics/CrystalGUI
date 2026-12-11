@@ -6,7 +6,10 @@ import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.CssWide;
 import com.crystalgui.style.property.CssWideValue;
 import com.crystalgui.style.property.Shorthand;
+import com.crystalgui.style.property.PropertyAliases;
 import com.crystalgui.style.property.Shorthands;
+import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.property.layout.LegacyBoxProperties;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
@@ -58,7 +61,7 @@ public final class DeclarationParser {
         boolean important = declared.important();
 
         // Math that comes to one unit is that literal to everything that reads it
-        value = CssMath.fold(value);
+        value = PropertyAliases.value(name, CssMath.fold(value));
         CssWide keyword = CssWide.of(value);
         // On `color` itself, the current colour is the parent's
         if (keyword == null && name.equals("color") && value.equalsIgnoreCase("currentcolor")) keyword = CssWide.INHERIT;
@@ -78,10 +81,17 @@ public final class DeclarationParser {
                 for (StyleProperty<?> each : all.longhands()) out.add(wide(each, keyword, important));
                 return;
             }
-            if (one != null && one.getAuthoredThrough() == null) {
+            if (one != null && (one.getAuthoredThrough() == null || PropertyAliases.target(name) != null)) {
                 out.add(wide(one, keyword, important));
                 return;
             }
+        }
+
+        // The old flexible box is a flex row; its axis is LegacyBoxProperties'
+        if (name.equals("display") && value.matches("(?i)-webkit-(inline-)?box")) {
+            out.add(declaration(LayoutProperties.DISPLAY, "flex", null, important, place));
+            out.add(declaration(LegacyBoxProperties.WEBKIT_BOX_ORIENT, "horizontal", null, important, place));
+            return;
         }
 
         VarText text = null;
@@ -125,7 +135,8 @@ public final class DeclarationParser {
         }
         // A property a shorthand owns stays resolvable by name — it still cascades, inherits and
         // serialises under it — but a sheet may not write it, so there is one spelling to learn.
-        if (property.getAuthoredThrough() != null) {
+        // (a legacy longhand such as `-webkit-transform-origin-x` is written by name, as the web does)
+        if (property.getAuthoredThrough() != null && PropertyAliases.target(name) == null) {
             CrystalGuiCore.LOGGER.warn("{} is not written directly — use the '{}' shorthand", place.of(name),
                     property.getAuthoredThrough());
             return;

@@ -144,7 +144,36 @@ public final class PropertyAliases {
             Map.entry("word-wrap", "overflow-wrap"),
             Map.entry("grid-column-gap", "column-gap"),
             Map.entry("grid-row-gap", "row-gap"),
-            Map.entry("grid-gap", "gap"));
+            Map.entry("grid-gap", "gap"),
+            // Chromium's legacy names that are a standard property here with another grammar for a word or two
+            Map.entry("-webkit-border-image", "border-image"),
+            Map.entry("-webkit-text-stroke", "stroke"),
+            Map.entry("-webkit-text-stroke-color", "stroke-color"),
+            Map.entry("-webkit-text-stroke-width", "stroke-width"),
+            Map.entry("-webkit-text-fill-color", "fill-color"),
+            Map.entry("-webkit-column-break-before", "break-before"),
+            Map.entry("-webkit-column-break-after", "break-after"),
+            Map.entry("-webkit-column-break-inside", "break-inside"),
+            Map.entry("-webkit-mask-box-image", "mask-border"),
+            Map.entry("-webkit-mask-box-image-source", "mask-border-source"),
+            Map.entry("-webkit-mask-box-image-slice", "mask-border-slice"),
+            Map.entry("-webkit-mask-box-image-width", "mask-border-width"),
+            Map.entry("-webkit-mask-box-image-outset", "mask-border-outset"),
+            Map.entry("-webkit-mask-box-image-repeat", "mask-border-repeat"),
+            Map.entry("-webkit-transform-origin-x", "transform-origin-x"),
+            Map.entry("-webkit-transform-origin-y", "transform-origin-y"),
+            Map.entry("-webkit-transform-origin-z", "transform-origin-z"),
+            Map.entry("-webkit-box-decoration-break", "box-decoration-break"),
+            Map.entry("-webkit-line-break", "line-break"),
+            Map.entry("-webkit-text-combine", "text-combine-upright"),
+            Map.entry("-webkit-text-orientation", "text-orientation"),
+            Map.entry("-webkit-writing-mode", "writing-mode"),
+            Map.entry("-webkit-ruby-position", "ruby-position"),
+            // the old flexible box: its axis and direction are LegacyBoxProperties', the rest are flexbox's
+            Map.entry("-webkit-box-align", "align-items"),
+            Map.entry("-webkit-box-pack", "justify-content"),
+            Map.entry("-webkit-box-flex", "flex-grow"),
+            Map.entry("-webkit-box-ordinal-group", "order"));
 
     private PropertyAliases() {
     }
@@ -155,10 +184,20 @@ public final class PropertyAliases {
         return TARGETS.get(name);
     }
 
-    /** {@code name}, or the property it is another spelling of. */
+    /** {@code name}, or the property it is another spelling of (an alias of an alias is followed). */
     public static String canonical(String name) {
-        String target = TARGETS.get(name);
-        return target == null ? name : target;
+        for (String target = TARGETS.get(name); target != null; target = TARGETS.get(name)) name = target;
+        return name;
+    }
+
+    /**
+     * {@code value} as the property {@code name} reads it: where the old names say a word differently from the
+     * standard one ({@code always} for {@code column}, {@code justify} for {@code space-between}).
+     */
+    public static String value(String name, String value) {
+        if (name.startsWith("-webkit-column-break-") && value.equalsIgnoreCase("always")) return "column";
+        if (name.equals("-webkit-box-pack") && value.equalsIgnoreCase("justify")) return "space-between";
+        return value;
     }
 
     /** Every alias with its target, for tools that list what a sheet may write. */

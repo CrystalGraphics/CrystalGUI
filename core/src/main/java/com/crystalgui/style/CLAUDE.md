@@ -119,6 +119,13 @@ whole layout set from `LayoutProperties`.
 > `-webkit-box-shadow`, `word-wrap`...) to the property, and `StylePropertyRegistry.byName` and `Shorthands.byName` fall
 > back to it, after the name's own lookup. A new place that reads a property name from text calls one of those, or
 > `PropertyAliases.canonical` (a `transition` list does): never `PROPERTIES_BY_NAME` or a raw string compare.
+>
+> **The `-webkit-` names with no standard twin** are four kinds: an alias with a value word mapped (`PropertyAliases.value`:
+> `-webkit-box-pack: justify`, `-webkit-column-break-*: always`); the old box's axis and direction
+> (`LegacyBoxProperties`, read by `BoxStyle`, with `display: -webkit-box` expanded in `DeclarationParser`); one axis of a
+> pair (`WebkitAxisProperties`, read where the pair is: `TableLayout`, `BoxTree`); and properties that draw nothing here
+> (`WebkitInertProperties`: they cascade and inherit, so a sheet loads whole). `-webkit-text-security` is `TextSecurity`,
+> read by `UIText.ownContent`.
 
 > **Renaming one is a DATA migration, not a rename.** `InlineStyleCodec` refuses a document naming a
 > property it does not know — `CgCodecException: Unknown style property 'gap-all'` — rather than skipping

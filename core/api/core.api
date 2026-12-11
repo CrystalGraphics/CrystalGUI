@@ -11242,6 +11242,7 @@ com/crystalgui/style/property/PropertyAliases
   method public,static all ()Ljava/util/Map;
   method public,static canonical (Ljava/lang/String;)Ljava/lang/String;
   method public,static target (Ljava/lang/String;)Ljava/lang/String;
+  method public,static value (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/style/property/Shorthand
   access public,abstract,interface
   extends java/lang/Object
@@ -11815,6 +11816,29 @@ com/crystalgui/style/property/layout/LayoutProperties
   method public,static create (Ljava/lang/String;Lcom/crystalgui/style/property/layout/length/LPSize;)Lcom/crystalgui/style/property/StyleProperty;
   method public,static create (Ljava/lang/String;Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)Lcom/crystalgui/style/property/StyleProperty;
   method public,static create (Ljava/lang/String;Ldev/vfyjxf/taffy/style/TaffyDimension;)Lcom/crystalgui/style/property/StyleProperty;
+com/crystalgui/style/property/layout/LegacyBoxProperties
+  access public,final
+  extends java/lang/Object
+  field public,static,final WEBKIT_BOX_DIRECTION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final WEBKIT_BOX_ORIENT Lcom/crystalgui/style/property/StyleProperty;
+  method public,static flexDirection (Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Orient;Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Direction;)Ldev/vfyjxf/taffy/style/FlexDirection;
+  method public,static init ()V
+com/crystalgui/style/property/layout/LegacyBoxProperties$Direction
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final NORMAL Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Direction;
+  field public,static,final REVERSE Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Direction;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Direction;
+  method public,static values ()[Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Direction;
+com/crystalgui/style/property/layout/LegacyBoxProperties$Orient
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final BLOCK_AXIS Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Orient;
+  field public,static,final HORIZONTAL Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Orient;
+  field public,static,final INLINE_AXIS Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Orient;
+  field public,static,final VERTICAL Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Orient;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Orient;
+  method public,static values ()[Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Orient;
   method public,static init ()V
 com/crystalgui/style/property/layout/dimension/DimensionProperty
   access public
@@ -12490,6 +12514,57 @@ com/crystalgui/style/property/visual/ScrollbarColor$Value
   method public <init> (Ljava/lang/String;)V
 com/crystalgui/style/property/visual/ScrollbarWidth
   access public,final,enum
+com/crystalgui/style/property/visual/WebkitAxisProperties
+  access public,final
+  extends java/lang/Object
+  field public,static,final WEBKIT_BORDER_HORIZONTAL_SPACING Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final WEBKIT_BORDER_VERTICAL_SPACING Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final WEBKIT_PERSPECTIVE_ORIGIN_X Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final WEBKIT_PERSPECTIVE_ORIGIN_Y Lcom/crystalgui/style/property/StyleProperty;
+  method public,static init ()V
+com/crystalgui/style/property/visual/WebkitInertProperties
+  access public,final
+  extends java/lang/Object
+  field public,static,final WEBKIT_FONT_SMOOTHING Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final WEBKIT_LOCALE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final WEBKIT_RTL_ORDERING Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final WEBKIT_TAP_HIGHLIGHT_COLOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final WEBKIT_TEXT_DECORATIONS_IN_EFFECT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final WEBKIT_USER_DRAG Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final WEBKIT_USER_MODIFY Lcom/crystalgui/style/property/StyleProperty;
+  method public,static init ()V
+com/crystalgui/style/property/visual/WebkitInertProperties$FontSmoothing
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ANTIALIASED Lcom/crystalgui/style/property/visual/WebkitInertProperties$FontSmoothing;
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/WebkitInertProperties$FontSmoothing;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/WebkitInertProperties$FontSmoothing;
+  field public,static,final SUBPIXEL_ANTIALIASED Lcom/crystalgui/style/property/visual/WebkitInertProperties$FontSmoothing;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/WebkitInertProperties$FontSmoothing;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/WebkitInertProperties$FontSmoothing;
+com/crystalgui/style/property/visual/WebkitInertProperties$RtlOrdering
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final LOGICAL Lcom/crystalgui/style/property/visual/WebkitInertProperties$RtlOrdering;
+  field public,static,final VISUAL Lcom/crystalgui/style/property/visual/WebkitInertProperties$RtlOrdering;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/WebkitInertProperties$RtlOrdering;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/WebkitInertProperties$RtlOrdering;
+com/crystalgui/style/property/visual/WebkitInertProperties$UserDrag
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/WebkitInertProperties$UserDrag;
+  field public,static,final ELEMENT Lcom/crystalgui/style/property/visual/WebkitInertProperties$UserDrag;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/WebkitInertProperties$UserDrag;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/WebkitInertProperties$UserDrag;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/WebkitInertProperties$UserDrag;
+com/crystalgui/style/property/visual/WebkitInertProperties$UserModify
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final READ_ONLY Lcom/crystalgui/style/property/visual/WebkitInertProperties$UserModify;
+  field public,static,final READ_WRITE Lcom/crystalgui/style/property/visual/WebkitInertProperties$UserModify;
+  field public,static,final READ_WRITE_PLAINTEXT_ONLY Lcom/crystalgui/style/property/visual/WebkitInertProperties$UserModify;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/WebkitInertProperties$UserModify;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/WebkitInertProperties$UserModify;
   extends java/lang/Enum
   field public,static,final AUTO Lcom/crystalgui/style/property/visual/ScrollbarWidth;
   field public,static,final NONE Lcom/crystalgui/style/property/visual/ScrollbarWidth;
@@ -14038,6 +14113,18 @@ com/crystalgui/style/property/visual/text/TextBoxTrim
 com/crystalgui/style/property/visual/text/TextDecorationLine
   access public,final,enum
   extends java/lang/Enum
+com/crystalgui/style/property/visual/text/TextSecurity
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final CIRCLE Lcom/crystalgui/style/property/visual/text/TextSecurity;
+  field public,static,final DISC Lcom/crystalgui/style/property/visual/text/TextSecurity;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/text/TextSecurity;
+  field public,static,final PROPERTY Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SQUARE Lcom/crystalgui/style/property/visual/text/TextSecurity;
+  method public mask (Ljava/lang/String;)Ljava/lang/String;
+  method public,static init ()V
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextSecurity;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/text/TextSecurity;
   field public,static,final GRAMMAR_ERROR Lcom/crystalgui/style/property/visual/text/TextDecorationLine;
   field public,static,final LINE_THROUGH Lcom/crystalgui/style/property/visual/text/TextDecorationLine;
   field public,static,final OVERLINE Lcom/crystalgui/style/property/visual/text/TextDecorationLine;

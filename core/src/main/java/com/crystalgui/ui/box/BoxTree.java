@@ -14,6 +14,7 @@ import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.WebkitAxisProperties;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.transform.Transform;
@@ -1111,6 +1112,13 @@ public final class BoxTree {
      */
     private void composed(Box box) {
         Matrix4f m = box.localToWorld;
+        // the old one-axis names replace that axis of `perspective-origin`
+        if (style.isSet(WebkitAxisProperties.WEBKIT_PERSPECTIVE_ORIGIN_X)) {
+            x = style.get(WebkitAxisProperties.WEBKIT_PERSPECTIVE_ORIGIN_X).resolve(host.width());
+        }
+        if (style.isSet(WebkitAxisProperties.WEBKIT_PERSPECTIVE_ORIGIN_Y)) {
+            y = style.get(WebkitAxisProperties.WEBKIT_PERSPECTIVE_ORIGIN_Y).resolve(host.height());
+        }
         box.spatial = m.m02() != 0f || m.m12() != 0f || m.m20() != 0f || m.m21() != 0f || m.m22() != 1f
                 || m.m32() != 0f || m.m03() != 0f || m.m13() != 0f || m.m23() != 0f;
         boolean faced = box.backFace;

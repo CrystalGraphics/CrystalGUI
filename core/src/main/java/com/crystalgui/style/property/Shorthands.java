@@ -241,8 +241,8 @@ public final class Shorthands {
     public static @Nullable Shorthand byName(String name) {
         Shorthand own = BY_NAME.get(name);
         if (own != null) return own;
-        String target = PropertyAliases.target(name);
-        return target == null ? null : BY_NAME.get(target);
+        String target = PropertyAliases.canonical(name);
+        return target.equals(name) ? null : BY_NAME.get(target);
     }
 
     /** Whether {@code transition: <name> ...} animates {@code longhand}. */
