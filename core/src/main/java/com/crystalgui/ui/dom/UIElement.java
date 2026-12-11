@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.ui.box.ScrollStates;
 import com.crystalgui.ui.box.ScrollTimelines;
 import com.crystalgui.style.animation.AnimationRange;
 import com.crystalgui.style.animation.AnimationTimeline;
@@ -794,6 +795,29 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             }
         }
         return null;
+    }
+
+    @Override
+    @Nullable
+    public Styleable scrollStateContainerAbove(String name) {
+        for (UIElement at = composedParent(); at != null; at = at.composedParent()) {
+            ComputedStyle style = at.computedStyle();
+            if (style.get(StylePropertyRegistry.CONTAINER_TYPE) != ContainerType.SCROLL_STATE) continue;
+            if (name.isEmpty() || List.of(style.get(StylePropertyRegistry.CONTAINER_NAME).split("\\s+")).contains(name)) {
+                return at;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public boolean scrollStateHolds(String feature, String value) {
+        return ScrollStates.holds(this, feature, value);
+    }
+
+    @Override
+    public long scrollStateSignature() {
+        return ScrollStates.signature(this);
     }
 
     @Override
@@ -2084,6 +2108,18 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return scrollLeft;
     }
 
+    private float scrolledX, scrolledY;
+
+    /** The way the last scroll went across: -1 left, 1 right, 0 before any. */
+    public final float lastScrolledX() {
+        return scrolledX;
+    }
+
+    /** The way the last scroll went down: -1 up, 1 down, 0 before any. */
+    public final float lastScrolledY() {
+        return scrolledY;
+    }
+
     public final float scrollTop() {
         return scrollTop;
     }
@@ -2091,6 +2127,9 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     /** The box's, once it has clamped against the content it laid out. */
     public final void setScrollOffsets(float left, float top) {
         if (left == scrollLeft && top == scrollTop) return;
+        // The way it went, for scroll-state(scrolled: ...)
+        if (left != scrollLeft) scrolledX = Math.signum(left - scrollLeft);
+        if (top != scrollTop) scrolledY = Math.signum(top - scrollTop);
         this.scrollLeft = left;
         this.scrollTop = top;
         // What the box hosts moves, which only a recompose of this box shows. Widgets write offsets

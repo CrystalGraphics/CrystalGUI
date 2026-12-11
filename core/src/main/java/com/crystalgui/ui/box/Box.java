@@ -1039,6 +1039,15 @@ public final class Box {
         return scrollRange(scrollWidth() - clientWidth());
     }
 
+    /** How far a {@code position: sticky} box is held off its place, across and down, in device pixels. */
+    public float stickyX() {
+        return stickyX;
+    }
+
+    public float stickyY() {
+        return stickyY;
+    }
+
     public float maxScrollTop() {
         return scrollRange(scrollHeight() - clientHeight());
     }

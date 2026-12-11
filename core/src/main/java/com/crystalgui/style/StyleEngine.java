@@ -66,6 +66,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.Collection;
@@ -1979,6 +1980,7 @@ public final class StyleEngine {
 
     /** {@code [<name>] <query>} against the nearest container above, by the size it was last laid out at. */
     private boolean containerHolds(String condition, Styleable element) {
+        if (condition.contains("scroll-state(")) return scrollStateHolds(condition, element);
         int open = condition.indexOf('(');
         if (open < 0) return false;
         String name = condition.substring(0, open).trim(), query = condition.substring(open);
@@ -1993,6 +1995,45 @@ public final class StyleEngine {
                 new MediaQuery.Screen(size[0], size[1], deviceScale * pageZoom, !top.theme().isLight()));
     }
 
+    /** Each scroll-state container a rule has asked about, and its answers as they were. */
+    private final Map<Styleable, Long> scrollContainers = new IdentityHashMap<>();
+
+    /** {@code [<name>] [not] scroll-state(feature: value) [and|or ...]} against the nearest scroll-state container above. */
+    private boolean scrollStateHolds(String condition, Styleable element) {
+        List<String> words = CssParsingUtil.splitTopLevelSpaces(condition.trim());
+        String name = "";
+        int at = 0;
+        if (!words.isEmpty() && !words.get(0).startsWith("scroll-state(") && !words.get(0).equalsIgnoreCase("not")) {
+            name = words.get(0);
+            at = 1;
+        }
+        Styleable container = element.scrollStateContainerAbove(name);
+        if (container == null) return false;
+        scrollContainers.computeIfAbsent(container, Styleable::scrollStateSignature);
+        boolean negate = false;
+        if (at < words.size() && words.get(at).equalsIgnoreCase("not")) {
+            negate = true;
+            at++;
+        }
+        Boolean answer = null;
+        String joiner = null;
+        for (boolean expected = true; at < words.size(); at++, expected = !expected) {
+            String word = words.get(at);
+            if (!expected) {
+                String lower = word.toLowerCase(Locale.ROOT);
+                if (!lower.equals("and") && !lower.equals("or") || joiner != null && !joiner.equals(lower)) return false;
+                joiner = lower;
+                continue;
+            }
+            if (!word.startsWith("scroll-state(") || !word.endsWith(")")) return false;
+            String inside = word.substring("scroll-state(".length(), word.length() - 1);
+            int colon = inside.indexOf(':');
+            boolean next = colon > 0 && container.scrollStateHolds(inside.substring(0, colon), inside.substring(colon + 1));
+            answer = answer == null ? next : "or".equals(joiner) ? Boolean.valueOf(answer | next) : Boolean.valueOf(answer & next);
+        }
+        return answer != null && negate != answer;
+    }
+
     /**
      * After a layout: whether a container a rule asked about has another size, its contents marked to be matched again.
      * The document then restyles and lays out once more.
@@ -2003,6 +2044,15 @@ public final class StyleEngine {
             Map.Entry<Styleable, float[]> entry = each.next();
             float[] now = entry.getKey().contentSize();
             if (Arrays.equals(now, entry.getValue())) continue;
+            entry.setValue(now);
+            if (entry.getKey().markContents(this)) moved = true;
+            else each.remove();
+        }
+        // A scroll-state container whose answers moved: what is inside it is matched again
+        for (Iterator<Map.Entry<Styleable, Long>> each = scrollContainers.entrySet().iterator(); each.hasNext(); ) {
+            Map.Entry<Styleable, Long> entry = each.next();
+            long now = entry.getKey().scrollStateSignature();
+            if (now == entry.getValue()) continue;
             entry.setValue(now);
             if (entry.getKey().markContents(this)) moved = true;
             else each.remove();

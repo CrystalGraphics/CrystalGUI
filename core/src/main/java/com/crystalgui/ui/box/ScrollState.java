@@ -43,6 +43,15 @@ public final class ScrollState {
     /** Whether {@code scroll-initial-target} has had its one say, or a scroll has taken it away. */
     boolean placed;
 
+    /** Whether the elements this scroller rests on, across and down, include {@code element}. */
+    public boolean restsOnAcross(UIElement element) {
+        return snappedAcross == element;
+    }
+
+    public boolean restsOnDown(UIElement element) {
+        return snappedDown == element;
+    }
+
     public ScrollState(UIElement of) {
         this.of = of;
     }
