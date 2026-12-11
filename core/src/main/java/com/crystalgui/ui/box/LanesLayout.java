@@ -29,8 +29,9 @@ import java.util.Set;
  * first of those after the lane the last item went to. The container is given the height (or width) of the fullest lane.
  * Runs after layout like {@link ColumnLayout}, and costs a check where there is none.</p>
  *
- * <p>Not done: an item spanning lanes, or placed in one with {@code grid-column}, is placed as one lane's; and
- * {@code grid-lanes-pack: dense} places as {@code normal} does, which differs only with spanning items.</p>
+ * <p>An item with {@code grid-column: span 2} (or {@code grid-row} for row lanes) goes where the run of that many lanes
+ * is shortest, as thick as the run; one with a line, {@code grid-column: 2}, goes to that lane. {@code
+ * grid-lanes-pack: dense} always takes the first run that fits, where {@code normal} moves forward from the last item's.</p>
  */
 final class LanesLayout {
 
@@ -115,18 +116,25 @@ final class LanesLayout {
         float origin = columns ? box.border.top + box.padding.top : box.border.left + box.padding.left;
         for (int i = 0; i < n; i++) fill[i] = origin;
         int[] laneOf = new int[items.size()];
+        int[] spanOf = new int[items.size()];
         int[] order = new int[n];
         for (int i = 0; i < n; i++) order[i] = direction.trackReverse() ? n - 1 - i : i;
+        boolean dense = style.get(GridLanes.PACK) == com.crystalgui.style.property.visual.lanes.LanesPack.DENSE;
         int last = -1;
         // Each item as thick as the lane it is going to, and laid out again if that moved
         boolean again = false;
         for (int k = 0; k < items.size(); k++) {
             Box child = items.get(k);
-            last = choose(fill, size, order, tolerance, last);
-            int lane = order[last];
+            int[] wanted = placement(child.node.computedStyle(), columns, n);
+            int span = Math.min(Math.max(wanted[0], 1), n);
+            last = choose(fill, size, order, tolerance, dense ? -1 : last, span, wanted[1]);
+            int lane = lowest(order, last, span);
             laneOf[k] = lane;
+            spanOf[k] = span;
+            int highest = highest(order, last, span);
             TaffyDimension thickness = child.node.computedStyle().get(columns ? LayoutProperties.WIDTH : LayoutProperties.HEIGHT);
-            float want = size[lane] - (columns ? child.margin.left + child.margin.right : child.margin.top + child.margin.bottom);
+            float want = start[highest] + size[highest] - start[lane]
+                    - (columns ? child.margin.left + child.margin.right : child.margin.top + child.margin.bottom);
             float have = columns ? child.width : child.height;
             if (thickness.isAuto() && want > 0f && Math.abs(have - want) > 0.01f) {
                 if (columns) child.bridge.setWidth(TaffyDimension.length(want));
@@ -134,7 +142,8 @@ final class LanesLayout {
                 taffy.markDirty(child.taffyId);
                 again = true;
             }
-            fill[lane] += outer(child, columns) + gap;
+            float top = runFill(fill, order, last, span) + outer(child, columns) + gap;
+            for (int j = 0; j < span; j++) fill[order[last + j]] = top;
         }
         if (again) return true;
 
@@ -144,9 +153,11 @@ final class LanesLayout {
         float[] at = new float[items.size()];
         for (int k = 0; k < items.size(); k++) {
             int lane = laneOf[k];
-            at[k] = fill[lane];
-            fill[lane] += outer(items.get(k), columns) + gap;
-            fullest = Math.max(fullest, fill[lane] - gap);
+            int pos = position(order, lane, spanOf[k]);
+            at[k] = runFill(fill, order, pos, spanOf[k]);
+            float top = at[k] + outer(items.get(k), columns) + gap;
+            for (int j = 0; j < spanOf[k]; j++) fill[order[pos + j]] = top;
+            fullest = Math.max(fullest, top - gap);
         }
         float end = columns ? box.padding.bottom + box.border.bottom : box.padding.right + box.border.right;
         float total = fullest + end;
@@ -189,19 +200,88 @@ final class LanesLayout {
     }
 
     /**
-     * Where in {@code order} the next item goes: any lane no more than {@code tolerance} longer than the shortest ties for
-     * it, and of those the first after position {@code last} wins, wrapping, so ties move forward.
+     * Where in {@code order} the next item of {@code span} lanes starts: any run no more than {@code tolerance} longer than
+     * the shortest ties for it, and of those the first after position {@code last} wins, wrapping, so ties move forward.
+     * {@code pinned} is the lane a line asked for, or -1.
      */
-    private static int choose(float[] fill, float[] size, int[] order, float tolerance, int last) {
+    private static int choose(float[] fill, float[] size, int[] order, float tolerance, int last, int span, int pinned) {
         int n = fill.length;
+        int runs = n - span + 1;
         float shortest = Float.MAX_VALUE;
-        for (int i = 0; i < n; i++) if (size[i] > 0f) shortest = Math.min(shortest, fill[i]);
-        for (int step = 1; step <= n; step++) {
-            int at = Math.floorMod(last + step, n);
-            int lane = order[at];
-            if (size[lane] > 0f && fill[lane] <= shortest + tolerance) return at;
+        for (int i = 0; i < runs; i++) {
+            if (allowed(size, order, i, span, pinned)) shortest = Math.min(shortest, runFill(fill, order, i, span));
+        }
+        for (int step = 1; step <= runs; step++) {
+            int at = Math.floorMod(last + step, runs);
+            if (allowed(size, order, at, span, pinned) && runFill(fill, order, at, span) <= shortest + tolerance) return at;
         }
         return 0;
+    }
+
+    /** Whether the run at {@code pos} has only lanes with a size, and starts at the lane {@code pinned} names. */
+    private static boolean allowed(float[] size, int[] order, int pos, int span, int pinned) {
+        for (int j = 0; j < span; j++) if (size[order[pos + j]] <= 0f) return false;
+        return pinned < 0 || lowest(order, pos, span) == pinned;
+    }
+
+    /** How full the fullest lane of the run is. */
+    private static float runFill(float[] fill, int[] order, int pos, int span) {
+        float most = -Float.MAX_VALUE;
+        for (int j = 0; j < span; j++) most = Math.max(most, fill[order[pos + j]]);
+        return most;
+    }
+
+    private static int lowest(int[] order, int pos, int span) {
+        int low = Integer.MAX_VALUE;
+        for (int j = 0; j < span; j++) low = Math.min(low, order[pos + j]);
+        return low;
+    }
+
+    private static int highest(int[] order, int pos, int span) {
+        int high = -1;
+        for (int j = 0; j < span; j++) high = Math.max(high, order[pos + j]);
+        return high;
+    }
+
+    /** The position in {@code order} of the run whose lowest lane is {@code lane}. */
+    private static int position(int[] order, int lane, int span) {
+        for (int pos = 0; pos + span <= order.length; pos++) if (lowest(order, pos, span) == lane) return pos;
+        return 0;
+    }
+
+    /** What an item's {@code grid-column} (or {@code grid-row}) asks: how many lanes, and the lane its line names or -1. */
+    private static int[] placement(ComputedStyle style, boolean columns, int lanes) {
+        com.crystalgui.style.property.layout.grid.Grid grid = columns
+                ? BoxStyle.gridLines(style, LayoutProperties.GRID_COLUMN, LayoutProperties.GRID_COLUMN_START,
+                        LayoutProperties.GRID_COLUMN_END)
+                : BoxStyle.gridLines(style, LayoutProperties.GRID_ROW, LayoutProperties.GRID_ROW_START,
+                        LayoutProperties.GRID_ROW_END);
+        if (grid == null) return new int[] {1, -1};
+        dev.vfyjxf.taffy.style.GridPlacement first = grid.grid().start, second = grid.grid().end;
+        int span = 1, lane = -1;
+        int begin = first.isLine() ? line(first.getValue(), lanes) : -1;
+        if (first.isSpan()) span = first.getValue();
+        if (second.isSpan()) span = second.getValue();
+        if (begin >= 0) {
+            lane = begin;
+            if (second.isLine()) span = Math.max(1, line(second.getValue(), lanes) - begin);
+        }
+        return new int[] {span, lane};
+    }
+
+    /** The lane a grid line starts: lines count from 1, and from the end below 0. */
+    private static int line(int line, int lanes) {
+        return line > 0 ? line - 1 : lanes + 1 + line;
+    }
+
+    /** The gap between lanes, across them, in device pixels. */
+    private static float acrossGap(ComputedStyle style, Box box, boolean columns) {
+        StyleProperty<LengthPercentageAuto> own = columns ? LayoutProperties.COLUMN_GAP : LayoutProperties.ROW_GAP;
+        float basis = columns ? box.width : box.height;
+        if (style.isSet(own)) return style.get(own).resolveOrZero(basis) * (style.get(own).isPercent() ? 1f : box.zoom());
+        LPSize gap = style.get(LayoutProperties.GAP);
+        dev.vfyjxf.taffy.style.LengthPercentage part = columns ? gap.size().width : gap.size().height;
+        return part.resolveOrZero(basis) * (part.isPercent() ? 1f : box.zoom());
     }
 
     private static void move(Box child, float x, float y) {

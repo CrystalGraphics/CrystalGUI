@@ -223,7 +223,7 @@ public final class BoxStyle {
 
     /** {@code pair} with whichever ends their own longhands say; null where nothing is set. */
     @Nullable
-    private static Grid gridLines(ComputedStyle c, StyleProperty<Grid> pair, StyleProperty<String> start,
+    static Grid gridLines(ComputedStyle c, StyleProperty<Grid> pair, StyleProperty<String> start,
                                   StyleProperty<String> end) {
         Grid lines = c.isSet(pair) ? c.get(pair) : null;
         if (!c.isSet(start) && !c.isSet(end)) return lines;
