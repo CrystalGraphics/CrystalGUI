@@ -149,6 +149,7 @@ final class SvgPainter {
             try {
                 if (node instanceof SvgShape shape) draw(shape, style, geometry);
                 else if (node instanceof SvgText text) drawText(text);
+                else if (node instanceof SvgImage image) drawImage(image);
                 else if (node instanceof SvgUse use) use(use, style);
                 else children(node);
             } finally {
@@ -256,6 +257,17 @@ final class SvgPainter {
             penX += w;
         }
         for (SvgText child : text.runs()) run(child);
+    }
+
+    private void drawImage(SvgImage node) {
+        if (node.href().isEmpty() || node.href().startsWith("data:") || node.href().contains("://")) return;
+        com.crystalgraphics.image.CgImage image = com.crystalgraphics.image.CgImages.of(node.href());
+        if (!image.ready() || image.width() <= 0 || image.height() <= 0) return;
+        float w = node.width() > 0f ? node.width() : image.width(), h = node.height() > 0f ? node.height() : image.height();
+        // The picture's own size fitted into the rectangle: a viewBox the size of the picture
+        float[] f = fit(0f, 0f, image.width(), image.height(), node.aspect(), node.x(), node.y(), w, h);
+        canvas.image(com.crystalgraphics.api.paint.brush.CgBrush.image(image), f[0], f[1], image.width() * f[2],
+                image.height() * f[3]);
     }
 
     private boolean inMarker;
