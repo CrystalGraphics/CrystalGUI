@@ -2,6 +2,7 @@ package com.crystalgui.render.text;
 
 import com.crystalgraphics.api.font.CgFontFamily;
 import com.crystalgraphics.api.font.CgFontFamilyGroup;
+import com.crystalgraphics.api.font.CgFontMetrics;
 import com.crystalgraphics.api.font.CgFontStyle;
 import com.crystalgraphics.api.font.CgSystemFonts;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -88,5 +89,28 @@ public class FontFamilyCacheTest {
         CgFontFamilyGroup.Resolved bold = group.resolve(700f, false, 0f);
         assertFalse(bold.syntheticBold());
         assertEquals(700f, bold.family().getPrimaryFont().getVariations().get(0).getValue(), 0f);
+    }
+
+    private static CgFontMetrics declared(String family, String descriptors, int px) {
+        StyleSheet.parse("@font-face { font-family: \"" + family + "\"; src: url(\"crystalgraphics:ui/fonts/Minecraft.otf\"); "
+                + descriptors + " }", "test:" + family);
+        return FontFamilyCache.resolve(List.of(family), px).getPrimarySource().getMetrics();
+    }
+
+    /** The overrides replace what the file says, as fractions of the size drawn; size-adjust scales the size. */
+    @Test
+    public void aFaceTakesItsMetricOverridesAndSizeAdjust() {
+        CgFontMetrics plain = declared("Metrics Plain", "", 20);
+        CgFontMetrics set = declared("Metrics Set", "ascent-override: 90%; descent-override: 30%; line-gap-override: 10%;", 20);
+        assertEquals(18f, set.getAscender(), 0.01f);
+        assertEquals(6f, set.getDescender(), 0.01f);
+        assertEquals(2f, set.getLineGap(), 0.01f);
+        assertEquals("a line is the three together", 26f, set.getLineHeight(), 0.01f);
+        assertEquals("what is left out keeps the file's own", plain.getXHeight(), set.getXHeight(), 0.01f);
+
+        CgFontMetrics half = declared("Metrics Half", "ascent-override: 100%; size-adjust: 50%;", 20);
+        assertEquals("the override is of the adjusted size", 10f, half.getAscender(), 0.01f);
+        CgFontMetrics halfPlain = declared("Metrics Half Plain", "size-adjust: 50%;", 20);
+        assertEquals("the file is drawn at half the size", plain.getDescender() / 2f, halfPlain.getDescender(), 1f);
     }
 }

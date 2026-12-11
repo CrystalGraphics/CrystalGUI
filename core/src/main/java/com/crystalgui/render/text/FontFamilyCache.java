@@ -264,7 +264,7 @@ public final class FontFamilyCache {
                     for (FontFaceRule rule : declared) {
                         faces.add(CgFontFamilyGroup.Face.lazy(rule.capabilities(), rule.italic(), () -> {
                             CgFont font = declaredFont(rule, targetPx, fonts);
-                            return font == null ? null : behind(List.of(new CgFontSource(font)), rest, targetPx,
+                            return font == null ? null : behind(List.of(sourceOf(rule, font, targetPx)), rest, targetPx,
                                     styleOf(rule.capabilities()), fonts);
                         }));
                     }
@@ -342,7 +342,7 @@ public final class FontFamilyCache {
             if (!primary && range.contains(' ')) {
                 CgFont font = declaredFont(rule, targetPx, fonts);
                 if (font != null) {
-                    out.add(new CgFontSource(font).limitedTo(rule.range()));
+                    out.add(sourceOf(rule, font, targetPx).limitedTo(rule.range()));
                     primary = true;
                     continue;
                 }
@@ -365,6 +365,12 @@ public final class FontFamilyCache {
             for (CgFontSource source : segments(declared, best, targetPx, fonts)) {
                 if (source.isDeferred() || keys.add(source.getKey())) sources.add(source);
             }
+            return;
+        }
+        List<FontFaceRule> faces = FontFaces.family(entry);
+        CgFontSource declaredSource = faces.isEmpty() ? null : declaredSource(faces, targetPx, style, fonts);
+        if (declaredSource != null) {
+            if (keys.add(declaredSource.getKey())) sources.add(declaredSource);
             return;
         }
         CgFont font = load(entry, targetPx, style, fonts);
@@ -395,6 +401,14 @@ public final class FontFamilyCache {
     /** The face of a declared family that best draws {@code style}, loaded; null when none of its faces loads. */
     @Nullable
     private static CgFont declaredFont(List<FontFaceRule> rules, int targetPx, CgFontStyle style, @Nullable CgSystemFonts fonts) {
+        CgFontSource source = declaredSource(rules, targetPx, style, fonts);
+        return source == null ? null : source.getFont();
+    }
+
+    /** The best face of {@code rules} for {@code style} that loads, with its rule's line metrics. */
+    @Nullable
+    private static CgFontSource declaredSource(List<FontFaceRule> rules, int targetPx, CgFontStyle style,
+                                               @Nullable CgSystemFonts fonts) {
         List<CgFontCapabilities> candidates = new ArrayList<>();
         for (FontFaceRule rule : rules) candidates.add(rule.capabilities());
         CgFontCapabilities wanted = CgFontCapabilities.of(style);
@@ -402,13 +416,31 @@ public final class FontFamilyCache {
             int best = CgFontSelection.best(candidates, wanted.minWeight(), wanted.minSlope());
             if (best < 0) return null;
             CgFont font = declaredFont(rules.get(best), targetPx, fonts);
-            if (font != null) return font;
+            if (font != null) return sourceOf(rules.get(best), font, targetPx);
             candidates.set(best, null);
         }
     }
 
     /** One {@code @font-face}'s font: the first of its sources that loads. */
     @Nullable
+    /** The size a face is loaded at: {@code size-adjust} times the size asked for, a whole pixel at least. */
+    private static int adjustedPx(FontFaceRule rule, int targetPx) {
+        float adjust = rule.adjust().sizeAdjust();
+        return adjust == 1f ? targetPx : Math.max(1, Math.round(targetPx * adjust));
+    }
+
+    /**
+     * {@code font} as a source with the rule's line metrics: {@code ascent-override}, {@code descent-override} and
+     * {@code line-gap-override} are fractions of the used size, which {@code size-adjust} has already scaled.
+     */
+    private static CgFontSource sourceOf(FontFaceRule rule, CgFont font, int targetPx) {
+        FontFaceRule.Adjustments a = rule.adjust();
+        float used = targetPx * a.sizeAdjust();
+        CgFontSource source = new CgFontSource(font).withLineMetrics(a.ascent() * used, a.descent() * used, a.lineGap() * used);
+        // font-stretch: the face draws only these widths, and a request outside them is the nearest (percent of normal)
+        return a.minWidth() == 1f && a.maxWidth() == 1f ? source : source.withAxisLimit("wdth", a.minWidth() * 100f, a.maxWidth() * 100f);
+    }
+
     private static CgFont declaredFont(FontFaceRule rule, int targetPx, @Nullable CgSystemFonts fonts) {
         // A web source on its way is waited for, as a browser waits: the sources after it are not tried meanwhile,
         // and nothing is kept
@@ -419,14 +451,16 @@ public final class FontFamilyCache {
             if (web.bytes() != null) break;
         }
         return DECLARED_FONTS.computeIfAbsent(new FaceKey(rule, targetPx), key -> {
+            // size-adjust scales glyphs and advances: the file is drawn at that fraction of the size asked for
+            int drawnPx = adjustedPx(rule, targetPx);
             CgFontStyle style = styleOf(rule.capabilities());
             for (FontFaceRule.Source source : rule.sources()) {
                 CgFont font = null;
                 if (!source.local()) {
-                    font = loadResource(source.name(), targetPx, style);
+                    font = loadResource(source.name(), drawnPx, style);
                 } else if (fonts != null) {
                     CgSystemFontFace face = fonts.find(source.name(), style);
-                    font = face == null ? null : fonts.load(face, style, targetPx);
+                    font = face == null ? null : fonts.load(face, style, drawnPx);
                 }
                 if (font != null) return Optional.of(font);
             }
