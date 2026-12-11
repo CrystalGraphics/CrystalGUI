@@ -459,6 +459,9 @@ public final class StyleSheet {
         // The mixins are declared first, so another sheet parsed after this one can apply them
         String sheetName = source.names().firstEntry().getValue();
         Mixins.declare(sheetName.equals(UNNAMED) ? source : sheetName, CssSyntax.mixinsOf(source.text()));
+        if (source.text().contains("@apply") && source.text().contains("@import")) {
+            declareImportedMixins(source, new ArrayDeque<>());
+        }
         for (CssSyntax.Rule rule : CssSyntax.rules(source.text(), SupportsCondition::holds)) {
             if (rule.order() < 0 && rule.atRule() == null && !rule.isStray()) continue;
             for (; counted < rule.start(); counted++) {
@@ -682,6 +685,39 @@ public final class StyleSheet {
     }
 
     /** The rules of the file an {@code @import} names, none where it cannot be read. */
+    /**
+     * The mixins of the sheets {@code source} imports, declared before its rules are read, so an {@code @apply} finds
+     * one a file it imports holds. Only the files that can be read now; a web one still on its way is not.
+     */
+    private static void declareImportedMixins(Source source, Deque<String> chain) {
+        if (chain.size() >= MAX_IMPORT_DEPTH) return;
+        Matcher imports = Pattern.compile("(?m)^\\s*@import\\s+(?:url\\(\\s*)?[\"']?([^\"')\\s;]+)").matcher(source.text());
+        while (imports.find()) {
+            String path = imports.group(1);
+            String file = source.file(1);
+            String id = file == null ? path : SheetUrls.against(path, file);
+            if (chain.contains(id) || id.equals(file)) continue;
+            String css;
+            if (CgWebUrl.is(id)) {
+                WebSheets.Entry entry = WebSheets.of(id);
+                css = entry.text();
+            } else if (id.indexOf(':') > 1 && !CgDataUrl.is(id)) {
+                css = CgIO.loadSource(id);
+            } else {
+                css = null;
+            }
+            if (css == null) continue;
+            Source imported = Source.of(css, id, id);
+            if (css.contains("@mixin")) Mixins.declare("import:" + id, CssSyntax.mixinsOf(css));
+            chain.push(id);
+            try {
+                declareImportedMixins(imported, chain);
+            } finally {
+                chain.pop();
+            }
+        }
+    }
+
     private static List<StyleRule> imported(String head, Source source, int line, boolean theme, Imports imports,
                                             Deque<String> importing) {
         SourcePlace at = source.place(line, "@import");

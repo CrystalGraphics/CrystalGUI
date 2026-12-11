@@ -60,4 +60,27 @@ public class MixinTest extends UiDocumentTestBase {
         assertEquals("the application that comes round is left out, what came before it stays", 9f,
                 loop.box().width(), 0.01f);
     }
+
+    @Test
+    public void aMixinMayHoldNestedRulesAndConditionalBlocks() {
+        UIElement e = shown("@mixin --card { width: 10px; & { height: 11px; } @media (min-width: 100px) { & { width: 55px; } } }"
+                + ".x { @apply --card; }");
+        assertEquals("the nested rule and the @media block", 55f, e.box().width(), 0.01f);
+        assertEquals(11f, e.box().height(), 0.01f);
+        UIElement narrow = shown("@mixin --card2 { width: 10px; @media (min-width: 9999px) { & { width: 55px; } } }"
+                + ".x { @apply --card2; }");
+        assertEquals("the @media block does not hold", 10f, narrow.box().width(), 0.01f);
+    }
+
+    @Test
+    public void aMixinAppliedAtTheTopOfASheetHoldsWholeRules() {
+        UIElement e = shown("@mixin --rules(--w) { .x { width: var(--w); } .y { width: 1px; } }@apply --rules(66px);");
+        assertEquals(66f, e.box().width(), 0.01f);
+    }
+
+    @Test
+    public void aMixinOfAFileTheSheetImportsIsFound() {
+        UIElement e = shown("@import \"mixintest:mixins.css\"; .x { @apply --imported(); }");
+        assertEquals(77f, e.box().width(), 0.01f);
+    }
 }

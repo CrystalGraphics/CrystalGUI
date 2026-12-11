@@ -30,8 +30,8 @@ import com.crystalgui.style.CssParsingUtil;
  * <ul>
  *   <li>A parameter, and a custom property in {@code @private}, is private to the mixin: its name shadows an element's
  *       own, and nothing outside sees it. Each use renames them, so two uses never meet.</li>
- *   <li>Only declarations can be in a mixin or in the block {@code @apply} passes: a nested rule, or an {@code @media}
- *       block, is left out with a warning.</li>
+ *   <li>A mixin may hold nested rules and conditional blocks as a style rule does, written against the rule that
+ *       applies it; one applied at the top of a sheet holds whole rules.</li>
  *   <li>A mixin is found among the sheet's own and those of sheets parsed before it, the last of a name winning.</li>
  * </ul>
  *
@@ -54,6 +54,9 @@ public final class Mixins {
     public record Mixin(String name, List<Param> params, String privateText, Set<String> privateNames, String body,
                         List<String> fallback) {
     }
+
+    /** Between an expansion's private declarations and its body: where a use among a sheet's rules splits it. */
+    static final String SPLIT = "\u0002";
 
     /** Stands where {@code @contents} was in a mixin's body. */
     static final String CONTENTS = "\u0001contents\u0001";
@@ -154,15 +157,27 @@ public final class Mixins {
         return text.substring(start);
     }
 
+    /** Marks {@code name} as being applied; false where it already is, or the applications are too deep. */
+    static boolean enter(String name) {
+        List<String> active = ACTIVE.get();
+        if (active.contains(name) || active.size() >= MAX_DEPTH) return false;
+        active.add(name);
+        return true;
+    }
+
+    /** Ends what {@link #enter} began. */
+    static void leave() {
+        List<String> active = ACTIVE.get();
+        active.remove(active.size() - 1);
+    }
+
     /**
-     * The declarations of {@code @apply name(arguments) { contents }}; null where an argument is missing and has no
-     * default, or the application comes round to the mixin it is in.
+     * The text of {@code @apply name(arguments) { contents }}, to be read as the block of a rule; null where an
+     * argument is missing and has no default. Between {@link #enter} and {@link #leave}.
      */
     @Nullable
-    static List<CssSyntax.Declaration> expand(Mixin mixin, List<String> arguments, @Nullable String contents) {
+    static String expand(Mixin mixin, List<String> arguments, @Nullable String contents) {
         if (arguments.size() > mixin.params().size()) return null;
-        List<String> active = ACTIVE.get();
-        if (active.contains(mixin.name()) || active.size() >= MAX_DEPTH) return null;
         int serial = SERIAL.incrementAndGet();
         Map<String, String> renamed = new LinkedHashMap<>();
         for (String each : mixin.privateNames()) renamed.put(each, each + "--m" + serial);
@@ -173,7 +188,7 @@ public final class Mixins {
             if (value == null) return null;
             out.append(renamed.get(param.name())).append(": ").append(value).append(";\n");
         }
-        out.append(rename(mixin.privateText(), renamed)).append('\n');
+        out.append(rename(mixin.privateText(), renamed)).append(SPLIT);
         String body = rename(mixin.body(), renamed);
         int used = 0;
         StringBuilder filled = new StringBuilder();
@@ -188,13 +203,7 @@ public final class Mixins {
         }
         filled.append(body.substring(from));
         out.append(filled);
-        active.add(mixin.name());
-        try {
-            // Applications inside are followed here, while this mixin is still marked active
-            return CssSyntax.declarations(out.toString());
-        } finally {
-            active.remove(active.size() - 1);
-        }
+        return out.toString();
     }
 
     /** {@code text} with each name of {@code names} as that name written to its value, wherever it is an identifier. */
