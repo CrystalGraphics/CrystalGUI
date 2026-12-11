@@ -108,6 +108,14 @@ final class SvgReader {
                 String href = e.hasAttribute("href") ? e.getAttribute("href") : e.getAttribute("xlink:href");
                 made = new SvgUse(href);
             }
+            case "foreignObject" -> {
+                // Its content is markup the UI cannot read: build the elements in Java and append them to it
+                if (warned.add("foreignObject-content") && e.hasChildNodes()) {
+                    CrystalGuiCore.LOGGER.warn("[cgui] svg: the content of a foreignObject is not read from text; append elements in Java");
+                }
+                SvgForeignObject object = new SvgForeignObject().at(number(e, "x"), number(e, "y"), number(e, "width"), number(e, "height"));
+                return object;
+            }
             case "image" -> {
                 String href = e.hasAttribute("href") ? e.getAttribute("href") : e.getAttribute("xlink:href");
                 SvgImage image = new SvgImage(href);

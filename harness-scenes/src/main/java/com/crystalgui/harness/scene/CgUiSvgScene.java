@@ -7,6 +7,7 @@ import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.svg.SvgElement;
+import com.crystalgui.widget.svg.SvgForeignObject;
 import com.crystalgui.widget.svg.SvgGroup;
 import com.crystalgui.widget.svg.SvgShape;
 import com.crystalgui.widget.text.UIText;
@@ -64,6 +65,7 @@ public class CgUiSvgScene extends UiDocumentScene {
         row.append(cell("SMIL", SvgElement.parse(SMIL)));
         row.append(cell("Box reflect", new UIElement().addClass("mirror")));
         row.append(cell("Text on a path", SvgElement.parse(TEXTPATH)));
+        row.append(cell("foreignObject", foreign()));
         return row;
     }
 
@@ -191,6 +193,15 @@ public class CgUiSvgScene extends UiDocumentScene {
               <rect x="30" y="75" width="60" height="16" fill="#44AAFF" transform="skewX(-20)"/>
             </svg>
             """;
+
+    private static SvgElement foreign() {
+        SvgElement svg = new SvgElement().viewBox(0, 0, 100, 100);
+        svg.append(cls(SvgShape.rect(5, 5, 90, 90), "stroked"));
+        SvgForeignObject object = new SvgForeignObject().at(12, 20, 76, 60);
+        object.append(new com.crystalgui.widget.control.Button("A real button"));
+        svg.append(object);
+        return svg;
+    }
 
     private static SvgShape cls(SvgShape shape, String name) {
         shape.addClass(name);

@@ -130,10 +130,32 @@ public final class SvgElement extends UIElement implements Measurable {
         return count;
     }
 
+    private final com.crystalgui.ui.service.Animation.Hook fit = this::fitForeignObjects;
+
     @Override
     protected void connected() {
         super.connected();
         wakeClock();
+        com.crystalgui.ui.dom.UIDocument document = document();
+        if (document != null) document.animation().afterLayoutIfAbsent(this, fit);
+    }
+
+    /** After each layout: the foreign objects scaled and moved as the viewBox is fitted. */
+    private boolean fitForeignObjects(float delta) {
+        Box box = box();
+        if (box == null) return true;
+        float w = box.contentBoxWidth(), h = box.contentBoxHeight();
+        float[] f = viewBox == null ? new float[] {0f, 0f, 1f, 1f}
+                : SvgPainter.fit(viewBox[0], viewBox[1], viewBox[2], viewBox[3], preserveAspectRatio, 0f, 0f, w, h);
+        fitForeignObjects(this, f);
+        return true;
+    }
+
+    private static void fitForeignObjects(UIElement from, float[] f) {
+        for (UIElement child : from.children()) {
+            if (child instanceof SvgForeignObject object) object.fitTo(f[0], f[1], f[2], f[3]);
+            else if (child instanceof SvgGroup) fitForeignObjects(child, f);
+        }
     }
 
     /** The node of this {@code svg} whose id is {@code id}, or null. What {@link SvgUse} and the painting servers look up. */
