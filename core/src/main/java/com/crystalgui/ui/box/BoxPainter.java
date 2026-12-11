@@ -410,6 +410,8 @@ public final class BoxPainter {
         CgCanvas canvas = ctx.canvas();
         canvas.save();
         pose(canvas, poseScratch.set(base).mul(box.localToWorld()));
+        UIElement outer = ctx.paintingElement();
+        ctx.paintingElement(node);
         try {
             if (!clipPath(box, style, canvas)) return;
             Radii radii = radiiOf(style, box.width(), box.height());
@@ -499,6 +501,7 @@ public final class BoxPainter {
             }
             box.noteFadedNode(fade, ctx.frameId());
         } finally {
+            ctx.paintingElement(outer);
             canvas.restore();
         }
     }

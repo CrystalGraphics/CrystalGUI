@@ -16,6 +16,7 @@ import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.trace.UiTrace;
 import lombok.Getter;
 import javax.annotation.Nullable;
+import com.crystalgui.ui.dom.UIElement;
 
 import java.nio.ByteBuffer;
 import java.util.HashMap;
@@ -75,6 +76,21 @@ public final class CgUiPaintContext {
     private CgRecording recording;
     /** Held by the recording thread from {@link #recordFrame} to {@link #seal} or {@link #abortFrame}. */
     private final ReentrantLock frameLock = new ReentrantLock();
+
+    /** The element whose box is being painted, for what asks about it (a painter's input properties). */
+    @Nullable
+    private UIElement paintingElement;
+
+    /** The element being painted now, or null outside a box. */
+    @Nullable
+    public UIElement paintingElement() {
+        return paintingElement;
+    }
+
+    /** Set by the box painter around each box. */
+    public void paintingElement(@Nullable UIElement element) {
+        this.paintingElement = element;
+    }
 
     @Getter
     volatile boolean frameActive;

@@ -9274,6 +9274,8 @@ com/crystalgui/render/CgUiPaintContext
   method public frameId ()J
   method public getFont ()Lcom/crystalgraphics/api/font/CgFont;
   method public isFrameActive ()Z
+  method public paintingElement ()Lcom/crystalgui/ui/dom/UIElement;
+  method public paintingElement (Lcom/crystalgui/ui/dom/UIElement;)V
   method public passes (Ljava/util/function/Consumer;)V
   method public recordFrame (II)V
   method public releaseTexture (Lcom/crystalgraphics/render/graph/CgGraphTexture;)V
@@ -9694,6 +9696,8 @@ com/crystalgui/render/image/CgUiImage$Painted
   extends java/lang/Record
   implements com/crystalgui/render/image/CgUiImage
   method public <init> (Ljava/lang/String;Lcom/crystalgui/render/image/CgUiPainter;)V
+  method public <init> (Ljava/lang/String;Lcom/crystalgui/render/image/CgUiPainter;Ljava/util/List;)V
+  method public arguments ()Ljava/util/List;
   method public css ()Ljava/lang/String;
   method public name ()Ljava/lang/String;
   method public onePrimitive ()Z
@@ -9855,7 +9859,10 @@ com/crystalgui/render/image/CgUiPainter
   access public,abstract,interface
   extends java/lang/Object
   field public,static,final NAMED Ljava/util/Map;
+  method public inputArguments ()Ljava/util/List;
+  method public inputProperties ()Ljava/util/List;
   method public onePrimitive ()Z
+  method public paint (Lcom/crystalgraphics/api/canvas/CgCanvas;FFILcom/crystalgui/render/image/PaintInput;)V
   method public,abstract paint (Lcom/crystalgraphics/api/canvas/CgCanvas;FFI)V
   method public,static register (Ljava/lang/String;Lcom/crystalgui/render/image/CgUiPainter;)V
   method public,static registered (Ljava/lang/String;)Lcom/crystalgui/render/image/CgUiPainter;
@@ -9864,9 +9871,12 @@ com/crystalgui/render/image/CgUiPainter$ByName
   extends java/lang/Record
   implements com/crystalgui/render/image/CgUiPainter
   method public <init> (Ljava/lang/String;)V
+  method public inputArguments ()Ljava/util/List;
+  method public inputProperties ()Ljava/util/List;
   method public name ()Ljava/lang/String;
   method public onePrimitive ()Z
   method public paint (Lcom/crystalgraphics/api/canvas/CgCanvas;FFI)V
+  method public paint (Lcom/crystalgraphics/api/canvas/CgCanvas;FFILcom/crystalgui/render/image/PaintInput;)V
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -9884,6 +9894,21 @@ com/crystalgui/render/image/MaterialArguments$Moving
   extends java/lang/Object
   method public child ()Lcom/crystalgraphics/api/material/CgMaterialDefinition;
   method public write (Lcom/crystalgraphics/api/material/CgMaterialValues;)V
+com/crystalgui/render/image/PaintInput
+  access public,final
+  extends java/lang/Object
+  field public,static,final NONE Lcom/crystalgui/render/image/PaintInput;
+  method public <init> (Ljava/util/List;Lcom/crystalgui/ui/dom/UIElement;)V
+  method public argument (I)Ljava/lang/String;
+  method public arguments ()I
+  method public color (II)I
+  method public color (Ljava/lang/String;I)I
+  method public length (IF)F
+  method public length (Ljava/lang/String;F)F
+  method public number (IF)F
+  method public number (Ljava/lang/String;F)F
+  method public property (Ljava/lang/String;)Ljava/lang/String;
+  method public,static matches (Ljava/lang/String;Ljava/lang/String;)Z
 com/crystalgui/render/text/CssTextStyle
   access public,final
   extends java/lang/Object
