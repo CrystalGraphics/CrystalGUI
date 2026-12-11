@@ -14193,6 +14193,7 @@ com/crystalgui/style/property/visual/text/font/FontSynthesis
   extends java/lang/Enum
   field public,static,final AUTO Lcom/crystalgui/style/property/visual/text/font/FontSynthesis;
   field public,static,final NONE Lcom/crystalgui/style/property/visual/text/font/FontSynthesis;
+  field public,static,final OBLIQUE_ONLY Lcom/crystalgui/style/property/visual/text/font/FontSynthesis;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/font/FontSynthesis;
   method public,static values ()[Lcom/crystalgui/style/property/visual/text/font/FontSynthesis;
 com/crystalgui/style/property/visual/text/font/FontSynthesisShorthand

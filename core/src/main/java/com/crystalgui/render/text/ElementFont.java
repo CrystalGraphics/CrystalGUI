@@ -85,9 +85,11 @@ public final class ElementFont {
     public CgFontFamilyGroup group(UIElement element) {
         refresh(element);
         if (group == null) {
+            Object slant = value(StylePropertyRegistry.FONT_SYNTHESIS_STYLE);
             group = FontFamilyCache.resolveGroup(stack(), px).with(settings, axes,
                     value(StylePropertyRegistry.FONT_SYNTHESIS_WEIGHT) == FontSynthesis.AUTO,
-                    value(StylePropertyRegistry.FONT_SYNTHESIS_STYLE) == FontSynthesis.AUTO);
+                    slant == FontSynthesis.AUTO || slant == FontSynthesis.OBLIQUE_ONLY
+                            && !((FontStyle) value(StylePropertyRegistry.FONT_STYLE)).italic());
         }
         return group;
     }

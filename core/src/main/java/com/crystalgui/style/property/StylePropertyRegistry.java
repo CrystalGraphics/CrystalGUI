@@ -795,7 +795,9 @@ public class StylePropertyRegistry {
         if (text.equalsIgnoreCase("normal")) return "normal";
         boolean quoted = text.length() > 2 && (text.startsWith("\"") && text.endsWith("\"")
                 || text.startsWith("'") && text.endsWith("'"));
-        return quoted && text.length() <= 6 ? text.substring(1, text.length() - 1) : null;
+        if (!quoted) return null;
+        String tag = text.substring(1, text.length() - 1);
+        return tag.matches("[\\x21-\\x7e]{1,4}") ? tag : null;
     }
 
     private static StyleProperty<FontFeatures> features(String name, FontFeatures initial,
@@ -805,7 +807,8 @@ public class StylePropertyRegistry {
     }
 
     private static StyleProperty<FontSynthesis> synthesis(String name) {
-        return create(name, FontSynthesis.class, FontSynthesis.AUTO).setInheritable(true);
+        StyleProperty<FontSynthesis> property = create(name, FontSynthesis.class, FontSynthesis.AUTO).setInheritable(true);
+        return name.endsWith("-style") ? property : property.refusing(raw -> raw.trim().equalsIgnoreCase("oblique-only"));
     }
 
     /** CSS {@code font-variant-emoji}: {@code normal}, {@code text}, {@code emoji} or {@code unicode}. Inherited. */
