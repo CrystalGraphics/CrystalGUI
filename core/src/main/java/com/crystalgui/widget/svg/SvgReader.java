@@ -108,6 +108,13 @@ final class SvgReader {
                 String href = e.hasAttribute("href") ? e.getAttribute("href") : e.getAttribute("xlink:href");
                 made = new SvgUse(href);
             }
+            case "image" -> {
+                String href = e.hasAttribute("href") ? e.getAttribute("href") : e.getAttribute("xlink:href");
+                SvgImage image = new SvgImage(href);
+                image.at(number(e, "x"), number(e, "y"), number(e, "width"), number(e, "height"));
+                if (e.hasAttribute("preserveAspectRatio")) image.preserveAspectRatio(e.getAttribute("preserveAspectRatio"));
+                made = image;
+            }
             case "path" -> made = SvgShape.path("");
             case "rect" -> made = SvgShape.rect(0, 0, 0, 0);
             case "circle" -> made = SvgShape.circle(0, 0, 0);

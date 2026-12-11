@@ -194,4 +194,15 @@ public class SvgReaderTest extends UiDocumentTestBase {
         assertEquals(0xFFFF0000, text.runs().get(0).computedStyle().argb(StylePropertyRegistry.FILL_COLOR));
         assertTrue(text.isDisplayed());
     }
+
+    @Test
+    public void anImageIsReadWithItsRectangleAndHref() {
+        SvgElement svg = SvgElement.parse("""
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+                  <image id="i" href="mymod:textures/a.png" x="5" y="6" width="30" height="20" preserveAspectRatio="none"/></svg>""");
+        SvgImage image = (SvgImage) svg.find("i");
+        assertEquals("mymod:textures/a.png", image.href());
+        assertEquals(30f, image.width(), 0f);
+        assertEquals("none", image.aspect());
+    }
 }

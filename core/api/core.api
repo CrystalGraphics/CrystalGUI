@@ -23827,6 +23827,15 @@ com/crystalgui/widget/svg/SvgGroup
   method public <init> ()V
   method public,static link ()Lcom/crystalgui/widget/svg/SvgGroup;
   method public,static switching ()Lcom/crystalgui/widget/svg/SvgGroup;
+com/crystalgui/widget/svg/SvgImage
+  access public,final
+  extends com/crystalgui/widget/svg/SvgNode
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method public <init> (Ljava/lang/String;)V
+  method public at (FFFF)Lcom/crystalgui/widget/svg/SvgImage;
+  method public href ()Ljava/lang/String;
+  method public href (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgImage;
+  method public preserveAspectRatio (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgImage;
 com/crystalgui/widget/svg/SvgInfo
   access public,final
   extends com/crystalgui/widget/svg/SvgNode
