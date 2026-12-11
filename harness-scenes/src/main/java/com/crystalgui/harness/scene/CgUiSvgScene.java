@@ -63,6 +63,7 @@ public class CgUiSvgScene extends UiDocumentScene {
         row.append(cell("Text", SvgElement.parse(TEXTS)));
         row.append(cell("SMIL", SvgElement.parse(SMIL)));
         row.append(cell("Box reflect", new UIElement().addClass("mirror")));
+        row.append(cell("Text on a path", SvgElement.parse(TEXTPATH)));
         return row;
     }
 
@@ -149,10 +150,11 @@ public class CgUiSvgScene extends UiDocumentScene {
     private static final String TEXTS = """
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
               <line x1="50" y1="0" x2="50" y2="100" stroke="#445" stroke-width="0.5"/>
-              <text x="50" y="20" font-size="12" fill="gold" text-anchor="middle">Middle</text>
+              <text x="50" y="20" font-size="14" style="fill: linear-gradient(to right, #ffd060, #ff5080)" text-anchor="middle">Middle</text>
               <text x="50" y="40" font-size="12" fill="white" text-anchor="end">End</text>
               <text x="8" y="60" font-size="11" fill="#80e0ff">Start <tspan fill="#ff8080" dy="-5" font-size="8">up</tspan><tspan dy="5" fill="#c0a0ff"> down</tspan></text>
-              <text x="50" y="80" font-size="14" fill="#c0ff80" text-anchor="middle" dominant-baseline="central" transform="rotate(-10 50 80)">Turned</text>
+              <text x="50" y="72" font-size="12" fill="#c0ff80" text-anchor="middle" dominant-baseline="central" transform="rotate(-10 50 72)">Turned</text>
+              <text x="4" y="96" font-size="16" fill-color="transparent" stroke-color="#ff90ff" stroke-width="1.2px" style="font-weight: bold">Outline</text>
             </svg>
             """;
 
@@ -165,6 +167,13 @@ public class CgUiSvgScene extends UiDocumentScene {
                 <animateTransform attributeName="transform" type="rotate" values="0 72 27;360 72 27" dur="4s" repeatCount="indefinite"/></rect>
               <path d="M10 80 L30 60 L50 80 L70 60 L90 80" fill="none" stroke="#80ff90" stroke-width="3">
                 <animate attributeName="d" values="M10 80 L30 60 L50 80 L70 60 L90 80;M10 60 L30 80 L50 60 L70 80 L90 60;M10 80 L30 60 L50 80 L70 60 L90 80" dur="3s" repeatCount="indefinite"/></path>
+            </svg>
+            """;
+
+    private static final String TEXTPATH = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+              <path id="arc" d="M8 70 C 20 10, 80 10, 92 70" fill="none" stroke="#335" stroke-width="1"/>
+              <text font-size="10" fill="#ffd060"><textPath href="#arc" startOffset="6%">Words along a curve</textPath></text>
             </svg>
             """;
 

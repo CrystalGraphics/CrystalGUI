@@ -24021,6 +24021,8 @@ com/crystalgui/widget/svg/SvgText
   method public content (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgText;
   method public plainText ()Ljava/lang/String;
   method public shift (FF)Lcom/crystalgui/widget/svg/SvgText;
+  method public startOffset (FZ)Lcom/crystalgui/widget/svg/SvgText;
+  method public,static onPath (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgText;
   method public,static span (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgText;
   method public,static text (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgText;
 com/crystalgui/widget/svg/SvgUse
