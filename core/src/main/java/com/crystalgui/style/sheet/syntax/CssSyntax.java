@@ -223,6 +223,10 @@ public final class CssSyntax {
     /** One rule, or null when it is nothing, or an {@code @scope}, whose rules it adds to {@code out}. */
     @Nullable
     private Rule rule(List<Rule> out, @Nullable Scope scope) {
+        if (tokens.type() == CssToken.AT_KEYWORD && tokens.text().equalsIgnoreCase("@apply")) {
+            applyHere(out, scope);
+            return null;
+        }
         int start = tokens.start();
         List<Selector> selectors = new ArrayList<>();
         String atRule = null;
@@ -446,7 +450,7 @@ public final class CssSyntax {
             if (tokens.type() != CssToken.SEMICOLON) {
                 int item = tokens.start();
                 if (tokens.type() == CssToken.AT_KEYWORD && tokens.text().equalsIgnoreCase("@apply")) {
-                    apply(item, out);
+                    apply(item, out, parents, nested, scope, depth);
                     if (tokens.type() == CssToken.SEMICOLON) tokens.next();
                     start = tokens.start();
                     continue;
@@ -467,11 +471,12 @@ public final class CssSyntax {
         }
     }
 
-    /**
-     * {@code @apply --name(arguments) { contents }}, put in place as the mixin's declarations. They take the
-     * {@code @apply}'s place in the text, so an editor that moves a declaration moves the rule that writes it.
-     */
-    private void apply(int item, List<Declaration> out) {
+    /** One {@code @apply}: what it names and passes, and where it ends. */
+    private record Application(String prelude, @Nullable String contents, int end) {
+    }
+
+    /** Reads the {@code @apply} the tokens are on, to its {@code ;} or block, which are left current. */
+    private Application scanApply() {
         tokens.next();
         int preludeStart = tokens.start();
         int depth = 0;
@@ -495,8 +500,25 @@ public final class CssSyntax {
             contents = source.substring(from, Math.min(tokens.start(), source.length()));
             if (tokens.type() == CssToken.RIGHT_BRACE) tokens.next();
         }
-        int end = Math.min(tokens.start(), source.length());
-        if (collecting) return;
+        return new Application(prelude, contents, Math.min(tokens.start(), source.length()));
+    }
+
+    /** A parser for {@code text}, which an expanded mixin is read with, in the state this one is in. */
+    private CssSyntax reading(String text) {
+        CssSyntax inner = new CssSyntax(text);
+        inner.mixins = mixins;
+        inner.supported = supported;
+        inner.layer = layer;
+        inner.media = media;
+        inner.conditions = conditions;
+        inner.tokens.next();
+        return inner;
+    }
+
+    /** The mixin {@code call} applies, read as text, or null with a warning. {@link Mixins#leave} follows a non-null answer. */
+    @Nullable
+    private String expanded(Application call) {
+        String prelude = call.prelude();
         int open = prelude.indexOf('(');
         String name = (open < 0 ? prelude : prelude.substring(0, open)).trim();
         Mixins.Mixin mixin = mixins.get(name);
@@ -504,7 +526,7 @@ public final class CssSyntax {
         if (mixin == null || open >= 0 && !prelude.endsWith(")")) {
             CrystalGuiCore.LOGGER.warn("'@apply {}' is skipped: no '@mixin {}' of that name, or its brackets are not closed",
                     prelude, name);
-            return;
+            return null;
         }
         List<String> arguments = new ArrayList<>();
         if (open >= 0) {
@@ -517,14 +539,80 @@ public final class CssSyntax {
                 }
             }
         }
-        List<Declaration> expanded = Mixins.expand(mixin, arguments, contents);
-        if (expanded == null) {
-            CrystalGuiCore.LOGGER.warn("'@apply {}' is skipped: an argument is missing, there are too many, or the mixin applies itself", prelude);
-            return;
+        if (!Mixins.enter(mixin.name())) {
+            CrystalGuiCore.LOGGER.warn("'@apply {}' is skipped: the mixin applies itself, or the applications are too deep", prelude);
+            return null;
         }
-        for (Declaration each : expanded) {
-            out.add(new Declaration(each.name(), each.value(), each.important(), item, end, item, item, item, end, end));
+        String text = Mixins.expand(mixin, arguments, call.contents());
+        if (text == null) {
+            Mixins.leave();
+            CrystalGuiCore.LOGGER.warn("'@apply {}' is skipped: an argument is missing, or there are too many", prelude);
         }
+        return text;
+    }
+
+    /**
+     * {@code @apply --name(arguments) { contents }} inside a rule, put in place as the mixin's declarations and the
+     * rules nested in it. They all take the {@code @apply}'s place in the text, so an editor that moves one moves the
+     * line that writes it.
+     */
+    private void apply(int item, List<Declaration> out, List<Selector> parents, @Nullable List<Rule> nested,
+                       @Nullable Scope scope, int depth) {
+        Application call = scanApply();
+        if (collecting) return;
+        String text = expanded(call);
+        if (text == null) return;
+        try {
+            CssSyntax inner = reading(text.replace(Mixins.SPLIT, "\n"));
+            List<Rule> rules = new ArrayList<>();
+            for (Declaration each : inner.block(0, parents, nested != null ? rules : null, scope, depth)) {
+                out.add(movedTo(each, item, call.end()));
+            }
+            for (Rule each : rules) nested.add(movedTo(each, item, call.end()));
+        } finally {
+            Mixins.leave();
+        }
+    }
+
+    /** {@code @apply} among a sheet's rules: the mixin's own rules, selectors and all. */
+    private void applyHere(List<Rule> out, @Nullable Scope scope) {
+        int item = tokens.start();
+        Application call = scanApply();
+        if (tokens.type() == CssToken.SEMICOLON) tokens.next();
+        if (collecting) return;
+        String text = expanded(call);
+        if (text == null) return;
+        try {
+            // Its parameters and private names are set in each rule it holds, so they are seen there
+            int split = text.indexOf(Mixins.SPLIT);
+            List<Declaration> private_ = declarations(text.substring(0, split));
+            List<Rule> rules = new ArrayList<>();
+            reading(text.substring(split + 1)).rules(rules, scope);
+            for (Rule each : rules) {
+                if (!each.selectors().isEmpty() && each.atRule() == null) {
+                    List<Declaration> all = new ArrayList<>(private_);
+                    all.addAll(each.declarations());
+                    each = new Rule(each.order(), each.selectors(), all, each.start(), each.bodyStart(), each.bodyEnd(),
+                            each.end(), each.atRule(), each.scope(), each.layer(), each.media());
+                }
+                out.add(numbered(movedTo(each, item, call.end())));
+            }
+        } finally {
+            Mixins.leave();
+        }
+    }
+
+    private static Declaration movedTo(Declaration each, int item, int end) {
+        return new Declaration(each.name(), each.value(), each.important(), item, end, item, item, item, end, end);
+    }
+
+    private static Rule movedTo(Rule each, int item, int end) {
+        List<Selector> selectors = new ArrayList<>();
+        for (Selector one : each.selectors()) selectors.add(new Selector(one.text(), item, end));
+        List<Declaration> declarations = new ArrayList<>();
+        for (Declaration one : each.declarations()) declarations.add(movedTo(one, item, end));
+        return new Rule(each.order(), selectors, declarations, item, item, end, end, each.atRule(), each.scope(),
+                each.layer(), each.media());
     }
 
     @Nullable
