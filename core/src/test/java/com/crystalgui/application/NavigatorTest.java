@@ -95,6 +95,47 @@ public class NavigatorTest extends UiDocumentTestBase {
         assertEquals(List.of(A, B, D), nav.routes());
     }
 
+    /** {@code @location} and {@code @navigation}: rules that hold where the navigator is, and from where it came. */
+    @Test
+    public void navigationRulesFollowWhereTheNavigatorIs() {
+        document.styles().addStylesheet(com.crystalgui.style.sheet.StyleSheet.parse(
+                "@location --second { pathname: \"/b\"; }"
+                + ".mark { width: 10px; }"
+                + "@navigation (at: --second) { .mark { width: 20px; } }"
+                + "@navigation (from: url-pattern(\"/b\")) and (history: back) { .mark { width: 30px; } }"
+                + "@navigation not (at: url-pattern(\"/*\")) { .mark { width: 99px; } }"));
+        UIElement mark = new UIElement().addClass("mark");
+        document.append(mark);
+        frame();
+        assertEquals("at /a: no rule but the plain one", 10f, mark.box().width(), 0.01f);
+        nav.push(B);
+        frame();
+        assertEquals("at /b, a named location", 20f, mark.box().width(), 0.01f);
+        nav.push(C);
+        frame();
+        assertEquals("at /c again", 10f, mark.box().width(), 0.01f);
+        nav.back();
+        frame();
+        // back to /b: at /b holds (20px); from /c, so the second rule (from /b) does not
+        assertEquals(20f, mark.box().width(), 0.01f);
+        nav.back();
+        frame();
+        // back to /a from /b: from /b and history back
+        assertEquals("from /b, going back", 30f, mark.box().width(), 0.01f);
+    }
+
+    @Test
+    public void aRouteIsAPathAndPatternsMatchIt() {
+        assertEquals("/offers", Navigator.location(Route.named("offers")));
+        assertEquals("/receipt/3", Navigator.location(new Receipt(3)));
+        org.junit.Assert.assertTrue(com.crystalgui.style.sheet.NavigationQuery.holds("(at: url-pattern(\"/receipt/:n\"))",
+                new com.crystalgui.style.sheet.NavigationState("/receipt/3", null, null, null, true)));
+        org.junit.Assert.assertFalse(com.crystalgui.style.sheet.NavigationQuery.holds("(at: url-pattern(\"/receipt/:n\"))",
+                new com.crystalgui.style.sheet.NavigationState("/receipt", null, null, null, true)));
+        org.junit.Assert.assertTrue(com.crystalgui.style.sheet.NavigationQuery.holds("(at: url-pattern(\"/a/*\")) or (history: reload)",
+                new com.crystalgui.style.sheet.NavigationState("/a/b/c", null, null, null, true)));
+    }
+
     @Test
     public void replaceLeavesNoEntryAndPushingTheCurrentDoesNothing() {
         nav.push(B);

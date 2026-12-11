@@ -288,11 +288,13 @@ public final class CssSyntax {
             return null;
         }
         if (atRule != null && (atRule.equalsIgnoreCase("@media") || atRule.equalsIgnoreCase("@container")
+                || atRule.equalsIgnoreCase("@navigation")
                 || atRule.equalsIgnoreCase(STARTING)) && depth == 0 && conditions < MAX_NESTED_SCOPES) {
             String outer = media;
             String written = source.substring(atRuleEnd, tokens.start()).trim();
             // A container's question keeps its keyword, which says what to ask it of
             if (atRule.equalsIgnoreCase("@container")) written = CONTAINER + written;
+            if (atRule.equalsIgnoreCase("@navigation")) written = NAVIGATION + written;
             if (atRule.equalsIgnoreCase(STARTING)) written = STARTING;
             media = outer == null ? written : outer + "\n" + written;
             tokens.next();
@@ -316,7 +318,8 @@ public final class CssSyntax {
         if (atRule != null && (atRule.equalsIgnoreCase("@font-face")
                 || atRule.equalsIgnoreCase("@font-palette-values") || atRule.equalsIgnoreCase("@property")
                 || atRule.equalsIgnoreCase("@position-try") || atRule.equalsIgnoreCase("@counter-style")
-                || atRule.equalsIgnoreCase("@function") || atRule.equalsIgnoreCase("@mixin")) && scope == null) {
+                || atRule.equalsIgnoreCase("@function") || atRule.equalsIgnoreCase("@mixin")
+                || atRule.equalsIgnoreCase("@location")) && scope == null) {
             // Its descriptors read as declarations; it chooses nothing, so it has no order
             int bodyStart = tokens.end();
             String prelude = source.substring(atRuleEnd, tokens.start());
@@ -626,6 +629,8 @@ public final class CssSyntax {
 
     /** What a rule's {@code media} line starts with when it asks a container, not the screen. */
     public static final String CONTAINER = "@container ";
+    /** The first words of the {@code media} line of a rule in {@code @navigation}: the rest is its condition. */
+    public static final String NAVIGATION = "@navigation ";
 
     /**
      * {@code @media} or {@code @supports} inside a style rule: its declarations are the rule's own, under the

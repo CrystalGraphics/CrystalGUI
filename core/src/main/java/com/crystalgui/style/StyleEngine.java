@@ -15,6 +15,8 @@ import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.style.sheet.MediaQuery;
+import com.crystalgui.style.sheet.NavigationQuery;
+import com.crystalgui.style.sheet.NavigationState;
 import com.crystalgui.style.sheet.PositionTryRule;
 import com.crystalgui.style.sheet.PropertyRule;
 import java.util.concurrent.ConcurrentHashMap;
@@ -1903,14 +1905,44 @@ public final class StyleEngine {
             }
             return rest.length() == 0 || conditionsHold(rest.toString(), element);
         }
-        if (!conditions.contains(CssSyntax.CONTAINER)) return mediaHolds(conditions);
+        if (!conditions.contains(CssSyntax.CONTAINER) && !conditions.contains(CssSyntax.NAVIGATION)) {
+            return mediaHolds(conditions);
+        }
         for (String line : conditions.split("\n")) {
-            if (!line.startsWith(CssSyntax.CONTAINER) ? !mediaHolds(line)
-                    : !containerHolds(line.substring(CssSyntax.CONTAINER.length()).trim(), element)) {
-                return false;
-            }
+            boolean holds = line.startsWith(CssSyntax.NAVIGATION)
+                    ? navigationHolds(line.substring(CssSyntax.NAVIGATION.length()))
+                    : !line.startsWith(CssSyntax.CONTAINER) ? mediaHolds(line)
+                    : containerHolds(line.substring(CssSyntax.CONTAINER.length()).trim(), element);
+            if (!holds) return false;
         }
         return true;
+    }
+
+    // Threads: the state is given on the document's thread before its style pass; answers are asked from workers too
+    private volatile NavigationState navigation = NavigationState.NONE;
+    private final Map<String, Boolean> navigationAnswers = new ConcurrentHashMap<>();
+
+    /**
+     * Where the document's navigator is, which {@code @navigation} is answered against: given when it moves. A change
+     * that moves an answer re-matches everything.
+     */
+    public void navigation(NavigationState state) {
+        if (state.equals(navigation)) return;
+        navigation = state;
+        boolean moved = false;
+        for (Map.Entry<String, Boolean> each : navigationAnswers.entrySet()) {
+            boolean now = NavigationQuery.holds(each.getKey(), state);
+            moved |= now != each.getValue();
+            each.setValue(now);
+        }
+        if (moved) {
+            treeChanged = true;
+            markAllDirty();
+        }
+    }
+
+    private boolean navigationHolds(String query) {
+        return navigationAnswers.computeIfAbsent(query, k -> NavigationQuery.holds(k, navigation));
     }
 
     /** {@code [<name>] <query>} against the nearest container above, by the size it was last laid out at. */
