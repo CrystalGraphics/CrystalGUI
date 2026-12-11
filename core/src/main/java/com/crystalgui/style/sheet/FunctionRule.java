@@ -8,6 +8,8 @@ import java.util.Optional;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
+import com.crystalgui.style.sheet.syntax.CssToken;
+import com.crystalgui.style.sheet.syntax.CssTokenizer;
 import com.crystalgui.style.variable.CustomFunction;
 import com.crystalgui.style.variable.VarText;
 
@@ -21,7 +23,7 @@ final class FunctionRule {
     }
 
     /** The function {@code prelude} (the text between the keyword and the brace) and {@code body} write, or empty. */
-    static Optional<CustomFunction> parse(String prelude, List<CssSyntax.Declaration> body, SourcePlace place) {
+    static Optional<CustomFunction> parse(String prelude, String body, SourcePlace place) {
         String text = prelude.trim();
         int open = text.indexOf('(');
         if (open < 3 || !text.startsWith("--") || !CssSyntax.isName(text.substring(0, open))) {
@@ -53,19 +55,87 @@ final class FunctionRule {
             returns = after.substring("returns".length()).trim();
             if (returns.isEmpty()) return refused(name, place, "'returns' needs a type");
         }
-        List<CustomFunction.Local> locals = new ArrayList<>();
-        VarText result = null;
-        for (CssSyntax.Declaration each : body) {
-            if (each.name().equalsIgnoreCase("result")) {
-                result = VarText.parse(each.value().trim());
-                if (result == null) return refused(name, place, "'result: " + each.value() + "' has a malformed var()");
-            } else if (each.isCustom()) {
-                VarText value = VarText.parse(each.value().trim());
-                if (value != null) locals.add(new CustomFunction.Local(each.name(), value));
+        List<CustomFunction.Step> steps = new ArrayList<>();
+        String why = steps(body, steps, name, place);
+        if (why != null) return refused(name, place, why);
+        if (!hasResult(steps)) return refused(name, place, "it has no 'result'");
+        return Optional.of(new CustomFunction(name, parameters, returns, steps));
+    }
+
+    private static boolean hasResult(List<CustomFunction.Step> steps) {
+        for (CustomFunction.Step each : steps) {
+            if (each instanceof CustomFunction.Result) return true;
+            if (each instanceof CustomFunction.When when && hasResult(when.steps())) return true;
+        }
+        return false;
+    }
+
+    /** The body's steps added to {@code out}: declarations, and the {@code @media} and {@code @supports} blocks. Null, or why not. */
+    private static String steps(String body, List<CustomFunction.Step> out, String name, SourcePlace place) {
+        CssTokenizer tokens = new CssTokenizer(body, true);
+        CssToken type = tokens.next();
+        while (type != CssToken.EOF) {
+            if (type.blank() || type == CssToken.SEMICOLON) {
+                type = tokens.next();
+                continue;
+            }
+            if (type == CssToken.AT_KEYWORD) {
+                String at = tokens.text().toLowerCase(Locale.ROOT);
+                int preludeStart = tokens.end();
+                int depth = 0;
+                while ((type = tokens.next()) != CssToken.EOF && !(type == CssToken.LEFT_BRACE && depth == 0)) {
+                    if (type.opens()) depth++;
+                    else if (type.closes()) depth--;
+                }
+                if (type == CssToken.EOF) return "'" + at + "' has no block";
+                String prelude = body.substring(preludeStart, tokens.start()).trim();
+                int from = tokens.end();
+                int braces = 1;
+                while ((type = tokens.next()) != CssToken.EOF) {
+                    if (type.opens()) braces++;
+                    else if (type.closes() && --braces == 0) break;
+                }
+                String inside = body.substring(from, type == CssToken.EOF ? body.length() : tokens.start());
+                if (type != CssToken.EOF) type = tokens.next();
+                if (at.equals("@media")) {
+                    List<CustomFunction.Step> inner = new ArrayList<>();
+                    String why = steps(inside, inner, name, place);
+                    if (why != null) return why;
+                    out.add(new CustomFunction.When(prelude, inner));
+                } else if (at.equals("@supports")) {
+                    if (SupportsCondition.holds(prelude)) {
+                        String why = steps(inside, out, name, place);
+                        if (why != null) return why;
+                    }
+                } else {
+                    CrystalGuiCore.LOGGER.warn("{}:{} '{}' is left out of '@function {}': only '@media' and '@supports' can be in one",
+                            place.sheet(), place.line(), at, name);
+                }
+                continue;
+            }
+            int start = tokens.start();
+            int depth = 0;
+            while (type != CssToken.EOF && !(type == CssToken.SEMICOLON && depth == 0)) {
+                if (type.opens()) depth++;
+                else if (type.closes() && depth > 0) depth--;
+                type = tokens.next();
+            }
+            String declaration = body.substring(start, type == CssToken.EOF ? body.length() : tokens.start());
+            int colon = declaration.indexOf(':');
+            if (colon > 0) {
+                String property = declaration.substring(0, colon).trim();
+                String value = declaration.substring(colon + 1).trim();
+                if (property.equalsIgnoreCase("result")) {
+                    VarText made = VarText.parse(value);
+                    if (made == null) return "'result: " + value + "' has a malformed var()";
+                    out.add(new CustomFunction.Result(made));
+                } else if (CssSyntax.isCustomProperty(property)) {
+                    VarText made = VarText.parse(value);
+                    if (made != null) out.add(new CustomFunction.Local(property, made));
+                }
             }
         }
-        if (result == null) return refused(name, place, "it has no 'result'");
-        return Optional.of(new CustomFunction(name, parameters, returns, locals, result));
+        return null;
     }
 
     private static CustomFunction.Parameter parameter(String written) {

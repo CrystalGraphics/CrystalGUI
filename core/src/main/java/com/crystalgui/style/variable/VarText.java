@@ -67,6 +67,14 @@ public final class VarText {
     private record Choice(VarText light, VarText dark) {
     }
 
+    /** One {@code condition: value} of an {@code if()}; the condition of {@code else} is null. */
+    private record Branch(@Nullable String condition, VarText value) {
+    }
+
+    /** {@code if(condition: value; ...; else: value)}: the first value whose condition holds. */
+    private record If(List<Branch> branches) {
+    }
+
     /** {@code --name(arguments)}: a custom function called. */
     private record Call(String name, List<VarText> arguments) {
     }
@@ -89,6 +97,7 @@ public final class VarText {
             if (at >= 3 && value.regionMatches(true, at - 3, "var", 0, 3)) return true;
             if (at >= 10 && value.regionMatches(true, at - 10, "light-dark", 0, 10)) return true;
             if (isDashed(value, at)) return true;
+            if (at >= 2 && value.regionMatches(true, at - 2, "if", 0, 2) && (at == 2 || !CssTokenizer.isNameChar(value.charAt(at - 3)))) return true;
             at = value.indexOf('(', at + 1);
         }
         return false;
@@ -128,6 +137,23 @@ public final class VarText {
                 for (String each : choice.light().names) names.add(each);
                 for (String each : choice.dark().names) names.add(each);
                 parts.add(choice);
+                from = tokens.end();
+                continue;
+            }
+            if (function.equals("if(")) {
+                if (tokens.start() > from) parts.add(value.substring(from, tokens.start()));
+                List<Branch> branches = branches(value, tokens, nesting);
+                if (branches == null) return null;
+                for (Branch each : branches) {
+                    names.addAll(each.value().names());
+                    if (each.condition() != null) {
+                        java.util.regex.Matcher variable = java.util.regex.Pattern.compile("--[\\w-]+").matcher(each.condition());
+                        while (variable.find()) names.add(variable.group());
+                    }
+                }
+                // Always evaluated, even with no variable in it
+                names.add("--if");
+                parts.add(new If(branches));
                 from = tokens.end();
                 continue;
             }
@@ -173,6 +199,46 @@ public final class VarText {
         }
         if (from < value.length()) parts.add(value.substring(from));
         return new VarText(value, parts, names);
+    }
+
+    /** {@code if(}'s branches, {@code tokens} left on its {@code )}; null when one is malformed or there are none. */
+    @Nullable
+    private static List<Branch> branches(String value, CssTokenizer tokens, int nesting) {
+        List<Branch> out = new ArrayList<>();
+        int start = tokens.end();
+        int depth = 0;
+        while (true) {
+            tokens.next();
+            if (tokens.type() == CssToken.EOF) return null;
+            boolean end = tokens.type() == CssToken.RIGHT_PARENTHESIS && depth == 0;
+            if (end || tokens.type() == CssToken.SEMICOLON && depth == 0) {
+                String text = value.substring(start, tokens.start()).trim();
+                if (!text.isEmpty()) {
+                    int colon = topLevelColon(text);
+                    if (colon < 0) return null;
+                    String condition = text.substring(0, colon).trim();
+                    VarText branch = parse(text.substring(colon + 1).trim(), nesting + 1);
+                    if (branch == null || condition.isEmpty()) return null;
+                    out.add(new Branch(condition.equalsIgnoreCase("else") ? null : condition, branch));
+                }
+                start = tokens.end();
+                if (end) return out.isEmpty() ? null : out;
+                continue;
+            }
+            if (tokens.type().opens()) depth++;
+            else if (tokens.type().closes()) depth--;
+        }
+    }
+
+    private static int topLevelColon(String text) {
+        int depth = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '(' || c == '[') depth++;
+            else if (c == ')' || c == ']') depth--;
+            else if (c == ':' && depth == 0) return i;
+        }
+        return -1;
     }
 
     /** A call's arguments, {@code tokens} left on its {@code )}; a trailing comma adds none. Null when one is malformed. */
@@ -243,6 +309,25 @@ public final class VarText {
         return names[index];
     }
 
+    /**
+     * Whether its answer can depend on the screen: an {@code if()} asking {@code media()}, or a call to a function,
+     * whose body may. Such a value is worked out again when the document's size changes.
+     */
+    public boolean readsScreen() {
+        for (Object part : parts) {
+            if (part instanceof Call) return true;
+            if (part instanceof If conditional) {
+                for (Branch each : conditional.branches()) {
+                    if (each.condition() != null && each.condition().toLowerCase(Locale.ROOT).contains("media(")) return true;
+                    if (each.value().readsScreen()) return true;
+                }
+            }
+            if (part instanceof Reference reference && reference.fallback() != null && reference.fallback().readsScreen()) return true;
+            if (part instanceof Choice choice && (choice.light().readsScreen() || choice.dark().readsScreen())) return true;
+        }
+        return false;
+    }
+
     /** Whether it names any variable. */
     public boolean hasReferences() {
         return names.length > 0;
@@ -267,6 +352,18 @@ public final class VarText {
                 VarText chosen = "dark".equals(lookup.get(SCHEME)) ? choice.dark() : choice.light();
                 StringBuilder half = new StringBuilder();
                 whole &= chosen.append(half, lookup) && join(out, half);
+                continue;
+            }
+            if (part instanceof If conditional) {
+                VarText chosen = null;
+                for (Branch each : conditional.branches()) {
+                    if (each.condition() == null || Conditions.holds(each.condition(), lookup)) {
+                        chosen = each.value();
+                        break;
+                    }
+                }
+                StringBuilder branch = new StringBuilder();
+                whole &= chosen != null && chosen.append(branch, lookup) && join(out, branch);
                 continue;
             }
             if (part instanceof Call call) {

@@ -75,16 +75,27 @@ public class FontPropertiesTest extends UiDocumentTestBase {
     @Test
     public void aFacesStretchRangeHoldsTheAxis() {
         com.crystalgui.style.sheet.StyleSheet.parse("@font-face { font-family: \"Stretch Held\"; "
-                + "src: url(\"crystalgui:ui/fonts/IBMPlexSans.ttf\"); font-width: 85%; }", "test:stretch-held");
-        UIText held = show("wolves at the lake", "font-family: \"Stretch Held\"; font-width: 100%;");
-        on(held);
-        float heldWidth = width(held);
-        UIText condensed = show("wolves at the lake", "font-family: \"Stretch Held\"; font-width: 85%;");
-        on(condensed);
-        assertEquals("100% is held to the face's 85%", width(condensed), heldWidth, 0.5f);
-        UIText free = show("wolves at the lake", "font-width: 100%;");
-        on(free);
-        assertTrue("the held face is narrower than the free one", width(free) > heldWidth + 2f);
+                + "src: url(\"crystalgui:ui/fonts/IBMPlexSans.ttf\"); font-width: condensed; }", "test:stretch-held");
+        float held = measured("font-family: \"Stretch Held\"; font-width: normal;");
+        float condensed = measured("font-family: \"Stretch Held\"; font-width: condensed;");
+        float free = measured("font-width: normal;");
+        float freeCondensed = measured("font-width: condensed;");
+        assertTrue("the axis moves on the default family: " + free + " vs " + freeCondensed, freeCondensed < free - 2f);
+        assertEquals("normal is held to the face's condensed", condensed, held, 0.5f);
+        assertTrue("the held face is narrower than the free one: " + held + " vs " + free, free > held + 2f);
+    }
+
+    private int measures;
+
+    /** A text of its own class, so one measurement's rules never reach another's. */
+    private float measured(String css) {
+        String own = "m" + measures++;
+        document.styles().addStylesheet(StyleSheet.parse(PLEX + " ." + own + " {" + css + "}"));
+        UIText text = new UIText("wolves at the lake");
+        text.addClass(own);
+        document.append(text);
+        frame();
+        return width(text);
     }
 
     @Test

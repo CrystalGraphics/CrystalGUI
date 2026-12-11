@@ -555,7 +555,8 @@ public final class StyleSheet {
             if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@function")) {
                 String head = source.text().substring(rule.start(), rule.bodyStart());
                 FunctionRule.parse(head.substring("@function".length(), Math.max("@function".length(), head.lastIndexOf('{'))),
-                        rule.declarations(), source.place(line, "@function")).ifPresent(functions::add);
+                        source.text().substring(rule.bodyStart(), rule.bodyEnd()), source.place(line, "@function"))
+                        .ifPresent(functions::add);
                 continue;
             }
             if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@custom-media")) {

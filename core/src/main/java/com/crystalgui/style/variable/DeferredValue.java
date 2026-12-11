@@ -74,6 +74,9 @@ public abstract class DeferredValue<T> extends StyleValue<T> {
     /** Every variable it names, its fallbacks' included. */
     public abstract List<String> names();
 
+    /** Whether it can come out differently when the document's size does. */
+    public abstract boolean readsScreen();
+
     /**
      * Says why this is invalid in {@code environment}, the first time it is asked. Apart from {@link #resolve}, which
      * is also used ahead of time, where no element has those variables yet.
@@ -107,6 +110,11 @@ public abstract class DeferredValue<T> extends StyleValue<T> {
         @Override
         public List<String> names() {
             return text.names();
+        }
+
+        @Override
+        public boolean readsScreen() {
+            return text.readsScreen();
         }
 
         @Override
@@ -167,6 +175,11 @@ public abstract class DeferredValue<T> extends StyleValue<T> {
         @Override
         public List<String> names() {
             return expansion.text.names();
+        }
+
+        @Override
+        public boolean readsScreen() {
+            return expansion.text.readsScreen();
         }
 
         @Override

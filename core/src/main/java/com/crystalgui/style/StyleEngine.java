@@ -49,6 +49,7 @@ import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.theme.ResolvedTheme;
 import com.crystalgui.style.theme.ThemeSet;
 import com.crystalgui.style.transition.TransitionEngine;
+import com.crystalgui.style.variable.Conditions;
 import com.crystalgui.style.variable.DeferredValue;
 import com.crystalgui.style.variable.StyleEnvironment;
 import com.crystalgui.style.variable.VarText;
@@ -588,6 +589,12 @@ public final class StyleEngine {
      * as long as {@link #hasPendingMatches()} reports work that layout itself created. */
     public void calculateStyle(float deltaSeconds) {
         adoptIfNew();
+        try (Conditions.Scope ignored = Conditions.screen(screen())) {
+            calculate(deltaSeconds);
+        }
+    }
+
+    private void calculate(float deltaSeconds) {
         // THE TWO HALVES REPORTED APART. They cost differently and for unrelated reasons -- the drain is
         // proportional to how many elements were invalidated, the tick to how many transitions are in
         // flight -- so one `style` bucket cannot say which of them a slow frame is.
@@ -1327,6 +1334,8 @@ public final class StyleEngine {
                     continue;
                 }
                 StyleValue<?> value = valueIn(each.value(), environment);
+                // An if(media()) or a function that may ask is worked out again when the document's size changes
+                if (each.value() instanceof DeferredValue<?> asking && asking.readsScreen()) sized = true;
                 if (value instanceof ViewportValue<?> viewport) {
                     sized = true;
                     if (viewport.ofContainer()) {

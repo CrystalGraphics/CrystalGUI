@@ -58,4 +58,38 @@ public class CustomFunctionTest extends UiDocumentTestBase {
         assertEquals(UNSET, width("@function --loop(--x) { result: --loop(var(--x)); }.x { width: 77px; }"
                 + ".x { width: --loop(1px); }"), 0.01f);
     }
+
+    @Test
+    public void aFunctionsBodyHoldsMediaAndSupportsBlocksTheLastResultWinning() {
+        assertEquals(30f, width("@function --pick() { result: 10px; @media (min-width: 300px) { result: 20px; }"
+                + " @media (min-width: 9999px) { result: 99px; } @supports (width: 1px) { result: 30px; }"
+                + " @supports (nonsense-property: 1) { result: 98px; } }.x { width: --pick(); }"), 0.01f);
+        assertEquals(20f, width("@function --pick2() { result: 10px; @media (min-width: 300px) { result: 20px; } }"
+                + ".x { width: --pick2(); }"), 0.01f);
+    }
+
+    @Test
+    public void ifPicksTheFirstBranchThatHolds() {
+        assertEquals(20f, width(".x { width: if(media(min-width: 9999px): 10px; media(min-width: 100px): 20px; else: 30px); }"), 0.01f);
+        assertEquals(30f, width(".x { width: if(media(min-width: 9999px): 10px; else: 30px); }"), 0.01f);
+        assertEquals(40f, width(".x { --mode: wide; width: if(style(--mode: wide): 40px; else: 5px); }"), 0.01f);
+        assertEquals(5f, width(".x { --mode: narrow; width: if(style(--mode: wide) and media(min-width: 100px): 40px; else: 5px); }"), 0.01f);
+        assertEquals("no branch holds and there is no else: the value is invalid", UNSET,
+                width(".x { width: if(media(min-width: 9999px): 10px); }"), 0.01f);
+    }
+
+    @Test
+    public void aValueAskingTheScreenIsWorkedOutAgainWhenTheDocumentIsResized() {
+        document.styles().addStylesheet(StyleSheet.parse(
+                "@function --by-size() { result: 20px; @media (min-width: 600px) { result: 60px; } }"
+                + ".x { width: if(media(min-width: 600px): 100px; else: 50px); height: --by-size(); }"));
+        UIElement e = new UIElement().addClass("x");
+        document.append(e);
+        document.update(400, 300);
+        assertEquals(50f, e.box().width(), 0.01f);
+        assertEquals(20f, e.box().height(), 0.01f);
+        document.update(800, 300);
+        assertEquals(100f, e.box().width(), 0.01f);
+        assertEquals(60f, e.box().height(), 0.01f);
+    }
 }
