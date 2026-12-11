@@ -9884,6 +9884,14 @@ com/crystalgui/render/text/CssTextStyle
   method public applyTo (Lcom/crystalgraphics/text/render/CgTextDraw;Lcom/crystalgraphics/api/font/CgFontFamily;Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;I)V
   method public applyTo (Lcom/crystalgraphics/text/render/CgTextDraw;Lcom/crystalgraphics/api/font/CgFontFamily;Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;ILjava/util/List;[I)V
   method public styleFor (Lcom/crystalgraphics/api/font/CgFontFamily;Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;ILjava/util/List;)Lcom/crystalgraphics/text/style/CgTextStyle;
+com/crystalgui/render/text/ElementFont
+  access public,final
+  extends java/lang/Object
+  method public <init> ()V
+  method public face (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgraphics/api/font/CgFontFamily;
+  method public family (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgraphics/api/font/CgFontFamily;
+  method public group (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgraphics/api/font/CgFontFamilyGroup;
+  method public,static shapes (Lcom/crystalgui/style/property/StyleProperty;)Z
 com/crystalgui/render/text/FontFamilyCache
   access public,final
   extends java/lang/Object
@@ -11180,6 +11188,13 @@ com/crystalgui/style/property/FontRelative
   method public,static inPixels (Ljava/lang/String;F)Ljava/lang/String;
   method public,static mentionsEm (Ljava/lang/String;)Z
   method public,static multipleIn (Ljava/lang/String;)F
+com/crystalgui/style/property/FontRelativeValue
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  implements com/crystalgui/style/property/FontRelative
+  method public <init> (Ljava/lang/String;Ljava/util/function/Function;)V
+  method public isFontRelative ()Z
+  method public resolveAgainst (F)Ljava/lang/Object;
 com/crystalgui/style/property/IValueInterpolator
   access public,abstract,interface
   extends java/lang/Object
@@ -11348,11 +11363,32 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final FILL_OPACITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FILTER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_FAMILY Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FONT_FEATURE_SETTINGS Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FONT_KERNING Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FONT_LANGUAGE_OVERRIDE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FONT_OPTICAL_SIZING Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_PALETTE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_SIZE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FONT_SIZE_ADJUST Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_STYLE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FONT_SYNTHESIS_POSITION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FONT_SYNTHESIS_SMALL_CAPS Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FONT_SYNTHESIS_STYLE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FONT_SYNTHESIS_WEIGHT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FONT_VARIANT_ALTERNATES Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FONT_VARIANT_CAPS Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FONT_VARIANT_EAST_ASIAN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_VARIANT_EMOJI Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FONT_VARIANT_LIGATURES Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FONT_VARIANT_NUMERIC Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FONT_VARIANT_POSITION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FONT_VARIATION_SETTINGS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_WEIGHT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FONT_WIDTH Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final HANGING_PUNCTUATION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final HYPHENATE_CHARACTER Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final HYPHENATE_LIMIT_CHARS Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final HYPHENS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final IMAGE_RENDERING Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final INTERACTIVITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final INTEREST_DELAY_END Lcom/crystalgui/style/property/StyleProperty;
@@ -11361,6 +11397,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final LETTER_SPACING Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LIGHT_ALTITUDE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LIGHT_ANGLE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final LINE_BREAK Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LINE_CLAMP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LINE_HEIGHT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_BORDER_MODE Lcom/crystalgui/style/property/StyleProperty;
@@ -11378,6 +11415,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final MASK_POSITION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_REPEAT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_SIZE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MAX_LINES Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MIX_BLEND_MODE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OBJECT_FIT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OBJECT_POSITION Lcom/crystalgui/style/property/StyleProperty;
@@ -11462,18 +11500,32 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final STROKE_WIDTH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TABLE_DISPLAY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TABLE_LAYOUT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TAB_SIZE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_ALIGN Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_ALIGN_LAST Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_AUTOSPACE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_BOX_EDGE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_BOX_TRIM Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_COLOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_DECORATION_INSET Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_LINE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_DECORATION_SKIP_INK Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_STYLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_THICKNESS Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_EMPHASIS_COLOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_EMPHASIS_POSITION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_EMPHASIS_STYLE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_INDENT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_JUSTIFY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_OFFSET_X Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_OFFSET_Y Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_OVERFLOW Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_RASTER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_SHADOW Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_SPACING_TRIM Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_TRANSFORM Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_UNDERLINE_OFFSET Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_UNDERLINE_POSITION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_WRAP_STYLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TIMELINE_SCOPE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TIMELINE_TRIGGER_NAME Lcom/crystalgui/style/property/StyleProperty;
@@ -11493,6 +11545,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final TRANSLATE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRIGGER_SCOPE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final USER_SELECT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final VERTICAL_ALIGN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final VIEW_TIMELINE_AXIS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final VIEW_TIMELINE_INSET Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final VIEW_TIMELINE_NAME Lcom/crystalgui/style/property/StyleProperty;
@@ -13541,6 +13594,43 @@ com/crystalgui/style/property/visual/table/TableSizing
   field public,static,final FIXED Lcom/crystalgui/style/property/visual/table/TableSizing;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/table/TableSizing;
   method public,static values ()[Lcom/crystalgui/style/property/visual/table/TableSizing;
+com/crystalgui/style/property/visual/text/CjkValues
+  access public,final
+  extends java/lang/Object
+com/crystalgui/style/property/visual/text/CjkValues$Autospace
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final BOTH Lcom/crystalgui/style/property/visual/text/CjkValues$Autospace;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/text/CjkValues$Autospace;
+  method public <init> (ZZ)V
+  method public alpha ()Z
+  method public numeric ()Z
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/CjkValues$Autospace;
+com/crystalgui/style/property/visual/text/CjkValues$Hanging
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/text/CjkValues$Hanging;
+  method public <init> (ZZZZ)V
+  method public allowEnd ()Z
+  method public first ()Z
+  method public forceEnd ()Z
+  method public last ()Z
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/CjkValues$Hanging;
+com/crystalgui/style/property/visual/text/CjkValues$SpacingTrim
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final NORMAL Lcom/crystalgui/style/property/visual/text/CjkValues$SpacingTrim;
+  field public,static,final SPACE_ALL Lcom/crystalgui/style/property/visual/text/CjkValues$SpacingTrim;
+  field public,static,final SPACE_FIRST Lcom/crystalgui/style/property/visual/text/CjkValues$SpacingTrim;
+  field public,static,final TRIM_START Lcom/crystalgui/style/property/visual/text/CjkValues$SpacingTrim;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/CjkValues$SpacingTrim;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/text/CjkValues$SpacingTrim;
 com/crystalgui/style/property/visual/text/CounterChanges
   access public,final,record
   extends java/lang/Record
@@ -13582,6 +13672,18 @@ com/crystalgui/style/property/visual/text/CounterStyle
   method public,static of (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/CounterStyle;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/CounterStyle;
   method public,static values ()[Lcom/crystalgui/style/property/visual/text/CounterStyle;
+com/crystalgui/style/property/visual/text/DecorationInset
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/text/DecorationInset;
+  method public <init> (FFZ)V
+  method public auto ()Z
+  method public end ()F
+  method public start ()F
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/DecorationInset;
 com/crystalgui/style/property/visual/text/DecorationLengthValue
   access public,final
   extends com/crystalgui/style/property/StyleValue
@@ -13610,7 +13712,10 @@ com/crystalgui/style/property/visual/text/FontShorthand
 com/crystalgui/style/property/visual/text/FontSizeValue
   access public,final
   extends com/crystalgui/style/property/StyleValue
+  implements com/crystalgui/style/property/FontRelative
   method public <init> (Ljava/lang/String;)V
+  method public isFontRelative ()Z
+  method public resolveAgainst (F)Ljava/lang/Float;
 com/crystalgui/style/property/visual/text/FontStyle
   access public,final,record
   extends java/lang/Record
@@ -13703,6 +13808,31 @@ com/crystalgui/style/property/visual/text/GeneratedContent$Value
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/text/Hyphenate
+  access public,final
+  extends java/lang/Object
+com/crystalgui/style/property/visual/text/Hyphenate$Limits
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/text/Hyphenate$Limits;
+  method public <init> (III)V
+  method public after ()I
+  method public before ()I
+  method public toString ()Ljava/lang/String;
+  method public word ()I
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/Hyphenate$Limits;
+com/crystalgui/style/property/visual/text/Hyphenate$Mark
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/text/Hyphenate$Mark;
+  method public <init> (Ljava/lang/String;)V
+  method public text ()Ljava/lang/String;
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/Hyphenate$Mark;
 com/crystalgui/style/property/visual/text/LetterSpacingValue
   access public,final
   extends com/crystalgui/style/property/StyleValue
@@ -13710,6 +13840,17 @@ com/crystalgui/style/property/visual/text/LetterSpacingValue
   method public <init> (Ljava/lang/String;)V
   method public isFontRelative ()Z
   method public resolveAgainst (F)Ljava/lang/Float;
+com/crystalgui/style/property/visual/text/LineClamp
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/text/LineClamp;
+  method public <init> (ILjava/lang/String;)V
+  method public lines ()I
+  method public marker ()Ljava/lang/String;
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/LineClamp;
 com/crystalgui/style/property/visual/text/LineClampValue
   access public,final
   extends com/crystalgui/style/property/StyleValue
@@ -13796,20 +13937,77 @@ com/crystalgui/style/property/visual/text/StrokeAlign
   field public,static,final OUTSET Lcom/crystalgui/style/property/visual/text/StrokeAlign;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/StrokeAlign;
   method public,static values ()[Lcom/crystalgui/style/property/visual/text/StrokeAlign;
+com/crystalgui/style/property/visual/text/TabSize
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final INITIAL Lcom/crystalgui/style/property/visual/text/TabSize;
+  method public <init> (FZ)V
+  method public spaces ()Z
+  method public toString ()Ljava/lang/String;
+  method public value ()F
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TabSize;
 com/crystalgui/style/property/visual/text/TextAlign
   access public,final,enum
   extends java/lang/Enum
   field public,static,final CENTER Lcom/crystalgui/style/property/visual/text/TextAlign;
+  field public,static,final END Lcom/crystalgui/style/property/visual/text/TextAlign;
+  field public,static,final JUSTIFY Lcom/crystalgui/style/property/visual/text/TextAlign;
+  field public,static,final JUSTIFY_ALL Lcom/crystalgui/style/property/visual/text/TextAlign;
   field public,static,final LEFT Lcom/crystalgui/style/property/visual/text/TextAlign;
   field public,static,final RIGHT Lcom/crystalgui/style/property/visual/text/TextAlign;
+  field public,static,final START Lcom/crystalgui/style/property/visual/text/TextAlign;
   method public leadingFraction ()F
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextAlign;
   method public,static values ()[Lcom/crystalgui/style/property/visual/text/TextAlign;
+com/crystalgui/style/property/visual/text/TextAlignLast
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/text/TextAlignLast;
+  field public,static,final CENTER Lcom/crystalgui/style/property/visual/text/TextAlignLast;
+  field public,static,final END Lcom/crystalgui/style/property/visual/text/TextAlignLast;
+  field public,static,final JUSTIFY Lcom/crystalgui/style/property/visual/text/TextAlignLast;
+  field public,static,final LEFT Lcom/crystalgui/style/property/visual/text/TextAlignLast;
+  field public,static,final RIGHT Lcom/crystalgui/style/property/visual/text/TextAlignLast;
+  field public,static,final START Lcom/crystalgui/style/property/visual/text/TextAlignLast;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextAlignLast;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/text/TextAlignLast;
+com/crystalgui/style/property/visual/text/TextBoxEdge
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/text/TextBoxEdge;
+  method public <init> (Ljava/lang/String;Ljava/lang/String;)V
+  method public over ()Ljava/lang/String;
+  method public toString ()Ljava/lang/String;
+  method public under ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextBoxEdge;
+com/crystalgui/style/property/visual/text/TextBoxShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
+com/crystalgui/style/property/visual/text/TextBoxTrim
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/text/TextBoxTrim;
+  field public,static,final TRIM_BOTH Lcom/crystalgui/style/property/visual/text/TextBoxTrim;
+  field public,static,final TRIM_END Lcom/crystalgui/style/property/visual/text/TextBoxTrim;
+  field public,static,final TRIM_START Lcom/crystalgui/style/property/visual/text/TextBoxTrim;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextBoxTrim;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/text/TextBoxTrim;
 com/crystalgui/style/property/visual/text/TextDecorationLine
   access public,final,enum
   extends java/lang/Enum
+  field public,static,final GRAMMAR_ERROR Lcom/crystalgui/style/property/visual/text/TextDecorationLine;
   field public,static,final LINE_THROUGH Lcom/crystalgui/style/property/visual/text/TextDecorationLine;
   field public,static,final OVERLINE Lcom/crystalgui/style/property/visual/text/TextDecorationLine;
+  field public,static,final SPELLING_ERROR Lcom/crystalgui/style/property/visual/text/TextDecorationLine;
   field public,static,final UNDERLINE Lcom/crystalgui/style/property/visual/text/TextDecorationLine;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextDecorationLine;
   method public,static values ()[Lcom/crystalgui/style/property/visual/text/TextDecorationLine;
@@ -13825,13 +14023,62 @@ com/crystalgui/style/property/visual/text/TextDecorationShorthand
   method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
   method public longhands ()Ljava/util/List;
   method public name ()Ljava/lang/String;
+com/crystalgui/style/property/visual/text/TextEmphasis
+  access public,final
+  extends java/lang/Object
+com/crystalgui/style/property/visual/text/TextEmphasis$Position
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final INITIAL Lcom/crystalgui/style/property/visual/text/TextEmphasis$Position;
+  method public <init> (ZLjava/lang/String;)V
+  method public css ()Ljava/lang/String;
+  method public toString ()Ljava/lang/String;
+  method public under ()Z
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextEmphasis$Position;
+com/crystalgui/style/property/visual/text/TextEmphasis$Style
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/text/TextEmphasis$Style;
+  method public <init> (Ljava/lang/String;Ljava/lang/String;)V
+  method public css ()Ljava/lang/String;
+  method public mark ()Ljava/lang/String;
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextEmphasis$Style;
+com/crystalgui/style/property/visual/text/TextEmphasisShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
+com/crystalgui/style/property/visual/text/TextIndent
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/text/TextIndent;
+  method public <init> (Lcom/crystalgui/style/property/visual/border/LengthPercent;ZZ)V
+  method public amount ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
+  method public eachLine ()Z
+  method public hanging ()Z
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextIndent;
 com/crystalgui/style/property/visual/text/TextOverflow
-  access public,final,enum
-  extends java/lang/Enum
+  access public,final,record
+  extends java/lang/Record
   field public,static,final CLIP Lcom/crystalgui/style/property/visual/text/TextOverflow;
   field public,static,final ELLIPSIS Lcom/crystalgui/style/property/visual/text/TextOverflow;
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextOverflow;
-  method public,static values ()[Lcom/crystalgui/style/property/visual/text/TextOverflow;
+  method public <init> (Ljava/lang/String;)V
+  method public marker ()Ljava/lang/String;
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextOverflow;
 com/crystalgui/style/property/visual/text/TextTransform
   access public,final,enum
   extends java/lang/Enum
@@ -13869,6 +14116,18 @@ com/crystalgui/style/property/visual/text/TextWrapStyle
   field public,static,final STABLE Lcom/crystalgui/style/property/visual/text/TextWrapStyle;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextWrapStyle;
   method public,static values ()[Lcom/crystalgui/style/property/visual/text/TextWrapStyle;
+com/crystalgui/style/property/visual/text/VerticalAlign
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final BASELINE Lcom/crystalgui/style/property/visual/text/VerticalAlign;
+  method public <init> (Ljava/lang/String;Lcom/crystalgui/style/CssLength;)V
+  method public keyword ()Ljava/lang/String;
+  method public length ()Lcom/crystalgui/style/CssLength;
+  method public shift (FF)F
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/VerticalAlign;
 com/crystalgui/style/property/visual/text/WhiteSpace
   access public,final,enum
   extends java/lang/Enum
@@ -13879,6 +14138,94 @@ com/crystalgui/style/property/visual/text/WhiteSpace
   method public wraps ()Z
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/WhiteSpace;
   method public,static values ()[Lcom/crystalgui/style/property/visual/text/WhiteSpace;
+com/crystalgui/style/property/visual/text/font/FontAlternates
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NORMAL Lcom/crystalgui/style/property/visual/text/font/FontAlternates;
+  method public <init> (Ljava/lang/String;ZLjava/util/Map;)V
+  method public css ()Ljava/lang/String;
+  method public features (Ljava/util/List;)Ljava/util/List;
+  method public functions ()Ljava/util/Map;
+  method public historical ()Z
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/font/FontAlternates;
+com/crystalgui/style/property/visual/text/font/FontFeatures
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/text/font/FontFeatures;
+  field public,static,final NORMAL Lcom/crystalgui/style/property/visual/text/font/FontFeatures;
+  method public <init> (Ljava/lang/String;Ljava/util/List;)V
+  method public css ()Ljava/lang/String;
+  method public features ()Ljava/util/List;
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static caps (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/font/FontFeatures;
+  method public,static eastAsian (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/font/FontFeatures;
+  method public,static kerning (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/font/FontFeatures;
+  method public,static ligatures (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/font/FontFeatures;
+  method public,static numeric (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/font/FontFeatures;
+  method public,static position (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/font/FontFeatures;
+  method public,static settings (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/font/FontFeatures;
+com/crystalgui/style/property/visual/text/font/FontOpticalSizing
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/text/font/FontOpticalSizing;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/text/font/FontOpticalSizing;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/font/FontOpticalSizing;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/text/font/FontOpticalSizing;
+com/crystalgui/style/property/visual/text/font/FontSizeAdjust
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/text/font/FontSizeAdjust;
+  method public <init> (Ljava/lang/String;Ljava/lang/String;F)V
+  method public css ()Ljava/lang/String;
+  method public metric ()Ljava/lang/String;
+  method public toString ()Ljava/lang/String;
+  method public value ()F
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/font/FontSizeAdjust;
+com/crystalgui/style/property/visual/text/font/FontSynthesis
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/text/font/FontSynthesis;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/text/font/FontSynthesis;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/font/FontSynthesis;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/text/font/FontSynthesis;
+com/crystalgui/style/property/visual/text/font/FontSynthesisShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
+com/crystalgui/style/property/visual/text/font/FontVariantShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
+com/crystalgui/style/property/visual/text/font/FontVariations
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NORMAL Lcom/crystalgui/style/property/visual/text/font/FontVariations;
+  method public <init> (Ljava/lang/String;Ljava/util/Map;)V
+  method public axes ()Ljava/util/Map;
+  method public css ()Ljava/lang/String;
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/font/FontVariations;
+com/crystalgui/style/property/visual/text/font/FontWidth
+  access public,final
+  extends java/lang/Object
+  method public,static parse (Ljava/lang/String;)Ljava/lang/Float;
 com/crystalgui/style/property/visual/transform/BackfaceVisibility
   access public,final,enum
   extends java/lang/Enum
@@ -14222,6 +14569,10 @@ com/crystalgui/style/sheet/FontFaces
   extends java/lang/Object
   method public,static family (Ljava/lang/String;)Ljava/util/List;
   method public,static version ()I
+com/crystalgui/style/sheet/FontFeatureValues
+  access public,final
+  extends java/lang/Object
+  method public,static of (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;)[I
 com/crystalgui/style/sheet/FontPaletteRule
   access public,final,record
   extends java/lang/Record
@@ -16982,6 +17333,7 @@ com/crystalgui/ui/dom/Attribute
   field public,static,final INERT Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final INVALID Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final KEEPS_MODIFIER_PRESS Lcom/crystalgui/ui/dom/Attribute;
+  field public,static,final LANG Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final PART Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final REPORTS Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final RETAINS_FOCUS Lcom/crystalgui/ui/dom/Attribute;
@@ -17348,6 +17700,7 @@ com/crystalgui/ui/dom/UIElement
   method protected attributeSet (Lcom/crystalgui/ui/dom/Attribute;)V
   method protected generatedString (Ljava/lang/String;Lcom/crystalgui/style/property/visual/text/GeneratedContent;)Ljava/lang/String;
   method protected generatesBoxes ()Z
+  method protected languageChanged ()V
   method protected setBackdrop (Lcom/crystalgui/ui/dom/UIElement;)V
   method protected,final attachDefaultListener (Lcom/crystalgui/ui/event/EventListenerGroup;Lcom/crystalgui/ui/event/UIEvent$Listener;)V
   method protected,final invalidateStateMatch (Lcom/crystalgui/style/PseudoClasses;)V
@@ -17442,6 +17795,7 @@ com/crystalgui/ui/dom/UIElement
   method public,final composedSubtree ()Ljava/lang/Iterable;
   method public,final computedStyle ()Lcom/crystalgui/style/ComputedStyle;
   method public,final containsSurfacePoint (FF)Z
+  method public,final contentLanguage ()Ljava/lang/String;
   method public,final customStates ()Ljava/util/Set;
   method public,final focusPolicy ()Lcom/crystalgui/ui/input/FocusPolicy;
   method public,final forEachInheritor (Ljava/util/function/Consumer;)V
