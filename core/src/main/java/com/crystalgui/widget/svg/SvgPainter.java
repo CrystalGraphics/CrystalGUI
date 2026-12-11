@@ -145,9 +145,14 @@ final class SvgPainter {
             SvgMask mask = mask(style);
             // The picture is drawn into a layer of its own, which the mask then cuts
             if (mask != null) maskLayer = canvas.layer();
-            if (node instanceof SvgShape shape) draw(shape, style, geometry);
-            else if (node instanceof SvgUse use) use(use, style);
-            else children(node);
+            CgCanvasLayer filterLayer = filter(style);
+            try {
+                if (node instanceof SvgShape shape) draw(shape, style, geometry);
+                else if (node instanceof SvgUse use) use(use, style);
+                else children(node);
+            } finally {
+                if (filterLayer != null) filterLayer.close();
+            }
             if (mask != null) applyMask(mask, maskLayer);
         } finally {
             if (maskLayer != null) maskLayer.close();
@@ -309,6 +314,16 @@ final class SvgPainter {
         }
         // A clip with nothing in it clips everything away
         canvas.clip(any ? union.build() : CgVectorPath.builder().addRect(0f, 0f, 0f, 0f).build());
+    }
+
+    /** A layer the node's {@code filter} is applied to, or null where it has none. */
+    @javax.annotation.Nullable
+    private CgCanvasLayer filter(ComputedStyle style) {
+        var list = style.get(StylePropertyRegistry.FILTER);
+        if (list.isNone()) return null;
+        CgFilter filter = list.toCg(style.get(StylePropertyRegistry.COLOR),
+                id -> root.find(id) instanceof SvgFilter svgFilter ? svgFilter.compile() : CgFilter.NONE);
+        return filter.isNone() ? null : canvas.layer().filter(filter);
     }
 
     @javax.annotation.Nullable

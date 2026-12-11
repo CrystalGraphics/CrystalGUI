@@ -19,8 +19,8 @@ import java.util.regex.Pattern;
  * Reads and writes CSS {@code filter}: {@code none | <filter-function>+}.
  *
  * <p>Ported from Blink's {@code css_parsing_utils::ConsumeFilterFunction} (BSD-3-Clause, see THIRD-PARTY.md). One bad
- * function makes the whole value invalid, unlike {@code backdrop-filter}'s reader. There is no {@code calc()}, and no
- * {@code url()}: this engine has no SVG filters to name.</p>
+ * function makes the whole value invalid, unlike {@code backdrop-filter}'s reader. There is no {@code calc()}, and
+ * {@code url(#id)} names a {@code filter} of an {@code svg}, which only SVG shapes follow.</p>
  */
 final class FilterParser {
 
@@ -31,13 +31,14 @@ final class FilterParser {
 
     /** One function as written: an amount, a blur's length, or a drop shadow. */
     private record Written(FilterFunction.Kind kind, float amount, boolean em, @Nullable ShadowValue shadow,
-                           @Nullable CgUiImage.Material material) {
+                           @Nullable CgUiImage material) {
 
         Written(FilterFunction.Kind kind, float amount, boolean em, @Nullable ShadowValue shadow) {
             this(kind, amount, em, shadow, null);
         }
 
         FilterFunction resolve(float fontSize) {
+            if (kind == FilterFunction.Kind.REFERENCE) return FilterFunction.reference(((CgUiImage.Picture) material).path().substring(1));
             if (material != null) return FilterFunction.material(material);
             if (shadow == null) return FilterFunction.of(kind, em ? amount * fontSize : amount);
             ShadowList list = shadow.isFontRelative() ? shadow.resolveAgainst(fontSize) : shadow.compute();
@@ -85,6 +86,11 @@ final class FilterParser {
     private static Written function(String token) {
         int open = token.indexOf('(');
         if (open <= 0 || !token.endsWith(")")) return null;
+        if (token.regionMatches(true, 0, "url(", 0, 4)) {
+            String id = token.substring(4, token.length() - 1).trim().replace("\"", "").replace("'", "");
+            return id.length() > 1 && id.startsWith("#") && id.chars().noneMatch(Character::isWhitespace)
+                    ? new Written(FilterFunction.Kind.REFERENCE, 0f, false, null, CgUiImage.Picture.of(id)) : null;
+        }
         FilterFunction.Kind kind = kind(token.substring(0, open).toLowerCase(Locale.ROOT));
         if (kind == null) return null;
         // The image grammar's material(), arguments and all
@@ -136,7 +142,10 @@ final class FilterParser {
         for (int i = 0; i < list.size(); i++) {
             FilterFunction f = list.get(i);
             if (i > 0) out.append(' ');
-            if (f.material() != null) {
+            if (f.referenceId() != null) {
+                out.append("url(#").append(f.referenceId()).append(')');
+                continue;
+            } else if (f.material() != null) {
                 out.append(MaterialArguments.nearer(f.material(), 0f).css());
                 continue;
             }

@@ -124,6 +124,7 @@ final class SvgReader {
                 made = clip;
             }
             case "mask" -> made = new SvgMask();
+            case "filter" -> made = new SvgFilter();
             case "marker" -> {
                 SvgMarker marker = new SvgMarker();
                 float[] box = numbers(e.getAttribute("viewBox"));
@@ -144,6 +145,13 @@ final class SvgReader {
             case "metadata" -> made = SvgInfo.metadata(e.getTextContent());
             case "style" -> made = new SvgStyleElement(e.getTextContent());
             default -> {
+                if (tag.startsWith("fe")) {
+                    SvgFilterPrimitive primitive = new SvgFilterPrimitive(tag);
+                    NamedNodeMap own = e.getAttributes();
+                    for (int i = 0; i < own.getLength(); i++) primitive.attribute(own.item(i).getNodeName(), own.item(i).getNodeValue().trim());
+                    made = primitive;
+                    break;
+                }
                 if (warned.add(tag)) CrystalGuiCore.LOGGER.warn("[cgui] svg: no '{}' element yet, skipped with what is inside it", tag);
                 return null;
             }
@@ -164,6 +172,10 @@ final class SvgReader {
         for (int i = 0; i < all.getLength(); i++) {
             String name = all.item(i).getLocalName() == null ? all.item(i).getNodeName() : all.item(i).getLocalName();
             String value = all.item(i).getNodeValue().trim();
+            // A primitive keeps its own attributes (stdDeviation, in, type...); only these are style
+            if (node instanceof SvgFilterPrimitive && !Set.of("id", "class", "style", "flood-color", "flood-opacity").contains(name)) {
+                continue;
+            }
             switch (name) {
                 case "id" -> node.setId(value);
                 case "class" -> {

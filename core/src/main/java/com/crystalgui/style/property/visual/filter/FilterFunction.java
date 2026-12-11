@@ -38,7 +38,9 @@ public record FilterFunction(Kind kind, float amount, @Nullable Shadow shadow,
         BLUR(0f, false), BRIGHTNESS(1f, false), CONTRAST(1f, false), DROP_SHADOW(0f, false), GRAYSCALE(0f, true),
         HUE_ROTATE(0f, false), INVERT(0f, true), OPACITY(1f, true), SATURATE(1f, false), SEPIA(0f, true),
         /** The element's picture drawn by a UI material. */
-        MATERIAL(0f, false);
+        MATERIAL(0f, false),
+        /** {@code url(#id)}: a {@code filter} element of an {@code svg}, which only its shapes follow. */
+        REFERENCE(0f, false);
 
         final float neutral;
         /** Whether an amount past 1 means 1. */
@@ -60,7 +62,7 @@ public record FilterFunction(Kind kind, float amount, @Nullable Shadow shadow,
         if ((kind == Kind.DROP_SHADOW) != (shadow != null)) {
             throw new IllegalArgumentException(kind + (shadow == null ? " takes a shadow" : " takes no shadow"));
         }
-        if ((kind == Kind.MATERIAL) != (material != null)) {
+        if ((kind == Kind.MATERIAL || kind == Kind.REFERENCE) != (material != null)) {
             throw new IllegalArgumentException(kind + (material == null ? " takes a material" : " takes no material"));
         }
         if (!Float.isFinite(amount)) throw new IllegalArgumentException(kind + " of " + amount);
@@ -91,6 +93,17 @@ public record FilterFunction(Kind kind, float amount, @Nullable Shadow shadow,
     /** The element's picture, after the functions before it, drawn by {@code material}. */
     public static FilterFunction material(CgUiImage material) {
         return new FilterFunction(Kind.MATERIAL, 0f, null, Objects.requireNonNull(material, "material"));
+    }
+
+    /** {@code url(#id)}: the {@code filter} of an {@code svg} with that id, which no other element follows. */
+    public static FilterFunction reference(String id) {
+        return new FilterFunction(Kind.REFERENCE, 0f, null, CgUiImage.Picture.of("#" + Objects.requireNonNull(id, "id")));
+    }
+
+    /** The id in {@code url(#id)}, or null for any other function. */
+    @Nullable
+    public String referenceId() {
+        return kind == Kind.REFERENCE ? ((CgUiImage.Picture) material).path().substring(1) : null;
     }
 
     /** 0 is unchanged, 1 grey. */
@@ -130,18 +143,20 @@ public record FilterFunction(Kind kind, float amount, @Nullable Shadow shadow,
 
     /** What stands in for {@code other} in a list that has no function there, to interpolate with it. */
     static FilterFunction neutralLike(FilterFunction other) {
+        if (other.kind == Kind.REFERENCE) return other;
         return other.shadow == null ? of(other.kind, other.kind.neutral) : dropShadow(Shadow.neutralLike(other.shadow));
     }
 
     /** Between two functions of one kind, held to its range. */
     static FilterFunction lerp(FilterFunction from, FilterFunction to, float t) {
+        if (from.kind == Kind.REFERENCE) return t < 0.5f ? from : to;
         return from.shadow == null ? of(from.kind, from.amount + (to.amount - from.amount) * t)
                 : dropShadow(Shadow.lerp(from.shadow, to.shadow, t));
     }
 
     /** Whether it is a material not loaded yet, which {@link #toCg} leaves out. */
     boolean isLoading() {
-        if (material == null) return false;
+        if (material == null || kind == Kind.REFERENCE) return false;
         // A cross-fade's sides tell the canvas themselves
         CgFilter filter = MaterialFilterSource.filter(material);
         return filter.ops().get(0).source() instanceof MaterialFilterSource source && source.pending();
@@ -161,6 +176,7 @@ public record FilterFunction(Kind kind, float amount, @Nullable Shadow shadow,
             case OPACITY -> CgFilter.opacity(amount);
             case SATURATE -> CgFilter.saturate(amount);
             case SEPIA -> CgFilter.sepia(amount);
+            case REFERENCE -> CgFilter.NONE;
             case MATERIAL -> {
                 CgFilter filter = MaterialFilterSource.filter(material);
                 yield filter.ops().get(0).source() instanceof MaterialFilterSource source && source.definition() == null
