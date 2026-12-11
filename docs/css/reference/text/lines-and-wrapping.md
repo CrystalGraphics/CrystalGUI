@@ -19,7 +19,8 @@ its letters, such as underlines.
 - **The text players type in a text box** (`TextField`, type `textfield`).
 - **The text in the code editor** (`TextEditor`, type `texteditor`).
 
-**They're inherited, except [text-overflow](#text-overflow) and [line-clamp](#line-clamp).** So you can put the others on a container, and all the text inside it uses them.
+**They're inherited, except [text-overflow](#text-overflow), [line-clamp](#line-clamp), [max-lines](#max-lines) and
+[text-decoration-inset](#text-decoration-inset).** So you can put the others on a container, and all the text inside it uses them.
 [Use inheritance to pass styles from a container to its contents](../../core/05-pass-styles-down-with-inheritance.md)
 explains how that works.
 
@@ -28,7 +29,9 @@ doesn't change that kind of text:
 
 | Properties | `UIText` | Text box | Code editor |
 |---|---|---|---|
-| [white-space](#white-space), [text-wrap](#text-wrap), [overflow-wrap](#overflow-wrap), [word-break](#word-break), [line-clamp](#line-clamp) | yes | no | no |
+| [white-space](#white-space), [text-wrap](#text-wrap), [overflow-wrap](#overflow-wrap), [word-break](#word-break), [line-clamp](#line-clamp), [max-lines](#max-lines) | yes | no | no |
+| [text-align-last](#text-align-last), [text-justify](#text-justify), [text-indent](#text-indent), [tab-size](#tab-size), [hyphens](#hyphens), [hyphenate-character](#hyphenate-character), [hyphenate-limit-chars](#hyphenate-limit-chars) | yes | no | no |
+| [text-decoration-skip-ink](#text-decoration-skip-ink), [text-decoration-inset](#text-decoration-inset), [text-underline-position](#text-underline-position) | yes | no | no |
 | [text-overflow](#text-overflow), [text-decoration-line](#text-decoration-line), [text-decoration-color](#text-decoration-color), [text-decoration-style](#text-decoration-style) | yes | yes | no |
 | [line-height](#line-height) | yes | yes | yes |
 | [text-align](#text-align), [letter-spacing](#letter-spacing), [word-spacing](#word-spacing), [text-offset](#text-offset) | yes | yes | no |
@@ -94,15 +97,23 @@ textfield {
 |---|---|
 | **[Lines and wrapping](#lines-and-wrapping)** | |
 | [line-height](#line-height) | sets how tall each line of text is |
-| [text-align](#text-align) | puts the text on the left, in the centre or on the right |
+| [text-align](#text-align) | puts the text on the left, in the centre or on the right, or fills each line |
+| [text-align-last](#text-align-last) | lines up the last line on its own |
+| [text-justify](#text-justify) | says where a filled line takes its extra room |
+| [text-indent](#text-indent) | starts the first line further in |
+| [tab-size](#tab-size) | sets how far a tab moves the text |
 | [letter-spacing](#letter-spacing) | moves the letters further apart, or closer together |
 | [word-spacing](#word-spacing) | moves the words further apart, or closer together |
 | [white-space](#white-space) | says whether the text can go onto more than one line |
 | [text-wrap](#text-wrap) | evens out the lines of a heading |
 | [overflow-wrap](#overflow-wrap) | says whether a word too long for a line is split |
 | [word-break](#word-break) | says whether a line can end in the middle of a word |
+| [hyphens](#hyphens) | divides long words with a hyphen |
+| [hyphenate-character](#hyphenate-character) | chooses what marks a divided word |
+| [hyphenate-limit-chars](#hyphenate-limit-chars) | says how short a word can be and still be divided |
 | [text-overflow](#text-overflow) | ends text that doesn't fit with *…* |
 | [line-clamp](#line-clamp) | shows only so many lines of a long text |
+| [max-lines](#max-lines) | the same, with no *…* |
 | [text-offset](#text-offset) | moves the letters without moving their element |
 | **[Lines on the text](#lines-on-the-text)** | |
 | [text-decoration-line](#text-decoration-line) | draws a line under, over or through the text |
@@ -110,6 +121,9 @@ textfield {
 | [text-decoration-style](#text-decoration-style) | makes that line double, dotted, dashed or wavy |
 | [text-decoration-thickness](#text-decoration-thickness) | sets how thick it is |
 | [text-underline-offset](#text-underline-offset) | moves an underline away from the letters |
+| [text-underline-position](#text-underline-position) | puts an underline below every letter |
+| [text-decoration-skip-ink](#text-decoration-skip-ink) | breaks a line where a letter would cross it |
+| [text-decoration-inset](#text-decoration-inset) | makes a line shorter than its text |
 
 - **`currentcolor`** means the element's own [color](effects.md#color).
 
@@ -177,7 +191,7 @@ read.
 
 ### text-align
 
-Puts the text on the left of its element, in the centre or on the right.
+Puts the text on the left of its element, in the centre or on the right, or spreads each line to fill the width.
 
 The title in a `UIText` as wide as the card, shown by the dashed line. The text sits on the left of it, in the centre,
 then on the right:
@@ -200,6 +214,15 @@ The `UIText` is as wide as the card, and its text is in the middle of that width
 | `left` | puts the text against the element's left edge | `text-align: left` |
 | `center` | puts it in the middle | `text-align: center` |
 | `right` | puts it against the right edge | `text-align: right` |
+| `start` | the same as `left` here | `text-align: start` |
+| `end` | the same as `right` here | `text-align: end` |
+| `justify` | fills each line from edge to edge, except a paragraph's last | `text-align: justify` |
+| `justify-all` | fills every line, the last one too | `text-align: justify-all` |
+
+**A filled line gets its extra room between the words.** A line break you type ends a **paragraph**, so the line before
+it counts as a last line. Here's the same sentence on the left, with `justify`, then with `justify-all`:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-align-justify.webp" alt="Three slate cards with the same sentence on three lines. With left, the right side is uneven. With justify, the first two lines reach both edges and the last doesn't. With justify-all, all three reach both edges" width="750"></p>
 
 **How it combines:** it moves the text inside the `UIText`'s own width. **If the `UIText` is only as wide as its text,
 nothing moves.** Give it a [width](../layout/size.md#width), or let its container stretch it. In a column, CrystalGUI's
@@ -212,12 +235,155 @@ containers stretch each element to their own width unless [align-items](../layou
 
 - **To move the whole `UIText` instead,** use its container's [align-items](../layout/flexbox.md#align-items) or
   [justify-content](../layout/flexbox.md#justify-content).
+- **Filling lines needs text that wraps,** so it does nothing with [white-space](#white-space) at `nowrap`.
 - **A text box uses it while its text fits.** Longer text starts at the left, so players can read it from the beginning.
+  It has one line, so `justify` does nothing there.
 - **At the moment, the code editor doesn't use `text-align`.**
 
 **Default:** `left` · **Inherited:** yes · **Animates:** no
 
 **Used in:** no guides at the moment
+
+---
+
+### text-align-last
+
+Lines up the last line of each paragraph on its own, such as a centred last line under filled ones.
+
+The same sentence with `text-align: justify`. Its last line starts on the left as usual, then is centred, put on the
+right and spread to fill the width:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-align-last.webp" alt="Four slate cards with the same filled sentence. Only the last line moves: against the left edge, in the middle, against the right edge, and spread from edge to edge" width="700"></p>
+
+```css
+.story {
+    text-align: justify;
+    text-align-last: center;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | follows [text-align](#text-align). After `justify`, the last line starts on the left | `text-align-last: auto` |
+| `left` or `start` | puts the last line on the left | `text-align-last: left` |
+| `right` or `end` | puts it on the right | `text-align-last: right` |
+| `center` | puts it in the middle | `text-align-last: center` |
+| `justify` | spreads it to fill the width | `text-align-last: justify` |
+
+**How it combines:** a text with one line has only a last line, so this places it.
+
+**Default:** `auto` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### text-justify
+
+Says where a line that [text-align](#text-align) fills takes its extra room.
+
+The same filled line with its room between the words, then between every letter:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-justify.webp" alt="Two slate cards with a filled sentence. In the first, the gaps between words are wide and the letters are close. In the second, every letter is spread apart a little" width="700"></p>
+
+```css
+.title {
+    text-align: justify;
+    text-justify: inter-character;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | between words, and between Chinese and Japanese characters | `text-justify: auto` |
+| `inter-word` | between words only | `text-justify: inter-word` |
+| `inter-character` or `distribute` | between every character | `text-justify: inter-character` |
+| `none` | nowhere, so the lines aren't filled | `text-justify: none` |
+
+**How it combines:** on its own it does nothing. Set [text-align](#text-align) to `justify` too.
+
+**Default:** `auto` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### text-indent
+
+Starts the first line further in, as a printed book starts a paragraph.
+
+The same text with no indent, then with `2em`, which is `56px` on this `28px` text. With `hanging`, every line except
+the first is indented. With `each-line`, the line after a line break is indented too:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-indent.webp" alt="Four slate cards with two short paragraphs. The first starts every line at the left. In the second, the first line starts further in. In the third, every line but the first does. In the fourth, the first line of each paragraph does" width="700"></p>
+
+```css
+.story {
+    text-indent: 2em;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| A length | adds that much room before the first line. A negative one pulls it out to the left | `text-indent: 24px` |
+| A length in `em` | the same, counted in the text's own `font-size`. On `28px` text, `2em` is `56px` | `text-indent: 2em` |
+| A percentage | counted in the `UIText`'s width: `10%` of a `300px` one is `30px`. It needs text that wraps | `text-indent: 10%` |
+
+**After the length, you can add these words:**
+
+| Word | What it does | Try |
+|---|---|---|
+| `hanging` | indents every line except the first | `text-indent: 2em hanging` |
+| `each-line` | also indents the first line after each line break | `text-indent: 2em each-line` |
+
+**How it combines:** the indent takes room from its line, so the text may need another line.
+
+**Default:** `0` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### tab-size
+
+Sets how far a **tab** moves the text. A tab is the character the Tab key types, `\t` in Java, and it moves the text
+on to the next **tab stop**, so words after it line up in columns.
+
+A price list written with tabs, with stops every 8 spaces as usual, every 20 spaces, then every `200px`:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/tab-size.webp" alt="Three slate cards with a small list of names and prices. The prices line up in a column in each, further to the right in the second and furthest in the third" width="700"></p>
+
+```java
+UIText prices = new UIText("sword\t12\nlamp\t3");
+```
+
+```css
+.prices {
+    tab-size: 20;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| A number | puts a stop every that many spaces of the text's own font | `tab-size: 4` |
+| A length | puts a stop every that far apart | `tab-size: 120px` |
+| A length in `em` | the same, counted in the text's own `font-size`. On `28px` text, `4em` is `112px` | `tab-size: 4em` |
+
+**How it combines:** a stop is counted from the start of the line, so a word longer than one stop moves the rest of its
+line to the next one.
+
+**Default:** `8` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
 
 ---
 
@@ -441,6 +607,124 @@ same Korean sentence, *Collect ten mushrooms, then go back to camp*:
 
 ---
 
+### hyphens
+
+Says whether a long word can be divided at the end of a line, with a hyphen to show it carries on.
+
+The same filled sentence with `manual`, which leaves its words whole, then with `auto`, which divides two of them and
+closes most of the gaps:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/hyphens.webp" alt="Two slate cards with the same filled sentence. In the first, the gaps between words are very wide. In the second, long words are divided with a hyphen and the gaps are even" width="700"></p>
+
+```css
+.story {
+    text-align: justify;
+    hyphens: auto;
+}
+```
+
+**`auto` needs to know the language,** because every language divides its words differently. Say it in Java, on the
+text or on anything it's inside:
+
+```java
+story.set(Attribute.LANG, "en");
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `manual` | divides a word only where you've put a **soft hyphen** | `hyphens: manual` |
+| `auto` | also divides words by the patterns of their language | `hyphens: auto` |
+| `none` | never divides a word, even at a soft hyphen | `hyphens: none` |
+
+**A soft hyphen is a character that's only seen when a line ends there.** Write it as `\u00ad` in Java:
+
+```java
+UIText sign = new UIText("Llanfair\u00adpwllgwyngyll");
+```
+
+**English is the only language CrystalGUI comes with.** `en-GB` is divided by the American patterns. For another
+language, put its patterns in `assets/crystalgraphics/text/hyphen/`, such as `de.pat.txt`. The files are the ones TeX
+uses, from [hyph-utf8](https://github.com/hyphenation/tex-hyphen/tree/master/hyph-utf8/tex/generic/hyph-utf8/patterns/txt).
+Each has its own licence at the top of its `.tex` file, so read it before you ship one.
+
+**How it combines:** a word with a soft hyphen is divided only there, even with `auto`.
+
+**Default:** `manual` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### hyphenate-character
+
+Chooses what's drawn where a word is divided.
+
+A divided word with the usual hyphen, then marked with `=`, then with nothing:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/hyphenate-character.webp" alt="Three slate cards with a long word divided across two lines. The first line ends with a hyphen, then with an equals sign, then with no mark" width="700"></p>
+
+```css
+.sign {
+    hyphenate-character: "=";
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | a hyphen | `hyphenate-character: auto` |
+| A word in quotes | draws it instead. `""` divides with no mark | `hyphenate-character: "="` |
+
+**How it combines:** it marks words divided by [hyphens](#hyphens), at a soft hyphen too.
+
+**Default:** `auto` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### hyphenate-limit-chars
+
+Says how short a word can be and still be divided, and how many of its letters stay on each side.
+
+The same sentence with `hyphens: auto` as usual, then dividing only words of `12` letters or more. *temperature* has
+11, so it moves to the next line whole:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/hyphenate-limit-chars.webp" alt="Two slate cards with the same sentence. In the first, temperature is divided with a hyphen. In the second, it stays whole and the gaps are wider" width="700"></p>
+
+```css
+.story {
+    hyphens: auto;
+    hyphenate-limit-chars: 12 4 4;
+}
+```
+
+This divides only words of 12 letters or more, with at least 4 letters before the hyphen and 4 after it.
+
+**Values**
+
+Write one, two or three numbers, or `auto` in place of any of them:
+
+| Part | What it does | If you leave it out | Try |
+|---|---|---|---|
+| **The word** | the fewest letters a word needs to be divided | – | `hyphenate-limit-chars: 8` |
+| **Before** | the fewest letters left on the first line | it's `2` | `hyphenate-limit-chars: auto 3` |
+| **After** | the fewest letters that start the next | it's the same as **Before** | `hyphenate-limit-chars: auto 3 4` |
+
+`auto` means `5` letters for the word, and `2` on each side.
+
+**How it combines:** it only changes where [hyphens](#hyphens) set to `auto` divides. Soft hyphens aren't counted.
+
+**Default:** `auto` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+
+---
+
 ### text-overflow
 
 Ends text that doesn't fit with *…*.
@@ -467,6 +751,9 @@ after it.
 |---|---|---|
 | `clip` | lets the text go past the edge | `text-overflow: clip` |
 | `ellipsis` | cuts the text off and adds *…* at the end. It can cut a word in half | `text-overflow: ellipsis` |
+| A word in quotes | cuts the text off and adds your word | `text-overflow: " >>"` |
+
+**With two values, such as `clip ellipsis`, the second one is used,** because it's the one for the end of a line.
 
 **How it combines:** **`ellipsis` needs all three lines of the example, on the `UIText` itself:**
 
@@ -509,6 +796,18 @@ only as tall as the lines it shows:
 | `none` | shows every line | `line-clamp: none` |
 | A whole number, from `1` | shows that many lines at most. A shorter text shows all of its own | `line-clamp: 2` |
 
+**After the number, you can choose what ends the last line:**
+
+| Value | What it does | Try |
+|---|---|---|
+| A word in quotes | ends it with your word | `line-clamp: 2 " [more]"` |
+| `no-ellipsis` | ends it with nothing | `line-clamp: 2 no-ellipsis` |
+| `ellipsis` or `auto` | ends it with *…*, as usual | `line-clamp: 2 ellipsis` |
+
+Two lines of the same title, ending as usual, with ` [more]`, then with nothing:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/line-clamp-marker.webp" alt="Three slate cards with two lines of a long title. The second line ends with three dots, then with the word more in brackets, then with nothing" width="700"></p>
+
 **How it combines:** the text has to be able to wrap, so it needs [white-space](#white-space) at `normal`. To cut off one
 line that doesn't wrap, use [text-overflow](#text-overflow).
 
@@ -516,6 +815,33 @@ line that doesn't wrap, use [text-overflow](#text-overflow).
 - **`-webkit-line-clamp` works too,** for CSS copied from a website. Unlike a browser, CrystalGUI needs no other
   property with it.
 - **At the moment, text boxes and the code editor don't use `line-clamp`.**
+
+**Default:** `none` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### max-lines
+
+Shows only so many lines of a long text, and ends the last one as it falls, with no *…*.
+
+```css
+.story {
+    max-lines: 2;
+}
+```
+
+It cuts the text where [line-clamp](#line-clamp) would, as in the last of [its three endings](#line-clamp) above.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `none` | shows every line | `max-lines: none` |
+| A whole number, from `1` | shows that many lines at most | `max-lines: 2` |
+
+**How it combines:** if [line-clamp](#line-clamp) is set too, its number and its ending are used.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
 
@@ -605,6 +931,12 @@ This draws a line under *Feed the wolves*, in the same colour as its letters.
 | `underline` | a line under the text | `text-decoration-line: underline` |
 | `overline` | a line over the text | `text-decoration-line: overline` |
 | `line-through` | a line through the middle of the text | `text-decoration-line: line-through` |
+| `spelling-error` | a red wavy underline, as a spelling checker draws | `text-decoration-line: spelling-error` |
+| `grammar-error` | a green wavy underline | `text-decoration-line: grammar-error` |
+
+The last two choose their own colour and shape, and are written on their own:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-decoration-errors.webp" alt="Two slate cards with the word Wolvs underlined with a wave: red in the first and green in the second" width="880"></p>
 
 **You can use several of them,** with spaces between them: `text-decoration-line: underline overline` draws a line under
 the text and one over it.
@@ -749,5 +1081,100 @@ The font's own place, then `0px`, then `22px`:
 **How it combines:** it only moves underlines.
 
 **Default:** `auto` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### text-underline-position
+
+Says where an underline starts from: the font's own place, or below the lowest letters.
+
+The same word with the font's place, then with `under`, which puts the line below the tails of *g* and *y*:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-underline-position.webp" alt="Two slate cards with the word gypsy underlined. In the first, the line runs close under the letters and breaks round their tails. In the second, it runs below the tails, unbroken" width="880"></p>
+
+```css
+.title {
+    text-decoration-line: underline;
+    text-underline-position: under;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | where the font puts it | `text-underline-position: auto` |
+| `from-font` | the same as `auto` | `text-underline-position: from-font` |
+| `under` | below the letters' tails | `text-underline-position: under` |
+| `left` or `right` | for text written downwards, which CrystalGUI doesn't draw, so they change nothing | `text-underline-position: left` |
+
+**How it combines:** [text-underline-offset](#text-underline-offset) moves the line further down from where this puts it.
+
+**Default:** `auto` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### text-decoration-skip-ink
+
+Says whether an underline or overline breaks where a letter would cross it, such as at the tail of a *g*.
+
+The same word with one unbroken line, then with `auto`, which leaves a gap round each tail:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-decoration-skip-ink.webp" alt="Two slate cards with the word gypsy underlined. In the first, the line runs through the tails of the letters. In the second, it stops short of each tail and carries on after it" width="880"></p>
+
+```css
+.title {
+    text-decoration-line: underline;
+    text-decoration-skip-ink: none;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | breaks the line round letters, but not round Chinese or Japanese characters | `text-decoration-skip-ink: auto` |
+| `all` | breaks it round those too | `text-decoration-skip-ink: all` |
+| `none` | never breaks it | `text-decoration-skip-ink: none` |
+
+**How it combines:** it doesn't change a `line-through`, which is meant to cross the letters.
+
+**Default:** `auto` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### text-decoration-inset
+
+Makes a line shorter than its text at each end, or longer.
+
+The same word underlined as usual, then `20px` short at each end, then `16px` longer:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-decoration-inset.webp" alt="Three slate cards with the word Wolves underlined. The first line is as wide as the word, the second is shorter at both ends, and the third sticks out past both" width="880"></p>
+
+```css
+.title {
+    text-decoration-line: underline;
+    text-decoration-inset: 20px;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| One length | shortens both ends by that much. A negative one lengthens them | `text-decoration-inset: -4px` |
+| Two lengths | the start, then the end | `text-decoration-inset: 0 12px` |
+| A length in `em` | counted in the text's own `font-size`. On `80px` text, `0.25em` is `20px` | `text-decoration-inset: 0.25em` |
+| `auto` | `1px` at each end, so two underlined words side by side read apart | `text-decoration-inset: auto` |
+
+**How it combines:** it changes every line that [text-decoration-line](#text-decoration-line) draws.
+
+**Default:** `0` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment

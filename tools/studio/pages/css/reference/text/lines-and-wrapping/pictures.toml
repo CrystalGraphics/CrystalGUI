@@ -302,3 +302,135 @@ panel = [
     { css = "word-spacing: 30px;" },
     { css = "word-spacing: -6px;" },
 ]
+
+# ── Filled lines, indents, tabs and hyphens ─────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "text-align-justify"
+like = "text-align-wrapped"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Feed the wolves at the frozen lake before the long cold night" }] }] }] }
+panel = [
+    { css = "text-align: left;" },
+    { css = "text-align: justify;" },
+    { css = "text-align: justify-all;" },
+]
+
+[[picture]]
+name = "text-align-last"
+like = "text-align-justify"
+columns = 2
+panel = [
+    { css = "text-align: justify;\ntext-align-last: auto;" },
+    { css = "text-align: justify;\ntext-align-last: center;" },
+    { css = "text-align: justify;\ntext-align-last: right;" },
+    { css = "text-align: justify;\ntext-align-last: justify;" },
+]
+
+[[picture]]
+name = "text-justify"
+like = "text-align-justify"
+panel = [
+    { css = "text-align: justify;\ntext-justify: inter-word;" },
+    { css = "text-align: justify;\ntext-justify: inter-character;" },
+]
+
+[[picture]]
+name = "text-indent"
+like = "text-align-wrapped"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Feed the wolves at the frozen lake.\nThen walk back to your camp." }] }] }] }
+panel = [
+    { css = "text-indent: 0;" },
+    { css = "text-indent: 2em;" },
+    { css = "text-indent: 2em hanging;" },
+    { css = "text-indent: 2em each-line;" },
+]
+
+[[picture]]
+name = "tab-size"
+like = "text-align-wrapped"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "sword\t12\nlamp\t3\nrope\t7" }] }] }] }
+panel = [
+    { css = "tab-size: 8;" },
+    { css = "tab-size: 20;" },
+    { css = "tab-size: 200px;" },
+]
+
+[[picture]]
+name = "hyphens"
+like = "text-align-wrapped"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "The village celebrates every adventurer's extraordinary accomplishments", attrs = { lang = "en" } }] }] }] }
+panel = [
+    { css = "text-align: justify;\nhyphens: manual;" },
+    { css = "text-align: justify;\nhyphens: auto;" },
+]
+
+[[picture]]
+name = "hyphenate-limit-chars"
+like = "hyphens"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Adventurers occasionally underestimate the temperature of mountainous country", attrs = { lang = "en" } }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 520px; height: 190px; justify-content: center; padding-left: 20px; background: #1e2227; }
+.scene .card { width: 360px; }
+"""
+panel = [
+    { css = "text-align: justify;\nhyphens: auto;" },
+    { css = "text-align: justify;\nhyphens: auto;\nhyphenate-limit-chars: 12 4 4;" },
+]
+
+[[picture]]
+name = "hyphenate-character"
+like = "text-align-wrapped"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Visit Llanfairpwll­gwyngyllgogery" }] }] }] }
+panel = [
+    { css = "hyphenate-character: auto;" },
+    { css = "hyphenate-character: \"=\";" },
+    { css = "hyphenate-character: \"\";" },
+]
+
+[[picture]]
+name = "line-clamp-marker"
+like = "text-align-wrapped"
+panel = [
+    { css = "line-clamp: 2;" },
+    { css = "line-clamp: 2 \" [more]\";" },
+    { css = "line-clamp: 2 no-ellipsis;" },
+]
+
+# ── Lines on the text ───────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "text-decoration-errors"
+like = "text-decoration-style"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolvs" }] }] }] }
+panel = [
+    { css = "text-decoration-line: spelling-error;" },
+    { css = "text-decoration-line: grammar-error;" },
+]
+
+[[picture]]
+name = "text-underline-position"
+like = "text-decoration-style"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "gypsy" }] }] }] }
+panel = [
+    { css = "text-decoration-line: underline;\ntext-underline-position: auto;" },
+    { css = "text-decoration-line: underline;\ntext-underline-position: under;" },
+]
+
+[[picture]]
+name = "text-decoration-skip-ink"
+like = "text-underline-position"
+panel = [
+    { css = "text-decoration-line: underline;\ntext-decoration-skip-ink: none;" },
+    { css = "text-decoration-line: underline;\ntext-decoration-skip-ink: auto;" },
+]
+
+[[picture]]
+name = "text-decoration-inset"
+like = "text-decoration-style"
+panel = [
+    { css = "text-decoration-line: underline;\ntext-decoration-inset: 0;" },
+    { css = "text-decoration-line: underline;\ntext-decoration-inset: 20px;" },
+    { css = "text-decoration-line: underline;\ntext-decoration-inset: -16px;" },
+]

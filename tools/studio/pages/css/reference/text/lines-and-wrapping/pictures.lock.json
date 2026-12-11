@@ -1,4 +1,16 @@
 {
+ "hyphenate-character": {
+  "inputs": "8be8721c29ac1233",
+  "file": "08bdb8b41bbb1aff"
+ },
+ "hyphenate-limit-chars": {
+  "inputs": "fa191684cda3a2c6",
+  "file": "b3c419db48244289"
+ },
+ "hyphens": {
+  "inputs": "754465921168be17",
+  "file": "756f8bfbab14a324"
+ },
  "letter-spacing": {
   "inputs": "1f02f2b25e99cd6e",
   "file": "8e1def8941c5fb09"
@@ -6,6 +18,10 @@
  "line-clamp": {
   "inputs": "127ff510be20d292",
   "file": "038e2e76304a6b8c"
+ },
+ "line-clamp-marker": {
+  "inputs": "aae602eb671cf4b7",
+  "file": "abc0615d5bc67e44"
  },
  "line-height": {
   "inputs": "7140f1fd93aee05a",
@@ -27,9 +43,21 @@
   "inputs": "64d006df0824d2a3",
   "file": "b4fe87ec765d3650"
  },
+ "tab-size": {
+  "inputs": "eab94c45b8f71527",
+  "file": "784aac7e17577019"
+ },
  "text-align": {
   "inputs": "fc3067db959dadeb",
   "file": "f8c99241b136aa27"
+ },
+ "text-align-justify": {
+  "inputs": "8a09d46d6ef633c0",
+  "file": "14f47278a0ffe2ad"
+ },
+ "text-align-last": {
+  "inputs": "5f7a0a3218af0730",
+  "file": "f71a74b401465480"
  },
  "text-align-wrapped": {
   "inputs": "b0b4ed889f2b1338",
@@ -39,9 +67,21 @@
   "inputs": "49ce44c7b0f35668",
   "file": "186188f51af501a6"
  },
+ "text-decoration-errors": {
+  "inputs": "ae5ea8cbba0db6d7",
+  "file": "7b1b0bf8ab433ccc"
+ },
+ "text-decoration-inset": {
+  "inputs": "a9f3a6fced6b87f5",
+  "file": "cff5f2e05a32292c"
+ },
  "text-decoration-line": {
   "inputs": "a11f45357612a10a",
   "file": "116af11949b5b0f6"
+ },
+ "text-decoration-skip-ink": {
+  "inputs": "66150e8138f46d1f",
+  "file": "e6239924a8d1910e"
  },
  "text-decoration-style": {
   "inputs": "a169d1cb144f5884",
@@ -50,6 +90,14 @@
  "text-decoration-thickness": {
   "inputs": "4530fed8680cb3e2",
   "file": "7dd8e6c0c7131235"
+ },
+ "text-indent": {
+  "inputs": "754a58ce21ff7eb8",
+  "file": "67f5a0ade7565ddd"
+ },
+ "text-justify": {
+  "inputs": "4df1e86a098efb76",
+  "file": "b246c567bacb791a"
  },
  "text-offset": {
   "inputs": "032f0ee200b53a7d",
@@ -62,6 +110,10 @@
  "text-underline-offset": {
   "inputs": "a8c5d430fc640fb4",
   "file": "0b39029c21b4c60b"
+ },
+ "text-underline-position": {
+  "inputs": "20a35ef931cc919c",
+  "file": "13452606897b47c9"
  },
  "text-wrap": {
   "inputs": "05ca679249dbdf44",
