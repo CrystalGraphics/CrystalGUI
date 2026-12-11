@@ -1,0 +1,38 @@
+{
+ "chinese-and-japanese": {
+  "inputs": "9caad2afc6197d91",
+  "file": "2a970f571366b963"
+ },
+ "hanging-punctuation": {
+  "inputs": "fa29ce80f8c81574",
+  "file": "3fbc46cf233e436d"
+ },
+ "line-break": {
+  "inputs": "47a0d74669890925",
+  "file": "4c02d3a8430403ef"
+ },
+ "text-autospace": {
+  "inputs": "7baebebf46e79d9a",
+  "file": "12c5e375537d0f54"
+ },
+ "text-emphasis": {
+  "inputs": "3c02eb835e9618cd",
+  "file": "430bd17cfa01a417"
+ },
+ "text-emphasis-color": {
+  "inputs": "a3e8099d23bc960b",
+  "file": "156dcdd6078ea0e6"
+ },
+ "text-emphasis-position": {
+  "inputs": "610ea75a80094904",
+  "file": "b793612ffee7665d"
+ },
+ "text-emphasis-style": {
+  "inputs": "aeb4fa9d0300fec8",
+  "file": "b25b7159b72bbc1b"
+ },
+ "text-spacing-trim": {
+  "inputs": "be7aab98d4fba39e",
+  "file": "b3d9ce93fa3955b9"
+ }
+}
