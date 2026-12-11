@@ -75,7 +75,10 @@ final class LanesLayout {
     static boolean columns(ComputedStyle style) {
         GridLanesDirection direction = style.get(GridLanes.DIRECTION);
         if (direction.axis() != GridLanesDirection.Axis.NORMAL) return direction.axis() == GridLanesDirection.Axis.COLUMN;
-        return style.isSet(LayoutProperties.GRID_TEMPLATE_COLUMNS) || !style.isSet(LayoutProperties.GRID_TEMPLATE_ROWS);
+        // `none` is a template set to nothing: the other axis is the lanes
+        boolean columns = !style.get(LayoutProperties.GRID_TEMPLATE_COLUMNS).components().isEmpty();
+        boolean rows = !style.get(LayoutProperties.GRID_TEMPLATE_ROWS).components().isEmpty();
+        return columns || !rows;
     }
 
     /** Places every container's items. True where another layout pass is needed. */
