@@ -61,4 +61,13 @@ public class WebCompatTest {
         assertEquals("float is not inherited", "none", b.computedStyle().get(WebCompat.FLOAT));
         assertEquals("layout paint", a.computedStyle().get(WebCompat.CONTAIN));
     }
+
+    @Test
+    public void paintContainmentClipsLikeOverflowClip() {
+        assertEquals(false, WebCompat.containsPaint("none"));
+        assertEquals(false, WebCompat.containsPaint("layout style"));
+        assertEquals(true, WebCompat.containsPaint("layout paint"));
+        assertEquals(true, WebCompat.containsPaint("strict"));
+        assertEquals(true, WebCompat.containsPaint("content"));
+    }
 }
