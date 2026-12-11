@@ -145,7 +145,7 @@ final class SvgPainter {
             SvgMask mask = mask(style);
             // The picture is drawn into a layer of its own, which the mask then cuts
             if (mask != null) maskLayer = canvas.layer();
-            CgCanvasLayer filterLayer = filter(style);
+            CgCanvasLayer filterLayer = filter(style, geometry);
             try {
                 if (node instanceof SvgShape shape) draw(shape, style, geometry);
                 else if (node instanceof SvgText text) drawText(text);
@@ -503,12 +503,21 @@ final class SvgPainter {
 
     /** A layer the node's {@code filter} is applied to, or null where it has none. */
     @javax.annotation.Nullable
-    private CgCanvasLayer filter(ComputedStyle style) {
+    private CgCanvasLayer filter(ComputedStyle style, @javax.annotation.Nullable CgVectorPath geometry) {
         var list = style.get(StylePropertyRegistry.FILTER);
         if (list.isNone()) return null;
         CgFilter filter = list.toCg(style.get(StylePropertyRegistry.COLOR),
                 id -> root.find(id) instanceof SvgFilter svgFilter ? svgFilter.compile() : CgFilter.NONE);
-        return filter.isNone() ? null : canvas.layer().filter(filter);
+        if (filter.isNone()) return null;
+        // The filter's region, in the shape's own units: what a primitive draws outside it is not there
+        for (int i = 0; i < list.size(); i++) {
+            String id = list.get(i).referenceId();
+            if (id != null && root.find(id) instanceof SvgFilter svgFilter) {
+                float[] r = svgFilter.regionFor(geometry, vw, vh);
+                if (r[2] > 0f && r[3] > 0f) return canvas.layer(r[0], r[1], r[2], r[3]).filter(filter);
+            }
+        }
+        return canvas.layer().filter(filter);
     }
 
     @javax.annotation.Nullable

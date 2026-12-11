@@ -168,7 +168,7 @@ public class SvgReaderTest extends UiDocumentTestBase {
         document.append(svg);
         frame();
         var filter = (SvgFilter) svg.find("f");
-        assertEquals("the flood is left out", 2, filter.compile().ops().size());
+        assertEquals("one graph step of blur, matrix and flood", 3, filter.compile().ops().get(0).graph().nodes().size());
         assertEquals("f", ((SvgShape) svg.find("a")).computedStyle().get(StylePropertyRegistry.FILTER).get(0).referenceId());
     }
 
@@ -220,5 +220,32 @@ public class SvgReaderTest extends UiDocumentTestBase {
         assertTrue(run.startPercent());
         assertEquals("on a line", run.content());
         assertTrue(svg.find("g") instanceof SvgGradient);
+    }
+
+    @Test
+    public void aFilterWithNamedResultsCompilesToAGraph() {
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        SvgElement svg = SvgElement.parse("""
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="100" height="100">
+                  <filter id="f" x="0" y="0" width="2" height="2">
+                    <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="b"/>
+                    <feOffset in="b" dx="1" dy="1" result="o"/>
+                    <feFlood flood-color="black" result="c"/>
+                    <feComposite in="c" in2="o" operator="in" result="s"/>
+                    <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    <feTurbulence/></filter>
+                  <rect width="10" height="10" filter="url(#f)"/></svg>""");
+        document.append(svg);
+        frame();
+        var filter = (SvgFilter) svg.find("f");
+        var graph = filter.compile().ops().get(0).graph();
+        assertEquals(java.util.List.of(com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.BLUR,
+                com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.OFFSET, com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.FLOOD,
+                com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.COMPOSITE, com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.MERGE),
+                graph.nodes().stream().map(com.crystalgraphics.api.paint.effect.CgFilterGraph.Node::kind).toList());
+        assertEquals("the offset reads the blur by name", 0, graph.nodes().get(1).inputs()[0]);
+        assertEquals("the blur reads SourceAlpha", com.crystalgraphics.api.paint.effect.CgFilterGraph.SOURCE_ALPHA, graph.nodes().get(0).inputs()[0]);
+        float[] region = filter.regionFor(null, 10f, 10f);
+        assertEquals("no bounds: the whole svg", 10f, region[2], 0f);
     }
 }
