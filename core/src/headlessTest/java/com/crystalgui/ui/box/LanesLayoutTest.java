@@ -77,6 +77,29 @@ public class LanesLayoutTest {
     }
 
     @Test
+    public void anItemSpanningLanesGoesWhereTheRunIsShortestAndIsAsThickAsIt() {
+        // lanes fill to 60, 40 and 0: the run of lanes 1 and 2 is the shortest, 40
+        UIElement c = lanes("grid-template-columns: repeat(3, 100px); } #i2 { grid-column: span 2; ", "height", 50, 30, 20);
+        at(c, 2, 110, 40);
+        assertEquals("two lanes and the gap", 210f, c.children().get(2).box().width(), 0.5f);
+    }
+
+    @Test
+    public void anItemWithALineGoesToThatLane() {
+        UIElement c = lanes("grid-template-columns: repeat(3, 100px); } #i0 { grid-column: 3; ", "height", 10, 10);
+        at(c, 0, 220, 0);
+        at(c, 1, 0, 0);
+    }
+
+    @Test
+    public void denseKeepsTheFirstOfTheTiesWhereNormalMovesForward() {
+        UIElement normal = lanes("grid-template-columns: repeat(3, 100px); fit-tolerance: 1000px;", "height", 10, 10);
+        at(normal, 1, 110, 0);
+        UIElement dense = lanes("grid-template-columns: repeat(3, 100px); fit-tolerance: 1000px; grid-lanes-pack: dense;", "height", 10, 10);
+        at(dense, 1, 0, 20);
+    }
+
+    @Test
     public void aTemplateSetToNoneLeavesTheOtherAxisTheLanes() {
         UIElement c = lanes("grid-template-columns: none; grid-template-rows: 40px 60px;", "width", 50, 30, 40);
         at(c, 1, 0, 50);
