@@ -76,6 +76,8 @@ public class SelectorMatchingTest {
             assertTrue(name, Selector.parse(":not(:" + name + ")").matches(e));
         }
         assertFalse(Selector.parse(":lang(en)").matches(e));
+        assertTrue(Selector.parse(":dir(ltr)").matches(e));
+        assertFalse(Selector.parse(":dir(rtl)").matches(e));
         assertTrue(Selector.parse(":defined").matches(e));
         assertFalse(Selector.parse("::first-letter").matches(e) && false);
     }
