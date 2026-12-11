@@ -42,9 +42,8 @@ public class GapDecorationWptTest {
         return null;
     }
 
-    /** Known gaps, by name: a track sized by calc() mixing a percentage and a length needs calc in Taffy's tracks. */
-    private static final java.util.Set<String> NOT_YET = java.util.Set.of(
-            "grid-lanes: minmax(calc(30% + 5px), 200px)");
+    /** Known gaps, by name: none. */
+    private static final java.util.Set<String> NOT_YET = java.util.Set.of();
 
     private static void scan(Path file, List<String> wrong, int[] checked, java.util.Set<String> only) throws IOException {
         String text = Files.readString(file);

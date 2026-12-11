@@ -73,4 +73,20 @@ public class ColumnLayoutTest extends UiDocumentTestBase {
         // two columns of 150 and a 20px gap
         assertAt(1, 170, 0);
     }
+
+    @Test
+    public void aTrackMayBeACalcMixingAPercentageAndALength() {
+        document.styles().addStylesheet(StyleSheet.parse(
+                ".g { display: grid; width: 400px; grid-template-columns: calc(30% + 10px) minmax(calc(10% + 5px), 1fr); }"
+                + ".c { height: 10px; }"));
+        UIElement g = new UIElement().addClass("g");
+        UIElement a = new UIElement().addClass("c");
+        UIElement b = new UIElement().addClass("c");
+        g.append(a);
+        g.append(b);
+        document.append(g);
+        document.update(800, 600);
+        assertEquals("30% of 400 and 10px", 130f, a.box().width(), 0.5f);
+        assertEquals("the rest", 270f, b.box().width(), 0.5f);
+    }
 }

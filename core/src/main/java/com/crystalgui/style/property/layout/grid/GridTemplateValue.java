@@ -293,7 +293,12 @@ public class GridTemplateValue extends StyleValue<GridTemplate> {
     private static LengthPercentage parseLength(String value) {
         if (value == null || value.trim().isEmpty()) return null;
         CssLength length = CssLength.parse(value);
-        if (length == null || length.unit() == CssLength.Unit.EM) return null;
+        if (length == null) {
+            // calc() mixing a percentage and a length stays an expression, which Taffy resolves against the container
+            dev.vfyjxf.taffy.style.CalcExpression mixed = com.crystalgui.style.CssMath.mixed(value);
+            return mixed == null ? null : LengthPercentage.calc(mixed);
+        }
+        if (length.unit() == CssLength.Unit.EM) return null;
         return length.unit() == CssLength.Unit.PERCENT ? LengthPercentage.percent(length.fraction())
                 : LengthPercentage.length(length.value());
     }
