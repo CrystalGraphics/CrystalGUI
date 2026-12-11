@@ -13905,6 +13905,162 @@ com/crystalgui/style/property/visual/stacking/ZIndexProperty
   access public,final
   extends com/crystalgui/style/property/StyleProperty
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/svg/DashArray
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/svg/DashArray;
+  method public <init> (Ljava/util/List;)V
+  method public css ()Ljava/lang/String;
+  method public items ()Ljava/util/List;
+  method public resolve (F)[F
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/svg/DashArray;
+com/crystalgui/style/property/visual/svg/MarkerShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
+com/crystalgui/style/property/visual/svg/SvgPath
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/svg/SvgPath;
+  method public <init> (Lcom/crystalgraphics/api/vector/CgVectorPath;Ljava/lang/String;Lcom/crystalgraphics/api/vector/CgFillRule;)V
+  method public css ()Ljava/lang/String;
+  method public data ()Ljava/lang/String;
+  method public path ()Lcom/crystalgraphics/api/vector/CgVectorPath;
+  method public rule ()Lcom/crystalgraphics/api/vector/CgFillRule;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/svg/SvgPath;
+com/crystalgui/style/property/visual/svg/SvgProperties
+  access public,final
+  extends java/lang/Object
+  field public,static,final ALIGNMENT_BASELINE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BASELINE_SHIFT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final CLIP_RULE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final COLOR_INTERPOLATION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final COLOR_INTERPOLATION_FILTERS Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final CX Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final CY Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final D Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final DOMINANT_BASELINE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FILL_RULE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FLOOD_COLOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FLOOD_OPACITY Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final LIGHTING_COLOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MARKER_END Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MARKER_MID Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MARKER_START Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MASK_TYPE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final PATH_LENGTH Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final R Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final RX Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final RY Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SHAPE_RENDERING Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final STOP_COLOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final STOP_OPACITY Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final STROKE_DASHARRAY Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final STROKE_DASHOFFSET Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final STROKE_LINECAP Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final STROKE_MITERLIMIT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_ANCHOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final VECTOR_EFFECT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final X Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final Y Lcom/crystalgui/style/property/StyleProperty;
+  method public,static init ()V
+com/crystalgui/style/property/visual/svg/SvgProperties$AlignmentBaseline
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ALPHABETIC Lcom/crystalgui/style/property/visual/svg/SvgProperties$AlignmentBaseline;
+  field public,static,final BASELINE Lcom/crystalgui/style/property/visual/svg/SvgProperties$AlignmentBaseline;
+  field public,static,final BOTTOM Lcom/crystalgui/style/property/visual/svg/SvgProperties$AlignmentBaseline;
+  field public,static,final CENTER Lcom/crystalgui/style/property/visual/svg/SvgProperties$AlignmentBaseline;
+  field public,static,final CENTRAL Lcom/crystalgui/style/property/visual/svg/SvgProperties$AlignmentBaseline;
+  field public,static,final IDEOGRAPHIC Lcom/crystalgui/style/property/visual/svg/SvgProperties$AlignmentBaseline;
+  field public,static,final MATHEMATICAL Lcom/crystalgui/style/property/visual/svg/SvgProperties$AlignmentBaseline;
+  field public,static,final MIDDLE Lcom/crystalgui/style/property/visual/svg/SvgProperties$AlignmentBaseline;
+  field public,static,final TEXT_BOTTOM Lcom/crystalgui/style/property/visual/svg/SvgProperties$AlignmentBaseline;
+  field public,static,final TEXT_TOP Lcom/crystalgui/style/property/visual/svg/SvgProperties$AlignmentBaseline;
+  field public,static,final TOP Lcom/crystalgui/style/property/visual/svg/SvgProperties$AlignmentBaseline;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/svg/SvgProperties$AlignmentBaseline;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/svg/SvgProperties$AlignmentBaseline;
+com/crystalgui/style/property/visual/svg/SvgProperties$DominantBaseline
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ALPHABETIC Lcom/crystalgui/style/property/visual/svg/SvgProperties$DominantBaseline;
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/svg/SvgProperties$DominantBaseline;
+  field public,static,final CENTRAL Lcom/crystalgui/style/property/visual/svg/SvgProperties$DominantBaseline;
+  field public,static,final HANGING Lcom/crystalgui/style/property/visual/svg/SvgProperties$DominantBaseline;
+  field public,static,final IDEOGRAPHIC Lcom/crystalgui/style/property/visual/svg/SvgProperties$DominantBaseline;
+  field public,static,final MATHEMATICAL Lcom/crystalgui/style/property/visual/svg/SvgProperties$DominantBaseline;
+  field public,static,final MIDDLE Lcom/crystalgui/style/property/visual/svg/SvgProperties$DominantBaseline;
+  field public,static,final TEXT_BOTTOM Lcom/crystalgui/style/property/visual/svg/SvgProperties$DominantBaseline;
+  field public,static,final TEXT_TOP Lcom/crystalgui/style/property/visual/svg/SvgProperties$DominantBaseline;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/svg/SvgProperties$DominantBaseline;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/svg/SvgProperties$DominantBaseline;
+com/crystalgui/style/property/visual/svg/SvgProperties$FillRule
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final EVENODD Lcom/crystalgui/style/property/visual/svg/SvgProperties$FillRule;
+  field public,static,final NONZERO Lcom/crystalgui/style/property/visual/svg/SvgProperties$FillRule;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/svg/SvgProperties$FillRule;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/svg/SvgProperties$FillRule;
+com/crystalgui/style/property/visual/svg/SvgProperties$Interpolation
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/svg/SvgProperties$Interpolation;
+  field public,static,final LINEARRGB Lcom/crystalgui/style/property/visual/svg/SvgProperties$Interpolation;
+  field public,static,final SRGB Lcom/crystalgui/style/property/visual/svg/SvgProperties$Interpolation;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/svg/SvgProperties$Interpolation;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/svg/SvgProperties$Interpolation;
+com/crystalgui/style/property/visual/svg/SvgProperties$LineCap
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final BUTT Lcom/crystalgui/style/property/visual/svg/SvgProperties$LineCap;
+  field public,static,final ROUND Lcom/crystalgui/style/property/visual/svg/SvgProperties$LineCap;
+  field public,static,final SQUARE Lcom/crystalgui/style/property/visual/svg/SvgProperties$LineCap;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/svg/SvgProperties$LineCap;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/svg/SvgProperties$LineCap;
+com/crystalgui/style/property/visual/svg/SvgProperties$MaskType
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ALPHA Lcom/crystalgui/style/property/visual/svg/SvgProperties$MaskType;
+  field public,static,final LUMINANCE Lcom/crystalgui/style/property/visual/svg/SvgProperties$MaskType;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/svg/SvgProperties$MaskType;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/svg/SvgProperties$MaskType;
+com/crystalgui/style/property/visual/svg/SvgProperties$ShapeRendering
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/svg/SvgProperties$ShapeRendering;
+  field public,static,final CRISPEDGES Lcom/crystalgui/style/property/visual/svg/SvgProperties$ShapeRendering;
+  field public,static,final GEOMETRICPRECISION Lcom/crystalgui/style/property/visual/svg/SvgProperties$ShapeRendering;
+  field public,static,final OPTIMIZESPEED Lcom/crystalgui/style/property/visual/svg/SvgProperties$ShapeRendering;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/svg/SvgProperties$ShapeRendering;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/svg/SvgProperties$ShapeRendering;
+com/crystalgui/style/property/visual/svg/SvgProperties$TextAnchor
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final END Lcom/crystalgui/style/property/visual/svg/SvgProperties$TextAnchor;
+  field public,static,final MIDDLE Lcom/crystalgui/style/property/visual/svg/SvgProperties$TextAnchor;
+  field public,static,final START Lcom/crystalgui/style/property/visual/svg/SvgProperties$TextAnchor;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/svg/SvgProperties$TextAnchor;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/svg/SvgProperties$TextAnchor;
+com/crystalgui/style/property/visual/svg/SvgProperties$VectorEffect
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final FIXED_POSITION Lcom/crystalgui/style/property/visual/svg/SvgProperties$VectorEffect;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/svg/SvgProperties$VectorEffect;
+  field public,static,final NON_ROTATION Lcom/crystalgui/style/property/visual/svg/SvgProperties$VectorEffect;
+  field public,static,final NON_SCALING_SIZE Lcom/crystalgui/style/property/visual/svg/SvgProperties$VectorEffect;
+  field public,static,final NON_SCALING_STROKE Lcom/crystalgui/style/property/visual/svg/SvgProperties$VectorEffect;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/svg/SvgProperties$VectorEffect;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/svg/SvgProperties$VectorEffect;
 com/crystalgui/style/property/visual/table/BorderCollapse
   access public,final,enum
   extends java/lang/Enum
@@ -14078,6 +14234,11 @@ com/crystalgui/style/property/visual/text/CounterStyles$Named
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/property/visual/text/CssStrings
+  access public,final
+  extends java/lang/Object
+  method public,static read (Ljava/lang/String;ICLjava/lang/StringBuilder;)I
+  method public,static write (Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/style/property/visual/text/DecorationInset
   access public,final,record
   extends java/lang/Record
