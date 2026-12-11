@@ -42,6 +42,7 @@ import com.crystalgui.text.TextRange;
 import com.crystalgui.text.syntax.KeywordTokenizer;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.viewport.CgUiViewport;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.input.FocusPolicy;
@@ -207,6 +208,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
         resizePage(page("resize", "In-flow boxes get 3 handles, like CSS. The Dialog page has all 8."));
         dialogPage(page("Dialog", "Drag to move, click to raise, X closes. New windows cascade."));
         textCssPage(page("text-css", "CSS text properties, ::highlight() ranges, and strokes - scroll for the stroke rows."));
+        textLinesPage(page("text-lines", "Justify, indent, tabs, hyphens, hanging punctuation, CJK spacing, emphasis and underlines."));
         focusPage(page("focus", "Tab enters the tablist ONCE. Arrows move inside it."));
         modalPage(page("modal", "showModal(): backdrop, focus trap, Escape. Everything else inert."));
         menuPage(page("menus", "Dropdown, context menu, submenu. Click outside or Escape to dismiss."));
@@ -2179,6 +2181,29 @@ public class CgUiGalleryScene extends UiDocumentScene {
         pane.append(row(slot("corner-shape"),
                 swatches("corner-", "round", "squircle", "bevel", "scoop", "notch", "square")));
         pane.append(row(slot("border-shape"), swatches("shape-", "diamond", "hexagon", "ring")));
+    }
+
+    private void textLinesPage(UIElement pane) {
+        String story = "The old wolves came down from the northern hills at night, quietly, to drink from the "
+                + "representation of the lake.";
+        pane.append(row(slot("justify"), line(story, "lines-plain"), line(story, "lines-justify"),
+                line(story, "lines-hyphens")));
+        pane.append(row(slot("indent, clamp"), line(story, "lines-indent"), line(story, "lines-hanging"),
+                line(story, "lines-clamp")));
+        pane.append(row(slot("tabs, marks"), line("name\tcost\nsword\t12\nlamp\t3", "lines-tabs"),
+                line("\"Quoted words hang outside the margin.\"", "lines-quote"),
+                line("emphasis on every letter", "lines-emphasis")));
+        pane.append(row(slot("CJK"), line("\u65e5\u672c\u8a9eabc123\u3002\u300c\u672c\u300d\u300c\u8a9e\u300d", "lines-cjk-off"),
+                line("\u65e5\u672c\u8a9eabc123\u3002\u300c\u672c\u300d\u300c\u8a9e\u300d", "lines-cjk")));
+        pane.append(row(slot("underlines"), line("jumping gypsy", "lines-through"), line("jumping gypsy", "lines-skip"),
+                line("jumping gypsy", "lines-under"), line("mispeled", "lines-spelling")));
+    }
+
+    private static UIText line(String words, String style) {
+        UIText text = new UIText(words);
+        text.addClass("lines").addClass(style);
+        text.set(Attribute.LANG, "en");
+        return text;
     }
 
     private void backgroundPage(UIElement pane) {

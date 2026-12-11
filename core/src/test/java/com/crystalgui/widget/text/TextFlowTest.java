@@ -95,6 +95,10 @@ public class TextFlowTest extends UiDocumentTestBase {
         String soft = "represen\u00adtation represen\u00adtation";
         assertTrue(hyphensIn(laid(soft, "", "", narrow)) > 0);
         assertEquals(0, hyphensIn(laid(soft, "hyphens: none;", "", narrow)));
+        // An empty mark divides with nothing drawn
+        CgTextLayout bare = laid(soft, "hyphenate-character: \"\";", "", narrow);
+        assertTrue(bare.lines().size() > 1);
+        assertEquals(0, hyphensIn(bare));
         CgTextLayout marked = laid(soft, "hyphenate-character: \"==\";", "", narrow);
         assertTrue(marked.lines().stream().anyMatch(line -> line.get(line.size() - 1).glyphIds().length == 2
                 && line.get(line.size() - 1).sourceStart() == line.get(line.size() - 1).sourceEnd()));

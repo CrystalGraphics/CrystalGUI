@@ -45,16 +45,22 @@ public final class Hyphenate {
         }
     }
 
-    /** {@code auto}, held as empty, or a string. */
-    @Nullable
-    public static String parseCharacter(String raw) {
-        String text = raw.trim();
-        if (text.equalsIgnoreCase("auto")) return "";
-        String string = TextOverflow.string(text);
-        return string == null || string.isEmpty() ? null : string;
-    }
+    /** {@code hyphenate-character: auto | <string>}; an empty string divides with no mark. */
+    public record Mark(@Nullable String text) {
 
-    public static String writeCharacter(String value) {
-        return value.isEmpty() ? "auto" : CssStrings.write(value);
+        public static final Mark AUTO = new Mark(null);
+
+        @Nullable
+        public static Mark parse(String raw) {
+            String value = raw.trim();
+            if (value.equalsIgnoreCase("auto")) return AUTO;
+            String string = TextOverflow.string(value);
+            return string == null ? null : new Mark(string);
+        }
+
+        @Override
+        public String toString() {
+            return text == null ? "auto" : CssStrings.write(text);
+        }
     }
 }

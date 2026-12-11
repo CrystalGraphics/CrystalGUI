@@ -1526,14 +1526,16 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     }
 
     /**
-     * {@code text} cut to {@code room} with an ellipsis, where it is longer and {@code text-overflow: ellipsis} asks:
+     * {@code text} cut to {@code room} and marked, where it is longer and {@code text-overflow} asks:
      * only while the box is not being typed in, when it scrolls instead, as a browser's does.
      */
     private String cutToFit(String text, CgFontFamily family, float room) {
-        if (drawsFocused() || computedStyle().get(StylePropertyRegistry.TEXT_OVERFLOW) == TextOverflow.CLIP) return text;
+        TextOverflow overflow = computedStyle().get(StylePropertyRegistry.TEXT_OVERFLOW);
+        if (drawsFocused() || overflow == TextOverflow.CLIP) return text;
         int length = Math.min(text.length(), prefixWidths.length - 1);
         if (length != text.length() || prefixWidths[length] <= room) return text;
-        String ellipsis = family.getPrimarySource().canDisplayCodePoint(0x2026) ? "\u2026" : "...";
+        String ellipsis = overflow != TextOverflow.ELLIPSIS ? overflow.marker()
+                : family.getPrimarySource().canDisplayCodePoint(0x2026) ? "\u2026" : "...";
         float left = room - laid(ellipsis, family).totalWidth();
         while (length > 0 && prefixWidths[length] > left) length--;
         // Not between the two halves of one character

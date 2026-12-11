@@ -1303,9 +1303,10 @@ public class StylePropertyRegistry {
     /** CSS {@code hyphens}. {@code auto} needs the element's {@code lang}. */
     public static final StyleProperty<CgHyphens.Mode> HYPHENS =
             create("hyphens", CgHyphens.Mode.class, CgHyphens.Mode.MANUAL).setInheritable(true);
-    public static final StyleProperty<String> HYPHENATE_CHARACTER =
-            create("hyphenate-character", String.class, "", raw -> StyleValue.of(raw, Hyphenate.parseCharacter(raw)))
-                    .setInheritable(true).setWriter(Hyphenate::writeCharacter);
+    public static final StyleProperty<Hyphenate.Mark> HYPHENATE_CHARACTER =
+            create("hyphenate-character", Hyphenate.Mark.class, Hyphenate.Mark.AUTO,
+                    raw -> StyleValue.of(raw, Hyphenate.Mark.parse(raw)))
+                    .setInheritable(true).setWriter(Hyphenate.Mark::toString);
     public static final StyleProperty<Hyphenate.Limits> HYPHENATE_LIMIT_CHARS =
             create("hyphenate-limit-chars", Hyphenate.Limits.class, Hyphenate.Limits.AUTO,
                     raw -> StyleValue.of(raw, Hyphenate.Limits.parse(raw)))
@@ -1333,7 +1334,7 @@ public class StylePropertyRegistry {
     public static final StyleProperty<String> TEXT_UNDERLINE_POSITION =
             create("text-underline-position", String.class, "auto", raw -> {
                 String value = raw.trim().toLowerCase(Locale.ROOT);
-                return StyleValue.of(raw, value.matches("auto|from-font|under( (left|right))?|(left|right)( under)?")
+                return StyleValue.of(raw, value.matches("auto|(from-font|under)( (left|right))?|(left|right)( (from-font|under))?")
                         ? value : null);
             }).setInheritable(true).setWriter(value -> value);
     public static final StyleProperty<TextEmphasis.Style> TEXT_EMPHASIS_STYLE =

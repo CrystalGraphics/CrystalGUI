@@ -44,6 +44,11 @@ public final class TextDecorationLineValue extends StyleValue<Set<TextDecoration
                 throw new IllegalArgumentException("a line written twice: " + raw);
             }
         }
+        // The spelling and grammar marks are each a value of their own
+        if (lines.size() + (blink ? 1 : 0) > 1 && (lines.contains(TextDecorationLine.SPELLING_ERROR)
+                || lines.contains(TextDecorationLine.GRAMMAR_ERROR))) {
+            throw new IllegalArgumentException("an error mark takes no other line: " + raw);
+        }
         return Collections.unmodifiableSet(lines);
     }
 }
