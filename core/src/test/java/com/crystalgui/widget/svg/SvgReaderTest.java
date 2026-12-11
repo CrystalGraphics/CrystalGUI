@@ -150,4 +150,25 @@ public class SvgReaderTest extends UiDocumentTestBase {
         assertTrue(style.get(StylePropertyRegistry.MASK_IMAGE) instanceof com.crystalgui.render.image.CgUiImage.Picture p
                 && p.path().equals("#m"));
     }
+
+    @Test
+    public void filtersAreNamedByReferenceAndCompileToAChain() {
+        var list = com.crystalgui.style.property.StylePropertyRegistry.FILTER.valueParser.parse("blur(2px) url(#f)").compute();
+        assertEquals(2, list.size());
+        assertEquals("f", list.get(1).referenceId());
+        assertEquals("blur(2px) url(#f)", list.toString());
+        assertTrue("a reference draws nothing off an svg", list.toCg(0xFF000000).ops().size() == 1);
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        SvgElement svg = SvgElement.parse("""
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="100" height="100">
+                  <filter id="f"><feGaussianBlur stdDeviation="2 1"/><feColorMatrix type="saturate" values="0"/>
+                    <feFlood flood-color="red"/></filter>
+                  <rect id="a" width="10" height="10" filter="url(#f)"/>
+                </svg>""");
+        document.append(svg);
+        frame();
+        var filter = (SvgFilter) svg.find("f");
+        assertEquals("the flood is left out", 2, filter.compile().ops().size());
+        assertEquals("f", ((SvgShape) svg.find("a")).computedStyle().get(StylePropertyRegistry.FILTER).get(0).referenceId());
+    }
 }

@@ -33,7 +33,6 @@ public class FilterMaterialTest {
         assertNull(FilterList.parse("material()"));
         assertNull(FilterList.parse("material(glitch)"));
         assertNull(FilterList.parse("material(mymod:glitch, )"));
-        assertNull(FilterList.parse("url(#glow)"));
     }
 
     @Test

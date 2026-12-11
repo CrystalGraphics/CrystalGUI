@@ -13197,6 +13197,7 @@ com/crystalgui/style/property/visual/filter/FilterFunction
   method public amount ()F
   method public kind ()Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
   method public material ()Lcom/crystalgui/render/image/CgUiImage;
+  method public referenceId ()Ljava/lang/String;
   method public shadow ()Lcom/crystalgui/style/property/visual/shadow/Shadow;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
@@ -13210,6 +13211,7 @@ com/crystalgui/style/property/visual/filter/FilterFunction
   method public,static invert (F)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
   method public,static material (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
   method public,static opacity (F)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
+  method public,static reference (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
   method public,static saturate (F)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
   method public,static sepia (F)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
 com/crystalgui/style/property/visual/filter/FilterFunction$Kind
@@ -13224,6 +13226,7 @@ com/crystalgui/style/property/visual/filter/FilterFunction$Kind
   field public,static,final INVERT Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
   field public,static,final MATERIAL Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
   field public,static,final OPACITY Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
+  field public,static,final REFERENCE Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
   field public,static,final SATURATE Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
   field public,static,final SEPIA Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
   method public css ()Ljava/lang/String;
@@ -13235,11 +13238,13 @@ com/crystalgui/style/property/visual/filter/FilterList
   field public,static,final NONE Lcom/crystalgui/style/property/visual/filter/FilterList;
   method public equals (Ljava/lang/Object;)Z
   method public get (I)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
+  method public hasReference ()Z
   method public hashCode ()I
   method public isLoading ()Z
   method public isNone ()Z
   method public size ()I
   method public toCg (I)Lcom/crystalgraphics/api/paint/effect/CgFilter;
+  method public toCg (ILjava/util/function/Function;)Lcom/crystalgraphics/api/paint/effect/CgFilter;
   method public toString ()Ljava/lang/String;
   method public,static interpolate (Lcom/crystalgui/style/property/visual/filter/FilterList;Lcom/crystalgui/style/property/visual/filter/FilterList;F)Lcom/crystalgui/style/property/visual/filter/FilterList;
   method public,static of ([Lcom/crystalgui/style/property/visual/filter/FilterFunction;)Lcom/crystalgui/style/property/visual/filter/FilterList;
@@ -23795,6 +23800,17 @@ com/crystalgui/widget/svg/SvgElement
   method public refineHit (FF)Lcom/crystalgui/ui/dom/UIElement;
   method public viewBox (FFFF)Lcom/crystalgui/widget/svg/SvgElement;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
+com/crystalgui/widget/svg/SvgFilter
+  access public,final
+  extends com/crystalgui/widget/svg/SvgNode
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method public <init> ()V
+com/crystalgui/widget/svg/SvgFilterPrimitive
+  access public,final
+  extends com/crystalgui/widget/svg/SvgNode
+  method public <init> (Ljava/lang/String;)V
+  method public attribute (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgFilterPrimitive;
+  method public primitive ()Ljava/lang/String;
 com/crystalgui/widget/svg/SvgGradient
   access public,final
   extends com/crystalgui/widget/svg/SvgNode

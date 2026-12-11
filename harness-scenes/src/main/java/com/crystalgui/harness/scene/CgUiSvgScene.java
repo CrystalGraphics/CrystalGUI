@@ -56,6 +56,7 @@ public class CgUiSvgScene extends UiDocumentScene {
         row.append(cell("Gradients", SvgElement.parse(GRADIENTS)));
         row.append(cell("Clip and mask", SvgElement.parse(CLIPS)));
         row.append(cell("Markers", SvgElement.parse(MARKERS)));
+        row.append(cell("Filters", SvgElement.parse(FILTERS)));
         return row;
     }
 
@@ -104,6 +105,21 @@ public class CgUiSvgScene extends UiDocumentScene {
               <path d="M10 80 L40 30 C50 10 70 10 80 40 L90 85" fill="none" stroke="#80c0ff" stroke-width="4"
                     marker-start="url(#dot)" marker-mid="url(#dot)" marker-end="url(#arrow)"/>
               <line x1="10" y1="95" x2="90" y2="95" stroke="#60e0a0" stroke-width="3" marker-end="url(#arrow)"/>
+            </svg>
+            """;
+
+    private static final String FILTERS = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+              <defs>
+                <filter id="soft"><feGaussianBlur stdDeviation="2.5"/></filter>
+                <filter id="gray"><feColorMatrix type="saturate" values="0"/></filter>
+                <filter id="shadow"><feDropShadow dx="3" dy="3" stdDeviation="2" flood-color="black" flood-opacity="0.8"/></filter>
+                <filter id="warm"><feComponentTransfer><feFuncR type="linear" slope="1.4"/><feFuncB type="linear" slope="0.4"/></feComponentTransfer></filter>
+              </defs>
+              <circle cx="25" cy="25" r="15" fill="#ff6040" filter="url(#soft)"/>
+              <circle cx="70" cy="25" r="15" fill="#ff6040" filter="url(#gray)"/>
+              <rect x="12" y="55" width="30" height="30" fill="#60a0ff" filter="url(#shadow)"/>
+              <rect x="58" y="55" width="30" height="30" fill="#60a0c0" filter="url(#warm)"/>
             </svg>
             """;
 

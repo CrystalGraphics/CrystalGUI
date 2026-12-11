@@ -68,6 +68,25 @@ public final class FilterList {
         return false;
     }
 
+    /**
+     * As {@link #toCg(int)}, a {@code url(#id)} drawn as {@code references} answers it: what an {@code svg} makes of
+     * its {@code filter} elements.
+     */
+    public CgFilter toCg(int currentArgb, java.util.function.Function<String, CgFilter> references) {
+        CgFilter filter = CgFilter.NONE;
+        for (FilterFunction function : functions) {
+            String id = function.referenceId();
+            filter = filter.then(id == null ? function.toCg(currentArgb) : references.apply(id));
+        }
+        return filter;
+    }
+
+    /** Whether any function is a {@code url(#id)}. */
+    public boolean hasReference() {
+        for (FilterFunction function : functions) if (function.referenceId() != null) return true;
+        return false;
+    }
+
     /** As CrystalGraphics draws it, {@code currentcolor} being {@code currentArgb}. A new filter each call: keep it. */
     public CgFilter toCg(int currentArgb) {
         CgFilter filter = CgFilter.NONE;
