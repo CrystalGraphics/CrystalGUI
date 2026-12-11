@@ -39,7 +39,19 @@ public final class MediaQuery {
             Map.entry("scripting", "enabled"), Map.entry("color-gamut", "srgb"), Map.entry("dynamic-range", "standard"),
             Map.entry("prefers-reduced-motion", "no-preference"), Map.entry("prefers-reduced-transparency", "no-preference"),
             Map.entry("prefers-reduced-data", "no-preference"), Map.entry("prefers-contrast", "no-preference"),
-            Map.entry("forced-colors", "none"), Map.entry("inverted-colors", "none"));
+            Map.entry("forced-colors", "none"), Map.entry("inverted-colors", "none"),
+            Map.entry("scan", "progressive"), Map.entry("video-dynamic-range", "standard"),
+            Map.entry("display-mode", "standalone"), Map.entry("display-state", "normal"),
+            Map.entry("navigation-controls", "none"), Map.entry("device-posture", "continuous"),
+            Map.entry("prefers-bold-text", "no-preference"));
+
+    /**
+     * The features that are one number: a screen of eight bits a colour channel, with no colour table, no
+     * monochrome and no character grid, in one viewport segment. {@code min-} and {@code max-} of each read too.
+     */
+    private static final Map<String, Float> NUMERIC = Map.of(
+            "color", 8f, "color-index", 0f, "monochrome", 0f, "grid", 0f,
+            "horizontal-viewport-segments", 1f, "vertical-viewport-segments", 1f);
 
     private MediaQuery() {
     }
@@ -114,6 +126,8 @@ public final class MediaQuery {
         Matcher operator = RANGE_OPERATOR.matcher(inside);
         if (!operator.find()) {
             // `(hover)`: whether the feature is anything at all
+            Float count = NUMERIC.get(inside);
+            if (count != null) return count != 0f;
             String fixed = FIXED.get(inside);
             return fixed != null ? !fixed.equals("none") && !fixed.equals("no-preference")
                     : inside.equals("width") ? screen.width() > 0f : inside.equals("height") && screen.height() > 0f;
@@ -137,7 +151,7 @@ public final class MediaQuery {
 
     private static boolean isFeature(String name) {
         return name.endsWith("width") || name.endsWith("height") || name.endsWith("-size")
-                || name.equals("aspect-ratio") || name.equals("resolution");
+                || name.endsWith("aspect-ratio") || name.equals("resolution") || NUMERIC.containsKey(name);
     }
 
     private static String mirrored(String operator) {
@@ -148,11 +162,14 @@ public final class MediaQuery {
         float width = screen.width(), height = screen.height();
         float have, asked;
         switch (name) {
-            case "width", "inline-size" -> have = width;
-            case "height", "block-size" -> have = height;
+            // The device is the one screen the document is shown on
+            case "width", "inline-size", "device-width" -> have = width;
+            case "height", "block-size", "device-height" -> have = height;
             case "resolution" -> have = screen.resolution();
-            case "aspect-ratio" -> have = height <= 0f ? Float.NaN : width / height;
+            case "aspect-ratio", "device-aspect-ratio" -> have = height <= 0f ? Float.NaN : width / height;
             default -> {
+                Float number = NUMERIC.get(name);
+                if (number != null) return numeric(number, operator, value);
                 if (!operator.equals("=")) return false;
                 if (name.equals("prefers-color-scheme")) return value.equals(screen.dark() ? "dark" : "light");
                 if (name.equals("orientation")) return value.equals(width > height ? "landscape" : "portrait");
@@ -161,7 +178,7 @@ public final class MediaQuery {
         }
         if (name.equals("resolution")) {
             asked = dppx(value);
-        } else if (name.equals("aspect-ratio")) {
+        } else if (name.endsWith("aspect-ratio")) {
             String[] ratio = value.split("/");
             try {
                 asked = Float.parseFloat(ratio[0].trim()) / (ratio.length > 1 ? Float.parseFloat(ratio[1].trim()) : 1f);
@@ -173,6 +190,23 @@ public final class MediaQuery {
             if (length == null || length.unit() == CssLength.Unit.PERCENT) return false;
             // An `em` in a query is the initial font size's
             asked = length.unit() == CssLength.Unit.EM ? length.value() * 16f : length.value();
+        }
+        return switch (operator) {
+            case ">=" -> have >= asked;
+            case "<=" -> have <= asked;
+            case ">" -> have > asked;
+            case "<" -> have < asked;
+            default -> have == asked;
+        };
+    }
+
+    /** {@code have} against a whole number, {@code asked}, by {@code operator}. */
+    private static boolean numeric(float have, String operator, String value) {
+        float asked;
+        try {
+            asked = Float.parseFloat(value.trim());
+        } catch (NumberFormatException e) {
+            return false;
         }
         return switch (operator) {
             case ">=" -> have >= asked;

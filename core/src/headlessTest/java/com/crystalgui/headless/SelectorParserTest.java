@@ -126,7 +126,7 @@ public class SelectorParserTest {
         refused("|text", "'|' isn't expected there");
         refused(":nth-col(2)", ":nth-col()");
         refused(":locked", ":state(locked)");
-        refused("text::marker", "::highlight");
+        refused("text::unheard-of", "::highlight");
         refused(".a\\:b", "\\");
     }
 
@@ -182,7 +182,7 @@ public class SelectorParserTest {
                 "::slotted(*).class", "::slotted(*)#id", "::slotted(*):host", "::slotted(*):hover",
                 "::slotted(*)::slotted(*)", "::slotted(*) text", "::slotted(*)::part(x)", "::part(x)::slotted(*)",
                 "::part(x):host", "::part(x):scope", "::part(x):not(:host(.a))", "::part(x):is(.a):scope",
-                ":host-context(.a)", ":is(::slotted(*)):not(::slotted(*))", ":scope(.a)"}) {
+                ":is(::slotted(*)):not(::slotted(*))", ":scope(.a)"}) {
             refused(invalid, "");
         }
         specificity(":host", 0, 1, 0);
@@ -386,14 +386,33 @@ public class SelectorParserTest {
             Selector.parse("textfield:" + state);
             Selector.parse("dropdown::part(menu):" + state);
         }
-        refused("textfield:required", "no element can be marked as required");
-        refused("textfield:optional", "none is optional either");
-        refused("button:default", "default button or option");
-        refused("textfield:user-valid", "Use ':valid'");
-        refused("textfield:user-invalid", "Use ':invalid'");
-        refused("numbercontrol:in-range", "never out of range");
-        refused("numbercontrol:out-of-range", "never out of range");
         refused("textfield:wolf", "':state(wolf)'");
+    }
+
+    /** Every selector Chromium accepts that has no counterpart here reads, as on a page with no such element. */
+    @Test
+    public void chromiumsSelectorsReadAndTheOnesWithNothingToMatchNeverMatch() {
+        for (String state : new String[]{"visited", "target", "user-valid", "user-invalid", "in-range", "out-of-range",
+                "autofill", "-webkit-autofill", "-webkit-drag", "fullscreen", "-webkit-full-screen", "picture-in-picture",
+                "window-inactive", "playing", "paused", "muted", "volume-locked", "horizontal", "vertical", "start", "end",
+                "decrement", "increment", "single-button", "double-button", "no-button", "corner-present", "xr-overlay",
+                "current", "past", "future", "buffering", "seeking", "stalled", "active-option", "animated-image",
+                "defined", "link", "any-link", "-webkit-any-link", "required", "optional", "default"}) {
+            Selector.parse("textfield:" + state);
+        }
+        for (String call : new String[]{"dir(rtl)", "lang(en)", "host-context(.dark)", "-webkit-any(.a, .b)"}) {
+            Selector.parse("textfield:" + call);
+        }
+        for (String element : new String[]{"first-letter", "first-line", "marker", "spelling-error", "grammar-error",
+                "target-text", "search-text", "cue", "checkmark", "picker-icon", "details-content", "file-selector-button",
+                "-webkit-scrollbar", "-webkit-scrollbar-thumb", "-webkit-scrollbar-track", "-webkit-scrollbar-button",
+                "-webkit-scrollbar-corner", "-webkit-scrollbar-track-piece", "-webkit-resizer", "expand-icon"}) {
+            Selector.parse("text::" + element);
+        }
+        for (String call : new String[]{"picker(select)", "view-transition-group-children(root)",
+                "view-transition-image-pair(root)"}) {
+            Selector.parse("select::" + call);
+        }
     }
 
     /** {@code mymod|gauge} is the type mymod:gauge, a mod's own element. */

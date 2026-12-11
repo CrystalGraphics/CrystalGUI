@@ -10558,6 +10558,7 @@ com/crystalgui/style/PseudoClasses
   field public,static,final ACTIVE Lcom/crystalgui/style/PseudoClasses;
   field public,static,final BLANK Lcom/crystalgui/style/PseudoClasses;
   field public,static,final CHECKED Lcom/crystalgui/style/PseudoClasses;
+  field public,static,final DEFINED Lcom/crystalgui/style/PseudoClasses;
   field public,static,final DISABLED Lcom/crystalgui/style/PseudoClasses;
   field public,static,final ENABLED Lcom/crystalgui/style/PseudoClasses;
   field public,static,final FOCUS Lcom/crystalgui/style/PseudoClasses;
@@ -12546,8 +12547,16 @@ com/crystalgui/style/property/visual/OverscrollBehavior
 com/crystalgui/style/property/visual/PointerEvents
   access public,final,enum
   extends java/lang/Enum
+  field public,static,final ALL Lcom/crystalgui/style/property/visual/PointerEvents;
   field public,static,final AUTO Lcom/crystalgui/style/property/visual/PointerEvents;
+  field public,static,final FILL Lcom/crystalgui/style/property/visual/PointerEvents;
   field public,static,final NONE Lcom/crystalgui/style/property/visual/PointerEvents;
+  field public,static,final PAINTED Lcom/crystalgui/style/property/visual/PointerEvents;
+  field public,static,final STROKE Lcom/crystalgui/style/property/visual/PointerEvents;
+  field public,static,final VISIBLE Lcom/crystalgui/style/property/visual/PointerEvents;
+  field public,static,final VISIBLEFILL Lcom/crystalgui/style/property/visual/PointerEvents;
+  field public,static,final VISIBLEPAINTED Lcom/crystalgui/style/property/visual/PointerEvents;
+  field public,static,final VISIBLESTROKE Lcom/crystalgui/style/property/visual/PointerEvents;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/PointerEvents;
   method public,static values ()[Lcom/crystalgui/style/property/visual/PointerEvents;
 com/crystalgui/style/property/visual/ReadingFlow
@@ -18032,6 +18041,7 @@ com/crystalgui/ui/data/UiDataKeys
 com/crystalgui/ui/dom/Attribute
   access public,final
   extends java/lang/Object
+  field public,static,final DEFAULT Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final ENABLED Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final FOCUS_POLICY Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final FOCUS_SCOPE Lcom/crystalgui/ui/dom/Attribute;
@@ -18045,6 +18055,7 @@ com/crystalgui/ui/dom/Attribute
   field public,static,final LANG Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final PART Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final REPORTS Lcom/crystalgui/ui/dom/Attribute;
+  field public,static,final REQUIRED Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final RETAINS_FOCUS Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final SCROLL_EXEMPT Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final SESSION_PERSISTENT Lcom/crystalgui/ui/dom/Attribute;
@@ -18473,6 +18484,7 @@ com/crystalgui/ui/dom/UIElement
   method public paintDecoration (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public paintsDynamically ()Z
   method public pressBlocked (Lcom/crystalgui/ui/dom/UIElement;)V
+  method public refineHit (FF)Lcom/crystalgui/ui/dom/UIElement;
   method public removeClass (Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
   method public repaint ()V
   method public requestClose ()Z
@@ -23772,6 +23784,7 @@ com/crystalgui/widget/svg/SvgElement
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public paintsDynamically ()Z
   method public preserveAspectRatio (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public refineHit (FF)Lcom/crystalgui/ui/dom/UIElement;
   method public viewBox (FFFF)Lcom/crystalgui/widget/svg/SvgElement;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
 com/crystalgui/widget/svg/SvgGroup

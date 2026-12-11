@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -23,14 +24,38 @@ import java.util.regex.Pattern;
 final class SelectorParser {
 
     /** The web's states that no element here has, with why. A control that gains the feature adds its state then. */
-    private static final Map<String, String> UNSUPPORTED_STATES = Map.of(
-            "required", "no element can be marked as required",
-            "optional", "no element can be marked as required, so none is optional either",
-            "default", "no element is a default button or option",
-            "user-valid", "nothing records whether the player has changed a value. Use ':valid'",
-            "user-invalid", "nothing records whether the player has changed a value. Use ':invalid'",
-            "in-range", "a number control limits its value before it's set, so it's never out of range",
-            "out-of-range", "a number control limits its value before it's set, so it's never out of range");
+    private static final Map<String, String> UNSUPPORTED_STATES = Map.of();
+
+    /**
+     * Chromium's states that it accepts and that no element here has, so that a sheet written for the web loads whole and
+     * the rule never matches, as on a page with no such element: media that plays, fullscreen, a link followed, a
+     * value the player has changed, text found by a search, a scrollbar's buttons. A control that gains one adds it then.
+     */
+    private static final Set<String> NEVER_STATES = Set.of(
+            "visited", "target", "target-within", "user-valid", "user-invalid", "in-range", "out-of-range", "autofill",
+            "-webkit-autofill", "-webkit-drag", "fullscreen", "-webkit-full-screen", "-webkit-full-screen-ancestor",
+            "-webkit-full-page-media", "picture-in-picture", "xr-overlay", "window-inactive", "current", "past", "future",
+            "playing", "paused", "muted", "seeking", "stalled", "buffering", "volume-locked", "active-option",
+            "animated-image", "corner-present", "decrement", "increment", "double-button", "single-button", "no-button",
+            "horizontal", "vertical", "start", "end", "granted", "interest-source", "interest-target",
+            "navigation-source", "overscroll-closed", "overscroll-open", "tool-form-active", "tool-submit-active",
+            "filtered", "link-to", "unbounded", "skeleton");
+
+    /** Chromium's pseudo-elements that nothing here draws or generates: they read, and style nothing. */
+    private static final Set<String> NEVER_ELEMENTS = Set.of(
+            "-webkit-resizer", "-webkit-scrollbar", "-webkit-scrollbar-button", "-webkit-scrollbar-corner",
+            "-webkit-scrollbar-thumb", "-webkit-scrollbar-track", "-webkit-scrollbar-track-piece", "checkmark", "column",
+            "cue", "details-content", "expand-icon", "file-selector-button", "first-letter", "first-line",
+            "grammar-error", "interest-button", "marker", "permission-icon", "picker-icon", "search-text",
+            "spelling-error", "target-text", "select-listbox");
+
+    private static final Set<String> NEVER_ELEMENT_FUNCTIONS = Set.of(
+            "picker", "view-transition-group-children", "view-transition-image-pair");
+
+    /** A state name no {@code setState} can set, since a CSS name has no space: what a never-matching state is. */
+    private static SimpleSelector never(String name) {
+        return SimpleSelector.named(SimpleSelector.Kind.STATE, "unsupported " + name);
+    }
 
     /** {@code ::backdrop}'s name among the highlights: a real element behind a modal dialog. */
     private static final String BACKDROP = "::backdrop";
@@ -326,6 +351,9 @@ final class SelectorParser {
             if (element && name.equalsIgnoreCase("backdrop")) {
                 return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, BACKDROP);
             }
+            if (element && NEVER_ELEMENTS.contains(name.toLowerCase(Locale.ROOT))) {
+                return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, "::" + name.toLowerCase(Locale.ROOT));
+            }
             if (element) throw unsupportedElement(name);
             return pseudoClass(name, afterPart || place == Place.BRACKETS_AFTER_PART);
         }
@@ -367,6 +395,20 @@ final class SelectorParser {
             if (ofPart) throw notOfPart(name);
             return structural;
         }
+        String lower = name.toLowerCase(Locale.ROOT);
+        // Read as the attribute the engine's elements carry for them, so a change to it re-matches as any attribute does
+        switch (lower) {
+            case "link": case "any-link": case "-webkit-any-link":
+                return SimpleSelector.attribute("href", null);
+            case "required":
+                return SimpleSelector.attribute("required", null);
+            case "default":
+                return SimpleSelector.attribute("default", null);
+            case "optional":
+                return optional();
+            default:
+                if (NEVER_STATES.contains(lower)) return never(lower);
+        }
         PseudoClasses state;
         try {
             state = PseudoClasses.lookup(name);
@@ -376,6 +418,18 @@ final class SelectorParser {
             throw wrong("':" + name + "' isn't supported. A state of an element's own is ':state(" + name + ")'");
         }
         return new SimpleSelector(SimpleSelector.Kind.PSEUDO_CLASS, name, state, null, null, null);
+    }
+
+    /** {@code :optional}: a control the player can type into that is not marked {@code required}. */
+    private static SimpleSelector optional() {
+        SimpleSelector required = SimpleSelector.attribute("required", null);
+        SimpleSelector notRequired = new SimpleSelector(SimpleSelector.Kind.NOT, "not", null, new SelectorList(List.of(
+                new Selector(List.of(new CompoundSelector(List.of(required), null, List.of())), List.of()))), null, null);
+        SimpleSelector writable = new SimpleSelector(SimpleSelector.Kind.PSEUDO_CLASS, "read-write", PseudoClasses.READ_WRITE,
+                null, null, null);
+        return new SimpleSelector(SimpleSelector.Kind.IS, "is", null, new SelectorList(List.of(
+                new Selector(List.of(new CompoundSelector(List.of(writable, notRequired), null, List.of())), List.of()))),
+                null, null);
     }
 
     private static SimpleSelector first(String name, Nth.Side side, boolean ofType) {
@@ -407,6 +461,8 @@ final class SelectorParser {
             case "where": kind = SimpleSelector.Kind.WHERE; break;
             case "not": kind = SimpleSelector.Kind.NOT; break;
             case "active-view-transition-type": return transitionTypes(from, close);
+            case "-webkit-any": kind = SimpleSelector.Kind.IS; break;
+            case "dir": case "lang": case "host-context": return never(name);
             case "state": return SimpleSelector.named(SimpleSelector.Kind.STATE, onlyName(":state(locked)", from, close));
             default: throw wrong("':" + name + "()' isn't supported");
         }
@@ -505,6 +561,7 @@ final class SelectorParser {
             return SimpleSelector.named(SimpleSelector.Kind.PART, names("::part(label)", from, close));
         }
         if (name.equals("scroll-button")) return scrollButton(from, close);
+        if (NEVER_ELEMENT_FUNCTIONS.contains(name)) return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, "::" + name);
         if (!name.equals("highlight")) throw unsupportedElement(name);
         // NOT A CSS NAME: it is a tree-sitter capture, and those have dots ("function.builtin"). Refusing one once lost
         // the whole user-agent sheet, so no element had a size and the window was black.
