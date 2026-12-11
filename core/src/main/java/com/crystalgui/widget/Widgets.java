@@ -62,6 +62,7 @@ import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.control.Switch;
 import com.crystalgui.widget.display.SymbolIcon;
 import com.crystalgui.widget.display.UIImage;
+import com.crystalgui.widget.svg.SvgAnimation;
 import com.crystalgui.widget.svg.SvgClipPath;
 import com.crystalgui.widget.svg.SvgDefs;
 import com.crystalgui.widget.svg.SvgElement;

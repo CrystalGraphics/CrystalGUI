@@ -59,6 +59,7 @@ public class CgUiSvgScene extends UiDocumentScene {
         row.append(cell("Filters", SvgElement.parse(FILTERS)));
         row.append(cell("Patterns", SvgElement.parse(PATTERNS)));
         row.append(cell("Text", SvgElement.parse(TEXTS)));
+        row.append(cell("SMIL", SvgElement.parse(SMIL)));
         return row;
     }
 
@@ -149,6 +150,18 @@ public class CgUiSvgScene extends UiDocumentScene {
             </svg>
             """;
 
+    private static final String SMIL = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+              <circle cx="25" cy="25" r="8" fill="#ffd060">
+                <animate attributeName="r" values="8;18;8" dur="2s" repeatCount="indefinite"/>
+                <animate attributeName="fill-color" values="#ffd060;#ff6080;#ffd060" dur="2s" repeatCount="indefinite"/></circle>
+              <rect x="60" y="15" width="24" height="24" fill="#60c0ff">
+                <animateTransform attributeName="transform" type="rotate" values="0 72 27;360 72 27" dur="4s" repeatCount="indefinite"/></rect>
+              <path d="M10 80 L30 60 L50 80 L70 60 L90 80" fill="none" stroke="#80ff90" stroke-width="3">
+                <animate attributeName="d" values="M10 80 L30 60 L50 80 L70 60 L90 80;M10 60 L30 80 L50 60 L70 80 L90 60;M10 80 L30 60 L50 80 L70 60 L90 80" dur="3s" repeatCount="indefinite"/></path>
+            </svg>
+            """;
+
     private static final String PARSED = """
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
               <defs>
@@ -193,7 +206,7 @@ public class CgUiSvgScene extends UiDocumentScene {
     @Override
     protected void tick(HarnessContext ctx, FrameInfo frame) {
         long n = frame.getFrameNumber();
-        if (n == 60) ctx.getArtifactService().requestCapture("svg");
-        if (n == 70 && Boolean.getBoolean("crystalgui.harness.svg.exit")) finish();
+        if (n == 75) ctx.getArtifactService().requestCapture("svg");
+        if (n == 85 && Boolean.getBoolean("crystalgui.harness.svg.exit")) finish();
     }
 }

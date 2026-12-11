@@ -23775,6 +23775,31 @@ com/crystalgui/widget/surface/snap/Snapper
   method public offer (Lcom/crystalgui/widget/surface/snap/SnapTarget;)V
   method public solve (Lcom/crystalgui/widget/surface/snap/SnapTargets;)Lcom/crystalgui/widget/surface/snap/SnapSolution;
   method public,static edge (Lcom/crystalgui/widget/surface/snap/SnapAxis;FFF)Lcom/crystalgui/widget/surface/snap/Snapper;
+com/crystalgui/widget/svg/SvgAnimation
+  access public,final
+  extends com/crystalgui/widget/svg/SvgNode
+  method public begin (F)Lcom/crystalgui/widget/svg/SvgAnimation;
+  method public discrete (Z)Lcom/crystalgui/widget/svg/SvgAnimation;
+  method public dur (F)Lcom/crystalgui/widget/svg/SvgAnimation;
+  method public freeze (Z)Lcom/crystalgui/widget/svg/SvgAnimation;
+  method public fromTo (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
+  method public keyTimes ([F)Lcom/crystalgui/widget/svg/SvgAnimation;
+  method public kind ()Lcom/crystalgui/widget/svg/SvgAnimation$Kind;
+  method public repeatCount (F)Lcom/crystalgui/widget/svg/SvgAnimation;
+  method public repeatIndefinitely ()Lcom/crystalgui/widget/svg/SvgAnimation;
+  method public target (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
+  method public values ([Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
+  method public,static animate (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
+  method public,static animateTransform (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
+  method public,static set (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
+com/crystalgui/widget/svg/SvgAnimation$Kind
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ANIMATE Lcom/crystalgui/widget/svg/SvgAnimation$Kind;
+  field public,static,final SET Lcom/crystalgui/widget/svg/SvgAnimation$Kind;
+  field public,static,final TRANSFORM Lcom/crystalgui/widget/svg/SvgAnimation$Kind;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation$Kind;
+  method public,static values ()[Lcom/crystalgui/widget/svg/SvgAnimation$Kind;
 com/crystalgui/widget/svg/SvgClipPath
   access public,final
   extends com/crystalgui/widget/svg/SvgNode
@@ -23792,12 +23817,16 @@ com/crystalgui/widget/svg/SvgElement
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   implements com/crystalgui/ui/box/Measurable
   method public <init> ()V
+  method public currentTime ()F
   method public find (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgNode;
   method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public paintsDynamically ()Z
+  method public pauseAnimations ()Lcom/crystalgui/widget/svg/SvgElement;
   method public preserveAspectRatio (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
   method public refineHit (FF)Lcom/crystalgui/ui/dom/UIElement;
+  method public setCurrentTime (F)Lcom/crystalgui/widget/svg/SvgElement;
+  method public unpauseAnimations ()Lcom/crystalgui/widget/svg/SvgElement;
   method public viewBox (FFFF)Lcom/crystalgui/widget/svg/SvgElement;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
 com/crystalgui/widget/svg/SvgFilter

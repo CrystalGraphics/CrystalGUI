@@ -174,6 +174,7 @@ final class SvgReader {
             case "linearGradient" -> made = SvgGradient.linear();
             case "radialGradient" -> made = SvgGradient.radial();
             case "stop" -> made = new SvgStop(offset(e.getAttribute("offset")));
+            case "animate", "set", "animateTransform" -> made = animation(e, tag);
             case "title" -> made = SvgInfo.title(e.getTextContent());
             case "desc" -> made = SvgInfo.desc(e.getTextContent());
             case "metadata" -> made = SvgInfo.metadata(e.getTextContent());
@@ -207,12 +208,48 @@ final class SvgReader {
         return made;
     }
 
+    private static SvgAnimation animation(Element e, String tag) {
+        String name = e.getAttribute("attributeName");
+        SvgAnimation a = tag.equals("set") ? SvgAnimation.set(name, e.getAttribute("to"))
+                : tag.equals("animateTransform") ? SvgAnimation.animateTransform(e.hasAttribute("type") ? e.getAttribute("type") : "translate")
+                : SvgAnimation.animate(name);
+        if (!tag.equals("set")) {
+            String values = e.getAttribute("values");
+            if (!values.isBlank()) {
+                a.values(java.util.Arrays.stream(values.split(";")).map(String::trim).toArray(String[]::new));
+            } else if (e.hasAttribute("to")) {
+                a.fromTo(e.hasAttribute("from") ? e.getAttribute("from") : "", e.getAttribute("to"));
+            }
+            if (e.hasAttribute("keyTimes")) a.keyTimes(numbers(e.getAttribute("keyTimes")));
+        }
+        a.begin(clock(e.getAttribute("begin"), 0f));
+        a.dur(clock(e.getAttribute("dur"), Float.NaN));
+        String repeat = e.getAttribute("repeatCount");
+        if (repeat.equals("indefinite")) a.repeatIndefinitely();
+        else if (!repeat.isBlank()) a.repeatCount(numbers(repeat).length > 0 ? numbers(repeat)[0] : 1f);
+        a.freeze("freeze".equals(e.getAttribute("fill")) || tag.equals("set"));
+        a.discrete("discrete".equals(e.getAttribute("calcMode")));
+        String href = e.hasAttribute("href") ? e.getAttribute("href") : e.getAttribute("xlink:href");
+        if (!href.isEmpty()) a.target(href);
+        return a;
+    }
+
+    /** SMIL clock values: {@code 2s}, {@code 500ms}, {@code 1.5}; null where it is not an offset ({@code indefinite}, an event). */
+    static float clock(String text, float fallback) {
+        String t = text == null ? "" : text.trim();
+        if (t.isEmpty() || t.equals("indefinite")) return t.isEmpty() ? fallback : Float.NaN;
+        float[] n = numbers(t);
+        if (n.length == 0) return fallback;
+        return t.endsWith("ms") ? n[0] / 1000f : t.endsWith("min") ? n[0] * 60f : t.endsWith("h") ? n[0] * 3600f : n[0];
+    }
+
     private void attributes(UIElement node, Element e, String tag) {
         NamedNodeMap all = e.getAttributes();
         for (int i = 0; i < all.getLength(); i++) {
             String name = all.item(i).getLocalName() == null ? all.item(i).getNodeName() : all.item(i).getLocalName();
             String value = all.item(i).getNodeValue().trim();
             // A primitive keeps its own attributes (stdDeviation, in, type...); only these are style
+            if (node instanceof SvgAnimation && !Set.of("id", "class").contains(name)) continue;
             if (node instanceof SvgFilterPrimitive && !Set.of("id", "class", "style", "flood-color", "flood-opacity").contains(name)) {
                 continue;
             }
@@ -222,7 +259,7 @@ final class SvgReader {
                     for (String each : value.split("\\s+")) if (!each.isEmpty()) node.addClass(each);
                 }
                 case "style" -> declare(node, DeclarationParser.parseBlock(value), StyleOrigin.INLINE, 0);
-                case "viewBox", "preserveAspectRatio", "points", "xmlns", "version", "offset", "clipPathUnits", "maskUnits", "maskContentUnits", "refX", "refY", "dx", "dy", "textLength", "lengthAdjust",  "patternUnits", "patternContentUnits", "patternTransform",  "markerWidth", "markerHeight", "markerUnits", "orient" -> {
+                case "viewBox", "preserveAspectRatio", "points", "xmlns", "version", "offset", "clipPathUnits", "maskUnits", "maskContentUnits", "refX", "refY", "attributeName", "values", "keyTimes", "keySplines", "begin", "dur", "repeatCount", "calcMode", "type", "from", "to", "by", "additive", "accumulate", "fill-mode",  "dx", "dy", "textLength", "lengthAdjust",  "patternUnits", "patternContentUnits", "patternTransform",  "markerWidth", "markerHeight", "markerUnits", "orient" -> {
                     // read with the element, or nothing to style
                 }
                 case "href", "xlink:href", "gradientUnits", "spreadMethod", "gradientTransform", "fx", "fy" -> {
