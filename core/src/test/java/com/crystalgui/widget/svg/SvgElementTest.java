@@ -113,4 +113,29 @@ public class SvgElementTest extends UiDocumentTestBase {
         assertEquals(2, geometry((SvgShape) line, 100, 50).verbCount());
         assertEquals(4, geometry((SvgShape) group.children().get(1), 100, 50).verbCount());
     }
+
+    @Test
+    public void aDashOffsetAnimatesAShapeThatTheSvgDrawsAgain() {
+        long[] now = {0L};
+        com.crystalgui.style.transition.TransitionEngine.timeSource(() -> now[0]);
+        try {
+            document.styles().addStylesheet(StyleSheet.parse(
+                    "@keyframes draw { from { stroke-dashoffset: 100px } to { stroke-dashoffset: 0px } }"
+                            + " .line { stroke-dasharray: 100px; stroke-dashoffset: 100px; animation: draw 1s linear forwards; }"));
+            SvgElement svg = svg();
+            SvgShape shape = SvgShape.line(0, 0, 100, 0);
+            shape.addClass("line");
+            svg.append(shape);
+            document.calculateStyle(0f);
+            now[0] = 500_000_000L;
+            document.calculateStyle(0.5f);
+            var offset = com.crystalgui.style.property.visual.svg.SvgProperties.STROKE_DASHOFFSET;
+            assertEquals(50f, shape.computedStyle().get(offset).value, 3f);
+            now[0] = 2_000_000_000L;
+            document.calculateStyle(1.5f);
+            assertEquals(0f, shape.computedStyle().get(offset).value, 1f);
+        } finally {
+            com.crystalgui.style.transition.TransitionEngine.timeSource(System::nanoTime);
+        }
+    }
 }
