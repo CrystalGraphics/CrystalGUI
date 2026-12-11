@@ -319,6 +319,7 @@ public final class BoxTree {
                 layoutPasses++;
                 readAll();
             }
+            for (Box b : ruled) b.tracks = taffy.gridTracks(b.taffyId);
             CgTrace.add(UiTrace.FRAME, "layout-read-boxes", readBoxes);
             CgTrace.zoneDone(UiTrace.FRAME, "layout:read", readBack);
             composeIfDirty();
@@ -403,6 +404,8 @@ public final class BoxTree {
 
     /** The columned boxes. */
     private final ColumnLayout columns = new ColumnLayout();
+    /** Grids drawing gap rules, whose tracks are read after each layout. */
+    private final java.util.Set<Box> ruled = new java.util.LinkedHashSet<>();
 
     /** The boxes that name an anchor or are placed against one. */
     private final AnchorLayout anchors = new AnchorLayout();
@@ -780,6 +783,7 @@ public final class BoxTree {
         anchors.removed(box);
         scrolling.removed(box);
         columns.removed(box);
+        ruled.remove(box);
         tables.removed(box);
         if (box == root) root = null;
     }
@@ -919,6 +923,13 @@ public final class BoxTree {
             anchors.styled(box, computed);
             scrolling.styled(box, computed);
             columns.styled(box, computed);
+            GapRules.watch(taffy, box, computed);
+            if (taffy.watchingGridTracks(box.taffyId)) {
+                ruled.add(box);
+            } else {
+                ruled.remove(box);
+                box.tracks = null;
+            }
             tables.styled(box, computed);
             restyledBoxes++;
             taffy.markDirty(box.taffyId);
@@ -1101,6 +1112,13 @@ public final class BoxTree {
         DrawableAlign origin = style.get(StylePropertyRegistry.PERSPECTIVE_ORIGIN);
         float x = origin.xFactor() * host.width() + origin.xOffset();
         float y = origin.yFactor() * host.height() + origin.yOffset();
+        // the old one-axis names replace that axis of `perspective-origin`
+        if (style.isSet(WebkitAxisProperties.WEBKIT_PERSPECTIVE_ORIGIN_X)) {
+            x = style.get(WebkitAxisProperties.WEBKIT_PERSPECTIVE_ORIGIN_X).resolve(host.width());
+        }
+        if (style.isSet(WebkitAxisProperties.WEBKIT_PERSPECTIVE_ORIGIN_Y)) {
+            y = style.get(WebkitAxisProperties.WEBKIT_PERSPECTIVE_ORIGIN_Y).resolve(host.height());
+        }
         children.translate(x, y, 0f);
         Transform.perspective(children, distance);
         children.translate(-x, -y, 0f);
@@ -1112,13 +1130,6 @@ public final class BoxTree {
      */
     private void composed(Box box) {
         Matrix4f m = box.localToWorld;
-        // the old one-axis names replace that axis of `perspective-origin`
-        if (style.isSet(WebkitAxisProperties.WEBKIT_PERSPECTIVE_ORIGIN_X)) {
-            x = style.get(WebkitAxisProperties.WEBKIT_PERSPECTIVE_ORIGIN_X).resolve(host.width());
-        }
-        if (style.isSet(WebkitAxisProperties.WEBKIT_PERSPECTIVE_ORIGIN_Y)) {
-            y = style.get(WebkitAxisProperties.WEBKIT_PERSPECTIVE_ORIGIN_Y).resolve(host.height());
-        }
         box.spatial = m.m02() != 0f || m.m12() != 0f || m.m20() != 0f || m.m21() != 0f || m.m22() != 1f
                 || m.m32() != 0f || m.m03() != 0f || m.m13() != 0f || m.m23() != 0f;
         boolean faced = box.backFace;

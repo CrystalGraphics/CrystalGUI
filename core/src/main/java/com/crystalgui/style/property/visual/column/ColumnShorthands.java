@@ -12,12 +12,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * CSS {@code columns} (a width, a count, or both) and {@code column-rule} (a width, a style and a colour, in any
- * order).
+ * CSS {@code columns}: a width, a count, or both.
  *
  * <pre>{@code
  * columns: 120px 3;
- * column-rule: 2px dashed #8a6a3a;
  * }</pre>
  */
 public final class ColumnShorthands {
@@ -49,42 +47,6 @@ public final class ColumnShorthands {
             }
             return add(out, important, StylePropertyRegistry.COLUMN_WIDTH, width == null ? "auto" : width,
                     StylePropertyRegistry.COLUMN_COUNT, count == null ? "auto" : count);
-        }
-    };
-
-    public static final Shorthand RULE = new Shorthand() {
-        @Override
-        public String name() {
-            return "column-rule";
-        }
-
-        @Override
-        public List<StyleProperty<?>> longhands() {
-            return List.of(StylePropertyRegistry.COLUMN_RULE_WIDTH, StylePropertyRegistry.COLUMN_RULE_STYLE,
-                    StylePropertyRegistry.COLUMN_RULE_COLOR);
-        }
-
-        @Override
-        public boolean expand(List<StyleRule.Declaration> out, String value, boolean important) {
-            String width = null, style = null, color = null;
-            for (String word : CssParsingUtil.splitTopLevelSpaces(value.trim())) {
-                if (style == null && StylePropertyRegistry.COLUMN_RULE_STYLE.valueParser.parse(word).compute() != null) {
-                    style = word;
-                } else if (width == null && StylePropertyRegistry.COLUMN_RULE_WIDTH.valueParser.parse(word).compute() != null) {
-                    width = word;
-                } else if (color == null) {
-                    color = word;
-                } else {
-                    return false;
-                }
-            }
-            List<StyleRule.Declaration> made = new ArrayList<>(3);
-            made.add(Shorthand.declaration(StylePropertyRegistry.COLUMN_RULE_WIDTH, width == null ? "medium" : width, important));
-            made.add(Shorthand.declaration(StylePropertyRegistry.COLUMN_RULE_STYLE, style == null ? "none" : style, important));
-            made.add(Shorthand.declaration(StylePropertyRegistry.COLUMN_RULE_COLOR, color == null ? "currentcolor" : color, important));
-            for (StyleRule.Declaration each : made) if (each.value().compute() == null) return false;
-            out.addAll(made);
-            return true;
         }
     };
 

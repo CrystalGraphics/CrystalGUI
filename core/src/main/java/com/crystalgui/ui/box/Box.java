@@ -292,6 +292,9 @@ public final class Box {
     @Nullable
     ColumnLayout.State columns;
 
+    /** A grid's tracks at its last layout, while it draws gap rules ({@link GapRules}); else null. */
+    dev.vfyjxf.taffy.tree.TaffyTree.GridTracks tracks;
+
     /** {@code column-gap} in device pixels over a box {@code width} wide. */
     float columnGapPx(ComputedStyle style, float width) {
         LengthPercentageAuto gap = style.get(LayoutProperties.COLUMN_GAP);

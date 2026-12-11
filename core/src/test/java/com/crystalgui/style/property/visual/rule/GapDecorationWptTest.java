@@ -1,0 +1,86 @@
+package com.crystalgui.style.property.visual.rule;
+
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assume.assumeTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+import org.junit.Test;
+
+import com.crystalgui.style.property.Shorthand;
+import com.crystalgui.style.property.Shorthands;
+import com.crystalgui.style.property.StyleProperty;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.ViewportValue;
+import com.crystalgui.style.sheet.StyleRule;
+
+/**
+ * The parsing half of WPT's css-gaps: every {@code test_valid_value} must read and every {@code test_invalid_value} must
+ * be refused, for the properties each file names. Skipped where the {@code wpt-css} checkout is not above the working
+ * directory.
+ */
+public class GapDecorationWptTest {
+
+    private static final Pattern PROPERTIES = Pattern.compile("properties\\s*=\\s*\\[([^\\]]*)\\]");
+    private static final Pattern NAME = Pattern.compile("[\"']([a-z-]+)[\"']");
+    private static final Pattern CALL = Pattern.compile(
+            "test_(valid|invalid)_value\\(\\s*(property|\"[a-z-]+\"|'[a-z-]+')\\s*,\\s*(\"([^\"]*)\"|'([^']*)')");
+
+    private static Path folder() {
+        for (Path p = Paths.get("").toAbsolutePath(); p != null; p = p.getParent()) {
+            Path found = p.resolve("research_repos/wpt-css/css/css-gaps/parsing");
+            if (Files.isDirectory(found)) return found;
+        }
+        return null;
+    }
+
+    private static boolean reads(String name, String raw) {
+        // The declaration parser turns viewport units into pixels before any property reads the value
+        String value = ViewportValue.uses(raw) ? ViewportValue.inPixels(raw, 800f, 600f, 20f) : raw;
+        Shorthand shorthand = Shorthands.byName(name);
+        if (shorthand != null) return shorthand.expand(new ArrayList<StyleRule.Declaration>(), value, false);
+        StyleProperty<?> property = StylePropertyRegistry.byName(name);
+        return property != null && property.valueParser.parse(value).compute() != null;
+    }
+
+    @Test
+    public void everyValueWptAcceptsReadsAndEveryOneItRefusesDoesNot() throws IOException {
+        Path folder = folder();
+        assumeTrue("no wpt-css checkout", folder != null);
+        List<String> wrong = new ArrayList<>();
+        int checked = 0;
+        try (Stream<Path> files = Files.list(folder)) {
+            for (Path file : (Iterable<Path>) files.filter(f -> f.toString().endsWith("valid.html"))::iterator) {
+                String text = Files.readString(file);
+                List<String> names = new ArrayList<>();
+                Matcher list = PROPERTIES.matcher(text);
+                if (list.find()) {
+                    Matcher n = NAME.matcher(list.group(1));
+                    while (n.find()) names.add(n.group(1));
+                }
+                Matcher call = CALL.matcher(text);
+                while (call.find()) {
+                    boolean valid = call.group(1).equals("valid");
+                    String value = call.group(4) != null ? call.group(4) : call.group(5);
+                    List<String> of = names;
+                    if (!call.group(2).equals("property")) of = List.of(call.group(2).replaceAll("[\"']", ""));
+                    for (String name : of) {
+                        checked++;
+                        if (reads(name, value) != valid) {
+                            wrong.add(file.getFileName() + ": " + name + ": " + value + (valid ? " should read" : " should be refused"));
+                        }
+                    }
+                }
+            }
+        }
+        assertTrue("checked " + checked + ", wrong " + wrong.size() + ":\n" + String.join("\n", wrong), wrong.isEmpty());
+    }
+}

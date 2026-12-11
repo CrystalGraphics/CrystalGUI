@@ -589,3 +589,18 @@
 .font-cell-top { vertical-align: top; }
 .font-cell-middle { vertical-align: middle; }
 .font-cell-bottom { vertical-align: bottom; }
+
+/* ── gap rules ── */
+.gap-cell { text-offset: 0 0; background-color: #475569; padding: 6px; min-width: 28px; height: 28px; font-size: 14px; }
+.gap-span { grid-column: span 2; background-color: #7c6a3a; }
+.gap-grid { display: grid; grid-template-columns: repeat(3, 36px); gap: 14px; margin-right: 28px; column-rule: 3px solid #f1c40f; row-rule: 3px dashed #7fc8f8; }
+.gap-cut { rule-break: intersection; }
+.gap-through { rule-break: none; }
+.gap-overlap { rule-break: none; rule-overlap: column-over-row; column-rule-color: #e74c3c; }
+.gap-flex { display: flex; flex-direction: row; gap: 14px; margin-right: 28px; }
+.gap-flex .gap-cell { flex-shrink: 0; }
+.gap-between { column-rule: 3px solid #f1c40f; column-rule-visibility-items: between; }
+.gap-list { column-rule: repeat(auto, 3px solid #f1c40f, 3px dotted #7fc8f8); }
+.gap-wrap { flex-wrap: wrap; width: 130px; column-rule: 2px solid #f1c40f; row-rule: 2px solid #7fc8f8; }
+.gap-inset { column-rule: 3px solid #f1c40f; column-rule-inset: 8px; }
+.gap-join { display: grid; grid-template-columns: repeat(2, 36px); column-rule: 3px solid #f1c40f; row-rule: 3px solid #7fc8f8; rule-break: intersection; rule-inset: overlap-join; }
