@@ -1212,6 +1212,7 @@ public class StylePropertyRegistry {
     static {
         GapDecoration.register();
         GridLanes.register();
+        com.crystalgui.style.property.visual.compat.WebCompat.register();
     }
 
     // ── CSS tables. @see com.crystalgui.ui.box.TableLayout ──
