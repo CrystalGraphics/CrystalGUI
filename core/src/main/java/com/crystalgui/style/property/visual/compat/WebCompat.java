@@ -299,7 +299,12 @@ public final class WebCompat {
     public static final StyleProperty<String> RUBY_OVERHANG = keyword("ruby-overhang", "auto", true,
             "auto", "none", "spaces");
     public static final StyleProperty<String> RUBY_POSITION = keyword("ruby-position", "over", true, "over", "under", "inter-character");
-    public static final StyleProperty<String> WHITE_SPACE_COLLAPSE = keyword("white-space-collapse", "collapse", true,
+    /**
+     * What {@code UIText} does with runs of spaces and line breaks. <b>Its initial is {@code preserve}, not CSS's
+     * {@code collapse}</b>: text here has always kept its spaces and breaks as written, and a UI's strings, which
+     * are not markup, rely on it. {@code collapse} and {@code preserve-breaks} turn it on.
+     */
+    public static final StyleProperty<String> WHITE_SPACE_COLLAPSE = keyword("white-space-collapse", "preserve", true,
             "collapse", "preserve", "preserve-breaks", "break-spaces");
     public static final StyleProperty<String> TEXT_RENDERING = keyword("text-rendering", "auto", true,
             "auto", "optimizespeed", "optimizelegibility", "geometricprecision");

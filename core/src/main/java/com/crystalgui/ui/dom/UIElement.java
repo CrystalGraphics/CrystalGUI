@@ -37,6 +37,7 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.property.visual.compat.WebCompat;
 import dev.vfyjxf.taffy.style.TaffyPosition;
 import com.crystalgui.style.property.visual.ScrollBehavior;
 import com.crystalgui.core.command.CommandContext;
@@ -1351,6 +1352,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (property == LayoutProperties.DISPLAY) displayChanged();
         // The box tree hosts siblings in `order`, so a change re-hosts them
         if (property == StylePropertyRegistry.ORDER) structureChanged();
+        // content-visibility: hidden takes the contents' boxes away, so it changes what the box tree walks
+        if (property == WebCompat.CONTENT_VISIBILITY) structureChanged();
         // Decorations are drawn by the text below, whose own style doesn't change with them
         // The line is read alone: computedStyle() here would build the whole style on every colour change
         var decoration = property == StylePropertyRegistry.COLOR
