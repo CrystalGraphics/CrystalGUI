@@ -77,7 +77,7 @@ public class TextEditorBatchPortTest extends UiDocumentTestBase {
         assertEquals("the fixture starts with the caret somewhere other than the origin",
                 0, editor.selections().primary().head());
 
-        press(box.worldX() + 60f, box.worldY() + 8f);
+        press(box.worldX() + 160f, box.worldY() + 16f);
         frame();
 
         assertTrue("a press in the text did not move the caret",
@@ -314,7 +314,7 @@ public class TextEditorBatchPortTest extends UiDocumentTestBase {
     @Test
     public void hoveringTheTextShowsTheTextCursor() {
         editor("hello world" + System.lineSeparator() + "second line");
-        move(60f, 20f);
+        move(160f, 20f);
         frame();
         assertEquals(Cursor.TEXT, document.input().currentCursor());
     }

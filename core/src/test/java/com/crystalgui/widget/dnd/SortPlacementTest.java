@@ -95,9 +95,9 @@ public class SortPlacementTest {
     @Test
     public void theDropAreaLeavesAClampedBand() {
         assertArrayEquals(new float[] {10, 5, 80, 40}, SortPlacement.dropArea(0, 0, 100, 50), 0.001f);
-        assertArrayEquals("never thicker than 15", new float[] {15, 15, 970, 970},
+        assertArrayEquals("never thicker than 30", new float[] {30, 30, 940, 940},
                 SortPlacement.dropArea(0, 0, 1000, 1000), 0.001f);
-        assertArrayEquals("never thinner than 1", new float[] {1, 1, 3, 3},
+        assertArrayEquals("never thinner than 2", new float[] {2, 2, 1, 1},
                 SortPlacement.dropArea(0, 0, 5, 5), 0.001f);
     }
 

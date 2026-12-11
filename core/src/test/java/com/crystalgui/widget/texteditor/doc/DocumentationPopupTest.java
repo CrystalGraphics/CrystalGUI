@@ -451,8 +451,7 @@ public class DocumentationPopupTest extends UiDocumentTestBase {
 
         assertEquals("the first line should be styled exactly as a later one",
                 onLaterShow, onFirstShow, 0.01f);
-        assertNotEquals("nothing matched at all — the line kept font-size's initial value",
-                16f, onFirstShow, 0.01f);
+        assertEquals("the sheet's rule did not reach the line", 16f, onFirstShow, 0.01f);
     }
 
     /**

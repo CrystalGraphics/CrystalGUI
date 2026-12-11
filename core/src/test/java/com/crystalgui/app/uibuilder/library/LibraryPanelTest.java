@@ -38,7 +38,8 @@ public class LibraryPanelTest extends UiDocumentTestBase {
         UIElementRegistry.bootstrap();
         UIElementRegistry.register(GIZMO, UIElement::new, UIElementRegistry.plain(GIZMO, true));
         withDefaultStyles();
-        host = sized("host", 300f, 400f);
+        viewport(2 * W, 2 * H);
+        host = sized("host", 600f, 800f);
         panel = new LibraryPanel(LibraryCatalog.current());
         host.append(panel);
         document.append(host);
@@ -70,9 +71,9 @@ public class LibraryPanelTest extends UiDocumentTestBase {
     @Test
     public void narrowingThePanelReflowsTheStrips() {
         int wide = panel.cardsPerStrip();
-        assertTrue("several cards fit 300px, got " + wide, wide >= 2);
+        assertTrue("several cards fit 600px, got " + wide, wide >= 2);
 
-        layout(host, l -> l.width(120f));
+        layout(host, l -> l.width(240f));
         settle();
 
         assertEquals(1, panel.cardsPerStrip());

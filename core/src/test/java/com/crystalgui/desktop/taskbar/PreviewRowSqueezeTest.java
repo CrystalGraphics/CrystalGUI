@@ -22,8 +22,8 @@ public class PreviewRowSqueezeTest extends UiDocumentTestBase {
     @Before
     public void openADesktop() {
         Desktop.setAnimationsEnabled(false);
-        viewport(900f, 600f);
-        document.append(new UIElement().layout(l -> l.width(900).height(600)));
+        viewport(1800f, 1200f);
+        document.append(new UIElement().layout(l -> l.width(1800).height(1200)));
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
         desktop = Desktop.of(document);
     }

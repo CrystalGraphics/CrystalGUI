@@ -22,6 +22,9 @@ public class AccentColorTest extends UiDocumentTestBase {
         UIElement item = new UIElement().addClass("item");
         panel.append(item);
         document.append(panel);
+        // what the theme gives with no accent-color: another test may have left one loaded
+        UIElement plain = new UIElement().addClass("item");
+        document.append(plain);
         frame();
         assertEquals(Integer.valueOf(0xFF804000), item.computedStyle().get(StylePropertyRegistry.COLOR));
         // 15% of the way to white
@@ -30,6 +33,6 @@ public class AccentColorTest extends UiDocumentTestBase {
         assertEquals(0.5f, item.computedStyle().get(StylePropertyRegistry.OPACITY), 0.01f);
         panel.removeClass("gold");
         frame();
-        assertEquals(Integer.valueOf(0xFFFFFFFF), item.computedStyle().get(StylePropertyRegistry.COLOR));
+        assertEquals(plain.computedStyle().get(StylePropertyRegistry.COLOR), item.computedStyle().get(StylePropertyRegistry.COLOR));
     }
 }

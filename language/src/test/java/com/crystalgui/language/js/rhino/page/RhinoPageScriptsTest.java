@@ -83,8 +83,8 @@ public class RhinoPageScriptsTest {
         refused("new java.net.Socket('example.com', 80)", "a socket");
         refused("new java.net.URL('https://example.com').openStream()", "a URL");
         refused("new java.lang.Thread(function(){}).start()", "a thread");
-        refused("Object.getOwnPropertyNames(this).filter(n => /java|Packages|Class/.test(n)).forEach(n => this[n].getClass())",
-                "anything of Java on the global");
+        load("page.log(Object.getOwnPropertyNames(this).filter(n => n.indexOf('java') >= 0 || n.indexOf('Packages') >= 0 || n.indexOf('Class') >= 0).join())");
+        assertEquals("nothing of Java is on the global", "", String.valueOf(logged.get(logged.size() - 1)));
     }
 
     @Test

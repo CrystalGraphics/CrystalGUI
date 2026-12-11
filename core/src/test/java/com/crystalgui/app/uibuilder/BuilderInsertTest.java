@@ -60,10 +60,11 @@ public class BuilderInsertTest extends UiDocumentTestBase {
         model.root().append(parent);
 
         editor = new UIBuilderView(model, store);
-        UIElement host = new UIElement().layout(l -> l.width(W).height(H));
+        viewport(2 * W, 2 * H);
+        UIElement host = new UIElement().layout(l -> l.width(2 * W).height(2 * H));
         host.append(editor.view());
         document.append(host);
-        document.update(W, H);
+        document.update(2 * W, 2 * H);
     }
 
     private InsertMenu menu() {
@@ -99,7 +100,7 @@ public class BuilderInsertTest extends UiDocumentTestBase {
         document.focus().requestFocus(editor.surface());
         assertTrue("Shift+Space was not handled", chord(CgKeyCodes.KEY_SPACE, CgModifiers.SHIFT));
         releaseModifiers();
-        document.update(W, H);
+        document.update(2 * W, 2 * H);
         assertNotNull(menu());
         assertTrue(menu().isOpen());
         assertSame(parent, editor.insert().target().parent());
@@ -120,7 +121,7 @@ public class BuilderInsertTest extends UiDocumentTestBase {
         open();
         editor.selection().selectOnly(parent);
         editor.insert().openForSelection();
-        document.update(W, H);
+        document.update(2 * W, 2 * H);
         assertSame(menu().searchField(), document.focus().focused());
 
         keyPress(CgKeyCodes.KEY_TAB);
@@ -139,7 +140,7 @@ public class BuilderInsertTest extends UiDocumentTestBase {
         int[] page = centreOf(editor.artboard().shownRoot());
         press(page[0], page[1], CgMouseCodes.RIGHT_BUTTON);
         release(page[0], page[1], CgMouseCodes.RIGHT_BUTTON);
-        document.update(W, H);
+        document.update(2 * W, 2 * H);
         assertNotNull("right-click on the page opened no insert menu", menu());
         assertTrue(menu().isOpen());
         InsertTarget target = editor.insert().target();
@@ -159,7 +160,7 @@ public class BuilderInsertTest extends UiDocumentTestBase {
         float below = boxOf(editor.artboard().shownRoot()).height() + 40f;
         press(page[0], page[1] + below, CgMouseCodes.RIGHT_BUTTON);
         release(page[0], page[1] + below, CgMouseCodes.RIGHT_BUTTON);
-        document.update(W, H);
+        document.update(2 * W, 2 * H);
         assertNotNull("right-click below the content opened no insert menu", menu());
         assertTrue(menu().isOpen());
         assertSame(model.root(), editor.insert().target().parent());

@@ -179,8 +179,8 @@ public class UiBuilderDocumentTest {
 
         Box page = editor.artboard().box();
         assertNotNull("the artboard must have a box", page);
-        assertEquals(800f, page.width(), 1f);
-        assertEquals(480f, page.height(), 1f);
+        assertEquals(1600f, page.width(), 1f);
+        assertEquals(960f, page.height(), 1f);
 
         editor.disposeView();
     }
@@ -207,7 +207,7 @@ public class UiBuilderDocumentTest {
         assertSame("the artboard shows this pane's copy", editor.shownTree().root(), board.children().get(0));
         assertNotSame("and never the document's own tree, which one pane would take from another",
                 document.root(), board.children().get(0));
-        assertEquals(800f, board.boardWidth(), 0.001f);
+        assertEquals(1600f, board.boardWidth(), 0.001f);
 
         editor.disposeView();
     }

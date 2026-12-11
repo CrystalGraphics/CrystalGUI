@@ -45,7 +45,8 @@ public class ServerContentUrlsTest {
         CgServerMounts.cacheIn(temp.newFolder("cache").toPath());
         CgServerMounts.offer("srvweb", folder);
         rig = CgNetTestRig.of(1);
-        rig.tick(30);
+        // earlier classes' offers travel first, so wait for ours rather than a number of ticks
+        for (int i = 0; i < 2000 && !CgServerMounts.isMounted("srvweb"); i++) rig.tick(1);
         assertTrue("mounted", CgServerMounts.isMounted("srvweb"));
     }
 

@@ -23,7 +23,7 @@ public class GlassLabWritesTest {
 
     @Test
     public void functionsAreWrittenInTheGrammarsOrder() {
-        assertEquals("blur(4px) ior(2)", GlassLab.written(parts("ior(2)", "blur(4px)")));
+        assertEquals("blur(9px) ior(2)", GlassLab.written(parts("ior(2)", "blur(9px)")));
     }
 
     @Test
@@ -33,6 +33,6 @@ public class GlassLabWritesTest {
 
     @Test
     public void anUnknownFunctionIsKeptAsWritten() {
-        assertEquals("blur(4px) warp(3)", GlassLab.written(parts("warp(3)", "blur(4px)")));
+        assertEquals("blur(9px) warp(3)", GlassLab.written(parts("warp(3)", "blur(9px)")));
     }
 }

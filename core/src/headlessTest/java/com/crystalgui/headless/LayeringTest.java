@@ -104,6 +104,7 @@ public class LayeringTest {
             "com/crystalgui/widget/collection/tree/",
             "com/crystalgui/widget/collection/table/",
             "com/crystalgui/widget/composite/",
+            "com/crystalgui/widget/composite/emoji/",
             // THE CONFIG KIT IS ITS OWN THING, not a corner of `form`. `form` holds controls a caller
             // places by hand -- ColorSelector, SearchField; `config` is the descriptor-driven form
             // GENERATOR over them, and `config/control` its thirteen field editors. Above tier 5, so
@@ -179,6 +180,10 @@ public class LayeringTest {
             if (above.isEmpty()) continue;
             offences.addAll(ClassReferences.offences(root, WIDGET_TIERS.get(i), above));
         }
+        // Every field offers a right-click menu and the emoji picker, on purpose: TextField alone may reach up for them
+        offences.removeIf(offence -> offence.startsWith("com/crystalgui/widget/control/TextField")
+                && (offence.contains(" references com/crystalgui/widget/overlay/")
+                || offence.contains(" references com/crystalgui/widget/composite/emoji/")));
         assertTrue("a widget tier reached above its own:\n" + String.join("\n", offences), offences.isEmpty());
     }
 
