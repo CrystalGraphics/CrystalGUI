@@ -124,9 +124,8 @@ public record Shadow(float x, float y, float blur, float spread, StyleColor colo
     private static CgUiImage lerp(@Nullable CgUiImage from, @Nullable CgUiImage to, float t) {
         // A cross-fade is drawn as both by a picture's or text's effect, and a box's shadow, which holds only materials,
         // takes the nearer (Box.moved)
-        String id = from == null || to == null ? null : MaterialArguments.id(from);
         if (from instanceof CgUiImage.Gradient && to instanceof CgUiImage.Gradient
-                || id != null && id.equals(MaterialArguments.id(to))) {
+                || from != null && to != null && MaterialArguments.id(from) != null && MaterialArguments.id(to) != null) {
             return CgUiImage.interpolate(from, to, t);
         }
         return t < 0.5f ? from : to;
