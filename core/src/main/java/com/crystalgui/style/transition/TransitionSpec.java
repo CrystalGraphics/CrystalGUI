@@ -2,6 +2,7 @@ package com.crystalgui.style.transition;
 
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.CssParsingUtil;
+import com.crystalgui.style.property.PropertyAliases;
 import com.crystalgui.style.property.Shorthands;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -115,7 +116,7 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
                 easing = read;
             } else if (propertyName == null && TransitionLonghand.isName(token) && token.indexOf('(') < 0
                     && !token.matches("(?i)initial|inherit|unset|revert|revert-layer")) {
-                propertyName = token;
+                propertyName = PropertyAliases.canonical(token);
             } else {
                 throw new IllegalArgumentException("Unexpected '" + token + "' in transition entry '" + entry + "'");
             }
@@ -151,7 +152,8 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
         List<TransitionSpec> out = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
             TransitionSpec base = shorthand.isEmpty() ? null : shorthand.get(i % shorthand.size());
-            String name = names.isEmpty() ? base == null ? ALL : base.propertyNameOrAll() : names.get(i);
+            String name = names.isEmpty() ? base == null ? ALL : base.propertyNameOrAll()
+                    : PropertyAliases.canonical(names.get(i));
             if (name.equals("none")) continue;
             out.add(new TransitionSpec(name,
                     !durations.isEmpty() ? parseTime(durations.get(i % durations.size()), name)

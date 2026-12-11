@@ -383,7 +383,9 @@ public final class StyleSheet {
     /** {@code @keyframes name { from { } 50% { } to { } }}, or empty, with a warning, when it has no name or frame. */
     private static Optional<Keyframes> keyframesOf(String written, SourcePlace place) {
         int open = written.indexOf('{'), close = written.lastIndexOf('}');
-        String name = open < 0 ? "" : written.substring("@keyframes".length(), open).trim();
+        // `@keyframes` or its prefixed alias `@-webkit-keyframes`
+        int head = written.indexOf("keyframes") + "keyframes".length();
+        String name = open < 0 || head > open ? "" : written.substring(head, open).trim();
         if (name.length() > 1 && (name.charAt(0) == '"' || name.charAt(0) == '\'')) {
             name = name.substring(1, name.length() - 1);
         }
@@ -496,7 +498,8 @@ public final class StyleSheet {
                         .ifPresent(faces::add);
                 continue;
             }
-            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@keyframes")) {
+            if (rule.atRule() != null && (rule.atRule().equalsIgnoreCase("@keyframes")
+                    || rule.atRule().equalsIgnoreCase("@-webkit-keyframes"))) {
                 keyframesOf(source.text().substring(rule.start(), rule.end()), source.place(line, "@keyframes"))
                         .ifPresent(read -> imports.keyframes.put(read.name(), read));
                 continue;

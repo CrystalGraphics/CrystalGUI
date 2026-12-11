@@ -237,14 +237,17 @@ public final class Shorthands {
     private Shorthands() {
     }
 
-    /** The shorthand a sheet writes as {@code name}, or null when {@code name} is not one. */
+    /** The shorthand a sheet writes as {@code name}, or as an alias of one ({@link PropertyAliases}), or null. */
     public static @Nullable Shorthand byName(String name) {
-        return BY_NAME.get(name);
+        Shorthand own = BY_NAME.get(name);
+        if (own != null) return own;
+        String target = PropertyAliases.target(name);
+        return target == null ? null : BY_NAME.get(target);
     }
 
     /** Whether {@code transition: <name> ...} animates {@code longhand}. */
     public static boolean covers(String name, StyleProperty<?> longhand) {
-        Shorthand s = BY_NAME.get(name);
+        Shorthand s = byName(name);
         return s != null && s.longhands().contains(longhand);
     }
 
