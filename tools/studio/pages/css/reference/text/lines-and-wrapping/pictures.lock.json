@@ -39,6 +39,10 @@
   "inputs": "c46e7167ce7c8b01",
   "file": "a0d8658eb25bef41"
  },
+ "max-lines": {
+  "inputs": "e4608eb6f2aa5074",
+  "file": "f3a210fbb6050ce9"
+ },
  "overflow-wrap": {
   "inputs": "64d006df0824d2a3",
   "file": "b4fe87ec765d3650"

@@ -332,7 +332,7 @@ the first is indented. With `each-line`, the line after a line break is indented
 | Value | What it does | Try |
 |---|---|---|
 | A length | adds that much room before the first line. A negative one pulls it out to the left | `text-indent: 24px` |
-| A length in `em` | the same, counted in the text's own `font-size`. On `28px` text, `2em` is `56px` | `text-indent: 2em` |
+| A length in `em` | `1em` is the text's own [font-size](fonts.md#font-size). On `28px` text, `2em` is `56px` | `text-indent: 2em` |
 | A percentage | counted in the `UIText`'s width: `10%` of a `300px` one is `30px`. It needs text that wraps | `text-indent: 10%` |
 
 **After the length, you can add these words:**
@@ -375,7 +375,7 @@ UIText prices = new UIText("sword\t12\nlamp\t3");
 |---|---|---|
 | A number | puts a stop every that many spaces of the text's own font | `tab-size: 4` |
 | A length | puts a stop every that far apart | `tab-size: 120px` |
-| A length in `em` | the same, counted in the text's own `font-size`. On `28px` text, `4em` is `112px` | `tab-size: 4em` |
+| A length in `em` | `1em` is the text's own [font-size](fonts.md#font-size). On `28px` text, `4em` is `112px` | `tab-size: 4em` |
 
 **How it combines:** a stop is counted from the start of the line, so a word longer than one stop moves the rest of its
 line to the next one.
@@ -635,7 +635,7 @@ story.set(Attribute.LANG, "en");
 | Value | What it does | Try |
 |---|---|---|
 | `manual` | divides a word only where you've put a **soft hyphen** | `hyphens: manual` |
-| `auto` | also divides words by the patterns of their language | `hyphens: auto` |
+| `auto` | also divides words by their language's rules | `hyphens: auto` |
 | `none` | never divides a word, even at a soft hyphen | `hyphens: none` |
 
 **A soft hyphen is a character that's only seen when a line ends there.** Write it as `\u00ad` in Java:
@@ -645,8 +645,8 @@ UIText sign = new UIText("Llanfair\u00adpwllgwyngyll");
 ```
 
 **English is the only language CrystalGUI comes with.** `en-GB` is divided by the American patterns. For another
-language, put its patterns in `assets/crystalgraphics/text/hyphen/`, such as `de.pat.txt`. The files are the ones TeX
-uses, from [hyph-utf8](https://github.com/hyphenation/tex-hyphen/tree/master/hyph-utf8/tex/generic/hyph-utf8/patterns/txt).
+language, put its list of places to divide in `assets/crystalgraphics/text/hyphen/`, such as `de.pat.txt`. These are
+the *pattern* files that TeX, a program for typesetting books, uses. Get them from [hyph-utf8](https://github.com/hyphenation/tex-hyphen/tree/master/hyph-utf8/tex/generic/hyph-utf8/patterns/txt).
 Each has its own licence at the top of its `.tex` file, so read it before you ship one.
 
 **How it combines:** a word with a soft hyphen is divided only there, even with `auto`.
@@ -826,13 +826,17 @@ line that doesn't wrap, use [text-overflow](#text-overflow).
 
 Shows only so many lines of a long text, and ends the last one as it falls, with no *…*.
 
+A sentence shown whole, then cut to two lines:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/max-lines.webp" alt="Two slate cards with a sentence about feeding wolves. The first shows every line of it. The second shows only its first two lines, with nothing to mark the cut" width="700"></p>
+
 ```css
 .story {
     max-lines: 2;
 }
 ```
 
-It cuts the text where [line-clamp](#line-clamp) would, as in the last of [its three endings](#line-clamp) above.
+It cuts the text where [line-clamp](#line-clamp) would, as its `no-ellipsis` does.
 
 **Values**
 
@@ -1105,8 +1109,7 @@ The same word with the font's place, then with `under`, which puts the line belo
 
 | Value | What it does | Try |
 |---|---|---|
-| `auto` | where the font puts it | `text-underline-position: auto` |
-| `from-font` | the same as `auto` | `text-underline-position: from-font` |
+| `auto` or `from-font` | where the font puts it | `text-underline-position: auto` |
 | `under` | below the letters' tails | `text-underline-position: under` |
 | `left` or `right` | for text written downwards, which CrystalGUI doesn't draw, so they change nothing | `text-underline-position: left` |
 
@@ -1170,7 +1173,7 @@ The same word underlined as usual, then `20px` short at each end, then `16px` lo
 |---|---|---|
 | One length | shortens both ends by that much. A negative one lengthens them | `text-decoration-inset: -4px` |
 | Two lengths | the start, then the end | `text-decoration-inset: 0 12px` |
-| A length in `em` | counted in the text's own `font-size`. On `80px` text, `0.25em` is `20px` | `text-decoration-inset: 0.25em` |
+| A length in `em` | `1em` is the text's own [font-size](fonts.md#font-size). On `80px` text, `0.25em` is `20px` | `text-decoration-inset: 0.25em` |
 | `auto` | `1px` at each end, so two underlined words side by side read apart | `text-decoration-inset: auto` |
 
 **How it combines:** it changes every line that [text-decoration-line](#text-decoration-line) draws.

@@ -13,8 +13,8 @@ Chinese and Japanese are written without spaces between words. Their characters 
 their punctuation takes a whole character's width, and they stress words with a dot beside each character instead of
 italics. These properties set text up that way.
 
-The word *emphasis* in Japanese letters with a sesame mark over each, and two Japanese characters with a little room
-between them and the letters *abc*:
+A Japanese word with a small teardrop over each character, called a sesame mark, and two Japanese characters with a
+little room between them and the letters *abc*:
 
 <p><img src="../../../../images/css/reference/text/chinese-and-japanese/chinese-and-japanese.webp" alt="Two slate cards of Japanese text. The first has a small sesame-shaped mark over every character. The second has the letters abc between two Japanese characters, with a small gap on each side" width="700"></p>
 
@@ -99,10 +99,9 @@ With `normal`, it can start a line:
 
 | Value | What it does | Try |
 |---|---|---|
-| `auto` | keeps small kana and the long-sound mark ー with the character before | `line-break: auto` |
-| `strict` | the same | `line-break: strict` |
-| `normal` | lets them start a line | `line-break: normal` |
-| `loose` | also lets marks such as 々 and ・ start a line, for narrow columns | `line-break: loose` |
+| `auto` or `strict` | keeps small characters such as っ, and the long-sound mark ー, with the character before | `line-break: strict` |
+| `normal` | lets those start a line | `line-break: normal` |
+| `loose` | also lets 々, which repeats the character before it, and the dot ・ start a line, for narrow columns | `line-break: loose` |
 | `anywhere` | lets any line end after any character, in every language | `line-break: anywhere` |
 
 **How it combines:** with `keep-all` or `break-all` in [word-break](lines-and-wrapping.md#word-break), only `anywhere`
@@ -116,8 +115,8 @@ changes anything.
 
 ### text-autospace
 
-Adds a little room between a Japanese or Chinese character and a letter or number of another script beside it, so the
-two don't crowd each other.
+Adds a little room between a Japanese or Chinese character and a letter or number beside it from another way of
+writing, such as an English word, so the two don't crowd each other.
 
 The same line with no room added, then with `normal`:
 
@@ -134,7 +133,7 @@ The same line with no room added, then with `normal`:
 | Value | What it does | Try |
 |---|---|---|
 | `no-autospace` | adds nothing | `text-autospace: no-autospace` |
-| `normal` or `auto` | adds an eighth of the `font-size` beside letters and numbers. On `32px` text, that's `4px` | `text-autospace: normal` |
+| `normal` or `auto` | adds an eighth of the [font-size](fonts.md#font-size) beside letters and numbers. On `32px` text, that's `4px` | `text-autospace: normal` |
 | `ideograph-alpha` | only beside letters | `text-autospace: ideograph-alpha` |
 | `ideograph-numeric` | only beside numbers | `text-autospace: ideograph-numeric` |
 
@@ -168,7 +167,7 @@ Two brackets and a full stop, with all their blanks, then trimmed as usual:
 |---|---|---|
 | `normal` | halves the blank where two marks meet | `text-spacing-trim: normal` |
 | `space-all` | keeps every blank | `text-spacing-trim: space-all` |
-| `trim-start` | like `normal`, and trims an opening bracket that starts a line | `text-spacing-trim: trim-start` |
+| `trim-start` | like `normal`, and also takes the blank off an opening bracket that starts a line | `text-spacing-trim: trim-start` |
 | `space-first` | like `trim-start`, but not on a paragraph's first line | `text-spacing-trim: space-first` |
 
 **How it combines:** it only changes marks drawn a whole character wide, so a font with narrow brackets shows no
@@ -203,7 +202,7 @@ A quotation as usual, then with its quotation marks hanging outside the dashed l
 | `first` | an opening bracket or quotation mark that starts the text hangs | `hanging-punctuation: first` |
 | `last` | a closing one that ends it hangs | `hanging-punctuation: last` |
 | `force-end` | a full stop or comma that ends any line hangs | `hanging-punctuation: force-end` |
-| `allow-end` | one hangs only if it wouldn't fit, instead of moving to the next line | `hanging-punctuation: allow-end` |
+| `allow-end` | a full stop or comma hangs only if it wouldn't fit, instead of moving to the next line | `hanging-punctuation: allow-end` |
 
 **You can combine them,** such as `first allow-end last`. Choose only one of `force-end` and `allow-end`.
 
@@ -236,10 +235,16 @@ Puts a small mark beside every character, which is how Japanese and Chinese stre
 
 Write a style, a colour, or both, in either order.
 
+| Value | What it does | Try |
+|---|---|---|
+| A style | any value of [text-emphasis-style](#text-emphasis-style). Left out, there are no marks, so a colour on its own draws nothing | `text-emphasis: open dot` |
+| A colour | colours the marks. Left out, they're the text's own colour | `text-emphasis: dot gold` |
+| `none` | no marks | `text-emphasis: none` |
+
 **How it combines:**
 
 - **Spaces and punctuation get no mark.**
-- **With [line-height](lines-and-wrapping.md#line-height) at `normal`, each line grows by half the `font-size`** to make
+- **With [line-height](lines-and-wrapping.md#line-height) at `normal`, each line grows by half the [font-size](fonts.md#font-size)** to make
   room. On `72px` text, that's `36px`. A `line-height` you set stays as it is, so make it big enough.
 
 **Default:** `none currentcolor` · **Inherited:** yes · **Animates:** no
