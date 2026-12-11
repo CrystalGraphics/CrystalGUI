@@ -49,7 +49,7 @@ public class SvgReaderTest extends UiDocumentTestBase {
         assertTrue(svg.find("g") instanceof SvgGroup);
         assertTrue(svg.find("p") instanceof SvgShape s && s.kind() == SvgShape.Kind.POLYLINE);
         assertNull("text is skipped", svg.find("none"));
-        assertEquals("title, defs, g and the polyline", 4, svg.children().size());
+        assertEquals("title, defs, g, the polyline and the text", 5, svg.children().size());
     }
 
     @Test
@@ -170,5 +170,28 @@ public class SvgReaderTest extends UiDocumentTestBase {
         var filter = (SvgFilter) svg.find("f");
         assertEquals("the flood is left out", 2, filter.compile().ops().size());
         assertEquals("f", ((SvgShape) svg.find("a")).computedStyle().get(StylePropertyRegistry.FILTER).get(0).referenceId());
+    }
+
+    @Test
+    public void textIsReadWithItsRunsAndStyle() {
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        SvgElement svg = SvgElement.parse("""
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+                  <text id="t" x="50" y="60" font-size="12" fill="gold" text-anchor="middle">
+                    Hello <tspan dy="-4" fill="red">big</tspan> world</text>
+                </svg>""");
+        document.append(svg);
+        frame();
+        SvgText text = (SvgText) svg.children().get(0);
+        assertEquals("Hello ", text.content());
+        assertEquals("Hello big world", text.plainText().replace("  ", " "));
+        assertEquals("the tspan and the words after it", 2, text.runs().size());
+        assertEquals(-4f, text.runs().get(0).dy(), 0f);
+        var style = text.computedStyle();
+        assertEquals(12f, style.get(StylePropertyRegistry.FONT_SIZE), 0f);
+        assertEquals(0xFFFFD700, style.argb(StylePropertyRegistry.FILL_COLOR));
+        assertEquals(SvgProperties.TextAnchor.MIDDLE, style.get(SvgProperties.TEXT_ANCHOR));
+        assertEquals(0xFFFF0000, text.runs().get(0).computedStyle().argb(StylePropertyRegistry.FILL_COLOR));
+        assertTrue(text.isDisplayed());
     }
 }

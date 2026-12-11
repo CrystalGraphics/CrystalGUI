@@ -148,6 +148,7 @@ final class SvgPainter {
             CgCanvasLayer filterLayer = filter(style);
             try {
                 if (node instanceof SvgShape shape) draw(shape, style, geometry);
+                else if (node instanceof SvgText text) drawText(text);
                 else if (node instanceof SvgUse use) use(use, style);
                 else children(node);
             } finally {
@@ -211,6 +212,50 @@ final class SvgPainter {
         if ((fill >>> 24) != 0) canvas.fill(filled, fillPaint != null ? fillPaint : CgPaint.color(fill));
         if (!strokeFirst && stroke != null && (line >>> 24) != 0) canvas.stroke(geometry, stroke, linePaintOrColour);
         if (shape.markable() && !inMarker) markers(style, geometry, stroke == null ? 1f : style.get(StylePropertyRegistry.STROKE_WIDTH).at(0).resolve(diagonal));
+    }
+
+    private final com.crystalgui.render.text.ElementFont font = new com.crystalgui.render.text.ElementFont();
+    private float penX, penY;
+
+    /** A {@code text} and the runs in it, drawn left to right from its point. */
+    private void drawText(SvgText text) {
+        if (text.name().equals(SvgText.SPAN)) return;   // drawn by its text
+        penX = penY = 0f;
+        run(text);
+    }
+
+    private void run(SvgText text) {
+        ComputedStyle style = text.computedStyle();
+        if (style.get(StylePropertyRegistry.VISIBILITY) != com.crystalgui.style.property.visual.Visibility.VISIBLE
+                || style.get(LayoutProperties.DISPLAY) == TaffyDisplay.NONE) {
+            return;
+        }
+        if (!Float.isNaN(text.x())) penX = text.x();
+        if (!Float.isNaN(text.y())) penY = text.y();
+        penX += text.dx();
+        penY += text.dy();
+        String content = text.content();
+        if (!content.isEmpty()) {
+            var layout = com.crystalgraphics.api.text.CgTextLayout.of(content, font.face(text)).build();
+            float w = layout.totalWidth(), ascender = layout.metrics().getAscender(), height = layout.totalHeight();
+            float left = switch (style.get(SvgProperties.TEXT_ANCHOR)) {
+                case MIDDLE -> penX - w / 2f;
+                case END -> penX - w;
+                default -> penX;
+            };
+            float top = switch (style.get(SvgProperties.DOMINANT_BASELINE)) {
+                case HANGING -> penY - ascender * 0.8f;
+                case MIDDLE -> penY - ascender + layout.metrics().getXHeight() / 2f;
+                case CENTRAL, MATHEMATICAL -> penY - height / 2f;
+                case TEXT_TOP -> penY;
+                case TEXT_BOTTOM -> penY - height;
+                default -> penY - ascender;
+            };
+            int argb = scaleAlpha(style.argb(StylePropertyRegistry.FILL_COLOR), style.get(StylePropertyRegistry.FILL_OPACITY));
+            if ((argb >>> 24) != 0) canvas.text(com.crystalgraphics.api.text.CgText.of(layout), left, top, argb);
+            penX += w;
+        }
+        for (SvgText child : text.runs()) run(child);
     }
 
     private boolean inMarker;

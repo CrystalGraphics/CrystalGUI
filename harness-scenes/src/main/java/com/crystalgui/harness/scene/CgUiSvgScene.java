@@ -20,7 +20,7 @@ import com.crystalgui.widget.text.UIText;
 public class CgUiSvgScene extends UiDocumentScene {
 
     private static final String STYLES = """
-            .row { flex-direction: row; gap: 16px; padding: 16px; }
+            .row { flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: 16px; padding: 16px; }
             .cell { gap: 6px; }
             .cell text { color: #E0E0E0; }
             svg { width: 160px; height: 160px; background-color: #202830; }
@@ -58,6 +58,7 @@ public class CgUiSvgScene extends UiDocumentScene {
         row.append(cell("Markers", SvgElement.parse(MARKERS)));
         row.append(cell("Filters", SvgElement.parse(FILTERS)));
         row.append(cell("Patterns", SvgElement.parse(PATTERNS)));
+        row.append(cell("Text", SvgElement.parse(TEXTS)));
         return row;
     }
 
@@ -135,6 +136,16 @@ public class CgUiSvgScene extends UiDocumentScene {
               <circle cx="30" cy="30" r="24" fill="url(#dots)" stroke="#ffd060"/>
               <rect x="50" y="8" width="44" height="40" fill="url(#grid)"/>
               <path d="M10 60 L50 95 L90 60 Z" fill="url(#dots)" fill-opacity="0.5"/>
+            </svg>
+            """;
+
+    private static final String TEXTS = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+              <line x1="50" y1="0" x2="50" y2="100" stroke="#445" stroke-width="0.5"/>
+              <text x="50" y="20" font-size="12" fill="gold" text-anchor="middle">Middle</text>
+              <text x="50" y="40" font-size="12" fill="white" text-anchor="end">End</text>
+              <text x="8" y="60" font-size="11" fill="#80e0ff">Start <tspan fill="#ff8080" dy="-5" font-size="8">up</tspan><tspan dy="5" fill="#c0a0ff"> down</tspan></text>
+              <text x="50" y="80" font-size="14" fill="#c0ff80" text-anchor="middle" dominant-baseline="central" transform="rotate(-10 50 80)">Turned</text>
             </svg>
             """;
 
