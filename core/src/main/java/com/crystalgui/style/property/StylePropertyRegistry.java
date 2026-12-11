@@ -1578,8 +1578,8 @@ public class StylePropertyRegistry {
         ensureDeclaringClasses();
         StyleProperty<?> own = PROPERTIES_BY_NAME.get(name);
         if (own == null) {
-            String target = PropertyAliases.target(name);
-            if (target != null) own = PROPERTIES_BY_NAME.get(target);
+            String target = PropertyAliases.canonical(name);
+            if (!target.equals(name)) own = PROPERTIES_BY_NAME.get(target);
         }
         return (StyleProperty<T>) own;
     }
@@ -1610,6 +1610,10 @@ public class StylePropertyRegistry {
      * expanding into them, so they loaded whenever a sheet mentioned one and were simply absent from
      * anything that asked the registry first. A document carrying a saved corner radius therefore had
      * it dropped on load — {@code byName} answered null and the declaration was skipped, silently.</p>
+        com.crystalgui.style.property.layout.LegacyBoxProperties.init();
+        com.crystalgui.style.property.visual.WebkitInertProperties.init();
+        com.crystalgui.style.property.visual.WebkitAxisProperties.init();
+        com.crystalgui.style.property.visual.text.TextSecurity.init();
      *
      * <p>This existed for {@code LayoutProperties} already and was right; the radii were just not in
      * it. Idempotent, and a field read after the first call.</p>

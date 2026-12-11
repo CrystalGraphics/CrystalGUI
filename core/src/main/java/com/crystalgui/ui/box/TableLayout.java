@@ -4,6 +4,7 @@ import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.ZoomedLengths;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.WebkitAxisProperties;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.table.BorderCollapse;
 import com.crystalgui.style.property.visual.table.BorderSpacing;
@@ -115,8 +116,11 @@ final class TableLayout {
         boolean collapse = style.get(StylePropertyRegistry.BORDER_COLLAPSE) == BorderCollapse.COLLAPSE;
         BorderSpacing spacing = style.get(StylePropertyRegistry.BORDER_SPACING);
         float font = style.get(StylePropertyRegistry.FONT_SIZE) * table.zoom();
-        float sx = collapse ? 0f : px(spacing.x(), font, table.zoom());
-        float sy = collapse ? 0f : px(spacing.y(), font, table.zoom());
+        // the old one-axis names replace that axis of `border-spacing`
+        float sx = collapse ? 0f : px(style.isSet(WebkitAxisProperties.WEBKIT_BORDER_HORIZONTAL_SPACING)
+                ? style.get(WebkitAxisProperties.WEBKIT_BORDER_HORIZONTAL_SPACING) : spacing.x(), font, table.zoom());
+        float sy = collapse ? 0f : px(style.isSet(WebkitAxisProperties.WEBKIT_BORDER_VERTICAL_SPACING)
+                ? style.get(WebkitAxisProperties.WEBKIT_BORDER_VERTICAL_SPACING) : spacing.y(), font, table.zoom());
 
         int columns = 0;
         for (Box row : rows) columns = Math.max(columns, cells(row).size());

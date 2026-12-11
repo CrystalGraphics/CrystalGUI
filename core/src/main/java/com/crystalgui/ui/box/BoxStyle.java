@@ -12,6 +12,7 @@ import com.crystalgui.style.property.layout.grid.GridValue;
 import com.crystalgui.style.property.layout.grid.Grid;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.property.layout.LegacyBoxProperties;
 import com.crystalgui.style.property.layout.length.LPSize;
 import dev.vfyjxf.taffy.style.AlignContent;
 import dev.vfyjxf.taffy.style.FlexDirection;
@@ -114,7 +115,10 @@ public final class BoxStyle {
         bridge.setBoxSizing(c.get(LayoutProperties.BOX_SIZING));
 
         // Flex -- the two divergent defaults go back to CSS's when nothing set them.
-        bridge.setFlexDirection(c.get(LayoutProperties.FLEX_DIRECTION));
+        bridge.setFlexDirection(c.isSet(LegacyBoxProperties.WEBKIT_BOX_ORIENT) || c.isSet(LegacyBoxProperties.WEBKIT_BOX_DIRECTION)
+                ? LegacyBoxProperties.flexDirection(c.get(LegacyBoxProperties.WEBKIT_BOX_ORIENT),
+                        c.get(LegacyBoxProperties.WEBKIT_BOX_DIRECTION))
+                : c.get(LayoutProperties.FLEX_DIRECTION));
         bridge.setFlexShrink(c.get(LayoutProperties.FLEX_SHRINK));
         bridge.setFlexWrap(c.get(LayoutProperties.FLEX_WRAP));
         bridge.setFlexBasis(ZoomedLengths.of(c.get(LayoutProperties.FLEX_BASIS), z));
