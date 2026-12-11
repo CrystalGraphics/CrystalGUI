@@ -23756,22 +23756,38 @@ com/crystalgui/widget/surface/snap/Snapper
   method public offer (Lcom/crystalgui/widget/surface/snap/SnapTarget;)V
   method public solve (Lcom/crystalgui/widget/surface/snap/SnapTargets;)Lcom/crystalgui/widget/surface/snap/SnapSolution;
   method public,static edge (Lcom/crystalgui/widget/surface/snap/SnapAxis;FFF)Lcom/crystalgui/widget/surface/snap/Snapper;
+com/crystalgui/widget/svg/SvgDefs
+  access public,final
+  extends com/crystalgui/widget/svg/SvgNode
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method public <init> ()V
 com/crystalgui/widget/svg/SvgElement
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   implements com/crystalgui/ui/box/Measurable
   method public <init> ()V
+  method public find (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgNode;
   method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public paintsDynamically ()Z
   method public preserveAspectRatio (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
   method public viewBox (FFFF)Lcom/crystalgui/widget/svg/SvgElement;
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
 com/crystalgui/widget/svg/SvgGroup
   access public,final
   extends com/crystalgui/widget/svg/SvgNode
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> ()V
+  method public,static link ()Lcom/crystalgui/widget/svg/SvgGroup;
+  method public,static switching ()Lcom/crystalgui/widget/svg/SvgGroup;
+com/crystalgui/widget/svg/SvgInfo
+  access public,final
+  extends com/crystalgui/widget/svg/SvgNode
+  method public text ()Ljava/lang/String;
+  method public,static desc (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgInfo;
+  method public,static metadata (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgInfo;
+  method public,static title (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgInfo;
 com/crystalgui/widget/svg/SvgNode
   access public,abstract
   extends com/crystalgui/ui/dom/UIElement
@@ -23807,6 +23823,27 @@ com/crystalgui/widget/svg/SvgShape$Kind
   field public,static,final RECT Lcom/crystalgui/widget/svg/SvgShape$Kind;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgShape$Kind;
   method public,static values ()[Lcom/crystalgui/widget/svg/SvgShape$Kind;
+com/crystalgui/widget/svg/SvgStyleElement
+  access public,final
+  extends com/crystalgui/widget/svg/SvgNode
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method public <init> (Ljava/lang/String;)V
+com/crystalgui/widget/svg/SvgSymbol
+  access public,final
+  extends com/crystalgui/widget/svg/SvgNode
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method public <init> ()V
+  method public preserveAspectRatio (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgSymbol;
+  method public viewBox (FFFF)Lcom/crystalgui/widget/svg/SvgSymbol;
+com/crystalgui/widget/svg/SvgUse
+  access public,final
+  extends com/crystalgui/widget/svg/SvgNode
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method public <init> (Ljava/lang/String;)V
+  method public at (FF)Lcom/crystalgui/widget/svg/SvgUse;
+  method public href ()Ljava/lang/String;
+  method public href (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgUse;
+  method public size (FF)Lcom/crystalgui/widget/svg/SvgUse;
 com/crystalgui/widget/text/MarkupView
   access public
   extends com/crystalgui/ui/dom/UIElement

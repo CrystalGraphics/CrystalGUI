@@ -52,8 +52,22 @@ public class CgUiSvgScene extends UiDocumentScene {
         row.append(cell("Curves and arcs", shapes(
                 cls(SvgShape.path("M10 80 C 30 10, 70 10, 90 80"), "curve"),
                 cls(SvgShape.path("M20 90 L40 60 A15 15 0 1 1 70 70 Z"), "arc"))));
+        row.append(cell("Parsed, with a symbol", SvgElement.parse(PARSED)));
         return row;
     }
+
+    private static final String PARSED = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+              <defs>
+                <symbol id="star" viewBox="0 0 10 10">
+                  <polygon points="5,0 6.2,3.8 10,3.8 7,6.2 8,10 5,7.8 2,10 3,6.2 0,3.8 3.8,3.8" fill="gold"/>
+                </symbol>
+              </defs>
+              <use href="#star" x="5" y="5" width="40" height="40"/>
+              <use href="#star" x="50" y="25" width="45" height="45"/>
+              <rect x="30" y="75" width="60" height="16" fill="#44AAFF" transform="skewX(-20)"/>
+            </svg>
+            """;
 
     private static SvgShape cls(SvgShape shape, String name) {
         shape.addClass(name);

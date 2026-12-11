@@ -46,6 +46,21 @@ public final class SvgElement extends UIElement implements Measurable {
         super(NAME);
     }
 
+    /**
+     * The {@code svg} that {@code text} holds, its shapes in it, or null (with a warning) where it is not SVG.
+     *
+     * <pre>{@code
+     * SvgElement icon = SvgElement.parse("<svg viewBox='0 0 24 24'><path d='M3 12 L10 19 L21 5' stroke='gold'/></svg>");
+     * }</pre>
+     *
+     * Attributes that are style become presentation attributes, so a sheet's rule beats them; elements this engine
+     * has not got yet are skipped, each named once in a warning.
+     */
+    @Nullable
+    public static SvgElement parse(String text) {
+        return SvgReader.parse(text);
+    }
+
     /** {@code viewBox="x y w h"}: the part of the picture's coordinates shown in the box. Nothing for a zero size. */
     public SvgElement viewBox(float x, float y, float width, float height) {
         viewBox = width > 0f && height > 0f ? new float[] {x, y, width, height} : null;
@@ -58,6 +73,23 @@ public final class SvgElement extends UIElement implements Measurable {
         preserveAspectRatio = value == null || value.isBlank() ? "xMidYMid meet" : value.trim();
         repaint();
         return this;
+    }
+
+    /** The node of this {@code svg} whose id is {@code id}, or null. What {@link SvgUse} and the painting servers look up. */
+    @Nullable
+    public SvgNode find(String id) {
+        if (id == null || id.isEmpty()) return null;
+        return find(this, id);
+    }
+
+    @Nullable
+    private static SvgNode find(UIElement from, String id) {
+        for (UIElement child : from.children()) {
+            if (child instanceof SvgNode node && id.equals(node.getId())) return node;
+            SvgNode deeper = find(child, id);
+            if (deeper != null) return deeper;
+        }
+        return null;
     }
 
     @Nullable

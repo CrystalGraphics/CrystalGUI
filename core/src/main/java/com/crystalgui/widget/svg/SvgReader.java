@@ -1,0 +1,252 @@
+package com.crystalgui.widget.svg;
+
+import java.io.StringReader;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import javax.annotation.Nullable;
+import javax.xml.parsers.DocumentBuilderFactory;
+
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NamedNodeMap;
+import org.w3c.dom.Node;
+import org.xml.sax.InputSource;
+
+import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.style.StyleOrigin;
+import com.crystalgui.style.property.StyleProperty;
+import com.crystalgui.style.property.StyleSlot;
+import com.crystalgui.style.property.StyleValue;
+import com.crystalgui.style.sheet.DeclarationParser;
+import com.crystalgui.style.sheet.StyleRule;
+import com.crystalgui.ui.dom.UIElement;
+
+/**
+ * Reads SVG text into an {@link SvgElement} and the nodes inside it: what {@link SvgElement#parse} does.
+ *
+ * <ul>
+ *   <li>An attribute that is style ({@code fill}, {@code stroke-width}, {@code transform}, {@code d}, {@code cx}...)
+ *       becomes a presentation attribute: a rule of no specificity before every rule of a sheet, so a sheet's own rule
+ *       beats it. A bare number is pixels. {@code style="..."} is inline.</li>
+ *   <li>{@code fill} and {@code stroke} are this engine's {@code fill-color} and {@code stroke-color}; {@code none} is
+ *       {@code transparent}. A {@code url(#id)} paint is read when the painting servers are.</li>
+ *   <li>{@code transform} is SVG's list: {@code rotate(30 50 50)}, {@code translate(10,20)} and the rest, with no
+ *       units.</li>
+ *   <li>An element this engine has not got yet ({@code text}, {@code image}, {@code filter}, the gradients...) is
+ *       skipped with one warning, and what is inside it with it.</li>
+ *   <li>A document type declaration is refused, so no entity is read.</li>
+ * </ul>
+ */
+final class SvgReader {
+
+    private static final Pattern NUMBER = Pattern.compile("[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?");
+    private static final Pattern FUNCTION = Pattern.compile("([A-Za-z]+)\\s*\\(([^)]*)\\)");
+    private static final Set<String> LENGTHS = Set.of("x", "y", "cx", "cy", "r", "rx", "ry", "width", "height",
+            "stroke-width", "stroke-dashoffset", "font-size", "letter-spacing", "word-spacing");
+
+    private final Set<String> warned = new HashSet<>();
+
+    private SvgReader() {
+    }
+
+    /** The {@code svg} {@code text} holds, or null where it is not SVG or not well formed. */
+    @Nullable
+    static SvgElement parse(String text) {
+        try {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            factory.setNamespaceAware(true);
+            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+            factory.setXIncludeAware(false);
+            factory.setExpandEntityReferences(false);
+            Document document = factory.newDocumentBuilder().parse(new InputSource(new StringReader(text)));
+            Element root = document.getDocumentElement();
+            if (!"svg".equals(root.getLocalName())) {
+                CrystalGuiCore.LOGGER.warn("[cgui] svg: the document's root is '{}', not svg", root.getLocalName());
+                return null;
+            }
+            return (SvgElement) new SvgReader().read(root, true);
+        } catch (Exception wrong) {
+            CrystalGuiCore.LOGGER.warn("[cgui] svg is not well formed: {}", wrong.getMessage());
+            return null;
+        }
+    }
+
+    @Nullable
+    private UIElement read(Element e, boolean root) {
+        String tag = e.getLocalName();
+        UIElement made;
+        switch (tag) {
+            case "svg" -> {
+                SvgElement svg = new SvgElement();
+                float[] box = numbers(e.getAttribute("viewBox"));
+                if (box.length == 4) svg.viewBox(box[0], box[1], box[2], box[3]);
+                if (e.hasAttribute("preserveAspectRatio")) svg.preserveAspectRatio(e.getAttribute("preserveAspectRatio"));
+                // An svg inside an svg is a group here: it is not a box of its own
+                made = root ? svg : new SvgGroup();
+            }
+            case "g" -> made = new SvgGroup();
+            case "a" -> made = SvgGroup.link();
+            case "switch" -> made = SvgGroup.switching();
+            case "defs" -> made = new SvgDefs();
+            case "symbol" -> {
+                SvgSymbol symbol = new SvgSymbol();
+                float[] box = numbers(e.getAttribute("viewBox"));
+                if (box.length == 4) symbol.viewBox(box[0], box[1], box[2], box[3]);
+                if (e.hasAttribute("preserveAspectRatio")) symbol.preserveAspectRatio(e.getAttribute("preserveAspectRatio"));
+                made = symbol;
+            }
+            case "use" -> {
+                String href = e.hasAttribute("href") ? e.getAttribute("href") : e.getAttributeNS("http://www.w3.org/1999/xlink", "href");
+                made = new SvgUse(href);
+            }
+            case "path" -> made = SvgShape.path("");
+            case "rect" -> made = SvgShape.rect(0, 0, 0, 0);
+            case "circle" -> made = SvgShape.circle(0, 0, 0);
+            case "ellipse" -> made = SvgShape.ellipse(0, 0, 0, 0);
+            case "line" -> {
+                float[] ends = {number(e, "x1"), number(e, "y1"), number(e, "x2"), number(e, "y2")};
+                made = SvgShape.line(ends[0], ends[1], ends[2], ends[3]);
+            }
+            case "polyline" -> made = SvgShape.polyline(numbers(e.getAttribute("points")));
+            case "polygon" -> made = SvgShape.polygon(numbers(e.getAttribute("points")));
+            case "title" -> made = SvgInfo.title(e.getTextContent());
+            case "desc" -> made = SvgInfo.desc(e.getTextContent());
+            case "metadata" -> made = SvgInfo.metadata(e.getTextContent());
+            case "style" -> made = new SvgStyleElement(e.getTextContent());
+            default -> {
+                if (warned.add(tag)) CrystalGuiCore.LOGGER.warn("[cgui] svg: no '{}' element yet, skipped with what is inside it", tag);
+                return null;
+            }
+        }
+        attributes(made, e, tag);
+        if (made instanceof SvgInfo || made instanceof SvgStyleElement) return made;
+        for (Node child = e.getFirstChild(); child != null; child = child.getNextSibling()) {
+            if (child instanceof Element inner) {
+                UIElement read = read(inner, false);
+                if (read != null) made.append(read);
+            }
+        }
+        return made;
+    }
+
+    private void attributes(UIElement node, Element e, String tag) {
+        NamedNodeMap all = e.getAttributes();
+        for (int i = 0; i < all.getLength(); i++) {
+            String name = all.item(i).getLocalName() == null ? all.item(i).getNodeName() : all.item(i).getLocalName();
+            String value = all.item(i).getNodeValue().trim();
+            switch (name) {
+                case "id" -> node.setId(value);
+                case "class" -> {
+                    for (String each : value.split("\\s+")) if (!each.isEmpty()) node.addClass(each);
+                }
+                case "style" -> declare(node, DeclarationParser.parseBlock(value), StyleOrigin.INLINE, 0);
+                case "viewBox", "preserveAspectRatio", "points", "href", "x1", "y1", "x2", "y2", "xmlns", "version" -> {
+                    // read with the element, or nothing to style
+                }
+                case "d" -> declare(node, DeclarationParser.parseBlock("d: path(\"" + value.replace("\"", "'") + "\")"),
+                        StyleOrigin.STYLESHEET, -1);
+                case "transform" -> declare(node, DeclarationParser.parseBlock("transform: " + transform(value)),
+                        StyleOrigin.STYLESHEET, -1);
+                case "pathLength" -> declare(node, DeclarationParser.parseBlock("path-length: " + value),
+                        StyleOrigin.STYLESHEET, -1);
+                default -> {
+                    String property = name.equals("fill") ? "fill-color" : name.equals("stroke") ? "stroke-color" : name;
+                    String css = paint(name, value);
+                    if (css == null) continue;
+                    // x, y and the sizes of a shape or a use are style; on a use they move it, on an svg they size it
+                    declare(node, DeclarationParser.parseBlock(property + ": " + lengths(name, css)),
+                            StyleOrigin.STYLESHEET, -1);
+                }
+            }
+        }
+    }
+
+    /** A paint attribute's value as CSS: {@code none} is transparent; a reference to a painting server waits for them. */
+    @Nullable
+    private static String paint(String name, String value) {
+        if (!name.equals("fill") && !name.equals("stroke")) return value;
+        if (value.equalsIgnoreCase("none")) return "transparent";
+        if (value.toLowerCase(Locale.ROOT).startsWith("url(")) return null;
+        return value;
+    }
+
+    private static String lengths(String name, String value) {
+        if (name.equals("stroke-dasharray")) {
+            StringBuilder out = new StringBuilder();
+            for (String token : value.split("[\\s,]+")) {
+                if (token.isEmpty()) continue;
+                if (!out.isEmpty()) out.append(' ');
+                out.append(pixels(token));
+            }
+            return out.toString();
+        }
+        return LENGTHS.contains(name) ? pixels(value) : value;
+    }
+
+    private static String pixels(String token) {
+        return NUMBER.matcher(token).matches() && !token.matches("[+-]?0+(\\.0*)?") ? token + "px" : token;
+    }
+
+    /** SVG's transform list as CSS's: units added, {@code rotate(a cx cy)} about its centre. */
+    static String transform(String list) {
+        StringBuilder out = new StringBuilder();
+        Matcher found = FUNCTION.matcher(list);
+        while (found.find()) {
+            String name = found.group(1);
+            float[] n = numbers(found.group(2));
+            if (!out.isEmpty()) out.append(' ');
+            switch (name) {
+                case "translate" -> out.append("translate(").append(n.length > 0 ? n[0] : 0).append("px, ")
+                        .append(n.length > 1 ? n[1] : 0).append("px)");
+                case "scale" -> out.append("scale(").append(n.length > 0 ? n[0] : 1).append(", ")
+                        .append(n.length > 1 ? n[1] : n.length > 0 ? n[0] : 1).append(')');
+                case "rotate" -> {
+                    float angle = n.length > 0 ? n[0] : 0;
+                    if (n.length >= 3) {
+                        out.append("translate(").append(n[1]).append("px, ").append(n[2]).append("px) rotate(").append(angle)
+                                .append("deg) translate(").append(-n[1]).append("px, ").append(-n[2]).append("px)");
+                    } else {
+                        out.append("rotate(").append(angle).append("deg)");
+                    }
+                }
+                case "skewX", "skewY" -> out.append(name).append('(').append(n.length > 0 ? n[0] : 0).append("deg)");
+                case "matrix" -> out.append("matrix(").append(found.group(2).trim().replaceAll("[\\s,]+", ", ")).append(')');
+                default -> {
+                }
+            }
+        }
+        return out.isEmpty() ? "none" : out.toString();
+    }
+
+    private static float number(Element e, String name) {
+        float[] n = numbers(e.getAttribute(name));
+        return n.length > 0 ? n[0] : 0f;
+    }
+
+    private static float[] numbers(String text) {
+        if (text == null || text.isBlank()) return new float[0];
+        List<Float> out = new ArrayList<>();
+        Matcher found = NUMBER.matcher(text);
+        while (found.find()) out.add(Float.parseFloat(found.group()));
+        float[] result = new float[out.size()];
+        for (int i = 0; i < result.length; i++) result[i] = out.get(i);
+        return result;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void declare(UIElement node, List<StyleRule.Declaration> declarations, StyleOrigin origin, long order) {
+        for (StyleRule.Declaration each : declarations) {
+            StyleValue<?> value = each.value();
+            Object computed = value.compute();
+            if (computed == null) continue;
+            StyleProperty<Object> property = (StyleProperty<Object>) each.property();
+            node.getStyle().replaceOrPutCandidate(property, StyleSlot.of(property, origin, each.important() ? 1 : 0, order, computed));
+        }
+    }
+}

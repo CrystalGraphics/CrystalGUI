@@ -51,13 +51,8 @@ final class SvgPainter {
         float bx = box == null ? 0f : box[0], by = box == null ? 0f : box[1];
         vw = box == null ? w : box[2];
         vh = box == null ? h : box[3];
-        String[] words = root.aspect().toLowerCase(Locale.ROOT).trim().split("\\s+");
-        boolean none = words[0].equals("none"), slice = words.length > 1 && words[1].equals("slice");
-        float sx = w / vw, sy = h / vh;
-        if (!none) sx = sy = slice ? Math.max(sx, sy) : Math.min(sx, sy);
-        float ax = !none && words[0].startsWith("xmin") ? 0f : !none && words[0].startsWith("xmax") ? 1f : 0.5f;
-        float ay = !none && words[0].contains("ymin") ? 0f : !none && words[0].contains("ymax") ? 1f : 0.5f;
-        float tx = x + (w - vw * sx) * ax - bx * sx, ty = y + (h - vh * sy) * ay - by * sy;
+        float[] fit = fit(bx, by, vw, vh, root.aspect(), x, y, w, h);
+        float tx = fit[0], ty = fit[1], sx = fit[2], sy = fit[3];
         canvas.save();
         try {
             canvas.translate(tx, ty);
@@ -69,13 +64,69 @@ final class SvgPainter {
         }
     }
 
+    /** Where a viewBox {@code bx, by, bw, bh} lands in the box {@code x, y, w, h}: translation then scale, per {@code preserveAspectRatio}. */
+    private static float[] fit(float bx, float by, float bw, float bh, String aspect, float x, float y, float w, float h) {
+        String[] words = aspect.toLowerCase(Locale.ROOT).trim().split("\\s+");
+        boolean none = words[0].equals("none"), slice = words.length > 1 && words[1].equals("slice");
+        float sx = w / bw, sy = h / bh;
+        if (!none) sx = sy = slice ? Math.max(sx, sy) : Math.min(sx, sy);
+        float ax = !none && words[0].startsWith("xmin") ? 0f : !none && words[0].startsWith("xmax") ? 1f : 0.5f;
+        float ay = !none && words[0].contains("ymin") ? 0f : !none && words[0].contains("ymax") ? 1f : 0.5f;
+        return new float[] {x + (w - bw * sx) * ax - bx * sx, y + (h - bh * sy) * ay - by * sy, sx, sy};
+    }
+
+    private int uses;
+
+    /** {@code use}: what it names drawn here, a symbol fitted into the use's size. */
+    private void use(SvgUse use, ComputedStyle style) {
+        SvgNode target = root.find(use.href());
+        if (target == null || target == use || uses >= 8) return;
+        uses++;
+        canvas.save();
+        Matrix4f saved = new Matrix4f(ctm);
+        try {
+            float x = style.get(SvgProperties.X).resolve(vw), y = style.get(SvgProperties.Y).resolve(vh);
+            canvas.translate(x, y);
+            ctm.translate(x, y, 0f);
+            if (target instanceof SvgSymbol symbol) {
+                var width = style.get(LayoutProperties.WIDTH);
+                var height = style.get(LayoutProperties.HEIGHT);
+                float w = width.isLength() ? width.getValue() : width.isPercent() ? width.getValue() * vw : vw;
+                float h = height.isLength() ? height.getValue() : height.isPercent() ? height.getValue() * vh : vh;
+                float[] box = symbol.viewBox();
+                if (box != null && w > 0f && h > 0f) {
+                    float[] f = fit(box[0], box[1], box[2], box[3], symbol.aspect(), 0f, 0f, w, h);
+                    canvas.translate(f[0], f[1]);
+                    canvas.scale(f[2], f[3]);
+                    ctm.translate(f[0], f[1], 0f).scale(f[2], f[3], 1f);
+                }
+                children(symbol);
+            } else {
+                nodeBody(target);
+            }
+        } finally {
+            ctm = saved;
+            canvas.restore();
+            uses--;
+        }
+    }
+
     private void children(UIElement parent) {
+        boolean first = parent instanceof SvgGroup group && group.firstOnly();
         for (UIElement child : parent.children()) {
-            if (child instanceof SvgNode node) node(node);
+            if (!(child instanceof SvgNode node) || node instanceof SvgInfo || node instanceof SvgStyleElement) continue;
+            node(node);
+            if (first) break;
         }
     }
 
     private void node(SvgNode node) {
+        // Kept to be used, never drawn where they are
+        if (node instanceof SvgDefs || node instanceof SvgSymbol) return;
+        nodeBody(node);
+    }
+
+    private void nodeBody(SvgNode node) {
         ComputedStyle style = node.computedStyle();
         if (style.get(LayoutProperties.DISPLAY) == TaffyDisplay.NONE || !node.isDisplayed()) return;
         canvas.save();
@@ -87,6 +138,7 @@ final class SvgPainter {
             float opacity = style.get(StylePropertyRegistry.OPACITY);
             if (opacity < 1f) layer = canvas.layer().opacity(Math.max(0f, opacity));
             if (node instanceof SvgShape shape) draw(shape, style, geometry);
+            else if (node instanceof SvgUse use) use(use, style);
             else children(node);
         } finally {
             if (layer != null) layer.close();
