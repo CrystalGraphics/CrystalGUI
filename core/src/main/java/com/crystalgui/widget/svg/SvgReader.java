@@ -148,6 +148,22 @@ final class SvgReader {
                 if (e.hasAttribute("preserveAspectRatio")) marker.preserveAspectRatio(e.getAttribute("preserveAspectRatio"));
                 made = marker;
             }
+            case "text", "tspan" -> {
+                StringBuilder own = new StringBuilder();
+                boolean seenElement = false;
+                SvgText text = tag.equals("text") ? SvgText.text("") : SvgText.span("");
+                for (Node c = e.getFirstChild(); c != null; c = c.getNextSibling()) {
+                    if (c instanceof Element) seenElement = true;
+                    else if (!seenElement && c.getNodeType() == Node.TEXT_NODE) own.append(c.getNodeValue());
+                }
+                // Runs of space collapse to one, and a text's edges are trimmed, as SVG's default does
+                String collapsed = own.toString().replaceAll("\\s+", " ");
+                if (tag.equals("text")) collapsed = seenElement ? collapsed.stripLeading() : collapsed.strip();
+                text.content(collapsed);
+                text.at(e.hasAttribute("x") ? number(e, "x") : Float.NaN, e.hasAttribute("y") ? number(e, "y") : Float.NaN);
+                text.shift(number(e, "dx"), number(e, "dy"));
+                made = text;
+            }
             case "linearGradient" -> made = SvgGradient.linear();
             case "radialGradient" -> made = SvgGradient.radial();
             case "stop" -> made = new SvgStop(offset(e.getAttribute("offset")));
@@ -169,10 +185,16 @@ final class SvgReader {
         }
         attributes(made, e, tag);
         if (made instanceof SvgInfo || made instanceof SvgStyleElement) return made;
+        boolean afterElement = false;
         for (Node child = e.getFirstChild(); child != null; child = child.getNextSibling()) {
             if (child instanceof Element inner) {
+                afterElement = true;
                 UIElement read = read(inner, false);
                 if (read != null) made.append(read);
+            } else if (afterElement && made instanceof SvgText && child.getNodeType() == Node.TEXT_NODE) {
+                // Words after a run are a run of their own, in the style of the text round them
+                String words = child.getNodeValue().replaceAll("\\s+", " ");
+                if (!words.isBlank() || words.length() > 0) made.append(SvgText.span(words));
             }
         }
         return made;
@@ -193,7 +215,7 @@ final class SvgReader {
                     for (String each : value.split("\\s+")) if (!each.isEmpty()) node.addClass(each);
                 }
                 case "style" -> declare(node, DeclarationParser.parseBlock(value), StyleOrigin.INLINE, 0);
-                case "viewBox", "preserveAspectRatio", "points", "xmlns", "version", "offset", "clipPathUnits", "maskUnits", "maskContentUnits", "refX", "refY", "patternUnits", "patternContentUnits", "patternTransform",  "markerWidth", "markerHeight", "markerUnits", "orient" -> {
+                case "viewBox", "preserveAspectRatio", "points", "xmlns", "version", "offset", "clipPathUnits", "maskUnits", "maskContentUnits", "refX", "refY", "dx", "dy", "textLength", "lengthAdjust",  "patternUnits", "patternContentUnits", "patternTransform",  "markerWidth", "markerHeight", "markerUnits", "orient" -> {
                     // read with the element, or nothing to style
                 }
                 case "href", "xlink:href", "gradientUnits", "spreadMethod", "gradientTransform", "fx", "fy" -> {

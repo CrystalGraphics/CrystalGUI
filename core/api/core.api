@@ -23914,6 +23914,18 @@ com/crystalgui/widget/svg/SvgSymbol
   method public <init> ()V
   method public preserveAspectRatio (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgSymbol;
   method public viewBox (FFFF)Lcom/crystalgui/widget/svg/SvgSymbol;
+com/crystalgui/widget/svg/SvgText
+  access public,final
+  extends com/crystalgui/widget/svg/SvgNode
+  field public,static,final SPAN Lcom/crystalgui/ui/dom/Name;
+  field public,static,final TEXT Lcom/crystalgui/ui/dom/Name;
+  method public at (FF)Lcom/crystalgui/widget/svg/SvgText;
+  method public content ()Ljava/lang/String;
+  method public content (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgText;
+  method public plainText ()Ljava/lang/String;
+  method public shift (FF)Lcom/crystalgui/widget/svg/SvgText;
+  method public,static span (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgText;
+  method public,static text (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgText;
 com/crystalgui/widget/svg/SvgUse
   access public,final
   extends com/crystalgui/widget/svg/SvgNode
