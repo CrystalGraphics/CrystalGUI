@@ -165,6 +165,15 @@ public final class Attribute<T> {
             .describedAs("The theme for this and everything inside it, such as crystalgui:crystal-light.");
 
     /**
+     * The language of this node and everything in it, a BCP 47 tag like {@code en-US}; empty for whatever is above it.
+     * Read by {@code hyphens: auto}.
+     *
+     * @see UIElement#contentLanguage
+     */
+    public static final Attribute<String> LANG = of("lang", String.class, "")
+            .describedAs("The language of this and everything inside it, such as en-US.");
+
+    /**
      * This box does not move with what it is hosted in — a scrollbar, a gutter, a find bar.
      *
      * <p>The old engine's {@code setScrollExempt}, and the one 5.4 gap the census found: without it a

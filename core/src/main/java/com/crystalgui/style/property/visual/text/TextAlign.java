@@ -6,10 +6,8 @@ package com.crystalgui.style.property.visual.text;
  * <p>A port of CSS Text 3. <b>Inherited</b>, initial {@link #LEFT} (CSS says {@code start}, which is
  * {@code left} in every writing mode this engine supports — there are none others).</p>
  *
- * <h3>No {@code justify}</h3>
- * <p>Justification is not "align the line", it is "redistribute the spaces inside it", which means
- * re-shaping with per-word advances the shaper would have to be asked for differently. Omitted rather
- * than aliased to something else, so it fails to parse instead of silently doing the wrong thing.</p>
+ * <p>{@link #JUSTIFY} fills every line but a paragraph's last; {@link #JUSTIFY_ALL} that one too. Both need text
+ * that wraps. A text box places its one line by {@link #leadingFraction} and never justifies.</p>
  *
  * <h3>Vertical alignment is deliberately absent</h3>
  * <p>LDLib's {@code TextElement} carries a {@code textAlignVertical} to match its horizontal one. We
@@ -22,14 +20,18 @@ package com.crystalgui.style.property.visual.text;
 public enum TextAlign {
     LEFT,
     CENTER,
-    RIGHT;
+    RIGHT,
+    START,
+    END,
+    JUSTIFY,
+    JUSTIFY_ALL;
 
     /** Fraction of the leftover space to put before the text: 0, ½ or 1. */
     public float leadingFraction() {
         return switch (this) {
-            case LEFT -> 0f;
+            case LEFT, START, JUSTIFY, JUSTIFY_ALL -> 0f;
             case CENTER -> 0.5f;
-            case RIGHT -> 1f;
+            case RIGHT, END -> 1f;
         };
     }
 }

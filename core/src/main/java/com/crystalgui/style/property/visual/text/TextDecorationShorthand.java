@@ -34,14 +34,14 @@ public final class TextDecorationShorthand implements Shorthand {
         boolean after = false;
         for (String word : CssParsingUtil.splitTopLevelSpaces(value)) {
             boolean line = switch (word.toLowerCase(Locale.ROOT)) {
-                case "none", "underline", "overline", "line-through", "blink" -> true;
+                case "none", "underline", "overline", "line-through", "blink", "spelling-error", "grammar-error" -> true;
                 default -> false;
             };
             // The lines are written together
             if (line && after) return false;
             after = !line && !lines.isEmpty();
             switch (word.toLowerCase(Locale.ROOT)) {
-                case "none", "underline", "overline", "line-through", "blink" -> lines.append(lines.isEmpty() ? "" : " ").append(word);
+                case "none", "underline", "overline", "line-through", "blink", "spelling-error", "grammar-error" -> lines.append(lines.isEmpty() ? "" : " ").append(word);
                 case "solid", "double", "dotted", "dashed", "wavy" -> {
                     if (style != null) return false;
                     style = word;

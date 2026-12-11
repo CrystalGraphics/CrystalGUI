@@ -1,16 +1,28 @@
 package com.crystalgui.style.property;
+
+import com.crystalgraphics.api.text.CgCjkRules;
+import com.crystalgraphics.api.text.CgDecorationRules;
+import com.crystalgui.style.property.visual.text.CjkValues;
+import com.crystalgui.style.property.visual.text.TextEmphasis;
+import com.crystalgui.style.property.visual.text.DecorationInset;
+import com.crystalgraphics.api.text.CgHyphens;
+import com.crystalgui.style.property.visual.text.Hyphenate;
 import com.crystalgui.style.property.visual.text.TextBoxEdge;
 import com.crystalgui.style.property.visual.text.TextBoxTrim;
 import com.crystalgui.style.property.visual.text.VerticalAlign;
 import com.crystalgui.style.property.visual.text.font.FontSizeAdjust;
 import com.crystalgui.style.property.visual.text.font.FontAlternates;
+import com.crystalgraphics.api.text.CgJustify;
+import com.crystalgui.style.property.visual.text.LineClamp;
+import com.crystalgui.style.property.visual.text.TextAlignLast;
+import com.crystalgui.style.property.visual.text.TextIndent;
+import com.crystalgui.style.property.visual.text.TabSize;
 import java.util.function.Function;
 import com.crystalgui.style.property.visual.text.font.FontSynthesis;
 import com.crystalgui.style.property.visual.text.font.FontOpticalSizing;
 import com.crystalgui.style.property.visual.text.font.FontWidth;
 import com.crystalgui.style.property.visual.text.font.FontVariations;
 import com.crystalgui.style.property.visual.text.font.FontFeatures;
-
 import com.crystalgui.style.property.visual.transform.TransformStyle;
 import com.crystalgui.style.property.visual.transform.BackfaceVisibility;
 import com.crystalgui.style.property.visual.transform.PerspectiveValue;
@@ -802,7 +814,8 @@ public class StylePropertyRegistry {
     /** CSS {@code text-overflow} (CSS UI 4). <b>Not</b> inherited, per spec -- truncation belongs to the
      * box that clips, not to the text flowing through it. @see TextOverflow */
     public static final StyleProperty<TextOverflow> TEXT_OVERFLOW =
-            create("text-overflow", TextOverflow.class, TextOverflow.CLIP);
+            create("text-overflow", TextOverflow.class, TextOverflow.CLIP, raw -> StyleValue.of(raw, TextOverflow.parse(raw)))
+                    .setWriter(TextOverflow::toString);
     /**
      * CSS {@code text-decoration-line}, initially empty. Not inherited: {@code UIText} draws its own and every ancestor's,
      * as the web draws a decoration across its element's text.
@@ -1271,9 +1284,71 @@ public class StylePropertyRegistry {
                 .setWriter(px -> Float.isNaN(px) ? "auto" : plainNumber(px) + "px");
     }
 
-    public static final StyleProperty<Integer> LINE_CLAMP =
-            create("line-clamp", Integer.class, 0, LineClampValue::new)
+    public static final StyleProperty<LineClamp> LINE_CLAMP =
+            create("line-clamp", LineClamp.class, LineClamp.NONE, raw -> StyleValue.of(raw, LineClamp.parse(raw)))
+                    .setWriter(LineClamp::toString);
+    /** CSS {@code max-lines}, 0 for {@code none}: {@code line-clamp} with no ellipsis. */
+    public static final StyleProperty<Integer> MAX_LINES =
+            create("max-lines", Integer.class, 0, LineClampValue::new)
                     .setWriter(lines -> lines == 0 ? "none" : String.valueOf(lines));
+    public static final StyleProperty<TextAlignLast> TEXT_ALIGN_LAST =
+            create("text-align-last", TextAlignLast.class, TextAlignLast.AUTO).setInheritable(true);
+    public static final StyleProperty<CgJustify> TEXT_JUSTIFY =
+            create("text-justify", CgJustify.class, CgJustify.AUTO).setInheritable(true)
+                    // The old spelling of inter-character
+                    .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("distribute") ? "inter-character" : raw));
+    public static final StyleProperty<TextIndent> TEXT_INDENT =
+            create("text-indent", TextIndent.class, TextIndent.NONE, raw -> StyleValue.of(raw, TextIndent.parse(raw)))
+                    .setInheritable(true).setWriter(TextIndent::toString);
+    /** CSS {@code hyphens}. {@code auto} needs the element's {@code lang}. */
+    public static final StyleProperty<CgHyphens.Mode> HYPHENS =
+            create("hyphens", CgHyphens.Mode.class, CgHyphens.Mode.MANUAL).setInheritable(true);
+    public static final StyleProperty<String> HYPHENATE_CHARACTER =
+            create("hyphenate-character", String.class, "", raw -> StyleValue.of(raw, Hyphenate.parseCharacter(raw)))
+                    .setInheritable(true).setWriter(Hyphenate::writeCharacter);
+    public static final StyleProperty<Hyphenate.Limits> HYPHENATE_LIMIT_CHARS =
+            create("hyphenate-limit-chars", Hyphenate.Limits.class, Hyphenate.Limits.AUTO,
+                    raw -> StyleValue.of(raw, Hyphenate.Limits.parse(raw)))
+                    .setInheritable(true).setWriter(Hyphenate.Limits::toString);
+    public static final StyleProperty<CgCjkRules.LineBreak> LINE_BREAK =
+            create("line-break", CgCjkRules.LineBreak.class, CgCjkRules.LineBreak.AUTO).setInheritable(true);
+    /** Off at first, as in Chromium. */
+    public static final StyleProperty<CjkValues.Autospace> TEXT_AUTOSPACE =
+            create("text-autospace", CjkValues.Autospace.class, CjkValues.Autospace.NONE,
+                    raw -> StyleValue.of(raw, CjkValues.Autospace.parse(raw)))
+                    .setInheritable(true).setWriter(CjkValues.Autospace::toString);
+    public static final StyleProperty<CjkValues.SpacingTrim> TEXT_SPACING_TRIM =
+            create("text-spacing-trim", CjkValues.SpacingTrim.class, CjkValues.SpacingTrim.NORMAL).setInheritable(true);
+    public static final StyleProperty<CjkValues.Hanging> HANGING_PUNCTUATION =
+            create("hanging-punctuation", CjkValues.Hanging.class, CjkValues.Hanging.NONE,
+                    raw -> StyleValue.of(raw, CjkValues.Hanging.parse(raw)))
+                    .setInheritable(true).setWriter(CjkValues.Hanging::toString);
+    public static final StyleProperty<CgDecorationRules.SkipInk> TEXT_DECORATION_SKIP_INK =
+            create("text-decoration-skip-ink", CgDecorationRules.SkipInk.class, CgDecorationRules.SkipInk.AUTO)
+                    .setInheritable(true);
+    public static final StyleProperty<DecorationInset> TEXT_DECORATION_INSET =
+            create("text-decoration-inset", DecorationInset.class, DecorationInset.NONE,
+                    raw -> StyleValue.of(raw, DecorationInset.parse(raw))).setWriter(DecorationInset::toString);
+    /** {@code under} puts an underline below the descenders; {@code auto} and {@code from-font} where the font says. */
+    public static final StyleProperty<String> TEXT_UNDERLINE_POSITION =
+            create("text-underline-position", String.class, "auto", raw -> {
+                String value = raw.trim().toLowerCase(Locale.ROOT);
+                return StyleValue.of(raw, value.matches("auto|from-font|under( (left|right))?|(left|right)( under)?")
+                        ? value : null);
+            }).setInheritable(true).setWriter(value -> value);
+    public static final StyleProperty<TextEmphasis.Style> TEXT_EMPHASIS_STYLE =
+            create("text-emphasis-style", TextEmphasis.Style.class, TextEmphasis.Style.NONE,
+                    raw -> StyleValue.of(raw, TextEmphasis.Style.parse(raw)))
+                    .setInheritable(true).setWriter(TextEmphasis.Style::toString);
+    public static final StyleProperty<TextEmphasis.Position> TEXT_EMPHASIS_POSITION =
+            create("text-emphasis-position", TextEmphasis.Position.class, TextEmphasis.Position.INITIAL,
+                    raw -> StyleValue.of(raw, TextEmphasis.Position.parse(raw)))
+                    .setInheritable(true).setWriter(TextEmphasis.Position::toString);
+    public static final StyleProperty<StyleColor> TEXT_EMPHASIS_COLOR =
+            create(new StyleColorProperty("text-emphasis-color", StyleColor.CURRENT)).setInheritable(true);
+    public static final StyleProperty<TabSize> TAB_SIZE =
+            create("tab-size", TabSize.class, TabSize.INITIAL, raw -> StyleValue.of(raw, TabSize.parse(raw)))
+                    .setInheritable(true).setWriter(TabSize::toString);
     public static final StyleProperty<ScrollbarColor> SCROLLBAR_COLOR =
             create("scrollbar-color", ScrollbarColor.class, ScrollbarColor.AUTO, ScrollbarColor.Value::new)
                     .setInheritable(true).setWriter(ScrollbarColor::toString);

@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.text.TextEmphasisShorthand;
 import com.crystalgui.style.animation.TimelineShorthands;
 import com.crystalgui.style.property.visual.anchor.InterestDelayShorthand;
 import com.crystalgui.style.property.visual.table.DisplayShorthand;
@@ -83,6 +84,7 @@ public final class Shorthands {
             new AliasShorthand("grid-row-gap", ROW_GAP),
             new AliasShorthand("grid-column-gap", COLUMN_GAP),
             new TextDecorationShorthand(),
+            new TextEmphasisShorthand(),
             new EdgeShorthand("inset", TOP, RIGHT, BOTTOM, LEFT),
             new PairShorthand("inset-inline", LEFT, RIGHT),
             new PairShorthand("inset-block", TOP, BOTTOM),
