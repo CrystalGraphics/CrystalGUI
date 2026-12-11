@@ -124,6 +124,18 @@ final class SvgReader {
                 made = clip;
             }
             case "mask" -> made = new SvgMask();
+            case "marker" -> {
+                SvgMarker marker = new SvgMarker();
+                float[] box = numbers(e.getAttribute("viewBox"));
+                if (box.length == 4) marker.viewBox(box[0], box[1], box[2], box[3]);
+                marker.ref(number(e, "refX"), number(e, "refY"));
+                marker.size(e.hasAttribute("markerWidth") ? number(e, "markerWidth") : 3f,
+                        e.hasAttribute("markerHeight") ? number(e, "markerHeight") : 3f);
+                marker.userSpaceUnits("userSpaceOnUse".equals(e.getAttribute("markerUnits")));
+                marker.orient(e.getAttribute("orient"));
+                if (e.hasAttribute("preserveAspectRatio")) marker.preserveAspectRatio(e.getAttribute("preserveAspectRatio"));
+                made = marker;
+            }
             case "linearGradient" -> made = SvgGradient.linear();
             case "radialGradient" -> made = SvgGradient.radial();
             case "stop" -> made = new SvgStop(offset(e.getAttribute("offset")));
@@ -158,7 +170,7 @@ final class SvgReader {
                     for (String each : value.split("\\s+")) if (!each.isEmpty()) node.addClass(each);
                 }
                 case "style" -> declare(node, DeclarationParser.parseBlock(value), StyleOrigin.INLINE, 0);
-                case "viewBox", "preserveAspectRatio", "points", "xmlns", "version", "offset", "clipPathUnits", "maskUnits", "maskContentUnits" -> {
+                case "viewBox", "preserveAspectRatio", "points", "xmlns", "version", "offset", "clipPathUnits", "maskUnits", "maskContentUnits", "refX", "refY", "markerWidth", "markerHeight", "markerUnits", "orient" -> {
                     // read with the element, or nothing to style
                 }
                 case "href", "xlink:href", "gradientUnits", "spreadMethod", "gradientTransform", "fx", "fy" -> {
@@ -275,6 +287,11 @@ final class SvgReader {
     private static float number(Element e, String name) {
         float[] n = numbers(e.getAttribute(name));
         return n.length > 0 ? n[0] : 0f;
+    }
+
+    /** The numbers in {@code text}, for what lives beside the reader. */
+    static float[] numbersOf(String text) {
+        return numbers(text);
     }
 
     private static float[] numbers(String text) {

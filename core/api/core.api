@@ -23818,6 +23818,17 @@ com/crystalgui/widget/svg/SvgInfo
   method public,static desc (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgInfo;
   method public,static metadata (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgInfo;
   method public,static title (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgInfo;
+com/crystalgui/widget/svg/SvgMarker
+  access public,final
+  extends com/crystalgui/widget/svg/SvgNode
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method public <init> ()V
+  method public orient (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgMarker;
+  method public preserveAspectRatio (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgMarker;
+  method public ref (FF)Lcom/crystalgui/widget/svg/SvgMarker;
+  method public size (FF)Lcom/crystalgui/widget/svg/SvgMarker;
+  method public userSpaceUnits (Z)Lcom/crystalgui/widget/svg/SvgMarker;
+  method public viewBox (FFFF)Lcom/crystalgui/widget/svg/SvgMarker;
 com/crystalgui/widget/svg/SvgMask
   access public,final
   extends com/crystalgui/widget/svg/SvgNode
