@@ -95,14 +95,13 @@ public class NavigatorTest extends UiDocumentTestBase {
         assertEquals(List.of(A, B, D), nav.routes());
     }
 
-    /** {@code @location} and {@code @navigation}: rules that hold where the navigator is, and from where it came. */
+    /** {@code @location} and {@code @navigation}: rules that hold where the navigator is. */
     @Test
     public void navigationRulesFollowWhereTheNavigatorIs() {
         document.styles().addStylesheet(com.crystalgui.style.sheet.StyleSheet.parse(
                 "@location --second { pathname: \"/b\"; }"
                 + ".mark { width: 10px; }"
                 + "@navigation (at: --second) { .mark { width: 20px; } }"
-                + "@navigation (from: url-pattern(\"/b\")) and (history: back) { .mark { width: 30px; } }"
                 + "@navigation not (at: url-pattern(\"/*\")) { .mark { width: 99px; } }"));
         UIElement mark = new UIElement().addClass("mark");
         document.append(mark);
@@ -114,14 +113,26 @@ public class NavigatorTest extends UiDocumentTestBase {
         nav.push(C);
         frame();
         assertEquals("at /c again", 10f, mark.box().width(), 0.01f);
-        nav.back();
+    }
+
+    /** A navigation is under way for a style pass, with its {@code from}, {@code to} and {@code history}, then commits. */
+    @Test
+    public void aNavigationIsUnderWayBeforeItCommits() {
+        com.crystalgui.style.StyleEngine styles = document.styles();
+        nav.push(B);
+        assertEquals("under way, still at the page it leaves", "/a", styles.navigation().at());
+        assertEquals("/b", styles.navigation().to());
+        assertEquals("/a", styles.navigation().from());
+        org.junit.Assert.assertFalse(styles.navigation().committed());
         frame();
-        // back to /b: at /b holds (20px); from /c, so the second rule (from /b) does not
-        assertEquals(20f, mark.box().width(), 0.01f);
+        assertEquals("committed", "/b", styles.navigation().at());
+        org.junit.Assert.assertTrue(styles.navigation().committed());
+        assertEquals(null, styles.navigation().from());
         nav.back();
+        assertEquals("back", styles.navigation().history());
+        assertEquals("/b", styles.navigation().from());
         frame();
-        // back to /a from /b: from /b and history back
-        assertEquals("from /b, going back", 30f, mark.box().width(), 0.01f);
+        assertEquals("/a", styles.navigation().at());
     }
 
     @Test

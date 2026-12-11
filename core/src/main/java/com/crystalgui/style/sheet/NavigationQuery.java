@@ -21,8 +21,9 @@ import com.crystalgui.style.CssParsingUtil;
  *       {@code url("/a/1")}; {@code between: A and B} is a navigation from A to B.</li>
  *   <li>{@code history: back}, {@code forward}, {@code reload} or {@code traverse} (back or forward), {@code phase:
  *       committed} (a page is shown) or {@code loading} (none is). {@code (preview)} never holds.</li>
- *   <li>{@code from} and {@code to} are the last navigation's: a page here is shown the moment it is reached, so they
- *       hold until the next one, and not only while it is under way.</li>
+ *   <li>{@code from}, {@code to} and {@code history} hold while a navigation is under way, which is one style pass
+ *       between the page being shown and its commit: a rule for the page arriving lets a transition start, and the
+ *       committed rules end it.</li>
  *   <li>A pattern's {@code :name} is one segment and {@code *} anything, {@code /} included.</li>
  * </ul>
  */

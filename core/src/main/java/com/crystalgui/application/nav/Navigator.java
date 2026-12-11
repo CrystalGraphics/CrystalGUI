@@ -436,7 +436,10 @@ public final class Navigator extends UIElement implements DataProvider {
     private void announce(Entry entry, @Nullable UIDocument document) {
         String at = location(entry.route);
         if (document != null) {
-            document.styles().navigation(new NavigationState(at, lastLocation, at, moving, true));
+            // The first page has nowhere it came from; a later one is under way, and settles into at
+            document.styles().navigation(lastLocation == null || lastLocation.equals(at)
+                    ? new NavigationState(at, null, null, null, true)
+                    : new NavigationState(lastLocation, lastLocation, at, moving, false));
         }
         lastLocation = at;
         moving = null;

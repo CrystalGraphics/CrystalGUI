@@ -595,6 +595,17 @@ public final class StyleEngine {
     }
 
     private void calculate(float deltaSeconds) {
+        calculatePass(deltaSeconds);
+        // A navigation under way has been styled once: it commits, and the rules of the committed state follow
+        NavigationState next = settling;
+        if (next != null) {
+            settling = null;
+            navigation(next);
+            calculatePass(deltaSeconds);
+        }
+    }
+
+    private void calculatePass(float deltaSeconds) {
         // THE TWO HALVES REPORTED APART. They cost differently and for unrelated reasons -- the drain is
         // proportional to how many elements were invalidated, the tick to how many transitions are in
         // flight -- so one `style` bucket cannot say which of them a slow frame is.
@@ -1931,12 +1942,24 @@ public final class StyleEngine {
     private volatile NavigationState navigation = NavigationState.NONE;
     private final Map<String, Boolean> navigationAnswers = new ConcurrentHashMap<>();
 
+    /** What {@code @navigation} is answered against now. */
+    public NavigationState navigation() {
+        return navigation;
+    }
+
+    /** The committed state a navigation under way settles into once its style pass has run, or null. */
+    private NavigationState settling;
+
     /**
-     * Where the document's navigator is, which {@code @navigation} is answered against: given when it moves. A change
-     * that moves an answer re-matches everything.
+     * Where the document's navigator is, which {@code @navigation} is answered against: given when it moves. A
+     * navigation is given while under way ({@code from} and {@code to}, not yet committed): it holds for the next
+     * style pass, and the state it settles into is given after that, so a rule for the page arriving can start a
+     * transition the committed one ends. A change that moves an answer re-matches everything.
      */
     public void navigation(NavigationState state) {
         if (state.equals(navigation)) return;
+        settling = state.to() != null && !state.committed()
+                ? new NavigationState(state.to(), null, null, null, true) : null;
         navigation = state;
         boolean moved = false;
         for (Map.Entry<String, Boolean> each : navigationAnswers.entrySet()) {
