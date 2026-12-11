@@ -233,7 +233,7 @@ public class SvgReaderTest extends UiDocumentTestBase {
                     <feFlood flood-color="black" result="c"/>
                     <feComposite in="c" in2="o" operator="in" result="s"/>
                     <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
-                    <feTurbulence/></filter>
+                    <feTile/></filter>
                   <rect width="10" height="10" filter="url(#f)"/></svg>""");
         document.append(svg);
         frame();

@@ -110,7 +110,11 @@ public final class SvgFilter extends SvgNode {
                         case "over" -> CgFilterGraph.Operator.OVER;
                         default -> null;
                     };
-                    if (op == null) {
+                    if (operator.equals("arithmetic")) {
+                        made = g.arithmetic(in, in2, p.number("k1", 0f), p.number("k2", 0f), p.number("k3", 0f), p.number("k4", 0f));
+                    } else if (operator.equals("lighter")) {
+                        made = g.composite(in, in2, CgFilterGraph.Operator.LIGHTER);
+                    } else if (op == null) {
                         warn("feComposite operator=" + operator, "it");
                         made = in;
                     } else {
@@ -132,9 +136,36 @@ public final class SvgFilter extends SvgNode {
                     float x = s.length > 0 ? s[0] : 2f, y = s.length > 1 ? s[1] : x;
                     made = g.dropShadow(in, p.number("dx", 2f), p.number("dy", 2f), x, y, 0f, floodColor(p));
                 }
-                case "feComponentTransfer" -> {
-                    float[] m = componentTransferOf(p);
-                    made = m == null ? in : g.matrix(in, m);
+                case "feComponentTransfer" -> made = componentTransfer(g, in, p);
+                case "feTurbulence" -> {
+                    float[] f = p.numbers("baseFrequency");
+                    float fx = f.length > 0 ? f[0] : 0f, fy = f.length > 1 ? f[1] : fx;
+                    made = g.turbulence(fx, fy, (int) p.number("numOctaves", 1f), p.number("seed", 0f),
+                            "fractalNoise".equals(p.attribute("type")));
+                }
+                case "feConvolveMatrix" -> {
+                    float[] order = p.numbers("order");
+                    int ox = order.length > 0 ? (int) order[0] : 3, oy = order.length > 1 ? (int) order[1] : ox;
+                    float[] kernel = p.numbers("kernelMatrix");
+                    if (ox < 1 || oy < 1 || ox > 5 || oy > 5 || kernel.length != ox * oy) {
+                        warn("feConvolveMatrix order=" + ox + "x" + oy, "a kernel that is not 1x1 to 5x5 with one value a cell: it passes the picture");
+                        made = in;
+                    } else {
+                        float sum = 0f;
+                        for (float k : kernel) sum += k;
+                        float divisor = p.number("divisor", sum == 0f ? 1f : sum);
+                        String edge = p.attribute("edgeMode");
+                        made = g.convolve(in, ox, oy, kernel, divisor, p.number("bias", 0f),
+                                (int) p.number("targetX", ox / 2), (int) p.number("targetY", oy / 2),
+                                "wrap".equals(edge) ? 1 : "none".equals(edge) ? 2 : 0, "true".equals(p.attribute("preserveAlpha")));
+                    }
+                }
+                case "feDisplacementMap" -> made = g.displace(in, in2, p.number("scale", 0f),
+                        channelOf(p.attribute("xChannelSelector")), channelOf(p.attribute("yChannelSelector")));
+                case "feDiffuseLighting", "feSpecularLighting" -> made = lighting(g, in, p);
+                case "feTile", "feImage" -> {
+                    warn(p.primitive(), "it: it needs the primitive subregion, which is not read");
+                    made = in;
                 }
                 default -> {
                     warn(p.primitive(), "it");
@@ -226,8 +257,18 @@ public final class SvgFilter extends SvgNode {
                 0f, 0f, 0f, 1f, 0f};
     }
 
-    private static float[] componentTransferOf(SvgFilterPrimitive p) {
-        float[] m = {1f, 0f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 0f, 1f, 0f};
+    private static int channelOf(String name) {
+        return switch (name == null ? "A" : name) {
+            case "R" -> 0;
+            case "G" -> 1;
+            case "B" -> 2;
+            default -> 3;
+        };
+    }
+
+    private int componentTransfer(CgFilterGraph.Builder g, int in, SvgFilterPrimitive p) {
+        CgFilterGraph.Transfer[] fns = {CgFilterGraph.Transfer.IDENTITY, CgFilterGraph.Transfer.IDENTITY,
+                CgFilterGraph.Transfer.IDENTITY, CgFilterGraph.Transfer.IDENTITY};
         boolean any = false;
         for (UIElement child : p.children()) {
             if (!(child instanceof SvgFilterPrimitive f)) continue;
@@ -239,17 +280,52 @@ public final class SvgFilter extends SvgNode {
                 default -> -1;
             };
             if (row < 0) continue;
-            String type = f.attribute("type") == null ? "identity" : f.attribute("type").toLowerCase(Locale.ROOT);
-            if (type.equals("identity")) continue;
-            if (!type.equals("linear")) {
-                warn(f.primitive() + " type=" + type, "it");
-                continue;
-            }
-            m[row * 5 + row] = f.number("slope", 1f);
-            m[row * 5 + 4] = f.number("intercept", 0f);
-            any = true;
+            String type = f.attribute("type") == null ? "identity" : f.attribute("type");
+            fns[row] = switch (type) {
+                case "table" -> new CgFilterGraph.Transfer(CgFilterGraph.TransferType.TABLE, f.numbers("tableValues"), 0f, 0f, 0f);
+                case "discrete" -> new CgFilterGraph.Transfer(CgFilterGraph.TransferType.DISCRETE, f.numbers("tableValues"), 0f, 0f, 0f);
+                case "linear" -> new CgFilterGraph.Transfer(CgFilterGraph.TransferType.LINEAR, new float[0],
+                        f.number("slope", 1f), f.number("intercept", 0f), 0f);
+                case "gamma" -> new CgFilterGraph.Transfer(CgFilterGraph.TransferType.GAMMA, new float[0],
+                        f.number("amplitude", 1f), f.number("exponent", 1f), f.number("offset", 0f));
+                default -> CgFilterGraph.Transfer.IDENTITY;
+            };
+            any |= fns[row] != CgFilterGraph.Transfer.IDENTITY;
         }
-        return any ? m : null;
+        return any ? g.transfer(in, fns[0], fns[1], fns[2], fns[3]) : in;
+    }
+
+    private int lighting(CgFilterGraph.Builder g, int in, SvgFilterPrimitive p) {
+        boolean specular = p.primitive().equals("feSpecularLighting");
+        int rgb = 0xFFFFFF;
+        var color = p.computedStyle().get(SvgProperties.LIGHTING_COLOR);
+        if (color != null) rgb = color & 0xFFFFFF;
+        for (UIElement child : p.children()) {
+            if (!(child instanceof SvgFilterPrimitive l)) continue;
+            float scale = p.number("surfaceScale", 1f);
+            float constant = p.number(specular ? "specularConstant" : "diffuseConstant", 1f);
+            float exponent = p.number("specularExponent", 1f);
+            switch (l.primitive()) {
+                case "feDistantLight" -> {
+                    return g.light(in, specular, constant, exponent, scale, rgb, CgFilterGraph.LightType.DISTANT,
+                            l.number("azimuth", 0f), l.number("elevation", 0f));
+                }
+                case "fePointLight" -> {
+                    return g.light(in, specular, constant, exponent, scale, rgb, CgFilterGraph.LightType.POINT,
+                            l.number("x", 0f), l.number("y", 0f), l.number("z", 0f));
+                }
+                case "feSpotLight" -> {
+                    return g.light(in, specular, constant, exponent, scale, rgb, CgFilterGraph.LightType.SPOT,
+                            l.number("x", 0f), l.number("y", 0f), l.number("z", 0f), l.number("pointsAtX", 0f),
+                            l.number("pointsAtY", 0f), l.number("pointsAtZ", 0f), l.number("specularExponent", 1f),
+                            l.attribute("limitingConeAngle") == null ? -1f : Math.abs(l.number("limitingConeAngle", 0f)));
+                }
+                default -> {
+                }
+            }
+        }
+        warn(p.primitive(), "it without a light source");
+        return in;
     }
 
     private static void warn(String what, String subject) {

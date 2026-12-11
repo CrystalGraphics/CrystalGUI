@@ -23901,6 +23901,7 @@ com/crystalgui/widget/svg/SvgFilter
   extends com/crystalgui/widget/svg/SvgNode
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> ()V
+  method public region (FFFFZ)Lcom/crystalgui/widget/svg/SvgFilter;
 com/crystalgui/widget/svg/SvgFilterPrimitive
   access public,final
   extends com/crystalgui/widget/svg/SvgNode
