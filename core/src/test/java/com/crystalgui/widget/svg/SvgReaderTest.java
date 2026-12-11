@@ -205,4 +205,20 @@ public class SvgReaderTest extends UiDocumentTestBase {
         assertEquals(30f, image.width(), 0f);
         assertEquals("none", image.aspect());
     }
+
+    @Test
+    public void aTextPathAndAGradientTransformAreRead() {
+        SvgElement svg = SvgElement.parse("""
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+                  <defs><linearGradient id="g" gradientTransform="rotate(90 0.5 0.5)"><stop offset="0"/><stop offset="1"/></linearGradient></defs>
+                  <path id="p" d="M0 50 L100 50"/>
+                  <text id="t"><textPath href="#p" startOffset="25%">on a line</textPath></text></svg>""");
+        SvgText text = (SvgText) svg.find("t");
+        SvgText run = text.runs().get(0);
+        assertEquals("p", run.pathId());
+        assertEquals(0.25f, run.startOffset(), 0f);
+        assertTrue(run.startPercent());
+        assertEquals("on a line", run.content());
+        assertTrue(svg.find("g") instanceof SvgGradient);
+    }
 }

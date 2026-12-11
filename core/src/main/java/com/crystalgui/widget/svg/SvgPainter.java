@@ -216,6 +216,7 @@ final class SvgPainter {
     }
 
     private final com.crystalgui.render.text.ElementFont font = new com.crystalgui.render.text.ElementFont();
+    private final com.crystalgui.render.text.CssTextStyle textStyle = new com.crystalgui.render.text.CssTextStyle();
     private float penX, penY;
 
     /** A {@code text} and the runs in it, drawn left to right from its point. */
@@ -236,6 +237,10 @@ final class SvgPainter {
         penX += text.dx();
         penY += text.dy();
         String content = text.content();
+        if (text.pathId() != null) {
+            alongPath(text, style, content);
+            content = "";
+        }
         if (!content.isEmpty()) {
             var layout = com.crystalgraphics.api.text.CgTextLayout.of(content, font.face(text)).build();
             float w = layout.totalWidth(), ascender = layout.metrics().getAscender(), height = layout.totalHeight();
@@ -252,8 +257,11 @@ final class SvgPainter {
                 case TEXT_BOTTOM -> penY - height;
                 default -> penY - ascender;
             };
-            int argb = scaleAlpha(style.argb(StylePropertyRegistry.FILL_COLOR), style.get(StylePropertyRegistry.FILL_OPACITY));
-            if ((argb >>> 24) != 0) canvas.text(com.crystalgraphics.api.text.CgText.of(layout), left, top, argb);
+            // The CSS text style draws it: fill (a colour or a gradient), stroke and shadows are the element's own
+            var face = font.face(text);
+            var draw = canvas.textDraw().text(content).family(face);
+            textStyle.applyTo(draw, face, text.getStyle().getGeneralGroup(), style, style.get(StylePropertyRegistry.COLOR));
+            draw.at(left, top).submit();
             penX += w;
         }
         for (SvgText child : text.runs()) run(child);
@@ -268,6 +276,42 @@ final class SvgPainter {
         float[] f = fit(0f, 0f, image.width(), image.height(), node.aspect(), node.x(), node.y(), w, h);
         canvas.image(com.crystalgraphics.api.paint.brush.CgBrush.image(image), f[0], f[1], image.width() * f[2],
                 image.height() * f[3]);
+    }
+
+    /** The characters of a run along its path: each centred on the point its middle falls at, turned with the path. */
+    private void alongPath(SvgText text, ComputedStyle style, String content) {
+        if (!(root.find(text.pathId()) instanceof SvgShape shape) || content.isEmpty()) return;
+        var contours = SvgHit.flatten(shape.geometry(shape.computedStyle(), vw, vh));
+        float total = 0f;
+        for (float[][] c : contours) for (int i = 0; i + 1 < c.length; i++) total += (float) Math.hypot(c[i + 1][0] - c[i][0], c[i + 1][1] - c[i][1]);
+        if (!(total > 0f)) return;
+        var face = font.face(text);
+        float distance = text.startPercent() ? text.startOffset() * total : text.startOffset();
+        for (int at = 0; at < content.length(); ) {
+            int cp = content.codePointAt(at);
+            String glyph = new String(Character.toChars(cp));
+            at += Character.charCount(cp);
+            var layout = com.crystalgraphics.api.text.CgTextLayout.of(glyph, face).build();
+            float w = layout.totalWidth();
+            float mid = distance + w / 2f;
+            distance += w;
+            if (mid < 0f || mid > total) continue;
+            float[] p = SvgAnimation.pointAlong(contours, mid / total);
+            float cos = (float) Math.cos(p[2]), sin = (float) Math.sin(p[2]);
+            canvas.save();
+            matrices.push(new Matrix4f(ctm));
+            try {
+                Matrix4f m = new Matrix4f().translate(p[0], p[1], 0f).rotateZ(p[2]);
+                canvas.concat(m.m00(), m.m01(), m.m10(), m.m11(), m.m30(), m.m31());
+                ctm.mul(m);
+                var draw = canvas.textDraw().text(glyph).family(face);
+                textStyle.applyTo(draw, face, text.getStyle().getGeneralGroup(), style, style.get(StylePropertyRegistry.COLOR));
+                draw.at(-w / 2f, -layout.metrics().getAscender()).submit();
+            } finally {
+                ctm = matrices.pop();
+                canvas.restore();
+            }
+        }
     }
 
     private boolean inMarker;

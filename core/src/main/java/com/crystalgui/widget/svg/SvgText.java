@@ -22,8 +22,10 @@ import com.crystalgui.ui.dom.UIElement;
  *   <li>The tags are {@code svg|text} and {@code svg|tspan}, since {@code text} alone is the UI's own text element.</li>
  *   <li>A run continues where the one before ended, unless it has its own {@link #at} or {@link #shift}. A
  *       {@code text-anchor} moves each run about the point it starts at, not a whole line of runs together.</li>
- *   <li>One {@code x} and {@code y} each: a list of them, {@code rotate}, {@code textLength} and {@code textPath} are
- *       not read. The fill is a colour; a gradient, a pattern or a stroke is not drawn on text.</li>
+ *   <li>One {@code x} and {@code y} each: a list of them, {@code rotate} and {@code textLength} are not read. Fill and
+ *       stroke are the CSS text style's: a colour or a CSS gradient (not {@code url(#id)}), an outline, shadows.</li>
+ *   <li>{@link #onPath} sets a run's characters one by one along a path, turned with it; {@code method="stretch"},
+ *       {@code spacing} and {@code side} are not read.</li>
  *   <li>Where nothing sets {@code font-size}, an {@code svg}'s text is the built-in default CSS rules' size.</li>
  * </ul>
  */
@@ -64,6 +66,37 @@ public final class SvgText extends SvgNode {
         this.dy = dy;
         repaint();
         return this;
+    }
+
+    private String pathId;
+    private float startOffset;
+    private boolean startPercent;
+
+    /** {@code <textPath>}: the characters of this run set along the path with that id, from {@code startOffset}. */
+    public static SvgText onPath(String content, String pathId) {
+        SvgText run = new SvgText(SPAN, content);
+        run.pathId = pathId == null ? null : pathId.startsWith("#") ? pathId.substring(1) : pathId;
+        return run;
+    }
+
+    /** How far along the path the first character is: user units, or a fraction of its length when {@code percent}. */
+    public SvgText startOffset(float offset, boolean percent) {
+        startOffset = offset;
+        startPercent = percent;
+        repaint();
+        return this;
+    }
+
+    String pathId() {
+        return pathId;
+    }
+
+    float startOffset() {
+        return startOffset;
+    }
+
+    boolean startPercent() {
+        return startPercent;
     }
 
     /** The characters drawn before any run appended to it. */

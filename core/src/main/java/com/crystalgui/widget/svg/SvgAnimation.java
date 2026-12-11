@@ -273,6 +273,10 @@ public final class SvgAnimation extends SvgNode {
     }
 
     /** The point {@code t} of the way along the polylines' total length, and the direction there in radians. */
+    static float[] pointAlong(List<float[][]> contours, float t) {
+        return along(contours, t);
+    }
+
     private static float[] along(List<float[][]> contours, float t) {
         float total = 0f;
         for (float[][] c : contours) for (int i = 0; i + 1 < c.length; i++) total += (float) Math.hypot(c[i + 1][0] - c[i][0], c[i + 1][1] - c[i][1]);
