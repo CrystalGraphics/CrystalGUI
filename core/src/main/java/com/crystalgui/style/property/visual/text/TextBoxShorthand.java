@@ -32,9 +32,11 @@ public final class TextBoxShorthand implements Shorthand {
         if (!text.equals("normal")) {
             List<String> rest = new ArrayList<>(List.of(text.split("\\s+")));
             String named = null;
-            for (String word : rest) {
+            for (int i = 0; i < rest.size(); i++) {
+                String word = rest.get(i);
                 if (word.equals("none") || word.startsWith("trim-")) {
-                    if (named != null) return false;
+                    // Before the edge or after it, never between its two words
+                    if (named != null || i != 0 && i != rest.size() - 1) return false;
                     named = word;
                 }
             }

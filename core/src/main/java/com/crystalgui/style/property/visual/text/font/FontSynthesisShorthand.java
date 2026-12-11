@@ -8,7 +8,10 @@ import com.crystalgui.style.sheet.StyleRule;
 import java.util.List;
 import java.util.Locale;
 
-/** CSS {@code font-synthesis}: {@code none}, or which of {@code weight style small-caps position} may be faked. */
+/**
+ * CSS {@code font-synthesis}: {@code none}, or which of {@code weight style small-caps position} may be faked, with
+ * {@code oblique-only} in place of {@code style} to lean for {@code oblique} alone.
+ */
 public final class FontSynthesisShorthand implements Shorthand {
 
     private static final String[] WORDS = {"weight", "style", "small-caps", "position"};
@@ -28,16 +31,20 @@ public final class FontSynthesisShorthand implements Shorthand {
     public boolean expand(List<StyleRule.Declaration> out, String value, boolean important) {
         String text = value.trim().toLowerCase(Locale.ROOT);
         boolean[] on = new boolean[WORDS.length];
+        boolean obliqueOnly = false;
         if (!text.equals("none")) {
             for (String word : text.split("\\s+")) {
-                int at = List.of(WORDS).indexOf(word);
+                boolean only = word.equals("oblique-only");
+                int at = only ? 1 : List.of(WORDS).indexOf(word);
+                obliqueOnly |= only;
                 if (at < 0 || on[at]) return false;
                 on[at] = true;
             }
         }
         List<StyleProperty<?>> longhands = longhands();
         for (int i = 0; i < WORDS.length; i++) {
-            out.add(Shorthand.declaration(longhands.get(i), on[i] ? "auto" : "none", important));
+            String written = !on[i] ? "none" : i == 1 && obliqueOnly ? "oblique-only" : "auto";
+            out.add(Shorthand.declaration(longhands.get(i), written, important));
         }
         return true;
     }

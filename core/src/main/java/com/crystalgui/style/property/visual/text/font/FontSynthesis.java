@@ -10,5 +10,7 @@ package com.crystalgui.style.property.visual.text.font;
  */
 public enum FontSynthesis {
     AUTO,
-    NONE
+    NONE,
+    /** {@code font-synthesis-style} alone: lean a face for {@code oblique}, never for {@code italic}. */
+    OBLIQUE_ONLY
 }

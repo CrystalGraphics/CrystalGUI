@@ -91,6 +91,7 @@ It's two properties in one: `text-box-trim` says which sides to cut, and `text-b
 | `cap` | the top of a capital letter |
 | `ex` | the top of a lowercase `x` |
 | `alphabetic` | the baseline, at the bottom |
+| `ideographic`, `ideographic-ink` | for Chinese and Japanese text. CrystalGUI cuts where `text` does |
 
 With one word for the top, the bottom is `text`.
 

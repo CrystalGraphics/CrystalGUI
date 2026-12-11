@@ -437,6 +437,7 @@ The Minecraft font has no italic, so it's slanted, unless that's off:
 |---|---|
 | `weight` | bold |
 | `style` | italic and oblique |
+| `oblique-only` | in place of `style`: oblique, never italic |
 | `small-caps` | small capitals |
 | `position` | superscripts and subscripts |
 | `none` | nothing |
