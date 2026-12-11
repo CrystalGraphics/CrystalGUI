@@ -398,6 +398,14 @@ panel = [
     { css = "line-clamp: 2 no-ellipsis;" },
 ]
 
+[[picture]]
+name = "max-lines"
+like = "line-clamp"
+panel = [
+    { css = "max-lines: none;" },
+    { css = "max-lines: 2;" },
+]
+
 # ── Lines on the text ───────────────────────────────────────────────────────────────────────────────────────────────
 
 [[picture]]
