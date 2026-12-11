@@ -111,7 +111,7 @@ final class SvgHit {
     }
 
     /** The path as polylines, sixteen pieces to a curve. */
-    private static List<float[][]> flatten(CgVectorPath path) {
+    static List<float[][]> flatten(CgVectorPath path) {
         List<List<float[]>> out = new ArrayList<>();
         float[] last = new float[2];
         path.forEach(new CgVectorPath.Visitor() {

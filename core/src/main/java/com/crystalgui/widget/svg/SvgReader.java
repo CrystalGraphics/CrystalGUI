@@ -175,6 +175,25 @@ final class SvgReader {
             case "radialGradient" -> made = SvgGradient.radial();
             case "stop" -> made = new SvgStop(offset(e.getAttribute("offset")));
             case "animate", "set", "animateTransform" -> made = animation(e, tag);
+            case "mpath" -> {
+                return null;   // read by its animateMotion
+            }
+            case "animateMotion" -> {
+                SvgAnimation motion = SvgAnimation.animateMotion(e.getAttribute("path"));
+                motion.begin(clock(e.getAttribute("begin"), 0f));
+                motion.dur(clock(e.getAttribute("dur"), Float.NaN));
+                String repeat = e.getAttribute("repeatCount");
+                if (repeat.equals("indefinite")) motion.repeatIndefinitely();
+                else if (!repeat.isBlank() && numbers(repeat).length > 0) motion.repeatCount(numbers(repeat)[0]);
+                motion.freeze("freeze".equals(e.getAttribute("fill")));
+                motion.rotateAuto("auto".equals(e.getAttribute("rotate")));
+                for (Node c = e.getFirstChild(); c != null; c = c.getNextSibling()) {
+                    if (c instanceof Element inner && "mpath".equals(inner.getLocalName())) {
+                        motion.motionPath(inner.hasAttribute("href") ? inner.getAttribute("href") : inner.getAttribute("xlink:href"));
+                    }
+                }
+                made = motion;
+            }
             case "title" -> made = SvgInfo.title(e.getTextContent());
             case "desc" -> made = SvgInfo.desc(e.getTextContent());
             case "metadata" -> made = SvgInfo.metadata(e.getTextContent());
@@ -259,7 +278,7 @@ final class SvgReader {
                     for (String each : value.split("\\s+")) if (!each.isEmpty()) node.addClass(each);
                 }
                 case "style" -> declare(node, DeclarationParser.parseBlock(value), StyleOrigin.INLINE, 0);
-                case "viewBox", "preserveAspectRatio", "points", "xmlns", "version", "offset", "clipPathUnits", "maskUnits", "maskContentUnits", "refX", "refY", "attributeName", "values", "keyTimes", "keySplines", "begin", "dur", "repeatCount", "calcMode", "type", "from", "to", "by", "additive", "accumulate", "fill-mode",  "dx", "dy", "textLength", "lengthAdjust",  "patternUnits", "patternContentUnits", "patternTransform",  "markerWidth", "markerHeight", "markerUnits", "orient" -> {
+                case "viewBox", "preserveAspectRatio", "points", "xmlns", "version", "offset", "clipPathUnits", "maskUnits", "maskContentUnits", "refX", "refY", "path", "rotate",  "attributeName", "values", "keyTimes", "keySplines", "begin", "dur", "repeatCount", "calcMode", "type", "from", "to", "by", "additive", "accumulate", "fill-mode",  "dx", "dy", "textLength", "lengthAdjust",  "patternUnits", "patternContentUnits", "patternTransform",  "markerWidth", "markerHeight", "markerUnits", "orient" -> {
                     // read with the element, or nothing to style
                 }
                 case "href", "xlink:href", "gradientUnits", "spreadMethod", "gradientTransform", "fx", "fy" -> {
