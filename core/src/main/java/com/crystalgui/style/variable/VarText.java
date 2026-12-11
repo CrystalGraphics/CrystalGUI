@@ -67,6 +67,10 @@ public final class VarText {
     private record Choice(VarText light, VarText dark) {
     }
 
+    /** {@code --name(arguments)}: a custom function called. */
+    private record Call(String name, List<VarText> arguments) {
+    }
+
     private final String text;
     /** The text between references, and each {@link Reference} or {@link Choice}. */
     private final Object[] parts;
@@ -84,9 +88,17 @@ public final class VarText {
         while (at >= 0) {
             if (at >= 3 && value.regionMatches(true, at - 3, "var", 0, 3)) return true;
             if (at >= 10 && value.regionMatches(true, at - 10, "light-dark", 0, 10)) return true;
+            if (isDashed(value, at)) return true;
             at = value.indexOf('(', at + 1);
         }
         return false;
+    }
+
+    /** Whether the name before the parenthesis at {@code at} starts with two hyphens: a custom function's. */
+    private static boolean isDashed(String value, int at) {
+        int from = at;
+        while (from > 0 && CssTokenizer.isNameChar(value.charAt(from - 1))) from--;
+        return at - from >= 3 && value.charAt(from) == '-' && value.charAt(from + 1) == '-';
     }
 
     /** Reads {@code value}, or answers null when a {@code var()} in it is malformed. */
@@ -119,6 +131,19 @@ public final class VarText {
                 from = tokens.end();
                 continue;
             }
+            if (function.startsWith("--") && function.length() > 3) {
+                if (tokens.start() > from) parts.add(value.substring(from, tokens.start()));
+                String callee = function.substring(0, function.length() - 1);
+                List<VarText> arguments = arguments(value, tokens, nesting);
+                if (arguments == null) return null;
+                for (VarText each : arguments) names.addAll(each.names());
+                names.addAll(CustomFunctions.free(callee));
+                // A call with no variable in it still has to be evaluated, so it counts as a reference
+                names.add(callee);
+                parts.add(new Call(callee, arguments));
+                from = tokens.end();
+                continue;
+            }
             if (!function.equals("var(")) continue;
             if (tokens.start() > from) parts.add(value.substring(from, tokens.start()));
             do tokens.next(); while (tokens.type().blank());
@@ -148,6 +173,32 @@ public final class VarText {
         }
         if (from < value.length()) parts.add(value.substring(from));
         return new VarText(value, parts, names);
+    }
+
+    /** A call's arguments, {@code tokens} left on its {@code )}; a trailing comma adds none. Null when one is malformed. */
+    @Nullable
+    private static List<VarText> arguments(String value, CssTokenizer tokens, int nesting) {
+        List<VarText> out = new ArrayList<>();
+        int start = tokens.end();
+        int depth = 0;
+        while (true) {
+            tokens.next();
+            if (tokens.type() == CssToken.EOF) return null;
+            boolean end = tokens.type() == CssToken.RIGHT_PARENTHESIS && depth == 0;
+            if (end || tokens.type() == CssToken.COMMA && depth == 0) {
+                String text = value.substring(start, tokens.start()).trim();
+                if (!(end && text.isEmpty())) {
+                    VarText argument = parse(text, nesting + 1);
+                    if (argument == null) return null;
+                    out.add(argument);
+                }
+                start = tokens.end();
+                if (end) return out;
+                continue;
+            }
+            if (tokens.type().opens()) depth++;
+            else if (tokens.type().closes()) depth--;
+        }
     }
 
     /** {@code light-dark(}'s two halves, {@code tokens} left on its {@code )}; null when there aren't exactly two. */
@@ -216,6 +267,18 @@ public final class VarText {
                 VarText chosen = "dark".equals(lookup.get(SCHEME)) ? choice.dark() : choice.light();
                 StringBuilder half = new StringBuilder();
                 whole &= chosen.append(half, lookup) && join(out, half);
+                continue;
+            }
+            if (part instanceof Call call) {
+                List<String> given = new ArrayList<>();
+                boolean ok = true;
+                for (VarText each : call.arguments()) {
+                    StringBuilder argument = new StringBuilder();
+                    ok &= each.append(argument, lookup);
+                    given.add(argument.toString());
+                }
+                String result = ok ? CustomFunctions.call(call.name(), given, lookup) : null;
+                whole &= result != null && join(out, result);
                 continue;
             }
             Reference reference = (Reference) part;

@@ -296,7 +296,8 @@ public final class CssSyntax {
         }
         if (atRule != null && (atRule.equalsIgnoreCase("@font-face")
                 || atRule.equalsIgnoreCase("@font-palette-values") || atRule.equalsIgnoreCase("@property")
-                || atRule.equalsIgnoreCase("@position-try") || atRule.equalsIgnoreCase("@counter-style")) && scope == null) {
+                || atRule.equalsIgnoreCase("@position-try") || atRule.equalsIgnoreCase("@counter-style")
+                || atRule.equalsIgnoreCase("@function")) && scope == null) {
             // Its descriptors read as declarations; it chooses nothing, so it has no order
             int bodyStart = tokens.end();
             tokens.next();
