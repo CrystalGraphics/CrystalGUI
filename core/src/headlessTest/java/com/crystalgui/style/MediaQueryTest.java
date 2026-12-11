@@ -134,4 +134,23 @@ public class MediaQueryTest {
         }
     }
 
+
+    /** Media Queries 5's {@code @custom-media}: a query named once, asked as {@code (--name)}. */
+    @Test
+    public void aCustomMediaQueryIsAskedByItsName() {
+        StyleSheet.parse("@custom-media --narrow (max-width: 600px);\n"
+                + "@custom-media --narrow-or-tall (--narrow) or (min-height: 900px);\n"
+                + "@custom-media --never false;\n@custom-media --always true;\n"
+                + "@custom-media --self (--self);", "test:custom-media");
+        assertTrue(MediaQuery.holds("(--narrow)", 400, 300));
+        assertFalse(MediaQuery.holds("(--narrow)", 800, 300));
+        assertTrue("a name inside a name", MediaQuery.holds("(--narrow-or-tall)", 400, 300));
+        assertFalse(MediaQuery.holds("(--narrow-or-tall)", 800, 300));
+        assertTrue(MediaQuery.holds("(--narrow-or-tall)", 800, 1000));
+        assertFalse(MediaQuery.holds("(--never)", 400, 300));
+        assertTrue(MediaQuery.holds("(--always)", 400, 300));
+        assertTrue(MediaQuery.holds("not (--never)", 400, 300));
+        assertFalse("a name nothing declares", MediaQuery.holds("(--unheard-of)", 400, 300));
+        assertFalse("a name asking itself", MediaQuery.holds("(--self)", 400, 300));
+    }
 }
