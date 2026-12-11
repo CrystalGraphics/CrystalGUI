@@ -447,7 +447,7 @@ Percentages resolve against the element's own width (rx) and height (ry) at pain
 draws its own width and colour.
 
 **What the element record cannot hold is drawn as paths.** Solid sides are the record's one instance; any other
-`border-style` or `outline-style` is stroked or filled by `ui/box/BorderLines` (Blink's `box_border_painter.cc`), and a
+`border-style` or `outline-style` is stroked or filled by `ui/box/BorderLines`, and a
 `corner-shape` other than `round` draws the background, border and shadows as outlines (`ui/box/CornerShapes`).
 `border-shape` replaces the box's outline with one or two `clip-path` shapes.
 
