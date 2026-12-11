@@ -422,6 +422,7 @@ public final class StyleSheet {
         int base = 0;
         List<FontFaceRule> faces = new ArrayList<>();
         List<FontPaletteRule> palettes = new ArrayList<>();
+        List<FontFeatureValues.Rule> featureValues = new ArrayList<>();
         Map<CssSyntax.Scope, Optional<ScopeRule>> scopes = new HashMap<>();
         int line = 1;
         int counted = 0;
@@ -490,11 +491,17 @@ public final class StyleSheet {
                         .ifPresent(palettes::add);
                 continue;
             }
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@font-feature-values")) {
+                FontFeatureValues.Rule read = FontFeatureValues.parse(source.text().substring(rule.start(), rule.end()),
+                        source.place(line, "@font-feature-values"));
+                if (read != null) featureValues.add(read);
+                continue;
+            }
             if (rule.atRule() != null) {
                 SourcePlace at = source.place(line, rule.atRule());
                 CrystalGuiCore.LOGGER.warn("{}:{} Skipping '{}' and everything inside it: the at-rules that are"
                         + " supported are '@import', '@media', '@supports', '@layer', '@scope', '@keyframes', '@font-face' and"
-                        + " '@font-palette-values'; inside '@scope', only '@scope', '@media' and '@supports'", at.sheet(),
+                        + " '@font-palette-values', '@font-feature-values'; inside '@scope', only '@scope', '@media' and '@supports'", at.sheet(),
                         at.line(),
                         rule.atRule());
                 continue;
@@ -552,6 +559,7 @@ public final class StyleSheet {
         Object key = name.equals(UNNAMED) ? source : name;
         FontFaces.declare(key, faces);
         FontPalettes.declare(key, palettes);
+        FontFeatureValues.declare(key, featureValues);
         return out;
     }
 

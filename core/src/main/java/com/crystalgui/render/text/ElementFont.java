@@ -1,0 +1,185 @@
+package com.crystalgui.render.text;
+
+import com.crystalgraphics.api.font.CgFontFamily;
+import com.crystalgraphics.api.font.CgFontFamilyGroup;
+import com.crystalgraphics.api.font.CgFontMetrics;
+import com.crystalgraphics.api.font.CgFontSettings;
+import com.crystalgraphics.api.text.CgFontFeature;
+import com.crystalgraphics.api.text.CgTextLayout;
+import com.crystalgui.style.property.StyleProperty;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.text.FontStyle;
+import com.crystalgui.style.property.visual.text.FontWeight;
+import com.crystalgui.style.property.visual.text.font.FontAlternates;
+import com.crystalgui.style.property.visual.text.font.FontFeatures;
+import com.crystalgui.style.property.visual.text.font.FontOpticalSizing;
+import com.crystalgui.style.property.visual.text.font.FontSizeAdjust;
+import com.crystalgui.style.property.visual.text.font.FontSynthesis;
+import com.crystalgui.ui.dom.UIElement;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * The font an element's computed style asks for: its family and size, and every {@code font-*} property that changes
+ * what is shaped. A widget that draws text holds one.
+ *
+ * <pre>{@code
+ * private final ElementFont font = new ElementFont();
+ *
+ * CgTextLayout.of(text, font.face(this)).build();                    // one weight and style throughout
+ * CgTextLayout.of(new CgStyledText(text, spans), font.group(this));  // spans with their own
+ *
+ * public void computedChanged(StyleProperty<?> property, Object before, Object after) {
+ *     if (ElementFont.shapes(property)) reshape();
+ * }
+ * }</pre>
+ *
+ * <p>The same answers come back, as the same instances, until the style or the loaded fonts change. Frame thread.</p>
+ */
+public final class ElementFont {
+
+    private static final List<StyleProperty<?>> PROPERTIES = List.of(
+            StylePropertyRegistry.FONT_FAMILY, StylePropertyRegistry.FONT_SIZE, StylePropertyRegistry.FONT_WEIGHT,
+            StylePropertyRegistry.FONT_STYLE, StylePropertyRegistry.FONT_WIDTH, StylePropertyRegistry.FONT_SIZE_ADJUST,
+            StylePropertyRegistry.FONT_OPTICAL_SIZING, StylePropertyRegistry.FONT_VARIATION_SETTINGS,
+            StylePropertyRegistry.FONT_LANGUAGE_OVERRIDE, StylePropertyRegistry.FONT_VARIANT_CAPS,
+            StylePropertyRegistry.FONT_VARIANT_LIGATURES, StylePropertyRegistry.FONT_VARIANT_NUMERIC,
+            StylePropertyRegistry.FONT_VARIANT_EAST_ASIAN, StylePropertyRegistry.FONT_VARIANT_POSITION,
+            StylePropertyRegistry.FONT_VARIANT_ALTERNATES, StylePropertyRegistry.FONT_KERNING,
+            StylePropertyRegistry.FONT_FEATURE_SETTINGS, StylePropertyRegistry.FONT_SYNTHESIS_WEIGHT,
+            StylePropertyRegistry.FONT_SYNTHESIS_STYLE, StylePropertyRegistry.FONT_SYNTHESIS_SMALL_CAPS,
+            StylePropertyRegistry.FONT_SYNTHESIS_POSITION);
+
+    /** Whether a change of {@code property} changes the font. */
+    public static boolean shapes(StyleProperty<?> property) {
+        return PROPERTIES.contains(property);
+    }
+
+    private final Object[] seen = new Object[PROPERTIES.size()];
+    private int generation = -1;
+    private String lang = "";
+    private int px;
+    private CgFontSettings settings = CgFontSettings.NONE;
+    private Map<String, Float> axes = Map.of();
+    @Nullable
+    private CgFontFamily family, face;
+    @Nullable
+    private CgFontFamilyGroup group;
+
+    /** The family at the element's size, without its weight and style. */
+    public CgFontFamily family(UIElement element) {
+        refresh(element);
+        if (family == null) {
+            family = FontFamilyCache.resolve(stack(), px).withAxes(axes).withSettings(settings);
+        }
+        return family;
+    }
+
+    /** The faces of the family, for spans that choose their own weight and style. */
+    public CgFontFamilyGroup group(UIElement element) {
+        refresh(element);
+        if (group == null) {
+            group = FontFamilyCache.resolveGroup(stack(), px).with(settings, axes,
+                    value(StylePropertyRegistry.FONT_SYNTHESIS_WEIGHT) == FontSynthesis.AUTO,
+                    value(StylePropertyRegistry.FONT_SYNTHESIS_STYLE) == FontSynthesis.AUTO);
+        }
+        return group;
+    }
+
+    /** One family at the element's weight and style, for text drawn without spans. */
+    public CgFontFamily face(UIElement element) {
+        refresh(element);
+        if (face == null) {
+            FontWeight weight = (FontWeight) value(StylePropertyRegistry.FONT_WEIGHT);
+            FontStyle style = (FontStyle) value(StylePropertyRegistry.FONT_STYLE);
+            face = weight.equals(FontWeight.NORMAL) && !style.isSlanted() ? family(element)
+                    : group(element).face(weight.value(), style.italic(), style.angle());
+        }
+        return face;
+    }
+
+    private void refresh(UIElement element) {
+        var computed = element.computedStyle();
+        String content = "";
+        boolean same = generation == FontFamilyCache.generation() && content.equals(lang);
+        lang = content;
+        for (int i = 0; i < seen.length; i++) {
+            Object now = computed.get(PROPERTIES.get(i));
+            // Values are the cascade's own objects, so a number alone needs comparing by value
+            if (now != seen[i] && !(now instanceof Number && Objects.equals(now, seen[i]))) {
+                seen[i] = now;
+                same = false;
+            }
+        }
+        if (same) return;
+        generation = FontFamilyCache.generation();
+        family = face = null;
+        group = null;
+
+        List<CgFontFeature> features = new ArrayList<>();
+        features.addAll(features(StylePropertyRegistry.FONT_VARIANT_CAPS));
+        features.addAll(features(StylePropertyRegistry.FONT_VARIANT_LIGATURES));
+        features.addAll(features(StylePropertyRegistry.FONT_VARIANT_NUMERIC));
+        features.addAll(features(StylePropertyRegistry.FONT_VARIANT_EAST_ASIAN));
+        features.addAll(features(StylePropertyRegistry.FONT_VARIANT_POSITION));
+        features.addAll(((FontAlternates) value(StylePropertyRegistry.FONT_VARIANT_ALTERNATES)).features(stack()));
+        features.addAll(features(StylePropertyRegistry.FONT_KERNING));
+        features.addAll(features(StylePropertyRegistry.FONT_FEATURE_SETTINGS));   // last, so it wins
+
+        String override = (String) value(StylePropertyRegistry.FONT_LANGUAGE_OVERRIDE);
+        // An OpenType tag by name, else the language the content says it is in
+        String language = !override.equals("normal") ? "x-hbot" + override.trim() : content.isEmpty() ? null : content;
+        settings = CgFontSettings.builder()
+                .features(features)
+                .language(language)
+                .synthesizeSmallCaps(!computed.get(StylePropertyRegistry.FONT_VARIANT_CAPS).features().isEmpty()
+                        && value(StylePropertyRegistry.FONT_SYNTHESIS_SMALL_CAPS) == FontSynthesis.AUTO)
+                .synthesizePosition(!computed.get(StylePropertyRegistry.FONT_VARIANT_POSITION).features().isEmpty()
+                        && value(StylePropertyRegistry.FONT_SYNTHESIS_POSITION) == FontSynthesis.AUTO)
+                .build();
+
+        float size = computed.get(StylePropertyRegistry.FONT_SIZE);
+        px = Math.max(1, Math.round(adjusted(size, computed.get(StylePropertyRegistry.FONT_SIZE_ADJUST))));
+
+        Map<String, Float> wanted = new LinkedHashMap<>();
+        float width = computed.get(StylePropertyRegistry.FONT_WIDTH);
+        if (width != 100f) wanted.put("wdth", width);
+        if (value(StylePropertyRegistry.FONT_OPTICAL_SIZING) == FontOpticalSizing.AUTO) wanted.put("opsz", size);
+        wanted.putAll(computed.get(StylePropertyRegistry.FONT_VARIATION_SETTINGS).axes());
+        axes = wanted;
+    }
+
+    private Object value(StyleProperty<?> property) {
+        return seen[PROPERTIES.indexOf(property)];
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<String> stack() {
+        return (List<String>) value(StylePropertyRegistry.FONT_FAMILY);
+    }
+
+    private List<CgFontFeature> features(StyleProperty<?> property) {
+        return ((FontFeatures) value(property)).features();
+    }
+
+    /** The size that gives the first font's metric the share of {@code size} that {@code adjust} names. */
+    private float adjusted(float size, FontSizeAdjust adjust) {
+        if (Float.isNaN(adjust.value())) return size;
+        int at = Math.max(1, Math.round(size));
+        CgFontFamily plain = FontFamilyCache.resolve(stack(), at);
+        CgFontMetrics metrics = plain.getPrimaryFont().getMetrics();
+        float measure = switch (adjust.metric()) {
+            case "cap-height" -> metrics.getCapHeight();
+            case "ch-width" -> CgTextLayout.of("0", plain).build().totalWidth();
+            case "ic-width", "ic-height" -> CgTextLayout.of("\u6C34", plain).build().totalWidth();
+            default -> metrics.getXHeight();
+        };
+        return measure <= 0f ? size : size * adjust.value() / (measure / at);
+    }
+}

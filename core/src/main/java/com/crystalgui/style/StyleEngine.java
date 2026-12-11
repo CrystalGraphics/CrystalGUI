@@ -948,7 +948,8 @@ public final class StyleEngine {
 
     /** What a match comes to in one environment, and at one font size when {@code fontRelative}. Never mutated. */
     record Resolved(StyleEnvironment environment, int fontBits, boolean fontRelative, List<StyleSlot<?>> slots,
-                    @Nullable Map<String, HighlightStyle> highlights, @Nullable float[] container, boolean measured) {
+                    @Nullable Map<String, HighlightStyle> highlights, @Nullable float[] container, boolean measured,
+                    int inheritedBits) {
     }
 
     /** One drain's environments and resolutions, shared by the elements that would work out the same. */
@@ -1169,6 +1170,7 @@ public final class StyleEngine {
             Resolved each = made.get(i);
             if ((each.environment() == environment || match.isReady())
                     && (!each.fontRelative() || each.fontBits() == fontBits)
+                    && (each.inheritedBits() == 0 || each.inheritedBits() == Float.floatToIntBits(inheritedSize(element)))
                     && (each.container() == null || Arrays.equals(each.container(), containerSize(element)))) {
                 return each;
             }
@@ -1176,6 +1178,12 @@ public final class StyleEngine {
         Resolved resolved = resolve(match, environment, fontSize, element);
         made.add(resolved);
         return resolved;
+    }
+
+    /** The font size {@code element} inherits: what a {@code font-size} in {@code em} or {@code %} is of. */
+    private float inheritedSize(Styleable element) {
+        Styleable from = element.inheritsFrom();
+        return from == null ? FontRelative.REFERENCE_FONT_SIZE : from.getStyle().getGeneralGroup().fontSize();
     }
 
     /** The content size container units are measured against for {@code element}, NaN before any layout. */
@@ -1188,6 +1196,7 @@ public final class StyleEngine {
 
     private Resolved resolve(Match match, StyleEnvironment environment, float fontSize, Styleable element) {
         boolean fontRelative = false;
+        int inheritedBits = 0;
         float[] container = null;
         boolean sized = false;
         List<StyleSlot<?>> slots = match.ready();
@@ -1211,7 +1220,13 @@ public final class StyleEngine {
                     }
                 }
                 fontRelative |= isFontRelative(value);
-                StyleSlot<?> slot = fill(each.slot(), value, fontSize);
+                float against = fontSize;
+                // `font-size` itself is of the size around the element, not of its own
+                if (each.slot().property() == StylePropertyRegistry.FONT_SIZE && isFontRelative(value)) {
+                    against = inheritedSize(element);
+                    inheritedBits = Float.floatToIntBits(against);
+                }
+                StyleSlot<?> slot = fill(each.slot(), value, against);
                 if (slot != null) slots.add(slot);
             }
         }
@@ -1229,7 +1244,8 @@ public final class StyleEngine {
                 highlights.put(named.getKey(), new HighlightStyle(values));
             }
         }
-        return new Resolved(environment, Float.floatToIntBits(fontSize), fontRelative, slots, highlights, container, sized);
+        return new Resolved(environment, Float.floatToIntBits(fontSize), fontRelative, slots, highlights, container, sized,
+                inheritedBits);
     }
 
     /** {@code value} with {@code environment}'s variables; null, and said why, when that comes to nothing. */
