@@ -62,6 +62,12 @@ import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.control.Switch;
 import com.crystalgui.widget.display.SymbolIcon;
 import com.crystalgui.widget.display.UIImage;
+import com.crystalgui.widget.svg.SvgDefs;
+import com.crystalgui.widget.svg.SvgElement;
+import com.crystalgui.widget.svg.SvgGroup;
+import com.crystalgui.widget.svg.SvgStyleElement;
+import com.crystalgui.widget.svg.SvgSymbol;
+import com.crystalgui.widget.svg.SvgUse;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.dnd.DragGhost;
 import com.crystalgui.widget.dnd.DragGhostPresenter;
@@ -195,6 +201,14 @@ public final class Widgets implements NodeKinds {
         // engine answered the lowercased class name instead, which is the fallback that left 32 tags
         // matching by accident and ToolWindowFrame matching nothing at all.
         // A PANEL'S NOTE, placed by its container: nothing a document holds, so the Library does not list it.
+        // An svg and what it holds: read from SVG text by SvgElement.parse, never built from a description
+        UIElementRegistry.register(SvgElement.NAME, SvgElement::new, NodeContract.INERT, KindInfo.hidden());
+        UIElementRegistry.register(SvgGroup.NAME, SvgGroup::new, NodeContract.INERT, KindInfo.hidden());
+        UIElementRegistry.register(SvgDefs.NAME, SvgDefs::new, NodeContract.INERT, KindInfo.hidden());
+        UIElementRegistry.register(SvgSymbol.NAME, SvgSymbol::new, NodeContract.INERT, KindInfo.hidden());
+        UIElementRegistry.register(SvgUse.NAME, () -> new SvgUse(""), NodeContract.INERT, KindInfo.hidden());
+        UIElementRegistry.register(SvgStyleElement.NAME, () -> new SvgStyleElement(""), NodeContract.INERT,
+                KindInfo.hidden());
         UIElementRegistry.register(EmptyState.NAME, () -> new EmptyState(""), NodeContract.INERT, KindInfo.hidden());
         // A DEBUG READOUT, never part of a document: hidden from the Library, registered so `framestats`
         // is a real tag the UA sheet can size and colour.

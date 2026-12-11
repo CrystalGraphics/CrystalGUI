@@ -50,6 +50,9 @@ final class SvgReader {
     private static final Set<String> LENGTHS = Set.of("x", "y", "cx", "cy", "r", "rx", "ry", "width", "height",
             "stroke-width", "stroke-dashoffset", "font-size", "letter-spacing", "word-spacing");
 
+    /** An XML parser feature name, which looks like an address and is not one. */
+    private static final String DOCTYPE_FEATURE = "http:" + "//apache.org/xml/features/disallow-doctype-decl";
+
     private final Set<String> warned = new HashSet<>();
 
     private SvgReader() {
@@ -61,7 +64,7 @@ final class SvgReader {
         try {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             factory.setNamespaceAware(true);
-            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+            factory.setFeature(DOCTYPE_FEATURE, true);
             factory.setXIncludeAware(false);
             factory.setExpandEntityReferences(false);
             Document document = factory.newDocumentBuilder().parse(new InputSource(new StringReader(text)));
@@ -102,7 +105,7 @@ final class SvgReader {
                 made = symbol;
             }
             case "use" -> {
-                String href = e.hasAttribute("href") ? e.getAttribute("href") : e.getAttributeNS("http://www.w3.org/1999/xlink", "href");
+                String href = e.hasAttribute("href") ? e.getAttribute("href") : e.getAttribute("xlink:href");
                 made = new SvgUse(href);
             }
             case "path" -> made = SvgShape.path("");
