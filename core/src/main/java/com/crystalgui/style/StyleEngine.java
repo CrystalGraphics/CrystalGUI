@@ -973,7 +973,8 @@ public final class StyleEngine {
     /** What a match comes to in one environment, and at one font size when {@code fontRelative}. Never mutated. */
     record Resolved(StyleEnvironment environment, int fontBits, boolean fontRelative, List<StyleSlot<?>> slots,
                     @Nullable Map<String, HighlightStyle> highlights, @Nullable float[] container, boolean measured,
-                    int inheritedBits, @Nullable FontWeight inheritedWeight, @Nullable Long currentColor) {
+                    int inheritedBits, @Nullable FontWeight inheritedWeight, @Nullable Long currentColor,
+                    boolean scrollButtons) {
     }
 
     /** One drain's environments and resolutions, shared by the elements that would work out the same. */
@@ -1231,17 +1232,16 @@ public final class StyleEngine {
     }
 
     private static boolean controls(Styleable element, @Nullable Resolved before, Resolved now) {
-        ComputedStyle style = element.getStyle().computed();
-        if (style.get(StylePropertyRegistry.SCROLL_MARKER_GROUP).generates()
-                || style.get(StylePropertyRegistry.SCROLL_TARGET_GROUP) != ScrollTargetGroup.NONE) {
-            return true;
-        }
-        return scrollPseudos(before) || scrollPseudos(now) || element.hasScrollControls();
+        // Read alone: computed() here would build every element's whole style inside the style pass
+        var group = element.getStyle().getComputed(StylePropertyRegistry.SCROLL_MARKER_GROUP);
+        var target = element.getStyle().getComputed(StylePropertyRegistry.SCROLL_TARGET_GROUP);
+        if (group != null && group.generates() || target != null && target != ScrollTargetGroup.NONE) return true;
+        return before != null && before.scrollButtons() || now.scrollButtons() || element.hasScrollControls();
     }
 
-    private static boolean scrollPseudos(@Nullable Resolved resolved) {
-        if (resolved == null || resolved.highlights() == null || resolved.highlights().isEmpty()) return false;
-        for (String name : resolved.highlights().keySet()) {
+    private static boolean scrollButtons(@Nullable Map<String, HighlightStyle> highlights) {
+        if (highlights == null) return false;
+        for (String name : highlights.keySet()) {
             if (name.startsWith("::scroll-button(")) return true;
         }
         return false;
@@ -1381,7 +1381,7 @@ public final class StyleEngine {
             }
         }
         return new Resolved(environment, Float.floatToIntBits(fontSize), fontRelative, slots, highlights, container, sized,
-                inheritedBits, inheritedWeight, currentColor);
+                inheritedBits, inheritedWeight, currentColor, scrollButtons(highlights));
     }
 
     @SuppressWarnings("unchecked")
@@ -1627,7 +1627,8 @@ public final class StyleEngine {
         Integer known = chains.get(element);
         if (known != null) return known;
         int state = 0;
-        for (PseudoClasses pseudo : PSEUDO) {
+        for (int asked = asked().sharing().states(); asked != 0; asked &= asked - 1) {
+            PseudoClasses pseudo = PSEUDO[Integer.numberOfTrailingZeros(asked)];
             if (pseudo.applies(element)) state |= 1 << pseudo.ordinal();
         }
         ChainKey key = new ChainKey(chainOf(element.getParent()), element.tagName(), element.getId(),
@@ -1665,11 +1666,24 @@ public final class StyleEngine {
         String parts = element.partName();
         if (parts == null) return false;
         if (parts.equals(wanted)) return true;
-        List<String> has = List.of(parts.trim().split("\\s+"));
-        for (String each : wanted.split(" ")) {
-            if (!has.contains(each)) return false;
+        // No split: this is asked of every part against every ::part rule
+        for (int from = 0; from < wanted.length(); ) {
+            int to = wanted.indexOf(' ', from);
+            if (to < 0) to = wanted.length();
+            if (!hasWord(parts, wanted, from, to - from)) return false;
+            from = to + 1;
         }
         return true;
+    }
+
+    /** Whether the whitespace-separated {@code words} hold the {@code length} characters of {@code wanted} at {@code from}. */
+    private static boolean hasWord(String words, String wanted, int from, int length) {
+        for (int at = 0; at + length <= words.length(); at++) {
+            if ((at == 0 || Character.isWhitespace(words.charAt(at - 1)))
+                    && (at + length == words.length() || Character.isWhitespace(words.charAt(at + length)))
+                    && words.regionMatches(at, wanted, from, length)) return true;
+        }
+        return false;
     }
 
     /**

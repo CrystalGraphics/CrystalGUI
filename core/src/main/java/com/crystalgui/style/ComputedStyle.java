@@ -6,6 +6,7 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.color.StyleColor;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -33,13 +34,17 @@ import javax.annotation.Nullable;
  */
 public final class ComputedStyle {
 
-    private static final ComputedStyle INITIAL = new ComputedStyle(Collections.emptyMap(), 1f);
+    private static final StyleProperty<?>[] NONE_INHERITED = new StyleProperty<?>[0];
+    private static final ComputedStyle INITIAL = new ComputedStyle(Collections.emptyMap(), NONE_INHERITED, 1f);
 
     private final Map<StyleProperty<?>, Object> values;
+    /** The inheritable properties {@code values} holds: far fewer than there are, and all a child has to look at. */
+    private final StyleProperty<?>[] inherited;
     private final float effectiveZoom;
 
-    private ComputedStyle(Map<StyleProperty<?>, Object> values, float effectiveZoom) {
+    private ComputedStyle(Map<StyleProperty<?>, Object> values, StyleProperty<?>[] inherited, float effectiveZoom) {
         this.values = values;
+        this.inherited = inherited;
         this.effectiveZoom = effectiveZoom;
     }
 
@@ -58,12 +63,19 @@ public final class ComputedStyle {
         Set<StyleProperty<?>> registered = registered();
         List<StyleProperty<?>> asked = null;
         boolean explicit = false;
+        // Those of its own among the inheritable, and whether they add to the parent's
+        List<StyleProperty<?>> own = null;
         for (StyleProperty<?> property : style.candidates.keySet()) {
             if (!registered.contains(property)) continue;
             StyleSlot<?> slot = style.computeCandidateSlot(property);
             if (slot == null) continue;
             if (slot.value() != null) {
                 out.put(property, slot.value());
+                if (property.isInheritable()
+                        && (inheritFrom == null || !inheritFrom.values.containsKey(property))) {
+                    if (own == null) own = new ArrayList<>();
+                    own.add(property);
+                }
             } else if (slot.wide() == CssWide.INHERIT && !property.isInheritable()) {
                 explicit = true;
                 if (asked == null) asked = new ArrayList<>();
@@ -77,14 +89,20 @@ public final class ComputedStyle {
             }
         }
         if (inheritFrom != null) {
-            for (StyleProperty<?> property : inheritable()) {
-                if (out.containsKey(property)) continue;
-                Object value = inheritFrom.values.get(property);
-                if (value != null) out.put(property, value);
+            for (StyleProperty<?> property : inheritFrom.inherited) {
+                if (!out.containsKey(property)) out.put(property, inheritFrom.values.get(property));
             }
         }
         Object zoom = out.get(StylePropertyRegistry.ZOOM);
-        ComputedStyle made = new ComputedStyle(Collections.unmodifiableMap(out), zoom == null ? zoomBase : zoomBase * (Float) zoom);
+        // The parent's array itself where this element adds no name to it: most elements
+        StyleProperty<?>[] inherited = inheritFrom == null ? NONE_INHERITED : inheritFrom.inherited;
+        if (own != null) {
+            int from = inherited.length;
+            inherited = Arrays.copyOf(inherited, from + own.size());
+            for (int i = 0; i < own.size(); i++) inherited[from + i] = own.get(i);
+        }
+        ComputedStyle made = new ComputedStyle(Collections.unmodifiableMap(out), inherited,
+                zoom == null ? zoomBase : zoomBase * (Float) zoom);
         made.inheritsExplicitly = explicit;
         return made;
     }
@@ -110,37 +128,24 @@ public final class ComputedStyle {
     static boolean sameInherited(@Nullable ComputedStyle a, @Nullable ComputedStyle b) {
         if (a == b) return true;
         if (a == null || b == null || a.effectiveZoom != b.effectiveZoom) return false;
-        for (StyleProperty<?> property : inheritable()) {
+        // Equal counts and every one of a's equal in b: the two hold the same names
+        if (a.inherited.length != b.inherited.length) return false;
+        for (StyleProperty<?> property : a.inherited) {
             if (!Objects.equals(a.values.get(property), b.values.get(property))) return false;
         }
         return true;
     }
 
     @Nullable
-    private static volatile List<StyleProperty<?>> inheritable;
-    @Nullable
     private static volatile Set<StyleProperty<?>> registered;
 
-    /** Every registered property, by identity. Read after registration, like {@link #inheritable()}. */
+    /** Every registered property, by identity. Read after registration, which is done by the time anything computes. */
     private static Set<StyleProperty<?>> registered() {
         Set<StyleProperty<?>> known = registered;
         if (known == null) {
             Set<StyleProperty<?>> found = Collections.newSetFromMap(new IdentityHashMap<>());
             found.addAll(StylePropertyRegistry.all());
             registered = known = Collections.unmodifiableSet(found);
-        }
-        return known;
-    }
-
-    /** Read after registration, which is done by the time anything computes. */
-    private static List<StyleProperty<?>> inheritable() {
-        List<StyleProperty<?>> known = inheritable;
-        if (known == null) {
-            List<StyleProperty<?>> found = new ArrayList<>();
-            for (StyleProperty<?> property : StylePropertyRegistry.all()) {
-                if (property.isInheritable()) found.add(property);
-            }
-            inheritable = known = List.copyOf(found);
         }
         return known;
     }

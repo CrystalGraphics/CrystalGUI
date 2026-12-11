@@ -50,6 +50,7 @@ public final class SharingTests {
     }
 
     private final Set<Asked> all = new LinkedHashSet<>();
+    private int states;
     private final Map<Test, Numbered> numbered = new HashMap<>();
     private final Map<String, List<Numbered>> byKey = new HashMap<>();
     private final List<Numbered> ofAny = new ArrayList<>();
@@ -58,6 +59,8 @@ public final class SharingTests {
     public void add(Selector selector, @Nullable ScopeRule scope) {
         collect(selector, Collections.emptySet());
         if (selector.pseudoElement() != null) collect(selector.pseudoElement().list());
+        // A state after ::part() is the part's own
+        for (SimpleSelector after : selector.subject().after()) state(after);
         for (ScopeRule at = scope; at != null; at = at.outer()) {
             collect(at.start());
             collect(at.limits());
@@ -71,10 +74,22 @@ public final class SharingTests {
     }
 
     public void addAll(SharingTests other) {
+        states |= other.states;
         for (Asked each : other.all) add(each.test(), each.keys());
     }
 
+    /** A bit for each built-in state some selector names, by ordinal: no other state can part two elements. */
+    public int states() {
+        return states;
+    }
+
+    private void state(SimpleSelector test) {
+        if (test.kind() == SimpleSelector.Kind.PSEUDO_CLASS) states |= 1 << test.pseudoClass().ordinal();
+        else if (test.list() != null) collect(test.list());
+    }
+
     public void clear() {
+        states = 0;
         all.clear();
         numbered.clear();
         byKey.clear();
@@ -143,6 +158,7 @@ public final class SharingTests {
                         for (Selector each : test.list().selectors()) collect(each, keys);
                     }
                     case HOST -> collect(test.list());
+                    case PSEUDO_CLASS -> state(test);
                     default -> { }
                 }
             }

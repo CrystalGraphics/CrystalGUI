@@ -1352,10 +1352,12 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         // The box tree hosts siblings in `order`, so a change re-hosts them
         if (property == StylePropertyRegistry.ORDER) structureChanged();
         // Decorations are drawn by the text below, whose own style doesn't change with them
+        // The line is read alone: computedStyle() here would build the whole style on every colour change
+        var decoration = property == StylePropertyRegistry.COLOR
+                ? getStyle().getComputed(StylePropertyRegistry.TEXT_DECORATION_LINE) : null;
         if (property == StylePropertyRegistry.TEXT_DECORATION_LINE
                 || property == StylePropertyRegistry.TEXT_DECORATION_COLOR
-                || property == StylePropertyRegistry.COLOR
-                && !computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_LINE).isEmpty()) {
+                || decoration != null && !decoration.isEmpty()) {
             for (UIElement node : composedSubtree()) node.repaint();
         }
         // RESIZE IS AMBIENT, like overflow making any element a scroll container. The engine says WHEN
