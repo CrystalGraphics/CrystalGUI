@@ -443,8 +443,13 @@ corners nobody sees. `ore.css` resets it only on the widgets it has sprites for.
 `border-radius` is elliptical per corner: `border-radius: <h-list> [ / <v-list> ]`, expanded at parse time into eight
 longhands (`BorderRadiusProperties`, `BorderRadiusShorthand`); one corner is `border-top-left-radius: h [v]`.
 Percentages resolve against the element's own width (rx) and height (ry) at paint and hit-test time. The per-edge
-`border-width-*` longhands come from Taffy's resolved `border()`, so paint never disagrees with layout. The SDF stroke
-width is one scalar: per-edge visual stroke widths are not drawn.
+`border-width-*` longhands come from Taffy's resolved `border()`, so paint never disagrees with layout, and each side
+draws its own width and colour.
+
+**What the element record cannot hold is drawn as paths.** Solid sides are the record's one instance; any other
+`border-style` or `outline-style` is stroked or filled by `ui/box/BorderLines` (Blink's `box_border_painter.cc`), and a
+`corner-shape` other than `round` draws the background, border and shadows as outlines (`ui/box/CornerShapes`).
+`border-shape` replaces the box's outline with one or two `clip-path` shapes.
 
 `sdf.glsl` has three `sdf_rounded_box` overloads: uniform radius, per-corner circular (`vec4 radii`), per-corner
 elliptical (`vec4 radiiX, vec4 radiiY`), all TL/TR/BR/BL, in Y-down local space. The elliptical one is approximate
@@ -501,10 +506,11 @@ try (CgCanvasLayer layer = canvas.layer(box.inkX0(), box.inkY0(), inkW, inkH)) {
   compositor animation) keeps a `CgKeptLayer`, repainted only where something changed (`render/CLAUDE.md`). A layer
   inside a surface places its composite every walk (`Box.layerPlacement`). `UIElement.repaint()` is the door for a
   picture that changes without a box moving.
-- **`clip-path: inset()` clips the box itself** (`BoxPainter.clipPath`), corners `round <radius>`, before anything of
-  the box paints; an empty inset draws nothing. It eases between insets (`ClipPathProperty`): a flyout slides out of
-  an edge as `translate(0, 50%)` with `inset(0 0 50% 0)`, both easing to zero. Paint only; hit testing sees the whole
-  box.
+- **`clip-path` clips the box itself** (`BoxPainter.clipPath`), before anything of the box paints: `inset()`, `rect()`,
+  `xywh()`, `circle()`, `ellipse()`, `polygon()`, `path()` and `shape()`, in the border box or a named geometry box.
+  An empty shape draws nothing, and shapes of one kind ease (`ClipPathProperty`): a flyout slides out of an edge as
+  `translate(0, 50%)` with `inset(0 0 50% 0)`, both easing to zero. **What is cut away is not hit either**
+  (`Box.hitTest`).
 - **A rounded `overflow: hidden` is a clip, not a layer**: children clipped to the padding box with the inner
   corners, whatever the background (alpha masking is `mask`'s job). The canvas's `clip(x, y, w, h, radii)`, exact
   under any transform; clips nest to `CgClipTree.MAX_DEPTH` (4), then a path mask.
@@ -512,7 +518,8 @@ try (CgCanvasLayer layer = canvas.layer(box.inkX0(), box.inkY0(), inkW, inkH)) {
   `-Dcrystalgui.paint.cull=false` paints everything.
 - **`mask`** covers the whole element, as in CSS (`BoxPainter.paintMasked`): glass, shadows, background, border,
   children, overlay and outline, after its `filter` and before its `opacity`, with or without `overflow`. The image is
-  laid on `mask-origin` by `mask-size` and `mask-position`, and nothing outside that rect shows (no tiling).
+  laid on `mask-origin` by `mask-size` and `mask-position` and repeated by `mask-repeat` within `mask-clip`; what no
+  copy covers is hidden. `mask-border` slices one picture over the edges.
   - Its alpha is what is kept: a clear colour hides everything; `none`, and a single picture, icon, sheet entry or
     material that cannot be read, mask nothing. One still loading hides.
   - A colour is the layer's opacity; a gradient and a stretched picture or sheet entry are its mask paint. Anything else
@@ -560,7 +567,10 @@ transition: transform 160ms ease;        /* interpolatable */
 ```
 
 - Functions: `translate`/`translateX`/`translateY` (lengths or percentages of the element's own box),
-  `scale`/`scaleX`/`scaleY`, `rotate`, `skew`/`skewX`/`skewY`, `none`. Angles take `deg`/`rad`/`turn`/`grad`; a
+  `scale`/`scaleX`/`scaleY`, `rotate`, `skew`/`skewX`/`skewY`, `matrix()`, the 3D forms and `perspective()`, `none`;
+  `translate`, `rotate`, `scale` and `offset-path` compose before it.
+- **A box seen in perspective is drawn flat into a layer and projected** (`CgCanvas.projectedLayer`), and hit through
+  its plane's inverse (`Transform2D.flat`). Angles take `deg`/`rad`/`turn`/`grad`; a
   unitless non-zero angle is rejected.
 - **The value is an ordered function list** (`Transform`, `List<Op>`): `translate(10px) scale(2)` and
   `scale(2) translate(10px)` differ. `applyTo` walks it in order.
@@ -908,27 +918,23 @@ it rose out of.
 
 ## 9. Known Gaps vs. the Web
 
-- **No container queries.** External sheets (`StyleSheetRegistry.of("ns:path")`) and custom properties exist.
-- **`transform` has no `matrix()`**, and mismatched function lists snap rather than decompose; matching lists
-  interpolate component-wise. Axis variants collapse into the two-argument form.
-- **`filter` takes no `url()`**, since there are no SVG filters to name, and no `calc()`. `backdrop-filter` has its own
-  looser reader: an unknown function is skipped rather than dropping the value, an angle needs no unit, lengths take
-  no `em`, and colours are not limited between its steps.
+Every web property CrystalGUI lacks or reads differently has a row and a reason in the plan's audit; what follows is
+what a widget author is likely to meet.
+
+- **No inline flow**: an element cannot sit in the middle of a sentence, so there is no `display: inline`, ruby,
+  `::first-line` or list item.
+- **Layout starts differently** (`style/CLAUDE.md` § *`BoxStyle`*): `column`, `flex-shrink: 0`, `border-box`.
+- **`filter` takes no `url()`**, since there are no SVG filters to name. `backdrop-filter` has its own looser reader:
+  an unknown function is skipped rather than dropping the value, an angle needs no unit, and colours are not limited
+  between its steps.
 - **Only `filter`, a kept window and its other surfaces are backdrop roots**: glass inside a faded, masked or clipped
   box still sees what is behind that box.
 - **Text inside a scaled subtree rasterises at its untransformed size**, so it softens when zoomed well past 1×.
   A `transform: scale` is paint-time; `zoom` (§8b′) lays out at the zoomed size and stays sharp.
-- **No `@media`**: an application cannot collapse its layout at a narrow window or a high zoom.
-- **`::before`/`::after` generate on text elements only** (`content`, strings): use `overlay`/`outline` or a real shadow part
-  elsewhere.
-- **Background geometry is keywords only**, one value for every layer: no lengths in `background-size` or
-  `-position`, no `round` or `space` in `-repeat`.
-- **No `outline-image-outset`**: `outline-offset`, per edge, moves the area.
-- **No `outline-clip`**: the outline ignores the element's own radius clip and `overflow`, but an
-  ancestor's clip cuts it, as in CSS.
-- **`outline-style`**: `none` draws no stroke, every other value draws solid.
-- **`UIText` measures at the font's own metrics** rather than honouring a non-`normal` `line-height`.
-- **The SDF border stroke is one scalar width**, though per-edge `border-width` grows the box correctly.
+- **Text boxes and the code editor read few of the line properties**: alignment, `text-overflow`'s marker and error
+  squiggles, not indent, hyphenation, justification or CJK spacing.
+- **No `outline-image-outset`**: `outline-offset`, per edge, moves the area. The outline ignores the element's own
+  radius clip and `overflow`, but an ancestor's clip cuts it, as in CSS.
 - **A cross-fade between two pictures is two draws** at crossing opacities.
 
 ## 10. File Map
@@ -955,6 +961,7 @@ it rose out of.
 | The frame | `ui/dom/UIDocument.java` |
 | Paint context | `render/CgUiPaintContext.java` |
 | Painting boxes, layers and masks | `ui/box/BoxPainter.java`, over CrystalGraphics' `CgCanvas.layer` / `CgCanvasLayer` |
+| Line styles, corner shapes, clip shapes | `ui/box/BorderLines.java`, `CornerShapes.java`, `ClipGeometry.java`, `HitShape.java` |
 | Images and their painter | `render/image/` (`CgUiImage`, `CgUiImagePainter`, `CgUiMark`, `CgUiPainter`) |
 | Image parsing | `style/property/visual/image/` (`ImageValue`, `ImageKinds`, `ImageProperty`) |
 | SDF shader lib | CrystalGraphics' `shaders/lib/sdf.glsl` |
