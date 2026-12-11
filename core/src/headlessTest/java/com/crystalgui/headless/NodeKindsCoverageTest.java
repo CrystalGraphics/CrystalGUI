@@ -61,6 +61,10 @@ public class NodeKindsCoverageTest {
             "com.crystalgui.widget.composite.ActionButton",
             "com.crystalgui.widget.composite.emoji.EmojiPicker",
             "com.crystalgui.widget.game.ItemTooltip",
+            // One class each for several tags (path, rect... / title, desc, metadata), named when SvgReader
+            // builds them: nothing decodes a description into either
+            "com.crystalgui.widget.svg.SvgShape",
+            "com.crystalgui.widget.svg.SvgInfo",
             "com.crystalgui.widget.scene.tool.SceneToolButton",
             "com.crystalgui.desktop.app.PopupLayer",
             "com.crystalgui.desktop.notification.NotificationCard");

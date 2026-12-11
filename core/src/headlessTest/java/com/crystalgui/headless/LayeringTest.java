@@ -151,7 +151,9 @@ public class LayeringTest {
             "com/crystalgui/widget/texteditor/suggest/",
             "com/crystalgui/widget/texteditor/doc/",
             "com/crystalgui/widget/texteditor/find/",
-            "com/crystalgui/widget/texteditor/lang/");
+            "com/crystalgui/widget/texteditor/lang/",
+            // Above every other tier, as nothing else reaches into it
+            "com/crystalgui/widget/svg/");
 
     /** Which tiers may name which: an index into {@link #WIDGET_TIERS}, and everything at or below it. */
     private static final int WIDGET_BOTTOM_TIER = 3; // control, display, text, scroll
