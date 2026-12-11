@@ -16,6 +16,7 @@ import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.WebkitAxisProperties;
 import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.dom.Attribute;
@@ -626,8 +627,10 @@ public final class BoxTree {
 
     /** Whether {@code node} has a box when its parent does. The same questions {@link #syncNode} asks. */
     private boolean boxable(UIElement node) {
+        UIElement parent = node.composedParent();
         return node.computedStyle().get(LayoutProperties.DISPLAY) != TaffyDisplay.NONE && node.isDisplayed()
-                && !node.isFrozen() && node.hasLayoutBox();
+                && !node.isFrozen() && node.hasLayoutBox()
+                && (parent == null || !"hidden".equals(parent.computedStyle().get(WebCompat.CONTENT_VISIBILITY)));
     }
 
     /** {@code box}'s hosted list rebuilt: its natural children in composed order, then what is hosted on it. */
@@ -742,6 +745,8 @@ public final class BoxTree {
         box.naturalHost = naturalHost;
         live.add(box);
         inOrder.add(box);
+        // content-visibility: hidden skips its contents: no box below it, so nothing there lays out, paints or is hit
+        if ("hidden".equals(node.computedStyle().get(WebCompat.CONTENT_VISIBILITY))) return box;
         for (UIElement child : node.composedChildren()) {
             // A carousel's controls are laid out beside it, in what lays it out
             ScrollControls controls = child.scrollControls();

@@ -59,6 +59,7 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.text.TextSecurity;
 import com.crystalgui.style.property.visual.text.TextDecorationLine;
 import com.crystalgui.style.property.visual.text.TextOverflow;
@@ -502,13 +503,32 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
         TextSecurity security = computedStyle().get(TextSecurity.PROPERTY);
         if (security != TextSecurity.NONE) raw = security.mask(raw);
         TextTransform by = computedStyle().get(StylePropertyRegistry.TEXT_TRANSFORM);
-        if (by.equals(TextTransform.NONE)) return raw;
-        if (!by.equals(transformedBy) || !raw.equals(transformedFrom)) {
-            transformedBy = by;
-            transformedFrom = raw;
-            transformed = by.apply(raw);
+        if (!by.equals(TextTransform.NONE)) {
+            if (!by.equals(transformedBy) || !raw.equals(transformedFrom)) {
+                transformedBy = by;
+                transformedFrom = raw;
+                transformed = by.apply(raw);
+            }
+            raw = transformed;
         }
-        return transformed;
+        return collapsed(raw, computedStyle().get(WebCompat.WHITE_SPACE_COLLAPSE));
+    }
+
+    /**
+     * {@code raw} with its spaces and line breaks as {@code white-space-collapse} keeps them: {@code collapse} makes each
+     * run of white space one space and takes it off both ends; {@code preserve-breaks} does that within each line and
+     * keeps the breaks; {@code preserve} and {@code break-spaces} keep all of it.
+     */
+    static String collapsed(String raw, String mode) {
+        if (mode.equals("preserve") || mode.equals("break-spaces") || raw.isEmpty()) return raw;
+        if (mode.equals("collapse")) return raw.replaceAll("[ \\t\\r\\n\\f]+", " ").strip();
+        StringBuilder out = new StringBuilder(raw.length());
+        String[] lines = raw.split("\\r\\n|\\r|\\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+            if (i > 0) out.append('\n');
+            out.append(lines[i].replaceAll("[ \\t\\f]+", " ").strip());
+        }
+        return out.toString();
     }
 
     @Override
@@ -520,6 +540,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
                 || property == StylePropertyRegistry.TEXT_BOX_EDGE
                 || property == StylePropertyRegistry.TEXT_TRANSFORM
                 || property == TextSecurity.PROPERTY
+                || property == WebCompat.WHITE_SPACE_COLLAPSE
                 || property == StylePropertyRegistry.LETTER_SPACING
                 || property == StylePropertyRegistry.WORD_SPACING
                 || property == StylePropertyRegistry.WORD_BREAK
