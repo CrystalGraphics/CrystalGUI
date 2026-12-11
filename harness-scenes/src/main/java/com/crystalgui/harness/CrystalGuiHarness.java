@@ -7,6 +7,7 @@ import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgraphics.platform.service.CgGameDirectory;
 import com.crystalgui.harness.scene.CgGpuTraceProbeScene;
 import com.crystalgui.harness.scene.CgUiClientSurfaceProbeScene;
+import com.crystalgui.harness.scene.CgUiSvgScene;
 import com.crystalgui.harness.scene.CgSceneBlendScene;
 import com.crystalgui.harness.scene.CgUiBlendScene;
 import com.crystalgui.harness.scene.CgUiMaskScene;
@@ -107,6 +108,18 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
                 .build(),
             () -> new CgUiPictureMontageScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-svg")
+                .description("SVG as elements: shapes styled by CSS inside an svg (-Dcrystalgui.harness.svg.exit=true ends it)")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgUiSvgScene()
         );
 
         reg.register(

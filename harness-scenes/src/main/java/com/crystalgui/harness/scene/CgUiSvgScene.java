@@ -1,0 +1,92 @@
+package com.crystalgui.harness.scene;
+
+import com.crystalgraphics.harness.FrameInfo;
+import com.crystalgraphics.harness.config.HarnessContext;
+import com.crystalgraphics.harness.ui.UiDocumentScene;
+import com.crystalgui.style.StyleEngine;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.svg.SvgElement;
+import com.crystalgui.widget.svg.SvgGroup;
+import com.crystalgui.widget.svg.SvgShape;
+import com.crystalgui.widget.text.UIText;
+
+/**
+ * SVG as elements: shapes styled by CSS inside an {@code svg}, drawn in its {@code viewBox}: fills and strokes, a
+ * dashed ring, round caps and joins, a group faded as one, a turned shape, a path of curves and an arc.
+ *
+ * <p>Captures {@code svg}; {@code -Dcrystalgui.harness.svg.exit=true} ends the run after it.</p>
+ */
+public class CgUiSvgScene extends UiDocumentScene {
+
+    private static final String STYLES = """
+            .row { flex-direction: row; gap: 16px; padding: 16px; }
+            .cell { gap: 6px; }
+            .cell text { color: #E0E0E0; }
+            svg { width: 160px; height: 160px; background-color: #202830; }
+            .fill { fill-color: #F0C040; }
+            .ring { fill-color: transparent; stroke-color: #60C0FF; stroke-width: 8px; stroke-dasharray: 30 14;
+                    stroke-dashoffset: 10px; stroke-linecap: round; }
+            .soft { fill-color: #FF6070; opacity: 0.6; }
+            .stroked { fill-color: #204060; stroke-color: #FFFFFF; stroke-width: 6px; stroke-linejoin: round; }
+            .turn { fill-color: #80E080; transform: rotate(20deg); }
+            .curve { fill-color: transparent; stroke-color: #FFA040; stroke-width: 5px; stroke-linecap: round; }
+            .arc { fill-color: #C080FF; fill-rule: evenodd; }
+            """;
+
+    @Override
+    protected void style(StyleEngine styles) {
+        styles.addStylesheet(StyleSheet.DEFAULT);
+        styles.addStylesheet(StyleSheet.parse(STYLES, "the svg scene"));
+    }
+
+    @Override
+    protected UIElement build(HarnessContext ctx) {
+        UIElement row = new UIElement().addClass("row");
+        row.append(cell("Fill and ring", shapes(cls(SvgShape.rect(15, 15, 70, 70), "fill"),
+                cls(SvgShape.circle(50, 50, 38), "ring"))));
+        row.append(cell("A group at 60%", group()));
+        row.append(cell("Stroked polygon", shapes(cls(SvgShape.polygon(50, 8, 92, 40, 76, 90, 24, 90, 8, 40),
+                "stroked"))));
+        row.append(cell("Turned rect", shapes(cls(SvgShape.rect(30, 30, 40, 40), "turn"))));
+        row.append(cell("Curves and arcs", shapes(
+                cls(SvgShape.path("M10 80 C 30 10, 70 10, 90 80"), "curve"),
+                cls(SvgShape.path("M20 90 L40 60 A15 15 0 1 1 70 70 Z"), "arc"))));
+        return row;
+    }
+
+    private static SvgShape cls(SvgShape shape, String name) {
+        shape.addClass(name);
+        return shape;
+    }
+
+    private static SvgElement shapes(SvgShape... shapes) {
+        SvgElement svg = new SvgElement().viewBox(0, 0, 100, 100);
+        for (SvgShape shape : shapes) svg.append(shape);
+        return svg;
+    }
+
+    private static SvgElement group() {
+        SvgElement svg = new SvgElement().viewBox(0, 0, 100, 100);
+        SvgGroup group = new SvgGroup();
+        group.addClass("soft");
+        group.append(SvgShape.circle(38, 50, 26));
+        group.append(SvgShape.circle(62, 50, 26));
+        svg.append(group);
+        return svg;
+    }
+
+    private static UIElement cell(String title, UIElement picture) {
+        UIElement cell = new UIElement().addClass("cell");
+        cell.append(new UIText(title));
+        cell.append(picture);
+        return cell;
+    }
+
+    @Override
+    protected void tick(HarnessContext ctx, FrameInfo frame) {
+        long n = frame.getFrameNumber();
+        if (n == 60) ctx.getArtifactService().requestCapture("svg");
+        if (n == 70 && Boolean.getBoolean("crystalgui.harness.svg.exit")) finish();
+    }
+}
