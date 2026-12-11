@@ -1614,6 +1614,7 @@ public class StylePropertyRegistry {
         com.crystalgui.style.property.visual.WebkitInertProperties.init();
         com.crystalgui.style.property.visual.WebkitAxisProperties.init();
         com.crystalgui.style.property.visual.text.TextSecurity.init();
+        com.crystalgui.style.property.visual.AcceptedProperties.init();
         Objects.requireNonNull(
                 com.crystalgui.style.property.visual.border.BorderRadiusProperties.TOP_LEFT_X);
         Objects.requireNonNull(

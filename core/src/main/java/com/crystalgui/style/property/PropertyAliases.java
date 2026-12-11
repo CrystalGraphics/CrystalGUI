@@ -173,7 +173,9 @@ public final class PropertyAliases {
             Map.entry("-webkit-box-align", "align-items"),
             Map.entry("-webkit-box-pack", "justify-content"),
             Map.entry("-webkit-box-flex", "flex-grow"),
-            Map.entry("-webkit-box-ordinal-group", "order"));
+            Map.entry("-webkit-box-ordinal-group", "order"),
+            // CSS 2's clip is rect(), which clip-path has: every box takes it, not only a positioned one
+            Map.entry("clip", "clip-path"));
 
     private PropertyAliases() {
     }
@@ -197,6 +199,7 @@ public final class PropertyAliases {
     public static String value(String name, String value) {
         if (name.startsWith("-webkit-column-break-") && value.equalsIgnoreCase("always")) return "column";
         if (name.equals("-webkit-box-pack") && value.equalsIgnoreCase("justify")) return "space-between";
+        if (name.equals("clip")) return value.equalsIgnoreCase("auto") ? "none" : value.replace(',', ' ');
         return value;
     }
 
