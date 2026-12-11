@@ -23787,6 +23787,15 @@ com/crystalgui/widget/svg/SvgElement
   method public refineHit (FF)Lcom/crystalgui/ui/dom/UIElement;
   method public viewBox (FFFF)Lcom/crystalgui/widget/svg/SvgElement;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
+com/crystalgui/widget/svg/SvgGradient
+  access public,final
+  extends com/crystalgui/widget/svg/SvgNode
+  method public href (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgGradient;
+  method public set (Ljava/lang/String;FZ)Lcom/crystalgui/widget/svg/SvgGradient;
+  method public spread (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgGradient;
+  method public userSpace (Z)Lcom/crystalgui/widget/svg/SvgGradient;
+  method public,static linear ()Lcom/crystalgui/widget/svg/SvgGradient;
+  method public,static radial ()Lcom/crystalgui/widget/svg/SvgGradient;
 com/crystalgui/widget/svg/SvgGroup
   access public,final
   extends com/crystalgui/widget/svg/SvgNode
@@ -23836,6 +23845,13 @@ com/crystalgui/widget/svg/SvgShape$Kind
   field public,static,final RECT Lcom/crystalgui/widget/svg/SvgShape$Kind;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgShape$Kind;
   method public,static values ()[Lcom/crystalgui/widget/svg/SvgShape$Kind;
+com/crystalgui/widget/svg/SvgStop
+  access public,final
+  extends com/crystalgui/widget/svg/SvgNode
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method public <init> (F)V
+  method public offset ()F
+  method public offset (F)Lcom/crystalgui/widget/svg/SvgStop;
 com/crystalgui/widget/svg/SvgStyleElement
   access public,final
   extends com/crystalgui/widget/svg/SvgNode

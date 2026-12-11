@@ -53,8 +53,29 @@ public class CgUiSvgScene extends UiDocumentScene {
                 cls(SvgShape.path("M10 80 C 30 10, 70 10, 90 80"), "curve"),
                 cls(SvgShape.path("M20 90 L40 60 A15 15 0 1 1 70 70 Z"), "arc"))));
         row.append(cell("Parsed, with a symbol", SvgElement.parse(PARSED)));
+        row.append(cell("Gradients", SvgElement.parse(GRADIENTS)));
         return row;
     }
+
+    private static final String GRADIENTS = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+              <defs>
+                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ff5050"/><stop offset="0.5" stop-color="gold"/>
+                  <stop offset="1" stop-color="#2050ff" stop-opacity="0.5"/>
+                </linearGradient>
+                <radialGradient id="ball" cx="40%" cy="35%" r="60%">
+                  <stop offset="0" stop-color="white"/><stop offset="1" stop-color="#3060c0"/>
+                </radialGradient>
+                <linearGradient id="bars" x1="0" x2="0.25" spreadMethod="repeat">
+                  <stop offset="0" stop-color="#40e0a0"/><stop offset="1" stop-color="#104030"/>
+                </linearGradient>
+              </defs>
+              <rect x="5" y="5" width="40" height="55" fill="url(#sky)"/>
+              <circle cx="72" cy="30" r="22" fill="url(#ball)"/>
+              <rect x="10" y="68" width="80" height="22" fill="none" stroke="url(#bars)" stroke-width="8"/>
+            </svg>
+            """;
 
     private static final String PARSED = """
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">

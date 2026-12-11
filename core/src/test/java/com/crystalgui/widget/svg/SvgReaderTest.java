@@ -104,4 +104,27 @@ public class SvgReaderTest extends UiDocumentTestBase {
         assertNull(SvgElement.parse("<svg"));
         assertNull("no entities are read", SvgElement.parse("<!DOCTYPE svg [<!ENTITY x 'y'>]><svg xmlns='http://www.w3.org/2000/svg'/>"));
     }
+
+    @Test
+    public void gradientsAreReadWithTheirStopsAndNamedByPaints() {
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        SvgElement svg = SvgElement.parse("""
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="100" height="100">
+                  <defs><linearGradient id="g" spreadMethod="reflect"><stop offset="0" stop-color="red"/>
+                    <stop offset="50%" stop-color="blue" stop-opacity="0.5"/></linearGradient>
+                    <radialGradient id="r" href="#g"/></defs>
+                  <rect id="a" width="10" height="10" fill="url(#g)" stroke="url(#r)"/>
+                </svg>""");
+        document.append(svg);
+        frame();
+        var gradient = (SvgGradient) svg.find("g");
+        assertEquals(2, gradient.children().size());
+        assertEquals(0.5f, ((SvgStop) gradient.children().get(1)).offset(), 0f);
+        var style = ((SvgShape) svg.find("a")).computedStyle();
+        assertTrue(style.get(StylePropertyRegistry.FILL_IMAGE) instanceof com.crystalgui.render.image.CgUiImage.Picture p
+                && p.path().equals("#g"));
+        assertTrue(style.get(StylePropertyRegistry.STROKE_IMAGE) instanceof com.crystalgui.render.image.CgUiImage.Picture q
+                && q.path().equals("#r"));
+        assertEquals(0.5f, ((SvgStop) gradient.children().get(1)).computedStyle().get(SvgProperties.STOP_OPACITY), 0f);
+    }
 }

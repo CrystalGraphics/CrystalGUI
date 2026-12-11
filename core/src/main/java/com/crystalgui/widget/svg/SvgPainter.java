@@ -7,6 +7,8 @@ import org.joml.Matrix4f;
 
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.canvas.CgCanvasLayer;
+import com.crystalgraphics.api.paint.CgPaint;
+import com.crystalgui.render.image.CgUiImage;
 import com.crystalgraphics.api.vector.CgFillRule;
 import com.crystalgraphics.api.vector.CgStroke;
 import com.crystalgraphics.api.vector.CgStrokeCap;
@@ -114,7 +116,7 @@ final class SvgPainter {
     private void children(UIElement parent) {
         boolean first = parent instanceof SvgGroup group && group.firstOnly();
         for (UIElement child : parent.children()) {
-            if (!(child instanceof SvgNode node) || node instanceof SvgInfo || node instanceof SvgStyleElement) continue;
+            if (!(child instanceof SvgNode node) || !node.drawn()) continue;
             node(node);
             if (first) break;
         }
@@ -122,7 +124,7 @@ final class SvgPainter {
 
     private void node(SvgNode node) {
         // Kept to be used, never drawn where they are
-        if (node instanceof SvgDefs || node instanceof SvgSymbol) return;
+        if (!node.drawn()) return;
         nodeBody(node);
     }
 
@@ -175,27 +177,32 @@ final class SvgPainter {
             return;
         }
         float diagonal = (float) (Math.sqrt(vw * vw + vh * vh) / Math.sqrt(2.0));
-        int fill = style.argb(StylePropertyRegistry.FILL_COLOR);
-        fill = scaleAlpha(fill, style.get(StylePropertyRegistry.FILL_OPACITY));
+        float fillOpacity = style.get(StylePropertyRegistry.FILL_OPACITY);
+        CgPaint fillPaint = server(style.get(StylePropertyRegistry.FILL_IMAGE), geometry, fillOpacity);
+        int fill = fillPaint != null ? 0xFFFFFFFF : scaleAlpha(style.argb(StylePropertyRegistry.FILL_COLOR), fillOpacity);
         CgStroke stroke = stroke(style, geometry, diagonal);
-        int line = stroke == null ? 0 : scaleAlpha(style.get(StylePropertyRegistry.STROKE_COLOR).colors().get(0)
+        CgPaint linePaint = stroke == null ? null
+                : server(style.get(StylePropertyRegistry.STROKE_IMAGE), geometry, style.get(StylePropertyRegistry.STROKE_OPACITY));
+        int line = stroke == null ? 0 : linePaint != null ? 0xFFFFFFFF : scaleAlpha(style.get(StylePropertyRegistry.STROKE_COLOR).colors().get(0)
                 .resolve(style.get(StylePropertyRegistry.COLOR)), style.get(StylePropertyRegistry.STROKE_OPACITY));
         CgFillRule rule = style.get(SvgProperties.FILL_RULE) == SvgProperties.FillRule.EVENODD ? CgFillRule.EVEN_ODD
                 : CgFillRule.NON_ZERO;
         CgVectorPath filled = geometry.fillRule(rule);
         PaintOrder order = style.get(StylePropertyRegistry.PAINT_ORDER);
         boolean strokeFirst = !order.items().isEmpty() && order.items().get(0).step() == PaintOrder.Step.STROKE;
-        // Fill and stroke are one picture: faded together, not each on its own
-        boolean both = (fill >>> 24) != 0 && stroke != null && (line >>> 24) != 0;
-        CgCanvasLayer layer = null;
-        try {
-            if (both && false) layer = canvas.layer();
-            if (strokeFirst && stroke != null && (line >>> 24) != 0) canvas.stroke(geometry, stroke, line);
-            if ((fill >>> 24) != 0) canvas.fill(filled, fill);
-            if (!strokeFirst && stroke != null && (line >>> 24) != 0) canvas.stroke(geometry, stroke, line);
-        } finally {
-            if (layer != null) layer.close();
-        }
+        CgPaint linePaintOrColour = linePaint != null ? linePaint : CgPaint.color(line);
+        if (strokeFirst && stroke != null && (line >>> 24) != 0) canvas.stroke(geometry, stroke, linePaintOrColour);
+        if ((fill >>> 24) != 0) canvas.fill(filled, fillPaint != null ? fillPaint : CgPaint.color(fill));
+        if (!strokeFirst && stroke != null && (line >>> 24) != 0) canvas.stroke(geometry, stroke, linePaintOrColour);
+    }
+
+    /** The paint a {@code url(#id)} names among the {@code svg}'s gradients, or null where it names none. */
+    @javax.annotation.Nullable
+    private CgPaint server(CgUiImage image, CgVectorPath geometry, float opacity) {
+        if (!(image instanceof CgUiImage.Picture picture) || !picture.path().startsWith("#")) return null;
+        if (!(root.find(picture.path().substring(1)) instanceof SvgGradient gradient)) return null;
+        return gradient.paint(root, geometry.minX(), geometry.minY(), geometry.maxX() - geometry.minX(),
+                geometry.maxY() - geometry.minY(), vw, vh, opacity);
     }
 
     private CgStroke stroke(ComputedStyle style, CgVectorPath geometry, float diagonal) {
@@ -231,7 +238,7 @@ final class SvgPainter {
         return out;
     }
 
-    private static int scaleAlpha(int argb, float opacity) {
+    static int scaleAlpha(int argb, float opacity) {
         if (opacity >= 1f) return argb;
         int alpha = Math.round((argb >>> 24) * Math.max(0f, opacity));
         return alpha << 24 | argb & 0xFFFFFF;

@@ -118,6 +118,9 @@ final class SvgReader {
             }
             case "polyline" -> made = SvgShape.polyline(numbers(e.getAttribute("points")));
             case "polygon" -> made = SvgShape.polygon(numbers(e.getAttribute("points")));
+            case "linearGradient" -> made = SvgGradient.linear();
+            case "radialGradient" -> made = SvgGradient.radial();
+            case "stop" -> made = new SvgStop(offset(e.getAttribute("offset")));
             case "title" -> made = SvgInfo.title(e.getTextContent());
             case "desc" -> made = SvgInfo.desc(e.getTextContent());
             case "metadata" -> made = SvgInfo.metadata(e.getTextContent());
@@ -149,8 +152,21 @@ final class SvgReader {
                     for (String each : value.split("\\s+")) if (!each.isEmpty()) node.addClass(each);
                 }
                 case "style" -> declare(node, DeclarationParser.parseBlock(value), StyleOrigin.INLINE, 0);
-                case "viewBox", "preserveAspectRatio", "points", "href", "x1", "y1", "x2", "y2", "xmlns", "version" -> {
+                case "viewBox", "preserveAspectRatio", "points", "xmlns", "version", "offset" -> {
                     // read with the element, or nothing to style
+                }
+                case "href", "xlink:href", "gradientUnits", "spreadMethod", "gradientTransform", "fx", "fy" -> {
+                    if (node instanceof SvgGradient gradient) {
+                        switch (name) {
+                            case "href", "xlink:href" -> gradient.href(value);
+                            case "gradientUnits" -> gradient.userSpace("userSpaceOnUse".equals(value));
+                            case "spreadMethod" -> gradient.spread(value);
+                            default -> warnOnce(name + " on a gradient");
+                        }
+                    }
+                }
+                case "x1", "y1", "x2", "y2" -> {
+                    if (node instanceof SvgGradient gradient) gradient.set(name, fraction(value), value.endsWith("%"));
                 }
                 case "d" -> declare(node, DeclarationParser.parseBlock("d: path(\"" + value.replace("\"", "'") + "\")"),
                         StyleOrigin.STYLESHEET, -1);
@@ -158,8 +174,17 @@ final class SvgReader {
                         StyleOrigin.STYLESHEET, -1);
                 case "pathLength" -> declare(node, DeclarationParser.parseBlock("path-length: " + value),
                         StyleOrigin.STYLESHEET, -1);
+                case "cx", "cy", "r" -> {
+                    if (node instanceof SvgGradient gradient) {
+                        gradient.set(name, fraction(value), value.endsWith("%"));
+                    } else {
+                        declare(node, DeclarationParser.parseBlock(name + ": " + pixels(value)), StyleOrigin.STYLESHEET, -1);
+                    }
+                }
                 default -> {
-                    String property = name.equals("fill") ? "fill-color" : name.equals("stroke") ? "stroke-color" : name;
+                    boolean server = (name.equals("fill") || name.equals("stroke")) && value.toLowerCase(Locale.ROOT).startsWith("url(");
+                    // A paint server is the shorthand's image; a colour is its colour
+                    String property = server ? name : name.equals("fill") ? "fill-color" : name.equals("stroke") ? "stroke-color" : name;
                     String css = paint(name, value);
                     if (css == null) continue;
                     // x, y and the sizes of a shape or a use are style; on a use they move it, on an svg they size it
@@ -175,7 +200,6 @@ final class SvgReader {
     private static String paint(String name, String value) {
         if (!name.equals("fill") && !name.equals("stroke")) return value;
         if (value.equalsIgnoreCase("none")) return "transparent";
-        if (value.toLowerCase(Locale.ROOT).startsWith("url(")) return null;
         return value;
     }
 
@@ -225,6 +249,21 @@ final class SvgReader {
             }
         }
         return out.isEmpty() ? "none" : out.toString();
+    }
+
+    /** {@code 0.5} or {@code 50%}, as a fraction. */
+    private static float fraction(String value) {
+        float[] n = numbers(value);
+        if (n.length == 0) return 0f;
+        return value.trim().endsWith("%") ? n[0] / 100f : n[0];
+    }
+
+    private static float offset(String value) {
+        return Math.max(0f, Math.min(1f, fraction(value)));
+    }
+
+    private void warnOnce(String what) {
+        if (warned.add(what)) CrystalGuiCore.LOGGER.warn("[cgui] svg: {} is not drawn yet", what);
     }
 
     private static float number(Element e, String name) {
