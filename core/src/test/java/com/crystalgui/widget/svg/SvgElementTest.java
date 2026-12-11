@@ -138,4 +138,50 @@ public class SvgElementTest extends UiDocumentTestBase {
             com.crystalgui.style.transition.TransitionEngine.timeSource(System::nanoTime);
         }
     }
+
+    private SvgElement withShapes() {
+        document.styles().addStylesheet(StyleSheet.parse(".ring { fill-color: transparent; stroke-color: red; stroke-width: 10px; }"
+                + " .ring:hover { stroke-color: blue; } .none { pointer-events: none; }"));
+        SvgElement svg = svg();
+        SvgShape disc = SvgShape.circle(25, 25, 20);
+        disc.addClass("disc");
+        SvgShape ring = SvgShape.circle(75, 25, 20);
+        ring.addClass("ring");
+        SvgShape ghost = SvgShape.rect(40, 0, 20, 50);
+        ghost.addClass("none");
+        svg.append(disc);
+        svg.append(ring);
+        svg.append(ghost);
+        frame();
+        return svg;
+    }
+
+    @Test
+    public void thePointerIsOverTheShapeItsFillOrStrokeCovers() {
+        SvgElement svg = withShapes();
+        UIElement inFill = svg.refineHit(svg.box().localToWorld().m30() + 25f, svg.box().localToWorld().m31() + 25f);
+        assertTrue(inFill instanceof SvgShape s && s.hasClass("disc"));
+        UIElement inRingHole = svg.refineHit(svg.box().localToWorld().m30() + 75f, svg.box().localToWorld().m31() + 25f);
+        assertTrue("a hollow ring has no middle", inRingHole == svg);
+        UIElement onRingLine = svg.refineHit(svg.box().localToWorld().m30() + 95f, svg.box().localToWorld().m31() + 25f);
+        assertTrue(onRingLine instanceof SvgShape s && s.hasClass("ring"));
+        UIElement overGhost = svg.refineHit(svg.box().localToWorld().m30() + 50f, svg.box().localToWorld().m31() + 45f);
+        assertEquals("pointer-events: none lets it through", svg, overGhost);
+        UIElement outside = svg.refineHit(svg.box().localToWorld().m30() + 2f, svg.box().localToWorld().m31() + 48f);
+        assertEquals(svg, outside);
+    }
+
+    @Test
+    public void aShapeGetsHoverFromThePointerOverItsStroke() {
+        SvgElement svg = withShapes();
+        float ox = svg.box().localToWorld().m30(), oy = svg.box().localToWorld().m31();
+        move(ox + 95f, oy + 25f);
+        frame();
+        UIElement ring = svg.children().get(1);
+        assertTrue(ring.isHovered());
+        assertEquals(0xFF0000FF, ring.computedStyle().get(StylePropertyRegistry.STROKE_COLOR).colors().get(0).resolve(0));
+        move(ox + 2f, oy + 48f);
+        frame();
+        assertTrue(!ring.isHovered());
+    }
 }

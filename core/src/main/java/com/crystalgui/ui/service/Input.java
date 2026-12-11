@@ -761,7 +761,7 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
         }
         Focus focus = document.focus();
         Box box = document.boxes().hitTest(x, y, b -> focus.isInert(b.node()));
-        return box == null ? null : box.node();
+        return box == null ? null : box.node().refineHit(x, y);
     }
 
     /**
