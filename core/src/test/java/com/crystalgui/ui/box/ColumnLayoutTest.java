@@ -15,8 +15,12 @@ public class ColumnLayoutTest extends UiDocumentTestBase {
     private UIElement[] items;
 
     private void lay(String css, int count) {
+        lay("column-gap: 20px; ", css, count);
+    }
+
+    private void lay(String gap, String css, int count) {
         document.styles().addStylesheet(StyleSheet.parse(
-                ".list { width: 320px; column-gap: 20px; " + css + " } .item { height: 30px; }"));
+                ".list { width: 320px; " + gap + css + " } .item { height: 30px; }"));
         list = new UIElement().addClass("list");
         items = new UIElement[count];
         for (int i = 0; i < count; i++) list.append(items[i] = new UIElement().addClass("item"));
@@ -61,5 +65,12 @@ public class ColumnLayoutTest extends UiDocumentTestBase {
         assertEquals(320f, items[2].box().width(), 0.01f);
         assertAt(3, 0f, 40f);
         assertEquals(70f, list.box().height(), 0.01f);
+    }
+
+    @Test
+    public void aPlainGapSetsTheGapBetweenColumns() {
+        lay("gap: 20px; ", "column-count: 2;", 2);
+        // two columns of 150 and a 20px gap
+        assertAt(1, 170, 0);
     }
 }

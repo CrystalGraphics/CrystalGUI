@@ -78,7 +78,7 @@ final class ColumnLayout {
         if (!(width > 0f)) return false;
 
         float font = style.get(StylePropertyRegistry.FONT_SIZE) * box.zoom();
-        float gap = style.isSet(LayoutProperties.COLUMN_GAP)
+        float gap = style.isSet(LayoutProperties.COLUMN_GAP) || style.isSet(LayoutProperties.GAP)
                 ? Math.max(0f, box.columnGapPx(style, width)) : font;
         int count = style.get(StylePropertyRegistry.COLUMN_COUNT);
         CssLength wanted = style.get(StylePropertyRegistry.COLUMN_WIDTH);
