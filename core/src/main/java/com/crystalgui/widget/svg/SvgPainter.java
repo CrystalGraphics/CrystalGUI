@@ -65,7 +65,7 @@ final class SvgPainter {
     }
 
     /** Where a viewBox {@code bx, by, bw, bh} lands in the box {@code x, y, w, h}: translation then scale, per {@code preserveAspectRatio}. */
-    private static float[] fit(float bx, float by, float bw, float bh, String aspect, float x, float y, float w, float h) {
+    static float[] fit(float bx, float by, float bw, float bh, String aspect, float x, float y, float w, float h) {
         String[] words = aspect.toLowerCase(Locale.ROOT).trim().split("\\s+");
         boolean none = words[0].equals("none"), slice = words.length > 1 && words[1].equals("slice");
         float sx = w / bw, sy = h / bh;
@@ -149,8 +149,17 @@ final class SvgPainter {
 
     /** The node's {@code transform} about its {@code transform-origin}, in the box {@code transform-box} names. */
     private void transform(ComputedStyle style, CgVectorPath geometry) {
+        Matrix4f m = transformOf(style, geometry, vw, vh);
+        if (m == null) return;
+        canvas.concat(m.m00(), m.m01(), m.m10(), m.m11(), m.m30(), m.m31());
+        ctm.mul(m);
+    }
+
+    /** The node's {@code transform} about its {@code transform-origin}, or null for none: shared with hit testing. */
+    @javax.annotation.Nullable
+    static Matrix4f transformOf(ComputedStyle style, CgVectorPath geometry, float vw, float vh) {
         Transform transform = style.get(StylePropertyRegistry.TRANSFORM);
-        if (transform.isIdentity()) return;
+        if (transform.isIdentity()) return null;
         TransformBox space = style.get(StylePropertyRegistry.TRANSFORM_BOX);
         boolean fill = (space == TransformBox.FILL_BOX || space == TransformBox.STROKE_BOX) && geometry != null
                 && !geometry.isEmpty();
@@ -158,9 +167,7 @@ final class SvgPainter {
         float bw = fill ? geometry.maxX() - geometry.minX() : vw, bh = fill ? geometry.maxY() - geometry.minY() : vh;
         float ox = style.get(StylePropertyRegistry.TRANSFORM_ORIGIN_X).resolve(bw);
         float oy = style.get(StylePropertyRegistry.TRANSFORM_ORIGIN_Y).resolve(bh);
-        Matrix4f m = transform.applyTo(new Matrix4f(), bx, by, bw, bh, ox, oy);
-        canvas.concat(m.m00(), m.m01(), m.m10(), m.m11(), m.m30(), m.m31());
-        ctm.mul(m);
+        return transform.applyTo(new Matrix4f(), bx, by, bw, bh, ox, oy);
     }
 
     private void draw(SvgShape shape, ComputedStyle style, CgVectorPath geometry) {

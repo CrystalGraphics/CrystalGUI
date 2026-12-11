@@ -1944,6 +1944,14 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     }
 
     /**
+     * What a pointer at world point {@code (worldX, worldY)}, which fell on this element's box, is over: this element, or
+     * one of its descendants that have no box of their own. An {@code svg} answers the shape under the point.
+     */
+    public UIElement refineHit(float worldX, float worldY) {
+        return this;
+    }
+
+    /**
      * Whether the element has a box of its own. An element that says no is styled and sits in the tree but is never laid
      * out or painted by the box tree: whatever holds it draws it, as an {@code svg} element draws its shapes.
      */

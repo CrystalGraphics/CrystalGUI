@@ -113,6 +113,18 @@ public final class SvgElement extends UIElement implements Measurable {
         return new Size(w, h);
     }
 
+    /** The shape under the point, or this {@code svg} where none is: what hover, press and click are aimed at. */
+    @Override
+    public UIElement refineHit(float worldX, float worldY) {
+        Box box = box();
+        if (box == null) return this;
+        org.joml.Vector3f local = box.worldToLocal().transformPosition(new org.joml.Vector3f(worldX, worldY, 0f));
+        FloatRect border = box.border(), padding = box.padding();
+        SvgNode shape = SvgHit.shapeAt(this, local.x - border.left - padding.left, local.y - border.top - padding.top,
+                box.contentBoxWidth(), box.contentBoxHeight());
+        return shape == null ? this : shape;
+    }
+
     @Override
     public void paintContent(CgUiPaintContext ctx, Box box) {
         float width = box.contentBoxWidth(), height = box.contentBoxHeight();
