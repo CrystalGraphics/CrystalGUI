@@ -9,6 +9,7 @@ import java.util.HashSet;
 import com.crystalgui.ui.dom.ViewTransition;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.style.property.visual.DrawableAlign;
+import com.crystalgui.style.property.visual.WebkitAxisProperties;
 import com.crystalgui.style.property.visual.LayerList;
 import com.crystalgui.style.property.visual.BackgroundAttachment;
 import com.crystalgui.style.property.visual.border.BorderStyle;
@@ -1585,6 +1586,20 @@ public final class BoxPainter {
         fitTiles(painted.get(StylePropertyRegistry.BACKGROUND_REPEAT).at(index), laid, step, originBox);
     }
 
+    /** {@code mask-position} of a layer, one axis of it replaced by {@code -webkit-mask-position-x} or {@code -y} where set. */
+    private static DrawableAlign maskPosition(ComputedStyle style, int index) {
+        DrawableAlign align = style.get(StylePropertyRegistry.MASK_POSITION).at(index);
+        if (style.isSet(WebkitAxisProperties.WEBKIT_MASK_POSITION_X)) {
+            DrawableAlign.Axis across = style.get(WebkitAxisProperties.WEBKIT_MASK_POSITION_X).at(index);
+            align = DrawableAlign.of(across.factor(), across.offset(), align.yFactor(), align.yOffset());
+        }
+        if (style.isSet(WebkitAxisProperties.WEBKIT_MASK_POSITION_Y)) {
+            DrawableAlign.Axis down = style.get(WebkitAxisProperties.WEBKIT_MASK_POSITION_Y).at(index);
+            align = DrawableAlign.of(align.xFactor(), align.xOffset(), down.factor(), down.offset());
+        }
+        return align;
+    }
+
     /** How far each tile laid last is from the next, across and down: its size, unless {@code space} puts air between. */
     private final float[] step = new float[2];
 
@@ -1854,7 +1869,7 @@ public final class BoxPainter {
         if (size == DrawableFit.NONE && !images.sizesItself(source)) size = DrawableFit.FILL;
         images.fit(source, originBox[0] - offsetX, originBox[1] - offsetY,
                 Math.max(0f, originBox[2] + 2f * offsetX), Math.max(0f, originBox[3] + 2f * offsetY),
-                size, style.get(StylePropertyRegistry.MASK_POSITION).at(index), laid);
+                size, maskPosition(style, index), laid);
         fitTiles(style.get(StylePropertyRegistry.MASK_REPEAT).at(index), laid, step, originBox);
         // What the mask can reveal: the border box, grown or shrunk by mask-offset
         maskArea[0] = -offsetX;
