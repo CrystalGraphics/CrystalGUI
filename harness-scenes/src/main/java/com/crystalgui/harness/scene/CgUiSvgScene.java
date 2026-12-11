@@ -60,6 +60,7 @@ public class CgUiSvgScene extends UiDocumentScene {
         row.append(cell("Clip and mask", SvgElement.parse(CLIPS)));
         row.append(cell("Markers", SvgElement.parse(MARKERS)));
         row.append(cell("Filters", SvgElement.parse(FILTERS)));
+        row.append(cell("Filter graph", SvgElement.parse(GRAPH)));
         row.append(cell("Patterns", SvgElement.parse(PATTERNS)));
         row.append(cell("Text", SvgElement.parse(TEXTS)));
         row.append(cell("SMIL", SvgElement.parse(SMIL)));
@@ -178,6 +179,33 @@ public class CgUiSvgScene extends UiDocumentScene {
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
               <path id="arc" d="M8 70 C 20 10, 80 10, 92 70" fill="none" stroke="#335" stroke-width="1"/>
               <text font-size="10" fill="#ffd060"><textPath href="#arc" startOffset="6%">Words along a curve</textPath></text>
+            </svg>
+            """;
+
+    private static final String GRAPH = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+              <defs>
+                <filter id="classic">
+                  <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/>
+                  <feOffset in="blur" dx="3" dy="3" result="off"/>
+                  <feFlood flood-color="#101030" flood-opacity="0.9" result="color"/>
+                  <feComposite in="color" in2="off" operator="in" result="shadow"/>
+                  <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+                <filter id="outline">
+                  <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="fat"/>
+                  <feFlood flood-color="#ffffff" result="white"/>
+                  <feComposite in="white" in2="fat" operator="in" result="rim"/>
+                  <feMerge><feMergeNode in="rim"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+                <filter id="tint">
+                  <feFlood flood-color="#ff40a0" result="pink"/>
+                  <feBlend in="SourceGraphic" in2="pink" mode="multiply"/>
+                </filter>
+              </defs>
+              <circle cx="28" cy="28" r="16" fill="#60c0ff" filter="url(#classic)"/>
+              <circle cx="72" cy="28" r="14" fill="#c04040" filter="url(#outline)"/>
+              <rect x="14" y="58" width="72" height="28" fill="#80ff80" filter="url(#tint)"/>
             </svg>
             """;
 

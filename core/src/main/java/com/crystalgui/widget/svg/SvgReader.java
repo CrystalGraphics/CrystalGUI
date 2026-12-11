@@ -150,7 +150,17 @@ final class SvgReader {
                 if (e.hasAttribute("patternTransform")) pattern.patternTransform(e.getAttribute("patternTransform"));
                 made = pattern;
             }
-            case "filter" -> made = new SvgFilter();
+            case "filter" -> {
+                SvgFilter filter = new SvgFilter();
+                boolean user = "userSpaceOnUse".equals(e.getAttribute("filterUnits"));
+                if (e.hasAttribute("x") || e.hasAttribute("y") || e.hasAttribute("width") || e.hasAttribute("height") || user) {
+                    filter.region(e.hasAttribute("x") ? fractionOf(e, "x") : user ? 0f : -0.1f,
+                            e.hasAttribute("y") ? fractionOf(e, "y") : user ? 0f : -0.1f,
+                            e.hasAttribute("width") ? fractionOf(e, "width") : 1.2f,
+                            e.hasAttribute("height") ? fractionOf(e, "height") : 1.2f, user);
+                }
+                made = filter;
+            }
             case "marker" -> {
                 SvgMarker marker = new SvgMarker();
                 float[] box = numbers(e.getAttribute("viewBox"));
@@ -295,7 +305,7 @@ final class SvgReader {
                     for (String each : value.split("\\s+")) if (!each.isEmpty()) node.addClass(each);
                 }
                 case "style" -> declare(node, DeclarationParser.parseBlock(value), StyleOrigin.INLINE, 0);
-                case "viewBox", "preserveAspectRatio", "points", "xmlns", "version", "offset", "clipPathUnits", "maskUnits", "maskContentUnits", "refX", "refY", "startOffset", "method", "spacing", "side",  "path", "rotate",  "attributeName", "values", "keyTimes", "keySplines", "begin", "dur", "repeatCount", "calcMode", "type", "from", "to", "by", "additive", "accumulate", "fill-mode",  "dx", "dy", "textLength", "lengthAdjust",  "patternUnits", "patternContentUnits", "patternTransform",  "markerWidth", "markerHeight", "markerUnits", "orient" -> {
+                case "viewBox", "preserveAspectRatio", "points", "xmlns", "version", "offset", "clipPathUnits", "maskUnits", "maskContentUnits", "refX", "refY", "filterUnits", "primitiveUnits",  "startOffset", "method", "spacing", "side",  "path", "rotate",  "attributeName", "values", "keyTimes", "keySplines", "begin", "dur", "repeatCount", "calcMode", "type", "from", "to", "by", "additive", "accumulate", "fill-mode",  "dx", "dy", "textLength", "lengthAdjust",  "patternUnits", "patternContentUnits", "patternTransform",  "markerWidth", "markerHeight", "markerUnits", "orient" -> {
                     // read with the element, or nothing to style
                 }
                 case "href", "xlink:href", "gradientUnits", "spreadMethod", "gradientTransform", "fx", "fy" -> {
