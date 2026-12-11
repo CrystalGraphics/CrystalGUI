@@ -126,6 +126,11 @@ whole layout set from `LayoutProperties`.
 > pair (`WebkitAxisProperties`, read where the pair is: `TableLayout`, `BoxTree`); and properties that draw nothing here
 > (`WebkitInertProperties`: they cascade and inherit, so a sheet loads whole). `-webkit-text-security` is `TextSecurity`,
 > read by `UIText.ownContent`.
+>
+> **`AcceptedProperties`** are Chromium's unprefixed properties that draw nothing here (`speak`, `color-rendering`,
+> `app-region`, `image-animation`...): registered with Chromium's own keywords so a sheet loads whole and `@supports`
+> answers as Chromium does. A property there that comes to draw something moves out of it. `clip` is an alias of
+> `clip-path` (`rect()`), `text-spacing` and `page-break-*` are shorthands.
 
 > **Renaming one is a DATA migration, not a rename.** `InlineStyleCodec` refuses a document naming a
 > property it does not know — `CgCodecException: Unknown style property 'gap-all'` — rather than skipping

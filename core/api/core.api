@@ -11993,6 +11993,94 @@ com/crystalgui/style/property/layout/length/LPSizeValue
   method public <init> (Ljava/lang/String;)V
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/layout/length/LPSize;
   method public,static toString (Lcom/crystalgui/style/property/layout/length/LPSize;)Ljava/lang/String;
+com/crystalgui/style/property/visual/AcceptedProperties
+  access public,final
+  extends java/lang/Object
+  field public,static,final ANIMATION_NAVIGATION_BEHAVIOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final APP_REGION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BLOCK_ELLIPSIS Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BUFFERED_RENDERING Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final COLOR_RENDERING Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final CONTINUE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final IMAGE_ANIMATION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final OVERSCROLL_CONTAINER_TYPE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SPEAK Lcom/crystalgui/style/property/StyleProperty;
+  method public,static init ()V
+com/crystalgui/style/property/visual/AcceptedProperties$AppRegion
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final DRAG Lcom/crystalgui/style/property/visual/AcceptedProperties$AppRegion;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/AcceptedProperties$AppRegion;
+  field public,static,final NO_DRAG Lcom/crystalgui/style/property/visual/AcceptedProperties$AppRegion;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/AcceptedProperties$AppRegion;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/AcceptedProperties$AppRegion;
+com/crystalgui/style/property/visual/AcceptedProperties$BlockEllipsis
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ELLIPSIS Lcom/crystalgui/style/property/visual/AcceptedProperties$BlockEllipsis;
+  field public,static,final NO_ELLIPSIS Lcom/crystalgui/style/property/visual/AcceptedProperties$BlockEllipsis;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/AcceptedProperties$BlockEllipsis;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/AcceptedProperties$BlockEllipsis;
+com/crystalgui/style/property/visual/AcceptedProperties$ColorRendering
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/AcceptedProperties$ColorRendering;
+  field public,static,final OPTIMIZEQUALITY Lcom/crystalgui/style/property/visual/AcceptedProperties$ColorRendering;
+  field public,static,final OPTIMIZESPEED Lcom/crystalgui/style/property/visual/AcceptedProperties$ColorRendering;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/AcceptedProperties$ColorRendering;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/AcceptedProperties$ColorRendering;
+com/crystalgui/style/property/visual/AcceptedProperties$Continue
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final COLLAPSE Lcom/crystalgui/style/property/visual/AcceptedProperties$Continue;
+  field public,static,final NORMAL Lcom/crystalgui/style/property/visual/AcceptedProperties$Continue;
+  field public,static,final WEBKIT_LEGACY Lcom/crystalgui/style/property/visual/AcceptedProperties$Continue;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/AcceptedProperties$Continue;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/AcceptedProperties$Continue;
+com/crystalgui/style/property/visual/AcceptedProperties$ImageAnimation
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final NORMAL Lcom/crystalgui/style/property/visual/AcceptedProperties$ImageAnimation;
+  field public,static,final PAUSED Lcom/crystalgui/style/property/visual/AcceptedProperties$ImageAnimation;
+  field public,static,final RUNNING Lcom/crystalgui/style/property/visual/AcceptedProperties$ImageAnimation;
+  field public,static,final STOPPED Lcom/crystalgui/style/property/visual/AcceptedProperties$ImageAnimation;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/AcceptedProperties$ImageAnimation;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/AcceptedProperties$ImageAnimation;
+com/crystalgui/style/property/visual/AcceptedProperties$NavigationBehavior
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ABRUPT Lcom/crystalgui/style/property/visual/AcceptedProperties$NavigationBehavior;
+  field public,static,final CONTINUOUS Lcom/crystalgui/style/property/visual/AcceptedProperties$NavigationBehavior;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/AcceptedProperties$NavigationBehavior;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/AcceptedProperties$NavigationBehavior;
+com/crystalgui/style/property/visual/AcceptedProperties$OverscrollContainerType
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/AcceptedProperties$OverscrollContainerType;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/AcceptedProperties$OverscrollContainerType;
+  field public,static,final OVERLAY Lcom/crystalgui/style/property/visual/AcceptedProperties$OverscrollContainerType;
+  field public,static,final PUSH Lcom/crystalgui/style/property/visual/AcceptedProperties$OverscrollContainerType;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/AcceptedProperties$OverscrollContainerType;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/AcceptedProperties$OverscrollContainerType;
+com/crystalgui/style/property/visual/AcceptedProperties$Rendering
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/AcceptedProperties$Rendering;
+  field public,static,final DYNAMIC Lcom/crystalgui/style/property/visual/AcceptedProperties$Rendering;
+  field public,static,final STATIC Lcom/crystalgui/style/property/visual/AcceptedProperties$Rendering;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/AcceptedProperties$Rendering;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/AcceptedProperties$Rendering;
+com/crystalgui/style/property/visual/AcceptedProperties$Speak
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final DIGITS Lcom/crystalgui/style/property/visual/AcceptedProperties$Speak;
+  field public,static,final LITERAL_PUNCTUATION Lcom/crystalgui/style/property/visual/AcceptedProperties$Speak;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/AcceptedProperties$Speak;
+  field public,static,final NORMAL Lcom/crystalgui/style/property/visual/AcceptedProperties$Speak;
+  field public,static,final NO_PUNCTUATION Lcom/crystalgui/style/property/visual/AcceptedProperties$Speak;
+  field public,static,final SPELL_OUT Lcom/crystalgui/style/property/visual/AcceptedProperties$Speak;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/AcceptedProperties$Speak;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/AcceptedProperties$Speak;
 com/crystalgui/style/property/visual/BackgroundAttachment
   access public,final,enum
   extends java/lang/Enum
@@ -12898,6 +12986,14 @@ com/crystalgui/style/property/visual/border/image/BorderImageSlice$Offset
 com/crystalgui/style/property/visual/border/image/BorderImageSlice$OutlineValue
   access public,final
   extends com/crystalgui/style/property/StyleValue
+com/crystalgui/style/property/visual/column/PageBreakShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> (Ljava/lang/String;Lcom/crystalgui/style/property/StyleProperty;Z)V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
   method public <init> (Ljava/lang/String;)V
 com/crystalgui/style/property/visual/border/image/BorderImageSlice$Value
   access public,final
@@ -14185,6 +14281,14 @@ com/crystalgui/style/property/visual/text/TextBoxShorthand
 com/crystalgui/style/property/visual/text/TextBoxTrim
   access public,final,enum
   extends java/lang/Enum
+com/crystalgui/style/property/visual/text/TextSpacingShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
   field public,static,final NONE Lcom/crystalgui/style/property/visual/text/TextBoxTrim;
   field public,static,final TRIM_BOTH Lcom/crystalgui/style/property/visual/text/TextBoxTrim;
   field public,static,final TRIM_END Lcom/crystalgui/style/property/visual/text/TextBoxTrim;

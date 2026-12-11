@@ -5,6 +5,8 @@ import com.crystalgui.style.animation.TimelineShorthands;
 import com.crystalgui.style.property.visual.anchor.InterestDelayShorthand;
 import com.crystalgui.style.property.visual.table.DisplayShorthand;
 import com.crystalgui.style.property.visual.column.ColumnShorthands;
+import com.crystalgui.style.property.visual.column.PageBreakShorthand;
+import com.crystalgui.style.property.visual.text.TextSpacingShorthand;
 import com.crystalgui.style.property.visual.rule.GapShorthands;
 import com.crystalgui.style.property.visual.anchor.PositionTryShorthand;
 import com.crystalgui.style.property.visual.BackgroundPositionShorthand;
@@ -226,7 +228,11 @@ public final class Shorthands {
             new TransformOriginShorthand(),
             new PairShorthand("text-offset", TEXT_OFFSET_X, TEXT_OFFSET_Y, "0"),
             new FillShorthand(),
-            new StrokeShorthand()), GapShorthands.ALL.stream()).toList();
+            new StrokeShorthand(),
+            new TextSpacingShorthand(),
+            new PageBreakShorthand("page-break-before", StylePropertyRegistry.BREAK_BEFORE, false),
+            new PageBreakShorthand("page-break-after", StylePropertyRegistry.BREAK_AFTER, false),
+            new PageBreakShorthand("page-break-inside", StylePropertyRegistry.BREAK_INSIDE, true)), GapShorthands.ALL.stream()).toList();
 
     // Threads: filled once by the static initialiser
     private static final Map<String, Shorthand> BY_NAME = new HashMap<>();
