@@ -13955,6 +13955,11 @@ com/crystalgui/style/property/visual/text/CounterChanges$Value
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;I)V
+com/crystalgui/style/property/visual/text/CounterFormat
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract css ()Ljava/lang/String;
+  method public,abstract format (I)Ljava/lang/String;
 com/crystalgui/style/property/visual/text/CounterStyle
   access public,final,enum
   extends java/lang/Enum
@@ -13968,11 +13973,38 @@ com/crystalgui/style/property/visual/text/CounterStyle
   field public,static,final SQUARE Lcom/crystalgui/style/property/visual/text/CounterStyle;
   field public,static,final UPPER_ALPHA Lcom/crystalgui/style/property/visual/text/CounterStyle;
   field public,static,final UPPER_ROMAN Lcom/crystalgui/style/property/visual/text/CounterStyle;
+  implements com/crystalgui/style/property/visual/text/CounterFormat
   method public css ()Ljava/lang/String;
   method public format (I)Ljava/lang/String;
   method public,static of (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/CounterStyle;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/CounterStyle;
   method public,static values ()[Lcom/crystalgui/style/property/visual/text/CounterStyle;
+com/crystalgui/style/property/visual/text/CounterStyleRule
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/visual/text/CounterFormat
+  method public css ()Ljava/lang/String;
+  method public format (I)Ljava/lang/String;
+  method public prefix ()Ljava/lang/String;
+  method public suffix ()Ljava/lang/String;
+  method public,static parse (Ljava/lang/String;Ljava/util/List;)Lcom/crystalgui/style/property/visual/text/CounterStyleRule;
+com/crystalgui/style/property/visual/text/CounterStyles
+  access public,final
+  extends java/lang/Object
+  method public,static declare (Ljava/lang/Object;Ljava/util/List;)V
+  method public,static format (Ljava/lang/String;I)Ljava/lang/String;
+  method public,static resolve (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/CounterFormat;
+com/crystalgui/style/property/visual/text/CounterStyles$Named
+  access public,final,record
+  extends java/lang/Record
+  implements com/crystalgui/style/property/visual/text/CounterFormat
+  method public <init> (Ljava/lang/String;)V
+  method public css ()Ljava/lang/String;
+  method public format (I)Ljava/lang/String;
+  method public name ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/property/visual/text/DecorationInset
   access public,final,record
   extends java/lang/Record
@@ -14099,10 +14131,10 @@ com/crystalgui/style/property/visual/text/GeneratedContent$Kind
 com/crystalgui/style/property/visual/text/GeneratedContent$Piece
   access public,final,record
   extends java/lang/Record
-  method public <init> (Lcom/crystalgui/style/property/visual/text/GeneratedContent$Kind;Ljava/lang/String;Ljava/lang/String;Lcom/crystalgui/style/property/visual/text/CounterStyle;)V
+  method public <init> (Lcom/crystalgui/style/property/visual/text/GeneratedContent$Kind;Ljava/lang/String;Ljava/lang/String;Lcom/crystalgui/style/property/visual/text/CounterFormat;)V
   method public extra ()Ljava/lang/String;
   method public kind ()Lcom/crystalgui/style/property/visual/text/GeneratedContent$Kind;
-  method public style ()Lcom/crystalgui/style/property/visual/text/CounterStyle;
+  method public style ()Lcom/crystalgui/style/property/visual/text/CounterFormat;
   method public value ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
@@ -14886,13 +14918,32 @@ com/crystalgui/style/sheet/DeclarationParser
 com/crystalgui/style/sheet/FontFaceRule
   access public,final,record
   extends java/lang/Record
-  method public <init> (Ljava/lang/String;Ljava/util/List;Lcom/crystalgraphics/api/font/CgFontCapabilities;ZLcom/crystalgraphics/text/font/CodePointCoverage;Lcom/crystalgui/style/sheet/SourcePlace;)V
+  method public <init> (Ljava/lang/String;Ljava/util/List;Lcom/crystalgraphics/api/font/CgFontCapabilities;ZLcom/crystalgraphics/text/font/CodePointCoverage;Lcom/crystalgui/style/sheet/FontFaceRule$Adjustments;Lcom/crystalgui/style/sheet/SourcePlace;)V
+  method public adjust ()Lcom/crystalgui/style/sheet/FontFaceRule$Adjustments;
   method public capabilities ()Lcom/crystalgraphics/api/font/CgFontCapabilities;
   method public family ()Ljava/lang/String;
   method public italic ()Z
   method public place ()Lcom/crystalgui/style/sheet/SourcePlace;
   method public range ()Lcom/crystalgraphics/text/font/CodePointCoverage;
   method public sources ()Ljava/util/List;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/sheet/FontFaceRule$Adjustments
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/sheet/FontFaceRule$Adjustments;
+  method public <init> (Ljava/lang/String;FFLjava/lang/String;Ljava/lang/String;Ljava/lang/String;FFFF)V
+  method public ascent ()F
+  method public descent ()F
+  method public display ()Ljava/lang/String;
+  method public features ()Ljava/lang/String;
+  method public lineGap ()F
+  method public maxWidth ()F
+  method public minWidth ()F
+  method public sizeAdjust ()F
+  method public variant ()Ljava/lang/String;
+  method public variations ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;

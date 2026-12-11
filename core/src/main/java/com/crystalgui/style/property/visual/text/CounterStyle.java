@@ -12,9 +12,10 @@ import java.util.Locale;
  * CounterStyle.of("lower-alpha").format(27);   // "aa"
  * }</pre>
  *
- * A number a style cannot write, as a roman zero, is written in decimal. {@code @counter-style} is not read.
+ * A number a style cannot write, as a roman zero, is written in decimal. A sheet's own {@code @counter-style} is
+ * {@link CounterStyleRule}, and {@link CounterStyles.Named} finds either by name.
  */
-public enum CounterStyle {
+public enum CounterStyle implements CounterFormat {
     DECIMAL, DECIMAL_LEADING_ZERO, LOWER_ROMAN, UPPER_ROMAN, LOWER_ALPHA, UPPER_ALPHA, LOWER_GREEK, DISC, CIRCLE,
     SQUARE;
 
@@ -34,10 +35,12 @@ public enum CounterStyle {
         return null;
     }
 
+    @Override
     public String css() {
         return name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
 
+    @Override
     public String format(int value) {
         return switch (this) {
             case DECIMAL -> Integer.toString(value);
