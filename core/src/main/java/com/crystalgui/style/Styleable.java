@@ -90,6 +90,22 @@ public interface Styleable extends StyleScope {
         return null;
     }
 
+    /** The nearest {@code container-type: scroll-state} ancestor, of that name unless it is empty; null for none. */
+    @Nullable
+    default Styleable scrollStateContainerAbove(String name) {
+        return null;
+    }
+
+    /** Whether {@code scroll-state(feature: value)} holds of it. */
+    default boolean scrollStateHolds(String feature, String value) {
+        return false;
+    }
+
+    /** Every answer {@code scroll-state()} can have for it, as bits: it changes when a container must be matched again. */
+    default long scrollStateSignature() {
+        return 0L;
+    }
+
     /** The content width and height it was last laid out at, {@code NaN} where it has no box. */
     default float[] contentSize() {
         return new float[] {Float.NaN, Float.NaN};

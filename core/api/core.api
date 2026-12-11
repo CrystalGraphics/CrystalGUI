@@ -10658,6 +10658,7 @@ com/crystalgui/style/StyleEngine
   method public markFontRelative (Lcom/crystalgui/style/Styleable;)V
   method public markUnresolved (Lcom/crystalgui/style/Styleable;)V
   method public markWeightRelative (Lcom/crystalgui/style/Styleable;)V
+  method public navigation ()Lcom/crystalgui/style/sheet/NavigationState;
   method public navigation (Lcom/crystalgui/style/sheet/NavigationState;)V
   method public onElementAttached (Lcom/crystalgui/style/Styleable;)V
   method public onElementDetached (Lcom/crystalgui/style/Styleable;)V
@@ -10796,6 +10797,9 @@ com/crystalgui/style/Styleable
   method public matchesType (Ljava/lang/String;)Z
   method public onThemeLightChanged ()V
   method public scrollControlsChanged ()V
+  method public scrollStateContainerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
+  method public scrollStateHolds (Ljava/lang/String;Ljava/lang/String;)Z
+  method public scrollStateSignature ()J
   method public themeId ()Ljava/lang/String;
   method public timelineProgress (Lcom/crystalgui/style/animation/AnimationTimeline;Lcom/crystalgui/style/animation/AnimationRange;)D
   method public triggerState (Ljava/lang/String;Z)I
@@ -12399,6 +12403,7 @@ com/crystalgui/style/property/visual/ContainerType
   extends java/lang/Enum
   field public,static,final INLINE_SIZE Lcom/crystalgui/style/property/visual/ContainerType;
   field public,static,final NORMAL Lcom/crystalgui/style/property/visual/ContainerType;
+  field public,static,final SCROLL_STATE Lcom/crystalgui/style/property/visual/ContainerType;
   field public,static,final SIZE Lcom/crystalgui/style/property/visual/ContainerType;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ContainerType;
   method public,static values ()[Lcom/crystalgui/style/property/visual/ContainerType;
@@ -17964,6 +17969,8 @@ com/crystalgui/ui/box/Box
   method public setTransformOrigin (Ljava/lang/Float;Ljava/lang/Float;)V
   method public setZIndex (Ljava/lang/Integer;)V
   method public stacksByInsertion ()Z
+  method public stickyX ()F
+  method public stickyY ()F
   method public toString ()Ljava/lang/String;
   method public transform ()Lcom/crystalgui/style/property/visual/transform/Transform;
   method public transformOriginX ()Ljava/lang/Float;
@@ -18079,7 +18086,14 @@ com/crystalgui/ui/box/ScrollState
   method public aimTop ()F
   method public hold (Z)V
   method public moving ()Z
+  method public restsOnAcross (Lcom/crystalgui/ui/dom/UIElement;)Z
+  method public restsOnDown (Lcom/crystalgui/ui/dom/UIElement;)Z
   method public scroll (FFZ)V
+com/crystalgui/ui/box/ScrollStates
+  access public,final
+  extends java/lang/Object
+  method public,static holds (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Ljava/lang/String;)Z
+  method public,static signature (Lcom/crystalgui/ui/dom/UIElement;)J
 com/crystalgui/ui/box/ScrollTimelines
   access public,final
   extends java/lang/Object
@@ -18690,6 +18704,9 @@ com/crystalgui/ui/dom/UIElement
   method public resizeOriginTop ()F
   method public scrollControlsChanged ()V
   method public scrollExtent (Z)F
+  method public scrollStateContainerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
+  method public scrollStateHolds (Ljava/lang/String;Ljava/lang/String;)Z
+  method public scrollStateSignature ()J
   method public set (Lcom/crystalgui/ui/dom/Attribute;Ljava/lang/Object;)Lcom/crystalgui/ui/dom/UIElement;
   method public setDisplayed (Z)Lcom/crystalgui/ui/dom/UIElement;
   method public setEnabled (Z)Lcom/crystalgui/ui/dom/UIElement;
@@ -18742,6 +18759,8 @@ com/crystalgui/ui/dom/UIElement
   method public,final isPressed ()Z
   method public,final isScrollContainer ()Z
   method public,final isScrollExempt ()Z
+  method public,final lastScrolledX ()F
+  method public,final lastScrolledY ()F
   method public,final matchesType (Ljava/lang/String;)Z
   method public,final onStateReported (Ljava/lang/Runnable;)Lcom/crystalgui/core/signal/Connection;
   method public,final onThemeLightChanged ()V
