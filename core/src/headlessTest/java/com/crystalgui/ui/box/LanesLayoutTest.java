@@ -77,6 +77,13 @@ public class LanesLayoutTest {
     }
 
     @Test
+    public void aTemplateSetToNoneLeavesTheOtherAxisTheLanes() {
+        UIElement c = lanes("grid-template-columns: none; grid-template-rows: 40px 60px;", "width", 50, 30, 40);
+        at(c, 1, 0, 50);
+        at(c, 2, 40, 50);
+    }
+
+    @Test
     public void rowLanesFlowAcross() {
         UIElement c = lanes("grid-template-rows: 40px 60px;", "width", 50, 30, 40);
         at(c, 0, 0, 0);
