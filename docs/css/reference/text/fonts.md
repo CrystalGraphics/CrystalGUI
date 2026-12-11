@@ -36,7 +36,7 @@ doesn't change that kind of text:
 | Properties | `UIText` | Text box | Code editor |
 |---|---|---|---|
 | [font-family](#font-family), [font-size](#font-size) | yes | yes | yes |
-| [font-weight](#font-weight), [font-style](#font-style) | yes | yes | no |
+| [font-weight](#font-weight), [font-style](#font-style) | yes | yes | yes |
 | [text-transform](#text-transform) | yes | no | no |
 
 <details>
@@ -103,11 +103,15 @@ This makes *Feed the wolves* bigger than the `20px` that every element starts wi
 
 | Value | What it does | Try |
 |---|---|---|
-| A length in `px` | sets the size. `0` needs no unit | `font-size: 16px` |
+| a length in `px` | sets the size. `0` needs no unit | `font-size: 16px` |
+| `xx-small`, `x-small`, `small`, `medium`, `large`, `x-large`, `xx-large`, `xxx-large` | `9px`, `10px`, `13px`, `16px`, `18px`, `24px`, `32px` and `48px` | `font-size: large` |
+| `em` or a percentage | that many times the size around the element: with `20px` around it, `1.5em` and `150%` are `30px` | `font-size: 150%` |
+| `larger`, `smaller` | `1.2` times the size around the element, or that much less | `font-size: larger` |
 
 - **Always write `px`.** A number with no unit, such as `font-size: 28` <!-- wrong -->, doesn't work: CrystalGUI skips that line and
   writes a warning in the log.
-- **At the moment, `em` and `%` don't work in `font-size`.**
+- **The size around the element** is its container's `font-size`. In every other property, `em` means the element's
+  own size.
 
 **How it combines:** **the built-in styles give every element `font-size: 20px`.** So `font-size` on a container
 doesn't change the text inside it: that text already has its own size. **Put the size on the text itself**, such as
