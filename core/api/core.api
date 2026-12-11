@@ -12190,7 +12190,7 @@ com/crystalgui/style/property/visual/ClipPath
   access public,final,record
   extends java/lang/Record
   field public,static,final NONE Lcom/crystalgui/style/property/visual/ClipPath;
-  method public <init> (Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/ClipPath$Corners;Lcom/crystalgui/style/property/visual/ClipPath$Ellipse;Lcom/crystalgui/style/property/visual/ClipPath$Polygon;Lcom/crystalgui/style/property/visual/ClipPath$Reading;Lcom/crystalgui/style/property/visual/ClipPath$Shape;Lcom/crystalgui/style/property/visual/ClipPath$GeometryBox;Z)V
+  method public <init> (Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/ClipPath$Corners;Lcom/crystalgui/style/property/visual/ClipPath$Ellipse;Lcom/crystalgui/style/property/visual/ClipPath$Polygon;Lcom/crystalgui/style/property/visual/ClipPath$Reading;Lcom/crystalgui/style/property/visual/ClipPath$Shape;Lcom/crystalgui/style/property/visual/ClipPath$GeometryBox;ZLjava/lang/String;)V
   method public bottom ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public box ()Lcom/crystalgui/style/property/visual/ClipPath$GeometryBox;
   method public ellipse ()Lcom/crystalgui/style/property/visual/ClipPath$Ellipse;
@@ -12202,6 +12202,7 @@ com/crystalgui/style/property/visual/ClipPath
   method public ownsBox ()Z
   method public polygon ()Lcom/crystalgui/style/property/visual/ClipPath$Polygon;
   method public reading ()Lcom/crystalgui/style/property/visual/ClipPath$Reading;
+  method public reference ()Ljava/lang/String;
   method public right ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public round ()Lcom/crystalgui/style/property/visual/ClipPath$Corners;
   method public shape ()Lcom/crystalgui/style/property/visual/ClipPath$Shape;
@@ -12215,6 +12216,7 @@ com/crystalgui/style/property/visual/ClipPath
   method public,static inset (Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/property/visual/ClipPath;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ClipPath;
   method public,static polygon (Lcom/crystalgui/style/property/visual/ClipPath$Polygon;)Lcom/crystalgui/style/property/visual/ClipPath;
+  method public,static reference (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ClipPath;
   method public,static shape (Lcom/crystalgui/style/property/visual/ClipPath$Shape;)Lcom/crystalgui/style/property/visual/ClipPath;
 com/crystalgui/style/property/visual/ClipPath$Corners
   access public,final,record
@@ -23768,6 +23770,12 @@ com/crystalgui/widget/surface/snap/Snapper
   method public offer (Lcom/crystalgui/widget/surface/snap/SnapTarget;)V
   method public solve (Lcom/crystalgui/widget/surface/snap/SnapTargets;)Lcom/crystalgui/widget/surface/snap/SnapSolution;
   method public,static edge (Lcom/crystalgui/widget/surface/snap/SnapAxis;FFF)Lcom/crystalgui/widget/surface/snap/Snapper;
+com/crystalgui/widget/svg/SvgClipPath
+  access public,final
+  extends com/crystalgui/widget/svg/SvgNode
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method public <init> ()V
+  method public boundingBox (Z)Lcom/crystalgui/widget/svg/SvgClipPath;
 com/crystalgui/widget/svg/SvgDefs
   access public,final
   extends com/crystalgui/widget/svg/SvgNode
@@ -23810,6 +23818,11 @@ com/crystalgui/widget/svg/SvgInfo
   method public,static desc (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgInfo;
   method public,static metadata (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgInfo;
   method public,static title (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgInfo;
+com/crystalgui/widget/svg/SvgMask
+  access public,final
+  extends com/crystalgui/widget/svg/SvgNode
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method public <init> ()V
 com/crystalgui/widget/svg/SvgNode
   access public,abstract
   extends com/crystalgui/ui/dom/UIElement

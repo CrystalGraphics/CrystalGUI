@@ -7,6 +7,8 @@ import org.joml.Matrix4f;
 
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.canvas.CgCanvasLayer;
+import com.crystalgraphics.api.material.CgBlendMode;
+import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgraphics.api.paint.CgPaint;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgraphics.api.vector.CgFillRule;
@@ -133,16 +135,22 @@ final class SvgPainter {
         if (style.get(LayoutProperties.DISPLAY) == TaffyDisplay.NONE || !node.isDisplayed()) return;
         canvas.save();
         matrices.push(new Matrix4f(ctm));
-        CgCanvasLayer layer = null;
+        CgCanvasLayer layer = null, maskLayer = null;
         try {
             CgVectorPath geometry = node instanceof SvgShape shape ? shape.geometry(style, vw, vh) : null;
             transform(style, geometry);
             float opacity = style.get(StylePropertyRegistry.OPACITY);
             if (opacity < 1f) layer = canvas.layer().opacity(Math.max(0f, opacity));
+            clip(style, geometry);
+            SvgMask mask = mask(style);
+            // The picture is drawn into a layer of its own, which the mask then cuts
+            if (mask != null) maskLayer = canvas.layer();
             if (node instanceof SvgShape shape) draw(shape, style, geometry);
             else if (node instanceof SvgUse use) use(use, style);
             else children(node);
+            if (mask != null) applyMask(mask, maskLayer);
         } finally {
+            if (maskLayer != null) maskLayer.close();
             if (layer != null) layer.close();
             ctm = matrices.pop();
             canvas.restore();
@@ -195,6 +203,64 @@ final class SvgPainter {
         if ((fill >>> 24) != 0) canvas.fill(filled, fillPaint != null ? fillPaint : CgPaint.color(fill));
         if (!strokeFirst && stroke != null && (line >>> 24) != 0) canvas.stroke(geometry, stroke, linePaintOrColour);
     }
+
+    /** The clip the node names, applied until the canvas level it is drawn at is restored. */
+    private void clip(ComputedStyle style, @javax.annotation.Nullable CgVectorPath geometry) {
+        String id = style.get(StylePropertyRegistry.CLIP_PATH).reference();
+        if (id == null || !(root.find(id) instanceof SvgClipPath clip)) return;
+        CgVectorPath.Builder union = CgVectorPath.builder();
+        boolean any = false;
+        Matrix4f toBox = null;
+        if (clip.boundingBox()) {
+            if (geometry == null || geometry.isEmpty()) return;
+            toBox = new Matrix4f().translate(geometry.minX(), geometry.minY(), 0f)
+                    .scale(geometry.maxX() - geometry.minX(), geometry.maxY() - geometry.minY(), 1f);
+        }
+        for (UIElement child : clip.children()) {
+            if (!(child instanceof SvgShape shape)) continue;
+            ComputedStyle shapeStyle = shape.computedStyle();
+            if (shapeStyle.get(LayoutProperties.DISPLAY) == TaffyDisplay.NONE || !shape.isDisplayed()) continue;
+            CgVectorPath path = shape.geometry(shapeStyle, vw, vh);
+            if (path.isEmpty()) continue;
+            Matrix4f m = new Matrix4f();
+            if (toBox != null) m.mul(toBox);
+            Matrix4f own = transformOf(shapeStyle, path, vw, vh);
+            if (own != null) m.mul(own);
+            SvgPaths.append(union, path, m);
+            any = true;
+        }
+        // A clip with nothing in it clips everything away
+        canvas.clip(any ? union.build() : CgVectorPath.builder().addRect(0f, 0f, 0f, 0f).build());
+    }
+
+    @javax.annotation.Nullable
+    private SvgMask mask(ComputedStyle style) {
+        if (!(style.get(StylePropertyRegistry.MASK_IMAGE) instanceof CgUiImage.Picture picture)
+                || !picture.path().startsWith("#")) {
+            return null;
+        }
+        return root.find(picture.path().substring(1)) instanceof SvgMask mask ? mask : null;
+    }
+
+    /** Cuts the picture drawn since {@code content} opened by what the mask's own content shows. */
+    private void applyMask(SvgMask mask, CgCanvasLayer content) {
+        boolean alpha = mask.computedStyle().get(SvgProperties.MASK_TYPE) == SvgProperties.MaskType.ALPHA;
+        try (CgCanvasLayer cut = canvas.layer().blend(CgBlendMode.MASK)) {
+            CgCanvasLayer inner = alpha ? null : canvas.layer().filter(CgFilter.matrix(LUMINANCE));
+            try {
+                children(mask);
+            } finally {
+                if (inner != null) inner.close();
+            }
+        }
+    }
+
+    /** Luminance to alpha, SVG's: the colour goes, and the alpha is the weighted sum of red, green and blue. */
+    private static final float[] LUMINANCE = {
+            0f, 0f, 0f, 0f, 0f,
+            0f, 0f, 0f, 0f, 0f,
+            0f, 0f, 0f, 0f, 0f,
+            0.2125f, 0.7154f, 0.0721f, 0f, 0f};
 
     /** The paint a {@code url(#id)} names among the {@code svg}'s gradients, or null where it names none. */
     @javax.annotation.Nullable

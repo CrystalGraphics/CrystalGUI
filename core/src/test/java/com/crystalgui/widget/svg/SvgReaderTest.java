@@ -127,4 +127,27 @@ public class SvgReaderTest extends UiDocumentTestBase {
                 && q.path().equals("#r"));
         assertEquals(0.5f, ((SvgStop) gradient.children().get(1)).computedStyle().get(SvgProperties.STOP_OPACITY), 0f);
     }
+
+    @Test
+    public void clipPathsAndMasksAreNamedByReferences() {
+        var ref = com.crystalgui.style.property.visual.ClipPath.parse("url(#round)");
+        assertEquals("round", ref.reference());
+        assertTrue(ref.isNone());
+        assertNull(com.crystalgui.style.property.visual.ClipPath.parse("url(round)"));
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        SvgElement svg = SvgElement.parse("""
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="100" height="100">
+                  <defs><clipPath id="c" clipPathUnits="objectBoundingBox"><circle r="0.5"/></clipPath>
+                    <mask id="m"><rect width="10" height="10" fill="white"/></mask></defs>
+                  <rect id="a" width="10" height="10" clip-path="url(#c)" mask="url(#m)"/>
+                </svg>""");
+        document.append(svg);
+        frame();
+        assertTrue(svg.find("c") instanceof SvgClipPath clip && clip.boundingBox());
+        assertTrue(svg.find("m") instanceof SvgMask);
+        var style = ((SvgShape) svg.find("a")).computedStyle();
+        assertEquals("c", style.get(StylePropertyRegistry.CLIP_PATH).reference());
+        assertTrue(style.get(StylePropertyRegistry.MASK_IMAGE) instanceof com.crystalgui.render.image.CgUiImage.Picture p
+                && p.path().equals("#m"));
+    }
 }

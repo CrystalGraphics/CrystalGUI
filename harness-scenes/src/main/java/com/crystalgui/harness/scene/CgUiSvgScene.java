@@ -54,6 +54,7 @@ public class CgUiSvgScene extends UiDocumentScene {
                 cls(SvgShape.path("M20 90 L40 60 A15 15 0 1 1 70 70 Z"), "arc"))));
         row.append(cell("Parsed, with a symbol", SvgElement.parse(PARSED)));
         row.append(cell("Gradients", SvgElement.parse(GRADIENTS)));
+        row.append(cell("Clip and mask", SvgElement.parse(CLIPS)));
         return row;
     }
 
@@ -74,6 +75,20 @@ public class CgUiSvgScene extends UiDocumentScene {
               <rect x="5" y="5" width="40" height="55" fill="url(#sky)"/>
               <circle cx="72" cy="30" r="22" fill="url(#ball)"/>
               <rect x="10" y="68" width="80" height="22" fill="none" stroke="url(#bars)" stroke-width="8"/>
+            </svg>
+            """;
+
+    private static final String CLIPS = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+              <defs>
+                <clipPath id="two"><circle cx="30" cy="30" r="22"/><rect x="40" y="10" width="45" height="30" transform="rotate(20 60 25)"/></clipPath>
+                <clipPath id="half" clipPathUnits="objectBoundingBox"><circle cx="0.5" cy="0.5" r="0.5"/></clipPath>
+                <linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
+                <mask id="m"><rect x="0" y="72" width="100" height="24" fill="url(#fade)"/></mask>
+              </defs>
+              <rect width="100" height="50" fill="#f06040" clip-path="url(#two)"/>
+              <rect x="10" y="52" width="18" height="18" fill="#40c0f0" style="clip-path: url(#half)"/>
+              <rect x="0" y="72" width="100" height="24" fill="#80e060" mask="url(#m)"/>
             </svg>
             """;
 
