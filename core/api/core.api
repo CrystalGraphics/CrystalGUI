@@ -11257,12 +11257,14 @@ com/crystalgui/style/property/StyleProperty
   field public,final type Ljava/lang/Class;
   field public,final valueParser Lcom/crystalgui/style/property/StyleProperty$ValueParser;
   method public <init> (Ljava/lang/String;Ljava/lang/Class;Ljava/lang/Object;Lcom/crystalgui/style/property/StyleProperty$ValueParser;)V
+  method public elideReset ()Lcom/crystalgui/style/property/StyleProperty;
   method public equals (Ljava/lang/Object;)Z
   method public getAuthoredThrough ()Ljava/lang/String;
   method public getInterpolator ()Lcom/crystalgui/style/property/IValueInterpolator;
   method public hashCode ()I
   method public isAllowTransition ()Z
   method public isInheritable ()Z
+  method public isResetElided ()Z
   method public parsing (Ljava/util/function/UnaryOperator;)Lcom/crystalgui/style/property/StyleProperty;
   method public refusing (Ljava/util/function/Predicate;)Lcom/crystalgui/style/property/StyleProperty;
   method public setAllowTransition (Z)Lcom/crystalgui/style/property/StyleProperty;
@@ -14520,6 +14522,7 @@ com/crystalgui/style/selector/SharingTests
   method public addAll (Lcom/crystalgui/style/selector/SharingTests;)V
   method public answers (Lcom/crystalgui/style/selector/SelectorMatcher;Lcom/crystalgui/style/Styleable;)Ljava/util/BitSet;
   method public clear ()V
+  method public states ()I
 com/crystalgui/style/selector/SimpleSelector
   access public,final,record
   extends java/lang/Record
