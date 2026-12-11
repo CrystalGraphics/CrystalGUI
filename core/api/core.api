@@ -12190,6 +12190,30 @@ com/crystalgui/style/property/visual/BoxOrigin
   field public,static,final TEXT Lcom/crystalgui/style/property/visual/BoxOrigin;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/BoxOrigin;
   method public,static values ()[Lcom/crystalgui/style/property/visual/BoxOrigin;
+com/crystalgui/style/property/visual/BoxReflect
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/BoxReflect;
+  field public,static,final PROPERTY Lcom/crystalgui/style/property/StyleProperty;
+  method public <init> (Lcom/crystalgui/style/property/visual/BoxReflect$Direction;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/render/image/CgUiImage;)V
+  method public direction ()Lcom/crystalgui/style/property/visual/BoxReflect$Direction;
+  method public isNone ()Z
+  method public mask ()Lcom/crystalgui/render/image/CgUiImage;
+  method public offset ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static init ()V
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/BoxReflect;
+com/crystalgui/style/property/visual/BoxReflect$Direction
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ABOVE Lcom/crystalgui/style/property/visual/BoxReflect$Direction;
+  field public,static,final BELOW Lcom/crystalgui/style/property/visual/BoxReflect$Direction;
+  field public,static,final LEFT Lcom/crystalgui/style/property/visual/BoxReflect$Direction;
+  field public,static,final RIGHT Lcom/crystalgui/style/property/visual/BoxReflect$Direction;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/BoxReflect$Direction;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/BoxReflect$Direction;
 com/crystalgui/style/property/visual/CaretAnimation
   access public,final,enum
   extends java/lang/Enum

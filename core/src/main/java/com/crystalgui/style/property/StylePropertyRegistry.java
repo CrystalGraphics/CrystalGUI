@@ -1616,6 +1616,7 @@ public class StylePropertyRegistry {
         com.crystalgui.style.property.layout.LegacyBoxProperties.init();
         com.crystalgui.style.property.visual.WebkitInertProperties.init();
         com.crystalgui.style.property.visual.WebkitAxisProperties.init();
+        com.crystalgui.style.property.visual.BoxReflect.init();
         com.crystalgui.style.property.visual.text.TextSecurity.init();
         com.crystalgui.style.property.visual.AcceptedProperties.init();
         com.crystalgui.style.property.visual.svg.SvgProperties.init();

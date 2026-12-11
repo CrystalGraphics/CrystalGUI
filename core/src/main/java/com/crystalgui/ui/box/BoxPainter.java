@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.HashSet;
 import com.crystalgui.ui.dom.ViewTransition;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.style.property.visual.BoxReflect;
 import com.crystalgui.style.property.visual.DrawableAlign;
 import com.crystalgui.style.property.visual.WebkitAxisProperties;
 import com.crystalgui.style.property.visual.LayerList;
@@ -321,6 +322,52 @@ public final class BoxPainter {
             return;
         }
         paintBoxIn(box, ctx, base, asContext, opacity, false);
+        reflect(box, ctx, base, opacity);
+    }
+
+    private boolean reflecting;
+
+    /**
+     * {@code -webkit-box-reflect}: the box drawn again, mirrored, in a layer a gradient mask fades. The copy is a
+     * one-shot like {@link #paintSubtree}: nothing it draws is kept.
+     */
+    private void reflect(Box box, CgUiPaintContext ctx, Matrix4f base, float opacity) {
+        if (reflecting) return;
+        BoxReflect reflection = box.node().computedStyle().get(BoxReflect.PROPERTY);
+        if (reflection.isNone()) return;
+        float w = box.width(), h = box.height();
+        if (!(w > 0f) || !(h > 0f)) return;
+        boolean across = reflection.direction() == BoxReflect.Direction.LEFT || reflection.direction() == BoxReflect.Direction.RIGHT;
+        float gap = reflection.offset().resolve(across ? w : h);
+        Matrix4f toWorld = box.localToWorld();
+        // The mirror in the box's own space, and where its picture lands
+        Matrix4f mirror = new Matrix4f();
+        float rx, ry;
+        switch (reflection.direction()) {
+            case BELOW -> { mirror.translate(0f, 2f * h + gap, 0f).scale(1f, -1f, 1f); rx = 0f; ry = h + gap; }
+            case ABOVE -> { mirror.translate(0f, -gap, 0f).scale(1f, -1f, 1f); rx = 0f; ry = -h - gap; }
+            case RIGHT -> { mirror.translate(2f * w + gap, 0f, 0f).scale(-1f, 1f, 1f); rx = w + gap; ry = 0f; }
+            default -> { mirror.translate(-gap, 0f, 0f).scale(-1f, 1f, 1f); rx = -w - gap; ry = 0f; }
+        }
+        CgCanvas canvas = ctx.canvas();
+        canvas.save();
+        reflecting = true;
+        try {
+            pose(canvas, poseScratch.set(base).mul(toWorld));
+            CgCanvasLayer layer = canvas.layer(rx, ry, w, h);
+            try {
+                if (reflection.mask() instanceof CgUiImage.Gradient gradient) layer.mask(gradient.paint(w, h));
+                Matrix4f mirrored = new Matrix4f(base).mul(toWorld).mul(mirror).mul(new Matrix4f(toWorld).invert());
+                pose(canvas, mirrored);
+                Matrix4f copyBase = baseOf(ctx);
+                ctx.withoutRetention(() -> paintBox(box, ctx, copyBase, true));
+            } finally {
+                layer.close();
+            }
+        } finally {
+            reflecting = false;
+            canvas.restore();
+        }
     }
 
     /** The kept-layer walk drawing lands in now, while a surface is being drawn; null otherwise. */
