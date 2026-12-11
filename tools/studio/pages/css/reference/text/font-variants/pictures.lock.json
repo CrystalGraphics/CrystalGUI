@@ -1,0 +1,46 @@
+{
+ "caps": {
+  "inputs": "8a81ef20792ba8c2",
+  "file": "b8d67cb15974519c"
+ },
+ "intro": {
+  "inputs": "11de7009b3ecc7f0",
+  "file": "2ab4fe98b1147827"
+ },
+ "kerning": {
+  "inputs": "eccc1d4f93176ede",
+  "file": "cff89a17dd284c33"
+ },
+ "ligatures": {
+  "inputs": "67dfb80556581646",
+  "file": "8ae52592202a0539"
+ },
+ "numeric": {
+  "inputs": "a866527d2f4c16f9",
+  "file": "51146ea6330be59a"
+ },
+ "position": {
+  "inputs": "0b766f0640a48649",
+  "file": "33027d98e584546f"
+ },
+ "sets": {
+  "inputs": "47d47b945fa62bd8",
+  "file": "7591a0f3bcb8c609"
+ },
+ "size-adjust": {
+  "inputs": "80e600c9609e78ac",
+  "file": "288c506e132deee8"
+ },
+ "synthesis": {
+  "inputs": "abfcf525f97019e5",
+  "file": "b78fae0a614c4573"
+ },
+ "variations": {
+  "inputs": "c19b83eb68a9467c",
+  "file": "9829dc179d610d14"
+ },
+ "width": {
+  "inputs": "20a90238ea7eb274",
+  "file": "988ff865f092483c"
+ }
+}

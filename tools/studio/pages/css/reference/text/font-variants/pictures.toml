@@ -1,0 +1,167 @@
+# The pictures in docs/css/reference/text/font-variants.md, in order.
+#   python tools/studio/studio.py take css/reference/text/font-variants
+#
+# A word on a slate card, as on the fonts page, with each panel's CSS as its label.
+
+page = "docs/css/reference/text/font-variants.md"
+images = "images/css/reference/text/font-variants"
+examples = []
+
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolves" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
+"""
+setup = "card"
+on = ".title"
+window = [20, 40, 700, 420]
+crop = ".scene"
+scale = 4
+
+[setups]
+card = """
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 64px;
+    white-space: nowrap;
+}
+"""
+mono = """
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-family: "JetBrains Mono";
+    font-size: 56px;
+    white-space: nowrap;
+}
+"""
+
+[[picture]]
+name = "intro"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Level 10" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-variant-caps: normal;" },
+    { css = "font-variant-caps:\n  small-caps;" },
+    { css = "font-variant-numeric:\n  slashed-zero\n  oldstyle-nums;" },
+    { css = "font-width: condensed;" },
+]
+
+[[picture]]
+name = "caps"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf Den" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-variant-caps: normal;" },
+    { css = "font-variant-caps:\n  small-caps;" },
+    { css = "font-variant-caps:\n  all-small-caps;" },
+    { css = "font-synthesis: none;\nfont-variant-caps:\n  small-caps;" },
+]
+
+[[picture]]
+name = "numeric"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "3/10" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-variant-numeric:\n  normal;" },
+    { css = "font-variant-numeric:\n  oldstyle-nums;" },
+    { css = "font-variant-numeric:\n  slashed-zero;" },
+    { css = "font-variant-numeric:\n  diagonal-fractions;" },
+]
+
+[[picture]]
+name = "ligatures"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "-> != >=" }] }] }] }
+columns = 2
+setup = "mono"
+panel = [
+    { css = "font-variant-ligatures:\n  normal;" },
+    { css = "font-variant-ligatures:\n  none;" },
+]
+
+[[picture]]
+name = "position"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "2nd" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-variant-position:\n  normal;" },
+    { css = "font-variant-position:\n  super;" },
+    { css = "font-variant-position:\n  sub;" },
+]
+
+[[picture]]
+name = "sets"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "a bag of 10" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-feature-settings:\n  normal;" },
+    { css = "font-feature-settings:\n  \"ss01\";" },
+    { css = "font-feature-settings:\n  \"ss02\";" },
+    { css = "font-feature-settings:\n  \"ss03\";" },
+]
+
+[[picture]]
+name = "kerning"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "AVATAR" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-kerning: normal;" },
+    { css = "font-kerning: none;" },
+]
+
+[[picture]]
+name = "width"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolves" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-width: 100%;" },
+    { css = "font-width:\n  semi-condensed;" },
+    { css = "font-width: 85%;" },
+]
+
+[[picture]]
+name = "variations"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolves" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-variation-settings:\n  \"wght\" 100;" },
+    { css = "font-variation-settings:\n  \"wght\" 400;" },
+    { css = "font-variation-settings:\n  \"wght\" 700;" },
+    { css = "font-variation-settings:\n  \"wght\" 700,\n  \"wdth\" 85;" },
+]
+
+[[picture]]
+name = "size-adjust"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "axes" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-family:\n  \"IBM Plex Sans\";" },
+    { css = "font-family:\n  \"Minecraft\";" },
+    { css = "font-size-adjust: 0.7;\nfont-family:\n  \"IBM Plex Sans\";" },
+    { css = "font-size-adjust: 0.7;\nfont-family:\n  \"Minecraft\";" },
+]
+
+[[picture]]
+name = "synthesis"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolves" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-style: italic;\nfont-family:\n  \"Minecraft\";" },
+    { css = "font-synthesis: none;\nfont-style: italic;\nfont-family:\n  \"Minecraft\";" },
+]

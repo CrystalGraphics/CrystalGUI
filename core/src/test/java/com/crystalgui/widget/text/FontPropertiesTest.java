@@ -90,6 +90,17 @@ public class FontPropertiesTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void aSuperscriptTheFontLacksForSomeLettersIsMadeForAll() {
+        UIText text = show("2nd", "font-variant-position: super;");
+        on(text);
+        List<CgShapedRun> runs = runs(layout(text, 0f));
+        assertEquals(1, runs.size());
+        assertEquals(13, runs.get(0).fontKey().getTargetPx());
+        assertTrue(runs.get(0).baselineShift() < 0f);
+        assertTrue(runs.get(0).fontFeatures().isEmpty());
+    }
+
+    @Test
     public void smallCapitalsAreNotMadeWhenSynthesisIsOff() {
         UIText text = show("Wolves", "font-variant: small-caps; font-synthesis: none;");
         on(text);
