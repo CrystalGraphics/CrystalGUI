@@ -126,13 +126,13 @@ public class JointResizeTest extends UiDocumentTestBase {
         WindowFrame right = snapped("R", SnapZones.Zone.RIGHT);
 
         // The left document's RIGHT edge dragged to 200 — the edge facing the middle, so a divider.
-        desktop.windowManager().jointResize(left, 1, 0, 200f, areaHeight());
+        desktop.windowManager().jointResize(left, 1, 0, 300f, areaHeight());
         settle();
 
-        assertEquals("the dragged document is not the size asked for", 200f, widthOf(left), 1f);
-        assertEquals("the neighbour did not follow", 200f, right.left(), 1f);
+        assertEquals("the dragged document is not the size asked for", 300f, widthOf(left), 1f);
+        assertEquals("the neighbour did not follow", 300f, right.left(), 1f);
         assertEquals("the neighbour did not take the remainder",
-                areaWidth() - 200f, widthOf(right), 1f);
+                areaWidth() - 300f, widthOf(right), 1f);
         assertEquals("the pair stopped tiling", areaWidth(), widthOf(left) + widthOf(right), 1f);
     }
 
@@ -190,16 +190,16 @@ public class JointResizeTest extends UiDocumentTestBase {
         WindowFrame bottomRight = snapped("BR", SnapZones.Zone.BOTTOM_RIGHT);
 
         // The top-left cell's bottom-right corner: both of its edges face the middle.
-        desktop.windowManager().jointResize(topLeft, 1, 1, 200f, 150f);
+        desktop.windowManager().jointResize(topLeft, 1, 1, 300f, 150f);
         settle();
 
-        assertEquals(200f, widthOf(topLeft), 1f);
+        assertEquals(300f, widthOf(topLeft), 1f);
         assertEquals(150f, heightOf(topLeft), 1f);
 
-        assertEquals("the top-right document did not follow the vertical cut", 200f, topRight.left(), 1f);
+        assertEquals("the top-right document did not follow the vertical cut", 300f, topRight.left(), 1f);
         assertEquals("the bottom-left document did not follow the horizontal cut",
                 150f, bottomLeft.top(), 1f);
-        assertEquals("the diagonal document did not follow either cut", 200f, bottomRight.left(), 1f);
+        assertEquals("the diagonal document did not follow either cut", 300f, bottomRight.left(), 1f);
         assertEquals(150f, bottomRight.top(), 1f);
     }
 

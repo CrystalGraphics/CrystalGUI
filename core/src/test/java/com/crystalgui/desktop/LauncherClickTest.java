@@ -33,8 +33,8 @@ public class LauncherClickTest extends UiDocumentTestBase {
     @Before
     public void openADesktop() {
         Desktop.setAnimationsEnabled(false);
-        viewport(800f, 600f);
-        document.append(new UIElement().layout(l -> l.width(800).height(600)));
+        viewport(1600f, 1200f);
+        document.append(new UIElement().layout(l -> l.width(1600).height(1200)));
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
         desktop = Desktop.of(document); desktop.runtime().useStorage(Paths.get("build", "tmp", "launcher-click-test").toAbsolutePath());
         for (int i = 0; i < 10; i++) frame();

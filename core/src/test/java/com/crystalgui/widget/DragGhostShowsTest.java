@@ -70,8 +70,8 @@ public class DragGhostShowsTest extends UiDocumentTestBase {
         frame();
 
         assertNotNull("the ghost has no box while its drag runs, so there is nothing to draw", ghost.box());
-        assertEquals("the ghost is not the size of the thing being carried", 16f, ghost.box().width(), 0.01f);
-        assertEquals("the ghost is not the size of the thing being carried", 16f, ghost.box().height(), 0.01f);
+        assertEquals("the ghost is not the size of the thing being carried", 32f, ghost.box().width(), 0.01f);
+        assertEquals("the ghost is not the size of the thing being carried", 32f, ghost.box().height(), 0.01f);
 
         drag.cancel();
         frame();

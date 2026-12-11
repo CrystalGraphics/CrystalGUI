@@ -34,18 +34,18 @@ import com.crystalgui.widget.text.UIText;
  */
 public class DocumentationPopupSizesToItsContentTest extends UiDocumentTestBase {
 
-    private static final float VIEWPORT_W = 1200f;
-    private static final float VIEWPORT_H = 800f;
+    private static final float VIEWPORT_W = 2400f;
+    private static final float VIEWPORT_H = 1600f;
 
     /** The sheet's own bounds, which are the ramp's endpoints. @see DocumentationPopup */
-    private static final float FLOOR = 250f;
-    private static final float CEILING = 350f;
+    private static final float FLOOR = 500f;
+    private static final float CEILING = 700f;
 
     /** `padding: 9px` on the popup. */
-    private static final float POPUP_PADDING = 9f;
+    private static final float POPUP_PADDING = 18f;
 
     /** `--scrollbar-gutter`: the column a body that scrolls keeps free for its bar. */
-    private static final float SCROLLBAR_GUTTER = 7f;
+    private static final float SCROLLBAR_GUTTER = 14f;
 
     private static String prose(int length) {
         StringBuilder text = new StringBuilder(length);
@@ -68,7 +68,7 @@ public class DocumentationPopupSizesToItsContentTest extends UiDocumentTestBase 
     /** Shows a symbol whose documentation is {@code chars} long, and returns the width it opened at. */
     private float widthFor(int chars) {
         popup.show(document, new SymbolInfo("System", SymbolKind.CLASS, null, "java.lang",
-                prose(chars), Set.of(), null), 300f, 200f, 14f);
+                prose(chars), Set.of(), null), 600f, 400f, 28f);
         for (int i = 0; i < 4; i++) frame();
         assertNotNull(popup.box());
         return popup.box().width();

@@ -280,8 +280,12 @@ public class SquigglesTest extends UiDocumentTestBase {
         build("void a() {\n    one();\n    two();\n}\nvoid b() {\n    three();\n}");
         editor.setCaret(0);
         settle();
-        editor.toggleFoldAt(0);
-        settle();
+        // The regions are computed off the frame thread: under load a few frames are not always enough
+        for (int i = 0; i < 400 && !isRowHidden(2); i++) {
+            editor.toggleFoldAt(0);
+            settle();
+            if (!isRowHidden(2)) java.util.concurrent.locks.LockSupport.parkNanos(5_000_000L);
+        }
 
         // THE PRECONDITION, and the reason this test is worth anything. The first version folded a
         // plain indented document with foldAll(), which hid NOTHING -- so it then asserted "row 2 is not

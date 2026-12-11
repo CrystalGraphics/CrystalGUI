@@ -56,8 +56,8 @@ public class WindowMinimumSizeTest extends UiDocumentTestBase {
     public void contentThatStatesNothingKeepsTheSheetsFloor() {
         WindowFrame frame = open(new UIElement());
         float[] size = shrunk(frame);
-        assertEquals("the sheet's min-width", 120f, size[0], 0.5f);
-        assertEquals("the sheet's min-height", 48f, size[1], 0.5f);
+        assertEquals("the sheet's min-width", 240f, size[0], 0.5f);
+        assertEquals("the sheet's min-height", 96f, size[1], 0.5f);
     }
 
     @Test
@@ -97,8 +97,8 @@ public class WindowMinimumSizeTest extends UiDocumentTestBase {
         WindowFrame frame = open(root);
         float lines = header.box().height() + hint.box().height();
         assertTrue("the labels laid out no line", lines > 1f);
-        // A layout that fills keeps its fixed lines; never under the sheet's 48px floor
-        assertEquals(Math.max(48f, lines + chrome(frame, true)), frame.minimumSize(true), 0.5f);
+        // A layout that fills keeps its fixed lines; never under the sheet's 96px floor
+        assertEquals(Math.max(96f, lines + chrome(frame, true)), frame.minimumSize(true), 0.5f);
         assertTrue("the list's 600px of rows held the window open", frame.minimumSize(true) < 200f);
     }
 
@@ -116,7 +116,7 @@ public class WindowMinimumSizeTest extends UiDocumentTestBase {
         WindowFrame frame = open(root);
         float labels = play.box().width() + speed.box().width() + target.box().width();
         assertTrue("the labels laid out no width", labels > 20f);
-        assertEquals(Math.max(120f, labels + 16f + chrome(frame, false)), frame.minimumSize(false), 0.5f);
+        assertEquals(Math.max(240f, labels + 16f + chrome(frame, false)), frame.minimumSize(false), 0.5f);
         assertEquals("shrunk past them, the window stopped short of them", frame.minimumSize(false), shrunk(frame)[0], 0.5f);
     }
 
@@ -166,7 +166,7 @@ public class WindowMinimumSizeTest extends UiDocumentTestBase {
         for (int i = 0; i < 4; i++) row.append(new UIText("A label that cannot shrink " + i));
         root.append(row);
         WindowFrame frame = open(root);
-        assertEquals("the sheet's min-width", 120f, frame.minimumSize(false), 0.5f);
+        assertEquals("the sheet's min-width", 240f, frame.minimumSize(false), 0.5f);
     }
 
     @Test
@@ -181,7 +181,7 @@ public class WindowMinimumSizeTest extends UiDocumentTestBase {
         StyleGroup.inlinePipeline(scroller.getStyle().getGeneralGroup(), g -> g.overflow(Overflow.AUTO));
         scroller.append(new UIElement().layout(l -> l.minHeight(900f)));
         WindowFrame frame = open(scroller);
-        assertEquals("a scroller's content scrolls, it does not hold the window open", 48f, frame.minimumSize(true), 0.5f);
+        assertEquals("a scroller's content scrolls, it does not hold the window open", 96f, frame.minimumSize(true), 0.5f);
     }
 
     @Test

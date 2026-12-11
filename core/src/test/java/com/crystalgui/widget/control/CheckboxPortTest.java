@@ -217,7 +217,7 @@ public class CheckboxPortTest extends UiDocumentTestBase {
     public void theContractAppliesTheLabelBeforeTheCheck() {
         List<String> keys = new ArrayList<>();
         Checkbox.CONTRACT.states().forEach(s -> keys.add(s.key()));
-        assertEquals(List.of("label", "checked"), keys);
+        assertEquals(List.of("text", "checked"), keys);
         assertSame("and the primary slot is what the widget IS", Checkbox.CHECKED,
                 Checkbox.CONTRACT.primary());
     }

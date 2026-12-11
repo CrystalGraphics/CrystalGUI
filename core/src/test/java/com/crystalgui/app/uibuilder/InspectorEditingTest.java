@@ -83,16 +83,17 @@ public class InspectorEditingTest extends UiDocumentTestBase {
         editor = new UIBuilderView(new UiBuilderDocument(SOURCE.getBytes(StandardCharsets.UTF_8), "test:page"));
         // SIDE BY SIDE, as a workbench docks them: stacked, the inspector's lower rows fell outside the window
         // and a press aimed at them landed on the document.
-        UIElement row = new UIElement().layout(l -> l.flexDirection(FlexDirection.ROW).width(W).height(H));
-        UIElement root = new UIElement().layout(l -> l.width(500).height(500));
+        viewport(2 * W, 2 * H);
+        UIElement row = new UIElement().layout(l -> l.flexDirection(FlexDirection.ROW).width(2 * W).height(2 * H));
+        UIElement root = new UIElement().layout(l -> l.width(1000).height(1000));
         root.append(editor.view());
         row.append(root);
         inspector = new Inspector();
-        inspector.layout(l -> l.width(300).height(H));
+        inspector.layout(l -> l.width(600).height(2 * H));
         row.append(inspector);
         document.append(row);
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
-        document.update(W, H);
+        document.update(2 * W, 2 * H);
         frame();
 
         ok = (Button) editor.document().root().getElementById("ok");

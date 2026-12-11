@@ -53,7 +53,7 @@ public class ReportBoxMinimumTest extends UiDocumentTestBase {
 
     @Test
     public void theFooterStaysWholeWhenTheWindowIsAskedForLessThanItNeeds() {
-        frame.resizeTo(300f, 10f);
+        frame.resizeTo(600f, 10f);
         frame();
         frame();
         UIElement footer = find(frame.content(), FailureWindow.FOOTER_CLASS);

@@ -140,11 +140,11 @@ public class BlackboardOverflowTest extends UiDocumentTestBase {
      * against and the rename field collapses to nothing. */
     @Test
     public void aShortRowStillFillsTheList() {
-        mount(200);
+        mount(400);
         declare("Uv");
         PropertyPill pill = board.pills().get(0);
         assertEquals("a row that fits must still span the list",
-                body().box().clientWidth(), pill.box().width(), 12f);
+                body().box().clientWidth(), pill.box().width(), 24f);
     }
 
     /**
@@ -156,7 +156,7 @@ public class BlackboardOverflowTest extends UiDocumentTestBase {
      */
     @Test
     public void theTypeColumnStillHugsTheRightEdgeWhenThereIsRoom() {
-        mount(240);
+        mount(480);
         declare("Uv");
 
         PropertyPill pill = board.pills().get(0);
@@ -165,7 +165,7 @@ public class BlackboardOverflowTest extends UiDocumentTestBase {
         float rowRight = pill.box().x() + pill.box().width();
         // Inside the row's own right padding (6px), and nowhere near the capsule it follows.
         assertEquals("the type column stopped taking the slack and is no longer right-aligned",
-                rowRight - 6f, typeRight, 1f);
+                rowRight - 12f, typeRight, 1f);
     }
 
     // ── ...and nothing wraps ────────────────────────────────────────────────

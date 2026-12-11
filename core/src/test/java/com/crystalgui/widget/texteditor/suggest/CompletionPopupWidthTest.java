@@ -200,7 +200,7 @@ public class CompletionPopupWidthTest extends UiDocumentTestBase {
         float first = -1f;
         int checked = 0;
         for (UIElement row : rowsIn(popup)) {
-            float width = row.box().width();
+            float width = widthOf(row);
             if (width <= 0f) continue;          // pooled and hidden templates measure nothing
             checked++;
             if (first < 0f) first = width;

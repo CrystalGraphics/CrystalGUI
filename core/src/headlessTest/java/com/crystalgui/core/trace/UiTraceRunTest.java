@@ -48,12 +48,11 @@ public class UiTraceRunTest {
                 for (int i = all.size() - 1; i >= 0; i--) Files.deleteIfExists(all.get(i));
             }
         }
-        System.setProperty("crystalgraphics.trace.dir", ROOT.toString());
+        CgTraceRun.useRootForTesting(ROOT);
     }
 
     @After
     public void closed() {
-        System.clearProperty("crystalgraphics.trace.dir");
         CgTraceLog.resetForTesting();
         CgTraceRun.resetForTesting();
         CgTrace.resetForTesting();
