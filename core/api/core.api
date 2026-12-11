@@ -23785,17 +23785,21 @@ com/crystalgui/widget/svg/SvgAnimation
   method public fromTo (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
   method public keyTimes ([F)Lcom/crystalgui/widget/svg/SvgAnimation;
   method public kind ()Lcom/crystalgui/widget/svg/SvgAnimation$Kind;
+  method public motionPath (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
   method public repeatCount (F)Lcom/crystalgui/widget/svg/SvgAnimation;
   method public repeatIndefinitely ()Lcom/crystalgui/widget/svg/SvgAnimation;
+  method public rotateAuto (Z)Lcom/crystalgui/widget/svg/SvgAnimation;
   method public target (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
   method public values ([Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
   method public,static animate (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
+  method public,static animateMotion (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
   method public,static animateTransform (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
   method public,static set (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
 com/crystalgui/widget/svg/SvgAnimation$Kind
   access public,final,enum
   extends java/lang/Enum
   field public,static,final ANIMATE Lcom/crystalgui/widget/svg/SvgAnimation$Kind;
+  field public,static,final MOTION Lcom/crystalgui/widget/svg/SvgAnimation$Kind;
   field public,static,final SET Lcom/crystalgui/widget/svg/SvgAnimation$Kind;
   field public,static,final TRANSFORM Lcom/crystalgui/widget/svg/SvgAnimation$Kind;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation$Kind;

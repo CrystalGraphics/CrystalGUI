@@ -214,4 +214,18 @@ public class SvgElementTest extends UiDocumentTestBase {
         document.calculateStyle(0f);
         assertEquals(0.25f, (float) rect.computedStyle().get(com.crystalgui.style.property.StylePropertyRegistry.OPACITY), 0f);
     }
+
+    @Test
+    public void animateMotionCarriesAnElementAlongItsPath() {
+        SvgElement svg = svg();
+        SvgShape dot = SvgShape.circle(0, 0, 3);
+        dot.append(SvgAnimation.animateMotion("M0 0 L100 0").dur(2f));
+        svg.append(dot);
+        frame();
+        var transform = com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM;
+        svg.setCurrentTime(1f);
+        document.calculateStyle(0f);
+        org.joml.Matrix4f m = dot.computedStyle().get(transform).applyTo(new org.joml.Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
+        assertEquals(50f, m.m30(), 0.5f);
+    }
 }

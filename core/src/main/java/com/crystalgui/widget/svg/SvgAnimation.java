@@ -40,7 +40,7 @@ import com.crystalgui.ui.dom.UIElement;
 public final class SvgAnimation extends SvgNode {
 
     /** What drives it. */
-    public enum Kind { ANIMATE, SET, TRANSFORM }
+    public enum Kind { ANIMATE, SET, TRANSFORM, MOTION }
 
     private static final int SOURCE_ORDER = 1_000_000;
 
@@ -52,7 +52,9 @@ public final class SvgAnimation extends SvgNode {
     private float begin;
     private float dur = Float.NaN;           // NaN: indefinite
     private float repeatCount = 1f;          // Infinity: indefinite
-    private boolean freeze, discrete;
+    private boolean freeze, discrete, rotateAuto;
+    @Nullable
+    private String motionData, motionId;
     @Nullable
     private String targetId;
 
@@ -82,6 +84,33 @@ public final class SvgAnimation extends SvgNode {
         a.values.add(to);
         a.freeze = true;
         return a;
+    }
+
+    /**
+     * {@code <animateMotion path="...">}: the element carried along a path once through each {@link #dur}, turned along it
+     * with {@link #rotateAuto}. It writes {@code transform}, so it replaces the element's own transform while it runs.
+     *
+     * <pre>{@code
+     * dot.append(SvgAnimation.animateMotion("M10 50 C 30 10, 70 90, 90 50").dur(3f).repeatIndefinitely().rotateAuto(true));
+     * }</pre>
+     */
+    public static SvgAnimation animateMotion(String pathData) {
+        SvgAnimation a = new SvgAnimation(Name.of("animatemotion"), Kind.MOTION);
+        a.attribute = "transform";
+        a.motionData = pathData;
+        return a;
+    }
+
+    /** {@code rotate="auto"}: turned to face along the path. */
+    public SvgAnimation rotateAuto(boolean on) {
+        rotateAuto = on;
+        return this;
+    }
+
+    /** {@code <mpath href>}: the path of this element, by id, in place of {@code path}. */
+    public SvgAnimation motionPath(String id) {
+        motionId = id == null ? null : id.startsWith("#") ? id.substring(1) : id;
+        return this;
     }
 
     /** {@code <animateTransform type="rotate|translate|scale|skewX|skewY">}: values as the attribute writes them ({@code "30 50 50"}). */
@@ -165,6 +194,10 @@ public final class SvgAnimation extends SvgNode {
     void apply(float time) {
         UIElement target = resolveTarget();
         if (target == null) return;
+        if (kind == Kind.MOTION) {
+            applyMotion(target, time);
+            return;
+        }
         if (!parsedAll && !parse(target)) return;
         StyleProperty<Object> p = property;
         if (p == null) return;
@@ -194,6 +227,69 @@ public final class SvgAnimation extends SvgNode {
         }
         writing = target;
         target.repaint();
+    }
+
+    private static final StyleProperty<Object> TRANSFORM_PROPERTY = StylePropertyRegistry.byName("transform");
+
+    private void applyMotion(UIElement target, float time) {
+        float local = time - begin;
+        float active = Float.isNaN(dur) || dur <= 0f ? Float.POSITIVE_INFINITY : dur * repeatCount;
+        boolean after = local >= active;
+        if (local < 0f || after && !freeze) {
+            if (started) end(target, TRANSFORM_PROPERTY);
+            return;
+        }
+        List<float[][]> contours = motionContours();
+        if (contours == null || contours.isEmpty()) return;
+        float t = after ? 1f : Float.isNaN(dur) || dur <= 0f ? 0f : (local % dur) / dur;
+        float[] at = along(contours, t);
+        String css = "translate(" + at[0] + "px, " + at[1] + "px)" + (rotateAuto ? " rotate(" + Math.toDegrees(at[2]) + "deg)" : "");
+        var value = TRANSFORM_PROPERTY.valueParser.parse(css);
+        Object computed = value == null ? null : value.compute();
+        if (computed == null) return;
+        if (!started) {
+            target.getStyle().startAnimationSlot(TRANSFORM_PROPERTY, computed, SOURCE_ORDER);
+            started = true;
+        } else {
+            target.getStyle().tickAnimationSlot(TRANSFORM_PROPERTY, computed, SOURCE_ORDER);
+        }
+        property = TRANSFORM_PROPERTY;
+        writing = target;
+        target.repaint();
+    }
+
+    @Nullable
+    private List<float[][]> motionContours() {
+        com.crystalgraphics.api.vector.CgVectorPath path = null;
+        if (motionId != null) {
+            SvgElement root = svg();
+            if (root != null && root.find(motionId) instanceof SvgShape shape) {
+                path = shape.geometry(shape.computedStyle(), root.box() == null ? 100f : 100f, 100f);
+            }
+        } else if (motionData != null) {
+            path = com.crystalgraphics.api.vector.svg.CgSvgPathData.parse(motionData);
+        }
+        return path == null || path.isEmpty() ? null : SvgHit.flatten(path);
+    }
+
+    /** The point {@code t} of the way along the polylines' total length, and the direction there in radians. */
+    private static float[] along(List<float[][]> contours, float t) {
+        float total = 0f;
+        for (float[][] c : contours) for (int i = 0; i + 1 < c.length; i++) total += (float) Math.hypot(c[i + 1][0] - c[i][0], c[i + 1][1] - c[i][1]);
+        float want = Math.max(0f, Math.min(1f, t)) * total, walked = 0f;
+        float[] last = {0f, 0f, 0f};
+        for (float[][] c : contours) {
+            for (int i = 0; i + 1 < c.length; i++) {
+                float dx = c[i + 1][0] - c[i][0], dy = c[i + 1][1] - c[i][1], len = (float) Math.hypot(dx, dy);
+                last = new float[] {c[i + 1][0], c[i + 1][1], (float) Math.atan2(dy, dx)};
+                if (len > 0f && walked + len >= want) {
+                    float f = (want - walked) / len;
+                    return new float[] {c[i][0] + dx * f, c[i][1] + dy * f, last[2]};
+                }
+                walked += len;
+            }
+        }
+        return last;
     }
 
     private void end(UIElement target, StyleProperty<Object> p) {
