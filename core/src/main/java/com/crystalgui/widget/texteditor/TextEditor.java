@@ -31,7 +31,7 @@ import com.crystalgui.core.search.SearchQuery;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.core.undo.UndoScope;
 import com.crystalgui.core.undo.UndoStack;
-import com.crystalgui.render.text.FontFamilyCache;
+import com.crystalgui.render.text.ElementFont;
 import com.crystalgui.style.PseudoClasses;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.property.StyleProperty;
@@ -4969,9 +4969,11 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      */
     public RowMetrics rowMetrics(int row) {
         var general = getStyle().getGeneralGroup();
-        String fontKey = general.fontFamily() + "/" + general.fontSize();
+        // The face too: weight, features and the other font properties change widths without either of these
+        String fontKey = general.fontFamily() + "/" + general.fontSize() + "/" + System.identityHashCode(resolveFamily());
         if (!fontKey.equals(measuredFontKey)) {
             measuredRows.clear();
+            digitWidth = -1f;
             measuredFontKey = fontKey;
             textHeight = -1f;
         }
@@ -5065,8 +5067,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     /** Expands tabs through {@link CursorColumns} and measures the result. */
     private RowMetrics measureRow(String line) {
         CursorColumns.Line expanded = CursorColumns.expand(line, tabSize);
-        CgFontFamily family = FontFamilyCache.resolve(getStyle().getGeneralGroup().fontFamily(),
-                Math.round(getStyle().getGeneralGroup().fontSize()));
+        CgFontFamily family = resolveFamily();
         return new RowMetrics(expanded, caretOffsets(expanded.display(), family, emojiPictures));
     }
 
@@ -5789,9 +5790,10 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
                 + " (-" + removed + " +" + added + " of " + lineCount + ")", some);
     }
 
+    private final ElementFont font = new ElementFont();
+
     private CgFontFamily resolveFamily() {
-        var general = getStyle().getGeneralGroup();
-        return FontFamilyCache.resolve(general.fontFamily(), Math.round(general.fontSize()));
+        return font.face(this);
     }
 
     /**

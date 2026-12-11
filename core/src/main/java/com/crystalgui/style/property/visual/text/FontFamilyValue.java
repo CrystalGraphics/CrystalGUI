@@ -6,6 +6,8 @@ import com.crystalgui.style.property.StyleValue;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 /**
  * Parses a {@code font-family} value: a comma-separated preference stack of family names (declared with
@@ -31,11 +33,27 @@ public class FontFamilyValue extends StyleValue<List<String>> {
 
         List<String> paths = new ArrayList<>();
         for (String part : CssParsingUtil.splitTopLevelCommas(trimmed)) {
-            String path = unquote(part.trim());
-            if (path.isEmpty()) return null;
+            String entry = part.trim();
+            String path = unquote(entry);
+            if (path.isEmpty() || path.equals(entry) && !unquotedName(entry)) return null;
             paths.add(path);
         }
         return paths.isEmpty() ? null : paths;
+    }
+
+    private static final Set<String> GENERIC = Set.of("serif", "sans-serif", "monospace", "cursive", "fantasy",
+            "system-ui", "emoji", "math", "fangsong", "ui-serif", "ui-sans-serif", "ui-monospace", "ui-rounded");
+
+    /** CSS's unquoted name, words that are identifiers, or this engine's resource path. */
+    private static boolean unquotedName(String entry) {
+        if (entry.indexOf('"') >= 0 || entry.indexOf('\'') >= 0) return false;
+        if (entry.indexOf(':') >= 0 || entry.matches("(?i).*\\.(ttf|otf|ttc|woff2?)")) return true;
+        String[] words = entry.split("\\s+");
+        for (String word : words) {
+            if (!word.matches("-?[A-Za-z_\\u0080-\\uffff][-\\w\\u0080-\\uffff]*")) return false;
+            if (words.length > 1 && GENERIC.contains(word.toLowerCase(Locale.ROOT))) return false;
+        }
+        return true;
     }
 
     private static String unquote(String s) {

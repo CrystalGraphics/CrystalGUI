@@ -11,6 +11,9 @@ import com.crystalgui.style.property.visual.text.TextWrapModeShorthand;
 import com.crystalgui.style.property.layout.GridLineShorthand;
 import com.crystalgui.style.animation.AnimationShorthand;
 import com.crystalgui.style.property.visual.text.FontShorthand;
+import com.crystalgui.style.property.visual.text.TextBoxShorthand;
+import com.crystalgui.style.property.visual.text.font.FontSynthesisShorthand;
+import com.crystalgui.style.property.visual.text.font.FontVariantShorthand;
 import com.crystalgui.style.property.visual.text.TextDecorationShorthand;
 import com.crystalgui.style.property.layout.FlexFlowShorthand;
 import com.crystalgui.style.property.layout.FlexShorthand;
@@ -52,6 +55,9 @@ public final class Shorthands {
     private static final List<Shorthand> ALL = List.of(
             new AnimationShorthand(),
             new FontShorthand(),
+            new FontVariantShorthand(),
+            new FontSynthesisShorthand(),
+            new TextBoxShorthand(),
             new TransitionShorthand(),
             new ContainerShorthand(),
             new TextWrapShorthand(),

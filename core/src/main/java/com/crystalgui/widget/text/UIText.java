@@ -35,6 +35,10 @@ import com.crystalgraphics.text.render.CgTextDraw;
 import com.crystalgui.core.property.Property;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.render.text.CssTextStyle;
+import com.crystalgui.render.text.ElementFont;
+import com.crystalgui.style.property.visual.table.TableDisplay;
+import com.crystalgui.style.property.visual.text.VerticalAlign;
+import com.crystalgui.style.property.visual.text.TextBoxTrim;
 import com.crystalgui.render.text.FontFamilyCache;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.GeneralGroup;
@@ -324,7 +328,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
         CgTextLayout laid = ensureShaped().layout(width, 0f);
         // a space hanging past the wrap width takes no room
         float inked = width > 0f ? Math.min(laid.totalWidth(), width) : laid.totalWidth();
-        return new Size(inked, laid.totalHeight());
+        CgFontMetrics metrics = laid.metrics();
+        return new Size(inked, Math.max(0f, laid.totalHeight() - trimStart(metrics) - trimEnd(metrics)));
     }
 
     @Override
@@ -332,7 +337,47 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
         if (content().isEmpty()) return Float.NaN;
         CgFontMetrics metrics = ensureShaped().layout(wraps() ? width : 0f, 0f).metrics();
         // the half-leading paintContent hangs the text by
-        return (lineBox(metrics) - metrics.getAscender() - metrics.getDescender()) / 2f + metrics.getAscender();
+        return halfLeading(metrics) + metrics.getAscender() - trimStart(metrics);
+    }
+
+    private float halfLeading(CgFontMetrics metrics) {
+        return (lineBox(metrics) - metrics.getAscender() - metrics.getDescender()) / 2f;
+    }
+
+    /** What {@code text-box-trim} cuts from above the first line: down to the edge {@code text-box-edge} names. */
+    private float trimStart(CgFontMetrics metrics) {
+        TextBoxTrim trim = computedStyle().get(StylePropertyRegistry.TEXT_BOX_TRIM);
+        if (trim != TextBoxTrim.TRIM_START && trim != TextBoxTrim.TRIM_BOTH) return 0f;
+        String over = computedStyle().get(StylePropertyRegistry.TEXT_BOX_EDGE).over();
+        float edge = over.equals("cap") ? metrics.getCapHeight() : over.equals("ex") ? metrics.getXHeight()
+                : metrics.getAscender();
+        return halfLeading(metrics) + metrics.getAscender() - edge;
+    }
+
+    /** What it cuts from below the last. */
+    private float trimEnd(CgFontMetrics metrics) {
+        TextBoxTrim trim = computedStyle().get(StylePropertyRegistry.TEXT_BOX_TRIM);
+        if (trim != TextBoxTrim.TRIM_END && trim != TextBoxTrim.TRIM_BOTH) return 0f;
+        boolean baseline = computedStyle().get(StylePropertyRegistry.TEXT_BOX_EDGE).under().equals("alphabetic");
+        return lineBox(metrics) - halfLeading(metrics) - metrics.getAscender() - (baseline ? 0f : metrics.getDescender());
+    }
+
+    /**
+     * How far down the lines are drawn from the content box's top: up by what is trimmed, and by
+     * {@code vertical-align}, which places the lines in a table cell and elsewhere moves them off the baseline.
+     */
+    private float lineShift(Box box, CgTextLayout layout) {
+        CgFontMetrics metrics = layout.metrics();
+        float shift = -trimStart(metrics);
+        VerticalAlign align = computedStyle().get(StylePropertyRegistry.VERTICAL_ALIGN);
+        if (align.equals(VerticalAlign.BASELINE)) return shift;
+        if (computedStyle().get(StylePropertyRegistry.TABLE_DISPLAY) != TableDisplay.CELL) {
+            return shift + align.shift(getStyle().getGeneralGroup().fontSize(), lineBox(metrics));
+        }
+        float room = box.height() - box.border().top - box.padding().top - box.border().bottom - box.padding().bottom
+                - (layout.totalHeight() - trimStart(metrics) - trimEnd(metrics));
+        String keyword = align.keyword() == null ? "" : align.keyword();
+        return shift + (keyword.equals("middle") ? room / 2f : keyword.equals("bottom") ? room : 0f);
     }
 
     private float lineBox(CgFontMetrics metrics) {
@@ -452,10 +497,9 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
     public void computedChanged(StyleProperty<?> property, @Nullable Object oldValue,
                                 @Nullable Object newValue) {
         super.computedChanged(property, oldValue, newValue);
-        if (property == StylePropertyRegistry.FONT_SIZE
-                || property == StylePropertyRegistry.FONT_FAMILY
-                || property == StylePropertyRegistry.FONT_WEIGHT
-                || property == StylePropertyRegistry.FONT_STYLE
+        if (ElementFont.shapes(property)
+                || property == StylePropertyRegistry.TEXT_BOX_TRIM
+                || property == StylePropertyRegistry.TEXT_BOX_EDGE
                 || property == StylePropertyRegistry.TEXT_TRANSFORM
                 || property == StylePropertyRegistry.LETTER_SPACING
                 || property == StylePropertyRegistry.WORD_SPACING
@@ -533,51 +577,17 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
     // ── Shaping ──────────────────────────────────────────────────────────────
 
     private CgFontFamily resolveFamily() {
-        var general = getStyle().getGeneralGroup();
-        List<String> stack = general.fontFamily();
-        int px = Math.round(general.fontSize());
-        // HELD while the stack, the size and the cache are: resolving builds a key string and a lambda even on a
-        // hit, and a text asks several times a frame. The stack is the computed value's own list, so identity.
-        if (heldFamily == null || stack != familyStack || px != familyPx || FontFamilyCache.generation() != familyGeneration) {
-            heldFamily = FontFamilyCache.resolve(stack, px);
-            familyStack = stack;
-            familyPx = px;
-            familyGeneration = FontFamilyCache.generation();
-        }
-        return heldFamily;
+        return font.family(this);
     }
 
     private CgFontFamilyGroup resolveGroup() {
-        var general = getStyle().getGeneralGroup();
-        List<String> stack = general.fontFamily();
-        int px = Math.round(general.fontSize());
-        if (heldGroup == null || stack != groupStack || px != groupPx || FontFamilyCache.generation() != groupGeneration) {
-            heldGroup = FontFamilyCache.resolveGroup(stack, px);
-            groupStack = stack;
-            groupPx = px;
-            groupGeneration = FontFamilyCache.generation();
-        }
-        return heldGroup;
+        return font.group(this);
     }
+
+    private final ElementFont font = new ElementFont();
 
     /** The cascade's colour, stroke and shadows as a text style, rebuilt when they change. */
     private final CssTextStyle textStyle = new CssTextStyle();
-
-    /** @see #resolveFamily */
-    @Nullable
-    private CgFontFamily heldFamily;
-    @Nullable
-    private List<String> familyStack;
-    private int familyPx;
-    private int familyGeneration;
-
-    /** @see #resolveGroup */
-    @Nullable
-    private CgFontFamilyGroup heldGroup;
-    @Nullable
-    private List<String> groupStack;
-    private int groupPx;
-    private int groupGeneration;
 
     private boolean wraps() {
         // THE COMPUTED STYLE, not the authored group. `white-space` INHERITS -- a container sets it
@@ -987,7 +997,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
         if (lines.isEmpty()) return -1;
 
         float contentX = box.border().left + box.padding().left + balancedShift(box.contentBoxWidth(), wrapAt);
-        float contentY = box.border().top + box.padding().top;
+        float contentY = box.border().top + box.padding().top + lineShift(box, layout);
         float y = localY - contentY;
         if (y < 0f) return -1;
         float lineHeight = layout.totalHeight() / lines.size();
@@ -1101,6 +1111,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
         // text-align is a distribution of what is LEFT OVER, which is why it is applied here rather
         // than inside the layout: the paragraph does not know how wide its box is.
         float leftover = wraps ? 0f : Math.max(0f, contentWidth - layout.totalWidth());
+        contentY += lineShift(box, layout);
         paintHighlightBands(ctx, layout, contentX, contentY, contentWidth);
         contentX += leftover * general.textAlign().leadingFraction();
 
@@ -1116,7 +1127,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
         // text and half below. The layout hangs its baseline one ascent below the line's top, so a font with a line
         // gap (Minecraft's) drew high in its box. The highlight bands above keep the whole line box, as CSS's do.
         CgFontMetrics metrics = layout.metrics();
-        float halfLeading = (lineBox(metrics) - metrics.getAscender() - metrics.getDescender()) / 2f;
+        float halfLeading = halfLeading(metrics);
         CgTextDraw draw = ctx.canvas().textDraw().layout(layout).family(family).at(contentX, contentY + halfLeading);
         applyTextStyle(draw, family, general, computed, layout, color);
         // OVERFLOW CLIPS THE ELEMENT'S OWN TEXT, as CSS's does -- the painter's clip covers only its children, and a

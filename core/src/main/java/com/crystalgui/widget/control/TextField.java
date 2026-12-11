@@ -49,7 +49,7 @@ import com.crystalgraphics.text.render.CgTextDraw;
 import com.crystalgui.core.property.Property;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.render.CgUiPaintContext;
-import com.crystalgui.render.text.FontFamilyCache;
+import com.crystalgui.render.text.ElementFont;
 import com.crystalgui.render.text.CssTextStyle;
 import com.crystalgui.style.PseudoClasses;
 import com.crystalgui.style.property.visual.text.LineHeightValue;
@@ -1465,9 +1465,10 @@ public class TextField extends UIElement implements Measurable, DataProvider {
 
     /** Style-driven, exactly as UIText resolves it — cached by (paths, size), so an unchanged
      * font-family/font-size returns the same instance. */
+    private final ElementFont font = new ElementFont();
+
     private CgFontFamily resolveFamily() {
-        var general = getStyle().getGeneralGroup();
-        return FontFamilyCache.resolve(general.fontFamily(), Math.round(general.fontSize()));
+        return font.face(this);
     }
 
     /**
@@ -1552,7 +1553,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
                 : CgTextLayout.of(new CgStyledText(s, List.of(new CgStyleSpan(0, s.length(), weight.value(),
                         slant.italic(), slant.angle(), decorations(lines), 0, null, 0f,
                         HighlightStyle.decorationArgb(computed.get(StylePropertyRegistry.TEXT_DECORATION_COLOR))))),
-                        FontFamilyCache.resolveGroup(general.fontFamily(), Math.round(general.fontSize())));
+                        font.group(this));
         if (!lines.isEmpty()) {
             builder.underlineThickness(Math.max(0f, computed.get(StylePropertyRegistry.TEXT_DECORATION_THICKNESS)))
                     .decorationStyle(computed.get(StylePropertyRegistry.TEXT_DECORATION_STYLE))

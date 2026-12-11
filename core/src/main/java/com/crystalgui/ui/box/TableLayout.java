@@ -11,6 +11,8 @@ import com.crystalgui.style.property.visual.table.CaptionSide;
 import com.crystalgui.style.property.visual.table.EmptyCells;
 import com.crystalgui.style.property.visual.table.TableDisplay;
 import com.crystalgui.style.property.visual.table.TableSizing;
+import com.crystalgui.style.property.visual.text.VerticalAlign;
+import dev.vfyjxf.taffy.style.AlignContent;
 import dev.vfyjxf.taffy.style.AlignItems;
 import dev.vfyjxf.taffy.style.FlexDirection;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
@@ -42,6 +44,7 @@ final class TableLayout {
     /** What a table part's style asks of the flex layout, written over what was just applied. */
     void styled(Box box, ComputedStyle style) {
         TableDisplay role = style.get(StylePropertyRegistry.TABLE_DISPLAY);
+        if (role == TableDisplay.CELL) align(box);
         if (role == TableDisplay.TABLE || role == TableDisplay.INLINE_TABLE) {
             tables.add(box);
             return;
@@ -51,6 +54,28 @@ final class TableLayout {
             // Whatever its other rules say, a table row's cells stand side by side at its height
             box.bridge.setFlexDirection(FlexDirection.ROW);
             box.bridge.setAlignItems(AlignItems.STRETCH);
+            for (Box cell : cells(box)) align(cell);
+        }
+    }
+
+    /** {@code vertical-align} on a cell, or on its row: where what the cell holds sits in the row's height. */
+    private static void align(Box cell) {
+        ComputedStyle style = cell.node.computedStyle();
+        VerticalAlign align = style.get(StylePropertyRegistry.VERTICAL_ALIGN);
+        Box row = cell.host();
+        if (align.equals(VerticalAlign.BASELINE) && row != null) {
+            align = row.node.computedStyle().get(StylePropertyRegistry.VERTICAL_ALIGN);
+        }
+        String keyword = align.keyword();
+        if (keyword == null || !keyword.equals("middle") && !keyword.equals("bottom") && !keyword.equals("top")) return;
+        FlexDirection direction = style.get(LayoutProperties.FLEX_DIRECTION);
+        if (style.isSet(LayoutProperties.FLEX_DIRECTION)
+                && (direction == FlexDirection.ROW || direction == FlexDirection.ROW_REVERSE)) {
+            cell.bridge.setAlignItems(keyword.equals("middle") ? AlignItems.CENTER
+                    : keyword.equals("bottom") ? AlignItems.FLEX_END : AlignItems.FLEX_START);
+        } else {
+            cell.bridge.setJustifyContent(keyword.equals("middle") ? AlignContent.CENTER
+                    : keyword.equals("bottom") ? AlignContent.FLEX_END : AlignContent.FLEX_START);
         }
     }
 

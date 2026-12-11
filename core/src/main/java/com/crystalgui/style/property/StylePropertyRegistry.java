@@ -1,4 +1,15 @@
 package com.crystalgui.style.property;
+import com.crystalgui.style.property.visual.text.TextBoxEdge;
+import com.crystalgui.style.property.visual.text.TextBoxTrim;
+import com.crystalgui.style.property.visual.text.VerticalAlign;
+import com.crystalgui.style.property.visual.text.font.FontSizeAdjust;
+import com.crystalgui.style.property.visual.text.font.FontAlternates;
+import java.util.function.Function;
+import com.crystalgui.style.property.visual.text.font.FontSynthesis;
+import com.crystalgui.style.property.visual.text.font.FontOpticalSizing;
+import com.crystalgui.style.property.visual.text.font.FontWidth;
+import com.crystalgui.style.property.visual.text.font.FontVariations;
+import com.crystalgui.style.property.visual.text.font.FontFeatures;
 
 import com.crystalgui.style.property.visual.transform.TransformStyle;
 import com.crystalgui.style.property.visual.transform.BackfaceVisibility;
@@ -707,7 +718,84 @@ public class StylePropertyRegistry {
      * CSS {@code font-palette}: {@code normal}, {@code light}, {@code dark}, or the name of an
      * {@code @font-palette-values} rule. Inherited. @see com.crystalgui.style.sheet.FontPalettes
      */
-    public static final StyleProperty<String> FONT_PALETTE = create("font-palette", "normal").setInheritable(true);
+    public static final StyleProperty<String> FONT_PALETTE =
+            create("font-palette", String.class, "normal", raw -> StyleValue.of(raw, paletteName(raw))).setInheritable(true);
+
+    private static String paletteName(String raw) {
+        String text = raw.trim();
+        String word = text.toLowerCase(Locale.ROOT);
+        if (word.equals("normal") || word.equals("light") || word.equals("dark")) return word;
+        return text.startsWith("--") && text.length() > 2 && text.chars().noneMatch(Character::isWhitespace) ? text : null;
+    }
+    /** CSS {@code font-kerning}, {@code font-feature-settings} and the {@code font-variant-*} features. Inherited. */
+    public static final StyleProperty<FontFeatures>
+            FONT_KERNING = features("font-kerning", FontFeatures.AUTO, FontFeatures::kerning),
+            FONT_FEATURE_SETTINGS = features("font-feature-settings", FontFeatures.NORMAL, FontFeatures::settings),
+            FONT_VARIANT_LIGATURES = features("font-variant-ligatures", FontFeatures.NORMAL, FontFeatures::ligatures),
+            FONT_VARIANT_CAPS = features("font-variant-caps", FontFeatures.NORMAL, FontFeatures::caps),
+            FONT_VARIANT_NUMERIC = features("font-variant-numeric", FontFeatures.NORMAL, FontFeatures::numeric),
+            FONT_VARIANT_EAST_ASIAN = features("font-variant-east-asian", FontFeatures.NORMAL, FontFeatures::eastAsian),
+            FONT_VARIANT_POSITION = features("font-variant-position", FontFeatures.NORMAL, FontFeatures::position);
+    /** CSS {@code font-variation-settings}. Inherited. */
+    public static final StyleProperty<FontVariations> FONT_VARIATION_SETTINGS =
+            create("font-variation-settings", FontVariations.class, FontVariations.NORMAL,
+                    raw -> StyleValue.of(raw, FontVariations.parse(raw))).setInheritable(true)
+                    .setWriter(FontVariations::toString);
+    /** CSS {@code font-width}, a percentage of the normal width. Inherited. */
+    public static final StyleProperty<Float> FONT_WIDTH =
+            create("font-width", Float.class, 100f, raw -> StyleValue.of(raw, FontWidth.parse(raw)))
+                    .setInheritable(true).setWriter(width -> plainNumber(width) + "%")
+                    .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t);
+    public static final StyleProperty<FontOpticalSizing> FONT_OPTICAL_SIZING =
+            create("font-optical-sizing", FontOpticalSizing.class, FontOpticalSizing.AUTO).setInheritable(true);
+    public static final StyleProperty<FontSynthesis>
+            FONT_SYNTHESIS_WEIGHT = synthesis("font-synthesis-weight"),
+            FONT_SYNTHESIS_STYLE = synthesis("font-synthesis-style"),
+            FONT_SYNTHESIS_SMALL_CAPS = synthesis("font-synthesis-small-caps"),
+            FONT_SYNTHESIS_POSITION = synthesis("font-synthesis-position");
+
+    public static final StyleProperty<FontAlternates> FONT_VARIANT_ALTERNATES =
+            create("font-variant-alternates", FontAlternates.class, FontAlternates.NORMAL,
+                    raw -> StyleValue.of(raw, FontAlternates.parse(raw))).setInheritable(true)
+                    .setWriter(FontAlternates::toString);
+    public static final StyleProperty<FontSizeAdjust> FONT_SIZE_ADJUST =
+            create("font-size-adjust", FontSizeAdjust.class, FontSizeAdjust.NONE,
+                    raw -> StyleValue.of(raw, FontSizeAdjust.parse(raw))).setInheritable(true)
+                    .setWriter(FontSizeAdjust::toString);
+    /** CSS {@code font-language-override}: an OpenType language tag, or {@code normal}. Inherited. */
+    public static final StyleProperty<String> FONT_LANGUAGE_OVERRIDE =
+            create("font-language-override", String.class, "normal",
+                    raw -> StyleValue.of(raw, languageTag(raw))).setInheritable(true)
+                    .setWriter(tag -> tag.equals("normal") ? tag : "\"" + tag + "\"");
+    /** CSS {@code vertical-align}: a table cell's content, or text off its baseline. */
+    public static final StyleProperty<VerticalAlign> VERTICAL_ALIGN =
+            create("vertical-align", VerticalAlign.class, VerticalAlign.BASELINE,
+                    raw -> StyleValue.of(raw, VerticalAlign.parse(raw))).setWriter(VerticalAlign::toString);
+    public static final StyleProperty<TextBoxTrim> TEXT_BOX_TRIM =
+            create("text-box-trim", TextBoxTrim.class, TextBoxTrim.NONE);
+    public static final StyleProperty<TextBoxEdge> TEXT_BOX_EDGE =
+            create("text-box-edge", TextBoxEdge.class, TextBoxEdge.AUTO,
+                    raw -> StyleValue.of(raw, TextBoxEdge.parse(raw))).setInheritable(true)
+                    .setWriter(TextBoxEdge::toString);
+
+    private static String languageTag(String raw) {
+        String text = raw.trim();
+        if (text.equalsIgnoreCase("normal")) return "normal";
+        boolean quoted = text.length() > 2 && (text.startsWith("\"") && text.endsWith("\"")
+                || text.startsWith("'") && text.endsWith("'"));
+        return quoted && text.length() <= 6 ? text.substring(1, text.length() - 1) : null;
+    }
+
+    private static StyleProperty<FontFeatures> features(String name, FontFeatures initial,
+                                                        Function<String, FontFeatures> parse) {
+        return create(name, FontFeatures.class, initial, raw -> StyleValue.of(raw, parse.apply(raw)))
+                .setInheritable(true).setWriter(FontFeatures::toString);
+    }
+
+    private static StyleProperty<FontSynthesis> synthesis(String name) {
+        return create(name, FontSynthesis.class, FontSynthesis.AUTO).setInheritable(true);
+    }
+
     /** CSS {@code font-variant-emoji}: {@code normal}, {@code text}, {@code emoji} or {@code unicode}. Inherited. */
     public static final StyleProperty<CgFontVariantEmoji> FONT_VARIANT_EMOJI =
             create("font-variant-emoji", CgFontVariantEmoji.class, CgFontVariantEmoji.NORMAL).setInheritable(true);
