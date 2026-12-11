@@ -55,6 +55,10 @@ public class TextFlowTest extends UiDocumentTestBase {
         assertEquals(30f, start(first, 0), 0.5f);
         assertEquals(0f, start(first, 1), 0.5f);
         assertTrue("it takes room", first.lines().size() >= plain.lines().size());
+        // An em is the text's own size, 16px here
+        assertEquals(32f, start(laid(STORY, "text-indent: 2em;"), 0), 0.5f);
+        assertEquals(32f, start(laid("\tx", "tab-size: 2em;"), 0), 0.5f);
+        assertEquals(24f, start(laid(STORY, "text-indent: calc(1em + 8px);"), 0), 0.5f);
         CgTextLayout hanging = laid(STORY, "text-indent: 15% hanging;");
         assertEquals(0f, start(hanging, 0), 0.5f);
         assertEquals(30f, start(hanging, 1), 0.5f);

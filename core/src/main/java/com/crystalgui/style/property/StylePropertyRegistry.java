@@ -1298,7 +1298,7 @@ public class StylePropertyRegistry {
                     // The old spelling of inter-character
                     .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("distribute") ? "inter-character" : raw));
     public static final StyleProperty<TextIndent> TEXT_INDENT =
-            create("text-indent", TextIndent.class, TextIndent.NONE, raw -> StyleValue.of(raw, TextIndent.parse(raw)))
+            create("text-indent", TextIndent.class, TextIndent.NONE, raw -> new FontRelativeValue<>(raw, TextIndent::parse))
                     .setInheritable(true).setWriter(TextIndent::toString);
     /** CSS {@code hyphens}. {@code auto} needs the element's {@code lang}. */
     public static final StyleProperty<CgHyphens.Mode> HYPHENS =
@@ -1329,7 +1329,7 @@ public class StylePropertyRegistry {
                     .setInheritable(true);
     public static final StyleProperty<DecorationInset> TEXT_DECORATION_INSET =
             create("text-decoration-inset", DecorationInset.class, DecorationInset.NONE,
-                    raw -> StyleValue.of(raw, DecorationInset.parse(raw))).setWriter(DecorationInset::toString);
+                    raw -> new FontRelativeValue<>(raw, DecorationInset::parse)).setWriter(DecorationInset::toString);
     /** {@code under} puts an underline below the descenders; {@code auto} and {@code from-font} where the font says. */
     public static final StyleProperty<String> TEXT_UNDERLINE_POSITION =
             create("text-underline-position", String.class, "auto", raw -> {
@@ -1348,7 +1348,7 @@ public class StylePropertyRegistry {
     public static final StyleProperty<StyleColor> TEXT_EMPHASIS_COLOR =
             create(new StyleColorProperty("text-emphasis-color", StyleColor.CURRENT)).setInheritable(true);
     public static final StyleProperty<TabSize> TAB_SIZE =
-            create("tab-size", TabSize.class, TabSize.INITIAL, raw -> StyleValue.of(raw, TabSize.parse(raw)))
+            create("tab-size", TabSize.class, TabSize.INITIAL, raw -> new FontRelativeValue<>(raw, TabSize::parse))
                     .setInheritable(true).setWriter(TabSize::toString);
     public static final StyleProperty<ScrollbarColor> SCROLLBAR_COLOR =
             create("scrollbar-color", ScrollbarColor.class, ScrollbarColor.AUTO, ScrollbarColor.Value::new)
