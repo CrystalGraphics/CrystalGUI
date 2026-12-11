@@ -124,6 +124,17 @@ final class SvgReader {
                 made = clip;
             }
             case "mask" -> made = new SvgMask();
+            case "pattern" -> {
+                SvgPattern pattern = new SvgPattern();
+                pattern.tile(number(e, "x"), number(e, "y"), fractionOf(e, "width"), fractionOf(e, "height"));
+                pattern.userSpace("userSpaceOnUse".equals(e.getAttribute("patternUnits")));
+                pattern.contentBoundingBox("objectBoundingBox".equals(e.getAttribute("patternContentUnits")));
+                float[] box = numbers(e.getAttribute("viewBox"));
+                if (box.length == 4) pattern.viewBox(box[0], box[1], box[2], box[3]);
+                if (e.hasAttribute("preserveAspectRatio")) pattern.preserveAspectRatio(e.getAttribute("preserveAspectRatio"));
+                if (e.hasAttribute("patternTransform")) warnOnce("patternTransform");
+                made = pattern;
+            }
             case "filter" -> made = new SvgFilter();
             case "marker" -> {
                 SvgMarker marker = new SvgMarker();
@@ -182,7 +193,7 @@ final class SvgReader {
                     for (String each : value.split("\\s+")) if (!each.isEmpty()) node.addClass(each);
                 }
                 case "style" -> declare(node, DeclarationParser.parseBlock(value), StyleOrigin.INLINE, 0);
-                case "viewBox", "preserveAspectRatio", "points", "xmlns", "version", "offset", "clipPathUnits", "maskUnits", "maskContentUnits", "refX", "refY", "markerWidth", "markerHeight", "markerUnits", "orient" -> {
+                case "viewBox", "preserveAspectRatio", "points", "xmlns", "version", "offset", "clipPathUnits", "maskUnits", "maskContentUnits", "refX", "refY", "patternUnits", "patternContentUnits", "patternTransform",  "markerWidth", "markerHeight", "markerUnits", "orient" -> {
                     // read with the element, or nothing to style
                 }
                 case "href", "xlink:href", "gradientUnits", "spreadMethod", "gradientTransform", "fx", "fy" -> {
@@ -294,6 +305,14 @@ final class SvgReader {
 
     private void warnOnce(String what) {
         if (warned.add(what)) CrystalGuiCore.LOGGER.warn("[cgui] svg: {} is not drawn yet", what);
+    }
+
+    /** A length or percentage as a number: {@code 25%} is 0.25, for a pattern's size in fractions of the shape. */
+    private static float fractionOf(Element e, String name) {
+        String value = e.getAttribute(name);
+        if (value.isBlank()) return 0f;
+        float[] n = numbers(value);
+        return n.length == 0 ? 0f : value.trim().endsWith("%") ? n[0] / 100f : n[0];
     }
 
     private static float number(Element e, String name) {

@@ -192,7 +192,9 @@ final class SvgPainter {
         float diagonal = (float) (Math.sqrt(vw * vw + vh * vh) / Math.sqrt(2.0));
         float fillOpacity = style.get(StylePropertyRegistry.FILL_OPACITY);
         CgPaint fillPaint = server(style.get(StylePropertyRegistry.FILL_IMAGE), geometry, fillOpacity);
-        int fill = fillPaint != null ? 0xFFFFFFFF : scaleAlpha(style.argb(StylePropertyRegistry.FILL_COLOR), fillOpacity);
+        SvgPattern pattern = pattern(style.get(StylePropertyRegistry.FILL_IMAGE));
+        int fill = fillPaint != null ? 0xFFFFFFFF
+                : pattern != null ? 0 : scaleAlpha(style.argb(StylePropertyRegistry.FILL_COLOR), fillOpacity);
         CgStroke stroke = stroke(style, geometry, diagonal);
         CgPaint linePaint = stroke == null ? null
                 : server(style.get(StylePropertyRegistry.STROKE_IMAGE), geometry, style.get(StylePropertyRegistry.STROKE_OPACITY));
@@ -204,6 +206,7 @@ final class SvgPainter {
         PaintOrder order = style.get(StylePropertyRegistry.PAINT_ORDER);
         boolean strokeFirst = !order.items().isEmpty() && order.items().get(0).step() == PaintOrder.Step.STROKE;
         CgPaint linePaintOrColour = linePaint != null ? linePaint : CgPaint.color(line);
+        if (pattern != null) tiles(pattern, geometry.fillRule(rule), geometry, fillOpacity);
         if (strokeFirst && stroke != null && (line >>> 24) != 0) canvas.stroke(geometry, stroke, linePaintOrColour);
         if ((fill >>> 24) != 0) canvas.fill(filled, fillPaint != null ? fillPaint : CgPaint.color(fill));
         if (!strokeFirst && stroke != null && (line >>> 24) != 0) canvas.stroke(geometry, stroke, linePaintOrColour);
@@ -211,6 +214,57 @@ final class SvgPainter {
     }
 
     private boolean inMarker;
+    private final java.util.Set<String> patternWarned = new java.util.HashSet<>();
+
+    @javax.annotation.Nullable
+    private SvgPattern pattern(CgUiImage image) {
+        if (!(image instanceof CgUiImage.Picture picture) || !picture.path().startsWith("#")) return null;
+        return root.find(picture.path().substring(1)) instanceof SvgPattern pattern ? pattern : null;
+    }
+
+    /** The pattern's tile drawn at every place it repeats over the shape's bounds, clipped to the shape. */
+    private void tiles(SvgPattern pattern, CgVectorPath shape, CgVectorPath bounds, float opacity) {
+        float bx = bounds.minX(), by = bounds.minY(), bw = bounds.maxX() - bx, bh = bounds.maxY() - by;
+        float tw = pattern.userSpace() ? pattern.width() : pattern.width() * bw;
+        float th = pattern.userSpace() ? pattern.height() : pattern.height() * bh;
+        if (!(tw > 0f) || !(th > 0f) || !(bw > 0f) || !(bh > 0f)) return;
+        float tx = pattern.userSpace() ? pattern.x() : bx + pattern.x() * bw;
+        float ty = pattern.userSpace() ? pattern.y() : by + pattern.y() * bh;
+        int fromI = (int) Math.floor((bx - tx) / tw), toI = (int) Math.ceil((bx + bw - tx) / tw);
+        int fromJ = (int) Math.floor((by - ty) / th), toJ = (int) Math.ceil((by + bh - ty) / th);
+        if ((long) (toI - fromI) * (toJ - fromJ) > 4096L) {
+            if (patternWarned.add("many")) com.crystalgui.core.CrystalGuiCore.LOGGER.warn("[cgui] svg: a pattern needing over 4096 tiles is not drawn");
+            return;
+        }
+        float[] box = pattern.viewBox();
+        float[] f = box == null ? null : fit(box[0], box[1], box[2], box[3], pattern.aspect(), 0f, 0f, tw, th);
+        canvas.save();
+        CgCanvasLayer fade = null;
+        try {
+            canvas.clip(shape);
+            if (opacity < 1f) fade = canvas.layer().opacity(Math.max(0f, opacity));
+            for (int j = fromJ; j < toJ; j++) {
+                for (int i = fromI; i < toI; i++) {
+                    Matrix4f m = new Matrix4f().translate(tx + i * tw, ty + j * th, 0f);
+                    if (f != null) m.translate(f[0], f[1], 0f).scale(f[2], f[3], 1f);
+                    else if (pattern.contentBoundingBox()) m.scale(bw, bh, 1f);
+                    canvas.save();
+                    matrices.push(new Matrix4f(ctm));
+                    try {
+                        canvas.concat(m.m00(), m.m01(), m.m10(), m.m11(), m.m30(), m.m31());
+                        ctm.mul(m);
+                        children(pattern);
+                    } finally {
+                        ctm = matrices.pop();
+                        canvas.restore();
+                    }
+                }
+            }
+        } finally {
+            if (fade != null) fade.close();
+            canvas.restore();
+        }
+    }
 
     /** {@code marker-start}, {@code -mid} and {@code -end}: a copy of each named marker at its vertices. */
     private void markers(ComputedStyle style, CgVectorPath geometry, float strokeWidth) {
