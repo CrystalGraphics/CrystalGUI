@@ -118,6 +118,19 @@ public class GapRulesTest {
     }
 
     @Test
+    public void ruleBreakNoneJoinsAGapThatLinesUpAcrossFlexLines() {
+        List<GapRules.Seg> s = segs(container("#c { display: flex; flex-direction: row; flex-wrap: wrap; width: 140px; gap: 10px; "
+                + "column-rule: 2px solid red; rule-break: none; } #c > * { width: 40px; height: 30px; flex-shrink: 0; }", 6));
+        s.removeIf(x -> !x.column);
+        // The two gaps of the first line are the two of the second, so two rules, each through both lines
+        assertEquals(2, s.size());
+        for (GapRules.Seg each : s) {
+            assertEquals(0f, each.a, 0.5f);
+            assertEquals(70f, each.b, 0.5f);
+        }
+    }
+
+    @Test
     public void noStyleMeansNoSegmentsAreWorthPainting() {
         UIElement c = container("#c { display: flex; flex-direction: row; column-gap: 10px; } #c > * { width: 40px; height: 30px; }", 3);
         assertTrue(!GapRules.draws(c.computedStyle()));

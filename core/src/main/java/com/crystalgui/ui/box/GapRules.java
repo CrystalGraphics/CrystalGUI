@@ -31,8 +31,8 @@ import java.util.List;
  * segment is drawn or not by {@code rule-break} and {@code rule-visibility-items}.</p>
  *
  * <p>In a flex container the pattern runs across all its lines from the side placement starts at, and every gap has
- * items beside it, so {@code around}, {@code between} and {@code all} draw the same there. Not done: {@code rule-break:
- * none} stops at each flex line instead of running across the lines, and a multi-column container has no row rules.</p>
+ * items beside it, so {@code around}, {@code between} and {@code all} draw the same there. {@code rule-break: none}
+ * joins a gap that lines up from line to line into one rule. A multi-column container has no row rules.</p>
  */
 final class GapRules {
 
@@ -129,7 +129,7 @@ final class GapRules {
         } else if (style.get(LayoutProperties.DISPLAY) == TaffyDisplay.GRID) {
             if (box.tracks != null) grid(box, style, column, row, segs);
         } else if (style.get(LayoutProperties.DISPLAY) == TaffyDisplay.FLEX) {
-            flex(box, style, segs);
+            flex(box, style, column, row, segs);
         }
         return segs;
     }
@@ -241,7 +241,7 @@ final class GapRules {
         }
     }
 
-    private static void flex(Box box, ComputedStyle style, List<Seg> out) {
+    private static void flex(Box box, ComputedStyle style, Spec column, Spec row, List<Seg> out) {
         FlexDirection direction = style.get(LayoutProperties.FLEX_DIRECTION);
         boolean columnFlow = direction == FlexDirection.COLUMN || direction == FlexDirection.COLUMN_REVERSE;
         List<Box> items = items(box);
@@ -302,6 +302,25 @@ final class GapRules {
         }
         // The pattern runs across the whole container, not again in each line, from the side placement starts at
         boolean mainReversed = direction == FlexDirection.ROW_REVERSE || direction == FlexDirection.COLUMN_REVERSE;
+        // rule-break: none: a gap that lines up from one line to the next is one rule through the gap between them
+        if ((columnFlow ? row : column).ruleBreak == RuleBreak.NONE) {
+            List<Seg> joined = new ArrayList<>();
+            for (Seg each : along) {
+                Seg same = null;
+                for (Seg kept : joined) if (Math.abs(kept.pos - each.pos) < 0.5f) same = kept;
+                if (same == null) {
+                    joined.add(each);
+                } else {
+                    same.a = Math.min(same.a, each.a);
+                    same.b = Math.max(same.b, each.b);
+                    same.capA = same.capA || each.capA;
+                    same.capB = same.capB || each.capB;
+                    out.remove(each);
+                }
+            }
+            along.clear();
+            along.addAll(joined);
+        }
         for (int i = 0; i < along.size(); i++) {
             along.get(i).count = along.size();
             along.get(i).index = mainReversed ? along.size() - 1 - i : i;
