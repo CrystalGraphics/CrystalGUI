@@ -1517,7 +1517,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         Set<CgTextDecoration> out = EnumSet.noneOf(CgTextDecoration.class);
         for (TextDecorationLine line : lines) {
             out.add(switch (line) {
-                case UNDERLINE -> CgTextDecoration.UNDERLINE;
+                case UNDERLINE, SPELLING_ERROR, GRAMMAR_ERROR -> CgTextDecoration.UNDERLINE;
                 case LINE_THROUGH -> CgTextDecoration.STRIKETHROUGH;
                 case OVERLINE -> CgTextDecoration.OVERLINE;
             });
@@ -1530,7 +1530,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
      * only while the box is not being typed in, when it scrolls instead, as a browser's does.
      */
     private String cutToFit(String text, CgFontFamily family, float room) {
-        if (drawsFocused() || computedStyle().get(StylePropertyRegistry.TEXT_OVERFLOW) != TextOverflow.ELLIPSIS) return text;
+        if (drawsFocused() || computedStyle().get(StylePropertyRegistry.TEXT_OVERFLOW) == TextOverflow.CLIP) return text;
         int length = Math.min(text.length(), prefixWidths.length - 1);
         if (length != text.length() || prefixWidths[length] <= room) return text;
         String ellipsis = family.getPrimarySource().canDisplayCodePoint(0x2026) ? "\u2026" : "...";

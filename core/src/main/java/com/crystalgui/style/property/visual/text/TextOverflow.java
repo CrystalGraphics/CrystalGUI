@@ -1,5 +1,11 @@
 package com.crystalgui.style.property.visual.text;
 
+import com.crystalgui.style.CssParsingUtil;
+
+import javax.annotation.Nullable;
+import java.util.List;
+import java.util.Locale;
+
 /**
  * CSS-facing {@code text-overflow} value — what to do with text too wide for its box.
  *
@@ -23,9 +29,47 @@ package com.crystalgui.style.property.visual.text;
  * container <em>is</em> the {@code UIText}, so a theme targets e.g. {@code dialog .__label__}, not
  * {@code dialog .__title-bar__}. {@code UIText.displayedText()} is how you check.</p>
  */
-public enum TextOverflow {
+public record TextOverflow(@Nullable String marker) {
+
     /** Overflow spills (and is clipped by any ancestor `overflow`). The initial value. */
-    CLIP,
+    public static final TextOverflow CLIP = new TextOverflow(null);
     /** Trim to the last glyph that fits alongside an ellipsis, and append one. */
-    ELLIPSIS
+    public static final TextOverflow ELLIPSIS = new TextOverflow("\u2026");
+
+    /**
+     * {@code [clip | ellipsis | <string>]{1,2}}. Of two the second is the end side's, which is the one drawn: text
+     * here never starts off the edge.
+     */
+    @Nullable
+    public static TextOverflow parse(String raw) {
+        List<String> words = CssParsingUtil.splitTopLevelSpaces(raw.trim());
+        if (words.isEmpty() || words.size() > 2) return null;
+        TextOverflow last = null;
+        for (String word : words) {
+            String lower = word.toLowerCase(Locale.ROOT);
+            if (lower.equals("clip")) {
+                last = CLIP;
+            } else if (lower.equals("ellipsis")) {
+                last = ELLIPSIS;
+            } else {
+                String text = string(word);
+                if (text == null) return null;
+                last = new TextOverflow(text);
+            }
+        }
+        return last;
+    }
+
+    /** A quoted CSS string's text, or null where {@code word} is not one. */
+    @Nullable
+    static String string(String word) {
+        if (word.length() < 2 || word.charAt(0) != '"' && word.charAt(0) != '\'') return null;
+        StringBuilder out = new StringBuilder();
+        return CssStrings.read(word, 1, word.charAt(0), out) == word.length() ? out.toString() : null;
+    }
+
+    @Override
+    public String toString() {
+        return this == CLIP ? "clip" : this == ELLIPSIS ? "ellipsis" : CssStrings.write(marker);
+    }
 }

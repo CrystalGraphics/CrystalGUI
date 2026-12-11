@@ -1,5 +1,17 @@
 package com.crystalgui.widget.text;
 
+import com.crystalgraphics.api.text.CgCjkRules;
+import com.crystalgraphics.api.text.CgDecorationRules;
+import com.crystalgui.style.property.visual.text.CjkValues;
+import com.crystalgui.style.property.visual.text.TextEmphasis;
+import com.crystalgui.style.property.visual.text.DecorationInset;
+import com.crystalgraphics.api.text.CgHyphens;
+import com.crystalgui.style.property.visual.text.Hyphenate;
+import com.crystalgraphics.api.text.CgTextFlow;
+import com.crystalgui.style.property.visual.text.LineClamp;
+import com.crystalgui.style.property.visual.text.TextAlignLast;
+import com.crystalgui.style.property.visual.text.TextIndent;
+import com.crystalgui.style.property.visual.text.TabSize;
 import com.crystalgui.style.property.visual.text.TextWrapStyle;
 import com.crystalgui.ui.dom.GeneratedBox;
 import com.crystalgraphics.api.text.CgDecorationStyle;
@@ -200,7 +212,10 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
     private float shapedLetterSpacing, shapedWordSpacing;
     private CgWordBreak shapedWordBreak;
     private OverflowWrap shapedOverflowWrap;
-    private int shapedClamp;
+    private LineClamp shapedClamp;
+    private CgTextFlow shapedFlow;
+    private int shapedMaxLines;
+    private TabSize shapedTab;
     private float shapedThickness, shapedUnderlineOffset;
     private CgDecorationStyle shapedDecorationStyle;
     private CgFontPalette shapedPalette;
@@ -506,6 +521,22 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
                 || property == StylePropertyRegistry.WORD_BREAK
                 || property == StylePropertyRegistry.OVERFLOW_WRAP
                 || property == StylePropertyRegistry.LINE_CLAMP
+                || property == StylePropertyRegistry.MAX_LINES
+                || property == StylePropertyRegistry.TEXT_ALIGN_LAST
+                || property == StylePropertyRegistry.TEXT_JUSTIFY
+                || property == StylePropertyRegistry.TEXT_INDENT
+                || property == StylePropertyRegistry.TAB_SIZE
+                || property == StylePropertyRegistry.HYPHENS
+                || property == StylePropertyRegistry.LINE_BREAK
+                || property == StylePropertyRegistry.TEXT_AUTOSPACE
+                || property == StylePropertyRegistry.TEXT_SPACING_TRIM
+                || property == StylePropertyRegistry.HANGING_PUNCTUATION
+                || property == StylePropertyRegistry.TEXT_DECORATION_SKIP_INK
+                || property == StylePropertyRegistry.TEXT_DECORATION_INSET
+                || property == StylePropertyRegistry.TEXT_UNDERLINE_POSITION
+                || property == StylePropertyRegistry.TEXT_EMPHASIS_STYLE
+                || property == StylePropertyRegistry.HYPHENATE_CHARACTER
+                || property == StylePropertyRegistry.HYPHENATE_LIMIT_CHARS
                 || property == StylePropertyRegistry.TEXT_DECORATION_THICKNESS
                 || property == StylePropertyRegistry.TEXT_DECORATION_STYLE
                 || property == StylePropertyRegistry.TEXT_UNDERLINE_OFFSET
@@ -639,9 +670,12 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
                 || computedStyle().get(StylePropertyRegistry.WORD_SPACING) != shapedWordSpacing
                 || computedStyle().get(StylePropertyRegistry.WORD_BREAK) != shapedWordBreak
                 || computedStyle().get(StylePropertyRegistry.OVERFLOW_WRAP) != shapedOverflowWrap
-                || computedStyle().get(StylePropertyRegistry.LINE_CLAMP) != shapedClamp
+                || !computedStyle().get(StylePropertyRegistry.LINE_CLAMP).equals(shapedClamp)
+                || computedStyle().get(StylePropertyRegistry.MAX_LINES) != shapedMaxLines
+                || !flow().equals(shapedFlow)
+                || !computedStyle().get(StylePropertyRegistry.TAB_SIZE).equals(shapedTab)
                 || Float.compare(ownDecorationThickness(), shapedThickness) != 0
-                || ownDecoration(StylePropertyRegistry.TEXT_DECORATION_STYLE) != shapedDecorationStyle
+                || decorationStyle() != shapedDecorationStyle
                 || Float.compare(computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET), shapedUnderlineOffset) != 0
                 || !palette.equals(shapedPalette)) {
             paragraph = shape(currentText, family, styles);
@@ -662,8 +696,11 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
             shapedWordBreak = computedStyle().get(StylePropertyRegistry.WORD_BREAK);
             shapedOverflowWrap = computedStyle().get(StylePropertyRegistry.OVERFLOW_WRAP);
             shapedClamp = computedStyle().get(StylePropertyRegistry.LINE_CLAMP);
+            shapedMaxLines = computedStyle().get(StylePropertyRegistry.MAX_LINES);
+            shapedFlow = flow();
+            shapedTab = computedStyle().get(StylePropertyRegistry.TAB_SIZE);
             shapedThickness = ownDecorationThickness();
-            shapedDecorationStyle = ownDecoration(StylePropertyRegistry.TEXT_DECORATION_STYLE);
+            shapedDecorationStyle = decorationStyle();
             shapedUnderlineOffset = computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET);
         }
         return paragraph;
@@ -677,27 +714,183 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
                 .variantEmoji(general.fontVariantEmoji())
                 // a wrapped paragraph aligns line by line; an unwrapped one is placed by what its box leaves over
                 .align(switch (general.textAlign()) {
-                    case LEFT -> CgTextAlign.LEFT;
+                    case LEFT, START -> CgTextAlign.LEFT;
                     case CENTER -> CgTextAlign.CENTER;
-                    case RIGHT -> CgTextAlign.RIGHT;
+                    case RIGHT, END -> CgTextAlign.RIGHT;
+                    case JUSTIFY, JUSTIFY_ALL -> CgTextAlign.JUSTIFY;
                 })
+                .flow(flow())
+                .tabStopWidth(tabStop())
                 .lineHeightOverride(lineHeightPx())
                 .letterSpacing(computedStyle().get(StylePropertyRegistry.LETTER_SPACING))
                 .wordSpacing(computedStyle().get(StylePropertyRegistry.WORD_SPACING))
                 .wordBreak(computedStyle().get(StylePropertyRegistry.WORD_BREAK))
                 .breakLongWords(computedStyle().get(StylePropertyRegistry.OVERFLOW_WRAP) != OverflowWrap.NORMAL)
                 .underlineThickness(Math.max(0f, ownDecorationThickness()))     // NaN, the font's, stays NaN
-                .decorationStyle(ownDecoration(StylePropertyRegistry.TEXT_DECORATION_STYLE))
-                .underlineOffset(computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET))
-                .maxLines(computedStyle().get(StylePropertyRegistry.LINE_CLAMP))
-                .ellipsis(computedStyle().get(StylePropertyRegistry.LINE_CLAMP) > 0 ? ellipsisFor(resolveFamily()) : null);
+                .decorationStyle(decorationStyle())
+                .underlineOffset(underlineAt())
+                .maxLines(maxLines())
+                .ellipsis(clampMarker());
+    }
+
+    /** {@code line-clamp}'s lines, or {@code max-lines}' where there is no clamp; 0 for all of them. */
+    private int maxLines() {
+        int clamped = computedStyle().get(StylePropertyRegistry.LINE_CLAMP).lines();
+        return clamped > 0 ? clamped : computedStyle().get(StylePropertyRegistry.MAX_LINES);
+    }
+
+    @Nullable
+    private String clampMarker() {
+        LineClamp clamp = computedStyle().get(StylePropertyRegistry.LINE_CLAMP);
+        if (clamp.lines() <= 0 || clamp.marker() != null && clamp.marker().isEmpty()) return null;
+        return clamp.marker() != null ? clamp.marker() : ellipsisFor(resolveFamily());
+    }
+
+    /** The indent, last line and justification the sheet asks for. */
+    private CgTextFlow flow() {
+        ComputedStyle style = computedStyle();
+        TextIndent indent = style.get(StylePropertyRegistry.TEXT_INDENT);
+        float fixed = indent.amount().resolve(0f);
+        TextAlignLast last = style.get(StylePropertyRegistry.TEXT_ALIGN_LAST);
+        CgTextAlign lastAlign = switch (last) {
+            case AUTO -> getStyle().getGeneralGroup().textAlign() == TextAlign.JUSTIFY_ALL ? CgTextAlign.JUSTIFY : null;
+            case START, LEFT -> CgTextAlign.LEFT;
+            case END, RIGHT -> CgTextAlign.RIGHT;
+            case CENTER -> CgTextAlign.CENTER;
+            case JUSTIFY -> CgTextAlign.JUSTIFY;
+        };
+        return CgTextFlow.builder()
+                .indent(fixed).indentFraction(indent.amount().resolve(1f) - fixed)
+                .indentHanging(indent.hanging()).indentEachLine(indent.eachLine())
+                .alignLast(lastAlign)
+                .justify(style.get(StylePropertyRegistry.TEXT_JUSTIFY))
+                .hyphens(hyphens(style))
+                .cjk(cjk(style))
+                .decorations(decorationRules())
+                .build();
+    }
+
+    private static CgCjkRules cjk(ComputedStyle style) {
+        CjkValues.Autospace space = style.get(StylePropertyRegistry.TEXT_AUTOSPACE);
+        CjkValues.SpacingTrim trim = style.get(StylePropertyRegistry.TEXT_SPACING_TRIM);
+        CjkValues.Hanging hanging = style.get(StylePropertyRegistry.HANGING_PUNCTUATION);
+        return new CgCjkRules(style.get(StylePropertyRegistry.LINE_BREAK), space.alpha(), space.numeric(),
+                trim != CjkValues.SpacingTrim.SPACE_ALL, trim == CjkValues.SpacingTrim.TRIM_START,
+                trim == CjkValues.SpacingTrim.SPACE_FIRST, hanging.first(), hanging.last(), hanging.forceEnd(),
+                hanging.allowEnd());
+    }
+
+    private CgDecorationRules decorationRules() {
+        if (ownDecorations().isEmpty()) return CgDecorationRules.DEFAULT;
+        DecorationInset inset = ownDecoration(StylePropertyRegistry.TEXT_DECORATION_INSET);
+        return new CgDecorationRules(computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_SKIP_INK),
+                inset.start(), inset.end());
+    }
+
+    /** Whether any line here is a spelling or grammar mark, which is wavy and in its own colour. */
+    private boolean marksAnError() {
+        Set<TextDecorationLine> lines = ownDecorations();
+        return lines.contains(TextDecorationLine.SPELLING_ERROR) || lines.contains(TextDecorationLine.GRAMMAR_ERROR);
+    }
+
+    private CgDecorationStyle decorationStyle() {
+        return marksAnError() ? CgDecorationStyle.WAVY : ownDecoration(StylePropertyRegistry.TEXT_DECORATION_STYLE);
+    }
+
+    /** {@code text-underline-offset}, from below the descenders where {@code text-underline-position} says under. */
+    private float underlineAt() {
+        float offset = computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET);
+        if (!computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_POSITION).contains("under")) return offset;
+        return resolveFamily().getLayoutMetrics().getDescender() + (Float.isNaN(offset) ? 0f : offset);
+    }
+
+    /** The marks of {@code text-emphasis}, over or under every character but spaces and punctuation. */
+    private void paintEmphasis(CgUiPaintContext ctx, CgTextLayout layout, CgFontFamily family, float x, float y) {
+        TextEmphasis.Style marks = computedStyle().get(StylePropertyRegistry.TEXT_EMPHASIS_STYLE);
+        if (marks.mark().isEmpty()) return;
+        boolean under = computedStyle().get(StylePropertyRegistry.TEXT_EMPHASIS_POSITION).under();
+        CgFontFamily small = family.atSize(Math.max(1, Math.round(getStyle().getGeneralGroup().fontSize() / 2f)));
+        CgTextLayout mark = CgTextLayout.of(marks.mark(), small).build();
+        int color = computedStyle().argb(StylePropertyRegistry.TEXT_EMPHASIS_COLOR);
+        String content = content();
+        var baked = layout.baked();
+        int[] starts = baked.lineStart();
+        for (int i = 0; i < layout.lines().size(); i++) {
+            List<CgShapedRun> line = layout.lines().get(i);
+            if (line.isEmpty() || starts[i] == starts[i + 1]) continue;
+            int paragraph = paragraphStart(layout.lines(), i);
+            float pen = baked.penX()[starts[i]] - line.get(0).offsetsX()[0];
+            float baseline = baked.penY()[starts[i]] - line.get(0).offsetsY()[0];
+            float top = under
+                    ? baseline + layout.metrics().getDescender() - mark.metrics().getAscender() * 0.25f
+                    : baseline - layout.metrics().getAscender() - mark.metrics().getAscender() * 0.75f;
+            for (CgShapedRun run : line) {
+                float[] advances = run.advancesX();
+                if (advances.length == 0) {
+                    pen += run.totalAdvance();
+                    continue;
+                }
+                int from = paragraph + run.sourceStart(), to = paragraph + run.sourceEnd();
+                int[] chars = from < to && to <= content.length()
+                        ? charsByByte(content.substring(from, to)) : null;
+                for (int g = 0; g < advances.length; g++) {
+                    if (chars != null && run.clusterIds()[g] < chars.length) {
+                        int c = content.codePointAt(from + chars[run.clusterIds()[g]]);
+                        if (Character.isLetterOrDigit(c)) {
+                            ctx.canvas().textDraw().layout(mark).family(small).color(color)
+                                    .at(x + pen + (advances[g] - mark.totalWidth()) / 2f, y + top).submit();
+                        }
+                    }
+                    pen += advances[g];
+                }
+            }
+        }
+    }
+
+    private CgHyphens hyphens(ComputedStyle style) {
+        CgHyphens.Mode mode = style.get(StylePropertyRegistry.HYPHENS);
+        String character = style.get(StylePropertyRegistry.HYPHENATE_CHARACTER);
+        Hyphenate.Limits limits = style.get(StylePropertyRegistry.HYPHENATE_LIMIT_CHARS);
+        return new CgHyphens(mode, mode == CgHyphens.Mode.AUTO ? contentLanguage() : null,
+                character.isEmpty() ? null : character, limits.word(), limits.before(), limits.after());
+    }
+
+    @Override
+    protected void languageChanged() {
+        invalidateShaping();
+    }
+
+    /** {@code tab-size} in pixels: so many spaces as this text spaces them, or a length. */
+    private float tabStop() {
+        ComputedStyle style = computedStyle();
+        TabSize tab = style.get(StylePropertyRegistry.TAB_SIZE);
+        if (!tab.spaces() || content().indexOf('\t') < 0) return tab.spaces() ? 0f : tab.value();
+        float space = CgTextLayout.of(" ", resolveFamily()).build().totalWidth()
+                + style.get(StylePropertyRegistry.LETTER_SPACING) + style.get(StylePropertyRegistry.WORD_SPACING);
+        return tab.value() * space;
     }
 
     /** {@code line-height} as the height of every line box; 0 for {@code normal}, which is the font's own. */
     private float lineHeightPx() {
         var general = getStyle().getGeneralGroup();
         float times = general.lineHeight();
-        return LineHeightValue.isNormal(times) ? 0f : Math.max(0f, times * general.fontSize());
+        if (!LineHeightValue.isNormal(times)) return Math.max(0f, times * general.fontSize());
+        // Emphasis marks are half the text's size, and a normal line makes room for them
+        if (computedStyle().get(StylePropertyRegistry.TEXT_EMPHASIS_STYLE).mark().isEmpty()) return 0f;
+        return resolveFamily().getLayoutMetrics().getLineHeight() + general.fontSize() / 2f;
+    }
+
+    /** The char each UTF-8 byte of {@code text} belongs to, which a glyph's cluster is an offset into. */
+    private static int[] charsByByte(String text) {
+        int[] out = new int[text.length() * 3 + 1];
+        int bytes = 0;
+        for (int i = 0; i < text.length(); ) {
+            int c = text.codePointAt(i);
+            int length = c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
+            for (int b = 0; b < length; b++) out[bytes++] = i;
+            i += Character.charCount(c);
+        }
+        return Arrays.copyOf(out, bytes + 1);
     }
 
     /**
@@ -798,6 +991,9 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
 
     /** The colour of the nearest decorating box's lines, as {@code currentcolor} of that box. */
     private int ownDecorationColor() {
+        Set<TextDecorationLine> drawn = ownDecorations();
+        if (drawn.contains(TextDecorationLine.SPELLING_ERROR)) return 0xFFFF3030;
+        if (drawn.contains(TextDecorationLine.GRAMMAR_ERROR)) return 0xFF2E9E3E;
         for (UIElement at = this; at != null; at = decoratedBy(at)) {
             ComputedStyle style = at.computedStyle();
             if (style.get(StylePropertyRegistry.TEXT_DECORATION_LINE).isEmpty()) continue;
@@ -940,6 +1136,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
                 case UNDERLINE -> out.add(CgTextDecoration.UNDERLINE);
                 case LINE_THROUGH -> out.add(CgTextDecoration.STRIKETHROUGH);
                 case OVERLINE -> out.add(CgTextDecoration.OVERLINE);
+                case SPELLING_ERROR, GRAMMAR_ERROR -> out.add(CgTextDecoration.UNDERLINE);
             }
         }
         return out;
@@ -1140,6 +1337,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
         }
         try {
             draw.submit();
+            paintEmphasis(ctx, layout, family, contentX, contentY + halfLeading);
         } finally {
             if (clip) ctx.canvas().restore();
         }
@@ -1280,7 +1478,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
     // ── Ellipsis ─────────────────────────────────────────────────────────────
 
     private boolean isEllipsized() {
-        return getStyle().getGeneralGroup().textOverflow() == TextOverflow.ELLIPSIS;
+        return getStyle().getGeneralGroup().textOverflow() != TextOverflow.CLIP;
     }
 
     private CgTextLayout truncatedIfNeeded(CgFontFamily family, float contentWidth) {
@@ -1314,7 +1512,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
             return truncated;
         }
 
-        String ellipsis = ellipsisFor(family);
+        TextOverflow overflow = getStyle().getGeneralGroup().textOverflow();
+        String ellipsis = overflow == TextOverflow.ELLIPSIS ? ellipsisFor(family) : overflow.marker();
         int low = 0;
         int high = source.length();
         String best = ellipsis;

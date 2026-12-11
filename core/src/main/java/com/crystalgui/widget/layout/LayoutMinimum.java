@@ -91,7 +91,7 @@ public final class LayoutMinimum {
      * as a flex item's automatic minimum is, so {@code width: 0; flex-grow: 1} gives way.
      */
     private static float textWidth(Measurable measured, ComputedStyle style) {
-        if (style.get(StylePropertyRegistry.TEXT_OVERFLOW) == TextOverflow.ELLIPSIS) return 0f;
+        if (style.get(StylePropertyRegistry.TEXT_OVERFLOW) != TextOverflow.CLIP) return 0f;
         WhiteSpace whiteSpace = style.get(StylePropertyRegistry.WHITE_SPACE);
         Measurable.Fit fit = whiteSpace != null && !whiteSpace.wraps() ? Measurable.Fit.MAX_CONTENT : Measurable.Fit.MIN_CONTENT;
         TaffyDimension width = style.get(LayoutProperties.WIDTH);

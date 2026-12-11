@@ -106,7 +106,7 @@ public final class ElementFont {
 
     private void refresh(UIElement element) {
         var computed = element.computedStyle();
-        String content = "";
+        String content = element.contentLanguage();
         boolean same = generation == FontFamilyCache.generation() && content.equals(lang);
         lang = content;
         for (int i = 0; i < seen.length; i++) {

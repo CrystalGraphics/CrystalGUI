@@ -558,12 +558,31 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                 while (top.parent() instanceof UIElement above) top = above;
                 top.markSubtreeDirty(document.styles());
             }
+            if (key == Attribute.LANG) {
+                for (UIElement at : composedSubtree()) at.languageChanged();
+            }
             attributeSet(key);
             m.observe(() -> TreeObserver.Dispatch.attributeChanged(observer, this));
         } finally {
             m.end();
         }
         return this;
+    }
+
+    /**
+     * The language here, a BCP 47 tag: the nearest {@link Attribute#LANG} up the composed tree; empty where none
+     * says.
+     */
+    public final String contentLanguage() {
+        for (UIElement at = this; at != null; at = at.composedParent()) {
+            String lang = at.get(Attribute.LANG);
+            if (!lang.isEmpty()) return lang;
+        }
+        return "";
+    }
+
+    /** {@link #contentLanguage} may have changed, here or above. */
+    protected void languageChanged() {
     }
 
     /** After {@link #set} changed {@code key}, for an element whose drawing reads attributes. */
