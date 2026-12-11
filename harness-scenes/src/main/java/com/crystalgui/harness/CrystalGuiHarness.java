@@ -13,6 +13,7 @@ import com.crystalgui.harness.scene.CgUiMaskScene;
 import com.crystalgui.harness.scene.CgUiMaterialArgsScene;
 import com.crystalgui.harness.scene.CgUiMaterialFiltersScene;
 import com.crystalgui.harness.scene.CgUiMaterialPrecacheScene;
+import com.crystalgui.harness.scene.CgColorGlyphScene;
 import com.crystalgui.harness.scene.CgUiMaterialsScene;
 import com.crystalgui.harness.scene.CgUiPictureEffectsScene;
 import com.crystalgui.harness.scene.CgUiPictureMontageScene;
@@ -73,6 +74,17 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .needsDepthBuffer(false)
                 .build(),
             () -> new CgUiTextRasterScene()
+        );
+        reg.register(
+            SceneDescriptor.builder("cgui-color-glyphs")
+                .description("Colour fonts' painted glyphs, the GPU's drawing against the CPU raster's")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgColorGlyphScene()
         );
         reg.register(
             SceneDescriptor.builder("cgui-picture-zoom")
