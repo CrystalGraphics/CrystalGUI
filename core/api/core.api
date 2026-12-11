@@ -23860,6 +23860,16 @@ com/crystalgui/widget/svg/SvgNode
   method public repaint ()V
   method public,final hasLayoutBox ()Z
   method public,final svg ()Lcom/crystalgui/widget/svg/SvgElement;
+com/crystalgui/widget/svg/SvgPattern
+  access public,final
+  extends com/crystalgui/widget/svg/SvgNode
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method public <init> ()V
+  method public contentBoundingBox (Z)Lcom/crystalgui/widget/svg/SvgPattern;
+  method public preserveAspectRatio (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgPattern;
+  method public tile (FFFF)Lcom/crystalgui/widget/svg/SvgPattern;
+  method public userSpace (Z)Lcom/crystalgui/widget/svg/SvgPattern;
+  method public viewBox (FFFF)Lcom/crystalgui/widget/svg/SvgPattern;
 com/crystalgui/widget/svg/SvgShape
   access public,final
   extends com/crystalgui/widget/svg/SvgNode

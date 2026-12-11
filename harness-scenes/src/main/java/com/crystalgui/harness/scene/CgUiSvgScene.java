@@ -57,6 +57,7 @@ public class CgUiSvgScene extends UiDocumentScene {
         row.append(cell("Clip and mask", SvgElement.parse(CLIPS)));
         row.append(cell("Markers", SvgElement.parse(MARKERS)));
         row.append(cell("Filters", SvgElement.parse(FILTERS)));
+        row.append(cell("Patterns", SvgElement.parse(PATTERNS)));
         return row;
     }
 
@@ -120,6 +121,20 @@ public class CgUiSvgScene extends UiDocumentScene {
               <circle cx="70" cy="25" r="15" fill="#ff6040" filter="url(#gray)"/>
               <rect x="12" y="55" width="30" height="30" fill="#60a0ff" filter="url(#shadow)"/>
               <rect x="58" y="55" width="30" height="30" fill="#60a0c0" filter="url(#warm)"/>
+            </svg>
+            """;
+
+    private static final String PATTERNS = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+              <defs>
+                <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse">
+                  <circle cx="6" cy="6" r="3.5" fill="#ffd060"/></pattern>
+                <pattern id="grid" width="0.25" height="0.25" viewBox="0 0 10 10">
+                  <rect width="10" height="10" fill="#203a5a"/><path d="M0 0 L10 10 M10 0 L0 10" stroke="#60a0ff" stroke-width="1.5"/></pattern>
+              </defs>
+              <circle cx="30" cy="30" r="24" fill="url(#dots)" stroke="#ffd060"/>
+              <rect x="50" y="8" width="44" height="40" fill="url(#grid)"/>
+              <path d="M10 60 L50 95 L90 60 Z" fill="url(#dots)" fill-opacity="0.5"/>
             </svg>
             """;
 

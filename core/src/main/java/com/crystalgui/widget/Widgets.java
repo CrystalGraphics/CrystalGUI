@@ -70,6 +70,7 @@ import com.crystalgui.widget.svg.SvgGradient;
 import com.crystalgui.widget.svg.SvgGroup;
 import com.crystalgui.widget.svg.SvgMarker;
 import com.crystalgui.widget.svg.SvgMask;
+import com.crystalgui.widget.svg.SvgPattern;
 import com.crystalgui.widget.svg.SvgStop;
 import com.crystalgui.widget.svg.SvgStyleElement;
 import com.crystalgui.widget.svg.SvgSymbol;
@@ -214,6 +215,7 @@ public final class Widgets implements NodeKinds {
         UIElementRegistry.register(SvgSymbol.NAME, SvgSymbol::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(SvgClipPath.NAME, SvgClipPath::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(SvgFilter.NAME, SvgFilter::new, NodeContract.INERT, KindInfo.hidden());
+        UIElementRegistry.register(SvgPattern.NAME, SvgPattern::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(SvgMarker.NAME, SvgMarker::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(SvgMask.NAME, SvgMask::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(SvgStop.NAME, () -> new SvgStop(0f), NodeContract.INERT, KindInfo.hidden());
