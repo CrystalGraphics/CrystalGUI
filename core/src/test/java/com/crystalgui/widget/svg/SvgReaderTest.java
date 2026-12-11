@@ -1,0 +1,107 @@
+package com.crystalgui.widget.svg;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.svg.SvgProperties;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.dom.UIElement;
+
+/** SVG text read into an {@code svg} and its nodes. */
+public class SvgReaderTest extends UiDocumentTestBase {
+
+    private static final String SAMPLE = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50" width="200" height="100">
+              <title>Sample</title>
+              <defs><circle id="dot" r="5"/></defs>
+              <g id="g" fill="red" transform="rotate(90 10 10)">
+                <use href="#dot" x="30" y="25"/>
+                <rect id="r" class="box" x="1" y="2" width="30" height="20" rx="3" stroke="#00f" stroke-width="2"
+                      opacity="0.5" style="stroke-dasharray: 4 2"/>
+              </g>
+              <polyline id="p" points="0,0 10,10 20,0" fill="none"/>
+              <text>skipped</text>
+            </svg>
+            """;
+
+    private SvgElement load(String css) {
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        if (css != null) document.styles().addStylesheet(StyleSheet.parse(css));
+        SvgElement svg = SvgElement.parse(SAMPLE);
+        assertNotNull(svg);
+        document.append(svg);
+        frame();
+        return svg;
+    }
+
+    @Test
+    public void theTreeIsReadAndTheSvgIsSizedFromItsAttributes() {
+        SvgElement svg = load(null);
+        assertEquals(200f, svg.box().width(), 0.5f);
+        assertEquals(100f, svg.box().height(), 0.5f);
+        assertTrue(svg.find("dot") instanceof SvgShape);
+        assertTrue(svg.find("g") instanceof SvgGroup);
+        assertTrue(svg.find("p") instanceof SvgShape s && s.kind() == SvgShape.Kind.POLYLINE);
+        assertNull("text is skipped", svg.find("none"));
+        assertEquals("title, defs, g and the polyline", 4, svg.children().size());
+    }
+
+    @Test
+    public void attributesThatAreStyleBecomePresentationAttributes() {
+        SvgElement svg = load(null);
+        var rect = (SvgShape) svg.find("r");
+        var style = rect.computedStyle();
+        assertEquals(1f, style.get(SvgProperties.X).value, 0f);
+        assertEquals(3f, style.get(SvgProperties.RX).value, 0f);
+        assertEquals(2f, style.get(StylePropertyRegistry.STROKE_WIDTH).at(0).value, 0f);
+        assertEquals(0.5f, style.get(StylePropertyRegistry.OPACITY), 0f);
+        assertEquals(0xFF0000FF, style.get(StylePropertyRegistry.STROKE_COLOR).colors().get(0).resolve(0));
+        // from the group, by inheritance; and the style attribute is inline
+        assertEquals(0xFFFF0000, style.argb(StylePropertyRegistry.FILL_COLOR));
+        assertEquals(4f, style.get(SvgProperties.STROKE_DASHARRAY).resolve(100f)[0], 0f);
+        assertTrue(rect.hasClass("box"));
+        var group = (SvgGroup) svg.find("g");
+        assertTrue(!group.computedStyle().get(StylePropertyRegistry.TRANSFORM).isIdentity());
+        assertEquals(0, ((SvgShape) svg.find("p")).computedStyle().get(StylePropertyRegistry.FILL_COLOR).resolve(0xFFFFFFFF));
+    }
+
+    @Test
+    public void aSheetsRuleBeatsAPresentationAttribute() {
+        SvgElement svg = load("#r { stroke-width: 9px; x: 4px; }");
+        var style = ((SvgShape) svg.find("r")).computedStyle();
+        assertEquals(9f, style.get(StylePropertyRegistry.STROKE_WIDTH).at(0).value, 0f);
+        assertEquals(4f, style.get(SvgProperties.X).value, 0f);
+    }
+
+    @Test
+    public void aUseNamesItsTargetAndPolylinesKeepTheirPoints() {
+        SvgElement svg = load(null);
+        UIElement use = ((SvgGroup) svg.find("g")).children().get(0);
+        assertEquals("dot", ((SvgUse) use).href());
+        var polyline = (SvgShape) svg.find("p");
+        assertEquals(3, polyline.geometry(polyline.computedStyle(), 100, 50).verbCount());
+    }
+
+    @Test
+    public void transformListsGetTheirUnitsAndCentres() {
+        assertEquals("translate(10.0px, 20.0px)", SvgReader.transform("translate(10,20)"));
+        assertEquals("translate(10.0px, 0.0px)", SvgReader.transform("translate(10)"));
+        assertEquals("scale(2.0, 2.0)", SvgReader.transform("scale(2)"));
+        assertEquals("translate(5.0px, 6.0px) rotate(30.0deg) translate(-5.0px, -6.0px)",
+                SvgReader.transform("rotate(30 5 6)"));
+        assertEquals("skewX(10.0deg) matrix(1, 0, 0, 1, 5, 5)", SvgReader.transform("skewX(10) matrix(1 0 0 1 5,5)"));
+    }
+
+    @Test
+    public void whatIsNotSvgIsRefused() {
+        assertNull(SvgElement.parse("<html/>"));
+        assertNull(SvgElement.parse("<svg"));
+        assertNull("no entities are read", SvgElement.parse("<!DOCTYPE svg [<!ENTITY x 'y'>]><svg xmlns='http://www.w3.org/2000/svg'/>"));
+    }
+}

@@ -19,7 +19,29 @@ public final class SvgGroup extends SvgNode {
 
     public static final Name NAME = Name.of("g");
 
+    private final boolean firstOnly;
+
     public SvgGroup() {
         super(NAME);
+        firstOnly = false;
+    }
+
+    private SvgGroup(Name name, boolean firstOnly) {
+        super(name);
+        this.firstOnly = firstOnly;
+    }
+
+    /** {@code <a>}: a group that is a link; it draws as a group. */
+    public static SvgGroup link() {
+        return new SvgGroup(Name.of("a"), false);
+    }
+
+    /** {@code <switch>}: a group that draws its first child alone, there being no language or feature to choose by. */
+    public static SvgGroup switching() {
+        return new SvgGroup(Name.of("switch"), true);
+    }
+
+    boolean firstOnly() {
+        return firstOnly;
     }
 }
