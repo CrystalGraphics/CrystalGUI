@@ -297,6 +297,11 @@ public final class Box {
 
     /** {@code column-gap} in device pixels over a box {@code width} wide. */
     float columnGapPx(ComputedStyle style, float width) {
+        // The longhand starts at zero and must not hide `gap`
+        if (!style.isSet(LayoutProperties.COLUMN_GAP) && style.isSet(LayoutProperties.GAP)) {
+            dev.vfyjxf.taffy.style.LengthPercentage part = style.get(LayoutProperties.GAP).size().width;
+            return part.resolveOrZero(width) * (part.isPercent() ? 1f : zoom());
+        }
         LengthPercentageAuto gap = style.get(LayoutProperties.COLUMN_GAP);
         return gap.isPercent() ? gap.getValue() * width : gap.getValue() * zoom();
     }

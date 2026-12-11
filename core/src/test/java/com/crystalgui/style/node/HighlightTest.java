@@ -150,8 +150,8 @@ public class HighlightTest extends UiDocumentTestBase {
     @Test
     public void anUnsupportedPseudoElementIsRejectedAtParseTime() {
         try {
-            com.crystalgui.style.selector.Selector.parse("text::marker");
-            fail("::marker has no equivalent here and must not silently never match");
+            com.crystalgui.style.selector.Selector.parse("text::unheard-of");
+            fail("a pseudo-element nobody reads must not silently never match");
         } catch (IllegalArgumentException expected) {
             assertTrue(expected.getMessage(), expected.getMessage().contains("::highlight"));
         }
