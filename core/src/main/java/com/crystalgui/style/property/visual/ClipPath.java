@@ -602,7 +602,8 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
             if (!head[0].equals("round")) evenOdd = head[at++].equals("evenodd");
             if (at < head.length) {
                 if (head.length != at + 2 || !head[at].equals("round")) return null;
-                round = LengthPercent.parse(head[at + 1]);
+                // A length: CSS takes no percentage here
+                round = head[at + 1].contains("%") ? null : LengthPercent.parse(head[at + 1]);
                 if (round == null || round.value < 0f) return null;
             }
         }

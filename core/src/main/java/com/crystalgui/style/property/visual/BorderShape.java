@@ -29,37 +29,36 @@ public record BorderShape(ClipPath outer, @Nullable ClipPath inner) {
         return outer.isNone();
     }
 
-    /** {@code none} or one or two of {@code clip-path}'s shapes, or null otherwise. */
+    /** {@code none}, or one or two of {@code clip-path}'s shapes, each with a geometry box after it; null otherwise. */
     @Nullable
     public static BorderShape parse(String raw) {
+        if (raw.trim().equalsIgnoreCase("none")) return NONE;
         List<String> parts = shapes(raw.trim());
-        if (parts.isEmpty() || parts.size() > 2) return null;
+        if (parts == null || parts.isEmpty() || parts.size() > 2) return null;
         ClipPath outer = ClipPath.parse(parts.get(0));
         if (outer == null) return null;
-        if (parts.size() == 1) return outer.isNone() ? NONE : new BorderShape(outer, null);
+        if (parts.size() == 1) return new BorderShape(outer, null);
         ClipPath inner = ClipPath.parse(parts.get(1));
-        return inner == null || inner.isNone() || outer.isNone() ? null : new BorderShape(outer, inner);
+        return inner == null ? null : new BorderShape(outer, inner);
     }
 
-    /** The shapes written, each with the geometry box beside it, before or after. */
+    /** The shapes written, or null where a box has no shape before it. */
+    @Nullable
     private static List<String> shapes(String raw) {
         List<String> out = new ArrayList<>(2);
-        String box = null, function = null;
+        boolean boxed = true;
         for (String part : CssParsingUtil.splitTopLevelSpaces(raw)) {
-            boolean isFunction = part.endsWith(")");
-            if (isFunction ? function != null : box != null) {
-                out.add(joined(function, box));
-                function = box = null;
+            if (part.endsWith(")")) {
+                out.add(part);
+                boxed = false;
+            } else if (boxed) {
+                return null;
+            } else {
+                out.set(out.size() - 1, out.get(out.size() - 1) + " " + part);
+                boxed = true;
             }
-            if (isFunction) function = part;
-            else box = part;
         }
-        if (function != null || box != null) out.add(joined(function, box));
         return out;
-    }
-
-    private static String joined(@Nullable String function, @Nullable String box) {
-        return function == null ? box : box == null ? function : function + " " + box;
     }
 
     @Override

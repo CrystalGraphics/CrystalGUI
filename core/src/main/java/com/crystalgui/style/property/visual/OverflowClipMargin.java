@@ -40,8 +40,8 @@ public record OverflowClipMargin(BoxOrigin box, float margin) {
                 box = named;
                 continue;
             }
-            LengthPercent length = LengthPercent.parse(part);
-            if (margin != null || length == null || length.percent && length.value != 0f) return null;
+            LengthPercent length = part.contains("%") ? null : LengthPercent.parse(part);
+            if (margin != null || length == null) return null;
             margin = length.value;
         }
         if (box == null && margin == null) return null;
