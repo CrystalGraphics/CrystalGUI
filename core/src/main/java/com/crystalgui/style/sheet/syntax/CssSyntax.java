@@ -4,8 +4,12 @@ import java.util.function.Predicate;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.style.CssParsingUtil;
 
 /**
  * A stylesheet's structure: its rules, their selectors and their declarations, each with where it is in the text. The
@@ -142,6 +146,10 @@ public final class CssSyntax {
     private int conditions;
     /** The {@code @media} blocks being read, their conditions a line each, or null. */
     private String media;
+    /** The {@code @mixin} rules of this text, by name: found before the rules are, so one may come after its use. */
+    private Map<String, Mixins.Mixin> mixins = new LinkedHashMap<>();
+    /** Whether it is only finding the mixins: an {@code @apply} is passed over. */
+    private boolean collecting;
 
     private CssSyntax(String source) {
         this.source = source;
@@ -160,10 +168,21 @@ public final class CssSyntax {
     public static List<Rule> rules(String source, Predicate<String> supported) {
         CssSyntax parser = new CssSyntax(source);
         parser.supported = supported;
+        if (source.contains("@apply") && source.contains("@mixin")) parser.mixins = mixinsOf(source);
         List<Rule> out = new ArrayList<>();
         parser.tokens.next();
         parser.rules(out, null);
         return out;
+    }
+
+    /** The {@code @mixin} rules {@code source} holds, by name, the last of a name winning. */
+    public static Map<String, Mixins.Mixin> mixinsOf(String source) {
+        if (!source.contains("@mixin")) return Map.of();
+        CssSyntax parser = new CssSyntax(source);
+        parser.collecting = true;
+        parser.tokens.next();
+        parser.rules(new ArrayList<>(), null);
+        return parser.mixins;
     }
 
     /** The declarations of a block written without its braces, as an element's inline style is. */
@@ -297,12 +316,22 @@ public final class CssSyntax {
         if (atRule != null && (atRule.equalsIgnoreCase("@font-face")
                 || atRule.equalsIgnoreCase("@font-palette-values") || atRule.equalsIgnoreCase("@property")
                 || atRule.equalsIgnoreCase("@position-try") || atRule.equalsIgnoreCase("@counter-style")
-                || atRule.equalsIgnoreCase("@function")) && scope == null) {
+                || atRule.equalsIgnoreCase("@function") || atRule.equalsIgnoreCase("@mixin")) && scope == null) {
             // Its descriptors read as declarations; it chooses nothing, so it has no order
             int bodyStart = tokens.end();
+            String prelude = source.substring(atRuleEnd, tokens.start());
             tokens.next();
+            // A mixin's body is read as its own text, the declarations being only what a block makes of it
+            boolean mixin = atRule.equalsIgnoreCase("@mixin");
+            boolean was = collecting;
+            collecting = true;
             List<Declaration> descriptors = block(bodyStart);
+            collecting = was;
             int bodyEnd = tokens.start();
+            if (mixin) {
+                Mixins.Mixin made = Mixins.parse(prelude, source.substring(bodyStart, bodyEnd));
+                if (made != null) mixins.put(made.name(), made);
+            }
             int end = tokens.end();
             if (tokens.type() == CssToken.RIGHT_BRACE) tokens.next();
             return new Rule(-1, List.of(), descriptors, start, bodyStart, bodyEnd, end, atRule, null, null, null);
@@ -413,6 +442,12 @@ public final class CssSyntax {
             if (tokens.type() == CssToken.EOF || tokens.type() == CssToken.RIGHT_BRACE) return out;
             if (tokens.type() != CssToken.SEMICOLON) {
                 int item = tokens.start();
+                if (tokens.type() == CssToken.AT_KEYWORD && tokens.text().equalsIgnoreCase("@apply")) {
+                    apply(item, out);
+                    if (tokens.type() == CssToken.SEMICOLON) tokens.next();
+                    start = tokens.start();
+                    continue;
+                }
                 Declaration declaration = tokens.type() == CssToken.IDENT ? declaration(start) : null;
                 if (declaration != null) out.add(declaration);
                 else if (skipDeclaration(nested != null && !parents.isEmpty() && depth <= MAX_NESTING
@@ -426,6 +461,66 @@ public final class CssSyntax {
             }
             if (tokens.type() == CssToken.SEMICOLON) tokens.next();
             start = tokens.start();
+        }
+    }
+
+    /**
+     * {@code @apply --name(arguments) { contents }}, put in place as the mixin's declarations. They take the
+     * {@code @apply}'s place in the text, so an editor that moves a declaration moves the rule that writes it.
+     */
+    private void apply(int item, List<Declaration> out) {
+        tokens.next();
+        int preludeStart = tokens.start();
+        int depth = 0;
+        while (true) {
+            CssToken type = tokens.type();
+            if (type == CssToken.EOF || type == CssToken.RIGHT_BRACE && depth == 0) break;
+            if (depth == 0 && (type == CssToken.SEMICOLON || type == CssToken.LEFT_BRACE)) break;
+            if (type.opens()) depth++;
+            else if (type.closes()) depth--;
+            tokens.next();
+        }
+        String prelude = source.substring(preludeStart, tokens.start()).trim();
+        String contents = null;
+        if (tokens.type() == CssToken.LEFT_BRACE) {
+            int from = tokens.end();
+            int braces = 1;
+            while (tokens.next() != CssToken.EOF) {
+                if (tokens.type().opens()) braces++;
+                else if (tokens.type().closes() && --braces == 0) break;
+            }
+            contents = source.substring(from, Math.min(tokens.start(), source.length()));
+            if (tokens.type() == CssToken.RIGHT_BRACE) tokens.next();
+        }
+        int end = Math.min(tokens.start(), source.length());
+        if (collecting) return;
+        int open = prelude.indexOf('(');
+        String name = (open < 0 ? prelude : prelude.substring(0, open)).trim();
+        Mixins.Mixin mixin = mixins.get(name);
+        if (mixin == null) mixin = Mixins.find(name);
+        if (mixin == null || open >= 0 && !prelude.endsWith(")")) {
+            CrystalGuiCore.LOGGER.warn("'@apply {}' is skipped: no '@mixin {}' of that name, or its brackets are not closed",
+                    prelude, name);
+            return;
+        }
+        List<String> arguments = new ArrayList<>();
+        if (open >= 0) {
+            String inside = prelude.substring(open + 1, prelude.length() - 1).trim();
+            if (!inside.isEmpty()) {
+                List<String> each = CssParsingUtil.splitTopLevelCommas(inside);
+                for (int i = 0; i < each.size(); i++) {
+                    if (each.get(i).isBlank() && i == each.size() - 1) continue;
+                    arguments.add(each.get(i));
+                }
+            }
+        }
+        List<Declaration> expanded = Mixins.expand(mixin, arguments, contents);
+        if (expanded == null) {
+            CrystalGuiCore.LOGGER.warn("'@apply {}' is skipped: an argument is missing, there are too many, or the mixin applies itself", prelude);
+            return;
+        }
+        for (Declaration each : expanded) {
+            out.add(new Declaration(each.name(), each.value(), each.important(), item, end, item, item, item, end, end));
         }
     }
 

@@ -28,6 +28,7 @@ import com.crystalgui.style.property.visual.text.CounterStyles;
 import com.crystalgui.style.variable.CustomFunction;
 import com.crystalgui.style.variable.CustomFunctions;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
+import com.crystalgui.style.sheet.syntax.Mixins;
 import com.crystalgui.style.sheet.syntax.CssTokenizer;
 import com.crystalgui.style.sheet.syntax.CssToken;
 import com.crystalgui.style.variable.DeferredValue;
@@ -454,6 +455,9 @@ public final class StyleSheet {
         Map<CssSyntax.Scope, Optional<ScopeRule>> scopes = new HashMap<>();
         int line = 1;
         int counted = 0;
+        // The mixins are declared first, so another sheet parsed after this one can apply them
+        String sheetName = source.names().firstEntry().getValue();
+        Mixins.declare(sheetName.equals(UNNAMED) ? source : sheetName, CssSyntax.mixinsOf(source.text()));
         for (CssSyntax.Rule rule : CssSyntax.rules(source.text(), SupportsCondition::holds)) {
             if (rule.order() < 0 && rule.atRule() == null && !rule.isStray()) continue;
             for (; counted < rule.start(); counted++) {
@@ -517,6 +521,15 @@ public final class StyleSheet {
                             source.place(line, "@counter-style").of(counterName));
                 } else {
                     counterStyles.add(made);
+                }
+                continue;
+            }
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@mixin")) {
+                String head = source.text().substring(rule.start() + "@mixin".length(), rule.bodyStart() - 1);
+                if (Mixins.parse(head, source.text().substring(rule.bodyStart(), rule.bodyEnd())) == null) {
+                    SourcePlace at = source.place(line, "@mixin");
+                    CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@mixin{}': it needs a name written with two hyphens, and"
+                            + " parameters that are --names: '@mixin --badge(--fill: gold) {{ ... }}'", at.sheet(), at.line(), head);
                 }
                 continue;
             }
