@@ -184,4 +184,34 @@ public class SvgElementTest extends UiDocumentTestBase {
         frame();
         assertTrue(!ring.isHovered());
     }
+
+    @Test
+    public void smilAnimatesAPropertyOnTheSvgsClock() {
+        SvgElement svg = svg();
+        SvgShape circle = SvgShape.circle(50, 50, 10);
+        circle.append(SvgAnimation.animate("r").values("10", "30").dur(2f).begin(1f));
+        svg.append(circle);
+        frame();
+        var r = com.crystalgui.style.property.visual.svg.SvgProperties.R;
+        assertEquals("before begin: the cascade's value", 10f, circle.computedStyle().get(r).value, 0f);
+        svg.setCurrentTime(2f);
+        document.calculateStyle(0f);
+        assertEquals(20f, circle.computedStyle().get(r).value, 0.5f);
+        svg.setCurrentTime(10f);
+        document.calculateStyle(0f);
+        assertEquals("after the end, without freeze", 10f, circle.computedStyle().get(r).value, 0f);
+    }
+
+    @Test
+    public void setAndFreezeHoldTheirLastValue() {
+        SvgElement svg = svg();
+        SvgShape rect = SvgShape.rect(0, 0, 10, 10);
+        rect.append(SvgAnimation.set("opacity", "0.25").begin(0.5f));
+        svg.append(rect);
+        frame();
+        assertEquals(1f, (float) rect.computedStyle().get(com.crystalgui.style.property.StylePropertyRegistry.OPACITY), 0f);
+        svg.setCurrentTime(3f);
+        document.calculateStyle(0f);
+        assertEquals(0.25f, (float) rect.computedStyle().get(com.crystalgui.style.property.StylePropertyRegistry.OPACITY), 0f);
+    }
 }

@@ -66,6 +66,7 @@ public class NodeKindsCoverageTest {
             "com.crystalgui.widget.svg.SvgShape",
             "com.crystalgui.widget.svg.SvgInfo",
             "com.crystalgui.widget.svg.SvgGradient",
+            "com.crystalgui.widget.svg.SvgAnimation",
             "com.crystalgui.widget.svg.SvgText",
             "com.crystalgui.widget.svg.SvgFilterPrimitive",
             "com.crystalgui.widget.scene.tool.SceneToolButton",

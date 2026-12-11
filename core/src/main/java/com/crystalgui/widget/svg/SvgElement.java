@@ -75,6 +75,67 @@ public final class SvgElement extends UIElement implements Measurable {
         return this;
     }
 
+    private float time;
+    private boolean paused;
+    private final com.crystalgui.ui.service.Animation.Hook clock = this::tickClock;
+
+    /** Seconds of the {@code svg}'s own animation clock: what {@link SvgAnimation}'s times are measured on. */
+    public float currentTime() {
+        return time;
+    }
+
+    /** Moves the animation clock to {@code seconds}; every animation shows what it gives then. */
+    public SvgElement setCurrentTime(float seconds) {
+        time = Math.max(0f, seconds);
+        applyAnimations();
+        return this;
+    }
+
+    /** Stops the animation clock until {@link #unpauseAnimations}. */
+    public SvgElement pauseAnimations() {
+        paused = true;
+        return this;
+    }
+
+    public SvgElement unpauseAnimations() {
+        paused = false;
+        wakeClock();
+        return this;
+    }
+
+    /** Starts the clock where an animation was added; it stops by itself when the {@code svg} has none. */
+    void wakeClock() {
+        com.crystalgui.ui.dom.UIDocument document = document();
+        if (document != null) document.animation().everyIfAbsent(this, clock);
+    }
+
+    private boolean tickClock(float delta) {
+        if (!paused) time += delta;
+        return applyAnimations() > 0;
+    }
+
+    private int applyAnimations() {
+        return applyAnimations(this);
+    }
+
+    private int applyAnimations(UIElement from) {
+        int count = 0;
+        for (UIElement child : from.children()) {
+            if (child instanceof SvgAnimation animation) {
+                animation.apply(time);
+                count++;
+            }
+            count += applyAnimations(child);
+        }
+        return count;
+    }
+
+    @Override
+    protected void connected() {
+        super.connected();
+        wakeClock();
+    }
+
     /** The node of this {@code svg} whose id is {@code id}, or null. What {@link SvgUse} and the painting servers look up. */
     @Nullable
     public SvgNode find(String id) {
