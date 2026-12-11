@@ -32,6 +32,8 @@ public class CgUiSvgScene extends UiDocumentScene {
             .turn { fill-color: #80E080; transform: rotate(20deg); }
             .curve { fill-color: transparent; stroke-color: #FFA040; stroke-width: 5px; stroke-linecap: round; }
             .arc { fill-color: #C080FF; fill-rule: evenodd; }
+            .mirror { width: 100px; height: 60px; background-image: linear-gradient(#ff8040, #ffd060); border-radius: 8px;
+                      -webkit-box-reflect: below 4px linear-gradient(transparent 30%, rgba(255, 255, 255, 0.5)); }
             """;
 
     @Override
@@ -60,6 +62,7 @@ public class CgUiSvgScene extends UiDocumentScene {
         row.append(cell("Patterns", SvgElement.parse(PATTERNS)));
         row.append(cell("Text", SvgElement.parse(TEXTS)));
         row.append(cell("SMIL", SvgElement.parse(SMIL)));
+        row.append(cell("Box reflect", new UIElement().addClass("mirror")));
         return row;
     }
 
@@ -73,6 +76,8 @@ public class CgUiSvgScene extends UiDocumentScene {
                 <radialGradient id="ball" cx="40%" cy="35%" r="60%">
                   <stop offset="0" stop-color="white"/><stop offset="1" stop-color="#3060c0"/>
                 </radialGradient>
+                <linearGradient id="turn" gradientTransform="rotate(90 0.5 0.5)">
+                  <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ff40a0"/></linearGradient>
                 <linearGradient id="bars" x1="0" x2="0.25" spreadMethod="repeat">
                   <stop offset="0" stop-color="#40e0a0"/><stop offset="1" stop-color="#104030"/>
                 </linearGradient>
@@ -80,6 +85,7 @@ public class CgUiSvgScene extends UiDocumentScene {
               <rect x="5" y="5" width="40" height="55" fill="url(#sky)"/>
               <circle cx="72" cy="30" r="22" fill="url(#ball)"/>
               <rect x="10" y="68" width="80" height="22" fill="none" stroke="url(#bars)" stroke-width="8"/>
+              <rect x="48" y="5" width="12" height="55" fill="url(#turn)"/>
             </svg>
             """;
 

@@ -287,6 +287,7 @@ final class SvgReader {
                             case "href", "xlink:href" -> gradient.href(value);
                             case "gradientUnits" -> gradient.userSpace("userSpaceOnUse".equals(value));
                             case "spreadMethod" -> gradient.spread(value);
+                            case "gradientTransform" -> gradient.gradientTransform(value);
                             default -> warnOnce(name + " on a gradient");
                         }
                     }

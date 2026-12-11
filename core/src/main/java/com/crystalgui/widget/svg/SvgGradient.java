@@ -5,6 +5,8 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
+import org.joml.Matrix4f;
+
 import com.crystalgraphics.api.paint.CgPaint;
 import com.crystalgraphics.api.paint.gradient.CgGradient;
 import com.crystalgraphics.api.paint.gradient.CgSpread;
@@ -28,7 +30,8 @@ import com.crystalgui.ui.dom.UIElement;
  *   <li>Coordinates are fractions of the shape's bounds ({@code objectBoundingBox}); {@link #userSpace} makes them the
  *       {@code svg}'s own units.</li>
  *   <li>A gradient with no stops of its own takes those of the one {@link #href} names.</li>
- *   <li>{@code gradientTransform} and a radial {@code fx}/{@code fy} are not drawn yet.</li>
+ *   <li>{@code gradientTransform} moves the line or the centre and scales a radius; a turn or skew of the ramp's
+ *       bands is not drawn, nor is a radial {@code fx}/{@code fy}.</li>
 
  *   <li>Its tags are {@code lineargradient} and {@code radialgradient}: a name here is lowercase, so a selector writes
  *       them so.</li>
@@ -128,23 +131,60 @@ public final class SvgGradient extends SvgNode {
             colours[i] = scale(stops.get(i)[0], opacity);
         }
         CgGradient g;
+        Matrix4f m = matrix();
         if (radial) {
-            float cx = fraction(0, x, w, vw), cy = fraction(1, y, h, vh);
             float diagonal = (float) (Math.sqrt(vw * vw + vh * vh) / Math.sqrt(2.0));
-            float user = at[2].percent ? at[2].value * diagonal : at[2].value;
-            g = userSpace ? CgGradient.radial(cx, cy, user / w, user / h) : CgGradient.radial(cx, cy, at[2].value, at[2].value);
+            float[] c = {raw(0, vw), raw(1, vh)};
+            float radius = userSpace ? (at[2].percent ? at[2].value * diagonal : at[2].value) : at[2].value;
+            if (m != null) {
+                float det = Math.abs(m.m00() * m.m11() - m.m10() * m.m01());
+                float cx = m.m00() * c[0] + m.m10() * c[1] + m.m30(), cy = m.m01() * c[0] + m.m11() * c[1] + m.m31();
+                c[0] = cx;
+                c[1] = cy;
+                // A turn or skew of a circle is not drawn: only its scale is kept
+                radius *= (float) Math.sqrt(det);
+            }
+            float cx = userSpace ? (c[0] - x) / w : c[0], cy = userSpace ? (c[1] - y) / h : c[1];
+            g = userSpace ? CgGradient.radial(cx, cy, radius / w, radius / h) : CgGradient.radial(cx, cy, radius, radius);
         } else {
-            g = CgGradient.between(fraction(0, x, w, vw), fraction(1, y, h, vh), fraction(2, x, w, vw), fraction(3, y, h, vh));
+            float[] p = {raw(0, vw), raw(1, vh), raw(2, vw), raw(3, vh)};
+            if (m != null) {
+                for (int i = 0; i < 4; i += 2) {
+                    float px = p[i], py = p[i + 1];
+                    p[i] = m.m00() * px + m.m10() * py + m.m30();
+                    p[i + 1] = m.m01() * px + m.m11() * py + m.m31();
+                }
+            }
+            g = userSpace ? CgGradient.between((p[0] - x) / w, (p[1] - y) / h, (p[2] - x) / w, (p[3] - y) / h)
+                    : CgGradient.between(p[0], p[1], p[2], p[3]);
         }
         return g.stops(positions, colours).spread(spread);
     }
 
     /** Coordinate {@code i} as a fraction of the shape's span {@code size} that starts at {@code from}. */
-    private float fraction(int i, float from, float size, float view) {
+    /** Coordinate {@code i} in the gradient's own space: a fraction of the shape, or the {@code svg}'s units. */
+    private float raw(int i, float view) {
         Coord c = at[i];
-        if (!userSpace) return c.value;
-        float user = c.percent ? c.value * view : c.value;
-        return (user - from) / size;
+        return userSpace && c.percent ? c.value * view : c.value;
+    }
+
+    private String transformText = "";
+
+    /** {@code gradientTransform}, as the attribute writes it: {@code rotate(45 0.5 0.5)}. */
+    public SvgGradient gradientTransform(String list) {
+        transformText = list == null ? "" : list.trim();
+        repaint();
+        return this;
+    }
+
+    /** The transform of the gradient's space, or null for none. */
+    @Nullable
+    private Matrix4f matrix() {
+        if (transformText.isEmpty()) return null;
+        var value = com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM.valueParser
+                .parse(SvgReader.transform(transformText));
+        var transform = value == null ? null : value.compute();
+        return transform == null || transform.isIdentity() ? null : transform.applyTo(new Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
     }
 
     private void collect(SvgElement root, int depth, List<Float> offsets, List<int[]> stops) {

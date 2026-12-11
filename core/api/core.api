@@ -23901,6 +23901,7 @@ com/crystalgui/widget/svg/SvgFilterPrimitive
 com/crystalgui/widget/svg/SvgGradient
   access public,final
   extends com/crystalgui/widget/svg/SvgNode
+  method public gradientTransform (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgGradient;
   method public href (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgGradient;
   method public set (Ljava/lang/String;FZ)Lcom/crystalgui/widget/svg/SvgGradient;
   method public spread (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgGradient;
