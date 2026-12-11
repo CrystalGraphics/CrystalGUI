@@ -1,5 +1,6 @@
 package com.crystalgui.widget.control;
 
+import com.crystalgraphics.api.text.CgDecorationStyle;
 import java.util.Set;
 import java.util.EnumSet;
 import com.crystalgui.style.property.visual.text.TextOverflow;
@@ -1550,15 +1551,19 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         // A box's own lines only: a browser's input takes no decoration from around it
         ComputedStyle computed = computedStyle();
         Set<TextDecorationLine> lines = computed.get(StylePropertyRegistry.TEXT_DECORATION_LINE);
+        int lineColor = lines.contains(TextDecorationLine.SPELLING_ERROR) ? 0xFFFF3030
+                : lines.contains(TextDecorationLine.GRAMMAR_ERROR) ? 0xFF2E9E3E
+                : HighlightStyle.decorationArgb(computed.get(StylePropertyRegistry.TEXT_DECORATION_COLOR));
+        boolean error = lines.contains(TextDecorationLine.SPELLING_ERROR) || lines.contains(TextDecorationLine.GRAMMAR_ERROR);
         var builder = weight.equals(FontWeight.NORMAL) && !slant.isSlanted() && lines.isEmpty()
                 ? CgTextLayout.of(s, family)
                 : CgTextLayout.of(new CgStyledText(s, List.of(new CgStyleSpan(0, s.length(), weight.value(),
                         slant.italic(), slant.angle(), decorations(lines), 0, null, 0f,
-                        HighlightStyle.decorationArgb(computed.get(StylePropertyRegistry.TEXT_DECORATION_COLOR))))),
+                        lineColor))),
                         font.group(this));
         if (!lines.isEmpty()) {
             builder.underlineThickness(Math.max(0f, computed.get(StylePropertyRegistry.TEXT_DECORATION_THICKNESS)))
-                    .decorationStyle(computed.get(StylePropertyRegistry.TEXT_DECORATION_STYLE))
+                    .decorationStyle(error ? CgDecorationStyle.WAVY : computed.get(StylePropertyRegistry.TEXT_DECORATION_STYLE))
                     .underlineOffset(computed.get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET));
         }
         return builder
