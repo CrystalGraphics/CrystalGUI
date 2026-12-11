@@ -18,9 +18,8 @@ public record TabSize(float value, boolean spaces) {
         String text = raw.trim();
         if (text.matches("[0-9]{0,6}\\.?[0-9]{1,6}")) return new TabSize(Float.parseFloat(text), true);
         CssLength length = CssLength.parse(text);
-        if (length == null || length.unit() == CssLength.Unit.PERCENT || length.value() < 0f) return null;
-        float pixels = length.unit() == CssLength.Unit.EM ? length.value() * 16f : length.value();
-        return new TabSize(pixels, false);
+        if (length == null || length.unit() != CssLength.Unit.PX || length.value() < 0f) return null;
+        return new TabSize(length.value(), false);
     }
 
     @Override

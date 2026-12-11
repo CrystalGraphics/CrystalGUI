@@ -22,8 +22,8 @@ public record DecorationInset(float start, float end, boolean auto) {
         float[] out = new float[2];
         for (int i = 0; i < words.length; i++) {
             CssLength length = CssLength.parse(words[i]);
-            if (length == null || length.unit() == CssLength.Unit.PERCENT) return null;
-            out[i] = length.unit() == CssLength.Unit.EM ? length.value() * 16f : length.value();
+            if (length == null || length.unit() != CssLength.Unit.PX) return null;
+            out[i] = length.value();
         }
         return new DecorationInset(out[0], words.length == 2 ? out[1] : out[0], false);
     }
