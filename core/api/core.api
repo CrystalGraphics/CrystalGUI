@@ -10586,6 +10586,7 @@ com/crystalgui/style/PseudoClasses
   field public,static,final DEFINED Lcom/crystalgui/style/PseudoClasses;
   field public,static,final DISABLED Lcom/crystalgui/style/PseudoClasses;
   field public,static,final ENABLED Lcom/crystalgui/style/PseudoClasses;
+  field public,static,final FIRST Lcom/crystalgui/style/PseudoClasses;
   field public,static,final FOCUS Lcom/crystalgui/style/PseudoClasses;
   field public,static,final FOCUS_VISIBLE Lcom/crystalgui/style/PseudoClasses;
   field public,static,final FOCUS_WITHIN Lcom/crystalgui/style/PseudoClasses;
@@ -10593,6 +10594,7 @@ com/crystalgui/style/PseudoClasses
   field public,static,final HOVER Lcom/crystalgui/style/PseudoClasses;
   field public,static,final INDETERMINATE Lcom/crystalgui/style/PseudoClasses;
   field public,static,final INVALID Lcom/crystalgui/style/PseudoClasses;
+  field public,static,final LEFT Lcom/crystalgui/style/PseudoClasses;
   field public,static,final MODAL Lcom/crystalgui/style/PseudoClasses;
   field public,static,final OCCLUDED Lcom/crystalgui/style/PseudoClasses;
   field public,static,final OPEN Lcom/crystalgui/style/PseudoClasses;
@@ -10600,6 +10602,7 @@ com/crystalgui/style/PseudoClasses
   field public,static,final POPOVER_OPEN Lcom/crystalgui/style/PseudoClasses;
   field public,static,final READ_ONLY Lcom/crystalgui/style/PseudoClasses;
   field public,static,final READ_WRITE Lcom/crystalgui/style/PseudoClasses;
+  field public,static,final RIGHT Lcom/crystalgui/style/PseudoClasses;
   field public,static,final ROOT Lcom/crystalgui/style/PseudoClasses;
   field public,static,final TARGET_AFTER Lcom/crystalgui/style/PseudoClasses;
   field public,static,final TARGET_BEFORE Lcom/crystalgui/style/PseudoClasses;

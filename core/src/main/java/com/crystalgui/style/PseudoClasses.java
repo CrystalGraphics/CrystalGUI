@@ -64,7 +64,11 @@ public enum PseudoClasses {
     /** The scroll marker whose target the scroll has reached, and those before and after it in its group. */
     TARGET_CURRENT(Styleable::isTargetCurrent),
     TARGET_BEFORE(Styleable::isTargetBefore),
-    TARGET_AFTER(Styleable::isTargetAfter);
+    TARGET_AFTER(Styleable::isTargetAfter),
+    /** {@code @page}'s first, left-hand and right-hand pages. Nothing here prints, so no element is on one. */
+    FIRST(element -> false),
+    LEFT(element -> false),
+    RIGHT(element -> false);
 
     final Predicate<Styleable> elementPredicate;
     PseudoClasses(Predicate<Styleable> predicate) {
