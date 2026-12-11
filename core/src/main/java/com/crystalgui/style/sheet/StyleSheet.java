@@ -450,6 +450,7 @@ public final class StyleSheet {
         List<CounterStyleRule> counterStyles = new ArrayList<>();
         Map<String, String> customMedia = new LinkedHashMap<>();
         List<CustomFunction> functions = new ArrayList<>();
+        Map<String, String> locations = new LinkedHashMap<>();
         List<FontPaletteRule> palettes = new ArrayList<>();
         List<FontFeatureValues.Rule> featureValues = new ArrayList<>();
         Map<CssSyntax.Scope, Optional<ScopeRule>> scopes = new HashMap<>();
@@ -521,6 +522,21 @@ public final class StyleSheet {
                             source.place(line, "@counter-style").of(counterName));
                 } else {
                     counterStyles.add(made);
+                }
+                continue;
+            }
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@location")) {
+                String head = source.text().substring(rule.start() + "@location".length(), rule.bodyStart() - 1).trim();
+                String pathname = null;
+                for (CssSyntax.Declaration each : rule.declarations()) {
+                    if (each.name().equalsIgnoreCase("pathname")) pathname = each.value().trim().replaceAll("^[\"']|[\"']$", "");
+                }
+                if (!head.startsWith("--") || pathname == null) {
+                    SourcePlace at = source.place(line, "@location");
+                    CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@location {}': it needs a name written with two hyphens and a"
+                            + " pathname: '@location --offers {{ pathname: \"/offers/:index\"; }}'", at.sheet(), at.line(), head);
+                } else {
+                    locations.put(head.toLowerCase(Locale.ROOT), pathname);
                 }
                 continue;
             }
@@ -599,7 +615,7 @@ public final class StyleSheet {
                 SourcePlace at = source.place(line, rule.atRule());
                 CrystalGuiCore.LOGGER.warn("{}:{} Skipping '{}' and everything inside it: the at-rules that are"
                         + " supported are '@import', '@media', '@supports', '@starting-style', '@property', '@position-try', '@layer', '@scope', '@keyframes', '@font-face', '@counter-style' and"
-                        + " '@font-palette-values', '@font-feature-values', and '@page' and '@view-transition', which are read and do nothing; inside '@scope', only '@scope', '@media' and '@supports'", at.sheet(),
+                        + " '@font-palette-values', '@font-feature-values', '@custom-media', '@function', '@mixin', '@location', '@navigation', and '@page' and '@view-transition', which are read and do nothing; inside '@scope', only '@scope', '@media' and '@supports'", at.sheet(),
                         at.line(),
                         rule.atRule());
                 continue;
@@ -659,6 +675,7 @@ public final class StyleSheet {
         CounterStyles.declare(key, counterStyles);
         CustomMedia.declare(key, customMedia);
         CustomFunctions.declare(key, functions);
+        Locations.declare(key, locations);
         FontPalettes.declare(key, palettes);
         FontFeatureValues.declare(key, featureValues);
         return out;

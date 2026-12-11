@@ -15,6 +15,7 @@ import javax.annotation.Nullable;
 import com.crystalgraphics.job.reply.CgPendingReply;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgui.application.AppContext;
+import com.crystalgui.style.sheet.NavigationState;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.data.DataContext;
 import com.crystalgui.core.data.DataKey;
@@ -112,6 +113,8 @@ public final class Navigator extends UIElement implements DataProvider {
             whileConnected(() -> {
                 UIDocument document = document();
                 if (document != null) UiTemplates.installSheets(document, app.kind().sheets());
+                // The page shown before it was in a document is where it is now, for @navigation
+                if (document != null && shown != null) announce(shown, document);
                 return () -> { };
             });
         }
@@ -173,6 +176,7 @@ public final class Navigator extends UIElement implements DataProvider {
         }
         if (to == null) return false;
         leave(leaving);
+        moving = "back";
         show(to);
         return true;
     }
@@ -187,6 +191,7 @@ public final class Navigator extends UIElement implements DataProvider {
         shown = null;
         for (Entry entry : new ArrayList<>(pages.keySet())) drop(entry);
         history.clear();
+        moving = "reload";
         go(new Entry(start), false);
     }
 
@@ -203,6 +208,7 @@ public final class Navigator extends UIElement implements DataProvider {
         }
         if (to == null) return false;
         leave(leaving);
+        moving = "forward";
         show(to);
         return true;
     }
@@ -382,6 +388,60 @@ public final class Navigator extends UIElement implements DataProvider {
         show(entry);
     }
 
+    /** How the move being made goes through the history: what {@code @navigation (history: ...)} asks. */
+    @Nullable
+    private String moving;
+    /** The location last shown: the next navigation's {@code from}. */
+    @Nullable
+    private String lastLocation;
+
+    /**
+     * Where a route is, as a path: a named page {@code offers} is {@code /offers}, a record {@code Offer(index=3)}
+     * {@code /offer/3}, an enum constant {@code /type/CONSTANT}. What {@code @navigation} matches its patterns to.
+     */
+    public static String location(Object route) {
+        if (route instanceof Route.Named named) return "/" + named.name();
+        String text = String.valueOf(route);
+        int open = text.indexOf('['), close = text.lastIndexOf(']');
+        if (open > 0 && close == text.length() - 1) {
+            StringBuilder path = new StringBuilder("/").append(kebab(text.substring(0, open)));
+            String inside = text.substring(open + 1, close);
+            if (!inside.isEmpty()) {
+                for (String each : inside.split(", ")) {
+                    int equals = each.indexOf('=');
+                    path.append('/').append(equals < 0 ? each : each.substring(equals + 1));
+                }
+            }
+            return path.toString();
+        }
+        if (route instanceof Enum<?> constant) return "/" + kebab(constant.getDeclaringClass().getSimpleName()) + "/" + constant.name();
+        return "/" + kebab(text);
+    }
+
+    private static String kebab(String name) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < name.length(); i++) {
+            char c = name.charAt(i);
+            if (Character.isUpperCase(c)) {
+                if (i > 0) out.append('-');
+                out.append(Character.toLowerCase(c));
+            } else {
+                out.append(c);
+            }
+        }
+        return out.toString();
+    }
+
+    /** Tells the document's style where the navigator is now, which {@code @navigation} rules are answered against. */
+    private void announce(Entry entry, @Nullable UIDocument document) {
+        String at = location(entry.route);
+        if (document != null) {
+            document.styles().navigation(new NavigationState(at, lastLocation, at, moving, true));
+        }
+        lastLocation = at;
+        moving = null;
+    }
+
     /** Hides what is shown and puts {@code entry}'s page on top, building it the first time. */
     private void show(Entry entry) {
         if (shown != null && shown != entry) hide(shown);
@@ -399,6 +459,7 @@ public final class Navigator extends UIElement implements DataProvider {
         UIElement was = focus.remove(entry);
         UIDocument document = document();
         if (was != null && document != null && was.isConnected()) document.focus().requestFocus(was);
+        announce(entry, document);
     }
 
     /** Takes {@code entry}'s page out of the tree, kept, remembering its focus. */
