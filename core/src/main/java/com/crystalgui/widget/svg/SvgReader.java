@@ -139,7 +139,7 @@ final class SvgReader {
                 float[] box = numbers(e.getAttribute("viewBox"));
                 if (box.length == 4) pattern.viewBox(box[0], box[1], box[2], box[3]);
                 if (e.hasAttribute("preserveAspectRatio")) pattern.preserveAspectRatio(e.getAttribute("preserveAspectRatio"));
-                if (e.hasAttribute("patternTransform")) warnOnce("patternTransform");
+                if (e.hasAttribute("patternTransform")) pattern.patternTransform(e.getAttribute("patternTransform"));
                 made = pattern;
             }
             case "filter" -> made = new SvgFilter();
