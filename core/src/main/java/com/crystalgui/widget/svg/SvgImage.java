@@ -10,6 +10,7 @@ import com.crystalgui.ui.dom.Name;
  * }</pre>
  *
  * <ul>
+ *   <li>The tag is {@code svg|image}: {@code image} alone is the UI's own element.</li>
  *   <li>{@code href} is a resource id ({@code mymod:textures/x.png}); a {@code data:} address or a web address is not read.</li>
  *   <li>It draws nothing until the picture has loaded, and nothing if the size is zero. Where the {@code width} and
  *       {@code height} are 0, it takes the picture's own size.</li>
@@ -18,7 +19,7 @@ import com.crystalgui.ui.dom.Name;
  */
 public final class SvgImage extends SvgNode {
 
-    public static final Name NAME = Name.of("image");
+    public static final Name NAME = Name.of("svg", "image");
 
     private String href;
     private float x, y, width, height;
