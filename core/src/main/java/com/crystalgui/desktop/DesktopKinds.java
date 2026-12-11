@@ -1,5 +1,6 @@
 package com.crystalgui.desktop;
 
+import com.crystalgui.desktop.app.ClientRoot;
 import com.crystalgui.desktop.launcher.Launcher;
 import com.crystalgui.desktop.launcher.LauncherButton;
 import com.crystalgui.desktop.window.WindowIcon;
@@ -38,6 +39,8 @@ public final class DesktopKinds implements NodeKinds {
     public static final Name WINDOW_THUMBNAIL = Name.of("windowthumbnail");
     public static final Name WINDOW_PREVIEW_ROW = Name.of("windowpreviewrow");
     public static final Name LOADING_MARK = Name.of("loadingmark");
+    public static final Name CLIENT_ROOT = Name.of("clientroot");
+    public static final Name CLIENT_PORTAL = Name.of("clientportal");
 
     /** {@code ServiceLoader} needs a public no-argument constructor. */
     public DesktopKinds() {
@@ -71,6 +74,9 @@ public final class DesktopKinds implements NodeKinds {
         UIElementRegistry.register(WINDOW_THUMBNAIL, WindowThumbnail::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(WINDOW_PREVIEW_ROW, WindowPreviewRow::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(LOADING_MARK, () -> new LoadingMark(null, null), NodeContract.INERT, KindInfo.hidden());
+        // An application's own document and the window's view of it: built by AppWindows, never decoded
+        UIElementRegistry.register(CLIENT_ROOT, ClientRoot::new, NodeContract.INERT, KindInfo.hidden());
+        UIElementRegistry.registerTag(CLIENT_PORTAL, NodeContract.INERT);
         // A RESIZE HANDLE IS NOT A KIND. It is built by `Resizer.install` for a resizable node and never
         // decoded from a description, and no shipped rule names the tag -- the sheet keys on
         // `.__resizer-*__` classes. Registering one with a factory that throws is a registration whose

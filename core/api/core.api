@@ -6075,6 +6075,8 @@ com/crystalgui/desktop/DesktopCommands
 com/crystalgui/desktop/DesktopKinds
   access public,final
   extends java/lang/Object
+  field public,static,final CLIENT_PORTAL Lcom/crystalgui/ui/dom/Name;
+  field public,static,final CLIENT_ROOT Lcom/crystalgui/ui/dom/Name;
   field public,static,final DESKTOP Lcom/crystalgui/ui/dom/Name;
   field public,static,final LAUNCHER Lcom/crystalgui/ui/dom/Name;
   field public,static,final LAUNCHER_BUTTON Lcom/crystalgui/ui/dom/Name;

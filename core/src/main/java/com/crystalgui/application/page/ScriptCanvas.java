@@ -93,7 +93,7 @@ public final class ScriptCanvas extends UIElement {
                 case TEXT -> {
                     if (font == null) font = font();
                     if (font != null && s.text != null) {
-                        ctx.canvas().textDraw().text(s.text).family(font).at(s.a, s.b).color(s.argb).submit();
+                        ctx.canvas().textDraw().text(s.text).family(font).at(s.a, s.b).color(s.argb).submit();   // no CssTextStyle: a canvas draws its own look, as HTML's does
                     }
                 }
                 default -> {

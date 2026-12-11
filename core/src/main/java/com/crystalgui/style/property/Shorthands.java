@@ -228,6 +228,7 @@ public final class Shorthands {
             new FillShorthand(),
             new StrokeShorthand());
 
+    // Threads: filled once by the static initialiser
     private static final Map<String, Shorthand> BY_NAME = new HashMap<>();
     static {
         for (Shorthand s : ALL) BY_NAME.put(s.name(), s);
