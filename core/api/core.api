@@ -11359,9 +11359,6 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final COLUMN_COUNT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final COLUMN_FILL Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final COLUMN_RULE_COLOR Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final COLUMN_RULE_STYLE Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final COLUMN_RULE_WIDTH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final COLUMN_SPAN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final COLUMN_WIDTH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CONTAINER_NAME Lcom/crystalgui/style/property/StyleProperty;
@@ -11816,6 +11813,7 @@ com/crystalgui/style/property/layout/LayoutProperties
   method public,static create (Ljava/lang/String;Lcom/crystalgui/style/property/layout/length/LPSize;)Lcom/crystalgui/style/property/StyleProperty;
   method public,static create (Ljava/lang/String;Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)Lcom/crystalgui/style/property/StyleProperty;
   method public,static create (Ljava/lang/String;Ldev/vfyjxf/taffy/style/TaffyDimension;)Lcom/crystalgui/style/property/StyleProperty;
+  method public,static init ()V
 com/crystalgui/style/property/layout/LegacyBoxProperties
   access public,final
   extends java/lang/Object
@@ -11839,7 +11837,6 @@ com/crystalgui/style/property/layout/LegacyBoxProperties$Orient
   field public,static,final VERTICAL Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Orient;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Orient;
   method public,static values ()[Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Orient;
-  method public,static init ()V
 com/crystalgui/style/property/layout/dimension/DimensionProperty
   access public
   extends com/crystalgui/style/property/StyleProperty
@@ -12514,6 +12511,30 @@ com/crystalgui/style/property/visual/ScrollbarColor$Value
   method public <init> (Ljava/lang/String;)V
 com/crystalgui/style/property/visual/ScrollbarWidth
   access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/ScrollbarWidth;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/ScrollbarWidth;
+  field public,static,final THIN Lcom/crystalgui/style/property/visual/ScrollbarWidth;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ScrollbarWidth;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/ScrollbarWidth;
+com/crystalgui/style/property/visual/UserSelect
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ALL Lcom/crystalgui/style/property/visual/UserSelect;
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/UserSelect;
+  field public,static,final CONTAIN Lcom/crystalgui/style/property/visual/UserSelect;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/UserSelect;
+  field public,static,final TEXT Lcom/crystalgui/style/property/visual/UserSelect;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/UserSelect;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/UserSelect;
+com/crystalgui/style/property/visual/Visibility
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final COLLAPSE Lcom/crystalgui/style/property/visual/Visibility;
+  field public,static,final HIDDEN Lcom/crystalgui/style/property/visual/Visibility;
+  field public,static,final VISIBLE Lcom/crystalgui/style/property/visual/Visibility;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/Visibility;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/Visibility;
 com/crystalgui/style/property/visual/WebkitAxisProperties
   access public,final
   extends java/lang/Object
@@ -12565,30 +12586,6 @@ com/crystalgui/style/property/visual/WebkitInertProperties$UserModify
   field public,static,final READ_WRITE_PLAINTEXT_ONLY Lcom/crystalgui/style/property/visual/WebkitInertProperties$UserModify;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/WebkitInertProperties$UserModify;
   method public,static values ()[Lcom/crystalgui/style/property/visual/WebkitInertProperties$UserModify;
-  extends java/lang/Enum
-  field public,static,final AUTO Lcom/crystalgui/style/property/visual/ScrollbarWidth;
-  field public,static,final NONE Lcom/crystalgui/style/property/visual/ScrollbarWidth;
-  field public,static,final THIN Lcom/crystalgui/style/property/visual/ScrollbarWidth;
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ScrollbarWidth;
-  method public,static values ()[Lcom/crystalgui/style/property/visual/ScrollbarWidth;
-com/crystalgui/style/property/visual/UserSelect
-  access public,final,enum
-  extends java/lang/Enum
-  field public,static,final ALL Lcom/crystalgui/style/property/visual/UserSelect;
-  field public,static,final AUTO Lcom/crystalgui/style/property/visual/UserSelect;
-  field public,static,final CONTAIN Lcom/crystalgui/style/property/visual/UserSelect;
-  field public,static,final NONE Lcom/crystalgui/style/property/visual/UserSelect;
-  field public,static,final TEXT Lcom/crystalgui/style/property/visual/UserSelect;
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/UserSelect;
-  method public,static values ()[Lcom/crystalgui/style/property/visual/UserSelect;
-com/crystalgui/style/property/visual/Visibility
-  access public,final,enum
-  extends java/lang/Enum
-  field public,static,final COLLAPSE Lcom/crystalgui/style/property/visual/Visibility;
-  field public,static,final HIDDEN Lcom/crystalgui/style/property/visual/Visibility;
-  field public,static,final VISIBLE Lcom/crystalgui/style/property/visual/Visibility;
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/Visibility;
-  method public,static values ()[Lcom/crystalgui/style/property/visual/Visibility;
 com/crystalgui/style/property/visual/anchor/InterestDelayShorthand
   access public,final
   extends java/lang/Object
@@ -12982,7 +12979,6 @@ com/crystalgui/style/property/visual/column/ColumnShorthands
   access public,final
   extends java/lang/Object
   field public,static,final COLUMNS Lcom/crystalgui/style/property/Shorthand;
-  field public,static,final RULE Lcom/crystalgui/style/property/Shorthand;
 com/crystalgui/style/property/visual/column/ColumnSpan
   access public,final,enum
   extends java/lang/Enum
@@ -13410,6 +13406,91 @@ com/crystalgui/style/property/visual/paint/StrokeWidthList$Value
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/rule/GapDecoration
+  access public,final
+  extends java/lang/Object
+  field public,static,final COLUMN Lcom/crystalgui/style/property/visual/rule/GapDecoration$Axis;
+  field public,static,final OVERLAP Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final ROW Lcom/crystalgui/style/property/visual/rule/GapDecoration$Axis;
+  method public,static oneColor (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/color/StyleColor;
+  method public,static oneStyle (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/OutlineStyle;
+  method public,static oneWidth (Ljava/lang/String;)Lcom/crystalgui/style/CssLength;
+  method public,static register ()V
+com/crystalgui/style/property/visual/rule/GapDecoration$Axis
+  access public,final
+  extends java/lang/Object
+  field public,final capEnd Lcom/crystalgui/style/property/StyleProperty;
+  field public,final capStart Lcom/crystalgui/style/property/StyleProperty;
+  field public,final color Lcom/crystalgui/style/property/StyleProperty;
+  field public,final junctionEnd Lcom/crystalgui/style/property/StyleProperty;
+  field public,final junctionStart Lcom/crystalgui/style/property/StyleProperty;
+  field public,final ruleBreak Lcom/crystalgui/style/property/StyleProperty;
+  field public,final style Lcom/crystalgui/style/property/StyleProperty;
+  field public,final visibility Lcom/crystalgui/style/property/StyleProperty;
+  field public,final width Lcom/crystalgui/style/property/StyleProperty;
+com/crystalgui/style/property/visual/rule/GapShorthands
+  access public,final
+  extends java/lang/Object
+  field public,static,final ALL Ljava/util/List;
+com/crystalgui/style/property/visual/rule/RuleBreak
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final INTERSECTION Lcom/crystalgui/style/property/visual/rule/RuleBreak;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/rule/RuleBreak;
+  field public,static,final NORMAL Lcom/crystalgui/style/property/visual/rule/RuleBreak;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/rule/RuleBreak;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/rule/RuleBreak;
+com/crystalgui/style/property/visual/rule/RuleInset
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final OVERLAP_JOIN Lcom/crystalgui/style/property/visual/rule/RuleInset;
+  field public,static,final ZERO Lcom/crystalgui/style/property/visual/rule/RuleInset;
+  method public <init> (Lcom/crystalgui/style/CssLength;Z)V
+  method public length ()Lcom/crystalgui/style/CssLength;
+  method public overlapJoin ()Z
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/rule/RuleInset;
+com/crystalgui/style/property/visual/rule/RuleList
+  access public,final
+  extends java/lang/Object
+  field public,static,final AUTO I
+  method public at (II)Ljava/lang/Object;
+  method public equals (Ljava/lang/Object;)Z
+  method public first ()Ljava/lang/Object;
+  method public hasAuto ()Z
+  method public hashCode ()I
+  method public items ()Ljava/util/List;
+  method public toString ()Ljava/lang/String;
+  method public,static of (Ljava/lang/Object;Ljava/lang/String;)Lcom/crystalgui/style/property/visual/rule/RuleList;
+  method public,static parse (Ljava/lang/String;Ljava/util/function/Function;)Lcom/crystalgui/style/property/visual/rule/RuleList;
+com/crystalgui/style/property/visual/rule/RuleList$Item
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (ILjava/util/List;Z)V
+  method public count ()I
+  method public repeated ()Z
+  method public values ()Ljava/util/List;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/property/visual/rule/RuleOverlap
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final COLUMN_OVER_ROW Lcom/crystalgui/style/property/visual/rule/RuleOverlap;
+  field public,static,final ROW_OVER_COLUMN Lcom/crystalgui/style/property/visual/rule/RuleOverlap;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/rule/RuleOverlap;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/rule/RuleOverlap;
+com/crystalgui/style/property/visual/rule/RuleVisibility
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ALL Lcom/crystalgui/style/property/visual/rule/RuleVisibility;
+  field public,static,final AROUND Lcom/crystalgui/style/property/visual/rule/RuleVisibility;
+  field public,static,final BETWEEN Lcom/crystalgui/style/property/visual/rule/RuleVisibility;
+  field public,static,final NORMAL Lcom/crystalgui/style/property/visual/rule/RuleVisibility;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/rule/RuleVisibility;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/rule/RuleVisibility;
 com/crystalgui/style/property/visual/scroll/OverflowAnchor
   access public,final,enum
   extends java/lang/Enum
@@ -14113,18 +14194,6 @@ com/crystalgui/style/property/visual/text/TextBoxTrim
 com/crystalgui/style/property/visual/text/TextDecorationLine
   access public,final,enum
   extends java/lang/Enum
-com/crystalgui/style/property/visual/text/TextSecurity
-  access public,final,enum
-  extends java/lang/Enum
-  field public,static,final CIRCLE Lcom/crystalgui/style/property/visual/text/TextSecurity;
-  field public,static,final DISC Lcom/crystalgui/style/property/visual/text/TextSecurity;
-  field public,static,final NONE Lcom/crystalgui/style/property/visual/text/TextSecurity;
-  field public,static,final PROPERTY Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final SQUARE Lcom/crystalgui/style/property/visual/text/TextSecurity;
-  method public mask (Ljava/lang/String;)Ljava/lang/String;
-  method public,static init ()V
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextSecurity;
-  method public,static values ()[Lcom/crystalgui/style/property/visual/text/TextSecurity;
   field public,static,final GRAMMAR_ERROR Lcom/crystalgui/style/property/visual/text/TextDecorationLine;
   field public,static,final LINE_THROUGH Lcom/crystalgui/style/property/visual/text/TextDecorationLine;
   field public,static,final OVERLINE Lcom/crystalgui/style/property/visual/text/TextDecorationLine;
@@ -14200,6 +14269,18 @@ com/crystalgui/style/property/visual/text/TextOverflow
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextOverflow;
+com/crystalgui/style/property/visual/text/TextSecurity
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final CIRCLE Lcom/crystalgui/style/property/visual/text/TextSecurity;
+  field public,static,final DISC Lcom/crystalgui/style/property/visual/text/TextSecurity;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/text/TextSecurity;
+  field public,static,final PROPERTY Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SQUARE Lcom/crystalgui/style/property/visual/text/TextSecurity;
+  method public mask (Ljava/lang/String;)Ljava/lang/String;
+  method public,static init ()V
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextSecurity;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/text/TextSecurity;
 com/crystalgui/style/property/visual/text/TextTransform
   access public,final,record
   extends java/lang/Record

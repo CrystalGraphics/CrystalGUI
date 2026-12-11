@@ -45,6 +45,7 @@ import com.crystalgui.style.property.visual.table.BorderSpacing;
 import com.crystalgui.style.property.visual.table.BorderCollapse;
 import com.crystalgui.style.property.visual.table.TableDisplay;
 import com.crystalgui.style.property.visual.column.BreakInside;
+import com.crystalgui.style.property.visual.rule.GapDecoration;
 import com.crystalgui.style.property.visual.column.ColumnBreak;
 import com.crystalgui.style.property.visual.column.ColumnSpan;
 import com.crystalgui.style.property.visual.column.ColumnFill;
@@ -1206,19 +1207,10 @@ public class StylePropertyRegistry {
     public static final StyleProperty<ColumnBreak> BREAK_BEFORE = create("break-before", ColumnBreak.class, ColumnBreak.AUTO);
     public static final StyleProperty<ColumnBreak> BREAK_AFTER = create("break-after", ColumnBreak.class, ColumnBreak.AUTO);
     public static final StyleProperty<BreakInside> BREAK_INSIDE = create("break-inside", BreakInside.class, BreakInside.AUTO);
-    /** CSS {@code column-rule-width}, {@code -style} and {@code -color}: the line between columns. */
-    public static final StyleProperty<LengthPercent> COLUMN_RULE_WIDTH =
-            create(new LengthPercentProperty("column-rule-width", LengthPercent.px(3f)));
+    // column-rule-* and row-rule-*: GapDecoration, loaded here so every name is registered with the rest
     static {
-        COLUMN_RULE_WIDTH.refusing(CssRefusals.NEGATIVE).parsing(LineWidthKeywords::reading)
-                .parsing(parser -> raw -> parser.parse(raw.contains("%") ? "!" : raw));
+        GapDecoration.register();
     }
-    public static final StyleProperty<OutlineStyle> COLUMN_RULE_STYLE =
-            create("column-rule-style", OutlineStyle.class, OutlineStyle.NONE)
-                    .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("hidden") ? "none"
-                            : raw.trim().equalsIgnoreCase("auto") ? "!" : raw));
-    public static final StyleProperty<StyleColor> COLUMN_RULE_COLOR =
-            create(new StyleColorProperty("column-rule-color", StyleColor.CURRENT));
 
     // ── CSS tables. @see com.crystalgui.ui.box.TableLayout ──
     /** The table part {@code display} names; written through it. */
@@ -1610,10 +1602,6 @@ public class StylePropertyRegistry {
      * expanding into them, so they loaded whenever a sheet mentioned one and were simply absent from
      * anything that asked the registry first. A document carrying a saved corner radius therefore had
      * it dropped on load — {@code byName} answered null and the declaration was skipped, silently.</p>
-        com.crystalgui.style.property.layout.LegacyBoxProperties.init();
-        com.crystalgui.style.property.visual.WebkitInertProperties.init();
-        com.crystalgui.style.property.visual.WebkitAxisProperties.init();
-        com.crystalgui.style.property.visual.text.TextSecurity.init();
      *
      * <p>This existed for {@code LayoutProperties} already and was right; the radii were just not in
      * it. Idempotent, and a field read after the first call.</p>
@@ -1622,6 +1610,10 @@ public class StylePropertyRegistry {
         if (layoutForced) return;
         layoutForced = true;
         LayoutProperties.init();
+        com.crystalgui.style.property.layout.LegacyBoxProperties.init();
+        com.crystalgui.style.property.visual.WebkitInertProperties.init();
+        com.crystalgui.style.property.visual.WebkitAxisProperties.init();
+        com.crystalgui.style.property.visual.text.TextSecurity.init();
         Objects.requireNonNull(
                 com.crystalgui.style.property.visual.border.BorderRadiusProperties.TOP_LEFT_X);
         Objects.requireNonNull(

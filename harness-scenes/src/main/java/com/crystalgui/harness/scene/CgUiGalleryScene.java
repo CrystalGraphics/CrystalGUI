@@ -210,6 +210,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
         textCssPage(page("text-css", "CSS text properties, ::highlight() ranges, and strokes - scroll for the stroke rows."));
         textLinesPage(page("text-lines", "Justify, indent, tabs, hyphens, hanging punctuation, CJK spacing, emphasis and underlines."));
         fontsPage(page("fonts", "Variants, features, variable axes, synthesis, text-box and vertical-align."));
+        gapRulesPage(page("gap-rules", "Rules in the gaps of grids, flex rows and columns: break, visibility and insets."));
         focusPage(page("focus", "Tab enters the tablist ONCE. Arrows move inside it."));
         modalPage(page("modal", "showModal(): backdrop, focus trap, Escape. Everything else inert."));
         menuPage(page("menus", "Dropdown, context menu, submenu. Click outside or Escape to dismiss."));
@@ -2201,6 +2202,27 @@ public class CgUiGalleryScene extends UiDocumentScene {
         }
         table.append(line);
         pane.append(row(slot("line box"), font("HOWL", "font-untrimmed"), font("HOWL", "font-trimmed"), table));
+    }
+
+    private void gapRulesPage(UIElement pane) {
+        pane.append(row(slot("grid, cut"), ruled("gap-grid gap-cut", 7, true), ruled("gap-grid gap-through", 7, true),
+                ruled("gap-grid gap-overlap", 7, true)));
+        pane.append(row(slot("flex"), ruled("gap-flex gap-between", 4, false), ruled("gap-flex gap-list", 5, false),
+                ruled("gap-flex gap-wrap", 6, false)));
+        pane.append(row(slot("inset"), ruled("gap-flex gap-inset", 4, false), ruled("gap-flex gap-join", 4, false)));
+    }
+
+    /** A container of {@code items} numbered cells; with {@code spanner} the fourth spans two columns. */
+    private static UIElement ruled(String classes, int items, boolean spanner) {
+        UIElement box = new UIElement();
+        for (String name : classes.split(" ")) box.addClass(name);
+        for (int i = 1; i <= items; i++) {
+            UIText cell = new UIText(Integer.toString(i));
+            cell.addClass("gap-cell");
+            if (spanner && i == 4) cell.addClass("gap-span");
+            box.append(cell);
+        }
+        return box;
     }
 
     private static UIText font(String words, String style) {

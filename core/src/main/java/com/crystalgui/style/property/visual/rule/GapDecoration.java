@@ -1,0 +1,111 @@
+package com.crystalgui.style.property.visual.rule;
+
+import com.crystalgui.style.CssLength;
+import com.crystalgui.style.property.LineWidthKeywords;
+import com.crystalgui.style.property.StyleProperty;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.StyleValue;
+import com.crystalgui.style.property.general.enums.EnumProperty;
+import com.crystalgui.style.property.visual.OutlineStyle;
+import com.crystalgui.style.property.visual.color.ColorValue;
+import com.crystalgui.style.property.visual.color.StyleColor;
+
+import java.util.Locale;
+
+/**
+ * The properties of gap decorations (CSS Gaps 1): the lines drawn in the gaps between columns and rows of a flex, grid or
+ * multi-column container. One {@link Axis} a direction, each holding that direction's properties.
+ *
+ * <pre>{@code
+ * .board { display: grid; gap: 12px; column-rule: 2px solid gold; row-rule: 1px dashed gray; rule-break: intersection; }
+ * .menu  { display: flex; column-rule: repeat(auto, 1px solid gray, 1px dotted gray); }
+ * }</pre>
+ *
+ * <p>Width, style and colour are {@link RuleList}s: the first gap takes the first entry, and a list shorter than the
+ * gaps starts again. Read them with {@link #width}, {@link #style} and {@link #color} through {@code RuleList#at}.</p>
+ */
+public final class GapDecoration {
+
+    private GapDecoration() {
+    }
+
+    /** One direction's properties. {@code column} rules run along the gaps between columns, {@code row} between rows. */
+    public static final class Axis {
+        public final StyleProperty<RuleList<CssLength>> width;
+        public final StyleProperty<RuleList<OutlineStyle>> style;
+        public final StyleProperty<RuleList<StyleColor>> color;
+        public final StyleProperty<RuleBreak> ruleBreak;
+        public final StyleProperty<RuleVisibility> visibility;
+        public final StyleProperty<RuleInset> capStart, capEnd, junctionStart, junctionEnd;
+
+        private Axis(String axis) {
+            String p = axis + "-rule-";
+            width = StylePropertyRegistry.create(p + "width", widthInitial(), raw -> list(raw, GapDecoration::oneWidth));
+            style = StylePropertyRegistry.create(p + "style", styleInitial(), raw -> list(raw, GapDecoration::oneStyle));
+            color = StylePropertyRegistry.create(p + "color", colorInitial(), raw -> list(raw, GapDecoration::oneColor));
+            ruleBreak = StylePropertyRegistry.create(p + "break", RuleBreak.class, RuleBreak.NORMAL);
+            visibility = StylePropertyRegistry.create(p + "visibility-items", RuleVisibility.class, RuleVisibility.NORMAL);
+            capStart = inset(p + "inset-cap-start");
+            capEnd = inset(p + "inset-cap-end");
+            junctionStart = inset(p + "inset-junction-start");
+            junctionEnd = inset(p + "inset-junction-end");
+        }
+    }
+
+    /** Loads the class: the registry calls it, so these names register with every other property. */
+    public static void register() {
+    }
+
+    public static final Axis COLUMN = new Axis("column");
+    public static final Axis ROW = new Axis("row");
+
+    public static final StyleProperty<RuleOverlap> OVERLAP =
+            StylePropertyRegistry.create("rule-overlap", RuleOverlap.class, RuleOverlap.ROW_OVER_COLUMN);
+
+    private static StyleProperty<RuleInset> inset(String name) {
+        return StylePropertyRegistry.create(name, RuleInset.class, RuleInset.ZERO,
+                raw -> StyleValue.of(raw, RuleInset.parse(raw)));
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static <T> StyleValue<RuleList<T>> list(String raw, java.util.function.Function<String, T> one) {
+        return StyleValue.of(raw, RuleList.parse(raw, one));
+    }
+
+    private static RuleList<CssLength> widthInitial() {
+        return RuleList.of(new CssLength(3f, CssLength.Unit.PX), "medium");
+    }
+
+    private static RuleList<OutlineStyle> styleInitial() {
+        return RuleList.of(OutlineStyle.NONE, "none");
+    }
+
+    private static RuleList<StyleColor> colorInitial() {
+        return RuleList.of(StyleColor.CURRENT, "currentcolor");
+    }
+
+    /** A {@code <line-width>}: {@code thin}, {@code medium}, {@code thick} or a non-negative length. */
+    public static CssLength oneWidth(String raw) {
+        CssLength length = CssLength.parse(LineWidthKeywords.pixels(raw));
+        return length == null || length.unit() == CssLength.Unit.PERCENT || length.value() < 0f ? null : length;
+    }
+
+    /** A {@code <line-style>}: {@code hidden} is {@code none}, {@code auto} is not one. */
+    public static OutlineStyle oneStyle(String raw) {
+        String word = raw.trim().toLowerCase(Locale.ROOT).replace('-', '_');
+        if (word.equals("hidden")) return OutlineStyle.NONE;
+        if (word.equals("auto")) return null;
+        try {
+            return OutlineStyle.valueOf(word.toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException unknown) {
+            return null;
+        }
+    }
+
+    /** A {@code <color>} or {@code currentcolor}. */
+    public static StyleColor oneColor(String raw) {
+        if (raw.trim().equalsIgnoreCase("currentcolor")) return StyleColor.CURRENT;
+        Integer argb = ColorValue.parseCssColor(raw);
+        return argb == null ? null : StyleColor.of(argb);
+    }
+}

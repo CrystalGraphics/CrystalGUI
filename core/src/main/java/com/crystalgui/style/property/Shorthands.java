@@ -5,6 +5,7 @@ import com.crystalgui.style.animation.TimelineShorthands;
 import com.crystalgui.style.property.visual.anchor.InterestDelayShorthand;
 import com.crystalgui.style.property.visual.table.DisplayShorthand;
 import com.crystalgui.style.property.visual.column.ColumnShorthands;
+import com.crystalgui.style.property.visual.rule.GapShorthands;
 import com.crystalgui.style.property.visual.anchor.PositionTryShorthand;
 import com.crystalgui.style.property.visual.BackgroundPositionShorthand;
 import com.crystalgui.style.property.visual.text.TextWrapShorthand;
@@ -53,7 +54,7 @@ import static com.crystalgui.style.property.layout.LayoutProperties.*;
  */
 public final class Shorthands {
 
-    private static final List<Shorthand> ALL = List.of(
+    private static final List<Shorthand> ALL = java.util.stream.Stream.concat(java.util.stream.Stream.of(
             new AnimationShorthand(),
             new FontShorthand(),
             new FontVariantShorthand(),
@@ -66,7 +67,6 @@ public final class Shorthands {
             new BackgroundPositionShorthand(),
             new PositionTryShorthand(),
             ColumnShorthands.COLUMNS,
-            ColumnShorthands.RULE,
             new PositionShorthand(),
             new DisplayShorthand(),
             new InterestDelayShorthand(),
@@ -226,7 +226,7 @@ public final class Shorthands {
             new TransformOriginShorthand(),
             new PairShorthand("text-offset", TEXT_OFFSET_X, TEXT_OFFSET_Y, "0"),
             new FillShorthand(),
-            new StrokeShorthand());
+            new StrokeShorthand()), GapShorthands.ALL.stream()).toList();
 
     // Threads: filled once by the static initialiser
     private static final Map<String, Shorthand> BY_NAME = new HashMap<>();
