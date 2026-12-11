@@ -99,6 +99,25 @@ public class GapRulesTest {
     }
 
     @Test
+    public void aFlexPatternRunsAcrossTheLinesAndFromTheSideItStartsAt() {
+        // Three items to a line, two lines: four gaps, numbered 0..3 down the container, not again in each line
+        List<GapRules.Seg> s = segs(container("#c { display: flex; flex-direction: row; flex-wrap: wrap; width: 140px; gap: 10px; "
+                + "column-rule: 2px solid red; } #c > * { width: 40px; height: 30px; flex-shrink: 0; }", 6));
+        s.removeIf(x -> !x.column);
+        assertEquals(4, s.size());
+        for (int i = 0; i < 4; i++) {
+            assertEquals(i, s.get(i).index);
+            assertEquals(4, s.get(i).count);
+        }
+        // From the right when the row is reversed: the first gap of a line is the one at its right
+        List<GapRules.Seg> reversed = segs(container("#c { display: flex; flex-direction: row-reverse; width: 300px; column-gap: 10px; "
+                + "column-rule: 2px solid red; } #c > * { width: 40px; height: 30px; flex-shrink: 0; }", 3));
+        reversed.sort((a, b) -> Float.compare(a.pos, b.pos));
+        assertEquals("the left gap is the last", 1, reversed.get(0).index);
+        assertEquals("the right gap is the first", 0, reversed.get(1).index);
+    }
+
+    @Test
     public void noStyleMeansNoSegmentsAreWorthPainting() {
         UIElement c = container("#c { display: flex; flex-direction: row; column-gap: 10px; } #c > * { width: 40px; height: 30px; }", 3);
         assertTrue(!GapRules.draws(c.computedStyle()));

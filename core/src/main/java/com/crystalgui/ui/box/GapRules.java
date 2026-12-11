@@ -30,8 +30,9 @@ import java.util.List;
  * multi-column container's from {@link ColumnLayout}. A rule is cut into segments, one per track it runs along, and a
  * segment is drawn or not by {@code rule-break} and {@code rule-visibility-items}.</p>
  *
- * <p>Not done: a flex container's {@code around} and {@code all} draw no rules at its edges, {@code rule-break: none}
- * stops at each flex line, and a multi-column container has no row rules.</p>
+ * <p>In a flex container the pattern runs across all its lines from the side placement starts at, and every gap has
+ * items beside it, so {@code around}, {@code between} and {@code all} draw the same there. Not done: {@code rule-break:
+ * none} stops at each flex line instead of running across the lines, and a multi-column container has no row rules.</p>
  */
 final class GapRules {
 
@@ -276,6 +277,7 @@ final class GapRules {
             }
         }
         float lowest = Float.MAX_VALUE, highest = -Float.MAX_VALUE;
+        List<Seg> along = new ArrayList<>();
         for (int li = 0; li < lines.size(); li++) {
             List<Integer> line = lines.get(li);
             line.sort((p, q) -> Float.compare(m0[p], m0[q]));
@@ -288,10 +290,9 @@ final class GapRules {
                 s.pos = (m1[a] + m0[b]) / 2f;
                 s.a = extent[0];
                 s.b = extent[1];
-                s.index = k;
-                s.count = line.size() - 1;
                 s.capA = li == 0;
                 s.capB = li == lines.size() - 1;
+                along.add(s);
                 out.add(s);
             }
             for (int i : line) {
@@ -299,13 +300,20 @@ final class GapRules {
                 highest = Math.max(highest, m1[i]);
             }
         }
+        // The pattern runs across the whole container, not again in each line, from the side placement starts at
+        boolean mainReversed = direction == FlexDirection.ROW_REVERSE || direction == FlexDirection.COLUMN_REVERSE;
+        for (int i = 0; i < along.size(); i++) {
+            along.get(i).count = along.size();
+            along.get(i).index = mainReversed ? along.size() - 1 - i : i;
+        }
+        boolean crossReversed = style.get(LayoutProperties.FLEX_WRAP) == dev.vfyjxf.taffy.style.FlexWrap.WRAP_REVERSE;
         for (int li = 0; li + 1 < lines.size(); li++) {
             Seg s = new Seg();
             s.column = columnFlow;
             s.pos = (extents.get(li)[1] + extents.get(li + 1)[0]) / 2f;
             s.a = lowest;
             s.b = highest;
-            s.index = li;
+            s.index = crossReversed ? lines.size() - 2 - li : li;
             s.count = lines.size() - 1;
             s.capA = s.capB = true;
             out.add(s);
