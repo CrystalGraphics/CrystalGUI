@@ -40,6 +40,7 @@ public class StyleProperty<VALUE> {
      * inherit and should leave this false. */
     @Setter @Getter
     private boolean inheritable = false;
+    private boolean resetElided = false;
     /**
      * The shorthand an author writes instead of this property's own name, or null when the name is
      * writable directly in a stylesheet.
@@ -60,6 +61,25 @@ public class StyleProperty<VALUE> {
         this.initialValue = initialValue;
         this.reading = valueParser;
         this.valueParser = raw -> reading.parse(raw);
+    }
+
+    /**
+     * For a longhand a shorthand resets on nearly every element, such as {@code background-size}: the cascade keeps its
+     * initial value only where something else sets the property too.
+     *
+     * <ul>
+     *   <li>Not for an inherited property, nor one whose absence means other than its initial value, as a layout
+     *       property's can.</li>
+     *   <li>Such a property then takes no Java default ({@code StyleOrigin.DEFAULT}) written after the cascade.</li>
+     * </ul>
+     */
+    public StyleProperty<VALUE> elideReset() {
+        resetElided = true;
+        return this;
+    }
+
+    public boolean isResetElided() {
+        return resetElided;
     }
 
     public static <T> StyleProperty<T> of(String name, Class<T> type, T initialValue, ValueParser<T> valueParser) {

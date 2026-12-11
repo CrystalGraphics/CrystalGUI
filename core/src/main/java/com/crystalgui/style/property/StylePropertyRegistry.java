@@ -267,30 +267,37 @@ public class StylePropertyRegistry {
      * icon and anything else with no size of its own fills the positioning area. One per layer. @see LayerList
      */
     public static final StyleProperty<LayerList<DrawableFit>> BACKGROUND_SIZE = create(
-            LayerList.property("background-size", DrawableFit.NONE, DrawableFit.Size::new, DrawableFit::write));
+            LayerList.property("background-size", DrawableFit.NONE, DrawableFit.Size::new, DrawableFit::write))
+            .elideReset();
     /** CSS {@code background-position-x}, initially the area's left edge. {@code background-position} sets it and -y. */
     public static final StyleProperty<LayerList<DrawableAlign.Axis>> BACKGROUND_POSITION_X = create(
             LayerList.property("background-position-x", DrawableAlign.Axis.START,
-                    raw -> StyleValue.of(raw, DrawableAlign.Axis.parse(raw, true)), a -> DrawableAlign.Axis.write(a, true)));
+                    raw -> StyleValue.of(raw, DrawableAlign.Axis.parse(raw, true)), a -> DrawableAlign.Axis.write(a, true)))
+            .elideReset();
     public static final StyleProperty<LayerList<DrawableAlign.Axis>> BACKGROUND_POSITION_Y = create(
             LayerList.property("background-position-y", DrawableAlign.Axis.START,
-                    raw -> StyleValue.of(raw, DrawableAlign.Axis.parse(raw, false)), a -> DrawableAlign.Axis.write(a, false)));
+                    raw -> StyleValue.of(raw, DrawableAlign.Axis.parse(raw, false)), a -> DrawableAlign.Axis.write(a, false)))
+            .elideReset();
     /** CSS {@code background-repeat}, initially {@code repeat}. One per layer. */
     public static final StyleProperty<LayerList<BackgroundRepeat>> BACKGROUND_REPEAT = create(
-            LayerList.property("background-repeat", BackgroundRepeat.REPEAT, BackgroundRepeat.Value::new, String::valueOf));
+            LayerList.property("background-repeat", BackgroundRepeat.REPEAT, BackgroundRepeat.Value::new, String::valueOf))
+            .elideReset();
     /** CSS {@code background-origin}: the area a layer is sized and placed in, initially inside the border. */
     public static final StyleProperty<LayerList<BoxOrigin>> BACKGROUND_ORIGIN = create(
             LayerList.property("background-origin", BoxOrigin.PADDING_BOX,
-                    raw -> StyleValue.of(raw, box(raw)), StylePropertyRegistry::keyword));
+                    raw -> StyleValue.of(raw, box(raw)), StylePropertyRegistry::keyword))
+            .elideReset();
     /**
      * CSS {@code background-clip}: where a layer is cut off, initially at the border's outer edge. The colour's is the
      * last. {@code text}, as the first value on a text element, draws the whole background through its letters.
      */
     public static final StyleProperty<LayerList<BoxOrigin>> BACKGROUND_CLIP = create(
-            keywords("background-clip", BoxOrigin.class, BoxOrigin.BORDER_BOX));
+            keywords("background-clip", BoxOrigin.class, BoxOrigin.BORDER_BOX))
+            .elideReset();
     /** CSS {@code background-attachment}. @see BackgroundAttachment */
     public static final StyleProperty<LayerList<BackgroundAttachment>> BACKGROUND_ATTACHMENT = create(
-            keywords("background-attachment", BackgroundAttachment.class, BackgroundAttachment.SCROLL));
+            keywords("background-attachment", BackgroundAttachment.class, BackgroundAttachment.SCROLL))
+            .elideReset();
     public static final StyleProperty<Float> OPACITY = create("opacity", 1f).setRange(0f, 1f)
             .parsing(CssNumbers::alpha);
     /**

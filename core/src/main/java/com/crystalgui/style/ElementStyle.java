@@ -165,6 +165,10 @@ public final class ElementStyle {
         resolveTouched(touched);
     }
 
+    private static boolean isReset(StyleSlot<?> slot) {
+        return slot.property().isResetElided() && slot.wide() == null && slot.property().initialValue.equals(slot.value());
+    }
+
     /**
      * {@link #replaceCandidates} for the cascade's own slots, which it knows one by one: {@code old} is exactly what
      * it last put here. Where the two lists line up, as they do when the same rules are resolved again, only the
@@ -179,19 +183,35 @@ public final class ElementStyle {
         Set<StyleProperty<?>> touched = null;
         for (int i = 0; i < old.size(); i++) {
             StyleSlot<?> was = old.get(i);
-            if (aligned && was.equals(fresh.get(i))) continue;
-            if (touched == null) touched = new LinkedHashSet<>();
-            touched.add(was.property());
+            if (aligned && was.equals(fresh.get(i)) && !isReset(was)) continue;
             List<StyleSlot<?>> slots = candidates.get(was.property());
             // Equal, not the same: the one put here may be an earlier pass's
-            if (slots != null && slots.remove(was) && slots.isEmpty()) candidates.remove(was.property());
+            if (slots == null || !slots.remove(was)) continue;
+            if (slots.isEmpty()) candidates.remove(was.property());
+            if (touched == null) touched = new LinkedHashSet<>();
+            touched.add(was.property());
         }
+        boolean resets = false;
         for (int i = 0; i < size; i++) {
             StyleSlot<?> now = fresh.get(i);
+            if (isReset(now)) {
+                resets = true;
+                continue;
+            }
             if (aligned && now.equals(old.get(i))) continue;
             if (touched == null) touched = new LinkedHashSet<>();
             touched.add(now.property());
-            candidates.computeIfAbsent(now.property(), k -> new ArrayList<>()).add(now);
+            candidates.computeIfAbsent(now.property(), k -> new ArrayList<>(2)).add(now);
+        }
+        // A reset is kept only where something else sets the property: alone it says what absence says
+        for (int i = 0; resets && i < size; i++) {
+            StyleSlot<?> now = fresh.get(i);
+            if (!isReset(now)) continue;
+            List<StyleSlot<?>> slots = candidates.get(now.property());
+            if (slots == null) continue;
+            slots.add(now);
+            if (touched == null) touched = new LinkedHashSet<>();
+            touched.add(now.property());
         }
         if (touched != null) resolveTouched(touched);
     }
