@@ -98,6 +98,24 @@ public class FontPropertiesTest extends UiDocumentTestBase {
         return width(text);
     }
 
+    /** A face's own feature and variation settings are what it is shaped with, under the text's own. */
+    @Test
+    public void aFacesDeclaredFeaturesAndVariationsAreItsDefaults() {
+        StyleSheet.parse("@font-face { font-family: \"Face Defaults\"; src: url(\"crystalgui:ui/fonts/IBMPlexSans.ttf\");"
+                + " font-feature-settings: \"zero\"; font-variation-settings: \"wght\" 300; font-variant: small-caps; }", "test:face-defaults");
+        String own = "m" + measures++;
+        document.styles().addStylesheet(StyleSheet.parse(PLEX + " ." + own + " { font-family: \"Face Defaults\"; }"));
+        UIText text = new UIText("1000 Wolves");
+        text.addClass(own);
+        document.append(text);
+        frame();
+        CgShapedRun run = runs(layout(text, 0f)).get(0);
+        assertTrue("the declared feature", run.fontFeatures().contains(CgFontFeature.enable("zero")));
+        assertTrue("small-caps, from font-variant", run.fontFeatures().contains(CgFontFeature.enable("smcp")));
+        assertEquals("wght", run.resolvedFont().getVariations().get(0).getTag());
+        assertEquals(300f, run.resolvedFont().getVariations().get(0).getValue(), 0.01f);
+    }
+
     @Test
     public void variationSettingsWinOverWeight() {
         UIText text = show("wolves at the lake", "font-weight: 700; font-variation-settings: \"wght\" 100;");
