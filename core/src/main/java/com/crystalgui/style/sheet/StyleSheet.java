@@ -25,6 +25,8 @@ import com.crystalgui.style.Styleable;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.property.visual.text.CounterStyleRule;
 import com.crystalgui.style.property.visual.text.CounterStyles;
+import com.crystalgui.style.variable.CustomFunction;
+import com.crystalgui.style.variable.CustomFunctions;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
 import com.crystalgui.style.sheet.syntax.CssTokenizer;
 import com.crystalgui.style.sheet.syntax.CssToken;
@@ -446,6 +448,7 @@ public final class StyleSheet {
         List<FontFaceRule> faces = new ArrayList<>();
         List<CounterStyleRule> counterStyles = new ArrayList<>();
         Map<String, String> customMedia = new LinkedHashMap<>();
+        List<CustomFunction> functions = new ArrayList<>();
         List<FontPaletteRule> palettes = new ArrayList<>();
         List<FontFeatureValues.Rule> featureValues = new ArrayList<>();
         Map<CssSyntax.Scope, Optional<ScopeRule>> scopes = new HashMap<>();
@@ -515,6 +518,12 @@ public final class StyleSheet {
                 } else {
                     counterStyles.add(made);
                 }
+                continue;
+            }
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@function")) {
+                String head = source.text().substring(rule.start(), rule.bodyStart());
+                FunctionRule.parse(head.substring("@function".length(), Math.max("@function".length(), head.lastIndexOf('{'))),
+                        rule.declarations(), source.place(line, "@function")).ifPresent(functions::add);
                 continue;
             }
             if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@custom-media")) {
@@ -636,6 +645,7 @@ public final class StyleSheet {
         FontFaces.declare(key, faces);
         CounterStyles.declare(key, counterStyles);
         CustomMedia.declare(key, customMedia);
+        CustomFunctions.declare(key, functions);
         FontPalettes.declare(key, palettes);
         FontFeatureValues.declare(key, featureValues);
         return out;
