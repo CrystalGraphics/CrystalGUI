@@ -9,6 +9,7 @@ import org.junit.Test;
 
 import com.crystalgui.style.property.visual.BorderShape;
 import com.crystalgui.style.property.visual.ClipPath;
+import com.crystalgui.style.property.visual.OverflowClipMargin;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
@@ -127,5 +128,15 @@ public class ClipShapeTest extends UiDocumentTestBase {
         }
         BorderShape two = BorderShape.parse("circle() border-box circle(10px) content-box");
         assertEquals(two, BorderShape.parse(two.toString()));
+    }
+
+    @Test
+    public void shapesAndMarginsRefuseWhatCssDoes() {
+        for (String css : new String[] {"padding-box", "padding-box circle()", "circle() padding-box margin-box"}) {
+            assertNull(css, BorderShape.parse(css));
+        }
+        assertNull(ClipPath.parse("polygon(round 1%, 1px 2px)"));
+        assertNull(OverflowClipMargin.parse("calc(100% - 50px)"));
+        assertNull(OverflowClipMargin.parse("1%"));
     }
 }
