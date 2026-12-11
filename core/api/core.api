@@ -3650,6 +3650,7 @@ com/crystalgui/application/page/ScriptedPage
   method public number (Ljava/lang/String;)D
   method public on (Ljava/lang/String;Ljava/lang/String;Lcom/crystalgui/application/page/script/api/Callback;)V
   method public push (Ljava/lang/String;Ljava/util/Map;)V
+  method public registerPaint (Ljava/lang/String;Lcom/crystalgui/application/page/script/api/PaintWorklet;)V
   method public send (Ljava/lang/String;Ljava/lang/Object;)V
   method public set (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)V
   method public slot (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
@@ -3783,6 +3784,7 @@ com/crystalgui/application/page/script/api/Page
   method public,abstract number (Ljava/lang/String;)D
   method public,abstract on (Ljava/lang/String;Ljava/lang/String;Lcom/crystalgui/application/page/script/api/Callback;)V
   method public,abstract push (Ljava/lang/String;Ljava/util/Map;)V
+  method public,abstract registerPaint (Ljava/lang/String;Lcom/crystalgui/application/page/script/api/PaintWorklet;)V
   method public,abstract send (Ljava/lang/String;Ljava/lang/Object;)V
   method public,abstract set (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)V
   method public,abstract slot (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
@@ -3794,6 +3796,12 @@ com/crystalgui/application/page/script/api/PageScript
   access public,abstract,interface
   extends java/lang/Object
   method public,abstract start (Lcom/crystalgui/application/page/script/api/Page;)V
+com/crystalgui/application/page/script/api/PaintWorklet
+  access public,abstract,interface
+  extends java/lang/Object
+  method public inputArguments ()Ljava/util/List;
+  method public inputProperties ()Ljava/util/List;
+  method public,abstract paint (Lcom/crystalgui/application/page/script/api/Canvas;Ljava/util/Map;Ljava/util/List;)V
 com/crystalgui/application/page/script/api/Painter
   access public,abstract,interface
   extends java/lang/Object
@@ -13220,6 +13228,7 @@ com/crystalgui/style/property/visual/compat/WebCompat
   field public,static,final WIDOWS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WINDOW_DRAG Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WRITING_MODE Lcom/crystalgui/style/property/StyleProperty;
+  method public,static containsPaint (Ljava/lang/String;)Z
   method public,static register ()V
 com/crystalgui/style/property/visual/cursor/CursorImages
   access public,final,record

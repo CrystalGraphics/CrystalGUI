@@ -17,7 +17,9 @@ import com.crystalgui.application.AppContext;
 import com.crystalgui.application.page.script.PageScripts;
 import com.crystalgui.application.page.script.api.Callback;
 import com.crystalgui.application.page.script.api.Page;
+import com.crystalgui.application.page.script.api.PaintWorklet;
 import com.crystalgui.application.page.script.api.Painter;
+import com.crystalgui.render.image.CgUiPainter;
 import com.crystalgui.application.state.Replica;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.notify.Notification;
@@ -349,6 +351,17 @@ public final class ScriptedPage implements Page {
         if (!(node instanceof ScriptCanvas canvas)) throw new IllegalArgumentException("#" + id + " is no canvas");
         // INSIDE THE SCRIPT'S OWN CALL, on its spend: the script asked for this draw, so its painter runs now
         canvas.redraw(painter, Painter::paint);
+    }
+
+    @Override
+    public void registerPaint(String name, PaintWorklet worklet) {
+        if (name.isEmpty()) throw new IllegalArgumentException("a painter needs a name");
+        // A painter a mod registered from Java is never replaced by a script; a script's own is, as a page reopens
+        CgUiPainter existing = CgUiPainter.registered(name);
+        if (existing != null && !(existing instanceof ScriptPaint)) {
+            throw new IllegalArgumentException("paint(" + name + ") is registered already");
+        }
+        CgUiPainter.register(name, new ScriptPaint(name, worklet, handler -> invoke(handler, null)));
     }
 
     @Override

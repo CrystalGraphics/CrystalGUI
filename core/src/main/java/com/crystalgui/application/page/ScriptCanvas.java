@@ -6,6 +6,7 @@ import java.util.function.BiConsumer;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.font.CgFontFamily;
 import com.crystalgui.application.page.script.api.Canvas;
 import com.crystalgui.application.page.script.api.Painter;
@@ -36,10 +37,10 @@ public final class ScriptCanvas extends UIElement {
     public static final Name NAME = Name.of("canvas");
 
     /** One kept shape. */
-    private record Shape(int kind, float a, float b, float c, float d, float e, float f, int argb, @Nullable String text) {
+    record Shape(int kind, float a, float b, float c, float d, float e, float f, int argb, @Nullable String text) {
     }
 
-    private static final int RECT = 0, ROUND = 1, LINE = 2, CIRCLE = 3, TEXT = 4;
+    static final int RECT = 0, ROUND = 1, LINE = 2, CIRCLE = 3, TEXT = 4;
 
     private List<Shape> shapes = List.of();
     /** Paints that drew the shapes: one a draw or a resize, the box's kept segment replayed between. */
@@ -83,24 +84,29 @@ public final class ScriptCanvas extends UIElement {
         if (shapes.isEmpty()) return;
         painted++;
         ctx.canvas().save().clip(0, 0, box.width(), box.height());
+        replay(ctx.canvas(), shapes, this::font);
+        ctx.canvas().restore();
+    }
+
+    /** Draws {@code shapes}; {@code fonts} is asked for the text's font once, and only if a text shape is there. */
+    static void replay(CgCanvas canvas, List<Shape> shapes, java.util.function.Supplier<CgFontFamily> fonts) {
         CgFontFamily font = null;
         for (Shape s : shapes) {
             switch (s.kind) {
-                case RECT -> ctx.canvas().fill(s.a, s.b, s.c, s.d, s.argb);
-                case ROUND -> ctx.canvas().box(s.a, s.b, s.c, s.d).radius(s.e).fill(s.argb).draw();
-                case LINE -> ctx.canvas().spline().line(s.a, s.b, s.c, s.d).width(s.e).color(s.argb).draw();
-                case CIRCLE -> ctx.canvas().box(s.a - s.c, s.b - s.c, 2 * s.c, 2 * s.c).radius(s.c).fill(s.argb).draw();
+                case RECT -> canvas.fill(s.a, s.b, s.c, s.d, s.argb);
+                case ROUND -> canvas.box(s.a, s.b, s.c, s.d).radius(s.e).fill(s.argb).draw();
+                case LINE -> canvas.spline().line(s.a, s.b, s.c, s.d).width(s.e).color(s.argb).draw();
+                case CIRCLE -> canvas.box(s.a - s.c, s.b - s.c, 2 * s.c, 2 * s.c).radius(s.c).fill(s.argb).draw();
                 case TEXT -> {
-                    if (font == null) font = font();
+                    if (font == null) font = fonts.get();
                     if (font != null && s.text != null) {
-                        ctx.canvas().textDraw().text(s.text).family(font).at(s.a, s.b).color(s.argb).submit();   // no CssTextStyle: a canvas draws its own look, as HTML's does
+                        canvas.textDraw().text(s.text).family(font).at(s.a, s.b).color(s.argb).submit();   // no CssTextStyle: a canvas draws its own look, as HTML's does
                     }
                 }
                 default -> {
                 }
             }
         }
-        ctx.canvas().restore();
     }
 
     @Nullable
@@ -114,10 +120,12 @@ public final class ScriptCanvas extends UIElement {
     }
 
     /** The {@link Canvas} a painter draws on: shapes counted against the cap. */
-    private static final class Recorder implements Canvas {
+    static final class Recorder implements Canvas {
         final List<Shape> shapes = new ArrayList<>();
         final float width, height;
         boolean over;
+        /** Whether text may be drawn: a canvas has its widget's font, a paint worklet has none. */
+        boolean text = true;
 
         Recorder(float width, float height) {
             this.width = width;
@@ -164,6 +172,7 @@ public final class ScriptCanvas extends UIElement {
 
         @Override
         public void text(double x, double y, String text, int argb) {
+            if (!this.text) throw new IllegalArgumentException("a paint worklet draws shapes, not text");
             if (text.length() > 256) throw new IllegalArgumentException("a text shape over 256 chars");
             add(new Shape(TEXT, (float) x, (float) y, 0, 0, 0, 0, argb, text));
         }
