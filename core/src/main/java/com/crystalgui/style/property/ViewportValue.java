@@ -13,7 +13,8 @@ import java.util.regex.Pattern;
 /**
  * A sheet's value written in a unit measured against something outside it: {@code vw}, {@code vh}, {@code vmin},
  * {@code vmax}, {@code vi}, {@code vb} and their {@code s}, {@code l} and {@code d} forms (the document), {@code rem}
- * and {@code rlh} (the root element's font size, and a normal line of it), or {@code cqw}, {@code cqh}, {@code cqi},
+ * and {@code rlh} (the root element's font size, and a normal line of it), with {@code rex}, {@code rch}, {@code rcap}
+ * and {@code ric} the same measured in the root's x-height, digit width, cap height and ideograph, or {@code cqw}, {@code cqh}, {@code cqi},
  * {@code cqb}, {@code cqmin}, {@code cqmax} (the nearest {@code container-type} element above, else the document).
  * Parsed again, with the units turned into pixels, each time the style engine resolves it.
  *
@@ -26,7 +27,7 @@ import java.util.regex.Pattern;
 public final class ViewportValue<T> extends StyleValue<T> {
 
     private static final Pattern UNIT =
-            Pattern.compile("(?i)(?<![\\w.#-])([+-]?(?:\\d+\\.?\\d*|\\.\\d+))([sld]?v(?:w|h|i|b|min|max)|rem|rlh|cqw|cqh|cqi|cqb|cqmin|cqmax)(?![\\w-])");
+            Pattern.compile("(?i)(?<![\\w.#-])([+-]?(?:\\d+\\.?\\d*|\\.\\d+))([sld]?v(?:w|h|i|b|min|max)|rem|rlh|rex|rch|rcap|ric|cqw|cqh|cqi|cqb|cqmin|cqmax)(?![\\w-])");
 
     private final StyleProperty<T> property;
     /** The shorthand the value was written for, whose expansion this is one longhand of, or null. */
@@ -76,6 +77,9 @@ public final class ViewportValue<T> extends StyleValue<T> {
                 case "vw", "vi" -> width;
                 case "vh", "vb" -> height;
                 case "rlh" -> rem * 120f;
+                // the root font's x-height and digit width as CssLength reads them, half an em; its cap height 0.7, ic 1
+                case "rex", "rch" -> rem * 50f;
+                case "rcap" -> rem * 70f;
                 case "vmin" -> Math.min(width, height);
                 case "vmax" -> Math.max(width, height);
                 case "cqw", "cqi" -> across;

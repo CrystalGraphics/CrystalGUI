@@ -85,4 +85,10 @@ public class UnprefixedParityTest extends UiDocumentTestBase {
         UIElement a = styled(".a { speak: loudly; }");
         assertNull(a.getStyle().getComputed(AcceptedProperties.SPEAK));
     }
+
+    @Test
+    public void theRootFontUnitsAreFractionsOfTheRootsSize() {
+        assertEquals("20.0px 14.0px 20.0px 10.0px",
+                com.crystalgui.style.property.ViewportValue.inPixels("2rch 1rcap 1ric 1rex", 800f, 600f, 20f));
+    }
 }
