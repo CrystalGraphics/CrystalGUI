@@ -37,36 +37,55 @@ public final class CustomFunction {
     public record Parameter(String name, @Nullable String type, @Nullable VarText fallback) {
     }
 
-    /** One local variable of the body, in the order written. */
-    public record Local(String name, VarText value) {
+    /** One step of the body, in the order written: a local variable, the result, or a block that holds on a condition. */
+    public sealed interface Step permits Local, Result, When {
+    }
+
+    /** A local variable. */
+    public record Local(String name, VarText value) implements Step {
+    }
+
+    /** {@code result}: the value, the last that runs. */
+    public record Result(VarText value) implements Step {
+    }
+
+    /** {@code @media (query) { ... }}: its steps run when the screen being styled holds the query. */
+    public record When(String media, List<Step> steps) implements Step {
     }
 
     private final String name;
     private final List<Parameter> parameters;
     @Nullable
     private final String returns;
-    private final List<Local> locals;
-    @Nullable
-    private final VarText result;
+    private final List<Step> steps;
     /** The variables the body reads that it does not set: what the element's own value changes the answer of. */
     private final Set<String> free;
 
-    public CustomFunction(String name, List<Parameter> parameters, @Nullable String returns, List<Local> locals,
-                          @Nullable VarText result) {
+    public CustomFunction(String name, List<Parameter> parameters, @Nullable String returns, List<Step> steps) {
         this.name = name;
         this.parameters = List.copyOf(parameters);
         this.returns = returns;
-        this.locals = List.copyOf(locals);
-        this.result = result;
+        this.steps = List.copyOf(steps);
         Set<String> own = new HashSet<>();
         for (Parameter each : parameters) own.add(each.name());
-        for (Local each : locals) own.add(each.name());
         Set<String> reads = new HashSet<>();
         for (Parameter each : parameters) if (each.fallback() != null) reads.addAll(each.fallback().names());
-        for (Local each : locals) reads.addAll(each.value().names());
-        if (result != null) reads.addAll(result.names());
+        collect(steps, own, reads);
         reads.removeAll(own);
         this.free = Set.copyOf(reads);
+    }
+
+    private static void collect(List<Step> steps, Set<String> own, Set<String> reads) {
+        for (Step step : steps) {
+            if (step instanceof Local local) {
+                own.add(local.name());
+                reads.addAll(local.value().names());
+            } else if (step instanceof Result result) {
+                reads.addAll(result.value().names());
+            } else if (step instanceof When when) {
+                collect(when.steps(), own, reads);
+            }
+        }
     }
 
     public String name() {
@@ -89,7 +108,7 @@ public final class CustomFunction {
     /** {@code --name(arguments)} against {@code outer}'s variables, or null where the call is invalid. */
     @Nullable
     String evaluate(List<String> arguments, VarText.Lookup outer) {
-        if (result == null || arguments.size() > parameters.size()) return null;
+        if (arguments.size() > parameters.size()) return null;
         Map<String, String> scope = new LinkedHashMap<>();
         Set<String> invalid = new HashSet<>();
         VarText.Lookup lookup = new Scoped(scope, invalid, outer);
@@ -101,21 +120,35 @@ public final class CustomFunction {
             if (parameter.type() != null && !TypedValue.matches(parameter.type(), value)) return null;
             scope.put(parameter.name(), value);
         }
-        for (Local local : locals) {
-            String value = local.value().substitute(lookup);
-            if (value == null) {
-                scope.remove(local.name());
-                invalid.add(local.name());
-            } else {
-                invalid.remove(local.name());
-                scope.put(local.name(), value.trim());
+        // The last result that runs; null, as an invalid one, when none ran or the last one came to nothing
+        String[] out = new String[1];
+        boolean[] ran = new boolean[1];
+        run(steps, scope, invalid, lookup, out, ran);
+        if (!ran[0] || out[0] == null) return null;
+        String result = out[0].trim();
+        if (returns != null && !TypedValue.matches(returns, result)) return null;
+        return result;
+    }
+
+    private static void run(List<Step> steps, Map<String, String> scope, Set<String> invalid, VarText.Lookup lookup,
+                            String[] out, boolean[] ran) {
+        for (Step step : steps) {
+            if (step instanceof Local local) {
+                String value = local.value().substitute(lookup);
+                if (value == null) {
+                    scope.remove(local.name());
+                    invalid.add(local.name());
+                } else {
+                    invalid.remove(local.name());
+                    scope.put(local.name(), value.trim());
+                }
+            } else if (step instanceof Result result) {
+                ran[0] = true;
+                out[0] = result.value().substitute(lookup);
+            } else if (step instanceof When when && Conditions.media(when.media())) {
+                run(when.steps(), scope, invalid, lookup, out, ran);
             }
         }
-        String out = result.substitute(lookup);
-        if (out == null) return null;
-        out = out.trim();
-        if (returns != null && !TypedValue.matches(returns, out)) return null;
-        return out;
     }
 
     /** The body's own names over the element's. */

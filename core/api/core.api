@@ -15499,6 +15499,10 @@ com/crystalgui/style/sheet/StyleSheetRegistry
   method public,static of (Ljava/lang/String;)Lcom/crystalgui/style/sheet/StyleSheet;
   method public,static reload (Ljava/lang/String;)Z
   method public,static reloadAll ()I
+com/crystalgui/style/sheet/SupportsCondition
+  access public,final
+  extends java/lang/Object
+  method public,static holds (Ljava/lang/String;)Z
 com/crystalgui/style/sheet/source/CssEdits
   access public,final
   extends java/lang/Object
@@ -15848,16 +15852,26 @@ com/crystalgui/style/transition/TransitionValue
   extends com/crystalgui/style/property/StyleValue
   method protected doCompute (Ljava/lang/String;)Ljava/util/List;
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/variable/Conditions
+  access public,final
+  extends java/lang/Object
+  method public,static screen (Lcom/crystalgui/style/sheet/MediaQuery$Screen;)Lcom/crystalgui/style/variable/Conditions$Scope;
+com/crystalgui/style/variable/Conditions$Scope
+  access public,abstract,interface
+  extends java/lang/Object
+  implements java/lang/AutoCloseable
+  method public,abstract close ()V
 com/crystalgui/style/variable/CustomFunction
   access public,final
   extends java/lang/Object
-  method public <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Lcom/crystalgui/style/variable/VarText;)V
+  method public <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/List;)V
   method public name ()Ljava/lang/String;
   method public parameters ()Ljava/util/List;
   method public returns ()Ljava/lang/String;
 com/crystalgui/style/variable/CustomFunction$Local
   access public,final,record
   extends java/lang/Record
+  implements com/crystalgui/style/variable/CustomFunction$Step
   method public <init> (Ljava/lang/String;Lcom/crystalgui/style/variable/VarText;)V
   method public name ()Ljava/lang/String;
   method public value ()Lcom/crystalgui/style/variable/VarText;
@@ -15874,6 +15888,28 @@ com/crystalgui/style/variable/CustomFunction$Parameter
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/variable/CustomFunction$Result
+  access public,final,record
+  extends java/lang/Record
+  implements com/crystalgui/style/variable/CustomFunction$Step
+  method public <init> (Lcom/crystalgui/style/variable/VarText;)V
+  method public value ()Lcom/crystalgui/style/variable/VarText;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/variable/CustomFunction$Step
+  access public,abstract,interface
+  extends java/lang/Object
+com/crystalgui/style/variable/CustomFunction$When
+  access public,final,record
+  extends java/lang/Record
+  implements com/crystalgui/style/variable/CustomFunction$Step
+  method public <init> (Ljava/lang/String;Ljava/util/List;)V
+  method public media ()Ljava/lang/String;
+  method public steps ()Ljava/util/List;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/variable/CustomFunctions
   access public,final
   extends java/lang/Object
@@ -15884,6 +15920,7 @@ com/crystalgui/style/variable/DeferredValue
   extends com/crystalgui/style/property/StyleValue
   method protected doCompute (Ljava/lang/String;)Ljava/lang/Object;
   method public,abstract names ()Ljava/util/List;
+  method public,abstract readsScreen ()Z
   method public,abstract reportInvalid (Lcom/crystalgui/style/variable/StyleEnvironment;)V
   method public,abstract resolve (Lcom/crystalgui/style/variable/StyleEnvironment;)Lcom/crystalgui/style/property/StyleValue;
   method public,static expand (Lcom/crystalgui/style/property/Shorthand;Lcom/crystalgui/style/variable/VarText;ZLcom/crystalgui/style/sheet/SourcePlace;)Ljava/util/List;
@@ -15915,6 +15952,7 @@ com/crystalgui/style/variable/VarText
   method public hasReferences ()Z
   method public hashCode ()I
   method public names ()Ljava/util/List;
+  method public readsScreen ()Z
   method public substitute (Lcom/crystalgui/style/variable/VarText$Lookup;)Ljava/lang/String;
   method public text ()Ljava/lang/String;
   method public toString ()Ljava/lang/String;

@@ -22,12 +22,12 @@ import java.util.List;
  *
  * <p>A condition that can't be read is false, as CSS has it.</p>
  */
-final class SupportsCondition {
+public final class SupportsCondition {
 
     private SupportsCondition() {
     }
 
-    static boolean holds(String condition) {
+    public static boolean holds(String condition) {
         String text = condition.trim();
         List<String> parts = new ArrayList<>();
         String joined = null;
