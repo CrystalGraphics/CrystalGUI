@@ -1,5 +1,6 @@
 package com.crystalgui.render.effect;
 
+import com.crystalgui.style.property.visual.BoxOrigin;
 import com.crystalgui.style.property.visual.paint.Satin;
 import com.crystalgui.style.property.visual.paint.Bevel;
 import com.crystalgraphics.api.paint.effect.CgBevel;
@@ -140,7 +141,7 @@ public final class CssEffects {
                          PaintBlendList fillBlend, StrokeColorList strokeColors, CgUiImage strokeImage,
                          StrokeWidthList strokeWidths, StrokeLinejoin join, PaintBreak strokeBreak,
                          float strokeOpacity, PaintBlendList strokeBlend, boolean picture, float lightAngle, Bevel bevel,
-                         float lightAltitude, Satin satin) {
+                         float lightAltitude, Satin satin, int clippedColor, CgUiImage clippedImage) {
 
         /** Text's: its fills, strokes, {@code text-shadow} and the highlights' shadows. */
         public static Inputs text(GeneralGroup general, ComputedStyle computed, int color, List<HighlightStyle> highlights) {
@@ -164,6 +165,7 @@ public final class CssEffects {
         private static Inputs of(GeneralGroup general, ComputedStyle computed, float fontSize, int fill, int currentColor,
                                  ShadowList shadows, List<ShadowList> hs,
                                  List<Integer> hc, boolean picture) {
+            boolean clipped = !picture && computed.get(StylePropertyRegistry.BACKGROUND_CLIP).at(0) == BoxOrigin.TEXT;
             return new Inputs(fontSize, fill, currentColor, general.strokeAlign(),
                     general.paintOrder(), shadows, hs, hc, computed.get(StylePropertyRegistry.FILL_IMAGE),
                     computed.get(StylePropertyRegistry.FILL_BREAK), computed.get(StylePropertyRegistry.FILL_OPACITY),
@@ -174,7 +176,9 @@ public final class CssEffects {
                     computed.get(StylePropertyRegistry.STROKE_BLEND_MODE), picture,
                     computed.get(StylePropertyRegistry.LIGHT_ANGLE), computed.get(StylePropertyRegistry.BEVEL),
                     computed.get(StylePropertyRegistry.LIGHT_ALTITUDE),
-                    computed.get(StylePropertyRegistry.SATIN));
+                    computed.get(StylePropertyRegistry.SATIN),
+                    clipped ? computed.get(StylePropertyRegistry.BACKGROUND_COLOR) : 0,
+                    clipped ? computed.get(StylePropertyRegistry.BACKGROUND_IMAGE) : CgUiImage.NONE);
         }
     }
 
@@ -346,13 +350,27 @@ public final class CssEffects {
     }
 
     /**
-     * The fill steps, bottom to top: {@code fill-color} unless transparent, then each {@code fill-image} layer, the
+     * The fill steps, bottom to top: under {@code background-clip: text} the background's colour and images, then
+     * {@code fill-color} unless transparent, then each {@code fill-image} layer, the
      * first on top, each at {@code fill-opacity} and blended as {@code fill-blend-mode} says. {@code fill(n)} counts the
      * images from the top, then the colour.
      */
     private static List<Part> fills(Inputs in) {
         List<Part> out = new ArrayList<>();
         List<CgUiImage> images = PaintImageProperty.layers(in.fillImage());
+        // Under the text's own colour, as CSS paints text over the background it clipped
+        if ((in.clippedColor() >>> 24) != 0) {
+            out.add(new Part(CgEffect.fill("background").paint(in.clippedColor()), -1, 0));
+        }
+        List<CgUiImage> clipped = PaintImageProperty.layers(in.clippedImage());
+        for (int i = clipped.size() - 1; i >= 0; i--) {
+            List<Weighted> paints = new ArrayList<>(2);
+            weighted(clipped.get(i), in.fillBreak(), 1f, paints);
+            for (int k = 0; k < paints.size(); k++) {
+                out.add(new Part(CgEffect.fill("background" + (i + 1) + (k == 0 ? "" : "-" + k))
+                        .paint(paints.get(k).paint()).opacity(paints.get(k).weight()), -1, 0));
+            }
+        }
         if (!in.picture() && (in.fill() >>> 24) != 0) {
             out.add(new Part(CgEffect.fill("fill").paint(in.fill()).opacity(in.fillOpacity()), -1, images.size() + 1));
         }

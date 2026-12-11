@@ -21,9 +21,9 @@ public class FontShorthandTest {
 
     @Test
     public void fontSetsEachPartAndResetsWhatIsLeftOut() {
-        assertEquals("font-style=italic;font-weight=bold;font-size=16px;line-height=1.5;font-family=\"Minecraft\", sans-serif;",
+        assertEquals("font-style=italic;font-weight=bold;font-variant-caps=normal;font-width=normal;font-size=16px;line-height=1.5;font-family=\"Minecraft\", sans-serif;",
                 read("font: italic bold 16px / 1.5 \"Minecraft\", sans-serif"));
-        assertEquals("font-style=normal;font-weight=normal;font-size=12px;line-height=normal;font-family=Minecraft;",
+        assertEquals("font-style=normal;font-weight=normal;font-variant-caps=normal;font-width=normal;font-size=12px;line-height=normal;font-family=Minecraft;",
                 read("font: 12px Minecraft"));
         assertTrue(read("font: bold Minecraft").isEmpty());
         assertTrue(read("font: 12px").isEmpty());

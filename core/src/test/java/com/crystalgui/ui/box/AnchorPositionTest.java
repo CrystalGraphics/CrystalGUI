@@ -1,6 +1,8 @@
 package com.crystalgui.ui.box;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertNull;
 
 import org.junit.Test;
@@ -54,6 +56,35 @@ public class AnchorPositionTest extends UiDocumentTestBase {
     public void anotherAreaIsTriedInOrder() {
         lay("left: 100px; top: 10px;", "position-area: top; position-try: left, right;");
         assertTipAt(40f, 5f);
+    }
+
+    @Test
+    public void matchParentUsesTheParentsAnchor() {
+        lay("left: 100px; top: 100px;", "position-area: bottom span-right;");
+        document.styles().addStylesheet(StyleSheet.parse(".tip { position-anchor: match-parent; }"
+                + " .holder { position-anchor: --a; position: absolute; left: 0; top: 0; width: 400px; height: 300px; }"));
+        UIElement holder = new UIElement().addClass("holder");
+        document.append(holder);
+        holder.append(tip);
+        document.update(400, 300);
+        assertTipAt(100f, 120f);
+    }
+
+    @Test
+    public void aBoxThatNeedsAnAnchorIsHiddenWithoutOne() {
+        lay("left: 100px; top: 100px;", "position-area: top; position-anchor: --nowhere;");
+        assertFalse(tip.box().layoutHidden);
+        document.styles().addStylesheet(StyleSheet.parse(".tip { position-visibility: anchor-valid; }"));
+        document.update(400, 300);
+        assertTrue(tip.box().layoutHidden);
+    }
+
+    @Test
+    public void aNamedRuleIsTriedWithItsOwnAreaAndMargin() {
+        document.styles().addStylesheet(StyleSheet.parse(
+                "@position-try --under { position-area: bottom span-right; margin: 6px 0 0 2px; }"));
+        lay("left: 100px; top: 10px;", "position-area: top; position-try-fallbacks: --nowhere, --under, left;");
+        assertTipAt(102f, 36f);
     }
 
     @Test

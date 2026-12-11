@@ -15,8 +15,8 @@ import com.crystalgui.style.property.StyleValue;
  * ColorValue.parseCssColor("-1");                    // null: CSS has no integer colour
  * }</pre>
  *
- * <p>Easy to get wrong: {@code currentcolor} is not an ARGB colour; a property that takes it holds a {@link StyleColor}
- * ({@link StyleColorProperty}).</p>
+ * <p>Easy to get wrong: {@code currentcolor} is not an ARGB colour. A property whose initial value it is holds a
+ * {@link StyleColor} ({@link StyleColorProperty}); any other colour property takes a {@link CurrentColorValue}.</p>
  */
 public class ColorValue extends StyleValue<Integer> {
 

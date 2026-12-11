@@ -164,6 +164,19 @@ public final class StyleSheet {
 
     private volatile List<String> layers = List.of();
     private volatile Map<String, Keyframes> keyframes = Map.of();
+    private volatile Map<String, PropertyRule> properties = Map.of();
+    private volatile Map<String, PositionTryRule> positionTries = Map.of();
+
+    /** Its {@code @position-try} rules named {@code name}, or null. */
+    @Nullable
+    public PositionTryRule positionTry(String name) {
+        return positionTries.get(name);
+    }
+
+    /** Its {@code @property} rules by the name each registers. */
+    public Map<String, PropertyRule> properties() {
+        return properties;
+    }
 
     /** Its {@code @keyframes} named {@code name}, or null. */
     @Nullable
@@ -273,6 +286,8 @@ public final class StyleSheet {
         StyleSheet sheet = new StyleSheet(source, imports.waiting ? List.of() : rules, imports.files, origin, theme);
         sheet.layers = List.copyOf(imports.layers);
         sheet.keyframes = Map.copyOf(imports.keyframes);
+        sheet.properties = Map.copyOf(imports.properties);
+        sheet.positionTries = Map.copyOf(imports.positionTries);
         sheet.followWeb(imports);
         return sheet;
     }
@@ -289,6 +304,9 @@ public final class StyleSheet {
         int unnamed;
         /** Its {@code @keyframes} by name, a later one in place of an earlier. */
         final Map<String, Keyframes> keyframes = new HashMap<>();
+        /** Its {@code @property} rules by name, a later one in place of an earlier. */
+        final Map<String, PropertyRule> properties = new HashMap<>();
+        final Map<String, PositionTryRule> positionTries = new HashMap<>();
     }
 
     /** What it imports from the web landed or changed: read again at its next use. */
@@ -483,6 +501,20 @@ public final class StyleSheet {
                         .ifPresent(read -> imports.keyframes.put(read.name(), read));
                 continue;
             }
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@position-try")) {
+                String head = source.text().substring(rule.start(), rule.bodyStart());
+                String name = head.substring(rule.atRule().length(), Math.max(rule.atRule().length(), head.lastIndexOf('{')));
+                PositionTryRule.parse(name.trim(), rule.declarations(), source.place(line, "@position-try"))
+                        .ifPresent(read -> imports.positionTries.put(read.name(), read));
+                continue;
+            }
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@property")) {
+                String head = source.text().substring(rule.start(), rule.bodyStart());
+                String name = head.substring(rule.atRule().length(), Math.max(rule.atRule().length(), head.lastIndexOf('{')));
+                PropertyRule.parse(name.trim(), rule.declarations(), source.place(line, "@property"))
+                        .ifPresent(read -> imports.properties.put(read.name(), read));
+                continue;
+            }
             if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@font-palette-values")) {
                 // The name sits between the keyword and the brace
                 String head = source.text().substring(rule.start(), rule.bodyStart());
@@ -500,7 +532,7 @@ public final class StyleSheet {
             if (rule.atRule() != null) {
                 SourcePlace at = source.place(line, rule.atRule());
                 CrystalGuiCore.LOGGER.warn("{}:{} Skipping '{}' and everything inside it: the at-rules that are"
-                        + " supported are '@import', '@media', '@supports', '@layer', '@scope', '@keyframes', '@font-face' and"
+                        + " supported are '@import', '@media', '@supports', '@starting-style', '@property', '@position-try', '@layer', '@scope', '@keyframes', '@font-face' and"
                         + " '@font-palette-values', '@font-feature-values'; inside '@scope', only '@scope', '@media' and '@supports'", at.sheet(),
                         at.line(),
                         rule.atRule());

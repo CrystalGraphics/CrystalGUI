@@ -473,7 +473,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
         String generated = generatedString(pseudo, content);
         if (generated == null) return "";
         TextTransform by = computedStyle().get(StylePropertyRegistry.TEXT_TRANSFORM);
-        return by == TextTransform.NONE ? generated : by.apply(generated);
+        return by.apply(generated);
     }
 
     @Override
@@ -499,8 +499,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
     private String ownContent() {
         String raw = text.get();
         TextTransform by = computedStyle().get(StylePropertyRegistry.TEXT_TRANSFORM);
-        if (by == TextTransform.NONE) return raw;
-        if (by != transformedBy || !raw.equals(transformedFrom)) {
+        if (by.equals(TextTransform.NONE)) return raw;
+        if (!by.equals(transformedBy) || !raw.equals(transformedFrom)) {
             transformedBy = by;
             transformedFrom = raw;
             transformed = by.apply(raw);

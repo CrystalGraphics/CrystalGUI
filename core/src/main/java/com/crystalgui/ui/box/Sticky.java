@@ -7,7 +7,7 @@ import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 /**
  * CSS {@code position: sticky}: how far a box is moved from where layout put it so that it stays inside its scroll
  * container's view, never past the end of the element that holds it. Worked out as matrices are composed, so a scroll
- * needs no layout. Chromium's {@code StickyPositionScrollingConstraints}.
+ * needs no layout. Behaves as Chromium's {@code StickyPositionScrollingConstraints}.
  */
 final class Sticky {
 

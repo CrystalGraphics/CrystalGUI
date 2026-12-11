@@ -86,7 +86,7 @@ public final class BackgroundShorthand implements Shorthand {
             repeats.add(layer.repeat);
             // One box is both; two are the origin then the clip
             origins.add(layer.origin);
-            clips.add(layer.clip == null ? layer.origin : layer.clip);
+            clips.add(layer.intoText ? "text" : layer.clip == null ? layer.origin : layer.clip);
             attachments.add(layer.attachment);
         }
 
@@ -116,8 +116,10 @@ public final class BackgroundShorthand implements Shorthand {
     private static final class Layer {
         @Nullable String image, color, position, size, repeat, origin, clip, attachment;
 
+        boolean intoText;
+
         boolean places() {
-            return position != null || size != null || repeat != null || origin != null || attachment != null;
+            return position != null || size != null || repeat != null || origin != null || attachment != null || intoText;
         }
 
         @Nullable
@@ -148,7 +150,9 @@ public final class BackgroundShorthand implements Shorthand {
                     if (layer.origin == null) layer.origin = word;
                     else if (layer.clip == null) layer.clip = word;
                     else return null;
-                } else if (layer.color == null && ColorValue.parseCssColor(word) != null) {
+                } else if (lower.equals("text") && !layer.intoText) {
+                    layer.intoText = true;
+                } else if (layer.color == null && isColor(word)) {
                     layer.color = word;
                 } else if (layer.image == null) {
                     layer.image = word;
@@ -158,6 +162,11 @@ public final class BackgroundShorthand implements Shorthand {
                 placing = place;
             }
             return sizing && layer.size == null ? null : layer;
+        }
+
+        /** A written colour, or one that names {@code currentcolor}. */
+        private static boolean isColor(String word) {
+            return ColorValue.parseCssColor(word.replaceAll("(?i)currentcolor", "black")) != null;
         }
 
         private static boolean isLength(String word) {

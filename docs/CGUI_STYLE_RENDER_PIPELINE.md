@@ -236,6 +236,9 @@ shadows the value with an `ANIMATION` slot, ticked in `StyleEngine.calculateStyl
 - **An element's first style applies at once** (CSS's before-change style): nothing transitions until the cascade
   has styled the element once (`ElementStyle.cascaded`). After that a property transitions even from its initial
   value, as a `:hover` rule that is the first to set `backdrop-filter` does.
+- **`@starting-style` is the one exception.** Its rules are read with the `media` line `CssSyntax.STARTING`, which holds
+  only while `StyleEngine.start` matches an element that is new or leaving `display: none`. That match is applied with
+  `ElementStyle.starting` set, so nothing transitions to it, and the ordinary rules then transition from it.
 
 ## 4. Frame Lifecycle
 
@@ -380,7 +383,7 @@ backs every multi-argument form.
 | `image("path")` | `CgUiImage.Picture`, unsliced | optional trailing args, any order: `"x y w h"` crop, `"refW refH"` size reference, a colour (tint) |
 | `sprite("path", "sx sy sw sh", "bl bt br bb")` | `CgUiImage.Picture`, 9-slice | optional `"refW refH"` |
 | `asset("ns:path", "element")` | `CgUiImage.Sheet` | a named 9-slice element of `assets/{ns}/ui/sprites/{path}.json`, drawn by CrystalGraphics' `CgSpriteSheet` brush, nearest-sampled. A missing sheet or element is logged and draws nothing. F3+T re-reads |
-| `linear-gradient(direction?, stop, …)` | `CgUiImage.Gradient` | an `<angle>`, `to <side>` or `to <corner>`; stops with optional `%`, missing ones spread evenly. Premultiplied, dithered, clipped to the corners, under the border. No colour hints, no `repeating-` |
+| `linear-gradient(direction?, stop, …)` | `CgUiImage.Gradient` | an `<angle>`, `to <side>` or `to <corner>`; stops with optional `%` or `px`, missing ones spread evenly; one colour, hints and `in <space>`, written out as extra stops once (`Gradient.ramp`). Premultiplied, dithered, clipped to the corners, under the border. `repeating-` too |
 | `radial-gradient(shape? size? (at position)?, stop, …)` | `CgUiImage.Gradient` | `circle` or `ellipse` (default); an extent keyword (default `farthest-corner`) or one or two lengths (a circle's radius is never `%`); a position, centred by default |
 | `icon("ns:name", #tint?, monochrome?)` | `CgUiImage.Icon` | light or dark drawing chosen as it draws; untinted, it follows `color` |
 | `shape("checkmark")` | `CgUiImage.Mark` | one of `CgUiMark`'s sixteen marks, in `color` |
@@ -406,8 +409,9 @@ Rounding and the border apply to whatever `background:` resolves to (§7); there
 function.
 
 **Where a background goes** is CSS's: `background-size` (`auto`, `contain`, `cover`, `100% 100%`),
-`background-position`, `-repeat`, `-origin` (`padding-box`, the initial) and `-clip` (`border-box`), one value for every
-layer; the `background` shorthand resets them. Under `auto` a picture that isn't sliced keeps its own size and tiles;
+`background-position`, `-repeat`, `-origin` (`padding-box`, the initial), `-clip` (`border-box`) and `-attachment`,
+one value per layer (`LayerList`, `em` included); the `background` shorthand resets them. **`background-clip: text` on a
+`UIText`** leaves the box unpainted (`BoxPainter`) and puts the background under the glyphs' fill (`CssEffects.fills`). Under `auto` a picture that isn't sliced keeps its own size and tiles;
 a gradient, a sprite, a sheet's sprite, an icon and anything generated have none and fill the area. A background that is
 one tile exactly over the border box is one primitive with the border (`BoxPainter.coversBox`); any other is the
 colour, the tiles inside the clip, then the border. `mask-size`, `-position` and `-repeat` work the same way.

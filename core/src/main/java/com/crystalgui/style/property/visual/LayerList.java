@@ -1,6 +1,7 @@
 package com.crystalgui.style.property.visual;
 
 import com.crystalgui.style.CssParsingUtil;
+import com.crystalgui.style.property.FontRelativeValue;
 import com.crystalgui.style.property.Shorthand;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleValue;
@@ -64,7 +65,8 @@ public record LayerList<T>(List<T> values) {
     public static <T> StyleProperty<LayerList<T>> property(String name, T initial, StyleProperty.ValueParser<T> one,
                                                            StyleProperty.ValueWriter<T> writer) {
         Class<LayerList<T>> type = (Class<LayerList<T>>) (Class<?>) LayerList.class;
-        return new StyleProperty<>(name, type, of(initial), raw -> StyleValue.of(raw, parse(raw, one)))
+        // `em` in a position or a size is the element's own font size
+        return new StyleProperty<>(name, type, of(initial), raw -> new FontRelativeValue<>(raw, text -> parse(text, one)))
                 .setWriter(list -> {
                     StringJoiner out = new StringJoiner(", ");
                     for (T value : list.values()) out.add(writer.write(value));

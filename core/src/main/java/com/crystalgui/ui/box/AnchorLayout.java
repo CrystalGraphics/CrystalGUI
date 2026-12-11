@@ -1,6 +1,8 @@
 package com.crystalgui.ui.box;
 
 import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.StyleEngine;
+import com.crystalgui.style.sheet.PositionTryRule;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.anchor.PositionArea;
@@ -63,7 +65,11 @@ final class AnchorLayout {
             ComputedStyle style = box.node.computedStyle();
             Box anchor = anchorOf(box, style);
             if (host == null || anchor == null) {
-                box.layoutHidden = false;
+                boolean hidden = anchor == null && style.get(StylePropertyRegistry.POSITION_VISIBILITY).anchorValid();
+                if (hidden != box.layoutHidden) {
+                    box.layoutHidden = hidden;
+                    tree.transformsChanged(box);
+                }
                 continue;
             }
             place(tree, root, box, host, anchor, style);
@@ -76,14 +82,20 @@ final class AnchorLayout {
         List<PositionTry.Fallback> fallbacks = style.get(StylePropertyRegistry.POSITION_TRY_FALLBACKS).fallbacks();
         TryOrder order = style.get(StylePropertyRegistry.POSITION_TRY_ORDER);
 
-        boolean fits = at(root, box, ax, ay, anchor, own, null);
+        boolean fits = at(root, box, ax, ay, anchor, own, null, null);
         float atX = x, atY = y;
         // With an order, the roomiest candidate that fits; without one, the first
         float best = fits ? room(root, anchor, ax, ay, own, order) : -1f;
         for (int i = 0; i < fallbacks.size() && !(fits && order == TryOrder.NORMAL); i++) {
             PositionTry.Fallback fallback = fallbacks.get(i);
-            PositionArea area = fallback.from(own);
-            if (!at(root, box, ax, ay, anchor, area, fallback)) continue;
+            PositionTryRule rule = null;
+            if (fallback.name() != null) {
+                StyleEngine styles = box.node.styleEngine();
+                rule = styles == null ? null : styles.positionTry(fallback.name());
+                if (rule == null) continue;
+            }
+            PositionArea area = fallback.from(rule == null || rule.area() == null ? own : rule.area());
+            if (!at(root, box, ax, ay, anchor, area, fallback, rule)) continue;
             float roomy = room(root, anchor, ax, ay, area, order);
             if (!fits || roomy > best) {
                 atX = x;
@@ -100,8 +112,8 @@ final class AnchorLayout {
             tree.transformsChanged(box);
         }
         PositionVisibility visibility = style.get(StylePropertyRegistry.POSITION_VISIBILITY);
-        boolean hidden = visibility == PositionVisibility.NO_OVERFLOW && !fits
-                || visibility == PositionVisibility.ANCHORS_VISIBLE && scrolledAway(anchor, ax, ay);
+        boolean hidden = visibility.noOverflow() && !fits
+                || visibility.anchorsVisible() && scrolledAway(anchor, ax, ay);
         if (hidden != box.layoutHidden) {
             box.layoutHidden = hidden;
             tree.transformsChanged(box);
@@ -110,8 +122,15 @@ final class AnchorLayout {
 
     /** Sets {@link #x} and {@link #y} to the box in {@code area}, in device pixels; whether it fits there. */
     private boolean at(Box root, Box box, float ax, float ay, Box anchor, PositionArea area,
-                       @Nullable PositionTry.Fallback flipped) {
+                       @Nullable PositionTry.Fallback flipped, @Nullable PositionTryRule rule) {
         float left = box.margin.left, right = box.margin.right, top = box.margin.top, bottom = box.margin.bottom;
+        if (rule != null) {
+            float[] own = rule.margin();
+            if (!Float.isNaN(own[0])) top = own[0] * box.zoom();
+            if (!Float.isNaN(own[1])) right = own[1] * box.zoom();
+            if (!Float.isNaN(own[2])) bottom = own[2] * box.zoom();
+            if (!Float.isNaN(own[3])) left = own[3] * box.zoom();
+        }
         if (flipped != null) {
             if (flipped.inline()) {
                 float swap = left;
@@ -186,6 +205,10 @@ final class AnchorLayout {
     @Nullable
     private Box anchorOf(Box box, ComputedStyle style) {
         String name = style.get(StylePropertyRegistry.POSITION_ANCHOR);
+        // `match-parent` takes the parent's own name, up as far as one is written
+        for (UIElement at = box.node.parentElement(); name.equals("match-parent") && at != null; at = at.parentElement()) {
+            name = at.computedStyle().get(StylePropertyRegistry.POSITION_ANCHOR);
+        }
         if (!name.startsWith("--")) return null;
         Box found = null;
         for (Box candidate : named) {

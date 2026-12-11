@@ -520,7 +520,8 @@ public final class ElementStyle {
         if (Objects.equals(oldValue, newValue)) return;
 
         var engine = host.styleEngine();
-        if ((wasResolved || cascaded) && p.isAllowTransition() && engine != null) {
+        // A starting style is where a transition runs from, never the end of one
+        if ((wasResolved || cascaded) && !starting && p.isAllowTransition() && engine != null) {
             // No candidate left (a :hover-only rule's removed, with none beneath it) displays what the element
             // inherits, else the initial value: the ends a transition runs between, never null
             T transitionFrom = oldValue != null ? oldValue : inheritedOrInitial(p, false);
@@ -711,6 +712,8 @@ public final class ElementStyle {
      * {@code backdrop-filter} for the first time does.
      */
     boolean cascaded;
+    /** Set while {@code @starting-style}'s values are put on it, which nothing transitions to. */
+    boolean starting;
 
     @Nullable
     private StyleEnvironment environment;

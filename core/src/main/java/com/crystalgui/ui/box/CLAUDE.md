@@ -50,6 +50,20 @@ that box. Its `x()` is relative to `fixedIn`. Anything walking up to ask where a
 `placedIn()`, and anything asking what clips it skips the boxes between it and `fixedIn`. A stacking context that also
 clips still cuts it.
 
+### Passes beside the one layout
+
+Each is empty, and costs a check, in a tree that asks for none of it.
+
+| Pass | When | What it may do |
+|---|---|---|
+| `ColumnLayout`, `TableLayout` | after a layout that measured | write widths and heights and lay out again, three passes at most |
+| `AnchorLayout` | between layout and compose | move and hide a `position-area` box; never resize it, so a scroll needs no layout |
+| `Sticky` | while composing | offset a box inside its scroller |
+| `ScrollTimelines` | in the style pass | read the last layout and the scroll now |
+
+**A `@position-try` rule takes only what `AnchorLayout` can apply** (`position-area`, margins). Anything that changes a
+size would need a layout inside the placement.
+
 ### The engine writes nothing into the cascade
 
 `BoxStyle` READS `ComputedStyle`. Where the old engine pushed geometry back at `IMPORTANT` origin — 117

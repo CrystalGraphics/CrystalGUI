@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.Set;
 
 import javax.annotation.Nullable;
@@ -127,7 +129,8 @@ public class ImageValue extends StyleValue<CgUiImage> {
     /** {@code linear-gradient([<angle> | to <side> | to <corner>,] <stop>, <stop>...)}. */
     @Nullable
     static CgUiImage parseLinearGradient(String args) {
-        List<String> parts = CssParsingUtil.splitTopLevelCommas(args);
+        List<String> parts = new ArrayList<>(CssParsingUtil.splitTopLevelCommas(args));
+        String space = space(parts);
         if (parts.isEmpty()) return null;
         float angle = 180f;
         Gradient.Corner corner = null;
@@ -165,7 +168,7 @@ public class ImageValue extends StyleValue<CgUiImage> {
         }
         List<Gradient.Stop> stops = stops(parts, first);
         if (stops == null) return null;
-        return corner != null ? Gradient.linear(corner, stops) : Gradient.linear(angle, stops);
+        return in(corner != null ? Gradient.linear(corner, stops) : Gradient.linear(angle, stops), space);
     }
 
     /** {@code repeating-linear-gradient()} and its radial and conic kin. */
@@ -232,7 +235,8 @@ public class ImageValue extends StyleValue<CgUiImage> {
     /** {@code radial-gradient([circle | ellipse] [<extent> | <length>{1,2}] [at <position>], <stop>...)}. */
     @Nullable
     static CgUiImage parseRadialGradient(String args) {
-        List<String> parts = CssParsingUtil.splitTopLevelCommas(args);
+        List<String> parts = new ArrayList<>(CssParsingUtil.splitTopLevelCommas(args));
+        String space = space(parts);
         if (parts.isEmpty()) return null;
         Gradient.Radial radial = Gradient.Radial.DEFAULT;
         int first = 0;
@@ -242,13 +246,14 @@ public class ImageValue extends StyleValue<CgUiImage> {
             first = 1;
         }
         List<Gradient.Stop> stops = stops(parts, first);
-        return stops == null ? null : Gradient.radial(radial, stops);
+        return stops == null ? null : in(Gradient.radial(radial, stops), space);
     }
 
     /** {@code conic-gradient([from <angle>] [at <position>], <stop>...)}, a stop's position a percentage or an angle. */
     @Nullable
     static CgUiImage parseConicGradient(String args) {
-        List<String> parts = CssParsingUtil.splitTopLevelCommas(args);
+        List<String> parts = new ArrayList<>(CssParsingUtil.splitTopLevelCommas(args));
+        String space = space(parts);
         if (parts.isEmpty()) return null;
         Gradient.Conic conic = Gradient.Conic.DEFAULT;
         int first = 0;
@@ -257,8 +262,8 @@ public class ImageValue extends StyleValue<CgUiImage> {
             if (conic == null) return null;
             first = 1;
         }
-        List<Gradient.Stop> stops = stops(parts, first, parts.size(), true);
-        return stops == null || stops.size() < 2 ? null : Gradient.conic(conic, stops);
+        List<Gradient.Stop> stops = whole(stops(parts, first, parts.size(), true));
+        return stops == null ? null : in(Gradient.conic(conic, stops), space);
     }
 
     @Nullable
@@ -380,11 +385,47 @@ public class ImageValue extends StyleValue<CgUiImage> {
         return new Gradient.Length(value, percent);
     }
 
-    /** The stops from {@code parts[first]} on: at least two, or null. */
+    /** The stops from {@code parts[first]} on, or null: at least one colour, a hint only between two. */
     @Nullable
     private static List<Gradient.Stop> stops(List<String> parts, int first) {
-        List<Gradient.Stop> stops = stops(parts, first, parts.size(), false);
-        return stops == null || stops.size() < 2 ? null : stops;
+        return whole(stops(parts, first, parts.size(), false));
+    }
+
+    @Nullable
+    private static List<Gradient.Stop> whole(@Nullable List<Gradient.Stop> stops) {
+        if (stops == null || stops.isEmpty()) return null;
+        for (int i = 0; i < stops.size(); i++) {
+            if (stops.get(i).hint() && (i == 0 || i == stops.size() - 1 || stops.get(i - 1).hint())) return null;
+        }
+        // One colour is the whole gradient, as CSS Images 4 has it
+        return stops.size() == 1 ? List.of(stops.get(0), stops.get(0)) : stops;
+    }
+
+    private static final Pattern IN_SPACE = Pattern.compile("(?<![\\w-])in\\s+(srgb|srgb-linear|display-p3|a98-rgb"
+            + "|prophoto-rgb|rec2020|xyz|xyz-d50|xyz-d65|lab|oklab|hsl|hwb|lch|oklch)"
+            + "(\\s+(shorter|longer|increasing|decreasing)\\s+hue)?(?![\\w-])");
+
+    /** Takes CSS's {@code in <space>} out of the first part, which it may be all of; null with none written. */
+    @Nullable
+    private static String space(List<String> parts) {
+        if (parts.isEmpty()) return null;
+        Matcher found = IN_SPACE.matcher(parts.get(0).toLowerCase(Locale.ROOT));
+        if (!found.find()) return null;
+        String rest = (parts.get(0).substring(0, found.start()) + parts.get(0).substring(found.end())).trim();
+        String space = found.group(1) + (found.group(2) == null ? "" : " " + found.group(3) + " hue");
+        // A hue's way round is only for a space with hues
+        if (found.group(2) != null && !space.startsWith("hsl") && !space.startsWith("hwb") && !space.startsWith("lch")
+                && !space.startsWith("oklch")) {
+            parts.set(0, "in?");
+            return null;
+        }
+        if (rest.isEmpty()) parts.remove(0);
+        else parts.set(0, rest);
+        return space;
+    }
+
+    private static CgUiImage in(Gradient gradient, @Nullable String space) {
+        return space == null ? gradient : gradient.in(space);
     }
 
     @Nullable
@@ -418,6 +459,11 @@ public class ImageValue extends StyleValue<CgUiImage> {
         List<Gradient.Stop> stops = new ArrayList<>();
         for (int i = first; i < end; i++) {
             String stop = parts.get(i).trim();
+            Gradient.Stop hint = stop.indexOf(' ') < 0 ? stopAt(stop, angles) : null;
+            if (hint != null) {
+                stops.add(new Gradient.Stop(hint.position(), 0, hint.pixels(), true));
+                continue;
+            }
             // Up to CSS's two positions, `red 10px 20px`: two stops of one colour
             Gradient.Stop last = null, before = null;
             for (int n = 0; n < 2; n++) {
