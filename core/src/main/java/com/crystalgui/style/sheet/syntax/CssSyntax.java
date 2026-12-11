@@ -27,7 +27,8 @@ import java.util.Locale;
  * <ul>
  *   <li>a declaration with no {@code :} or no value is skipped to its {@code ;}. A custom property may be empty;</li>
  *   <li>{@code @layer}'s rules are read, each with its {@link Rule#layer};</li>
- *   <li>{@code @media}'s rules are read, each with its {@link Rule#media};</li>
+ *   <li>{@code @media}'s, {@code @container}'s and {@code @starting-style}'s rules are read, each with its
+ *       {@link Rule#media};</li>
  *   <li>{@code @supports}'s rules are read, or left out by {@link #rules(String, java.util.function.Predicate)};</li>
  *   <li>{@code @scope}'s rules are read, and numbered with the rest, whatever its brackets say. Each has its
  *       {@link Rule#scope}. A declaration in it that is in no rule is a {@link Rule} that {@link Rule#isStray};</li>
@@ -267,12 +268,13 @@ public final class CssSyntax {
             if (holds) out.addAll(inner);
             return null;
         }
-        if (atRule != null && (atRule.equalsIgnoreCase("@media") || atRule.equalsIgnoreCase("@container"))
-                && depth == 0 && conditions < MAX_NESTED_SCOPES) {
+        if (atRule != null && (atRule.equalsIgnoreCase("@media") || atRule.equalsIgnoreCase("@container")
+                || atRule.equalsIgnoreCase(STARTING)) && depth == 0 && conditions < MAX_NESTED_SCOPES) {
             String outer = media;
             String written = source.substring(atRuleEnd, tokens.start()).trim();
             // A container's question keeps its keyword, which says what to ask it of
             if (atRule.equalsIgnoreCase("@container")) written = CONTAINER + written;
+            if (atRule.equalsIgnoreCase(STARTING)) written = STARTING;
             media = outer == null ? written : outer + "\n" + written;
             tokens.next();
             conditions++;
@@ -293,7 +295,8 @@ public final class CssSyntax {
             return null;
         }
         if (atRule != null && (atRule.equalsIgnoreCase("@font-face")
-                || atRule.equalsIgnoreCase("@font-palette-values")) && scope == null) {
+                || atRule.equalsIgnoreCase("@font-palette-values") || atRule.equalsIgnoreCase("@property")
+                || atRule.equalsIgnoreCase("@position-try")) && scope == null) {
             // Its descriptors read as declarations; it chooses nothing, so it has no order
             int bodyStart = tokens.end();
             tokens.next();
@@ -414,7 +417,8 @@ public final class CssSyntax {
                 else if (skipDeclaration(nested != null && !parents.isEmpty() && depth <= MAX_NESTING
                         && (source.charAt(item) != '@' || source.regionMatches(true, item, "@media", 0, 6)
                         || source.regionMatches(true, item, "@supports", 0, 9)
-                        || source.regionMatches(true, item, "@container", 0, 10)))) {
+                        || source.regionMatches(true, item, "@container", 0, 10)
+                        || source.regionMatches(true, item, STARTING, 0, STARTING.length())))) {
                     if (source.charAt(item) == '@') nestCondition(item, parents, nested, scope, depth);
                     else nest(item, parents, nested, scope, depth);
                 }
@@ -521,6 +525,9 @@ public final class CssSyntax {
         into.addAll(inner);
     }
 
+    /** The {@code media} line of a rule in {@code @starting-style}: it holds only while an element's first style is read. */
+    public static final String STARTING = "@starting-style";
+
     /** What a rule's {@code media} line starts with when it asks a container, not the screen. */
     public static final String CONTAINER = "@container ";
 
@@ -531,11 +538,14 @@ public final class CssSyntax {
     private void nestCondition(int from, List<Selector> parents, List<Rule> into, @Nullable Scope scope, int depth) {
         boolean asked = source.regionMatches(true, from, "@supports", 0, 9);
         boolean container = source.regionMatches(true, from, "@container", 0, 10);
+        boolean starting = source.regionMatches(true, from, STARTING, 0, STARTING.length());
         String outer = media;
-        String written = source.substring(from + (asked ? "@supports" : container ? "@container" : "@media").length(),
+        String written = starting ? STARTING
+                : source.substring(from + (asked ? "@supports" : container ? "@container" : "@media").length(),
                 tokens.start()).trim();
         boolean holds = !asked || supported.test(written);
         if (container) written = CONTAINER + written;
+        if (starting) written = STARTING;
         if (!asked) media = outer == null ? written : outer + "\n" + written;
         int bodyStart = tokens.end();
         tokens.next();

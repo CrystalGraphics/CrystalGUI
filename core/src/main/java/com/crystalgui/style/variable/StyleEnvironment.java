@@ -104,6 +104,11 @@ public final class StyleEnvironment {
         return with(all);
     }
 
+    /** This, with {@code name} having no value; this instance when it has none. */
+    public StyleEnvironment without(String name) {
+        return and(Collections.singletonMap(name, null));
+    }
+
     private StyleEnvironment and(Map<String, String> values) {
         Map<String, String> next = null;
         for (Map.Entry<String, String> each : values.entrySet()) {

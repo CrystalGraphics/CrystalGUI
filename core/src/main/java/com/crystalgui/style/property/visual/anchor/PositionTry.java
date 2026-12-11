@@ -15,15 +15,16 @@ import java.util.StringJoiner;
  * .tip { position-area: top; position-try-fallbacks: flip-block, right, left; }
  * }</pre>
  *
- * <p>Each entry is flips of the box's own area ({@code flip-block}, {@code flip-inline}, {@code flip-start}, together
- * or alone) or another {@code position-area}. {@code @position-try} rules are not read.</p>
+ * <p>Each entry is another {@code position-area}, or flips ({@code flip-block}, {@code flip-inline},
+ * {@code flip-start}, together or alone), a {@code @position-try} rule's {@code --name}, or both: the rule, then
+ * flipped. A name no rule has is passed over.</p>
  */
 public record PositionTry(List<Fallback> fallbacks) {
 
     public static final PositionTry NONE = new PositionTry(List.of());
 
-    /** One thing to try: {@code area} as written, or the box's own area flipped. */
-    public record Fallback(PositionArea area, boolean block, boolean inline, boolean start) {
+    /** One thing to try: {@code area} as written, or a rule's or the box's own area flipped. */
+    public record Fallback(PositionArea area, boolean block, boolean inline, boolean start, @Nullable String name) {
 
         /** The area this tries, given the box's own. */
         public PositionArea from(PositionArea own) {
@@ -38,6 +39,7 @@ public record PositionTry(List<Fallback> fallbacks) {
         String css() {
             if (!area.isNone()) return area.css();
             StringJoiner words = new StringJoiner(" ");
+            if (name != null) words.add(name);
             if (block) words.add("flip-block");
             if (inline) words.add("flip-inline");
             if (start) words.add("flip-start");
@@ -45,37 +47,50 @@ public record PositionTry(List<Fallback> fallbacks) {
         }
     }
 
-    /** A comma list, or {@code none}; null where an entry is neither flips nor an area. */
+    /** A comma list, or {@code none}; null where an entry is none of the three. */
     @Nullable
     public static PositionTry parse(String raw) {
         if (raw.trim().equalsIgnoreCase("none")) return NONE;
         List<Fallback> out = new ArrayList<>();
         for (String entry : CssParsingUtil.splitTopLevelCommas(raw)) {
+            String text = entry.trim();
+            String lower = text.toLowerCase(java.util.Locale.ROOT);
+            if (!lower.startsWith("flip-") && !lower.contains("--")) {
+                PositionArea area = PositionArea.parse(lower);
+                if (area == null || area.isNone()) return null;
+                out.add(new Fallback(area, false, false, false, null));
+                continue;
+            }
             boolean block = false, inline = false, start = false;
-            String text = entry.trim().toLowerCase(java.util.Locale.ROOT);
-            if (text.startsWith("flip-")) {
-                for (String word : text.split("\\s+")) {
-                    boolean had = switch (word) {
-                        case "flip-block", "flip-y" -> block;
-                        case "flip-inline", "flip-x" -> inline;
-                        default -> start;
-                    };
-                    if (had) return null;
-                    switch (word) {
-                        case "flip-block", "flip-y" -> block = true;
-                        case "flip-inline", "flip-x" -> inline = true;
-                        case "flip-start" -> start = true;
-                        default -> {
-                            return null;
-                        }
+            String name = null;
+            String[] words = text.split("\\s+");
+            for (int i = 0; i < words.length; i++) {
+                String word = words[i];
+                if (word.startsWith("--")) {
+                    // Before the flips or after them, never between two
+                    if (name != null || i > 0 && i < words.length - 1) return null;
+                    name = word;
+                    continue;
+                }
+                switch (word.toLowerCase(java.util.Locale.ROOT)) {
+                    case "flip-block", "flip-y" -> {
+                        if (block) return null;
+                        block = true;
+                    }
+                    case "flip-inline", "flip-x" -> {
+                        if (inline) return null;
+                        inline = true;
+                    }
+                    case "flip-start" -> {
+                        if (start) return null;
+                        start = true;
+                    }
+                    default -> {
+                        return null;
                     }
                 }
-                out.add(new Fallback(PositionArea.NONE, block, inline, start));
-            } else {
-                PositionArea area = PositionArea.parse(text);
-                if (area == null || area.isNone()) return null;
-                out.add(new Fallback(area, false, false, false));
             }
+            out.add(new Fallback(PositionArea.NONE, block, inline, start, name));
         }
         return new PositionTry(List.copyOf(out));
     }

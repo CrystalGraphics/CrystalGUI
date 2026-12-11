@@ -238,7 +238,8 @@ public class StylePropertyRegistry {
     // the full border box), so adding them changes nothing until a stylesheet opts in. Deliberately
     // NOT transition-enabled — enums don't interpolate.
     public static final StyleProperty<BoxOrigin> OVERLAY_ORIGIN =
-            create("overlay-origin", BoxOrigin.class, BoxOrigin.BORDER_BOX);
+            create("overlay-origin", BoxOrigin.class, BoxOrigin.BORDER_BOX,
+                    raw -> StyleValue.of(raw, box(raw))).setWriter(StylePropertyRegistry::keyword);
     public static final StyleProperty<DrawableFit> OVERLAY_SIZE =
             create("overlay-size", DrawableFit.class, DrawableFit.FILL, DrawableFit.Size::new)
                     .setWriter(DrawableFit::write);
@@ -279,8 +280,12 @@ public class StylePropertyRegistry {
             LayerList.property("background-repeat", BackgroundRepeat.REPEAT, BackgroundRepeat.Value::new, String::valueOf));
     /** CSS {@code background-origin}: the area a layer is sized and placed in, initially inside the border. */
     public static final StyleProperty<LayerList<BoxOrigin>> BACKGROUND_ORIGIN = create(
-            keywords("background-origin", BoxOrigin.class, BoxOrigin.PADDING_BOX));
-    /** CSS {@code background-clip}: where a layer is cut off, initially at the border's outer edge. The colour's is the last. */
+            LayerList.property("background-origin", BoxOrigin.PADDING_BOX,
+                    raw -> StyleValue.of(raw, box(raw)), StylePropertyRegistry::keyword));
+    /**
+     * CSS {@code background-clip}: where a layer is cut off, initially at the border's outer edge. The colour's is the
+     * last. {@code text}, as the first value on a text element, draws the whole background through its letters.
+     */
     public static final StyleProperty<LayerList<BoxOrigin>> BACKGROUND_CLIP = create(
             keywords("background-clip", BoxOrigin.class, BoxOrigin.BORDER_BOX));
     /** CSS {@code background-attachment}. @see BackgroundAttachment */
@@ -940,7 +945,7 @@ public class StylePropertyRegistry {
     // stylesheet opts in. Like the overlay set, deliberately NOT transition-enabled: enums don't
     // interpolate.
     public static final StyleProperty<LayerList<BoxOrigin>> MASK_ORIGIN = create(LayerList.property("mask-origin",
-            BoxOrigin.BORDER_BOX, raw -> EnumValue.of(BoxOrigin.class).parse(svgBox(raw)), StylePropertyRegistry::keyword));
+            BoxOrigin.BORDER_BOX, raw -> StyleValue.of(raw, box(svgBox(raw))), StylePropertyRegistry::keyword));
     /** CSS {@code mask-clip}. @see MaskClip */
     /** CSS {@code overflow-clip-margin}. @see OverflowClipMargin */
     public static final StyleProperty<OverflowClipMargin> OVERFLOW_CLIP_MARGIN = create("overflow-clip-margin",
@@ -1233,8 +1238,14 @@ public class StylePropertyRegistry {
     public static final StyleProperty<String> POSITION_ANCHOR = create("position-anchor", String.class, "auto",
             raw -> {
                 String name = raw.trim();
-                return StyleValue.of(raw, name.startsWith("--") && name.indexOf(' ') < 0 ? name
-                        : name.equalsIgnoreCase("auto") ? "auto" : name.equalsIgnoreCase("none") ? "none" : null);
+                if (name.startsWith("--")) return StyleValue.of(raw, name.indexOf(' ') < 0 ? name : null);
+                String word = name.toLowerCase(Locale.ROOT);
+                return StyleValue.of(raw, switch (word) {
+                    case "auto", "none", "match-parent" -> word;
+                    // With no implicit anchor here, `normal` finds what `auto` does
+                    case "normal" -> "auto";
+                    default -> null;
+                });
             }).setWriter(name -> name);
     /** CSS {@code position-area}. @see PositionArea */
     public static final StyleProperty<PositionArea> POSITION_AREA = create("position-area", PositionArea.class,
@@ -1246,10 +1257,9 @@ public class StylePropertyRegistry {
     public static final StyleProperty<TryOrder> POSITION_TRY_ORDER =
             create("position-try-order", TryOrder.class, TryOrder.NORMAL);
     /** CSS {@code position-visibility}. */
-    public static final StyleProperty<PositionVisibility> POSITION_VISIBILITY =
-            create("position-visibility", PositionVisibility.class, PositionVisibility.ANCHORS_VISIBLE)
-                    // The specification's newer spelling
-                    .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("anchor-visible") ? "anchors-visible" : raw));
+    public static final StyleProperty<PositionVisibility> POSITION_VISIBILITY = create("position-visibility",
+            PositionVisibility.class, PositionVisibility.ANCHORS_VISIBLE,
+            raw -> StyleValue.of(raw, PositionVisibility.parse(raw))).setWriter(PositionVisibility::css);
 
     public static final StyleProperty<OverflowWrap> OVERFLOW_WRAP =
             create("overflow-wrap", OverflowWrap.class, OverflowWrap.BREAK_WORD).setInheritable(true);
@@ -1359,7 +1369,8 @@ public class StylePropertyRegistry {
     public static final StyleProperty<ScrollbarWidth> SCROLLBAR_WIDTH =
             create("scrollbar-width", ScrollbarWidth.class, ScrollbarWidth.AUTO);
     public static final StyleProperty<TextTransform> TEXT_TRANSFORM =
-            create("text-transform", TextTransform.class, TextTransform.NONE).setInheritable(true);
+            create("text-transform", TextTransform.class, TextTransform.NONE,
+                    raw -> StyleValue.of(raw, TextTransform.parse(raw))).setWriter(TextTransform::css).setInheritable(true);
     /** CSS {@code order}: where a flex or grid item goes among its siblings, lowest first, ties in document order. */
     public static final StyleProperty<Integer> ORDER = create("order", 0);
     /** CSS {@code reading-flow}: the order Tab walks this container's items in. */
@@ -1413,14 +1424,20 @@ public class StylePropertyRegistry {
     public static final StyleProperty<List<String>> VIEW_TIMELINE_INSET =
             animation("view-timeline-inset", "auto", AnimationGrammar.INSET);
     // ── View transitions. @see com.crystalgui.ui.dom.ViewTransition ──
-    /** CSS {@code view-transition-name}: {@code none}, or the name it is followed by from one state to the next. */
+    /**
+     * CSS {@code view-transition-name}: {@code none}, or the name it is followed by from one state to the next.
+     * {@code match-element} follows the element itself, and {@code auto} its id, or the element where it has none.
+     */
     public static final StyleProperty<String> VIEW_TRANSITION_NAME = create("view-transition-name", String.class, "none",
             raw -> {
                 String name = raw.trim();
                 if (name.equalsIgnoreCase("none")) return StyleValue.of(raw, "none");
-                // `auto` and `match-element` name an element by itself, which a transition here cannot follow
+                // Each names the element by itself: `auto` by its id where it has one
+                if (name.equalsIgnoreCase("auto") || name.equalsIgnoreCase("match-element")) {
+                    return StyleValue.of(raw, name.toLowerCase(Locale.ROOT));
+                }
                 return StyleValue.of(raw, AnimationGrammar.NAME.test(name) && name.charAt(0) != '"' && name.charAt(0) != '\''
-                        && !name.equalsIgnoreCase("auto") && !name.equalsIgnoreCase("match-element") ? name : null);
+                        ? name : null);
             }).setWriter(name -> name);
     /** CSS {@code view-transition-class}: classes {@code ::view-transition-group(.card)} chooses the parts by. */
     public static final StyleProperty<List<String>> VIEW_TRANSITION_CLASS = create(new StyleProperty<List<String>>(
@@ -1694,6 +1711,13 @@ public class StylePropertyRegistry {
 
     private static <T extends Enum<T>> StyleProperty<LayerList<T>> keywords(String name, Class<T> type, T initial) {
         return LayerList.property(name, initial, EnumValue.of(type), StylePropertyRegistry::keyword);
+    }
+
+    /** A box keyword where {@code text} is not one: only {@code background-clip} takes that. */
+    @Nullable
+    private static BoxOrigin box(String raw) {
+        BoxOrigin box = EnumValue.of(BoxOrigin.class).parse(raw.trim()).compute();
+        return box == BoxOrigin.TEXT ? null : box;
     }
 
     /** A constant as CSS spells it: {@code PADDING_BOX} is {@code padding-box}. */

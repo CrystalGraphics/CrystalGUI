@@ -69,7 +69,7 @@ public class TransformStylePropertiesTest {
         assertEquals(LengthPercent.px(10f), mid.ops().get(0).ly());
     }
 
-    /** CSS's fallback for mismatched lists is a matrix decomposition; this engine snaps instead, and
+    /** CSS's fallback for mismatched kinds is a matrix decomposition; this engine snaps instead, and
      * that gap is documented. What must NOT happen is interpolating mismatched kinds pairwise. */
     @Test
     public void mismatchedListsSnap() {
@@ -79,8 +79,14 @@ public class TransformStylePropertiesTest {
 
         assertEquals("different kinds", scale, interp.interpolate(scale, rotate, 0.4f));
         assertEquals(rotate, interp.interpolate(scale, rotate, 0.6f));
-        assertEquals("different lengths", scale,
-                interp.interpolate(scale, scale.withRotation(1f), 0.4f));
+    }
+
+    /** The shorter list is filled out with the longer one's functions at their identity, as CSS does. */
+    @Test
+    public void aShorterListBlendsFromTheIdentity() {
+        Transform scale = Transform.scale(2f);
+        assertEquals(scale.withRotation(0.4f), StylePropertyRegistry.TRANSFORM.getInterpolator()
+                .interpolate(scale, scale.withRotation(1f), 0.4f));
     }
 
     /** A px-to-% translation has no single intermediate, so the whole transform snaps rather than

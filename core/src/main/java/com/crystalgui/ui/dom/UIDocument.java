@@ -900,8 +900,20 @@ public final class UIDocument extends UIElement {
      * <p>One already running is skipped first. @see ViewTransition</p>
      */
     public ViewTransition startViewTransition(Runnable update) {
+        return startViewTransition(update, new String[0]);
+    }
+
+    /**
+     * {@link #startViewTransition(Runnable)} with types that CSS can tell apart:
+     *
+     * <pre>{@code
+     * document.startViewTransition(() -> show(next), "forwards");
+     * // :root:active-view-transition-type(forwards)::view-transition-old(root) { animation-name: leave-left; }
+     * }</pre>
+     */
+    public ViewTransition startViewTransition(Runnable update, String... types) {
         if (viewTransition != null) viewTransition.skipTransition();
-        return viewTransition = new ViewTransition(this, update);
+        return viewTransition = new ViewTransition(this, update, types);
     }
 
     /** The view transition running, or null. */

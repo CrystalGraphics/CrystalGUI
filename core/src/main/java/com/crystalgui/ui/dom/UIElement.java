@@ -1333,6 +1333,20 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                 for (UIElement node : composedSubtree()) engine.markFontRelative(node);
             }
         }
+        // `currentcolor` here and below is of the colour that moved
+        if (property == StylePropertyRegistry.COLOR && oldValue != null) {
+            StyleEngine engine = styleEngine();
+            if (engine != null) {
+                for (UIElement node : composedSubtree()) engine.markColorRelative(node);
+            }
+        }
+        // `bolder` and `lighter` below are of the weight that moved
+        if (property == StylePropertyRegistry.FONT_WEIGHT && oldValue != null) {
+            StyleEngine engine = styleEngine();
+            if (engine != null) {
+                for (UIElement node : composedSubtree()) engine.markWeightRelative(node);
+            }
+        }
         // display: none is a structural fact -- a box exists or it does not.
         if (property == LayoutProperties.DISPLAY) displayChanged();
         // The box tree hosts siblings in `order`, so a change re-hosts them

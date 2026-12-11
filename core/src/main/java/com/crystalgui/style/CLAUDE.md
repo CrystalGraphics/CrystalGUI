@@ -373,6 +373,24 @@ Ask for the cheapest that covers the change:
 > Sheet order is registration order, and re-adding a sheet **appends** it — i.e. at the *highest*
 > priority. This matters for any runtime theme switch.
 
+### Values that differ per element
+
+A matched value is shared by every element its rule chooses. These are worked out for each one in
+`StyleEngine.resolve`, and the `Resolved` remembers what it was worked out from:
+
+| Value | Worked out from | Marked again by |
+|---|---|---|
+| `em` (`FontRelative`; `FontRelativeValue` for a value with `em` among its words) | the font size | `markFontRelative` |
+| `bolder`, `lighter` | the inherited weight | `markWeightRelative` |
+| `currentcolor` on a plain colour property (`CurrentColorValue`) | the element's `color`, or the inherited one on `color` itself | `markColorRelative` |
+| viewport and container units | the screen or container | `remeasure`, `containersResized` |
+
+**A new one needs all three**: deferred in `matched()`, in the `Resolved` and its reuse test, and marked from
+`UIElement.computedChanged`. Miss the last and a child keeps the value of a parent that moved. A property whose CSS
+initial is `currentcolor` is a `StyleColorProperty` instead and resolves at paint.
+
+**`@property`** is applied over each element's environment (`registeredIn`), and costs nothing in a document with none.
+
 ### Variables and themes
 
 `style/variable/` and `style/theme/`. An element's `StyleEnvironment` is its theme's `VariableTable`, shared by everything

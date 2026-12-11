@@ -63,6 +63,10 @@ every frame and used when it changes. Instant where the named thread is the one 
 hop, the answer landing at the next frame. Each loader answers the threads through CrystalGraphics' `CgGameThreads`; the guide is
 `docs/CGUI_BUILDING_UIS.md` §4c.
 
+**`startViewTransition`** (`ViewTransition`): the old state is a kept picture, the moving element is the real one under
+a compositor override, and `::view-transition-*` are temporary elements (`view-transition-group._vt-<name>`). While one
+runs the document holds the states `:active-view-transition` and its types read.
+
 ### `ShadowRoot` and `UISlot`
 
 `attachShadow()` gives a widget a tree of its own. Its parts are addressable from outside only through

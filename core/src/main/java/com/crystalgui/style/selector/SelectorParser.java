@@ -357,6 +357,10 @@ final class SelectorParser {
             case "empty": structural = SimpleSelector.named(SimpleSelector.Kind.EMPTY, name); break;
             case "scope": structural = SimpleSelector.named(SimpleSelector.Kind.SCOPE, name); break;
             case "host": structural = SimpleSelector.named(SimpleSelector.Kind.HOST, name); break;
+            // A state the document holds while one runs
+            case "active-view-transition":
+                structural = SimpleSelector.named(SimpleSelector.Kind.STATE, name.toLowerCase(Locale.ROOT));
+                break;
             default: structural = null;
         }
         if (structural != null) {
@@ -402,11 +406,32 @@ final class SelectorParser {
             case "is": kind = SimpleSelector.Kind.IS; break;
             case "where": kind = SimpleSelector.Kind.WHERE; break;
             case "not": kind = SimpleSelector.Kind.NOT; break;
+            case "active-view-transition-type": return transitionTypes(from, close);
             case "state": return SimpleSelector.named(SimpleSelector.Kind.STATE, onlyName(":state(locked)", from, close));
             default: throw wrong("':" + name + "()' isn't supported");
         }
         boolean forgiving = kind != SimpleSelector.Kind.NOT;
         return new SimpleSelector(kind, name, null, list(from, close, forgiving, inside, nesting + 1, Lead.NONE), null, null);
+    }
+
+    /** {@code :active-view-transition-type(slide, fade)}: any of the types the document holds, as states. */
+    private SimpleSelector transitionTypes(int from, int to) {
+        List<Selector> any = new ArrayList<>();
+        boolean named = false;
+        for (int i = from; i < to; i++) {
+            CssToken token = types.get(i);
+            if (token == CssToken.WHITESPACE) continue;
+            if (token == CssToken.IDENT && !named) {
+                SimpleSelector state = SimpleSelector.named(SimpleSelector.Kind.STATE, "view-transition-type-" + name(i));
+                any.add(new Selector(List.of(new CompoundSelector(List.of(state), null, List.of())), List.of()));
+            } else if (token != CssToken.COMMA || !named) {
+                throw wrong("':active-view-transition-type()' takes names with commas between them");
+            }
+            named = token == CssToken.IDENT;
+        }
+        if (!named) throw wrong("':active-view-transition-type()' takes names with commas between them");
+        return any.size() == 1 ? any.get(0).compounds().get(0).simple().get(0)
+                : new SimpleSelector(SimpleSelector.Kind.IS, "is", null, new SelectorList(any), null, null);
     }
 
     /** Whether a {@code :not()} in {@code list}'s one compound holds a combinator, which CSS refuses inside {@code :host()}. */

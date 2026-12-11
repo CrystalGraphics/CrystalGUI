@@ -97,6 +97,7 @@ A rule stated in `AGENTS.md` or a package guide is not repeated here.
 | **A shadow's `currentcolor` stays unresolved until paint** (`StyleColor`, resolved in `CssEffects`) | an inherited shadow keeps the parent's colour |
 | **A value with bare-number lengths reads its colour with `ColorValue.parseCssColor`**, never `parseColor` | `0 0 8px red` misparses and every glow vanishes |
 | **A child keeps its `ComputedStyle` while nothing it inherits moved** (`ComputedStyle.sameInherited`) | a hover restyles and relayouts the whole subtree |
+| **A matched slot list holds every candidate, not the winners**: compare with `StyleSlot.compareTo` before reading a value out of a `Resolved` | a losing `display: none` rule reads as the element's display |
 
 ## Layout, flex and CSS in the sheets
 

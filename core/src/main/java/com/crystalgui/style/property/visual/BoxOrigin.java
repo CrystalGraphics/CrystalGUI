@@ -13,5 +13,7 @@ public enum BoxOrigin {
     /** Inside the border, but still including padding. */
     PADDING_BOX,
     /** Inside both border and padding — the same box text is laid out in. */
-    CONTENT_BOX
+    CONTENT_BOX,
+    /** {@code background-clip: text} alone: a text element's background shows through its letters and nowhere else. */
+    TEXT
 }

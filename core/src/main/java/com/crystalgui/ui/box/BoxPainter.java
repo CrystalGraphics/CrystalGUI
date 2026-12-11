@@ -66,6 +66,7 @@ import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.border.image.BorderImageSides;
 import com.crystalgui.style.property.visual.image.MaskComposite;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.text.UIText;
 import dev.vfyjxf.taffy.geometry.FloatRect;
 import java.util.ArrayList;
 import java.util.List;
@@ -1496,6 +1497,11 @@ public final class BoxPainter {
         // A canvas paints its root's background, which the root then leaves out. @see UIElement#backgroundFrom
         UIElement from = backgroundNode(box.node());
         ComputedStyle painted = from == null ? null : from == box.node() ? style : from.computedStyle();
+        // A text element's letters draw this one themselves
+        if (painted != null && box.node() instanceof UIText
+                && painted.get(StylePropertyRegistry.BACKGROUND_CLIP).at(0) == BoxOrigin.TEXT) {
+            painted = null;
+        }
         if (from != null) images.in(from.getStyle().environment().theme());
         CgUiImage background = painted == null ? CgUiImage.NONE : painted.get(StylePropertyRegistry.BACKGROUND_IMAGE);
         int backgroundColor = painted == null ? 0 : painted.get(StylePropertyRegistry.BACKGROUND_COLOR);

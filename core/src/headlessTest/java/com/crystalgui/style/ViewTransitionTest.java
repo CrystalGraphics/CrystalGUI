@@ -65,6 +65,33 @@ public class ViewTransitionTest {
         assertNull(document.querySelector("view-transition-group"));
     }
 
+    private int tint() {
+        return card.computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR);
+    }
+
+    @Test
+    public void theDocumentMatchesActiveViewTransitionAndItsTypesWhileOneRuns() {
+        lay(":root:active-view-transition .card { background-color: #ff0000; }"
+                + " :root:active-view-transition-type(back, forwards) .card { background-color: #00ff00; }");
+        document.startViewTransition(() -> { });
+        frame(1);
+        assertEquals(0xFFFF0000, tint());
+        document.startViewTransition(() -> { }, "forwards");
+        frame(1);
+        assertEquals(0xFF00FF00, tint());
+        document.viewTransition().skipTransition();
+        frame(1);
+        assertEquals(0, tint());
+    }
+
+    @Test
+    public void matchElementFollowsAnElementWithNoNameOfItsOwn() {
+        lay(".card { view-transition-name: match-element; }");
+        document.startViewTransition(() -> card.getStyle().getLayoutGroup().marginLeft(100f));
+        for (int i = 0; i < 3; i++) frame(1);
+        assertEquals("still where it was on the frame of the update", 0f, shownX(), 1f);
+    }
+
     @Test
     public void aSkippedTransitionStillUpdates() {
         lay("");

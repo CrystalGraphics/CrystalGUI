@@ -1,6 +1,12 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.property.visual.color.CurrentColorValue;
+import com.crystalgui.style.property.visual.text.FontWeight;
+import com.crystalgui.style.property.visual.text.FontWeightValue;
 import com.crystalgui.style.property.visual.scroll.ScrollTargetGroup;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
+import java.util.StringJoiner;
 import java.util.Arrays;
 import java.util.Iterator;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
@@ -9,6 +15,8 @@ import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.style.sheet.MediaQuery;
+import com.crystalgui.style.sheet.PositionTryRule;
+import com.crystalgui.style.sheet.PropertyRule;
 import java.util.concurrent.ConcurrentHashMap;
 import com.crystalgui.style.animation.AnimationEngine;
 import com.crystalgui.style.animation.Keyframes;
@@ -197,7 +205,8 @@ public final class StyleEngine {
     /** What every sheet's rules ask beyond an element and what is above it. The lists leave out sheets that don't. */
     private record Asked(List<InvalidationSets> siblings, List<InvalidationSets> empty, SharingTests sharing,
                          boolean host, boolean slotted, @Nullable InvalidationSet belowHosts, @Nullable UpReaches up,
-                         Map<String, Integer> layers, boolean containers) {
+                         Map<String, Integer> layers, boolean containers, boolean starts,
+                         Map<String, PropertyRule> registered) {
     }
 
     /** Null until it is needed after a sheet changes. */
@@ -530,6 +539,18 @@ public final class StyleEngine {
         if (element.getStyle().applied != null) dirtyResolve.add(element);
     }
 
+    /** As {@link #markUnresolved}, unless nothing it matched is {@code bolder} or {@code lighter}. */
+    public void markWeightRelative(Styleable element) {
+        Applied applied = element.getStyle().applied;
+        if (applied != null && applied.resolved().inheritedWeight() != null) dirtyResolve.add(element);
+    }
+
+    /** As {@link #markUnresolved}, unless nothing it matched names {@code currentcolor}. */
+    public void markColorRelative(Styleable element) {
+        Applied applied = element.getStyle().applied;
+        if (applied != null && applied.resolved().currentColor() != null) dirtyResolve.add(element);
+    }
+
     /** As {@link #markUnresolved}, unless nothing it matched is in {@code em}. */
     public void markFontRelative(Styleable element) {
         Applied applied = element.getStyle().applied;
@@ -650,11 +671,14 @@ public final class StyleEngine {
         boolean slotted = false;
         InvalidationSet belowHosts = null;
         UpReaches up = null;
-        boolean containers = false;
+        boolean containers = false, starts = false;
+        Map<String, PropertyRule> registered = new HashMap<>();
         for (int i = 0; i < reachingSheets(); i++) {
             StyleSheet sheet = reachingSheet(i);
+            registered.putAll(sheet.properties());
             for (StyleRule rule : sheet.getRules()) {
                 containers |= rule.media() != null && rule.media().contains(CssSyntax.CONTAINER);
+                starts |= rule.media() != null && rule.media().contains(CssSyntax.STARTING);
             }
             if (sheet.invalidation().readsSiblings()) siblings.add(sheet.invalidation());
             if (sheet.invalidation().readsEmpty()) empty.add(sheet.invalidation());
@@ -667,7 +691,7 @@ public final class StyleEngine {
                 up.addAll(sheet.invalidation().up());
             }
         }
-        asked = new Asked(siblings, empty, tests, host, slotted, belowHosts, up, layerRanks(), containers);
+        asked = new Asked(siblings, empty, tests, host, slotted, belowHosts, up, layerRanks(), containers, starts, registered);
         return asked;
     }
 
@@ -949,7 +973,7 @@ public final class StyleEngine {
     /** What a match comes to in one environment, and at one font size when {@code fontRelative}. Never mutated. */
     record Resolved(StyleEnvironment environment, int fontBits, boolean fontRelative, List<StyleSlot<?>> slots,
                     @Nullable Map<String, HighlightStyle> highlights, @Nullable float[] container, boolean measured,
-                    int inheritedBits) {
+                    int inheritedBits, @Nullable FontWeight inheritedWeight, @Nullable Long currentColor) {
     }
 
     /** One drain's environments and resolutions, shared by the elements that would work out the same. */
@@ -997,7 +1021,12 @@ public final class StyleEngine {
 
         // On the root itself a `rem` is the initial size, or `font-size: 2rem` there would never settle
         rem = parent == null ? FontRelative.REFERENCE_FONT_SIZE : rootFontSize;
-        if (match || resolve || moved && !matched.isReady()) apply(element, matched, environment);
+        if (match || resolve || moved && !matched.isReady()) {
+            if (match && asked().starts() && appearing(element, before, matched, environment)) {
+                start(element, theme, environment);
+            }
+            apply(element, matched, environment);
+        }
         if (parent == null) {
             float size = style.getGeneralGroup().fontSize();
             if (size != rootFontSize) {
@@ -1011,6 +1040,53 @@ public final class StyleEngine {
             applyNanos += System.nanoTime() - done;
         }
         return moved;
+    }
+
+    /** Whether {@code element} is about to be shown for the first time, or again after {@code display: none}. */
+    private boolean appearing(Styleable element, @Nullable Applied before, Match matched, StyleEnvironment environment) {
+        if (before == null) return true;
+        if (element.getStyle().computed().get(LayoutProperties.DISPLAY) != TaffyDisplay.NONE) return false;
+        List<StyleSlot<?>> next = resolutionOf(matched, environment, element.getStyle().getGeneralGroup().fontSize(),
+                element).slots();
+        StyleSlot<?> shown = null;
+        for (StyleSlot<?> slot : next) {
+            if (slot.property() == LayoutProperties.DISPLAY && (shown == null || slot.compareTo(shown) > 0)) shown = slot;
+        }
+        return shown == null || shown.value() != TaffyDisplay.NONE;
+    }
+
+    /**
+     * Puts {@code element}'s starting style on it: its rules with {@code @starting-style}'s among them, set without a
+     * transition. The rules it matches then are applied over this, and transition from it.
+     */
+    private void start(Styleable element, ResolvedTheme theme, StyleEnvironment environment) {
+        matchingStart = true;
+        Match from;
+        try {
+            from = match(element, theme, matcher);
+        } finally {
+            matchingStart = false;
+        }
+        ElementStyle style = element.getStyle();
+        style.starting = true;
+        try {
+            apply(element, from, environment);
+        } finally {
+            style.starting = false;
+        }
+    }
+
+    /** Set on the document's thread while {@link #start} matches, when no worker is matching. */
+    private boolean matchingStart;
+
+    /** The {@code @position-try} rule named {@code name}, the last sheet's, or null. */
+    @Nullable
+    public PositionTryRule positionTry(String name) {
+        for (int i = reachingSheets() - 1; i >= 0; i--) {
+            PositionTryRule rule = reachingSheet(i).positionTry(name);
+            if (rule != null) return rule;
+        }
+        return null;
     }
 
     /** The theme set on {@code element} itself, or null where none is in force. */
@@ -1044,6 +1120,27 @@ public final class StyleEngine {
      */
     private StyleEnvironment environmentOf(StyleEnvironment above, @Nullable ResolvedTheme own, boolean atTop,
                                            Match match, @Nullable Map<String, VarText> inline) {
+        StyleEnvironment defined = definedIn(above, own, atTop, match, inline);
+        return asked().registered().isEmpty() ? defined : registeredIn(defined, match, inline);
+    }
+
+    /** {@code @property}: its initial value where nothing here sets it and none is inherited, or it does not inherit. */
+    private StyleEnvironment registeredIn(StyleEnvironment environment, Match match,
+                                          @Nullable Map<String, VarText> inline) {
+        Map<String, VarText> initial = new HashMap<>();
+        for (PropertyRule each : asked().registered().values()) {
+            if (match.variables().containsKey(each.name()) || inline != null && inline.containsKey(each.name())
+                    || each.inherits() && environment.get(each.name()) != null) {
+                continue;
+            }
+            if (each.initial() != null) initial.put(each.name(), each.initial());
+            else environment = environment.without(each.name());
+        }
+        return environment.with(initial);
+    }
+
+    private StyleEnvironment definedIn(StyleEnvironment above, @Nullable ResolvedTheme own, boolean atTop,
+                                       Match match, @Nullable Map<String, VarText> inline) {
         StyleEnvironment from = own == null ? above : entered.computeIfAbsent(own, k -> new IdentityHashMap<>(2))
                 .computeIfAbsent(above, each -> each.enter(own));
         boolean starts = own != null || atTop;
@@ -1090,9 +1187,12 @@ public final class StyleEngine {
                     || counts(resolved.highlights().get(GeneratedContent.AFTER))
                     || counts(resolved.highlights().get("::scroll-marker"));
         }
-        if (!resolved.fontRelative()) return;
+        if (!resolved.fontRelative() && resolved.currentColor() == null) return;
+        // The same twice-over for `currentcolor`, whose `color` these rules may have set
         float settled = general.fontSize();
-        if (settled != fontSize) put(element, match, resolutionOf(match, environment, settled, element));
+        if (settled != fontSize || resolved.currentColor() != null && resolved.currentColor() != colours(element)) {
+            put(element, match, resolutionOf(match, environment, settled, element));
+        }
     }
 
     private boolean restyled, counts;
@@ -1171,6 +1271,8 @@ public final class StyleEngine {
             if ((each.environment() == environment || match.isReady())
                     && (!each.fontRelative() || each.fontBits() == fontBits)
                     && (each.inheritedBits() == 0 || each.inheritedBits() == Float.floatToIntBits(inheritedSize(element)))
+                    && (each.inheritedWeight() == null || each.inheritedWeight().equals(inheritedWeight(element)))
+                    && (each.currentColor() == null || each.currentColor() == colours(element))
                     && (each.container() == null || Arrays.equals(each.container(), containerSize(element)))) {
                 return each;
             }
@@ -1186,6 +1288,19 @@ public final class StyleEngine {
         return from == null ? FontRelative.REFERENCE_FONT_SIZE : from.getStyle().getGeneralGroup().fontSize();
     }
 
+    /** The font weight {@code element} inherits: what {@code bolder} and {@code lighter} are of. */
+    private static FontWeight inheritedWeight(Styleable element) {
+        Styleable from = element.inheritsFrom();
+        return from == null ? FontWeight.NORMAL : from.getStyle().getGeneralGroup().fontWeight();
+    }
+
+    /** The element's colour and the one it inherits: what {@code currentcolor} is, on any property and on {@code color}. */
+    private static long colours(Styleable element) {
+        Styleable from = element.inheritsFrom();
+        int inherited = from == null ? 0xFFFFFFFF : from.getStyle().getGeneralGroup().color();
+        return (long) element.getStyle().getGeneralGroup().color() << 32 | inherited & 0xFFFFFFFFL;
+    }
+
     /** The content size container units are measured against for {@code element}, NaN before any layout. */
     private float[] containerSize(Styleable element) {
         Styleable container = element.containerAbove("");
@@ -1197,6 +1312,8 @@ public final class StyleEngine {
     private Resolved resolve(Match match, StyleEnvironment environment, float fontSize, Styleable element) {
         boolean fontRelative = false;
         int inheritedBits = 0;
+        FontWeight inheritedWeight = null;
+        Long currentColor = null;
         float[] container = null;
         boolean sized = false;
         List<StyleSlot<?>> slots = match.ready();
@@ -1226,6 +1343,19 @@ public final class StyleEngine {
                     against = inheritedSize(element);
                     inheritedBits = Float.floatToIntBits(against);
                 }
+                if (value instanceof FontWeightValue weight && weight.isRelative()) {
+                    inheritedWeight = inheritedWeight(element);
+                    slots.add(weighted(each.slot(), weight.against(inheritedWeight)));
+                    continue;
+                }
+                if (value instanceof CurrentColorValue colour) {
+                    currentColor = colours(element);
+                    // On `color` itself it is the inherited one
+                    Integer argb = colour.against(each.slot().property() == StylePropertyRegistry.COLOR
+                            ? currentColor.intValue() : (int) (currentColor >>> 32));
+                    if (argb != null) slots.add(coloured(each.slot(), argb));
+                    continue;
+                }
                 StyleSlot<?> slot = fill(each.slot(), value, against);
                 if (slot != null) slots.add(slot);
             }
@@ -1237,15 +1367,31 @@ public final class StyleEngine {
                 Map<StyleProperty<?>, Object> values = new HashMap<>();
                 for (Matched each : named.getValue().values()) {
                     // NaN: an `em` in a highlight stays at its reference size, as it has no element of its own.
-                    StyleSlot<?> slot = each.value() == null ? each.slot()
-                            : fill(each.slot(), valueIn(each.value(), environment), Float.NaN);
+                    StyleValue<?> value = each.value() == null ? null : valueIn(each.value(), environment);
+                    StyleSlot<?> slot = each.value() == null ? each.slot() : fill(each.slot(), value, Float.NaN);
+                    // `currentcolor` there is the element's own colour
+                    if (value instanceof CurrentColorValue colour) {
+                        currentColor = colours(element);
+                        Integer argb = colour.against((int) (currentColor >>> 32));
+                        slot = argb == null ? null : coloured(each.slot(), argb);
+                    }
                     if (slot != null && !slot.unset()) values.put(slot.property(), slot.value());
                 }
                 highlights.put(named.getKey(), new HighlightStyle(values));
             }
         }
         return new Resolved(environment, Float.floatToIntBits(fontSize), fontRelative, slots, highlights, container, sized,
-                inheritedBits);
+                inheritedBits, inheritedWeight, currentColor);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static StyleSlot<?> coloured(StyleSlot<?> place, int argb) {
+        return ((StyleSlot<Integer>) place).withValue(argb);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static StyleSlot<?> weighted(StyleSlot<?> place, FontWeight weight) {
+        return ((StyleSlot<FontWeight>) place).withValue(weight);
     }
 
     /** {@code value} with {@code environment}'s variables; null, and said why, when that comes to nothing. */
@@ -1735,6 +1881,14 @@ public final class StyleEngine {
 
     /** A rule's conditions, one a line: the screen's, or a container's above {@code element}. */
     private boolean conditionsHold(String conditions, Styleable element) {
+        if (conditions.contains(CssSyntax.STARTING)) {
+            if (!matchingStart) return false;
+            StringJoiner rest = new StringJoiner("\n");
+            for (String line : conditions.split("\n")) {
+                if (!line.equals(CssSyntax.STARTING)) rest.add(line);
+            }
+            return rest.length() == 0 || conditionsHold(rest.toString(), element);
+        }
         if (!conditions.contains(CssSyntax.CONTAINER)) return mediaHolds(conditions);
         for (String line : conditions.split("\n")) {
             if (!line.startsWith(CssSyntax.CONTAINER) ? !mediaHolds(line)
@@ -1969,7 +2123,9 @@ public final class StyleEngine {
                 return new Matched(keywordSlot(declaration.property(), wide.keyword(), origin, place, specificity,
                         proximity, order), null);
             }
-            if (value instanceof DeferredValue || value instanceof ViewportValue || isFontRelative(value)) {
+            if (value instanceof DeferredValue || value instanceof ViewportValue || isFontRelative(value)
+                    || value instanceof FontWeightValue weight && weight.isRelative()
+                    || value instanceof CurrentColorValue) {
                 return new Matched(StyleSlot.unset(declaration.property(), origin, place, specificity,
                         proximity, order), value);
             }

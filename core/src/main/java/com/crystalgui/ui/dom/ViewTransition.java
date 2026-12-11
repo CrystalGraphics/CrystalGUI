@@ -14,6 +14,7 @@ import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.service.AnchoredPlacement;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.IdentityHashMap;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,6 +33,9 @@ import java.util.Map;
  * reaches as {@code ::view-transition-group(name)}, {@code -old(name)} and {@code -new(name)}: the group's
  * {@code animation-duration}, {@code -delay} and {@code -timing-function} time the move, old fades out over the new
  * element, and animations on {@code -new} play on the element itself.</p>
+ *
+ * <p>While one runs, {@code :root:active-view-transition} matches, and {@code :active-view-transition-type(slide)} for
+ * each type {@code startViewTransition} was given.</p>
  *
  * <ul>
  *   <li><b>{@code update} runs a frame or two later</b>, not in this call.</li>
@@ -118,9 +122,15 @@ public final class ViewTransition {
     private int waited;
     private long started;
 
-    ViewTransition(UIDocument document, Runnable update) {
+    /** The states the document holds while this runs: {@code :active-view-transition} and its types'. */
+    private final List<String> states = new ArrayList<>();
+
+    ViewTransition(UIDocument document, Runnable update, String... types) {
         this.document = document;
         this.update = update;
+        states.add("active-view-transition");
+        for (String type : types) states.add("view-transition-type-" + type);
+        for (String each : states) document.setState(each, true);
         for (Map.Entry<String, UIElement> each : named().entrySet()) {
             AnchoredPlacement.Rect rect = AnchoredPlacement.anchorRectInRoot(each.getValue(), document);
             if (rect != null) captures.put(each.getKey(), new Capture(each.getKey(), each.getValue(), rect));
@@ -280,6 +290,7 @@ public final class ViewTransition {
     private void finish() {
         if (state == State.DONE) return;
         state = State.DONE;
+        for (String each : states) document.setState(each, false);
         for (Capture capture : captures.values()) {
             if (capture.picture != null) capture.picture.keep(false);
             Box live = capture.element == null ? null : capture.element.box();
@@ -303,9 +314,16 @@ public final class ViewTransition {
         return out;
     }
 
+    /** The names this transition made up for elements that are followed by themselves. */
+    private final Map<UIElement, Integer> matched = new IdentityHashMap<>();
+
     private void collect(UIElement element, Map<String, UIElement> out) {
         if (element == overlay || element.box() == null) return;
         String name = element.computedStyle().get(StylePropertyRegistry.VIEW_TRANSITION_NAME);
+        if (name.equals("auto") && !element.getId().isEmpty()) name = element.getId();
+        else if (name.equals("auto") || name.equals("match-element")) {
+            name = "match-element-" + matched.computeIfAbsent(element, each -> matched.size());
+        }
         if (!name.equals("none")) out.putIfAbsent(name, element);
         for (Object child : element.composedChildren()) {
             if (child instanceof UIElement each) collect(each, out);
