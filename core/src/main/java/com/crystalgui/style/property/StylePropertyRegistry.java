@@ -797,7 +797,7 @@ public class StylePropertyRegistry {
                 || text.startsWith("'") && text.endsWith("'"));
         if (!quoted) return null;
         String tag = text.substring(1, text.length() - 1);
-        return tag.matches("[\\x21-\\x7e]{1,4}") ? tag : null;
+        return tag.matches("[\\x20-\\x7e]{1,4}") && !tag.isBlank() ? tag : null;
     }
 
     private static StyleProperty<FontFeatures> features(String name, FontFeatures initial,

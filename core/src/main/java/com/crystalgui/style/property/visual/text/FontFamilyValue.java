@@ -44,7 +44,7 @@ public class FontFamilyValue extends StyleValue<List<String>> {
     private static final Set<String> GENERIC = Set.of("serif", "sans-serif", "monospace", "cursive", "fantasy",
             "system-ui", "emoji", "math", "fangsong", "ui-serif", "ui-sans-serif", "ui-monospace", "ui-rounded");
 
-    private static final Set<String> CSS_WIDE = Set.of("inherit", "initial", "unset", "revert", "revert-layer", "default");
+    private static final Set<String> CSS_WIDE = Set.of("inherit", "initial", "unset", "revert", "revert-layer", "revert-rule", "default");
 
     /** CSS's unquoted name, words that are identifiers, or this engine's resource path. */
     private static boolean unquotedName(String entry) {
