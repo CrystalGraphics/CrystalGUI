@@ -140,10 +140,12 @@ public class CgUiSvgScene extends UiDocumentScene {
                   <circle cx="6" cy="6" r="3.5" fill="#ffd060"/></pattern>
                 <pattern id="grid" width="0.25" height="0.25" viewBox="0 0 10 10">
                   <rect width="10" height="10" fill="#203a5a"/><path d="M0 0 L10 10 M10 0 L0 10" stroke="#60a0ff" stroke-width="1.5"/></pattern>
+                <pattern id="slant" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+                  <rect width="3" height="6" fill="#ff80c0"/></pattern>
               </defs>
               <circle cx="30" cy="30" r="24" fill="url(#dots)" stroke="#ffd060"/>
               <rect x="50" y="8" width="44" height="40" fill="url(#grid)"/>
-              <path d="M10 60 L50 95 L90 60 Z" fill="url(#dots)" fill-opacity="0.5"/>
+              <path d="M12 62 L50 92 L88 62 Z" fill="url(#dots)" fill-opacity="0.5" stroke="url(#slant)" stroke-width="9" stroke-linejoin="round"/>
             </svg>
             """;
 

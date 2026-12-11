@@ -17,7 +17,8 @@ import com.crystalgui.ui.dom.Name;
  * <ul>
  *   <li>The tile is {@code x y width height}, fractions of the shape's bounds unless {@link #userSpace} makes them the
  *       {@code svg}'s own units; a {@link #viewBox} fits the content into it.</li>
- *   <li>It fills, and does not stroke: the tiles are drawn clipped to the shape. {@code patternTransform} is not read.</li>
+ *   <li>A fill is the tiles clipped to the shape; a stroke is the tiles kept where the stroke is. {@code patternTransform}
+ *       turns, scales or moves the grid.</li>
  *   <li>A shape that needs more than 4096 tiles draws none, and says so once.</li>
  * </ul>
  */
@@ -69,6 +70,26 @@ public final class SvgPattern extends SvgNode {
         aspect = value == null || value.isBlank() ? "xMidYMid meet" : value.trim();
         repaint();
         return this;
+    }
+
+    private String transformText = "";
+
+    /** {@code patternTransform}, as the attribute writes it: {@code rotate(30)}. */
+    public SvgPattern patternTransform(String list) {
+        transformText = list == null ? "" : list.trim();
+        repaint();
+        return this;
+    }
+
+    /** The tile grid's transform, or null for none. */
+    @Nullable
+    org.joml.Matrix4f matrix() {
+        if (transformText.isEmpty()) return null;
+        var value = com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM.valueParser
+                .parse(SvgReader.transform(transformText));
+        var transform = value == null ? null : value.compute();
+        return transform == null || transform.isIdentity() ? null
+                : transform.applyTo(new org.joml.Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
     }
 
     float x() {

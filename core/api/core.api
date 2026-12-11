@@ -23972,6 +23972,7 @@ com/crystalgui/widget/svg/SvgPattern
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> ()V
   method public contentBoundingBox (Z)Lcom/crystalgui/widget/svg/SvgPattern;
+  method public patternTransform (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgPattern;
   method public preserveAspectRatio (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgPattern;
   method public tile (FFFF)Lcom/crystalgui/widget/svg/SvgPattern;
   method public userSpace (Z)Lcom/crystalgui/widget/svg/SvgPattern;

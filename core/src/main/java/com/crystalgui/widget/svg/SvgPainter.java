@@ -200,7 +200,8 @@ final class SvgPainter {
         CgStroke stroke = stroke(style, geometry, diagonal);
         CgPaint linePaint = stroke == null ? null
                 : server(style.get(StylePropertyRegistry.STROKE_IMAGE), geometry, style.get(StylePropertyRegistry.STROKE_OPACITY));
-        int line = stroke == null ? 0 : linePaint != null ? 0xFFFFFFFF : scaleAlpha(style.get(StylePropertyRegistry.STROKE_COLOR).colors().get(0)
+        SvgPattern strokePattern = stroke == null ? null : pattern(style.get(StylePropertyRegistry.STROKE_IMAGE));
+        int line = stroke == null ? 0 : linePaint != null ? 0xFFFFFFFF : strokePattern != null ? 0 : scaleAlpha(style.get(StylePropertyRegistry.STROKE_COLOR).colors().get(0)
                 .resolve(style.get(StylePropertyRegistry.COLOR)), style.get(StylePropertyRegistry.STROKE_OPACITY));
         CgFillRule rule = style.get(SvgProperties.FILL_RULE) == SvgProperties.FillRule.EVENODD ? CgFillRule.EVEN_ODD
                 : CgFillRule.NON_ZERO;
@@ -208,7 +209,8 @@ final class SvgPainter {
         PaintOrder order = style.get(StylePropertyRegistry.PAINT_ORDER);
         boolean strokeFirst = !order.items().isEmpty() && order.items().get(0).step() == PaintOrder.Step.STROKE;
         CgPaint linePaintOrColour = linePaint != null ? linePaint : CgPaint.color(line);
-        if (pattern != null) tiles(pattern, geometry.fillRule(rule), geometry, fillOpacity);
+        if (pattern != null) tiles(pattern, geometry.fillRule(rule), null, geometry, fillOpacity);
+        if (strokePattern != null) tiles(strokePattern, geometry, stroke, geometry, style.get(StylePropertyRegistry.STROKE_OPACITY));
         if (strokeFirst && stroke != null && (line >>> 24) != 0) canvas.stroke(geometry, stroke, linePaintOrColour);
         if ((fill >>> 24) != 0) canvas.fill(filled, fillPaint != null ? fillPaint : CgPaint.color(fill));
         if (!strokeFirst && stroke != null && (line >>> 24) != 0) canvas.stroke(geometry, stroke, linePaintOrColour);
@@ -324,15 +326,34 @@ final class SvgPainter {
     }
 
     /** The pattern's tile drawn at every place it repeats over the shape's bounds, clipped to the shape. */
-    private void tiles(SvgPattern pattern, CgVectorPath shape, CgVectorPath bounds, float opacity) {
+    private void tiles(SvgPattern pattern, CgVectorPath shape, @javax.annotation.Nullable CgStroke pen, CgVectorPath bounds,
+                       float opacity) {
         float bx = bounds.minX(), by = bounds.minY(), bw = bounds.maxX() - bx, bh = bounds.maxY() - by;
+        float reach = pen == null ? 0f : pen.width() / 2f;
         float tw = pattern.userSpace() ? pattern.width() : pattern.width() * bw;
         float th = pattern.userSpace() ? pattern.height() : pattern.height() * bh;
         if (!(tw > 0f) || !(th > 0f) || !(bw > 0f) || !(bh > 0f)) return;
         float tx = pattern.userSpace() ? pattern.x() : bx + pattern.x() * bw;
         float ty = pattern.userSpace() ? pattern.y() : by + pattern.y() * bh;
-        int fromI = (int) Math.floor((bx - tx) / tw), toI = (int) Math.ceil((bx + bw - tx) / tw);
-        int fromJ = (int) Math.floor((by - ty) / th), toJ = (int) Math.ceil((by + bh - ty) / th);
+        // The tiles that reach the shape, in the grid's own space: the bounds (grown by half a pen) taken back through
+        // the pattern's transform
+        Matrix4f grid = pattern.matrix();
+        float[] box4 = {bx - reach, by - reach, bx + bw + reach, by + bh + reach};
+        if (grid != null) {
+            Matrix4f back = new Matrix4f(grid).invert();
+            float minX = Float.MAX_VALUE, minY = Float.MAX_VALUE, maxX = -Float.MAX_VALUE, maxY = -Float.MAX_VALUE;
+            for (int c = 0; c < 4; c++) {
+                float cx = (c & 1) == 0 ? box4[0] : box4[2], cy = (c & 2) == 0 ? box4[1] : box4[3];
+                float qx = back.m00() * cx + back.m10() * cy + back.m30(), qy = back.m01() * cx + back.m11() * cy + back.m31();
+                minX = Math.min(minX, qx);
+                minY = Math.min(minY, qy);
+                maxX = Math.max(maxX, qx);
+                maxY = Math.max(maxY, qy);
+            }
+            box4 = new float[] {minX, minY, maxX, maxY};
+        }
+        int fromI = (int) Math.floor((box4[0] - tx) / tw), toI = (int) Math.ceil((box4[2] - tx) / tw);
+        int fromJ = (int) Math.floor((box4[1] - ty) / th), toJ = (int) Math.ceil((box4[3] - ty) / th);
         if ((long) (toI - fromI) * (toJ - fromJ) > 4096L) {
             if (patternWarned.add("many")) com.crystalgui.core.CrystalGuiCore.LOGGER.warn("[cgui] svg: a pattern needing over 4096 tiles is not drawn");
             return;
@@ -340,13 +361,16 @@ final class SvgPainter {
         float[] box = pattern.viewBox();
         float[] f = box == null ? null : fit(box[0], box[1], box[2], box[3], pattern.aspect(), 0f, 0f, tw, th);
         canvas.save();
-        CgCanvasLayer fade = null;
+        CgCanvasLayer fade = null, content = null;
         try {
-            canvas.clip(shape);
+            if (pen == null) canvas.clip(shape);
             if (opacity < 1f) fade = canvas.layer().opacity(Math.max(0f, opacity));
+            // A stroke keeps the tiles where the pen was: they are drawn into a layer the pen then cuts
+            if (pen != null) content = canvas.layer();
             for (int j = fromJ; j < toJ; j++) {
                 for (int i = fromI; i < toI; i++) {
-                    Matrix4f m = new Matrix4f().translate(tx + i * tw, ty + j * th, 0f);
+                    Matrix4f m = grid == null ? new Matrix4f() : new Matrix4f(grid);
+                    m.translate(tx + i * tw, ty + j * th, 0f);
                     if (f != null) m.translate(f[0], f[1], 0f).scale(f[2], f[3], 1f);
                     else if (pattern.contentBoundingBox()) m.scale(bw, bh, 1f);
                     canvas.save();
@@ -361,7 +385,13 @@ final class SvgPainter {
                     }
                 }
             }
+            if (pen != null) {
+                try (CgCanvasLayer cut = canvas.layer().blend(CgBlendMode.MASK)) {
+                    canvas.stroke(shape, pen, 0xFFFFFFFF);
+                }
+            }
         } finally {
+            if (content != null) content.close();
             if (fade != null) fade.close();
             canvas.restore();
         }
