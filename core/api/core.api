@@ -13620,6 +13620,7 @@ com/crystalgui/style/property/visual/paint/StrokeColorList$Value
 com/crystalgui/style/property/visual/paint/StrokeLinejoin
   access public,final,enum
   extends java/lang/Enum
+  field public,static,final BEVEL Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;
   field public,static,final MITER Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;
   field public,static,final ROUND Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;
@@ -18444,6 +18445,7 @@ com/crystalgui/ui/dom/UIElement
   method public generatedContentChanged ()V
   method public generatedFor ()Lcom/crystalgui/style/Styleable;
   method public generatedName ()Ljava/lang/String;
+  method public hasLayoutBox ()Z
   method public hasScrollControls ()Z
   method public hitsOutsideBox (FF)Z
   method public inheritsFrom ()Lcom/crystalgui/style/Styleable;
@@ -23754,6 +23756,57 @@ com/crystalgui/widget/surface/snap/Snapper
   method public offer (Lcom/crystalgui/widget/surface/snap/SnapTarget;)V
   method public solve (Lcom/crystalgui/widget/surface/snap/SnapTargets;)Lcom/crystalgui/widget/surface/snap/SnapSolution;
   method public,static edge (Lcom/crystalgui/widget/surface/snap/SnapAxis;FFF)Lcom/crystalgui/widget/surface/snap/Snapper;
+com/crystalgui/widget/svg/SvgElement
+  access public,final
+  extends com/crystalgui/ui/dom/UIElement
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  implements com/crystalgui/ui/box/Measurable
+  method public <init> ()V
+  method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
+  method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
+  method public paintsDynamically ()Z
+  method public preserveAspectRatio (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public viewBox (FFFF)Lcom/crystalgui/widget/svg/SvgElement;
+com/crystalgui/widget/svg/SvgGroup
+  access public,final
+  extends com/crystalgui/widget/svg/SvgNode
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method public <init> ()V
+com/crystalgui/widget/svg/SvgNode
+  access public,abstract
+  extends com/crystalgui/ui/dom/UIElement
+  method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
+  method protected,final presentation (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;)V
+  method protected,final repaintRoot ()V
+  method public computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
+  method public repaint ()V
+  method public,final hasLayoutBox ()Z
+  method public,final svg ()Lcom/crystalgui/widget/svg/SvgElement;
+com/crystalgui/widget/svg/SvgShape
+  access public,final
+  extends com/crystalgui/widget/svg/SvgNode
+  method public corners (FF)Lcom/crystalgui/widget/svg/SvgShape;
+  method public kind ()Lcom/crystalgui/widget/svg/SvgShape$Kind;
+  method public points ([F)Lcom/crystalgui/widget/svg/SvgShape;
+  method public,static circle (FFF)Lcom/crystalgui/widget/svg/SvgShape;
+  method public,static ellipse (FFFF)Lcom/crystalgui/widget/svg/SvgShape;
+  method public,static line (FFFF)Lcom/crystalgui/widget/svg/SvgShape;
+  method public,static path (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgShape;
+  method public,static polygon ([F)Lcom/crystalgui/widget/svg/SvgShape;
+  method public,static polyline ([F)Lcom/crystalgui/widget/svg/SvgShape;
+  method public,static rect (FFFF)Lcom/crystalgui/widget/svg/SvgShape;
+com/crystalgui/widget/svg/SvgShape$Kind
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final CIRCLE Lcom/crystalgui/widget/svg/SvgShape$Kind;
+  field public,static,final ELLIPSE Lcom/crystalgui/widget/svg/SvgShape$Kind;
+  field public,static,final LINE Lcom/crystalgui/widget/svg/SvgShape$Kind;
+  field public,static,final PATH Lcom/crystalgui/widget/svg/SvgShape$Kind;
+  field public,static,final POLYGON Lcom/crystalgui/widget/svg/SvgShape$Kind;
+  field public,static,final POLYLINE Lcom/crystalgui/widget/svg/SvgShape$Kind;
+  field public,static,final RECT Lcom/crystalgui/widget/svg/SvgShape$Kind;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgShape$Kind;
+  method public,static values ()[Lcom/crystalgui/widget/svg/SvgShape$Kind;
 com/crystalgui/widget/text/MarkupView
   access public
   extends com/crystalgui/ui/dom/UIElement

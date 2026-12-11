@@ -58,7 +58,7 @@ public class StrokePropertiesTest extends UiDocumentTestBase {
         assertEquals(3, ((StrokeColorList) computed("stroke-color: red, currentcolor, #00FF0080;")).colors().size());
         assertEquals(LengthPercent.percent(0.05f), ((StrokeWidthList) computed("stroke-width: 0.05em;")).at(0));
         assertNull("no negative width", computed("stroke-width: 2px, -1px;"));
-        assertNull("text draws a mitre or a round join", computed("stroke-linejoin: bevel;"));
+        assertNull("arcs and miter-clip are refused", computed("stroke-linejoin: arcs;"));
         assertNull(computed("stroke-color: red, nonsense;"));
     }
 

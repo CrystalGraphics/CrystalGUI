@@ -1,0 +1,116 @@
+package com.crystalgui.widget.svg;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+import com.crystalgraphics.api.vector.CgVectorPath;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.dom.UIElement;
+
+/** An {@code svg} and what is inside it: boxes, geometry from the cascade, and presentation attributes. */
+public class SvgElementTest extends UiDocumentTestBase {
+
+    private SvgElement svg() {
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        document.styles().addStylesheet(StyleSheet.parse("svg { width: 100px; height: 50px; }"));
+        SvgElement svg = new SvgElement().viewBox(0, 0, 100, 50);
+        document.append(svg);
+        return svg;
+    }
+
+    private CgVectorPath geometry(SvgShape shape, float vw, float vh) {
+        return shape.geometry(shape.computedStyle(), vw, vh);
+    }
+
+    @Test
+    public void theSvgHasABoxAndItsShapesHaveNone() {
+        SvgElement svg = svg();
+        SvgShape circle = SvgShape.circle(50, 25, 20);
+        svg.append(circle);
+        frame();
+        assertNotNull(svg.box());
+        assertNull("the svg draws its shapes", circle.box());
+        assertEquals(100f, svg.box().width(), 0f);
+        assertEquals(50f, svg.box().height(), 0f);
+    }
+
+    @Test
+    public void withASizeOnOneSideTheOtherFollowsTheViewBox() {
+        SvgElement svg = svg();
+        document.styles().addStylesheet(StyleSheet.parse("svg { height: auto; width: 200px; }"));
+        frame();
+        assertEquals(200f, svg.box().width(), 0.5f);
+        assertEquals(100f, svg.box().height(), 0.5f);
+    }
+
+    @Test
+    public void aRectKeepsItsCornersAndAZeroSizeDrawsNothing() {
+        SvgElement svg = svg();
+        SvgShape plain = SvgShape.rect(10, 5, 40, 20), round = SvgShape.rect(0, 0, 40, 20).corners(6, 6),
+                none = SvgShape.rect(0, 0, 0, 20);
+        svg.append(plain);
+        svg.append(round);
+        svg.append(none);
+        frame();
+        assertEquals(50f, geometry(plain, 100, 50).maxX(), 1e-4f);
+        assertEquals(25f, geometry(plain, 100, 50).maxY(), 1e-4f);
+        assertTrue(geometry(round, 100, 50).verbCount() > geometry(plain, 100, 50).verbCount());
+        assertTrue(geometry(none, 100, 50).isEmpty());
+    }
+
+    @Test
+    public void aSheetsRuleBeatsAPresentationAttribute() {
+        document.styles().addStylesheet(StyleSheet.parse("circle { r: 30px; }"));
+        SvgElement svg = svg();
+        SvgShape circle = SvgShape.circle(50, 25, 10);
+        svg.append(circle);
+        frame();
+        CgVectorPath path = geometry(circle, 100, 50);
+        assertEquals(80f, path.maxX(), 1e-3f);
+    }
+
+    @Test
+    public void percentagesAreOfTheViewport() {
+        document.styles().addStylesheet(StyleSheet.parse("circle { cx: 50%; cy: 50%; r: 10%; }"));
+        SvgElement svg = svg();
+        SvgShape circle = SvgShape.circle(0, 0, 1);
+        svg.append(circle);
+        frame();
+        CgVectorPath path = geometry(circle, 100, 50);
+        float diagonal = (float) (Math.sqrt(100 * 100 + 50 * 50) / Math.sqrt(2));
+        assertEquals(50f + 0.1f * diagonal, path.maxX(), 1e-2f);
+        assertEquals(25f, (path.minY() + path.maxY()) / 2f, 1e-2f);
+    }
+
+    @Test
+    public void aShapeInheritsTheSvgsFillAndStartsWithNoStroke() {
+        SvgElement svg = svg();
+        SvgShape rect = SvgShape.rect(0, 0, 10, 10);
+        svg.append(rect);
+        frame();
+        var style = rect.computedStyle();
+        assertEquals(0xFF000000, style.argb(StylePropertyRegistry.FILL_COLOR));
+        assertEquals(0, style.get(StylePropertyRegistry.STROKE_COLOR).colors().get(0).resolve(0xFFFFFFFF));
+        assertEquals(1f, style.get(StylePropertyRegistry.STROKE_WIDTH).at(0).value, 0f);
+    }
+
+    @Test
+    public void aGroupsShapesAreItsChildren() {
+        SvgElement svg = svg();
+        SvgGroup group = new SvgGroup();
+        group.append(SvgShape.line(0, 0, 10, 10));
+        group.append(SvgShape.polygon(0, 0, 10, 0, 10, 10));
+        svg.append(group);
+        frame();
+        assertNull(group.box());
+        UIElement line = group.children().get(0);
+        assertEquals(2, geometry((SvgShape) line, 100, 50).verbCount());
+        assertEquals(4, geometry((SvgShape) group.children().get(1), 100, 50).verbCount());
+    }
+}

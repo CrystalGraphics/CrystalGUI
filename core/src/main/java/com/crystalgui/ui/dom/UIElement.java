@@ -1943,6 +1943,14 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return !get(Attribute.HIDDEN);
     }
 
+    /**
+     * Whether the element has a box of its own. An element that says no is styled and sits in the tree but is never laid
+     * out or painted by the box tree: whatever holds it draws it, as an {@code svg} element draws its shapes.
+     */
+    public boolean hasLayoutBox() {
+        return true;
+    }
+
     /** @see Attribute#SCROLL_EXEMPT */
     public UIElement setScrollExempt(boolean exempt) {
         return set(Attribute.SCROLL_EXEMPT, exempt);

@@ -627,7 +627,7 @@ public final class BoxTree {
     /** Whether {@code node} has a box when its parent does. The same questions {@link #syncNode} asks. */
     private boolean boxable(UIElement node) {
         return node.computedStyle().get(LayoutProperties.DISPLAY) != TaffyDisplay.NONE && node.isDisplayed()
-                && !node.isFrozen();
+                && !node.isFrozen() && node.hasLayoutBox();
     }
 
     /** {@code box}'s hosted list rebuilt: its natural children in composed order, then what is hosted on it. */
@@ -731,7 +731,7 @@ public final class BoxTree {
         // effectively did: `setDisplayed` wrote `display` at IMPORTANT origin from 74 sites, which no
         // author sheet could override either. @see com.crystalgui.ui.dom.Attribute#HIDDEN
         if (node != document && !node.isDisplayed()) return null;
-        if (node.isFrozen()) return null;
+        if (node.isFrozen() || !node.hasLayoutBox()) return null;
         Box box = realm.get(node);
         if (box == null) {
             box = new Box(this, node, mirror);

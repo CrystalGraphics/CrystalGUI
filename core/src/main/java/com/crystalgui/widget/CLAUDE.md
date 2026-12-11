@@ -17,6 +17,7 @@
 | `TextField` | `textfield` | `cgui-gallery` (TextField page) |
 | `UIText` | `text` | `cgui-text`, `cgui-text-stress` |
 | `UIImage` | `image` | `cgui-picture-montage` — a picture as content, effects round its shape (`widget.display`); CGUI_WIDGETS § 6c |
+| `SvgElement` | `svg` | `cgui-svg` — shapes (`SvgShape`: `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`) and `SvgGroup` inside it, styled by the cascade and drawn by the `svg` in its `viewBox` (`widget.svg`). **The shapes have no box**: `UIElement.hasLayoutBox()` is false, so `BoxTree` skips them and `SvgPainter` draws them. Geometry is style (`d`, `cx`, `r`, `x`, `width`...); Java setters write presentation attributes (STYLESHEET origin, specificity 0, before every rule) |
 | `PictureView` | `pictureview` | `game-gallery` — a `CgPicture` Minecraft draws (`widget.game`); CGUI_WIDGETS § 12g |
 | `SceneView` | `sceneview` | `game-gallery` (Scenes page) — a 3D scene with a pocket level, a camera, navigation, tools (`widget.scene`); CGUI_WIDGETS § 12h |
 | `SceneMarker` | `scenemarker` | `game-gallery` (Scenes page) — a hotspot pinned to a block or point of a `SceneView`, its children its label, `:occluded` behind blocks |
