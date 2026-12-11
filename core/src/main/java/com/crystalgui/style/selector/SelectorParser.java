@@ -462,7 +462,16 @@ final class SelectorParser {
             case "not": kind = SimpleSelector.Kind.NOT; break;
             case "active-view-transition-type": return transitionTypes(from, close);
             case "-webkit-any": kind = SimpleSelector.Kind.IS; break;
-            case "dir": case "lang": case "host-context": return never(name);
+            // No element has a direction but left to right
+            case "dir": {
+                String direction = close - from == 1 && types.get(from) == CssToken.IDENT
+                        ? name(from).toLowerCase(Locale.ROOT) : "";
+                if (!direction.equals("ltr") && !direction.equals("rtl")) throw wrong("':dir()' takes 'ltr' or 'rtl'");
+                return direction.equals("ltr") ? new SimpleSelector(SimpleSelector.Kind.PSEUDO_CLASS, "defined",
+                        PseudoClasses.DEFINED, null, null, null) : never(name);
+            }
+            // No language is inherited here and no host is above a tree, so these ask about nothing
+            case "lang": case "host-context": return never(name);
             case "state": return SimpleSelector.named(SimpleSelector.Kind.STATE, onlyName(":state(locked)", from, close));
             default: throw wrong("':" + name + "()' isn't supported");
         }
