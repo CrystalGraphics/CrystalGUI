@@ -23,6 +23,12 @@ public abstract class SvgNode extends UIElement {
         super(name);
     }
 
+    /** Whether the {@code svg} draws this where it is: false for what is kept to be used or only describes. */
+    boolean drawn() {
+        return !(this instanceof SvgDefs || this instanceof SvgSymbol || this instanceof SvgGradient
+                || this instanceof SvgStop || this instanceof SvgInfo || this instanceof SvgStyleElement);
+    }
+
     @Override
     public final boolean hasLayoutBox() {
         return false;

@@ -54,10 +54,7 @@ final class SvgHit {
         List<UIElement> kids = parent.children();
         boolean first = parent instanceof SvgGroup group && group.firstOnly();
         for (int i = first ? 0 : kids.size() - 1; first ? i < Math.min(1, kids.size()) : i >= 0; i += first ? 1 : -1) {
-            if (!(kids.get(i) instanceof SvgNode node) || node instanceof SvgDefs || node instanceof SvgSymbol
-                    || node instanceof SvgInfo || node instanceof SvgStyleElement) {
-                continue;
-            }
+            if (!(kids.get(i) instanceof SvgNode node) || !node.drawn()) continue;
             SvgNode found = node(node, x, y, to);
             if (found != null) return found;
         }

@@ -65,6 +65,7 @@ public class NodeKindsCoverageTest {
             // builds them: nothing decodes a description into either
             "com.crystalgui.widget.svg.SvgShape",
             "com.crystalgui.widget.svg.SvgInfo",
+            "com.crystalgui.widget.svg.SvgGradient",
             "com.crystalgui.widget.scene.tool.SceneToolButton",
             "com.crystalgui.desktop.app.PopupLayer",
             "com.crystalgui.desktop.notification.NotificationCard");
