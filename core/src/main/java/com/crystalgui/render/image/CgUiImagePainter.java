@@ -426,7 +426,7 @@ public final class CgUiImagePainter {
             case CgUiImage.Painted p -> {
                 canvas.save().translate(x, y);
                 try {
-                    p.painter().paint(canvas, width, height, color);
+                    p.painter().paint(canvas, width, height, color, new PaintInput(p.arguments(), ctx.paintingElement()));
                 } finally {
                     canvas.restore();
                 }

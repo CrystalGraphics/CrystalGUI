@@ -15,6 +15,7 @@ import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.render.image.CgUiImage.Gradient;
 import com.crystalgui.render.image.CgUiMark;
 import com.crystalgui.render.image.CgUiPainter;
+import com.crystalgui.render.image.PaintInput;
 import com.crystalgui.style.CssAngle;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.StyleValue;
@@ -678,9 +679,24 @@ public class ImageValue extends StyleValue<CgUiImage> {
     /** {@code paint(name)}: the painter registered under {@code name}, looked up when it draws. */
     @Nullable
     static CgUiImage parsePaint(String args) {
-        String name = unquote(args.trim());
-        if (name.isEmpty() || name.contains(",")) return null;
-        return new CgUiImage.Painted(name, new CgUiPainter.ByName(name));
+        List<String> parts = CssParsingUtil.splitTopLevelCommas(args);
+        if (parts.isEmpty()) return null;
+        String name = unquote(parts.get(0).trim());
+        if (name.isEmpty()) return null;
+        List<String> arguments = new ArrayList<>();
+        for (int i = 1; i < parts.size(); i++) {
+            String argument = parts.get(i).trim();
+            if (argument.isEmpty()) return null;
+            arguments.add(argument);
+        }
+        // A painter known now says what its arguments are; one registered later is asked when it draws
+        CgUiPainter known = CgUiPainter.registered(name);
+        if (known != null && !known.inputArguments().isEmpty()) {
+            List<String> syntaxes = known.inputArguments();
+            if (syntaxes.size() != arguments.size()) return null;
+            for (int i = 0; i < syntaxes.size(); i++) if (!PaintInput.matches(syntaxes.get(i), arguments.get(i))) return null;
+        }
+        return new CgUiImage.Painted(name, new CgUiPainter.ByName(name), List.copyOf(arguments));
     }
 
     /** {@code cross-fade(<a> <p>%, <b>)}: {@code a} at {@code p}, {@code b} at the rest. */

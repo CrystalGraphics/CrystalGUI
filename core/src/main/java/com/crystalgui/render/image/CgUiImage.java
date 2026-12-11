@@ -883,7 +883,12 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
     }
 
     /** A painter: {@code paint(name)} for one registered by name, or one set from Java (no name, no CSS). */
-    record Painted(@Nullable String name, CgUiPainter painter) implements CgUiImage {
+    record Painted(@Nullable String name, CgUiPainter painter, List<String> arguments) implements CgUiImage {
+
+        public Painted(@Nullable String name, CgUiPainter painter) {
+            this(name, painter, List.of());
+        }
+
         @Override
         public boolean onePrimitive() {
             return painter.onePrimitive();
@@ -895,7 +900,7 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
                 throw new IllegalStateException("a " + painter.getClass().getSimpleName()
                         + " painter was set from Java and has no CSS; register it to write it as paint(name)");
             }
-            return "paint(" + name + ")";
+            return arguments.isEmpty() ? "paint(" + name + ")" : "paint(" + name + ", " + String.join(", ", arguments) + ")";
         }
     }
 
