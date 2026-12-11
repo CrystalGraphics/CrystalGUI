@@ -25,10 +25,8 @@ public class PropertyAliasesTest extends UiDocumentTestBase {
 
     /** Aliases whose target this engine has no property for yet; each leaves this list in the step that adds it. */
     private static final Set<String> TARGET_NOT_BUILT = Set.of(
-            "appearance", "app-region", "print-color-adjust", "caption-side", "text-size-adjust", "shape-image-threshold",
-            "shape-margin", "shape-outside", "-webkit-text-combine", "-webkit-text-orientation", "-webkit-writing-mode",
-            "min-inline-size", "min-block-size", "max-inline-size", "max-block-size", "inline-size", "block-size",
-            "text-combine-upright", "text-orientation", "writing-mode", "ruby-position", "box-decoration-break");
+            "app-region", "caption-side", "-webkit-text-combine", "-webkit-text-orientation", "-webkit-writing-mode",
+            "min-inline-size", "min-block-size", "max-inline-size", "max-block-size", "inline-size", "block-size");
 
     @Test
     public void everyAliasNamesAPropertyOrShorthandOrOneStillToBuild() {

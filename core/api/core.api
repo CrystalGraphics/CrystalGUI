@@ -13099,6 +13099,63 @@ com/crystalgui/style/property/visual/column/PageBreakShorthand
   method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
   method public longhands ()Ljava/util/List;
   method public name ()Ljava/lang/String;
+com/crystalgui/style/property/visual/compat/WebCompat
+  access public,final
+  extends java/lang/Object
+  field public,static,final APPEARANCE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BASELINE_SOURCE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BOX_DECORATION_BREAK Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final CLEAR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final COLOR_SCHEME Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final COLUMN_HEIGHT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final COLUMN_WRAP Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final CONTAIN Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final CONTAIN_INTRINSIC_HEIGHT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final CONTAIN_INTRINSIC_WIDTH Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final CONTENT_VISIBILITY Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final DYNAMIC_RANGE_LIMIT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FLEX_LINE_COUNT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FLOAT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FORCED_COLOR_ADJUST Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FRAME_SIZING Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final IMAGE_ORIENTATION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final INITIAL_LETTER Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final INTERPOLATE_SIZE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final LINK_PARAMETERS Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final LIST_STYLE_IMAGE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final LIST_STYLE_POSITION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final LIST_STYLE_TYPE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MARGIN_TRIM Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MATH_DEPTH Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MATH_SHIFT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MATH_STYLE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final OBJECT_VIEW_BOX Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final ORPHANS Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final PAGE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final PRINT_COLOR_ADJUST Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final RUBY_ALIGN Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final RUBY_OVERHANG Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final RUBY_POSITION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SHAPE_IMAGE_THRESHOLD Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SHAPE_MARGIN Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SHAPE_OUTSIDE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SHORTHANDS Ljava/util/List;
+  field public,static,final TEXT_COMBINE_UPRIGHT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_DECORATION_SKIP_SPACES Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_FIT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_ORIENTATION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_RENDERING Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_SIZE_ADJUST Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TOUCH_ACTION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TRANSITION_BEHAVIOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final UNICODE_BIDI Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final VIEW_TRANSITION_GROUP Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final VIEW_TRANSITION_SCOPE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final WHITE_SPACE_COLLAPSE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final WIDOWS Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final WINDOW_DRAG Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final WRITING_MODE Lcom/crystalgui/style/property/StyleProperty;
+  method public,static register ()V
 com/crystalgui/style/property/visual/cursor/CursorImages
   access public,final,record
   extends java/lang/Record

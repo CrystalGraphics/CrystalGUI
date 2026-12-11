@@ -46,6 +46,31 @@ public class GapDecorationWptTest {
     private static final java.util.Set<String> NOT_YET = java.util.Set.of(
             "grid-lanes: minmax(calc(30% + 5px), 200px)");
 
+    private static void scan(Path file, List<String> wrong, int[] checked, java.util.Set<String> only) throws IOException {
+        String text = Files.readString(file);
+        List<String> names = new ArrayList<>();
+        Matcher list = PROPERTIES.matcher(text);
+        if (list.find()) {
+            Matcher n = NAME.matcher(list.group(1));
+            while (n.find()) names.add(n.group(1));
+        }
+        Matcher call = CALL.matcher(text);
+        while (call.find()) {
+            boolean valid = call.group(1).equals("valid");
+            String value = call.group(4) != null ? call.group(4) : call.group(5);
+            List<String> of = names;
+            if (!call.group(2).equals("property")) of = List.of(call.group(2).replaceAll("[\"']", ""));
+            if (value.matches("initial|inherit|unset|revert|revert-layer")) continue;
+            for (String name : of) {
+                if (!only.contains(name) || NOT_YET.contains(name + ": " + value)) continue;
+                checked[0]++;
+                if (reads(name, value) != valid) {
+                    wrong.add(file.getFileName() + ": " + name + ": " + value + (valid ? " should read" : " should be refused"));
+                }
+            }
+        }
+    }
+
     private static boolean reads(String name, String raw) {
         // The declaration parser turns viewport units into pixels before any property reads the value
         String value = ViewportValue.uses(raw) ? ViewportValue.inPixels(raw, 800f, 600f, 20f) : raw;
@@ -72,6 +97,32 @@ public class GapDecorationWptTest {
         check("css-grid/grid-lanes/tentative/parsing", "", "");
     }
 
+    private static final java.util.Set<String> COMPAT = java.util.Set.of(("appearance baseline-source box-decoration-break "
+            + "clear color-scheme column-height column-wrap contain contain-intrinsic-block-size contain-intrinsic-height "
+            + "contain-intrinsic-inline-size contain-intrinsic-size contain-intrinsic-width content-visibility "
+            + "dynamic-range-limit flex-line-count float forced-color-adjust frame-sizing image-orientation initial-letter "
+            + "interpolate-size link-parameters list-style list-style-image list-style-position list-style-type margin-trim "
+            + "math-depth math-shift math-style object-view-box orphans page print-color-adjust ruby-align ruby-overhang "
+            + "ruby-position shape-image-threshold shape-margin shape-outside text-combine-upright "
+            + "text-decoration-skip-spaces text-fit text-orientation text-rendering text-size-adjust touch-action "
+            + "transition-behavior unicode-bidi view-transition-group view-transition-scope white-space-collapse widows "
+            + "window-drag writing-mode").split(" "));
+
+    /** WPT's parsing tests of the properties {@code WebCompat} reads, wherever in {@code css/} they are. */
+    @Test
+    public void theCompatPropertiesReadAsWptSaysTheyDo() throws IOException {
+        Path root = folder("css-gaps/parsing").getParent().getParent();
+        List<String> wrong = new ArrayList<>();
+        int[] checked = {0};
+        try (Stream<Path> files = Files.walk(root)) {
+            for (Path file : (Iterable<Path>) files.filter(f -> f.toString().endsWith("valid.html")
+                    && !f.toString().contains("css-gaps") && !f.toString().contains("grid-lanes"))::iterator) {
+                scan(file, wrong, checked, COMPAT);
+            }
+        }
+        assertTrue("checked " + checked[0] + ", wrong " + wrong.size() + ":\n" + String.join("\n", wrong), wrong.isEmpty());
+    }
+
     private static void check(String inside, String prefix, String contains) throws IOException {
         Path folder = folder(inside);
         assumeTrue("no wpt-css checkout", folder != null);
@@ -93,7 +144,7 @@ public class GapDecorationWptTest {
                     List<String> of = names;
                     if (!call.group(2).equals("property")) of = List.of(call.group(2).replaceAll("[\"']", ""));
                     // The CSS-wide keywords are the declaration parser's, never a property's
-                    if (value.matches("initial|inherit|unset|revert")) continue;
+                    if (value.matches("initial|inherit|unset|revert|revert-layer")) continue;
                     for (String name : of) {
                         if (NOT_YET.contains(name + ": " + value)) continue;
                         checked++;

@@ -239,7 +239,8 @@ public final class Shorthands {
             new PageBreakShorthand("page-break-after", StylePropertyRegistry.BREAK_AFTER, false),
             new PageBreakShorthand("page-break-inside", StylePropertyRegistry.BREAK_INSIDE, true)), GapShorthands.ALL.stream(),
             SideRadiusShorthand.all().stream(), CornerShorthand.all().stream(),
-            java.util.stream.Stream.<Shorthand>of(new GridLanesShorthand())).flatMap(x -> x).toList();
+            java.util.stream.Stream.<Shorthand>of(new GridLanesShorthand()),
+            com.crystalgui.style.property.visual.compat.WebCompat.SHORTHANDS.stream()).flatMap(x -> x).toList();
 
     // Threads: filled once by the static initialiser
     private static final Map<String, Shorthand> BY_NAME = new HashMap<>();
