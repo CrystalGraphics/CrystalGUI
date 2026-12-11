@@ -118,6 +118,12 @@ final class SvgReader {
             }
             case "polyline" -> made = SvgShape.polyline(numbers(e.getAttribute("points")));
             case "polygon" -> made = SvgShape.polygon(numbers(e.getAttribute("points")));
+            case "clipPath" -> {
+                SvgClipPath clip = new SvgClipPath();
+                clip.boundingBox("objectBoundingBox".equals(e.getAttribute("clipPathUnits")));
+                made = clip;
+            }
+            case "mask" -> made = new SvgMask();
             case "linearGradient" -> made = SvgGradient.linear();
             case "radialGradient" -> made = SvgGradient.radial();
             case "stop" -> made = new SvgStop(offset(e.getAttribute("offset")));
@@ -152,7 +158,7 @@ final class SvgReader {
                     for (String each : value.split("\\s+")) if (!each.isEmpty()) node.addClass(each);
                 }
                 case "style" -> declare(node, DeclarationParser.parseBlock(value), StyleOrigin.INLINE, 0);
-                case "viewBox", "preserveAspectRatio", "points", "xmlns", "version", "offset" -> {
+                case "viewBox", "preserveAspectRatio", "points", "xmlns", "version", "offset", "clipPathUnits", "maskUnits", "maskContentUnits" -> {
                     // read with the element, or nothing to style
                 }
                 case "href", "xlink:href", "gradientUnits", "spreadMethod", "gradientTransform", "fx", "fy" -> {

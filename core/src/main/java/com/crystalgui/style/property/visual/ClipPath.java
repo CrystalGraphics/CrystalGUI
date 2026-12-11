@@ -35,11 +35,13 @@ import javax.annotation.Nullable;
  * @param round   their corners
  * @param box     the box the shape is measured in, or null for the border box
  * @param ownsBox a box named alone, whose corners are the element's
+ * @param reference the id in {@code url(#id)}, a {@code clipPath} of an {@code svg}: only a shape inside one is clipped
+ *                  by it, and {@link #isNone} holds for any other element
  */
 public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent right,
                        @Nullable LengthPercent bottom, @Nullable LengthPercent left, Corners round,
                        @Nullable Ellipse ellipse, @Nullable Polygon polygon, Reading reading,
-                       @Nullable Shape shape, @Nullable GeometryBox box, boolean ownsBox) {
+                       @Nullable Shape shape, @Nullable GeometryBox box, boolean ownsBox, @Nullable String reference) {
 
     /** What the four lengths say: {@code inset()}'s distances from each side, or {@code rect()}'s or {@code xywh()}'s. */
     public enum Reading {
@@ -440,7 +442,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
 
     /** {@code none}: nothing clipped. */
     public static final ClipPath NONE = new ClipPath(null, null, null, null, Corners.ZERO, null, null, Reading.INSET,
-            null, null, false);
+            null, null, false, null);
 
     public static ClipPath inset(LengthPercent top, LengthPercent right, LengthPercent bottom, LengthPercent left) {
         return inset(top, right, bottom, left, LengthPercent.ZERO);
@@ -457,24 +459,29 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
      */
     public static ClipPath edges(Reading reading, LengthPercent top, LengthPercent right, LengthPercent bottom,
                                  LengthPercent left, Corners round) {
-        return new ClipPath(top, right, bottom, left, round, null, null, reading, null, null, false);
+        return new ClipPath(top, right, bottom, left, round, null, null, reading, null, null, false, null);
     }
 
     public static ClipPath ellipse(Ellipse ellipse) {
-        return new ClipPath(null, null, null, null, Corners.ZERO, ellipse, null, Reading.INSET, null, null, false);
+        return new ClipPath(null, null, null, null, Corners.ZERO, ellipse, null, Reading.INSET, null, null, false, null);
     }
 
     public static ClipPath polygon(Polygon polygon) {
-        return new ClipPath(null, null, null, null, Corners.ZERO, null, polygon, Reading.INSET, null, null, false);
+        return new ClipPath(null, null, null, null, Corners.ZERO, null, polygon, Reading.INSET, null, null, false, null);
     }
 
     public static ClipPath shape(Shape shape) {
-        return new ClipPath(null, null, null, null, Corners.ZERO, null, null, Reading.INSET, shape, null, false);
+        return new ClipPath(null, null, null, null, Corners.ZERO, null, null, Reading.INSET, shape, null, false, null);
     }
 
     /** This shape measured in {@code box}. */
     public ClipPath in(@Nullable GeometryBox box) {
-        return new ClipPath(top, right, bottom, left, round, ellipse, polygon, reading, shape, box, ownsBox);
+        return new ClipPath(top, right, bottom, left, round, ellipse, polygon, reading, shape, box, ownsBox, reference);
+    }
+
+    /** {@code url(#id)}: the {@code clipPath} of an {@code svg} with that id. */
+    public static ClipPath reference(String id) {
+        return new ClipPath(null, null, null, null, Corners.ZERO, null, null, Reading.INSET, null, null, false, id);
     }
 
     public boolean isNone() {
@@ -498,6 +505,10 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
     public static ClipPath parse(String raw) {
         String written = raw.trim();
         if (written.equalsIgnoreCase("none")) return NONE;
+        if (written.regionMatches(true, 0, "url(", 0, 4) && written.endsWith(")")) {
+            String id = written.substring(4, written.length() - 1).trim().replace("\"", "").replace("'", "");
+            return id.length() > 1 && id.startsWith("#") ? reference(id.substring(1)) : null;
+        }
         GeometryBox box = null;
         String function = null;
         for (String part : CssParsingUtil.splitTopLevelSpaces(written)) {
@@ -513,7 +524,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         if (function == null) {
             if (box == null) return null;
             LengthPercent zero = LengthPercent.ZERO;
-            return new ClipPath(zero, zero, zero, zero, Corners.ZERO, null, null, Reading.INSET, null, box, true);
+            return new ClipPath(zero, zero, zero, zero, Corners.ZERO, null, null, Reading.INSET, null, box, true, null);
         }
         ClipPath read = function(function);
         return read == null || box == null ? read : read.in(box);
