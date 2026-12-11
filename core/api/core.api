@@ -12667,6 +12667,8 @@ com/crystalgui/style/property/visual/WebkitAxisProperties
   extends java/lang/Object
   field public,static,final WEBKIT_BORDER_HORIZONTAL_SPACING Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WEBKIT_BORDER_VERTICAL_SPACING Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final WEBKIT_MASK_POSITION_X Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final WEBKIT_MASK_POSITION_Y Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WEBKIT_PERSPECTIVE_ORIGIN_X Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WEBKIT_PERSPECTIVE_ORIGIN_Y Lcom/crystalgui/style/property/StyleProperty;
   method public,static init ()V
