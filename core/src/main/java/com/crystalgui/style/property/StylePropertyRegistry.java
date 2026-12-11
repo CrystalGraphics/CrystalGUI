@@ -1576,7 +1576,12 @@ public class StylePropertyRegistry {
     @Nullable
     public static <T> StyleProperty<T> byName(String name) {
         ensureDeclaringClasses();
-        return (StyleProperty<T>) PROPERTIES_BY_NAME.get(name);
+        StyleProperty<?> own = PROPERTIES_BY_NAME.get(name);
+        if (own == null) {
+            String target = PropertyAliases.target(name);
+            if (target != null) own = PROPERTIES_BY_NAME.get(target);
+        }
+        return (StyleProperty<T>) own;
     }
 
     /** Whether {@link #ensureLayoutProperties} has run. */

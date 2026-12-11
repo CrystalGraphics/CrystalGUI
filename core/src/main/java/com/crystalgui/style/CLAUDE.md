@@ -115,6 +115,11 @@ whole layout set from `LayoutProperties`.
 > **A colour whose CSS initial is `currentcolor`** (border sides, outline, caret, text decoration, stroke, fill) is a
 > `StyleColorProperty` holding a `StyleColor`; read the ARGB to paint with `ComputedStyle.argb(property)`.
 
+> **Aliases are not registered either.** `PropertyAliases` maps Chromium's other spellings (`-webkit-transform`,
+> `-webkit-box-shadow`, `word-wrap`...) to the property, and `StylePropertyRegistry.byName` and `Shorthands.byName` fall
+> back to it, after the name's own lookup. A new place that reads a property name from text calls one of those, or
+> `PropertyAliases.canonical` (a `transition` list does): never `PROPERTIES_BY_NAME` or a raw string compare.
+
 > **Renaming one is a DATA migration, not a rename.** `InlineStyleCodec` refuses a document naming a
 > property it does not know — `CgCodecException: Unknown style property 'gap-all'` — rather than skipping
 > the declaration, which is right for a wire message and means a saved `.cgui` written before the rename

@@ -11236,6 +11236,12 @@ com/crystalgui/style/property/PairShorthand
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/property/PropertyAliases
+  access public,final
+  extends java/lang/Object
+  method public,static all ()Ljava/util/Map;
+  method public,static canonical (Ljava/lang/String;)Ljava/lang/String;
+  method public,static target (Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/style/property/Shorthand
   access public,abstract,interface
   extends java/lang/Object
