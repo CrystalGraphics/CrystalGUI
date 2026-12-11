@@ -849,10 +849,10 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
 
     private CgHyphens hyphens(ComputedStyle style) {
         CgHyphens.Mode mode = style.get(StylePropertyRegistry.HYPHENS);
-        String character = style.get(StylePropertyRegistry.HYPHENATE_CHARACTER);
         Hyphenate.Limits limits = style.get(StylePropertyRegistry.HYPHENATE_LIMIT_CHARS);
         return new CgHyphens(mode, mode == CgHyphens.Mode.AUTO ? contentLanguage() : null,
-                character.isEmpty() ? null : character, limits.word(), limits.before(), limits.after());
+                style.get(StylePropertyRegistry.HYPHENATE_CHARACTER).text(), limits.word(), limits.before(),
+                limits.after());
     }
 
     @Override

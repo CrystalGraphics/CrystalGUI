@@ -26,11 +26,13 @@ public record LineClamp(int lines, @Nullable String marker) {
     public static LineClamp parse(String raw) {
         List<String> words = CssParsingUtil.splitTopLevelSpaces(raw.trim());
         if (words.size() == 1 && words.get(0).equalsIgnoreCase("none")) return NONE;
-        if (words.isEmpty() || words.size() > 2 || !words.get(0).matches("[0-9]{1,6}")) return null;
-        int lines = Integer.parseInt(words.get(0));
+        if (words.isEmpty() || words.size() > 2) return null;
+        int number = words.get(0).matches("[0-9]{1,6}") ? 0 : 1;
+        if (number >= words.size() || !words.get(number).matches("[0-9]{1,6}")) return null;
+        int lines = Integer.parseInt(words.get(number));
         if (lines <= 0) return null;
         if (words.size() == 1) return new LineClamp(lines, null);
-        String second = words.get(1);
+        String second = words.get(1 - number);
         return switch (second.toLowerCase(Locale.ROOT)) {
             case "auto", "ellipsis" -> new LineClamp(lines, null);
             case "no-ellipsis" -> new LineClamp(lines, "");

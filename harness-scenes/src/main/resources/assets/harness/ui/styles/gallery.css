@@ -546,3 +546,20 @@
 .depth-arrow-6 { animation-delay: -5s; }
 @keyframes depth-travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 .depth-toolbar { flex-direction: row-reverse; gap: 8px; padding: 12px 0; reading-flow: flex-visual; }
+
+/* text-lines: line layout and decorations */
+.lines { width: 190px; padding: 4px 6px; margin: 4px; background: #1c2230; font-size: 13px; }
+.lines-justify { text-align: justify; }
+.lines-hyphens { text-align: justify; hyphens: auto; }
+.lines-indent { text-indent: 2em; }
+.lines-hanging { text-indent: 2em hanging; }
+.lines-clamp { line-clamp: 2 " [more]"; }
+.lines-tabs { tab-size: 12; white-space: pre; }
+.lines-quote { hanging-punctuation: first last; text-align: justify; }
+.lines-emphasis { text-emphasis: filled sesame gold; }
+.lines-cjk-off { text-spacing-trim: space-all; }
+.lines-cjk { text-autospace: normal; }
+.lines-through { text-decoration: underline; text-decoration-skip-ink: none; font-size: 20px; }
+.lines-skip { text-decoration: underline; font-size: 20px; }
+.lines-under { text-decoration: underline; text-underline-position: under; text-decoration-inset: 6px; font-size: 20px; }
+.lines-spelling { text-decoration-line: spelling-error; font-size: 20px; }
