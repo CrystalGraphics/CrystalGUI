@@ -91,7 +91,8 @@ final class GapRules {
 
     /** Asks Taffy for the tracks of a grid that draws rules. */
     static void watch(TaffyTree taffy, Box box, ComputedStyle style) {
-        taffy.watchTracks(box.taffyId, style.get(LayoutProperties.DISPLAY) == TaffyDisplay.GRID && draws(style));
+        taffy.watchTracks(box.taffyId, style.get(LayoutProperties.DISPLAY) == TaffyDisplay.GRID
+                && (draws(style) || LanesLayout.lanes(style)));
     }
 
     static void paint(Box box, ComputedStyle style, CgCanvas canvas) {
