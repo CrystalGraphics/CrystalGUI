@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgui.desktop.DesktopKinds;
 import com.crystalgui.core.cursor.Cursor;
 import com.crystalgraphics.platform.service.CgCursorService;
 import com.crystalgui.core.data.ReadOnlyVec2f;
@@ -44,7 +45,7 @@ import org.joml.Vector2f;
 public final class ClientPortal extends UIElement implements CursorSource, MinimumSize {
 
     /** What the sheets address it by: it never rings, as a pane does not. */
-    public static final Name NAME = Name.of("clientportal");
+    public static final Name NAME = DesktopKinds.CLIENT_PORTAL;
 
     private final AppDocument appDocument;
     private final ClientRoot client;

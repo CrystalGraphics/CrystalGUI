@@ -265,10 +265,13 @@ public final class ConnectionTest extends CgGauntletController {
     private static boolean appAsked, renameSent, editSent, shoutSent, appClosed;
     private static volatile boolean editTo;
     private static String renamedTo = "";
+    /** The machine's bound values, once it has been asked for. */
     @Nullable
-    private static Property<String> label;
-    @Nullable
-    private static Property<Boolean> running;
+    private static Bound bound;
+
+    private record Bound(Property<String> label, Property<Boolean> running) {
+    }
+
     private static volatile boolean reported;
 
     private static WorkspaceClient files;
@@ -490,8 +493,7 @@ public final class ConnectionTest extends CgGauntletController {
     /** Asks the server for the machine example's state, held here rather than shown: the probe draws nothing. */
     private static void askForTheMachine(CgProtocolConnection<Object> connection) {
         Replica<Machine> m = Replica.of(MachineExample.STATE, Runnable::run, Runnable::run);
-        label = m.value(x -> x.label);
-        running = m.edited(x -> x.running, (x, v) -> x.running = v);
+        bound = new Bound(m.value(x -> x.label), m.edited(x -> x.running, (x, v) -> x.running = v));
         m.on(MachineExample.ANNOUNCE, text -> {
             if ("probe".equals(text)) pass(EVENT);
         });
@@ -533,12 +535,12 @@ public final class ConnectionTest extends CgGauntletController {
                     .onError(e -> CrystalGuiCore.LOGGER.error("[connection] the rename was refused: {}", e.code()));
             return;
         }
-        if (!done(STATE_DELTA) && renamedTo.equals(label.get())) pass(STATE_DELTA);
+        if (!done(STATE_DELTA) && renamedTo.equals(bound.label().get())) pass(STATE_DELTA);
         if (!done(STATE_DELTA)) return;
         if (!editSent) {
             editSent = true;
-            editTo = !Boolean.TRUE.equals(running.get());
-            running.set(editTo);
+            editTo = !Boolean.TRUE.equals(bound.running().get());
+            bound.running().set(editTo);
             return;
         }
         if (done(EDIT) && !shoutSent) {

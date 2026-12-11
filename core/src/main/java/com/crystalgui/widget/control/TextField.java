@@ -337,8 +337,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             pushingToText = true;
             try {
                 String next = newValue == null ? "" : newValue;
-                writeRaw(next, next.length());
-                revalidate();
+                writeRaw(next, next.length(), false);
             } finally {
                 pushingToText = false;
             }
@@ -535,8 +534,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             // Caret to the END, as assigning to a browser input's .value does. Clamping the old
             // caret instead leaves it at 0 for the common set-then-type case, so the next keystroke
             // lands in front of the text you just installed.
-            writeRaw(next, next.length());
-            revalidate();
+            writeRaw(next, next.length(), true);
         }
         publishIfValid();
         return this;
@@ -628,9 +626,10 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             }
             candidate = formatNumber(Math.max(min, Math.min(max, parsed)));
         }
-        if (!candidate.equals(text)) writeRaw(candidate, candidate.length());
-        revalidate();
-        return publish(candidate);
+        boolean published = publish(candidate);
+        if (!candidate.equals(text)) writeRaw(candidate, candidate.length(), false);
+        else revalidate();
+        return published;
     }
 
     /** The IMMEDIATE / setText path: publish when valid, otherwise leave the text alone. */
@@ -651,8 +650,8 @@ public class TextField extends UIElement implements Measurable, DataProvider {
 
     private void revertToValue() {
         String published = value.get();
-        if (!published.equals(text)) writeRaw(published, published.length());
-        revalidate();
+        if (!published.equals(text)) writeRaw(published, published.length(), false);
+        else revalidate();
     }
 
     /** Parsed value for a number field, or {@code fallback} if the published value doesn't parse. */
@@ -803,9 +802,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         String formatted = formatNumber(next);
         if (formatted.equals(text)) return false;
 
-        writeRaw(formatted, formatted.length());
-        revalidate();
-        publishIfValid();
+        writeRaw(formatted, formatted.length(), true);
         return true;
     }
 
@@ -1336,13 +1333,14 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             moveCaret(newCaret, false);
             return;
         }
-        writeRaw(next, newCaret);
-        revalidate();
-        if (updateMode == UpdateMode.IMMEDIATE) publishIfValid();
+        writeRaw(next, newCaret, updateMode == UpdateMode.IMMEDIATE);
     }
 
-    /** Lowest level: swaps the text and caret and invalidates everything derived from them. */
-    private void writeRaw(String next, int newCaret) {
+    /**
+     * Lowest level: swaps the text and caret and invalidates everything derived from them. With {@code publishes}, a
+     * valid text is the value before {@link #onTextChanged} hears of it, so a listener reads both alike.
+     */
+    private void writeRaw(String next, int newCaret, boolean publishes) {
         this.text = next;
         this.caret = Math.max(0, Math.min(next.length(), newCaret));
         this.selectionAnchor = this.caret;
@@ -1353,6 +1351,8 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         if (computedStyle().get(StylePropertyRegistry.FIELD_SIZING) == FieldSizing.CONTENT) markTreeDirty();
         invalidateStyleMatch();     // :blank, :placeholder-shown, :valid and :invalid may have flipped
         notifyStateChanged();
+        revalidate();
+        if (publishes) publishIfValid();
         onTextChanged.emit(next);
     }
 

@@ -3,24 +3,6 @@
 # leaving the rest alone; the generator preserves confirmations by name.
 #
 # CLASS	path	lines	destination	batch	how	status
-CLASS	net/window/ClientScope	144	net/window	6.8	copy	in-place
-CLASS	net/window/ClientWindowContext	105	net/window	6.8	copy	in-place
-CLASS	net/window/ClientWindows	637	net/window	6.8	copy	in-place
-CLASS	net/window/CloseReason	53	net/window	6.8	move	in-place
-CLASS	net/window/Networked	256	net/window	6.8	copy	in-place
-CLASS	net/window/OpenResolver	58	net/window	6.8	move	in-place
-CLASS	net/window/Presentation	131	net/window	6.8	move	in-place
-CLASS	net/window/RemoteRows	141	net/window	6.8	copy	in-place
-CLASS	net/window/RowSource	62	net/window	6.8	move	in-place
-CLASS	net/window/ScopedSheets	124	net/window	6.8	move	in-place
-CLASS	net/window/ServerScope	593	net/window	6.8	copy	in-place
-CLASS	net/window/ServerWindow	265	net/window	6.8	copy	in-place
-CLASS	net/window/ServerWindows	552	net/window	6.8	copy	in-place
-CLASS	net/window/SheetSupply	231	net/window	6.8	copy	in-place
-CLASS	net/window/UiType	393	net/window	6.8	copy	in-place
-CLASS	net/window/ViewCommands	123	net/window	6.8	copy	in-place
-CLASS	net/window/WindowMount	74	net/window	6.8	copy	in-place
-CLASS	net/window/WindowProtocol	85	net/window	6.8	move	in-place
 CLASS	ui/text/HighlightRegistry	119	ui/text	stays	move	in-place
 CLASS	language/run/view/MappingCommands	180	language/run/view	6.7	move	in-place
 CLASS	language/run/view/RunConsoleView	644	language/run/view	6.7	move	in-place
@@ -34,9 +16,22 @@ CLASS	language/run/view/TailFollow	127	language/run/view	6.7	copy	in-place
 #
 # PART	owner	name	kind	uses	source	why
 PART	(unowned)	app-crystalgui-editor	B	4	proposed	a rule selects through it (3)
+PART	(unowned)	background-blur	A	1	proposed	leaf in every rule
+PART	(unowned)	background-dim	A	1	proposed	leaf in every rule
 PART	(unowned)	bm-border	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
 PART	(unowned)	bm-margin	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
 PART	(unowned)	bm-padding	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	(unowned)	category-activity	B	1	proposed	a rule selects through it (1)
+PART	(unowned)	category-favourites	B	1	proposed	a rule selects through it (1)
+PART	(unowned)	category-flags	B	1	proposed	a rule selects through it (1)
+PART	(unowned)	category-food	B	1	proposed	a rule selects through it (1)
+PART	(unowned)	category-frequent	B	1	proposed	a rule selects through it (1)
+PART	(unowned)	category-nature	B	1	proposed	a rule selects through it (1)
+PART	(unowned)	category-objects	B	1	proposed	a rule selects through it (1)
+PART	(unowned)	category-people	B	1	proposed	a rule selects through it (1)
+PART	(unowned)	category-symbols	B	1	proposed	a rule selects through it (1)
+PART	(unowned)	category-travel	B	1	proposed	a rule selects through it (1)
+PART	(unowned)	container-window	A	1	proposed	leaf in every rule
 PART	(unowned)	corner	A	7	proposed	leaf in every rule
 PART	(unowned)	error	A	1	proposed	leaf in every rule
 PART	(unowned)	fill	A	9	proposed	leaf in every rule, scoped by an ancestor in 3
@@ -97,6 +92,17 @@ PART	AngleDial	angle-needle	A	1	proposed	leaf in every rule
 PART	AngleDial	angle-preset	A	3	proposed	leaf in every rule
 PART	AngleDial	angle-preset-gap	A	1	proposed	leaf in every rule
 PART	AngleDial	angle-presets	A	1	proposed	leaf in every rule
+PART	AppScreenTest	app-screen	B	1	proposed	a rule selects through it (1)
+PART	AppScreenTest	screen-fault	A	1	proposed	leaf in every rule
+PART	AppWindow	dock	A	0	proposed	leaf in every rule
+PART	ApplicationScreen	app-screen	B	1	proposed	a rule selects through it (1)
+PART	ApplicationScreen	app-screen-bar	A	1	proposed	leaf in every rule
+PART	ApplicationScreen	game-screen	B	5	proposed	a rule selects through it (1)
+PART	ApplicationScreen	screen-fault	A	1	proposed	leaf in every rule
+PART	ApplicationScreen	screen-fault-detail	A	1	proposed	leaf in every rule
+PART	ApplicationScreen	screen-fault-host	A	1	proposed	leaf in every rule
+PART	ApplicationScreen	screen-fault-title	A	1	proposed	leaf in every rule
+PART	ApplicationScreen	to-window	A	0	proposed	leaf in every rule
 PART	ArrayControl	add	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
 PART	ArrayControl	array	B	16	confirmed	a rule selects through it (14)
 PART	ArrayControl	body	B	3	confirmed	leaf in every rule, scoped by an ancestor in 3
@@ -183,7 +189,7 @@ PART	CallTreeTab	call-title	A	0	proposed	leaf in every rule
 PART	CallTreeTab	twisty	A	2	proposed	leaf in every rule
 PART	CanvasView	content	B	0	confirmed	leaf in every rule
 PART	CanvasView	panning	C	2	confirmed	state adjective
-PART	CategoryHeader	arrow	B	4	confirmed	leaf in every rule, scoped by an ancestor in 4
+PART	CategoryHeader	arrow	B	5	confirmed	leaf in every rule, scoped by an ancestor in 4
 PART	CategoryHeader	category	B	0	confirmed	leaf in every rule
 PART	CategoryHeader	collapsed	C	6	confirmed	state adjective
 PART	CategoryHeader	name	B	3	confirmed	leaf in every rule, scoped by an ancestor in 3
@@ -196,7 +202,6 @@ PART	ChainsTab	empty	C	2	proposed	state adjective
 PART	ChainsTab	stall	A	0	proposed	leaf in every rule
 PART	ChainsTab	twisty	A	2	proposed	leaf in every rule
 PART	ChainsTab	wait	A	1	proposed	leaf in every rule
-PART	ClassChips	active	C	19	proposed	state adjective
 PART	ClassChips	chip	A	2	proposed	leaf in every rule, scoped by an ancestor in 2
 PART	ClassChips	chip-hint	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
 PART	ClassChips	chip-label	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
@@ -208,6 +213,11 @@ PART	ClassChips	chips	A	1	proposed	leaf in every rule, scoped by an ancestor in 
 PART	ClassChips	classchips	B	9	proposed	a rule selects through it (8)
 PART	ClassChips	flagged	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
 PART	ClassNames	labelled	A	0	proposed	leaf in every rule
+PART	ClientRoot	client	A	0	proposed	leaf in every rule
+PART	ClientRoot	client-caption	A	0	proposed	leaf in every rule
+PART	ClientRoot	client-centred	A	0	proposed	leaf in every rule
+PART	ClientRoot	client-front	A	0	proposed	leaf in every rule
+PART	ClientRoot	client-viewport	A	0	proposed	leaf in every rule
 PART	ColorControl	alpha-bar	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	ColorControl	alpha-fill	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	ColorControl	color	B	5	confirmed	a rule selects through it (5)
@@ -218,7 +228,7 @@ PART	ColorControl	swatch	B	5	confirmed	leaf in every rule, scoped by an ancestor
 PART	ColorSelector	channel-row	A	0	confirmed	leaf in every rule
 PART	ColorSelector	channels	A	0	confirmed	leaf in every rule
 PART	ColorSelector	hex-row	A	0	confirmed	leaf in every rule
-PART	ColorSelector	left	B	7	confirmed	a rule selects through it (5)
+PART	ColorSelector	left	B	8	confirmed	a rule selects through it (6)
 PART	ColorSelector	ring	A	0	confirmed	leaf in every rule
 PART	ColorSelector	ring-handle	A	0	confirmed	leaf in every rule
 PART	ColorSelector	side	A	0	confirmed	leaf in every rule
@@ -253,7 +263,7 @@ PART	Configurator	configurator	B	43	confirmed	a rule selects through it (38)
 PART	Configurator	inline	C	17	confirmed	state adjective
 PART	Configurator	label	B	19	confirmed	leaf in every rule, scoped by an ancestor in 19
 PART	Configurator	list-row	B	2	proposed	a rule selects through it (1)
-PART	ConfiguratorGroup	arrow	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
+PART	ConfiguratorGroup	arrow	B	3	confirmed	leaf in every rule, scoped by an ancestor in 2
 PART	ConfiguratorGroup	collapsed	C	6	confirmed	state adjective
 PART	ConfiguratorGroup	configurator-group	B	14	confirmed	a rule selects through it (13)
 PART	ConfiguratorGroup	content	B	7	confirmed	a rule selects through it (5)
@@ -264,6 +274,9 @@ PART	ConflictDialog	conflict	B	5	confirmed	a rule selects through it (3)
 PART	ConflictDialog	conflict-actions	A	1	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	ConflictDialog	conflict-message	A	1	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	ConflictDialog	conflict-who	A	1	confirmed	leaf in every rule, scoped by an ancestor in 1
+PART	ContainerSlots	carried	A	1	proposed	leaf in every rule
+PART	ContainerSlots	drag	A	1	proposed	leaf in every rule
+PART	ContainerSlots	player-inventory	A	4	proposed	leaf in every rule
 PART	ContextToolbar	context-overflow	A	0	proposed	leaf in every rule
 PART	ContextToolbar	context-overflow-panel	B	9	proposed	a rule selects through it (8)
 PART	ContextToolbar	context-page	A	0	proposed	leaf in every rule
@@ -271,7 +284,7 @@ PART	ContextToolbar	context-separator	B	3	proposed	a rule selects through it (1)
 PART	ContextToolbar	context-separator-line	A	2	proposed	leaf in every rule, scoped by an ancestor in 1
 PART	CornerBox	active	C	18	proposed	state adjective
 PART	CornerBox	corner-box	A	1	proposed	leaf in every rule
-PART	CornerBox	corner-link	A	3	proposed	leaf in every rule
+PART	CornerBox	corner-link	A	4	proposed	leaf in every rule
 PART	CornerBox	corner-puck	A	2	proposed	leaf in every rule
 PART	CornerBox	side-puck	A	10	proposed	leaf in every rule
 PART	CountersTab	empty	C	2	proposed	state adjective
@@ -283,13 +296,13 @@ PART	CreateMenu	title	A	3	proposed	leaf in every rule, scoped by an ancestor in 
 PART	CreateMenu	title-bar	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
 PART	CueSelector	twisty	A	2	proposed	leaf in every rule
 PART	Desktop	live	C	1	confirmed	state adjective
+PART	Desktop	loading	A	1	proposed	leaf in every rule
 PART	Desktop	overlays	A	0	proposed	leaf in every rule
-PART	Desktop	snap-preview	B	1	confirmed	leaf in every rule
-PART	Desktop	starting	A	1	proposed	leaf in every rule
+PART	Desktop	screen-over-game	B	1	proposed	a rule selects through it (1)
 PART	Desktop	windows	B	0	confirmed	leaf in every rule
 PART	DesktopScriptTest	entry	A	0	proposed	leaf in every rule
 PART	Dialog	backdrop	B	0	confirmed	leaf in every rule
-PART	Dialog	close	B	8	confirmed	leaf in every rule, scoped by an ancestor in 8
+PART	Dialog	close	B	10	confirmed	leaf in every rule, scoped by an ancestor in 10
 PART	Dialog	content	B	0	confirmed	leaf in every rule
 PART	Dialog	label	B	4	confirmed	leaf in every rule, scoped by an ancestor in 4
 PART	Dialog	open	C	2	confirmed	state adjective
@@ -340,22 +353,64 @@ PART	DocumentationPopup	problem-only	C	2	confirmed	state adjective
 PART	DragGhost	drag-ghost	B	21	confirmed	a rule selects through it (8)
 PART	DragGhost	flipped	C	2	confirmed	state adjective
 PART	DragGhost	iconless	B	4	proposed	a rule selects through it (1)
+PART	DragGhost	row-ghost	B	4	proposed	a rule selects through it (1)
 PART	DragGhost	unlabelled	C	2	confirmed	state adjective
+PART	DragPreview	row-ghost	B	4	proposed	a rule selects through it (1)
+PART	DragPreview	tab-ghost	B	5	proposed	a rule selects through it (2)
 PART	DropIndicator	drop-indicator	A	0	proposed	leaf in every rule
 PART	EditorFind	editor-find	B	4	confirmed	a rule selects through it (3)
+PART	EmojiPicker	emoji-picker	B	61	proposed	a rule selects through it (59)
+PART	EmojiPicker	emoji-picker-body	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	EmojiPicker	emoji-picker-cell	A	3	proposed	leaf in every rule, scoped by an ancestor in 3
+PART	EmojiPicker	emoji-picker-chevron	A	2	proposed	leaf in every rule, scoped by an ancestor in 2
+PART	EmojiPicker	emoji-picker-grid	A	2	proposed	leaf in every rule, scoped by an ancestor in 2
+PART	EmojiPicker	emoji-picker-header	B	6	proposed	a rule selects through it (5)
+PART	EmojiPicker	emoji-picker-heading	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	EmojiPicker	emoji-picker-heading-bar	B	3	proposed	a rule selects through it (1)
+PART	EmojiPicker	emoji-picker-heading-row	B	2	proposed	a rule selects through it (2)
+PART	EmojiPicker	emoji-picker-icon	A	13	proposed	leaf in every rule, scoped by an ancestor in 13
+PART	EmojiPicker	emoji-picker-main	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	EmojiPicker	emoji-picker-menu	B	5	proposed	a rule selects through it (4)
+PART	EmojiPicker	emoji-picker-pack-frame	A	3	proposed	leaf in every rule, scoped by an ancestor in 3
+PART	EmojiPicker	emoji-picker-pack-icon	A	3	proposed	leaf in every rule, scoped by an ancestor in 3
+PART	EmojiPicker	emoji-picker-pinned	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	EmojiPicker	emoji-picker-preview	B	3	proposed	a rule selects through it (2)
+PART	EmojiPicker	emoji-picker-preview-emoji	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	EmojiPicker	emoji-picker-preview-from	B	2	proposed	a rule selects through it (1)
+PART	EmojiPicker	emoji-picker-preview-name	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	EmojiPicker	emoji-picker-preview-pack	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	EmojiPicker	emoji-picker-preview-text	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	EmojiPicker	emoji-picker-rail	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	EmojiPicker	emoji-picker-row	B	3	proposed	a rule selects through it (1)
+PART	EmojiPicker	emoji-picker-scroll	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	EmojiPicker	emoji-picker-separator	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	EmojiPicker	emoji-picker-tab	B	8	proposed	a rule selects through it (5)
+PART	EmojiPicker	emoji-picker-tab-mark	B	4	proposed	a rule selects through it (3)
+PART	EmojiPicker	emoji-picker-tip	B	3	proposed	a rule selects through it (1)
+PART	EmojiPicker	emoji-picker-tone	A	2	proposed	leaf in every rule, scoped by an ancestor in 2
+PART	EmojiPicker	emoji-picker-tone-choice	A	2	proposed	leaf in every rule, scoped by an ancestor in 2
+PART	EmojiPicker	emoji-picker-tones	B	4	proposed	a rule selects through it (2)
+PART	EmojiPicker	folded	B	1	proposed	a rule selects through it (1)
+PART	EmojiPicker	selected	C	15	proposed	state adjective
+PART	EmojiShortcodeTyping	emoji-shortcode	B	6	proposed	a rule selects through it (3)
+PART	EmojiShortcodeTyping	emoji-shortcode-pack	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	EmojiShortcodeTyping	emoji-shortcodes	B	10	proposed	a rule selects through it (9)
+PART	EmojiShortcodeTyping	emoji-shortcodes-heading	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
 PART	EmptyState	start-aligned	A	2	proposed	leaf in every rule
 PART	ErrorStripePart	error-stripe	B	1	confirmed	leaf in every rule
 PART	ErrorStripePart	error-stripe-error	B	1	confirmed	leaf in every rule
 PART	ErrorStripePart	error-stripe-information	B	1	confirmed	leaf in every rule
 PART	ErrorStripePart	error-stripe-warning	B	1	confirmed	leaf in every rule
 PART	FailureWindow	default	A	3	proposed	leaf in every rule, scoped by an ancestor in 3
-PART	FailureWindow	failure	B	17	proposed	a rule selects through it (15)
-PART	FailureWindow	failure-body	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
-PART	FailureWindow	failure-detail	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
-PART	FailureWindow	failure-footer	B	4	proposed	a rule selects through it (3)
-PART	FailureWindow	failure-icon	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	FailureWindow	failure	B	27	proposed	a rule selects through it (24)
+PART	FailureWindow	failure-body	A	2	proposed	leaf in every rule, scoped by an ancestor in 2
+PART	FailureWindow	failure-detail	A	2	proposed	leaf in every rule, scoped by an ancestor in 2
+PART	FailureWindow	failure-footer	B	8	proposed	a rule selects through it (6)
+PART	FailureWindow	failure-icon	A	2	proposed	leaf in every rule, scoped by an ancestor in 2
 PART	FailureWindow	failure-message	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
-PART	FailureWindow	failure-text	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	FailureWindow	failure-report	B	7	proposed	a rule selects through it (6)
+PART	FailureWindow	failure-scroll	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	FailureWindow	failure-text	A	2	proposed	leaf in every rule, scoped by an ancestor in 2
 PART	FlameChart	detail	A	0	proposed	leaf in every rule
 PART	FlameChart	empty	C	2	proposed	state adjective
 PART	FlameChart	hint	A	0	proposed	leaf in every rule
@@ -420,7 +475,7 @@ PART	GraphNode	preview	B	0	confirmed	leaf in every rule
 PART	GraphNode	title	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
 PART	GraphNode	title-bar	B	0	confirmed	leaf in every rule
 PART	GraphView	marquee	B	0	confirmed	leaf in every rule
-PART	HeaderControl	header	B	3	confirmed	a rule selects through it (2)
+PART	HeaderControl	header	B	4	confirmed	a rule selects through it (2)
 PART	HeaderControl	title	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	HierarchyPanel	hidden-node	A	0	proposed	leaf in every rule
 PART	HierarchyPanel	hierarchy	A	0	proposed	leaf in every rule
@@ -428,7 +483,7 @@ PART	HierarchyPanel	hierarchy-content	B	3	proposed	a rule selects through it (1)
 PART	HierarchyPanel	hierarchy-row	A	1	proposed	leaf in every rule
 PART	HierarchyPanel	label	A	4	proposed	leaf in every rule, scoped by an ancestor in 4
 PART	HierarchyPanel	rename	A	2	proposed	leaf in every rule, scoped by an ancestor in 2
-PART	HierarchyPanel	selected	C	12	proposed	state adjective
+PART	HierarchyPanel	selected	C	13	proposed	state adjective
 PART	HierarchyPanel	twisty	A	2	proposed	leaf in every rule
 PART	HierarchyToolWindow	hierarchy-window	A	0	proposed	leaf in every rule
 PART	HintsTab	empty	C	2	proposed	state adjective
@@ -440,6 +495,7 @@ PART	HintsTab	hint-links	A	0	proposed	leaf in every rule
 PART	HintsTab	hint-meta	A	0	proposed	leaf in every rule
 PART	HintsTab	hint-ref	A	0	proposed	leaf in every rule
 PART	HintsTab	hint-text	A	0	proposed	leaf in every rule
+PART	HostSwitchTest	app-screen	B	1	proposed	a rule selects through it (1)
 PART	HoverHighlight	hover-highlight	A	0	proposed	leaf in every rule
 PART	InfoControl	info	B	2	confirmed	a rule selects through it (1)
 PART	InfoControl	value	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
@@ -455,14 +511,20 @@ PART	InspectionWidgetPart	inspection-clean	B	2	confirmed	a rule selects through 
 PART	InspectionWidgetPart	inspection-count	B	7	confirmed	a rule selects through it (6)
 PART	InspectionWidgetPart	inspection-errors	B	0	confirmed	leaf in every rule
 PART	InspectionWidgetPart	inspection-icon	B	4	confirmed	leaf in every rule, scoped by an ancestor in 3
-PART	InspectionWidgetPart	inspection-next	B	5	confirmed	leaf in every rule, scoped by an ancestor in 1
+PART	InspectionWidgetPart	inspection-next	B	7	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	InspectionWidgetPart	inspection-number	B	4	confirmed	leaf in every rule, scoped by an ancestor in 3
 PART	InspectionWidgetPart	inspection-ok	B	1	confirmed	leaf in every rule
-PART	InspectionWidgetPart	inspection-previous	B	5	confirmed	leaf in every rule, scoped by an ancestor in 1
+PART	InspectionWidgetPart	inspection-previous	B	7	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	InspectionWidgetPart	inspection-warnings	B	0	confirmed	leaf in every rule
 PART	Inspector	inspector	B	1	confirmed	leaf in every rule
 PART	Inspector	inspector-empty	B	0	confirmed	leaf in every rule
 PART	Inspector	inspector-scroll	B	1	confirmed	leaf in every rule
+PART	InventoryScreen	inv	A	0	proposed	leaf in every rule
+PART	InventoryScreen	inv-placed	A	0	proposed	leaf in every rule
+PART	InventoryScreen	inv-player-view	A	0	proposed	leaf in every rule
+PART	ItemTooltip	item	A	3	proposed	leaf in every rule
+PART	ItemTooltip	minecraft	A	1	proposed	leaf in every rule
+PART	ItemTooltip	themed	A	0	proposed	leaf in every rule
 PART	KindHeader	kind-header	B	3	proposed	a rule selects through it (3)
 PART	KindHeader	kind-spacer	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
 PART	KindHeader	kind-tag	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
@@ -491,7 +553,7 @@ PART	LayerStack	layer-text	A	4	proposed	leaf in every rule, scoped by an ancesto
 PART	LayerStack	layer-title	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
 PART	LayerStack	off	C	5	proposed	state adjective
 PART	LengthField	length-field	B	2	proposed	a rule selects through it (1)
-PART	LengthField	length-unit	A	2	proposed	leaf in every rule
+PART	LengthField	length-unit	A	3	proposed	leaf in every rule
 PART	LibraryDetail	detail-description	A	1	proposed	leaf in every rule
 PART	LibraryDetail	detail-name	A	0	proposed	leaf in every rule
 PART	LibraryDetail	detail-preview	A	1	proposed	leaf in every rule
@@ -509,14 +571,17 @@ PART	LibraryPanel	rows	A	0	proposed	leaf in every rule
 PART	LibraryPanel	twisty	A	2	proposed	leaf in every rule
 PART	LinkedPair	active	C	18	proposed	state adjective
 PART	LinkedPair	linked-axis	A	1	proposed	leaf in every rule
-PART	LinkedPair	linked-chain	A	3	proposed	leaf in every rule
+PART	LinkedPair	linked-chain	A	4	proposed	leaf in every rule
 PART	LinkedPair	linked-pair	B	2	proposed	a rule selects through it (1)
-PART	ListView	focused	C	1	confirmed	state adjective
+PART	ListView	focused	C	0	confirmed	state adjective
 PART	ListView	h-scroll	B	0	confirmed	leaf in every rule
 PART	ListView	row	B	0	confirmed	leaf in every rule
 PART	ListView	run-bottom	A	0	proposed	leaf in every rule
 PART	ListView	run-top	A	0	proposed	leaf in every rule
-PART	ListView	selected	C	20	confirmed	state adjective
+PART	ListView	selected	C	21	confirmed	state adjective
+PART	LoadingMark	loading-cover	A	3	proposed	leaf in every rule
+PART	LoadingMark	loading-mark	B	2	proposed	a rule selects through it (1)
+PART	LoadingMark	loading-view	A	1	proposed	leaf in every rule
 PART	MainPreviewPanel	head	B	3	confirmed	a rule selects through it (1)
 PART	MainPreviewPanel	main-preview	B	8	confirmed	a rule selects through it (6)
 PART	MainPreviewPanel	orbiting	B	1	confirmed	a rule selects through it (1)
@@ -551,11 +616,11 @@ PART	MatrixControl	matrix	B	3	confirmed	a rule selects through it (2)
 PART	MatrixControl	matrix-cell	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	MatrixControl	matrix-row	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	Menu	has-checkable	C	7	confirmed	state adjective
-PART	Menu	has-icons	B	4	proposed	a rule selects through it (4)
+PART	Menu	has-icons	B	5	proposed	a rule selects through it (5)
 PART	Menu	separator	A	0	confirmed	leaf in every rule
 PART	MenuBarView	burger	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
 PART	MenuBarView	collapsed	C	6	confirmed	state adjective
-PART	MenuBarView	menu-bar	B	9	confirmed	a rule selects through it (7)
+PART	MenuBarView	menu-bar	B	10	confirmed	a rule selects through it (7)
 PART	MenuBarView	menu-title	B	5	confirmed	a rule selects through it (1)
 PART	MenuBarView	open	C	3	confirmed	state adjective
 PART	MenuItem	accelerator	A	0	confirmed	leaf in every rule
@@ -564,6 +629,8 @@ PART	MenuItem	has-submenu	C	2	confirmed	state adjective
 PART	MenuItem	icon	A	0	proposed	leaf in every rule
 PART	MenuItem	mark	A	1	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	MenuItem	submenu-arrow	A	0	confirmed	leaf in every rule
+PART	MenuPage	container-panel	A	1	proposed	leaf in every rule
+PART	MenuPage	container-screen	A	1	proposed	leaf in every rule
 PART	MergeView	dialog-actions	A	1	confirmed	leaf in every rule
 PART	MergeView	merge	B	8	confirmed	a rule selects through it (7)
 PART	MergeView	merge-actions	A	1	confirmed	leaf in every rule, scoped by an ancestor in 1
@@ -575,6 +642,10 @@ PART	MergeView	merge-status	A	1	confirmed	leaf in every rule, scoped by an ances
 PART	MergeView	merge-toolbar	A	1	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	MoveGesture	moving	C	0	proposed	state adjective
 PART	MoveOutOfFlow	move-out-of-flow	A	0	proposed	leaf in every rule
+PART	Navigator	nav-dialog	A	0	proposed	leaf in every rule
+PART	Navigator	nav-dialogs	A	1	proposed	leaf in every rule
+PART	Navigator	nav-pages	B	2	proposed	a rule selects through it (1)
+PART	Navigator	navigator	A	1	proposed	leaf in every rule
 PART	NavigatorView	nav-arrow	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
 PART	NavigatorView	nav-back	B	0	confirmed	leaf in every rule
 PART	NavigatorView	nav-detail	B	0	confirmed	leaf in every rule
@@ -584,7 +655,6 @@ PART	NavigatorView	nav-label	B	0	confirmed	leaf in every rule
 PART	NavigatorView	nav-node	B	0	confirmed	leaf in every rule
 PART	NavigatorView	nav-search	B	0	confirmed	leaf in every rule
 PART	NavigatorView	nav-sidebar	B	0	confirmed	leaf in every rule
-PART	NetworkedPanels	networked-loading	A	0	proposed	leaf in every rule
 PART	NewDocumentPrompt	new-class	B	9	proposed	a rule selects through it (8)
 PART	NewDocumentPrompt	new-class-divider	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
 PART	NewDocumentPrompt	new-class-kind	A	2	proposed	leaf in every rule
@@ -597,7 +667,7 @@ PART	NodePort	editor	B	0	confirmed	leaf in every rule
 PART	NodePort	editor-dot	B	0	confirmed	leaf in every rule
 PART	NodePort	editor-dot-core	B	0	confirmed	leaf in every rule
 PART	NodePort	editor-dot-ring	B	0	confirmed	leaf in every rule
-PART	NodePort	editor-label	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
+PART	NodePort	editor-label	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
 PART	NodePort	input	B	2	confirmed	leaf in every rule
 PART	NodePort	label	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	NodePort	output	B	3	confirmed	a rule selects through it (1)
@@ -611,25 +681,25 @@ PART	NotesView	notes-row	A	0	proposed	leaf in every rule
 PART	NotificationBalloons	balloon	B	3	confirmed	leaf in every rule, scoped by an ancestor in 3
 PART	NotificationBalloons	balloons	B	6	confirmed	a rule selects through it (5)
 PART	NotificationBalloons	hidden	C	2	confirmed	state adjective
-PART	NotificationsView	action	B	4	confirmed	leaf in every rule, scoped by an ancestor in 4
-PART	NotificationsView	action-secondary	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
-PART	NotificationsView	actions	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
-PART	NotificationsView	attribution	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
-PART	NotificationsView	attribution-dot	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
-PART	NotificationsView	attribution-text	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	NotificationCard	action	A	4	proposed	leaf in every rule, scoped by an ancestor in 4
+PART	NotificationCard	action-secondary	A	2	proposed	leaf in every rule, scoped by an ancestor in 2
+PART	NotificationCard	actions	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	NotificationCard	attribution	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	NotificationCard	attribution-dot	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	NotificationCard	attribution-text	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	NotificationCard	close	A	2	proposed	leaf in every rule, scoped by an ancestor in 2
+PART	NotificationCard	detail	A	2	proposed	leaf in every rule, scoped by an ancestor in 2
+PART	NotificationCard	entry-head	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	NotificationCard	has-actions	B	1	proposed	a rule selects through it (1)
+PART	NotificationCard	message	A	2	proposed	leaf in every rule, scoped by an ancestor in 2
+PART	NotificationCard	notification	B	21	proposed	a rule selects through it (19)
+PART	NotificationCard	severity	A	4	proposed	leaf in every rule, scoped by an ancestor in 4
+PART	NotificationCard	time	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
 PART	NotificationsView	clear	B	0	confirmed	leaf in every rule
-PART	NotificationsView	close	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
-PART	NotificationsView	detail	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
-PART	NotificationsView	entry-head	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
-PART	NotificationsView	has-actions	B	1	proposed	a rule selects through it (1)
 PART	NotificationsView	head	B	0	confirmed	leaf in every rule
-PART	NotificationsView	message	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
-PART	NotificationsView	notification	B	21	confirmed	a rule selects through it (19)
 PART	NotificationsView	notification-list	B	0	confirmed	leaf in every rule
 PART	NotificationsView	notifications	B	0	confirmed	leaf in every rule
 PART	NotificationsView	notifications-empty	B	0	confirmed	leaf in every rule
-PART	NotificationsView	severity	B	4	confirmed	leaf in every rule, scoped by an ancestor in 4
-PART	NotificationsView	time	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	NotificationsView	title	B	3	confirmed	leaf in every rule, scoped by an ancestor in 3
 PART	NumberControl	number	B	2	confirmed	a rule selects through it (1)
 PART	NumberControl	scrub-handle	B	1	confirmed	leaf in every rule
@@ -660,6 +730,7 @@ PART	PasteAttributesDialog	paste-rule	A	1	proposed	leaf in every rule
 PART	PasteAttributesDialog	paste-section	A	1	proposed	leaf in every rule
 PART	PasteAttributesDialog	paste-value	A	1	proposed	leaf in every rule
 PART	Popover	open	C	2	confirmed	state adjective
+PART	PopupLayer	popups	A	0	proposed	leaf in every rule
 PART	Preferences	preferences	B	3	confirmed	a rule selects through it (2)
 PART	Preferences	preferences-panel	B	0	confirmed	leaf in every rule
 PART	PreviewCard	label	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
@@ -668,7 +739,7 @@ PART	PreviewCard	placeholder	A	0	proposed	leaf in every rule
 PART	PreviewCard	preview-clip	A	1	proposed	leaf in every rule
 PART	PreviewCard	preview-frame	A	2	proposed	leaf in every rule
 PART	PreviewCard	preview-glyph	A	1	proposed	leaf in every rule
-PART	PreviewCard	selected	C	12	proposed	state adjective
+PART	PreviewCard	selected	C	13	proposed	state adjective
 PART	PreviewCard	stage	A	2	proposed	leaf in every rule, scoped by an ancestor in 2
 PART	ProblemsPanel	content	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	ProblemsPanel	line	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
@@ -683,7 +754,7 @@ PART	ProblemsPanel	problems	B	0	confirmed	leaf in every rule
 PART	ProblemsPanel	problems-body	B	0	confirmed	leaf in every rule
 PART	ProblemsPanel	problems-empty	B	0	confirmed	leaf in every rule
 PART	ProblemsPanel	problems-head	B	0	confirmed	leaf in every rule
-PART	ProblemsPanel	selected	C	12	confirmed	state adjective
+PART	ProblemsPanel	selected	C	13	confirmed	state adjective
 PART	ProblemsPanel	severity	B	4	confirmed	leaf in every rule, scoped by an ancestor in 4
 PART	ProblemsPanel	tab-count	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
 PART	ProblemsPanel	twisty	B	6	confirmed	leaf in every rule, scoped by an ancestor in 4
@@ -700,7 +771,6 @@ PART	ProfilerSettingsPage	settings-header	A	0	proposed	leaf in every rule
 PART	ProfilerSettingsPage	settings-summary	A	0	proposed	leaf in every rule
 PART	ProfilerSettingsPage	settings-title	A	0	proposed	leaf in every rule
 PART	ProfilerSettingsPage	settings-titles	A	0	proposed	leaf in every rule
-PART	ProgressBar	indeterminate	A	0	confirmed	leaf in every rule
 PART	ProgressStatusItem	cancel	B	3	confirmed	leaf in every rule, scoped by an ancestor in 3
 PART	ProgressStatusItem	count	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	ProgressStatusItem	label	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
@@ -716,12 +786,12 @@ PART	ProjectFileTree	twisty	A	7	confirmed	leaf in every rule, scoped by an ances
 PART	PropertyPalette	declared	A	0	proposed	leaf in every rule
 PART	PropertyPill	capsule	B	6	confirmed	leaf in every rule, scoped by an ancestor in 6
 PART	PropertyPill	dot	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
-PART	PropertyPill	ghost	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	PropertyPill	name	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
-PART	PropertyPill	property-pill	B	16	confirmed	a rule selects through it (15)
+PART	PropertyPill	property-pill	B	15	confirmed	a rule selects through it (14)
 PART	PropertyPill	rename	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	PropertyPill	renaming	B	2	confirmed	a rule selects through it (2)
-PART	PropertyPill	selected	C	12	confirmed	state adjective
+PART	PropertyPill	row-ghost	B	4	proposed	a rule selects through it (1)
+PART	PropertyPill	selected	C	13	confirmed	state adjective
 PART	PropertyPill	type	B	3	confirmed	leaf in every rule, scoped by an ancestor in 3
 PART	QuickFixBulbPart	quick-fix-bulb	B	0	confirmed	leaf in every rule
 PART	QuickPick	content	B	0	confirmed	leaf in every rule
@@ -777,28 +847,30 @@ PART	RunRail	run-rail	A	0	proposed	leaf in every rule
 PART	RunRail	run-rail-glyph	A	10	proposed	leaf in every rule, scoped by an ancestor in 10
 PART	RunRail	run-rail-name	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
 PART	RunRail	run-rail-time	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	ScreenExample	screen-example	A	0	proposed	leaf in every rule
 PART	ScreenTab	screen-caption	A	0	proposed	leaf in every rule
 PART	Scroller	vertical	C	13	confirmed	state adjective
-PART	ScrollerView	scroll-view	A	4	proposed	leaf in every rule
-PART	ScrollerView	v-gutter	B	4	proposed	a rule selects through it (1)
-PART	SearchField	focused	C	1	confirmed	state adjective
+PART	ScrollerView	scroll-view	A	7	proposed	leaf in every rule
+PART	ScrollerView	thin-bars	A	4	proposed	leaf in every rule
+PART	ScrollerView	v-gutter	B	7	proposed	a rule selects through it (1)
+PART	ScrollerView	v-gutter-both	A	2	proposed	leaf in every rule
 PART	SearchField	not-found	B	2	confirmed	a rule selects through it (1)
 PART	SearchField	on	C	2	confirmed	state adjective
 PART	SearchField	search-field	B	14	confirmed	a rule selects through it (6)
-PART	SearchField	search-option	A	4	confirmed	leaf in every rule
+PART	SearchField	search-option	A	5	confirmed	leaf in every rule
 PART	SearchReplaceBar	expanded	C	3	confirmed	state adjective
 PART	SearchReplaceBar	find-action	B	6	confirmed	a rule selects through it (2)
-PART	SearchReplaceBar	find-bar	B	32	confirmed	a rule selects through it (31)
-PART	SearchReplaceBar	find-chevron	B	3	confirmed	leaf in every rule, scoped by an ancestor in 3
-PART	SearchReplaceBar	find-close	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
+PART	SearchReplaceBar	find-bar	B	39	confirmed	a rule selects through it (38)
+PART	SearchReplaceBar	find-chevron	B	4	confirmed	leaf in every rule, scoped by an ancestor in 4
+PART	SearchReplaceBar	find-close	B	3	confirmed	leaf in every rule, scoped by an ancestor in 3
 PART	SearchReplaceBar	find-count	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
 PART	SearchReplaceBar	find-input	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
-PART	SearchReplaceBar	find-next	B	5	confirmed	leaf in every rule, scoped by an ancestor in 5
-PART	SearchReplaceBar	find-prev	B	5	confirmed	leaf in every rule, scoped by an ancestor in 5
+PART	SearchReplaceBar	find-next	B	7	confirmed	leaf in every rule, scoped by an ancestor in 7
+PART	SearchReplaceBar	find-prev	B	7	confirmed	leaf in every rule, scoped by an ancestor in 7
 PART	SearchReplaceBar	find-row	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	SearchReplaceBar	find-rows	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	SearchReplaceBar	find-trailing	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
-PART	SearchReplaceBar	off	C	7	confirmed	state adjective
+PART	SearchReplaceBar	off	C	9	confirmed	state adjective
 PART	SearchReplaceBar	option-match-case	B	1	confirmed	leaf in every rule
 PART	SearchReplaceBar	option-preserve-case	B	1	confirmed	leaf in every rule
 PART	SearchReplaceBar	option-regex	B	1	confirmed	leaf in every rule
@@ -827,6 +899,7 @@ PART	ShaderPropertyNodes	property-node	B	20	confirmed	a rule selects through it 
 PART	SliderControl	slider	B	6	confirmed	a rule selects through it (5)
 PART	SmartGuides	smart-guides	A	0	proposed	leaf in every rule
 PART	SmartGuides	snap-gap-label	A	1	proposed	leaf in every rule
+PART	SnapPreview	snap-preview	A	1	proposed	leaf in every rule
 PART	SpanTrack	span-row	A	0	proposed	leaf in every rule
 PART	SplitView	divider	B	9	confirmed	leaf in every rule, scoped by an ancestor in 9
 PART	SplitView	dragging	C	2	confirmed	state adjective
@@ -838,18 +911,16 @@ PART	SquigglesPart	squiggle	B	1	confirmed	leaf in every rule
 PART	SquigglesPart	squiggle-error	B	1	confirmed	leaf in every rule
 PART	SquigglesPart	squiggle-information	B	1	confirmed	leaf in every rule
 PART	SquigglesPart	squiggle-warning	B	1	confirmed	leaf in every rule
-PART	StartingMark	starting-cover	A	2	proposed	leaf in every rule
-PART	StartingMark	starting-mark	B	2	proposed	a rule selects through it (1)
 PART	StatusBarView	clickable	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
 PART	StatusBarView	first	C	0	confirmed	state adjective
-PART	StatusBarView	left	B	7	confirmed	a rule selects through it (5)
-PART	StatusBarView	right	B	7	confirmed	a rule selects through it (5)
+PART	StatusBarView	left	B	8	confirmed	a rule selects through it (6)
+PART	StatusBarView	right	B	8	confirmed	a rule selects through it (6)
 PART	StatusBarView	spacer	B	0	confirmed	leaf in every rule
 PART	StatusBarView	status-bar	B	6	confirmed	a rule selects through it (6)
 PART	StatusBarView	status-item	B	4	confirmed	leaf in every rule, scoped by an ancestor in 4
 PART	StatusBarView	status-sep	B	0	confirmed	leaf in every rule
 PART	StripeView	activity-bar	B	7	confirmed	a rule selects through it (7)
-PART	StripeView	activity-item	A	6	confirmed	a rule selects through it (1)
+PART	StripeView	activity-item	A	7	confirmed	a rule selects through it (1)
 PART	StripeView	badge	A	3	confirmed	leaf in every rule, scoped by an ancestor in 3
 PART	StripeView	dot	A	4	confirmed	leaf in every rule, scoped by an ancestor in 4
 PART	StripeView	menu-open	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
@@ -890,8 +961,10 @@ PART	StyleLab	lab-stage	B	8	proposed	a rule selects through it (3)
 PART	StyleLab	lab-zoom	A	1	proposed	leaf in every rule
 PART	StyleLab	light	B	5	proposed	a rule selects through it (3)
 PART	StyleLab	style-lab	B	14	proposed	a rule selects through it (13)
-PART	SvgGradient	tag	A	0	proposed	leaf in every rule
-PART	SvgResolver	tag	A	0	proposed	leaf in every rule
+PART	SuggestionList	active	C	18	proposed	state adjective
+PART	SuggestionList	suggestion-rows	A	0	proposed	leaf in every rule
+PART	SuggestionList	suggestion-scroller	A	1	proposed	leaf in every rule
+PART	SuggestionList	suggestion-separator	A	0	proposed	leaf in every rule
 PART	SymbolIcon	completion-icon	A	4	confirmed	leaf in every rule
 PART	SystemMenu	jump-list	B	9	confirmed	a rule selects through it (4)
 PART	SystemMenu	rising	C	1	confirmed	state adjective
@@ -902,21 +975,24 @@ PART	TabView	clipped-end	A	0	proposed	leaf in every rule
 PART	TabView	clipped-start	A	0	proposed	leaf in every rule
 PART	TabView	empty	C	2	confirmed	state adjective
 PART	TabView	end	A	7	proposed	leaf in every rule, scoped by an ancestor in 7
-PART	TabView	left	C	7	confirmed	a rule selects through it (5)
+PART	TabView	left	C	8	confirmed	a rule selects through it (6)
 PART	TabView	panes	B	0	confirmed	leaf in every rule
 PART	TabView	rail	B	17	confirmed	a rule selects through it (9)
-PART	TabView	right	C	7	confirmed	a rule selects through it (5)
+PART	TabView	right	C	8	confirmed	a rule selects through it (6)
 PART	TabView	start	A	5	proposed	leaf in every rule, scoped by an ancestor in 5
 PART	TabView	strip	B	21	confirmed	a rule selects through it (20)
-PART	TabView	strip-actions	B	4	proposed	a rule selects through it (2)
-PART	TabView	strip-bar	B	3	confirmed	leaf in every rule, scoped by an ancestor in 3
+PART	TabView	strip-actions	B	5	proposed	a rule selects through it (3)
+PART	TabView	strip-bar	B	5	confirmed	leaf in every rule, scoped by an ancestor in 5
 PART	TabView	strip-fade	A	14	proposed	leaf in every rule, scoped by an ancestor in 14
+PART	TabView	strip-footer	A	0	proposed	leaf in every rule
+PART	TabView	strip-header	A	0	proposed	leaf in every rule
+PART	TabView	tab-heading	A	0	proposed	leaf in every rule
 PART	TabView	tabs-squeeze	B	9	proposed	a rule selects through it (9)
 PART	TabView	tabs-wrap	B	2	proposed	a rule selects through it (2)
 PART	TabView	top	C	2	confirmed	leaf in every rule
 PART	TableView	cell	B	0	confirmed	leaf in every rule
 PART	TableView	divider	B	0	confirmed	leaf in every rule
-PART	TableView	header	B	3	confirmed	a rule selects through it (2)
+PART	TableView	header	B	4	confirmed	a rule selects through it (2)
 PART	TableView	header-cell	B	0	confirmed	leaf in every rule
 PART	TableView	sorted-asc	C	0	confirmed	state adjective
 PART	TableView	sorted-desc	C	0	confirmed	state adjective
@@ -955,7 +1031,6 @@ PART	TaskbarDesigner	taskbar-designer	B	1	confirmed	a rule selects through it (1
 PART	TaskbarPreviews	closing	A	1	proposed	leaf in every rule
 PART	TaskbarPreviews	placing	C	7	confirmed	state adjective
 PART	TextControl	suggest-arrow	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
-PART	TextControl	suggestion-separator	A	0	proposed	leaf in every rule
 PART	TextControl	suggests	B	3	proposed	a rule selects through it (2)
 PART	TextControl	text	B	2	confirmed	a rule selects through it (1)
 PART	TextEditGesture	text-edit	A	0	proposed	leaf in every rule
@@ -991,12 +1066,14 @@ PART	TextEditor	zoom-indicator	B	0	confirmed	leaf in every rule
 PART	TextEditor	zoom-label	B	0	confirmed	leaf in every rule
 PART	TextEditor	zoom-reset	B	0	confirmed	leaf in every rule
 PART	TextField	conflict	B	5	proposed	a rule selects through it (3)
-PART	ToolWindowFrame	dock	A	2	confirmed	leaf in every rule, scoped by an ancestor in 2
-PART	ToolWindowFrame	floating	C	0	confirmed	state adjective
-PART	ToolWindowFrame	tool-window	B	10	confirmed	a rule selects through it (9)
-PART	ToolWindowFrame	windowed	C	0	confirmed	state adjective
+PART	TextField	has-emoji-button	A	1	proposed	leaf in every rule
+PART	ToolWindowFloat	dock	A	3	proposed	leaf in every rule, scoped by an ancestor in 3
+PART	ToolWindowFloat	floating	C	0	proposed	state adjective
+PART	ToolWindowFloat	tool-window	B	11	proposed	a rule selects through it (10)
+PART	ToolWindowFloat	windowed	C	0	proposed	state adjective
 PART	ToolbarForm	config-toolbar	A	1	proposed	leaf in every rule
 PART	Tooltip	above	A	1	proposed	leaf in every rule
+PART	Tooltip	arrow	A	1	proposed	leaf in every rule
 PART	Tooltip	beside	A	1	proposed	leaf in every rule
 PART	Tooltip	open	C	2	proposed	state adjective
 PART	Tooltip	wait	A	1	proposed	leaf in every rule
@@ -1004,7 +1081,7 @@ PART	TransformBox	transform-box	A	0	proposed	leaf in every rule
 PART	TransformLab	lab-pivot	A	1	proposed	leaf in every rule
 PART	TransformLab	lab-pivot-mark	A	1	proposed	leaf in every rule
 PART	TransformLab	transform-lab	B	5	proposed	a rule selects through it (5)
-PART	TransformOptionsBar	transform-link	B	4	proposed	a rule selects through it (4)
+PART	TransformOptionsBar	transform-link	B	5	proposed	a rule selects through it (5)
 PART	TransformOptionsBar	transform-options	A	0	proposed	leaf in every rule
 PART	TreeDragAndDrop	drop-after	A	0	proposed	leaf in every rule
 PART	TreeDragAndDrop	drop-before	A	0	proposed	leaf in every rule
@@ -1012,20 +1089,20 @@ PART	TreeDragAndDrop	drop-target	A	1	proposed	leaf in every rule
 PART	TreeDragAndDrop	row-ghost	B	4	proposed	a rule selects through it (1)
 PART	TreeEditing	cut	A	0	proposed	leaf in every rule
 PART	TreeSearch	dimmed	C	1	confirmed	state adjective
-PART	TreeSearch	find-bar	B	32	confirmed	a rule selects through it (31)
-PART	TreeSearch	find-close	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
+PART	TreeSearch	find-bar	B	39	confirmed	a rule selects through it (38)
+PART	TreeSearch	find-close	B	3	confirmed	leaf in every rule, scoped by an ancestor in 3
 PART	TreeSearch	find-count	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
 PART	TreeSearch	find-input	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
-PART	TreeSearch	find-mode	B	3	confirmed	leaf in every rule, scoped by an ancestor in 3
-PART	TreeSearch	find-next	B	5	confirmed	leaf in every rule, scoped by an ancestor in 5
-PART	TreeSearch	find-prev	B	5	confirmed	leaf in every rule, scoped by an ancestor in 5
+PART	TreeSearch	find-mode	B	4	confirmed	leaf in every rule, scoped by an ancestor in 4
+PART	TreeSearch	find-next	B	7	confirmed	leaf in every rule, scoped by an ancestor in 7
+PART	TreeSearch	find-prev	B	7	confirmed	leaf in every rule, scoped by an ancestor in 7
 PART	TreeSearch	match	C	2	confirmed	state adjective
-PART	TreeSearch	off	C	7	confirmed	state adjective
+PART	TreeSearch	off	C	9	confirmed	state adjective
 PART	TreeSearch	on	C	3	confirmed	state adjective
 PART	TreeSearch	option-match-case	B	1	confirmed	leaf in every rule
 PART	TreeSearch	option-regex	B	1	confirmed	leaf in every rule
 PART	TreeSearch	option-words	B	1	confirmed	leaf in every rule
-PART	TreeSearch	search-option	B	4	confirmed	leaf in every rule
+PART	TreeSearch	search-option	B	5	confirmed	leaf in every rule
 PART	TreeSearch	searching	C	0	confirmed	state adjective
 PART	TreeView	collapsed	C	6	confirmed	state adjective
 PART	TreeView	expanded	C	2	confirmed	state adjective
@@ -1038,13 +1115,13 @@ PART	VectorControl	vector	B	4	confirmed	a rule selects through it (3)
 PART	VectorControl	vector-cell	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
 PART	VfxLab	twisty	A	2	proposed	leaf in every rule
 PART	ViewContainer	content	A	0	confirmed	leaf in every rule
-PART	ViewContainer	header	B	6	confirmed	a rule selects through it (5)
-PART	ViewContainer	hide	B	4	confirmed	leaf in every rule, scoped by an ancestor in 4
+PART	ViewContainer	header	B	7	confirmed	a rule selects through it (5)
+PART	ViewContainer	hide	B	5	confirmed	leaf in every rule, scoped by an ancestor in 5
 PART	ViewContainer	options	A	0	proposed	leaf in every rule
-PART	ViewContainer	panel-header	B	11	confirmed	a rule selects through it (10)
+PART	ViewContainer	panel-header	B	14	confirmed	a rule selects through it (13)
 PART	ViewContainer	title	A	2	confirmed	leaf in every rule, scoped by an ancestor in 2
 PART	ViewContainer	title-actions	A	2	proposed	leaf in every rule, scoped by an ancestor in 2
-PART	ViewContainer	title-trailing	B	8	proposed	a rule selects through it (4)
+PART	ViewContainer	title-trailing	B	9	proposed	a rule selects through it (5)
 PART	ViewContainer	view-container	B	6	confirmed	a rule selects through it (5)
 PART	ViewContainer	view-content	B	9	confirmed	a rule selects through it (7)
 PART	WidgetSamples	sample-back-page	A	1	proposed	leaf in every rule
@@ -1058,44 +1135,48 @@ PART	WidgetSamples	sample-notch-tip	A	1	proposed	leaf in every rule
 PART	WidgetSamples	sample-popover	A	1	proposed	leaf in every rule
 PART	WidgetSamples	sample-title	A	1	proposed	leaf in every rule
 PART	WidgetSamples	sample-twisty	A	1	proposed	leaf in every rule
+PART	WindowChrome	caption-action	A	0	proposed	leaf in every rule
+PART	WindowChrome	on	C	2	proposed	state adjective
+PART	WindowChrome	settings	A	0	proposed	leaf in every rule
 PART	WindowFrame	active	C	18	confirmed	state adjective
 PART	WindowFrame	adopted	B	3	proposed	a rule selects through it (2)
-PART	WindowFrame	caption-action	A	3	proposed	leaf in every rule, scoped by an ancestor in 3
-PART	WindowFrame	caption-adopted	C	9	confirmed	state adjective
-PART	WindowFrame	caption-chrome	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
-PART	WindowFrame	close	B	8	confirmed	leaf in every rule, scoped by an ancestor in 8
-PART	WindowFrame	content	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
-PART	WindowFrame	controls	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
+PART	WindowFrame	caption-adopted	C	18	confirmed	state adjective
+PART	WindowFrame	caption-chrome	B	3	confirmed	a rule selects through it (1)
+PART	WindowFrame	close	B	10	confirmed	leaf in every rule, scoped by an ancestor in 10
+PART	WindowFrame	content	B	4	confirmed	leaf in every rule, scoped by an ancestor in 4
+PART	WindowFrame	controls	B	2	confirmed	a rule selects through it (1)
 PART	WindowFrame	fullscreen	C	1	confirmed	state adjective
+PART	WindowFrame	ghosted	A	0	proposed	leaf in every rule
+PART	WindowFrame	glass	B	1	proposed	a rule selects through it (1)
 PART	WindowFrame	handover	A	1	proposed	leaf in every rule
 PART	WindowFrame	hud	C	0	confirmed	state adjective
 PART	WindowFrame	icon	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
-PART	WindowFrame	maximize	B	5	confirmed	leaf in every rule, scoped by an ancestor in 5
+PART	WindowFrame	maximize	B	6	confirmed	leaf in every rule, scoped by an ancestor in 6
 PART	WindowFrame	maximized	C	2	confirmed	state adjective
-PART	WindowFrame	minimize	B	3	confirmed	leaf in every rule, scoped by an ancestor in 3
-PART	WindowFrame	on	C	3	proposed	state adjective
-PART	WindowFrame	pin	B	6	confirmed	leaf in every rule, scoped by an ancestor in 6
+PART	WindowFrame	minimize	B	4	confirmed	leaf in every rule, scoped by an ancestor in 4
+PART	WindowFrame	page-glass	B	4	proposed	a rule selects through it (3)
+PART	WindowFrame	pin	B	7	confirmed	leaf in every rule, scoped by an ancestor in 7
 PART	WindowFrame	pinned	C	1	confirmed	state adjective
 PART	WindowFrame	resizing	A	1	proposed	leaf in every rule
-PART	WindowFrame	settings	A	1	proposed	leaf in every rule, scoped by an ancestor in 1
+PART	WindowFrame	server-mark	A	1	proposed	leaf in every rule
 PART	WindowFrame	title	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
-PART	WindowFrame	title-bar	B	35	confirmed	a rule selects through it (27)
-PART	WindowFrame	window	B	58	confirmed	a rule selects through it (50)
+PART	WindowFrame	title-bar	B	44	confirmed	a rule selects through it (34)
+PART	WindowFrame	window	B	71	confirmed	a rule selects through it (62)
 PART	WindowIcon	branded	C	1	confirmed	state adjective
 PART	WindowIcon	monogram	A	1	proposed	leaf in every rule
 PART	WindowIcon	tile-mono	A	1	confirmed	leaf in every rule
-PART	WindowIcon	window-icon	B	11	confirmed	leaf in every rule
+PART	WindowIcon	window-icon	B	12	confirmed	leaf in every rule
 PART	WindowKeyboardMove	keyboard-moving	C	0	confirmed	state adjective
 PART	WindowPreview	pre-icon	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
-PART	WindowPreview	preview-close	B	3	confirmed	leaf in every rule, scoped by an ancestor in 3
+PART	WindowPreview	preview-close	B	4	confirmed	leaf in every rule, scoped by an ancestor in 4
 PART	WindowPreview	preview-header	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	WindowPreview	preview-title	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
-PART	WindowPreview	window-preview	B	13	confirmed	a rule selects through it (10)
+PART	WindowPreview	window-preview	B	14	confirmed	a rule selects through it (11)
 PART	WindowPreviewRow	preview-row	B	9	proposed	a rule selects through it (3)
 PART	WindowSwitcher	icon	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
-PART	WindowSwitcher	selected	C	12	confirmed	state adjective
-PART	WindowSwitcher	switcher-close	B	4	confirmed	leaf in every rule, scoped by an ancestor in 4
-PART	WindowSwitcher	switcher-entry	B	12	confirmed	a rule selects through it (9)
+PART	WindowSwitcher	selected	C	13	confirmed	state adjective
+PART	WindowSwitcher	switcher-close	B	5	confirmed	leaf in every rule, scoped by an ancestor in 5
+PART	WindowSwitcher	switcher-entry	B	15	confirmed	a rule selects through it (10)
 PART	WindowSwitcher	switcher-header	B	1	confirmed	leaf in every rule, scoped by an ancestor in 1
 PART	WindowSwitcher	switcher-panel	B	2	confirmed	leaf in every rule, scoped by an ancestor in 2
 PART	WindowSwitcher	switcher-title	B	1	confirmed	leaf in every rule
@@ -1113,3 +1194,9 @@ PART	WorkbenchApplication	editor-content	A	0	proposed	leaf in every rule
 PART	WorkbenchRegions	workbench-centre	A	1	confirmed	leaf in every rule
 PART	WorkbenchRegions	workbench-regions	A	0	confirmed	leaf in every rule
 PART	WorkbenchRegions	workbench-split	A	1	confirmed	leaf in every rule
+PART	ZoomIndicator	client-front	A	0	proposed	leaf in every rule
+PART	ZoomIndicator	shown	C	0	proposed	state adjective
+PART	ZoomIndicator	zoom-indicator	A	0	proposed	leaf in every rule
+PART	ZoomIndicator	zoom-percent	A	0	proposed	leaf in every rule
+PART	ZoomIndicator	zoom-reset	A	0	proposed	leaf in every rule
+PART	ZoomIndicator	zoom-step	A	0	proposed	leaf in every rule

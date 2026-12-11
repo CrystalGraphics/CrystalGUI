@@ -35,6 +35,7 @@ final class StudioStage {
     static final String SHADOW = "studio-shadow", SCOPED = "studio-scoped", SHOWN = "studio-tooltip-shown";
     private static final String SHEET = "studio:stage", SCOPED_SHEET = "studio:scoped";
 
+    // Threads: guarded by the class
     private static final List<StudioStage> LANES = new ArrayList<>();
 
     final ApplicationKind kind;

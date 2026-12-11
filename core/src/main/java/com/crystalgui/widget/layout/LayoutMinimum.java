@@ -1,6 +1,7 @@
 package com.crystalgui.widget.layout;
 
 import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.layout.length.LPSize;
@@ -183,11 +184,11 @@ public final class LayoutMinimum {
 
     /** The gap between two children along {@code vertical}: {@code row-gap} between rows, {@code column-gap} between columns. */
     private static float gap(ComputedStyle style, boolean vertical, Box box) {
-        LengthPercentageAuto own = style.get(vertical ? LayoutProperties.ROW_GAP : LayoutProperties.COLUMN_GAP);
+        StyleProperty<LengthPercentageAuto> own = vertical ? LayoutProperties.ROW_GAP : LayoutProperties.COLUMN_GAP;
         float context = vertical ? box.height() : box.width();
-        if (own != null && !own.isAuto()) return own.resolveOrZero(context);
+        // isSet: the longhands start at zero, which must not hide `gap`
+        if (style.isSet(own)) return style.get(own).resolveOrZero(context);
         LPSize gap = style.get(LayoutProperties.GAP);
-        if (gap == null) return 0f;
         return (vertical ? gap.size().height : gap.size().width).resolveOrZero(context);
     }
 }

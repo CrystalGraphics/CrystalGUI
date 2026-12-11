@@ -6,6 +6,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
+import com.crystalgui.desktop.DesktopKinds;
 import com.crystalgui.application.nav.Navigator;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.render.Surface;
@@ -48,7 +49,7 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
     public static final String CENTRED = "__client-centred__";
 
     /** What the sheets address it by. */
-    public static final Name NAME = Name.of("clientroot");
+    public static final Name NAME = DesktopKinds.CLIENT_ROOT;
 
     private static final String CLASS = "__client__";
     private static final String FRONT = "__client-front__";
@@ -249,6 +250,7 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
 
     private static final float SLACK = 0.5f;
     private static final int MAX_REPORTS = 64;
+    // Threads: guarded by itself
     private static final Set<String> REPORTED = new HashSet<>();
 
     /** What spills out of its content and so scrolls the window, though the content fits it; null when nothing does. */

@@ -7,6 +7,7 @@ import com.crystalgui.text.ChangeSet;
 import com.crystalgui.text.lang.CodeAction;
 
 import org.eclipse.jdt.core.compiler.IProblem;
+import org.eclipse.jdt.core.dom.ArrayInitializer;
 import org.eclipse.jdt.core.dom.ASTNode;
 import org.eclipse.jdt.core.dom.ASTVisitor;
 import org.eclipse.jdt.core.dom.Annotation;
@@ -347,6 +348,8 @@ public final class VariableIntentions {
             IVariableBinding variable = fragment.resolveBinding();
             Expression value = fragment.getInitializer();
             if (variable == null || value == null) return;
+            // `{1, 2}` is legal in a declaration alone, and a copy per use would not be the one array
+            if (value instanceof ArrayInitializer) return;
 
             List<SimpleName> uses = usesOf(statement, variable, fragment.getName());
             if (uses.isEmpty()) return;
