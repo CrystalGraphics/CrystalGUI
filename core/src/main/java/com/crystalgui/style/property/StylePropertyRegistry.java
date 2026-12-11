@@ -45,6 +45,7 @@ import com.crystalgui.style.property.visual.table.BorderSpacing;
 import com.crystalgui.style.property.visual.table.BorderCollapse;
 import com.crystalgui.style.property.visual.table.TableDisplay;
 import com.crystalgui.style.property.visual.column.BreakInside;
+import com.crystalgui.style.property.visual.lanes.GridLanes;
 import com.crystalgui.style.property.visual.rule.GapDecoration;
 import com.crystalgui.style.property.visual.column.ColumnBreak;
 import com.crystalgui.style.property.visual.column.ColumnSpan;
@@ -1210,6 +1211,7 @@ public class StylePropertyRegistry {
     // column-rule-* and row-rule-*: GapDecoration, loaded here so every name is registered with the rest
     static {
         GapDecoration.register();
+        GridLanes.register();
     }
 
     // ── CSS tables. @see com.crystalgui.ui.box.TableLayout ──
@@ -1615,6 +1617,7 @@ public class StylePropertyRegistry {
         com.crystalgui.style.property.visual.WebkitAxisProperties.init();
         com.crystalgui.style.property.visual.text.TextSecurity.init();
         com.crystalgui.style.property.visual.AcceptedProperties.init();
+        com.crystalgui.style.property.visual.svg.SvgProperties.init();
         Objects.requireNonNull(
                 com.crystalgui.style.property.visual.border.BorderRadiusProperties.TOP_LEFT_X);
         Objects.requireNonNull(

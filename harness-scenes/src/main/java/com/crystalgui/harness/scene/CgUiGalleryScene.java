@@ -2211,6 +2211,20 @@ public class CgUiGalleryScene extends UiDocumentScene {
         pane.append(row(slot("flex"), ruled("gap-flex gap-between", 4, false), ruled("gap-flex gap-list", 5, false),
                 ruled("gap-flex gap-wrap", 6, false)));
         pane.append(row(slot("inset"), ruled("gap-flex gap-inset", 4, false), ruled("gap-flex gap-join", 4, false)));
+        pane.append(row(slot("grid lanes"), lanesWall("lanes-wall"), lanesWall("lanes-wall lanes-reverse"),
+                lanesWall("lanes-wall lanes-rows"), lanesWall("lanes-wall lanes-ruled")));
+    }
+
+    /** Eight items of different lengths for a grid lanes container to pack. */
+    private static UIElement lanesWall(String classes) {
+        UIElement wall = new UIElement();
+        for (String name : classes.split(" ")) wall.addClass(name);
+        for (int i = 0; i < 8; i++) {
+            UIText cell = new UIText(Integer.toString(i + 1));
+            cell.addClass("gap-cell").addClass("lanes-h" + (i % 4));
+            wall.append(cell);
+        }
+        return wall;
     }
 
     /** A container of {@code items} numbered cells; with {@code spanner} the fourth spans two columns. */

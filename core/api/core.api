@@ -13266,6 +13266,79 @@ com/crystalgui/style/property/visual/image/MaskComposite$Value
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/lanes/FitTolerance
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final INFINITE Lcom/crystalgui/style/property/visual/lanes/FitTolerance;
+  field public,static,final NORMAL Lcom/crystalgui/style/property/visual/lanes/FitTolerance;
+  method public <init> (ZLcom/crystalgui/style/CssLength;)V
+  method public infinite ()Z
+  method public length ()Lcom/crystalgui/style/CssLength;
+  method public pixels (FF)F
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/lanes/FitTolerance;
+com/crystalgui/style/property/visual/lanes/GridLanes
+  access public,final
+  extends java/lang/Object
+  field public,static,final DIRECTION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final DISPLAY Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FIT_TOLERANCE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MAX_CONTENT_SIZING Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final PACK Lcom/crystalgui/style/property/StyleProperty;
+  method public,static register ()V
+com/crystalgui/style/property/visual/lanes/GridLanesDirection
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NORMAL Lcom/crystalgui/style/property/visual/lanes/GridLanesDirection;
+  method public <init> (Lcom/crystalgui/style/property/visual/lanes/GridLanesDirection$Axis;ZZ)V
+  method public axis ()Lcom/crystalgui/style/property/visual/lanes/GridLanesDirection$Axis;
+  method public fillReverse ()Z
+  method public toString ()Ljava/lang/String;
+  method public trackReverse ()Z
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/lanes/GridLanesDirection;
+com/crystalgui/style/property/visual/lanes/GridLanesDirection$Axis
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final COLUMN Lcom/crystalgui/style/property/visual/lanes/GridLanesDirection$Axis;
+  field public,static,final NORMAL Lcom/crystalgui/style/property/visual/lanes/GridLanesDirection$Axis;
+  field public,static,final ROW Lcom/crystalgui/style/property/visual/lanes/GridLanesDirection$Axis;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/lanes/GridLanesDirection$Axis;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/lanes/GridLanesDirection$Axis;
+com/crystalgui/style/property/visual/lanes/GridLanesShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
+com/crystalgui/style/property/visual/lanes/LanesDisplay
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final INLINE_LANES Lcom/crystalgui/style/property/visual/lanes/LanesDisplay;
+  field public,static,final LANES Lcom/crystalgui/style/property/visual/lanes/LanesDisplay;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/lanes/LanesDisplay;
+  method public on ()Z
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/lanes/LanesDisplay;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/lanes/LanesDisplay;
+com/crystalgui/style/property/visual/lanes/LanesPack
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final DENSE Lcom/crystalgui/style/property/visual/lanes/LanesPack;
+  field public,static,final NORMAL Lcom/crystalgui/style/property/visual/lanes/LanesPack;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/lanes/LanesPack;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/lanes/LanesPack;
+com/crystalgui/style/property/visual/lanes/MaxContentSizing
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/lanes/MaxContentSizing;
+  field public,static,final SHRINK_TO_FIT Lcom/crystalgui/style/property/visual/lanes/MaxContentSizing;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/lanes/MaxContentSizing;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/lanes/MaxContentSizing;
 com/crystalgui/style/property/visual/motion/OffsetPath
   access public,final,record
   extends java/lang/Record

@@ -610,3 +610,17 @@
 .gap-wrap { flex-wrap: wrap; width: 130px; column-rule: 2px solid #f1c40f; row-rule: 2px solid #7fc8f8; }
 .gap-inset { column-rule: 3px solid #f1c40f; column-rule-inset: 8px; }
 .gap-join { display: grid; grid-template-columns: repeat(2, 36px); column-rule: 3px solid #f1c40f; row-rule: 3px solid #7fc8f8; rule-break: intersection; rule-inset: overlap-join; }
+
+.lanes-wall { display: grid-lanes; grid-template-columns: repeat(3, 40px); gap: 8px; margin-right: 28px; fit-tolerance: 0; }
+.lanes-reverse { grid-lanes-direction: column fill-reverse; }
+.lanes-rows { grid-template-columns: none; grid-template-rows: repeat(3, 28px); }
+.lanes-ruled { column-rule: 2px solid #f1c40f; }
+.lanes-h0 { height: 30px; }
+.lanes-h1 { height: 54px; }
+.lanes-h2 { height: 40px; }
+.lanes-h3 { height: 22px; }
+.lanes-rows .gap-cell { height: auto; }
+.lanes-rows .lanes-h0 { width: 30px; }
+.lanes-rows .lanes-h1 { width: 54px; }
+.lanes-rows .lanes-h2 { width: 40px; }
+.lanes-rows .lanes-h3 { width: 22px; }

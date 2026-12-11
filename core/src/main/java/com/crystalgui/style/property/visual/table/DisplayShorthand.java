@@ -4,6 +4,7 @@ import com.crystalgui.style.property.Shorthand;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.property.visual.lanes.GridLanes;
 import com.crystalgui.style.sheet.StyleRule;
 
 import java.util.List;
@@ -30,7 +31,7 @@ public final class DisplayShorthand implements Shorthand {
 
     @Override
     public List<StyleProperty<?>> longhands() {
-        return List.of(LayoutProperties.DISPLAY, StylePropertyRegistry.TABLE_DISPLAY);
+        return List.of(LayoutProperties.DISPLAY, StylePropertyRegistry.TABLE_DISPLAY, GridLanes.DISPLAY);
     }
 
     @Override
@@ -48,12 +49,19 @@ public final class DisplayShorthand implements Shorthand {
             case "table-column", "table-column-group" -> "column";
             default -> "none";
         };
+        String lanes = switch (display) {
+            case "grid-lanes" -> "lanes";
+            case "inline-grid-lanes" -> "inline-lanes";
+            default -> "none";
+        };
         if (!part.equals("none")) display = part.equals("column") ? "none" : "flex";
+        else if (!lanes.equals("none")) display = "grid";
         else display = value;
         StyleRule.Declaration laid = Shorthand.declaration(LayoutProperties.DISPLAY, display, important);
         if (laid.value().compute() == null) return false;
         out.add(laid);
         out.add(Shorthand.declaration(StylePropertyRegistry.TABLE_DISPLAY, part, important));
+        out.add(Shorthand.declaration(GridLanes.DISPLAY, lanes, important));
         return true;
     }
 }

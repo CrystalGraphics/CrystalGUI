@@ -7,7 +7,9 @@ import com.crystalgui.style.property.visual.table.DisplayShorthand;
 import com.crystalgui.style.property.visual.column.ColumnShorthands;
 import com.crystalgui.style.property.visual.column.PageBreakShorthand;
 import com.crystalgui.style.property.visual.text.TextSpacingShorthand;
+import com.crystalgui.style.property.visual.svg.MarkerShorthand;
 import com.crystalgui.style.property.visual.border.CornerShorthand;
+import com.crystalgui.style.property.visual.lanes.GridLanesShorthand;
 import com.crystalgui.style.property.visual.border.SideRadiusShorthand;
 import com.crystalgui.style.property.visual.rule.GapShorthands;
 import com.crystalgui.style.property.visual.anchor.PositionTryShorthand;
@@ -232,10 +234,12 @@ public final class Shorthands {
             new FillShorthand(),
             new StrokeShorthand(),
             new TextSpacingShorthand(),
+            new MarkerShorthand(),
             new PageBreakShorthand("page-break-before", StylePropertyRegistry.BREAK_BEFORE, false),
             new PageBreakShorthand("page-break-after", StylePropertyRegistry.BREAK_AFTER, false),
             new PageBreakShorthand("page-break-inside", StylePropertyRegistry.BREAK_INSIDE, true)), GapShorthands.ALL.stream(),
-            SideRadiusShorthand.all().stream(), CornerShorthand.all().stream()).flatMap(x -> x).toList();
+            SideRadiusShorthand.all().stream(), CornerShorthand.all().stream(),
+            java.util.stream.Stream.<Shorthand>of(new GridLanesShorthand())).flatMap(x -> x).toList();
 
     // Threads: filled once by the static initialiser
     private static final Map<String, Shorthand> BY_NAME = new HashMap<>();

@@ -312,8 +312,8 @@ public final class BoxTree {
             readAll();
             // Columns and tables learn their sizes from a layout and write them back: bounded, as each pass settles
             // one thing
-            for (int pass = 0; !(columns.isEmpty() && tables.isEmpty()) && pass < 3
-                    && (columns.apply(taffy) | tables.apply(taffy)); pass++) {
+            for (int pass = 0; !(columns.isEmpty() && tables.isEmpty() && lanes.isEmpty()) && pass < 3
+                    && (columns.apply(taffy) | tables.apply(taffy) | lanes.apply(taffy)); pass++) {
                 taffy.computeLayout(root.taffyId,
                         TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
                 layoutPasses++;
@@ -404,6 +404,8 @@ public final class BoxTree {
 
     /** The columned boxes. */
     private final ColumnLayout columns = new ColumnLayout();
+    /** The grid lanes (masonry) containers. */
+    private final LanesLayout lanes = new LanesLayout();
     /** Grids drawing gap rules, whose tracks are read after each layout. */
     private final java.util.Set<Box> ruled = new java.util.LinkedHashSet<>();
 
@@ -783,6 +785,7 @@ public final class BoxTree {
         anchors.removed(box);
         scrolling.removed(box);
         columns.removed(box);
+        lanes.removed(box);
         ruled.remove(box);
         tables.removed(box);
         if (box == root) root = null;
@@ -923,6 +926,7 @@ public final class BoxTree {
             anchors.styled(box, computed);
             scrolling.styled(box, computed);
             columns.styled(box, computed);
+            lanes.styled(box, computed);
             GapRules.watch(taffy, box, computed);
             if (taffy.watchingGridTracks(box.taffyId)) {
                 ruled.add(box);
