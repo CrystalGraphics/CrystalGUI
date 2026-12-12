@@ -1,14 +1,19 @@
 package com.crystalgui.widget.svg;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.svg.SvgDocument;
 import com.crystalgraphics.svg.SvgForeignObject;
+import com.crystalgraphics.svg.SvgGeometry;
+import com.crystalgraphics.svg.SvgGroup;
 import com.crystalgraphics.svg.SvgHit;
 import com.crystalgraphics.svg.SvgListener;
 import com.crystalgraphics.svg.SvgNode;
@@ -21,6 +26,8 @@ import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.event.MouseEvent;
+import com.crystalgui.ui.input.FocusPolicy;
 import dev.vfyjxf.taffy.geometry.FloatRect;
 
 /**
@@ -219,6 +226,7 @@ public final class SvgElement extends UIElement implements Measurable {
         try {
             canvas.clip(border.left + padding.left, border.top + padding.top, width, height);
             new SvgPainter(canvas, document).paint(border.left + padding.left, border.top + padding.top, width, height);
+            if (!focusable.isEmpty()) paintFocus(canvas, border.left + padding.left, border.top + padding.top, width, height);
         } finally {
             canvas.restore();
         }
@@ -244,6 +252,67 @@ public final class SvgElement extends UIElement implements Measurable {
         return SVG_NAMESPACED.contains(tag) ? Name.of("svg", tag) : Name.of(tag.toLowerCase(Locale.ROOT));
     }
 
+    @Nullable
+    private Consumer<String> linkHandler;
+    private final List<SvgNode> focusable = new ArrayList<>();
+
+    /**
+     * Sets what happens when an {@code <a>} (or anything inside one) is clicked: {@code handler} gets its {@code href}.
+     * Nothing happens by default.
+     *
+     * <pre>{@code
+     * svg.onLink(href -> openPage(href));
+     * }</pre>
+     */
+    public SvgElement onLink(@Nullable Consumer<String> handler) {
+        linkHandler = handler;
+        return this;
+    }
+
+    /**
+     * Pointer events on a node reach the picture's SMIL as the events of its id ({@code begin="button.click"}), and a click
+     * on an {@code <a>} reaches {@link #onLink}; a node with {@code tabindex} can take focus.
+     */
+    private void wire(SvgNode node, UIElement element) {
+        if (!node.id().isEmpty()) {
+            element.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> document.dispatchEvent(node.id(), "mousedown"), false, true);
+            element.events.getGroup(MouseEvent.Up.class).attachListener((el, event) -> {
+                document.dispatchEvent(node.id(), "mouseup");
+                document.dispatchEvent(node.id(), "click");
+            }, false, true);
+            element.events.getGroup(MouseEvent.Enter.class).attachListener((el, event) -> document.dispatchEvent(node.id(), "mouseover"), false, true);
+            element.events.getGroup(MouseEvent.Leave.class).attachListener((el, event) -> document.dispatchEvent(node.id(), "mouseout"), false, true);
+        }
+        if (node instanceof SvgGroup link && !link.href().isEmpty()) {
+            element.events.getGroup(MouseEvent.Up.class).attachListener((el, event) -> {
+                if (linkHandler != null) linkHandler.accept(link.href());
+            }, false, true);
+        }
+        Integer tab = node.tabIndex();
+        if (tab != null) {
+            element.setFocusPolicy(tab < 0 ? FocusPolicy.CLICK : FocusPolicy.FOCUSABLE);
+            focusable.add(node);
+        }
+    }
+
+    /** The focus ring: a line round the bounds of the focused node, in its {@code outline-color}. */
+    private void paintFocus(CgCanvas canvas, float left, float top, float width, float height) {
+        for (SvgNode node : focusable) {
+            if (!(node.host() instanceof UIElement twin) || !twin.isFocusVisible()) continue;
+            float[] box = SvgGeometry.bounds(node);
+            float[] at = SvgGeometry.toDocument(node, box[0], box[1]);
+            float[] viewBox = document.viewBox();
+            float[] fit = SvgPainter.fit(viewBox == null ? 0f : viewBox[0], viewBox == null ? 0f : viewBox[1],
+                    viewBox == null ? width : viewBox[2], viewBox == null ? height : viewBox[3], document.aspect(), left, top, width, height);
+            float x = fit[0] + at[0] * fit[2], y = fit[1] + at[1] * fit[3];
+            float ring = 2f;
+            canvas.stroke(com.crystalgraphics.api.vector.CgVectorPath.builder()
+                    .addRect(x - ring, y - ring, box[2] * fit[2] + 2 * ring, box[3] * fit[3] + 2 * ring).build(),
+                    com.crystalgraphics.api.vector.CgStroke.of(ring),
+                    com.crystalgraphics.api.paint.CgPaint.color(twin.computedStyle().argb(com.crystalgui.style.property.StylePropertyRegistry.OUTLINE_COLOR)));
+        }
+    }
+
     /** What the document tells the UI: an element for each node, their style, and the picture. */
     private final class Hear implements SvgListener {
 
@@ -259,6 +328,7 @@ public final class SvgElement extends UIElement implements Measurable {
                 (parent == null ? SvgElement.this : parent).append(element);
             }
             node.host(element);
+            wire(node, element);
             element.setId(node.id());
             for (String each : node.classes()) element.addClass(each);
             // A viewport clips what overflows it unless the author says otherwise
