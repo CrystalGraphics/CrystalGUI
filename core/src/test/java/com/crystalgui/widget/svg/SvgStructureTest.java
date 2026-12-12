@@ -12,6 +12,8 @@ import com.crystalgraphics.svg.paint.SvgMask;
 import com.crystalgraphics.svg.SvgNode;
 import com.crystalgraphics.svg.element.SvgUse;
 import com.crystalgraphics.svg.element.SvgViewport;
+import com.crystalgraphics.svg.style.SvgStyle;
+import com.crystalgraphics.svg.style.SvgUsedStyle;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 
@@ -87,5 +89,16 @@ public class SvgStructureTest extends UiDocumentTestBase {
         assertEquals("markers stroke", rect.writtenPaintOrder());
         assertTrue(svg.find("c").declaresColor());
         assertFalse(svg.find("n").declaresColor());
+    }
+
+    @Test
+    public void aCopyInheritsFromTheUseUnlessARuleOrAttributeSaysOtherwise() {
+        SvgElement svg = load("<style>.blue { fill: blue; }</style><defs><g id='g'><rect id='bare' width='4' height='4'/>"
+                + "<rect id='ruled' class='blue' width='4' height='4'/></g></defs><use id='u' href='#g' fill='#ff0000'/>");
+        SvgStyle from = svg.find("u").svgStyle();
+        SvgStyle bare = new SvgUsedStyle(svg.find("bare"), svg.find("g"), from);
+        assertEquals(0xFFFF0000, bare.fill().argb());
+        SvgStyle ruled = new SvgUsedStyle(svg.find("ruled"), svg.find("g"), from);
+        assertEquals(0xFF0000FF, ruled.fill().argb());
     }
 }

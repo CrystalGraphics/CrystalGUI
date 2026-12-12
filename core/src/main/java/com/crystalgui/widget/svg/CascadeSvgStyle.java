@@ -20,6 +20,8 @@ import com.crystalgui.render.text.ElementFont;
 import com.crystalgraphics.svg.SvgNode;
 import com.crystalgraphics.svg.style.SvgStyle;
 import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.StyleOrigin;
+import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.LayoutProperties;
@@ -55,6 +57,43 @@ final class CascadeSvgStyle implements SvgStyle {
 
     private UIElement element() {
         return (UIElement) node.host();
+    }
+
+    @Override
+    public boolean declares(Inherited property) {
+        return switch (property) {
+            case COLOR -> written(StylePropertyRegistry.COLOR);
+            case FILL -> written(StylePropertyRegistry.FILL_COLOR) || written(StylePropertyRegistry.FILL_IMAGE);
+            case STROKE -> written(StylePropertyRegistry.STROKE_COLOR) || written(StylePropertyRegistry.STROKE_IMAGE);
+            case FILL_OPACITY -> written(StylePropertyRegistry.FILL_OPACITY);
+            case STROKE_OPACITY -> written(StylePropertyRegistry.STROKE_OPACITY);
+            case FILL_RULE -> written(SvgProperties.FILL_RULE);
+            case CLIP_RULE -> written(SvgProperties.CLIP_RULE);
+            case STROKE_WIDTH -> written(StylePropertyRegistry.STROKE_WIDTH);
+            case LINE_CAP -> written(SvgProperties.STROKE_LINECAP);
+            case LINE_JOIN -> written(StylePropertyRegistry.STROKE_LINEJOIN);
+            case MITER_LIMIT -> written(SvgProperties.STROKE_MITERLIMIT);
+            case DASHES -> written(SvgProperties.STROKE_DASHARRAY);
+            case DASH_OFFSET -> written(SvgProperties.STROKE_DASHOFFSET);
+            case PAINT_ORDER -> written(StylePropertyRegistry.PAINT_ORDER);
+            case VISIBILITY -> written(StylePropertyRegistry.VISIBILITY);
+            case POINTER_EVENTS -> written(StylePropertyRegistry.POINTER_EVENTS);
+            case MARKER_START -> written(SvgProperties.MARKER_START);
+            case MARKER_MID -> written(SvgProperties.MARKER_MID);
+            case MARKER_END -> written(SvgProperties.MARKER_END);
+            case TEXT_ANCHOR -> written(SvgProperties.TEXT_ANCHOR);
+            case DOMINANT_BASELINE -> written(SvgProperties.DOMINANT_BASELINE);
+            case FONT -> written(StylePropertyRegistry.FONT_SIZE) || written(StylePropertyRegistry.FONT_WEIGHT)
+                    || written(StylePropertyRegistry.FONT_STYLE);
+        };
+    }
+
+    /** Whether a sheet, an attribute or the node's own style gives {@code property} to this element. */
+    private boolean written(StyleProperty<?> property) {
+        var slots = element().getStyle().candidates.get(property);
+        if (slots == null) return false;
+        for (var slot : slots) if (slot.origin().priority >= StyleOrigin.STYLESHEET.priority) return true;
+        return false;
     }
 
     @Override
