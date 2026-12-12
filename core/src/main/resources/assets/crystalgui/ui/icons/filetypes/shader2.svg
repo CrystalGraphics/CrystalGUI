@@ -2,7 +2,7 @@
   <!-- Sphere normals: (R(x), G(y), 0). Composed WITHOUT mix-blend-mode.
        screen() over black with channel-disjoint sources is plain addition, so this is separable.
        Three quadrants are one gradient each (R or G is zero there). Only the top-right varies in
-       BOTH channels, so only it is striped -- each strip a horizontal red ramp tinted with its
+       BOTH channels, so only it is striped: each strip a horizontal red ramp tinted with its
        own constant green. Smooth in x; y quantised to N=40 across that quadrant. -->
   <defs>
   <linearGradient id="gx" x1="250" y1="0" x2="480" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#000000"/><stop offset="10%" stop-color="#590000"/><stop offset="20%" stop-color="#7b0000"/><stop offset="30%" stop-color="#940000"/><stop offset="40%" stop-color="#aa0000"/><stop offset="50%" stop-color="#bb0000"/><stop offset="60%" stop-color="#cb0000"/><stop offset="70%" stop-color="#d90000"/><stop offset="80%" stop-color="#e70000"/><stop offset="90%" stop-color="#f30000"/><stop offset="100%" stop-color="#ff0000"/></linearGradient>
