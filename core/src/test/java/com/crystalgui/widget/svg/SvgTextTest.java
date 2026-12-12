@@ -53,4 +53,30 @@ public class SvgTextTest extends UiDocumentTestBase {
         SvgElement svg = load("<path id='p' d='M0 50 H100'/><text><textPath id='tp' href='#p' side='right'>abc</textPath></text>");
         assertTrue(((SvgText) svg.find("tp")).rightSide());
     }
+
+    @Test
+    public void eachCharacterHasAPlaceAndAnExtent() {
+        SvgText text = (SvgText) load("<text id='t' x='10' y='20'>abc</text>").find("t");
+        float[] first = SvgGeometry.startPositionOfChar(text, 0), second = SvgGeometry.startPositionOfChar(text, 1);
+        assertEquals(10f, first[0], 0f);
+        assertEquals(SvgGeometry.endPositionOfChar(text, 0)[0], second[0], 0.001f);
+        float[] box = SvgGeometry.extentOfChar(text, 0);
+        assertTrue(box[1] < 20f && box[1] + box[3] > 20f);
+        assertEquals(1, SvgGeometry.charNumAtPosition(text, second[0] + 1f, 19f));
+    }
+
+    @Test
+    public void aVerticalTextGoesDownAndTurnsLatin() {
+        SvgText text = (SvgText) load("<text id='t' x='50' y='10' writing-mode='tb'>ab</text>").find("t");
+        float[] second = SvgGeometry.startPositionOfChar(text, 1);
+        assertEquals(50f, second[0], 0f);
+        assertTrue(second[1] > 10f);
+        assertEquals(90f, SvgGeometry.rotationOfChar(text, 1), 0.01f);
+    }
+
+    @Test
+    public void aTextPathMayBringItsOwnPath() {
+        SvgText run = (SvgText) load("<text><textPath id='tp' path='M0 50 V100'>ab</textPath></text>").find("tp");
+        assertEquals(90f, SvgGeometry.rotationOfChar(run, 0), 0.01f);
+    }
 }
