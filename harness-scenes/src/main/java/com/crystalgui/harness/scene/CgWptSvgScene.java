@@ -22,6 +22,8 @@ import java.util.regex.Pattern;
  * Draws web-platform-tests' {@code svg/} files one after another on an 800 by 600 white stage, a capture each, for a
  * script to compare with what Chromium draws. Not a pass or fail by itself.
  *
+ * <p>{@code -Dcrystalgui.harness.wpt.time=<seconds>} holds every test's animation clock there instead of letting it run.</p>
+ *
  * <p>{@code -Dcrystalgui.harness.wpt.manifest=<file>}: one test a line, {@code index<TAB>path<TAB>kind<TAB>margin}, the
  * path relative to {@code -Dcrystalgui.harness.wpt.root}; {@code kind} {@code svg} for a standalone file and
  * {@code html} for a page whose one {@code svg} is taken out of it; {@code margin} {@code 0} or {@code 8}, the pixels round the page's svg.
@@ -40,7 +42,7 @@ public class CgWptSvgScene extends UiDocumentScene {
             .m8 { margin: 8px; }
             """;
     private static final int SETTLE = 9, WAIT = 3;
-    private static final Pattern STANDALONE_SIZE = Pattern.compile("<svg\\b[^>]*\\s(width|height)\\s*=", Pattern.DOTALL);
+    private static final Pattern STANDALONE_SIZE = Pattern.compile("<svg\\b[^>]*\\s(width|height)\\s*=\\s*[\"'][^\"'%]*[\"']", Pattern.DOTALL);
 
     private final List<String[]> tests = new ArrayList<>();
     private Path root;
@@ -108,6 +110,9 @@ public class CgWptSvgScene extends UiDocumentScene {
             }
             SvgElement svg = SvgElement.parse(text);
             if (svg != null) {
+                // -Dcrystalgui.harness.wpt.time=<seconds>: the animation clock held there, for SMIL against a browser's
+                String frozen = System.getProperty("crystalgui.harness.wpt.time");
+                if (frozen != null) svg.pauseAnimations().setCurrentTime(Float.parseFloat(frozen));
                 if (test[2].equals("svg") && !STANDALONE_SIZE.matcher(text).find()) svg.addClass("fill");
                 UIElement page = new UIElement();
                 page.addClass("0".equals(margin) ? "m0" : "m8");
