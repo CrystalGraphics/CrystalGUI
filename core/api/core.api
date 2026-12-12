@@ -13185,6 +13185,7 @@ com/crystalgui/style/property/visual/column/PageBreakShorthand
 com/crystalgui/style/property/visual/compat/WebCompat
   access public,final
   extends java/lang/Object
+  field public,static,final ACCENT_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final APPEARANCE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BASELINE_SOURCE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BOX_DECORATION_BREAK Lcom/crystalgui/style/property/StyleProperty;

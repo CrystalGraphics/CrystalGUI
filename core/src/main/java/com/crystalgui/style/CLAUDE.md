@@ -116,7 +116,7 @@ whole layout set from `LayoutProperties`.
 > `StyleColorProperty` holding a `StyleColor`; read the ARGB to paint with `ComputedStyle.argb(property)`.
 
 > **`WebCompat` holds the web's properties that are read and kept and draw nothing** (`float`, `contain`, `writing-mode`,
-> `list-style`, `touch-action`...), each with Chromium's grammar and initial value, as text; its class javadoc says which
+> `list-style`, `touch-action`, `accent-color`...), each with Chromium's grammar and initial value, as text; its class javadoc says which
 > have no counterpart here and which could be given an effect. Give one an effect by moving it out into its own typed
 > property, never by reading the string.
 

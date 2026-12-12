@@ -38,6 +38,9 @@ import java.util.function.Predicate;
  *       {@code frame-sizing}, {@code touch-action}.</li>
  *   <li><b>Paint containment</b>: {@code contain: paint}, {@code strict} and {@code content} clip what the box hosts to
  *       its border box, as {@code overflow: clip} does; the rest of {@code contain} does nothing.</li>
+ *   <li><b>A second route to what a theme sets</b>: {@code accent-color}. A checkbox, switch or slider takes its
+ *       checked and fill colours from its own rules ({@code checkbox:checked::part(mark)}), which a theme already
+ *       sets, so reading it would add a second way to the same colours.</li>
  *   <li><b>No effect yet</b>: {@code contain-intrinsic-*}, {@code content-visibility},
  *       {@code appearance}, {@code print-color-adjust}, {@code forced-color-adjust},
  *       {@code image-orientation}, {@code text-rendering}, {@code text-size-adjust}, {@code text-fit},
@@ -375,6 +378,9 @@ public final class WebCompat {
         for (String word : t.subList(from, to)) if (!ident(word) || word.equals("normal") || word.equals("only")) return false;
         return true;
     });
+    public static final StyleProperty<String> ACCENT_COLOR = prop("accent-color", "auto", true,
+            v -> v.equals("auto") || com.crystalgraphics.api.paint.CgCssColors.parse(v) != null
+                    || v.equals("currentcolor"));
     public static final StyleProperty<String> PRINT_COLOR_ADJUST = keyword("print-color-adjust", "economy", true,
             "economy", "exact");
     public static final StyleProperty<String> FORCED_COLOR_ADJUST = keyword("forced-color-adjust", "auto", true,

@@ -367,6 +367,22 @@ this class of problem, and table column sizing is one of the most-solved layout 
 > the shape any correct implementation has. It was not the source because `RenderTable` supports no
 > column or row spanning at all, and javadoc tables use `colspan` freely.
 
+## Chromium — `font-style` interpolation and `ObserverListThreadSafe` (BSD-3-Clause)
+
+`core/src/main/java/com/crystalgui/style/property/visual/text/FontStyle.java` (`interpolate`) follows Blink's
+`CSSFontStyleInterpolationType` (`third_party/blink/renderer/core/animation/`) — Copyright The Chromium Authors,
+licensed BSD-3-Clause: `normal` is 0 degrees, oblique angles change smoothly, and anything with `italic` changes at
+the halfway point.
+
+`core/src/main/java/com/crystalgui/core/async/Broadcast.java` takes the semantics of Chromium's
+`ObserverListThreadSafe` (`base/observer_list_threadsafe.h`) — each subscriber hears an event on the sequence it
+subscribed from — and none of its code.
+
+**Read, not ported:** Chromium's `css_properties.json5`, `css_selector.cc`, `media_feature_names.json5`,
+`at_rule_names.json5` and `navigation_query.cc` were read for their lists of names and for what `(preview)` answers
+(`NavigationState::IsInPreview`); the explainer for `max-content-sizing` was the spec for `ShrinkToFit`. No line of
+them is here.
+
 ## Fonts
 
 The code face is **JetBrains Mono**, © 2020 The JetBrains Mono Project Authors, under the
