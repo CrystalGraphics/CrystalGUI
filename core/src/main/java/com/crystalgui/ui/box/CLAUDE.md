@@ -56,7 +56,7 @@ Each is empty, and costs a check, in a tree that asks for none of it.
 
 | Pass | When | What it may do |
 |---|---|---|
-| `ColumnLayout`, `TableLayout` | after a layout that measured | write widths and heights and lay out again, three passes at most |
+| `ColumnLayout`, `TableLayout`, `LanesLayout`, `ShrinkToFit` | after a layout that measured | write widths and heights and lay out again, three passes at most; `ShrinkToFit` (`max-content-sizing`) unpins its widths before the first compute |
 | `AnchorLayout` | between layout and compose | move and hide a `position-area` box; never resize it, so a scroll needs no layout |
 | `Sticky` | while composing | offset a box inside its scroller |
 | `ScrollTimelines` | in the style pass | read the last layout and the scroll now |

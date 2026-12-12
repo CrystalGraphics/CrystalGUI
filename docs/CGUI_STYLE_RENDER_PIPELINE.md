@@ -223,6 +223,49 @@ with an unknown one is dropped with a warning; the rest of its list and of the s
 - **Lengths carry a unit** (`px`, `%`, `em`); only `0` is bare. `gap: 6` is dropped with a warning
   (`ShippedSheetsParseTest`).
 
+## 2b. Functions, mixins, navigation and the rest of the web's at-rules
+
+Where each lives, and what is easy to get wrong. Every one answers to the web's own tests where there are any:
+`MixinsWptTest` (185 of 237 of `css-mixins`' template cases, a floor) and `NavigationWptTest` (17 of 17 of `css-navigation`'s
+parsing cases) read `research_repos/wpt-css` and skip when it is absent.
+
+- **`@function` (`style/variable/CustomFunction`)**: a body is a block of declarations, not a program. The last
+  declaration of each name wins wherever it is written, and a local is worked out when something asks for it, so one may
+  be used before it is written (`CustomFunction.Frame`). A name the body does not set is the caller's, up the call stack
+  and then the element. `inherit(--x)` asks one frame out. A parameter's type (`<length>`, `type(<length> | auto)`) makes
+  the argument its computed value (`TypedValue.compute`: `calc()` folded, `1turn` to `360deg`, `1000ms` to `1s`), and an
+  argument that is of another type, or comes to nothing, takes the default. A function in its own cycle, through an
+  argument, a default or a local nobody reads, is invalid, and so is a call with too few arguments and no default.
+  `@media`, `@supports` and `@container` blocks hold inside a body (`When`); the container is the nearest ancestor of the
+  element being styled.
+- **`attr(name type(syntax), fallback)`** reads `Styleable.attributeText` of the element being styled. Every attribute any
+  text has read is in `Conditions.attributesRead()`, and an element's input key (`InputCache`) includes their values, so
+  a change to one re-resolves what read it. A text that names a function is read again when a function is declared or
+  dropped (`CustomFunctions.version()`), since the names a call has are its body's.
+- **`@mixin` and `@apply`** are expanded by `sheet/syntax/Mixins` before any rule is matched, so nothing after parsing sees
+  one.
+- **`@location` and `@navigation`**: `Locations` keeps each sheet's names; `@location --offers { pattern:
+  url-pattern("/offers/:index") }` (or `pathname:`) names a path pattern. `NavigationQuery` answers `at`, `from`, `to`,
+  `between`, `history`, `phase` and `preview` against a `NavigationState` the `Navigator` publishes
+  (`Navigator.preview(true)` for a preview). A rule inside one is matched as any rule is, and re-matched when the state
+  moves.
+- **`@container scroll-state(...)`** (`StyleEngine.scrollStateHolds`) asks `scrollable`, `scrolled`, `stuck` and `snapped`
+  of the nearest ancestor with `container-type: scroll-state` (`ContainerType`), and remembers each container's answers
+  (`scrollContainers`) so a rule is matched again when they move.
+- **`content-visibility: hidden`** removes the contents' boxes (`BoxTree`), so nothing below lays out, paints or is hit
+  while the element keeps its own box; any other value draws its contents.
+- **`max-content-sizing: shrink-to-fit`** (Chromium's block and flex property, not a lanes one) shrinks a `fit-content` or
+  `max-content` wide box to its widest wrapped line, trailing space left out: `ui/box/ShrinkToFit`, a pass beside the
+  layout (`ui/box/CLAUDE.md`).
+- **`font-display`** (`FontFamilyCache`): `optional` 100 ms and `fallback` 3 s keep the fallback for good once the period
+  ends; `block` draws the text invisible, its room kept, for 3 s (`ElementFont.hidesText`), then the fallback, then swaps;
+  `auto` swaps at once, deliberately not as `block`. Periods end with a frame's `generation()`, with no timer, and
+  `FontFamilyCache.useClock` and `holdWebFonts` are the test seams.
+- **`accent-color`** is read and kept (`WebCompat`): the form controls take their checked and fill colours from their own
+  rules, which a theme already sets.
+
+---
+
 ## 3. Transitions
 
 `style/transition/`. `transition: <prop|all> <duration>[ms|s] [<delay>] [<timing-function>]`, comma-separated;
