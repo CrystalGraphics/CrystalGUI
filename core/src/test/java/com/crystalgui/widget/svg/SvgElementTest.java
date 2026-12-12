@@ -391,4 +391,25 @@ public class SvgElementTest extends UiDocumentTestBase {
         document.calculateStyle(0f);
         assertEquals(60f, rect.svgStyle().strokeWidth(100f), 0.01f);
     }
+
+    @Test
+    public void aFrozenMotionWithRepeatedKeyTimesStaysFinite() {
+        String[] motions = {
+                "values='-150 0; 150 0' keyTimes='0; 0.5; 0.5; 0.5; 0.5; 1' keyPoints='0; 0.2; 0.4; 0.6; 0.8; 1'",
+                "values='-150 0; 150 0' keyTimes='0; 0.2; 0.4; 0.6; 0.8; 1' keyPoints='0; 0.5; 0.5; 0.5; 0.5; 1'",
+                "path='M -105,0 L -25,-60 25,-60 105,0' keyPoints='0.8; 1; 0; 0.2' keyTimes='0; 0.25; 0.75; 1'",
+                "from='-125,0' to='125,0' keyPoints='0.8; 1; 0; 0.2' keyTimes='0; 0.25; 0.75; 1'"};
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        for (String motion : motions) {
+            SvgElement svg = SvgElement.parse("<svg xmlns='http://www.w3.org/2000/svg'><circle id='c' r='3'>"
+                    + "<animateMotion dur='4' calcMode='linear' fill='freeze' " + motion + "/></circle></svg>");
+            document.append(svg);
+            frame();
+            svg.setCurrentTime(5f);
+            frame();
+            org.joml.Matrix4f m = ((UIElement) svg.find("c").host()).computedStyle().get(StylePropertyRegistry.TRANSFORM)
+                    .applyTo(new org.joml.Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
+            assertTrue(motion + " -> " + m.m30() + "," + m.m31(), Float.isFinite(m.m30()) && Float.isFinite(m.m31()));
+        }
+    }
 }
