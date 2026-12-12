@@ -270,4 +270,44 @@ public class SvgElementTest extends UiDocumentTestBase {
                 .applyTo(new org.joml.Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
         assertTrue("scaled up by the viewBox: a 25-unit viewBox in 100x50", m.m00() > 1f);
     }
+
+    @Test
+    public void coloursAddChannelByChannel() {
+        SvgElement svg = svg();
+        SvgShape rect = SvgShape.rect(0, 0, 10, 10);
+        rect.addClass("red");
+        document.styles().addStylesheet(StyleSheet.parse(".red { fill-color: #400000; }"));
+        rect.append(SvgAnimation.animate("fill").by("#008000").dur(2f));
+        svg.append(rect);
+        frame();
+        svg.setCurrentTime(1f);
+        document.calculateStyle(0f);
+        assertEquals("halfway: half the addend on top", 0xFF404000, el(rect).computedStyle().argb(StylePropertyRegistry.FILL_COLOR));
+    }
+
+    @Test
+    public void aMotionTurnsByTheAngleItIsGiven() {
+        SvgElement svg = svg();
+        SvgShape dot = SvgShape.circle(0, 0, 3);
+        dot.append(SvgAnimation.animateMotion("M0 0 L100 0").dur(2f).rotate("auto-reverse"));
+        svg.append(dot);
+        frame();
+        svg.setCurrentTime(1f);
+        document.calculateStyle(0f);
+        org.joml.Matrix4f m = el(dot).computedStyle().get(StylePropertyRegistry.TRANSFORM)
+                .applyTo(new org.joml.Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
+        assertEquals("facing back", -1f, m.m00(), 0.01f);
+    }
+
+    @Test
+    public void pathsOfOneShapeMorph() {
+        SvgElement svg = svg();
+        SvgShape path = SvgShape.path("M0 0 L10 0");
+        path.append(SvgAnimation.animate("d").values("path('M0 0 L10 0')", "path('M0 0 L30 0')").dur(2f));
+        svg.append(path);
+        frame();
+        svg.setCurrentTime(1f);
+        document.calculateStyle(0f);
+        assertEquals(20f, path.svgStyle().path().maxX(), 0.5f);
+    }
 }

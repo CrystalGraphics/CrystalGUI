@@ -14064,6 +14064,7 @@ com/crystalgui/style/property/visual/svg/DashArray
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/svg/DashArray;Lcom/crystalgui/style/property/visual/svg/DashArray;F)Lcom/crystalgui/style/property/visual/svg/DashArray;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/svg/DashArray;
 com/crystalgui/style/property/visual/svg/MarkerShorthand
   access public,final
@@ -14085,6 +14086,7 @@ com/crystalgui/style/property/visual/svg/SvgPath
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/svg/SvgPath;Lcom/crystalgui/style/property/visual/svg/SvgPath;F)Lcom/crystalgui/style/property/visual/svg/SvgPath;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/svg/SvgPath;
 com/crystalgui/style/property/visual/svg/SvgProperties
   access public,final

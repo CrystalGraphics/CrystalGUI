@@ -1,5 +1,7 @@
 package com.crystalgui.widget.svg;
 
+import com.crystalgui.style.property.visual.svg.DashArray;
+import com.crystalgui.style.property.visual.svg.SvgPath;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,6 +12,7 @@ import com.crystalgraphics.svg.SvgNode;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.border.LengthPercent;
+import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -75,7 +78,27 @@ final class CascadeAnimatedProperty implements SvgAnimatedProperty {
             ops.addAll(y.ops());
             return Transform.of(ops);
         }
+        // Channels summed, as SMIL adds colours. The painted colour clamps.
+        if (a instanceof StyleColor x && b instanceof StyleColor y) {
+            return new StyleColor(x.red() + y.red(), x.green() + y.green(), x.blue() + y.blue(), x.alpha() + y.alpha(),
+                    x.currentColor() + y.currentColor());
+        }
+        if (a instanceof Integer x && b instanceof Integer y && isColor()) return added(x, y);
         return null;
+    }
+
+    private boolean isColor() {
+        return property.name.equals("color") || property.name.endsWith("-color");
+    }
+
+    /** {@code a} with {@code b}'s channels on top, {@code b} weighed by its alpha, so a fading-in addend starts at none. */
+    private static Integer added(int a, int b) {
+        int weight = b >>> 24;
+        int out = Math.min(255, (a >>> 24) + weight) << 24;
+        for (int shift = 16; shift >= 0; shift -= 8) {
+            out |= Math.min(255, ((a >>> shift) & 0xFF) + ((b >>> shift) & 0xFF) * weight / 255) << shift;
+        }
+        return out;
     }
 
     @Override
@@ -85,14 +108,28 @@ final class CascadeAnimatedProperty implements SvgAnimatedProperty {
         if (type == Float.class) return 0f;
         if (type == LengthPercent.class) return LengthPercent.ZERO;
         if (type == Transform.class) return Transform.IDENTITY;
+        if (type == StyleColor.class) return new StyleColor(0d, 0d, 0d, 0d, 0d);
+        if (type == Integer.class && isColor()) return 0;
         return null;
+    }
+
+    @Override
+    public boolean interpolates() {
+        return supportsAddition() || (Object) property.type == SvgPath.class || (Object) property.type == DashArray.class;
     }
 
     @Override
     public float distance(Object a, Object b) {
         if (a instanceof Float x && b instanceof Float y) return Math.abs(x - y);
         if (a instanceof LengthPercent x && b instanceof LengthPercent y && x.percent == y.percent) return Math.abs(x.value - y.value);
+        if (a instanceof StyleColor x && b instanceof StyleColor y) return between(x.literalArgb(), y.literalArgb());
+        if (a instanceof Integer x && b instanceof Integer y && isColor()) return between(x, y);
         return -1f;
+    }
+
+    private static float between(int a, int b) {
+        float r = ((a >> 16) & 0xFF) - ((b >> 16) & 0xFF), g = ((a >> 8) & 0xFF) - ((b >> 8) & 0xFF), bl = (a & 0xFF) - (b & 0xFF);
+        return (float) Math.sqrt(r * r + g * g + bl * bl);
     }
 
     @Override

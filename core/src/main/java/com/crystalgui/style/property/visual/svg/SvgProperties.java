@@ -54,7 +54,8 @@ public final class SvgProperties {
     public static final StyleProperty<LengthPercent> RX = nonNegative("rx", LengthPercent.px(Float.NaN), true);
     public static final StyleProperty<LengthPercent> RY = nonNegative("ry", LengthPercent.px(Float.NaN), true);
     public static final StyleProperty<SvgPath> D = StylePropertyRegistry.create("d", SvgPath.class, SvgPath.NONE,
-            raw -> StyleValue.of(raw, SvgPath.parse(raw))).setWriter(SvgPath::css);
+            raw -> StyleValue.of(raw, SvgPath.parse(raw))).setWriter(SvgPath::css)
+            .setAllowTransition(true).setInterpolator(SvgPath::interpolate);
     /** {@code path-length}: the length a dash pattern is scaled to; NaN for the path's own. */
     public static final StyleProperty<Float> PATH_LENGTH = StylePropertyRegistry.create("path-length", Float.class,
             Float.NaN, raw -> {
@@ -79,7 +80,7 @@ public final class SvgProperties {
             .setInheritable(true).setAllowTransition(true);
     public static final StyleProperty<DashArray> STROKE_DASHARRAY = StylePropertyRegistry.create("stroke-dasharray",
             DashArray.class, DashArray.NONE, raw -> StyleValue.of(raw, DashArray.parse(raw)))
-            .setInheritable(true).setWriter(DashArray::css);
+            .setInheritable(true).setWriter(DashArray::css).setAllowTransition(true).setInterpolator(DashArray::interpolate);
     public static final StyleProperty<LengthPercent> STROKE_DASHOFFSET =
             length("stroke-dashoffset", LengthPercent.ZERO).setInheritable(true);
     public static final StyleProperty<ShapeRendering> SHAPE_RENDERING =
