@@ -1303,6 +1303,17 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
         return balancedWidth = found;
     }
 
+    /**
+     * The width of the widest line this text wraps to inside {@code width} (CSS pixels), a space hanging past the end
+     * excluded: what {@code max-content-sizing: shrink-to-fit} gives a box around it.
+     */
+    public float widestLine(float width) {
+        if (content().isEmpty()) return 0f;
+        float wrapAt = wraps() ? balanced(width) : 0f;
+        CgTextLayout laid = ensureShaped().layout(wrapAt, 0f);
+        return wrapAt > 0f ? Math.min(laid.totalWidth(), wrapAt) : laid.totalWidth();
+    }
+
     private float balancedShift(float width, float wrapAt) {
         return wrapAt <= 0f ? 0f : (width - wrapAt) * getStyle().getGeneralGroup().textAlign().leadingFraction();
     }

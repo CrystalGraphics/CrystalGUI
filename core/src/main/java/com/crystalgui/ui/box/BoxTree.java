@@ -303,6 +303,7 @@ public final class BoxTree {
         if (taffy.isDirty(root.taffyId)) {
             long computed = CgTrace.stamp(UiTrace.FRAME);
             if (!tables.isEmpty()) tables.unpin(taffy);
+            if (!shrinking.isEmpty()) shrinking.unpin(taffy);
             taffy.computeLayout(root.taffyId,
                     TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
             CgTrace.zoneDone(UiTrace.FRAME, "layout:compute", computed);
@@ -313,8 +314,8 @@ public final class BoxTree {
             readAll();
             // Columns and tables learn their sizes from a layout and write them back: bounded, as each pass settles
             // one thing
-            for (int pass = 0; !(columns.isEmpty() && tables.isEmpty() && lanes.isEmpty()) && pass < 3
-                    && (columns.apply(taffy) | tables.apply(taffy) | lanes.apply(taffy)); pass++) {
+            for (int pass = 0; !(columns.isEmpty() && tables.isEmpty() && lanes.isEmpty() && shrinking.isEmpty()) && pass < 3
+                    && (columns.apply(taffy) | tables.apply(taffy) | lanes.apply(taffy) | shrinking.apply(taffy)); pass++) {
                 taffy.computeLayout(root.taffyId,
                         TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
                 layoutPasses++;
@@ -407,6 +408,8 @@ public final class BoxTree {
     private final ColumnLayout columns = new ColumnLayout();
     /** The grid lanes (masonry) containers. */
     private final LanesLayout lanes = new LanesLayout();
+    /** The boxes that shrink to the widest line of their text. */
+    private final ShrinkToFit shrinking = new ShrinkToFit();
     /** Grids drawing gap rules, whose tracks are read after each layout. */
     private final java.util.Set<Box> ruled = new java.util.LinkedHashSet<>();
 
@@ -791,6 +794,7 @@ public final class BoxTree {
         scrolling.removed(box);
         columns.removed(box);
         lanes.removed(box);
+        shrinking.removed(box);
         ruled.remove(box);
         tables.removed(box);
         if (box == root) root = null;
@@ -932,6 +936,7 @@ public final class BoxTree {
             scrolling.styled(box, computed);
             columns.styled(box, computed);
             lanes.styled(box, computed);
+            shrinking.styled(box, computed);
             GapRules.watch(taffy, box, computed);
             if (taffy.watchingGridTracks(box.taffyId)) {
                 ruled.add(box);

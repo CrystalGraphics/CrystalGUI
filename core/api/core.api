@@ -24303,6 +24303,7 @@ com/crystalgui/widget/text/UIText
   method public styleSpanCount ()I
   method public text ()Ljava/lang/String;
   method public toString ()Ljava/lang/String;
+  method public widestLine (F)F
 com/crystalgui/widget/texteditor/EditorCommands
   access public,final
   extends java/lang/Object
