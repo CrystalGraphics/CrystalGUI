@@ -42,6 +42,8 @@ public class CgWptSvgScene extends UiDocumentScene {
             .off { background-color: #FFFFFF; }
             .m0 { margin: 0; }
             .m8 { margin: 8px; }
+            /* A browser page starts at 16px Times, which the W3C pages are laid out in */
+            .stage svg { font-size: 16px; font-family: "Times New Roman"; }
             /* A standalone file's percentages are of the window */
             .window { width: 800px; height: 600px; align-items: flex-start; }
             """;
