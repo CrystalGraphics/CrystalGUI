@@ -23,6 +23,8 @@ final class CascadeSvgSource implements SvgStyleSource {
     @Override
     @Nullable
     public SvgAnimatedProperty animated(String cssName) {
-        return CascadeAnimatedProperty.named(cssName);
+        // SVG's fill and stroke are the colour longhands here; an animation of one animates its colour
+        return CascadeAnimatedProperty.named(cssName.equals("fill") ? "fill-color"
+                : cssName.equals("stroke") ? "stroke-color" : cssName);
     }
 }

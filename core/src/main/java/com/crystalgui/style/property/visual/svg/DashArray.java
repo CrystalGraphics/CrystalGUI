@@ -60,6 +60,30 @@ public record DashArray(List<LengthPercent> items) {
         return twice;
     }
 
+    /**
+     * {@code t} of the way from {@code from} to {@code to}, as CSS mixes dash patterns: each repeated to their common
+     * length, item by item. A {@code none}, or a length against a percentage, switches halfway.
+     */
+    public static DashArray interpolate(DashArray from, DashArray to, float t) {
+        int a = from.items.size(), b = to.items.size();
+        if (a == 0 || b == 0) return t < 0.5f ? from : to;
+        int gcd = a;
+        for (int rest = b; rest != 0; ) {
+            int next = gcd % rest;
+            gcd = rest;
+            rest = next;
+        }
+        int length = a / gcd * b;
+        List<LengthPercent> out = new ArrayList<>(length);
+        for (int i = 0; i < length; i++) {
+            LengthPercent x = from.items.get(i % a), y = to.items.get(i % b);
+            if (x.percent != y.percent) return t < 0.5f ? from : to;
+            float value = Math.max(0f, x.value + (y.value - x.value) * t);
+            out.add(x.percent ? LengthPercent.percent(value) : LengthPercent.px(value));
+        }
+        return new DashArray(List.copyOf(out));
+    }
+
     public String css() {
         if (items.isEmpty()) return "none";
         StringBuilder out = new StringBuilder();
