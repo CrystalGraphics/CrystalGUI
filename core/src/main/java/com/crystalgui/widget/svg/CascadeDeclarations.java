@@ -39,12 +39,62 @@ final class CascadeDeclarations {
 
     /** {@code property: css} as the node's presentation attribute. */
     static void presentation(UIElement node, String property, String css) {
-        declare(node, DeclarationParser.parseBlock(property + ": " + css), StyleOrigin.STYLESHEET, -1);
+        declare(node, DeclarationParser.parseBlock(property + ": " + spaced(property, css)), StyleOrigin.STYLESHEET, -1);
     }
 
     /** The declarations of a {@code style} attribute. */
     static void inline(UIElement node, String block) {
-        declare(node, DeclarationParser.parseBlock(block), StyleOrigin.INLINE, 0);
+        declare(node, DeclarationParser.parseBlock(lengths(PAINT_FALLBACK.matcher(block).replaceAll(m -> m.group(1) + ": " + m.group(2) + ", " + fallback(m.group(3))))), StyleOrigin.INLINE, 0);
+    }
+
+    /** SVG writes a paint's fallback after a space, {@code url(#g) none}; CSS Fill and Stroke after a comma. */
+    private static final java.util.regex.Pattern PAINT_FALLBACK = java.util.regex.Pattern.compile(
+            "\\b(fill|stroke)\\s*:\\s*(url\\([^)]*\\))\\s+([^;,]+)");
+
+    private static String fallback(String value) {
+        return value.trim().equalsIgnoreCase("none") ? "transparent" : value.trim();
+    }
+
+    /** Properties SVG lets be written as a bare number, which CSS reads as pixels. */
+    private static final java.util.Set<String> BARE_LENGTHS = java.util.Set.of("stroke-width", "stroke-dashoffset",
+            "stroke-dasharray", "cx", "cy", "r", "rx", "ry", "x", "y", "width", "height");
+    private static final java.util.regex.Pattern BARE_NUMBER = java.util.regex.Pattern.compile(
+            "(?<![\\w.#-])([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?)(?![\\w.%])");
+
+    private static String bare(String value) {
+        return BARE_NUMBER.matcher(value).replaceAll(m -> m.group(1).matches("[+-]?0+(\\.0*)?") ? m.group(1) : m.group(1) + "px");
+    }
+
+    /** A {@code style} block with the bare numbers of {@link #BARE_LENGTHS} given their unit. */
+    static String lengths(String block) {
+        StringBuilder out = new StringBuilder();
+        for (String declaration : block.split(";", -1)) {
+            // In a sheet the first declaration of a rule follows its brace
+            int colon = declaration.indexOf(':');
+            int brace = declaration.lastIndexOf('{', colon < 0 ? 0 : colon);
+            if (brace >= 0 && colon > brace) {
+                out.append(out.length() > 0 ? ";" : "").append(declaration, 0, brace + 1);
+                declaration = declaration.substring(brace + 1);
+                colon = declaration.indexOf(':');
+                if (colon > 0 && BARE_LENGTHS.contains(declaration.substring(0, colon).trim())) {
+                    declaration = declaration.substring(0, colon + 1) + bare(declaration.substring(colon + 1));
+                }
+                out.append(declaration);
+                continue;
+            }
+            if (colon > 0 && BARE_LENGTHS.contains(declaration.substring(0, colon).trim())) {
+                declaration = declaration.substring(0, colon + 1) + bare(declaration.substring(colon + 1));
+            }
+            if (out.length() > 0) out.append(';');
+            out.append(declaration);
+        }
+        return out.toString();
+    }
+
+    private static String spaced(String property, String css) {
+        if (BARE_LENGTHS.contains(property)) return bare(css);
+        if (!property.equals("fill") && !property.equals("stroke")) return css;
+        return PAINT_FALLBACK.matcher(property + ": " + css).replaceAll(m -> m.group(2) + ", " + fallback(m.group(3))).replaceFirst("^" + property + ": ", "");
     }
 
     @SuppressWarnings("unchecked")

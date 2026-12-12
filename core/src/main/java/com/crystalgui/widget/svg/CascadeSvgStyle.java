@@ -251,6 +251,30 @@ final class CascadeSvgStyle implements SvgStyle {
     }
 
     @Override
+    public boolean clipEvenOdd() {
+        return cs().get(SvgProperties.CLIP_RULE) == SvgProperties.FillRule.EVENODD;
+    }
+
+    @Override
+    @Nullable
+    public com.crystalgraphics.api.material.CgBlendMode blendMode() {
+        var mode = cs().get(StylePropertyRegistry.MIX_BLEND_MODE);
+        return mode == null || mode == com.crystalgui.style.property.visual.paint.PaintBlend.NORMAL ? null : mode.mode();
+    }
+
+    @Override
+    public boolean isolated() {
+        return cs().get(StylePropertyRegistry.ISOLATION) == com.crystalgui.style.property.visual.stacking.Isolation.ISOLATE;
+    }
+
+    @Override
+    public boolean overflowVisible() {
+        var overflow = cs().get(StylePropertyRegistry.OVERFLOW_X);
+        return overflow == com.crystalgui.style.property.visual.Overflow.VISIBLE
+                || overflow == com.crystalgui.style.property.visual.Overflow.AUTO;
+    }
+
+    @Override
     public boolean nonScalingStroke() {
         return cs().get(SvgProperties.VECTOR_EFFECT) == SvgProperties.VectorEffect.NON_SCALING_STROKE;
     }
