@@ -1383,14 +1383,9 @@ public class StylePropertyRegistry {
 
     public static final StyleProperty<Visibility> VISIBILITY =
             create("visibility", Visibility.class, Visibility.VISIBLE).setInheritable(true);
+    /** SVG's words say what of a shape the pointer hits; on an element that is not SVG only {@code none} differs. */
     public static final StyleProperty<PointerEvents> POINTER_EVENTS =
-            create("pointer-events", PointerEvents.class, PointerEvents.AUTO).setInheritable(true)
-                    // SVG's words, which for an element that is not SVG are `auto`
-                    .parsing(parser -> raw -> parser.parse(switch (raw.trim().toLowerCase(Locale.ROOT)) {
-                        case "visible", "painted", "fill", "stroke", "all", "visiblepainted", "visiblefill",
-                             "visiblestroke", "bounding-box" -> "auto";
-                        default -> raw;
-                    }));
+            create("pointer-events", PointerEvents.class, PointerEvents.AUTO).setInheritable(true);
 
     // ── animation ────────────────────────────────────────────────────────────
     public static final StyleProperty<List<String>> ANIMATION_NAME = animation("animation-name", "none", AnimationGrammar.NAME);

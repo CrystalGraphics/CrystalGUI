@@ -12621,6 +12621,7 @@ com/crystalgui/style/property/visual/PointerEvents
   extends java/lang/Enum
   field public,static,final ALL Lcom/crystalgui/style/property/visual/PointerEvents;
   field public,static,final AUTO Lcom/crystalgui/style/property/visual/PointerEvents;
+  field public,static,final BOUNDING_BOX Lcom/crystalgui/style/property/visual/PointerEvents;
   field public,static,final FILL Lcom/crystalgui/style/property/visual/PointerEvents;
   field public,static,final NONE Lcom/crystalgui/style/property/visual/PointerEvents;
   field public,static,final PAINTED Lcom/crystalgui/style/property/visual/PointerEvents;
@@ -24018,12 +24019,15 @@ com/crystalgui/widget/svg/SvgElement
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  implements com/crystalgui/core/data/DataProvider
   implements com/crystalgui/ui/box/Measurable
   method public <init> ()V
   method public append (Lcom/crystalgraphics/svg/SvgNode;)Lcom/crystalgui/widget/svg/SvgElement;
   method public currentTime ()F
+  method public deselectAll ()Lcom/crystalgui/widget/svg/SvgElement;
   method public element (Lcom/crystalgraphics/svg/SvgNode;)Lcom/crystalgui/ui/dom/UIElement;
   method public find (Ljava/lang/String;)Lcom/crystalgraphics/svg/SvgNode;
+  method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
   method public onLink (Ljava/util/function/Consumer;)Lcom/crystalgui/widget/svg/SvgElement;
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
@@ -24031,6 +24035,8 @@ com/crystalgui/widget/svg/SvgElement
   method public pauseAnimations ()Lcom/crystalgui/widget/svg/SvgElement;
   method public preserveAspectRatio (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
   method public refineHit (FF)Lcom/crystalgui/ui/dom/UIElement;
+  method public selectSubString (Lcom/crystalgraphics/svg/element/SvgText;II)Lcom/crystalgui/widget/svg/SvgElement;
+  method public selectedText ()Ljava/lang/String;
   method public setCurrentTime (F)Lcom/crystalgui/widget/svg/SvgElement;
   method public svgDocument ()Lcom/crystalgraphics/svg/SvgDocument;
   method public unpauseAnimations ()Lcom/crystalgui/widget/svg/SvgElement;
