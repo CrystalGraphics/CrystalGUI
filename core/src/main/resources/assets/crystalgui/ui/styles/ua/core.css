@@ -108,6 +108,7 @@ g, path, rect, circle, ellipse, line, polyline, polygon {
     transform-origin: 0 0;
 }
 
-/* A run of SVG text is its text's size: font-size does not inherit through `* { font-size }` */
-svg|tspan { font-size: inherit; }
+/* Text takes its size from what it is in: font-size does not inherit through `* { font-size }`. Under `svg` only,
+ * since a widget is named switch too. */
+svg|text, svg|tspan, svg g, svg a, svg switch, svg use, svg symbol, svg marker, svg defs, svg svg { font-size: inherit; }
 foreignobject { overflow: hidden; transform-origin: 0 0; }
