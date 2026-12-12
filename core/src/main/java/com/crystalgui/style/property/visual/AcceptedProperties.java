@@ -16,7 +16,8 @@ import com.crystalgui.style.property.StylePropertyRegistry;
  *   <li>{@code app-region}: a web app's draggable title bar.</li>
  *   <li>{@code continue}, {@code block-ellipsis}: the parts of {@code line-clamp} that the web's experimental shorthand
  *       separates; {@code line-clamp} here already ends a clamped text with an ellipsis.</li>
- *   <li>{@code image-animation}: pausing an animated picture, which needs a frame pin in CrystalGraphics' images.</li>
+ *   <li>{@code image-animation}: registered here but <b>not</b> ignored: {@code BoxPainter} holds an element's own
+ *       animated pictures on a frame for {@code paused} and {@code stopped} (CrystalGraphics' {@code CgFrameHold}).</li>
  * </ul>
  *
  * <pre>{@code
