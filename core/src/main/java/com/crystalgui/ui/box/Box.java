@@ -1131,27 +1131,13 @@ public final class Box {
         ComputedStyle style = node.computedStyle();
         if (style != transformStyle) {
             transformStyle = style;
-            composed = composeTransform(style);
+            composed = Transform.composed(style);
         }
         return composed;
     }
 
     private @Nullable ComputedStyle transformStyle;
     private Transform composed = Transform.IDENTITY;
-
-    /** {@code translate}, {@code rotate} and {@code scale}, then {@code transform}'s own functions, as CSS applies them. */
-    private static Transform composeTransform(ComputedStyle style) {
-        Transform all = style.get(StylePropertyRegistry.TRANSFORM);
-        Transform translate = style.get(StylePropertyRegistry.TRANSLATE);
-        Transform rotate = style.get(StylePropertyRegistry.ROTATE);
-        Transform scale = style.get(StylePropertyRegistry.SCALE);
-        if (translate.isIdentity() && rotate.isIdentity() && scale.isIdentity()) return all;
-        List<Transform.Op> ops = new ArrayList<>(translate.ops());
-        ops.addAll(rotate.ops());
-        ops.addAll(scale.ops());
-        ops.addAll(all.ops());
-        return Transform.of(ops);
-    }
 
     /** A compositor's transform, above the cascade's; {@code null} withdraws it. Layout-free. */
     public void setTransform(@Nullable Transform transform) {
