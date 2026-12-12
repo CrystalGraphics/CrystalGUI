@@ -2,10 +2,10 @@ package com.crystalgui.widget.svg;
 
 import javax.annotation.Nullable;
 
-import com.crystalgraphics.svg.SvgAnimatedProperty;
+import com.crystalgraphics.svg.anim.SvgAnimatedProperty;
 import com.crystalgraphics.svg.SvgNode;
-import com.crystalgraphics.svg.SvgStyle;
-import com.crystalgraphics.svg.SvgStyleSource;
+import com.crystalgraphics.svg.style.SvgStyle;
+import com.crystalgraphics.svg.style.SvgStyleSource;
 
 /** The SVG engine's styles from CrystalGUI's cascade: each node's twin element, read as it is styled. */
 final class CascadeSvgSource implements SvgStyleSource {

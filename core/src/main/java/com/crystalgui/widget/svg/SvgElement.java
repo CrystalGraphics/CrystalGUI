@@ -11,16 +11,16 @@ import javax.annotation.Nullable;
 
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.svg.SvgDocument;
-import com.crystalgraphics.svg.SvgForeignObject;
+import com.crystalgraphics.svg.element.SvgForeignObject;
 import com.crystalgraphics.svg.SvgGeometry;
-import com.crystalgraphics.svg.SvgGroup;
-import com.crystalgraphics.svg.SvgHit;
+import com.crystalgraphics.svg.element.SvgGroup;
+import com.crystalgraphics.svg.render.SvgHit;
 import com.crystalgraphics.svg.SvgListener;
 import com.crystalgraphics.svg.SvgNode;
-import com.crystalgraphics.svg.SvgMarker;
-import com.crystalgraphics.svg.SvgPainter;
-import com.crystalgraphics.svg.SvgSymbol;
-import com.crystalgraphics.svg.SvgViewport;
+import com.crystalgraphics.svg.paint.SvgMarker;
+import com.crystalgraphics.svg.render.SvgPainter;
+import com.crystalgraphics.svg.element.SvgSymbol;
+import com.crystalgraphics.svg.element.SvgViewport;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.box.Measurable;
@@ -243,7 +243,7 @@ public final class SvgElement extends UIElement implements Measurable {
         if (node instanceof SvgForeignObject object) {
             return new SvgForeignObjectElement().at(object.x(), object.y(), object.width(), object.height());
         }
-        if (node instanceof com.crystalgraphics.svg.SvgStyleNode style) return new SvgStyleElement(style.css());
+        if (node instanceof com.crystalgraphics.svg.element.SvgStyleNode style) return new SvgStyleElement(style.css());
         return new SvgTwin(nameOf(node.tag()));
     }
 

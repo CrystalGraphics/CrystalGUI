@@ -8,10 +8,10 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
-import com.crystalgraphics.svg.SvgMask;
+import com.crystalgraphics.svg.paint.SvgMask;
 import com.crystalgraphics.svg.SvgNode;
-import com.crystalgraphics.svg.SvgUse;
-import com.crystalgraphics.svg.SvgViewport;
+import com.crystalgraphics.svg.element.SvgUse;
+import com.crystalgraphics.svg.element.SvgViewport;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 

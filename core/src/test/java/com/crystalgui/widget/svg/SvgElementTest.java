@@ -1,5 +1,10 @@
 package com.crystalgui.widget.svg;
 
+import com.crystalgraphics.svg.SvgNode;
+import com.crystalgraphics.svg.anim.SvgAnimation;
+import com.crystalgraphics.svg.element.SvgForeignObject;
+import com.crystalgraphics.svg.element.SvgGroup;
+import com.crystalgraphics.svg.element.SvgShape;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
@@ -8,7 +13,6 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 import com.crystalgraphics.api.vector.CgVectorPath;
-import com.crystalgraphics.svg.*;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;

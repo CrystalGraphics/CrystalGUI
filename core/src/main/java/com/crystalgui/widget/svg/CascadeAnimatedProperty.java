@@ -5,7 +5,7 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
-import com.crystalgraphics.svg.SvgAnimatedProperty;
+import com.crystalgraphics.svg.anim.SvgAnimatedProperty;
 import com.crystalgraphics.svg.SvgNode;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;

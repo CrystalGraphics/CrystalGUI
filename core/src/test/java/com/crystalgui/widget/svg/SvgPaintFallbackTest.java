@@ -6,7 +6,7 @@ import static org.junit.Assert.assertNotNull;
 import org.junit.Test;
 
 import com.crystalgraphics.svg.SvgNode;
-import com.crystalgraphics.svg.SvgStyle;
+import com.crystalgraphics.svg.style.SvgStyle;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 

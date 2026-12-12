@@ -6,9 +6,9 @@ import com.crystalgraphics.harness.ui.UiDocumentScene;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgraphics.svg.SvgForeignObject;
-import com.crystalgraphics.svg.SvgGroup;
-import com.crystalgraphics.svg.SvgShape;
+import com.crystalgraphics.svg.element.SvgForeignObject;
+import com.crystalgraphics.svg.element.SvgGroup;
+import com.crystalgraphics.svg.element.SvgShape;
 import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.widget.text.UIText;
 
