@@ -533,7 +533,17 @@ public final class StyleSheet {
                 String pathname = null;
                 for (CssSyntax.Declaration each : rule.declarations()) {
                     if (each.name().equalsIgnoreCase("pathname")) pathname = each.value().trim().replaceAll("^[\"']|[\"']$", "");
+                    // The spec's descriptor: pattern: url-pattern("/offers/:index")
+                    if (each.name().equalsIgnoreCase("pattern")) {
+                        String value = each.value().trim();
+                        if (value.regionMatches(true, 0, "url-pattern(", 0, 12) && value.endsWith(")")) {
+                            pathname = value.substring(12, value.length() - 1).trim().replaceAll("^[\"']|[\"']$", "");
+                        }
+                    }
                 }
+                // A name with nothing to match is valid, and matches nothing
+                boolean empty = head.startsWith("--") && pathname == null && rule.declarations().isEmpty();
+                if (empty) continue;
                 if (!head.startsWith("--") || pathname == null) {
                     SourcePlace at = source.place(line, "@location");
                     CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@location {}': it needs a name written with two hyphens and a"
