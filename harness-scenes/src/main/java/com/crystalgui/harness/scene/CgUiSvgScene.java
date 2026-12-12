@@ -10,6 +10,7 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgraphics.svg.element.SvgForeignObject;
 import com.crystalgraphics.svg.element.SvgGroup;
 import com.crystalgraphics.svg.element.SvgShape;
+import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.widget.text.UIText;
 
@@ -391,7 +392,7 @@ public class CgUiSvgScene extends UiDocumentScene {
         svg.append(cls(SvgShape.rect(5, 5, 90, 90), "stroked"));
         SvgForeignObject object = new SvgForeignObject().at(12, 20, 76, 60);
         svg.append(object);
-        svg.element(object).append(new com.crystalgui.widget.control.Button("A real button"));
+        svg.element(object).append(new Button("A real button"));
         return svg;
     }
 

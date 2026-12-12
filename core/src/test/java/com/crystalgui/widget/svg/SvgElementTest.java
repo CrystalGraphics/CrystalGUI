@@ -10,13 +10,17 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import org.joml.Matrix4f;
 import org.junit.Test;
 
 import com.crystalgraphics.api.vector.CgVectorPath;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.svg.SvgProperties;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.text.UIText;
 
 /** An {@code svg} and what is inside it: boxes, geometry from the cascade, and presentation attributes. */
 public class SvgElementTest extends UiDocumentTestBase {
@@ -129,7 +133,7 @@ public class SvgElementTest extends UiDocumentTestBase {
     @Test
     public void aDashOffsetAnimatesAShapeThatTheSvgDrawsAgain() {
         long[] now = {0L};
-        com.crystalgui.style.transition.TransitionEngine.timeSource(() -> now[0]);
+        TransitionEngine.timeSource(() -> now[0]);
         try {
             document.styles().addStylesheet(StyleSheet.parse(
                     "@keyframes draw { from { stroke-dashoffset: 100px } to { stroke-dashoffset: 0px } }"
@@ -141,13 +145,13 @@ public class SvgElementTest extends UiDocumentTestBase {
             document.calculateStyle(0f);
             now[0] = 500_000_000L;
             document.calculateStyle(0.5f);
-            var offset = com.crystalgui.style.property.visual.svg.SvgProperties.STROKE_DASHOFFSET;
+            var offset = SvgProperties.STROKE_DASHOFFSET;
             assertEquals(50f, el(shape).computedStyle().get(offset).value, 3f);
             now[0] = 2_000_000_000L;
             document.calculateStyle(1.5f);
             assertEquals(0f, el(shape).computedStyle().get(offset).value, 1f);
         } finally {
-            com.crystalgui.style.transition.TransitionEngine.timeSource(System::nanoTime);
+            TransitionEngine.timeSource(System::nanoTime);
         }
     }
 
@@ -204,7 +208,7 @@ public class SvgElementTest extends UiDocumentTestBase {
         circle.append(SvgAnimation.animate("r").values("10", "30").dur(2f).begin(1f));
         svg.append(circle);
         frame();
-        var r = com.crystalgui.style.property.visual.svg.SvgProperties.R;
+        var r = SvgProperties.R;
         assertEquals("before begin: the cascade's value", 10f, el(circle).computedStyle().get(r).value, 0f);
         svg.setCurrentTime(2f);
         document.calculateStyle(0f);
@@ -221,10 +225,10 @@ public class SvgElementTest extends UiDocumentTestBase {
         rect.append(SvgAnimation.set("opacity", "0.25").begin(0.5f));
         svg.append(rect);
         frame();
-        assertEquals(1f, (float) el(rect).computedStyle().get(com.crystalgui.style.property.StylePropertyRegistry.OPACITY), 0f);
+        assertEquals(1f, (float) el(rect).computedStyle().get(StylePropertyRegistry.OPACITY), 0f);
         svg.setCurrentTime(3f);
         document.calculateStyle(0f);
-        assertEquals(0.25f, (float) el(rect).computedStyle().get(com.crystalgui.style.property.StylePropertyRegistry.OPACITY), 0f);
+        assertEquals(0.25f, (float) el(rect).computedStyle().get(StylePropertyRegistry.OPACITY), 0f);
     }
 
     @Test
@@ -234,10 +238,10 @@ public class SvgElementTest extends UiDocumentTestBase {
         dot.append(SvgAnimation.animateMotion("M0 0 L100 0").dur(2f));
         svg.append(dot);
         frame();
-        var transform = com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM;
+        var transform = StylePropertyRegistry.TRANSFORM;
         svg.setCurrentTime(1f);
         document.calculateStyle(0f);
-        org.joml.Matrix4f m = el(dot).computedStyle().get(transform).applyTo(new org.joml.Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
+        Matrix4f m = el(dot).computedStyle().get(transform).applyTo(new Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
         assertEquals(50f, m.m30(), 0.5f);
     }
 
@@ -248,10 +252,10 @@ public class SvgElementTest extends UiDocumentTestBase {
         dot.append(SvgAnimation.animateMotion("").values("0,200", "0,100", "0,0").dur("4s"));
         svg.append(dot);
         frame();
-        var transform = com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM;
+        var transform = StylePropertyRegistry.TRANSFORM;
         svg.setCurrentTime(1f);
         document.calculateStyle(0f);
-        org.joml.Matrix4f m = el(dot).computedStyle().get(transform).applyTo(new org.joml.Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
+        Matrix4f m = el(dot).computedStyle().get(transform).applyTo(new Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
         assertEquals("a quarter of the way: halfway down the first segment", 150f, m.m31(), 0.5f);
     }
 
@@ -261,13 +265,13 @@ public class SvgElementTest extends UiDocumentTestBase {
         svg.viewBox(0, 0, 25, 25);
         SvgForeignObject object = new SvgForeignObject().at(10, 10, 20, 20);
         svg.append(object);
-        el(object).append(new com.crystalgui.widget.text.UIText("hi"));
+        el(object).append(new UIText("hi"));
         frame();
         frame();
         assertTrue("it has a box of its own", el(object).box() != null);
         assertEquals(20f, el(object).box().width(), 0.5f);
-        org.joml.Matrix4f m = el(object).computedStyle().get(com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM)
-                .applyTo(new org.joml.Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
+        Matrix4f m = el(object).computedStyle().get(StylePropertyRegistry.TRANSFORM)
+                .applyTo(new Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
         assertTrue("scaled up by the viewBox: a 25-unit viewBox in 100x50", m.m00() > 1f);
     }
 
@@ -294,8 +298,8 @@ public class SvgElementTest extends UiDocumentTestBase {
         frame();
         svg.setCurrentTime(1f);
         document.calculateStyle(0f);
-        org.joml.Matrix4f m = el(dot).computedStyle().get(StylePropertyRegistry.TRANSFORM)
-                .applyTo(new org.joml.Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
+        Matrix4f m = el(dot).computedStyle().get(StylePropertyRegistry.TRANSFORM)
+                .applyTo(new Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
         assertEquals("facing back", -1f, m.m00(), 0.01f);
     }
 
@@ -332,8 +336,8 @@ public class SvgElementTest extends UiDocumentTestBase {
         frame();
         svg.setCurrentTime(1f);
         document.calculateStyle(0f);
-        org.joml.Matrix4f m = el(dot).computedStyle().get(StylePropertyRegistry.TRANSFORM)
-                .applyTo(new org.joml.Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
+        Matrix4f m = el(dot).computedStyle().get(StylePropertyRegistry.TRANSFORM)
+                .applyTo(new Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
         assertEquals(1f, m.m00(), 0.01f);
     }
 
@@ -407,8 +411,8 @@ public class SvgElementTest extends UiDocumentTestBase {
             frame();
             svg.setCurrentTime(5f);
             frame();
-            org.joml.Matrix4f m = ((UIElement) svg.find("c").host()).computedStyle().get(StylePropertyRegistry.TRANSFORM)
-                    .applyTo(new org.joml.Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
+            Matrix4f m = ((UIElement) svg.find("c").host()).computedStyle().get(StylePropertyRegistry.TRANSFORM)
+                    .applyTo(new Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
             assertTrue(motion + " -> " + m.m30() + "," + m.m31(), Float.isFinite(m.m30()) && Float.isFinite(m.m31()));
         }
     }

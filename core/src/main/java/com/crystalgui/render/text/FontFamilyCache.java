@@ -38,6 +38,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.LongSupplier;
 
 /**
  * Resolves a {@code font-family} stack and a pixel size into a {@link CgFontFamily}, cached.
@@ -95,11 +96,11 @@ public final class FontFamilyCache {
     /** When each {@code font-display: block} face's period ends, while its web font is still on its way. */
     private static final Map<FontFaceRule, Long> BLOCKED_UNTIL = new ConcurrentHashMap<>();
     // Threads: written by tests before any document runs, read by frames
-    private static volatile java.util.function.LongSupplier clock = System::nanoTime;
+    private static volatile LongSupplier clock = System::nanoTime;
     private static volatile boolean held;
 
     /** Test seam: the clock {@code font-display} counts on. */
-    static void useClock(java.util.function.LongSupplier nanos) {
+    static void useClock(LongSupplier nanos) {
         clock = nanos;
     }
 

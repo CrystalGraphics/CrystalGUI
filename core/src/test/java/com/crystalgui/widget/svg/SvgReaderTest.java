@@ -1,5 +1,7 @@
 package com.crystalgui.widget.svg;
 
+import java.util.List;
+import com.crystalgraphics.api.paint.effect.CgFilterGraph;
 import com.crystalgraphics.svg.SvgNode;
 import com.crystalgraphics.svg.element.SvgGroup;
 import com.crystalgraphics.svg.element.SvgImage;
@@ -20,7 +22,9 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 
+import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.svg.SvgProperties;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
@@ -148,19 +152,19 @@ public class SvgReaderTest extends UiDocumentTestBase {
         assertEquals(2, gradient.children().size());
         assertEquals(0.5f, ((SvgStop) gradient.children().get(1)).offset(), 0f);
         var style = el(((SvgShape) svg.find("a"))).computedStyle();
-        assertTrue(style.get(StylePropertyRegistry.FILL_IMAGE) instanceof com.crystalgui.render.image.CgUiImage.Picture p
+        assertTrue(style.get(StylePropertyRegistry.FILL_IMAGE) instanceof CgUiImage.Picture p
                 && p.path().equals("#g"));
-        assertTrue(style.get(StylePropertyRegistry.STROKE_IMAGE) instanceof com.crystalgui.render.image.CgUiImage.Picture q
+        assertTrue(style.get(StylePropertyRegistry.STROKE_IMAGE) instanceof CgUiImage.Picture q
                 && q.path().equals("#r"));
         assertEquals(0.5f, el(((SvgStop) gradient.children().get(1))).computedStyle().get(SvgProperties.STOP_OPACITY), 0f);
     }
 
     @Test
     public void clipPathsAndMasksAreNamedByReferences() {
-        var ref = com.crystalgui.style.property.visual.ClipPath.parse("url(#round)");
+        var ref = ClipPath.parse("url(#round)");
         assertEquals("round", ref.reference());
         assertTrue(ref.isNone());
-        assertNull(com.crystalgui.style.property.visual.ClipPath.parse("url(round)"));
+        assertNull(ClipPath.parse("url(round)"));
         document.styles().addStylesheet(StyleSheet.DEFAULT);
         SvgElement svg = SvgElement.parse("""
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="100" height="100">
@@ -175,13 +179,13 @@ public class SvgReaderTest extends UiDocumentTestBase {
         assertTrue(svg.find("m") instanceof SvgMask);
         var style = el(((SvgShape) svg.find("a"))).computedStyle();
         assertEquals("c", style.get(StylePropertyRegistry.CLIP_PATH).reference());
-        assertTrue(style.get(StylePropertyRegistry.MASK_IMAGE) instanceof com.crystalgui.render.image.CgUiImage.Picture p
+        assertTrue(style.get(StylePropertyRegistry.MASK_IMAGE) instanceof CgUiImage.Picture p
                 && p.path().equals("#m"));
     }
 
     @Test
     public void filtersAreNamedByReferenceAndCompileToAChain() {
-        var list = com.crystalgui.style.property.StylePropertyRegistry.FILTER.valueParser.parse("blur(2px) url(#f)").compute();
+        var list = StylePropertyRegistry.FILTER.valueParser.parse("blur(2px) url(#f)").compute();
         assertEquals(2, list.size());
         assertEquals("f", list.get(1).referenceId());
         assertEquals("blur(2px) url(#f)", list.toString());
@@ -270,12 +274,12 @@ public class SvgReaderTest extends UiDocumentTestBase {
         frame();
         var filter = (SvgFilter) svg.find("f");
         var graph = filter.compile(null, 10f, 10f).ops().get(0).graph();
-        assertEquals(java.util.List.of(com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.BLUR,
-                com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.OFFSET, com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.FLOOD,
-                com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.COMPOSITE, com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.MERGE),
-                graph.nodes().stream().map(com.crystalgraphics.api.paint.effect.CgFilterGraph.Node::kind).toList());
+        assertEquals(List.of(CgFilterGraph.Kind.BLUR,
+                CgFilterGraph.Kind.OFFSET, CgFilterGraph.Kind.FLOOD,
+                CgFilterGraph.Kind.COMPOSITE, CgFilterGraph.Kind.MERGE),
+                graph.nodes().stream().map(CgFilterGraph.Node::kind).toList());
         assertEquals("the offset reads the blur by name", 0, graph.nodes().get(1).inputs()[0]);
-        assertEquals("the blur reads SourceAlpha", com.crystalgraphics.api.paint.effect.CgFilterGraph.SOURCE_ALPHA, graph.nodes().get(0).inputs()[0]);
+        assertEquals("the blur reads SourceAlpha", CgFilterGraph.SOURCE_ALPHA, graph.nodes().get(0).inputs()[0]);
         float[] region = filter.regionFor(null, 10f, 10f);
         assertEquals("no bounds: the whole svg", 10f, region[2], 0f);
     }
@@ -291,10 +295,10 @@ public class SvgReaderTest extends UiDocumentTestBase {
         owner = svg;
         frame();
         var kinds = ((SvgFilter) svg.find("f")).compile(null, 10f, 10f).ops().get(0).graph().nodes().stream()
-                .map(com.crystalgraphics.api.paint.effect.CgFilterGraph.Node::kind).toList();
-        assertEquals(java.util.List.of(com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.CONVERT,
-                com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.BLUR,
-                com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.CONVERT), kinds);
+                .map(CgFilterGraph.Node::kind).toList();
+        assertEquals(List.of(CgFilterGraph.Kind.CONVERT,
+                CgFilterGraph.Kind.BLUR,
+                CgFilterGraph.Kind.CONVERT), kinds);
     }
 
     @Test
@@ -309,10 +313,10 @@ public class SvgReaderTest extends UiDocumentTestBase {
         owner = svg;
         frame();
         var nodes = ((SvgFilter) svg.find("f")).compile(null, 10f, 10f).ops().get(0).graph().nodes();
-        assertEquals(com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.CROP, nodes.get(1).kind());
+        assertEquals(CgFilterGraph.Kind.CROP, nodes.get(1).kind());
         assertEquals(3f, nodes.get(1).values()[2], 0f);
         var tile = nodes.get(2);
-        assertEquals(com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.TILE, tile.kind());
+        assertEquals(CgFilterGraph.Kind.TILE, tile.kind());
         assertEquals("the tile is the flood's subregion", 4f, tile.values()[3], 0f);
     }
 }

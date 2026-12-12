@@ -151,11 +151,13 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
             return;
         }
         UserSelect select = element.computedStyle().get(StylePropertyRegistry.USER_SELECT);
-        float[] at = inViewBox(box, local.x, local.y);
-        if (select == UserSelect.NONE || !selection.press(at[0], at[1])) return;
+        if (select == UserSelect.NONE) return;
+        // Focus first: a focused shape losing it says so here, which drops the selection
         setFocusPolicy(FocusPolicy.CLICK);
         var ui = document();
         if (ui != null) ui.focus().requestPointerFocus(this);
+        float[] at = inViewBox(box, local.x, local.y);
+        if (!selection.press(at[0], at[1])) return;
         if (select == UserSelect.ALL || event.getDetail() > 2) selection.all();
         else if (event.getDetail() == 2) selection.word();
         repaint();
@@ -350,12 +352,8 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
     private void fitForeignObjects(SvgNode from, float width, float height) {
         for (SvgNode child : from.children()) {
             if (child instanceof SvgForeignObject && child.host() instanceof SvgForeignObjectElement element) {
-                float[] vb = document.viewBox();
-                if (vb == null) element.fitTo(0f, 0f, 1f, 1f);
-                else {
-                    float[] f = SvgPainter.fit(vb[0], vb[1], vb[2], vb[3], document.aspect(), 0f, 0f, width, height);
-                    element.fitTo(f[0], f[1], f[2], f[3]);
-                }
+                float[] f = fitted(width, height, 0f, 0f);
+                element.fitTo(f[0], f[1], f[2], f[3]);
             } else if (child instanceof SvgGroup) {
                 fitForeignObjects(child, width, height);
             }
@@ -520,9 +518,7 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
             if (!(node.host() instanceof UIElement twin) || !twin.isFocusVisible()) continue;
             float[] box = SvgGeometry.bounds(node);
             float[] at = SvgGeometry.toDocument(node, box[0], box[1]);
-            float[] viewBox = document.viewBox();
-            float[] fit = SvgPainter.fit(viewBox == null ? 0f : viewBox[0], viewBox == null ? 0f : viewBox[1],
-                    viewBox == null ? width : viewBox[2], viewBox == null ? height : viewBox[3], document.aspect(), left, top, width, height);
+            float[] fit = fitted(width, height, left, top);
             float x = fit[0] + at[0] * fit[2], y = fit[1] + at[1] * fit[3];
             float ring = 2f;
             canvas.stroke(CgVectorPath.builder()
@@ -574,6 +570,7 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
             UIElement element = element(node);
             if (element != null && element.parent() instanceof UIElement up) up.remove(element);
             focusable.remove(node);
+            if (node instanceof SvgText) selection.clear();
             if (element != null && node instanceof SvgForeignObject) foreign--;
             node.host(null);
         }

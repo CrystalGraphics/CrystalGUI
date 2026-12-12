@@ -30,7 +30,7 @@ final class SvgPictureCascade implements SvgPictureEngine {
     @Nullable
     public Live open(SvgPicture picture) {
         SvgDocument styled = picture.styled(CascadeSvgSource.INSTANCE);
-        return styled == null ? null : new Running(new SvgElement(styled));
+        return styled == null ? null : new Running(new SvgElement(styled), picture.asksSize());
     }
 
     private static final class Running implements Live {
@@ -39,9 +39,12 @@ final class SvgPictureCascade implements SvgPictureEngine {
         private final SvgElement svg;
         private long last;
         private boolean started;
+        /** Whether the viewport follows the size drawn: a restyle each time it changes, so only where asked. */
+        private final boolean sized;
 
-        Running(SvgElement svg) {
+        Running(SvgElement svg, boolean sized) {
             this.svg = svg;
+            this.sized = sized;
             svg.addClass(ROOT);
             ui.styles().addStylesheet(StyleSheet.DEFAULT);
             ui.styles().addStylesheet(StyleSheet.parse("." + ROOT + " { width: 100%; height: 100%; }"));
@@ -55,7 +58,7 @@ final class SvgPictureCascade implements SvgPictureEngine {
             last = now;
             started = true;
             // The frame's passes without its input or its jobs: this runs inside another document's paint
-            ui.styles().viewport(width, height);
+            if (sized || delta == 0f) ui.styles().viewport(width, height);
             ui.animation().tick(delta);
             ui.calculateStyle(delta);
             ui.layout(width, height);
