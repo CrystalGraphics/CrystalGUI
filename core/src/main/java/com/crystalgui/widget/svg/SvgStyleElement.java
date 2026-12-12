@@ -24,7 +24,7 @@ final class SvgStyleElement extends UIElement {
 
     SvgStyleElement(String css) {
         super(NAME);
-        this.sheet = StyleSheet.parse(css, "an svg's style element");
+        this.sheet = StyleSheet.parse(CascadeDeclarations.lengths(css), "an svg's style element");
     }
 
     @Override

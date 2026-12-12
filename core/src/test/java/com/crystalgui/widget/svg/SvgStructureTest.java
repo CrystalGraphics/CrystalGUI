@@ -1,0 +1,91 @@
+package com.crystalgui.widget.svg;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+import com.crystalgraphics.svg.SvgMask;
+import com.crystalgraphics.svg.SvgNode;
+import com.crystalgraphics.svg.SvgUse;
+import com.crystalgraphics.svg.SvgViewport;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.testsupport.UiDocumentTestBase;
+
+/** Structure the reader and the cascade give an svg: viewports, conditions, sizes of a use, bare lengths, context paints. */
+public class SvgStructureTest extends UiDocumentTestBase {
+
+    private static final String NS = "xmlns='http://www.w3.org/2000/svg'";
+
+    private SvgElement load(String body) {
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        SvgElement svg = SvgElement.parse("<svg " + NS + " width='100' height='100'>" + body + "</svg>");
+        assertNotNull(svg);
+        document.append(svg);
+        frame();
+        return svg;
+    }
+
+    @Test
+    public void anSvgInsideAnSvgIsAViewportWithItsOwnViewBox() {
+        SvgElement svg = load("<svg id='in' x='10' y='10' width='40' height='40' viewBox='0 0 10 10'><circle r='5'/></svg>");
+        SvgViewport inner = (SvgViewport) svg.find("in");
+        assertEquals(10f, inner.viewBox()[2], 0f);
+        assertFalse("clipped unless the author says otherwise", inner.svgStyle().overflowVisible());
+    }
+
+    @Test
+    public void overflowVisibleLetsAViewportDrawOutside() {
+        SvgElement svg = load("<svg id='in' overflow='visible' width='4' height='4'/>");
+        assertTrue(svg.find("in").svgStyle().overflowVisible());
+    }
+
+    @Test
+    public void anElementWhoseLanguageFailsIsNotRead() {
+        SvgElement svg = load("<switch><g id='fr' systemLanguage='fr'/><g id='en' systemLanguage='en'/><g id='any'/></switch>");
+        assertNull(svg.find("fr"));
+        assertNotNull(svg.find("en"));
+        assertNotNull(svg.find("any"));
+    }
+
+    @Test
+    public void aUseKeepsTheSizeItsAttributesWriteWhateverTheStyleSays() {
+        SvgElement svg = load("<symbol id='s'/><use id='u' href='#s' width='100' height='50' style='width:200px'/>");
+        SvgUse use = (SvgUse) svg.find("u");
+        assertEquals(100f, use.width(), 0f);
+        assertEquals(50f, use.height(), 0f);
+    }
+
+    @Test
+    public void aMaskKeepsItsRegionAndContentUnits() {
+        SvgElement svg = load("<mask id='m' x='0' y='0' width='1' height='0.5' maskContentUnits='objectBoundingBox'/>");
+        SvgMask mask = (SvgMask) svg.find("m");
+        assertTrue(mask.contentBoundingBox());
+        float[] region = mask.regionFor(10, 20, 100, 100);
+        assertEquals(10f, region[0], 0f);
+        assertEquals(50f, region[3], 0f);
+    }
+
+    @Test
+    public void aBareNumberInAStyleIsPixelsForTheLengthsSvgAllowsIt() {
+        SvgElement svg = load("<rect id='r' width='10' height='10' style='stroke-width:4;stroke:red'/>"
+                + "<style>#q { stroke-width: 6; }</style><rect id='q' width='1' height='1'/>");
+        assertEquals(4f, svg.find("r").svgStyle().strokeWidth(100f), 0f);
+        assertEquals(6f, svg.find("q").svgStyle().strokeWidth(100f), 0f);
+    }
+
+    @Test
+    public void contextPaintsAndPaintOrderAreReadWhereTheyAreWritten() {
+        SvgElement svg = load("<g style='paint-order: markers stroke'><rect id='r' fill='context-stroke' stroke='context-fill'/></g>"
+                + "<g color='green'><rect id='c' fill='currentcolor'/></g><rect id='n' fill='currentcolor'/>");
+        SvgNode rect = svg.find("r");
+        assertEquals("context-stroke", rect.contextPaint("fill"));
+        assertEquals("context-fill", rect.contextPaint("stroke"));
+        assertEquals("markers stroke", rect.writtenPaintOrder());
+        assertTrue(svg.find("c").declaresColor());
+        assertFalse(svg.find("n").declaresColor());
+    }
+}

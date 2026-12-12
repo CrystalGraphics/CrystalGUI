@@ -111,7 +111,13 @@ public class SvgReaderTest extends UiDocumentTestBase {
     public void whatIsNotSvgIsRefused() {
         assertNull(SvgElement.parse("<html/>"));
         assertNull(SvgElement.parse("<svg"));
-        assertNull("no entities are read", SvgElement.parse("<!DOCTYPE svg [<!ENTITY x 'y'>]><svg xmlns='http://www.w3.org/2000/svg'/>"));
+    }
+
+    @Test
+    public void aDoctypeIsReadAndNothingItNamesIsFetched() {
+        assertNotNull(SvgElement.parse("<!DOCTYPE svg PUBLIC '-//W3C//DTD SVG 1.1//EN' 'http://127.0.0.1:1/none.dtd'>"
+                + "<svg xmlns='http://www.w3.org/2000/svg'/>"));
+        assertNotNull(SvgElement.parse("<!DOCTYPE svg [<!ENTITY x SYSTEM 'file:///nonexistent'>]><svg xmlns='http://www.w3.org/2000/svg'/>"));
     }
 
     @Test

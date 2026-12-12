@@ -12,7 +12,10 @@ import com.crystalgraphics.svg.SvgForeignObject;
 import com.crystalgraphics.svg.SvgHit;
 import com.crystalgraphics.svg.SvgListener;
 import com.crystalgraphics.svg.SvgNode;
+import com.crystalgraphics.svg.SvgMarker;
 import com.crystalgraphics.svg.SvgPainter;
+import com.crystalgraphics.svg.SvgSymbol;
+import com.crystalgraphics.svg.SvgViewport;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.box.Measurable;
@@ -258,6 +261,10 @@ public final class SvgElement extends UIElement implements Measurable {
             node.host(element);
             element.setId(node.id());
             for (String each : node.classes()) element.addClass(each);
+            // A viewport clips what overflows it unless the author says otherwise
+            if (node instanceof SvgViewport || node instanceof SvgSymbol || node instanceof SvgMarker) {
+                CascadeDeclarations.presentation(element, "overflow", "hidden");
+            }
             CascadeDeclarations.apply(element, node);
             if (!"".equals(node.id())) element.setId(node.id());
         }
