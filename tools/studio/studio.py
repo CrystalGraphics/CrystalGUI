@@ -752,7 +752,7 @@ def start(page, backend="minecraft"):
                       "crystalgraphics.harness.targetSize": "x".join(map(str, area(backend))),
                       "crystalgraphics.harness.keyAt": "1:F1",
                       # The engine's own Goku kit and the effects' rehearsal: nothing a picture of CSS shows
-                      "crystalgraphics.assets.skip": "kk", "crystalgraphics.vfx.rehearse": "false"})
+                      "crystalgraphics.assets.skip": "gokukit", "crystalgraphics.vfx.rehearse": "false"})
         command = [gradle(), ":gl-debug-harness:runHarness", f"-PcgExample={','.join(examples) or 'none'}",
                    "--console=plain", *([f"-PcgStudioMods={WORK / 'mods'}"] if copies else []),
                    f"--args=--mode=studio --width={SCREEN[0]} --height={SCREEN[1]}",
