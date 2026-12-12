@@ -11,7 +11,6 @@ import com.crystalgraphics.svg.SvgDocument;
 import com.crystalgraphics.svg.SvgGeometry;
 import com.crystalgraphics.svg.SvgNode;
 import com.crystalgraphics.svg.element.SvgText;
-import com.crystalgraphics.svg.render.SvgPainter;
 import com.crystalgraphics.svg.render.SvgTextLayout;
 
 /**

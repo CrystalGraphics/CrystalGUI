@@ -2,6 +2,15 @@ package com.crystalgui.style.property;
 
 import com.crystalgraphics.api.text.CgCjkRules;
 import com.crystalgraphics.api.text.CgDecorationRules;
+import com.crystalgui.style.property.layout.LegacyBoxProperties;
+import com.crystalgui.style.property.visual.AcceptedProperties;
+import com.crystalgui.style.property.visual.BoxReflect;
+import com.crystalgui.style.property.visual.WebkitAxisProperties;
+import com.crystalgui.style.property.visual.WebkitInertProperties;
+import com.crystalgui.style.property.visual.border.BorderRadiusProperties;
+import com.crystalgui.style.property.visual.border.CornerShapeProperties;
+import com.crystalgui.style.property.visual.compat.WebCompat;
+import com.crystalgui.style.property.visual.svg.SvgProperties;
 import com.crystalgui.style.property.visual.text.CjkValues;
 import com.crystalgui.style.property.visual.text.TextEmphasis;
 import com.crystalgui.style.property.visual.text.DecorationInset;
@@ -9,6 +18,7 @@ import com.crystalgraphics.api.text.CgHyphens;
 import com.crystalgui.style.property.visual.text.Hyphenate;
 import com.crystalgui.style.property.visual.text.TextBoxEdge;
 import com.crystalgui.style.property.visual.text.TextBoxTrim;
+import com.crystalgui.style.property.visual.text.TextSecurity;
 import com.crystalgui.style.property.visual.text.VerticalAlign;
 import com.crystalgui.style.property.visual.text.font.FontSizeAdjust;
 import com.crystalgui.style.property.visual.text.font.FontAlternates;
@@ -153,7 +163,6 @@ import com.crystalgui.style.property.visual.OutlineStyle;
 import com.crystalgui.style.property.visual.border.BorderStyle;
 import com.crystalgui.style.property.visual.text.FontSizeValue;
 import com.crystalgui.style.property.visual.text.FontFamilyValue;
-import com.crystalgui.style.property.visual.text.FontRelativeLengthValue;
 import com.crystalgui.style.property.visual.filter.FilterList;
 import com.crystalgui.style.property.visual.filter.FilterProperty;
 import com.crystalgui.style.property.visual.shadow.ShadowGrammar;
@@ -845,7 +854,7 @@ public class StylePropertyRegistry {
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static final StyleProperty<Set<TextDecorationLine>> TEXT_DECORATION_LINE =
-            create("text-decoration-line", (Class) Set.class, java.util.Collections.emptySet(),
+            create("text-decoration-line", (Class) Set.class, Collections.emptySet(),
                     TextDecorationLineValue::new)
                     // SPACE-SEPARATED KEYWORDS, and `none` for the empty set -- the parser reads the
                     // empty string as the empty set too, but an empty declaration is not something to
@@ -1212,7 +1221,7 @@ public class StylePropertyRegistry {
     static {
         GapDecoration.register();
         GridLanes.register();
-        com.crystalgui.style.property.visual.compat.WebCompat.register();
+        WebCompat.register();
     }
 
     // ── CSS tables. @see com.crystalgui.ui.box.TableLayout ──
@@ -1608,17 +1617,17 @@ public class StylePropertyRegistry {
         if (layoutForced) return;
         layoutForced = true;
         LayoutProperties.init();
-        com.crystalgui.style.property.layout.LegacyBoxProperties.init();
-        com.crystalgui.style.property.visual.WebkitInertProperties.init();
-        com.crystalgui.style.property.visual.WebkitAxisProperties.init();
-        com.crystalgui.style.property.visual.BoxReflect.init();
-        com.crystalgui.style.property.visual.text.TextSecurity.init();
-        com.crystalgui.style.property.visual.AcceptedProperties.init();
-        com.crystalgui.style.property.visual.svg.SvgProperties.init();
+        LegacyBoxProperties.init();
+        WebkitInertProperties.init();
+        WebkitAxisProperties.init();
+        BoxReflect.init();
+        TextSecurity.init();
+        AcceptedProperties.init();
+        SvgProperties.init();
         Objects.requireNonNull(
-                com.crystalgui.style.property.visual.border.BorderRadiusProperties.TOP_LEFT_X);
+                BorderRadiusProperties.TOP_LEFT_X);
         Objects.requireNonNull(
-                com.crystalgui.style.property.visual.border.CornerShapeProperties.TOP_LEFT);
+                CornerShapeProperties.TOP_LEFT);
     }
 
     @SuppressWarnings("unchecked")

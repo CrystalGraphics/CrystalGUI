@@ -1,12 +1,16 @@
 package com.crystalgui.widget.svg;
 
+import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import org.junit.Assert;
 import org.junit.Test;
 
+import com.crystalgraphics.api.text.CgTextLayout;
 import com.crystalgraphics.svg.SvgGeometry;
 import com.crystalgraphics.svg.element.SvgText;
+import com.crystalgui.render.text.FontFamilyCache;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 
@@ -82,13 +86,13 @@ public class SvgTextTest extends UiDocumentTestBase {
 
     @Test
     public void digitsAfterRightToLeftTextReorderWithIt() {
-        var family = com.crystalgui.render.text.FontFamilyCache.resolve(java.util.List.of("IBM Plex Sans"), 20);
-        var runs = com.crystalgraphics.api.text.CgTextLayout.of("abc \u05e9\u05dc\u05d5\u05dd 123", family).build().lines().get(0);
+        var family = FontFamilyCache.resolve(List.of("IBM Plex Sans"), 20);
+        var runs = CgTextLayout.of("abc \u05e9\u05dc\u05d5\u05dd 123", family).build().lines().get(0);
         int hebrew = -1, digits = -1;
         for (int i = 0; i < runs.size(); i++) {
             if (runs.get(i).sourceStart() == 4) hebrew = i;
             if (runs.get(i).sourceStart() >= 9) digits = i;
         }
-        org.junit.Assert.assertTrue("123 is drawn left of the Hebrew: " + digits + " " + hebrew, digits >= 0 && digits < hebrew);
+        Assert.assertTrue("123 is drawn left of the Hebrew: " + digits + " " + hebrew, digits >= 0 && digits < hebrew);
     }
 }
