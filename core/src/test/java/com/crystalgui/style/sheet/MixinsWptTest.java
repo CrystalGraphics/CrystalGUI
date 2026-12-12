@@ -16,6 +16,7 @@ import java.util.stream.Stream;
 import org.junit.Test;
 
 import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 
 /**
@@ -31,7 +32,7 @@ import com.crystalgui.ui.dom.UIElement;
 public class MixinsWptTest extends UiDocumentTestBase {
 
     /** The cases that pass today, of {@link #RUN} run. */
-    private static final int PASSING = 108, RUN = 274;
+    private static final int PASSING = 175, RUN = 237;
 
     private static final Pattern TEMPLATE = Pattern.compile("<template([^>]*)>(.*?)</template>", Pattern.DOTALL);
     private static final Pattern STYLE = Pattern.compile("<style[^>]*>(.*?)</style>", Pattern.DOTALL);
@@ -41,6 +42,8 @@ public class MixinsWptTest extends UiDocumentTestBase {
     private static final java.util.Set<String> VOID = java.util.Set.of("br", "img", "input", "hr", "meta", "link");
 
     private int styleSheets;
+    /** The sheets the case in hand added, taken off again before the next: a sheet left on would style it too. */
+    private final List<StyleSheet> added = new ArrayList<>();
 
     private static Path folder() {
         for (Path p = Paths.get("").toAbsolutePath(); p != null; p = p.getParent()) {
@@ -62,12 +65,14 @@ public class MixinsWptTest extends UiDocumentTestBase {
                 Matcher templates = TEMPLATE.matcher(text);
                 while (templates.find()) {
                     Matcher name = NAME.matcher(templates.group(1));
+                    // A template with no name is used by the file's own script, which this does not run
+                    if (!name.find()) continue;
                     String body = templates.group(2);
                     List<String> styles = new ArrayList<>();
                     Matcher style = STYLE.matcher(body);
                     while (style.find()) styles.add(style.group(1));
                     out.add(new Case(root.relativize(file).toString().replace('\\', '/'),
-                            name.find() ? name.group(1) : "(unnamed)", styles, STYLE.matcher(body).replaceAll("")));
+                            name.group(1), styles, STYLE.matcher(body).replaceAll("")));
                 }
             }
         }
@@ -100,7 +105,13 @@ public class MixinsWptTest extends UiDocumentTestBase {
                         e.addClass(unique);
                         css.append('.').append(unique).append(" { ").append(value).append(" }\n");
                     }
-                    default -> { }
+                    default -> {
+                        String key = attribute.group(1).toLowerCase();
+                        if (key.startsWith("data-")) {
+                            if (Attribute.named(key) == null) Attribute.of(key, String.class, "");
+                            e.set((Attribute<String>) Attribute.named(key), value);
+                        }
+                    }
                 }
             }
             open.peek().append(e);
@@ -111,11 +122,16 @@ public class MixinsWptTest extends UiDocumentTestBase {
     /** Whether {@code testCase} passes; false with a reason in {@code why}. */
     private boolean passes(Case testCase, int previousSheets, StringBuilder why) {
         document.removeAll();
+        for (StyleSheet each : added) document.styles().removeStylesheet(each);
+        added.clear();
         for (int i = 0; i < Math.max(previousSheets, testCase.styles().size()); i++) {
             // Naming a sheet again replaces what it declared, so a case never sees the one before it
             String css = i < testCase.styles().size() ? testCase.styles().get(i) : "";
             StyleSheet sheet = StyleSheet.parse(css, "wpt-mixins:" + i);
-            if (i < testCase.styles().size()) document.styles().addStylesheet(sheet);
+            if (i < testCase.styles().size()) {
+                document.styles().addStylesheet(sheet);
+                added.add(sheet);
+            }
         }
         UIElement parent = new UIElement().setId("parent");
         UIElement target = new UIElement().setId("target");
@@ -125,11 +141,18 @@ public class MixinsWptTest extends UiDocumentTestBase {
         document.append(main);
         StringBuilder inline = new StringBuilder();
         build(main, testCase.markup(), inline);
-        if (inline.length() > 0) document.styles().addStylesheet(StyleSheet.parse(inline.toString(), "wpt-mixins:inline"));
+        if (inline.length() > 0) {
+            StyleSheet inlineSheet = StyleSheet.parse(inline.toString(), "wpt-mixins:inline");
+            document.styles().addStylesheet(inlineSheet);
+            added.add(inlineSheet);
+        }
         document.update(400, 300);
         String actual = target.getStyle().environment().get("--actual");
         String expected = target.getStyle().environment().get("--expected");
-        boolean same = java.util.Objects.equals(actual == null ? "" : actual.trim(), expected == null ? "" : expected.trim());
+        // A case whose --expected is not even there ran nothing: two empty answers are not agreement
+        boolean declared = testCase.styles().stream().anyMatch(css -> css.replaceAll("(?s)/\\*.*?\\*/", "").contains("--actual"));
+        boolean same = expected != null ? java.util.Objects.equals(actual == null ? "" : actual.trim(), expected.trim())
+                : declared && actual == null;
         if (!same) why.append("actual '").append(actual).append("' expected '").append(expected).append("'");
         return same;
     }
@@ -161,6 +184,9 @@ public class MixinsWptTest extends UiDocumentTestBase {
         StringBuilder files = new StringBuilder();
         perFile.forEach((file, c) -> files.append(String.format("  %-62s %3d of %3d%n", file, c[0], c[1])));
         System.out.println("css-mixins WPT templates: " + ok + " of " + run + " pass\n" + files + "\nfailing:\n" + report);
+        Files.createDirectories(Paths.get("build"));
+        Files.write(Paths.get("build/wpt-mixins.txt"), ("css-mixins WPT templates: " + ok + " of " + run + " pass\n" + files
+                + "\nfailing:\n" + report).getBytes(StandardCharsets.UTF_8));
         org.junit.Assert.assertTrue("passing " + ok + " of " + run + ", the floor is " + PASSING + " of " + RUN, ok >= PASSING);
     }
 }

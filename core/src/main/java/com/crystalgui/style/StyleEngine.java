@@ -1340,9 +1340,18 @@ public final class StyleEngine {
         }
 
         @Override
+        public String attribute(String name) {
+            return element == null ? null : element.attributeText(name);
+        }
+
+        @Override
         public String key() {
             if (element == null) return "";
             StringBuilder key = new StringBuilder();
+            for (String name : Conditions.attributesRead()) {
+                String value = element.attributeText(name);
+                key.append(name).append('=').append(value == null ? "" : value).append(';');
+            }
             for (Styleable at = element.containerAbove(""); at != null; at = at.containerAbove("")) {
                 float[] size = containers.computeIfAbsent(at, Styleable::contentSize);
                 key.append(size[0]).append('x').append(size[1]).append(',');

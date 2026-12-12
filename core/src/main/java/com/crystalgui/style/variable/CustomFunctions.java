@@ -22,6 +22,15 @@ public final class CustomFunctions {
     private static final ThreadLocal<java.util.ArrayDeque<String>> ACTIVE = ThreadLocal.withInitial(java.util.ArrayDeque::new);
     /** The deepest chain of calls. */
     private static final int MAX_DEPTH = 64;
+    // Threads: confined to the thread that is evaluating; the functions found to be in a cycle, invalid when they end
+    private static final ThreadLocal<java.util.Set<String>> CYCLES = ThreadLocal.withInitial(java.util.HashSet::new);
+    // Threads: written under the class's lock, read by any
+    private static volatile int version;
+
+    /** A number that moves whenever a function is declared or dropped: what a text naming one is read again for. */
+    public static int version() {
+        return version;
+    }
 
     private CustomFunctions() {
     }
@@ -29,9 +38,10 @@ public final class CustomFunctions {
     /** Puts {@code functions} in place of whatever the sheet {@code key} declared before; none removes them. */
     public static synchronized void declare(Object key, List<CustomFunction> functions) {
         if (functions.isEmpty()) {
-            BY_SHEET.remove(key);
+            if (BY_SHEET.remove(key) != null) version++;
             return;
         }
+        version++;
         Map<String, CustomFunction> named = new LinkedHashMap<>();
         for (CustomFunction each : functions) named.put(each.name().toLowerCase(Locale.ROOT), each);
         BY_SHEET.put(key, named);
@@ -62,10 +72,19 @@ public final class CustomFunctions {
         if (function == null) return null;
         java.util.ArrayDeque<String> active = ACTIVE.get();
         String key = function.name().toLowerCase(Locale.ROOT);
-        if (active.contains(key) || active.size() >= MAX_DEPTH) return null;
+        if (active.size() >= MAX_DEPTH) return null;
+        if (active.contains(key)) {
+            // Every function from the one called again, in, is in the cycle, and is invalid when it ends
+            for (String each : active) {
+                CYCLES.get().add(each);
+                if (each.equals(key)) break;
+            }
+            return null;
+        }
         active.push(key);
         try {
-            return function.evaluate(arguments, lookup);
+            String result = function.evaluate(arguments, lookup);
+            return CYCLES.get().remove(key) ? null : result;
         } finally {
             active.pop();
         }

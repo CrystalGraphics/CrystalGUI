@@ -84,6 +84,110 @@ public final class TypedValue {
         };
     }
 
+    /**
+     * {@code text} as the computed value of {@code syntax}, or null where it is not one: a {@code calc()} of absolute
+     * units folded, lengths in pixels, angles in degrees, times in seconds, a number without trailing zeros. A relative
+     * length ({@code em}, {@code rem}, {@code vw}) stays as written, since it is worked out where it is used.
+     *
+     * <pre>{@code
+     * TypedValue.compute("<length>", "calc(100px + 1px)");      // "101px"
+     * TypedValue.compute("<angle>", "1turn");                   // "360deg"
+     * TypedValue.compute("<time>", "1000ms");                   // "1s"
+     * TypedValue.compute("<length> | auto", "auto");            // "auto"
+     * TypedValue.compute("<length>", "red");                    // null
+     * }</pre>
+     */
+    @javax.annotation.Nullable
+    public static String compute(String syntax, String text) {
+        String s = syntax.trim();
+        String t = text.trim();
+        if (s.isEmpty() || s.equals("*")) return t;
+        for (String alternative : s.split("\\|")) {
+            String got = alternativeComputes(alternative.trim(), t);
+            if (got != null) return got;
+        }
+        return null;
+    }
+
+    @javax.annotation.Nullable
+    private static String alternativeComputes(String alternative, String text) {
+        if (alternative.endsWith("+") || alternative.endsWith("#")) {
+            boolean commas = alternative.endsWith("#");
+            String one = alternative.substring(0, alternative.length() - 1).trim();
+            if (text.isEmpty()) return null;
+            String[] items = commas ? text.split("\\s*,\\s*") : text.split("\\s+");
+            StringBuilder out = new StringBuilder();
+            for (String item : items) {
+                String got = singleComputes(one, item);
+                if (got == null) return null;
+                if (out.length() > 0) out.append(commas ? ", " : " ");
+                out.append(got);
+            }
+            return out.toString();
+        }
+        return singleComputes(alternative, text);
+    }
+
+    @javax.annotation.Nullable
+    private static String singleComputes(String type, String t) {
+        String folded = com.crystalgui.style.CssMath.fold(t);
+        if (!single(type, folded) && !single(type, t)) return null;
+        java.util.regex.Matcher m = QUANTITY.matcher(folded);
+        if (!m.matches()) return t;
+        double value = Double.parseDouble(m.group(1));
+        String unit = m.group(2).toLowerCase(Locale.ROOT);
+        String lower = type.toLowerCase(Locale.ROOT);
+        switch (lower) {
+            case "<length>", "<length-percentage>" -> {
+                double px = switch (unit) {
+                    case "px" -> value;
+                    case "in" -> value * 96;
+                    case "cm" -> value * 96 / 2.54;
+                    case "mm" -> value * 96 / 25.4;
+                    case "q" -> value * 96 / 101.6;
+                    case "pt" -> value * 96 / 72;
+                    case "pc" -> value * 16;
+                    case "" -> value == 0 ? 0 : Double.NaN;
+                    default -> Double.NaN;
+                };
+                if (!Double.isNaN(px)) return number(px) + "px";
+            }
+            case "<angle>" -> {
+                double deg = switch (unit) {
+                    case "deg" -> value;
+                    case "grad" -> value * 0.9;
+                    case "rad" -> Math.toDegrees(value);
+                    case "turn" -> value * 360;
+                    case "" -> value == 0 ? 0 : Double.NaN;
+                    default -> Double.NaN;
+                };
+                if (!Double.isNaN(deg)) return number(deg) + "deg";
+            }
+            case "<time>" -> {
+                double seconds = switch (unit) {
+                    case "s" -> value;
+                    case "ms" -> value / 1000;
+                    default -> Double.NaN;
+                };
+                if (!Double.isNaN(seconds)) return number(seconds) + "s";
+            }
+            case "<number>", "<integer>" -> {
+                if (unit.isEmpty()) return number(value);
+            }
+            default -> {
+            }
+        }
+        return folded;
+    }
+
+    private static final Pattern QUANTITY = Pattern.compile("([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?)([a-zA-Z%]*)");
+
+    private static String number(double value) {
+        java.math.BigDecimal exact = new java.math.BigDecimal(value).round(new java.math.MathContext(7));
+        String out = exact.stripTrailingZeros().toPlainString();
+        return out.equals("-0") ? "0" : out;
+    }
+
     private static boolean isLength(String t) {
         CssLength length = CssLength.parse(t);
         return length != null && length.unit() != CssLength.Unit.PERCENT;
