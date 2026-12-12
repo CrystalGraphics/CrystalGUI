@@ -16,6 +16,7 @@ import com.crystalgraphics.svg.style.SvgStyle;
 import com.crystalgraphics.svg.style.SvgUsedStyle;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.dom.UIElement;
 
 /** Structure the reader and the cascade give an svg: viewports, conditions, sizes of a use, bare lengths, context paints. */
 public class SvgStructureTest extends UiDocumentTestBase {
@@ -100,5 +101,12 @@ public class SvgStructureTest extends UiDocumentTestBase {
         assertEquals(0xFFFF0000, bare.fill().argb());
         SvgStyle ruled = new SvgUsedStyle(svg.find("ruled"), svg.find("g"), from);
         assertEquals(0xFF0000FF, ruled.fill().argb());
+    }
+
+    @Test
+    public void aGroupsFontSizeReachesItsText() {
+        SvgElement svg = load("<g font-size='30'><g><text id='t'>a</text></g></g>");
+        assertEquals(30f, (float) ((UIElement) svg.find("t").host()).computedStyle()
+                .get(com.crystalgui.style.property.StylePropertyRegistry.FONT_SIZE), 0f);
     }
 }
