@@ -174,6 +174,10 @@ public final class Attribute<T> {
      *
      * @see UIElement#contentLanguage
      */
+    /** Whether the page points at this, as a URL's {@code #id} does: what {@code :target} matches. */
+    public static final Attribute<Boolean> TARGET = of("is-target", Boolean.class, false)
+            .describedAs("Whether the page points at this: :target.");
+
     public static final Attribute<String> LANG = of("lang", String.class, "")
             .describedAs("The language of this and everything inside it, such as en-US.");
 

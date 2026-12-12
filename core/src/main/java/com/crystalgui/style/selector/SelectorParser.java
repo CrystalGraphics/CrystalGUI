@@ -32,7 +32,7 @@ final class SelectorParser {
      * value the player has changed, text found by a search, a scrollbar's buttons. A control that gains one adds it then.
      */
     private static final Set<String> NEVER_STATES = Set.of(
-            "visited", "target", "target-within", "user-valid", "user-invalid", "in-range", "out-of-range", "autofill",
+            "visited", "target-within", "user-valid", "user-invalid", "in-range", "out-of-range", "autofill",
             "-webkit-autofill", "-webkit-drag", "fullscreen", "-webkit-full-screen", "-webkit-full-screen-ancestor",
             "-webkit-full-page-media", "picture-in-picture", "xr-overlay", "window-inactive", "current", "past", "future",
             "playing", "paused", "muted", "seeking", "stalled", "buffering", "volume-locked", "active-option",
@@ -406,6 +406,8 @@ final class SelectorParser {
                 return SimpleSelector.attribute("default", null);
             case "optional":
                 return optional();
+            case "target":
+                return SimpleSelector.attribute("is-target", null);
             default:
                 if (NEVER_STATES.contains(lower)) return never(lower);
         }
@@ -470,8 +472,20 @@ final class SelectorParser {
                 return direction.equals("ltr") ? new SimpleSelector(SimpleSelector.Kind.PSEUDO_CLASS, "defined",
                         PseudoClasses.DEFINED, null, null, null) : never(name);
             }
-            // No language is inherited here and no host is above a tree, so these ask about nothing
-            case "lang": case "host-context": return never(name);
+            case "lang": {
+                // A list of language tags, bare or quoted
+                StringBuilder codes = new StringBuilder();
+                for (int i = from; i < close; i++) {
+                    if (types.get(i) == CssToken.WHITESPACE || types.get(i) == CssToken.COMMA) continue;
+                    if (types.get(i) != CssToken.IDENT && types.get(i) != CssToken.STRING) throw wrong("':lang()' takes language tags");
+                    if (codes.length() > 0) codes.append(',');
+                    codes.append(name(i).replace("\"", "").replace("'", "").toLowerCase(Locale.ROOT));
+                }
+                if (codes.length() == 0) throw wrong("':lang()' takes a language tag");
+                return SimpleSelector.named(SimpleSelector.Kind.LANG, codes.toString());
+            }
+            // No host is above a tree, so this asks about nothing
+            case "host-context": return never(name);
             case "state": return SimpleSelector.named(SimpleSelector.Kind.STATE, onlyName(":state(locked)", from, close));
             default: throw wrong("':" + name + "()' isn't supported");
         }

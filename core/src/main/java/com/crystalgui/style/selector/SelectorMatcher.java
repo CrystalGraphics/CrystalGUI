@@ -1,5 +1,6 @@
 package com.crystalgui.style.selector;
 
+import java.util.Locale;
 import com.crystalgui.style.Styleable;
 import org.jetbrains.annotations.Nullable;
 
@@ -237,6 +238,7 @@ public final class SelectorMatcher {
             case ID -> element.getId().equals(test.name());
             case CLASS -> element.hasClass(test.name());
             case ATTRIBUTE -> attributeMatches(test, element);
+            case LANG -> langMatches(test.name(), element.contentLanguage());
             case PSEUDO_CLASS -> test.pseudoClass().applies(element);
             case STATE -> element.customStates().contains(test.name());
             case IS, WHERE -> any(test.list(), element);
@@ -603,6 +605,14 @@ public final class SelectorMatcher {
         }
         return keep.indexes.get(element);
     }
+    /** Whether {@code language} is one of the comma-separated {@code tags} or a narrower one: en-GB is en. */
+    private static boolean langMatches(String tags, String language) {
+        if (language.isEmpty()) return false;
+        String have = language.toLowerCase(Locale.ROOT);
+        for (String tag : tags.split(",")) if (have.equals(tag) || have.startsWith(tag + "-")) return true;
+        return false;
+    }
+
     private static boolean attributeMatches(SimpleSelector test, Styleable element) {
         String actual = element.attributeText(test.name());
         if (test.value() == null) return actual != null && !actual.isEmpty() && !actual.equals("false");

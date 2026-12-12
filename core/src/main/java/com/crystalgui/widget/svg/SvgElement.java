@@ -1,5 +1,6 @@
 package com.crystalgui.widget.svg;
 
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.style.property.visual.UserSelect;
 import com.crystalgui.ui.service.Drag;
@@ -442,6 +443,21 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
     }
 
     /**
+     * As {@link #onLink}, with the {@code <a>} itself: its {@code target}, {@code rel} and {@code download}.
+     *
+     * <pre>{@code
+     * svg.onLinkNode(a -> open(a.href(), a.target()));
+     * }</pre>
+     */
+    public SvgElement onLinkNode(@Nullable Consumer<SvgGroup> handler) {
+        linkNodeHandler = handler;
+        return this;
+    }
+
+    @Nullable
+    private Consumer<SvgGroup> linkNodeHandler;
+
+    /**
      * Pointer events on a node reach the picture's SMIL as the events of its id ({@code begin="button.click"}), and a click
      * on an {@code <a>} reaches {@link #onLink}; a node with {@code tabindex} can take focus.
      */
@@ -467,6 +483,7 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         if (node instanceof SvgGroup link && !link.href().isEmpty()) {
             element.events.getGroup(MouseEvent.Up.class).attachListener((el, event) -> {
                 if (linkHandler != null) linkHandler.accept(link.href());
+                if (linkNodeHandler != null) linkNodeHandler.accept(link);
             }, false, true);
         }
         Integer tab = node.tabIndex();
@@ -524,6 +541,8 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
                 titles.setText(titleOf(document));
             }
             element.setId(node.id());
+            if (!node.lang().isEmpty()) element.set(Attribute.LANG, node.lang());
+            if (node == document.target()) element.set(Attribute.TARGET, true);
             for (String each : node.classes()) element.addClass(each);
             // A viewport clips what overflows it unless the author says otherwise
             if (node instanceof SvgViewport || node instanceof SvgSymbol || node instanceof SvgMarker) {
@@ -571,6 +590,18 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
             Set<String> now = new HashSet<>(node.classes());
             for (String had : new HashSet<>(element.getClasses())) if (!now.contains(had)) element.removeClass(had);
             for (String each : now) element.addClass(each);
+        }
+
+        @Override
+        public void langChanged(SvgNode node) {
+            UIElement element = element(node);
+            if (element != null) element.set(Attribute.LANG, node.lang());
+        }
+
+        @Override
+        public void targetChanged(@Nullable SvgNode from, @Nullable SvgNode to) {
+            if (from != null && element(from) != null) element(from).set(Attribute.TARGET, false);
+            if (to != null && element(to) != null) element(to).set(Attribute.TARGET, true);
         }
 
         @Override

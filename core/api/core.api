@@ -10772,6 +10772,7 @@ com/crystalgui/style/Styleable
   method public backdropOf ()Lcom/crystalgui/style/Styleable;
   method public checksInput ()Z
   method public containerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
+  method public contentLanguage ()Ljava/lang/String;
   method public contentSize ()[F
   method public customStates ()Ljava/util/Set;
   method public followsPageZoom ()Z
@@ -15267,6 +15268,7 @@ com/crystalgui/style/selector/SimpleSelector$Kind
   field public,static,final HOST Lcom/crystalgui/style/selector/SimpleSelector$Kind;
   field public,static,final ID Lcom/crystalgui/style/selector/SimpleSelector$Kind;
   field public,static,final IS Lcom/crystalgui/style/selector/SimpleSelector$Kind;
+  field public,static,final LANG Lcom/crystalgui/style/selector/SimpleSelector$Kind;
   field public,static,final NOT Lcom/crystalgui/style/selector/SimpleSelector$Kind;
   field public,static,final NTH Lcom/crystalgui/style/selector/SimpleSelector$Kind;
   field public,static,final PART Lcom/crystalgui/style/selector/SimpleSelector$Kind;
@@ -18302,6 +18304,7 @@ com/crystalgui/ui/dom/Attribute
   field public,static,final SCROLL_EXEMPT Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final SESSION_PERSISTENT Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final SLOT Lcom/crystalgui/ui/dom/Attribute;
+  field public,static,final TARGET Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final THEME Lcom/crystalgui/ui/dom/Attribute;
   method public describedAs (Ljava/lang/String;)Lcom/crystalgui/ui/dom/Attribute;
   method public description ()Ljava/lang/String;
@@ -24030,6 +24033,7 @@ com/crystalgui/widget/svg/SvgElement
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
   method public onLink (Ljava/util/function/Consumer;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public onLinkNode (Ljava/util/function/Consumer;)Lcom/crystalgui/widget/svg/SvgElement;
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public paintsDynamically ()Z
   method public pauseAnimations ()Lcom/crystalgui/widget/svg/SvgElement;
