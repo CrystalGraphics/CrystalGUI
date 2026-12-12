@@ -1,5 +1,7 @@
 package com.crystalgui.widget.svg;
 
+import com.crystalgraphics.svg.SvgPictureEngine;
+import com.crystalgraphics.platform.CgPlatform;
 import java.util.List;
 
 import com.crystalgui.ui.dom.Name;
@@ -26,6 +28,8 @@ public final class SvgKinds {
 
     /** Registers every SVG tag's type. */
     public static void register() {
+        // A file with CSS or animation beyond CrystalGraphics' reader is drawn by the cascade
+        CgPlatform.provide(SvgPictureEngine.SERVICE, new SvgPictureCascade());
         UIElementRegistry.register(SvgElement.NAME, SvgElement::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(SvgForeignObjectElement.NAME, SvgForeignObjectElement::new, NodeContract.INERT,
                 KindInfo.hidden());
