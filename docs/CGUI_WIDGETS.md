@@ -1575,8 +1575,9 @@ SvgElement icon = SvgElement.parse("<svg viewBox='0 0 24 24'><path d='M3 12 L10 
 **Not there** (so a sheet written for the web may draw less): `script`; `view` and `svgView()`; `switch` tests beyond the
 first child; activation of `a`; nested `svg` as a viewport (it is a group); lists of `x y dx dy rotate` on text, `textLength`
 and vertical writing; `mix-blend-mode` and `isolation` on shapes; `context-fill`/`-stroke`; the SVG DOM's geometry methods
-(`getBBox`, `getTotalLength`...). The picture an `.svg` file draws as a CSS image, a file icon or a window icon is a
-**separate, smaller engine** (CrystalGraphics' `CgSvg`) with no `<style>`, text, clips, masks, dashes or animation.
+(`getBBox`, `getTotalLength`...). The picture an `.svg` file draws as a CSS image, a file icon or a window icon is the **same engine**
+(CrystalGraphics' `SvgPicture`) styled by its basic source instead of the cascade: no `var()`/`calc()`, no `foreignObject`, no
+SMIL, each skipped with one warning when the file loads.
 
 Harness: `cgui-svg` shows every kind above; `cgui-svg-icon` every shipped icon.
 

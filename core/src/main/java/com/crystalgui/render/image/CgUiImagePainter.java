@@ -37,7 +37,7 @@ import com.crystalgraphics.api.paint.pattern.CgGrid;
 import com.crystalgraphics.api.texture.CgSampler;
 import com.crystalgraphics.api.texture.CgTexture;
 import com.crystalgraphics.api.vector.CgCornerRadii;
-import com.crystalgraphics.api.vector.svg.CgSvg;
+import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgraphics.asset.kind.CgLookKinds;
 import com.crystalgraphics.asset.load.CgAssetRef;
 import com.crystalgraphics.asset.load.CgVfxAssets;
@@ -178,8 +178,8 @@ public final class CgUiImagePainter {
                 yield r.image.fetching() ? LoadState.LOADING : LoadState.READY;
             }
             case CgUiImage.Icon i when !i.named() && (CgWebUrl.is(i.source()) || CgDataUrl.is(i.source())) ->
-                    CgSvg.loading(i.source()) ? LoadState.LOADING
-                            : CgSvg.of(i.source()) == null ? LoadState.FAILED : LoadState.READY;
+                    SvgPicture.loading(i.source()) ? LoadState.LOADING
+                            : SvgPicture.of(i.source()) == null ? LoadState.FAILED : LoadState.READY;
             case CgUiImage.Layers l -> {
                 LoadState worst = LoadState.READY;
                 for (CgUiImage layer : l.layers()) worst = worse(worst, loadState(layer));
@@ -697,10 +697,10 @@ public final class CgUiImagePainter {
         return switch (image) {
             case CgUiImage.Picture p -> resolve(p).image.error() != null;
             case CgUiImage.Tiled t when CgTextMaterials.vector(t.source().path()) ->
-                    CgSvg.of(t.source().path()) == null && !CgSvg.loading(t.source().path());
+                    SvgPicture.of(t.source().path()) == null && !SvgPicture.loading(t.source().path());
             case CgUiImage.Tiled t -> failed(t.source());
             case CgUiImage.Sheet s -> sheet(s) == null;
-            case CgUiImage.Icon i -> iconDocument(i) == null && !(!i.named() && CgSvg.loading(i.source()));
+            case CgUiImage.Icon i -> iconDocument(i) == null && !(!i.named() && SvgPicture.loading(i.source()));
             case CgUiImage.Material m -> materialFailed(m);
             default -> false;
         };
@@ -923,12 +923,12 @@ public final class CgUiImagePainter {
                        float h, int tint, @Nullable CgCornerRadii radii) {
         String path = t.source().path();
         Picture r = null;
-        CgSvg svg = null;
+        SvgPicture svg = null;
         int fileWidth, fileHeight;
         if (CgTextMaterials.vector(path)) {
-            svg = CgSvg.of(path);
+            svg = SvgPicture.of(path);
             if (svg == null) {
-                if (CgSvg.loading(path)) canvas.loading();
+                if (SvgPicture.loading(path)) canvas.loading();
                 return;
             }
             fileWidth = (int) Math.ceil(svg.width());
@@ -1142,7 +1142,7 @@ public final class CgUiImagePainter {
     private static final class Icon {
         int generation = -1, variants = -1;
         @Nullable
-        CgSvg svg;
+        SvgPicture svg;
         /**
          * Its brushes by what they were made of, so an icon in two colours keeps both; searched in place, a hit
          * allocating nothing. Past {@link #BRUSHES_PER_ICON} the oldest is replaced. Cleared with the document.
@@ -1183,14 +1183,14 @@ public final class CgUiImagePainter {
      * {@code _dark} file, which changes no document.
      */
     @Nullable
-    private CgSvg document(CgUiImage.Icon i, Icon state) {
-        if (state.generation != CgSvg.generation() || state.variants != FileIconTheme.generation()) {
-            state.generation = CgSvg.generation();
+    private SvgPicture document(CgUiImage.Icon i, Icon state) {
+        if (state.generation != SvgPicture.generation() || state.variants != FileIconTheme.generation()) {
+            state.generation = SvgPicture.generation();
             state.variants = FileIconTheme.generation();
             String path = i.path(variant);
-            CgSvg svg;
+            SvgPicture svg;
             try {
-                svg = CgSvg.of(path);
+                svg = SvgPicture.of(path);
             } catch (IllegalArgumentException refused) {
                 svg = null;
                 CrystalGuiCore.LOGGER.warn("[svg] {} cannot be drawn: {}", path, refused.getMessage());
@@ -1198,7 +1198,7 @@ public final class CgUiImagePainter {
             if (svg != state.svg) state.clearBrushes();
             state.svg = svg;
             // A URL still on its way is asked again
-            if (svg == null && CgSvg.loading(path)) state.generation = -1;
+            if (svg == null && SvgPicture.loading(path)) state.generation = -1;
         }
         return state.svg;
     }
@@ -1211,12 +1211,12 @@ public final class CgUiImagePainter {
                              int pictureTint) {
         CgCanvas canvas = ctx.canvas();
         Icon state = state(i);
-        CgSvg svg;
+        SvgPicture svg;
         CgBrush brush;
         synchronized (state) {
             svg = document(i, state);
             // Painted again until it lands
-            if (svg == null && !i.named() && CgSvg.loading(i.source())) canvas.loading();
+            if (svg == null && !i.named() && SvgPicture.loading(i.source())) canvas.loading();
             if (svg == null || svg.isEmpty() || svg.width() <= 0f || svg.height() <= 0f) return;
             int argb = CgColor.multiplyArgb(i.tint(), color);
             // The half-width is in device pixels; the brush's width in canvas units
@@ -1268,7 +1268,7 @@ public final class CgUiImagePainter {
     public CgPictureField pictureField(CgUiImage image, int size, int reach, ImageRendering rendering) {
         if (image instanceof CgUiImage.ImageSet s) image = s.pick(deviceScale).image();
         if (image instanceof CgUiImage.Icon i) {
-            CgSvg svg = iconDocument(i);
+            SvgPicture svg = iconDocument(i);
             return svg == null ? null : CgPictureFields.of(svg, size, reach);
         }
         Picture framed = framed(image);
@@ -1309,7 +1309,7 @@ public final class CgUiImagePainter {
     public boolean pictureFieldBuilding(CgUiImage image, int size, ImageRendering rendering) {
         if (image instanceof CgUiImage.ImageSet s) image = s.pick(deviceScale).image();
         if (image instanceof CgUiImage.Icon i) {
-            CgSvg svg = iconDocument(i);
+            SvgPicture svg = iconDocument(i);
             return svg != null && CgPictureFields.building(svg);
         }
         Picture framed = framed(image);
@@ -1407,7 +1407,7 @@ public final class CgUiImagePainter {
                 yield b == null ? -1f : b.regionWidth();
             }
             case CgUiImage.Icon i -> {
-                CgSvg svg = iconDocument(i);
+                SvgPicture svg = iconDocument(i);
                 yield svg == null ? -1f : svg.width();
             }
             case CgUiImage.CrossFade f -> faded(f.from(), intrinsicWidth(f.from()), f.to(), intrinsicWidth(f.to()), f.t());
@@ -1433,7 +1433,7 @@ public final class CgUiImagePainter {
                 yield b == null ? -1f : b.regionHeight();
             }
             case CgUiImage.Icon i -> {
-                CgSvg svg = iconDocument(i);
+                SvgPicture svg = iconDocument(i);
                 yield svg == null ? -1f : svg.height();
             }
             case CgUiImage.CrossFade f -> faded(f.from(), intrinsicHeight(f.from()), f.to(), intrinsicHeight(f.to()), f.t());
@@ -1450,7 +1450,7 @@ public final class CgUiImagePainter {
     }
 
     @Nullable
-    private CgSvg iconDocument(CgUiImage.Icon i) {
+    private SvgPicture iconDocument(CgUiImage.Icon i) {
         Icon state = state(i);
         synchronized (state) {
             return document(i, state);

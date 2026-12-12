@@ -2,7 +2,7 @@ package com.crystalgui.desktop.window;
 
 import com.crystalgui.desktop.DesktopKinds;
 
-import com.crystalgraphics.api.vector.svg.CgSvg;
+import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgraphics.mc.item.CgItemStack;
 import com.crystalgraphics.mc.render.item.CgItemIcons;
 import com.crystalgraphics.platform.CgPlatform;
@@ -41,7 +41,7 @@ import java.util.Objects;
  * a palette tile under it and there is a square behind a square; knock it out in the glyph colour and a
  * palette it was drawn with is tinted away. So artwork wears {@link #BRANDED_CLASS} instead of a tile
  * class and paints into the slot's whole box. <b>Which of the two an icon is comes off the FILE</b>
- * ({@link CgSvg#usesCurrentColor}): a chrome mark is {@code currentColor} so the cascade can colour
+ * ({@link SvgPicture#usesCurrentColor}): a chrome mark is {@code currentColor} so the cascade can colour
  * it, a brand mark names every colour it uses. Nothing has to declare it beside the name, and a pack that
  * drops in its own artwork gets the right treatment without knowing this class exists.</p>
  *
@@ -149,7 +149,7 @@ public class WindowIcon extends UIElement {
             if (showingMonogram) monogram.setDisplayed(false);
             showingMonogram = false;
             removeClass(MONOGRAM_CLASS);
-            CgSvg document = CgSvg.of(glyph.path(FileIconTheme.Variant.in(getStyle().environment().theme())));
+            SvgPicture document = SvgPicture.of(glyph.path(FileIconTheme.Variant.in(getStyle().environment().theme())));
             if (document != null && !document.usesCurrentColor()) {
                 // ARTWORK IS ITS OWN TILE -- see the class comment. No palette class, so nothing paints
                 // behind it, and the branded class lets the sheet drop the inset a knocked-out glyph needs.
