@@ -12,7 +12,9 @@ import org.junit.Test;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.ui.input.FocusPolicy;
+import com.crystalgui.widget.overlay.Tooltip;
 
 /** What a pointer does to an svg: links, focus, and the events a picture's animation can begin on. */
 public class SvgInteractionTest extends UiDocumentTestBase {
@@ -46,5 +48,22 @@ public class SvgInteractionTest extends UiDocumentTestBase {
         assertEquals(FocusPolicy.FOCUSABLE, ((UIElement) svg.find("a").host()).focusPolicy());
         assertEquals(FocusPolicy.CLICK, ((UIElement) svg.find("b").host()).focusPolicy());
         assertTrue(!((UIElement) svg.find("c").host()).focusPolicy().isFocusable());
+    }
+
+    @Test
+    public void aTitleIsTheTooltipOfWhatItIsIn() {
+        SvgElement svg = load("<title>Whole</title><rect width='50' height='50' fill='red'><title>Red</title></rect>");
+        float x = svg.box().x(), y = svg.box().y();
+        move(x + 10, y + 10);
+        frame();
+        assertEquals("Red", tip().getLabel().text());
+        move(x + 80, y + 80);
+        frame();
+        assertEquals("Whole", tip().getLabel().text());
+    }
+
+    private Tooltip tip() {
+        for (UINode child : document.children()) if (child instanceof Tooltip found) return found;
+        throw new AssertionError("no tooltip was shown");
     }
 }
