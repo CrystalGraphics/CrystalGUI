@@ -150,6 +150,8 @@ public final class VarText {
         while (at >= 0) {
             if (at >= 3 && value.regionMatches(true, at - 3, "var", 0, 3)) return true;
             if (at >= 10 && value.regionMatches(true, at - 10, "light-dark", 0, 10)) return true;
+            if (at >= 7 && value.regionMatches(true, at - 7, "inherit", 0, 7)) return true;
+            if (at >= 4 && value.regionMatches(true, at - 4, "attr", 0, 4)) return true;
             if (isDashed(value, at)) return true;
             if (at >= 2 && value.regionMatches(true, at - 2, "if", 0, 2) && (at == 2 || !CssTokenizer.isNameChar(value.charAt(at - 3)))) return true;
             at = value.indexOf('(', at + 1);

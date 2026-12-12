@@ -32,7 +32,7 @@ import com.crystalgui.ui.dom.UIElement;
 public class MixinsWptTest extends UiDocumentTestBase {
 
     /** The cases that pass today, of {@link #RUN} run. */
-    private static final int PASSING = 175, RUN = 237;
+    private static final int PASSING = 185, RUN = 237;
 
     private static final Pattern TEMPLATE = Pattern.compile("<template([^>]*)>(.*?)</template>", Pattern.DOTALL);
     private static final Pattern STYLE = Pattern.compile("<style[^>]*>(.*?)</style>", Pattern.DOTALL);
