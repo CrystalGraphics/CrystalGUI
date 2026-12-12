@@ -13,6 +13,7 @@ import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.svg.SvgDocument;
 import com.crystalgraphics.svg.element.SvgForeignObject;
 import com.crystalgraphics.svg.SvgGeometry;
+import com.crystalgraphics.svg.SvgInfo;
 import com.crystalgraphics.svg.element.SvgGroup;
 import com.crystalgraphics.svg.render.SvgHit;
 import com.crystalgraphics.svg.SvgListener;
@@ -28,6 +29,7 @@ import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.ui.input.FocusPolicy;
+import com.crystalgui.widget.overlay.Tooltip;
 import dev.vfyjxf.taffy.geometry.FloatRect;
 
 /**
@@ -49,6 +51,7 @@ import dev.vfyjxf.taffy.geometry.FloatRect;
  *   <li>With one side set, the other follows the {@code viewBox}'s shape.</li>
  *   <li>{@code preserveAspectRatio} says where a {@code viewBox} of another shape sits ({@code xMidYMid meet}, the web's
  *       initial) and whether it is fitted inside or covers the box ({@code slice}).</li>
+ *   <li>A {@code <title>} is the tooltip of what it is in.</li>
  *   <li>What spills past the box is cut, as the web does for an {@code svg} that is not the root of a page.</li>
  *   <li>With no {@code viewBox}, one unit is one pixel, from the box's top-left.</li>
  * </ul>
@@ -252,6 +255,20 @@ public final class SvgElement extends UIElement implements Measurable {
         return SVG_NAMESPACED.contains(tag) ? Name.of("svg", tag) : Name.of(tag.toLowerCase(Locale.ROOT));
     }
 
+    /** Shows the {@code <title>} of what the pointer is on; made with the first title. */
+    @Nullable
+    private Tooltip titles;
+
+    /** The {@code <title>} of {@code node}, or of the nearest one above it that has one; empty for none. */
+    private static String titleOf(@Nullable SvgNode node) {
+        for (SvgNode n = node; n != null; n = n.parent()) {
+            for (SvgNode child : n.children()) {
+                if (child instanceof SvgInfo info && "title".equals(info.tag())) return info.text().strip();
+            }
+        }
+        return "";
+    }
+
     @Nullable
     private Consumer<String> linkHandler;
     private final List<SvgNode> focusable = new ArrayList<>();
@@ -274,6 +291,14 @@ public final class SvgElement extends UIElement implements Measurable {
      * on an {@code <a>} reaches {@link #onLink}; a node with {@code tabindex} can take focus.
      */
     private void wire(SvgNode node, UIElement element) {
+        if (element != this) {
+            element.events.getGroup(MouseEvent.Enter.class).attachListener((el, event) -> {
+                if (titles != null) titles.setText(titleOf(node));
+            }, false, true);
+            element.events.getGroup(MouseEvent.Leave.class).attachListener((el, event) -> {
+                if (titles != null) titles.setText(titleOf(node.parent()));
+            }, false, true);
+        }
         if (!node.id().isEmpty()) {
             element.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> document.dispatchEvent(node.id(), "mousedown"), false, true);
             element.events.getGroup(MouseEvent.Up.class).attachListener((el, event) -> {
@@ -329,6 +354,10 @@ public final class SvgElement extends UIElement implements Measurable {
             }
             node.host(element);
             wire(node, element);
+            if (node instanceof SvgInfo info && "title".equals(info.tag())) {
+                if (titles == null) titles = Tooltip.attach(SvgElement.this, "");
+                titles.setText(titleOf(document));
+            }
             element.setId(node.id());
             for (String each : node.classes()) element.addClass(each);
             // A viewport clips what overflows it unless the author says otherwise
