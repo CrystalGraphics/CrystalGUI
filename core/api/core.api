@@ -9940,6 +9940,7 @@ com/crystalgui/render/text/FontFamilyCache
   extends java/lang/Object
   method public,static blocksText (Ljava/util/List;)Z
   method public,static generation ()I
+  method public,static inLanguage (Lcom/crystalgraphics/api/font/CgFontFamily;Ljava/lang/String;)Lcom/crystalgraphics/api/font/CgFontFamily;
   method public,static installedFamilies ()Ljava/util/List;
   method public,static resolve (Ljava/util/List;I)Lcom/crystalgraphics/api/font/CgFontFamily;
   method public,static resolveGroup (Ljava/util/List;I)Lcom/crystalgraphics/api/font/CgFontFamilyGroup;

@@ -1,5 +1,7 @@
 package com.crystalgui.widget.svg;
 
+import com.crystalgui.style.property.visual.compat.WebCompat;
+import dev.vfyjxf.taffy.style.TaffyDirection;
 import com.crystalgui.style.property.visual.MaskMode;
 import com.crystalgui.style.property.visual.image.ImageRendering;
 import com.crystalgui.render.image.CgUiImagePainter;
@@ -472,6 +474,27 @@ final class CascadeSvgStyle implements SvgStyle {
     @Override
     public boolean alphaMask() {
         return cs().get(SvgProperties.MASK_TYPE) == SvgProperties.MaskType.ALPHA;
+    }
+
+    @Override
+    public boolean rtl() {
+        // `direction` inherits by the layout's own word for it
+        for (UIElement at = element(); at != null; at = at.composedParent()) {
+            TaffyDirection direction = at.computedStyle().get(LayoutProperties.DIRECTION);
+            if (direction != TaffyDirection.INHERIT) return direction == TaffyDirection.RTL;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean bidiOverride() {
+        return cs().get(WebCompat.UNICODE_BIDI).endsWith("override");
+    }
+
+    @Override
+    public boolean preservesSpace() {
+        var v = cs().get(StylePropertyRegistry.WHITE_SPACE);
+        return v.name().startsWith("PRE") || v.name().equals("BREAK_SPACES");
     }
 
     @Override

@@ -229,6 +229,17 @@ public final class FontFamilyCache {
         generation++;
     }
 
+    /**
+     * {@code family} with its fallback fonts chosen for text in {@code language}, a BCP 47 tag: Japanese faces for Han
+     * characters under {@code ja}, whatever the player reads. The family itself for an empty tag or the player's own.
+     */
+    public static CgFontFamily inLanguage(CgFontFamily family, String language) {
+        CgSystemFonts fonts = systemFonts;
+        if (fonts == null || language.isEmpty()) return family;
+        Locale wanted = Locale.forLanguageTag(language);
+        return wanted.equals(locale) ? family : family.withFallback(fonts.fallback(wanted));
+    }
+
     /** The family for {@code stack} at {@code targetPx}; throws only when no font at all can be found. */
     public static CgFontFamily resolve(List<String> stack, int targetPx) {
         if (stack == null || stack.isEmpty()) {
