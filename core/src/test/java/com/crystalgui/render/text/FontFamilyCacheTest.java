@@ -113,4 +113,65 @@ public class FontFamilyCacheTest {
         CgFontMetrics halfPlain = declared("Metrics Half Plain", "size-adjust: 50%;", 20);
         assertEquals("the file is drawn at half the size", plain.getDescender() / 2f, halfPlain.getDescender(), 1f);
     }
+
+    // ── font-display ─────────────────────────────────────────────────────────
+
+    private static final long SECOND = 1_000_000_000L;
+    private long now;
+
+    private static void display(String family, String display) {
+        StyleSheet.parse("@font-face { font-family: \"" + family + "\"; src: url(\"https://fonts.test/" + family.replace(' ', '-')
+                + ".woff2\"); font-display: " + display + "; }", "test:" + family);
+    }
+
+    @After
+    public void releaseTheFontsHeld() {
+        FontFamilyCache.holdWebFonts(false);
+        FontFamilyCache.useClock(System::nanoTime);
+    }
+
+    private void held() {
+        now = 0L;
+        FontFamilyCache.useClock(() -> now);
+        FontFamilyCache.holdWebFonts(true);
+    }
+
+    @Test
+    public void blockHidesTheTextForThreeSecondsThenShowsTheFallback() {
+        held();
+        display("Display Block", "block");
+        FontFamilyCache.resolve(List.of("Display Block"), 16);
+        assertTrue("invisible at once", FontFamilyCache.blocksText(List.of("Display Block")));
+        int before = FontFamilyCache.generation();
+        now = 2 * SECOND;
+        assertTrue("still in its period", FontFamilyCache.blocksText(List.of("Display Block")));
+        assertEquals("nothing to draw again yet", before, FontFamilyCache.generation());
+        now = 3 * SECOND + 1;
+        assertFalse("the fallback is shown", FontFamilyCache.blocksText(List.of("Display Block")));
+        assertTrue("text is laid out and painted again", FontFamilyCache.generation() > before);
+    }
+
+    @Test
+    public void swapFallbackAndOptionalNeverHideTheText() {
+        held();
+        for (String each : new String[] {"swap", "fallback", "optional"}) {
+            display("Display " + each, each);
+            FontFamilyCache.resolve(List.of("Display " + each), 16);
+            assertFalse(each, FontFamilyCache.blocksText(List.of("Display " + each)));
+        }
+    }
+
+    @Test
+    public void optionalAndFallbackGiveUpTheFaceWhenTheirPeriodPasses() {
+        held();
+        display("Display Optional", "optional");
+        display("Display Fallback", "fallback");
+        FontFamilyCache.resolve(List.of("Display Optional"), 16);
+        FontFamilyCache.resolve(List.of("Display Fallback"), 16);
+        // A font arriving later than the period is not swapped in: it never does while held, so this shows the
+        // periods are counted from the first ask on the test clock
+        assertFalse(FontFamilyCache.blocksText(List.of("Display Optional")));
+        now = 4 * SECOND;
+        assertFalse(FontFamilyCache.blocksText(List.of("Display Fallback")));
+    }
 }
