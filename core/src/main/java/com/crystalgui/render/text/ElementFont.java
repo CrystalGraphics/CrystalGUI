@@ -94,6 +94,12 @@ public final class ElementFont {
         return group;
     }
 
+    /** Whether the element's text is drawn invisible now, a {@code font-display: block} face of it being awaited. */
+    public boolean hidesText(UIElement element) {
+        refresh(element);
+        return FontFamilyCache.blocksText(stack());
+    }
+
     /** One family at the element's weight and style, for text drawn without spans. */
     public CgFontFamily face(UIElement element) {
         refresh(element);

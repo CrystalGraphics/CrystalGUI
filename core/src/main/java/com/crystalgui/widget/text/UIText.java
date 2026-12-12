@@ -1349,6 +1349,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
         contentX += leftover * general.textAlign().leadingFraction();
 
         if (layout.lines().isEmpty() || content().isEmpty()) return;
+        // font-display: block: the text keeps its room and is not drawn until its font lands or three seconds pass
+        if (font.hidesText(this)) return;
 
         // WHAT THE GLYPHS ACTUALLY GOT decides whether this paint was final -- see
         // CgUiPaintContext#textDegradedDrawCount. A shadow cell a worker has not built yet counts too.

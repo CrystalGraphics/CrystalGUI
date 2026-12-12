@@ -9932,10 +9932,12 @@ com/crystalgui/render/text/ElementFont
   method public face (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgraphics/api/font/CgFontFamily;
   method public family (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgraphics/api/font/CgFontFamily;
   method public group (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgraphics/api/font/CgFontFamilyGroup;
+  method public hidesText (Lcom/crystalgui/ui/dom/UIElement;)Z
   method public,static shapes (Lcom/crystalgui/style/property/StyleProperty;)Z
 com/crystalgui/render/text/FontFamilyCache
   access public,final
   extends java/lang/Object
+  method public,static blocksText (Ljava/util/List;)Z
   method public,static generation ()I
   method public,static installedFamilies ()Ljava/util/List;
   method public,static resolve (Ljava/util/List;I)Lcom/crystalgraphics/api/font/CgFontFamily;

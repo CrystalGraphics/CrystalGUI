@@ -90,6 +90,43 @@ public final class FontFamilyCache {
     private static final Set<FontFaceRule> ABANDONED = ConcurrentHashMap.newKeySet();
     /** How long {@code font-display: optional} waits for a face, and {@code fallback} for it to be swapped in. */
     private static final long OPTIONAL_NANOS = 100_000_000L, FALLBACK_NANOS = 3_000_000_000L;
+    /** {@code font-display: block}'s period, in which text is drawn invisible, its room kept. */
+    private static final long BLOCK_NANOS = 3_000_000_000L;
+    /** When each {@code font-display: block} face's period ends, while its web font is still on its way. */
+    private static final Map<FontFaceRule, Long> BLOCKED_UNTIL = new ConcurrentHashMap<>();
+    // Threads: written by tests before any document runs, read by frames
+    private static volatile java.util.function.LongSupplier clock = System::nanoTime;
+    private static volatile boolean held;
+
+    /** Test seam: the clock {@code font-display} counts on. */
+    static void useClock(java.util.function.LongSupplier nanos) {
+        clock = nanos;
+    }
+
+    /** Test seam: every web font is on its way for as long as this is set, however fast it would arrive. */
+    static void holdWebFonts(boolean on) {
+        held = on;
+        BLOCKED_UNTIL.clear();
+        FIRST_ASKED.clear();
+        ABANDONED.clear();
+        arrived();
+    }
+
+    /**
+     * Whether text in {@code stack} is drawn invisible now: a {@code font-display: block} face of it is still on its
+     * way and its first three seconds have not passed. The text keeps its room, in the fallback.
+     */
+    public static boolean blocksText(List<String> stack) {
+        if (BLOCKED_UNTIL.isEmpty()) return false;
+        long now = clock.getAsLong();
+        for (String entry : stack) {
+            for (FontFaceRule rule : FontFaces.family(entry)) {
+                Long until = BLOCKED_UNTIL.get(rule);
+                if (until != null && now < until) return true;
+            }
+        }
+        return false;
+    }
 
     /** One {@code @font-face} rule's font at a size. */
     private record FaceKey(FontFaceRule rule, int targetPx) {
@@ -134,11 +171,20 @@ public final class FontFamilyCache {
      */
     public static int generation() {
         dropIfFacesChanged();
+        if (!BLOCKED_UNTIL.isEmpty()) endBlockPeriods();
         return generation;
+    }
+
+    /** A block period that has passed shows its text: what was laid out and painted is made again. */
+    private static synchronized void endBlockPeriods() {
+        long now = clock.getAsLong();
+        boolean ended = BLOCKED_UNTIL.values().removeIf(until -> now >= until);
+        if (ended) generation++;
     }
 
     /** A web font landed: what was built while it was missing is built again. */
     private static synchronized void arrived() {
+        BLOCKED_UNTIL.clear();
         CACHE.clear();
         GROUP_CACHE.clear();
         DECLARED_FONTS.clear();
@@ -485,17 +531,19 @@ public final class FontFamilyCache {
         // and nothing is kept
         for (FontFaceRule.Source source : rule.sources()) {
             if (source.local() || !CgWebUrl.is(source.name())) break;
-            WebFonts.Entry web = WebFonts.of(source.name(), FontFamilyCache::arrived);
-            if (web.pending()) {
-                FIRST_ASKED.putIfAbsent(rule, System.nanoTime());
+            // A held font (a test's) is never asked for, so nothing can land
+            WebFonts.Entry web = held ? null : WebFonts.of(source.name(), FontFamilyCache::arrived);
+            if (web == null || web.pending()) {
+                long first = FIRST_ASKED.computeIfAbsent(rule, r -> clock.getAsLong());
+                if (rule.adjust().display().equals("block")) BLOCKED_UNTIL.putIfAbsent(rule, first + BLOCK_NANOS);
                 return null;
             }
             if (web.bytes() != null) {
                 // font-display: past its period, a face that arrives is not swapped in (block and swap always are)
                 Long first = FIRST_ASKED.get(rule);
                 String display = rule.adjust().display();
-                if (first != null && (display.equals("optional") && System.nanoTime() - first > OPTIONAL_NANOS
-                        || display.equals("fallback") && System.nanoTime() - first > FALLBACK_NANOS)) {
+                if (first != null && (display.equals("optional") && clock.getAsLong() - first > OPTIONAL_NANOS
+                        || display.equals("fallback") && clock.getAsLong() - first > FALLBACK_NANOS)) {
                     ABANDONED.add(rule);
                 }
                 if (ABANDONED.contains(rule)) return null;
