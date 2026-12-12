@@ -379,4 +379,16 @@ public class SvgElementTest extends UiDocumentTestBase {
         frame();
         assertEquals(10f, svg.svgDocument().viewBox()[2], 0.01f);
     }
+
+    @Test
+    public void aStrokeWidthAnimatesByBareNumbersAndFreezes() {
+        SvgElement svg = svg();
+        SvgShape rect = SvgShape.rect(0, 0, 10, 10);
+        rect.append(SvgAnimation.animate("stroke-width").fromTo("1", "60").dur(2f).fill("freeze"));
+        svg.append(rect);
+        frame();
+        svg.setCurrentTime(5f);
+        document.calculateStyle(0f);
+        assertEquals(60f, rect.svgStyle().strokeWidth(100f), 0.01f);
+    }
 }

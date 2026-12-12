@@ -63,7 +63,13 @@ final class CascadeDeclarations {
     private static final java.util.regex.Pattern BARE_NUMBER = java.util.regex.Pattern.compile(
             "(?<![\\w.#-])([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?)(?![\\w.%])");
 
-    private static String bare(String value) {
+    /** Whether {@code property} may be written as bare numbers. */
+    static boolean takesBare(String property) {
+        return BARE_LENGTHS.contains(property) || property.equals("font-size") || property.endsWith("-spacing");
+    }
+
+    /** {@code value} with its bare numbers given {@code px}. */
+    static String bare(String value) {
         return BARE_NUMBER.matcher(value).replaceAll(m -> m.group(1).matches("[+-]?0+(\\.0*)?") ? m.group(1) : m.group(1) + "px");
     }
 

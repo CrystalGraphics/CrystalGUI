@@ -13,6 +13,7 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.color.StyleColor;
+import com.crystalgui.style.property.visual.paint.StrokeWidthList;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.dom.UIElement;
 import dev.vfyjxf.taffy.style.TaffyDimension;
@@ -51,15 +52,12 @@ final class CascadeAnimatedProperty implements SvgAnimatedProperty {
     }
 
     @Override
-    public boolean takesBarePixels() {
-        return (Object) property.type == LengthPercent.class || (Object) property.type == TaffyDimension.class;
-    }
-
-    @Override
     @Nullable
     public Object parse(String css) {
         // SVG's display values are HTML's; a node here is only shown or not
         if (property.name.equals("display") && !css.trim().equals("none")) css = "flex";
+        // As an SVG attribute writes a length: 60, or 30 14
+        if (CascadeDeclarations.takesBare(property.name)) css = CascadeDeclarations.bare(css);
         var value = property.valueParser.parse(css);
         return value == null ? null : value.compute();
     }
@@ -84,6 +82,10 @@ final class CascadeAnimatedProperty implements SvgAnimatedProperty {
         if (a instanceof TaffyDimension x && b instanceof TaffyDimension y) {
             if (x.isLength() && y.isLength()) return TaffyDimension.length(x.getValue() + y.getValue());
             return x.isPercent() && y.isPercent() ? TaffyDimension.percent(x.getValue() + y.getValue()) : null;
+        }
+        if (a instanceof StrokeWidthList x && b instanceof StrokeWidthList y) {
+            LengthPercent sum = summed(x.at(0), y.at(0));
+            return sum == null ? null : StrokeWidthList.of(sum);
         }
         // Channels summed, as SMIL adds colours. The painted colour clamps.
         if (a instanceof StyleColor x && b instanceof StyleColor y) {
@@ -113,6 +115,7 @@ final class CascadeAnimatedProperty implements SvgAnimatedProperty {
     public Object zero() {
         Class<?> type = property.type;
         if (type == Float.class) return 0f;
+        if (type == StrokeWidthList.class) return StrokeWidthList.of(LengthPercent.ZERO);
         if (type == TaffyDimension.class) return TaffyDimension.length(0f);
         if (type == LengthPercent.class) return LengthPercent.ZERO;
         if (type == Transform.class) return Transform.IDENTITY;
@@ -151,6 +154,7 @@ final class CascadeAnimatedProperty implements SvgAnimatedProperty {
     public float distance(Object a, Object b) {
         if (a instanceof Float x && b instanceof Float y) return Math.abs(x - y);
         if (a instanceof LengthPercent x && b instanceof LengthPercent y && x.percent == y.percent) return Math.abs(x.value - y.value);
+        if (a instanceof StrokeWidthList x && b instanceof StrokeWidthList y) return distance(x.at(0), y.at(0));
         if (a instanceof TaffyDimension x && b instanceof TaffyDimension y && x.isLength() && y.isLength()) {
             return Math.abs(x.getValue() - y.getValue());
         }
