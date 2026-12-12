@@ -349,4 +349,22 @@ public class SvgElementTest extends UiDocumentTestBase {
         frame();
         assertEquals(0xFF0000FF, svg.find("s").svgStyle().stopColor());
     }
+
+    @Test
+    public void attributesThatAreNotStyleAnimateToo() {
+        SvgElement svg = SvgElement.parse("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>"
+                + "<animate attributeName='viewBox' values='0 0 100 100;0 0 50 50' dur='2s' fill='freeze'/>"
+                + "<polygon id='p' points='0,0 10,0 10,10'><animate attributeName='points' to='0,0 30,0 30,30' dur='2s' fill='freeze'/></polygon>"
+                + "<rect id='r' class='a'><set attributeName='class' to='b c' begin='1s'/></rect>"
+                + "<circle id='c' display='none'><set attributeName='display' to='inline' begin='1s'/></circle></svg>");
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        document.append(svg);
+        frame();
+        svg.setCurrentTime(2f);
+        frame();
+        assertEquals(50f, svg.svgDocument().viewBox()[2], 0.01f);
+        assertEquals(30f, ((SvgShape) svg.find("p")).pointList()[2], 0.01f);
+        assertEquals("[b, c]", svg.find("r").classes().toString());
+        assertTrue(!svg.find("c").svgStyle().hidden());
+    }
 }
