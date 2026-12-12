@@ -43,6 +43,8 @@ public class CgUiSvgScene extends UiDocumentScene {
 
     private static final String BOX_STYLES = """
             .card { width: 100px; height: 100px; background-image: linear-gradient(135deg, #ff8040, #6040ff); }
+            .file { width: 160px; height: 160px; background-color: #202830;
+                    background-image: url(cgui_harness:svg/running.svg); }
             #clipped { clip-path: url(#hex); }
             #masked { mask: url(#fade); }
             #filtered { width: 70px; height: 70px; filter: url(#soften); }
@@ -96,6 +98,7 @@ public class CgUiSvgScene extends UiDocumentScene {
         row.append(cell("Box clip-path url()", card("clipped")));
         row.append(cell("Box mask url()", card("masked")));
         row.append(cell("Box filter url()", card("filtered")));
+        row.append(cell("A .svg file that runs", new UIElement().addClass("file")));
         return row;
     }
 

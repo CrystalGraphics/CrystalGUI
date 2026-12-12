@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <style>
+    svg { --ring: #60c0ff; }
+    .ring { fill: none; stroke: var(--ring); stroke-width: 8; stroke-dasharray: 60 190; }
+    .spin { transform-origin: 50px 50px; animation: turn 2s linear infinite; }
+    @keyframes turn { to { transform: rotate(360deg); } }
+  </style>
+  <g class="spin"><circle class="ring" cx="50" cy="50" r="40"/></g>
+  <rect y="45" width="10" height="10" fill="#f0c040">
+    <animate attributeName="x" values="20;70;20" dur="2s" repeatCount="indefinite"/>
+  </rect>
+</svg>

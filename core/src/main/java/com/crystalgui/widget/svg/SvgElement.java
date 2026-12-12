@@ -81,7 +81,8 @@ public final class SvgElement extends UIElement implements Measurable {
         this(new SvgDocument());
     }
 
-    private SvgElement(SvgDocument document) {
+    /** Over a document already read, which it takes as its own. */
+    SvgElement(SvgDocument document) {
         super(NAME);
         this.document = document;
         document.source(CascadeSvgSource.INSTANCE);
