@@ -31,13 +31,13 @@ public class SvgTextTest extends UiDocumentTestBase {
         assertEquals(30f, text.rotates()[2], 0f);
         assertEquals(60f, text.textLength(), 0f);
         assertTrue(text.lengthGlyphs());
-        assertTrue(text.perCharacter());
+        assertTrue(text.xs().length > 1);
     }
 
     @Test
     public void aPlainTextIsSetAsARun() {
         SvgText text = (SvgText) load("<text id='t' x='10' y='20'>abc</text>").find("t");
-        assertTrue(!text.perCharacter());
+        assertTrue(text.xs().length <= 1);
         assertEquals(3, SvgGeometry.numberOfChars(text));
         assertTrue(SvgGeometry.computedTextLength(text) > 0f);
     }
@@ -78,5 +78,17 @@ public class SvgTextTest extends UiDocumentTestBase {
     public void aTextPathMayBringItsOwnPath() {
         SvgText run = (SvgText) load("<text><textPath id='tp' path='M0 50 V100'>ab</textPath></text>").find("tp");
         assertEquals(90f, SvgGeometry.rotationOfChar(run, 0), 0.01f);
+    }
+
+    @Test
+    public void digitsAfterRightToLeftTextReorderWithIt() {
+        var family = com.crystalgui.render.text.FontFamilyCache.resolve(java.util.List.of("IBM Plex Sans"), 20);
+        var runs = com.crystalgraphics.api.text.CgTextLayout.of("abc \u05e9\u05dc\u05d5\u05dd 123", family).build().lines().get(0);
+        int hebrew = -1, digits = -1;
+        for (int i = 0; i < runs.size(); i++) {
+            if (runs.get(i).sourceStart() == 4) hebrew = i;
+            if (runs.get(i).sourceStart() >= 9) digits = i;
+        }
+        org.junit.Assert.assertTrue("123 is drawn left of the Hebrew: " + digits + " " + hebrew, digits >= 0 && digits < hebrew);
     }
 }

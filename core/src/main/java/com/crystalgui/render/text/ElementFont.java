@@ -76,7 +76,7 @@ public final class ElementFont {
     public CgFontFamily family(UIElement element) {
         refresh(element);
         if (family == null) {
-            family = FontFamilyCache.resolve(stack(), px).withAxes(axes).withSettings(settings);
+            family = FontFamilyCache.inLanguage(FontFamilyCache.resolve(stack(), px).withAxes(axes).withSettings(settings), lang);
         }
         return family;
     }
@@ -107,7 +107,7 @@ public final class ElementFont {
             FontWeight weight = (FontWeight) value(StylePropertyRegistry.FONT_WEIGHT);
             FontStyle style = (FontStyle) value(StylePropertyRegistry.FONT_STYLE);
             face = weight.equals(FontWeight.NORMAL) && !style.isSlanted() ? family(element)
-                    : group(element).face(weight.value(), style.italic(), style.angle());
+                    : FontFamilyCache.inLanguage(group(element).face(weight.value(), style.italic(), style.angle()), lang);
         }
         return face;
     }
