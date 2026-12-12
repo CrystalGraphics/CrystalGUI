@@ -1548,7 +1548,7 @@ SvgElement icon = SvgElement.parse("<svg viewBox='0 0 24 24'><path d='M3 12 L10 
 | Kind | Elements |
 |---|---|
 | Shapes | `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon` |
-| Structure | `svg`, `g`, `a`, `switch` (its first child), `defs`, `symbol`, `use`, `foreignObject`, `image`, `title`, `desc`, `metadata`, `style` |
+| Structure | `svg` (a nested one is a viewport), `g`, `a`, `switch` (its first child that passes `systemLanguage`), `defs`, `symbol`, `use`, `foreignObject`, `image`, `title`, `desc`, `metadata`, `style` |
 | Paint servers | `linearGradient`, `radialGradient` (with `stop`, `gradientTransform`, `spreadMethod`, `href`), `pattern` (fills **and strokes**, with `patternTransform`) |
 | Effects | `clipPath`, `mask`, `marker`, `filter` |
 | Text | `text`, `tspan`, `textPath` |
@@ -1572,10 +1572,22 @@ SvgElement icon = SvgElement.parse("<svg viewBox='0 0 24 24'><path d='M3 12 L10 
   `stroke-miterlimit`, `fill-rule`, `clip-rule`, `paint-order`, `vector-effect`, `mask-type`) are registered with the
   web's names and values, and `stroke-*` and `fill-*` apply to pictures and text too (`CGUI_STYLE_RENDER_PIPELINE.md` § 8d).
 
-**Not there** (so a sheet written for the web may draw less): `script`; `view` and `svgView()`; `switch` tests beyond the
-first child; activation of `a`; nested `svg` as a viewport (it is a group); lists of `x y dx dy rotate` on text, `textLength`
-and vertical writing; `mix-blend-mode` and `isolation` on shapes; `context-fill`/`-stroke`; the SVG DOM's geometry methods
-(`getBBox`, `getTotalLength`...). The picture an `.svg` file draws as a CSS image, a file icon or a window icon is the **same engine**
+- **Interaction.** A pointer over an `svg` is aimed at the shape under it (`SvgHit`: fill and stroke by `pointer-events`, caps,
+  viewports, `use` and `clip-path`), so `:hover` and listeners work on a shape's twin. Events on a node with an `id` reach the
+  picture's SMIL as `begin="id.click"` (`mousedown`, `mouseup`, `click`, `mouseover`, `mouseout`). `svg.onLink(href -> ...)`
+  receives a click on an `a`. `tabindex` makes a node focusable (a negative one by click only) and the focused node gets a ring in
+  its `outline-color`.
+- **Measuring** (no script): `SvgGeometry.bounds`, `totalLength`, `pointAtLength`, `isPointInFill`, `isPointInStroke`, `ctm`,
+  `toDocument`, `fromDocument`; time through `svg.currentTime()`, `setCurrentTime`, `pauseAnimations`.
+- **Structure and paint** that matches the web's: nested `svg` with its own `viewBox` and `overflow`, `switch` with
+  `systemLanguage`, `mix-blend-mode`, `isolation`, `context-fill`/`-stroke` (written as an attribute or in `style=""`), `paint-order`
+  with `markers`, `clip-rule`, `use` in a `clipPath`, a mask's region and units, radial `fr`. `fill="url(#g) none"` and bare numbers
+  (`stroke-width: 4`) in `style=""` and in an svg's `<style>` are read the way SVG writes them.
+
+**Not there** (so a sheet written for the web may draw less): `script`; `view` and `svgView()`; a `use`'d element inherits from
+where it sits, not from the `use`; a radial `fx`/`fy`; `shape-rendering`; `title` tooltips; a `clip-path`, `mask` or `filter` on an
+element outside an `svg` naming one inside; external `use` and `filter` files; lists of `x y dx dy rotate` on text, `textLength`
+and vertical writing. The picture an `.svg` file draws as a CSS image, a file icon or a window icon is the **same engine**
 (CrystalGraphics' `SvgPicture`) styled by its basic source instead of the cascade: no `var()`/`calc()`, no `foreignObject`, no
 SMIL, each skipped with one warning when the file loads.
 
