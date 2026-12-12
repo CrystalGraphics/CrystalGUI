@@ -1,5 +1,9 @@
 package com.crystalgui.widget.svg;
 
+import com.crystalgui.style.property.visual.Overflow;
+import com.crystalgui.style.property.visual.stacking.Isolation;
+import com.crystalgui.style.property.visual.paint.PaintBlend;
+import com.crystalgraphics.api.material.CgBlendMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -84,7 +88,7 @@ final class CascadeSvgStyle implements SvgStyle {
             case TEXT_ANCHOR -> written(SvgProperties.TEXT_ANCHOR);
             case DOMINANT_BASELINE -> written(SvgProperties.DOMINANT_BASELINE);
             case FONT -> written(StylePropertyRegistry.FONT_SIZE) || written(StylePropertyRegistry.FONT_WEIGHT)
-                    || written(StylePropertyRegistry.FONT_STYLE);
+                    || written(StylePropertyRegistry.FONT_STYLE) || written(StylePropertyRegistry.FONT_FAMILY);
         };
     }
 
@@ -296,21 +300,21 @@ final class CascadeSvgStyle implements SvgStyle {
 
     @Override
     @Nullable
-    public com.crystalgraphics.api.material.CgBlendMode blendMode() {
+    public CgBlendMode blendMode() {
         var mode = cs().get(StylePropertyRegistry.MIX_BLEND_MODE);
-        return mode == null || mode == com.crystalgui.style.property.visual.paint.PaintBlend.NORMAL ? null : mode.mode();
+        return mode == null || mode == PaintBlend.NORMAL ? null : mode.mode();
     }
 
     @Override
     public boolean isolated() {
-        return cs().get(StylePropertyRegistry.ISOLATION) == com.crystalgui.style.property.visual.stacking.Isolation.ISOLATE;
+        return cs().get(StylePropertyRegistry.ISOLATION) == Isolation.ISOLATE;
     }
 
     @Override
     public boolean overflowVisible() {
         var overflow = cs().get(StylePropertyRegistry.OVERFLOW_X);
-        return overflow == com.crystalgui.style.property.visual.Overflow.VISIBLE
-                || overflow == com.crystalgui.style.property.visual.Overflow.AUTO;
+        return overflow == Overflow.VISIBLE
+                || overflow == Overflow.AUTO;
     }
 
     @Override

@@ -1,7 +1,7 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgraphics.svg.render.SvgPaths;
 import com.crystalgraphics.api.vector.CgVectorPath;
-import com.crystalgraphics.svg.render.SvgHit;
 import com.crystalgui.style.property.visual.AcceptedProperties;
 import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.transform.TransformStyle;
@@ -1558,7 +1558,7 @@ public final class Box {
         if (clip.reference() != null) {
             BoxReference reference = BoxReference.named(node, clip.reference());
             CgVectorPath outline = reference == null ? null : reference.clip(width(), height());
-            return outline == null || SvgHit.contains(SvgHit.flatten(outline), x, y, outline.fillRule());
+            return outline == null || SvgPaths.contains(SvgPaths.flatten(outline), x, y, outline.fillRule());
         }
         ClipPath.Outlines outlines = ClipGeometry.outlines(clip, this);
         if (outlines != null) return outlines.contains(x, y);

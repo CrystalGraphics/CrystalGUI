@@ -1,5 +1,8 @@
 package com.crystalgui.widget.svg;
 
+import com.crystalgraphics.svg.SvgNode;
+import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.List;
 
 import com.crystalgui.style.StyleOrigin;
@@ -34,8 +37,8 @@ final class CascadeDeclarations {
     }
 
     /** Writes what {@code node} carries onto its element: its presentation attributes, then its {@code style}. */
-    static void apply(UIElement element, com.crystalgraphics.svg.SvgNode node) {
-        for (com.crystalgraphics.svg.SvgNode.Presentation each : node.presentations()) presentation(element, each.property(), each.css());
+    static void apply(UIElement element, SvgNode node) {
+        for (SvgNode.Presentation each : node.presentations()) presentation(element, each.property(), each.css());
         if (!node.inlineStyle().isEmpty()) inline(element, node.inlineStyle());
     }
 
@@ -50,7 +53,7 @@ final class CascadeDeclarations {
     }
 
     /** SVG writes a paint's fallback after a space, {@code url(#g) none}; CSS Fill and Stroke after a comma. */
-    private static final java.util.regex.Pattern PAINT_FALLBACK = java.util.regex.Pattern.compile(
+    private static final Pattern PAINT_FALLBACK = Pattern.compile(
             "\\b(fill|stroke)\\s*:\\s*(url\\([^)]*\\))\\s+([^;,]+)");
 
     private static String fallback(String value) {
@@ -58,9 +61,9 @@ final class CascadeDeclarations {
     }
 
     /** Properties SVG lets be written as a bare number, which CSS reads as pixels. */
-    private static final java.util.Set<String> BARE_LENGTHS = java.util.Set.of("stroke-width", "stroke-dashoffset",
+    private static final Set<String> BARE_LENGTHS = Set.of("stroke-width", "stroke-dashoffset",
             "stroke-dasharray", "cx", "cy", "r", "rx", "ry", "x", "y", "width", "height");
-    private static final java.util.regex.Pattern BARE_NUMBER = java.util.regex.Pattern.compile(
+    private static final Pattern BARE_NUMBER = Pattern.compile(
             "(?<![\\w.#-])([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?)(?![\\w.%])");
 
     /** Whether {@code property} may be written as bare numbers. */
@@ -76,24 +79,21 @@ final class CascadeDeclarations {
     /** A {@code style} block with the bare numbers of {@link #BARE_LENGTHS} given their unit. */
     static String lengths(String block) {
         StringBuilder out = new StringBuilder();
-        for (String declaration : block.split(";", -1)) {
+        String[] declarations = block.split(";", -1);
+        for (int i = 0; i < declarations.length; i++) {
+            String declaration = declarations[i];
+            if (i > 0) out.append(';');
             // In a sheet the first declaration of a rule follows its brace
             int colon = declaration.indexOf(':');
             int brace = declaration.lastIndexOf('{', colon < 0 ? 0 : colon);
             if (brace >= 0 && colon > brace) {
-                out.append(out.length() > 0 ? ";" : "").append(declaration, 0, brace + 1);
+                out.append(declaration, 0, brace + 1);
                 declaration = declaration.substring(brace + 1);
                 colon = declaration.indexOf(':');
-                if (colon > 0 && BARE_LENGTHS.contains(declaration.substring(0, colon).trim())) {
-                    declaration = declaration.substring(0, colon + 1) + bare(declaration.substring(colon + 1));
-                }
-                out.append(declaration);
-                continue;
             }
             if (colon > 0 && BARE_LENGTHS.contains(declaration.substring(0, colon).trim())) {
                 declaration = declaration.substring(0, colon + 1) + bare(declaration.substring(colon + 1));
             }
-            if (out.length() > 0) out.append(';');
             out.append(declaration);
         }
         return out.toString();

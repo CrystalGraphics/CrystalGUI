@@ -1,5 +1,6 @@
 package com.crystalgui.widget.svg;
 
+import javax.annotation.Nullable;
 import org.joml.Matrix4f;
 
 import com.crystalgui.style.StyleOrigin;
@@ -55,10 +56,16 @@ public final class SvgForeignObjectElement extends UIElement {
         getStyle().replaceOrPutCandidate(property, StyleSlot.of(property, StyleOrigin.STYLESHEET, 0, -1L, value));
     }
 
+    @Nullable
+    private Matrix4f fitted;
+
     /** Scales and moves it as the {@code svg} fits its {@code viewBox}: called after each layout. */
     void fitTo(float tx, float ty, float sx, float sy) {
         Matrix4f m = new Matrix4f().translate(tx, ty, 0f).scale(sx, sy, 1f);
-        var transform = com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM.valueParser.parse(
+        // Asked after every layout: the transform is written only as it changes
+        if (m.equals(fitted)) return;
+        fitted = m;
+        var transform = StylePropertyRegistry.TRANSFORM.valueParser.parse(
                 "matrix(" + m.m00() + ", " + m.m01() + ", " + m.m10() + ", " + m.m11() + ", " + m.m30() + ", " + m.m31() + ")").compute();
         if (transform != null) {
             presentation(StylePropertyRegistry.TRANSFORM, transform);
