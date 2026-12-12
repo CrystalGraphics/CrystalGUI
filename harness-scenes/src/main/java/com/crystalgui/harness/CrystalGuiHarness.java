@@ -7,6 +7,7 @@ import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgraphics.platform.service.CgGameDirectory;
 import com.crystalgui.harness.scene.CgGpuTraceProbeScene;
 import com.crystalgui.harness.scene.CgUiClientSurfaceProbeScene;
+import com.crystalgui.harness.scene.CgUiImageAnimationScene;
 import com.crystalgui.harness.scene.CgUiSvgScene;
 import com.crystalgui.harness.scene.CgSceneBlendScene;
 import com.crystalgui.harness.scene.CgUiBlendScene;
@@ -108,6 +109,18 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
                 .build(),
             () -> new CgUiPictureMontageScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-image-animation")
+                .description("image-animation on an animated picture: normal, running, stopped and paused (-Dcrystalgui.harness.imageAnimation.exit=true ends it)")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgUiImageAnimationScene()
         );
 
         reg.register(
