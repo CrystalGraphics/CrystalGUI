@@ -1,5 +1,6 @@
 package com.crystalgui.widget.svg;
 
+import java.util.regex.Matcher;
 import com.crystalgraphics.svg.SvgNode;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -76,27 +77,13 @@ final class CascadeDeclarations {
         return BARE_NUMBER.matcher(value).replaceAll(m -> m.group(1).matches("[+-]?0+(\\.0*)?") ? m.group(1) : m.group(1) + "px");
     }
 
-    /** A {@code style} block with the bare numbers of {@link #BARE_LENGTHS} given their unit. */
-    static String lengths(String block) {
-        StringBuilder out = new StringBuilder();
-        String[] declarations = block.split(";", -1);
-        for (int i = 0; i < declarations.length; i++) {
-            String declaration = declarations[i];
-            if (i > 0) out.append(';');
-            // In a sheet the first declaration of a rule follows its brace
-            int colon = declaration.indexOf(':');
-            int brace = declaration.lastIndexOf('{', colon < 0 ? 0 : colon);
-            if (brace >= 0 && colon > brace) {
-                out.append(declaration, 0, brace + 1);
-                declaration = declaration.substring(brace + 1);
-                colon = declaration.indexOf(':');
-            }
-            if (colon > 0 && BARE_LENGTHS.contains(declaration.substring(0, colon).trim())) {
-                declaration = declaration.substring(0, colon + 1) + bare(declaration.substring(colon + 1));
-            }
-            out.append(declaration);
-        }
-        return out.toString();
+    /** A declaration of one of {@link #BARE_LENGTHS}: in a sheet it ends at a brace as well as at a semicolon. */
+    private static final Pattern BARE_DECLARATION =
+            Pattern.compile("((?:^|[;{}])\\s*(?:" + String.join("|", BARE_LENGTHS) + ")\\s*:)([^;{}]*)");
+
+    /** A {@code style} block or a sheet with the bare numbers of {@link #BARE_LENGTHS} given their unit. */
+    static String lengths(String css) {
+        return BARE_DECLARATION.matcher(css).replaceAll(m -> Matcher.quoteReplacement(m.group(1) + bare(m.group(2))));
     }
 
     private static String spaced(String property, String css) {

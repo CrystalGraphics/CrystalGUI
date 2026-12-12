@@ -62,8 +62,27 @@ final class CascadeSvgStyle implements SvgStyle {
     @Nullable
     private CssTextStyle textStyle;
 
+    /** A {@code use}'s copy it styles; null to style the node's own twin. */
+    @Nullable
+    private final UIElement copied;
+
     CascadeSvgStyle(SvgNode node) {
+        this(node, null);
+    }
+
+    private CascadeSvgStyle(SvgNode node, @Nullable UIElement copied) {
         this.node = node;
+        this.copied = copied;
+    }
+
+    @Override
+    @Nullable
+    public SvgStyle instance(SvgNode inside) {
+        if (!(element() instanceof SvgTwin use) || use.drawn == null) return null;
+        SvgTwin copy = use.drawn.get(inside);
+        if (copy == null) return null;
+        if (copy.copyStyle == null) copy.copyStyle = new CascadeSvgStyle(inside, copy);
+        return copy.copyStyle;
     }
 
     private ComputedStyle cs() {
@@ -71,7 +90,7 @@ final class CascadeSvgStyle implements SvgStyle {
     }
 
     private UIElement element() {
-        return (UIElement) node.host();
+        return copied != null ? copied : (UIElement) node.host();
     }
 
     @Override

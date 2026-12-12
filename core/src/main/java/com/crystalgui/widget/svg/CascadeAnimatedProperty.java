@@ -174,18 +174,26 @@ final class CascadeAnimatedProperty implements SvgAnimatedProperty {
         return element(target).getStyle().getSettled(property);
     }
 
+    /** An animation reaches the node's twin and every {@code use}'s copy of it. */
     @Override
     public void start(SvgNode target, Object value) {
         element(target).getStyle().startAnimationSlot(property, value, SOURCE_ORDER);
+        for (SvgTwin copy : copies(target)) copy.getStyle().startAnimationSlot(property, value, SOURCE_ORDER);
     }
 
     @Override
     public void tick(SvgNode target, Object value) {
         element(target).getStyle().tickAnimationSlot(property, value, SOURCE_ORDER);
+        for (SvgTwin copy : copies(target)) copy.getStyle().tickAnimationSlot(property, value, SOURCE_ORDER);
     }
 
     @Override
     public void end(SvgNode target) {
         element(target).getStyle().endAnimationSlot(property);
+        for (SvgTwin copy : copies(target)) copy.getStyle().endAnimationSlot(property);
+    }
+
+    private static List<SvgTwin> copies(SvgNode node) {
+        return node.host() instanceof SvgTwin twin && twin.copies != null ? twin.copies : List.of();
     }
 }
