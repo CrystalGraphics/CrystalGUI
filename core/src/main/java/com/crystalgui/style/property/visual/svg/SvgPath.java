@@ -6,7 +6,7 @@ import javax.annotation.Nullable;
 
 import com.crystalgraphics.api.vector.CgFillRule;
 import com.crystalgraphics.api.vector.CgVectorPath;
-import com.crystalgraphics.api.vector.svg.CgSvgPathData;
+import com.crystalgraphics.svg.SvgPathData;
 import com.crystalgui.style.property.visual.text.CssStrings;
 
 /**
@@ -46,7 +46,7 @@ public record SvgPath(CgVectorPath path, String data, CgFillRule rule) {
         if (inside.isEmpty() || inside.charAt(0) != '"' && inside.charAt(0) != '\'') return null;
         StringBuilder data = new StringBuilder();
         if (CssStrings.read(inside, 1, inside.charAt(0), data) != inside.length()) return null;
-        return new SvgPath(CgSvgPathData.parse(data.toString()).fillRule(rule), data.toString(), rule);
+        return new SvgPath(SvgPathData.parse(data.toString()).fillRule(rule), data.toString(), rule);
     }
 
     /** As a sheet writes it. */

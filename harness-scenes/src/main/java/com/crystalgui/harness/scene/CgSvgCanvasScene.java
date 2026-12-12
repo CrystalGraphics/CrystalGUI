@@ -5,7 +5,7 @@ import java.util.List;
 
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.paint.brush.CgBrush;
-import com.crystalgraphics.api.vector.svg.CgSvg;
+import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.InteractiveSceneLifecycle;
 import com.crystalgraphics.harness.config.HarnessContext;
@@ -41,8 +41,8 @@ public final class CgSvgCanvasScene implements InteractiveSceneLifecycle {
     private static final float ICON = 32f, CELL_W = 62f, CELL_H = 50f;
     private static final int COLUMNS = 10;
 
-    private final List<CgSvg> icons = new ArrayList<>();
-    private CgSvg study;
+    private final List<SvgPicture> icons = new ArrayList<>();
+    private SvgPicture study;
     private CgRenderStage.Registration hud;
     private boolean running = true;
     private final boolean drift = Boolean.getBoolean("crystalgui.uisvg.drift");
@@ -50,7 +50,7 @@ public final class CgSvgCanvasScene implements InteractiveSceneLifecycle {
 
     @Override
     public void init(HarnessContext ctx) {
-        study = CgSvg.of(STUDY);
+        study = SvgPicture.of(STUDY);
         for (String name : FILETYPES) add("crystalgui:ui/icons/filetypes/" + name + ".svg");
         for (String name : CHROME) add("crystalgui:ui/icons/" + name + ".svg");
         // The SCREEN stage, as cgui-svg-icon draws on: a 2D scene has no camera readout over the strip
@@ -61,7 +61,7 @@ public final class CgSvgCanvasScene implements InteractiveSceneLifecycle {
     }
 
     private void add(String path) {
-        CgSvg icon = CgSvg.of(path);
+        SvgPicture icon = SvgPicture.of(path);
         // The list is cgui-svg-icon's, which marks a name no longer shipped red; here it is counted
         if (icon == null) missing++;
         else icons.add(icon);

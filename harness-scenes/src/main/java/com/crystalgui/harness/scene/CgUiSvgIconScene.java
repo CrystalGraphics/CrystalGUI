@@ -1,6 +1,6 @@
 package com.crystalgui.harness.scene;
 
-import com.crystalgraphics.api.vector.svg.CgSvg;
+import com.crystalgraphics.svg.SvgPicture;
 import javax.annotation.Nullable;
 import com.crystalgraphics.api.paint.brush.CgBrush;
 import com.crystalgraphics.platform.input.CgSystemInput;
@@ -56,7 +56,7 @@ import java.util.List;
  * <p>Above the grid, one icon at the sizes the workbench actually draws it — 16, 14, 12, 10 and 8 logical px,
  * under the workbench's own {@code uiScale} — through {@link CgUiImagePainter}, so the origin snap and every other
  * thing the painter does on the way to the screen is exercised exactly as a file-tree row exercises it.
- * The grid draws each {@link CgSvg} raw and at no device scale, which is a different picture: it cannot
+ * The grid draws each {@link SvgPicture} raw and at no device scale, which is a different picture: it cannot
  * show a small-size defect that the drawable or the pose introduces. {@code plan/svg-fix/} holds the
  * true-pixel crops this strip is judged against; {@code -Dcrystalgui.svgicon.uiScale} sets the scale.</p>
  *
@@ -114,7 +114,7 @@ public class CgUiSvgIconScene implements InteractiveSceneLifecycle, CgSystemInpu
     /** Frames discarded before profiling starts — lazy material compiles and first-touch allocations. */
     private static final int WARMUP_FRAMES = 30;
 
-    private record Entry(String name, String path, CgSvg document) {
+    private record Entry(String name, String path, SvgPicture document) {
         /** The icon as the canvas draws it, in the light grey the sheet shows. */
         CgBrush brush() {
             return CgBrush.svg(document).color(0xFFE0E0E0);
@@ -133,9 +133,9 @@ public class CgUiSvgIconScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     /** The file parsed, or null when it is missing or outside what CrystalGraphics reads: the grid shows it as missing. */
     @Nullable
-    private static CgSvg loadOrNull(String resource) {
+    private static SvgPicture loadOrNull(String resource) {
         try {
-            return CgSvg.load(resource);
+            return SvgPicture.load(resource);
         } catch (IllegalArgumentException unsupported) {
             return null;
         }
@@ -271,8 +271,6 @@ public class CgUiSvgIconScene implements InteractiveSceneLifecycle, CgSystemInpu
         // Pass 2 -- every icon. One material bind for the lot; see the class note.
         int missing = 0;
         int blank = 0;
-        int cells = 0;
-        int segments = 0;
         for (int i = 0; i < entries.size(); i++) {
             Entry entry = entries.get(i);
             if (entry.missing()) {
@@ -283,15 +281,13 @@ public class CgUiSvgIconScene implements InteractiveSceneLifecycle, CgSystemInpu
                 blank++;
                 continue;
             }
-            CgSvg document = entry.document();
+            SvgPicture document = entry.document();
             // Fitted from the icon's OWN viewBox: this set is 16px and Feather's is 24, and scaling both
             // by one constant would draw one of them at two thirds the other's size.
             float scale = Math.min(iconPx / document.width(), iconPx / document.height());
             float left = cellX(i, cellW) + (cellW - GAP * zoom - document.width() * scale) * 0.5f;
             paint.canvas().image(entry.brush(), left, cellY(i, cellH), document.width() * scale,
                     document.height() * scale);
-            cells += document.cellCount();
-            segments += document.segmentCount();
         }
 
         // Pass 3 -- labels. One switch to the text path for all of them.
@@ -304,8 +300,8 @@ public class CgUiSvgIconScene implements InteractiveSceneLifecycle, CgSystemInpu
 
         paint.canvas().textDraw().at(MARGIN, screenHeight - 16f)
                 .text(String.format("%d icons  --  %d missing (red)  %d blank (amber)  "
-                                + "%d cells  %d segments  --  drag to pan, scroll to zoom (%.2fx)",
-                        entries.size(), missing, blank, cells, segments, zoom))
+                                + "--  drag to pan, scroll to zoom (%.2fx)",
+                        entries.size(), missing, blank, zoom))
                 .font(paint.getFont().atSize(12)).submit();
 
         view.presenter().present(stage, paint.seal());

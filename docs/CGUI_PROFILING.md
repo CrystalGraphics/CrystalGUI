@@ -157,7 +157,7 @@ frame.
 |---|---|---|
 | The frame's phases | frame | `ui/dom/UIDocument`, `style/StyleEngine`, `ui/box/BoxTree`, `BoxPainter` |
 | Paint, segments, surfaces | frame, gpu | `render/CgUiPaintContext`, `PaintSegments`, `Surface`, `ui/box/BoxPainter` |
-| SVG | frame | CrystalGraphics' `CgSvg` (parse, `svg.tier`) |
+| SVG | frame | CrystalGraphics' `SvgPicture` (`svg.load`, `svg.parse`) |
 | Jobs | `crystalgraphics.async` | `CgJob`: `job.then`, `job.task`; `frame:jobs` is the drain |
 | The editor | frame, flow | `widget/texteditor/TextEditor`, its `part/`, `fold/`, `lang/`, `doc/` |
 | Text model | flow | `text/TextBuffer`, `text/wrap/ProjectedLines` |

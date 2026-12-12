@@ -1,6 +1,6 @@
 package com.crystalgui.render;
 
-import com.crystalgraphics.api.vector.svg.CgSvg;
+import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgraphics.api.font.CgFont;
 import com.crystalgraphics.api.font.CgFontFamily;
 import com.crystalgraphics.api.font.CgFontStyle;
@@ -146,7 +146,7 @@ public final class UiPaintWarmup implements CgLoadStep {
                 for (String name : FileIconTheme.getDefault().iconNames()) {
                     paths.add(FileIconTheme.toResourcePath(FileIconTheme.withVariant(name, variant)));
                 }
-                CgSvg.preload(paths);
+                SvgPicture.preload(paths);
             } catch (RuntimeException | LinkageError broken) {
                 CrystalGuiCore.LOGGER.warn("icon preload failed; icons parse on demand", broken);
             }

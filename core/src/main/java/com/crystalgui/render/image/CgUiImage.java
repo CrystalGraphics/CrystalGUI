@@ -10,7 +10,7 @@ import javax.annotation.Nullable;
 import com.crystalgraphics.api.paint.CgPaint;
 import com.crystalgraphics.api.paint.gradient.CgGradient;
 import com.crystalgui.core.CrystalGuiCore;
-import com.crystalgraphics.api.vector.svg.CgSvg;
+import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.render.texture.asset.FileIconTheme;
 
@@ -74,7 +74,7 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         if (name == null || name.isEmpty()) return null;
         Icon icon = icon(name);
         try {
-            return CgSvg.of(icon.path(FileIconTheme.Variant.DARK)) != null ? icon : null;
+            return SvgPicture.of(icon.path(FileIconTheme.Variant.DARK)) != null ? icon : null;
         } catch (IllegalArgumentException refused) {
             CrystalGuiCore.LOGGER.warn("[svg] {} cannot be drawn: {}", name, refused.getMessage());
             return null;

@@ -34,7 +34,7 @@
 
 **A UI names an icon; CrystalGraphics draws it.** An icon is `"namespace:name"`, a file at
 `assets/{ns}/ui/icons/{name}.svg`. `CgUiImage.icon(name)` holds the name and picks the file when it draws, so a
-light/dark swap reaches every icon with no restyle. Drawing is `CgSvg` (`CrystalGraphics/docs/UI.md` § 8).
+light/dark swap reaches every icon with no restyle. Drawing is `SvgPicture` (`CrystalGraphics/docs/UI.md` § 8).
 
 ```css
 .save { overlay: icon("crystalgui:save"); }                     /* follows `color` (currentColor) */
@@ -52,7 +52,7 @@ CgUiImage.Icon fileIcon = FileIconTheme.getDefault().imageFor("Main.java", false
 - `FileIconTheme` ports VS Code's file-icon-theme JSON: extension and exact name to icon, longest extension first;
   the colour comes from the `.filetype-*` class it returns.
 - `overlay-tint` multiplies an icon's own colours.
-- `CgSvg.usesCurrentColor()` tells a chrome mark (drawn in `color`) from artwork (its own palette): `WindowIcon` puts a
+- `SvgPicture.usesCurrentColor()` tells a chrome mark (drawn in `color`) from artwork (its own palette): `WindowIcon` puts a
   tile under a mark and none under artwork. An application's icon may be an item instead, which Minecraft draws
   (`ApplicationKind.Builder.icon(CgItemStack)`); menus draw SVGs alone.
 
@@ -74,7 +74,7 @@ Fifty IntelliJ Platform icons (Apache 2.0): 47 from `platform/icons/src/fileType
 2. No `currentColor`: that is what tells `WindowIcon` it is artwork and needs no tile.
 3. One shard placed three times through `<g transform="translate() rotate() scale()">`, composed rightmost first
    (`CgSvgTransformOrderTest`).
-4. Judged by the renderer's own tessellation, never a browser's (`SvgTruthRasterTest`).
+4. Judged by the engine's own drawing (`ui-svg`, `cgui-svg-icon`), never a browser's.
 
 ### Application icons: `crystalgui:frame-profiler`, `crystalgui:vfx-lab`, `harness:cues`
 

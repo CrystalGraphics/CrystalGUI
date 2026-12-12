@@ -171,7 +171,7 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
 | `Picture` | `url(...)`, `image(...)`, `sprite(...)` | a `CgImage`, still or animated (GIF, WebP, APNG): a box filled with its `CgBrush` (region, `CgNineSlice`, `CgTiling`), sampled as `image-rendering` says |
 | `Tiled` | `pattern(url(...), scale, angle, x y, fixed)` | over a box, one quad of whole tiles under the tiling's transform, clipped, with a wrapping sampler; over text and picture effects, `CgEffectPaint.tiled`. Both place it the same way |
 | `Sheet` | `asset("sheet", "element")` | `CgSpriteSheet`'s brush, re-read when a reload moves `CgSpriteSheet.generation()` |
-| `Icon` | `icon("name", ...)` | `canvas.image(CgBrush.svg(...))`, its document re-read on a variant or `CgSvg.generation()` change; snapped where a hinted icon is |
+| `Icon` | `icon("name", ...)` | `canvas.image(CgBrush.svg(...))`, its document re-read on a variant or `SvgPicture.generation()` change; snapped where a hinted icon is |
 | `Mark` | `shape("checkmark")` | `CgUiMark`'s path, in `color` |
 | `Painted` | `paint(name)` | `CgUiPainter.paint(canvas, w, h, color)`; `CgUiPainter.register` names one for CSS |
 | `CrossFade`, `Layers` | `cross-fade(...)`, a comma list | both added in a layer at `1 - t` and `t`, colour and coverage (`CgBlendMode.PLUS`), the border once; each layer, the first on top |
@@ -189,7 +189,7 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
   meanwhile, and nothing drawn if it fails. `CgUiImagePainter.loadState` is what a widget shows a spinner or a broken
   mark from.
 - **`url()` is the `image` kind**; `image()` and `sprite()` take one as their path. A file or address named `.svg`, and
-  a `data:image/svg+xml` URL, is an icon; a web or `data:` one is read on a worker (`CgSvg`) and drawn once it lands,
+  a `data:image/svg+xml` URL, is an icon; a web or `data:` one is read on a worker (`SvgPicture`) and drawn once it lands,
   nothing where it fails.
 - **Everything resolved is cached by value, shared by every painter**: a picture's brush, a sheet's
   brush, an icon's document. A frame allocates nothing.
