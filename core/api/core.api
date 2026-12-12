@@ -18027,6 +18027,8 @@ com/crystalgui/ui/box/BoxPainter
   access public,final
   extends java/lang/Object
   method public,static contentCorners (Lcom/crystalgui/ui/box/Box;Lcom/crystalgui/style/ComputedStyle;Lcom/crystalgraphics/api/vector/CgCornerRadii;)Lcom/crystalgraphics/api/vector/CgCornerRadii;
+  method public,static fitTiles (Lcom/crystalgui/style/property/visual/BackgroundRepeat;[F[F[F)V
+  method public,static maskPosition (Lcom/crystalgui/style/ComputedStyle;I)Lcom/crystalgui/style/property/visual/DrawableAlign;
   method public,static paintSubtree (Lcom/crystalgui/ui/box/Box;Lcom/crystalgui/render/CgUiPaintContext;)V
 com/crystalgui/ui/box/BoxReference
   access public,abstract,interface
