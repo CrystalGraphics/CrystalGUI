@@ -24005,54 +24005,16 @@ com/crystalgui/widget/surface/snap/Snapper
   method public offer (Lcom/crystalgui/widget/surface/snap/SnapTarget;)V
   method public solve (Lcom/crystalgui/widget/surface/snap/SnapTargets;)Lcom/crystalgui/widget/surface/snap/SnapSolution;
   method public,static edge (Lcom/crystalgui/widget/surface/snap/SnapAxis;FFF)Lcom/crystalgui/widget/surface/snap/Snapper;
-com/crystalgui/widget/svg/SvgAnimation
-  access public,final
-  extends com/crystalgui/widget/svg/SvgNode
-  method public begin (F)Lcom/crystalgui/widget/svg/SvgAnimation;
-  method public discrete (Z)Lcom/crystalgui/widget/svg/SvgAnimation;
-  method public dur (F)Lcom/crystalgui/widget/svg/SvgAnimation;
-  method public freeze (Z)Lcom/crystalgui/widget/svg/SvgAnimation;
-  method public fromTo (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
-  method public keyTimes ([F)Lcom/crystalgui/widget/svg/SvgAnimation;
-  method public kind ()Lcom/crystalgui/widget/svg/SvgAnimation$Kind;
-  method public motionPath (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
-  method public repeatCount (F)Lcom/crystalgui/widget/svg/SvgAnimation;
-  method public repeatIndefinitely ()Lcom/crystalgui/widget/svg/SvgAnimation;
-  method public rotateAuto (Z)Lcom/crystalgui/widget/svg/SvgAnimation;
-  method public target (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
-  method public values ([Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
-  method public,static animate (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
-  method public,static animateMotion (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
-  method public,static animateTransform (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
-  method public,static set (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation;
-com/crystalgui/widget/svg/SvgAnimation$Kind
-  access public,final,enum
-  extends java/lang/Enum
-  field public,static,final ANIMATE Lcom/crystalgui/widget/svg/SvgAnimation$Kind;
-  field public,static,final MOTION Lcom/crystalgui/widget/svg/SvgAnimation$Kind;
-  field public,static,final SET Lcom/crystalgui/widget/svg/SvgAnimation$Kind;
-  field public,static,final TRANSFORM Lcom/crystalgui/widget/svg/SvgAnimation$Kind;
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgAnimation$Kind;
-  method public,static values ()[Lcom/crystalgui/widget/svg/SvgAnimation$Kind;
-com/crystalgui/widget/svg/SvgClipPath
-  access public,final
-  extends com/crystalgui/widget/svg/SvgNode
-  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  method public <init> ()V
-  method public boundingBox (Z)Lcom/crystalgui/widget/svg/SvgClipPath;
-com/crystalgui/widget/svg/SvgDefs
-  access public,final
-  extends com/crystalgui/widget/svg/SvgNode
-  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  method public <init> ()V
 com/crystalgui/widget/svg/SvgElement
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   implements com/crystalgui/ui/box/Measurable
   method public <init> ()V
+  method public append (Lcom/crystalgraphics/svg/SvgNode;)Lcom/crystalgui/widget/svg/SvgElement;
   method public currentTime ()F
-  method public find (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgNode;
+  method public element (Lcom/crystalgraphics/svg/SvgNode;)Lcom/crystalgui/ui/dom/UIElement;
+  method public find (Ljava/lang/String;)Lcom/crystalgraphics/svg/SvgNode;
   method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public paintsDynamically ()Z
@@ -24060,165 +24022,27 @@ com/crystalgui/widget/svg/SvgElement
   method public preserveAspectRatio (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
   method public refineHit (FF)Lcom/crystalgui/ui/dom/UIElement;
   method public setCurrentTime (F)Lcom/crystalgui/widget/svg/SvgElement;
+  method public svgDocument ()Lcom/crystalgraphics/svg/SvgDocument;
   method public unpauseAnimations ()Lcom/crystalgui/widget/svg/SvgElement;
   method public viewBox (FFFF)Lcom/crystalgui/widget/svg/SvgElement;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
-com/crystalgui/widget/svg/SvgFilter
-  access public,final
-  extends com/crystalgui/widget/svg/SvgNode
-  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  method public <init> ()V
-  method public primitiveBox (Z)Lcom/crystalgui/widget/svg/SvgFilter;
-  method public region (FFFFZ)Lcom/crystalgui/widget/svg/SvgFilter;
-com/crystalgui/widget/svg/SvgFilterPrimitive
-  access public,final
-  extends com/crystalgui/widget/svg/SvgNode
-  method public <init> (Ljava/lang/String;)V
-  method public attribute (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgFilterPrimitive;
-  method public primitive ()Ljava/lang/String;
-com/crystalgui/widget/svg/SvgForeignObject
+com/crystalgui/widget/svg/SvgForeignObjectElement
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> ()V
-  method public at (FFFF)Lcom/crystalgui/widget/svg/SvgForeignObject;
-com/crystalgui/widget/svg/SvgGradient
+com/crystalgui/widget/svg/SvgKinds
   access public,final
-  extends com/crystalgui/widget/svg/SvgNode
-  method public gradientTransform (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgGradient;
-  method public href (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgGradient;
-  method public set (Ljava/lang/String;FZ)Lcom/crystalgui/widget/svg/SvgGradient;
-  method public spread (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgGradient;
-  method public userSpace (Z)Lcom/crystalgui/widget/svg/SvgGradient;
-  method public,static linear ()Lcom/crystalgui/widget/svg/SvgGradient;
-  method public,static radial ()Lcom/crystalgui/widget/svg/SvgGradient;
-com/crystalgui/widget/svg/SvgGroup
+  extends java/lang/Object
+  method public,static register ()V
+com/crystalgui/widget/svg/SvgTwin
   access public,final
-  extends com/crystalgui/widget/svg/SvgNode
-  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  method public <init> ()V
-  method public,static link ()Lcom/crystalgui/widget/svg/SvgGroup;
-  method public,static switching ()Lcom/crystalgui/widget/svg/SvgGroup;
-com/crystalgui/widget/svg/SvgImage
-  access public,final
-  extends com/crystalgui/widget/svg/SvgNode
-  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  method public <init> (Ljava/lang/String;)V
-  method public at (FFFF)Lcom/crystalgui/widget/svg/SvgImage;
-  method public href ()Ljava/lang/String;
-  method public href (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgImage;
-  method public preserveAspectRatio (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgImage;
-com/crystalgui/widget/svg/SvgInfo
-  access public,final
-  extends com/crystalgui/widget/svg/SvgNode
-  method public text ()Ljava/lang/String;
-  method public,static desc (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgInfo;
-  method public,static metadata (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgInfo;
-  method public,static title (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgInfo;
-com/crystalgui/widget/svg/SvgMarker
-  access public,final
-  extends com/crystalgui/widget/svg/SvgNode
-  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  method public <init> ()V
-  method public orient (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgMarker;
-  method public preserveAspectRatio (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgMarker;
-  method public ref (FF)Lcom/crystalgui/widget/svg/SvgMarker;
-  method public size (FF)Lcom/crystalgui/widget/svg/SvgMarker;
-  method public userSpaceUnits (Z)Lcom/crystalgui/widget/svg/SvgMarker;
-  method public viewBox (FFFF)Lcom/crystalgui/widget/svg/SvgMarker;
-com/crystalgui/widget/svg/SvgMask
-  access public,final
-  extends com/crystalgui/widget/svg/SvgNode
-  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  method public <init> ()V
-com/crystalgui/widget/svg/SvgNode
-  access public,abstract
   extends com/crystalgui/ui/dom/UIElement
-  method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
-  method protected,final presentation (Ljava/lang/String;Ljava/lang/String;)V
-  method protected,final repaintRoot ()V
+  method public <init> (Lcom/crystalgui/ui/dom/Name;)V
   method public computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
+  method public hasLayoutBox ()Z
+  method public node ()Lcom/crystalgraphics/svg/SvgNode;
   method public repaint ()V
-  method public,final hasLayoutBox ()Z
-  method public,final svg ()Lcom/crystalgui/widget/svg/SvgElement;
-com/crystalgui/widget/svg/SvgPattern
-  access public,final
-  extends com/crystalgui/widget/svg/SvgNode
-  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  method public <init> ()V
-  method public contentBoundingBox (Z)Lcom/crystalgui/widget/svg/SvgPattern;
-  method public patternTransform (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgPattern;
-  method public preserveAspectRatio (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgPattern;
-  method public tile (FFFF)Lcom/crystalgui/widget/svg/SvgPattern;
-  method public userSpace (Z)Lcom/crystalgui/widget/svg/SvgPattern;
-  method public viewBox (FFFF)Lcom/crystalgui/widget/svg/SvgPattern;
-com/crystalgui/widget/svg/SvgShape
-  access public,final
-  extends com/crystalgui/widget/svg/SvgNode
-  method public corners (FF)Lcom/crystalgui/widget/svg/SvgShape;
-  method public kind ()Lcom/crystalgui/widget/svg/SvgShape$Kind;
-  method public points ([F)Lcom/crystalgui/widget/svg/SvgShape;
-  method public,static circle (FFF)Lcom/crystalgui/widget/svg/SvgShape;
-  method public,static ellipse (FFFF)Lcom/crystalgui/widget/svg/SvgShape;
-  method public,static line (FFFF)Lcom/crystalgui/widget/svg/SvgShape;
-  method public,static path (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgShape;
-  method public,static polygon ([F)Lcom/crystalgui/widget/svg/SvgShape;
-  method public,static polyline ([F)Lcom/crystalgui/widget/svg/SvgShape;
-  method public,static rect (FFFF)Lcom/crystalgui/widget/svg/SvgShape;
-com/crystalgui/widget/svg/SvgShape$Kind
-  access public,final,enum
-  extends java/lang/Enum
-  field public,static,final CIRCLE Lcom/crystalgui/widget/svg/SvgShape$Kind;
-  field public,static,final ELLIPSE Lcom/crystalgui/widget/svg/SvgShape$Kind;
-  field public,static,final LINE Lcom/crystalgui/widget/svg/SvgShape$Kind;
-  field public,static,final PATH Lcom/crystalgui/widget/svg/SvgShape$Kind;
-  field public,static,final POLYGON Lcom/crystalgui/widget/svg/SvgShape$Kind;
-  field public,static,final POLYLINE Lcom/crystalgui/widget/svg/SvgShape$Kind;
-  field public,static,final RECT Lcom/crystalgui/widget/svg/SvgShape$Kind;
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgShape$Kind;
-  method public,static values ()[Lcom/crystalgui/widget/svg/SvgShape$Kind;
-com/crystalgui/widget/svg/SvgStop
-  access public,final
-  extends com/crystalgui/widget/svg/SvgNode
-  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  method public <init> (F)V
-  method public offset ()F
-  method public offset (F)Lcom/crystalgui/widget/svg/SvgStop;
-com/crystalgui/widget/svg/SvgStyleElement
-  access public,final
-  extends com/crystalgui/widget/svg/SvgNode
-  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  method public <init> (Ljava/lang/String;)V
-com/crystalgui/widget/svg/SvgSymbol
-  access public,final
-  extends com/crystalgui/widget/svg/SvgNode
-  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  method public <init> ()V
-  method public preserveAspectRatio (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgSymbol;
-  method public viewBox (FFFF)Lcom/crystalgui/widget/svg/SvgSymbol;
-com/crystalgui/widget/svg/SvgText
-  access public,final
-  extends com/crystalgui/widget/svg/SvgNode
-  field public,static,final SPAN Lcom/crystalgui/ui/dom/Name;
-  field public,static,final TEXT Lcom/crystalgui/ui/dom/Name;
-  method public at (FF)Lcom/crystalgui/widget/svg/SvgText;
-  method public content ()Ljava/lang/String;
-  method public content (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgText;
-  method public plainText ()Ljava/lang/String;
-  method public shift (FF)Lcom/crystalgui/widget/svg/SvgText;
-  method public startOffset (FZ)Lcom/crystalgui/widget/svg/SvgText;
-  method public,static onPath (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgText;
-  method public,static span (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgText;
-  method public,static text (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgText;
-com/crystalgui/widget/svg/SvgUse
-  access public,final
-  extends com/crystalgui/widget/svg/SvgNode
-  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  method public <init> (Ljava/lang/String;)V
-  method public at (FF)Lcom/crystalgui/widget/svg/SvgUse;
-  method public href ()Ljava/lang/String;
-  method public href (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgUse;
-  method public size (FF)Lcom/crystalgui/widget/svg/SvgUse;
 com/crystalgui/widget/text/MarkupView
   access public
   extends com/crystalgui/ui/dom/UIElement

@@ -7,6 +7,8 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
+import com.crystalgraphics.svg.*;
+
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.svg.SvgProperties;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -30,12 +32,19 @@ public class SvgReaderTest extends UiDocumentTestBase {
             </svg>
             """;
 
+    private SvgElement owner;
+
+    private UIElement el(SvgNode node) {
+        return owner.element(node);
+    }
+
     private SvgElement load(String css) {
         document.styles().addStylesheet(StyleSheet.DEFAULT);
         if (css != null) document.styles().addStylesheet(StyleSheet.parse(css));
         SvgElement svg = SvgElement.parse(SAMPLE);
         assertNotNull(svg);
         document.append(svg);
+        owner = svg;
         frame();
         return svg;
     }
@@ -49,14 +58,14 @@ public class SvgReaderTest extends UiDocumentTestBase {
         assertTrue(svg.find("g") instanceof SvgGroup);
         assertTrue(svg.find("p") instanceof SvgShape s && s.kind() == SvgShape.Kind.POLYLINE);
         assertNull("text is skipped", svg.find("none"));
-        assertEquals("title, defs, g, the polyline and the text", 5, svg.children().size());
+        assertEquals("title, defs, g, the polyline and the text", 5, svg.svgDocument().children().size());
     }
 
     @Test
     public void attributesThatAreStyleBecomePresentationAttributes() {
         SvgElement svg = load(null);
         var rect = (SvgShape) svg.find("r");
-        var style = rect.computedStyle();
+        var style = el(rect).computedStyle();
         assertEquals(1f, style.get(SvgProperties.X).value, 0f);
         assertEquals(3f, style.get(SvgProperties.RX).value, 0f);
         assertEquals(2f, style.get(StylePropertyRegistry.STROKE_WIDTH).at(0).value, 0f);
@@ -65,16 +74,16 @@ public class SvgReaderTest extends UiDocumentTestBase {
         // from the group, by inheritance; and the style attribute is inline
         assertEquals(0xFFFF0000, style.argb(StylePropertyRegistry.FILL_COLOR));
         assertEquals(4f, style.get(SvgProperties.STROKE_DASHARRAY).resolve(100f)[0], 0f);
-        assertTrue(rect.hasClass("box"));
+        assertTrue(el(rect).hasClass("box"));
         var group = (SvgGroup) svg.find("g");
-        assertTrue(!group.computedStyle().get(StylePropertyRegistry.TRANSFORM).isIdentity());
-        assertEquals(0, ((SvgShape) svg.find("p")).computedStyle().get(StylePropertyRegistry.FILL_COLOR).resolve(0xFFFFFFFF));
+        assertTrue(!el(group).computedStyle().get(StylePropertyRegistry.TRANSFORM).isIdentity());
+        assertEquals(0, el(((SvgShape) svg.find("p"))).computedStyle().get(StylePropertyRegistry.FILL_COLOR).resolve(0xFFFFFFFF));
     }
 
     @Test
     public void aSheetsRuleBeatsAPresentationAttribute() {
         SvgElement svg = load("#r { stroke-width: 9px; x: 4px; }");
-        var style = ((SvgShape) svg.find("r")).computedStyle();
+        var style = el(((SvgShape) svg.find("r"))).computedStyle();
         assertEquals(9f, style.get(StylePropertyRegistry.STROKE_WIDTH).at(0).value, 0f);
         assertEquals(4f, style.get(SvgProperties.X).value, 0f);
     }
@@ -82,7 +91,7 @@ public class SvgReaderTest extends UiDocumentTestBase {
     @Test
     public void aUseNamesItsTargetAndPolylinesKeepTheirPoints() {
         SvgElement svg = load(null);
-        UIElement use = ((SvgGroup) svg.find("g")).children().get(0);
+        SvgNode use = ((SvgGroup) svg.find("g")).children().get(0);
         assertEquals("dot", ((SvgUse) use).href());
         var polyline = (SvgShape) svg.find("p");
         assertEquals(3, polyline.geometry(polyline.svgStyle(), 100, 50).verbCount());
@@ -116,16 +125,17 @@ public class SvgReaderTest extends UiDocumentTestBase {
                   <rect id="a" width="10" height="10" fill="url(#g)" stroke="url(#r)"/>
                 </svg>""");
         document.append(svg);
+        owner = svg;
         frame();
         var gradient = (SvgGradient) svg.find("g");
         assertEquals(2, gradient.children().size());
         assertEquals(0.5f, ((SvgStop) gradient.children().get(1)).offset(), 0f);
-        var style = ((SvgShape) svg.find("a")).computedStyle();
+        var style = el(((SvgShape) svg.find("a"))).computedStyle();
         assertTrue(style.get(StylePropertyRegistry.FILL_IMAGE) instanceof com.crystalgui.render.image.CgUiImage.Picture p
                 && p.path().equals("#g"));
         assertTrue(style.get(StylePropertyRegistry.STROKE_IMAGE) instanceof com.crystalgui.render.image.CgUiImage.Picture q
                 && q.path().equals("#r"));
-        assertEquals(0.5f, ((SvgStop) gradient.children().get(1)).computedStyle().get(SvgProperties.STOP_OPACITY), 0f);
+        assertEquals(0.5f, el(((SvgStop) gradient.children().get(1))).computedStyle().get(SvgProperties.STOP_OPACITY), 0f);
     }
 
     @Test
@@ -142,10 +152,11 @@ public class SvgReaderTest extends UiDocumentTestBase {
                   <rect id="a" width="10" height="10" clip-path="url(#c)" mask="url(#m)"/>
                 </svg>""");
         document.append(svg);
+        owner = svg;
         frame();
         assertTrue(svg.find("c") instanceof SvgClipPath clip && clip.boundingBox());
         assertTrue(svg.find("m") instanceof SvgMask);
-        var style = ((SvgShape) svg.find("a")).computedStyle();
+        var style = el(((SvgShape) svg.find("a"))).computedStyle();
         assertEquals("c", style.get(StylePropertyRegistry.CLIP_PATH).reference());
         assertTrue(style.get(StylePropertyRegistry.MASK_IMAGE) instanceof com.crystalgui.render.image.CgUiImage.Picture p
                 && p.path().equals("#m"));
@@ -166,10 +177,11 @@ public class SvgReaderTest extends UiDocumentTestBase {
                   <rect id="a" width="10" height="10" filter="url(#f)"/>
                 </svg>""");
         document.append(svg);
+        owner = svg;
         frame();
         var filter = (SvgFilter) svg.find("f");
         assertEquals("one graph step of blur, matrix and flood", 3, filter.compile(null, 10f, 10f).ops().get(0).graph().nodes().size());
-        assertEquals("f", ((SvgShape) svg.find("a")).computedStyle().get(StylePropertyRegistry.FILTER).get(0).referenceId());
+        assertEquals("f", el(((SvgShape) svg.find("a"))).computedStyle().get(StylePropertyRegistry.FILTER).get(0).referenceId());
     }
 
     @Test
@@ -181,18 +193,19 @@ public class SvgReaderTest extends UiDocumentTestBase {
                     Hello <tspan dy="-4" fill="red">big</tspan> world</text>
                 </svg>""");
         document.append(svg);
+        owner = svg;
         frame();
-        SvgText text = (SvgText) svg.children().get(0);
+        SvgText text = (SvgText) svg.svgDocument().children().get(0);
         assertEquals("Hello ", text.content());
         assertEquals("Hello big world", text.plainText().replace("  ", " "));
         assertEquals("the tspan and the words after it", 2, text.runs().size());
         assertEquals(-4f, text.runs().get(0).dy(), 0f);
-        var style = text.computedStyle();
+        var style = el(text).computedStyle();
         assertEquals(12f, style.get(StylePropertyRegistry.FONT_SIZE), 0f);
         assertEquals(0xFFFFD700, style.argb(StylePropertyRegistry.FILL_COLOR));
         assertEquals(SvgProperties.TextAnchor.MIDDLE, style.get(SvgProperties.TEXT_ANCHOR));
-        assertEquals(0xFFFF0000, text.runs().get(0).computedStyle().argb(StylePropertyRegistry.FILL_COLOR));
-        assertTrue(text.isDisplayed());
+        assertEquals(0xFFFF0000, el(text.runs().get(0)).computedStyle().argb(StylePropertyRegistry.FILL_COLOR));
+        assertTrue(el(text).isDisplayed());
     }
 
     @Test
@@ -236,6 +249,7 @@ public class SvgReaderTest extends UiDocumentTestBase {
                     <feBogus/></filter>
                   <rect width="10" height="10" filter="url(#f)"/></svg>""");
         document.append(svg);
+        owner = svg;
         frame();
         var filter = (SvgFilter) svg.find("f");
         var graph = filter.compile(null, 10f, 10f).ops().get(0).graph();
@@ -257,6 +271,7 @@ public class SvgReaderTest extends UiDocumentTestBase {
                   <filter id="f"><feGaussianBlur stdDeviation="2"/></filter>
                   <rect width="10" height="10" filter="url(#f)"/></svg>""");
         document.append(svg);
+        owner = svg;
         frame();
         var kinds = ((SvgFilter) svg.find("f")).compile(null, 10f, 10f).ops().get(0).graph().nodes().stream()
                 .map(com.crystalgraphics.api.paint.effect.CgFilterGraph.Node::kind).toList();
@@ -274,6 +289,7 @@ public class SvgReaderTest extends UiDocumentTestBase {
                     <feFlood x="1" y="2" width="3" height="4" result="a"/><feTile in="a"/></filter>
                   <rect width="10" height="10" filter="url(#f)"/></svg>""");
         document.append(svg);
+        owner = svg;
         frame();
         var nodes = ((SvgFilter) svg.find("f")).compile(null, 10f, 10f).ops().get(0).graph().nodes();
         assertEquals(com.crystalgraphics.api.paint.effect.CgFilterGraph.Kind.CROP, nodes.get(1).kind());

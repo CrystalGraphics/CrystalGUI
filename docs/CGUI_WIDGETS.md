@@ -1519,8 +1519,9 @@ new BlockView(CgBlockState.parse("minecraft:furnace[lit=true,facing=south]"));  
 
 ## 12k. `SvgElement` — SVG as elements (`widget.svg`)
 
-An `svg` is an element with a box; what is inside it is `SvgNode`s (`SvgShape`, `SvgGroup`, `SvgText`, `SvgUse`...) that
-**have no box of their own**: `BoxTree` skips them and `SvgPainter` draws them, in the coordinates of the `svg`'s
+An `svg` is an element with a box; what is inside it is the engine's `SvgNode`s (CrystalGraphics' `com.crystalgraphics.svg`:
+`SvgShape`, `SvgGroup`, `SvgText`, `SvgUse`...), each standing in the document as a twin element (`SvgTwin`, `svg.element(node)`)
+the cascade styles. The twins **have no box of their own**: `BoxTree` skips them and CrystalGraphics' `SvgPainter` draws them, in the coordinates of the `svg`'s
 `viewBox`, scaled into its box. They are styled by the same cascade as any element.
 
 ```java

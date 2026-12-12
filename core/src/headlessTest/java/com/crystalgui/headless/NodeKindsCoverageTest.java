@@ -63,12 +63,8 @@ public class NodeKindsCoverageTest {
             "com.crystalgui.widget.game.ItemTooltip",
             // One class each for several tags (path, rect... / title, desc, metadata), named when SvgReader
             // builds them: nothing decodes a description into either
-            "com.crystalgui.widget.svg.SvgShape",
-            "com.crystalgui.widget.svg.SvgInfo",
-            "com.crystalgui.widget.svg.SvgGradient",
-            "com.crystalgui.widget.svg.SvgAnimation",
-            "com.crystalgui.widget.svg.SvgText",
-            "com.crystalgui.widget.svg.SvgFilterPrimitive",
+            // One element class stands for every svg tag: it declares no name of its own
+            "com.crystalgui.widget.svg.SvgTwin",
             "com.crystalgui.widget.scene.tool.SceneToolButton",
             "com.crystalgui.desktop.app.PopupLayer",
             "com.crystalgui.desktop.notification.NotificationCard");

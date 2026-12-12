@@ -17,7 +17,10 @@ import com.crystalgraphics.api.vector.CgVectorPath;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.render.text.CssTextStyle;
 import com.crystalgui.render.text.ElementFont;
+import com.crystalgraphics.svg.SvgNode;
+import com.crystalgraphics.svg.SvgStyle;
 import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.Visibility;
@@ -47,12 +50,16 @@ final class CascadeSvgStyle implements SvgStyle {
     }
 
     private ComputedStyle cs() {
-        return node.computedStyle();
+        return element().computedStyle();
+    }
+
+    private UIElement element() {
+        return (UIElement) node.host();
     }
 
     @Override
     public boolean hidden() {
-        return cs().get(LayoutProperties.DISPLAY) == TaffyDisplay.NONE || !node.isDisplayed();
+        return cs().get(LayoutProperties.DISPLAY) == TaffyDisplay.NONE || !element().isDisplayed();
     }
 
     @Override
@@ -339,17 +346,17 @@ final class CascadeSvgStyle implements SvgStyle {
     @Override
     public void applyText(CgTextDraw draw, CgFontFamily face) {
         if (textStyle == null) textStyle = new CssTextStyle();
-        textStyle.applyTo(draw, face, node.getStyle().getGeneralGroup(), cs(), cs().get(StylePropertyRegistry.COLOR));
+        textStyle.applyTo(draw, face, element().getStyle().getGeneralGroup(), cs(), cs().get(StylePropertyRegistry.COLOR));
     }
 
     @Override
     public CgFontFamily font() {
-        return elementFont().face(node);
+        return elementFont().face(element());
     }
 
     @Override
     public boolean textHidden() {
-        return elementFont().hidesText(node);
+        return elementFont().hidesText(element());
     }
 
     private ElementFont elementFont() {

@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 import com.crystalgraphics.api.vector.CgVectorPath;
+import com.crystalgraphics.svg.*;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
@@ -16,11 +17,18 @@ import com.crystalgui.ui.dom.UIElement;
 /** An {@code svg} and what is inside it: boxes, geometry from the cascade, and presentation attributes. */
 public class SvgElementTest extends UiDocumentTestBase {
 
+    private SvgElement owner;
+
+    private UIElement el(SvgNode node) {
+        return owner.element(node);
+    }
+
     private SvgElement svg() {
         document.styles().addStylesheet(StyleSheet.DEFAULT);
         document.styles().addStylesheet(StyleSheet.parse("svg { width: 100px; height: 50px; }"));
         SvgElement svg = new SvgElement().viewBox(0, 0, 100, 50);
         document.append(svg);
+        owner = svg;
         return svg;
     }
 
@@ -35,7 +43,7 @@ public class SvgElementTest extends UiDocumentTestBase {
         svg.append(circle);
         frame();
         assertNotNull(svg.box());
-        assertNull("the svg draws its shapes", circle.box());
+        assertNull("the svg draws its shapes", el(circle).box());
         assertEquals(100f, svg.box().width(), 0f);
         assertEquals(50f, svg.box().height(), 0f);
     }
@@ -94,7 +102,7 @@ public class SvgElementTest extends UiDocumentTestBase {
         SvgShape rect = SvgShape.rect(0, 0, 10, 10);
         svg.append(rect);
         frame();
-        var style = rect.computedStyle();
+        var style = el(rect).computedStyle();
         assertEquals(0xFF000000, style.argb(StylePropertyRegistry.FILL_COLOR));
         assertEquals(0, style.get(StylePropertyRegistry.STROKE_COLOR).colors().get(0).resolve(0xFFFFFFFF));
         assertEquals(1f, style.get(StylePropertyRegistry.STROKE_WIDTH).at(0).value, 0f);
@@ -108,8 +116,8 @@ public class SvgElementTest extends UiDocumentTestBase {
         group.append(SvgShape.polygon(0, 0, 10, 0, 10, 10));
         svg.append(group);
         frame();
-        assertNull(group.box());
-        UIElement line = group.children().get(0);
+        assertNull(el(group).box());
+        SvgNode line = group.children().get(0);
         assertEquals(2, geometry((SvgShape) line, 100, 50).verbCount());
         assertEquals(4, geometry((SvgShape) group.children().get(1), 100, 50).verbCount());
     }
@@ -130,10 +138,10 @@ public class SvgElementTest extends UiDocumentTestBase {
             now[0] = 500_000_000L;
             document.calculateStyle(0.5f);
             var offset = com.crystalgui.style.property.visual.svg.SvgProperties.STROKE_DASHOFFSET;
-            assertEquals(50f, shape.computedStyle().get(offset).value, 3f);
+            assertEquals(50f, el(shape).computedStyle().get(offset).value, 3f);
             now[0] = 2_000_000_000L;
             document.calculateStyle(1.5f);
-            assertEquals(0f, shape.computedStyle().get(offset).value, 1f);
+            assertEquals(0f, el(shape).computedStyle().get(offset).value, 1f);
         } finally {
             com.crystalgui.style.transition.TransitionEngine.timeSource(System::nanoTime);
         }
@@ -160,11 +168,11 @@ public class SvgElementTest extends UiDocumentTestBase {
     public void thePointerIsOverTheShapeItsFillOrStrokeCovers() {
         SvgElement svg = withShapes();
         UIElement inFill = svg.refineHit(svg.box().localToWorld().m30() + 25f, svg.box().localToWorld().m31() + 25f);
-        assertTrue(inFill instanceof SvgShape s && s.hasClass("disc"));
+        assertTrue(inFill instanceof SvgTwin s && s.node() instanceof SvgShape && s.hasClass("disc"));
         UIElement inRingHole = svg.refineHit(svg.box().localToWorld().m30() + 75f, svg.box().localToWorld().m31() + 25f);
         assertTrue("a hollow ring has no middle", inRingHole == svg);
         UIElement onRingLine = svg.refineHit(svg.box().localToWorld().m30() + 95f, svg.box().localToWorld().m31() + 25f);
-        assertTrue(onRingLine instanceof SvgShape s && s.hasClass("ring"));
+        assertTrue(onRingLine instanceof SvgTwin s && s.node() instanceof SvgShape && s.hasClass("ring"));
         UIElement overGhost = svg.refineHit(svg.box().localToWorld().m30() + 50f, svg.box().localToWorld().m31() + 45f);
         assertEquals("pointer-events: none lets it through", svg, overGhost);
         UIElement outside = svg.refineHit(svg.box().localToWorld().m30() + 2f, svg.box().localToWorld().m31() + 48f);
@@ -177,12 +185,12 @@ public class SvgElementTest extends UiDocumentTestBase {
         float ox = svg.box().localToWorld().m30(), oy = svg.box().localToWorld().m31();
         move(ox + 95f, oy + 25f);
         frame();
-        UIElement ring = svg.children().get(1);
-        assertTrue(ring.isHovered());
-        assertEquals(0xFF0000FF, ring.computedStyle().get(StylePropertyRegistry.STROKE_COLOR).colors().get(0).resolve(0));
+        SvgNode ring = svg.svgDocument().children().get(1);
+        assertTrue(el(ring).isHovered());
+        assertEquals(0xFF0000FF, el(ring).computedStyle().get(StylePropertyRegistry.STROKE_COLOR).colors().get(0).resolve(0));
         move(ox + 2f, oy + 48f);
         frame();
-        assertTrue(!ring.isHovered());
+        assertTrue(!el(ring).isHovered());
     }
 
     @Test
@@ -193,13 +201,13 @@ public class SvgElementTest extends UiDocumentTestBase {
         svg.append(circle);
         frame();
         var r = com.crystalgui.style.property.visual.svg.SvgProperties.R;
-        assertEquals("before begin: the cascade's value", 10f, circle.computedStyle().get(r).value, 0f);
+        assertEquals("before begin: the cascade's value", 10f, el(circle).computedStyle().get(r).value, 0f);
         svg.setCurrentTime(2f);
         document.calculateStyle(0f);
-        assertEquals(20f, circle.computedStyle().get(r).value, 0.5f);
+        assertEquals(20f, el(circle).computedStyle().get(r).value, 0.5f);
         svg.setCurrentTime(10f);
         document.calculateStyle(0f);
-        assertEquals("after the end, without freeze", 10f, circle.computedStyle().get(r).value, 0f);
+        assertEquals("after the end, without freeze", 10f, el(circle).computedStyle().get(r).value, 0f);
     }
 
     @Test
@@ -209,10 +217,10 @@ public class SvgElementTest extends UiDocumentTestBase {
         rect.append(SvgAnimation.set("opacity", "0.25").begin(0.5f));
         svg.append(rect);
         frame();
-        assertEquals(1f, (float) rect.computedStyle().get(com.crystalgui.style.property.StylePropertyRegistry.OPACITY), 0f);
+        assertEquals(1f, (float) el(rect).computedStyle().get(com.crystalgui.style.property.StylePropertyRegistry.OPACITY), 0f);
         svg.setCurrentTime(3f);
         document.calculateStyle(0f);
-        assertEquals(0.25f, (float) rect.computedStyle().get(com.crystalgui.style.property.StylePropertyRegistry.OPACITY), 0f);
+        assertEquals(0.25f, (float) el(rect).computedStyle().get(com.crystalgui.style.property.StylePropertyRegistry.OPACITY), 0f);
     }
 
     @Test
@@ -225,7 +233,7 @@ public class SvgElementTest extends UiDocumentTestBase {
         var transform = com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM;
         svg.setCurrentTime(1f);
         document.calculateStyle(0f);
-        org.joml.Matrix4f m = dot.computedStyle().get(transform).applyTo(new org.joml.Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
+        org.joml.Matrix4f m = el(dot).computedStyle().get(transform).applyTo(new org.joml.Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
         assertEquals(50f, m.m30(), 0.5f);
     }
 
@@ -234,13 +242,13 @@ public class SvgElementTest extends UiDocumentTestBase {
         SvgElement svg = svg();
         svg.viewBox(0, 0, 25, 25);
         SvgForeignObject object = new SvgForeignObject().at(10, 10, 20, 20);
-        object.append(new com.crystalgui.widget.text.UIText("hi"));
         svg.append(object);
+        el(object).append(new com.crystalgui.widget.text.UIText("hi"));
         frame();
         frame();
-        assertTrue("it has a box of its own", object.box() != null);
-        assertEquals(20f, object.box().width(), 0.5f);
-        org.joml.Matrix4f m = object.computedStyle().get(com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM)
+        assertTrue("it has a box of its own", el(object).box() != null);
+        assertEquals(20f, el(object).box().width(), 0.5f);
+        org.joml.Matrix4f m = el(object).computedStyle().get(com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM)
                 .applyTo(new org.joml.Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
         assertTrue("scaled up by the viewBox: a 25-unit viewBox in 100x50", m.m00() > 1f);
     }
