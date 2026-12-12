@@ -159,7 +159,18 @@ public final class Conditions {
                 if (!variable.startsWith("--")) return null;
                 String have = lookup.get(variable);
                 if (colon < 0) return have != null;
-                return have != null && have.trim().equals(inside.substring(colon + 1).trim());
+                String wanted = inside.substring(colon + 1).trim();
+                // A var() in the asked value is the caller's local, not the element's
+                if (VarText.mayReference(wanted)) {
+                    VarText parsed = VarText.parse(wanted);
+                    wanted = parsed == null ? null : parsed.substitute(lookup);
+                    if (wanted == null) return false;
+                    wanted = wanted.trim();
+                }
+                // A CSS-wide keyword that gives nothing is asked as the absence of a value
+                String lowered = wanted.toLowerCase(Locale.ROOT);
+                if (lowered.equals("initial") || lowered.equals("unset")) return have == null;
+                return have != null && have.trim().equals(wanted);
             }
             default:
                 return null;
