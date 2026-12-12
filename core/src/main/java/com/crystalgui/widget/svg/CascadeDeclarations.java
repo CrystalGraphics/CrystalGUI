@@ -31,6 +31,12 @@ final class CascadeDeclarations {
     private CascadeDeclarations() {
     }
 
+    /** Writes what {@code node} carries onto its element: its presentation attributes, then its {@code style}. */
+    static void apply(UIElement element, com.crystalgraphics.svg.SvgNode node) {
+        for (com.crystalgraphics.svg.SvgNode.Presentation each : node.presentations()) presentation(element, each.property(), each.css());
+        if (!node.inlineStyle().isEmpty()) inline(element, node.inlineStyle());
+    }
+
     /** {@code property: css} as the node's presentation attribute. */
     static void presentation(UIElement node, String property, String css) {
         declare(node, DeclarationParser.parseBlock(property + ": " + css), StyleOrigin.STYLESHEET, -1);

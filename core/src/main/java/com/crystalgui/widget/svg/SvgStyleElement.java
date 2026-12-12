@@ -5,26 +5,31 @@ import javax.annotation.Nullable;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
 
 /**
- * {@code <style>}: CSS written inside an {@code svg}, which styles the whole document it is in, as the web's does,
- * for as long as the element is in it.
+ * The element of a {@code <style>} node: its text is a stylesheet, added to the document while the element is in it.
  *
  * <pre>{@code
- * svg.append(new SvgStyleElement(".ring { stroke-color: gold; stroke-width: 4px }"));
+ * svg.append(new SvgStyleNode(".track { stroke-color: #8cf }"));   // a sheet for the whole document
  * }</pre>
  */
-public final class SvgStyleElement extends SvgNode {
+final class SvgStyleElement extends UIElement {
 
-    public static final Name NAME = Name.of("style");
+    static final Name NAME = Name.of("style");
 
     private final StyleSheet sheet;
     @Nullable
     private UIDocument installedIn;
 
-    public SvgStyleElement(String css) {
+    SvgStyleElement(String css) {
         super(NAME);
         this.sheet = StyleSheet.parse(css, "an svg's style element");
+    }
+
+    @Override
+    public boolean hasLayoutBox() {
+        return false;
     }
 
     @Override

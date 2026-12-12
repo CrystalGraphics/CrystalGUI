@@ -2,6 +2,8 @@ package com.crystalgui.widget.svg;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.svg.SvgAnimatedProperty;
+import com.crystalgraphics.svg.SvgNode;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.border.LengthPercent;
@@ -31,6 +33,10 @@ final class CascadeAnimatedProperty implements SvgAnimatedProperty {
         }
     }
 
+    private static UIElement element(SvgNode node) {
+        return (UIElement) node.host();
+    }
+
     @Override
     public String name() {
         return property.name;
@@ -54,17 +60,17 @@ final class CascadeAnimatedProperty implements SvgAnimatedProperty {
     }
 
     @Override
-    public void start(UIElement target, Object value) {
-        target.getStyle().startAnimationSlot(property, value, SOURCE_ORDER);
+    public void start(SvgNode target, Object value) {
+        element(target).getStyle().startAnimationSlot(property, value, SOURCE_ORDER);
     }
 
     @Override
-    public void tick(UIElement target, Object value) {
-        target.getStyle().tickAnimationSlot(property, value, SOURCE_ORDER);
+    public void tick(SvgNode target, Object value) {
+        element(target).getStyle().tickAnimationSlot(property, value, SOURCE_ORDER);
     }
 
     @Override
-    public void end(UIElement target) {
-        target.getStyle().endAnimationSlot(property);
+    public void end(SvgNode target) {
+        element(target).getStyle().endAnimationSlot(property);
     }
 }

@@ -15,13 +15,13 @@ import dev.vfyjxf.taffy.style.TaffyDimension;
 import dev.vfyjxf.taffy.style.TaffyPosition;
 
 /**
- * {@code <foreignObject>}: ordinary UI elements placed in a rectangle of an {@code svg}, laid out and painted as any
+ * The element of a {@code <foreignObject>} node: ordinary UI elements placed in a rectangle of an {@code svg}, laid out and painted as any
  * elements are, and moved and scaled with the {@code svg}'s {@code viewBox}.
  *
  * <pre>{@code
- * SvgForeignObject card = new SvgForeignObject().at(10, 10, 80, 30);
- * card.append(new UIText("Hello"));          // a button, a text box, anything
- * svg.append(card);
+ * SvgForeignObject node = new SvgForeignObject().at(10, 10, 80, 30);
+ * svg.append(node);                             // the engine's node
+ * svg.element(node).append(new UIText("Hello")); // a button, a text box, anything
  * }</pre>
  *
  * <ul>
@@ -31,11 +31,11 @@ import dev.vfyjxf.taffy.style.TaffyPosition;
  *   <li>The tag is {@code foreignobject}.</li>
  * </ul>
  */
-public final class SvgForeignObject extends UIElement {
+public final class SvgForeignObjectElement extends UIElement {
 
     public static final Name NAME = Name.of("foreignobject");
 
-    public SvgForeignObject() {
+    public SvgForeignObjectElement() {
         super(NAME);
         presentation(LayoutProperties.POSITION, TaffyPosition.ABSOLUTE);
         presentation(LayoutProperties.LEFT, LengthPercentageAuto.length(0f));
@@ -43,7 +43,7 @@ public final class SvgForeignObject extends UIElement {
     }
 
     /** The rectangle in the {@code svg}'s units. */
-    public SvgForeignObject at(float x, float y, float width, float height) {
+    SvgForeignObjectElement at(float x, float y, float width, float height) {
         presentation(LayoutProperties.LEFT, LengthPercentageAuto.length(x));
         presentation(LayoutProperties.TOP, LengthPercentageAuto.length(y));
         presentation(LayoutProperties.WIDTH, TaffyDimension.length(width));

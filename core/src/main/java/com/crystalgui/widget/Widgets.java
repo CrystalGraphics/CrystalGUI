@@ -12,6 +12,7 @@ import com.crystalgui.ui.dom.NodeContract;
 import com.crystalgui.ui.dom.NodeKinds;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIElementRegistry;
+import com.crystalgui.widget.svg.SvgKinds;
 import com.crystalgui.widget.scene.SceneView;
 import com.crystalgui.widget.game.BlockView;
 import com.crystalgui.widget.game.LabelView;
@@ -62,22 +63,6 @@ import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.control.Switch;
 import com.crystalgui.widget.display.SymbolIcon;
 import com.crystalgui.widget.display.UIImage;
-import com.crystalgui.widget.svg.SvgAnimation;
-import com.crystalgui.widget.svg.SvgClipPath;
-import com.crystalgui.widget.svg.SvgDefs;
-import com.crystalgui.widget.svg.SvgElement;
-import com.crystalgui.widget.svg.SvgFilter;
-import com.crystalgui.widget.svg.SvgForeignObject;
-import com.crystalgui.widget.svg.SvgGradient;
-import com.crystalgui.widget.svg.SvgGroup;
-import com.crystalgui.widget.svg.SvgImage;
-import com.crystalgui.widget.svg.SvgMarker;
-import com.crystalgui.widget.svg.SvgMask;
-import com.crystalgui.widget.svg.SvgPattern;
-import com.crystalgui.widget.svg.SvgStop;
-import com.crystalgui.widget.svg.SvgStyleElement;
-import com.crystalgui.widget.svg.SvgSymbol;
-import com.crystalgui.widget.svg.SvgUse;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.dnd.DragGhost;
 import com.crystalgui.widget.dnd.DragGhostPresenter;
@@ -212,21 +197,7 @@ public final class Widgets implements NodeKinds {
         // matching by accident and ToolWindowFrame matching nothing at all.
         // A PANEL'S NOTE, placed by its container: nothing a document holds, so the Library does not list it.
         // An svg and what it holds: read from SVG text by SvgElement.parse, never built from a description
-        UIElementRegistry.register(SvgElement.NAME, SvgElement::new, NodeContract.INERT, KindInfo.hidden());
-        UIElementRegistry.register(SvgGroup.NAME, SvgGroup::new, NodeContract.INERT, KindInfo.hidden());
-        UIElementRegistry.register(SvgDefs.NAME, SvgDefs::new, NodeContract.INERT, KindInfo.hidden());
-        UIElementRegistry.register(SvgSymbol.NAME, SvgSymbol::new, NodeContract.INERT, KindInfo.hidden());
-        UIElementRegistry.register(SvgClipPath.NAME, SvgClipPath::new, NodeContract.INERT, KindInfo.hidden());
-        UIElementRegistry.register(SvgFilter.NAME, SvgFilter::new, NodeContract.INERT, KindInfo.hidden());
-        UIElementRegistry.register(SvgPattern.NAME, SvgPattern::new, NodeContract.INERT, KindInfo.hidden());
-        UIElementRegistry.register(SvgImage.NAME, () -> new SvgImage(""), NodeContract.INERT, KindInfo.hidden());
-        UIElementRegistry.register(SvgForeignObject.NAME, SvgForeignObject::new, NodeContract.INERT, KindInfo.hidden());
-        UIElementRegistry.register(SvgMarker.NAME, SvgMarker::new, NodeContract.INERT, KindInfo.hidden());
-        UIElementRegistry.register(SvgMask.NAME, SvgMask::new, NodeContract.INERT, KindInfo.hidden());
-        UIElementRegistry.register(SvgStop.NAME, () -> new SvgStop(0f), NodeContract.INERT, KindInfo.hidden());
-        UIElementRegistry.register(SvgUse.NAME, () -> new SvgUse(""), NodeContract.INERT, KindInfo.hidden());
-        UIElementRegistry.register(SvgStyleElement.NAME, () -> new SvgStyleElement(""), NodeContract.INERT,
-                KindInfo.hidden());
+        SvgKinds.register();
         UIElementRegistry.register(EmptyState.NAME, () -> new EmptyState(""), NodeContract.INERT, KindInfo.hidden());
         // A DEBUG READOUT, never part of a document: hidden from the Library, registered so `framestats`
         // is a real tag the UA sheet can size and colour.

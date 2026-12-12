@@ -1,8 +1,18 @@
 package com.crystalgui.widget.svg;
 
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
+
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.api.canvas.CgCanvas;
+import com.crystalgraphics.svg.SvgDocument;
+import com.crystalgraphics.svg.SvgForeignObject;
+import com.crystalgraphics.svg.SvgHit;
+import com.crystalgraphics.svg.SvgListener;
+import com.crystalgraphics.svg.SvgNode;
+import com.crystalgraphics.svg.SvgPainter;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.box.Measurable;
@@ -12,11 +22,12 @@ import dev.vfyjxf.taffy.geometry.FloatRect;
 
 /**
  * {@code <svg>}: a picture of shapes, drawn in a coordinate system of its own and scaled into its box. It is an element
- * like any other (give it a size, a margin, a class), and what is inside it is {@link SvgNode}s styled by the cascade.
+ * like any other (give it a size, a margin, a class), and what is inside it is the engine's {@link SvgNode}s ({@code com.crystalgraphics.svg}), each standing in the document as an
+ * element ({@link #element}) the cascade styles.
  *
  * <pre>{@code
  * SvgElement spinner = new SvgElement().viewBox(0, 0, 100, 100).addClass("spinner");
- * spinner.append(SvgShape.circle(50, 50, 40).addClass("track"));
+ * spinner.append(SvgShape.circle(50, 50, 40).addClass("track"));   // the engine's nodes, styled by the cascade
  * parent.append(spinner);
  *
  * .spinner { width: 48px; height: 48px; }
@@ -37,13 +48,23 @@ public final class SvgElement extends UIElement implements Measurable {
     public static final Name NAME = Name.of("svg");
 
     private static final float DEFAULT_WIDTH = 300f, DEFAULT_HEIGHT = 150f;
+    /** The tags that are in the {@code svg} namespace, since the UI has a type of the same name. */
+    private static final Set<String> SVG_NAMESPACED = Set.of("image", "text", "tspan");
 
-    @Nullable
-    private float[] viewBox;
-    private String preserveAspectRatio = "xMidYMid meet";
+    private final SvgDocument document;
+    private final Hear hear = new Hear();
+    private final com.crystalgui.ui.service.Animation.Hook clock = this::tickClock;
+    private final com.crystalgui.ui.service.Animation.Hook fit = this::fitForeignObjects;
 
     public SvgElement() {
+        this(new SvgDocument());
+    }
+
+    private SvgElement(SvgDocument document) {
         super(NAME);
+        this.document = document;
+        document.source(CascadeSvgSource.INSTANCE);
+        document.listener(hear);
     }
 
     /**
@@ -58,86 +79,84 @@ public final class SvgElement extends UIElement implements Measurable {
      */
     @Nullable
     public static SvgElement parse(String text) {
-        return SvgReader.parse(text);
+        SvgDocument parsed = SvgDocument.parse(text, CascadeSvgSource.INSTANCE);
+        return parsed == null ? null : new SvgElement(parsed);
+    }
+
+    /** The engine's document this element shows: the root of the nodes. */
+    public SvgDocument svgDocument() {
+        return document;
+    }
+
+    /** Appends {@code node} to the document, after the last one. */
+    public SvgElement append(SvgNode node) {
+        document.append(node);
+        return this;
+    }
+
+    /** The element that stands for {@code node} in this document: what selectors match and the cascade styles. */
+    @Nullable
+    public UIElement element(SvgNode node) {
+        return node.host() instanceof UIElement element ? element : null;
     }
 
     /** {@code viewBox="x y w h"}: the part of the picture's coordinates shown in the box. Nothing for a zero size. */
     public SvgElement viewBox(float x, float y, float width, float height) {
-        viewBox = width > 0f && height > 0f ? new float[] {x, y, width, height} : null;
-        repaint();
+        document.viewBox(x, y, width, height);
         return this;
     }
 
     /** {@code preserveAspectRatio}: {@code none}, or an alignment and {@code meet} or {@code slice}. */
     public SvgElement preserveAspectRatio(String value) {
-        preserveAspectRatio = value == null || value.isBlank() ? "xMidYMid meet" : value.trim();
-        repaint();
+        document.preserveAspectRatio(value);
         return this;
     }
 
-    private float time;
-    private boolean paused;
-    private final com.crystalgui.ui.service.Animation.Hook clock = this::tickClock;
-
-    /** Seconds of the {@code svg}'s own animation clock: what {@link SvgAnimation}'s times are measured on. */
+    /** Seconds of the {@code svg}'s own animation clock: what animations' times are measured on. */
     public float currentTime() {
-        return time;
+        return document.currentTime();
     }
 
     /** Moves the animation clock to {@code seconds}; every animation shows what it gives then. */
     public SvgElement setCurrentTime(float seconds) {
-        time = Math.max(0f, seconds);
-        applyAnimations();
+        document.setCurrentTime(seconds);
         return this;
     }
 
     /** Stops the animation clock until {@link #unpauseAnimations}. */
     public SvgElement pauseAnimations() {
-        paused = true;
+        document.pauseAnimations();
         return this;
     }
 
     public SvgElement unpauseAnimations() {
-        paused = false;
+        document.unpauseAnimations();
         wakeClock();
         return this;
     }
 
+    /** The node of this {@code svg} whose id is {@code id}, or null. */
+    @Nullable
+    public SvgNode find(String id) {
+        return document.find(id);
+    }
+
     /** Starts the clock where an animation was added; it stops by itself when the {@code svg} has none. */
-    void wakeClock() {
-        com.crystalgui.ui.dom.UIDocument document = document();
-        if (document != null) document.animation().everyIfAbsent(this, clock);
+    private void wakeClock() {
+        com.crystalgui.ui.dom.UIDocument ui = document();
+        if (ui != null) ui.animation().everyIfAbsent(this, clock);
     }
 
     private boolean tickClock(float delta) {
-        if (!paused) time += delta;
-        return applyAnimations() > 0;
+        return document.advance(delta) > 0;
     }
-
-    private int applyAnimations() {
-        return applyAnimations(this);
-    }
-
-    private int applyAnimations(UIElement from) {
-        int count = 0;
-        for (UIElement child : from.children()) {
-            if (child instanceof SvgAnimation animation) {
-                animation.apply(time);
-                count++;
-            }
-            count += applyAnimations(child);
-        }
-        return count;
-    }
-
-    private final com.crystalgui.ui.service.Animation.Hook fit = this::fitForeignObjects;
 
     @Override
     protected void connected() {
         super.connected();
         wakeClock();
-        com.crystalgui.ui.dom.UIDocument document = document();
-        if (document != null) document.animation().afterLayoutIfAbsent(this, fit);
+        com.crystalgui.ui.dom.UIDocument ui = document();
+        if (ui != null) ui.animation().afterLayoutIfAbsent(this, fit);
     }
 
     /** After each layout: the foreign objects scaled and moved as the viewBox is fitted. */
@@ -145,52 +164,31 @@ public final class SvgElement extends UIElement implements Measurable {
         Box box = box();
         if (box == null) return true;
         float w = box.contentBoxWidth(), h = box.contentBoxHeight();
-        float[] f = viewBox == null ? new float[] {0f, 0f, 1f, 1f}
-                : SvgPainter.fit(viewBox[0], viewBox[1], viewBox[2], viewBox[3], preserveAspectRatio, 0f, 0f, w, h);
-        fitForeignObjects(this, f);
+        float[] vb = document.viewBox();
+        float[] f = vb == null ? new float[] {0f, 0f, 1f, 1f}
+                : SvgPainter.fit(vb[0], vb[1], vb[2], vb[3], document.aspect(), 0f, 0f, w, h);
+        fitForeignObjects(document, f);
         return true;
     }
 
-    private static void fitForeignObjects(UIElement from, float[] f) {
-        for (UIElement child : from.children()) {
-            if (child instanceof SvgForeignObject object) object.fitTo(f[0], f[1], f[2], f[3]);
-            else if (child instanceof SvgGroup) fitForeignObjects(child, f);
+    private static void fitForeignObjects(SvgNode from, float[] f) {
+        for (SvgNode child : from.children()) {
+            if (child instanceof SvgForeignObject && child.host() instanceof SvgForeignObjectElement element) {
+                element.fitTo(f[0], f[1], f[2], f[3]);
+            } else if ("g".equals(child.tag())) {
+                fitForeignObjects(child, f);
+            }
         }
-    }
-
-    /** The node of this {@code svg} whose id is {@code id}, or null. What {@link SvgUse} and the painting servers look up. */
-    @Nullable
-    public SvgNode find(String id) {
-        if (id == null || id.isEmpty()) return null;
-        return find(this, id);
-    }
-
-    @Nullable
-    private static SvgNode find(UIElement from, String id) {
-        for (UIElement child : from.children()) {
-            if (child instanceof SvgNode node && id.equals(node.getId())) return node;
-            SvgNode deeper = find(child, id);
-            if (deeper != null) return deeper;
-        }
-        return null;
-    }
-
-    @Nullable
-    float[] viewBox() {
-        return viewBox;
-    }
-
-    String aspect() {
-        return preserveAspectRatio;
     }
 
     @Override
     public Size measure(Constraints constraints) {
-        float w = viewBox == null ? DEFAULT_WIDTH : viewBox[2], h = viewBox == null ? DEFAULT_HEIGHT : viewBox[3];
-        if (constraints.hasKnownWidth() && !constraints.hasKnownHeight() && viewBox != null) {
+        float[] vb = document.viewBox();
+        float w = vb == null ? DEFAULT_WIDTH : vb[2], h = vb == null ? DEFAULT_HEIGHT : vb[3];
+        if (constraints.hasKnownWidth() && !constraints.hasKnownHeight() && vb != null) {
             return new Size(constraints.knownWidth(), constraints.knownWidth() * h / w);
         }
-        if (constraints.hasKnownHeight() && !constraints.hasKnownWidth() && viewBox != null) {
+        if (constraints.hasKnownHeight() && !constraints.hasKnownWidth() && vb != null) {
             return new Size(constraints.knownHeight() * w / h, constraints.knownHeight());
         }
         return new Size(w, h);
@@ -203,9 +201,9 @@ public final class SvgElement extends UIElement implements Measurable {
         if (box == null) return this;
         org.joml.Vector3f local = box.worldToLocal().transformPosition(new org.joml.Vector3f(worldX, worldY, 0f));
         FloatRect border = box.border(), padding = box.padding();
-        SvgNode shape = SvgHit.shapeAt(this, local.x - border.left - padding.left, local.y - border.top - padding.top,
+        SvgNode shape = SvgHit.shapeAt(document, local.x - border.left - padding.left, local.y - border.top - padding.top,
                 box.contentBoxWidth(), box.contentBoxHeight());
-        return shape == null ? this : shape;
+        return shape != null && shape.host() instanceof UIElement element ? element : this;
     }
 
     @Override
@@ -217,7 +215,7 @@ public final class SvgElement extends UIElement implements Measurable {
         canvas.save();
         try {
             canvas.clip(border.left + padding.left, border.top + padding.top, width, height);
-            new SvgPainter(canvas, this).paint(border.left + padding.left, border.top + padding.top, width, height);
+            new SvgPainter(canvas, document).paint(border.left + padding.left, border.top + padding.top, width, height);
         } finally {
             canvas.restore();
         }
@@ -227,5 +225,90 @@ public final class SvgElement extends UIElement implements Measurable {
     @Override
     public boolean paintsDynamically() {
         return false;
+    }
+
+    /** The element for {@code node}: a foreign object and a style sheet have kinds of their own. */
+    private UIElement twinFor(SvgNode node) {
+        if (node instanceof SvgForeignObject object) {
+            return new SvgForeignObjectElement().at(object.x(), object.y(), object.width(), object.height());
+        }
+        if (node instanceof com.crystalgraphics.svg.SvgStyleNode style) return new SvgStyleElement(style.css());
+        return new SvgTwin(nameOf(node.tag()));
+    }
+
+    /** A tag's name as selectors know it. */
+    static Name nameOf(String tag) {
+        return SVG_NAMESPACED.contains(tag) ? Name.of("svg", tag) : Name.of(tag.toLowerCase(Locale.ROOT));
+    }
+
+    /** What the document tells the UI: an element for each node, their style, and the picture. */
+    private final class Hear implements SvgListener {
+
+        @Override
+        public void attached(SvgNode node) {
+            UIElement element;
+            if (node == document) {
+                element = SvgElement.this;
+            } else {
+                element = twinFor(node);
+                if (element instanceof SvgTwin twin) twin.bind(node, SvgElement.this);
+                UIElement parent = node.parent() == null ? null : element(node.parent());
+                (parent == null ? SvgElement.this : parent).append(element);
+            }
+            node.host(element);
+            element.setId(node.id());
+            for (String each : node.classes()) element.addClass(each);
+            CascadeDeclarations.apply(element, node);
+            if (!"".equals(node.id())) element.setId(node.id());
+        }
+
+        @Override
+        public void detached(SvgNode node) {
+            if (node == document) return;
+            UIElement element = element(node);
+            if (element != null && element.parent() instanceof UIElement up) up.remove(element);
+            node.host(null);
+        }
+
+        @Override
+        public void declared(SvgNode node, String property, String css) {
+            UIElement element = element(node);
+            if (element == null) return;
+            CascadeDeclarations.presentation(element, property, css);
+            if (node instanceof SvgForeignObject object && element instanceof SvgForeignObjectElement foreign) {
+                foreign.at(object.x(), object.y(), object.width(), object.height());
+            }
+        }
+
+        @Override
+        public void inlineDeclared(SvgNode node, String declarations) {
+            UIElement element = element(node);
+            if (element != null) CascadeDeclarations.inline(element, declarations);
+        }
+
+        @Override
+        public void idChanged(SvgNode node) {
+            UIElement element = element(node);
+            if (element != null) element.setId(node.id());
+        }
+
+        @Override
+        public void classesChanged(SvgNode node) {
+            UIElement element = element(node);
+            if (element == null) return;
+            Set<String> now = new HashSet<>(node.classes());
+            for (String had : new HashSet<>(element.getClasses())) if (!now.contains(had)) element.removeClass(had);
+            for (String each : now) element.addClass(each);
+        }
+
+        @Override
+        public void animationAdded() {
+            wakeClock();
+        }
+
+        @Override
+        public void repaint() {
+            SvgElement.this.repaint();
+        }
     }
 }
