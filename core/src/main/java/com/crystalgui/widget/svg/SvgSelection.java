@@ -31,46 +31,86 @@ final class SvgSelection {
         this.document = document;
     }
 
-    /** Sets both ends to the caret nearest the point. False where the document holds no text to select. */
-    boolean press(float x, float y) {
+    /** The characters of every {@code text} in turn: offsets count through them. */
+    int length() {
+        gather();
+        int length = 0;
+        for (int t = 0; t < texts.size(); t++) length += glyphs(t).size();
+        return length;
+    }
+
+    /** The offset of the caret nearest the point, in viewBox units. */
+    int caretAt(float x, float y) {
+        gather();
+        Caret found = nearest(x, y);
+        if (found == null) return 0;
+        int before = 0;
+        for (int t = 0; t < found.text(); t++) before += glyphs(t).size();
+        return before + found.at();
+    }
+
+    /** The characters from one offset to another. */
+    String between(int from, int to) {
+        Caret a = anchor, f = focus;
+        show(from, to);
+        String text = text();
+        anchor = a;
+        focus = f;
+        return text;
+    }
+
+    /** Selects from one offset to another; nothing where {@code to} is not past {@code from}. */
+    void show(int from, int to) {
+        gather();
+        anchor = to > from ? caretOf(from, false) : null;
+        focus = to > from ? caretOf(to, true) : null;
+    }
+
+    /** The offset {@code count} from the start of {@code text}, or -1 where the document does not draw it. */
+    int offsetOf(SvgText text, int count) {
+        gather();
+        int before = 0;
+        for (int t = 0; t < texts.size(); t++) {
+            if (texts.get(t) == text) return before + Math.min(count, glyphs(t).size());
+            before += glyphs(t).size();
+        }
+        return -1;
+    }
+
+    /** The word round {@code offset}, within its own {@code text}. */
+    int[] wordAt(int offset) {
+        gather();
+        int before = 0;
+        for (int t = 0; t < texts.size(); t++) {
+            List<SvgTextLayout.Glyph> glyphs = glyphs(t);
+            if (offset > before + glyphs.size() && t < texts.size() - 1) {
+                before += glyphs.size();
+                continue;
+            }
+            int from = Math.max(0, Math.min(offset - before, glyphs.size() - 1)), to = from;
+            while (from > 0 && inWord(glyphs.get(from - 1))) from--;
+            while (to < glyphs.size() && inWord(glyphs.get(to))) to++;
+            return new int[] {before + from, before + to};
+        }
+        return new int[] {0, 0};
+    }
+
+    /** An offset as a caret: at a join of two texts, the start of the later one unless it ends a selection. */
+    private Caret caretOf(int offset, boolean end) {
+        int before = 0;
+        for (int t = 0; t < texts.size(); t++) {
+            int size = glyphs(t).size();
+            if (offset < before + size || end && offset == before + size || t == texts.size() - 1) {
+                return new Caret(t, Math.max(0, Math.min(size, offset - before)));
+            }
+            before += size;
+        }
+        return new Caret(0, 0);
+    }
+
+    private void gather() {
         texts.clear();
         collect(document);
-        anchor = focus = nearest(x, y);
-        return anchor != null;
-    }
-
-    /** Moves the far end to the caret nearest the point. */
-    void drag(float x, float y) {
-        if (anchor != null) focus = nearest(x, y);
-    }
-
-    /** Selects {@code count} characters of {@code text} from its {@code from}th; false where the document has no such text. */
-    boolean range(SvgText text, int from, int count) {
-        texts.clear();
-        collect(document);
-        int t = texts.indexOf(text);
-        if (t < 0) return false;
-        anchor = new Caret(t, from);
-        focus = new Caret(t, from + count);
-        return true;
-    }
-
-    /** The word round the caret, as a double press takes it. */
-    void word() {
-        if (anchor == null) return;
-        List<SvgTextLayout.Glyph> glyphs = glyphs(anchor.text());
-        int from = Math.min(anchor.at(), glyphs.size() - 1), to = from;
-        while (from > 0 && inWord(glyphs.get(from - 1))) from--;
-        while (to < glyphs.size() && inWord(glyphs.get(to))) to++;
-        focus = new Caret(anchor.text(), to);
-        anchor = new Caret(anchor.text(), from);
-    }
-
-    /** The whole of the text the caret is in: {@code user-select: all}. */
-    void all() {
-        if (anchor == null) return;
-        focus = new Caret(anchor.text(), glyphs(anchor.text()).size());
-        anchor = new Caret(anchor.text(), 0);
     }
 
     void clear() {

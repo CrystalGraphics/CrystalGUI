@@ -18600,6 +18600,7 @@ com/crystalgui/ui/dom/UIDocument
   method public removeDataProvider (Lcom/crystalgui/core/data/DataProvider;)V
   method public require (Ljava/lang/String;)V
   method public scopeProviders ()Ljava/util/List;
+  method public selection ()Lcom/crystalgui/ui/service/TextSelection;
   method public sessionState ()Lcom/crystalgui/ui/dom/SessionState;
   method public setPopupBounds (Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;)V
   method public setSessionState (Lcom/crystalgui/ui/dom/SessionState;)V
@@ -19696,6 +19697,27 @@ com/crystalgui/ui/service/RotationCursor
   access public,final
   extends java/lang/Object
   method public,static paint (Lcom/crystalgui/render/CgUiPaintContext;FFF)V
+com/crystalgui/ui/service/SelectableText
+  access public,abstract,interface
+  extends java/lang/Object
+  method public element ()Lcom/crystalgui/ui/dom/UIElement;
+  method public wordAt (I)[I
+  method public,abstract caretAt (FF)I
+  method public,abstract selectsText ()Z
+  method public,abstract showSelection (II)V
+  method public,abstract textBetween (II)Ljava/lang/String;
+  method public,abstract textLength ()I
+com/crystalgui/ui/service/TextSelection
+  access public,final
+  extends java/lang/Object
+  method public <init> (Lcom/crystalgui/ui/dom/UIDocument;)V
+  method public clear ()V
+  method public clipboard ()Lcom/crystalgui/core/data/ClipboardActions;
+  method public isEmpty ()Z
+  method public press (Lcom/crystalgui/ui/service/SelectableText;Lcom/crystalgui/ui/event/MouseEvent$Down;)V
+  method public set (Lcom/crystalgui/ui/service/SelectableText;ILcom/crystalgui/ui/service/SelectableText;I)V
+  method public startsIn (Lcom/crystalgui/ui/service/SelectableText;)Z
+  method public text ()Ljava/lang/String;
 com/crystalgui/ui/service/TransferData
   access public,abstract,interface
   extends java/lang/Object
@@ -24028,8 +24050,10 @@ com/crystalgui/widget/svg/SvgElement
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   implements com/crystalgui/core/data/DataProvider
   implements com/crystalgui/ui/box/Measurable
+  implements com/crystalgui/ui/service/SelectableText
   method public <init> ()V
   method public append (Lcom/crystalgraphics/svg/SvgNode;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public caretAt (FF)I
   method public currentTime ()F
   method public deselectAll ()Lcom/crystalgui/widget/svg/SvgElement;
   method public element (Lcom/crystalgraphics/svg/SvgNode;)Lcom/crystalgui/ui/dom/UIElement;
@@ -24046,10 +24070,15 @@ com/crystalgui/widget/svg/SvgElement
   method public screenCTM (Lcom/crystalgraphics/svg/SvgNode;)Lorg/joml/Matrix4f;
   method public selectSubString (Lcom/crystalgraphics/svg/element/SvgText;II)Lcom/crystalgui/widget/svg/SvgElement;
   method public selectedText ()Ljava/lang/String;
+  method public selectsText ()Z
   method public setCurrentTime (F)Lcom/crystalgui/widget/svg/SvgElement;
+  method public showSelection (II)V
   method public svgDocument ()Lcom/crystalgraphics/svg/SvgDocument;
+  method public textBetween (II)Ljava/lang/String;
+  method public textLength ()I
   method public unpauseAnimations ()Lcom/crystalgui/widget/svg/SvgElement;
   method public viewBox (FFFF)Lcom/crystalgui/widget/svg/SvgElement;
+  method public wordAt (I)[I
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
 com/crystalgui/widget/svg/SvgForeignObjectElement
   access public,final
@@ -24146,15 +24175,19 @@ com/crystalgui/widget/text/UIText
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final SYNTAX_CLASS Ljava/lang/String;
   field public,static,final TEXT Lcom/crystalgui/ui/contract/State;
+  implements com/crystalgui/core/data/DataProvider
   implements com/crystalgui/ui/box/Measurable
   implements com/crystalgui/ui/dom/GeneratedBox
+  implements com/crystalgui/ui/service/SelectableText
   method public <init> ()V
   method public <init> (Ljava/lang/String;)V
   method public baseline (F)F
+  method public caretAt (FF)I
   method public computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
   method public displayedText ()Ljava/lang/String;
   method public generate (Ljava/lang/String;)V
   method public generatedContentChanged ()V
+  method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public getText ()Ljava/lang/String;
   method public highlightBandCount ()I
   method public highlights ()Lcom/crystalgui/ui/text/HighlightRegistry;
@@ -24166,10 +24199,14 @@ com/crystalgui/widget/text/UIText
   method public offsetAtScreen (FF)I
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public paintsDynamically ()Z
+  method public selectsText ()Z
   method public setEmojiPictures (Z)Lcom/crystalgui/widget/text/UIText;
   method public setText (Ljava/lang/String;)Lcom/crystalgui/widget/text/UIText;
+  method public showSelection (II)V
   method public styleSpanCount ()I
   method public text ()Ljava/lang/String;
+  method public textBetween (II)Ljava/lang/String;
+  method public textLength ()I
   method public toString ()Ljava/lang/String;
   method public widestLine (F)F
 com/crystalgui/widget/texteditor/EditorCommands

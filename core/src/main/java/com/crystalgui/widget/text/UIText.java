@@ -1,5 +1,12 @@
 package com.crystalgui.widget.text;
 
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.event.MouseEvent;
+import com.crystalgui.style.property.visual.UserSelect;
+import com.crystalgui.ui.data.UiDataKeys;
+import com.crystalgui.core.data.DataKey;
+import com.crystalgui.core.data.DataProvider;
+import com.crystalgui.ui.service.SelectableText;
 import com.crystalgraphics.api.text.CgCjkRules;
 import com.crystalgraphics.api.text.CgDecorationRules;
 import com.crystalgui.style.property.visual.text.CjkValues;
@@ -134,7 +141,7 @@ import javax.annotation.Nullable;
  * family)} verbatim whenever nothing needs a span — no highlight resolves to anything, no decoration,
  * no synthetic face — which is every label in the engine that is not code or a search result.</p>
  */
-public final class UIText extends UIElement implements Measurable, GeneratedBox {
+public final class UIText extends UIElement implements Measurable, GeneratedBox, SelectableText, DataProvider {
 
     public static final Name NAME = Name.of("text");
 
@@ -265,6 +272,10 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
 
     public UIText(@Nullable String initialText) {
         super(NAME);
+        events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
+            UIDocument ui = document();
+            if (ui != null && selectsText()) ui.selection().press(this, event);
+        }, false, true);
         text.set(initialText == null ? "" : initialText);
         setHasText(!text.get().isEmpty());
         text.changed.connect((from, to) -> {
@@ -1265,6 +1276,110 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
         return run.sourceStart() + (run.rtl() ? chars - 1 - within : within);
     }
 
+    // ── Selection: opt-in, `user-select: text` ───────────────────────────────
+
+    private int selectedFrom, selectedTo;
+
+    @Override
+    public boolean selectsText() {
+        UserSelect select = computedStyle().get(StylePropertyRegistry.USER_SELECT);
+        // `auto` is not selectable here: a game's labels are dragged over, not read out of
+        return select != UserSelect.AUTO && select != UserSelect.NONE;
+    }
+
+    @Override
+    public int textLength() {
+        return ownContent().length();
+    }
+
+    @Override
+    public String textBetween(int from, int to) {
+        return ownContent().substring(from, to);
+    }
+
+    @Override
+    public void showSelection(int from, int to) {
+        if (from == selectedFrom && to == selectedTo) return;
+        selectedFrom = from;
+        selectedTo = to;
+        repaint();
+    }
+
+    @Override
+    public int caretAt(float surfaceX, float surfaceY) {
+        var local = toLocal(surfaceX, surfaceY);
+        Box box = box();
+        if (box == null || content().isEmpty()) return 0;
+        float wrapAt = wraps() ? balanced(box.contentBoxWidth()) : 0f;
+        CgTextLayout layout = ensureShaped().layout(wrapAt, 0f);
+        List<List<CgShapedRun>> lines = layout.lines();
+        if (lines.isEmpty()) return 0;
+        float y = local.y() - box.border().top - box.padding().top - lineShift(box, layout);
+        if (y < 0f) return 0;
+        int line = (int) (y / Math.max(1f, layout.totalHeight() / lines.size()));
+        if (line >= lines.size()) return textLength();
+        float x = local.x() - box.border().left - box.padding().left - balancedShift(box.contentBoxWidth(), wrapAt)
+                - lineStart(layout, line, box.contentBoxWidth());
+        int start = paragraphStart(lines, line), caret = start;
+        float edge = 0f;
+        for (CgShapedRun run : lines.get(line)) {
+            for (int glyph = 0, n = run.glyphIds().length; glyph < n; glyph++) {
+                int character = start + characterOf(run, glyph);
+                float advance = run.advancesX()[glyph];
+                if (x < edge + advance / 2f) return own(run.rtl() ? character + 1 : character);
+                edge += advance;
+                caret = run.rtl() ? character : character + 1;
+            }
+        }
+        return own(caret);
+    }
+
+    /** An offset into what is drawn as one into the text, generated content being none of it. */
+    private int own(int drawn) {
+        return Math.max(0, Math.min(textLength(), drawn - lead.length()));
+    }
+
+    /** The character a glyph stands for: its own where a run has a glyph a character, else its share of the run. */
+    private static int characterOf(CgShapedRun run, int glyph) {
+        int chars = run.sourceEnd() - run.sourceStart(), glyphs = run.glyphIds().length;
+        int within = glyphs == chars ? glyph : (int) ((long) glyph * chars / Math.max(1, glyphs));
+        return run.sourceStart() + (run.rtl() ? chars - 1 - within : within);
+    }
+
+    private void paintSelection(CgUiPaintContext ctx, CgTextLayout layout, float contentX, float contentY, float contentWidth) {
+        if (selectedTo <= selectedFrom || layout.lines().isEmpty()) return;
+        int from = selectedFrom + lead.length(), to = selectedTo + lead.length();
+        int color = computedStyle().get(StylePropertyRegistry.SELECTION_COLOR);
+        List<List<CgShapedRun>> lines = layout.lines();
+        float height = layout.totalHeight() / lines.size();
+        for (int line = 0; line < lines.size(); line++) {
+            float x = contentX + lineStart(layout, line, contentWidth), band = 0f, bandAt = x;
+            int start = paragraphStart(lines, line);
+            for (CgShapedRun run : lines.get(line)) {
+                for (int glyph = 0, n = run.glyphIds().length; glyph < n; glyph++) {
+                    int character = start + characterOf(run, glyph);
+                    float advance = run.advancesX()[glyph];
+                    if (character >= from && character < to) {
+                        if (band == 0f) bandAt = x;
+                        band += advance;
+                    } else if (band > 0f) {
+                        ctx.canvas().fill(bandAt, contentY + line * height, band, height, color);
+                        band = 0f;
+                    }
+                    x += advance;
+                }
+            }
+            if (band > 0f) ctx.canvas().fill(bandAt, contentY + line * height, band, height, color);
+        }
+    }
+
+    @Override
+    @Nullable
+    public Object getData(DataKey<?> key) {
+        UIDocument ui = document();
+        return key == UiDataKeys.CLIPBOARD && ui != null && ui.selection().startsIn(this) ? ui.selection().clipboard() : null;
+    }
+
     /** {@link #offsetAt} from a point in surface pixels. */
     public int offsetAtScreen(float surfaceX, float surfaceY) {
         var local = toLocal(surfaceX, surfaceY);
@@ -1345,6 +1460,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox 
         // than inside the layout: the paragraph does not know how wide its box is.
         float leftover = wraps ? 0f : Math.max(0f, contentWidth - layout.totalWidth());
         contentY += lineShift(box, layout);
+        paintSelection(ctx, layout, contentX, contentY, contentWidth);
         paintHighlightBands(ctx, layout, contentX, contentY, contentWidth);
         contentX += leftover * general.textAlign().leadingFraction();
 

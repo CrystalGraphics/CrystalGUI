@@ -14,6 +14,7 @@ mode pushed onto a stack rather than another `if` at the top of the key handler.
 | `Animation` | timelines whose clock is the host's DELTA — so "the clock starts on the first tick" is structural — plus per-frame hooks OWNED by a node, and `afterLayout` for anything positioned from measured geometry |
 | `Lifecycle` | freeze / thaw / destroy — a frozen subtree keeps its scroll, its text and its listeners |
 | `Dismiss` | the popover stack, light dismiss, close watchers, Escape |
+| `TextSelection` | the one text selection across `SelectableText` elements (`user-select`), its drag and copy |
 
 ### Three-phase dispatch
 
