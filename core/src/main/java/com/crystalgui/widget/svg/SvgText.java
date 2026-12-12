@@ -3,7 +3,6 @@ package com.crystalgui.widget.svg;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.crystalgui.style.property.visual.svg.SvgProperties;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -137,10 +136,5 @@ public final class SvgText extends SvgNode {
         List<SvgText> out = new ArrayList<>();
         for (UIElement child : children()) if (child instanceof SvgText run) out.add(run);
         return out;
-    }
-
-    /** The anchor of this run. */
-    SvgProperties.TextAnchor anchor() {
-        return computedStyle().get(SvgProperties.TEXT_ANCHOR);
     }
 }

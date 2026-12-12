@@ -24135,7 +24135,7 @@ com/crystalgui/widget/svg/SvgNode
   access public,abstract
   extends com/crystalgui/ui/dom/UIElement
   method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
-  method protected,final presentation (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;)V
+  method protected,final presentation (Ljava/lang/String;Ljava/lang/String;)V
   method protected,final repaintRoot ()V
   method public computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
   method public repaint ()V

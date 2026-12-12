@@ -1,14 +1,12 @@
 package com.crystalgui.widget.svg;
 
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.Set;
 
 import com.crystalgraphics.api.material.CgBlendMode;
 import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgraphics.api.paint.effect.CgFilterGraph;
 import com.crystalgui.core.CrystalGuiCore;
-import com.crystalgui.style.property.visual.svg.SvgProperties;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -119,7 +117,7 @@ public final class SvgFilter extends SvgNode {
         boolean any = false;
         for (UIElement child : children()) {
             if (!(child instanceof SvgFilterPrimitive p)) continue;
-            g.space(p.computedStyle().get(SvgProperties.COLOR_INTERPOLATION_FILTERS) == SvgProperties.Interpolation.LINEARRGB);
+            g.space(p.svgStyle().linearRgb());
             int in = input(p.attribute("in"), previous, named, p);
             int in2 = input(p.attribute("in2"), previous, named, p);
             // The subregion: what the inputs cover, or the filter region; the attributes then move each side
@@ -281,8 +279,8 @@ public final class SvgFilter extends SvgNode {
     }
 
     private static int floodColor(SvgFilterPrimitive p) {
-        var style = p.computedStyle();
-        return SvgPainter.scaleAlpha(style.get(SvgProperties.FLOOD_COLOR), style.get(SvgProperties.FLOOD_OPACITY));
+        var style = p.svgStyle();
+        return SvgPainter.scaleAlpha(style.floodColor(), style.floodOpacity());
     }
 
     private static CgBlendMode blendMode(String mode) {
@@ -379,9 +377,7 @@ public final class SvgFilter extends SvgNode {
     private int lighting(CgFilterGraph.Builder g, int in, SvgFilterPrimitive p, boolean box, float bx, float by, float bw,
                          float bh, float bd) {
         boolean specular = p.primitive().equals("feSpecularLighting");
-        int rgb = 0xFFFFFF;
-        var color = p.computedStyle().get(SvgProperties.LIGHTING_COLOR);
-        if (color != null) rgb = color & 0xFFFFFF;
+        int rgb = p.svgStyle().lightingColor() & 0xFFFFFF;
         for (UIElement child : p.children()) {
             if (!(child instanceof SvgFilterPrimitive l)) continue;
             float scale = p.number("surfaceScale", 1f);

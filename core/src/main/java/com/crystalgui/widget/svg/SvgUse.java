@@ -1,7 +1,5 @@
 package com.crystalgui.widget.svg;
 
-import com.crystalgui.style.property.visual.border.LengthPercent;
-import com.crystalgui.style.property.visual.svg.SvgProperties;
 import com.crystalgui.ui.dom.Name;
 
 /**
@@ -47,16 +45,14 @@ public final class SvgUse extends SvgNode {
     }
 
     public SvgUse at(float x, float y) {
-        presentation(SvgProperties.X, LengthPercent.px(x));
-        presentation(SvgProperties.Y, LengthPercent.px(y));
+        presentation("x", px(x));
+        presentation("y", px(y));
         return this;
     }
 
     public SvgUse size(float width, float height) {
-        presentation(com.crystalgui.style.property.layout.LayoutProperties.WIDTH,
-                dev.vfyjxf.taffy.style.TaffyDimension.length(width));
-        presentation(com.crystalgui.style.property.layout.LayoutProperties.HEIGHT,
-                dev.vfyjxf.taffy.style.TaffyDimension.length(height));
+        presentation("width", px(width));
+        presentation("height", px(height));
         return this;
     }
 }

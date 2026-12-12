@@ -1,0 +1,394 @@
+package com.crystalgui.widget.svg;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+
+import javax.annotation.Nullable;
+
+import org.joml.Matrix4f;
+
+import com.crystalgraphics.api.font.CgFontFamily;
+import com.crystalgraphics.api.paint.effect.CgFilter;
+import com.crystalgraphics.text.render.CgTextDraw;
+import com.crystalgraphics.api.vector.CgStrokeCap;
+import com.crystalgraphics.api.vector.CgStrokeJoin;
+import com.crystalgraphics.api.vector.CgVectorPath;
+import com.crystalgui.render.image.CgUiImage;
+import com.crystalgui.render.text.CssTextStyle;
+import com.crystalgui.render.text.ElementFont;
+import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.property.visual.Visibility;
+import com.crystalgui.style.property.visual.border.LengthPercent;
+import com.crystalgui.style.property.visual.filter.FilterList;
+import com.crystalgui.style.property.visual.svg.SvgProperties;
+import com.crystalgui.style.property.visual.transform.Transform;
+import com.crystalgui.style.property.visual.transform.TransformBox;
+
+import dev.vfyjxf.taffy.style.TaffyDimension;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
+
+/**
+ * {@link SvgStyle} over CrystalGUI's cascade: the node's {@link ComputedStyle}, read as the painter used to read it. The one
+ * place the SVG code meets the cascade's value types.
+ */
+final class CascadeSvgStyle implements SvgStyle {
+
+    private final SvgNode node;
+    @Nullable
+    private ElementFont font;
+    @Nullable
+    private CssTextStyle textStyle;
+
+    CascadeSvgStyle(SvgNode node) {
+        this.node = node;
+    }
+
+    private ComputedStyle cs() {
+        return node.computedStyle();
+    }
+
+    @Override
+    public boolean hidden() {
+        return cs().get(LayoutProperties.DISPLAY) == TaffyDisplay.NONE || !node.isDisplayed();
+    }
+
+    @Override
+    public boolean visible() {
+        return cs().get(StylePropertyRegistry.VISIBILITY) == Visibility.VISIBLE;
+    }
+
+    @Override
+    public float opacity() {
+        return cs().get(StylePropertyRegistry.OPACITY);
+    }
+
+    @Override
+    @Nullable
+    public Matrix4f transform(@Nullable CgVectorPath geometry, float vw, float vh) {
+        ComputedStyle style = cs();
+        // translate, rotate, scale, then transform: the composition the box path uses
+        Transform transform = Transform.composed(style);
+        if (transform.isIdentity()) return null;
+        TransformBox space = style.get(StylePropertyRegistry.TRANSFORM_BOX);
+        boolean fill = (space == TransformBox.FILL_BOX || space == TransformBox.STROKE_BOX) && geometry != null
+                && !geometry.isEmpty();
+        float bx = fill ? geometry.minX() : 0f, by = fill ? geometry.minY() : 0f;
+        float bw = fill ? geometry.maxX() - geometry.minX() : vw, bh = fill ? geometry.maxY() - geometry.minY() : vh;
+        float ox = style.get(StylePropertyRegistry.TRANSFORM_ORIGIN_X).resolve(bw);
+        float oy = style.get(StylePropertyRegistry.TRANSFORM_ORIGIN_Y).resolve(bh);
+        return transform.applyTo(new Matrix4f(), bx, by, bw, bh, ox, oy);
+    }
+
+    @Override
+    public SvgPointerEvents pointerEvents() {
+        return switch (cs().get(StylePropertyRegistry.POINTER_EVENTS)) {
+            case NONE -> SvgPointerEvents.NONE;
+            case VISIBLEPAINTED -> SvgPointerEvents.VISIBLEPAINTED;
+            case VISIBLEFILL -> SvgPointerEvents.VISIBLEFILL;
+            case VISIBLESTROKE -> SvgPointerEvents.VISIBLESTROKE;
+            case VISIBLE -> SvgPointerEvents.VISIBLE;
+            case PAINTED -> SvgPointerEvents.PAINTED;
+            case FILL -> SvgPointerEvents.FILL;
+            case STROKE -> SvgPointerEvents.STROKE;
+            case ALL -> SvgPointerEvents.ALL;
+            default -> SvgPointerEvents.AUTO;
+        };
+    }
+
+    @Override
+    public int currentColor() {
+        return cs().get(StylePropertyRegistry.COLOR);
+    }
+
+    @Override
+    public float x(float vw) {
+        return cs().get(SvgProperties.X).resolve(vw);
+    }
+
+    @Override
+    public float y(float vh) {
+        return cs().get(SvgProperties.Y).resolve(vh);
+    }
+
+    @Override
+    public float cx(float vw) {
+        return cs().get(SvgProperties.CX).resolve(vw);
+    }
+
+    @Override
+    public float cy(float vh) {
+        return cs().get(SvgProperties.CY).resolve(vh);
+    }
+
+    @Override
+    public float r(float diagonal) {
+        return cs().get(SvgProperties.R).resolve(diagonal);
+    }
+
+    @Override
+    public float rx(float vw) {
+        LengthPercent rx = cs().get(SvgProperties.RX);
+        return Float.isNaN(rx.value) ? Float.NaN : rx.resolve(vw);
+    }
+
+    @Override
+    public float ry(float vh) {
+        LengthPercent ry = cs().get(SvgProperties.RY);
+        return Float.isNaN(ry.value) ? Float.NaN : ry.resolve(vh);
+    }
+
+    @Override
+    public Size width() {
+        return size(cs().get(LayoutProperties.WIDTH));
+    }
+
+    @Override
+    public Size height() {
+        return size(cs().get(LayoutProperties.HEIGHT));
+    }
+
+    private static Size size(TaffyDimension d) {
+        return d.isLength() ? new Size(Size.Kind.LENGTH, d.getValue())
+                : d.isPercent() ? new Size(Size.Kind.PERCENT, d.getValue()) : new Size(Size.Kind.AUTO, 0f);
+    }
+
+    @Override
+    public CgVectorPath path() {
+        return cs().get(SvgProperties.D).path();
+    }
+
+    @Override
+    public float pathLength() {
+        return cs().get(SvgProperties.PATH_LENGTH);
+    }
+
+    @Override
+    public Paint fill() {
+        ComputedStyle style = cs();
+        return new Paint(style.argb(StylePropertyRegistry.FILL_COLOR), server(style.get(StylePropertyRegistry.FILL_IMAGE)));
+    }
+
+    @Override
+    public Paint stroke() {
+        ComputedStyle style = cs();
+        int argb = style.get(StylePropertyRegistry.STROKE_COLOR).colors().get(0).resolve(style.get(StylePropertyRegistry.COLOR));
+        return new Paint(argb, server(style.get(StylePropertyRegistry.STROKE_IMAGE)));
+    }
+
+    /** The id a {@code url(#id)} picture names, or null for any other picture. */
+    @Nullable
+    static String server(CgUiImage image) {
+        return image instanceof CgUiImage.Picture picture && picture.path().startsWith("#") ? picture.path().substring(1) : null;
+    }
+
+    @Override
+    public float fillOpacity() {
+        return cs().get(StylePropertyRegistry.FILL_OPACITY);
+    }
+
+    @Override
+    public float strokeOpacity() {
+        return cs().get(StylePropertyRegistry.STROKE_OPACITY);
+    }
+
+    @Override
+    public boolean evenOdd() {
+        return cs().get(SvgProperties.FILL_RULE) == SvgProperties.FillRule.EVENODD;
+    }
+
+    @Override
+    public float strokeWidth(float diagonal) {
+        LengthPercent width = cs().get(StylePropertyRegistry.STROKE_WIDTH).at(0);
+        return width.resolve(diagonal);
+    }
+
+    @Override
+    public CgStrokeCap lineCap() {
+        return switch (cs().get(SvgProperties.STROKE_LINECAP)) {
+            case ROUND -> CgStrokeCap.ROUND;
+            case SQUARE -> CgStrokeCap.SQUARE;
+            default -> CgStrokeCap.BUTT;
+        };
+    }
+
+    @Override
+    public CgStrokeJoin lineJoin() {
+        return switch (cs().get(StylePropertyRegistry.STROKE_LINEJOIN)) {
+            case ROUND -> CgStrokeJoin.ROUND;
+            case BEVEL -> CgStrokeJoin.BEVEL;
+            default -> CgStrokeJoin.MITER;
+        };
+    }
+
+    @Override
+    public float miterLimit() {
+        return cs().get(SvgProperties.STROKE_MITERLIMIT);
+    }
+
+    @Override
+    public float[] dashes(float diagonal) {
+        return cs().get(SvgProperties.STROKE_DASHARRAY).resolve(diagonal);
+    }
+
+    @Override
+    public float dashOffset(float diagonal) {
+        return cs().get(SvgProperties.STROKE_DASHOFFSET).resolve(diagonal);
+    }
+
+    @Override
+    public boolean strokeFirst() {
+        return cs().get(StylePropertyRegistry.PAINT_ORDER).strokeBeforeFill();
+    }
+
+    @Override
+    public boolean nonScalingStroke() {
+        return cs().get(SvgProperties.VECTOR_EFFECT) == SvgProperties.VectorEffect.NON_SCALING_STROKE;
+    }
+
+    @Override
+    @Nullable
+    public String clipPathId() {
+        return cs().get(StylePropertyRegistry.CLIP_PATH).reference();
+    }
+
+    @Override
+    @Nullable
+    public String maskId() {
+        return server(cs().get(StylePropertyRegistry.MASK_IMAGE));
+    }
+
+    @Override
+    @Nullable
+    public String markerStart() {
+        return markerId(cs().get(SvgProperties.MARKER_START));
+    }
+
+    @Override
+    @Nullable
+    public String markerMid() {
+        return markerId(cs().get(SvgProperties.MARKER_MID));
+    }
+
+    @Override
+    @Nullable
+    public String markerEnd() {
+        return markerId(cs().get(SvgProperties.MARKER_END));
+    }
+
+    /** The id of {@code url(#id)}, or null for anything else. */
+    @Nullable
+    private static String markerId(@Nullable String written) {
+        if (written == null || !written.regionMatches(true, 0, "url(", 0, 4) || !written.endsWith(")")) return null;
+        String id = written.substring(4, written.length() - 1).trim().replace("\"", "").replace("'", "");
+        return id.startsWith("#") ? id.substring(1) : null;
+    }
+
+    @Override
+    public Filters filter() {
+        FilterList list = cs().get(StylePropertyRegistry.FILTER);
+        return new Filters() {
+            @Override
+            public boolean isNone() {
+                return list.isNone();
+            }
+
+            @Override
+            public CgFilter toCg(int currentColor, Function<String, CgFilter> byId) {
+                return list.toCg(currentColor, byId);
+            }
+
+            @Override
+            public List<String> references() {
+                List<String> ids = new ArrayList<>();
+                for (int i = 0; i < list.size(); i++) {
+                    String id = list.get(i).referenceId();
+                    if (id != null) ids.add(id);
+                }
+                return ids;
+            }
+        };
+    }
+
+    @Override
+    public TextAnchor textAnchor() {
+        return switch (cs().get(SvgProperties.TEXT_ANCHOR)) {
+            case MIDDLE -> TextAnchor.MIDDLE;
+            case END -> TextAnchor.END;
+            default -> TextAnchor.START;
+        };
+    }
+
+    @Override
+    public Baseline dominantBaseline() {
+        return switch (cs().get(SvgProperties.DOMINANT_BASELINE)) {
+            case TEXT_BOTTOM -> Baseline.TEXT_BOTTOM;
+            case ALPHABETIC -> Baseline.ALPHABETIC;
+            case IDEOGRAPHIC -> Baseline.IDEOGRAPHIC;
+            case MIDDLE -> Baseline.MIDDLE;
+            case CENTRAL -> Baseline.CENTRAL;
+            case MATHEMATICAL -> Baseline.MATHEMATICAL;
+            case HANGING -> Baseline.HANGING;
+            case TEXT_TOP -> Baseline.TEXT_TOP;
+            default -> Baseline.AUTO;
+        };
+    }
+
+    @Override
+    public void applyText(CgTextDraw draw, CgFontFamily face) {
+        if (textStyle == null) textStyle = new CssTextStyle();
+        textStyle.applyTo(draw, face, node.getStyle().getGeneralGroup(), cs(), cs().get(StylePropertyRegistry.COLOR));
+    }
+
+    @Override
+    public CgFontFamily font() {
+        return elementFont().face(node);
+    }
+
+    @Override
+    public boolean textHidden() {
+        return elementFont().hidesText(node);
+    }
+
+    private ElementFont elementFont() {
+        if (font == null) font = new ElementFont();
+        return font;
+    }
+
+    @Override
+    public int stopColor() {
+        return cs().get(SvgProperties.STOP_COLOR);
+    }
+
+    @Override
+    public float stopOpacity() {
+        return cs().get(SvgProperties.STOP_OPACITY);
+    }
+
+    @Override
+    public int floodColor() {
+        return cs().get(SvgProperties.FLOOD_COLOR);
+    }
+
+    @Override
+    public float floodOpacity() {
+        return cs().get(SvgProperties.FLOOD_OPACITY);
+    }
+
+    @Override
+    public int lightingColor() {
+        return cs().get(SvgProperties.LIGHTING_COLOR);
+    }
+
+    @Override
+    public boolean linearRgb() {
+        return cs().get(SvgProperties.COLOR_INTERPOLATION_FILTERS) == SvgProperties.Interpolation.LINEARRGB;
+    }
+
+    @Override
+    public boolean alphaMask() {
+        return cs().get(SvgProperties.MASK_TYPE) == SvgProperties.MaskType.ALPHA;
+    }
+}

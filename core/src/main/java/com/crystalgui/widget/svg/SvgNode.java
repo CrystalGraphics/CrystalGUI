@@ -1,8 +1,6 @@
 package com.crystalgui.widget.svg;
 
-import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.style.property.StyleProperty;
-import com.crystalgui.style.property.StyleSlot;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UINode;
@@ -34,6 +32,13 @@ public abstract class SvgNode extends UIElement {
         return false;
     }
 
+    private final CascadeSvgStyle svgStyle = new CascadeSvgStyle(this);
+
+    /** What the SVG painter reads of this node's style: resolved, and the only view of the cascade it has. */
+    final SvgStyle svgStyle() {
+        return svgStyle;
+    }
+
     /** The {@code svg} this is inside, or null. */
     @Nullable
     public final SvgElement svg() {
@@ -61,8 +66,13 @@ public abstract class SvgNode extends UIElement {
         repaintRoot();
     }
 
-    /** Sets {@code property} as a presentation attribute; chainable through the subclass's own setters. */
-    protected final <T> void presentation(StyleProperty<T> property, T value) {
-        getStyle().replaceOrPutCandidate(property, StyleSlot.of(property, StyleOrigin.STYLESHEET, 0, -1L, value));
+    /** Sets {@code property} to the CSS {@code css} as a presentation attribute; chainable through the subclass's own setters. */
+    protected final void presentation(String property, String css) {
+        CascadeDeclarations.presentation(this, property, css);
+    }
+
+    /** {@code value} in pixels as CSS text: never in an exponent form, which CSS does not read. */
+    static String px(float value) {
+        return new java.math.BigDecimal(Float.toString(value)).toPlainString() + "px";
     }
 }
