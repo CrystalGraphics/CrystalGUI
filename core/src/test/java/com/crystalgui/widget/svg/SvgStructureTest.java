@@ -1,5 +1,7 @@
 package com.crystalgui.widget.svg;
 
+import com.crystalgraphics.svg.element.SvgShape;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -87,7 +89,7 @@ public class SvgStructureTest extends UiDocumentTestBase {
         SvgNode rect = svg.find("r");
         assertEquals("context-stroke", rect.contextPaint("fill"));
         assertEquals("context-fill", rect.contextPaint("stroke"));
-        assertEquals("markers stroke", rect.writtenPaintOrder());
+        assertEquals("markers stroke", rect.written("paint-order"));
         assertTrue(svg.find("c").declaresColor());
         assertFalse(svg.find("n").declaresColor());
     }
@@ -108,5 +110,40 @@ public class SvgStructureTest extends UiDocumentTestBase {
         SvgElement svg = load("<g font-size='30'><g><text id='t'>a</text></g></g>");
         assertEquals(30f, (float) ((UIElement) svg.find("t").host()).computedStyle()
                 .get(com.crystalgui.style.property.StylePropertyRegistry.FONT_SIZE), 0f);
+    }
+
+    @Test
+    public void whatTheReaderGivesAForeignObjectStays() {
+        SvgElement svg = SvgElement.parse("<svg xmlns='http://www.w3.org/2000/svg'><foreignObject id='f' class='c' "
+                + "x='1' y='2' width='3' height='4'/></svg>");
+        SvgNode object = svg.find("f");
+        assertNotNull(object);
+        assertTrue(object.classes().contains("c"));
+    }
+
+    @Test
+    public void colorInterpolationIsNotAColor() {
+        SvgElement svg = SvgElement.parse("<svg xmlns='http://www.w3.org/2000/svg'>"
+                + "<rect id='r' style='color-interpolation: sRGB' width='1' height='1'/></svg>");
+        assertFalse(svg.find("r").declaresColor());
+    }
+
+    @Test
+    public void anIdIsFoundAfterItIsGivenAndNotAfterItsNodeLeaves() {
+        SvgElement svg = new SvgElement();
+        SvgShape rect = SvgShape.rect(0, 0, 1, 1);
+        svg.append(rect);
+        assertNull(svg.find("late"));
+        rect.id("late");
+        assertSame(rect, svg.find("late"));
+        svg.svgDocument().remove(rect);
+        assertNull(svg.find("late"));
+    }
+
+    @Test
+    public void aDocumentsOwnEntitiesAreExpanded() {
+        SvgElement svg = SvgElement.parse("<!DOCTYPE svg [<!ENTITY dot \"<circle id='dot' r='2'/>\">]>"
+                + "<svg xmlns='http://www.w3.org/2000/svg'><g>&dot;</g></svg>");
+        assertNotNull(svg.find("dot"));
     }
 }

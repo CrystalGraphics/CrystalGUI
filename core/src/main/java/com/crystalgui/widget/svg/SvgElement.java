@@ -1,5 +1,13 @@
 package com.crystalgui.widget.svg;
 
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgraphics.api.paint.CgPaint;
+import com.crystalgraphics.api.vector.CgStroke;
+import com.crystalgraphics.api.vector.CgVectorPath;
+import com.crystalgraphics.svg.element.SvgStyleNode;
+import org.joml.Vector3f;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.service.Animation;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -66,8 +74,8 @@ public final class SvgElement extends UIElement implements Measurable {
 
     private final SvgDocument document;
     private final Hear hear = new Hear();
-    private final com.crystalgui.ui.service.Animation.Hook clock = this::tickClock;
-    private final com.crystalgui.ui.service.Animation.Hook fit = this::fitForeignObjects;
+    private final Animation.Hook clock = this::tickClock;
+    private final Animation.Hook fit = this::fitForeignObjects;
 
     public SvgElement() {
         this(new SvgDocument());
@@ -156,7 +164,7 @@ public final class SvgElement extends UIElement implements Measurable {
 
     /** Starts the clock where an animation was added; it stops by itself when the {@code svg} has none. */
     private void wakeClock() {
-        com.crystalgui.ui.dom.UIDocument ui = document();
+        UIDocument ui = document();
         if (ui != null) ui.animation().everyIfAbsent(this, clock);
     }
 
@@ -168,28 +176,28 @@ public final class SvgElement extends UIElement implements Measurable {
     protected void connected() {
         super.connected();
         wakeClock();
-        com.crystalgui.ui.dom.UIDocument ui = document();
-        if (ui != null) ui.animation().afterLayoutIfAbsent(this, fit);
+        UIDocument ui = document();
+        if (ui != null && foreign > 0) ui.animation().afterLayoutIfAbsent(this, fit);
     }
 
     /** After each layout: the foreign objects scaled and moved as the viewBox is fitted. */
     private boolean fitForeignObjects(float delta) {
         Box box = box();
-        if (box == null) return true;
-        float w = box.contentBoxWidth(), h = box.contentBoxHeight();
-        float[] vb = document.viewBox();
-        float[] f = vb == null ? new float[] {0f, 0f, 1f, 1f}
-                : SvgPainter.fit(vb[0], vb[1], vb[2], vb[3], document.aspect(), 0f, 0f, w, h);
-        fitForeignObjects(document, f);
-        return true;
+        if (box != null) fitForeignObjects(document, box.contentBoxWidth(), box.contentBoxHeight());
+        return foreign > 0;
     }
 
-    private static void fitForeignObjects(SvgNode from, float[] f) {
+    private void fitForeignObjects(SvgNode from, float width, float height) {
         for (SvgNode child : from.children()) {
             if (child instanceof SvgForeignObject && child.host() instanceof SvgForeignObjectElement element) {
-                element.fitTo(f[0], f[1], f[2], f[3]);
-            } else if ("g".equals(child.tag())) {
-                fitForeignObjects(child, f);
+                float[] vb = document.viewBox();
+                if (vb == null) element.fitTo(0f, 0f, 1f, 1f);
+                else {
+                    float[] f = SvgPainter.fit(vb[0], vb[1], vb[2], vb[3], document.aspect(), 0f, 0f, width, height);
+                    element.fitTo(f[0], f[1], f[2], f[3]);
+                }
+            } else if (child instanceof SvgGroup) {
+                fitForeignObjects(child, width, height);
             }
         }
     }
@@ -212,7 +220,7 @@ public final class SvgElement extends UIElement implements Measurable {
     public UIElement refineHit(float worldX, float worldY) {
         Box box = box();
         if (box == null) return this;
-        org.joml.Vector3f local = box.worldToLocal().transformPosition(new org.joml.Vector3f(worldX, worldY, 0f));
+        Vector3f local = box.worldToLocal().transformPosition(new Vector3f(worldX, worldY, 0f));
         FloatRect border = box.border(), padding = box.padding();
         SvgNode shape = SvgHit.shapeAt(document, local.x - border.left - padding.left, local.y - border.top - padding.top,
                 box.contentBoxWidth(), box.contentBoxHeight());
@@ -246,7 +254,7 @@ public final class SvgElement extends UIElement implements Measurable {
         if (node instanceof SvgForeignObject object) {
             return new SvgForeignObjectElement().at(object.x(), object.y(), object.width(), object.height());
         }
-        if (node instanceof com.crystalgraphics.svg.element.SvgStyleNode style) return new SvgStyleElement(style.css());
+        if (node instanceof SvgStyleNode style) return new SvgStyleElement(style.css());
         return new SvgTwin(nameOf(node.tag()));
     }
 
@@ -272,6 +280,8 @@ public final class SvgElement extends UIElement implements Measurable {
     @Nullable
     private Consumer<String> linkHandler;
     private final List<SvgNode> focusable = new ArrayList<>();
+    /** How many foreign objects the document holds. */
+    private int foreign;
 
     /**
      * Sets what happens when an {@code <a>} (or anything inside one) is clicked: {@code handler} gets its {@code href}.
@@ -299,14 +309,15 @@ public final class SvgElement extends UIElement implements Measurable {
                 if (titles != null) titles.setText(titleOf(node.parent()));
             }, false, true);
         }
-        if (!node.id().isEmpty()) {
-            element.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> document.dispatchEvent(node.id(), "mousedown"), false, true);
+        // The id is read at the event: one given after the node joined answers too
+        if (element != this) {
+            element.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> smilEvent(node, "mousedown"), false, true);
             element.events.getGroup(MouseEvent.Up.class).attachListener((el, event) -> {
-                document.dispatchEvent(node.id(), "mouseup");
-                document.dispatchEvent(node.id(), "click");
+                smilEvent(node, "mouseup");
+                smilEvent(node, "click");
             }, false, true);
-            element.events.getGroup(MouseEvent.Enter.class).attachListener((el, event) -> document.dispatchEvent(node.id(), "mouseover"), false, true);
-            element.events.getGroup(MouseEvent.Leave.class).attachListener((el, event) -> document.dispatchEvent(node.id(), "mouseout"), false, true);
+            element.events.getGroup(MouseEvent.Enter.class).attachListener((el, event) -> smilEvent(node, "mouseover"), false, true);
+            element.events.getGroup(MouseEvent.Leave.class).attachListener((el, event) -> smilEvent(node, "mouseout"), false, true);
         }
         if (node instanceof SvgGroup link && !link.href().isEmpty()) {
             element.events.getGroup(MouseEvent.Up.class).attachListener((el, event) -> {
@@ -320,6 +331,10 @@ public final class SvgElement extends UIElement implements Measurable {
         }
     }
 
+    private void smilEvent(SvgNode node, String name) {
+        if (!node.id().isEmpty()) document.dispatchEvent(node.id(), name);
+    }
+
     /** The focus ring: a line round the bounds of the focused node, in its {@code outline-color}. */
     private void paintFocus(CgCanvas canvas, float left, float top, float width, float height) {
         for (SvgNode node : focusable) {
@@ -331,10 +346,10 @@ public final class SvgElement extends UIElement implements Measurable {
                     viewBox == null ? width : viewBox[2], viewBox == null ? height : viewBox[3], document.aspect(), left, top, width, height);
             float x = fit[0] + at[0] * fit[2], y = fit[1] + at[1] * fit[3];
             float ring = 2f;
-            canvas.stroke(com.crystalgraphics.api.vector.CgVectorPath.builder()
+            canvas.stroke(CgVectorPath.builder()
                     .addRect(x - ring, y - ring, box[2] * fit[2] + 2 * ring, box[3] * fit[3] + 2 * ring).build(),
-                    com.crystalgraphics.api.vector.CgStroke.of(ring),
-                    com.crystalgraphics.api.paint.CgPaint.color(twin.computedStyle().argb(com.crystalgui.style.property.StylePropertyRegistry.OUTLINE_COLOR)));
+                    CgStroke.of(ring),
+                    CgPaint.color(twin.computedStyle().argb(StylePropertyRegistry.OUTLINE_COLOR)));
         }
     }
 
@@ -354,6 +369,11 @@ public final class SvgElement extends UIElement implements Measurable {
             }
             node.host(element);
             wire(node, element);
+            if (node instanceof SvgForeignObject) {
+                foreign++;
+                UIDocument ui = document();
+                if (ui != null) ui.animation().afterLayoutIfAbsent(SvgElement.this, fit);
+            }
             if (node instanceof SvgInfo info && "title".equals(info.tag())) {
                 if (titles == null) titles = Tooltip.attach(SvgElement.this, "");
                 titles.setText(titleOf(document));
@@ -365,7 +385,6 @@ public final class SvgElement extends UIElement implements Measurable {
                 CascadeDeclarations.presentation(element, "overflow", "hidden");
             }
             CascadeDeclarations.apply(element, node);
-            if (!"".equals(node.id())) element.setId(node.id());
         }
 
         @Override
@@ -373,6 +392,8 @@ public final class SvgElement extends UIElement implements Measurable {
             if (node == document) return;
             UIElement element = element(node);
             if (element != null && element.parent() instanceof UIElement up) up.remove(element);
+            focusable.remove(node);
+            if (element != null && node instanceof SvgForeignObject) foreign--;
             node.host(null);
         }
 
