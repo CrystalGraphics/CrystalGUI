@@ -238,6 +238,20 @@ public class SvgElementTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void animateMotionWithValuesMovesBetweenPointsAndAddsToTheTransform() {
+        SvgElement svg = svg();
+        SvgShape dot = SvgShape.circle(0, 0, 3);
+        dot.append(SvgAnimation.animateMotion("").values("0,200", "0,100", "0,0").dur("4s"));
+        svg.append(dot);
+        frame();
+        var transform = com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM;
+        svg.setCurrentTime(1f);
+        document.calculateStyle(0f);
+        org.joml.Matrix4f m = el(dot).computedStyle().get(transform).applyTo(new org.joml.Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
+        assertEquals("a quarter of the way: halfway down the first segment", 150f, m.m31(), 0.5f);
+    }
+
+    @Test
     public void aForeignObjectHoldsLaidOutElementsScaledWithTheViewBox() {
         SvgElement svg = svg();
         svg.viewBox(0, 0, 25, 25);
