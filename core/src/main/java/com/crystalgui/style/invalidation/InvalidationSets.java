@@ -378,6 +378,7 @@ public final class InvalidationSets {
                 if (reach != null) customStates.computeIfAbsent(test.name(), k -> new ByKey()).add(keys, reach);
             }
             case ATTRIBUTE -> attributes.add(test.name());
+            case LANG -> attributes.add("lang");
             case EMPTY -> {
                 readsEmpty = true;
                 empty.add(keys, reach);
@@ -430,6 +431,7 @@ public final class InvalidationSets {
                 switch (test.kind()) {
                     case CLASS -> into(up.classes, test.name(), keys, target);
                     case ATTRIBUTE -> attributes.add(test.name());
+                    case LANG -> attributes.add("lang");
                     case PSEUDO_CLASS -> into(up.states, test.pseudoClass(), keys, target);
                     case STATE -> into(up.customStates, test.name(), keys, target);
                     case EMPTY -> {

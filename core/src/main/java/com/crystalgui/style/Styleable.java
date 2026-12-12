@@ -141,6 +141,11 @@ public interface Styleable extends StyleScope {
         return null;
     }
 
+    /** The language here, a BCP 47 tag, or empty: what {@code :lang()} asks. */
+    default String contentLanguage() {
+        return "";
+    }
+
     /** The type a selector's type component matches against. */
     String tagName();
 

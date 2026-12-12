@@ -56,7 +56,9 @@ public record SimpleSelector(Kind kind, String name, @Nullable PseudoClasses pse
         SLOTTED,
         /** {@code ::highlight()}, which is paint over the element's text. */
         HIGHLIGHT,
-        ATTRIBUTE
+        ATTRIBUTE,
+        /** {@code :lang()}: the language here, the name a comma-separated list of tags. */
+        LANG
     }
 
     /**
@@ -103,7 +105,7 @@ public record SimpleSelector(Kind kind, String name, @Nullable PseudoClasses pse
         return switch (kind) {
             case UNIVERSAL, WHERE, ANCHOR -> 0;
             case TYPE, PART, HIGHLIGHT -> Specificity.of(0, 0, 1);
-            case CLASS, PSEUDO_CLASS, STATE, EMPTY, SCOPE, ATTRIBUTE -> Specificity.of(0, 1, 0);
+            case CLASS, PSEUDO_CLASS, STATE, EMPTY, SCOPE, ATTRIBUTE, LANG -> Specificity.of(0, 1, 0);
             case HOST -> Specificity.add(Specificity.of(0, 1, 0), list == null ? 0 : list.specificity());
             case SLOTTED -> Specificity.add(Specificity.of(0, 0, 1), list.specificity());
             case ID -> Specificity.of(1, 0, 0);
