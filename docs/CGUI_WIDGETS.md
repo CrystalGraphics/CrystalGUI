@@ -1517,6 +1517,70 @@ new BlockView(CgBlockState.parse("minecraft:furnace[lit=true,facing=south]"));  
 - `entity` is what a document saves; a view showing a picture of a gameplay handle or the game's own object saves none.
 - The nametag shows once the game has made the entity, a frame or more after `entity` is set.
 
+## 12k. `SvgElement` — SVG as elements (`widget.svg`)
+
+An `svg` is an element with a box; what is inside it is `SvgNode`s (`SvgShape`, `SvgGroup`, `SvgText`, `SvgUse`...) that
+**have no box of their own**: `BoxTree` skips them and `SvgPainter` draws them, in the coordinates of the `svg`'s
+`viewBox`, scaled into its box. They are styled by the same cascade as any element.
+
+```java
+SvgElement spinner = new SvgElement().viewBox(0, 0, 100, 100).addClass("spinner");
+spinner.append(SvgShape.circle(50, 50, 40).addClass("track"));
+parent.append(spinner);
+// .spinner { width: 48px; height: 48px; }
+// .track   { fill-color: transparent; stroke-color: #8cf; stroke-width: 8px; stroke-dasharray: 60 190; }
+
+SvgElement icon = SvgElement.parse("<svg viewBox='0 0 24 24'><path d='M3 12 L10 19 L21 5' stroke='gold'/></svg>");
+```
+
+- **Presentation attributes are style.** `fill="red"` becomes `fill-color`, `stroke` becomes `stroke-color`, and
+  `fill="url(#g)"` is the `fill` shorthand with that picture; every other attribute that is style keeps its name. They and a Java
+  setter (`SvgShape.rect(...)`, `.presentation(...)`) are declarations of no specificity written before every rule, so a sheet's
+  rule beats them and the built-in styles do not. `style="..."` is an inline declaration.
+- **Geometry is style too** (`d`, `x`, `y`, `cx`, `cy`, `r`, `rx`, `ry`, `width`, `height`), so a rule can set it and a
+  transition can animate it. `line`'s ends and a poly's points are not style: they are set from Java.
+- **`SvgElement.parse(text)`** reads an SVG document into elements, or returns null with a warning. An element or an
+  attribute it does not read is skipped, **named once in a warning**.
+
+**What draws, by element**
+
+| Kind | Elements |
+|---|---|
+| Shapes | `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon` |
+| Structure | `svg`, `g`, `a`, `switch` (its first child), `defs`, `symbol`, `use`, `foreignObject`, `image`, `title`, `desc`, `metadata`, `style` |
+| Paint servers | `linearGradient`, `radialGradient` (with `stop`, `gradientTransform`, `spreadMethod`, `href`), `pattern` (fills **and strokes**, with `patternTransform`) |
+| Effects | `clipPath`, `mask`, `marker`, `filter` |
+| Text | `text`, `tspan`, `textPath` |
+| Animation | `animate`, `set`, `animateTransform`, `animateMotion` with `mpath` |
+
+- **`clip-path`, `mask`, `filter`, `marker-*` and `fill: url(#id)` name an element by id inside the same `svg`**; the
+  same properties on an element outside an `svg` do not look inside one.
+- **Filters**: `feGaussianBlur`, `feOffset`, `feFlood`, `feMerge`, `feBlend`, `feComposite`, `feMorphology`,
+  `feColorMatrix`, `feDropShadow`, `feComponentTransfer`, `feTurbulence`, `feConvolveMatrix`, `feDisplacementMap`,
+  `feDiffuseLighting`, `feSpecularLighting`, `feTile` and `feImage` of a file. They run as one graph on the GPU
+  (`CgFilterGraph`): each primitive in its own `color-interpolation-filters` space (**linearRGB by default**, as
+  Chromium's), cut to its subregion, with `filterUnits` and `primitiveUnits`. An unknown input name reads the previous
+  result. `feImage` of an element, a `data:` or a web address draws nothing and says so once.
+- **Animation** is SMIL read as offsets: `begin`, `dur`, `repeatCount`, `fill`, `values`, `from`/`to`, linear and
+  discrete. It runs through the style's animation slots, so it composes with transitions and `:hover`. Not read:
+  syncbase and event `begin`/`end`, `end`, `min`, `max`, `restart`, `repeatDur`, `keySplines`, `additive`,
+  `accumulate`, `keyPoints`, and animating `d`.
+- **`foreignObject`** hosts real elements (a button, text) in the `svg`'s coordinates: its children are laid out in its
+  box and scaled with the picture (`overflow: hidden; transform-origin: 0 0` in the built-in styles).
+- **The stroke and fill properties** (`stroke-dasharray`, `stroke-dashoffset`, `stroke-linecap`, `stroke-linejoin`,
+  `stroke-miterlimit`, `fill-rule`, `clip-rule`, `paint-order`, `vector-effect`, `mask-type`) are registered with the
+  web's names and values, and `stroke-*` and `fill-*` apply to pictures and text too (`CGUI_STYLE_RENDER_PIPELINE.md` § 8d).
+
+**Not there** (so a sheet written for the web may draw less): `script`; `view` and `svgView()`; `switch` tests beyond the
+first child; activation of `a`; nested `svg` as a viewport (it is a group); lists of `x y dx dy rotate` on text, `textLength`
+and vertical writing; `mix-blend-mode` and `isolation` on shapes; `context-fill`/`-stroke`; the SVG DOM's geometry methods
+(`getBBox`, `getTotalLength`...). The picture an `.svg` file draws as a CSS image, a file icon or a window icon is a
+**separate, smaller engine** (CrystalGraphics' `CgSvg`) with no `<style>`, text, clips, masks, dashes or animation.
+
+Harness: `cgui-svg` shows every kind above; `cgui-svg-icon` every shipped icon.
+
+---
+
 ## 13. Harness scenes
 
 ```bash

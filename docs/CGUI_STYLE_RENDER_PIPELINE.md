@@ -928,7 +928,7 @@ what a widget author is likely to meet.
 - **No inline flow**: an element cannot sit in the middle of a sentence, so there is no `display: inline`, ruby,
   `::first-line` or list item.
 - **Layout starts differently** (`style/CLAUDE.md` § *`BoxStyle`*): `column`, `flex-shrink: 0`, `border-box`.
-- **`filter` takes no `url()`**, since there are no SVG filters to name. `backdrop-filter` has its own looser reader:
+- **`filter: url(#id)` names a filter inside the same `svg` only** (`docs/CGUI_WIDGETS.md` § 12k): the reference is read there, not from an element outside an `svg`. `backdrop-filter` has its own looser reader:
   an unknown function is skipped rather than dropping the value, an angle needs no unit, and colours are not limited
   between its steps.
 - **Only `filter`, a kept window and its other surfaces are backdrop roots**: glass inside a faded, masked or clipped
