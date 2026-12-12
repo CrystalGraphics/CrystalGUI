@@ -16,7 +16,9 @@ import com.crystalgui.widget.text.UIText;
  * SVG as elements: shapes styled by CSS inside an {@code svg}, drawn in its {@code viewBox}: fills and strokes, a
  * dashed ring, round caps and joins, a group faded as one, a turned shape, a path of curves and an arc.
  *
- * <p>Captures {@code svg}; {@code -Dcrystalgui.harness.svg.exit=true} ends the run after it.</p>
+ * <p>Captures {@code svg}; {@code -Dcrystalgui.harness.svg.exit=true} ends the run after it.
+ * {@code -Dcrystalgui.harness.svg.page=2} shows structure, text, animation and {@code url(#id)} on boxes instead, captured
+ * as {@code svg2-a}, {@code svg2-b} and {@code svg2-c} half a second apart.</p>
  */
 public class CgUiSvgScene extends UiDocumentScene {
 
@@ -24,7 +26,7 @@ public class CgUiSvgScene extends UiDocumentScene {
             .row { flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: 16px; padding: 16px; }
             .cell { gap: 6px; }
             .cell text { color: #E0E0E0; }
-            svg { width: 160px; height: 160px; background-color: #202830; }
+            .cell > svg { width: 160px; height: 160px; background-color: #202830; }
             .fill { fill-color: #F0C040; }
             .ring { fill-color: transparent; stroke-color: #60C0FF; stroke-width: 8px; stroke-dasharray: 30 14;
                     stroke-dashoffset: 10px; stroke-linecap: round; }
@@ -37,8 +39,18 @@ public class CgUiSvgScene extends UiDocumentScene {
                       -webkit-box-reflect: below 4px linear-gradient(transparent 30%, rgba(255, 255, 255, 0.5)); }
             """;
 
+    private static final boolean SECOND = Integer.getInteger("crystalgui.harness.svg.page", 1) == 2;
+
+    private static final String BOX_STYLES = """
+            .card { width: 100px; height: 100px; background-image: linear-gradient(135deg, #ff8040, #6040ff); }
+            #clipped { clip-path: url(#hex); }
+            #masked { mask: url(#fade); }
+            #filtered { width: 70px; height: 70px; filter: url(#soften); }
+            """;
+
     @Override
     protected void style(StyleEngine styles) {
+        styles.addStylesheet(StyleSheet.parse(BOX_STYLES, "the svg scene's boxes"));
         styles.addStylesheet(StyleSheet.DEFAULT);
         styles.addStylesheet(StyleSheet.parse(STYLES, "the svg scene"));
     }
@@ -46,6 +58,7 @@ public class CgUiSvgScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement row = new UIElement().addClass("row");
+        if (SECOND) return second(row);
         row.append(cell("Fill and ring", shapes(cls(SvgShape.rect(15, 15, 70, 70), "fill"),
                 cls(SvgShape.circle(50, 50, 38), "ring"))));
         row.append(cell("A group at 60%", group()));
@@ -71,6 +84,95 @@ public class CgUiSvgScene extends UiDocumentScene {
         row.append(cell("foreignObject", foreign()));
         return row;
     }
+
+    private static UIElement second(UIElement row) {
+        row.append(cell("use hands down", SvgElement.parse(INHERIT)));
+        row.append(cell("Focal gradients", SvgElement.parse(FOCAL)));
+        row.append(cell("Viewport and context", SvgElement.parse(VIEWPORT)));
+        row.append(cell("feImage of a shape", SvgElement.parse(FEIMAGE)));
+        row.append(cell("Vertical and pathed text", SvgElement.parse(VERTICAL)));
+        row.append(cell("Animation", SvgElement.parse(ANIMATED)));
+        row.append(SvgElement.parse(DEFS));
+        row.append(cell("Box clip-path url()", card("clipped")));
+        row.append(cell("Box mask url()", card("masked")));
+        row.append(cell("Box filter url()", card("filtered")));
+        return row;
+    }
+
+    private static UIElement card(String id) {
+        UIElement card = new UIElement().addClass("card");
+        card.setId(id);
+        return card;
+    }
+
+    private static final String DEFS = """
+            <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0">
+              <clipPath id="hex"><polygon points="25,0 75,0 100,50 75,100 25,100 0,50"/></clipPath>
+              <linearGradient id="ramp" x1="0" x2="1"><stop offset="0" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
+              <mask id="fade"><rect width="100" height="100" fill="url(#ramp)"/></mask>
+              <filter id="soften"><feGaussianBlur stdDeviation="3"/></filter>
+            </svg>
+            """;
+
+    private static final String INHERIT = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+              <defs><g id="pair"><rect width="26" height="26"/><circle cx="50" cy="13" r="13" fill="#60c0ff"/></g></defs>
+              <use href="#pair" x="10" y="12" fill="#ffd060"/>
+              <use href="#pair" x="10" y="52" fill="#ff6080" stroke="white" stroke-width="3"/>
+            </svg>
+            """;
+
+    private static final String FOCAL = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+              <radialGradient id="lit" fx="0.3" fy="0.3"><stop offset="0" stop-color="white"/><stop offset="1" stop-color="#3060c0"/></radialGradient>
+              <radialGradient id="ring" fr="0.2" fx="0.65" fy="0.5"><stop offset="0" stop-color="#ffd060"/><stop offset="1" stop-color="#602060"/></radialGradient>
+              <circle cx="27" cy="50" r="23" fill="url(#lit)"/>
+              <circle cx="73" cy="50" r="23" fill="url(#ring)"/>
+            </svg>
+            """;
+
+    private static final String VIEWPORT = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+              <marker id="m" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3">
+                <circle cx="5" cy="5" r="5" fill="context-stroke"/></marker>
+              <svg x="10" y="8" width="80" height="34" viewBox="0 0 10 10" preserveAspectRatio="none">
+                <circle cx="5" cy="5" r="7" fill="#40c080"/></svg>
+              <path d="M12 75 L50 55 L88 75" fill="none" stroke="#ffd060" stroke-width="4" marker-start="url(#m)" marker-mid="url(#m)"/>
+              <path d="M12 92 L88 92" fill="none" stroke="#ff6080" stroke-width="4" marker-end="url(#m)" marker-start="url(#m)"/>
+            </svg>
+            """;
+
+    private static final String FEIMAGE = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+              <defs><circle id="dot" cx="62" cy="58" r="28" fill="#40a0ff"/>
+                <filter id="over" x="0" y="0" width="100" height="100" filterUnits="userSpaceOnUse">
+                  <feImage href="#dot" result="dot"/>
+                  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="dot"/></feMerge></filter></defs>
+              <rect x="10" y="10" width="55" height="55" fill="#ff8040" filter="url(#over)"/>
+            </svg>
+            """;
+
+    private static final String VERTICAL = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+              <line x1="80" y1="4" x2="80" y2="96" stroke="#445" stroke-width="0.5"/>
+              <text x="80" y="8" font-size="13" fill="#ffd060" writing-mode="tb">縦書き Down</text>
+              <line x1="58" y1="4" x2="58" y2="96" stroke="#445" stroke-width="0.5"/>
+              <text x="58" y="50" font-size="11" fill="#80e0ff" writing-mode="tb" text-anchor="middle">centred</text>
+              <text font-size="10" fill="#c0ff80"><textPath path="M6 90 C 10 40, 30 20, 48 16">own path</textPath></text>
+            </svg>
+            """;
+
+    private static final String ANIMATED = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+              <rect x="8" y="8" width="30" height="24" fill="#600000">
+                <animate attributeName="fill" by="#00a0a0" dur="2s" repeatCount="indefinite"/></rect>
+              <path d="M50 30 L70 10 L90 30" fill="none" stroke="#80ff90" stroke-width="3">
+                <animate attributeName="d" values="M50 30 L70 10 L90 30;M50 10 L70 30 L90 10;M50 30 L70 10 L90 30" dur="2s" repeatCount="indefinite"/></path>
+              <path d="M-8 -5 L8 0 L-8 5 Z" fill="#ffd060">
+                <animateMotion path="M15 70 C 35 40, 65 100, 85 65" dur="2s" rotate="auto-reverse" repeatCount="indefinite"/></path>
+              <path d="M15 70 C 35 40, 65 100, 85 65" fill="none" stroke="#335"/>
+            </svg>
+            """;
 
     private static final String GRADIENTS = """
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
@@ -312,6 +414,13 @@ public class CgUiSvgScene extends UiDocumentScene {
     @Override
     protected void tick(HarnessContext ctx, FrameInfo frame) {
         long n = frame.getFrameNumber();
+        if (SECOND) {
+            if (n == 75) ctx.getArtifactService().requestCapture("svg2-a");
+            if (n == 105) ctx.getArtifactService().requestCapture("svg2-b");
+            if (n == 135) ctx.getArtifactService().requestCapture("svg2-c");
+            if (n == 145 && Boolean.getBoolean("crystalgui.harness.svg.exit")) finish();
+            return;
+        }
         if (n == 75) ctx.getArtifactService().requestCapture("svg");
         if (n == 85 && Boolean.getBoolean("crystalgui.harness.svg.exit")) finish();
     }
