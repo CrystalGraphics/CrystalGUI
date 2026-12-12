@@ -2,6 +2,15 @@ package com.crystalgui.widget.svg;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.api.canvas.CgCanvas;
+import com.crystalgraphics.api.paint.effect.CgFilter;
+import com.crystalgraphics.api.vector.CgVectorPath;
+import com.crystalgraphics.svg.paint.SvgClipPath;
+import com.crystalgraphics.svg.paint.SvgFilter;
+import com.crystalgraphics.svg.paint.SvgMask;
+import com.crystalgraphics.svg.render.SvgPainter;
+import com.crystalgui.ui.box.BoxReference;
+
 import com.crystalgraphics.svg.SvgNode;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.ui.dom.Name;
@@ -22,7 +31,7 @@ import com.crystalgui.ui.dom.UIElement;
  *   <li>A style that changes on a twin repaints the {@code svg}.</li>
  * </ul>
  */
-public final class SvgTwin extends UIElement {
+public final class SvgTwin extends UIElement implements BoxReference {
 
     @Nullable
     private SvgNode node;
@@ -37,6 +46,29 @@ public final class SvgTwin extends UIElement {
     void bind(SvgNode node, SvgElement owner) {
         this.node = node;
         this.owner = owner;
+    }
+
+    private static CgVectorPath area(float width, float height) {
+        return CgVectorPath.builder().addRect(0f, 0f, width, height).build();
+    }
+
+    @Override
+    public CgFilter filter(float width, float height) {
+        return node instanceof SvgFilter filter ? filter.compile(area(width, height), width, height) : CgFilter.NONE;
+    }
+
+    @Override
+    @Nullable
+    public CgVectorPath clip(float width, float height) {
+        if (!(node instanceof SvgClipPath clip) || owner == null) return null;
+        return new SvgPainter(null, owner.svgDocument()).clipOutline(clip, area(width, height));
+    }
+
+    @Override
+    public boolean mask(CgCanvas canvas, float width, float height, Runnable content) {
+        if (!(node instanceof SvgMask mask) || owner == null) return false;
+        new SvgPainter(canvas, owner.svgDocument()).masked(mask, area(width, height), content);
+        return true;
     }
 
     /** The node this stands for. */

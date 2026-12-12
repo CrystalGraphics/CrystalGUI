@@ -18022,6 +18022,13 @@ com/crystalgui/ui/box/BoxPainter
   extends java/lang/Object
   method public,static contentCorners (Lcom/crystalgui/ui/box/Box;Lcom/crystalgui/style/ComputedStyle;Lcom/crystalgraphics/api/vector/CgCornerRadii;)Lcom/crystalgraphics/api/vector/CgCornerRadii;
   method public,static paintSubtree (Lcom/crystalgui/ui/box/Box;Lcom/crystalgui/render/CgUiPaintContext;)V
+com/crystalgui/ui/box/BoxReference
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract clip (FF)Lcom/crystalgraphics/api/vector/CgVectorPath;
+  method public,abstract filter (FF)Lcom/crystalgraphics/api/paint/effect/CgFilter;
+  method public,abstract mask (Lcom/crystalgraphics/api/canvas/CgCanvas;FFLjava/lang/Runnable;)Z
+  method public,static named (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)Lcom/crystalgui/ui/box/BoxReference;
 com/crystalgui/ui/box/BoxStyle
   access public,final
   extends java/lang/Object
@@ -24039,9 +24046,13 @@ com/crystalgui/widget/svg/SvgKinds
 com/crystalgui/widget/svg/SvgTwin
   access public,final
   extends com/crystalgui/ui/dom/UIElement
+  implements com/crystalgui/ui/box/BoxReference
   method public <init> (Lcom/crystalgui/ui/dom/Name;)V
+  method public clip (FF)Lcom/crystalgraphics/api/vector/CgVectorPath;
   method public computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
+  method public filter (FF)Lcom/crystalgraphics/api/paint/effect/CgFilter;
   method public hasLayoutBox ()Z
+  method public mask (Lcom/crystalgraphics/api/canvas/CgCanvas;FFLjava/lang/Runnable;)Z
   method public node ()Lcom/crystalgraphics/svg/SvgNode;
   method public repaint ()V
 com/crystalgui/widget/text/MarkupView
