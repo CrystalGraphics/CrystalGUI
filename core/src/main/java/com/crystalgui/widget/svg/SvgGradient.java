@@ -10,7 +10,6 @@ import org.joml.Matrix4f;
 import com.crystalgraphics.api.paint.CgPaint;
 import com.crystalgraphics.api.paint.gradient.CgGradient;
 import com.crystalgraphics.api.paint.gradient.CgSpread;
-import com.crystalgui.style.property.visual.svg.SvgProperties;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -180,20 +179,15 @@ public final class SvgGradient extends SvgNode {
     /** The transform of the gradient's space, or null for none. */
     @Nullable
     private Matrix4f matrix() {
-        if (transformText.isEmpty()) return null;
-        var value = com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM.valueParser
-                .parse(SvgReader.transform(transformText));
-        var transform = value == null ? null : value.compute();
-        return transform == null || transform.isIdentity() ? null : transform.applyTo(new Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
+        return transformText.isEmpty() ? null : SvgTransforms.parse(transformText);
     }
 
     private void collect(SvgElement root, int depth, List<Float> offsets, List<int[]> stops) {
         if (depth > 8) return;
         for (UIElement child : children()) {
             if (child instanceof SvgStop stop) {
-                var style = stop.computedStyle();
-                int argb = style.get(SvgProperties.STOP_COLOR);
-                argb = SvgPainter.scaleAlpha(argb, style.get(SvgProperties.STOP_OPACITY));
+                var style = stop.svgStyle();
+                int argb = SvgPainter.scaleAlpha(style.stopColor(), style.stopOpacity());
                 offsets.add(stop.offset());
                 stops.add(new int[] {argb});
             }

@@ -84,12 +84,7 @@ public final class SvgPattern extends SvgNode {
     /** The tile grid's transform, or null for none. */
     @Nullable
     org.joml.Matrix4f matrix() {
-        if (transformText.isEmpty()) return null;
-        var value = com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM.valueParser
-                .parse(SvgReader.transform(transformText));
-        var transform = value == null ? null : value.compute();
-        return transform == null || transform.isIdentity() ? null
-                : transform.applyTo(new org.joml.Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
+        return transformText.isEmpty() ? null : SvgTransforms.parse(transformText);
     }
 
     float x() {

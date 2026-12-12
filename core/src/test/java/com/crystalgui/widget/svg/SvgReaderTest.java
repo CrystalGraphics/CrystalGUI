@@ -85,7 +85,7 @@ public class SvgReaderTest extends UiDocumentTestBase {
         UIElement use = ((SvgGroup) svg.find("g")).children().get(0);
         assertEquals("dot", ((SvgUse) use).href());
         var polyline = (SvgShape) svg.find("p");
-        assertEquals(3, polyline.geometry(polyline.computedStyle(), 100, 50).verbCount());
+        assertEquals(3, polyline.geometry(polyline.svgStyle(), 100, 50).verbCount());
     }
 
     @Test

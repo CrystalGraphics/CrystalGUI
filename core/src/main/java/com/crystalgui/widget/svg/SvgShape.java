@@ -2,17 +2,9 @@ package com.crystalgui.widget.svg;
 
 import java.util.Locale;
 
-import com.crystalgraphics.api.vector.CgFillRule;
 import com.crystalgraphics.api.vector.CgVectorPath;
-import com.crystalgraphics.api.vector.svg.CgSvgPathData;
-import com.crystalgui.style.ComputedStyle;
-import com.crystalgui.style.property.layout.LayoutProperties;
-import com.crystalgui.style.property.visual.border.LengthPercent;
-import com.crystalgui.style.property.visual.svg.SvgPath;
-import com.crystalgui.style.property.visual.svg.SvgProperties;
 import com.crystalgui.ui.dom.Name;
 
-import dev.vfyjxf.taffy.style.TaffyDimension;
 
 /**
  * A shape of an {@link SvgElement}: {@code path}, {@code rect}, {@code circle}, {@code ellipse}, {@code line},
@@ -68,33 +60,33 @@ public final class SvgShape extends SvgNode {
     /** {@code <path d="…">}. */
     public static SvgShape path(String data) {
         SvgShape shape = new SvgShape(Kind.PATH);
-        shape.presentation(SvgProperties.D, new SvgPath(CgSvgPathData.parse(data), data, CgFillRule.NON_ZERO));
+        shape.presentation("d", "path(\"" + data.replace("\"", "'") + "\")");
         return shape;
     }
 
     public static SvgShape rect(float x, float y, float width, float height) {
         SvgShape shape = new SvgShape(Kind.RECT);
-        shape.presentation(SvgProperties.X, LengthPercent.px(x));
-        shape.presentation(SvgProperties.Y, LengthPercent.px(y));
-        shape.presentation(LayoutProperties.WIDTH, TaffyDimension.length(width));
-        shape.presentation(LayoutProperties.HEIGHT, TaffyDimension.length(height));
+        shape.presentation("x", px(x));
+        shape.presentation("y", px(y));
+        shape.presentation("width", px(width));
+        shape.presentation("height", px(height));
         return shape;
     }
 
     public static SvgShape circle(float cx, float cy, float r) {
         SvgShape shape = new SvgShape(Kind.CIRCLE);
-        shape.presentation(SvgProperties.CX, LengthPercent.px(cx));
-        shape.presentation(SvgProperties.CY, LengthPercent.px(cy));
-        shape.presentation(SvgProperties.R, LengthPercent.px(r));
+        shape.presentation("cx", px(cx));
+        shape.presentation("cy", px(cy));
+        shape.presentation("r", px(r));
         return shape;
     }
 
     public static SvgShape ellipse(float cx, float cy, float rx, float ry) {
         SvgShape shape = new SvgShape(Kind.ELLIPSE);
-        shape.presentation(SvgProperties.CX, LengthPercent.px(cx));
-        shape.presentation(SvgProperties.CY, LengthPercent.px(cy));
-        shape.presentation(SvgProperties.RX, LengthPercent.px(rx));
-        shape.presentation(SvgProperties.RY, LengthPercent.px(ry));
+        shape.presentation("cx", px(cx));
+        shape.presentation("cy", px(cy));
+        shape.presentation("rx", px(rx));
+        shape.presentation("ry", px(ry));
         return shape;
     }
 
@@ -123,8 +115,8 @@ public final class SvgShape extends SvgNode {
 
     /** {@code rx} and {@code ry} of a rectangle, in pixels. */
     public SvgShape corners(float rx, float ry) {
-        presentation(SvgProperties.RX, LengthPercent.px(rx));
-        presentation(SvgProperties.RY, LengthPercent.px(ry));
+        presentation("rx", px(rx));
+        presentation("ry", px(ry));
         return this;
     }
 
@@ -141,15 +133,14 @@ public final class SvgShape extends SvgNode {
      * The shape in the {@code svg}'s own units: its style read against a viewport {@code vw} by {@code vh}.
      * Empty where a size is zero or negative, as SVG draws nothing for it.
      */
-    CgVectorPath geometry(ComputedStyle style, float vw, float vh) {
+    CgVectorPath geometry(SvgStyle style, float vw, float vh) {
         float diagonal = (float) (Math.sqrt(vw * vw + vh * vh) / Math.sqrt(2.0));
         return switch (kind) {
-            case PATH -> style.get(SvgProperties.D).path();
+            case PATH -> style.path();
             case RECT -> rect(style, vw, vh);
             case CIRCLE -> {
-                float r = style.get(SvgProperties.R).resolve(diagonal);
-                yield r > 0f ? CgVectorPath.builder().addCircle(style.get(SvgProperties.CX).resolve(vw),
-                        style.get(SvgProperties.CY).resolve(vh), r).build() : CgVectorPath.EMPTY;
+                float r = style.r(diagonal);
+                yield r > 0f ? CgVectorPath.builder().addCircle(style.cx(vw), style.cy(vh), r).build() : CgVectorPath.EMPTY;
             }
             case ELLIPSE -> ellipse(style, vw, vh);
             case LINE -> CgVectorPath.builder().moveTo(x1, y1).lineTo(x2, y2).build();
@@ -157,12 +148,11 @@ public final class SvgShape extends SvgNode {
         };
     }
 
-    private CgVectorPath rect(ComputedStyle style, float vw, float vh) {
-        float width = length(style.get(LayoutProperties.WIDTH), vw), height = length(style.get(LayoutProperties.HEIGHT), vh);
+    private CgVectorPath rect(SvgStyle style, float vw, float vh) {
+        float width = length(style.width(), vw), height = length(style.height(), vh);
         if (width <= 0f || height <= 0f) return CgVectorPath.EMPTY;
-        float x = style.get(SvgProperties.X).resolve(vw), y = style.get(SvgProperties.Y).resolve(vh);
-        LengthPercent rx = style.get(SvgProperties.RX), ry = style.get(SvgProperties.RY);
-        float radiusX = Float.isNaN(rx.value) ? Float.NaN : rx.resolve(vw), radiusY = Float.isNaN(ry.value) ? Float.NaN : ry.resolve(vh);
+        float x = style.x(vw), y = style.y(vh);
+        float radiusX = style.rx(vw), radiusY = style.ry(vh);
         // An auto radius takes the other's; both auto is square
         if (Float.isNaN(radiusX)) radiusX = Float.isNaN(radiusY) ? 0f : radiusY;
         if (Float.isNaN(radiusY)) radiusY = radiusX;
@@ -179,13 +169,12 @@ public final class SvgShape extends SvgNode {
         return out.build();
     }
 
-    private CgVectorPath ellipse(ComputedStyle style, float vw, float vh) {
-        LengthPercent rx = style.get(SvgProperties.RX), ry = style.get(SvgProperties.RY);
-        float radiusX = Float.isNaN(rx.value) ? Float.NaN : rx.resolve(vw), radiusY = Float.isNaN(ry.value) ? Float.NaN : ry.resolve(vh);
+    private CgVectorPath ellipse(SvgStyle style, float vw, float vh) {
+        float radiusX = style.rx(vw), radiusY = style.ry(vh);
         if (Float.isNaN(radiusX)) radiusX = Float.isNaN(radiusY) ? 0f : radiusY;
         if (Float.isNaN(radiusY)) radiusY = radiusX;
         if (radiusX <= 0f || radiusY <= 0f) return CgVectorPath.EMPTY;
-        float cx = style.get(SvgProperties.CX).resolve(vw), cy = style.get(SvgProperties.CY).resolve(vh);
+        float cx = style.cx(vw), cy = style.cy(vh);
         return CgVectorPath.builder().addOval(cx - radiusX, cy - radiusY, radiusX * 2f, radiusY * 2f).build();
     }
 
@@ -197,7 +186,7 @@ public final class SvgShape extends SvgNode {
         return out.build();
     }
 
-    private static float length(TaffyDimension size, float of) {
-        return size.isLength() ? size.getValue() : size.isPercent() ? size.getValue() * of : 0f;
+    private static float length(SvgStyle.Size size, float of) {
+        return size.isAuto() ? 0f : size.resolve(of);
     }
 }

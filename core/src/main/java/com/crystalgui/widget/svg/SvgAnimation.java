@@ -7,8 +7,6 @@ import java.util.Locale;
 import javax.annotation.Nullable;
 
 import com.crystalgui.core.CrystalGuiCore;
-import com.crystalgui.style.property.StyleProperty;
-import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -42,7 +40,6 @@ public final class SvgAnimation extends SvgNode {
     /** What drives it. */
     public enum Kind { ANIMATE, SET, TRANSFORM, MOTION }
 
-    private static final int SOURCE_ORDER = 1_000_000;
 
     private final Kind kind;
     private String attribute = "";
@@ -59,7 +56,7 @@ public final class SvgAnimation extends SvgNode {
     private String targetId;
 
     @Nullable
-    private StyleProperty<Object> property;
+    private SvgAnimatedProperty property;
     private List<Object> parsed = new ArrayList<>();
     private boolean parsedAll, started, warned;
     @Nullable
@@ -199,7 +196,7 @@ public final class SvgAnimation extends SvgNode {
             return;
         }
         if (!parsedAll && !parse(target)) return;
-        StyleProperty<Object> p = property;
+        SvgAnimatedProperty p = property;
         if (p == null) return;
         float local = time - begin;
         float active = kind == Kind.SET || Float.isNaN(dur) || dur <= 0f ? Float.POSITIVE_INFINITY : dur * repeatCount;
@@ -220,16 +217,16 @@ public final class SvgAnimation extends SvgNode {
         }
         if (value == null) return;
         if (!started) {
-            target.getStyle().startAnimationSlot(p, value, SOURCE_ORDER);
+            p.start(target, value);
             started = true;
         } else {
-            target.getStyle().tickAnimationSlot(p, value, SOURCE_ORDER);
+            p.tick(target, value);
         }
         writing = target;
         target.repaint();
     }
 
-    private static final StyleProperty<Object> TRANSFORM_PROPERTY = StylePropertyRegistry.byName("transform");
+    private static final SvgAnimatedProperty TRANSFORM_PROPERTY = CascadeAnimatedProperty.named("transform");
 
     private void applyMotion(UIElement target, float time) {
         float local = time - begin;
@@ -244,14 +241,13 @@ public final class SvgAnimation extends SvgNode {
         float t = after ? 1f : Float.isNaN(dur) || dur <= 0f ? 0f : (local % dur) / dur;
         float[] at = along(contours, t);
         String css = "translate(" + at[0] + "px, " + at[1] + "px)" + (rotateAuto ? " rotate(" + Math.toDegrees(at[2]) + "deg)" : "");
-        var value = TRANSFORM_PROPERTY.valueParser.parse(css);
-        Object computed = value == null ? null : value.compute();
+        Object computed = TRANSFORM_PROPERTY.parse(css);
         if (computed == null) return;
         if (!started) {
-            target.getStyle().startAnimationSlot(TRANSFORM_PROPERTY, computed, SOURCE_ORDER);
+            TRANSFORM_PROPERTY.start(target, computed);
             started = true;
         } else {
-            target.getStyle().tickAnimationSlot(TRANSFORM_PROPERTY, computed, SOURCE_ORDER);
+            TRANSFORM_PROPERTY.tick(target, computed);
         }
         property = TRANSFORM_PROPERTY;
         writing = target;
@@ -264,7 +260,7 @@ public final class SvgAnimation extends SvgNode {
         if (motionId != null) {
             SvgElement root = svg();
             if (root != null && root.find(motionId) instanceof SvgShape shape) {
-                path = shape.geometry(shape.computedStyle(), root.box() == null ? 100f : 100f, 100f);
+                path = shape.geometry(shape.svgStyle(), root.box() == null ? 100f : 100f, 100f);
             }
         } else if (motionData != null) {
             path = com.crystalgraphics.api.vector.svg.CgSvgPathData.parse(motionData);
@@ -296,8 +292,8 @@ public final class SvgAnimation extends SvgNode {
         return last;
     }
 
-    private void end(UIElement target, StyleProperty<Object> p) {
-        target.getStyle().endAnimationSlot(p);
+    private void end(UIElement target, SvgAnimatedProperty p) {
+        p.end(target);
         started = false;
         target.repaint();
     }
@@ -318,15 +314,9 @@ public final class SvgAnimation extends SvgNode {
         return parent() instanceof UIElement up ? up : null;
     }
 
-    @SuppressWarnings("unchecked")
     private boolean parse(UIElement target) {
         String name = attribute.toLowerCase(Locale.ROOT);
-        StyleProperty<Object> found;
-        try {
-            found = (StyleProperty<Object>) StylePropertyRegistry.byName(name);
-        } catch (RuntimeException unknown) {
-            found = null;
-        }
+        SvgAnimatedProperty found = CascadeAnimatedProperty.named(name);
         if (found == null) {
             warnOnce("attributeName '" + attribute + "' is not a property here");
             return false;
@@ -334,13 +324,12 @@ public final class SvgAnimation extends SvgNode {
         List<Object> out = new ArrayList<>();
         for (String text : values) {
             String css = kind == Kind.TRANSFORM ? SvgReader.transform(transformType + "(" + text + ")") : text.trim();
-            if (found.name.equals("d") && !css.startsWith("path(")) css = "path(\"" + css + "\")";
+            if (found.name().equals("d") && !css.startsWith("path(")) css = "path(\"" + css + "\")";
             // A bare number is pixels, as in an SVG attribute
-            if ((Object) found.type == com.crystalgui.style.property.visual.border.LengthPercent.class && css.matches("[+-]?(\\d+\\.?\\d*|\\.\\d+)")) {
+            if (found.takesBarePixels() && css.matches("[+-]?(\\d+\\.?\\d*|\\.\\d+)")) {
                 css += "px";
             }
-            var value = found.valueParser.parse(css);
-            Object computed = value == null ? null : value.compute();
+            Object computed = found.parse(css);
             if (computed == null) {
                 warnOnce("value '" + text + "' for " + attribute + " does not read");
                 return false;
@@ -356,7 +345,7 @@ public final class SvgAnimation extends SvgNode {
 
     /** The value {@code t} of the way through one run: the segment the key times pick, interpolated. */
     @Nullable
-    private Object at(StyleProperty<Object> p, float t) {
+    private Object at(SvgAnimatedProperty p, float t) {
         int n = parsed.size();
         if (n == 1) return parsed.get(0);
         float[] times = keyTimes.length == n ? keyTimes : null;
@@ -371,7 +360,7 @@ public final class SvgAnimation extends SvgNode {
             }
         }
         if (discrete || kind == Kind.SET) return parsed.get(segment);
-        return p.getInterpolator().interpolate(parsed.get(segment), parsed.get(segment + 1), local);
+        return p.interpolate(parsed.get(segment), parsed.get(segment + 1), local);
     }
 
     private void warnOnce(String what) {

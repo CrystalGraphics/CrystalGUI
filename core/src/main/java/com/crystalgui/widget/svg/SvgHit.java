@@ -10,15 +10,8 @@ import org.joml.Vector3f;
 
 import com.crystalgraphics.api.vector.CgFillRule;
 import com.crystalgraphics.api.vector.CgVectorPath;
-import com.crystalgui.style.ComputedStyle;
-import com.crystalgui.style.property.StylePropertyRegistry;
-import com.crystalgui.style.property.layout.LayoutProperties;
-import com.crystalgui.style.property.visual.PointerEvents;
-import com.crystalgui.style.property.visual.Visibility;
-import com.crystalgui.style.property.visual.svg.SvgProperties;
 import com.crystalgui.ui.dom.UIElement;
 
-import dev.vfyjxf.taffy.style.TaffyDisplay;
 
 /**
  * Which shape of an {@link SvgElement} a point is over: the topmost in paint order whose fill or stroke the point
@@ -63,10 +56,10 @@ final class SvgHit {
 
     @Nullable
     private SvgNode node(SvgNode node, float x, float y, Matrix4f to) {
-        ComputedStyle style = node.computedStyle();
-        if (style.get(LayoutProperties.DISPLAY) == TaffyDisplay.NONE || !node.isDisplayed()) return null;
+        SvgStyle style = node.svgStyle();
+        if (style.hidden()) return null;
         CgVectorPath geometry = node instanceof SvgShape shape ? shape.geometry(style, vw, vh) : null;
-        Matrix4f m = SvgPainter.transformOf(style, geometry, vw, vh);
+        Matrix4f m = style.transform(geometry, vw, vh);
         // The point in this node's own space: undo its transform
         Vector3f at = new Vector3f(x, y, 0f);
         if (m != null) {
@@ -80,14 +73,13 @@ final class SvgHit {
         return children(node, at.x, at.y, to);
     }
 
-    private boolean over(SvgShape shape, ComputedStyle style, CgVectorPath geometry, float x, float y) {
-        PointerEvents events = style.get(StylePropertyRegistry.POINTER_EVENTS);
-        if (events == PointerEvents.NONE || geometry == null || geometry.isEmpty()) return false;
-        boolean visible = style.get(StylePropertyRegistry.VISIBILITY) == Visibility.VISIBLE;
-        boolean painted = (style.argb(StylePropertyRegistry.FILL_COLOR) >>> 24) != 0;
-        float width = style.get(StylePropertyRegistry.STROKE_WIDTH).at(0).resolve(diagonal());
-        boolean stroked = width > 0f && (style.get(StylePropertyRegistry.STROKE_COLOR).colors().get(0)
-                .resolve(style.get(StylePropertyRegistry.COLOR)) >>> 24) != 0;
+    private boolean over(SvgShape shape, SvgStyle style, CgVectorPath geometry, float x, float y) {
+        SvgStyle.SvgPointerEvents events = style.pointerEvents();
+        if (events == SvgStyle.SvgPointerEvents.NONE || geometry == null || geometry.isEmpty()) return false;
+        boolean visible = style.visible();
+        boolean painted = (style.fill().argb() >>> 24) != 0;
+        float width = style.strokeWidth(diagonal());
+        boolean stroked = width > 0f && (style.stroke().argb() >>> 24) != 0;
         boolean fill, stroke;
         switch (events) {
             case VISIBLEFILL -> { fill = visible; stroke = false; }
@@ -100,7 +92,7 @@ final class SvgHit {
             default -> { fill = visible && painted; stroke = visible && stroked; }
         }
         List<float[][]> contours = flatten(geometry);
-        CgFillRule rule = style.get(SvgProperties.FILL_RULE) == SvgProperties.FillRule.EVENODD ? CgFillRule.EVEN_ODD
+        CgFillRule rule = style.evenOdd() ? CgFillRule.EVEN_ODD
                 : CgFillRule.NON_ZERO;
         if (fill && inside(contours, x, y, rule)) return true;
         return stroke && near(contours, x, y, width / 2f);

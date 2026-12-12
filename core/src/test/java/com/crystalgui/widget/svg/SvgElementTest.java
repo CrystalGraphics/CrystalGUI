@@ -25,7 +25,7 @@ public class SvgElementTest extends UiDocumentTestBase {
     }
 
     private CgVectorPath geometry(SvgShape shape, float vw, float vh) {
-        return shape.geometry(shape.computedStyle(), vw, vh);
+        return shape.geometry(shape.svgStyle(), vw, vh);
     }
 
     @Test

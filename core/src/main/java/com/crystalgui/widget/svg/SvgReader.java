@@ -19,12 +19,6 @@ import org.w3c.dom.Node;
 import org.xml.sax.InputSource;
 
 import com.crystalgui.core.CrystalGuiCore;
-import com.crystalgui.style.StyleOrigin;
-import com.crystalgui.style.property.StyleProperty;
-import com.crystalgui.style.property.StyleSlot;
-import com.crystalgui.style.property.StyleValue;
-import com.crystalgui.style.sheet.DeclarationParser;
-import com.crystalgui.style.sheet.StyleRule;
 import com.crystalgui.ui.dom.UIElement;
 
 /**
@@ -305,7 +299,7 @@ final class SvgReader {
                 case "class" -> {
                     for (String each : value.split("\\s+")) if (!each.isEmpty()) node.addClass(each);
                 }
-                case "style" -> declare(node, DeclarationParser.parseBlock(value), StyleOrigin.INLINE, 0);
+                case "style" -> CascadeDeclarations.inline(node, value);
                 case "viewBox", "preserveAspectRatio", "points", "xmlns", "version", "offset", "clipPathUnits", "maskUnits", "maskContentUnits", "refX", "refY", "filterUnits", "primitiveUnits",  "startOffset", "method", "spacing", "side",  "path", "rotate",  "attributeName", "values", "keyTimes", "keySplines", "begin", "dur", "repeatCount", "calcMode", "type", "from", "to", "by", "additive", "accumulate", "fill-mode",  "dx", "dy", "textLength", "lengthAdjust",  "patternUnits", "patternContentUnits", "patternTransform",  "markerWidth", "markerHeight", "markerUnits", "orient" -> {
                     // read with the element, or nothing to style
                 }
@@ -323,17 +317,14 @@ final class SvgReader {
                 case "x1", "y1", "x2", "y2" -> {
                     if (node instanceof SvgGradient gradient) gradient.set(name, fraction(value), value.endsWith("%"));
                 }
-                case "d" -> declare(node, DeclarationParser.parseBlock("d: path(\"" + value.replace("\"", "'") + "\")"),
-                        StyleOrigin.STYLESHEET, -1);
-                case "transform" -> declare(node, DeclarationParser.parseBlock("transform: " + transform(value)),
-                        StyleOrigin.STYLESHEET, -1);
-                case "pathLength" -> declare(node, DeclarationParser.parseBlock("path-length: " + value),
-                        StyleOrigin.STYLESHEET, -1);
+                case "d" -> CascadeDeclarations.presentation(node, "d", "path(\"" + value.replace("\"", "'") + "\")");
+                case "transform" -> CascadeDeclarations.presentation(node, "transform", transform(value));
+                case "pathLength" -> CascadeDeclarations.presentation(node, "path-length", value);
                 case "cx", "cy", "r" -> {
                     if (node instanceof SvgGradient gradient) {
                         gradient.set(name, fraction(value), value.endsWith("%"));
                     } else {
-                        declare(node, DeclarationParser.parseBlock(name + ": " + pixels(value)), StyleOrigin.STYLESHEET, -1);
+                        CascadeDeclarations.presentation(node, name, pixels(value));
                     }
                 }
                 default -> {
@@ -343,8 +334,7 @@ final class SvgReader {
                     String css = paint(name, value);
                     if (css == null) continue;
                     // x, y and the sizes of a shape or a use are style; on a use they move it, on an svg they size it
-                    declare(node, DeclarationParser.parseBlock(property + ": " + lengths(name, css)),
-                            StyleOrigin.STYLESHEET, -1);
+                    CascadeDeclarations.presentation(node, property, lengths(name, css));
                 }
             }
         }
@@ -447,16 +437,5 @@ final class SvgReader {
         float[] result = new float[out.size()];
         for (int i = 0; i < result.length; i++) result[i] = out.get(i);
         return result;
-    }
-
-    @SuppressWarnings("unchecked")
-    private static void declare(UIElement node, List<StyleRule.Declaration> declarations, StyleOrigin origin, long order) {
-        for (StyleRule.Declaration each : declarations) {
-            StyleValue<?> value = each.value();
-            Object computed = value.compute();
-            if (computed == null) continue;
-            StyleProperty<Object> property = (StyleProperty<Object>) each.property();
-            node.getStyle().replaceOrPutCandidate(property, StyleSlot.of(property, origin, each.important() ? 1 : 0, order, computed));
-        }
     }
 }
