@@ -135,6 +135,22 @@ public class NavigatorTest extends UiDocumentTestBase {
         assertEquals("/a", styles.navigation().at());
     }
 
+    /** {@code @navigation (preview)} holds while the navigator previews a page, as Chromium's {@code IsInPreview}. */
+    @Test
+    public void aPreviewIsAskedOfTheNavigator() {
+        com.crystalgui.style.StyleEngine styles = document.styles();
+        org.junit.Assert.assertFalse(com.crystalgui.style.sheet.NavigationQuery.holds("(preview)", styles.navigation()));
+        nav.preview(true);
+        org.junit.Assert.assertTrue(styles.navigation().preview());
+        org.junit.Assert.assertTrue(com.crystalgui.style.sheet.NavigationQuery.holds("(preview)", styles.navigation()));
+        org.junit.Assert.assertFalse(com.crystalgui.style.sheet.NavigationQuery.holds("not (preview)", styles.navigation()));
+        nav.push(B);
+        frame();
+        org.junit.Assert.assertTrue("the preview outlasts the move until it is ended", styles.navigation().preview());
+        nav.preview(false);
+        org.junit.Assert.assertFalse(com.crystalgui.style.sheet.NavigationQuery.holds("(preview)", styles.navigation()));
+    }
+
     @Test
     public void aRouteIsAPathAndPatternsMatchIt() {
         assertEquals("/offers", Navigator.location(Route.named("offers")));

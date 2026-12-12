@@ -394,6 +394,8 @@ public final class Navigator extends UIElement implements DataProvider {
     /** The location last shown: the next navigation's {@code from}. */
     @Nullable
     private String lastLocation;
+    /** Whether the page shown is a preview: what {@code @navigation (preview)} asks. */
+    private boolean previewing;
 
     /**
      * Where a route is, as a path: a named page {@code offers} is {@code /offers}, a record {@code Offer(index=3)}
@@ -432,14 +434,32 @@ public final class Navigator extends UIElement implements DataProvider {
         return out.toString();
     }
 
+    /**
+     * Marks the page being shown as a preview, or not: a peek before the player commits to it, which
+     * {@code @navigation (preview)} rules style.
+     *
+     * <pre>{@code
+     * nav.preview(true);      // the page is a glance
+     * nav.preview(false);     // the player went there
+     * }</pre>
+     */
+    public void preview(boolean on) {
+        if (previewing == on) return;
+        previewing = on;
+        UIDocument document = document();
+        if (document != null && shown != null && lastLocation != null) {
+            document.styles().navigation(new NavigationState(lastLocation, null, null, null, true, on));
+        }
+    }
+
     /** Tells the document's style where the navigator is now, which {@code @navigation} rules are answered against. */
     private void announce(Entry entry, @Nullable UIDocument document) {
         String at = location(entry.route);
         if (document != null) {
             // The first page has nowhere it came from; a later one is under way, and settles into at
             document.styles().navigation(lastLocation == null || lastLocation.equals(at)
-                    ? new NavigationState(at, null, null, null, true)
-                    : new NavigationState(lastLocation, lastLocation, at, moving, false));
+                    ? new NavigationState(at, null, null, null, true, previewing)
+                    : new NavigationState(lastLocation, lastLocation, at, moving, false, previewing));
         }
         lastLocation = at;
         moving = null;
