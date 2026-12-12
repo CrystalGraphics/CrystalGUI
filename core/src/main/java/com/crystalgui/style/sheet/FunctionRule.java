@@ -97,18 +97,18 @@ final class FunctionRule {
                 }
                 String inside = body.substring(from, type == CssToken.EOF ? body.length() : tokens.start());
                 if (type != CssToken.EOF) type = tokens.next();
-                if (at.equals("@media")) {
+                if (at.equals("@media") || at.equals("@container")) {
                     List<CustomFunction.Step> inner = new ArrayList<>();
                     String why = steps(inside, inner, name, place);
                     if (why != null) return why;
-                    out.add(new CustomFunction.When(prelude, inner));
+                    out.add(new CustomFunction.When(prelude, at.equals("@container"), inner));
                 } else if (at.equals("@supports")) {
                     if (SupportsCondition.holds(prelude)) {
                         String why = steps(inside, out, name, place);
                         if (why != null) return why;
                     }
                 } else {
-                    CrystalGuiCore.LOGGER.warn("{}:{} '{}' is left out of '@function {}': only '@media' and '@supports' can be in one",
+                    CrystalGuiCore.LOGGER.warn("{}:{} '{}' is left out of '@function {}': only '@media', '@container' and '@supports' can be in one",
                             place.sheet(), place.line(), at, name);
                 }
                 continue;

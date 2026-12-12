@@ -29,7 +29,33 @@ public final class Conditions {
     // Threads: confined to the thread styling a document, set around its style pass
     private static final ThreadLocal<MediaQuery.Screen> SCREEN = new ThreadLocal<>();
 
+    // Threads: confined to the thread styling a document, set around each element's values
+    private static final ThreadLocal<Container> CONTAINER = new ThreadLocal<>();
+
     private Conditions() {
+    }
+
+    /** What {@code @container} in a function body is asked of: the element being styled and the containers around it. */
+    public interface Container {
+
+        /** Whether {@code condition}, as after {@code @container}, holds of the nearest container it names. */
+        boolean holds(String condition);
+
+        /** The sizes of the containers around the element, as text: what a value that asks is kept per. */
+        String key();
+    }
+
+    /** Sets what {@code @container} is asked of, on this thread, until the returned handle closes. */
+    public static Scope container(@Nullable Container container) {
+        Container before = CONTAINER.get();
+        CONTAINER.set(container);
+        return () -> CONTAINER.set(before);
+    }
+
+    /** Whether {@code condition} holds of the container around the element being styled; false where there is none. */
+    static boolean container(String condition) {
+        Container asked = CONTAINER.get();
+        return asked != null && asked.holds(condition);
     }
 
     /** Sets the screen {@code media()} is asked of, on this thread, until the returned handle closes. */
@@ -42,7 +68,10 @@ public final class Conditions {
     /** The screen being styled as text, for what is worked out on one to be kept per screen; empty where there is none. */
     static String screenKey() {
         MediaQuery.Screen screen = SCREEN.get();
-        return screen == null ? "" : screen.width() + "x" + screen.height() + "@" + screen.resolution() + (screen.dark() ? "d" : "l");
+        Container container = CONTAINER.get();
+        String around = container == null ? "" : "|" + container.key();
+        return (screen == null ? "" : screen.width() + "x" + screen.height() + "@" + screen.resolution() + (screen.dark() ? "d" : "l"))
+                + around;
     }
 
     /** What ends a {@link #screen} on this thread. */
