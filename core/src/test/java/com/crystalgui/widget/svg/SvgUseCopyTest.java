@@ -1,6 +1,7 @@
 package com.crystalgui.widget.svg;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertSame;
 
 import org.junit.Test;
 
@@ -51,5 +52,13 @@ public class SvgUseCopyTest {
     public void aBareLengthInARuleLeavesTheNextRuleAlone() {
         SvgElement svg = svg("<style>rect{stroke-width:8} #r{opacity:.4}</style><rect id='r' width='1' height='1'/>");
         assertEquals(0.4f, svg.find("r").svgStyle().opacity(), 0.001f);
+    }
+
+    @Test
+    public void anIdNamesTheNodeAndNeverACopy() {
+        SvgElement svg = svg("<use id='u' href='#r'/><defs><rect id='r' width='1' height='1'/></defs>");
+        assertSame(svg.element(svg.find("r")), document.getElementById("r"));
+        ((SvgUse) svg.find("u")).href("#r");
+        assertSame(svg.element(svg.find("r")), document.getElementById("r"));
     }
 }

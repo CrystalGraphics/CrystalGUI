@@ -1025,7 +1025,8 @@ public final class UIDocument extends UIElement {
     }
 
     void index(UIElement node) {
-        if (!node.id().isEmpty()) byId.putIfAbsent(node.id(), node);
+        // A use's copy keeps its id for selectors and is never what that id names
+        if (!node.id().isEmpty() && !node.takesOuterRules()) byId.putIfAbsent(node.id(), node);
     }
 
     void unindex(UIElement node) {
