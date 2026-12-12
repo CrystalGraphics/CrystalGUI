@@ -1,5 +1,6 @@
 package com.crystalgui.widget.svg;
 
+import com.crystalgraphics.svg.paint.SvgPattern;
 import com.crystalgraphics.svg.element.SvgShape;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertEquals;
@@ -145,5 +146,18 @@ public class SvgStructureTest extends UiDocumentTestBase {
         SvgElement svg = SvgElement.parse("<!DOCTYPE svg [<!ENTITY dot \"<circle id='dot' r='2'/>\">]>"
                 + "<svg xmlns='http://www.w3.org/2000/svg'><g>&dot;</g></svg>");
         assertNotNull(svg.find("dot"));
+    }
+
+    @Test
+    public void aPatternTakesWhatItDoesNotSayFromItsHref() {
+        SvgElement svg = SvgElement.parse("<svg xmlns='http://www.w3.org/2000/svg'>"
+                + "<pattern id='dots' width='40' height='30' patternUnits='userSpaceOnUse'><circle r='5'/></pattern>"
+                + "<pattern id='turned' href='#dots' height='20' patternTransform='rotate(45)'/></svg>");
+        SvgPattern.Tile tile = ((SvgPattern) svg.find("turned")).resolve(svg.svgDocument());
+        assertEquals(40f, tile.width(), 0f);
+        assertEquals(20f, tile.height(), 0f);
+        assertTrue(tile.userSpace());
+        assertNotNull(tile.matrix());
+        assertSame(svg.find("dots"), tile.content());
     }
 }
