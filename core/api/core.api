@@ -10805,6 +10805,7 @@ com/crystalgui/style/Styleable
   method public scrollStateContainerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
   method public scrollStateHolds (Ljava/lang/String;Ljava/lang/String;)Z
   method public scrollStateSignature ()J
+  method public takesOuterRules ()Z
   method public themeId ()Ljava/lang/String;
   method public timelineProgress (Lcom/crystalgui/style/animation/AnimationTimeline;Lcom/crystalgui/style/animation/AnimationRange;)D
   method public triggerState (Ljava/lang/String;Z)I
@@ -24071,6 +24072,7 @@ com/crystalgui/widget/svg/SvgTwin
   method public mask (Lcom/crystalgraphics/api/canvas/CgCanvas;FFLjava/lang/Runnable;)Z
   method public node ()Lcom/crystalgraphics/svg/SvgNode;
   method public repaint ()V
+  method public takesOuterRules ()Z
 com/crystalgui/widget/text/MarkupView
   access public
   extends com/crystalgui/ui/dom/UIElement

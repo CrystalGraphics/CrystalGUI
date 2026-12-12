@@ -141,6 +141,14 @@ public interface Styleable extends StyleScope {
         return null;
     }
 
+    /**
+     * Whether the sheets outside this element's shadow tree style it too, which they otherwise never do: an
+     * {@code svg}'s {@code use} copy is the case. Combinators still stop at the shadow root.
+     */
+    default boolean takesOuterRules() {
+        return false;
+    }
+
     /** The language here, a BCP 47 tag, or empty: what {@code :lang()} asks. */
     default String contentLanguage() {
         return "";

@@ -1,5 +1,11 @@
 package com.crystalgui.widget.svg;
 
+import com.crystalgui.ui.dom.UINode;
+import com.crystalgui.ui.dom.ShadowRoot;
+import com.crystalgraphics.svg.anim.SvgAnimation;
+import com.crystalgraphics.svg.element.SvgUse;
+import java.util.Map;
+import java.util.IdentityHashMap;
 import org.joml.Matrix4f;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.core.data.DataProvider;
@@ -106,6 +112,77 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         selection = new SvgSelection(document);
         events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> pressText(event), false, true);
         events.getGroup(FocusEvent.Blur.class).attachListener((el, event) -> dropSelection(), false, true);
+        built = true;
+        copyUses();
+    }
+
+    /** Set once the tree read has been taken, after which a change to it copies again. */
+    private boolean built;
+
+    /** The node's own twin and every {@code use}'s copy of it. */
+    private List<UIElement> styled(SvgNode node) {
+        UIElement own = element(node);
+        if (own == null) return List.of();
+        if (!(own instanceof SvgTwin twin) || twin.copies == null) return List.of(own);
+        List<UIElement> all = new ArrayList<>(twin.copies);
+        all.add(own);
+        return all;
+    }
+
+    /**
+     * Gives each {@code use} its own copy of what it names, in a shadow tree: there a selector's ancestors end at the
+     * copied element, as in a browser. The painter styles the instance from the copy.
+     */
+    private void copyUses() {
+        List<SvgUse> uses = new ArrayList<>();
+        forget(document, uses);
+        for (SvgUse use : uses) {
+            if (element(use) instanceof SvgTwin twin) copy(twin, use, new ArrayList<>());
+        }
+    }
+
+    private void forget(SvgNode node, List<SvgUse> uses) {
+        if (node.host() instanceof SvgTwin twin) twin.copies = null;
+        if (node instanceof SvgUse use) uses.add(use);
+        for (SvgNode child : node.children()) forget(child, uses);
+    }
+
+    /** {@code use}'s copy in {@code twin}'s shadow tree; {@code inside} is what is being copied, to stop a cycle. */
+    private void copy(SvgTwin twin, SvgUse use, List<SvgNode> inside) {
+        ShadowRoot shadow = twin.shadowRoot();
+        if (shadow != null) {
+            for (UIElement child : new ArrayList<>(shadow.children())) shadow.remove(child);
+        }
+        twin.drawn = null;
+        SvgNode target = document.find(use.href());
+        if (target == null || target == document || target.document() != document || inside.contains(target)) return;
+        for (SvgNode n = use; n != null; n = n.parent()) if (n == target) return;
+        if (shadow == null) shadow = twin.attachShadow();
+        twin.drawn = new IdentityHashMap<>();
+        inside.add(target);
+        copyNode(target, shadow, twin.drawn, inside);
+        inside.remove(inside.size() - 1);
+    }
+
+    private void copyNode(SvgNode node, UINode parent, Map<SvgNode, SvgTwin> drawn, List<SvgNode> inside) {
+        // Only what is styled: an animation reaches copies through its property, and a sheet installs once
+        if (!(node.host() instanceof SvgTwin own) || node instanceof SvgAnimation || node instanceof SvgInfo) return;
+        SvgTwin copy = new SvgTwin(nameOf(node.tag()));
+        copy.copy = true;
+        copy.bind(node, this);
+        copy.setId(node.id());
+        if (!node.lang().isEmpty()) copy.set(Attribute.LANG, node.lang());
+        for (String each : node.classes()) copy.addClass(each);
+        if (node instanceof SvgViewport || node instanceof SvgSymbol || node instanceof SvgMarker) {
+            CascadeDeclarations.presentation(copy, "overflow", "hidden");
+        }
+        CascadeDeclarations.apply(copy, node);
+        parent.append(copy);
+        drawn.put(node, copy);
+        if (own.copies == null) own.copies = new ArrayList<>(2);
+        own.copies.add(copy);
+        if (node instanceof SvgUse nested) copy(copy, nested, inside);
+        for (SvgNode child : node.children()) copyNode(child, copy, drawn, inside);
     }
 
     private final SvgSelection selection;
@@ -562,6 +639,7 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
                 CascadeDeclarations.presentation(element, "overflow", "hidden");
             }
             CascadeDeclarations.apply(element, node);
+            if (built) copyUses();
         }
 
         @Override
@@ -573,37 +651,39 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
             if (node instanceof SvgText) selection.clear();
             if (element != null && node instanceof SvgForeignObject) foreign--;
             node.host(null);
+            if (built) copyUses();
         }
 
         @Override
         public void declared(SvgNode node, String property, String css) {
-            UIElement element = element(node);
-            if (element == null) return;
-            CascadeDeclarations.presentation(element, property, css);
-            if (node instanceof SvgForeignObject object && element instanceof SvgForeignObjectElement foreign) {
+            for (UIElement element : styled(node)) CascadeDeclarations.presentation(element, property, css);
+            if (node instanceof SvgForeignObject object && element(node) instanceof SvgForeignObjectElement foreign) {
                 foreign.at(object.x(), object.y(), object.width(), object.height());
             }
         }
 
         @Override
         public void inlineDeclared(SvgNode node, String declarations) {
-            UIElement element = element(node);
-            if (element != null) CascadeDeclarations.inline(element, declarations);
+            for (UIElement element : styled(node)) CascadeDeclarations.inline(element, declarations);
         }
 
         @Override
         public void idChanged(SvgNode node) {
-            UIElement element = element(node);
-            if (element != null) element.setId(node.id());
+            for (UIElement element : styled(node)) element.setId(node.id());
         }
 
         @Override
         public void classesChanged(SvgNode node) {
-            UIElement element = element(node);
-            if (element == null) return;
             Set<String> now = new HashSet<>(node.classes());
-            for (String had : new HashSet<>(element.getClasses())) if (!now.contains(had)) element.removeClass(had);
-            for (String each : now) element.addClass(each);
+            for (UIElement element : styled(node)) {
+                for (String had : new HashSet<>(element.getClasses())) if (!now.contains(had)) element.removeClass(had);
+                for (String each : now) element.addClass(each);
+            }
+        }
+
+        @Override
+        public void referenceChanged(SvgNode node) {
+            if (built) copyUses();
         }
 
         @Override
@@ -613,8 +693,7 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
 
         @Override
         public void langChanged(SvgNode node) {
-            UIElement element = element(node);
-            if (element != null) element.set(Attribute.LANG, node.lang());
+            for (UIElement element : styled(node)) element.set(Attribute.LANG, node.lang());
         }
 
         @Override

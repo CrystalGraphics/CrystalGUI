@@ -1791,7 +1791,8 @@ public final class StyleEngine {
                 }
             }
             // ENCAPSULATION: a rule of a sheet with no root does not choose what is in a shadow tree.
-            int proximity = root != null ? proximityOf(element, root) : host == null ? StyleSlot.UNSCOPED : -1;
+            int proximity = root != null ? proximityOf(element, root)
+                    : host == null || element.takesOuterRules() ? StyleSlot.UNSCOPED : -1;
             if (proximity >= 0) {
                 collect(matched, matcher, sheet.candidatesFor(element), Via.ITSELF, element, false, element, sheet,
                         index, proximity, 0);

@@ -1,5 +1,7 @@
 package com.crystalgui.widget.svg;
 
+import java.util.Map;
+import java.util.List;
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.api.canvas.CgCanvas;
@@ -37,6 +39,24 @@ public final class SvgTwin extends UIElement implements BoxReference {
     private SvgNode node;
     @Nullable
     private SvgElement owner;
+
+    /** Whether this is a {@code use}'s copy of its node. */
+    boolean copy;
+    /** On a node's own twin: the copies {@code use}s made of it. */
+    @Nullable
+    List<SvgTwin> copies;
+    /** On a {@code use}'s twin: its copy of each node it draws. */
+    @Nullable
+    Map<SvgNode, SvgTwin> drawn;
+    /** A copy's style, read by the painter. */
+    @Nullable
+    CascadeSvgStyle copyStyle;
+
+    /** A {@code use}'s copy is styled by the sheets outside its shadow tree, as a browser's is. */
+    @Override
+    public boolean takesOuterRules() {
+        return copy;
+    }
 
     /** A twin of type {@code name}, bound to its node by the {@code svg}. */
     public SvgTwin(Name name) {
