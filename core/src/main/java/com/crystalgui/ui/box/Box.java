@@ -1,5 +1,7 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgraphics.api.vector.CgVectorPath;
+import com.crystalgraphics.svg.render.SvgHit;
 import com.crystalgui.style.property.visual.AcceptedProperties;
 import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.transform.TransformStyle;
@@ -515,8 +517,10 @@ public final class Box {
         FilterList list = style.get(StylePropertyRegistry.FILTER);
         if (list.isNone()) return CgFilter.NONE;
         int color = style.get(StylePropertyRegistry.COLOR);
-        if (list != filterList || color != filterColor) {
-            filter = list.toCg(color);
+        boolean referred = list.hasReference();
+        // What a url() names can change with nothing here changing, so it is never kept
+        if (referred || list != filterList || color != filterColor) {
+            filter = referred ? list.toCg(color, this::referredFilter) : list.toCg(color);
             boolean loading = list.isLoading();
             // A material that has now arrived changes what is drawn and how far it reaches
             if (filterLoading && !loading) requestRepaint();
@@ -525,6 +529,11 @@ public final class Box {
             filterColor = color;
         }
         return filter;
+    }
+
+    private CgFilter referredFilter(String id) {
+        BoxReference reference = BoxReference.named(node, id);
+        return reference == null ? CgFilter.NONE : reference.filter(width(), height());
     }
 
     /** Whether {@link #filter} left out a material that has not loaded yet: the painter asks to be run again. */
@@ -1539,13 +1548,18 @@ public final class Box {
      */
     private boolean insideClipPath(float worldX, float worldY) {
         ClipPath clip = node.computedStyle().get(StylePropertyRegistry.CLIP_PATH);
-        if (clip == null || clip.isNone()) return true;
+        if (clip == null || clip.isNone() && clip.reference() == null) return true;
         Vector4f p = new Vector4f(worldX, worldY, 0f, 1f);
         if (!Transform2D.flat(worldToLocal.transform(p))) return false;
         return insideShape(clip, p.x, p.y);
     }
 
     private boolean insideShape(ClipPath clip, float x, float y) {
+        if (clip.reference() != null) {
+            BoxReference reference = BoxReference.named(node, clip.reference());
+            CgVectorPath outline = reference == null ? null : reference.clip(width(), height());
+            return outline == null || SvgHit.contains(SvgHit.flatten(outline), x, y, outline.fillRule());
+        }
         ClipPath.Outlines outlines = ClipGeometry.outlines(clip, this);
         if (outlines != null) return outlines.contains(x, y);
         ClipGeometry.rect(clip, this, tree.hitClipPath);

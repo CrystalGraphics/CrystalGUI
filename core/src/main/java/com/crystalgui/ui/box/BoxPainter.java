@@ -632,6 +632,14 @@ public final class BoxPainter {
             paintUnmasked(box, style, filter, ctx, base, radii, shaped, square, asContext, glass);
             return;
         }
+        if (source instanceof CgUiImage.Picture picture && picture.path().startsWith("#")) {
+            BoxReference reference = BoxReference.named(box.node(), picture.path().substring(1));
+            if (reference != null) {
+                reference.mask(canvas, box.width(), box.height(),
+                        () -> paintUnmasked(box, style, filter, ctx, base, radii, shaped, square, asContext, glass));
+            }
+            return;
+        }
         // A mask that can't be read lets nothing through, as CSS has it
         if (images.failed(source)) return;
         CgTrace.add(UiTrace.FRAME, "layers-mask", 1);
@@ -822,6 +830,13 @@ public final class BoxPainter {
      * revealed by its clip keeps its rim on every edge of what shows.</p>
      */
     private boolean clipPath(Box box, ComputedStyle style, CgCanvas canvas) {
+        String id = style.get(StylePropertyRegistry.CLIP_PATH).reference();
+        if (id != null) {
+            BoxReference reference = BoxReference.named(box.node(), id);
+            CgVectorPath outline = reference == null ? null : reference.clip(box.width(), box.height());
+            if (outline != null) canvas.clip(outline);
+            return true;
+        }
         if (!clipRect(box, style, clipPathRect)) return true;
         ClipPath clip = style.get(StylePropertyRegistry.CLIP_PATH);
         if (clip.isOutlined()) {
@@ -1304,7 +1319,7 @@ public final class BoxPainter {
 
     private static boolean hasClipPath(Box box) {
         ClipPath clip = box.node().computedStyle().get(StylePropertyRegistry.CLIP_PATH);
-        return clip != null && !clip.isNone();
+        return clip != null && (!clip.isNone() || clip.reference() != null);
     }
 
     /** @see #clipsBetween */
