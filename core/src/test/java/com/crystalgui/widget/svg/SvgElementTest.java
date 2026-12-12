@@ -367,4 +367,16 @@ public class SvgElementTest extends UiDocumentTestBase {
         assertEquals("[b, c]", svg.find("r").classes().toString());
         assertTrue(!svg.find("c").svgStyle().hidden());
     }
+
+    @Test
+    public void anAnimationMayNameTheRootByItsId() {
+        SvgElement svg = SvgElement.parse("<svg xmlns='http://www.w3.org/2000/svg' id='top' viewBox='0 0 100 100'>"
+                + "<set attributeName='viewBox' href='#top' to='0 0 10 10'/></svg>");
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        document.append(svg);
+        frame();
+        svg.setCurrentTime(1f);
+        frame();
+        assertEquals(10f, svg.svgDocument().viewBox()[2], 0.01f);
+    }
 }
