@@ -1,5 +1,9 @@
 package com.crystalgui.widget.svg;
 
+import com.crystalgui.style.property.visual.MaskMode;
+import com.crystalgui.style.property.visual.image.ImageRendering;
+import com.crystalgui.render.image.CgUiImagePainter;
+import com.crystalgraphics.api.paint.CgPaint;
 import com.crystalgui.style.property.visual.Overflow;
 import com.crystalgui.style.property.visual.stacking.Isolation;
 import com.crystalgui.style.property.visual.paint.PaintBlend;
@@ -87,6 +91,9 @@ final class CascadeSvgStyle implements SvgStyle {
             case MARKER_END -> written(SvgProperties.MARKER_END);
             case TEXT_ANCHOR -> written(SvgProperties.TEXT_ANCHOR);
             case DOMINANT_BASELINE -> written(SvgProperties.DOMINANT_BASELINE);
+            case SHAPE_RENDERING -> written(SvgProperties.SHAPE_RENDERING);
+            case IMAGE_RENDERING -> written(StylePropertyRegistry.IMAGE_RENDERING);
+            case COLOR_INTERPOLATION -> written(SvgProperties.COLOR_INTERPOLATION);
             case FONT -> written(StylePropertyRegistry.FONT_SIZE) || written(StylePropertyRegistry.FONT_WEIGHT)
                     || written(StylePropertyRegistry.FONT_STYLE) || written(StylePropertyRegistry.FONT_FAMILY);
         };
@@ -466,4 +473,42 @@ final class CascadeSvgStyle implements SvgStyle {
     public boolean alphaMask() {
         return cs().get(SvgProperties.MASK_TYPE) == SvgProperties.MaskType.ALPHA;
     }
+
+    @Override
+    public boolean crispEdges() {
+        var v = cs().get(SvgProperties.SHAPE_RENDERING);
+        return v == SvgProperties.ShapeRendering.CRISPEDGES || v == SvgProperties.ShapeRendering.OPTIMIZESPEED;
+    }
+
+    @Override
+    public boolean pixelated() {
+        var v = cs().get(StylePropertyRegistry.IMAGE_RENDERING);
+        return v == ImageRendering.PIXELATED || v == ImageRendering.CRISP_EDGES;
+    }
+
+    @Override
+    public boolean linearColor() {
+        return cs().get(SvgProperties.COLOR_INTERPOLATION) == SvgProperties.Interpolation.LINEARRGB;
+    }
+
+    @Override
+    @Nullable
+    public Boolean maskAlpha() {
+        var mode = cs().get(StylePropertyRegistry.MASK_MODE).at(0);
+        return mode == MaskMode.ALPHA ? Boolean.TRUE : mode == MaskMode.LUMINANCE ? Boolean.FALSE : null;
+    }
+
+    @Override
+    @Nullable
+    public CgPaint maskPaint(float width, float height) {
+        CgUiImage image = cs().get(StylePropertyRegistry.MASK_IMAGE);
+        if (image == CgUiImage.NONE || server(image) != null || !(width > 0f && height > 0f)) return null;
+        if (image instanceof CgUiImage.Gradient gradient) return gradient.paint(width, height);
+        if (image instanceof CgUiImage.Paint painted) return painted.paint();
+        if (images == null) images = new CgUiImagePainter();
+        return images.maskBrush(image, cs().get(StylePropertyRegistry.IMAGE_RENDERING));
+    }
+
+    @Nullable
+    private CgUiImagePainter images;
 }
