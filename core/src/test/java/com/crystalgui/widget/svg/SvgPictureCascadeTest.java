@@ -85,4 +85,21 @@ public class SvgPictureCascadeTest {
         assertNotNull(live);
         assertNull(live.frame(10, 10).find("other"));
     }
+
+    @Test
+    public void aFileFromOutsideIsStyledAndReachesNothing() throws Exception {
+        String svg = OPEN + "<style>@font-face { font-family: x; src: url(mymod:a.ttf); }"
+                + "rect:first-of-type { fill: #00ff00; } #b { fill: material(mymod:fire); }"
+                + "#c { fill: u\\72l(mymod:a.png); } #d { fill: url( 'crystalgui:b.png' ); }</style>"
+                + "<rect id='a' width='1' height='1'/><rect id='b' width='1' height='1' fill='url(mymod:c.png)'/>"
+                + "<rect id='c' width='1' height='1'/><rect id='d' width='1' height='1' style='fill: url(http://x/y.png)'/></svg>";
+        SvgPicture picture = SvgPicture.untrusted(svg, "test", null);
+        SvgPictureEngine.Live live = picture.live();
+        assertNotNull(live);
+        SvgDocument document = live.frame(100, 100);
+        assertEquals(0xFF00FF00, fill(document, "a"));
+        for (String id : new String[] {"b", "c", "d"}) {
+            assertNull(id, document.find(id).svgStyle().fill().server());
+        }
+    }
 }
