@@ -20,7 +20,8 @@ import com.crystalgui.style.CssParsingUtil;
  *   <li>{@code at}, {@code from} and {@code to} take a {@code @location} name, {@code url-pattern("/a/:id/*")} or
  *       {@code url("/a/1")}; {@code between: A and B} is a navigation from A to B.</li>
  *   <li>{@code history: back}, {@code forward}, {@code reload} or {@code traverse} (back or forward), {@code phase:
- *       committed} (a page is shown) or {@code loading} (none is). {@code (preview)} never holds.</li>
+ *       committed} (a page is shown) or {@code loading} (none is). {@code (preview)} holds while the navigator is
+ *       previewing a page ({@code Navigator.preview(true)}).</li>
  *   <li>{@code from}, {@code to} and {@code history} hold while a navigation is under way, which is one style pass
  *       between the page being shown and its commit: a rule for the page arriving lets a transition start, and the
  *       committed rules end it.</li>
@@ -72,7 +73,7 @@ public final class NavigationQuery {
         if (inside.startsWith("(") || inside.toLowerCase(Locale.ROOT).startsWith("not ")) {
             return condition(CssParsingUtil.splitTopLevelSpaces(inside), state);
         }
-        if (inside.equalsIgnoreCase("preview")) return false;
+        if (inside.equalsIgnoreCase("preview")) return state.preview();
         int colon = inside.indexOf(':');
         if (colon < 0) return null;
         String name = inside.substring(0, colon).trim().toLowerCase(Locale.ROOT);

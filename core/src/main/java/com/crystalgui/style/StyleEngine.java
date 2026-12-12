@@ -1996,7 +1996,7 @@ public final class StyleEngine {
     public void navigation(NavigationState state) {
         if (state.equals(navigation)) return;
         settling = state.to() != null && !state.committed()
-                ? new NavigationState(state.to(), null, null, null, true) : null;
+                ? new NavigationState(state.to(), null, null, null, true, state.preview()) : null;
         navigation = state;
         boolean moved = false;
         for (Map.Entry<String, Boolean> each : navigationAnswers.entrySet()) {

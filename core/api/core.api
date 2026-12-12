@@ -3553,6 +3553,7 @@ com/crystalgui/application/nav/Navigator
   method public nested (Ljava/lang/String;Ljava/lang/Object;)Lcom/crystalgui/application/nav/Navigator;
   method public page ()Lcom/crystalgui/ui/dom/UIElement;
   method public parentNavigator ()Lcom/crystalgui/application/nav/Navigator;
+  method public preview (Z)V
   method public push (Ljava/lang/Object;)V
   method public replace (Ljava/lang/Object;)V
   method public reset ()V
@@ -15391,10 +15392,12 @@ com/crystalgui/style/sheet/NavigationState
   extends java/lang/Record
   field public,static,final NONE Lcom/crystalgui/style/sheet/NavigationState;
   method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZ)V
   method public at ()Ljava/lang/String;
   method public committed ()Z
   method public from ()Ljava/lang/String;
   method public history ()Ljava/lang/String;
+  method public preview ()Z
   method public to ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
