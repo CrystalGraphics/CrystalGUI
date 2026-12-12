@@ -58,6 +58,8 @@ final class CascadeAnimatedProperty implements SvgAnimatedProperty {
     @Override
     @Nullable
     public Object parse(String css) {
+        // SVG's display values are HTML's; a node here is only shown or not
+        if (property.name.equals("display") && !css.trim().equals("none")) css = "flex";
         var value = property.valueParser.parse(css);
         return value == null ? null : value.compute();
     }
