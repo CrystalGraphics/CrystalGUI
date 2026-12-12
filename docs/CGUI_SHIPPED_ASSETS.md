@@ -20,7 +20,7 @@
 | `ui/icons/filetypes/*.svg` | 50 IntelliJ Platform icons (Apache 2.0), filled, 16 px, with their own palette: what the file tree draws. |
 | `ui/icons/default.json` | The default file-icon theme: extension or name → icon. Colour is not in it. |
 | `ui/icons/ATTRIBUTION.md` | **An obligation**: MIT and Apache 2.0 require the notices to travel with the jar. Indexed from `THIRD-PARTY.md`. |
-| `sources/**` | Injected into the jar by `tasks.jar`, not in `src/main/resources`: the API's `.java` files, so the documentation popup quotes real declarations (`SourceArchives.ResourceArchive`). `BundledSources` scans the classpath for `assets/<namespace>/sources/`, so any mod makes its API quotable by shipping its sources there. |
+| `sources/**` | Injected into the jar by `tasks.jar`, not in `src/main/resources`: the API's `.java` files, so the documentation popup quotes real declarations (`SourceArchives.ResourceArchive`). `BundledSources` scans the classpath for `assets/<namespace>/sources/`, so any mod makes its API quotable by shipping its sources there. CrystalGraphics' own (`assets/crystalgraphics/sources/`) ship in the language jar, the only jar that reads them. |
 | `screens/chest.cgui` | A three-row chest as vanilla draws it: `generic_54` in its two parts, its titles in `labelview`s. The container gauntlet's parity screen. |
 | `screens/furnace.cgui` | A furnace screen as the UI Builder writes one: vanilla's texture, each `itemslot` naming its menu slot. `MenuPage` lays it out; the Library lists it as the Furnace Screen starter. Styles inline, so it places as a starter too. |
 | `textures/gui/gdp_styles.png`, `Spritesheet_UI_Flat.png` | Referenced by nothing today. |

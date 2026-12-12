@@ -273,6 +273,14 @@ registerSingleJarPipeline(SingleJarSpec(
             ?.sortedBy { it.name }
             ?.forEach { from(project.zipTree(it)) }
 
+        // CrystalGraphics' sources, for the editor's documentation popup. The host jar of CrystalGraphics
+        // ships none: only this mod's editor reads them (`BundledSources` finds the namespace by scanning
+        // the classpath), and a player without this mod has no editor.
+        for (module in listOf("core", "platform")) {
+            from(project.rootProject.fileTree("CrystalGraphics/$module/src/main/java") { include("**/*.java") }) {
+                into("assets/crystalgraphics/sources")
+            }
+        }
     },
 
     configureCheck = {
