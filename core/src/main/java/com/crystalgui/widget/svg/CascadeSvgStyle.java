@@ -18,7 +18,7 @@ import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.render.text.CssTextStyle;
 import com.crystalgui.render.text.ElementFont;
 import com.crystalgraphics.svg.SvgNode;
-import com.crystalgraphics.svg.SvgStyle;
+import com.crystalgraphics.svg.style.SvgStyle;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.style.property.StylePropertyRegistry;

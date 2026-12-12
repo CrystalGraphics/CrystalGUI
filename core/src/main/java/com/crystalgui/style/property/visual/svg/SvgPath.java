@@ -6,7 +6,7 @@ import javax.annotation.Nullable;
 
 import com.crystalgraphics.api.vector.CgFillRule;
 import com.crystalgraphics.api.vector.CgVectorPath;
-import com.crystalgraphics.svg.SvgPathData;
+import com.crystalgraphics.svg.parse.SvgPathData;
 import com.crystalgui.style.property.visual.text.CssStrings;
 
 /**

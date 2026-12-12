@@ -1,5 +1,17 @@
 package com.crystalgui.widget.svg;
 
+import com.crystalgraphics.svg.SvgNode;
+import com.crystalgraphics.svg.element.SvgGroup;
+import com.crystalgraphics.svg.element.SvgImage;
+import com.crystalgraphics.svg.element.SvgShape;
+import com.crystalgraphics.svg.element.SvgText;
+import com.crystalgraphics.svg.element.SvgUse;
+import com.crystalgraphics.svg.paint.SvgClipPath;
+import com.crystalgraphics.svg.paint.SvgFilter;
+import com.crystalgraphics.svg.paint.SvgGradient;
+import com.crystalgraphics.svg.paint.SvgMask;
+import com.crystalgraphics.svg.paint.SvgStop;
+import com.crystalgraphics.svg.parse.SvgReader;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
@@ -7,7 +19,6 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
-import com.crystalgraphics.svg.*;
 
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.svg.SvgProperties;
