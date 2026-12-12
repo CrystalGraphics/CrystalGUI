@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.ui.service.TextSelection;
 import com.crystalgui.render.text.FontFamilyCache;
 import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.core.async.Broadcast;
@@ -454,6 +455,15 @@ public final class UIDocument extends UIElement {
     }
 
     /** One focus owner, one traversal, one inertness predicate — over focus navigation scopes. */
+    @Nullable
+    private TextSelection selection;
+
+    /** The text a player has selected in this document. */
+    public TextSelection selection() {
+        if (selection == null) selection = new TextSelection(this);
+        return selection;
+    }
+
     public Focus focus() {
         if (focus == null) focus = new Focus(this);
         return focus;

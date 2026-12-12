@@ -1,5 +1,6 @@
 package com.crystalgui.widget.svg;
 
+import com.crystalgui.ui.service.SelectableText;
 import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgraphics.svg.anim.SvgAnimation;
@@ -10,16 +11,11 @@ import org.joml.Matrix4f;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.style.property.visual.UserSelect;
-import com.crystalgui.ui.service.Drag;
-import com.crystalgui.ui.event.FocusEvent;
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.core.data.DataKey;
-import com.crystalgui.core.data.ClipboardActions;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.ClipboardCommands;
 import com.crystalgraphics.svg.element.SvgText;
-import com.crystalgraphics.job.CgHostThread;
-import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import org.joml.Vector2f;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -86,7 +82,7 @@ import dev.vfyjxf.taffy.geometry.FloatRect;
  *   <li>With no {@code viewBox}, one unit is one pixel, from the box's top-left.</li>
  * </ul>
  */
-public final class SvgElement extends UIElement implements Measurable, DataProvider {
+public final class SvgElement extends UIElement implements Measurable, DataProvider, SelectableText {
 
     public static final Name NAME = Name.of("svg");
 
@@ -111,7 +107,6 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         document.listener(hear);
         selection = new SvgSelection(document);
         events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> pressText(event), false, true);
-        events.getGroup(FocusEvent.Blur.class).attachListener((el, event) -> dropSelection(), false, true);
         built = true;
         copyUses();
     }
@@ -201,51 +196,69 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
      * }</pre>
      */
     public SvgElement selectSubString(SvgText text, int from, int count) {
-        if (selection.range(text, from, count)) repaint();
+        int at = selection.offsetOf(text, from);
+        if (at < 0) return this;
+        int to = at + Math.max(0, count);
+        UIDocument ui = document();
+        if (ui != null) ui.selection().set(this, at, this, to);
+        else showSelection(at, to);
         return this;
     }
 
     /** Selects nothing. */
     public SvgElement deselectAll() {
-        dropSelection();
+        UIDocument ui = document();
+        if (ui != null && ui.selection().startsIn(this)) ui.selection().clear();
+        else showSelection(0, 0);
         return this;
     }
 
-    private void dropSelection() {
-        if (selection.isEmpty()) return;
-        selection.clear();
-        repaint();
-    }
-
-    /** A press on a character begins a selection, unless {@code user-select} says otherwise; elsewhere ends it. */
+    /** A press on a character begins a selection, unless {@code user-select} says otherwise. */
     private void pressText(MouseEvent.Down event) {
         if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
         Box box = box();
         Vector2f local = toLocal(event.getPosition().x(), event.getPosition().y());
         SvgNode hit = box == null ? null : hitAt(box, local.x, local.y);
-        if (!(hit instanceof SvgText) || !(hit.host() instanceof UIElement element)) {
-            dropSelection();
-            return;
-        }
+        if (!(hit instanceof SvgText) || !(hit.host() instanceof UIElement element)) return;
+        UIDocument ui = document();
         UserSelect select = element.computedStyle().get(StylePropertyRegistry.USER_SELECT);
-        if (select == UserSelect.NONE) return;
-        // Focus first: a focused shape losing it says so here, which drops the selection
-        setFocusPolicy(FocusPolicy.CLICK);
-        var ui = document();
-        if (ui != null) ui.focus().requestPointerFocus(this);
+        if (ui != null && select != UserSelect.NONE) ui.selection().press(this, event);
+    }
+
+    @Override
+    public boolean selectsText() {
+        // An svg's text is selectable unless it says not, as on the web
+        return computedStyle().get(StylePropertyRegistry.USER_SELECT) != UserSelect.NONE && selection.length() > 0;
+    }
+
+    @Override
+    public int textLength() {
+        return selection.length();
+    }
+
+    @Override
+    public int caretAt(float surfaceX, float surfaceY) {
+        Box box = box();
+        if (box == null) return 0;
+        Vector2f local = toLocal(surfaceX, surfaceY);
         float[] at = inViewBox(box, local.x, local.y);
-        if (!selection.press(at[0], at[1])) return;
-        if (select == UserSelect.ALL || event.getDetail() > 2) selection.all();
-        else if (event.getDetail() == 2) selection.word();
+        return selection.caretAt(at[0], at[1]);
+    }
+
+    @Override
+    public String textBetween(int from, int to) {
+        return selection.between(from, to);
+    }
+
+    @Override
+    public void showSelection(int from, int to) {
+        selection.show(from, to);
         repaint();
-        if (select == UserSelect.ALL || document() == null) return;
-        Drag.start(this, event.getPosition().x(), event.getPosition().y(), (x, y, startX, startY, dx, dy) -> {
-            Box now = box();
-            if (now == null) return;
-            float[] to = inViewBox(now, x, y);
-            selection.drag(to[0], to[1]);
-            repaint();
-        });
+    }
+
+    @Override
+    public int[] wordAt(int offset) {
+        return selection.wordAt(offset);
     }
 
     /**
@@ -287,45 +300,14 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
 
     @Override
     public Object getData(DataKey<?> key) {
-        return key == UiDataKeys.CLIPBOARD ? clipboard : null;
+        UIDocument ui = document();
+        return key == UiDataKeys.CLIPBOARD && ui != null && ui.selection().startsIn(this) ? ui.selection().clipboard() : null;
     }
 
     @Override
     protected void registerCommands(Commands registry) {
         ClipboardCommands.register();
     }
-
-    /** Copy alone: the text of a picture is read, never written. */
-    private final ClipboardActions clipboard = new ClipboardActions() {
-        @Override
-        public boolean canCut() {
-            return false;
-        }
-
-        @Override
-        public void cut() {
-        }
-
-        @Override
-        public boolean canCopy() {
-            return !selection.isEmpty();
-        }
-
-        @Override
-        public void copy() {
-            String copied = selection.text();
-            if (!copied.isEmpty()) CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
-        }
-
-        @Override
-        public boolean canPaste() {
-            return false;
-        }
-
-        @Override
-        public void paste() {
-        }
-    };
 
     /**
      * The {@code svg} that {@code text} holds, its shapes in it, or null (with a warning) where it is not SVG.

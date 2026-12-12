@@ -59,20 +59,14 @@ public class SvgPointerTest {
     }
 
     @Test
-    public void aDragSelectsCharactersAndAWordAndAll() {
+    public void offsetsCountThroughEveryText() {
         SvgElement svg = svg("<text x='10' y='30' font-size='20'>one two</text><text x='10' y='70' font-size='20'>three</text>");
-        SvgSelection selection = new SvgSelection(svg.svgDocument());
-        assertEquals(true, selection.press(10, 25));
-        selection.drag(190, 25);
-        assertEquals("one two", selection.text());
-        selection.press(10, 25);
-        selection.drag(190, 65);
-        assertEquals("one two\nthree", selection.text());
-        selection.press(14, 25);
-        selection.word();
-        assertEquals("one", selection.text());
-        selection.press(14, 65);
-        selection.all();
-        assertEquals("three", selection.text());
+        assertEquals(12, svg.textLength());
+        assertEquals("two", svg.textBetween(4, 7));
+        assertEquals("two\nthr", svg.textBetween(4, 10));
+        int[] word = svg.wordAt(9);
+        assertEquals("three", svg.textBetween(word[0], word[1]));
+        svg.showSelection(0, 3);
+        assertEquals("one", svg.selectedText());
     }
 }
