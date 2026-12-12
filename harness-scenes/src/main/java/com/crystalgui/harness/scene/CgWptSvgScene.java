@@ -32,7 +32,9 @@ import java.util.regex.Pattern;
 public class CgWptSvgScene extends UiDocumentScene {
 
     private static final String STYLES = """
-            .stage { width: 800px; height: 600px; background-color: #FFFFFF; overflow: hidden; flex-direction: column; }
+            /* Nothing is hovered: a page's <title> would open a tooltip over the picture */
+            .stage { width: 800px; height: 600px; background-color: #FFFFFF; overflow: hidden; flex-direction: column;
+                     pointer-events: none; }
             .fill { width: 800px; height: 600px; }
             .bits { flex-direction: row; height: 10px; margin-top: 10px; }
             .bit { width: 10px; height: 10px; }
@@ -40,9 +42,11 @@ public class CgWptSvgScene extends UiDocumentScene {
             .off { background-color: #FFFFFF; }
             .m0 { margin: 0; }
             .m8 { margin: 8px; }
+            /* A standalone file's percentages are of the window */
+            .window { width: 800px; height: 600px; align-items: flex-start; }
             """;
     private static final int SETTLE = 9, WAIT = 3;
-    private static final Pattern STANDALONE_SIZE = Pattern.compile("<svg\\b[^>]*\\s(width|height)\\s*=\\s*[\"'][^\"'%]*[\"']", Pattern.DOTALL);
+    private static final Pattern STANDALONE_SIZE = Pattern.compile("<svg\\b[^>]*\\s(width|height)\\s*=\\s*[\"'](?!100%)[^\"']*[\"']", Pattern.DOTALL);
 
     private final List<String[]> tests = new ArrayList<>();
     private Path root;
@@ -116,6 +120,7 @@ public class CgWptSvgScene extends UiDocumentScene {
                 if (test[2].equals("svg") && !STANDALONE_SIZE.matcher(text).find()) svg.addClass("fill");
                 UIElement page = new UIElement();
                 page.addClass("0".equals(margin) ? "m0" : "m8");
+                if (test[2].equals("svg")) page.addClass("window");
                 page.append(svg);
                 stage.append(page);
                 ok = true;
