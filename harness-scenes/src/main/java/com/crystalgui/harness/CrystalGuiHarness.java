@@ -8,6 +8,7 @@ import com.crystalgraphics.platform.service.CgGameDirectory;
 import com.crystalgui.harness.scene.CgGpuTraceProbeScene;
 import com.crystalgui.harness.scene.CgUiClientSurfaceProbeScene;
 import com.crystalgui.harness.scene.CgUiImageAnimationScene;
+import com.crystalgui.harness.scene.CgWptSvgScene;
 import com.crystalgui.harness.scene.CgUiSvgScene;
 import com.crystalgui.harness.scene.CgSceneBlendScene;
 import com.crystalgui.harness.scene.CgUiBlendScene;
@@ -109,6 +110,18 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
                 .build(),
             () -> new CgUiPictureMontageScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-wpt-svg")
+                .description("web-platform-tests svg/ files one after another on an 800x600 stage, captured (-Dcrystalgui.harness.wpt.manifest, .root)")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(1f, 1f, 1f, 1.0f)
+                .build(),
+            () -> new CgWptSvgScene()
         );
 
         reg.register(
