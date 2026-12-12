@@ -92,4 +92,34 @@ public class CustomFunctionTest extends UiDocumentTestBase {
         assertEquals(100f, e.box().width(), 0.01f);
         assertEquals(60f, e.box().height(), 0.01f);
     }
+
+    @Test
+    public void aFunctionsBodyHoldsContainerBlocksAskedOfTheNearestContainer() {
+        // The box is 200px wide in a 300px container: a (min-width: 250px) query holds of the container, not the box
+        String css = "@function --pick() { result: 10px; @container (min-width: 250px) { result: 20px; }"
+                + " @container (min-width: 999px) { result: 99px; } }"
+                + ".c { container-type: inline-size; width: 300px; } .x { width: --pick(); }";
+        document.styles().addStylesheet(StyleSheet.parse(css));
+        UIElement c = new UIElement().addClass("c");
+        UIElement e = new UIElement().addClass("x");
+        c.append(e);
+        document.append(c);
+        document.update(400, 300);
+        assertEquals(20f, e.box().width(), 0.01f);
+    }
+
+    @Test
+    public void aContainerBlockIsAskedAgainWhenTheContainerChangesSize() {
+        document.styles().addStylesheet(StyleSheet.parse("@function --pick() { result: 10px; @container (min-width: 250px) { result: 20px; } }"
+                + ".c { container-type: inline-size; width: 300px; } .small { width: 100px; } .x { width: --pick(); }"));
+        UIElement c = new UIElement().addClass("c");
+        UIElement e = new UIElement().addClass("x");
+        c.append(e);
+        document.append(c);
+        document.update(400, 300);
+        assertEquals(20f, e.box().width(), 0.01f);
+        c.addClass("small");
+        document.update(400, 300);
+        assertEquals("the container narrowed below the query", 10f, e.box().width(), 0.01f);
+    }
 }

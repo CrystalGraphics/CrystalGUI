@@ -49,8 +49,11 @@ public final class CustomFunction {
     public record Result(VarText value) implements Step {
     }
 
-    /** {@code @media (query) { ... }}: its steps run when the screen being styled holds the query. */
-    public record When(String media, List<Step> steps) implements Step {
+    /**
+     * {@code @media (query) { ... }} or {@code @container [name] (query) { ... }}: its steps run when the screen
+     * being styled, or the container around the element, holds the query.
+     */
+    public record When(String media, boolean container, List<Step> steps) implements Step {
     }
 
     private final String name;
@@ -145,7 +148,7 @@ public final class CustomFunction {
             } else if (step instanceof Result result) {
                 ran[0] = true;
                 out[0] = result.value().substitute(lookup);
-            } else if (step instanceof When when && Conditions.media(when.media())) {
+            } else if (step instanceof When when && (when.container() ? Conditions.container(when.media()) : Conditions.media(when.media()))) {
                 run(when.steps(), scope, invalid, lookup, out, ran);
             }
         }

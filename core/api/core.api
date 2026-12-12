@@ -15860,7 +15860,13 @@ com/crystalgui/style/transition/TransitionValue
 com/crystalgui/style/variable/Conditions
   access public,final
   extends java/lang/Object
+  method public,static container (Lcom/crystalgui/style/variable/Conditions$Container;)Lcom/crystalgui/style/variable/Conditions$Scope;
   method public,static screen (Lcom/crystalgui/style/sheet/MediaQuery$Screen;)Lcom/crystalgui/style/variable/Conditions$Scope;
+com/crystalgui/style/variable/Conditions$Container
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract holds (Ljava/lang/String;)Z
+  method public,abstract key ()Ljava/lang/String;
 com/crystalgui/style/variable/Conditions$Scope
   access public,abstract,interface
   extends java/lang/Object
@@ -15909,7 +15915,8 @@ com/crystalgui/style/variable/CustomFunction$When
   access public,final,record
   extends java/lang/Record
   implements com/crystalgui/style/variable/CustomFunction$Step
-  method public <init> (Ljava/lang/String;Ljava/util/List;)V
+  method public <init> (Ljava/lang/String;ZLjava/util/List;)V
+  method public container ()Z
   method public media ()Ljava/lang/String;
   method public steps ()Ljava/util/List;
   method public,final equals (Ljava/lang/Object;)Z

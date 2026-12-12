@@ -1330,7 +1330,39 @@ public final class StyleEngine {
                 : containers.computeIfAbsent(container, Styleable::contentSize);
     }
 
+    /** What a function's {@code @container} asks, pointed at the element being resolved: one per engine, on its thread. */
+    private final class ContainerAsk implements Conditions.Container {
+        Styleable element;
+
+        @Override
+        public boolean holds(String condition) {
+            return element != null && containerHolds(condition, element);
+        }
+
+        @Override
+        public String key() {
+            if (element == null) return "";
+            StringBuilder key = new StringBuilder();
+            for (Styleable at = element.containerAbove(""); at != null; at = at.containerAbove("")) {
+                float[] size = containers.computeIfAbsent(at, Styleable::contentSize);
+                key.append(size[0]).append('x').append(size[1]).append(',');
+            }
+            return key.toString();
+        }
+    }
+
+    private final ContainerAsk containerAsk = new ContainerAsk();
+
     private Resolved resolve(Match match, StyleEnvironment environment, float fontSize, Styleable element) {
+        containerAsk.element = element;
+        try (Conditions.Scope ignored = Conditions.container(containerAsk)) {
+            return resolveIn(match, environment, fontSize, element);
+        } finally {
+            containerAsk.element = null;
+        }
+    }
+
+    private Resolved resolveIn(Match match, StyleEnvironment environment, float fontSize, Styleable element) {
         boolean fontRelative = false;
         int inheritedBits = 0;
         FontWeight inheritedWeight = null;
@@ -1347,7 +1379,11 @@ public final class StyleEngine {
                 }
                 StyleValue<?> value = valueIn(each.value(), environment);
                 // An if(media()) or a function that may ask is worked out again when the document's size changes
-                if (each.value() instanceof DeferredValue<?> asking && asking.readsScreen()) sized = true;
+                if (each.value() instanceof DeferredValue<?> asking && asking.readsScreen()) {
+                    sized = true;
+                    // A function may ask @container: this value is worked out again when its container's size moves
+                    if (container == null) container = containerSize(element);
+                }
                 if (value instanceof ViewportValue<?> viewport) {
                     sized = true;
                     if (viewport.ofContainer()) {
