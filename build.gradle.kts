@@ -124,7 +124,8 @@ val cgWithLanguage = !providers.gradleProperty("cgNoLanguage").isPresent
 //
 // JOML IS OPT-IN PER INSTANCE and cannot be derived from the label. Minecraft ships JOML from 1.19.3
 // on; below that the companion jar is required and above it a second copy is a split package that
-// kills Forge in module resolution. 1.7.10 needs it, and so does anything else pre-1.19.3.
+// kills Forge in module resolution. Only Forge on ModLauncher (1.13.2-1.19.2) needs it: 1.7.10, legacy Forge and Fabric
+// fetch JOML themselves (`JomlSupply`, CrystalGraphics' mc-shared), and ModLauncher lets a mod add nothing to its classpath.
 data class PrismInstance(val key: String, val label: String, val needsJoml: Boolean)
 
 val prismInstances: List<PrismInstance> = run {
@@ -234,8 +235,8 @@ val deploySingleJars = tasks.register("deploySingleJars") {
             //
             // MC 1.19.3+ ships JOML as a real named module, so a second copy in `mods/` is a split
             // package -- measured, E-J9-JOML: Forge dies in module resolution before it writes a log
-            // line. 1.7.10 has no JOML at all and no module system to object, so it needs exactly
-            // this. Installing it everywhere would break every 1.19.3+ instance, so it is declared
+            // line. Installing it everywhere would break every 1.19.3+ instance, and the eras that fetch
+            // JOML at run time (1.7.10, legacy Forge, Fabric) need none, so it is declared
             // per instance in local.properties (prismInstanceJoml) rather than inferred here.
             val instanceJars = (if (inst.needsJoml) jars + jomlJar else jars) + extras
 

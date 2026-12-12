@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.AcceptedProperties;
 import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.transform.TransformStyle;
 import com.crystalgui.style.property.visual.transform.BackfaceVisibility;
@@ -201,6 +202,9 @@ public final class Box {
 
     /** What its own-paint segments were last recorded under; null until it first paints. */
     BoxReplay replay;
+    /** The frame {@code image-animation: paused} or {@code stopped} holds its animated pictures on, kept while it applies. */
+    com.crystalgraphics.api.canvas.CgFrameHold animationHold;
+    AcceptedProperties.ImageAnimation animationHoldMode = AcceptedProperties.ImageAnimation.NORMAL;
     /** Its overlay picture's effects ({@code stroke-*}, {@code picture-shadow}), made at the first that has any. */
     CssEffects pictureEffects;
 

@@ -133,7 +133,7 @@ whole layout set from `LayoutProperties`.
 > read by `UIText.ownContent`.
 >
 > **`AcceptedProperties`** are Chromium's unprefixed properties that draw nothing here (`speak`, `color-rendering`,
-> `app-region`, `image-animation`...): registered with Chromium's own keywords so a sheet loads whole and `@supports`
+> `app-region`...): registered with Chromium's own keywords so a sheet loads whole and `@supports`
 > answers as Chromium does. A property there that comes to draw something moves out of it. `clip` is an alias of
 > `clip-path` (`rect()`), `text-spacing` and `page-break-*` are shorthands.
 

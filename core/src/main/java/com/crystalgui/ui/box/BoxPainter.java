@@ -8,6 +8,8 @@ import java.util.Set;
 import java.util.HashSet;
 import com.crystalgui.ui.dom.ViewTransition;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgraphics.api.canvas.CgFrameHold;
+import com.crystalgui.style.property.visual.AcceptedProperties;
 import com.crystalgui.style.property.visual.BoxReflect;
 import com.crystalgui.style.property.visual.DrawableAlign;
 import com.crystalgui.style.property.visual.WebkitAxisProperties;
@@ -493,7 +495,9 @@ public final class BoxPainter {
                 canvas.opacity(opacity);
                 ctx.beginSegment();
                 if (visible(style)) {
+                    holdAnimations(box, style, canvas);
                     paintSelf(box, style, ctx, radii);
+                    canvas.hold(null);
                     paintOverlay(box, style, ctx);
                     paintOutline(box, style, ctx);
                 }
@@ -929,8 +933,10 @@ public final class BoxPainter {
         }
         ctx.beginSegment();
         if (visible(style)) {
+            holdAnimations(box, style, ctx.canvas());
             paintSelf(box, style, ctx, radii);
             node.paintContent(ctx, box);
+            ctx.canvas().hold(null);
         }
         endSegment(box, node, ctx, BoxReplay.BEFORE, key);
         place(box, ctx, BoxReplay.BEFORE, true);
@@ -1355,6 +1361,26 @@ public final class BoxPainter {
         if (corners != null) pane.radii(corners);
         pane.draw();
         return true;
+    }
+
+    /**
+     * {@code image-animation}: {@code stopped} draws the element's own animated pictures on their first frame,
+     * {@code paused} on the frame they showed when it first drew them; {@code normal} and {@code running} play. The
+     * hold is the element's, so the file's clock and every other drawing of it are untouched.
+     */
+    private static void holdAnimations(Box box, ComputedStyle style, CgCanvas canvas) {
+        AcceptedProperties.ImageAnimation mode = style.get(AcceptedProperties.IMAGE_ANIMATION);
+        if (mode == AcceptedProperties.ImageAnimation.NORMAL || mode == AcceptedProperties.ImageAnimation.RUNNING) {
+            box.animationHold = null;
+            box.animationHoldMode = mode;
+            return;
+        }
+        if (box.animationHold == null || box.animationHoldMode != mode) {
+            box.animationHold = mode == AcceptedProperties.ImageAnimation.STOPPED
+                    ? CgFrameHold.first() : CgFrameHold.current();
+            box.animationHoldMode = mode;
+        }
+        canvas.hold(box.animationHold);
     }
 
     private void paintSelf(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii) {
