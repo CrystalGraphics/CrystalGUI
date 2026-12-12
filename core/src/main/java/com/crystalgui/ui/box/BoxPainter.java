@@ -1675,7 +1675,8 @@ public final class BoxPainter {
     }
 
     /** {@code mask-position} of a layer, one axis of it replaced by {@code -webkit-mask-position-x} or {@code -y} where set. */
-    private static DrawableAlign maskPosition(ComputedStyle style, int index) {
+    /** Where {@code mask-position} puts layer {@code index}, the {@code -webkit-} per-axis properties included. */
+    public static DrawableAlign maskPosition(ComputedStyle style, int index) {
         DrawableAlign align = style.get(StylePropertyRegistry.MASK_POSITION).at(index);
         if (style.isSet(WebkitAxisProperties.WEBKIT_MASK_POSITION_X)) {
             DrawableAlign.Axis across = style.get(WebkitAxisProperties.WEBKIT_MASK_POSITION_X).at(index);
@@ -1695,7 +1696,7 @@ public final class BoxPainter {
      * {@code round} and {@code space}, over the area {@code origin} a tile is placed in: resizes or moves the first
      * tile in {@code tile}, and sets {@code step} to what the next is from it.
      */
-    static void fitTiles(BackgroundRepeat repeat, float[] tile, float[] step, float[] origin) {
+    public static void fitTiles(BackgroundRepeat repeat, float[] tile, float[] step, float[] origin) {
         for (int axis = 0; axis < 2; axis++) {
             float size = tile[axis + 2], room = origin[axis + 2];
             step[axis] = size;

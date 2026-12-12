@@ -1,5 +1,10 @@
 package com.crystalgui.widget.svg;
 
+import com.crystalgui.style.property.visual.DrawableFit;
+import com.crystalgui.style.property.visual.BackgroundRepeat;
+import com.crystalgui.style.property.visual.BoxOrigin;
+import com.crystalgui.ui.box.BoxPainter;
+import com.crystalgraphics.svg.style.SvgMaskLayer;
 import com.crystalgui.style.property.visual.compat.WebCompat;
 import dev.vfyjxf.taffy.style.TaffyDirection;
 import com.crystalgui.style.property.visual.MaskMode;
@@ -522,14 +527,44 @@ final class CascadeSvgStyle implements SvgStyle {
     }
 
     @Override
-    @Nullable
-    public CgPaint maskPaint(float width, float height) {
+    public List<SvgMaskLayer> maskLayers(float[] fill, float[] stroke) {
         CgUiImage image = cs().get(StylePropertyRegistry.MASK_IMAGE);
-        if (image == CgUiImage.NONE || server(image) != null || !(width > 0f && height > 0f)) return null;
-        if (image instanceof CgUiImage.Gradient gradient) return gradient.paint(width, height);
-        if (image instanceof CgUiImage.Paint painted) return painted.paint();
+        if (image == CgUiImage.NONE || server(image) != null) return List.of();
         if (images == null) images = new CgUiImagePainter();
-        return images.maskBrush(image, cs().get(StylePropertyRegistry.IMAGE_RENDERING));
+        List<CgUiImage> list = image instanceof CgUiImage.Layers layers ? layers.layers() : List.of(image);
+        List<SvgMaskLayer> out = new ArrayList<>(list.size());
+        for (int i = 0; i < list.size(); i++) {
+            SvgMaskLayer layer = maskLayer(list.get(i), i, fill, stroke);
+            if (layer != null) out.add(layer);
+        }
+        return out;
+    }
+
+    /** One layer laid over the box {@code mask-origin} names, as a box's mask is; null for one that draws nothing. */
+    @Nullable
+    private SvgMaskLayer maskLayer(CgUiImage source, int index, float[] fill, float[] stroke) {
+        if (source == CgUiImage.NONE || images.failed(source)) return null;
+        ComputedStyle style = cs();
+        // border-box and stroke-box are the stroke's box; the rest are the fill's
+        float[] area = style.get(StylePropertyRegistry.MASK_ORIGIN).at(index) == BoxOrigin.BORDER_BOX ? stroke : fill;
+        DrawableFit size = style.get(StylePropertyRegistry.MASK_SIZE).at(index);
+        if (size == DrawableFit.NONE && !images.sizesItself(source)) size = DrawableFit.FILL;
+        float[] tile = new float[4], step = new float[2];
+        images.fit(source, area[0], area[1], area[2], area[3], size, BoxPainter.maskPosition(style, index), tile);
+        BackgroundRepeat repeat = style.get(StylePropertyRegistry.MASK_REPEAT).at(index);
+        BoxPainter.fitTiles(repeat, tile, step, area);
+        ImageRendering rendering = style.get(StylePropertyRegistry.IMAGE_RENDERING);
+        CgPaint paint = switch (source) {
+            case CgUiImage.Gradient gradient -> gradient.paint(tile[2], tile[3]);
+            case CgUiImage.Paint painted -> painted.paint();
+            case CgUiImage.Color color -> CgPaint.color(color.argb());
+            default -> images.maskBrush(source, rendering);
+        };
+        if (paint == null) return null;
+        CgBlendMode over = style.get(StylePropertyRegistry.MASK_COMPOSITE).at(index).blend();
+        return new SvgMaskLayer(paint, tile[0], tile[1], tile[2], tile[3],
+                repeat.across() && step[0] != Float.MAX_VALUE ? step[0] : 0f,
+                repeat.down() && step[1] != Float.MAX_VALUE ? step[1] : 0f, over);
     }
 
     @Nullable
