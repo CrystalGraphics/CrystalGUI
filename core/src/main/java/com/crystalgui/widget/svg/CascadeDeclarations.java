@@ -3,6 +3,8 @@ package com.crystalgui.widget.svg;
 import java.util.List;
 
 import com.crystalgui.style.StyleOrigin;
+import com.crystalgui.style.property.CssWide;
+import com.crystalgui.style.property.CssWideValue;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleSlot;
 import com.crystalgui.style.sheet.DeclarationParser;
@@ -97,13 +99,26 @@ final class CascadeDeclarations {
         return PAINT_FALLBACK.matcher(property + ": " + css).replaceAll(m -> m.group(2) + ", " + fallback(m.group(3))).replaceFirst("^" + property + ": ", "");
     }
 
+    /** {@code inherit}, {@code initial} and the rest: the candidate a sheet's rule makes of one. */
+    private static StyleSlot<Object> keyword(StyleProperty<Object> property, CssWide keyword, StyleOrigin origin, long order) {
+        if (keyword == CssWide.INITIAL && property.initialValue != null) {
+            return StyleSlot.of(property, origin, 0, order, property.initialValue);
+        }
+        StyleSlot<Object> unset = StyleSlot.unset(property, origin, 0, 0, StyleSlot.UNSCOPED, order);
+        return keyword == CssWide.INHERIT || keyword == CssWide.REVERT ? unset.written(keyword) : unset;
+    }
+
     @SuppressWarnings("unchecked")
     private static void declare(UIElement node, List<StyleRule.Declaration> declarations, StyleOrigin origin, long order) {
         for (StyleRule.Declaration each : declarations) {
             StyleValue<?> value = each.value();
+            StyleProperty<Object> property = (StyleProperty<Object>) each.property();
+            if (value instanceof CssWideValue<?> wide) {
+                node.getStyle().replaceOrPutCandidate(property, keyword(property, wide.keyword(), origin, order));
+                continue;
+            }
             Object computed = value.compute();
             if (computed == null) continue;
-            StyleProperty<Object> property = (StyleProperty<Object>) each.property();
             node.getStyle().replaceOrPutCandidate(property, StyleSlot.of(property, origin, each.important() ? 1 : 0, order, computed));
         }
     }

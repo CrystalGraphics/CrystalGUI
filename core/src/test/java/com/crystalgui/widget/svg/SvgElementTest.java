@@ -310,4 +310,43 @@ public class SvgElementTest extends UiDocumentTestBase {
         document.calculateStyle(0f);
         assertEquals(20f, path.svgStyle().path().maxX(), 0.5f);
     }
+
+    @Test
+    public void aWidthAnimatesByBareNumbers() {
+        SvgElement svg = svg();
+        SvgShape rect = SvgShape.rect(0, 0, 10, 10);
+        rect.append(SvgAnimation.animate("width").fromTo("10", "30").dur(2f));
+        svg.append(rect);
+        frame();
+        svg.setCurrentTime(1f);
+        document.calculateStyle(0f);
+        assertEquals(20f, rect.svgStyle().width().value(), 0.5f);
+    }
+
+    @Test
+    public void aScaleByStartsFromNoSize() {
+        SvgElement svg = svg();
+        SvgShape dot = SvgShape.circle(0, 0, 3);
+        dot.append(SvgAnimation.animateTransform("scale").by("2").dur(2f));
+        svg.append(dot);
+        frame();
+        svg.setCurrentTime(1f);
+        document.calculateStyle(0f);
+        org.joml.Matrix4f m = el(dot).computedStyle().get(StylePropertyRegistry.TRANSFORM)
+                .applyTo(new org.joml.Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
+        assertEquals(1f, m.m00(), 0.01f);
+    }
+
+    @Test
+    public void anInheritedStopColourFollowsAnAnimationAbove() {
+        SvgElement svg = SvgElement.parse("<svg xmlns='http://www.w3.org/2000/svg'><g stop-color='#ffff00'>"
+                + "<animate attributeName='stop-color' from='#ff0000' to='#0000ff' dur='2s' fill='freeze'/>"
+                + "<linearGradient id='g' stop-color='inherit'><stop id='s' offset='1' stop-color='inherit'/></linearGradient></g></svg>");
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        document.append(svg);
+        frame();
+        svg.setCurrentTime(2f);
+        frame();
+        assertEquals(0xFF0000FF, svg.find("s").svgStyle().stopColor());
+    }
 }

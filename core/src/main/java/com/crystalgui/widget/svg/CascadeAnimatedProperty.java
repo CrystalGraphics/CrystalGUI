@@ -15,6 +15,7 @@ import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.dom.UIElement;
+import dev.vfyjxf.taffy.style.TaffyDimension;
 
 /** {@link SvgAnimatedProperty} over a cascade property: written through the style's animation slot, which the cascade ends. */
 final class CascadeAnimatedProperty implements SvgAnimatedProperty {
@@ -51,7 +52,7 @@ final class CascadeAnimatedProperty implements SvgAnimatedProperty {
 
     @Override
     public boolean takesBarePixels() {
-        return (Object) property.type == LengthPercent.class;
+        return (Object) property.type == LengthPercent.class || (Object) property.type == TaffyDimension.class;
     }
 
     @Override
@@ -77,6 +78,10 @@ final class CascadeAnimatedProperty implements SvgAnimatedProperty {
             List<Transform.Op> ops = new ArrayList<>(x.ops());
             ops.addAll(y.ops());
             return Transform.of(ops);
+        }
+        if (a instanceof TaffyDimension x && b instanceof TaffyDimension y) {
+            if (x.isLength() && y.isLength()) return TaffyDimension.length(x.getValue() + y.getValue());
+            return x.isPercent() && y.isPercent() ? TaffyDimension.percent(x.getValue() + y.getValue()) : null;
         }
         // Channels summed, as SMIL adds colours. The painted colour clamps.
         if (a instanceof StyleColor x && b instanceof StyleColor y) {
@@ -106,11 +111,33 @@ final class CascadeAnimatedProperty implements SvgAnimatedProperty {
     public Object zero() {
         Class<?> type = property.type;
         if (type == Float.class) return 0f;
+        if (type == TaffyDimension.class) return TaffyDimension.length(0f);
         if (type == LengthPercent.class) return LengthPercent.ZERO;
         if (type == Transform.class) return Transform.IDENTITY;
         if (type == StyleColor.class) return new StyleColor(0d, 0d, 0d, 0d, 0d);
         if (type == Integer.class && isColor()) return 0;
         return null;
+    }
+
+    /** Function by function, as SMIL repeats a transform: two scales by 1 are a scale by 2, not by 1 twice over. */
+    @Override
+    @Nullable
+    public Object accumulate(Object a, Object b) {
+        if (a instanceof Transform x && b instanceof Transform y && x.ops().size() == 1 && y.ops().size() == 1
+                && x.ops().get(0).kind() == y.ops().get(0).kind()) {
+            Transform.Op one = x.ops().get(0), two = y.ops().get(0);
+            LengthPercent lx = summed(one.lx(), two.lx()), ly = summed(one.ly(), two.ly());
+            if (lx != null && ly != null) {
+                return Transform.of(new Transform.Op(one.kind(), lx, ly, one.fx() + two.fx(), one.fy() + two.fy()));
+            }
+        }
+        return add(a, b);
+    }
+
+    @Nullable
+    private static LengthPercent summed(LengthPercent a, LengthPercent b) {
+        if (a.percent != b.percent) return a.value == 0f ? b : b.value == 0f ? a : null;
+        return a.percent ? LengthPercent.percent(a.value + b.value) : LengthPercent.px(a.value + b.value);
     }
 
     @Override
@@ -122,6 +149,9 @@ final class CascadeAnimatedProperty implements SvgAnimatedProperty {
     public float distance(Object a, Object b) {
         if (a instanceof Float x && b instanceof Float y) return Math.abs(x - y);
         if (a instanceof LengthPercent x && b instanceof LengthPercent y && x.percent == y.percent) return Math.abs(x.value - y.value);
+        if (a instanceof TaffyDimension x && b instanceof TaffyDimension y && x.isLength() && y.isLength()) {
+            return Math.abs(x.getValue() - y.getValue());
+        }
         if (a instanceof StyleColor x && b instanceof StyleColor y) return between(x.literalArgb(), y.literalArgb());
         if (a instanceof Integer x && b instanceof Integer y && isColor()) return between(x, y);
         return -1f;
