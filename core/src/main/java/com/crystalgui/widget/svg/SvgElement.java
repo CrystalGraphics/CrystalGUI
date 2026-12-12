@@ -1,5 +1,19 @@
 package com.crystalgui.widget.svg;
 
+import com.crystalgui.core.data.DataProvider;
+import com.crystalgui.style.property.visual.UserSelect;
+import com.crystalgui.ui.service.Drag;
+import com.crystalgui.ui.event.FocusEvent;
+import com.crystalgui.ui.data.UiDataKeys;
+import com.crystalgui.core.data.DataKey;
+import com.crystalgui.core.data.ClipboardActions;
+import com.crystalgui.core.command.Commands;
+import com.crystalgui.core.command.ClipboardCommands;
+import com.crystalgraphics.svg.element.SvgText;
+import com.crystalgraphics.job.CgHostThread;
+import com.crystalgraphics.platform.input.CgClipboard;
+import com.crystalgraphics.platform.input.CgMouseCodes;
+import org.joml.Vector2f;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgraphics.api.paint.CgPaint;
 import com.crystalgraphics.api.vector.CgStroke;
@@ -64,7 +78,7 @@ import dev.vfyjxf.taffy.geometry.FloatRect;
  *   <li>With no {@code viewBox}, one unit is one pixel, from the box's top-left.</li>
  * </ul>
  */
-public final class SvgElement extends UIElement implements Measurable {
+public final class SvgElement extends UIElement implements Measurable, DataProvider {
 
     public static final Name NAME = Name.of("svg");
 
@@ -87,7 +101,134 @@ public final class SvgElement extends UIElement implements Measurable {
         this.document = document;
         document.source(CascadeSvgSource.INSTANCE);
         document.listener(hear);
+        selection = new SvgSelection(document);
+        events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> pressText(event), false, true);
+        events.getGroup(FocusEvent.Blur.class).attachListener((el, event) -> dropSelection(), false, true);
     }
+
+    private final SvgSelection selection;
+
+    /** The text a player has selected in this {@code svg}, a line for each {@code text}; empty for none. */
+    public String selectedText() {
+        return selection.text();
+    }
+
+    /**
+     * Selects {@code count} characters of {@code text}, a {@code text} of this {@code svg}, from its {@code from}th: what
+     * {@code selectSubString} does on the web.
+     *
+     * <pre>{@code
+     * svg.selectSubString(title, 0, 5);
+     * }</pre>
+     */
+    public SvgElement selectSubString(SvgText text, int from, int count) {
+        if (selection.range(text, from, count)) repaint();
+        return this;
+    }
+
+    /** Selects nothing. */
+    public SvgElement deselectAll() {
+        dropSelection();
+        return this;
+    }
+
+    private void dropSelection() {
+        if (selection.isEmpty()) return;
+        selection.clear();
+        repaint();
+    }
+
+    /** A press on a character begins a selection, unless {@code user-select} says otherwise; elsewhere ends it. */
+    private void pressText(MouseEvent.Down event) {
+        if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
+        Box box = box();
+        Vector2f local = toLocal(event.getPosition().x(), event.getPosition().y());
+        SvgNode hit = box == null ? null : hitAt(box, local.x, local.y);
+        if (!(hit instanceof SvgText) || !(hit.host() instanceof UIElement element)) {
+            dropSelection();
+            return;
+        }
+        UserSelect select = element.computedStyle().get(StylePropertyRegistry.USER_SELECT);
+        float[] at = inViewBox(box, local.x, local.y);
+        if (select == UserSelect.NONE || !selection.press(at[0], at[1])) return;
+        setFocusPolicy(FocusPolicy.CLICK);
+        var ui = document();
+        if (ui != null) ui.focus().requestPointerFocus(this);
+        if (select == UserSelect.ALL || event.getDetail() > 2) selection.all();
+        else if (event.getDetail() == 2) selection.word();
+        repaint();
+        if (select == UserSelect.ALL || document() == null) return;
+        Drag.start(this, event.getPosition().x(), event.getPosition().y(), (x, y, startX, startY, dx, dy) -> {
+            Box now = box();
+            if (now == null) return;
+            float[] to = inViewBox(now, x, y);
+            selection.drag(to[0], to[1]);
+            repaint();
+        });
+    }
+
+    /** A point in this element's space as one in the viewBox's units. */
+    private float[] inViewBox(Box box, float x, float y) {
+        FloatRect border = box.border(), padding = box.padding();
+        float[] fit = fitted(box.contentBoxWidth(), box.contentBoxHeight(), 0f, 0f);
+        return new float[] {(x - border.left - padding.left - fit[0]) / fit[2], (y - border.top - padding.top - fit[1]) / fit[3]};
+    }
+
+    /** The {@code viewBox} fitted into a content box at {@code left, top}: translation, then scale. */
+    private float[] fitted(float width, float height, float left, float top) {
+        float[] vb = document.viewBox();
+        return vb == null ? new float[] {left, top, 1f, 1f}
+                : SvgPainter.fit(vb[0], vb[1], vb[2], vb[3], document.aspect(), left, top, width, height);
+    }
+
+    @Nullable
+    private SvgNode hitAt(Box box, float x, float y) {
+        FloatRect border = box.border(), padding = box.padding();
+        return SvgHit.shapeAt(document, x - border.left - padding.left, y - border.top - padding.top,
+                box.contentBoxWidth(), box.contentBoxHeight());
+    }
+
+    @Override
+    public Object getData(DataKey<?> key) {
+        return key == UiDataKeys.CLIPBOARD ? clipboard : null;
+    }
+
+    @Override
+    protected void registerCommands(Commands registry) {
+        ClipboardCommands.register();
+    }
+
+    /** Copy alone: the text of a picture is read, never written. */
+    private final ClipboardActions clipboard = new ClipboardActions() {
+        @Override
+        public boolean canCut() {
+            return false;
+        }
+
+        @Override
+        public void cut() {
+        }
+
+        @Override
+        public boolean canCopy() {
+            return !selection.isEmpty();
+        }
+
+        @Override
+        public void copy() {
+            String copied = selection.text();
+            if (!copied.isEmpty()) CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
+        }
+
+        @Override
+        public boolean canPaste() {
+            return false;
+        }
+
+        @Override
+        public void paste() {
+        }
+    };
 
     /**
      * The {@code svg} that {@code text} holds, its shapes in it, or null (with a warning) where it is not SVG.
@@ -222,9 +363,7 @@ public final class SvgElement extends UIElement implements Measurable {
         Box box = box();
         if (box == null) return this;
         Vector3f local = box.worldToLocal().transformPosition(new Vector3f(worldX, worldY, 0f));
-        FloatRect border = box.border(), padding = box.padding();
-        SvgNode shape = SvgHit.shapeAt(document, local.x - border.left - padding.left, local.y - border.top - padding.top,
-                box.contentBoxWidth(), box.contentBoxHeight());
+        SvgNode shape = hitAt(box, local.x, local.y);
         return shape != null && shape.host() instanceof UIElement element ? element : this;
     }
 
@@ -237,7 +376,12 @@ public final class SvgElement extends UIElement implements Measurable {
         canvas.save();
         try {
             canvas.clip(border.left + padding.left, border.top + padding.top, width, height);
-            new SvgPainter(canvas, document).paint(border.left + padding.left, border.top + padding.top, width, height);
+            SvgPainter painter = new SvgPainter(canvas, document);
+            if (!selection.isEmpty()) {
+                int color = computedStyle().get(StylePropertyRegistry.SELECTION_COLOR);
+                painter.underText(text -> selection.paint(canvas, text, color));
+            }
+            painter.paint(border.left + padding.left, border.top + padding.top, width, height);
             if (!focusable.isEmpty()) paintFocus(canvas, border.left + padding.left, border.top + padding.top, width, height);
         } finally {
             canvas.restore();

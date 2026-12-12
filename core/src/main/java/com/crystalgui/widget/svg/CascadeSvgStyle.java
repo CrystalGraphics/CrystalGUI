@@ -144,6 +144,7 @@ final class CascadeSvgStyle implements SvgStyle {
             case FILL -> SvgPointerEvents.FILL;
             case STROKE -> SvgPointerEvents.STROKE;
             case ALL -> SvgPointerEvents.ALL;
+            case BOUNDING_BOX -> SvgPointerEvents.BOUNDING_BOX;
             default -> SvgPointerEvents.AUTO;
         };
     }

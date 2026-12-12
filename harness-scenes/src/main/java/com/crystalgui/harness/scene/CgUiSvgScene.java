@@ -1,5 +1,6 @@
 package com.crystalgui.harness.scene;
 
+import com.crystalgraphics.svg.element.SvgText;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
@@ -99,7 +100,15 @@ public class CgUiSvgScene extends UiDocumentScene {
         row.append(cell("Box mask url()", card("masked")));
         row.append(cell("Box filter url()", card("filtered")));
         row.append(cell("A .svg file that runs", new UIElement().addClass("file")));
+        row.append(cell("Selected text", selected()));
         return row;
+    }
+
+    private static UIElement selected() {
+        SvgElement svg = SvgElement.parse("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'>"
+                + "<text id='s' x='12' y='60' font-size='26' fill='#f0c040'>Select me</text>"
+                + "<text x='80' y='110' font-size='22' fill='#60c0ff' text-anchor='middle' rotate='0 8 16 24'>turned</text></svg>");
+        return svg.selectSubString((SvgText) svg.find("s"), 3, 5);
     }
 
     private static UIElement card(String id) {
