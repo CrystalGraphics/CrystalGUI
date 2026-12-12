@@ -52,7 +52,7 @@ final class FunctionRule {
         String returns = null;
         if (!after.isEmpty()) {
             if (!after.toLowerCase(Locale.ROOT).startsWith("returns")) return refused(name, place, "'" + after + "' follows the brackets: only 'returns <type>' can");
-            returns = after.substring("returns".length()).trim();
+            returns = syntax(after.substring("returns".length()).trim());
             if (returns.isEmpty()) return refused(name, place, "'returns' needs a type");
         }
         List<CustomFunction.Step> steps = new ArrayList<>();
@@ -153,7 +153,14 @@ final class FunctionRule {
             value = VarText.parse(fallback);
             if (value == null) return null;
         }
-        return new CustomFunction.Parameter(name, type.isEmpty() ? null : type, value);
+        return new CustomFunction.Parameter(name, type.isEmpty() ? null : syntax(type), value);
+    }
+
+    /** A type as written: {@code <length>}, or {@code type(<length> | auto)}, which is the syntax inside. */
+    private static String syntax(String type) {
+        String t = type.trim();
+        if (t.regionMatches(true, 0, "type(", 0, 5) && t.endsWith(")")) return t.substring(5, t.length() - 1).trim();
+        return t;
     }
 
     private static int topLevelColon(String text) {

@@ -1,6 +1,7 @@
 package com.crystalgui.style.variable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -108,60 +109,167 @@ public final class CustomFunction {
         return free;
     }
 
-    /** {@code --name(arguments)} against {@code outer}'s variables, or null where the call is invalid. */
+    /**
+     * {@code --name(arguments)} against {@code outer}'s variables, or null where the call is invalid. An argument that is
+     * null is one that came to nothing at the call (a {@code var()} with no value): its parameter takes its default.
+     *
+     * <p>The body is a block of declarations: the last of each name wins whatever its place, and a local is worked out
+     * when something asks for it, so one may be used before it is written. A name the body does not set is the
+     * caller's: the function that called this one, or the element.</p>
+     */
     @Nullable
     String evaluate(List<String> arguments, VarText.Lookup outer) {
         if (arguments.size() > parameters.size()) return null;
-        Map<String, String> scope = new LinkedHashMap<>();
-        Set<String> invalid = new HashSet<>();
-        VarText.Lookup lookup = new Scoped(scope, invalid, outer);
+        Frame frame = new Frame(outer);
+        collect(steps, frame.declared);
         for (int i = 0; i < parameters.size(); i++) {
             Parameter parameter = parameters.get(i);
-            String value = i < arguments.size() ? arguments.get(i).trim() : null;
-            if (value == null && parameter.fallback() != null) value = parameter.fallback().substitute(lookup);
-            if (value == null) return null;
-            if (parameter.type() != null && !TypedValue.matches(parameter.type(), value)) return null;
-            scope.put(parameter.name(), value);
+            String type = parameter.type();
+            // An argument not written, with no default, makes the call invalid; one written that comes to nothing does not
+            if (i >= arguments.size() && parameter.fallback() == null) return null;
+            String value = i < arguments.size() ? arguments.get(i) : null;
+            if (value != null && type != null) value = TypedValue.compute(type, value.trim());
+            if (value == null && parameter.fallback() != null) {
+                // A default sees the parameters before it, and nothing of the caller
+                String written = parameter.fallback().substitute(new Defaults(frame.bound, outer));
+                if (written != null) {
+                    written = written.trim();
+                    String keyword = written.toLowerCase(java.util.Locale.ROOT);
+                    if (keyword.equals("inherit") || keyword.equals("unset")) written = outer.get(parameter.name());
+                    else if (keyword.equals("initial") || keyword.startsWith("revert")) written = null;
+                }
+                if (written != null && type != null) written = TypedValue.compute(type, written);
+                value = written;
+            }
+            frame.parameters.add(parameter.name());
+            if (type != null) frame.types.put(parameter.name(), type);
+            if (value != null) frame.bound.put(parameter.name(), value.trim());
         }
-        // The last result that runs; null, as an invalid one, when none ran or the last one came to nothing
-        String[] out = new String[1];
-        boolean[] ran = new boolean[1];
-        run(steps, scope, invalid, lookup, out, ran);
-        if (!ran[0] || out[0] == null) return null;
-        String result = out[0].trim();
-        if (returns != null && !TypedValue.matches(returns, result)) return null;
+        // Every local is worked out, used or not: a cycle through an unused one still makes the call invalid
+        for (String local : new ArrayList<>(frame.declared.keySet())) if (!local.equals(RESULT)) frame.get(local);
+        VarText written = frame.declared.get(RESULT);
+        if (written == null) return null;
+        String result = written.substitute(frame);
+        if (result == null) return null;
+        result = result.trim();
+        if (returns != null) result = TypedValue.compute(returns, result);
         return result;
     }
 
-    private static void run(List<Step> steps, Map<String, String> scope, Set<String> invalid, VarText.Lookup lookup,
-                            String[] out, boolean[] ran) {
+    /** The declarations that apply, the last of each name; a block holds only where its condition does. */
+    private static void collect(List<Step> steps, Map<String, VarText> into) {
         for (Step step : steps) {
             if (step instanceof Local local) {
-                String value = local.value().substitute(lookup);
-                if (value == null) {
-                    scope.remove(local.name());
-                    invalid.add(local.name());
-                } else {
-                    invalid.remove(local.name());
-                    scope.put(local.name(), value.trim());
-                }
+                into.put(local.name(), local.value());
             } else if (step instanceof Result result) {
-                ran[0] = true;
-                out[0] = result.value().substitute(lookup);
-            } else if (step instanceof When when && (when.container() ? Conditions.container(when.media()) : Conditions.media(when.media()))) {
-                run(when.steps(), scope, invalid, lookup, out, ran);
+                into.put(RESULT, result.value());
+            } else if (step instanceof When when
+                    && (when.container() ? Conditions.container(when.media()) : Conditions.media(when.media()))) {
+                collect(when.steps(), into);
             }
         }
     }
 
-    /** The body's own names over the element's. */
-    private record Scoped(Map<String, String> scope, Set<String> invalid, VarText.Lookup outer) implements VarText.Lookup {
+    private static final String RESULT = "result";
+
+    /** What a parameter's default sees: the parameters before it. {@code inherit()} reaches the caller. */
+    private record Defaults(Map<String, String> bound, VarText.Lookup outer) implements VarText.Lookup {
         @Override
         @Nullable
         public String get(String key) {
-            if (invalid.contains(key)) return null;
-            String own = scope.get(key);
-            return own != null ? own : outer.get(key);
+            return bound.get(key);
+        }
+
+        @Override
+        @Nullable
+        public String inherit(String key) {
+            return outer.get(key);
+        }
+
+        @Override
+        @Nullable
+        public String attribute(String key) {
+            return outer.attribute(key);
+        }
+    }
+
+    /** One call's scope: its parameters and locals, worked out when asked for, over the caller's. */
+    private final class Frame implements VarText.Lookup {
+        final VarText.Lookup outer;
+        final Map<String, VarText> declared = new LinkedHashMap<>();
+        /** What each parameter was given, after its type: what {@code initial} means for it. */
+        final Map<String, String> bound = new LinkedHashMap<>();
+        final Set<String> parameters = new HashSet<>();
+        final Map<String, String> types = new HashMap<>();
+        private final Map<String, String> values = new HashMap<>();
+        private final Set<String> invalid = new HashSet<>();
+        private final java.util.ArrayList<String> working = new java.util.ArrayList<>();
+        private final Set<String> cyclic = new HashSet<>();
+
+        Frame(VarText.Lookup outer) {
+            this.outer = outer;
+        }
+
+        @Override
+        @Nullable
+        public String get(String name) {
+            if (values.containsKey(name)) return values.get(name);
+            if (invalid.contains(name)) return null;
+            boolean own = declared.containsKey(name) && !name.equals(RESULT) || parameters.contains(name);
+            if (!own) return outer.get(name);
+            int at = working.indexOf(name);
+            if (at >= 0) {
+                // Everything from the name's first ask round to here is one cycle
+                cyclic.addAll(working.subList(at, working.size()));
+                return null;
+            }
+            working.add(name);
+            String value;
+            try {
+                VarText written = declared.get(name);
+                String substituted = written != null ? written.substitute(this) : bound.get(name);
+                value = keyword(name, substituted);
+                String type = types.get(name);
+                if (value != null && type != null) value = TypedValue.compute(type, value);
+            } finally {
+                working.remove(working.size() - 1);
+            }
+            if (cyclic.contains(name)) value = null;
+            if (value == null) invalid.add(name);
+            else values.put(name, value);
+            return value;
+        }
+
+        /** A local that is a CSS-wide keyword: {@code initial} is what the parameter was given, {@code inherit} the caller's. */
+        @Nullable
+        private String keyword(String name, @Nullable String written) {
+            if (written == null) return null;
+            String trimmed = written.trim();
+            switch (trimmed.toLowerCase(java.util.Locale.ROOT)) {
+                case "initial":
+                    return bound.get(name);
+                case "inherit":
+                case "unset":
+                    return outer.get(name);
+                case "revert":
+                case "revert-layer":
+                case "revert-rule":
+                    return null;
+                default:
+                    return trimmed;
+            }
+        }
+
+        @Override
+        @Nullable
+        public String inherit(String name) {
+            return outer.get(name);
+        }
+
+        @Override
+        @Nullable
+        public String attribute(String name) {
+            return outer.attribute(name);
         }
 
         @Override

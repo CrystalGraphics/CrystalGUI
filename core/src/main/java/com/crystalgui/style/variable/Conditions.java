@@ -43,6 +43,30 @@ public final class Conditions {
 
         /** The sizes of the containers around the element, as text: what a value that asks is kept per. */
         String key();
+
+        /** The attribute {@code name} of the element being styled, for {@code attr()}; null for none. */
+        @Nullable
+        String attribute(String name);
+    }
+
+    // Threads: concurrent; the attribute names any text has read through attr()
+    private static final java.util.Set<String> ATTRIBUTES = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Notes that a value reads attribute {@code name}, so what is worked out for an element is kept per its value. */
+    static void readsAttribute(String name) {
+        ATTRIBUTES.add(name);
+    }
+
+    /** Every attribute name read through {@code attr()} so far. */
+    public static java.util.Set<String> attributesRead() {
+        return ATTRIBUTES;
+    }
+
+    /** The attribute {@code name} of the element being styled; null where there is none or no element. */
+    @Nullable
+    static String attribute(String name) {
+        Container asked = CONTAINER.get();
+        return asked == null ? null : asked.attribute(name);
     }
 
     /** Sets what {@code @container} is asked of, on this thread, until the returned handle closes. */

@@ -59,6 +59,18 @@ public final class VarText {
         default boolean stopped() {
             return false;
         }
+
+        /** What {@code inherit(--name)} reads: the same name one frame out. Where there is no frame, {@link #get}. */
+        @Nullable
+        default String inherit(String name) {
+            return get(name);
+        }
+
+        /** What {@code attr(name)} reads: the attribute of the element being styled; null for none. */
+        @Nullable
+        default String attribute(String name) {
+            return null;
+        }
     }
 
     private record Reference(String name, @Nullable VarText fallback) {
@@ -75,19 +87,61 @@ public final class VarText {
     private record If(List<Branch> branches) {
     }
 
+    /** {@code inherit(--name, fallback)}: the name one frame out, as a function's body sees the caller's. */
+    private record Inherit(String name, @Nullable VarText fallback) {
+    }
+
+    /** {@code attr(name type(syntax), fallback)}: an attribute of the element being styled. */
+    private record Attr(String name, @Nullable String syntax, @Nullable VarText fallback) {
+    }
+
     /** {@code --name(arguments)}: a custom function called. */
     private record Call(String name, List<VarText> arguments) {
     }
 
     private final String text;
     /** The text between references, and each {@link Reference} or {@link Choice}. */
-    private final Object[] parts;
-    private final String[] names;
+    // Threads: replaced whole by a refresh, read through a local
+    private volatile Object[] parts;
+    private volatile String[] names;
+    /** Whether a function is called anywhere in it, a fallback or argument included: its names depend on what is declared. */
+    private final boolean calls;
+    private volatile int version;
 
     private VarText(String text, List<Object> parts, Set<String> names) {
         this.text = text;
         this.parts = parts.toArray();
         this.names = names.toArray(new String[0]);
+        this.calls = containsCall(this.parts);
+        this.version = calls ? CustomFunctions.version() : -1;
+    }
+
+    private static boolean containsCall(Object[] parts) {
+        for (Object part : parts) {
+            if (part instanceof Call) return true;
+            if (part instanceof Reference reference && reference.fallback() != null && reference.fallback().calls) return true;
+            if (part instanceof Choice choice && (choice.light().calls || choice.dark().calls)) return true;
+            if (part instanceof If conditional) {
+                for (Branch each : conditional.branches()) if (each.value().calls) return true;
+            }
+        }
+        return false;
+    }
+
+    /** Reads it again where a function was declared since: the names a call has depend on its function's body. */
+    private void refresh() {
+        if (!calls) return;
+        int now = CustomFunctions.version();
+        if (version == now) return;
+        VarText fresh = parse(text);
+        synchronized (this) {
+            if (version == now) return;
+            if (fresh != null) {
+                parts = fresh.parts;
+                names = fresh.names;
+            }
+            version = now;
+        }
     }
 
     /** Whether {@code value} could hold a reference; one that could not needs no {@link #parse}. */
@@ -170,7 +224,35 @@ public final class VarText {
                 from = tokens.end();
                 continue;
             }
-            if (!function.equals("var(")) continue;
+            if (function.equals("attr(")) {
+                if (tokens.start() > from) parts.add(value.substring(from, tokens.start()));
+                int open = tokens.end();
+                int depth = 0;
+                do {
+                    tokens.next();
+                    if (tokens.type() == CssToken.EOF) return null;
+                    if (tokens.type() == CssToken.RIGHT_PARENTHESIS && depth == 0) break;
+                    if (tokens.type().opens()) depth++;
+                    else if (tokens.type().closes()) depth--;
+                } while (true);
+                String inside = value.substring(open, tokens.start()).trim();
+                int comma = topLevelComma(inside);
+                String head = (comma < 0 ? inside : inside.substring(0, comma)).trim();
+                VarText fallback = null;
+                if (comma >= 0) {
+                    fallback = parse(inside.substring(comma + 1).trim(), nesting + 1);
+                    if (fallback == null) return null;
+                    for (String each : fallback.names) names.add(each);
+                }
+                java.util.regex.Matcher shape = ATTR_HEAD.matcher(head);
+                if (!shape.matches()) return null;
+                Conditions.readsAttribute(shape.group(1));
+                parts.add(new Attr(shape.group(1), shape.group(2), fallback));
+                from = tokens.end();
+                continue;
+            }
+            boolean inherit = function.equals("inherit(");
+            if (!function.equals("var(") && !inherit) continue;
             if (tokens.start() > from) parts.add(value.substring(from, tokens.start()));
             do tokens.next(); while (tokens.type().blank());
             String name = tokens.text();
@@ -194,11 +276,25 @@ public final class VarText {
                 return null;
             }
             names.add(name);
-            parts.add(new Reference(name, fallback));
+            parts.add(inherit ? new Inherit(name, fallback) : new Reference(name, fallback));
             from = tokens.end();
         }
         if (from < value.length()) parts.add(value.substring(from));
         return new VarText(value, parts, names);
+    }
+
+    private static final java.util.regex.Pattern ATTR_HEAD =
+            java.util.regex.Pattern.compile("([-\\w]+)(?:\\s+type\\((.*)\\))?", java.util.regex.Pattern.DOTALL);
+
+    private static int topLevelComma(String text) {
+        int depth = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '(' || c == '[' || c == '{') depth++;
+            else if (c == ')' || c == ']' || c == '}') depth--;
+            else if (c == ',' && depth == 0) return i;
+        }
+        return -1;
     }
 
     /** {@code if(}'s branches, {@code tokens} left on its {@code )}; null when one is malformed or there are none. */
@@ -253,7 +349,11 @@ public final class VarText {
             boolean end = tokens.type() == CssToken.RIGHT_PARENTHESIS && depth == 0;
             if (end || tokens.type() == CssToken.COMMA && depth == 0) {
                 String text = value.substring(start, tokens.start()).trim();
-                if (!(end && text.isEmpty())) {
+                // {...} is one argument whatever commas it holds, and is written without its braces
+                if (text.length() >= 2 && text.charAt(0) == '{' && text.charAt(text.length() - 1) == '}') {
+                    text = text.substring(1, text.length() - 1).trim();
+                }
+                if (!(end && text.isEmpty() && out.isEmpty())) {
                     VarText argument = parse(text, nesting + 1);
                     if (argument == null) return null;
                     out.add(argument);
@@ -298,10 +398,12 @@ public final class VarText {
 
     /** Every variable it names, its fallbacks' included, each once. */
     public List<String> names() {
+        refresh();
         return List.of(names);
     }
 
     int nameCount() {
+        refresh();
         return names.length;
     }
 
@@ -315,7 +417,7 @@ public final class VarText {
      */
     public boolean readsScreen() {
         for (Object part : parts) {
-            if (part instanceof Call) return true;
+            if (part instanceof Call || part instanceof Attr) return true;
             if (part instanceof If conditional) {
                 for (Branch each : conditional.branches()) {
                     if (each.condition() != null && each.condition().toLowerCase(Locale.ROOT).contains("media(")) return true;
@@ -330,18 +432,21 @@ public final class VarText {
 
     /** Whether it names any variable. */
     public boolean hasReferences() {
+        refresh();
         return names.length > 0;
     }
 
     /** The text with every reference filled in, or null when one has no value and no fallback that does. */
     @Nullable
     public String substitute(Lookup lookup) {
+        refresh();
         if (names.length == 0) return text;
         StringBuilder out = new StringBuilder();
         return append(out, lookup) ? out.toString() : null;
     }
 
     private boolean append(StringBuilder out, Lookup lookup) {
+        refresh();
         boolean whole = true;
         for (Object part : parts) {
             if (part instanceof String literal) {
@@ -368,14 +473,39 @@ public final class VarText {
             }
             if (part instanceof Call call) {
                 List<String> given = new ArrayList<>();
-                boolean ok = true;
                 for (VarText each : call.arguments()) {
                     StringBuilder argument = new StringBuilder();
-                    ok &= each.append(argument, lookup);
-                    given.add(argument.toString());
+                    // An argument that comes to nothing is passed as nothing: its parameter takes its default
+                    given.add(each.append(argument, lookup) ? argument.toString() : null);
                 }
-                String result = ok ? CustomFunctions.call(call.name(), given, lookup) : null;
+                String result = CustomFunctions.call(call.name(), given, lookup);
                 whole &= result != null && join(out, result);
+                continue;
+            }
+            if (part instanceof Attr attr) {
+                String raw = lookup.attribute(attr.name());
+                if (raw == null) raw = Conditions.attribute(attr.name());
+                String got = raw == null ? null : attr.syntax() == null ? raw.trim() : TypedValue.compute(attr.syntax(), raw);
+                if (got != null) {
+                    whole &= join(out, got);
+                } else if (attr.fallback() != null) {
+                    StringBuilder fallback = new StringBuilder();
+                    whole &= attr.fallback().append(fallback, lookup) && join(out, fallback);
+                } else {
+                    whole = false;
+                }
+                continue;
+            }
+            if (part instanceof Inherit inherit) {
+                String got = lookup.inherit(inherit.name());
+                if (got != null) {
+                    whole &= join(out, got);
+                } else if (inherit.fallback() != null) {
+                    StringBuilder fallback = new StringBuilder();
+                    whole &= inherit.fallback().append(fallback, lookup) && join(out, fallback);
+                } else {
+                    whole = false;
+                }
                 continue;
             }
             Reference reference = (Reference) part;
