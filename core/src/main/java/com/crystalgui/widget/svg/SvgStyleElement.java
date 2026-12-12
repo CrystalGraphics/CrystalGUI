@@ -18,7 +18,7 @@ final class SvgStyleElement extends UIElement {
 
     static final Name NAME = Name.of("style");
 
-    private final StyleSheet sheet;
+    private StyleSheet sheet;
     @Nullable
     private UIDocument installedIn;
 
@@ -47,5 +47,12 @@ final class SvgStyleElement extends UIElement {
         super.disconnected();
         if (installedIn != null) installedIn.styles().removeStylesheet(sheet);
         installedIn = null;
+    }
+
+    /** Replaces the sheet, in the document it is installed in. */
+    void css(String css) {
+        if (installedIn != null) installedIn.styles().removeStylesheet(sheet);
+        sheet = StyleSheet.parse(CascadeDeclarations.lengths(css), "an svg's style element");
+        if (installedIn != null) installedIn.styles().addStylesheet(sheet);
     }
 }

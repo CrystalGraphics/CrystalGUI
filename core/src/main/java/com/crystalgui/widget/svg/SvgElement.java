@@ -1,5 +1,6 @@
 package com.crystalgui.widget.svg;
 
+import org.joml.Matrix4f;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.style.property.visual.UserSelect;
@@ -168,6 +169,22 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         });
     }
 
+    /**
+     * The matrix taking {@code node}'s own units to the screen's: {@code getScreenCTM}. Null before this is laid out.
+     *
+     * <pre>{@code
+     * Vector3f at = svg.screenCTM(marker).transformPosition(new Vector3f(x, y, 0f));
+     * }</pre>
+     */
+    @Nullable
+    public Matrix4f screenCTM(SvgNode node) {
+        Box box = box();
+        if (box == null) return null;
+        FloatRect border = box.border(), padding = box.padding();
+        float[] fit = fitted(box.contentBoxWidth(), box.contentBoxHeight(), border.left + padding.left, border.top + padding.top);
+        return new Matrix4f(box.localToWorld()).translate(fit[0], fit[1], 0f).scale(fit[2], fit[3], 1f).mul(SvgGeometry.ctm(node));
+    }
+
     /** A point in this element's space as one in the viewBox's units. */
     private float[] inViewBox(Box box, float x, float y) {
         FloatRect border = box.border(), padding = box.padding();
@@ -178,8 +195,8 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
     /** The {@code viewBox} fitted into a content box at {@code left, top}: translation, then scale. */
     private float[] fitted(float width, float height, float left, float top) {
         float[] vb = document.viewBox();
-        return vb == null ? new float[] {left, top, 1f, 1f}
-                : SvgPainter.fit(vb[0], vb[1], vb[2], vb[3], document.aspect(), left, top, width, height);
+        return document.panned(vb == null ? new float[] {left, top, 1f, 1f}
+                : SvgPainter.fit(vb[0], vb[1], vb[2], vb[3], document.aspect(), left, top, width, height), left, top);
     }
 
     @Nullable
@@ -400,7 +417,7 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         if (node instanceof SvgForeignObject object) {
             return new SvgForeignObjectElement().at(object.x(), object.y(), object.width(), object.height());
         }
-        if (node instanceof SvgStyleNode style) return new SvgStyleElement(style.css());
+        if (node instanceof SvgStyleNode style) return new SvgStyleElement(style.applied());
         return new SvgTwin(nameOf(node.tag()));
     }
 
@@ -590,6 +607,11 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
             Set<String> now = new HashSet<>(node.classes());
             for (String had : new HashSet<>(element.getClasses())) if (!now.contains(had)) element.removeClass(had);
             for (String each : now) element.addClass(each);
+        }
+
+        @Override
+        public void sheetChanged(SvgNode node) {
+            if (node instanceof SvgStyleNode style && element(node) instanceof SvgStyleElement sheet) sheet.css(style.applied());
         }
 
         @Override

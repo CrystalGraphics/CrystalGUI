@@ -24040,6 +24040,7 @@ com/crystalgui/widget/svg/SvgElement
   method public pauseAnimations ()Lcom/crystalgui/widget/svg/SvgElement;
   method public preserveAspectRatio (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
   method public refineHit (FF)Lcom/crystalgui/ui/dom/UIElement;
+  method public screenCTM (Lcom/crystalgraphics/svg/SvgNode;)Lorg/joml/Matrix4f;
   method public selectSubString (Lcom/crystalgraphics/svg/element/SvgText;II)Lcom/crystalgui/widget/svg/SvgElement;
   method public selectedText ()Ljava/lang/String;
   method public setCurrentTime (F)Lcom/crystalgui/widget/svg/SvgElement;
