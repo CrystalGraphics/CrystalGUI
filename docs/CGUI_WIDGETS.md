@@ -1577,17 +1577,16 @@ SvgElement icon = SvgElement.parse("<svg viewBox='0 0 24 24'><path d='M3 12 L10 
   picture's SMIL as `begin="id.click"` (`mousedown`, `mouseup`, `click`, `mouseover`, `mouseout`). `svg.onLink(href -> ...)`
   receives a click on an `a`. `tabindex` makes a node focusable (a negative one by click only) and the focused node gets a ring in
   its `outline-color`.
-- **Measuring** (no script): `SvgGeometry.bounds`, `totalLength`, `pointAtLength`, `isPointInFill`, `isPointInStroke`, `ctm`,
+- **Measuring** (no script): `SvgGeometry.computedTextLength`, `numberOfChars`, `bounds`, `totalLength`, `pointAtLength`, `isPointInFill`, `isPointInStroke`, `ctm`,
   `toDocument`, `fromDocument`; time through `svg.currentTime()`, `setCurrentTime`, `pauseAnimations`.
 - **Structure and paint** that matches the web's: nested `svg` with its own `viewBox` and `overflow`, `switch` with
   `systemLanguage`, `mix-blend-mode`, `isolation`, `context-fill`/`-stroke` (written as an attribute or in `style=""`), `paint-order`
-  with `markers`, `clip-rule`, `use` in a `clipPath`, a mask's region and units, radial `fr`. `fill="url(#g) none"` and bare numbers
+  with `markers`, `clip-rule`, `use` in a `clipPath`, a mask's region and units, radial `fr`; text with lists of `x y dx dy rotate`, `textLength`, `baseline-shift`, `alignment-baseline` and `textPath` `side` (set a character at a time, so kerning inside it is lost). `fill="url(#g) none"` and bare numbers
   (`stroke-width: 4`) in `style=""` and in an svg's `<style>` are read the way SVG writes them.
 
 **Not there** (so a sheet written for the web may draw less): `script`; `view` and `svgView()`; a `use`'d element inherits from
 where it sits, not from the `use`; a radial `fx`/`fy`; `shape-rendering`; `title` tooltips; a `clip-path`, `mask` or `filter` on an
-element outside an `svg` naming one inside; external `use` and `filter` files; lists of `x y dx dy rotate` on text, `textLength`
-and vertical writing. The picture an `.svg` file draws as a CSS image, a file icon or a window icon is the **same engine**
+element outside an `svg` naming one inside; external `use` and `filter` files; vertical writing, `inline-size` wrapping, `white-space`, bidi and `lang`-chosen fonts on text. The picture an `.svg` file draws as a CSS image, a file icon or a window icon is the **same engine**
 (CrystalGraphics' `SvgPicture`) styled by its basic source instead of the cascade: no `var()`/`calc()`, no `foreignObject`, no
 SMIL, each skipped with one warning when the file loads.
 
