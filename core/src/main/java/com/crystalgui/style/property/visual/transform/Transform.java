@@ -159,6 +159,28 @@ public final class Transform {
     }
 
     /** Wraps an already-ordered function list. The list is defensively copied. */
+    /**
+     * What an element's style transforms by: {@code translate}, {@code rotate} and {@code scale}, then {@code transform}'s
+     * own functions, as CSS applies them. The one composition the box tree and SVG elements both use.
+     *
+     * <pre>{@code
+     * Transform t = Transform.composed(node.computedStyle());      // translate, rotate, scale, then transform
+     * t.applyTo(matrix, left, top, width, height, aboutX, aboutY); // about the origin the caller resolved
+     * }</pre>
+     */
+    public static Transform composed(com.crystalgui.style.ComputedStyle style) {
+        Transform all = style.get(com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM);
+        Transform translate = style.get(com.crystalgui.style.property.StylePropertyRegistry.TRANSLATE);
+        Transform rotate = style.get(com.crystalgui.style.property.StylePropertyRegistry.ROTATE);
+        Transform scale = style.get(com.crystalgui.style.property.StylePropertyRegistry.SCALE);
+        if (translate.isIdentity() && rotate.isIdentity() && scale.isIdentity()) return all;
+        List<Op> ops = new ArrayList<>(translate.ops());
+        ops.addAll(rotate.ops());
+        ops.addAll(scale.ops());
+        ops.addAll(all.ops());
+        return of(ops);
+    }
+
     public static Transform of(List<Op> ops) {
         if (ops == null || ops.isEmpty()) return IDENTITY;
         return new Transform(Collections.unmodifiableList(new ArrayList<>(ops)));

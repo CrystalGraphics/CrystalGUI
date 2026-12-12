@@ -14605,6 +14605,7 @@ com/crystalgui/style/property/visual/text/PaintOrder
   method public equals (Ljava/lang/Object;)Z
   method public hashCode ()I
   method public items ()Ljava/util/List;
+  method public strokeBeforeFill ()Z
   method public toString ()Ljava/lang/String;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/PaintOrder;
 com/crystalgui/style/property/visual/text/PaintOrder$Item
@@ -15009,6 +15010,7 @@ com/crystalgui/style/property/visual/transform/Transform
   method public withRotation (F)Lcom/crystalgui/style/property/visual/transform/Transform;
   method public withScale (FF)Lcom/crystalgui/style/property/visual/transform/Transform;
   method public withTranslate (FF)Lcom/crystalgui/style/property/visual/transform/Transform;
+  method public,static composed (Lcom/crystalgui/style/ComputedStyle;)Lcom/crystalgui/style/property/visual/transform/Transform;
   method public,static of (Ljava/util/List;)Lcom/crystalgui/style/property/visual/transform/Transform;
   method public,static of ([Lcom/crystalgui/style/property/visual/transform/Transform$Op;)Lcom/crystalgui/style/property/visual/transform/Transform;
   method public,static perspective (Lorg/joml/Matrix4f;F)V
