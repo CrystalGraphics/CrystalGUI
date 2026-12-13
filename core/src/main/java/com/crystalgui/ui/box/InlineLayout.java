@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import javax.annotation.Nullable;
 import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgraphics.api.text.CgLineShape;
 import com.crystalgui.style.property.layout.LegacyBoxProperties;
@@ -86,7 +87,39 @@ final class InlineLayout {
     }
 
     /** A run laid out: its lines, where its floats went (x, y in CSS pixels, margin box), and the room both take. */
-    private record Flowed(CgTextLayout text, List<float[]> floats, float width, float height) {
+    private record Flowed(CgTextLayout text, List<float[]> floats, float width, float height, @Nullable Columns columns) {
+    }
+
+    /** Lines dealt out across columns: {@code each} to a column, {@code tall} the height of a column's worth. */
+    record Columns(int count, float width, float gap, int each, float tall) {
+    }
+
+    /** Whether {@code box}'s columns are filled by the lines of its one run, which is all it holds. */
+    boolean flowsColumns(Box box) {
+        if (box.inlineRuns == null || box.inlineRuns.size() != 1) return false;
+        int held = 0;
+        for (Box child : box.hosted) {
+            if (!outOfFlow(child)) held++;
+        }
+        return held == box.inlineRuns.get(0).items.size();
+    }
+
+    /** The rules between text columns, for the painter. */
+    void rules(Box box, ColumnLayout.State state) {
+        Run run = box.inlineRuns.get(0);
+        float width = box.width - box.border.left - box.border.right - box.padding.left - box.padding.right;
+        Columns columns = flow(run, width / box.zoom).columns();
+        if (columns == null || columns.tall() <= 0f) {
+            state.rules = new float[0];
+            return;
+        }
+        float zoom = box.zoom, left = box.border.left + box.padding.left, top = box.border.top + box.padding.top;
+        state.rules = new float[(columns.count() - 1) * 3];
+        for (int i = 1; i < columns.count(); i++) {
+            state.rules[(i - 1) * 3] = left + (i * (columns.width() + columns.gap()) - columns.gap() / 2f) * zoom;
+            state.rules[(i - 1) * 3 + 1] = top;
+            state.rules[(i - 1) * 3 + 2] = top + columns.tall() * zoom;
+        }
     }
 
     /** Containers that have runs. */
@@ -221,7 +254,7 @@ final class InlineLayout {
         for (int i = 0; i < under.size(); ) {
             int end = i, inline = 0;
             // A block cutting its text short does it line by line, so even a lone text is a run
-            boolean asked = block && truncates(box);
+            boolean asked = block && (truncates(box) || ColumnLayout.columned(box.node.computedStyle()));
             while (block && end < under.size() && (inlineLevel(under.get(end)) || inline > 0 && outOfFlow(under.get(end)))) {
                 if (!outOfFlow(under.get(end))) {
                     InlineDisplay level = under.get(end).node.computedStyle().get(StylePropertyRegistry.INLINE_DISPLAY);
@@ -259,6 +292,7 @@ final class InlineLayout {
             for (int i = runs == null ? 0 : runs.size(); i < before.size(); i++) drop(taffy, before.get(i));
         }
         box.inlineRuns = runs;
+        box.inline = this;
         if (runs == null) containers.remove(box);
         else containers.add(box);
         return out.toArray(new NodeId[0]);
@@ -324,6 +358,17 @@ final class InlineLayout {
         for (int i = 0; !stale && i < run.parts.size(); i++) stale = run.styles.get(i) != run.parts.get(i).box().node.computedStyle();
         if (stale) shape(run);
         float room = run.wraps || run.cuts ? width : 0f;
+        ComputedStyle block = run.container.node.computedStyle();
+        if (width > 0f && run.shaped != null && ColumnLayout.columned(block) && run.container.inline.flowsColumns(run.container)) {
+            ColumnLayout.Geometry geometry = ColumnLayout.geometry(run.container, width * run.container.zoom);
+            float column = geometry.width() / run.container.zoom, gap = geometry.gap() / run.container.zoom;
+            CgTextLayout laid = run.shaped.layout(column, 0f);
+            int lines = laid.lines().size(), each = (lines + geometry.count() - 1) / geometry.count();
+            float tall = 0f;
+            for (int i = 0; i < each && i < lines; i++) tall += laid.baked().lineHeight()[i];
+            return new Flowed(laid, List.of(), width, tall,
+                    new Columns(geometry.count(), column, gap, Math.max(1, each), tall));
+        }
         List<float[]> floats = new ArrayList<>();
         List<CgLineShape.Cut> cuts = new ArrayList<>();
         float bottom = 0f, across = 0f, floor = 0f;
@@ -364,7 +409,7 @@ final class InlineLayout {
         CgTextLayout laid = run.shaped == null ? null : run.shaped.layout(room, 0f, new CgLineShape(cuts));
         float textWidth = laid == null ? 0f : laid.totalWidth();
         return new Flowed(laid, floats, cuts.isEmpty() || run.text.isEmpty() ? Math.max(textWidth, across)
-                : textWidth + (room > 0f ? 0f : across), Math.max(laid == null ? 0f : laid.totalHeight(), bottom));
+                : textWidth + (room > 0f ? 0f : across), Math.max(laid == null ? 0f : laid.totalHeight(), bottom), null);
     }
 
     private static void shape(Run run) {
@@ -532,8 +577,16 @@ final class InlineLayout {
             List<CgShapedRun> runs = laid.lines().get(line);
             float height = laid.baked().lineHeight()[line], ascent = ascent(runs), width = 0f;
             for (CgShapedRun shaped : runs) width += shaped.totalAdvance();
-            float x = lineStart(run.container,
-                    leaf.size().width / zoom - shape.right(line * height, height), width);
+            Columns columns = flowed.columns();
+            float x = lineStart(run.container, columns != null ? columns.width()
+                    : leaf.size().width / zoom - shape.right(line * height, height), width);
+            float rise = 0f;
+            if (columns != null) {
+                int column = line / columns.each();
+                x += column * (columns.width() + columns.gap());
+                rise = column * columns.tall();
+            }
+            float top = lineTop - rise;
             for (int r = 0; r < runs.size(); r++) {
                 CgShapedRun shaped = runs.get(r);
                 // Offsets are within a paragraph; one starting over is the next, past a newline
@@ -545,14 +598,14 @@ final class InlineLayout {
                 x = to;
                 float y0, y1;
                 if (shaped.inlineBox() != null) {
-                    y0 = lineTop + ascent - shaped.inlineBox().ascent() + shaped.baselineShift();
+                    y0 = top + ascent - shaped.inlineBox().ascent() + shaped.baselineShift();
                     y1 = y0 + shaped.inlineBox().ascent() + shaped.inlineBox().descent();
                 } else {
                     // The font's own height about the baseline, as a browser fills an inline box
-                    float baseline = lineTop + ascent + shaped.baselineShift();
+                    float baseline = top + ascent + shaped.baselineShift();
                     CgFontMetrics font = shaped.resolvedFont() == null ? null : shaped.resolvedFont().getMetrics();
-                    y0 = font == null ? lineTop : baseline - font.getAscender();
-                    y1 = font == null ? lineTop + height : baseline + font.getDescender();
+                    y0 = font == null ? top : baseline - font.getAscender();
+                    y1 = font == null ? top + height : baseline + font.getDescender();
                     // A space the line ends with hangs outside the box
                     if (r == runs.size() - 1) to -= hanging(run, at, shaped);
                 }
@@ -718,15 +771,17 @@ final class InlineLayout {
     }
 
     /** What a run draws: its paragraph and where in the container, in the container's CSS pixels. */
-    record Drawn(CgTextLayout layout, InlineText lead, List<InlineText.Shadowed> shadows, float x, float y) {
+    record Drawn(CgTextLayout layout, InlineText lead, List<InlineText.Shadowed> shadows, float x, float y,
+            @Nullable Columns columns) {
     }
 
     Drawn drawn(TaffyTree taffy, Run run) {
         Layout leaf = taffy.getLayout(run.leaf);
         float zoom = run.container.zoom;
-        CgTextLayout laid = flow(run, leaf.size().width / zoom).text();
-        return laid == null || run.lead == null ? null
-                : new Drawn(laid, run.lead, run.shadows, leaf.location().x / zoom, leaf.location().y / zoom + halfLeading(laid));
+        Flowed flowed = flow(run, leaf.size().width / zoom);
+        CgTextLayout laid = flowed.text();
+        return laid == null || run.lead == null ? null : new Drawn(laid, run.lead, run.shadows,
+                leaf.location().x / zoom, leaf.location().y / zoom + halfLeading(laid), flowed.columns());
     }
 
     /** Reads one box's subtree out of the engine, as the tree does after a compute. */

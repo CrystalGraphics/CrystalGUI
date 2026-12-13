@@ -69,14 +69,12 @@ final class ColumnLayout {
         return again;
     }
 
-    private boolean apply(TaffyTree taffy, Box box) {
-        ComputedStyle style = box.node.computedStyle();
-        State state = box.columns == null ? box.columns = new State() : box.columns;
-        float added = Float.isNaN(state.padding) ? 0f : state.padding;
-        float left = box.border.left + box.padding.left;
-        float width = box.width - left - box.border.right - (box.padding.right - added);
-        if (!(width > 0f)) return false;
+    /** How many columns, how wide and how far apart, in {@code width} device pixels. */
+    record Geometry(int count, float width, float gap) {
+    }
 
+    static Geometry geometry(Box box, float width) {
+        ComputedStyle style = box.node.computedStyle();
         float font = style.get(StylePropertyRegistry.FONT_SIZE) * box.zoom();
         float gap = style.isSet(LayoutProperties.COLUMN_GAP) || style.isSet(LayoutProperties.GAP)
                 ? Math.max(0f, box.columnGapPx(style, width)) : font;
@@ -87,7 +85,26 @@ final class ColumnLayout {
             int fit = Math.max(1, (int) ((width + gap) / (Math.max(1f, ideal) + gap)));
             count = count > 0 ? Math.min(count, fit) : fit;
         }
-        float column = Math.max(0f, (width - gap * (count - 1)) / count);
+        count = Math.max(1, count);
+        return new Geometry(count, Math.max(0f, (width - gap * (count - 1)) / count), gap);
+    }
+
+    private boolean apply(TaffyTree taffy, Box box) {
+        ComputedStyle style = box.node.computedStyle();
+        State state = box.columns == null ? box.columns = new State() : box.columns;
+        float added = Float.isNaN(state.padding) ? 0f : state.padding;
+        float left = box.border.left + box.padding.left;
+        float width = box.width - left - box.border.right - (box.padding.right - added);
+        if (!(width > 0f)) return false;
+
+        // Text alone is dealt out line by line, by its run
+        if (box.inlineRuns != null && box.inline.flowsColumns(box)) {
+            box.inline.rules(box, state);
+            return false;
+        }
+        Geometry columns = geometry(box, width);
+        float gap = columns.gap(), column = columns.width();
+        int count = columns.count();
 
         boolean again = false;
         float padding = width - column;

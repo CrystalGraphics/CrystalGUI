@@ -29,8 +29,8 @@ import java.util.function.Predicate;
  * the order given). Nothing reads them but a script or {@code getComputedStyle}.</p>
  *
  * <ul>
- *   <li><b>No such thing here</b>: {@code float}, {@code clear}, {@code orphans}, {@code widows}, {@code page},
- *       {@code box-decoration-break} (no inline flow, pages or fragments); {@code list-style*} (no lists);
+ *   <li><b>No such thing here</b>: {@code orphans}, {@code widows}, {@code page},
+ *       {@code box-decoration-break} (no pages; an inline box is always sliced);
  *       {@code writing-mode}, {@code text-orientation}, {@code text-combine-upright}, {@code ruby-*},
  *       {@code unicode-bidi}, {@code initial-letter}, {@code math-*} (no vertical, ruby, bidi or math layout);
  *       {@code shape-outside}, {@code shape-margin}, {@code shape-image-threshold}, {@code object-view-box},
