@@ -131,7 +131,8 @@ final class InlineLayout {
         ComputedStyle style = box.node.computedStyle();
         TaffyPosition position = box.bridge.style.position;
         if (position == TaffyPosition.ABSOLUTE || box.fixedIn != null) return false;
-        if (style.get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.NONE) return true;
+        InlineDisplay level = style.get(StylePropertyRegistry.INLINE_DISPLAY);
+        if (level == InlineDisplay.INLINE || level == InlineDisplay.INLINE_BLOCK) return true;
         return box.node instanceof InlineText && !style.isSet(LayoutProperties.DISPLAY);
     }
 
@@ -208,7 +209,8 @@ final class InlineLayout {
             boolean asked = block && truncates(box);
             while (block && end < under.size() && (inlineLevel(under.get(end)) || inline > 0 && outOfFlow(under.get(end)))) {
                 if (!outOfFlow(under.get(end))) {
-                    asked |= under.get(end).node.computedStyle().get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.NONE;
+                    asked |= under.get(end).node.computedStyle().get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.NONE
+                            && under.get(end).node.computedStyle().get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.LIST_ITEM;
                     inline++;
                 }
                 end++;

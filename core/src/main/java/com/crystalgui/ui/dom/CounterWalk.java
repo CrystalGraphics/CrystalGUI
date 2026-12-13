@@ -1,5 +1,11 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.style.property.visual.text.CounterStyleRule;
+import com.crystalgui.style.property.visual.text.CounterStyles;
+import com.crystalgui.style.property.visual.text.CounterFormat;
+import com.crystalgui.style.property.visual.compat.WebCompat;
+import com.crystalgui.style.property.visual.inline.InlineDisplay;
+import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.HighlightStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.LayoutProperties;
@@ -56,6 +62,7 @@ final class CounterWalk implements GeneratedContent.Counting {
                 element.computedStyle().get(StylePropertyRegistry.COUNTER_INCREMENT),
                 element.computedStyle().get(StylePropertyRegistry.COUNTER_SET));
         marker(element);
+        listItem(element);
         pseudo(element, GeneratedContent.BEFORE, at + 1);
         for (UIElement child : element.composedChildren()) {
             if (child.generatedFor() == null) element(child, at + 1);
@@ -64,6 +71,38 @@ final class CounterWalk implements GeneratedContent.Counting {
         // What its children made goes with them
         while (!counters.isEmpty() && counters.get(counters.size() - 1).depth > at) counters.remove(counters.size() - 1);
     }
+
+    /**
+     * A list item adds one to the {@code list-item} counter of its own list: the one it or a sibling before it made, or
+     * one its list reset.
+     */
+    private void listItem(UIElement element) {
+        ComputedStyle style = element.computedStyle();
+        String text = null;
+        if (style.get(StylePropertyRegistry.INLINE_DISPLAY) == InlineDisplay.LIST_ITEM) {
+            Counter counter = innermost(LIST_ITEM);
+            if (counter == null || counter.depth < depth - 1) counter = make(LIST_ITEM, 0);
+            if (style.get(StylePropertyRegistry.COUNTER_INCREMENT).changes().stream().noneMatch(c -> c.name().equals(LIST_ITEM))) {
+                counter.value++;
+            }
+            text = markerText(style.get(WebCompat.LIST_STYLE_TYPE), counter.value);
+        }
+        if (element.countedListMarker(text)) element.generatedContentChanged();
+    }
+
+    /** {@code list-style-type}'s text for item {@code value}, with the space or full stop that follows it. */
+    @Nullable
+    private static String markerText(String type, int value) {
+        if (type.equals("none")) return null;
+        if (type.startsWith("\"") || type.startsWith("'")) return type.substring(1, type.length() - 1);
+        CounterFormat format = CounterStyles.resolve(type);
+        if (format instanceof CounterStyleRule rule) return rule.prefix() + format.format(value) + rule.suffix();
+        boolean bullet = type.equals("disc") || type.equals("circle") || type.equals("square")
+                || type.startsWith("disclosure");
+        return format.format(value) + (bullet ? " " : ". ");
+    }
+
+    private static final String LIST_ITEM = "list-item";
 
     /** A scroll marker reads the counters where its element is. */
     private void marker(UIElement element) {

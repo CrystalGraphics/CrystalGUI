@@ -99,7 +99,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
      * shadow root, so what happens in it is retargeted to this element. Null until one is made.
      */
     ShadowRoot generatedRoot;
-    UIElement generatedBefore, generatedAfter;
+    UIElement generatedBefore, generatedAfter, generatedMarker;
     /** The element a {@code ::scroll-marker} stands for, and the marker an element has. @see ScrollControls */
     @Nullable
     UIElement generatedOrigin, scrollMarker;
@@ -724,12 +724,17 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
 
                 @Override
                 public int size() {
-                    return flat().size() + (generatedBefore == null ? 0 : 1) + (generatedAfter == null ? 0 : 1);
+                    return flat().size() + (generatedMarker == null ? 0 : 1) + (generatedBefore == null ? 0 : 1)
+                            + (generatedAfter == null ? 0 : 1);
                 }
 
                 @Override
                 public UIElement get(int index) {
                     int at = index;
+                    if (generatedMarker != null) {
+                        if (at == 0) return generatedMarker;
+                        at--;
+                    }
                     if (generatedBefore != null) {
                         if (at == 0) return generatedBefore;
                         at--;

@@ -9,5 +9,7 @@ package com.crystalgui.style.property.visual.inline;
  * @see com.crystalgui.style.property.visual.table.DisplayShorthand
  */
 public enum InlineDisplay {
-    NONE, INLINE, INLINE_BLOCK
+    NONE, INLINE, INLINE_BLOCK,
+    /** {@code list-item}: a block with a {@code ::marker}. */
+    LIST_ITEM
 }

@@ -59,6 +59,7 @@ public final class DisplayShorthand implements Shorthand {
         InlineDisplay level = switch (display) {
             case "inline" -> InlineDisplay.INLINE;
             case "inline-block", "inline-flex", "inline-grid" -> InlineDisplay.INLINE_BLOCK;
+            case "list-item" -> InlineDisplay.LIST_ITEM;
             default -> InlineDisplay.NONE;
         };
         if (!part.equals("none")) display = part.equals("column") ? "none" : "flex";

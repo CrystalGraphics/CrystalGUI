@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.color.CurrentColorValue;
 import com.crystalgui.style.property.visual.text.FontWeight;
@@ -1204,6 +1205,10 @@ public final class StyleEngine {
         put(element, match, resolved);
         restyled = true;
         if (resolved.measured()) measured.add(element);
+        // A list item counts itself
+        if (!counts && element.getStyle().getComputed(StylePropertyRegistry.INLINE_DISPLAY) == InlineDisplay.LIST_ITEM) {
+            counts = true;
+        }
         if (!counts && resolved.highlights() != null) {
             counts = counts(resolved.highlights().get(GeneratedContent.BEFORE))
                     || counts(resolved.highlights().get(GeneratedContent.AFTER))
@@ -1246,7 +1251,8 @@ public final class StyleEngine {
         style.replaceApplied(before == null ? Collections.emptyList() : before.resolved().slots(), resolved.slots());
         style.cascaded = true;
         if (generated(before == null ? null : before.resolved(), GeneratedContent.BEFORE, resolved)
-                || generated(before == null ? null : before.resolved(), GeneratedContent.AFTER, resolved)) {
+                || generated(before == null ? null : before.resolved(), GeneratedContent.AFTER, resolved)
+                || generated(before == null ? null : before.resolved(), GeneratedContent.MARKER, resolved)) {
             element.generatedContentChanged();
         }
         if (controls(element, before == null ? null : before.resolved(), resolved)) element.scrollControlsChanged();

@@ -13424,6 +13424,7 @@ com/crystalgui/style/property/visual/inline/InlineDisplay
   extends java/lang/Enum
   field public,static,final INLINE Lcom/crystalgui/style/property/visual/inline/InlineDisplay;
   field public,static,final INLINE_BLOCK Lcom/crystalgui/style/property/visual/inline/InlineDisplay;
+  field public,static,final LIST_ITEM Lcom/crystalgui/style/property/visual/inline/InlineDisplay;
   field public,static,final NONE Lcom/crystalgui/style/property/visual/inline/InlineDisplay;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/inline/InlineDisplay;
   method public,static values ()[Lcom/crystalgui/style/property/visual/inline/InlineDisplay;
@@ -14494,6 +14495,7 @@ com/crystalgui/style/property/visual/text/GeneratedContent
   extends java/lang/Record
   field public,static,final AFTER Ljava/lang/String;
   field public,static,final BEFORE Ljava/lang/String;
+  field public,static,final MARKER Ljava/lang/String;
   field public,static,final NONE Lcom/crystalgui/style/property/visual/text/GeneratedContent;
   method public <init> (Ljava/util/List;)V
   method public counts ()Z

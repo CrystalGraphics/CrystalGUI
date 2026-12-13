@@ -606,6 +606,18 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (!generatesBoxes() || document == null) return;
         generatedBefore = generate(generatedBefore, GeneratedContent.BEFORE);
         generatedAfter = generate(generatedAfter, GeneratedContent.AFTER);
+        generatedMarker = generate(generatedMarker, GeneratedContent.MARKER);
+    }
+
+    /** The text {@link CounterWalk} counted for a list item's {@code ::marker}. */
+    @Nullable
+    private String countedMarkerText;
+
+    /** Takes the marker a list item counts to, null for none; whether it moved. */
+    boolean countedListMarker(@Nullable String text) {
+        if (Objects.equals(countedMarkerText, text)) return false;
+        countedMarkerText = text;
+        return true;
     }
 
     /** The element this is the {@code ::backdrop} of, and the backdrop this has. */
@@ -655,11 +667,17 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                 : style.get(StylePropertyRegistry.CONTENT, GeneratedContent.NONE);
         String picture = wanted.picture();
         String content = picture != null ? picture : generatedString(pseudo, wanted);
+        if (GeneratedContent.MARKER.equals(pseudo)) {
+            // A list item's marker is its count unless a rule writes one; nothing else has a marker
+            if (countedMarkerText == null) content = null;
+            else if (wanted == GeneratedContent.NONE) content = countedMarkerText;
+        }
         UIElement made = had;
         // A box that shows the other kind of content is made again
         if (made != null && (content == null || made.pictureBox != (picture != null))) {
             if (made == generatedBefore) generatedBefore = null;
-            else generatedAfter = null;
+            else if (made == generatedAfter) generatedAfter = null;
+            else generatedMarker = null;
             generatedRoot.remove(made);
             structureChanged();
             made = null;
@@ -676,11 +694,22 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             }
             // The field first: the new element is matched against this one the moment it joins
             if (GeneratedContent.BEFORE.equals(pseudo)) generatedBefore = made;
-            else generatedAfter = made;
+            else if (GeneratedContent.AFTER.equals(pseudo)) generatedAfter = made;
+            else generatedMarker = made;
             generatedRoot.append(made);
             structureChanged();
         }
+        // A marker's trailing space is its gap from the text: not one to be trimmed away
+        if (GeneratedContent.MARKER.equals(pseudo) && content.endsWith(" ")) {
+            content = content.substring(0, content.length() - 1) + '\u00A0';
+        }
         ((GeneratedBox) made).generate(content);
+        // Inside, a marker is the item's first word; outside, the default rule hangs it before the item
+        if (GeneratedContent.MARKER.equals(pseudo)) {
+            boolean inside = "inside".equals(computedStyle().get(WebCompat.LIST_STYLE_POSITION));
+            if (inside) made.layout(l -> l.positionType(TaffyPosition.RELATIVE).rightAuto());
+            else made.getStyle().clearInline();
+        }
         return made;
     }
 

@@ -50,6 +50,11 @@ public class CgWptCssScene extends UiDocumentScene {
             :where(body) { margin: 8px; }
             :where(p, dl, ul, ol, menu) { margin-top: 1em; margin-bottom: 1em; }
             :where(ul, ol, menu) { padding-left: 40px; }
+            :where(li) { display: list-item; }
+            :where(ul, menu) { list-style-type: disc; }
+            :where(ol) { list-style-type: decimal; }
+            :where(ul ul, ol ul) { list-style-type: circle; margin-top: 0; margin-bottom: 0; }
+            *::marker { position: absolute; right: 100%; white-space: pre; }
             :where(dd) { margin-left: 40px; }
             :where(blockquote, figure) { margin: 1em 40px; }
             :where(h1) { font-size: 2em; margin-top: 0.67em; margin-bottom: 0.67em; font-weight: bold; }
