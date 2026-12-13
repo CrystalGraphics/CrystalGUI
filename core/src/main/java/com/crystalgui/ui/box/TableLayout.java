@@ -46,6 +46,11 @@ final class TableLayout {
     void styled(Box box, ComputedStyle style) {
         TableDisplay role = style.get(StylePropertyRegistry.TABLE_DISPLAY);
         if (role == TableDisplay.CELL) align(box);
+        // Whatever its other rules say, a table and its row groups stack their rows
+        if (role == TableDisplay.TABLE || role == TableDisplay.INLINE_TABLE || role == TableDisplay.ROW_GROUP
+                || role == TableDisplay.HEADER_GROUP || role == TableDisplay.FOOTER_GROUP) {
+            box.bridge.setFlexDirection(FlexDirection.COLUMN);
+        }
         if (role == TableDisplay.TABLE || role == TableDisplay.INLINE_TABLE) {
             tables.add(box);
             return;
