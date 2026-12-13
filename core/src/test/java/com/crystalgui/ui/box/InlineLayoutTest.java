@@ -207,6 +207,22 @@ public class InlineLayoutTest {
     }
 
     @Test
+    public void anUnknownListStyleAndAFloatedTextDraw() {
+        UIElement item = new UIElement().addClass("item"), p = new UIElement().addClass("p");
+        item.append(new UIText("a"));
+        UIText floated = new UIText("side");
+        floated.addClass("f");
+        p.append(floated);
+        UIElement root = new UIElement();
+        root.append(item).append(p);
+        UIDocument document = styled(".item { display: list-item; list-style-type: no-such-style; width: 100px; }"
+                + " .p { display: block; width: 100px; } .f { float: left; }", root);
+        document.update(400, 300);
+        assertEquals("1.\u00A0", markerOf(item).getText());
+        assertTrue(floated.box().width() > 0f);
+    }
+
+    @Test
     public void aFlexContainerIsUnchanged() {
         UIElement column = new UIElement().addClass("c");
         UIText a = new UIText("first"), b = new UIText("second");
