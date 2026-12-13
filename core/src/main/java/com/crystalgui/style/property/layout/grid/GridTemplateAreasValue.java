@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
  */
 public class GridTemplateAreasValue extends StyleValue<GridTemplateAreas> {
 
-    private static final Pattern QUOTED_STRING_PATTERN = Pattern.compile("\"([^\"]*)\"");
+    private static final Pattern QUOTED_STRING_PATTERN = Pattern.compile("([\"'])((?:(?!\\1).)*)\\1");
 
     public GridTemplateAreasValue(String rawValue) {
         super(rawValue);
@@ -54,7 +54,7 @@ public class GridTemplateAreasValue extends StyleValue<GridTemplateAreas> {
             if (!matcher.replaceAll("").isBlank()) return null;
             matcher.reset();
             while (matcher.find()) {
-                String rowContent = matcher.group(1).trim();
+                String rowContent = matcher.group(2).trim();
                 if (rowContent.isEmpty()) return null;
                 // Split by whitespace to get individual cell names
                 grid.add(rowContent.split("\\s+"));
