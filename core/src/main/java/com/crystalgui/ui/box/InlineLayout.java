@@ -1,5 +1,7 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.compat.WebCompat;
+import com.crystalgraphics.api.text.CgLineShape;
 import com.crystalgui.style.property.layout.LegacyBoxProperties;
 import com.crystalgui.style.property.visual.text.WhiteSpace;
 import com.crystalgraphics.api.text.CgWordBreak;
@@ -46,6 +48,9 @@ import java.util.Set;
  * container, each run of inline-level siblings is one paragraph, laid out by one anonymous leaf that stands for them in
  * the layout engine. Text is that paragraph's characters; an {@code inline-block} is one {@code U+FFFC} the size of its
  * own layout, which is computed apart and then placed where its character fell.
+ *
+ * <p>A floated child joins its run too: placed at a side from the run's top, with the lines flowing round it. A float
+ * reaches the text of its own block only, not that of a block after it, and the block always contains it.</p>
  */
 final class InlineLayout {
 
@@ -78,6 +83,10 @@ final class InlineLayout {
 
     /** A text or a box in the line, and the room the inline elements around it open and close with there. */
     private record Part(Box box, float before, float after) {
+    }
+
+    /** A run laid out: its lines, where its floats went (x, y in CSS pixels, margin box), and the room both take. */
+    private record Flowed(CgTextLayout text, List<float[]> floats, float width, float height) {
     }
 
     /** Containers that have runs. */
@@ -127,7 +136,13 @@ final class InlineLayout {
         return request.shape();
     }
 
+    private static boolean floated(Box box) {
+        String side = box.node.computedStyle().get(WebCompat.FLOAT);
+        return !side.equals("none") && !outOfFlow(box);
+    }
+
     private static boolean inlineLevel(Box box) {
+        if (floated(box)) return true;
         ComputedStyle style = box.node.computedStyle();
         TaffyPosition position = box.bridge.style.position;
         if (position == TaffyPosition.ABSOLUTE || box.fixedIn != null) return false;
@@ -142,12 +157,12 @@ final class InlineLayout {
     }
 
     private static boolean atomic(Box box) {
-        return !(box.node instanceof InlineText);
+        return !(box.node instanceof InlineText) || floated(box);
     }
 
     /** Whether {@code box} is an inline element whose children flow in its own line, as a {@code <strong>} does. */
     private static boolean opens(Box box) {
-        if (box.node instanceof InlineText || box.hosted.isEmpty()
+        if (box.node instanceof InlineText || box.hosted.isEmpty() || floated(box)
                 || box.node.computedStyle().get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.INLINE) {
             return false;
         }
@@ -209,8 +224,8 @@ final class InlineLayout {
             boolean asked = block && truncates(box);
             while (block && end < under.size() && (inlineLevel(under.get(end)) || inline > 0 && outOfFlow(under.get(end)))) {
                 if (!outOfFlow(under.get(end))) {
-                    asked |= under.get(end).node.computedStyle().get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.NONE
-                            && under.get(end).node.computedStyle().get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.LIST_ITEM;
+                    InlineDisplay level = under.get(end).node.computedStyle().get(StylePropertyRegistry.INLINE_DISPLAY);
+                    asked |= floated(under.get(end)) || level == InlineDisplay.INLINE || level == InlineDisplay.INLINE_BLOCK;
                     inline++;
                 }
                 end++;
@@ -260,16 +275,15 @@ final class InlineLayout {
                         : available.width.isDefinite() ? available.width.getValue() : Float.NaN;
                 // The narrowest a paragraph can be: broken after every word
                 if (Float.isNaN(width) && available.width.isMinContent()) width = 0.01f;
-                CgTextLayout laid = layout(run, Float.isNaN(width) ? 0f : width / zoom);
-                if (laid == null) return new FloatSize(0f, 0f);
-                float inked = !Float.isNaN(width) && width > 1f ? Math.min(laid.totalWidth() * zoom, width)
-                        : laid.totalWidth() * zoom;
-                return new FloatSize(inked, laid.totalHeight() * zoom);
+                Flowed flowed = flow(run, Float.isNaN(width) ? 0f : width / zoom);
+                float inked = !Float.isNaN(width) && width > 1f ? Math.min(flowed.width() * zoom, width)
+                        : flowed.width() * zoom;
+                return new FloatSize(inked, flowed.height() * zoom);
             }
 
             @Override
             public float firstBaseline(float contentWidth) {
-                CgTextLayout laid = layout(run, contentWidth / container.zoom);
+                CgTextLayout laid = flow(run, contentWidth / container.zoom).text();
                 return laid == null || laid.lines().isEmpty() ? Float.NaN : ascent(laid.lines().get(0)) * container.zoom;
             }
         });
@@ -304,12 +318,53 @@ final class InlineLayout {
         if (taffy.containsNode(run.leaf)) taffy.markDirty(run.leaf);
     }
 
-    /** The paragraph at {@code width} CSS pixels, 0 for one line; null where there is nothing in it. */
-    private static CgTextLayout layout(Run run, float width) {
+    /** The run at {@code width} CSS pixels, 0 for one line: floats placed, then the lines round them. */
+    private static Flowed flow(Run run, float width) {
         boolean stale = run.shaped == null || run.styles.size() != run.parts.size();
         for (int i = 0; !stale && i < run.parts.size(); i++) stale = run.styles.get(i) != run.parts.get(i).box().node.computedStyle();
         if (stale) shape(run);
-        return run.shaped == null ? null : run.shaped.layout(run.wraps || run.cuts ? width : 0f, 0f);
+        float room = run.wraps || run.cuts ? width : 0f;
+        List<float[]> floats = new ArrayList<>();
+        List<CgLineShape.Cut> cuts = new ArrayList<>();
+        float bottom = 0f, across = 0f, floor = 0f;
+        for (Part part : run.parts) {
+            Box box = part.box();
+            if (!floated(box)) continue;
+            float zoom = box.zoom;
+            float w = (box.width + box.margin.left + box.margin.right) / zoom;
+            float h = (box.height + box.margin.top + box.margin.bottom) / zoom;
+            boolean right = box.node.computedStyle().get(WebCompat.FLOAT).matches("right|inline-end");
+            String clear = box.node.computedStyle().get(WebCompat.CLEAR);
+            float y = floor;
+            if (!clear.equals("none")) {
+                for (CgLineShape.Cut cut : cuts) {
+                    if (clear.equals("both") || clear.matches(cut.right() ? "right|inline-end" : "left|inline-start")) {
+                        y = Math.max(y, cut.bottom());
+                    }
+                }
+            }
+            CgLineShape shape = new CgLineShape(cuts);
+            // Down past floats until it fits beside those left
+            while (width > 0f && shape.left(y, h) + shape.right(y, h) > 0f && shape.left(y, h) + shape.right(y, h) + w > width) {
+                float next = Float.MAX_VALUE;
+                for (CgLineShape.Cut cut : cuts) {
+                    if (cut.bottom() > y) next = Math.min(next, cut.bottom());
+                }
+                if (next == Float.MAX_VALUE) break;
+                y = next;
+            }
+            float taken = right ? shape.right(y, h) : shape.left(y, h);
+            float x = right ? Math.max(0f, (width > 0f ? width : w) - taken - w) : taken;
+            floats.add(new float[] { x, y, w, h });
+            cuts.add(new CgLineShape.Cut(y, y + h, taken + w, right));
+            floor = y;
+            bottom = Math.max(bottom, y + h);
+            across += w;
+        }
+        CgTextLayout laid = run.shaped == null ? null : run.shaped.layout(room, 0f, new CgLineShape(cuts));
+        float textWidth = laid == null ? 0f : laid.totalWidth();
+        return new Flowed(laid, floats, cuts.isEmpty() || run.text.isEmpty() ? Math.max(textWidth, across)
+                : textWidth + (room > 0f ? 0f : across), Math.max(laid == null ? 0f : laid.totalHeight(), bottom));
     }
 
     private static void shape(Run run) {
@@ -324,6 +379,7 @@ final class InlineLayout {
             float zoom = item.zoom;
             run.styles.add(item.node.computedStyle());
             run.starts[i] = text.length();
+            if (floated(item)) continue;
             if (item.node instanceof InlineText content) {
                 if (lead == null) lead = content;
                 char last = text.length() == 0 ? ' ' : text.charAt(text.length() - 1);
@@ -438,10 +494,13 @@ final class InlineLayout {
                     if (!atomic(item)) continue;
                     boolean percent = item.bridge.style.size.width.getType() == TaffyDimension.Type.PERCENT;
                     if (!percent && item.width <= room + 0.5f) continue;
-                    float width = item.width, height = item.height;
+                    float width = item.width, height = item.height, x = item.x, y = item.y;
                     taffy.computeLayout(item.taffyId,
                             TaffySize.of(AvailableSpace.definite(room), AvailableSpace.maxContent()));
                     reader.read(item);
+                    // Read back as if alone at the origin: its place is the lines' to say
+                    item.x = x;
+                    item.y = y;
                     if (Math.abs(width - item.width) < 0.5f && Math.abs(height - item.height) < 0.5f) continue;
                     changed(taffy, run);
                     again = true;
@@ -461,18 +520,20 @@ final class InlineLayout {
     private void place(TaffyTree taffy, Run run) {
         Layout leaf = taffy.getLayout(run.leaf);
         float zoom = run.container.zoom;
-        CgTextLayout laid = layout(run, leaf.size().width / zoom);
-        if (laid == null) return;
+        Flowed flowed = flow(run, leaf.size().width / zoom);
+        CgTextLayout laid = flowed.text();
+        CgLineShape shape = shapeOf(run, flowed, leaf.size().width / zoom);
         // Where each part lies on each line it reaches: left, top, right, bottom in the leaf's CSS pixels
         List<TreeMap<Integer, float[]>> rects = new ArrayList<>();
         for (int i = 0; i < run.parts.size(); i++) rects.add(new TreeMap<>());
-        float lineTop = halfLeading(laid);
+        float lineTop = laid == null ? 0f : halfLeading(laid);
         int paragraph = 0, last = -1;
-        for (int line = 0; line < laid.lines().size(); line++) {
+        for (int line = 0; laid != null && line < laid.lines().size(); line++) {
             List<CgShapedRun> runs = laid.lines().get(line);
             float height = laid.baked().lineHeight()[line], ascent = ascent(runs), width = 0f;
             for (CgShapedRun shaped : runs) width += shaped.totalAdvance();
-            float x = lineStart(run.container, leaf.size().width / zoom, width);
+            float x = lineStart(run.container,
+                    leaf.size().width / zoom - shape.right(line * height, height), width);
             for (int r = 0; r < runs.size(); r++) {
                 CgShapedRun shaped = runs.get(r);
                 // Offsets are within a paragraph; one starting over is the next, past a newline
@@ -502,8 +563,17 @@ final class InlineLayout {
             lineTop += height;
         }
         Map<Box, TreeMap<Integer, float[]>> placed = new IdentityHashMap<>();
-        for (int i = 0; i < run.parts.size(); i++) {
+        for (int i = 0, floats = 0; i < run.parts.size(); i++) {
             Box item = run.parts.get(i).box();
+            if (floated(item)) {
+                float[] at = flowed.floats().get(floats++);
+                float x = leaf.location().x + at[0] * zoom + item.margin.left;
+                float y = leaf.location().y + at[1] * zoom + item.margin.top;
+                TreeMap<Integer, float[]> lines = new TreeMap<>();
+                lines.put(0, new float[] { x, y, x + item.width, y + item.height });
+                placed.put(item, lines);
+                continue;
+            }
             if (rects.get(i).isEmpty()) continue;
             TreeMap<Integer, float[]> lines = new TreeMap<>();
             for (Map.Entry<Integer, float[]> each : rects.get(i).entrySet()) {
@@ -521,6 +591,15 @@ final class InlineLayout {
             placed.put(item, lines);
         }
         for (Box item : run.items) write(item, placed, 0f, 0f);
+    }
+
+    private static CgLineShape shapeOf(Run run, Flowed flowed, float width) {
+        List<CgLineShape.Cut> cuts = new ArrayList<>();
+        for (float[] at : flowed.floats()) {
+            boolean right = at[0] + at[2] >= width - 0.5f && at[0] > 0f;
+            cuts.add(new CgLineShape.Cut(at[1], at[1] + at[3], right ? width - at[0] : at[0] + at[2], right));
+        }
+        return new CgLineShape(cuts);
     }
 
     /** How wide the spaces at the end of {@code shaped} are: glyphs a browser leaves outside the line. */
@@ -645,7 +724,7 @@ final class InlineLayout {
     Drawn drawn(TaffyTree taffy, Run run) {
         Layout leaf = taffy.getLayout(run.leaf);
         float zoom = run.container.zoom;
-        CgTextLayout laid = layout(run, leaf.size().width / zoom);
+        CgTextLayout laid = flow(run, leaf.size().width / zoom).text();
         return laid == null || run.lead == null ? null
                 : new Drawn(laid, run.lead, run.shadows, leaf.location().x / zoom, leaf.location().y / zoom + halfLeading(laid));
     }
