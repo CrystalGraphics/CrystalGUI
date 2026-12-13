@@ -982,10 +982,19 @@ public final class BoxPainter {
      */
     /** The lines of a box's inline runs. */
     private static void paintInline(Box box, CgUiPaintContext ctx) {
+        // The words are the box's content: they scroll with it and are clipped as its children are
+        CgCanvas canvas = ctx.canvas().save();
+        if (box.clips()) {
+            FloatRect edge = box.border();
+            canvas.clip(edge.left, edge.top, Math.max(0f, box.width() - edge.left - edge.right),
+                    Math.max(0f, box.height() - edge.top - edge.bottom));
+        }
+        canvas.translate(-box.scrollLeft(), -box.scrollTop());
         for (InlineLayout.Run run : box.inlineRuns) {
             InlineLayout.Drawn drawn = box.tree.inline.drawn(box.tree.taffy, run);
             if (drawn != null) drawn.lead().inlineDraw(ctx, drawn.layout(), drawn.x(), drawn.y(), drawn.shadows());
         }
+        canvas.restore();
     }
 
     private void place(Box box, CgUiPaintContext ctx, int segment, boolean changed) {

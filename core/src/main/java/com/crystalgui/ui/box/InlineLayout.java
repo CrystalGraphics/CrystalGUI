@@ -1,5 +1,10 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.layout.LegacyBoxProperties;
+import com.crystalgui.style.property.visual.text.WhiteSpace;
+import com.crystalgraphics.api.text.CgWordBreak;
+import com.crystalgui.style.property.visual.text.LineClamp;
+import com.crystalgui.style.property.visual.text.TextOverflow;
 import dev.vfyjxf.taffy.geometry.FloatRect;
 import com.crystalgraphics.api.font.CgFontMetrics;
 import java.util.Arrays;
@@ -58,6 +63,8 @@ final class InlineLayout {
         private final List<ComputedStyle> styles = new ArrayList<>();
         /** Where each part's characters start in the paragraph, and one past the last. */
         private int[] starts;
+        /** Whether lines break, and whether the block cuts them short: either makes the width matter. */
+        private boolean wraps = true, cuts;
         private String text = "";
         /** The text that draws the paragraph; null in a run of boxes alone, which has none to draw. */
         private InlineText lead;
@@ -82,7 +89,11 @@ final class InlineLayout {
 
     private static boolean formsRuns(Box box) {
         ComputedStyle style = box.node.computedStyle();
-        return style.isSet(LayoutProperties.DISPLAY) && style.get(LayoutProperties.DISPLAY) == TaffyDisplay.BLOCK
+        // And `-webkit-box` with a line clamp, which is how the web writes one
+        boolean clampBox = style.isSet(LegacyBoxProperties.WEBKIT_BOX_ORIENT)
+                && style.get(StylePropertyRegistry.LINE_CLAMP).lines() > 0;
+        return style.isSet(LayoutProperties.DISPLAY)
+                && (style.get(LayoutProperties.DISPLAY) == TaffyDisplay.BLOCK || clampBox)
                 && style.get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.INLINE
                 && !(box.node instanceof InlineText);
     }
@@ -90,6 +101,30 @@ final class InlineLayout {
     /** Whether {@code box}'s children are to be asked again which of them run together. */
     boolean concerns(Box box) {
         return box.inlineRuns != null || formsRuns(box);
+    }
+
+    private static boolean truncates(Box box) {
+        ComputedStyle style = box.node.computedStyle();
+        return style.get(StylePropertyRegistry.LINE_CLAMP).lines() > 0
+                || !style.get(StylePropertyRegistry.TEXT_OVERFLOW).equals(TextOverflow.CLIP) && box.clips();
+    }
+
+    /** The paragraph cut as its block asks: {@code line-clamp}'s lines, or {@code text-overflow} on its one line. */
+    private static CgShapedParagraph cut(Run run, CgTextLayout.Request request) {
+        ComputedStyle style = run.container.node.computedStyle();
+        WhiteSpace space = style.get(StylePropertyRegistry.WHITE_SPACE);
+        run.wraps = space == null || space.wraps();
+        LineClamp clamp = style.get(StylePropertyRegistry.LINE_CLAMP);
+        TextOverflow overflow = style.get(StylePropertyRegistry.TEXT_OVERFLOW);
+        run.cuts = clamp.lines() > 0;
+        if (run.cuts) {
+            request.maxLines(clamp.lines()).ellipsis(clamp.marker() == null ? "\u2026" : clamp.marker());
+        } else if (!run.wraps && !overflow.equals(TextOverflow.CLIP) && run.container.clips()) {
+            run.cuts = true;
+            request.maxLines(1).ellipsis(overflow.equals(TextOverflow.ELLIPSIS) ? "\u2026" : overflow.marker())
+                    .wordBreak(CgWordBreak.BREAK_ALL);
+        }
+        return request.shape();
     }
 
     private static boolean inlineLevel(Box box) {
@@ -169,7 +204,8 @@ final class InlineLayout {
         boolean block = formsRuns(box);
         for (int i = 0; i < under.size(); ) {
             int end = i, inline = 0;
-            boolean asked = false;
+            // A block cutting its text short does it line by line, so even a lone text is a run
+            boolean asked = block && truncates(box);
             while (block && end < under.size() && (inlineLevel(under.get(end)) || inline > 0 && outOfFlow(under.get(end)))) {
                 if (!outOfFlow(under.get(end))) {
                     asked |= under.get(end).node.computedStyle().get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.NONE;
@@ -177,7 +213,7 @@ final class InlineLayout {
                 }
                 end++;
             }
-            if (inline < 2 && !asked) {
+            if (inline == 0 || inline < 2 && !asked) {
                 out.add(under.get(i++).taffyId);
                 continue;
             }
@@ -271,7 +307,7 @@ final class InlineLayout {
         boolean stale = run.shaped == null || run.styles.size() != run.parts.size();
         for (int i = 0; !stale && i < run.parts.size(); i++) stale = run.styles.get(i) != run.parts.get(i).box().node.computedStyle();
         if (stale) shape(run);
-        return run.shaped == null ? null : run.shaped.layout(width, 0f);
+        return run.shaped == null ? null : run.shaped.layout(run.wraps || run.cuts ? width : 0f, 0f);
     }
 
     private static void shape(Run run) {
@@ -322,8 +358,8 @@ final class InlineLayout {
         // All alike: the line's own style casts it
         if (lead != null && !lead.inlineShadow().isEmpty()) run.shadows.clear();
         run.lead = lead;
-        run.shaped = lead != null ? lead.inlineRequest(paragraph).shape()
-                : CgTextLayout.of(paragraph, run.font.group(run.container.node)).shape();
+        run.shaped = cut(run, lead != null ? lead.inlineRequest(paragraph)
+                : CgTextLayout.of(paragraph, run.font.group(run.container.node)));
     }
 
     /** {@code spans} with room before the first and after the last. */
