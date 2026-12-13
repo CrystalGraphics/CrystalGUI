@@ -417,12 +417,20 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
             return colours.clone();
         }
 
+        /** A length a paint can take: an infinite one far outside any box, a number that is none 0. */
+        private static float clamped(float length) {
+            return Float.isNaN(length) ? 0f : Math.max(-1e7f, Math.min(1e7f, length));
+        }
+
         /** The gradient for a {@code width x height} box, remade only when the box changes what it is. */
         public CgGradient paint(float width, float height) {
             Resolved r = resolved;
             boolean anyBox = radial == null && corner == null && !measured
                     && (conic == null || conic.centreX().percent() && conic.centreY().percent());
             if (r != null && (anyBox || r.width == width && r.height == height)) return r.paint;
+            // A box of no width or height draws nothing, and must not divide a centre into infinity
+            width = Math.max(width, 1e-3f);
+            height = Math.max(height, 1e-3f);
             CgGradient shape;
             // How long the gradient's line is over this box, for stops in pixels
             float line = 0f;
@@ -432,7 +440,8 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
             } else if (variant == Variant.REFLECTED) {
                 shape = CgGradient.reflected(angleFor(width, height));
             } else if (radial != null) {
-                float cx = radial.centreX().resolve(width), cy = radial.centreY().resolve(height);
+                // calc(infinity) is a place a sheet may write; a browser clamps it
+                float cx = clamped(radial.centreX().resolve(width)), cy = clamped(radial.centreY().resolve(height));
                 float[] radii = radii(width, height, cx, cy);
                 line = radii[0];
                 // A zero radius draws the last colour everywhere, as CSS does; the paint takes only positive radii

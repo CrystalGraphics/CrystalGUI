@@ -344,7 +344,8 @@ public final class FontFamilyCache {
                         }));
                     }
                 }
-                return CgFontFamilyGroup.of(faces);
+                // None of them may load: the rest of the stack answers then
+                return CgFontFamilyGroup.of(faces).otherwise(() -> regular);
             }
             if (isAFile(entry)) continue;
             if (fonts == null) continue;
