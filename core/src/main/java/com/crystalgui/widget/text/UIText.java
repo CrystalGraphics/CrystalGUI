@@ -1,5 +1,6 @@
 package com.crystalgui.widget.text;
 
+import com.crystalgui.ui.box.InlineText;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.style.property.visual.UserSelect;
@@ -141,7 +142,7 @@ import javax.annotation.Nullable;
  * family)} verbatim whenever nothing needs a span — no highlight resolves to anything, no decoration,
  * no synthetic face — which is every label in the engine that is not code or a search result.</p>
  */
-public final class UIText extends UIElement implements Measurable, GeneratedBox, SelectableText, DataProvider {
+public final class UIText extends UIElement implements Measurable, GeneratedBox, SelectableText, DataProvider, InlineText {
 
     public static final Name NAME = Name.of("text");
 
@@ -361,6 +362,62 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     @Override
+    public String inlineContent(boolean afterSpace) {
+        content();      // brings `lead` and `trail` up to date
+        String piece = lead + ownContent(true) + trail;
+        return afterSpace && piece.startsWith(" ") ? piece.substring(1) : piece;
+    }
+
+    @Override
+    public List<CgStyleSpan> inlineSpans(int at, String content) {
+        int length = content.length();
+        CgFontFamilyGroup fonts = resolveGroup();
+        int color = getStyle().getGeneralGroup().color();
+        // Highlights count from the text with its ends trimmed
+        int shift = content.startsWith(" ") ? 1 : 0;
+        List<CgStyleSpan> spans = toCgSpans(resolveHighlightStyles(), content().length());
+        if (spans.isEmpty()) {
+            spans = List.of(new CgStyleSpan(0, length, drawnWeight().value(), getStyle().getGeneralGroup().fontStyle().italic(),
+                    getStyle().getGeneralGroup().fontStyle().angle(), Set.of(), 0, null, 0f, ownDecorationColor()));
+            shift = 0;
+        }
+        List<CgStyleSpan> out = new ArrayList<>(spans.size() + 2);
+        int covered = 0;
+        for (CgStyleSpan span : spans) {
+            int start = Math.min(length, span.start() + shift), end = Math.min(length, span.end() + shift);
+            if (start >= end) continue;
+            if (start > covered) out.add(inRun(at + covered, at + start, fonts, color));
+            out.add(new CgStyleSpan(at + start, at + end, span.weight(), span.italic(), span.oblique(), span.decorations(),
+                    span.argbColor() == 0 ? color : span.argbColor(), span.fontFeatures(), span.baselineShift(),
+                    span.decorationArgb(), fonts, null, 0f, 0f));
+            covered = end;
+        }
+        if (covered < length) out.add(inRun(at + covered, at + length, fonts, color));
+        return out;
+    }
+
+    private static CgStyleSpan inRun(int start, int end, CgFontFamilyGroup fonts, int color) {
+        return CgStyleSpan.builder().start(start).end(end).argbColor(color).family(fonts).build();
+    }
+
+    @Override
+    public void inlineDraw(CgUiPaintContext ctx, CgTextLayout paragraph, float x, float y) {
+        if (font.hidesText(this)) return;
+        long degradedBefore = ctx.canvas().degradedDraws();
+        var general = getStyle().getGeneralGroup();
+        CgFontFamily family = resolveFamily();
+        CgTextDraw draw = ctx.canvas().textDraw().layout(paragraph).family(family).at(x, y);
+        applyTextStyle(draw, family, general, computedStyle(), paragraph, general.color());
+        draw.submit();
+        if (ctx.canvas().degradedDraws() != degradedBefore) repaint();
+    }
+
+    @Override
+    public CgTextLayout.Request inlineRequest(CgStyledText paragraph) {
+        return styled(CgTextLayout.of(paragraph, resolveGroup()));
+    }
+
+    @Override
     public float baseline(float width) {
         if (content().isEmpty()) return Float.NaN;
         CgFontMetrics metrics = ensureShaped().layout(wraps() ? width : 0f, 0f).metrics();
@@ -510,6 +567,10 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     private String ownContent() {
+        return ownContent(false);
+    }
+
+    private String ownContent(boolean keepEnds) {
         String raw = text.get();
         TextSecurity security = computedStyle().get(TextSecurity.PROPERTY);
         if (security != TextSecurity.NONE) raw = security.mask(raw);
@@ -522,7 +583,9 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             }
             raw = transformed;
         }
-        return collapsed(raw, computedStyle().get(WebCompat.WHITE_SPACE_COLLAPSE));
+        String mode = computedStyle().get(WebCompat.WHITE_SPACE_COLLAPSE);
+        if (keepEnds && mode.equals("collapse")) return raw.replaceAll("[ \\t\\r\\n\\f]+", " ");
+        return collapsed(raw, mode);
     }
 
     /**
@@ -1437,6 +1500,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
 
     @Override
     public void paintContent(CgUiPaintContext ctx, Box box) {
+        // In a line with its siblings, the run draws the words
+        if (box.isInline()) return;
         var general = getStyle().getGeneralGroup();
         float contentWidth = box.contentBoxWidth();
         float contentX = box.border().left + box.padding().left

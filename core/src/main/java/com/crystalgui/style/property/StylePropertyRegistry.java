@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgraphics.api.text.CgCjkRules;
 import com.crystalgraphics.api.text.CgDecorationRules;
 import com.crystalgui.style.property.layout.LegacyBoxProperties;
@@ -1228,6 +1229,9 @@ public class StylePropertyRegistry {
     /** The table part {@code display} names; written through it. */
     public static final StyleProperty<TableDisplay> TABLE_DISPLAY =
             create("table-display", TableDisplay.class, TableDisplay.NONE).setAuthoredThrough("display");
+    /** The inline level {@code display} names; written through it. */
+    public static final StyleProperty<InlineDisplay> INLINE_DISPLAY =
+            create("inline-display", InlineDisplay.class, InlineDisplay.NONE).setAuthoredThrough("display");
     public static final StyleProperty<BorderCollapse> BORDER_COLLAPSE =
             create("border-collapse", BorderCollapse.class, BorderCollapse.SEPARATE).setInheritable(true);
     public static final StyleProperty<BorderSpacing> BORDER_SPACING = create("border-spacing", BorderSpacing.class,

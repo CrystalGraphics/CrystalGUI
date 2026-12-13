@@ -111,6 +111,16 @@ public final class Box {
 
     @Nullable ComputedStyle appliedStyle;
 
+    /** The inline run this box flows in, laid out and placed by it and not by the layout engine; null for any other. */
+    @Nullable InlineLayout.Run inlineRun;
+    /** The inline runs among this box's children, or null. */
+    @Nullable List<InlineLayout.Run> inlineRuns;
+
+    /** Whether this box is part of a line among its siblings: its text is drawn by their paragraph, not by itself. */
+    public boolean isInline() {
+        return inlineRun != null;
+    }
+
     // Geometry, as the layout engine reported it.
     /** Device pixels, as Taffy laid them out; the public accessors answer CSS pixels, divided by {@link #zoom}. */
     float x, y, width, height, contentWidth, contentHeight;

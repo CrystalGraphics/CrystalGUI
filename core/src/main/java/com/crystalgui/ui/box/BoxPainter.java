@@ -966,6 +966,8 @@ public final class BoxPainter {
         }
         ctx.beginSegment();
         if (visible(style)) {
+            // Over the children: an inline element's own background is under its words
+            if (box.inlineRuns != null) paintInline(box, ctx);
             node.paintDecoration(ctx, box);
             paintOverlay(box, style, ctx);
             paintOutline(box, style, ctx);
@@ -978,6 +980,14 @@ public final class BoxPainter {
      * Where {@code segment} just drew in the surface being walked, if one is: the bounds of its draws, or its own ink
      * where those are not known. {@code changed}: painted, not replayed. @see Surface
      */
+    /** The lines of a box's inline runs. */
+    private static void paintInline(Box box, CgUiPaintContext ctx) {
+        for (InlineLayout.Run run : box.inlineRuns) {
+            InlineLayout.Drawn drawn = box.tree.inline.drawn(box.tree.taffy, run);
+            if (drawn != null) drawn.lead().inlineDraw(ctx, drawn.layout(), drawn.x(), drawn.y());
+        }
+    }
+
     private void place(Box box, CgUiPaintContext ctx, int segment, boolean changed) {
         CgKeptLayer.Walk walk = walking;
         if (walk == null) return;
