@@ -263,7 +263,9 @@ final class InlineLayout {
                 }
                 end++;
             }
-            if (inline == 0 || inline < 2 && !asked) {
+            // Columns deal out words: without any, their boxes are the column pass's to move
+            if (inline == 0 || inline < 2 && !asked || ColumnLayout.columned(box.node.computedStyle())
+                    && under.subList(i, end).stream().noneMatch(b -> b.node instanceof InlineText || opens(b))) {
                 out.add(under.get(i++).taffyId);
                 continue;
             }
@@ -310,8 +312,9 @@ final class InlineLayout {
                 // The narrowest a paragraph can be: broken after every word
                 if (Float.isNaN(width) && available.width.isMinContent()) width = 0.01f;
                 Flowed flowed = flow(run, Float.isNaN(width) ? 0f : width / zoom);
-                float inked = !Float.isNaN(width) && width > 1f ? Math.min(flowed.width() * zoom, width)
-                        : flowed.width() * zoom;
+                // Whole pixels up: the engine rounds, and a hair under its own width would wrap the last word
+                float whole = (float) Math.ceil(flowed.width() * zoom);
+                float inked = !Float.isNaN(width) && width > 1f ? Math.min(whole, width) : whole;
                 return new FloatSize(inked, flowed.height() * zoom);
             }
 
@@ -534,6 +537,9 @@ final class InlineLayout {
             float room = container.width - container.border.left - container.border.right - container.padding.left
                     - container.padding.right;
             if (room <= 0f) continue;
+            if (ColumnLayout.columned(container.node.computedStyle()) && flowsColumns(container)) {
+                room = ColumnLayout.geometry(container, room).width();
+            }
             for (Run run : container.inlineRuns) {
                 for (Part part : run.parts) {
                     Box item = part.box();
