@@ -43,8 +43,9 @@ public class CgWptCssScene extends UiDocumentScene {
             :where(.wpt) { box-sizing: content-box; flex-shrink: 1; flex-direction: row; white-space-collapse: collapse; }
             :where(html, body, div, p, h1, h2, h3, h4, h5, h6, ul, ol, li, dl, dt, dd, pre, blockquote, figure, hr,
                    section, article, header, footer, nav, main, aside, address, center, form, fieldset, legend, menu,
-                   span, a, b, i, em, strong, code, sup, sub, small, big, abbr, font, u, s, label, q, cite, var, kbd,
-                   samp, mark, time, nobr, bdi, bdo, dfn, ins, del, tt, br, caption, x, y, z) { display: block; }
+                   br, caption, x, y, z) { display: block; }
+            :where(span, a, b, i, em, strong, code, sup, sub, small, big, abbr, font, u, s, label, q, cite, var, kbd,
+                   samp, mark, time, nobr, bdi, bdo, dfn, ins, del, tt) { display: inline; }
             :where(html) { width: 800px; height: 600px; color: #000000; font-size: 16px; font-family: "Times New Roman"; }
             :where(body) { margin: 8px; }
             :where(p, dl, ul, ol, menu) { margin-top: 1em; margin-bottom: 1em; }

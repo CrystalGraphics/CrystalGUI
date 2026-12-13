@@ -1,0 +1,115 @@
+package com.crystalgui.ui.box;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.text.UIText;
+
+/** A sentence composed from elements in a {@code display: block} container. */
+public class InlineLayoutTest {
+
+    private static UIDocument styled(String css, UIElement root) {
+        UIDocument document = new UIDocument();
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        document.styles().addStylesheet(StyleSheet.parse(css));
+        document.append(root);
+        document.update(400, 300);
+        return document;
+    }
+
+    @Test
+    public void textElementsShareALine() {
+        UIElement p = new UIElement().addClass("p");
+        UIText a = new UIText("Hello "), b = new UIText("brave"), c = new UIText(" world");
+        b.addClass("b");
+        p.append(a).append(b).append(c);
+        styled(".p { display: block; width: 300px; } .b { font-weight: bold; font-size: 24px; }", p);
+        assertTrue(b.box().x() >= a.box().x() + a.box().width() - 0.5f);
+        assertTrue(c.box().x() > b.box().x());
+        // One line, as tall as its tallest word
+        assertTrue(p.box().height() >= b.box().height() - 0.5f);
+        assertTrue(p.box().height() < 2f * b.box().height());
+    }
+
+    @Test
+    public void aSentenceWrapsAcrossItsElements() {
+        UIElement p = new UIElement().addClass("p");
+        p.append(new UIText("one two three ")).append(new UIText("four five six seven eight nine ten"));
+        UIText lone = new UIText("x");
+        UIElement q = new UIElement();
+        q.append(lone);
+        UIElement root = new UIElement();
+        root.append(p).append(q);
+        styled(".p { display: block; width: 90px; }", root);
+        assertTrue(p.box().height() >= 3f * lone.box().height());
+    }
+
+    @Test
+    public void inlineBlocksSitSideBySideAndCentre() {
+        UIElement row = new UIElement().addClass("row");
+        UIElement[] buttons = new UIElement[3];
+        for (int i = 0; i < 3; i++) row.append(buttons[i] = new UIElement().addClass("btn"));
+        styled(".row { display: block; width: 300px; text-align: center; }"
+                + " .btn { display: inline-block; width: 40px; height: 20px; }", row);
+        assertEquals(90f, buttons[0].box().x(), 1f);
+        assertEquals(130f, buttons[1].box().x(), 1f);
+        assertEquals(buttons[0].box().y(), buttons[2].box().y(), 0.5f);
+    }
+
+    @Test
+    public void anInlineElementsWordsWrapWithTheSentence() {
+        UIElement p = new UIElement().addClass("p"), strong = new UIElement().addClass("s");
+        UIText lead = new UIText("see "), bold = new UIText("this much longer emphasis"), tail = new UIText(" now");
+        strong.append(bold);
+        p.append(lead).append(strong).append(tail);
+        styled(".p { display: block; width: 110px; } .s { display: inline; font-weight: bold; padding: 0 4px; }", p);
+        // The element begins on the first line, beside the word before it, and runs onto more
+        assertTrue(strong.box().height() > 1.5f * lead.box().height());
+        assertEquals(0f, lead.box().y(), 0.5f);
+        assertEquals(0f, strong.box().y(), 0.5f);
+        assertTrue(p.box().height() >= strong.box().height() - 0.5f);
+    }
+
+    @Test
+    public void aPositionedSiblingDoesNotBreakTheLine() {
+        UIElement p = new UIElement().addClass("p"), badge = new UIElement().addClass("badge");
+        UIText a = new UIText("one "), b = new UIText("two");
+        p.append(a).append(badge).append(b);
+        styled(".p { display: block; width: 200px; } .badge { position: absolute; width: 5px; height: 5px; }", p);
+        assertEquals(a.box().y(), b.box().y(), 0.5f);
+    }
+
+    @Test
+    public void aPercentageInlineBlockTakesItsContainersWidth() {
+        UIElement p = new UIElement().addClass("p"), half = new UIElement().addClass("half");
+        p.append(half);
+        styled(".p { display: block; width: 200px; } .half { display: inline-block; width: 50%; height: 10px; }", p);
+        assertEquals(100f, half.box().width(), 0.5f);
+    }
+
+    @Test
+    public void aFlexContainerIsUnchanged() {
+        UIElement column = new UIElement().addClass("c");
+        UIText a = new UIText("first"), b = new UIText("second");
+        column.append(a).append(b);
+        styled(".c { width: 200px; }", column);
+        assertTrue(b.box().y() > a.box().y());
+    }
+
+    @Test
+    public void aChangedWordIsLaidOutAgain() {
+        UIElement p = new UIElement().addClass("p");
+        UIText a = new UIText("a "), b = new UIText("b");
+        p.append(a).append(b);
+        UIDocument document = styled(".p { display: block; width: 300px; }", p);
+        float before = b.box().x();
+        a.setText("a much longer start ");
+        document.update(400, 300);
+        assertTrue(b.box().x() > before);
+    }
+}

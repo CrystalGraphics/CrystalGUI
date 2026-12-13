@@ -84,7 +84,7 @@ import org.joml.Matrix4f;
 public final class BoxTree {
 
     private final UIDocument document;
-    private final TaffyTree taffy = new TaffyTree();
+    final TaffyTree taffy = new TaffyTree();
 
     /** The node's own box, for every node that has one. */
     private final Map<UIElement, Box> boxes = new IdentityHashMap<>();
@@ -300,6 +300,7 @@ public final class BoxTree {
             root.bridge.setDisplay(TaffyDisplay.BLOCK);
         }
         if (viewportMoved) taffy.markDirty(root.taffyId);
+        if (!inline.isEmpty()) inline.measureBoxes(taffy, this::read);
         if (taffy.isDirty(root.taffyId)) {
             long computed = CgTrace.stamp(UiTrace.FRAME);
             if (!tables.isEmpty()) tables.unpin(taffy);
@@ -312,14 +313,17 @@ public final class BoxTree {
             long readBack = CgTrace.stamp(UiTrace.FRAME);
             readBoxes = 0;
             readAll();
+            if (!inline.isEmpty()) inline.place(taffy);
             // Columns and tables learn their sizes from a layout and write them back: bounded, as each pass settles
             // one thing
-            for (int pass = 0; !(columns.isEmpty() && tables.isEmpty() && lanes.isEmpty() && shrinking.isEmpty()) && pass < 3
-                    && (columns.apply(taffy) | tables.apply(taffy) | lanes.apply(taffy) | shrinking.apply(taffy)); pass++) {
+            for (int pass = 0; !(columns.isEmpty() && tables.isEmpty() && lanes.isEmpty() && shrinking.isEmpty()
+                    && inline.isEmpty()) && pass < 3 && (columns.apply(taffy) | tables.apply(taffy) | lanes.apply(taffy)
+                    | shrinking.apply(taffy) | inline.apply(taffy, this::read)); pass++) {
                 taffy.computeLayout(root.taffyId,
                         TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
                 layoutPasses++;
                 readAll();
+                if (!inline.isEmpty()) inline.place(taffy);
             }
             for (Box b : ruled) b.tracks = taffy.gridTracks(b.taffyId);
             CgTrace.add(UiTrace.FRAME, "layout-read-boxes", readBoxes);
@@ -403,6 +407,8 @@ public final class BoxTree {
 
     /** The tables. */
     private final TableLayout tables = new TableLayout();
+    /** The inline runs. */
+    final InlineLayout inline = new InlineLayout();
 
     /** The columned boxes. */
     private final ColumnLayout columns = new ColumnLayout();
@@ -420,6 +426,8 @@ public final class BoxTree {
     private final List<Box> repaints = new ArrayList<>();
 
     void repaintRequested(Box box) {
+        // An inline item's words are drawn by its container
+        if (box.inlineRun != null) repaintRequested(box.inlineRun.container);
         repaints.add(box);
     }
 
@@ -679,8 +687,7 @@ public final class BoxTree {
             }
             if (box.holdsFixed != null) under.addAll(box.holdsFixed);
         }
-        NodeId[] wanted = new NodeId[under.size()];
-        for (int i = 0; i < wanted.length; i++) wanted[i] = under.get(i).taffyId;
+        NodeId[] wanted = inline.children(taffy, box, under);
         if (!sameChildren(box.taffyId, wanted)) taffy.setChildren(box.taffyId, wanted);
     }
 
@@ -797,6 +804,7 @@ public final class BoxTree {
         shrinking.removed(box);
         ruled.remove(box);
         tables.removed(box);
+        inline.removed(taffy, box);
         if (box == root) root = null;
     }
 
@@ -953,6 +961,12 @@ public final class BoxTree {
             return;
         }
         for (int ci = 0; ci < box.hosted.size(); ci++) refreshStyles(box.hosted.get(ci), changedOnly);
+        // Which children run together is their styles' to say, and this box's
+        if (inline.concerns(box)) setTaffyChildren(box);
+        // Past any inline elements to the block whose lines this is part of
+        Box host = box.naturalHost;
+        while (host != null && host.inlineRun != null) host = host.naturalHost;
+        if (host != null && inline.concerns(host)) setTaffyChildren(host);
     }
 
     // ── Read + compose ───────────────────────────────────────────────────────
@@ -1442,6 +1456,7 @@ public final class BoxTree {
     }
 
     void markDirty(Box box) {
+        if (box.inlineRun != null) inline.changed(taffy, box.inlineRun);
         // BLAMED: a layout at rest computes only because something asked, and the count cannot say who.
         if (CgTrace.isEnabled(UiTrace.BLAME)) UiTrace.blame("relayout", "com.crystalgui.ui.box", "com.crystalgui.ui.dom.UIElement", "com.crystalgui.style");
         if (taffy.containsNode(box.taffyId)) taffy.markDirty(box.taffyId);

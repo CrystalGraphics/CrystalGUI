@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.table;
 
+import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgui.style.property.Shorthand;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -31,7 +32,8 @@ public final class DisplayShorthand implements Shorthand {
 
     @Override
     public List<StyleProperty<?>> longhands() {
-        return List.of(LayoutProperties.DISPLAY, StylePropertyRegistry.TABLE_DISPLAY, GridLanes.DISPLAY);
+        return List.of(LayoutProperties.DISPLAY, StylePropertyRegistry.TABLE_DISPLAY, GridLanes.DISPLAY,
+                StylePropertyRegistry.INLINE_DISPLAY);
     }
 
     @Override
@@ -54,14 +56,28 @@ public final class DisplayShorthand implements Shorthand {
             case "inline-grid-lanes" -> "inline-lanes";
             default -> "none";
         };
+        InlineDisplay level = switch (display) {
+            case "inline" -> InlineDisplay.INLINE;
+            case "inline-block", "inline-flex", "inline-grid" -> InlineDisplay.INLINE_BLOCK;
+            default -> InlineDisplay.NONE;
+        };
         if (!part.equals("none")) display = part.equals("column") ? "none" : "flex";
         else if (!lanes.equals("none")) display = "grid";
         else display = value;
+        if (level != InlineDisplay.NONE) {
+            display = switch (display) {
+                case "inline-flex" -> "flex";
+                case "inline-grid" -> "grid";
+                default -> "block";
+            };
+        }
         StyleRule.Declaration laid = Shorthand.declaration(LayoutProperties.DISPLAY, display, important);
         if (laid.value().compute() == null) return false;
         out.add(laid);
         out.add(Shorthand.declaration(StylePropertyRegistry.TABLE_DISPLAY, part, important));
         out.add(Shorthand.declaration(GridLanes.DISPLAY, lanes, important));
+        out.add(Shorthand.declaration(StylePropertyRegistry.INLINE_DISPLAY, level.name().toLowerCase(Locale.ROOT).replace('_', '-'),
+                important));
         return true;
     }
 }
