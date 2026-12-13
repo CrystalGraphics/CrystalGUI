@@ -118,6 +118,8 @@ public final class Box {
      * from this box's origin. Its rectangle is their union, and only these are painted and hit.
      */
     @Nullable float[] fragments;
+    /** The pass that owns {@link #inlineRuns}. */
+    @Nullable InlineLayout inline;
     /** The inline runs among this box's children, or null. */
     @Nullable List<InlineLayout.Run> inlineRuns;
 

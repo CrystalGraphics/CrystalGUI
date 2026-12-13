@@ -992,7 +992,19 @@ public final class BoxPainter {
         canvas.translate(-box.scrollLeft(), -box.scrollTop());
         for (InlineLayout.Run run : box.inlineRuns) {
             InlineLayout.Drawn drawn = box.tree.inline.drawn(box.tree.taffy, run);
-            if (drawn != null) drawn.lead().inlineDraw(ctx, drawn.layout(), drawn.x(), drawn.y(), drawn.shadows());
+            if (drawn == null) continue;
+            InlineLayout.Columns columns = drawn.columns();
+            if (columns == null) {
+                drawn.lead().inlineDraw(ctx, drawn.layout(), drawn.x(), drawn.y(), drawn.shadows());
+                continue;
+            }
+            // The same lines once for each column: clipped to it, and moved up by the columns before
+            for (int i = 0; i < columns.count(); i++) {
+                float across = i * (columns.width() + columns.gap());
+                canvas.save().clip(drawn.x() + across, drawn.y(), columns.width() + columns.gap() / 2f, columns.tall());
+                drawn.lead().inlineDraw(ctx, drawn.layout(), drawn.x() + across, drawn.y() - i * columns.tall(), drawn.shadows());
+                canvas.restore();
+            }
         }
         canvas.restore();
     }

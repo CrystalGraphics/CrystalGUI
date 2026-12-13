@@ -195,6 +195,18 @@ public class InlineLayoutTest {
     }
 
     @Test
+    public void aParagraphIsSplitAcrossColumns() {
+        UIElement one = new UIElement().addClass("o"), two = new UIElement().addClass("t");
+        String words = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen";
+        one.append(new UIText(words));
+        two.append(new UIText(words));
+        UIElement root = new UIElement();
+        root.append(one).append(two);
+        styled(".o { display: block; width: 90px; } .t { display: block; width: 200px; column-count: 2; column-gap: 20px; }", root);
+        assertEquals(one.box().height() / 2f, two.box().height(), one.box().height() / 6f);
+    }
+
+    @Test
     public void aFlexContainerIsUnchanged() {
         UIElement column = new UIElement().addClass("c");
         UIText a = new UIText("first"), b = new UIText("second");
