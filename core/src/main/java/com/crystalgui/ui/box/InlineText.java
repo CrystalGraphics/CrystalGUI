@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgraphics.api.text.CgStyleSpan;
 import com.crystalgraphics.api.text.CgStyledText;
@@ -27,7 +28,14 @@ public interface InlineText {
      * Draws the paragraph at ({@code x}, {@code y}) in the container's space with this element's text style: what the
      * run's first text is asked, so a shadow or stroke set on the block draws.
      */
-    void inlineDraw(CgUiPaintContext ctx, CgTextLayout paragraph, float x, float y);
+    void inlineDraw(CgUiPaintContext ctx, CgTextLayout paragraph, float x, float y, List<Shadowed> shadows);
+
+    /** What this element's own {@code text-shadow} casts; empty for none. */
+    ShadowList inlineShadow();
+
+    /** A part of the paragraph casting a shadow of its own: characters {@code start} to {@code end}. */
+    record Shadowed(int start, int end, ShadowList shadow) {
+    }
 
     /** A request for the whole paragraph with this element's alignment, line height and wrapping. */
     CgTextLayout.Request inlineRequest(CgStyledText paragraph);

@@ -113,6 +113,11 @@ public final class Box {
 
     /** The inline run this box flows in, laid out and placed by it and not by the layout engine; null for any other. */
     @Nullable InlineLayout.Run inlineRun;
+    /**
+     * Where an inline element lies on each line, when on more than one: x, y, width, height for each, in device pixels
+     * from this box's origin. Its rectangle is their union, and only these are painted and hit.
+     */
+    @Nullable float[] fragments;
     /** The inline runs among this box's children, or null. */
     @Nullable List<InlineLayout.Run> inlineRuns;
 
@@ -1549,7 +1554,18 @@ public final class Box {
         Vector4f p = new Vector4f(worldX, worldY, 0f, 1f);
         if (!Transform2D.flat(worldToLocal.transform(p))) return false;
         if (p.x < 0f || p.y < 0f || p.x >= width() || p.y >= height()) return false;
+        if (fragments != null) return onALine(p.x * zoom, p.y * zoom);
         return insideCorners(p.x, p.y);
+    }
+
+    private boolean onALine(float x, float y) {
+        for (int i = 0; i < fragments.length; i += 4) {
+            if (x >= fragments[i] && y >= fragments[i + 1] && x < fragments[i] + fragments[i + 2]
+                    && y < fragments[i + 1] + fragments[i + 3]) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

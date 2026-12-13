@@ -10432,6 +10432,7 @@ com/crystalgui/style/HighlightStyle
   method public toString ()Ljava/lang/String;
   method public weight (Lcom/crystalgui/style/property/visual/text/FontWeight;)Lcom/crystalgui/style/property/visual/text/FontWeight;
   method public,static decorationArgb (Lcom/crystalgui/style/property/visual/color/StyleColor;)I
+  method public,static shadowOnly (Lcom/crystalgui/style/property/visual/shadow/ShadowList;)Lcom/crystalgui/style/HighlightStyle;
 com/crystalgui/style/LayoutGroup
   access public
   extends com/crystalgui/style/StyleGroup
@@ -18083,9 +18084,20 @@ com/crystalgui/ui/box/InlineText
   access public,abstract,interface
   extends java/lang/Object
   method public,abstract inlineContent (Z)Ljava/lang/String;
-  method public,abstract inlineDraw (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgraphics/api/text/CgTextLayout;FF)V
+  method public,abstract inlineDraw (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgraphics/api/text/CgTextLayout;FFLjava/util/List;)V
   method public,abstract inlineRequest (Lcom/crystalgraphics/api/text/CgStyledText;)Lcom/crystalgraphics/api/text/CgTextLayout$Request;
+  method public,abstract inlineShadow ()Lcom/crystalgui/style/property/visual/shadow/ShadowList;
   method public,abstract inlineSpans (ILjava/lang/String;)Ljava/util/List;
+com/crystalgui/ui/box/InlineText$Shadowed
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (IILcom/crystalgui/style/property/visual/shadow/ShadowList;)V
+  method public end ()I
+  method public shadow ()Lcom/crystalgui/style/property/visual/shadow/ShadowList;
+  method public start ()I
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/ui/box/Measurable
   access public,abstract,interface
   extends java/lang/Object
@@ -24211,8 +24223,9 @@ com/crystalgui/widget/text/UIText
   method public highlights ()Lcom/crystalgui/ui/text/HighlightRegistry;
   method public inkOverflow ()Lcom/crystalgui/render/InkOverflow;
   method public inlineContent (Z)Ljava/lang/String;
-  method public inlineDraw (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgraphics/api/text/CgTextLayout;FF)V
+  method public inlineDraw (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgraphics/api/text/CgTextLayout;FFLjava/util/List;)V
   method public inlineRequest (Lcom/crystalgraphics/api/text/CgStyledText;)Lcom/crystalgraphics/api/text/CgTextLayout$Request;
+  method public inlineShadow ()Lcom/crystalgui/style/property/visual/shadow/ShadowList;
   method public inlineSpans (ILjava/lang/String;)Ljava/util/List;
   method public maxStrokeWidthEm ()F
   method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
