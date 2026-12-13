@@ -157,6 +157,44 @@ public class InlineLayoutTest {
     }
 
     @Test
+    public void textFlowsRoundAFloat() {
+        UIElement p = new UIElement().addClass("p"), pic = new UIElement().addClass("pic");
+        UIText words = new UIText("one two three four five six seven eight nine ten eleven twelve");
+        p.append(pic).append(words);
+        styled(".p { display: block; width: 200px; } .pic { float: left; width: 60px; height: 40px; }", p);
+        assertEquals(0f, pic.box().x(), 0.5f);
+        assertEquals(0f, pic.box().y(), 0.5f);
+        // The words run beside it and then under it, so their rectangle starts at the left edge
+        assertEquals(0f, words.box().x(), 0.5f);
+        assertTrue(words.box().height() > 40f);
+    }
+
+    @Test
+    public void floatsSitAtTheirSides() {
+        UIElement row = new UIElement().addClass("row"), left = new UIElement().addClass("l"),
+                right = new UIElement().addClass("r"), next = new UIElement().addClass("l");
+        row.append(left).append(right).append(next);
+        styled(".row { display: block; width: 100px; } .l { float: left; width: 40px; height: 10px; }"
+                + " .r { float: right; width: 30px; height: 10px; }", row);
+        assertEquals(70f, right.box().x(), 0.5f);
+        // No room beside the two: below them, at the left
+        assertEquals(0f, next.box().x(), 0.5f);
+        assertEquals(10f, next.box().y(), 0.5f);
+        assertEquals(20f, row.box().height(), 0.5f);
+    }
+
+    @Test
+    public void percentageFloatsShareARow() {
+        UIElement row = new UIElement().addClass("row");
+        UIElement[] cells = new UIElement[4];
+        for (int i = 0; i < 4; i++) row.append(cells[i] = new UIElement().addClass("c"));
+        UIDocument document = styled(".row { display: block; width: 200px; } .c { float: left; width: 30%; height: 10px; margin-right: 4px; }", row);
+        document.update(400, 300);
+        assertEquals(64f, cells[1].box().x(), 0.5f);
+        assertEquals(10f, cells[3].box().y(), 0.5f);
+    }
+
+    @Test
     public void aFlexContainerIsUnchanged() {
         UIElement column = new UIElement().addClass("c");
         UIText a = new UIText("first"), b = new UIText("second");
