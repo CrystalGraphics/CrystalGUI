@@ -108,6 +108,21 @@ public class InlineLayoutTest {
     }
 
     @Test
+    public void aBlockCutsItsTextShort() {
+        UIElement clamp = new UIElement().addClass("c"), one = new UIElement().addClass("o");
+        clamp.append(new UIText("one two three four five six seven eight nine ten"));
+        one.append(new UIText("one two three four five six seven eight nine ten"));
+        UIText lone = new UIText("x");
+        UIElement root = new UIElement();
+        root.append(clamp).append(one).append(lone);
+        styled(".c { display: block; width: 90px; line-clamp: 2; overflow: hidden; }"
+                + " .o { display: block; width: 90px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }", root);
+        float line = lone.box().height();
+        assertEquals(2f * line, clamp.box().height(), 1f);
+        assertEquals(line, one.box().height(), 1f);
+    }
+
+    @Test
     public void aFlexContainerIsUnchanged() {
         UIElement column = new UIElement().addClass("c");
         UIText a = new UIText("first"), b = new UIText("second");
