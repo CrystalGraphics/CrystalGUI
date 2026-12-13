@@ -496,7 +496,7 @@ public final class BoxPainter {
                 ctx.beginSegment();
                 if (visible(style)) {
                     holdAnimations(box, style, canvas);
-                    paintSelf(box, style, ctx, radii);
+                    paintLines(box, style, ctx, radii);
                     canvas.hold(null);
                     paintOverlay(box, style, ctx);
                     paintOutline(box, style, ctx);
@@ -949,7 +949,7 @@ public final class BoxPainter {
         ctx.beginSegment();
         if (visible(style)) {
             holdAnimations(box, style, ctx.canvas());
-            paintSelf(box, style, ctx, radii);
+            paintLines(box, style, ctx, radii);
             node.paintContent(ctx, box);
             ctx.canvas().hold(null);
         }
@@ -984,7 +984,7 @@ public final class BoxPainter {
     private static void paintInline(Box box, CgUiPaintContext ctx) {
         for (InlineLayout.Run run : box.inlineRuns) {
             InlineLayout.Drawn drawn = box.tree.inline.drawn(box.tree.taffy, run);
-            if (drawn != null) drawn.lead().inlineDraw(ctx, drawn.layout(), drawn.x(), drawn.y());
+            if (drawn != null) drawn.lead().inlineDraw(ctx, drawn.layout(), drawn.x(), drawn.y(), drawn.shadows());
         }
     }
 
@@ -1406,6 +1406,39 @@ public final class BoxPainter {
             box.animationHoldMode = mode;
         }
         canvas.hold(box.animationHold);
+    }
+
+    /**
+     * {@link #paintSelf}, once per line for an inline element over several: CSS's {@code box-decoration-break: slice},
+     * the box as if set on one long line and then cut.
+     */
+    private void paintLines(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii) {
+        float[] lines = box.fragments;
+        if (lines == null) {
+            paintSelf(box, style, ctx, radii);
+            return;
+        }
+        float width = box.width, height = box.height, total = 0f, before = 0f;
+        for (int i = 0; i < lines.length; i += 4) total += lines[i + 2];
+        float zoom = box.zoom;
+        // Room for what reaches past the box, as a shadow does; never past a join between two lines
+        float reach = 64f;
+        for (int i = 0; i < lines.length; i += 4) {
+            float x = lines[i] / zoom, y = lines[i + 1] / zoom, w = lines[i + 2] / zoom, h = lines[i + 3] / zoom;
+            float left = i == 0 ? reach : 0f, right = i + 4 == lines.length ? reach : 0f;
+            box.width = total;
+            box.height = lines[i + 3];
+            ctx.canvas().save().clip(x - left, y - reach, w + left + right, h + 2f * reach)
+                    .translate(x - before / zoom, y);
+            try {
+                paintSelf(box, style, ctx, radiiOf(style, box.width(), box.height(), new Radii()));
+            } finally {
+                ctx.canvas().restore();
+                box.width = width;
+                box.height = height;
+            }
+            before += lines[i + 2];
+        }
     }
 
     private void paintSelf(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii) {

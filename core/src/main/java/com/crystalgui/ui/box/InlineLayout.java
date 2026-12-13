@@ -1,5 +1,9 @@
 package com.crystalgui.ui.box;
 
+import dev.vfyjxf.taffy.geometry.FloatRect;
+import com.crystalgraphics.api.font.CgFontMetrics;
+import java.util.Arrays;
+import java.util.TreeMap;
 import dev.vfyjxf.taffy.style.TaffyDimension;
 import com.crystalgui.render.text.ElementFont;
 import com.crystalgraphics.api.text.CgInlineBox;
@@ -57,6 +61,7 @@ final class InlineLayout {
         private String text = "";
         /** The text that draws the paragraph; null in a run of boxes alone, which has none to draw. */
         private InlineText lead;
+        private final List<InlineText.Shadowed> shadows = new ArrayList<>();
         private final ElementFont font = new ElementFont();
 
         private Run(Box container) {
@@ -148,6 +153,7 @@ final class InlineLayout {
     private static void unmark(Box box) {
         if (box.inlineRun == null) return;
         box.inlineRun = null;
+        box.fragments = null;
         for (Box child : box.hosted) unmark(child);
     }
 
@@ -303,6 +309,18 @@ final class InlineLayout {
         }
         CgStyledText paragraph = new CgStyledText(run.text, spans);
         // A run of boxes alone takes its line's font from the container
+        // The line is drawn with one text's style, so one casting no shadow: the others add theirs over their words
+        run.shadows.clear();
+        for (int i = 0; i < run.parts.size(); i++) {
+            if (!(run.parts.get(i).box().node instanceof InlineText content)) continue;
+            if (content.inlineShadow().isEmpty()) {
+                if (!lead.inlineShadow().isEmpty()) lead = content;
+            } else {
+                run.shadows.add(new InlineText.Shadowed(run.starts[i], run.starts[i + 1], content.inlineShadow()));
+            }
+        }
+        // All alike: the line's own style casts it
+        if (lead != null && !lead.inlineShadow().isEmpty()) run.shadows.clear();
         run.lead = lead;
         run.shaped = lead != null ? lead.inlineRequest(paragraph).shape()
                 : CgTextLayout.of(paragraph, run.font.group(run.container.node)).shape();
@@ -407,98 +425,159 @@ final class InlineLayout {
         float zoom = run.container.zoom;
         CgTextLayout laid = layout(run, leaf.size().width / zoom);
         if (laid == null) return;
-        int items = run.parts.size();
-        float[] left = new float[items], top = new float[items], right = new float[items], bottom = new float[items];
-        boolean[] seen = new boolean[items];
-        Map<CgInlineBox, Integer> boxes = new IdentityHashMap<>();
-        float lineTop = 0f;
+        // Where each part lies on each line it reaches: left, top, right, bottom in the leaf's CSS pixels
+        List<TreeMap<Integer, float[]>> rects = new ArrayList<>();
+        for (int i = 0; i < run.parts.size(); i++) rects.add(new TreeMap<>());
+        float lineTop = halfLeading(laid);
         int paragraph = 0, last = -1;
         for (int line = 0; line < laid.lines().size(); line++) {
             List<CgShapedRun> runs = laid.lines().get(line);
-            float height = laid.baked().lineHeight()[line], ascent = ascent(runs), x = 0f, width = 0f;
+            float height = laid.baked().lineHeight()[line], ascent = ascent(runs), width = 0f;
             for (CgShapedRun shaped : runs) width += shaped.totalAdvance();
-            x = lineStart(run.container, leaf.size().width / zoom, width);
-            for (CgShapedRun shaped : runs) {
+            float x = lineStart(run.container, leaf.size().width / zoom, width);
+            for (int r = 0; r < runs.size(); r++) {
+                CgShapedRun shaped = runs.get(r);
                 // Offsets are within a paragraph; one starting over is the next, past a newline
                 if (shaped.sourceStart() < last) paragraph = run.text.indexOf('\n', paragraph) + 1;
                 last = shaped.sourceStart();
                 int at = paragraph + shaped.sourceStart(), item = 0;
-                while (item + 1 < items && at >= run.starts[item + 1]) item++;
+                while (item + 1 < run.parts.size() && at >= run.starts[item + 1]) item++;
                 float from = x, to = x + shaped.totalAdvance();
                 x = to;
-                float y0 = lineTop, y1 = lineTop + height;
+                float y0, y1;
                 if (shaped.inlineBox() != null) {
                     y0 = lineTop + ascent - shaped.inlineBox().ascent() + shaped.baselineShift();
                     y1 = y0 + shaped.inlineBox().ascent() + shaped.inlineBox().descent();
-                }
-                if (!seen[item]) {
-                    left[item] = from;
-                    top[item] = y0;
-                    right[item] = to;
-                    bottom[item] = y1;
-                    seen[item] = true;
                 } else {
-                    left[item] = Math.min(left[item], from);
-                    top[item] = Math.min(top[item], y0);
-                    right[item] = Math.max(right[item], to);
-                    bottom[item] = Math.max(bottom[item], y1);
+                    // The font's own height about the baseline, as a browser fills an inline box
+                    float baseline = lineTop + ascent + shaped.baselineShift();
+                    CgFontMetrics font = shaped.resolvedFont() == null ? null : shaped.resolvedFont().getMetrics();
+                    y0 = font == null ? lineTop : baseline - font.getAscender();
+                    y1 = font == null ? lineTop + height : baseline + font.getDescender();
+                    // A space the line ends with hangs outside the box
+                    if (r == runs.size() - 1) to -= hanging(run, at, shaped);
                 }
+                float[] rect = rects.get(item).get(line);
+                if (rect == null) rects.get(item).put(line, new float[] { from, y0, to, y1 });
+                else join(rect, new float[] { from, y0, to, y1 });
             }
             lineTop += height;
         }
-        Map<Box, float[]> rects = new IdentityHashMap<>();
-        for (int i = 0; i < items; i++) {
+        Map<Box, TreeMap<Integer, float[]>> placed = new IdentityHashMap<>();
+        for (int i = 0; i < run.parts.size(); i++) {
             Box item = run.parts.get(i).box();
-            if (!seen[i]) continue;
-            float x = leaf.location().x + left[i] * zoom, y = leaf.location().y + top[i] * zoom;
-            float width = (right[i] - left[i]) * zoom, height = (bottom[i] - top[i]) * zoom;
-            if (atomic(item)) {
-                x += item.margin.left + run.parts.get(i).before();
-                y += item.margin.top;
-                width = item.width;
-                height = item.height;
+            if (rects.get(i).isEmpty()) continue;
+            TreeMap<Integer, float[]> lines = new TreeMap<>();
+            for (Map.Entry<Integer, float[]> each : rects.get(i).entrySet()) {
+                float[] css = each.getValue();
+                float x = leaf.location().x + css[0] * zoom, y = leaf.location().y + css[1] * zoom;
+                float width = (css[2] - css[0]) * zoom, height = (css[3] - css[1]) * zoom;
+                if (atomic(item)) {
+                    x += item.margin.left + run.parts.get(i).before();
+                    y += item.margin.top;
+                    width = item.width;
+                    height = item.height;
+                }
+                lines.put(each.getKey(), new float[] { x, y, x + width, y + height });
             }
-            rects.put(item, new float[] { x, y, x + width, y + height });
+            placed.put(item, lines);
         }
-        for (Box item : run.items) write(item, rects, 0f, 0f);
+        for (Box item : run.items) write(item, placed, 0f, 0f);
+    }
+
+    /** How wide the spaces at the end of {@code shaped} are: glyphs a browser leaves outside the line. */
+    private static float hanging(Run run, int at, CgShapedRun shaped) {
+        float[] advances = shaped.advancesX();
+        float width = 0f;
+        int end = at + shaped.sourceEnd() - shaped.sourceStart();
+        for (int glyph = advances.length - 1; !shaped.rtl() && glyph >= 0 && end > at && run.text.charAt(end - 1) == ' ';
+             glyph--, end--) {
+            width += advances[glyph];
+        }
+        return width;
     }
 
     /** {@code box}'s rectangle from the lines, and its descendants', each relative to its host as every box is. */
-    private float[] write(Box box, Map<Box, float[]> rects, float hostX, float hostY) {
-        float[] rect = rects.get(box);
-        if (rect == null) {
-            for (Box child : box.hosted) {
-                float[] inner = union(child, rects);
-                if (inner == null) continue;
-                if (rect == null) rect = inner.clone();
-                else join(rect, inner);
+    private void write(Box box, Map<Box, TreeMap<Integer, float[]>> placed, float hostX, float hostY) {
+        boolean element = !placed.containsKey(box);
+        TreeMap<Integer, float[]> lines = element ? union(box, placed) : placed.get(box);
+        if (lines == null) return;
+        if (element) edges(box, lines);
+        // The engine never laid an item out, so its edges come from its style
+        if (element || box.node instanceof InlineText) {
+            TaffyStyle style = box.bridge.style;
+            box.border = new FloatRect(length(style.border.left), length(style.border.right), length(style.border.top),
+                    length(style.border.bottom));
+            box.padding = new FloatRect(length(style.padding.left), length(style.padding.right), length(style.padding.top),
+                    length(style.padding.bottom));
+        }
+        float[] all = null;
+        for (float[] line : lines.values()) {
+            if (all == null) all = line.clone();
+            else join(all, line);
+        }
+        float[] fragments = null;
+        if (lines.size() > 1) {
+            fragments = new float[lines.size() * 4];
+            int i = 0;
+            for (float[] line : lines.values()) {
+                fragments[i++] = line[0] - all[0];
+                fragments[i++] = line[1] - all[1];
+                fragments[i++] = line[2] - line[0];
+                fragments[i++] = line[3] - line[1];
             }
         }
-        if (rect == null) return null;
-        float x = rect[0] - hostX, y = rect[1] - hostY, width = rect[2] - rect[0], height = rect[3] - rect[1];
-        if (x != box.x || y != box.y || width != box.width || height != box.height) {
+        float x = all[0] - hostX, y = all[1] - hostY, width = all[2] - all[0], height = all[3] - all[1];
+        if (x != box.x || y != box.y || width != box.width || height != box.height
+                || !Arrays.equals(fragments, box.fragments)) {
             box.x = x;
             box.y = y;
             box.width = width;
             box.height = height;
+            box.fragments = fragments;
             box.tree.transformsChanged(box);
+            box.node.repaint();
         }
-        if (!rects.containsKey(box)) {
-            for (Box child : box.hosted) write(child, rects, rect[0], rect[1]);
+        if (element) {
+            for (Box child : box.hosted) write(child, placed, all[0], all[1]);
         }
-        return rect;
     }
 
-    private static float[] union(Box box, Map<Box, float[]> rects) {
-        float[] rect = rects.get(box);
-        if (rect != null) return rect;
-        for (Box child : box.hosted) {
-            float[] inner = union(child, rects);
-            if (inner == null) continue;
-            if (rect == null) rect = inner.clone();
-            else join(rect, inner);
+    /** An inline element's padding and border about its words: above and below every line, not its margin at the ends. */
+    private static void edges(Box box, TreeMap<Integer, float[]> lines) {
+        TaffyStyle style = box.bridge.style;
+        float top = length(style.padding.top) + length(style.border.top);
+        float bottom = length(style.padding.bottom) + length(style.border.bottom);
+        for (float[] line : lines.values()) {
+            line[1] -= top;
+            line[3] += bottom;
         }
-        return rect;
+        lines.firstEntry().getValue()[0] += length(style.margin.left);
+        lines.lastEntry().getValue()[2] -= length(style.margin.right);
+    }
+
+    /** Line by line, what {@code box} or anything in it covers, as new rectangles; null where nothing does. */
+    private static TreeMap<Integer, float[]> union(Box box, Map<Box, TreeMap<Integer, float[]>> placed) {
+        TreeMap<Integer, float[]> own = placed.get(box);
+        TreeMap<Integer, float[]> out = null;
+        if (own != null) {
+            out = new TreeMap<>();
+            for (Map.Entry<Integer, float[]> each : own.entrySet()) out.put(each.getKey(), each.getValue().clone());
+            return out;
+        }
+        for (Box child : box.hosted) {
+            TreeMap<Integer, float[]> inner = union(child, placed);
+            if (inner == null) continue;
+            if (out == null) {
+                out = inner;
+                continue;
+            }
+            for (Map.Entry<Integer, float[]> each : inner.entrySet()) {
+                float[] rect = out.putIfAbsent(each.getKey(), each.getValue());
+                if (rect != null) join(rect, each.getValue());
+            }
+        }
+        return out;
     }
 
     private static void join(float[] into, float[] other) {
@@ -508,6 +587,13 @@ final class InlineLayout {
         into[3] = Math.max(into[3], other[3]);
     }
 
+    /** CSS's half-leading: a line's room beyond the font, split above and below, where a line height sets it. */
+    private static float halfLeading(CgTextLayout laid) {
+        if (laid.lines().isEmpty()) return 0f;
+        float ascent = Math.max(laid.metrics().getAscender(), ascent(laid.lines().get(0)));
+        return Math.max(0f, laid.baked().lineHeight()[0] - ascent - laid.metrics().getDescender()) / 2f;
+    }
+
     /** Where a line {@code width} wide starts in {@code room}, as the container aligns its text. */
     private static float lineStart(Box container, float room, float width) {
         return Math.max(0f, room - width) * container.node.computedStyle()
@@ -515,7 +601,7 @@ final class InlineLayout {
     }
 
     /** What a run draws: its paragraph and where in the container, in the container's CSS pixels. */
-    record Drawn(CgTextLayout layout, InlineText lead, float x, float y) {
+    record Drawn(CgTextLayout layout, InlineText lead, List<InlineText.Shadowed> shadows, float x, float y) {
     }
 
     Drawn drawn(TaffyTree taffy, Run run) {
@@ -523,7 +609,7 @@ final class InlineLayout {
         float zoom = run.container.zoom;
         CgTextLayout laid = layout(run, leaf.size().width / zoom);
         return laid == null || run.lead == null ? null
-                : new Drawn(laid, run.lead, leaf.location().x / zoom, leaf.location().y / zoom);
+                : new Drawn(laid, run.lead, run.shadows, leaf.location().x / zoom, leaf.location().y / zoom + halfLeading(laid));
     }
 
     /** Reads one box's subtree out of the engine, as the tree does after a compute. */

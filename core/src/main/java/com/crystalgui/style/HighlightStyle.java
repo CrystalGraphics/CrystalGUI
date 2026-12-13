@@ -134,6 +134,11 @@ public final class HighlightStyle {
 
     private final Map<StyleProperty<?>, Object> values;
 
+    /** A style that only casts {@code shadow}: an inline element's own, over its part of a line. */
+    public static HighlightStyle shadowOnly(ShadowList shadow) {
+        return new HighlightStyle(Map.of(StylePropertyRegistry.TEXT_SHADOW, shadow));
+    }
+
     HighlightStyle(Map<StyleProperty<?>, Object> values) {
         this.values = values.isEmpty() ? Collections.emptyMap() : new HashMap<>(values);
     }

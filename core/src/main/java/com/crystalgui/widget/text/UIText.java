@@ -1,5 +1,6 @@
 package com.crystalgui.widget.text;
 
+import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.ui.box.InlineText;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.event.MouseEvent;
@@ -401,15 +402,40 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     @Override
-    public void inlineDraw(CgUiPaintContext ctx, CgTextLayout paragraph, float x, float y) {
+    public void inlineDraw(CgUiPaintContext ctx, CgTextLayout paragraph, float x, float y, List<Shadowed> shadows) {
         if (font.hidesText(this)) return;
         long degradedBefore = ctx.canvas().degradedDraws();
         var general = getStyle().getGeneralGroup();
         CgFontFamily family = resolveFamily();
         CgTextDraw draw = ctx.canvas().textDraw().layout(paragraph).family(family).at(x, y);
-        applyTextStyle(draw, family, general, computedStyle(), paragraph, general.color());
+        if (shadows.isEmpty()) {
+            textStyle.applyTo(draw, family, general, computedStyle(), general.color(), List.of(), null);
+        } else {
+            List<HighlightStyle> styles = new ArrayList<>(shadows.size());
+            for (Shadowed each : shadows) styles.add(HighlightStyle.shadowOnly(each.shadow()));
+            int[] scopes = new int[paragraph.baked().glyphCount()];
+            Arrays.fill(scopes, -1);
+            int glyph = 0;
+            for (List<CgShapedRun> line : paragraph.lines()) {
+                for (CgShapedRun run : line) {
+                    int count = run.bakedGlyphCount();
+                    for (int i = 0; i < shadows.size(); i++) {
+                        if (run.sourceStart() >= shadows.get(i).start() && run.sourceStart() < shadows.get(i).end()) {
+                            Arrays.fill(scopes, glyph, Math.min(scopes.length, glyph + count), i);
+                        }
+                    }
+                    glyph += count;
+                }
+            }
+            textStyle.applyTo(draw, family, general, computedStyle(), general.color(), styles, scopes);
+        }
         draw.submit();
         if (ctx.canvas().degradedDraws() != degradedBefore) repaint();
+    }
+
+    @Override
+    public ShadowList inlineShadow() {
+        return getStyle().getGeneralGroup().textShadow();
     }
 
     @Override

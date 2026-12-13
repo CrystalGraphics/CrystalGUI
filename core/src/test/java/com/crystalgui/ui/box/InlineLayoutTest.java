@@ -93,6 +93,21 @@ public class InlineLayoutTest {
     }
 
     @Test
+    public void anInlineElementOverTwoLinesIsHitOnItsLinesOnly() {
+        UIElement p = new UIElement().addClass("p"), link = new UIElement().addClass("a");
+        link.append(new UIText("alpha beta gamma delta"));
+        p.append(new UIText("see the ")).append(link).append(new UIText(" end"));
+        UIDocument document = styled(".p { display: block; width: 150px; } .a { display: inline; }", p);
+        Box box = link.box();
+        // Begins mid-line and runs onto more
+        assertTrue(box.height() > 40f);
+        // The rectangle's top left is beside the words before the link, not part of it
+        float x = Box.originIn(box, document.box()).x, y = Box.originIn(box, document.box()).y;
+        Box hit = document.box().hitTest(x + 2f, y + 2f);
+        assertTrue(hit == null || hit.node() != link && hit.node().composedParent() != link);
+    }
+
+    @Test
     public void aFlexContainerIsUnchanged() {
         UIElement column = new UIElement().addClass("c");
         UIText a = new UIText("first"), b = new UIText("second");
