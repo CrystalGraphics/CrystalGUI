@@ -1,5 +1,6 @@
 package com.crystalgui.style.sheet;
 
+import java.util.Set;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.CssMath;
 import com.crystalgui.style.CssParsingUtil;
@@ -75,18 +76,38 @@ public final class MediaQuery {
         for (String nested : conditions.split("\n")) {
             boolean any = false;
             for (String query : CssParsingUtil.splitTopLevelCommas(nested)) {
-                Boolean answer = condition(CssParsingUtil.splitTopLevelSpaces(query.trim().toLowerCase(Locale.ROOT)),
-                        screen, asking);
-                any |= answer != null && answer;
+                any |= condition(CssParsingUtil.splitTopLevelSpaces(query.trim().toLowerCase(Locale.ROOT)),
+                        screen, asking) == Truth.TRUE;
             }
             if (!any) return false;
         }
         return true;
     }
 
+    /** Media queries' three values: a feature nothing knows is neither true nor false, and `not` leaves it so. */
+    private enum Truth {
+        TRUE, FALSE, UNKNOWN;
+
+        static Truth of(boolean value) {
+            return value ? TRUE : FALSE;
+        }
+
+        Truth not() {
+            return this == UNKNOWN ? UNKNOWN : of(this == FALSE);
+        }
+
+        Truth and(Truth other) {
+            return this == FALSE || other == FALSE ? FALSE : this == TRUE && other == TRUE ? TRUE : UNKNOWN;
+        }
+
+        Truth or(Truth other) {
+            return this == TRUE || other == TRUE ? TRUE : this == FALSE && other == FALSE ? FALSE : UNKNOWN;
+        }
+    }
+
     /** The answer to one query's words, or null where they are not a query. */
     @Nullable
-    private static Boolean condition(List<String> words, Screen screen, List<String> asking) {
+    private static Truth condition(List<String> words, Screen screen, List<String> asking) {
         if (words.isEmpty()) return null;
         int at = 0;
         boolean negate = false;
@@ -94,7 +115,7 @@ public final class MediaQuery {
             negate = words.get(0).equals("not");
             at = 1;
         }
-        Boolean answer = null;
+        Truth answer = null;
         String joiner = null;
         for (boolean expected = true; at < words.size(); at++, expected = !expected) {
             String word = words.get(at);
@@ -104,23 +125,38 @@ public final class MediaQuery {
                 joiner = word;
                 continue;
             }
-            Boolean next = term(word, screen, asking);
+            Truth next = term(word, screen, asking);
             if (next == null) return null;
-            answer = answer == null ? next : "or".equals(joiner) ? Boolean.valueOf(answer | next)
-                    : Boolean.valueOf(answer & next);
+            answer = answer == null ? next : "or".equals(joiner) ? answer.or(next) : answer.and(next);
         }
-        return answer == null ? null : Boolean.valueOf(negate != answer);
+        return answer == null || !negate ? answer : answer.not();
     }
 
     @Nullable
-    private static Boolean term(String word, Screen screen, List<String> asking) {
-        if (word.equals("screen") || word.equals("all")) return true;
-        if (word.equals("print")) return false;
+    private static Truth term(String word, Screen screen, List<String> asking) {
+        if (word.equals("screen") || word.equals("all")) return Truth.TRUE;
+        if (word.equals("print")) return Truth.FALSE;
         if (!word.startsWith("(") || !word.endsWith(")")) return null;
         String inside = word.substring(1, word.length() - 1).trim();
         if (inside.startsWith("(") || inside.startsWith("not ")) {
             return condition(CssParsingUtil.splitTopLevelSpaces(inside), screen, asking);
         }
+        return known(inside) ? Truth.of(feature(inside, screen, asking)) : Truth.UNKNOWN;
+    }
+
+    private static final Set<String> MEASURED = Set.of("width", "height", "inline-size", "block-size", "device-width",
+            "device-height", "resolution", "aspect-ratio", "device-aspect-ratio", "orientation", "prefers-color-scheme");
+
+    /** Whether {@code inside} asks about a feature there is; a range is taken to. */
+    private static boolean known(String inside) {
+        if (inside.startsWith("--") || RANGE_OPERATOR.matcher(inside).find()) return true;
+        int colon = inside.indexOf(':');
+        String name = colon < 0 ? inside : inside.substring(0, colon).trim();
+        if (name.startsWith("min-") || name.startsWith("max-")) name = name.substring(4);
+        return MEASURED.contains(name) || NUMERIC.containsKey(name) || FIXED.containsKey(name);
+    }
+
+    private static boolean feature(String inside, Screen screen, List<String> asking) {
         if (inside.startsWith("--")) return CustomMedia.holds(inside, screen, asking);
         int colon = inside.indexOf(':');
         if (colon > 0) {

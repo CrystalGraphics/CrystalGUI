@@ -94,6 +94,12 @@ public final class DeclarationParser {
             return;
         }
 
+        if (brokenString(value)) {
+            CrystalGuiCore.LOGGER.warn("{} has a string left open — skipping declaration",
+                    place.of(name));
+            return;
+        }
+
         VarText text = null;
         if (VarText.mayReference(value)) {
             text = VarText.parse(value);
@@ -142,6 +148,18 @@ public final class DeclarationParser {
             return;
         }
         out.add(viewport ? inViewport(property, null, value, important) : declaration(property, value, text, important, place));
+    }
+
+    /** A string left open voids its declaration, as CSS voids one its line ended: the sheet's split drops the break. */
+    private static boolean brokenString(String value) {
+        char quote = 0;
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '\\') i++;
+            else if (quote == 0 && (c == '"' || c == '\'')) quote = c;
+            else if (c == quote) quote = 0;
+        }
+        return quote != 0;
     }
 
     private static <T> StyleRule.Declaration inViewport(StyleProperty<T> property, @Nullable Shorthand shorthand,

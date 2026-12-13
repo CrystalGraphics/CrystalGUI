@@ -1,5 +1,7 @@
 package com.crystalgui.widget.svg;
 
+import java.util.Locale;
+import com.crystalgui.style.property.visual.svg.SvgProperties.AlignmentBaseline;
 import com.crystalgui.style.property.visual.DrawableFit;
 import com.crystalgui.style.property.visual.BackgroundRepeat;
 import com.crystalgui.style.property.visual.BoxOrigin;
@@ -427,6 +429,20 @@ final class CascadeSvgStyle implements SvgStyle {
             case END -> TextAnchor.END;
             default -> TextAnchor.START;
         };
+    }
+
+    @Override
+    @Nullable
+    public String alignmentBaseline() {
+        AlignmentBaseline value = cs().get(SvgProperties.ALIGNMENT_BASELINE);
+        return value == AlignmentBaseline.BASELINE ? null : value.name().toLowerCase(Locale.ROOT).replace('_', '-');
+    }
+
+    @Override
+    @Nullable
+    public String baselineShift() {
+        String value = cs().get(SvgProperties.BASELINE_SHIFT);
+        return value.equals("0") ? null : value;
     }
 
     @Override
