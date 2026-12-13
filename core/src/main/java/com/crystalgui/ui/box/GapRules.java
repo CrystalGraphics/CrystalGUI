@@ -173,7 +173,8 @@ final class GapRules {
 
     private static float gapOf(float[] start, float[] size) {
         float last = Float.NaN;
-        for (int i = 0; i + 1 < start.length; i++) {
+        // The two can differ by a track where a grid's implicit ones are not sized
+        for (int i = 0; i + 1 < Math.min(start.length, size.length); i++) {
             if (size[i] > 0f && size[i + 1] > 0f) return start[i + 1] - (start[i] + size[i]);
             last = 0f;
         }
