@@ -451,7 +451,8 @@ final class InlineLayout {
         // The line is drawn with one text's style, so one casting no shadow: the others add theirs over their words
         run.shadows.clear();
         for (int i = 0; i < run.parts.size(); i++) {
-            if (!(run.parts.get(i).box().node instanceof InlineText content)) continue;
+            // A floated text is a box in the line, not words of it
+            if (!(run.parts.get(i).box().node instanceof InlineText content) || floated(run.parts.get(i).box())) continue;
             if (content.inlineShadow().isEmpty()) {
                 if (!lead.inlineShadow().isEmpty()) lead = content;
             } else {

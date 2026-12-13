@@ -96,6 +96,8 @@ final class CounterWalk implements GeneratedContent.Counting {
         if (type.equals("none")) return null;
         if (type.startsWith("\"") || type.startsWith("'")) return type.substring(1, type.length() - 1);
         CounterFormat format = CounterStyles.resolve(type);
+        // CSS: a style nothing defines counts as decimal
+        if (format == null) format = CounterStyles.resolve("decimal");
         if (format instanceof CounterStyleRule rule) return rule.prefix() + format.format(value) + rule.suffix();
         boolean bullet = type.equals("disc") || type.equals("circle") || type.equals("square")
                 || type.startsWith("disclosure");
