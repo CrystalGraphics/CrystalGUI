@@ -55,7 +55,7 @@ public record GeneratedContent(@Nullable List<Piece> pieces) {
     public static final GeneratedContent NONE = new GeneratedContent(null);
 
     /** The two pseudo-elements, as the names their styles are kept under: no {@code ::highlight()} can say them. */
-    public static final String BEFORE = "::before", AFTER = "::after";
+    public static final String BEFORE = "::before", AFTER = "::after", MARKER = "::marker";
 
     /**
      * The string generated for an element whose attributes {@code attributes} reads; null for nothing, and for a

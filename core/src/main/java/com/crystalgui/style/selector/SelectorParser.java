@@ -1,5 +1,6 @@
 package com.crystalgui.style.selector;
 
+import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.PseudoClasses;
 import com.crystalgui.style.sheet.syntax.CssToken;
 import com.crystalgui.style.sheet.syntax.CssTokenizer;
@@ -46,7 +47,7 @@ final class SelectorParser {
             "-webkit-resizer", "-webkit-scrollbar", "-webkit-scrollbar-button", "-webkit-scrollbar-corner",
             "-webkit-scrollbar-thumb", "-webkit-scrollbar-track", "-webkit-scrollbar-track-piece", "checkmark", "column",
             "cue", "details-content", "expand-icon", "file-selector-button", "first-letter", "first-line",
-            "grammar-error", "interest-button", "marker", "permission-icon", "picker-icon", "search-text",
+            "grammar-error", "interest-button", "permission-icon", "picker-icon", "search-text",
             "spelling-error", "target-text", "select-listbox");
 
     private static final Set<String> NEVER_ELEMENT_FUNCTIONS = Set.of(
@@ -344,6 +345,9 @@ final class SelectorParser {
             // `::placeholder` and `::selection` are paint-only on the field they are written for, as a highlight is
             if (element && (name.equalsIgnoreCase("placeholder") || name.equalsIgnoreCase("selection"))) {
                 return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, name.toLowerCase(Locale.ROOT));
+            }
+            if (element && name.equalsIgnoreCase("marker")) {
+                return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, GeneratedContent.MARKER);
             }
             if (element && (name.equalsIgnoreCase("scroll-marker") || name.equalsIgnoreCase("scroll-marker-group"))) {
                 return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, "::" + name.toLowerCase(Locale.ROOT));

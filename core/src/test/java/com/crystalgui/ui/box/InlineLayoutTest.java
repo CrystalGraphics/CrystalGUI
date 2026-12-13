@@ -123,6 +123,40 @@ public class InlineLayoutTest {
     }
 
     @Test
+    public void listItemsAreNumberedBeforeTheirText() {
+        UIElement list = new UIElement().addClass("list"), first = new UIElement().addClass("item"),
+                second = new UIElement().addClass("item");
+        first.append(new UIText("a"));
+        second.append(new UIText("b"));
+        list.append(first).append(second);
+        UIDocument document = styled(".list { padding-left: 30px; width: 200px; }"
+                + " .item { display: list-item; list-style-type: decimal; }", list);
+        document.update(400, 300);
+        UIText marker = markerOf(second);
+        assertEquals("2.\u00A0", marker.getText());
+        assertTrue(Box.originIn(marker.box(), document.box()).x < Box.originIn(second.box(), document.box()).x);
+    }
+
+    @Test
+    public void anInsideMarkerIsTheFirstWord() {
+        UIElement item = new UIElement().addClass("item");
+        UIText words = new UIText("words");
+        item.append(words);
+        UIDocument document = styled(".item { display: list-item; list-style-position: inside; width: 200px; }", item);
+        document.update(400, 300);
+        UIText marker = markerOf(item);
+        assertEquals(marker.box().y(), words.box().y(), 0.5f);
+        assertTrue(words.box().x() > marker.box().x());
+    }
+
+    private static UIText markerOf(UIElement item) {
+        for (UIElement child : item.composedChildren()) {
+            if (child instanceof UIText text && text.isPseudo("::marker")) return text;
+        }
+        throw new AssertionError("no marker");
+    }
+
+    @Test
     public void aFlexContainerIsUnchanged() {
         UIElement column = new UIElement().addClass("c");
         UIText a = new UIText("first"), b = new UIText("second");
