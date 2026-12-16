@@ -1,0 +1,425 @@
+---
+title: Change the look with the size of the window or a panel, with @media and @container
+description: Stack your board's quests when the window is narrow, and stack a quest's reward and button when that quest is narrow.
+sidebar_position: 16
+kind: lesson
+---
+
+# Change the look with the size of the window or a panel, with @media and @container
+
+<!-- remake: python tools/studio/studio.py take css/core/change-the-look-with-the-window-or-panel-size -->
+
+Open the [starter quest board](00-get-the-starter-quest-board.md) and drag its window narrower. The two quests stay side
+by side whatever you do, getting thinner and thinner, until each dark row at the bottom is an emerald, a button and two
+words crushed between them. Nobody would design it like that. At that width you'd put one quest above the other.
+
+**CSS can hold rules back until a size is right.** In this lesson you'll make the quests stack when the window gets
+narrow. Then you'll hit the case where the window's width is the wrong thing to ask about, and fix that by asking the
+quest how wide *it* is.
+
+**Get ready to:**
+
+- use rules only while the window is narrow, with `@media`
+- use rules only while the window is short
+- mark a panel to be measured, and use rules only while it's narrow, with `@container`
+
+---
+
+## Rules with an "only while"
+
+You follow instructions like this all day: *walk the dog, and take an umbrella if it's raining.* The part about the
+umbrella is always on the list. It's only followed while something is true.
+
+A **query** is that in CSS. It has a condition in brackets, and ordinary rules inside its braces:
+
+```text
+@media (max-width: 600px) {          while the window is 600 pixels wide or less,
+    #quests {
+        flex-direction: column;      use this rule
+    }
+}
+```
+
+Outside the condition, it's as if the rules weren't in the file. CrystalGUI checks again as the window changes, so they
+switch on and off while you drag.
+
+---
+
+## What you need
+
+- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.** It teaches rows and columns with
+  [flex-direction](../reference/layout/flexbox.md#flex-direction).
+- **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.
+- **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. You won't touch the Java.
+
+---
+
+## Ask about the window
+
+### 1. Stack the quests
+
+The starter puts the quests side by side with one line, `flex-direction: row;` on `#quests`. We want `column` instead,
+but only when there isn't room for a row. Add this to the **end** of `quest.css`:
+
+```css
+@media (max-width: 600px) {
+    #quests {
+        flex-direction: column;
+    }
+}
+```
+
+`@media` asks about **your app's window**, and `max-width: 600px` reads as *while its width is 600 pixels at most*.
+Inside is a rule like any other. It goes at the end of the file because it has to beat the starter's `#quests` rule, and
+the two have the same selector, so the lower one wins.
+
+Save. The window starts 800 pixels wide, so before you touch it, guess what you'll see.
+
+**You should see:** no change yet. The condition isn't true. Now drag the window's right edge inwards, slowly. At some
+point the second quest drops below the first, and both take the full width. Drag back out and they're side by side again.
+Make the window taller if the bottom of the board is cut off.
+
+**If you don't:** check that the rule for `#quests` is inside both sets of braces, and that the query is below the
+starter's `#quests` rule.
+
+That's a layout that rearranges itself, from five lines.
+
+### 2. Drop what there's no room for
+
+The same question works for height. In a short window, *New quests arrive every morning.* is the least useful thing on
+the board, and it's taking space from the quests. Add:
+
+```css
+@media (max-height: 420px) {
+    .note {
+        display: none;
+    }
+}
+```
+
+`display: none` takes an element off the screen, along with the space it used.
+
+**You should see:** drag the window's bottom edge up, and the note disappears partway. Drag it down, and the note comes
+back.
+
+**If you don't:** check it says `max-height`. With `max-width`, the note would go when the window got narrow.
+
+---
+
+## Ask about a panel
+
+### 3. Find where the window is the wrong question
+
+Make the window about 700 pixels wide: narrower than it started, but wide enough that the quests are still side by side.
+Look at the bottom row of each one.
+
+The emerald and the **Accept** button have taken nearly all of it, and *Reward* and *Emeralds* are squeezed in between.
+That row would look better stacked too. So you might reach for `@media (max-width: 700px)`.
+
+Now drag the window in past 600, where the quests stack. **Each quest is suddenly the full width of the window, and its
+row has all the room it could want.** A rule that stacked the row below 700 would still be stacking it here, for no
+reason.
+
+There's nothing to type in this step. **The row doesn't care how wide the window is. It cares how wide its quest is.**
+
+**You should see:** a cramped row at about 700, and a roomy one at about 580, in a *narrower* window.
+
+**If you don't:** if the quests never stack, finish step 1 first.
+
+### 4. Mark the panel to measure
+
+So we'll ask the quest. That takes two parts, and the first is saying which element is to be measured. Find `.panel`, and
+add one line above its closing `}`:
+
+```css
+.panel {
+    flex-grow: 1;
+    padding: 16px;
+    border: 2px solid #c9a15a;
+    border-radius: 14px;
+    gap: 10px;
+    background: #2b2118;
+    container-type: inline-size;
+}
+```
+
+A **container** here is an element that rules can ask the size of. `inline-size` is CSS's name for the size in the
+direction text runs, so this says *let rules ask how wide a panel is*.
+
+**You should see:** no change. You've made it possible to ask, and nobody has asked yet.
+
+**If you don't:** if the quests change width, check that you added only that one line.
+
+### 5. Ask it
+
+Now the query. It looks like the one in step 1, with `@container` in place of `@media`. Add it to the end of the file:
+
+```css
+@container (max-width: 300px) {
+    .bottom {
+        flex-direction: column;
+    }
+}
+```
+
+For each `.bottom`, CSS looks outwards for the nearest container, finds the quest panel it's in, and asks how wide
+**that** is, inside its border and padding.
+
+**You should see:** at 800, the rows are as they started. Drag in to about 700 and the emerald, the words and the button
+stack up in each quest. Keep going past 600: the quests stack, each becomes wide, **and the rows go back to being rows.**
+
+**If you don't:** if nothing ever stacks, step 4's line is missing. A `@container` with no container around the element
+is never true.
+
+That's the one to remember. **`@media` for decisions about the whole app, `@container` for a part that has to look right
+wherever it ends up.**
+
+---
+
+## More things to ask
+
+For looking up later:
+
+| You want rules only while | Write |
+|---|---|
+| the window is at least 900 pixels wide | `@media (min-width: 900px)` |
+| the window is between two widths | `@media (600px <= width < 900px)` |
+| the window is taller than it is wide | `@media (orientation: portrait)` |
+| two things are true | `@media (max-width: 600px) and (max-height: 420px)` |
+| the player's theme is a light one | `@media (prefers-color-scheme: light)` |
+| the panel around it is at least 400 pixels wide | `@container (min-width: 400px)` |
+
+[@media and @container](../reference/at-rules/media-and-container-queries.md) has all of them, including how to give a
+condition you use a lot a name of its own.
+
+---
+
+## Try it yourself
+
+When a quest is really narrow, 240 pixels or less, its title is too big for it. Make the titles `18px` while that's so.
+
+<details>
+<summary>The answer</summary>
+
+Add this to the end of `quest.css`:
+
+```css
+@container (max-width: 240px) {
+    .title {
+        font-size: 18px;
+    }
+}
+```
+
+The title is inside the quest panel too, so the nearest container is the same one. You don't mark it again. To undo it,
+delete the block.
+
+</details>
+
+---
+
+## The finished files
+
+The starter with every step of this lesson in it. Only `quest.css` changed.
+
+<details>
+<summary><code>src/main/resources/assets/wolfquest/ui/styles/quest.css</code></summary>
+
+```css
+/* The quest board's styles */
+
+.board {
+    padding: 24px;
+    gap: 12px;
+    background: #140f0a;
+    color: #f4e9d8;
+}
+
+#heading {
+    color: #ffd257;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+#quests {
+    flex-direction: row;
+    gap: 12px;
+}
+
+.title {
+    color: #ffd257;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.panel {
+    flex-grow: 1;
+    padding: 16px;
+    border: 2px solid #c9a15a;
+    border-radius: 14px;
+    gap: 10px;
+    background: #2b2118;
+    container-type: inline-size;
+}
+
+.bottom {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
+    background: #1b140e;
+}
+
+.item {
+    width: 48px;
+    height: 48px;
+    padding: 7px;
+    border: 1px solid #c9a15a;
+    border-radius: 8px;
+    background: #3d2e20;
+}
+
+.words {
+    flex-grow: 1;
+}
+
+.reward-label {
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.item-name {
+    color: #7be08a;
+}
+
+.accept {
+    width: 112px;
+    height: 40px;
+    border: 1px solid #ffe08a;
+    border-radius: 8px;
+    background: #d9a93f;
+    color: #2b1d0c;
+    font-weight: bold;
+    transition: background 0.2s ease-out;
+}
+
+.accept:hover {
+    background: #f0c865;
+}
+
+.accept:active {
+    background: #b8862b;
+}
+
+.accept:focus-visible {
+    outline: 2px solid #f4e9d8;
+    outline-offset: 2px;
+}
+
+.bottom:hover .item {
+    border: 1px solid #ffe08a;
+    background: #5a4430;
+}
+
+.options {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+}
+
+.search {
+    flex-grow: 1;
+}
+
+textfield {
+    padding: 6px;
+    border: 1px solid #5c4526;
+    border-radius: 8px;
+    background: #1b140e;
+    color: #f4e9d8;
+}
+
+.status {
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
+    background: #1b140e;
+}
+
+.status-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.status-label {
+    flex-grow: 1;
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.count {
+    color: #ffd257;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.bar {
+    height: 10px;
+    border: 1px solid #5c4526;
+    border-radius: 5px;
+    background: #2b2118;
+}
+
+.progress {
+    width: 0%;
+    height: 100%;
+    border-radius: 5px;
+    background: #ffd257;
+    transition: width 0.5s ease-out;
+}
+
+.note {
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    #quests {
+        flex-direction: column;
+    }
+}
+
+@media (max-height: 420px) {
+    .note {
+        display: none;
+    }
+}
+
+@container (max-width: 300px) {
+    .bottom {
+        flex-direction: column;
+    }
+}
+```
+
+</details>
+
+---
+
+## You can now
+
+- rearrange a page when its window gets narrow or short, with `@media`
+- make an element measurable with `container-type`
+- rearrange part of a page by the size of the panel it's in, with `@container`
+- tell which of the two a problem needs
+
+---
+
+## Next
+
+<!-- Next is written once the new lessons are in order. -->
+[Page 0: Get the starter quest board that every core page starts from](00-get-the-starter-quest-board.md) lists the other
+core ideas. Each one starts from a fresh copy of the starter.
