@@ -342,21 +342,21 @@ public final class BoxPainter {
         boolean across = reflection.direction() == BoxReflect.Direction.LEFT || reflection.direction() == BoxReflect.Direction.RIGHT;
         float gap = reflection.offset().resolve(across ? w : h);
         Matrix4f toWorld = box.localToWorld();
-        // The mirror in the box's own space, and where its picture lands
+        // In the box's own space
         Matrix4f mirror = new Matrix4f();
-        float rx, ry;
         switch (reflection.direction()) {
-            case BELOW -> { mirror.translate(0f, 2f * h + gap, 0f).scale(1f, -1f, 1f); rx = 0f; ry = h + gap; }
-            case ABOVE -> { mirror.translate(0f, -gap, 0f).scale(1f, -1f, 1f); rx = 0f; ry = -h - gap; }
-            case RIGHT -> { mirror.translate(2f * w + gap, 0f, 0f).scale(-1f, 1f, 1f); rx = w + gap; ry = 0f; }
-            default -> { mirror.translate(-gap, 0f, 0f).scale(-1f, 1f, 1f); rx = -w - gap; ry = 0f; }
+            case BELOW -> { mirror.translate(0f, 2f * h + gap, 0f).scale(1f, -1f, 1f); }
+            case ABOVE -> { mirror.translate(0f, -gap, 0f).scale(1f, -1f, 1f); }
+            case RIGHT -> { mirror.translate(2f * w + gap, 0f, 0f).scale(-1f, 1f, 1f); }
+            default -> { mirror.translate(-gap, 0f, 0f).scale(-1f, 1f, 1f); }
         }
         CgCanvas canvas = ctx.canvas();
         canvas.save();
         reflecting = true;
         try {
-            pose(canvas, poseScratch.set(base).mul(toWorld));
-            CgCanvasLayer layer = canvas.layer(rx, ry, w, h);
+            // Opened under the mirror, so the mask is placed on the box and flips with it, as Chromium's does
+            pose(canvas, poseScratch.set(base).mul(toWorld).mul(mirror));
+            CgCanvasLayer layer = canvas.layer(0f, 0f, w, h);
             try {
                 if (reflection.mask() instanceof CgUiImage.Gradient gradient) layer.mask(gradient.paint(w, h));
                 Matrix4f mirrored = new Matrix4f(base).mul(toWorld).mul(mirror).mul(new Matrix4f(toWorld).invert());
