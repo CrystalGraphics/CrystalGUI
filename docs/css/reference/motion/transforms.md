@@ -275,8 +275,8 @@ Write one value, two or three, with spaces between them:
   write the two values in either order: `top left` and `left top` are the same. If you don't use any of them, the first
   value sets how far across, and the second sets how far down.
 - **A third value** says how far the point is out of the screen, towards the player, and a negative one puts it behind
-  the screen. It has to be a length. With `center center -40px`, a card turned with `rotateY()` swings round a pole
-  `40px` behind it, like a sign on a bracket, instead of spinning on the spot. It only matters for
+  the screen. It has to be a length. With `center center -110px`, a card turned with `rotateY()` swings round a
+  pole `110px` behind it, like a sign on a bracket, instead of spinning on the spot. It only matters for
   [3D functions](#3d-functions).
 
 <p><img src="../../../../images/css/reference/motion/transforms/transform-origin-z.webp" alt="A clip of two gold signs turning left and right. With the point at the sign’s centre, it turns on the spot. With the point 110 pixels behind it, the whole sign swings from side to side, as if on a bracket" width="724"></p>
