@@ -39,6 +39,33 @@ public class StyleSheetReloadTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void anEditedPropertyRuleReachesAnOpenDocument() {
+        String rules = " .panel { --frame: #7be08a; } .row { background-color: var(--frame); }";
+        StyleSheet sheet = StyleSheetRegistry.of("crystalgui:decorations");
+        sheet.refill(StyleSheet.Source.of(
+                "@property --frame { syntax: \"<color>\"; inherits: false; initial-value: #c9a15a; }" + rules, "test:edited"));
+        document.styles().addStylesheet(sheet);
+        UIElement panel = new UIElement().addClass("panel"), row = new UIElement().addClass("row");
+        panel.append(row);
+        document.append(panel);
+        frame();
+        assertEquals(0xFFC9A15A, (int) row.computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR));
+
+        sheet.refill(StyleSheet.Source.of(
+                "@property --frame { syntax: \"<color>\"; inherits: true; initial-value: #c9a15a; }" + rules, "test:edited"));
+        document.styles().invalidateAllMatches();
+        frame();
+        assertEquals(0xFF7BE08A, (int) row.computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR));
+    }
+
+    @Test
+    public void aPositionTryRuleAddedByAnEditIsFound() {
+        StyleSheet sheet = StyleSheetRegistry.of("crystalgui:decorations");
+        sheet.refill(StyleSheet.Source.of("@position-try --below { position-area: bottom; }", "test:edited"));
+        assertTrue(sheet.positionTry("--below") != null);
+    }
+
+    @Test
     public void onlyTheSheetsMadeFromTheFileAreReadAgain() {
         StyleSheet decorations = StyleSheetRegistry.of("crystalgui:decorations"), core = StyleSheetRegistry.of("crystalgui:ua/core");
         int decorationRules = decorations.getRules().size(), coreRules = core.getRules().size();

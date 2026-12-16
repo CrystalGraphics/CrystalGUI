@@ -999,6 +999,8 @@ public final class StyleSheet {
         imported = imports.files;
         layers = List.copyOf(imports.layers);
         keyframes = Map.copyOf(imports.keyframes);
+        properties = Map.copyOf(imports.properties);
+        positionTries = Map.copyOf(imports.positionTries);
         replaceRules(imports.waiting ? List.of() : rules);
         followWeb(imports);
     }
