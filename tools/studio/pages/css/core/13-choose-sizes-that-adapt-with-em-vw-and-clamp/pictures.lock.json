@@ -1,0 +1,30 @@
+{
+ "finished": {
+  "inputs": "8f069c94bbadbeb8",
+  "file": "2dd11f0f27844d63",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-1": {
+  "inputs": "34c864e2cb794b8d",
+  "file": "58e17b44313c3317"
+ },
+ "step-2": {
+  "inputs": "792e129a4922121a",
+  "file": "8afbe99480607358"
+ },
+ "step-4": {
+  "inputs": "b8e8a76306821c65",
+  "file": "ced74521d2e8cab9",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-5": {
+  "inputs": "de54188b82f1c7dd",
+  "file": "8043c738bb316092",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-6": {
+  "inputs": "a0eeec659bfaa815",
+  "file": "ae36693db1f186e5",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}

@@ -1,0 +1,89 @@
+# The pictures in docs/css/core/15-add-text-and-numbers-with-before-after-and-counters.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/15-add-text-and-numbers-with-before-after-and-counters
+
+page = "docs/css/core/15-add-text-and-numbers-with-before-after-and-counters.md"
+images = "images/css/core/15-add-text-and-numbers-with-before-after-and-counters"
+examples = ["css/core/starter"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [280, 140, 800, 480]
+# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+
+[lesson]
+starter = "examples/css/core/starter"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+append = { 3 = ["#quests"] }
+place = { "#quests" = ".title::before" }
+remove = { 4 = [".panel:first-child"] }
+
+# At the top: the quests numbered, the first one accepted and done
+
+[[picture]]
+name = "finished"
+step = 7
+do = [["click", ".panel .accept"], ["away"]]
+
+# Step 1: Quest: in front of both titles
+
+[[picture]]
+name = "step-1"
+step = 1
+crop = "#quests"
+around = 12
+
+# Step 2: Quest: in beige
+
+[[picture]]
+name = "step-2"
+step = 2
+crop = "#quests"
+around = 12
+
+# Step 3: 1. and 2.
+
+[[picture]]
+name = "step-3"
+step = 3
+crop = "#quests"
+around = 12
+
+# Step 4: the first quest gone, and the other one 1.
+
+[[picture]]
+name = "step-4"
+step = 4
+before_deleting = true
+crop = "#quests"
+around = 12
+
+# Step 5: (done) in green after the accepted title
+
+[[picture]]
+name = "step-5"
+step = 5
+crop = "#quests"
+around = 12
+do = [["click", ".panel .accept"], ["away"]]
+
+# Step 6: the empty search box's hint in gold
+
+[[picture]]
+name = "step-6"
+step = 6
+crop = ".search"
+around = 12
+
+# Step 7: selected letters dark on a gold band
+
+[[picture]]
+name = "step-7"
+step = 7
+crop = ".search"
+around = 12
+do = [["click", ".search"], ["type", "wolves"], ["press", ".search", 120, 12], ["point", ".search", 2, 12], ["release", ".search"], ["away"]]

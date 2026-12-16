@@ -98,3 +98,20 @@ panel = [
     { on = "#quests", css = "font-weight: bold;" },
     { on = "*", css = "color: red;" },
 ]
+
+# ── Step 7: the word Accept with each of the four words ─────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-7"
+step = 7
+before_deleting = true
+# Find the lost wolf's: the table is about the quest that isn't accepted
+crop = "#quests > .panel:last-child .accept"
+around = 12
+columns = 4
+panel = [
+    { label = "color: inherit;", change = [["color: inherit;", "color: inherit;"]] },
+    { label = "color: initial;", change = [["color: inherit;", "color: initial;"]] },
+    { label = "color: unset;", change = [["color: inherit;", "color: unset;"]] },
+    { label = "color: revert;", change = [["color: inherit;", "color: revert;"]] },
+]

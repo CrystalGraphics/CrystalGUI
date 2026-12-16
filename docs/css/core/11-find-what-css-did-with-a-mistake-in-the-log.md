@@ -16,6 +16,10 @@ could stare at the screen, change things and save again until you find it.
 you know where it writes that down, most mistakes take seconds. In this lesson you'll add a rule with three mistakes in
 it to the [starter quest board](00-get-the-starter-quest-board.md), and fix all three without hunting for any of them.
 
+Here's the notice you'll end up with, at the bottom of the board:
+
+<img src="../../../images/css/core/11-find-what-css-did-with-a-mistake-in-the-log/finished.webp" alt="The Wolf quest window at the end of the lesson. At the bottom, New quests arrive every morning. is in bigger green letters, on a dark brown panel with a green border and space all round the words" width="636">
+
 **Get ready to:**
 
 - find CrystalGUI's messages in the game's log
@@ -87,6 +91,8 @@ Five lines. Before you save, guess how many of them will work.
 **You should see:** a green border around the note, a little space above its words, and that's about it. The words are
 still small and grey, and there's no brown behind them. One line out of five did everything it was asked.
 
+<img src="../../../images/css/core/11-find-what-css-did-with-a-mistake-in-the-log/step-1.webp" alt="The note up close. It has a green border, and its words sit low, with a little space above them. They're still small and grey, and there's no brown behind them" width="880">
+
 **If you don't:** if nothing changed at all, check that the file is saved and that the rule is below the starter's last
 `}`.
 
@@ -109,6 +115,8 @@ Now look at the log, and search for `.note`. The first message is the one from t
 
 **You should see:** the words turn green.
 
+<img src="../../../images/css/core/11-find-what-css-did-with-a-mistake-in-the-log/step-2.webp" alt="The note up close, with green words and a green border. The words are still small, and there's still no brown" width="880">
+
 **If you don't:** search the log again, from the bottom. Each save writes new messages, and the newest are last.
 
 ### 3. Read the second
@@ -129,6 +137,8 @@ There's a space in it. A number and its unit are one word in CSS, so take the sp
 ```
 
 **You should see:** the words get bigger.
+
+<img src="../../../images/css/core/11-find-what-css-did-with-a-mistake-in-the-log/step-3.webp" alt="The note up close, its green words bigger now" width="880">
 
 **If you don't:** check there's still a `;` at the end of the line.
 
@@ -163,6 +173,8 @@ Save.
 
 **You should see:** space on all four sides of the words, and a dark brown panel behind them. That's the notice we
 wanted: green, bigger, on a panel with a border.
+
+<img src="../../../images/css/core/11-find-what-css-did-with-a-mistake-in-the-log/step-4.webp" alt="The note up close as a finished notice: big green words on a dark brown panel, with a green border and space on all four sides" width="880">
 
 **If you don't:** check that the semicolon is at the end of the `padding` line and not the start of the next.
 
@@ -213,6 +225,8 @@ Fix the spelling to `:hover`:
 Save, and point at the notice.
 
 **You should see:** its words and border turn gold.
+
+<img src="../../../images/css/core/11-find-what-css-did-with-a-mistake-in-the-log/step-5.webp" alt="A clip of the Wolf quest window. The mouse moves onto the notice at the bottom, and its words and border turn gold. It moves away, and they're green again" width="636">
 
 **If you don't:** check there's no space before the colon. `.note :hover` is a different selector: something inside the
 note.
@@ -467,4 +481,5 @@ textfield {
 
 Now that a mistake is cheap, you can try things, and your stylesheet will grow as you do. [Lesson 12: Nest rules inside
 rules, so everything about an element is in one place](12-nest-rules-inside-rules.md) keeps it tidy: an element's hover
-and pressed styles go inside that element's own rule. It starts from a fresh copy of the starter.
+and pressed styles go inside that element's own rule. It starts from a fresh copy of the starter, as every core page
+does.

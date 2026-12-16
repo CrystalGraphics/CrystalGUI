@@ -17,6 +17,10 @@ of the list, and every number after it is wrong.
 lesson your quests number themselves, renumber themselves when you take one away, and say *(done)* when they're
 accepted. None of it is in the Java.
 
+Here's the board at the end, after *Feed the wolves* has been accepted:
+
+<img src="../../../images/css/core/15-add-text-and-numbers-with-before-after-and-counters/finished.webp" alt="The Wolf quest window at the end of the lesson, after Feed the wolves has been accepted. The titles read 1. Feed the wolves (done), with (done) in green, and 2. Find the lost wolf. The hint in the empty search box, Search quests, is gold" width="636">
+
 **Get ready to:**
 
 - put text in front of a title with `::before`
@@ -73,6 +77,8 @@ of the text.
 
 **You should see:** *Quest: Feed the wolves* and *Quest: Find the lost wolf*, gold and bold like the rest of each title.
 
+<img src="../../../images/css/core/15-add-text-and-numbers-with-before-after-and-counters/step-1.webp" alt="The two quest panels. Their titles read Quest: Feed the wolves and Quest: Find the lost wolf, all in gold" width="582">
+
 **If you don't:** check for two colons, and no space before them. `.title ::before` asks for the pieces of elements
 *inside* a title.
 
@@ -88,6 +94,8 @@ The piece takes its look from the title, until you say otherwise. It can be styl
 ```
 
 **You should see:** *Quest:* turns a quiet beige, and the titles themselves stay gold.
+
+<img src="../../../images/css/core/15-add-text-and-numbers-with-before-after-and-counters/step-2.webp" alt="The two quest panels. In each title, Quest: is a quiet beige, and the quest's name is still gold" width="582">
 
 **If you don't:** if the whole title turned beige, the rule is for `.title`, without the `::before`.
 
@@ -123,6 +131,8 @@ Before you save, work it through: what is `quest` by the time CSS reaches the se
 
 **You should see:** *1. Feed the wolves* and *2. Find the lost wolf*.
 
+<img src="../../../images/css/core/15-add-text-and-numbers-with-before-after-and-counters/step-3.webp" alt="The two quest panels, titled 1. Feed the wolves and 2. Find the lost wolf, with the numbers in beige" width="582">
+
 **If you don't:** the name has to be the same in all three places. `counter(quests)`, with an `s`, is a different
 counter.
 
@@ -141,6 +151,8 @@ of the file, for a moment:
 
 **You should see:** *Feed the wolves* disappears, and the quest that's left says ***1.** Find the lost wolf*. An element
 with `display: none` isn't counted.
+
+<img src="../../../images/css/core/15-add-text-and-numbers-with-before-after-and-counters/step-4.webp" alt="One quest panel, Find the lost wolf, filling the row. Its title reads 1. Find the lost wolf" width="582">
 
 **If you don't:** if both quests disappeared, the `:first-child` is missing, and the rule is choosing every panel.
 
@@ -172,6 +184,8 @@ Save, and press **Accept** on *Feed the wolves*.
 
 **You should see:** *1. Feed the wolves (done)*, with *(done)* in green. The other title has nothing after it.
 
+<img src="../../../images/css/core/15-add-text-and-numbers-with-before-after-and-counters/step-5.webp" alt="The two quest panels, after Feed the wolves has been accepted. Its title reads 1. Feed the wolves (done), with (done) in green. The other reads 2. Find the lost wolf, with nothing after it" width="582">
+
 **If you don't:** check the space between `.accepted` and `.title`. The class is on the panel, and the title is inside
 the panel.
 
@@ -197,6 +211,8 @@ textfield::placeholder {
 
 **You should see:** *Search quests* turns gold.
 
+<img src="../../../images/css/core/15-add-text-and-numbers-with-before-after-and-counters/step-6.webp" alt="The empty search box up close. Its hint, Search quests, is gold" width="400">
+
 **If you don't:** if the box has text in it, there's no hint to see. Delete the text.
 
 ### 7. Colour the selection
@@ -215,6 +231,8 @@ textfield::selection {
 Save, type a word in the search box, and drag across it with the mouse.
 
 **You should see:** dark letters on a gold band.
+
+<img src="../../../images/css/core/15-add-text-and-numbers-with-before-after-and-counters/step-7.webp" alt="The search box up close, with the word wolves typed in it and selected. The letters are dark, on a gold band" width="400">
 
 **If you don't:** check that the letters are selected. Clicking in the box without dragging selects nothing.
 
@@ -472,4 +490,4 @@ textfield::selection {
 
 Your board can change its own words now, but nothing on it moves until a player does something. [Lesson 16: Animate with
 @keyframes, for movement that starts on its own](16-animate-with-keyframes.md) makes the Accept buttons breathe on their
-own, and fades the quests in when the board opens. It starts from a fresh copy of the starter.
+own, and fades the quests in when the board opens. Begin it with a fresh copy of the starter.

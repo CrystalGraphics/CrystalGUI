@@ -534,6 +534,8 @@ every rule that is**, and the starter's own `#heading` rule isn't in one. Commen
 putting `/*` before it and `*/` after it, and save again. Now the heading is sky blue: `mine` is the later layer, so its
 `text` rule beat the id in `basics`.
 
+<img src="../../../images/css/core/04-fix-conflicting-rules-with-the-cascade/step-9.webp" alt="The heading Wolf quests twice. With both rules in layers, it's still gold. With the starter's color line commented out, it's sky blue" width="588">
+
 **If you don't:** if the heading turns orange-red once the starter's line is commented out, your `#heading` rule is
 outside the `@layer basics { }` block, and a rule in no layer beats every layer. Check that each rule is inside its
 block's braces.

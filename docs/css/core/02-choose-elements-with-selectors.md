@@ -54,7 +54,7 @@ a window with two quests, each in its own panel, and you'll make the new quest s
 player accepts a quest, its panel will turn green. Here's the board at the end of the lesson, after a player has
 accepted *Feed the wolves*:
 
-<img src="../../../images/css/core/02-choose-elements-with-selectors/finished.webp" alt="The Wolf quest window at the end of the lesson. Wolf quests and both titles are underlined, and the titles and details are italic. Feed the wolves has been accepted, so its panel is olive green, with a thick gold line down its left side and a gold Emeralds. Find the lost wolf has a sky blue border, and its Reward and Emeralds are sky blue. The count under the panels says 1 of 2, the progress bar is half full, and the note at the bottom is italic" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/finished.webp" alt="The Wolf quest window at the end of the lesson. Wolf quests and both titles are underlined, and the titles and details are italic. Feed the wolves has been accepted, so its panel is olive green, with a thick gold line down its left side and a gold Emeralds. Its title is green, because its level is easy. Find the lost wolf has a sky blue border, and its Reward and Emeralds are sky blue. The count under the panels says 1 of 2, the progress bar is half full, and the note at the bottom is italic" width="636">
 
 **Get ready to:**
 
@@ -1341,6 +1341,8 @@ Java has changed, so restart the game, then open **Wolf quest** again.
 
 **You should see:** *Feed the wolves* has a green title. *Find the lost wolf* keeps its gold one.
 
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-20.webp" alt="The two quest panels. The title of Feed the wolves is green, and the title of Find the lost wolf is still gold" width="582">
+
 **If you don't:** if neither title changes, compare the name in `Attribute.of("level", ...)` with the one in
 `[level="easy"]`, and the value in `set(LEVEL, "easy")` with the one in the CSS. Each has to be spelled exactly the
 same, with the same capital letters.
@@ -1367,6 +1369,8 @@ Change the rule's selector to each one in this table, saving after each, and see
 | `.panel[level="EASY" i] .title` | is `easy`, **whatever the capital letters**. That's what the `i` says | *Feed the wolves* |
 
 **You should see:** the title or titles in the last column turn orange-red, and only those.
+
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-21.webp" alt="Eight copies of the two quest panels, each labelled with a selector, with the titles it chooses in orange-red. level^=very, level$=hard, level*=ry h and level~=hard choose Find the lost wolf. level on its own chooses both. level=easy and level=EASY i choose Feed the wolves. level|=very chooses neither" width="880">
 
 **If you don't:** if nothing turns orange-red, check that the value is in quotes and there's no space between the sign
 and the `=`. `^ =` isn't a sign CSS knows, so the whole rule is skipped.

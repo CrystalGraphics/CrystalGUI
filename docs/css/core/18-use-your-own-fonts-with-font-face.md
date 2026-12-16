@@ -17,6 +17,10 @@ wants to look like it was lettered onto a tavern sign.
 your heading in it. You'll make sure the heading still looks right if the file ever goes missing, and finish by changing
 the shape of one letter in the font that's already there.
 
+Here's the board at the end, with its new heading:
+
+<img src="../../../images/css/core/18-use-your-own-fonts-with-font-face/finished.webp" alt="The Wolf quest window at the end of the lesson. The heading, Wolf quests, is in carved-looking medieval letters, and everything under it is in the usual font" width="636">
+
 **Get ready to:**
 
 - choose a font that comes with CrystalGUI, with `font-family`
@@ -68,6 +72,8 @@ CrystalGUI comes with a few families, and one of them is called *JetBrains Mono*
 The quotes are there because the name has a space in it.
 
 **You should see:** *Wolf quests* changes to a font where every letter is the same width, like a typewriter's.
+
+<img src="../../../images/css/core/18-use-your-own-fonts-with-font-face/step-1.webp" alt="The heading Wolf quests up close, in JetBrains Mono, where every letter is the same width, like a typewriter's" width="450">
 
 **If you don't:** check the spelling inside the quotes. A name CSS doesn't know is passed over, and you get the ordinary
 font.
@@ -133,6 +139,8 @@ Then change the line you wrote in step 1 to ask for the new name:
 **You should see:** *Wolf quests* in carved-looking medieval letters. They're bold too: your file only has ordinary
 letters in it, so for `font-weight: bold` CrystalGUI thickens them itself.
 
+<img src="../../../images/css/core/18-use-your-own-fonts-with-font-face/step-3.webp" alt="The heading Wolf quests up close, in MedievalSharp's carved-looking letters, made bold" width="450">
+
 **If you don't:** check the address against the file: the folder, the name `medieval.ttf`, and that you restarted the
 game after adding it.
 
@@ -194,8 +202,11 @@ with `round-a`*.
 
 Before you save, find an `a` to watch. There's one in *Bring 5 bones to the pack.*
 
-**You should see:** the `a` in *pack* changes shape, and so does every other `a` in the two quests' details. The same
+**You should see:** the `a` in *pack* changes shape, from two storeys, a bowl with a hook over it, to one round bowl. So
+does every other `a` in the two quests' details. The same
 letter in *Quests accepted*, further down, doesn't.
+
+<img src="../../../images/css/core/18-use-your-own-fonts-with-font-face/step-5.webp" alt="Bring 5 bones to the pack., twice, large. Before, the a in pack has two storeys, a bowl with a hook over it. With round-a, it's one round bowl" width="880">
 
 **If you don't:** the name in the brackets has to match the name in the block, and the family in quotes has to be the
 one the text is really in.
@@ -441,4 +452,4 @@ textfield {
 The CSS variables you've used so far have no value until a rule sets one, and every element passes its value on to the
 elements inside it. [Lesson 19: Give a variable a default, and choose whether it's inherited, with
 @property](19-give-a-variable-a-default-with-property.md) gives a variable a value for when nothing has set it, and
-stops one quest's colour leaking into the row inside it. It starts from a fresh copy of the starter.
+stops one quest's colour leaking into the row inside it. Take a fresh copy of the starter for it.
