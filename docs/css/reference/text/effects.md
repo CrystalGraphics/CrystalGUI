@@ -448,6 +448,8 @@ second with a gradient, and the third has no fill at all, so only its outline sh
 | `none` | fills nothing, so the letters are hollow | `fill: none` |
 | An image that [fill-image](#fill-image) takes | paints the letters with it, over their [color](#color) | `fill: material(mymod:flow)` |
 | One of those, a comma, then a colour | paints the image over that colour | `fill: material(mymod:flow), transparent` |
+| `context-fill` | for a shape in an SVG that's drawn for another shape, such as an arrowhead: that other shape's fill | `fill: context-fill` |
+| `context-stroke` | the same, taking the other shape's stroke | `fill: context-stroke` |
 
 **How it combines:** `fill` is a [shorthand](../shorthands.md) for [fill-color](#fill-color) and
 [fill-image](#fill-image). **It always sets both**, even if you leave one out: without a colour, the colour is
@@ -1132,6 +1134,7 @@ Use `normal`, or write the layers you want, from the back to the front:
 | `stroke` | paints the outlines behind the fill | `paint-order: stroke` |
 | `shadow` | places the outer shadows | `paint-order: stroke fill shadow` |
 | `inset-shadow` | places the inset shadows | `paint-order: inset-shadow fill stroke` |
+| `markers` | places the arrowheads and other markers on a shape in an SVG. It means nothing for text | `paint-order: markers stroke fill` |
 | `fill(2)` or `stroke(2)` | is one layer, counted from the top. For the fill, the [fill-image](#fill-image) layers are counted first, then [fill-color](#fill-color) | `paint-order: fill(2) stroke fill(1)` |
 
 - **Anything you don't write keeps its usual place:** outer shadows at the back, inset shadows on top, and other fills

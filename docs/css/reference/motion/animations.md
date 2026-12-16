@@ -286,7 +286,7 @@ The same slide with six timing functions, all started at once:
 | `steps()` with `jump-both` | a jump at the very start and another at the very end | `animation-timing-function: steps(4, jump-both)` |
 | `steps()` with `jump-none` | no jump at either end, so both the first and the last value are held for a while | `animation-timing-function: steps(4, jump-none)` |
 
-**How it combines:** it works on each step between two moments, With `ease` and a `50%` moment, the card slows
+**How it combines:** it works on each step between two moments. With `ease` and a `50%` moment, the card slows
 down on its way to the middle, then speeds up again.
 
 **Default:** `ease` · **Inherited:** no · **Animates:** no

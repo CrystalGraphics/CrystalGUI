@@ -505,6 +505,8 @@ starting size.
 | `auto` | the element's own [width](size.md#width) in a row, or [height](size.md#height) in a column, or its contents | `flex-basis: auto` |
 | A length, percentage or `em` | starts at that size | `flex-basis: 200px` |
 | `0` | starts at nothing, so growing shares the whole line | `flex-basis: 0` |
+| `content` | starts at the size of its contents. It works in [flex](#flex), where it's read as `auto` | `flex: 1 1 content` |
+| `min-content`, `max-content`, `fit-content` | starts at that size of its contents: the narrowest they can wrap to, their width on one line, or the second as far as there's room | `flex-basis: max-content` |
 
 **How it combines:** along the line, it's used instead of `width` or `height`.
 
@@ -640,6 +642,8 @@ The buttons are drawn from right to left, and Tab now goes from left to right, t
 
 **How it combines:** it only changes where Tab goes, never where anything is drawn. A flex value does nothing to a grid,
 and a grid value nothing to a flex container.
+
+CSS also has `legacy` for `justify-items`, left over from old web pages. It does nothing here.
 
 **Default:** `normal` · **Inherited:** no · **Animates:** no
 
