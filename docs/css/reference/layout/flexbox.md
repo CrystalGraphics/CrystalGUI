@@ -72,6 +72,7 @@ settings. If they need to line up in columns **and** rows at the same time, as i
 | the container | [flex-wrap](#flex-wrap), [align-content](#align-content) | more than one line |
 | an element inside | [align-self](#align-self) | lines up that one element |
 | an element inside | [flex-grow](#flex-grow), [flex-shrink](#flex-shrink), [flex-basis](#flex-basis), [flex](#flex) | how much of the room it takes |
+| an element inside | [order](#order) | moves it earlier or later in the line |
 
 **If you know CSS from the web:** here a container is already `display: flex`, the line starts as a `column`, and
 elements don't shrink.
@@ -316,7 +317,7 @@ whichever way the line goes:
 
 **One way at a time:** `row-gap` and `column-gap` each take one value.
 
-**Old names:** CSS from the web sometimes says `grid-gap`, `grid-row-gap` and `grid-column-gap`. They're read as `gap`,
+<a id="grid-gap"></a><a id="grid-row-gap"></a><a id="grid-column-gap"></a>**Old names:** CSS from the web sometimes says `grid-gap`, `grid-row-gap` and `grid-column-gap`. They're read as `gap`,
 `row-gap` and `column-gap`.
 
 **How it combines:**
@@ -562,6 +563,42 @@ a size needs a unit, unless it's `0`.
 **How it combines:** it sets all three, so `flex: 1` also lets the element shrink.
 
 **Default:** `0 0 auto`. The web starts at `0 1 auto` · **Inherited:** no · **Animates:** yes, as its three properties do
+
+**Used in:** no guides at the moment
+
+---
+
+## order
+
+Moves an element earlier or later in its container's line, without changing your Java. Elements are in the order your
+Java added them, unless one has a different `order`.
+
+```css
+.toolbar .close {
+    order: 1;
+}
+```
+
+Every other element in the toolbar keeps `order: 0`, so the close button moves to the end of the line, after all of
+them.
+
+**Values**
+
+A whole number. Lower numbers come first, and elements with the same number stay in the order your Java added them.
+
+| Value | What it does | Try |
+|---|---|---|
+| `0` | stays where your Java put it, among the other elements with `0` | `order: 0` |
+| A bigger number, such as `1` | moves after every element with a smaller number | `order: 1` |
+| A negative number, such as `-1` | moves before every element with `0` | `order: -1` |
+
+**How it combines:**
+
+- **It works in a [grid](grid.md) too,** where it changes which cell an element takes when the grid places it for you.
+- **The Tab key still follows the order your Java added them in,** so players moving with the keyboard may jump around.
+  In a grid, `reading-flow: grid-order` makes Tab follow `order` too, as [reading-flow](#reading-flow) explains.
+
+**Default:** `0` · **Inherited:** no · **Animates:** yes
 
 **Used in:** no guides at the moment
 

@@ -48,6 +48,8 @@ Use a table when each row is one record and the columns have to line up. To arra
   with that class.
 - **A cell takes one column and one row.** At the moment, CrystalGUI can't make a cell span several.
 
+<a id="border-spacing"></a><a id="border-collapse"></a><a id="-webkit-border-horizontal-spacing"></a><a id="-webkit-border-vertical-spacing"></a>
+
 ## border-spacing and border-collapse
 
 `border-spacing` is the gap around every cell: one length for both directions, or two for across then down. With
@@ -57,6 +59,8 @@ To set one direction on its own, there are Chrome's `-webkit-border-horizontal-s
 `-webkit-border-vertical-spacing` for down.
 
 <p><img src="../../../../images/css/reference/layout/tables/border-spacing.webp" alt="Four small tables of wolves with a gold border on each cell: touching; 6 pixels apart; far apart across and close down; and collapsed, with single lines between cells" width="480"></p>
+
+<a id="table-layout"></a>
 
 ## width and table-layout
 

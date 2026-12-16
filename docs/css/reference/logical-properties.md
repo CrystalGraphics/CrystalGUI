@@ -7,8 +7,8 @@ kind: reference
 
 # Logical properties: block and inline names for sides and sizes
 
-A logical property is a second name for a property you already know. [margin-top](layout/spacing.md#margin) is the space
-above an element, and `margin-block-start` is the same space. Both of these rules do exactly the same:
+A logical property is a second name for a property you already know. CSS calls it *logical* because it names a
+side by where it is in the text, not on the screen. [margin-top](layout/spacing.md#margin) is the space above an element, and `margin-block-start` is the same space. Both of these rules do exactly the same:
 
 ```css
 .quest {
@@ -33,10 +33,10 @@ So once you know these four, you can read every name on this page:
 
 | In a name | Means |
 |---|---|
-| `block-start` | the top |
-| `block-end` | the bottom |
-| `inline-start` | the left |
-| `inline-end` | the right |
+| <a id="block-start"></a>`block-start` | the top |
+| <a id="block-end"></a>`block-end` | the bottom |
+| <a id="inline-start"></a>`inline-start` | the left |
+| <a id="inline-end"></a>`inline-end` | the right |
 
 And without `-start` or `-end`, a name means both sides: `block` is the top and the bottom, and `inline` is the left and
 the right. `padding-inline: 16px` puts `16px` on the left and `16px` on the right. With two values, the start comes first,
@@ -51,22 +51,23 @@ CSS copied from the web.
 
 ## Margin and padding
 
-The full entries are [margin](layout/spacing.md#margin) and [padding](layout/spacing.md#padding).
+The full entries are [margin](layout/spacing.md#margin) and [padding](layout/spacing.md#padding). The four names that set
+two sides at once have entries of their own there too.
 
 | Name | Is the same as |
 |---|---|
-| `margin-block` | [margin-top](layout/spacing.md#margin) and [margin-bottom](layout/spacing.md#margin) |
-| `margin-block-start` | [margin-top](layout/spacing.md#margin) |
-| `margin-block-end` | [margin-bottom](layout/spacing.md#margin) |
-| `margin-inline` | [margin-left](layout/spacing.md#margin) and [margin-right](layout/spacing.md#margin) |
-| `margin-inline-start` | [margin-left](layout/spacing.md#margin) |
-| `margin-inline-end` | [margin-right](layout/spacing.md#margin) |
-| `padding-block` | [padding-top](layout/spacing.md#padding) and [padding-bottom](layout/spacing.md#padding) |
-| `padding-block-start` | [padding-top](layout/spacing.md#padding) |
-| `padding-block-end` | [padding-bottom](layout/spacing.md#padding) |
-| `padding-inline` | [padding-left](layout/spacing.md#padding) and [padding-right](layout/spacing.md#padding) |
-| `padding-inline-start` | [padding-left](layout/spacing.md#padding) |
-| `padding-inline-end` | [padding-right](layout/spacing.md#padding) |
+| [margin-block](layout/spacing.md#margin-block) | [margin-top](layout/spacing.md#margin) and [margin-bottom](layout/spacing.md#margin) |
+| <a id="margin-block-start"></a>`margin-block-start` | [margin-top](layout/spacing.md#margin) |
+| <a id="margin-block-end"></a>`margin-block-end` | [margin-bottom](layout/spacing.md#margin) |
+| [margin-inline](layout/spacing.md#margin-inline) | [margin-left](layout/spacing.md#margin) and [margin-right](layout/spacing.md#margin) |
+| <a id="margin-inline-start"></a>`margin-inline-start` | [margin-left](layout/spacing.md#margin) |
+| <a id="margin-inline-end"></a>`margin-inline-end` | [margin-right](layout/spacing.md#margin) |
+| [padding-block](layout/spacing.md#padding-block) | [padding-top](layout/spacing.md#padding) and [padding-bottom](layout/spacing.md#padding) |
+| <a id="padding-block-start"></a>`padding-block-start` | [padding-top](layout/spacing.md#padding) |
+| <a id="padding-block-end"></a>`padding-block-end` | [padding-bottom](layout/spacing.md#padding) |
+| [padding-inline](layout/spacing.md#padding-inline) | [padding-left](layout/spacing.md#padding) and [padding-right](layout/spacing.md#padding) |
+| <a id="padding-inline-start"></a>`padding-inline-start` | [padding-left](layout/spacing.md#padding) |
+| <a id="padding-inline-end"></a>`padding-inline-end` | [padding-right](layout/spacing.md#padding) |
 
 ---
 
@@ -76,12 +77,12 @@ These place an element whose position you've set. The full entry is [top, right,
 
 | Name | Is the same as |
 |---|---|
-| `inset-block` | [top](layout/position-and-stacking.md#top) and [bottom](layout/position-and-stacking.md#top) |
-| `inset-block-start` | [top](layout/position-and-stacking.md#top) |
-| `inset-block-end` | [bottom](layout/position-and-stacking.md#top) |
-| `inset-inline` | [left](layout/position-and-stacking.md#top) and [right](layout/position-and-stacking.md#top) |
-| `inset-inline-start` | [left](layout/position-and-stacking.md#top) |
-| `inset-inline-end` | [right](layout/position-and-stacking.md#top) |
+| <a id="inset-block"></a>`inset-block` | [top](layout/position-and-stacking.md#top) and [bottom](layout/position-and-stacking.md#top) |
+| <a id="inset-block-start"></a>`inset-block-start` | [top](layout/position-and-stacking.md#top) |
+| <a id="inset-block-end"></a>`inset-block-end` | [bottom](layout/position-and-stacking.md#top) |
+| <a id="inset-inline"></a>`inset-inline` | [left](layout/position-and-stacking.md#top) and [right](layout/position-and-stacking.md#top) |
+| <a id="inset-inline-start"></a>`inset-inline-start` | [left](layout/position-and-stacking.md#top) |
+| <a id="inset-inline-end"></a>`inset-inline-end` | [right](layout/position-and-stacking.md#top) |
 
 ---
 
@@ -91,12 +92,12 @@ A size along the line is a width, and a size down the page is a height.
 
 | Name | Is the same as |
 |---|---|
-| `inline-size` | [width](layout/size.md#width) |
-| `block-size` | [height](layout/size.md#height) |
-| `min-inline-size` | [min-width](layout/size.md#min-width) |
-| `min-block-size` | [min-height](layout/size.md#min-height) |
-| `max-inline-size` | [max-width](layout/size.md#max-width) |
-| `max-block-size` | [max-height](layout/size.md#max-height) |
+| <a id="inline-size"></a>`inline-size` | [width](layout/size.md#width) |
+| <a id="block-size"></a>`block-size` | [height](layout/size.md#height) |
+| <a id="min-inline-size"></a>`min-inline-size` | [min-width](layout/size.md#min-width) |
+| <a id="min-block-size"></a>`min-block-size` | [min-height](layout/size.md#min-height) |
+| <a id="max-inline-size"></a>`max-inline-size` | [max-width](layout/size.md#max-width) |
+| <a id="max-block-size"></a>`max-block-size` | [max-height](layout/size.md#max-height) |
 
 ---
 
@@ -106,30 +107,30 @@ A size along the line is a width, and a size down the page is a height.
 
 | Name | Is the same as |
 |---|---|
-| `border-block` | [border-top](borders/borders-and-corners.md#border-top) and [border-bottom](borders/borders-and-corners.md#border-bottom) |
-| `border-block-start` | [border-top](borders/borders-and-corners.md#border-top) |
-| `border-block-end` | [border-bottom](borders/borders-and-corners.md#border-bottom) |
-| `border-block-width` | [border-top-width](borders/borders-and-corners.md#border-width) and [border-bottom-width](borders/borders-and-corners.md#border-width) |
-| `border-block-start-width` | [border-top-width](borders/borders-and-corners.md#border-width) |
-| `border-block-end-width` | [border-bottom-width](borders/borders-and-corners.md#border-width) |
-| `border-block-style` | [border-top-style](borders/borders-and-corners.md#border-style) and [border-bottom-style](borders/borders-and-corners.md#border-style) |
-| `border-block-start-style` | [border-top-style](borders/borders-and-corners.md#border-style) |
-| `border-block-end-style` | [border-bottom-style](borders/borders-and-corners.md#border-style) |
-| `border-block-color` | [border-top-color](borders/borders-and-corners.md#border-color) and [border-bottom-color](borders/borders-and-corners.md#border-color) |
-| `border-block-start-color` | [border-top-color](borders/borders-and-corners.md#border-color) |
-| `border-block-end-color` | [border-bottom-color](borders/borders-and-corners.md#border-color) |
-| `border-inline` | [border-left](borders/borders-and-corners.md#border-left) and [border-right](borders/borders-and-corners.md#border-right) |
-| `border-inline-start` | [border-left](borders/borders-and-corners.md#border-left) |
-| `border-inline-end` | [border-right](borders/borders-and-corners.md#border-right) |
-| `border-inline-width` | [border-left-width](borders/borders-and-corners.md#border-width) and [border-right-width](borders/borders-and-corners.md#border-width) |
-| `border-inline-start-width` | [border-left-width](borders/borders-and-corners.md#border-width) |
-| `border-inline-end-width` | [border-right-width](borders/borders-and-corners.md#border-width) |
-| `border-inline-style` | [border-left-style](borders/borders-and-corners.md#border-style) and [border-right-style](borders/borders-and-corners.md#border-style) |
-| `border-inline-start-style` | [border-left-style](borders/borders-and-corners.md#border-style) |
-| `border-inline-end-style` | [border-right-style](borders/borders-and-corners.md#border-style) |
-| `border-inline-color` | [border-left-color](borders/borders-and-corners.md#border-color) and [border-right-color](borders/borders-and-corners.md#border-color) |
-| `border-inline-start-color` | [border-left-color](borders/borders-and-corners.md#border-color) |
-| `border-inline-end-color` | [border-right-color](borders/borders-and-corners.md#border-color) |
+| <a id="border-block"></a>`border-block` | [border-top](borders/borders-and-corners.md#border-top) and [border-bottom](borders/borders-and-corners.md#border-bottom) |
+| <a id="border-block-start"></a>`border-block-start` | [border-top](borders/borders-and-corners.md#border-top) |
+| <a id="border-block-end"></a>`border-block-end` | [border-bottom](borders/borders-and-corners.md#border-bottom) |
+| <a id="border-block-width"></a>`border-block-width` | [border-top-width](borders/borders-and-corners.md#border-width) and [border-bottom-width](borders/borders-and-corners.md#border-width) |
+| <a id="border-block-start-width"></a>`border-block-start-width` | [border-top-width](borders/borders-and-corners.md#border-width) |
+| <a id="border-block-end-width"></a>`border-block-end-width` | [border-bottom-width](borders/borders-and-corners.md#border-width) |
+| <a id="border-block-style"></a>`border-block-style` | [border-top-style](borders/borders-and-corners.md#border-style) and [border-bottom-style](borders/borders-and-corners.md#border-style) |
+| <a id="border-block-start-style"></a>`border-block-start-style` | [border-top-style](borders/borders-and-corners.md#border-style) |
+| <a id="border-block-end-style"></a>`border-block-end-style` | [border-bottom-style](borders/borders-and-corners.md#border-style) |
+| <a id="border-block-color"></a>`border-block-color` | [border-top-color](borders/borders-and-corners.md#border-color) and [border-bottom-color](borders/borders-and-corners.md#border-color) |
+| <a id="border-block-start-color"></a>`border-block-start-color` | [border-top-color](borders/borders-and-corners.md#border-color) |
+| <a id="border-block-end-color"></a>`border-block-end-color` | [border-bottom-color](borders/borders-and-corners.md#border-color) |
+| <a id="border-inline"></a>`border-inline` | [border-left](borders/borders-and-corners.md#border-left) and [border-right](borders/borders-and-corners.md#border-right) |
+| <a id="border-inline-start"></a>`border-inline-start` | [border-left](borders/borders-and-corners.md#border-left) |
+| <a id="border-inline-end"></a>`border-inline-end` | [border-right](borders/borders-and-corners.md#border-right) |
+| <a id="border-inline-width"></a>`border-inline-width` | [border-left-width](borders/borders-and-corners.md#border-width) and [border-right-width](borders/borders-and-corners.md#border-width) |
+| <a id="border-inline-start-width"></a>`border-inline-start-width` | [border-left-width](borders/borders-and-corners.md#border-width) |
+| <a id="border-inline-end-width"></a>`border-inline-end-width` | [border-right-width](borders/borders-and-corners.md#border-width) |
+| <a id="border-inline-style"></a>`border-inline-style` | [border-left-style](borders/borders-and-corners.md#border-style) and [border-right-style](borders/borders-and-corners.md#border-style) |
+| <a id="border-inline-start-style"></a>`border-inline-start-style` | [border-left-style](borders/borders-and-corners.md#border-style) |
+| <a id="border-inline-end-style"></a>`border-inline-end-style` | [border-right-style](borders/borders-and-corners.md#border-style) |
+| <a id="border-inline-color"></a>`border-inline-color` | [border-left-color](borders/borders-and-corners.md#border-color) and [border-right-color](borders/borders-and-corners.md#border-color) |
+| <a id="border-inline-start-color"></a>`border-inline-start-color` | [border-left-color](borders/borders-and-corners.md#border-color) |
+| <a id="border-inline-end-color"></a>`border-inline-end-color` | [border-right-color](borders/borders-and-corners.md#border-color) |
 
 ---
 
@@ -139,14 +140,14 @@ A corner is where a block side meets an inline side, so its name has two words. 
 
 | Name | Is the same as |
 |---|---|
-| `border-start-start-radius` | [border-top-left-radius](borders/borders-and-corners.md#border-top-left-radius) |
-| `border-start-end-radius` | [border-top-right-radius](borders/borders-and-corners.md#border-top-right-radius) |
-| `border-end-start-radius` | [border-bottom-left-radius](borders/borders-and-corners.md#border-bottom-left-radius) |
-| `border-end-end-radius` | [border-bottom-right-radius](borders/borders-and-corners.md#border-bottom-right-radius) |
-| `border-block-start-radius` | the two top corners: [border-top-left-radius](borders/borders-and-corners.md#border-top-left-radius) and [border-top-right-radius](borders/borders-and-corners.md#border-top-right-radius) |
-| `border-block-end-radius` | the two bottom corners: [border-bottom-left-radius](borders/borders-and-corners.md#border-bottom-left-radius) and [border-bottom-right-radius](borders/borders-and-corners.md#border-bottom-right-radius) |
-| `border-inline-start-radius` | the two left corners: [border-top-left-radius](borders/borders-and-corners.md#border-top-left-radius) and [border-bottom-left-radius](borders/borders-and-corners.md#border-bottom-left-radius) |
-| `border-inline-end-radius` | the two right corners: [border-top-right-radius](borders/borders-and-corners.md#border-top-right-radius) and [border-bottom-right-radius](borders/borders-and-corners.md#border-bottom-right-radius) |
+| <a id="border-start-start-radius"></a>`border-start-start-radius` | [border-top-left-radius](borders/borders-and-corners.md#border-top-left-radius) |
+| <a id="border-start-end-radius"></a>`border-start-end-radius` | [border-top-right-radius](borders/borders-and-corners.md#border-top-right-radius) |
+| <a id="border-end-start-radius"></a>`border-end-start-radius` | [border-bottom-left-radius](borders/borders-and-corners.md#border-bottom-left-radius) |
+| <a id="border-end-end-radius"></a>`border-end-end-radius` | [border-bottom-right-radius](borders/borders-and-corners.md#border-bottom-right-radius) |
+| <a id="border-block-start-radius"></a>`border-block-start-radius` | the two top corners: [border-top-left-radius](borders/borders-and-corners.md#border-top-left-radius) and [border-top-right-radius](borders/borders-and-corners.md#border-top-right-radius) |
+| <a id="border-block-end-radius"></a>`border-block-end-radius` | the two bottom corners: [border-bottom-left-radius](borders/borders-and-corners.md#border-bottom-left-radius) and [border-bottom-right-radius](borders/borders-and-corners.md#border-bottom-right-radius) |
+| <a id="border-inline-start-radius"></a>`border-inline-start-radius` | the two left corners: [border-top-left-radius](borders/borders-and-corners.md#border-top-left-radius) and [border-bottom-left-radius](borders/borders-and-corners.md#border-bottom-left-radius) |
+| <a id="border-inline-end-radius"></a>`border-inline-end-radius` | the two right corners: [border-top-right-radius](borders/borders-and-corners.md#border-top-right-radius) and [border-bottom-right-radius](borders/borders-and-corners.md#border-bottom-right-radius) |
 
 ---
 
@@ -156,22 +157,22 @@ The full entries are in [Scrolling and resizing](layout/scrolling-and-resizing.m
 
 | Name | Is the same as |
 |---|---|
-| `overflow-inline` | [overflow-x](layout/scrolling-and-resizing.md#overflow), for contents that are too wide |
-| `overflow-block` | [overflow-y](layout/scrolling-and-resizing.md#overflow), for contents that are too tall |
-| `overscroll-behavior-inline` | [overscroll-behavior](layout/scrolling-and-resizing.md#overscroll-behavior), across only |
-| `overscroll-behavior-block` | [overscroll-behavior](layout/scrolling-and-resizing.md#overscroll-behavior), up and down only |
-| `scroll-margin-block` | `scroll-margin-top` and `scroll-margin-bottom` |
-| `scroll-margin-block-start` | `scroll-margin-top` |
-| `scroll-margin-block-end` | `scroll-margin-bottom` |
-| `scroll-margin-inline` | `scroll-margin-left` and `scroll-margin-right` |
-| `scroll-margin-inline-start` | `scroll-margin-left` |
-| `scroll-margin-inline-end` | `scroll-margin-right` |
-| `scroll-padding-block` | `scroll-padding-top` and `scroll-padding-bottom` |
-| `scroll-padding-block-start` | `scroll-padding-top` |
-| `scroll-padding-block-end` | `scroll-padding-bottom` |
-| `scroll-padding-inline` | `scroll-padding-left` and `scroll-padding-right` |
-| `scroll-padding-inline-start` | `scroll-padding-left` |
-| `scroll-padding-inline-end` | `scroll-padding-right` |
+| <a id="overflow-inline"></a>`overflow-inline` | [overflow-x](layout/scrolling-and-resizing.md#overflow), for contents that are too wide |
+| <a id="overflow-block"></a>`overflow-block` | [overflow-y](layout/scrolling-and-resizing.md#overflow), for contents that are too tall |
+| <a id="overscroll-behavior-inline"></a>`overscroll-behavior-inline` | [overscroll-behavior](layout/scrolling-and-resizing.md#overscroll-behavior), across only |
+| <a id="overscroll-behavior-block"></a>`overscroll-behavior-block` | [overscroll-behavior](layout/scrolling-and-resizing.md#overscroll-behavior), up and down only |
+| <a id="scroll-margin-block"></a>`scroll-margin-block` | `scroll-margin-top` and `scroll-margin-bottom` |
+| <a id="scroll-margin-block-start"></a>`scroll-margin-block-start` | `scroll-margin-top` |
+| <a id="scroll-margin-block-end"></a>`scroll-margin-block-end` | `scroll-margin-bottom` |
+| <a id="scroll-margin-inline"></a>`scroll-margin-inline` | `scroll-margin-left` and `scroll-margin-right` |
+| <a id="scroll-margin-inline-start"></a>`scroll-margin-inline-start` | `scroll-margin-left` |
+| <a id="scroll-margin-inline-end"></a>`scroll-margin-inline-end` | `scroll-margin-right` |
+| <a id="scroll-padding-block"></a>`scroll-padding-block` | `scroll-padding-top` and `scroll-padding-bottom` |
+| <a id="scroll-padding-block-start"></a>`scroll-padding-block-start` | `scroll-padding-top` |
+| <a id="scroll-padding-block-end"></a>`scroll-padding-block-end` | `scroll-padding-bottom` |
+| <a id="scroll-padding-inline"></a>`scroll-padding-inline` | `scroll-padding-left` and `scroll-padding-right` |
+| <a id="scroll-padding-inline-start"></a>`scroll-padding-inline-start` | `scroll-padding-left` |
+| <a id="scroll-padding-inline-end"></a>`scroll-padding-inline-end` | `scroll-padding-right` |
 
 ---
 

@@ -45,6 +45,8 @@ The columns end at about the same height: CrystalGUI works out the shortest heig
 - **Use columns** for a list that's too long and too narrow. For things that have to line up across as well, use a
   [grid](grid.md).
 
+<a id="column-count"></a><a id="column-width"></a><a id="columns"></a>
+
 ## column-count, column-width and columns
 
 | Value | What it does | Try |
@@ -60,6 +62,8 @@ The columns end at about the same height: CrystalGUI works out the shortest heig
 `column-span: all` stretches a child across every column. The columns above it end level, and start again below:
 
 <p><img src="../../../../images/css/reference/layout/columns/column-span.webp" alt="A card with a heading Wolves across the top, three names in three columns, a heading Foxes across, and three more names" width="240"></p>
+
+<a id="break-before"></a><a id="break-after"></a><a id="break-inside"></a><a id="page-break-before"></a><a id="page-break-after"></a><a id="page-break-inside"></a>
 
 ## break-before and break-after
 
@@ -90,10 +94,12 @@ With `balance`, the usual one, the columns are made level. With `auto`, a contai
 
 ## column-rule
 
-Draws a line in the middle of each gap. It takes a width, a style and a colour, like a
+Draws a line in the middle of each gap between columns. It takes a width, a style and a colour, like a
 [border](../borders/borders-and-corners.md#border):
 
 <p><img src="../../../../images/css/reference/layout/columns/column-rule.webp" alt="Four cards of names in three columns with gold lines between them: solid, dashed, dotted and double" width="480"></p>
+
+For lines between the rows and columns of a flexbox or a grid, use [gap rules](gap-rules.md).
 
 **Default:** `column-count` and `column-width` are `auto`, so there are no columns · **Inherited:** no ·
 **Animates:** no

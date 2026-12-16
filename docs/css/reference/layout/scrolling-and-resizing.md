@@ -76,7 +76,6 @@ goes sideways.
 | [scroll-margin](#scroll-margin) | keeps room round one element when the list goes to it |
 | [scroll-initial-target](#scroll-initial-target) | starts a list somewhere other than the top |
 | [overflow-anchor](#overflow-anchor) | keeps what you're reading still when something above it grows |
-| [scroll-axis-lock](#scroll-axis-lock) | whether a scroll may be held to one direction |
 | [resize](#resize) | lets players drag an element bigger or smaller |
 
 For dots and arrow buttons on a row of slides, see [Carousels and scroll markers](carousels.md). For a heading that
@@ -160,10 +159,14 @@ This cuts the card's contents `12px` outside its padding box, instead of at its 
 | A length | how far past the padding box, the area inside the border, contents still show. A negative length cuts that far inside it | `overflow-clip-margin: 12px` |
 | `content-box`, `padding-box` or `border-box` | the box the length is counted from. On its own, it cuts at that box | `overflow-clip-margin: content-box 4px` |
 
+**How it combines:**
+
 - **It only works with `overflow: clip`.** With `hidden`, `scroll` or `auto`, it does nothing.
 - **Players can click what shows.**
 
 **Default:** `0px` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -189,10 +192,12 @@ CrystalGUI, cutting off is the only part of it that does anything.**
 | `none` | nothing is cut off by this property | `contain: none` |
 | `size`, `inline-size`, `layout` and `style` | accepted, and nothing changes. Written with `paint`, such as `layout paint`, the `paint` still cuts | `contain: layout paint` |
 
-For your own CSS, `overflow: clip` says the same thing more plainly. `contain` is here for stylesheets that already use
-it.
+**How it combines:** it cuts the same way [overflow](#overflow): `clip` does. For your own CSS, `overflow: clip` says it more
+plainly. `contain` is here for stylesheets that already use it.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -280,7 +285,8 @@ Here each pink list is at its end when the player turns the wheel again:
 | `chain` | the same as `auto` | `overscroll-behavior: chain` |
 | two values | the first is for turning the wheel left and right, the second for up and down | `overscroll-behavior: auto contain` |
 
-- **To set one direction,** use `overscroll-behavior-x` or `overscroll-behavior-y`.
+- <a id="overscroll-behavior-x"></a><a id="overscroll-behavior-y"></a>**To set one direction,** use `overscroll-behavior-x` or
+  `overscroll-behavior-y`.
 
 **How it combines:** with `auto`, one spin of the wheel still stays on one list. The outer list moves only after the
 player pauses, or moves the mouse, then turns the wheel again.
@@ -290,6 +296,8 @@ player pauses, or moves the mouse, then turns the wheel again.
 **Used in:** no guides at the moment
 
 ---
+
+<a id="scroll-snap-type"></a><a id="scroll-snap-align"></a>
 
 ## scroll-snap-type and scroll-snap-align
 
@@ -386,6 +394,8 @@ it, whatever this says.
 
 **Default:** `normal` · **Inherited:** no · **Animates:** no
 
+
+**Used in:** no guides at the moment
 ---
 
 <a id="scroll-padding-top"></a>
@@ -414,13 +424,19 @@ Here the name with the pink border is where each list was asked to stop:
 | A percentage | a share of the list's width or height | `scroll-padding: 10%` |
 | One to four values | top, right, bottom, left, as [padding](spacing.md#padding) takes them | `scroll-padding: 30px 0 8px` |
 
-- **To set one side,** use `scroll-padding-top`, `scroll-padding-right`, `scroll-padding-bottom` or
+**How it combines:**
+
+- <a id="scroll-padding-top"></a><a id="scroll-padding-right"></a><a id="scroll-padding-bottom"></a><a id="scroll-padding-left"></a>**To set one side,** use `scroll-padding-top`, `scroll-padding-right`, `scroll-padding-bottom` or
   `scroll-padding-left`. They also have [logical names](../logical-properties.md#scrolling), such as
   `scroll-padding-block-start`.
 - **It moves nothing on its own.** It only changes where a snap, a reveal or [overflow-anchor](#overflow-anchor) counts
   the edge to be.
+- **With [scroll-margin](#scroll-margin) on the element as well, the two add up.** A list with `scroll-padding-top: 30px`
+  and an element with `scroll-margin-top: 14px` stops `44px` below the list's top edge.
 
 **Default:** `auto` · **Inherited:** no · **Animates:** yes
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -447,10 +463,16 @@ The third list in the picture above uses it.
 | A length | that much room. A negative one lets the element go that far past the edge | `scroll-margin: 14px` |
 | One to four values | top, right, bottom, left | `scroll-margin: 14px 0` |
 
-- **To set one side,** use `scroll-margin-top`, `scroll-margin-right`, `scroll-margin-bottom` or `scroll-margin-left`.
+**How it combines:**
+
+- <a id="scroll-margin-right"></a><a id="scroll-margin-bottom"></a><a id="scroll-margin-left"></a>**To set one side,** use `scroll-margin-top`, `scroll-margin-right`, `scroll-margin-bottom` or `scroll-margin-left`.
   They also have [logical names](../logical-properties.md#scrolling), such as `scroll-margin-block-start`.
+- **It adds to the list's [scroll-padding](#scroll-padding).** The two together are how far from the edge the element
+  stops.
 
 **Default:** `0` · **Inherited:** no · **Animates:** yes
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -479,6 +501,8 @@ middle or bottom.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
 
+
+**Used in:** no guides at the moment
 ---
 
 ## overflow-anchor
@@ -503,28 +527,15 @@ The green item above each view grows and shrinks:
 | `auto` | what's at the top of the view stays where it is | `overflow-anchor: auto` |
 | `none` | on a list, never adjust it. On an element, never hold this one still | `overflow-anchor: none` |
 
+**How it combines:**
+
 - **Nothing is adjusted when the list is at its very top,** so new messages there are seen.
 - **A change to the element you're reading itself,** such as to its [margin](spacing.md#margin) or
   [height](size.md#height), isn't undone.
 
 **Default:** `auto` · **Inherited:** no · **Animates:** no
 
----
-
-## scroll-axis-lock
-
-On the web, a slanted swipe on a touch screen can be held to one direction, and this property turns that off. The mouse
-wheel scrolls one direction at a time here, so both values look the same. It's here so that a stylesheet from the web
-loads without a warning.
-
-**Values**
-
-| Value | What it does | Try |
-|---|---|---|
-| `auto` | nothing here | `scroll-axis-lock: auto` |
-| `none` | nothing here | `scroll-axis-lock: none` |
-
-**Default:** `auto` · **Inherited:** no · **Animates:** no
+**Used in:** no guides at the moment
 
 ---
 
@@ -555,6 +566,8 @@ Two names in each list, so none has a bar:
 
 **Default:** `auto` · **Inherited:** no · **Animates:** no
 
+
+**Used in:** no guides at the moment
 ---
 
 ## scrollbar-width
@@ -601,7 +614,12 @@ The theme's colours, then gold on dark brown, then white on blue:
 }
 ```
 
-**Values:** two colours, the thumb's then the track's, or `auto` for the theme's own.
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| Two colours | the first is the thumb's, and the second is the track's | `scrollbar-color: gold #3b2a14` |
+| `auto` | the theme's own colours | `scrollbar-color: auto` |
 
 **How it combines:** it's inherited, so a rule on a window colours the bars of every `ScrollerView` inside. The thumb
 keeps its colour while players point at it or drag it.
