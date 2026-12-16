@@ -56,8 +56,9 @@ a type. With them, `theme` is above `base`, and that settles it before the selec
 - **A layer keeps the place where it was first named,** and the order is shared by all of your app's stylesheets. That's
   why it's worth listing them in the first line.
 - **A layer's own rules beat the rules in the layers inside it.**
-- **Layers only order your own stylesheets.** CrystalGUI's
-  [built-in styles](../../core/03-change-the-built-in-styles.md) and the theme are below all of them.
+- **CrystalGUI's [built-in styles](../../core/03-change-the-built-in-styles.md) are below every layer.** A
+  [theme](../../core/10-make-and-use-themes-with-global-variables.md)'s own rules are in no layer, so, like your
+  ordinary rules, they beat everything in your layers.
 - **A whole imported file can go in a layer,** with [@import](import.md).
 - **The web's `revert-layer` value doesn't work at the moment.** A line that uses it is skipped.
 
