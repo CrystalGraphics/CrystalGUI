@@ -18,14 +18,16 @@ import com.crystalgui.style.property.visual.image.ImageValue;
  * draws one.
  *
  * <pre>{@code
+ * // strong beside the cover, fading away from it
  * .cover { -webkit-box-reflect: below 4px linear-gradient(transparent 60%, rgba(255, 255, 255, 0.35)); }
  * }</pre>
  *
  * <ul>
  *   <li>{@code direction} is {@code above}, {@code below}, {@code left} or {@code right}; {@code offset} the gap
  *       (a length, or a percentage of the element's size along it).</li>
- *   <li>The mask fades the reflection, positioned over the mirror image as it is seen. A gradient is drawn; any other
- *       image is read and the reflection is drawn unmasked.</li>
+ *   <li>The mask fades the reflection. It is placed on the element and flipped with it: under {@code below}, a
+ *       gradient's bottom is the reflection's nearest edge. A gradient is drawn; any other image is read and the
+ *       reflection is drawn unmasked.</li>
  *   <li>It does not take space, so it reaches out of its box like a shadow does, and an ancestor that clips it clips it.</li>
  * </ul>
  */
