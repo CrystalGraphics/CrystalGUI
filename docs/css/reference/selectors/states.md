@@ -71,7 +71,7 @@ because that's usually the question.
 | `:valid` | a `TextField` or a `TextControl` holds something that's allowed. Elements that check nothing never have it | the element's own check | `textfield:valid { color: lightgreen; }` |
 | `:invalid` | it holds something that isn't allowed | the element's own check | `textfield:invalid { color: tomato; }` |
 | `:required` | it has the `required` attribute | your Java, with that attribute | `textfield:required { border: 1px solid gold; }` |
-| `:optional` | it's a form element without that attribute | the same attribute, left off | `textfield:optional { border: 1px solid gray; }` |
+| `:optional` | players can type in it, and it hasn't got that attribute | the same attribute, left off | `textfield:optional { border: 1px solid gray; }` |
 | `:default` | it has the `default` attribute, such as the button that Enter presses | your Java, with that attribute | `button:default { font-weight: bold; }` |
 
 ---
@@ -147,4 +147,5 @@ While a [view transition](../motion/view-transitions.md#active-view-transition) 
 - **Some states from browsers never happen here,** such as `:visited` and `:fullscreen`, and three belong to printing:
   `:first`, `:left` and `:right`. A rule with one loads and is never used.
   [Stylesheets written for a browser](../web-compatibility.md#states-that-never-match) lists them.
-- **A name CrystalGUI doesn't know at all is a mistake,** and the game's log says so. Only that selector is skipped.
+- **A name CrystalGUI doesn't know at all is a mistake,** and the game's log says so. The whole rule is skipped, even
+  if it lists other selectors with commas. Inside `:is()` or `:where()`, only that one entry is.
