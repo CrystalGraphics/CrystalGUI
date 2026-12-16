@@ -139,7 +139,9 @@ rule that stops choosing a disabled button. Change the selector:
 
 Close the board's window and open it again, so both quests are unaccepted.
 
-**You should see:** both buttons breathe. Press one, and that one goes still while the other carries on.
+Save, then close the board's window and open it again, so both quests are unaccepted. Press one of the two buttons.
+
+**You should see:** the button you pressed goes still, and the other carries on breathing.
 
 **If you don't:** check there's no space before `:enabled`.
 
@@ -167,7 +169,9 @@ There's no `from` or `to`. **Leave an end out and the element's own style is use
 the panel looks, up to `scale(1.06)`, and back. There's no `infinite` either, so it plays once. `ease-out` makes it slow
 down as it arrives at each drawing.
 
-**You should see:** press **Accept**, and that quest's panel gives one small hop and settles.
+Save, and press **Accept**.
+
+**You should see:** that quest's panel gives one small hop and settles.
 
 **If you don't:** if nothing happens, check that `.panel.accepted` has no space in it. With a space, it asks for
 something accepted *inside* a panel.

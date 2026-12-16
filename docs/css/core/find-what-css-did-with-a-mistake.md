@@ -210,7 +210,9 @@ Fix the spelling to `:hover`:
 }
 ```
 
-**You should see:** point at the notice, and its words and border turn gold.
+Save, and point at the notice.
+
+**You should see:** its words and border turn gold.
 
 **If you don't:** check there's no space before the colon. `.note :hover` is a different selector: something inside the
 note.
