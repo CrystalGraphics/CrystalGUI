@@ -424,12 +424,12 @@ use it in your mod. Then open the file in a text editor, and check these:
 
 - **Colours:** for parts that should match `color`, change `fill` or `stroke` to `currentColor`. `fill` is the colour
   inside a shape, and `stroke` is the colour of a line. Leave `fill="none"` alone, because it keeps the inside empty.
-- **Styles:** at the moment, CrystalGUI can't use a file with a `<style>` element, or with `class="..."` in it. It skips
-  the CSS line that uses the file, and the log has a message that starts with `[svg]` and says what's wrong. Set the
-  colours on the shapes instead. In Illustrator's SVG export, set *Styling* to *Presentation Attributes*.
-- **What it can't draw:** at the moment, CrystalGUI doesn't draw text, masks, patterns or dashed lines, and it ignores
-  clipping. The only filter it can draw is a drop shadow. Turn text into shapes before you save the file. Most drawing
-  apps call this *convert to paths* or *outline text*.
+- **Styles:** a file can keep its own `<style>` element and its `class="..."` names, so most exports work as they are.
+  If a colour has to match `color`, `currentColor` goes wherever that colour is written, including inside the `<style>`.
+- **Text:** CrystalGUI draws an SVG's text with its own fonts, so the letters can look different from your drawing app.
+  If they have to look exactly the same, turn them into shapes before you save the file. Most drawing apps call this
+  *convert to paths* or *outline text*.
+- **Scripts:** a `<script>` in the file doesn't run.
 
 ---
 

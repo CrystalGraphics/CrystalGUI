@@ -313,11 +313,13 @@ spaces there. Then use its path:
 }
 ```
 
-The picture stretches to fill the element, and at the moment, you can't change that for a background. To keep its shape,
-use `overlay` on an element of its own. If your picture looks blocky, add
-`image-rendering: smooth;` to the rule, as [image-rendering](../reference/images/image-values.md#image-rendering)
-explains. [Use overlays, masks and clip-path to draw over elements or cut them into
-shapes](draw-and-cut-shapes-with-overlays-masks-and-clip-path.md) shows how.
+[background-size](../reference/images/backgrounds.md#background-size) is what stretches the picture here: `100% 100%`
+makes it as wide and as tall as the element. To keep the picture's shape, write `cover` instead, which fills the element
+and cuts off what doesn't fit, or `contain`, which shows the whole picture as big as it fits. With `contain`, also add
+`background-repeat: no-repeat`, or more copies fill the space left over.
+
+If your picture looks blocky, add `image-rendering: smooth;` to the rule, as
+[image-rendering](../reference/images/image-values.md#image-rendering) explains.
 
 ### Make a stretchy button or frame
 

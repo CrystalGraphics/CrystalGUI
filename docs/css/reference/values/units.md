@@ -218,12 +218,16 @@ In a card `200px` wide the bar is `100px`, and in one `300px` wide it's `150px`.
 
 ### Where em works
 
-`em` always uses the **element's own** [font-size](../text/fonts.md#font-size), not its container's. Elements start with a `font-size` of `20px`, so
+`em` uses the **element's own** [font-size](../text/fonts.md#font-size), not its container's. Elements start with a `font-size` of `20px`, so
 `1em` is `20px` unless a style changes that element's `font-size`. For some of CrystalGUI's own elements, its default
 CSS rules do that. They're called [**built-in styles**](../../core/03-change-the-built-in-styles.md#what-built-in-styles-are).
 
+**In `font-size` itself, `em` uses the container's size,** because the element's own size is what you're working out.
+Inside a panel with `font-size: 20px`, `font-size: 1.5em` makes the text `30px`.
+
 **These accept `em`:**
 
+- [font-size](../text/fonts.md#font-size)
 - [width](../layout/size.md#width), [height](../layout/size.md#height), [min-width](../layout/size.md#min-width), [min-height](../layout/size.md#min-height), [max-width](../layout/size.md#max-width), [max-height](../layout/size.md#max-height) and [flex-basis](../layout/flexbox.md#flex)
 - [margin](../layout/spacing.md#margin) and [padding](../layout/spacing.md#padding)
 - the width of a [border](../borders/borders-and-corners.md#border)
@@ -232,11 +236,14 @@ CSS rules do that. They're called [**built-in styles**](../../core/03-change-the
 - `top`, `right`, `bottom` and `left`
 - [row-gap](../layout/flexbox.md#gap) and [column-gap](../layout/flexbox.md#gap)
 - [text-shadow](../text/effects.md#text-shadow), and [stroke-width](../text/effects.md#stroke-width)
-- `blur()` and `drop-shadow()` in [filter](../images/filters.md#filter)
+- `blur()` and `drop-shadow()` in [filter](../images/filters.md#filter), and `blur()` in [backdrop-filter](../images/filters.md#backdrop-filter)
+- lengths in [transform](../motion/transforms.md#transform), such as `translateX(1em)`
 
-**Other length properties don't accept `em` at the moment.** For example, you can't use it in [font-size](../text/fonts.md#font-size),
-[transform](../motion/transforms.md#transform), [backdrop-filter](../images/filters.md#backdrop-filter) or grid columns and rows. You can't use it in [gap](../layout/flexbox.md#gap) either,
-even though you can in [row-gap](../layout/flexbox.md#gap) and [column-gap](../layout/flexbox.md#gap).
+**Some length properties don't accept `em` at the moment.** For example, you can't use it in
+[transform-origin](../motion/transforms.md#transform-origin), [background-position](../images/backgrounds.md#background-position),
+[grid-template-columns](../layout/grid.md#grid-template-columns) or [grid-template-rows](../layout/grid.md#grid-template-rows). You can't use it in
+[gap](../layout/flexbox.md#gap) either, even though you can in [row-gap](../layout/flexbox.md#gap) and [column-gap](../layout/flexbox.md#gap). Each
+property's entry says if it has this limit.
 
 ---
 

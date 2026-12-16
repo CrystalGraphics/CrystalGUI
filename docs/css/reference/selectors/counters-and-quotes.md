@@ -176,7 +176,24 @@ The same three numbers, 7, 8 and 9, in each style:
 `lower-latin` and `upper-latin` are other names for `lower-alpha` and `upper-alpha`, and `circle` writes a ring. A
 number a style can't write, such as 0 in Roman numerals, is written in `decimal`.
 
-- **At the moment, you can't make your own style** with `@counter-style`, or count down with `reversed()`.
+**You can make a style of your own with `@counter-style`.** Give it a name and the words or symbols to count with, then
+write its name where a style goes. These places are numbered like winners:
+
+```css
+@counter-style medal {
+    system: fixed;
+    symbols: "Gold" "Silver" "Bronze";
+}
+
+.name::before { content: counter(step, medal) ": "; }
+```
+
+- `symbols` is what the style writes, in order.
+- `system` is how it uses them. `fixed` uses each one once, so the first place reads *Gold*, the second *Silver* and the
+  third *Bronze*. A fourth reads *4*, because the style has run out. `cyclic` starts again from the first symbol instead,
+  so a fourth would read *Gold*.
+
+At the moment, you can't count down with `reversed()`.
 
 **Used in:** no guides at the moment
 

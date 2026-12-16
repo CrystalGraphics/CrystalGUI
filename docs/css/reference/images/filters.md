@@ -483,7 +483,8 @@ before it.
 - **If CrystalGUI can't use one of the functions, it skips the whole filter.** For example, `blur(4)` doesn't work,
   because the `4` needs a unit. The game's log has a message that ends with
   `is 'blur(4)', which the property does not take — skipping declaration`.
-- **At the moment, you can't use an SVG filter,** so [url()](../values/url.md) doesn't work here.
+- **`url()` only works on a shape inside an SVG.** There, `filter: url(#glow)` uses that SVG's own `<filter>` element with
+  the id `glow`. Other elements can't use an SVG filter.
 - **Filters are extra work for the game,** because CrystalGUI has to make a picture of the element first. Use them only
   where you need them, especially blurs on big elements.
 - Any value except `none` makes the element a stacking context, even a value that doesn't change how the element looks,
@@ -651,7 +652,7 @@ These functions blur the backdrop, or change its brightness and colours.
 
 | Function | What it does | Try |
 |---|---|---|
-| `blur(length)` | softens the backdrop. A bigger length makes the backdrop blurrier, and `0` or less doesn't blur it. Use `px` for the length, because `em` doesn't work here | `blur(8px)` |
+| `blur(length)` | softens the backdrop. A bigger length makes the backdrop blurrier, and `0` or less doesn't blur it. The length is in `px` or `em` | `blur(8px)` |
 | `brightness(amount)` | makes the backdrop darker or brighter. `0` makes it black, `1` leaves it unchanged, and more than `1` makes it brighter | `brightness(0.7)` |
 | `contrast(amount)` | changes the difference between the backdrop's dark and light areas. `0` makes the whole backdrop the same grey, `1` leaves it unchanged, and more than `1` makes the difference bigger | `contrast(1.3)` |
 | `saturate(amount)` | changes how strong the backdrop's colours are. `0` makes them grey, `1` leaves them unchanged, and more than `1` makes them stronger | `saturate(1.4)` |
