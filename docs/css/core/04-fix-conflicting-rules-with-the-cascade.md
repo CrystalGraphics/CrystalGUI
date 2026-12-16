@@ -642,6 +642,21 @@ If a change doesn't show up, check these in order. Stop when you find the proble
 | **6. Do the rules have the same points?** | Check their order | move your rule below the other one, or put its stylesheet last |
 | **7. Does another line in your rule set the property?** | Look for the same property or a shorthand further down the rule | move your line below it |
 
+**Check 7 catches people out, because a shorthand sets the parts you didn't write.** `border` is short for a width, a
+style and a colour. Leave one out and it isn't left alone: it's put back to its default. So in this rule, the border
+isn't red, though nothing below the first line says a colour:
+
+```css
+.panel {
+    border-color: tomato;
+    border: 2px solid;
+}
+```
+
+`border: 2px solid` is read as *2 pixels, solid, **and the default colour***, and it's the lower line. Move
+`border-color` below it, or write the colour into the shorthand: `border: 2px solid tomato`.
+[Shorthands: set several properties at once](../reference/shorthands.md) lists what each one sets.
+
 **There are several ways to give your rule more points, without changing which elements it chooses:**
 
 | To add | Use | An example |
