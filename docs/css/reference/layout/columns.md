@@ -41,7 +41,7 @@ The columns end at about the same height: CrystalGUI works out the shortest heig
   }
   ```
 
-  If the container also holds something that isn't text, such as a picture's panel, each element stays whole again.
+  If the container also holds an element that takes a line of its own, such as a panel, each element stays whole again.
 - **Use columns** for a list that's too long and too narrow. For things that have to line up across as well, use a
   [grid](grid.md).
 

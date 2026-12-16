@@ -494,13 +494,13 @@ If an element doesn't inherit the value you expected, check these in order. Stop
 | **4. Does a closer container have its own value?** | Start at the container the element is directly inside, then check each container around it. Use checks 2 and 3 on each one | change the value on the closest one, or remove the line that sets it |
 
 **If you can't remove the line that sets it, you can ask for inheriting back.** Give the property the value `inherit`,
-which means *use the value of the container I'm directly inside*. It works even when a built-in rule sets the property.
-For example, a button brings its own text colour, so its words don't turn gold inside a gold panel. This rule makes
-them match the text around them:
+which tells the element to use the same value as the container it's directly inside. It works even when a built-in
+rule sets the property. In step 5, the built-in rule for `button` stopped the board's shadow at the word *Accept*. This
+rule brings the shadow back:
 
 ```css
-.panel button {
-    color: inherit;
+.board button {
+    text-shadow: inherit;
 }
 ```
 

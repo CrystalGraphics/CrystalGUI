@@ -426,7 +426,8 @@ use it in your mod. Then open the file in a text editor, and check these:
   inside a shape, and `stroke` is the colour of a line. Leave `fill="none"` alone, because it keeps the inside empty.
 - **Styles:** a file can keep its own `<style>` element and its `class="..."` names, so most exports work as they are.
   If a colour has to match `color`, `currentColor` goes wherever that colour is written, including inside the `<style>`.
-- **Text:** CrystalGUI draws an SVG's text with its own fonts, so the letters can look different from your drawing app.
+- **Text:** CrystalGUI draws an SVG's text with the fonts it has, not your computer's, so the letters can look different
+  from your drawing app.
   If they have to look exactly the same, turn them into shapes before you save the file. Most drawing apps call this
   *convert to paths* or *outline text*.
 - **Scripts:** a `<script>` in the file doesn't run.
