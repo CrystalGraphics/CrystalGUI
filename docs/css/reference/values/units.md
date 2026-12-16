@@ -194,7 +194,7 @@ The same card with `width: 50vw` in a wide window, then in a narrow one. It's ha
 ### Sizes from a panel
 
 `cqw` and `cqh` measure the nearest panel above the element that has
-[container-type](../media-supports-layers-and-nesting.md#container), so a card can size its contents by its own width
+[container-type](../at-rules/media-and-container-queries.md#container), so a card can size its contents by its own width
 wherever you put it. `cqi` and `cqb` are the same two, and `cqmin` and `cqmax` take the smaller or larger.
 
 ```css
