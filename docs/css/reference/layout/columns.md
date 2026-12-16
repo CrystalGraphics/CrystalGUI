@@ -102,7 +102,7 @@ The four cards in the picture at the top show it beside fixed counts.
 
 | Value | What it does | Try |
 |---|---|---|
-| a length | as many columns that wide as fit, then stretched to share what's left. In a container `300px` wide with a `15px` gap, `90px` gives two columns of `142.5px`, because a third wouldn't fit | `column-width: 90px` |
+| a length | as many columns that wide as fit, then stretched to share what's left. In a container `280px` wide with a `15px` gap, `90px` gives two columns of `132.5px`, because three would need `300px` | `column-width: 90px` |
 | a length in `em` | the same, where `1em` is the container's `font-size`. With `20px` text, `6em` is `120px` | `column-width: 6em` |
 | `auto` | the width comes from [column-count](#column-count) | `column-width: auto` |
 
