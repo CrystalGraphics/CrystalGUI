@@ -637,14 +637,16 @@ If a change doesn't show up, check these in order. Stop when you find the proble
 | **1. Did CrystalGUI use your line?** | Look in the game's log for a message about your stylesheet. [Round the panel, and learn what to check](../introduction/09-finish-the-quest-panel.md#1-round-the-panel-and-learn-what-to-check) explains the messages | fix the mistake, then save |
 | **2. Does your selector choose the element?** | Put your selector in [the test rule](02-choose-elements-with-selectors.md#1-test-any-selector), and look for the red lines | change the selector until it chooses the right element |
 | **3. Does Java set the property?** | Look for `layout(...)`, `generalStyle(...)` or `style(...)` in your Java | remove it from the Java. If you can't, use `!important` |
-| **4. Does another line use `!important`?** | Search your stylesheets for `!important` | remove it. If you can't, use `!important` in your own line, then do checks 5 and 6 |
-| **5. Does another rule have more points?** | Find every rule that chooses this element and sets this property. Remember shorthands, such as `border`. Count the points for each one | give your rule at least as many points, as shown below |
-| **6. Do the rules have the same points?** | Check their order | move your rule below the other one, or put its stylesheet last |
-| **7. Does another line in your rule set the property?** | Look for the same property or a shorthand further down the rule | move your line below it |
+| **4. Does another line use `!important`?** | Search your stylesheets for `!important` | remove it. If you can't, use `!important` in your own line, then do checks 5 to 7 |
+| **5. Is either rule in a layer?** | Look for `@layer` around the two rules, in your stylesheets and in any they import | a rule in no layer beats every layer, and a later layer beats an earlier one, as [step 9](#9-see-a-group-beat-the-points) shows. Move your rule out of its layer, or the other into an earlier one |
+| **6. Does another rule have more points?** | Find every rule that chooses this element and sets this property. Remember shorthands, such as `border`. Count the points for each one | give your rule at least as many points, as shown below |
+| **7. Do the rules have the same points?** | Check their order | move your rule below the other one, or put its stylesheet last |
+| **8. Does another line in your rule set the property?** | Look for the same property or a shorthand further down the rule | move your line below it |
 
-**Check 7 catches people out, because a shorthand sets the parts you didn't write.** `border` is short for a width, a
+**Check 8 has a trap in it: a shorthand sets the parts you didn't write as well.** `border` is short for a width, a
 style and a colour. Leave one out and it isn't left alone: it's put back to its default. So in this rule, the border
-isn't red, though nothing below the first line says a colour:
+isn't orange-red, though nothing below the first line says a colour. It's the colour of the panel's text, which is what
+a border's colour is by default:
 
 ```css
 .panel {
