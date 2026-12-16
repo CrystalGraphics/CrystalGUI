@@ -1,0 +1,112 @@
+# The pictures in docs/css/reference/layout/gap-rules.md
+#   python tools/studio/studio.py take css/reference/layout/gap-rules
+
+page = "docs/css/reference/layout/gap-rules.md"
+images = "images/css/reference/layout/gap-rules"
+examples = []
+
+[[picture]]
+name = "overview"
+window = [20, 20, 820, 620]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "board a", children = [{ class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }] }] }, { class = "card", children = [{ class = "board b", children = [{ class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }] }] }, { class = "card", children = [{ class = "board c", children = [{ class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }] }] }, { class = "card", children = [{ class = "board d", children = [{ class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+
+.cell { background: #2f3a4a; border-radius: 6px; }
+.board { display: grid; grid-template-columns: 48px 48px 48px; grid-template-rows: 48px 48px 48px; gap: 12px; }
+
+.a { rule: 3px solid #ffd257; rule-break: none; }
+.b { rule: 3px dashed #7cc4ff; }
+.c { row-rule: 3px solid #7be08a; }
+.d { column-rule: 4px solid #ffd257; row-rule: 4px solid #e0614f; rule-break: none; rule-overlap: column-over-row; }
+"""
+on = ".scene"
+crop = ".scene"
+scale = 3
+columns = 1
+panel = [{ label = "", first = "" }]
+
+[[picture]]
+name = "rule-visibility-items"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "card", children = [{ class = "bag", children = [{ class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+
+.cell { background: #2f3a4a; border-radius: 6px; }
+.board { display: grid; grid-template-columns: 48px 48px 48px; grid-template-rows: 48px 48px 48px; gap: 12px; }
+
+.bag { display: grid; grid-template-columns: 60px 60px 60px 60px; grid-template-rows: 60px 60px; gap: 16px; rule: 3px solid #ffd257; }
+"""
+on = ".bag"
+crop = ".card"
+around = 0
+columns = 2
+panel = [{ css = "rule-visibility-items: all;" }, { css = "rule-visibility-items: around;" }, { css = "rule-visibility-items: between;" }]
+
+[[picture]]
+name = "rule-break"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "card", children = [{ class = "board", children = [{ class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+
+.cell { background: #2f3a4a; border-radius: 6px; }
+.board { display: grid; grid-template-columns: 48px 48px 48px; grid-template-rows: 48px 48px 48px; gap: 12px; }
+
+.board { rule: 4px solid #ffd257; }
+"""
+on = ".board"
+crop = ".card"
+around = 0
+columns = 2
+panel = [{ css = "rule-break: none;" }, { css = "rule-break: intersection;" }]
+
+[[picture]]
+name = "rule-inset"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "card", children = [{ class = "tabs", children = [{ class = "tab", children = [{ kind = "text", text = "Quests" }] }, { class = "tab", children = [{ kind = "text", text = "Pack" }] }, { class = "tab", children = [{ kind = "text", text = "Map" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+
+.tabs { flex-direction: row; gap: 24px; rule: 3px solid #ffd257; }
+.tab { height: 120px; justify-content: center; }
+"""
+on = ".tabs"
+crop = ".card"
+around = 0
+columns = 2
+panel = [{ css = "rule-inset: 0;" }, { css = "rule-inset: 30px;" }]
+
+[[picture]]
+name = "rule-overlap"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "card", children = [{ class = "board", children = [{ class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+
+.cell { background: #2f3a4a; border-radius: 6px; }
+.board { display: grid; grid-template-columns: 48px 48px 48px; grid-template-rows: 48px 48px 48px; gap: 12px; }
+
+.board { column-rule: 8px solid #ffd257; row-rule: 8px solid #e0614f; rule-break: none; }
+"""
+on = ".board"
+crop = ".card"
+around = 0
+columns = 2
+panel = [{ css = "rule-overlap: row-over-column;" }, { css = "rule-overlap: column-over-row;" }]
