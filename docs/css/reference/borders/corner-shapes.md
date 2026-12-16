@@ -82,7 +82,7 @@ This cuts all four of the card's corners straight across, `12px` in from each en
 | `scoop` | a curve that goes inwards | `corner-shape: scoop` |
 | `notch` | a rectangle cut out of the corner | `corner-shape: notch` |
 | `square` | a square corner, as if there were no radius | `corner-shape: square` |
-| `superellipse()` | any shape between these, from a number. `superellipse(1)` is `round`, `2` is `squircle`, `0` is `bevel` and `-1` is `scoop`. A bigger number is squarer, and `superellipse(infinity)` is `square` | `corner-shape: superellipse(1.5)` |
+| `superellipse()` | any shape between these, from a number. `superellipse(1)` is `round`, `2` is `squircle`, `0` is `bevel` and `-1` is `scoop`. A bigger number is squarer, `superellipse(infinity)` is `square` and `superellipse(-infinity)` is `notch` | `corner-shape: superellipse(1.5)` |
 
 Use one to four values. They go to the corners in the same order as [border-radius](borders-and-corners.md#border-radius): top left, top
 right, bottom right, then bottom left.
