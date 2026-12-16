@@ -63,8 +63,25 @@ The columns end at about the same height: CrystalGUI works out the shortest heig
 
 ## break-before and break-after
 
-`break-before: column` starts a new column at that child, and `break-after: column` after it. `break-inside` is accepted,
-and a child is whole either way.
+`break-before` chooses whether a new column starts **at** an element, and `break-after` whether one starts **after** it.
+For example, this puts each heading at the top of a column of its own:
+
+```css
+.wolves .heading {
+    break-before: column;
+}
+```
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | a new column starts where the columns need one | `break-before: auto` |
+| `column` | a new column always starts there | `break-before: column` |
+| `always` | the same as `column` | `break-before: always` |
+| `avoid` | accepted, and nothing changes | `break-before: avoid` |
+| `avoid-column` | accepted, and nothing changes | `break-before: avoid-column` |
+
+`break-inside` is accepted and changes nothing, because an element is never split between columns anyway. Older CSS
+writes these three as `page-break-before`, `page-break-after` and `page-break-inside`, and those names work too.
 
 ## column-fill
 

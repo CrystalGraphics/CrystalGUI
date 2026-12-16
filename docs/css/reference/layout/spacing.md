@@ -52,6 +52,9 @@ none at the ends.
 | [padding-inline](#padding-inline), [margin-inline](#margin-inline) | left and right together |
 | [padding-block](#padding-block), [margin-block](#margin-block) | top and bottom together |
 
+Each side also has a logical name, such as `margin-block-start` for `margin-top`. They're all in
+[Logical properties](../logical-properties.md#margin-and-padding).
+
 **To leave the same room between every element in a container,** use [gap](flexbox.md#gap) instead of margins.
 
 For `px`, `%` and `em`, see [Units](../values/units.md).

@@ -53,6 +53,9 @@ Use a table when each row is one record and the columns have to line up. To arra
 `border-spacing` is the gap around every cell: one length for both directions, or two for across then down. With
 `border-collapse: collapse`, there's no gap, and neighbouring cells share one border:
 
+To set one direction on its own, there are Chrome's `-webkit-border-horizontal-spacing` for across and
+`-webkit-border-vertical-spacing` for down.
+
 <p><img src="../../../../images/css/reference/layout/tables/border-spacing.webp" alt="Four small tables of wolves with a gold border on each cell: touching; 6 pixels apart; far apart across and close down; and collapsed, with single lines between cells" width="480"></p>
 
 ## width and table-layout
