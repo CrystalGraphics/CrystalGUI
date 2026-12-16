@@ -710,3 +710,23 @@ crop = ".mat"
 around = 0
 columns = 2
 panel = [{ css = "-webkit-box-reflect: below 6px;" }, { css = "-webkit-box-reflect: right 6px;" }]
+
+[[picture]]
+name = "webkit-box-reflect-fade"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "mat", children = [{ class = "portrait", children = [{ kind = "text", text = "Iron" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+
+.mat { height: 330px; justify-content: flex-start; align-items: flex-start; padding: 24px 0 0 34px; }
+.portrait { width: 130px; height: 120px; border-radius: 18px; align-items: center; justify-content: center; background: linear-gradient(135deg, #7cc4ff, #c58cff); }
+.portrait text { font-size: 34px; font-weight: bold; }
+"""
+on = ".portrait"
+crop = ".mat"
+around = 0
+columns = 2
+panel = [{ css = "-webkit-box-reflect: below 6px;" }, { css = "-webkit-box-reflect: below 6px linear-gradient(transparent 35%, white);" }]

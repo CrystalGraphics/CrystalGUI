@@ -521,7 +521,7 @@ because it began in one browser, and it has no other name.
 ```
 
 That's three parts. `below` is where the reflection goes, `4px` is the gap between the portrait and its reflection, and
-the gradient fades part of the reflection out. Only the first part has to be there.
+the gradient fades the reflection out away from the portrait. Only the first part has to be there.
 
 <p><img src="../../../../images/css/reference/images/filters/webkit-box-reflect.webp" alt="A blue and purple tile with the word Iron, twice, each with a mirror image of itself. With below, the mirror image is under the tile and upside down. With right, it is beside the tile and back to front" width="724"></p>
 
@@ -539,6 +539,12 @@ Write a direction, then a gap if you want one, then a fade if you want one.
 | a percentage after the direction | that part of the element's height, or its width for `left` and `right`. Under a portrait `120px` tall, `10%` is a `12px` gap | `-webkit-box-reflect: below 10%` |
 | a gradient last | the reflection shows where the gradient is solid and fades where it's see-through | `-webkit-box-reflect: below 0px linear-gradient(transparent, white)` |
 | `none` | no reflection | `-webkit-box-reflect: none` |
+
+**The gradient is placed on the element, then flipped with it.** So for `below`, the bottom of your gradient is the edge
+of the reflection nearest the element. To have a reflection that's strong there and fades away, start the gradient
+see-through and end it solid, as the second tile does:
+
+<p><img src="../../../../images/css/reference/images/filters/webkit-box-reflect-fade.webp" alt="A blue and purple tile with the word Iron, twice, each with an upside-down mirror image under it. Without a gradient, the whole mirror image is solid. With a gradient from see-through to white, the mirror image is solid next to the tile and fades to nothing further down" width="724"></p>
 
 **How it combines:**
 
