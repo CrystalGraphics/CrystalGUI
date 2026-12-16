@@ -542,9 +542,10 @@ Write a direction, then a gap if you want one, then a fade if you want one.
 
 **The gradient is placed on the element, then flipped with it.** So for `below`, the bottom of your gradient is the edge
 of the reflection nearest the element. To have a reflection that's strong there and fades away, start the gradient
-see-through and end it solid, as the second tile does:
+see-through and end it solid, as the first tile does. The second tile's gradient runs the other way, so its reflection
+is clear next to the tile and solid at the far end:
 
-<p><img src="../../../../images/css/reference/images/filters/webkit-box-reflect-fade.webp" alt="A blue and purple tile with the word Iron, twice, each with an upside-down mirror image under it. Without a gradient, the whole mirror image is solid. With a gradient from see-through to white, the mirror image is solid next to the tile and fades to nothing further down" width="724"></p>
+<p><img src="../../../../images/css/reference/images/filters/webkit-box-reflect-fade.webp" alt="A blue and purple tile with the word Iron, twice, each with an upside-down mirror image under it. With a gradient from see-through to white, the mirror image is solid next to the tile and fades to nothing further down. With a gradient from white to see-through, the mirror image is clear next to the tile and solid at its far end" width="574"></p>
 
 **How it combines:**
 
