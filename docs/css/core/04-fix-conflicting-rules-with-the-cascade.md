@@ -482,6 +482,69 @@ styles wins!
 
 ---
 
+## Put your rules in groups
+
+One last thing decides a winner, and it's the one you reach for when a stylesheet gets big.
+
+### 9. See a group beat the points
+
+In step 2 you counted points, and more points won. That works until you want a whole set of rules to give way. Say your
+board gets a stylesheet of basics from a friend, and one of their rules styles the heading through its id, with 100
+points. Every time you want a different colour, you have to write a selector with an id in it too.
+
+Add these two rules to the **end** of `quest.css`, and guess the heading's colour before you save:
+
+```css
+#heading {
+    color: tomato;
+}
+
+text {
+    color: skyblue;
+}
+```
+
+It's orange-red. `#heading` has 100 points and `text` has 1, so it isn't close. Now put each rule in a **layer**, which
+is a named group. Change the two rules to this:
+
+```css
+@layer basics, mine;
+
+@layer basics {
+    #heading {
+        color: tomato;
+    }
+}
+
+@layer mine {
+    text {
+        color: skyblue;
+    }
+}
+```
+
+The first line says there are two layers, `basics` and then `mine`. **A later layer beats an earlier one, before any
+points are counted.** It's like two sheets of glass over the board: whatever is painted on the top sheet is what you
+see, however thick the paint is on the bottom one.
+
+Guess again, then save.
+
+**You should see:** the heading is still gold. Neither of your rules won, because **a rule that isn't in any layer beats
+every rule that is**, and the starter's own `#heading` rule isn't in one. Comment that rule's `color` line out, by
+putting `/*` before it and `*/` after it, and save again. Now the heading is sky blue: `mine` is the later layer, so its
+`text` rule beat the id in `basics`.
+
+**If you don't:** check that the `@layer basics, mine;` line is there. Without it, the layers are in the order they first
+appear, and check that each block's name is spelled the same as in that line.
+
+That's what layers are for. Put rules you didn't write, or don't want to fight, in an early layer, and your own rules win
+with the simplest selector that chooses the element. [@layer](../reference/at-rules/layers.md) has the rest, including
+what `!important` does to the order.
+
+Undo both changes before you go on: delete the lines you added at the end, and take the `/*` and `*/` back out.
+
+---
+
 ## The whole cascade
 
 You don't have to read this section now. It has everything CrystalGUI compares when several styles set the same property
@@ -491,11 +554,12 @@ on the same element. **It asks these questions in order, and stops at the first 
 |---|---|---|
 | **1** | Where does the style come from? | the one that's highest in the next table |
 | **2** | Does one rule reach the element from another tree, with [::part()](07-style-element-parts-with-part.md), or with [::slotted() or :host](08-style-one-element-and-its-contents-with-scoped-styles.md)? | the rule from further out, such as an app's `::part()` rule. If both use `!important`, the one from further in wins instead |
-| **3** | How many points does its selector have? | the one with the most |
-| **4** | Are the rules in [scoped styles](08-style-one-element-and-its-contents-with-scoped-styles.md), which only change part of an app? | the rule whose scope starts closest to the element. A rule in a scope beats one that isn't in a scope |
-| **5** | Are the rules in different stylesheets? | the one in the last stylesheet |
-| **6** | Are they different rules in the same stylesheet? | the one lower down in the file |
-| **7** | Are they different lines in the same rule? | the lower line |
+| **3** | Are the rules in [layers](#9-see-a-group-beat-the-points)? | a rule in no layer, then the rule in the latest layer. With `!important`, the order is reversed |
+| **4** | How many points does its selector have? | the one with the most |
+| **5** | Are the rules in [scoped styles](08-style-one-element-and-its-contents-with-scoped-styles.md), which only change part of an app? | the rule whose scope starts closest to the element. A rule in a scope beats one that isn't in a scope |
+| **6** | Are the rules in different stylesheets? | the one in the last stylesheet |
+| **7** | Are they different rules in the same stylesheet? | the one lower down in the file |
+| **8** | Are they different lines in the same rule? | the lower line |
 
 For the first question, a style can come from any of these places. **Each one beats all the ones below it:**
 
