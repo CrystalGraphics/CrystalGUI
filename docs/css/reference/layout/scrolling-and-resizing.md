@@ -182,6 +182,8 @@ CrystalGUI, cutting off is the only part of it that does anything.**
 }
 ```
 
+<p><img src="../../../../images/css/reference/layout/scrolling-and-resizing/contain.webp" alt="A dark card with a glowing gold shape near its bottom right corner, twice. With contain none, the shape and its glow spill out over the card’s edges. With contain paint, they are cut off at the edges" width="724"></p>
+
 **Values**
 
 | Value | What it does | Try |

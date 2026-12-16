@@ -401,6 +401,8 @@ absolute element against its container's, so the element covers the container ex
 
 This darkens the whole container, however big it is.
 
+<p><img src="../../../../images/css/reference/layout/position-and-stacking/inset.webp" alt="A gold card with a half-dark shade over it, twice. With inset 0, the shade covers the whole card. With inset 8px 24px 40px, it stops 8 pixels from the top, 24 from each side and 40 from the bottom" width="724"></p>
+
 **Values**
 
 It takes one to four values, [as padding does](../shorthands.md#one-to-four-values), and each one is anything
