@@ -189,7 +189,7 @@ those limits.
   after the address say which pixel of the picture points at things, such as `url("…") 8 8`. An animated picture shows
   its first frame.
 - **`@import` goes at the top of a stylesheet,** before its rules. You can leave `url()` out:
-  `@import "colours.css";` is the same. It can't have conditions or layers after it, and it can't read `data:`.
+  `@import "colours.css";` is the same. It can have [a layer](../at-rules/import.md#import) after it, but not conditions, and it can't read `data:`.
 - **A picture that looks blocky** isn't a problem with its address. It's being enlarged, and
   [image-rendering](../images/image-values.md#image-rendering) chooses between sharp pixels and smooth blending.
 - **[filter](../images/filters.md#filter) and [backdrop-filter](../images/filters.md#backdrop-filter) don't accept `url()`.**
