@@ -1290,6 +1290,66 @@ Your quest board now shows players which quests they've accepted!
 
 ---
 
+## Choose elements by an attribute
+
+A class says *this element is one of those*. Sometimes what you know about an element is a **value**: how rare a reward
+is, which team a player is on, what level a quest needs. Your Java can put that on the element as an **attribute**, which
+is a name with a value, and a selector can choose by it.
+
+Say each quest panel knows how hard it is. In `QuestPage.java`, you'd declare the attribute once, at the top of the
+class, and set it where each panel is made:
+
+```java
+private static final Attribute<String> LEVEL = Attribute.of("level", String.class, "");
+```
+
+```java
+feedPanel.set(LEVEL, "easy");
+lostPanel.set(LEVEL, "very hard");
+```
+
+(`Attribute` comes from `com.crystalgui.ui.dom.Attribute`.)
+
+In CSS, **square brackets ask about an attribute**:
+
+```css
+.panel[level="easy"] {
+    border: 2px solid #7be08a;
+}
+```
+
+That reads *a panel whose `level` is `easy`*. *Feed the wolves* gets a green border, and *Find the lost wolf* keeps its
+gold one.
+
+You don't have to match the whole value. The sign in front of the `=` says how much of it has to fit:
+
+| Write | It chooses a panel whose `level` | On this board, that's | Try |
+|---|---|---|---|
+| `[level]` | has been set at all, to anything | both | `.panel[level] { background: #33271c; }` |
+| `[level="easy"]` | is exactly `easy` | *Feed the wolves* | `.panel[level="easy"] { border: 2px solid #7be08a; }` |
+| `[level^="very"]` | **starts with** `very` | *Find the lost wolf* | `.panel[level^="very"] { border: 2px solid tomato; }` |
+| `[level$="hard"]` | **ends with** `hard` | *Find the lost wolf* | `.panel[level$="hard"] { border: 2px solid tomato; }` |
+| `[level*="ry h"]` | **has** `ry h` anywhere in it | *Find the lost wolf* | `.panel[level*="ry h"] { border: 2px solid tomato; }` |
+| `[level~="hard"]` | has `hard` as **one of its words**, with spaces between them | *Find the lost wolf* | `.panel[level~="hard"] { border: 2px solid tomato; }` |
+| `[level\|="very"]` | is `very`, or starts with `very` **and a hyphen**. It's made for language codes such as `en-GB` | neither, because there's a space after `very` | `.panel[level\|="very"] { border: 2px solid tomato; }` |
+| `[level="EASY" i]` | is `easy`, **whatever the capital letters**. That's what the `i` says | *Feed the wolves* | `.panel[level="EASY" i] { border: 2px solid #7be08a; }` |
+
+**An attribute selector combines like a class does,** with everything else in this lesson:
+
+- with a type or a class, no space between them: `.panel[level="easy"]`
+- with a space or `>`, for what's inside: `.panel[level="easy"] .title`
+- with a state: `.panel[level="easy"]:hover`
+- with `:not()`: `.panel:not([level="easy"])` is every panel that isn't easy
+- with another attribute, which both have to fit: `.panel[level][reward]`
+
+It counts as much as a class when two rules disagree.
+
+**Use a class for what an element is, and an attribute for a value it has.** If you find yourself writing classes called
+`level-1`, `level-2` and `level-3`, that's an attribute. A class and an id have their own ways of being written, so
+`[class="panel"]` isn't one: write `.panel`.
+
+---
+
 ## What a selector can't choose
 
 - **The parts of an element.** CrystalGUI makes some elements, such as buttons and sliders, from smaller elements called

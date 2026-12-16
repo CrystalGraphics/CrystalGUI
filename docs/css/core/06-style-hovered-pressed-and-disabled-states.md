@@ -747,16 +747,24 @@ for CSS, make the Java name lowercase, change each `_` to `-`, and put a colon i
 element by its order or by what's around it are in [Choose elements by their order and by what's around
 them](02-choose-elements-with-selectors.md#choose-elements-by-their-order-and-by-whats-around-them).
 
-**A few states from web browsers don't exist here,** because CrystalGUI's elements have nothing that would start them.
-If you use one, CrystalGUI skips that selector. The game's log has a message with `Dropping the rule for` in it,
-followed by the selector and this reason:
+**A few states aren't about the mouse or typing at all.** You won't need them often, but you'll meet them in CSS
+from the web:
 
-| State | Why CrystalGUI doesn't have it | What the log says |
+| State | An element has it while | Try |
 |---|---|---|
-| `:required` and `:optional` | no element can be marked as required | `':required' isn't supported: no element can be marked as required` |
-| `:default` | no element is a default button or option | `':default' isn't supported: no element is a default button or option` |
-| `:user-valid` and `:user-invalid` | nothing records whether the player has changed a value. Use `:valid` or `:invalid` instead | `':user-valid' isn't supported: nothing records whether the player has changed a value. Use ':valid'` |
-| `:in-range` and `:out-of-range` | a number control limits its value before it's set, so it's never out of range | `':in-range' isn't supported: a number control limits its value before it's set, so it's never out of range` |
+| `:lang(ja)` | its language is Japanese. Your Java sets the language with `set(Attribute.LANG, "ja")`, on the element or on anything it's inside | `text:lang(ja) { font-size: 24px; }` |
+| `:dir(ltr)` | always, because CrystalGUI lays everything out from left to right. `:dir(rtl)` is never true | `text:dir(ltr) { text-align: left; }` |
+| `:link` | it has a link address, which your Java sets with `set(Attribute.HREF, ...)` | `text:link { color: #7bb3ff; }` |
+| `:target` | your Java has marked it as the one to point the player at, with `set(Attribute.TARGET, true)` | `.panel:target { border: 2px solid white; }` |
+| `:required` | it has a `required` attribute. `:optional` is a form element without one | `textfield:required { border: 1px solid gold; }` |
+| `:default` | it has a `default` attribute, such as the button that Enter should press | `button:default { font-weight: bold; }` |
+| `:defined` | always. On the web it's false until an element's code has loaded | `button:defined { color: white; }` |
+
+[States](../reference/selectors/states.md) has every state on one page, for looking one up.
+
+**Some states from web browsers never happen here,** such as `:visited`, `:fullscreen` and `:in-range`, because
+CrystalGUI's elements have nothing that would start them. A rule with one loads, and is never used. [Stylesheets written
+for a browser](../reference/web-compatibility.md#states-that-never-match) lists them.
 
 **For any other name CrystalGUI doesn't know,** the reason suggests [a state of your element's
 own](#give-your-own-element-a-state), such as `':locked' isn't supported. A state of an element's own is

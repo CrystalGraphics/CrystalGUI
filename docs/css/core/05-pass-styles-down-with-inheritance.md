@@ -523,6 +523,41 @@ other values like it.
 
 ---
 
+## Say where a value should come from
+
+Inheriting is one of the places a value can come from. CSS has four words that let you pick the place yourself, and they
+work as the value of **any** property. Each of these lines could go on the board's **Accept** buttons, which have
+`color: #2b1d0c`, dark brown, from the starter's `.accept` rule.
+
+Add this to the end of `quest.css` and save:
+
+```css
+.board .accept {
+    color: inherit;
+}
+```
+
+*Accept* turns cream, the colour of the text around it: the button now takes its colour from the container it's in. Now
+change `inherit` to each of the other words, saving after each one:
+
+| Change it to | What it tells the element | What *Accept* looks like |
+|---|---|---|
+| `inherit` | use the value of the container it's directly inside | cream, like the text around the button |
+| `initial` | use the property's own default value, as if no rule anywhere had set it | white, because `color` starts at white |
+| `unset` | inherit if the property is one that inherits, and otherwise use the default | cream, because `color` inherits. On `padding`, it would mean no padding at all |
+| `revert` | go back to CrystalGUI's built-in styles, as if your stylesheet had said nothing | the colour that the built-in rule for `button` gives it |
+
+The one you'll use most is `inherit`. The other three are for undoing: a shared stylesheet styles something, and you want
+it back the way it was.
+
+There's also a property called `all`, which gives **every** property one of these words at once. `all: unset` strips an
+element bare, ready for your own styles. [inherit, initial, unset and
+revert](../reference/values/inherit-initial-unset-revert.md) has both.
+
+Delete the rule before you go on.
+
+---
+
 ## Try it yourself
 
 1. In an accepted quest, *Reward* stays light brown. Make it pale green instead, with the same `#d5e8b0` as before.
