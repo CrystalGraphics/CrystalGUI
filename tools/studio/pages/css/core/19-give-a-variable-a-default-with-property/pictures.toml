@@ -1,0 +1,59 @@
+# The pictures in docs/css/core/19-give-a-variable-a-default-with-property.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/19-give-a-variable-a-default-with-property
+
+page = "docs/css/core/19-give-a-variable-a-default-with-property.md"
+images = "images/css/core/19-give-a-variable-a-default-with-property"
+examples = ["css/core/starter"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [280, 140, 800, 480]
+# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+
+[lesson]
+starter = "examples/css/core/starter"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+
+# At the top: Feed the wolves green with a gold row inside, Find the lost wolf gold
+
+[[picture]]
+name = "finished"
+step = 5
+
+# Step 1: no borders on either quest
+
+[[picture]]
+name = "step-1"
+step = 1
+crop = "#quests"
+around = 12
+allows = "which nothing sets"
+
+# Step 3: a green border on Feed the wolves
+
+[[picture]]
+name = "step-3"
+step = 3
+crop = "#quests"
+around = 12
+
+# Step 4: the rows' borders, green in the first quest, gold in the second
+
+[[picture]]
+name = "step-4"
+step = 4
+crop = "#quests"
+around = 12
+
+# Step 5: the first quest's row gold again, inside the green border
+
+[[picture]]
+name = "step-5"
+step = 5
+crop = "#quests"
+around = 12

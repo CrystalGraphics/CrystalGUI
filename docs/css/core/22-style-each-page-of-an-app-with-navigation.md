@@ -17,6 +17,10 @@ while still being one app with one stylesheet.
 behind a button. Then you'll turn that page forest green without touching its Java, and the board will be brown again the
 moment you press **Back**.
 
+Here's the rules page at the end of the lesson:
+
+<img src="../../../images/css/core/22-style-each-page-of-an-app-with-navigation/finished.webp" alt="The Wolf quest window showing its second page at the end of the lesson. The heading, Pack rules, is green, on a forest green page, above two rules and a Back button" width="636">
+
 **Get ready to:**
 
 - add a second page to the app, with a button to reach it
@@ -136,6 +140,8 @@ at the bottom of the board, then press **Back**.
 **You should see:** **Pack rules** takes you to a brown page that says *Pack rules*, with the two rules under it, and
 **Back** brings the board back.
 
+<img src="../../../images/css/core/22-style-each-page-of-an-app-with-navigation/step-3.webp" alt="A clip of the Wolf quest window. The mouse presses Pack rules at the bottom of the quest board, and the rules page opens, on the same dark brown, with a gold heading. Then the mouse presses Back, and the quest board comes back" width="636">
+
 **If you don't:** if there's no button, make the window taller. It's the last thing on the board.
 
 That's an app with two pages. From here on, it's all CSS.
@@ -162,6 +168,8 @@ It's shaped like a `@media` rule: a question, and ordinary rules inside. The wor
 Save, and go to the rules page and back.
 
 **You should see:** the rules page is dark forest green, and the board is brown, as it always was.
+
+<img src="../../../images/css/core/22-style-each-page-of-an-app-with-navigation/step-4.webp" alt="The Wolf quest window showing the rules page, now forest green. The heading, Pack rules, is still gold" width="636">
 
 **If you don't:** check the `/` in front of `rules`, and that the name matches the one in `WolfQuest.java`.
 
@@ -190,6 +198,8 @@ The first block says *`--rules` means the address `/rules`*. `pathname` is the w
 `@navigation` asks the same question as before, using the name, and both rules inside are only used there.
 
 **You should see:** on the rules page, *Pack rules* is green on forest green. On the board, *Wolf quests* is still gold.
+
+<img src="../../../images/css/core/22-style-each-page-of-an-app-with-navigation/step-5.webp" alt="The heading Pack rules up close, green, on the forest green page" width="450">
 
 **If you don't:** check the two hyphens in front of `rules`, in both places.
 

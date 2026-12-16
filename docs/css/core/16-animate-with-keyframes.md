@@ -17,6 +17,10 @@ board alone and nothing on it will ever move, including the two buttons you'd qu
 they've been pressed, and have a quest give a little hop when it's accepted. At the end, the quests will fade in when the
 board opens.
 
+Here are the quests at the end of the lesson. Nobody is touching anything:
+
+<img src="../../../images/css/core/16-animate-with-keyframes/finished.webp" alt="A clip of the two quest panels. Both Accept buttons slowly grow a little bigger and shrink back, over and over" width="582">
+
 **Get ready to:**
 
 - describe a movement once, with `@keyframes`
@@ -95,6 +99,8 @@ Save, and watch a button for a few seconds.
 **You should see:** the button swells up over a second or so, then snaps back to small, and swells again. It's less
 *breathing* and more *hiccups*.
 
+<img src="../../../images/css/core/16-animate-with-keyframes/step-2.webp" alt="A clip of the bottom row of Feed the wolves. The Accept button swells up over a second, then jumps straight back to its normal size, and swells again" width="268">
+
 **If you don't:** if nothing moves, compare the name in `animation` with the name after `@keyframes`. They have to be
 spelled the same, and a name that matches nothing plays nothing, without complaint.
 
@@ -112,6 +118,8 @@ the snap. We could draw the way back down, or we could ask for every other play 
 `alternate` plays forwards, then backwards, then forwards.
 
 **You should see:** both buttons grow and shrink smoothly, over and over, without you touching anything.
+
+<img src="../../../images/css/core/16-animate-with-keyframes/step-3.webp" alt="A clip of the bottom row of Feed the wolves. The Accept button grows and shrinks smoothly, with no jump" width="268">
 
 **If you don't:** check `alternate` is on the same line, before the `;`.
 
@@ -140,6 +148,8 @@ rule that stops choosing a disabled button. Change the selector:
 Save, then close the board's window and open it again, so both quests are unaccepted. Press one of the two buttons.
 
 **You should see:** the button you pressed goes still, and the other carries on breathing.
+
+<img src="../../../images/css/core/16-animate-with-keyframes/step-4.webp" alt="A clip of the two quest panels, both Accept buttons breathing. The mouse moves to the Accept button on Feed the wolves and presses it. That button goes still, and the one on Find the lost wolf carries on breathing" width="582">
 
 **If you don't:** check there's no space before `:enabled`.
 
@@ -170,6 +180,8 @@ down as it arrives at each drawing.
 Save, and press **Accept**.
 
 **You should see:** that quest's panel gives one small hop and settles.
+
+<img src="../../../images/css/core/16-animate-with-keyframes/step-5.webp" alt="A clip of the two quest panels. The mouse presses Accept on Feed the wolves, and that whole panel grows a little and settles back, once" width="582">
 
 **If you don't:** if nothing happens, check that `.panel.accepted` has no space in it. With a space, it asks for
 something accepted *inside* a panel.
@@ -206,6 +218,8 @@ a moment ago*. It's only used for that first moment, so it never makes a panel s
 Save, then close the board's window and open it again.
 
 **You should see:** both quests fade in over a moment as the board opens, where they used to pop in.
+
+<img src="../../../images/css/core/16-animate-with-keyframes/step-6.webp" alt="A clip of the Wolf quest window as it opens. At first the board has its heading, search box and progress bar but no quests. The two quest panels fade in over a moment" width="636">
 
 **If you don't:** you need both rules. Without the transition there's nothing to do the fading, and without
 `@starting-style` there's nothing to fade from.

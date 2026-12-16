@@ -1,0 +1,78 @@
+# The pictures in docs/css/core/17-bring-in-other-stylesheets-and-pictures-with-import-and-url.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/17-bring-in-other-stylesheets-and-pictures-with-import-and-url
+
+page = "docs/css/core/17-bring-in-other-stylesheets-and-pictures-with-import-and-url.md"
+images = "images/css/core/17-bring-in-other-stylesheets-and-pictures-with-import-and-url"
+examples = ["css/core/17-bring-in-other-stylesheets-and-pictures-with-import-and-url"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [280, 140, 800, 480]
+# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+
+[lesson]
+starter = "examples/css/core/starter"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+not_sheet = { 1 = [0] }
+remove = { 1 = [".accept", ".accept:hover", ".accept:active", ".accept:focus-visible"], 6 = [".panel#2"] }
+append = { 5 = [".panel"] }
+
+# At the top: pill buttons 150px wide, and a bone on Feed the wolves
+
+[[picture]]
+name = "finished"
+step = 6
+
+# Step 1: the buttons as CrystalGUI draws them by default
+
+[[picture]]
+name = "step-1"
+step = 1
+crop = ".panel .bottom"
+around = 6
+
+# Step 3: pills, from buttons.css
+
+[[picture]]
+name = "step-3"
+step = 3
+crop = ".panel .bottom"
+around = 6
+
+# Step 4: wider pills, from quest.css
+
+[[picture]]
+name = "step-4"
+step = 4
+crop = ".panel .bottom"
+around = 6
+
+# Step 5: a bone on both panels
+
+[[picture]]
+name = "step-5"
+step = 5
+crop = "#quests"
+around = 12
+
+# Step 5's If you don't: a picture that can't be found
+
+[[picture]]
+name = "step-5-missing"
+step = 5
+crop = "#quests"
+around = 12
+change = [["minecraft:textures/item/bone.png", "minecraft:textures/item/bones.png"]]
+
+# Step 6: a bone on one
+
+[[picture]]
+name = "step-6"
+step = 6
+crop = "#quests"
+around = 12

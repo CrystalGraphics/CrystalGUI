@@ -1,0 +1,65 @@
+# The pictures in docs/css/core/20-reuse-whole-sets-of-styles-and-sums-with-mixin-and-function.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/20-reuse-whole-sets-of-styles-and-sums-with-mixin-and-function
+
+page = "docs/css/core/20-reuse-whole-sets-of-styles-and-sums-with-mixin-and-function.md"
+images = "images/css/core/20-reuse-whole-sets-of-styles-and-sums-with-mixin-and-function"
+examples = ["css/core/starter"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [280, 140, 800, 480]
+# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+
+[lesson]
+starter = "examples/css/core/starter"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+top = ["@mixin", "@function"]
+remove = { 3 = ["@mixin --well"] }
+
+# At the top: gold-bordered wells, a green status strip and roomy quests
+
+[[picture]]
+name = "finished"
+step = 6
+window = [280, 100, 800, 540]
+
+# Step 2: gold borders on both rows and the status strip
+
+[[picture]]
+name = "step-2"
+step = 2
+window = [280, 100, 800, 540]
+
+# Step 3: the status strip dark green, the rows brown
+
+[[picture]]
+name = "step-3"
+step = 3
+window = [280, 100, 800, 540]
+
+# Step 5: the quests' padding, 16px then 24px
+
+[[picture]]
+name = "step-5"
+window = [280, 100, 800, 540]
+crop = ".board"
+around = 0
+columns = 2
+label_size = 26
+step = 5
+panel = [{ label = "padding: --space(4)", change = [["padding: --space(6);", "padding: --space(4);"]] }, { label = "padding: --space(6)", change = [["padding: --space(6);", "padding: --space(6);"]] }]
+
+# Step 6: the window dragged narrower than 760, the heading green, then gold again
+
+[[picture]]
+name = "step-6"
+step = 6
+window = [280, 100, 800, 540]
+crop = [256, 76, 848, 588]
+around = 0
+clip = { seconds = 3.1, fps = 25, start = [["point", "desktop .__resizer-right__"]], later = [[0.3, ["press", "desktop .__resizer-right__"]], [0.5, ["glide", "desktop :root", 1020, 370, 0.8]], [1.6, ["glide", "desktop :root", 1080, 370, 0.8]], [2.7, ["release"]]] }

@@ -18,6 +18,10 @@ element gets it too**, whether you wanted that or not.
 [starter quest board](00-get-the-starter-quest-board.md), give it a gold to start from, and then make one quest's border
 green without turning the row inside it green as well.
 
+This is where you'll end up:
+
+<img src="../../../images/css/core/19-give-a-variable-a-default-with-property/finished.webp" alt="The Wolf quest window at the end of the lesson. Feed the wolves has a green border, and the row inside it has a gold border. Find the lost wolf's border and row are gold" width="636">
+
 **Get ready to:**
 
 - see what a variable with no value does
@@ -70,7 +74,10 @@ variable, so a quest can have its own. Change the colour to `var(--frame)`:
 borders will be.
 
 **You should see:** no borders at all. A line that uses a variable with no value can't be worked out, so it counts for
-nothing, and a panel with no border line has no border.
+nothing, and a panel with no border line has no border. The game's log says so too: the line *uses '--frame', which
+nothing sets*.
+
+<img src="../../../images/css/core/19-give-a-variable-a-default-with-property/step-1.webp" alt="The two quest panels with no borders around them. The rows inside them keep their own thin borders" width="582">
 
 **If you don't:** check the gold `#c9a15a` is gone from that line. `.bottom` and `.item` have borders of their own, and
 those stay for now.
@@ -132,6 +139,8 @@ is, for that one panel.
 
 **You should see:** *Feed the wolves* has a green border, and *Find the lost wolf* is still gold, from the starting value.
 
+<img src="../../../images/css/core/19-give-a-variable-a-default-with-property/step-3.webp" alt="The two quest panels. Feed the wolves has a green border, and Find the lost wolf a gold one" width="582">
+
 **If you don't:** check the two hyphens in front of `frame`, and that there's no space before `:first-child`.
 
 ---
@@ -160,6 +169,8 @@ No rule sets `--frame` on either row. Before you save, guess what colour each ro
 **You should see:** the row in *Feed the wolves* has a **green** border, and the row in *Find the lost wolf* has a gold
 one.
 
+<img src="../../../images/css/core/19-give-a-variable-a-default-with-property/step-4.webp" alt="The two quest panels. Feed the wolves has a green border, and the row inside it has a green border too. Find the lost wolf's border and row are gold" width="582">
+
 **If you don't:** if neither row changed, the line you edited is in another rule. `.bottom:hover .item` is nearby and
 looks similar.
 
@@ -186,6 +197,8 @@ reward row. One word changes it. In your `@property` rule, make `inherits` false
 
 **You should see:** *Feed the wolves* keeps its green border, and the row inside it turns gold. With `inherits: false`,
 the panel's green stays on the panel. No rule sets `--frame` on the row, so the row gets the starting value.
+
+<img src="../../../images/css/core/19-give-a-variable-a-default-with-property/step-5.webp" alt="The two quest panels. Feed the wolves still has a green border, and the row inside it has a gold border. Find the lost wolf's border and row are both gold" width="582">
 
 **If you don't:** check you changed `inherits` and not `syntax`, and that the file is saved.
 
@@ -436,5 +449,5 @@ textfield {
 
 You've given one value a name and a default. [Lesson 20: Reuse whole sets of styles and sums, with @mixin, @function and
 if()](20-reuse-whole-sets-of-styles-and-sums-with-mixin-and-function.md) names whole sets of styles and sums: the
-board's dark look becomes one line you can put in any rule, and its spacing comes from one calculation. It starts from a
-fresh copy of the starter.
+board's dark look becomes one line you can put in any rule, and its spacing comes from one calculation. Like every core
+page, it starts fresh from the starter.

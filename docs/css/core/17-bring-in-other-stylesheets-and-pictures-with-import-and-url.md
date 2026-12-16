@@ -18,6 +18,10 @@ longer match.
 `quest.css` read them in. Then you'll use the same idea on a picture, and finish with a bone from Minecraft drawn in the
 corner of your quest panels.
 
+Here's the board at the end of the lesson:
+
+<img src="../../../images/css/core/17-bring-in-other-stylesheets-and-pictures-with-import-and-url/finished.webp" alt="The Wolf quest window at the end of the lesson. The Accept buttons are gold pills, wider than before, and a small pixelated bone sits in the top right corner of Feed the wolves" width="636">
+
 **Get ready to:**
 
 - split a stylesheet into two files with `@import`
@@ -97,6 +101,8 @@ Save both files.
 **That's right for now.** Your Java connects one stylesheet to the app, `quest.css`. A file sitting next to it isn't read
 by anybody until something points at it.
 
+<img src="../../../images/css/core/17-bring-in-other-stylesheets-and-pictures-with-import-and-url/step-1.webp" alt="The bottom row of Feed the wolves up close. The Accept button is plain: grey, with light grey letters and small round corners, and none of the gold" width="247">
+
 **If you don't:** if the buttons are still gold, the rules are still in `quest.css`. You've copied them where this step
 needs them cut.
 
@@ -143,6 +149,8 @@ Save `buttons.css`.
 **You should see:** both buttons turn into pills, straight away. CrystalGUI knows `quest.css` read this file, so saving
 either one updates the board. A shop that imported the same file would have pill buttons too.
 
+<img src="../../../images/css/core/17-bring-in-other-stylesheets-and-pictures-with-import-and-url/step-3.webp" alt="The bottom row of Feed the wolves up close. The Accept button is gold again, and its ends are completely round, like a pill" width="259">
+
 **If you don't:** check you changed the `border-radius` in `.accept`, in `buttons.css`.
 
 ### 4. Disagree with it, in your own file
@@ -160,6 +168,8 @@ Now two files set the width of the same button: `112px` over there, `150px` here
 
 **You should see:** wider buttons. **Imported rules count as if they were typed where the `@import` is,** and that's the
 top of the file. So your rule is the lower of the two, and when two rules are otherwise even, the lower one wins.
+
+<img src="../../../images/css/core/17-bring-in-other-stylesheets-and-pictures-with-import-and-url/step-4.webp" alt="The bottom row of Feed the wolves up close. The gold pill button is wider than before" width="259">
 
 **If you don't:** check that the rule is in `quest.css` and not in `buttons.css`.
 
@@ -199,6 +209,10 @@ what to do with the picture:
 
 **You should see:** a bone in the top right corner of each quest panel, on the same brown as before.
 
+<img src="../../../images/css/core/17-bring-in-other-stylesheets-and-pictures-with-import-and-url/step-5-missing.webp" alt="The two quest panels, each with a small square of purple and black checks in its top right corner where the bone should be" width="582">
+
+<img src="../../../images/css/core/17-bring-in-other-stylesheets-and-pictures-with-import-and-url/step-5.webp" alt="The two quest panels, each with a small pixelated bone in its top right corner" width="582">
+
 **If you don't:** a purple and black checkerboard is what a picture that can't be found looks like. Check the address,
 letter by letter.
 
@@ -218,6 +232,8 @@ Both panels got a bone, because the rule is for `.panel`, and only one quest is 
 ```
 
 **You should see:** a bone on *Feed the wolves*, and nothing new on *Find the lost wolf*.
+
+<img src="../../../images/css/core/17-bring-in-other-stylesheets-and-pictures-with-import-and-url/step-6.webp" alt="The two quest panels. Feed the wolves has a bone in its top right corner, and Find the lost wolf has none" width="582">
 
 **If you don't:** check there's no space before `:first-child`.
 
@@ -475,4 +491,4 @@ textfield {
 
 You've brought rules and pictures in from other files. A font is a file too: [Lesson 18: Use your own fonts, with
 @font-face](18-use-your-own-fonts-with-font-face.md) puts a medieval font on the board's heading, with a fallback in
-case it's missing. It starts from a fresh copy of the starter.
+case it's missing. As always, copy a fresh starter first.

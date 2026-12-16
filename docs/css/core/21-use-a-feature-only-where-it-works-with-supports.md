@@ -18,6 +18,10 @@ definitely can't draw something else.
 doesn't. In this lesson you'll use both, and you'll test the second one with a feature we'll make up, since the surest
 way to see your plan B is to ask for something impossible.
 
+Here's where it ends up, after *Feed the wolves* has been accepted:
+
+<img src="../../../images/css/core/21-use-a-feature-only-where-it-works-with-supports/finished.webp" alt="The Wolf quest window at the end of the lesson, after Feed the wolves has been accepted. Both quest panels have dashed gold borders, and Feed the wolves is dark green" width="636">
+
 **Get ready to:**
 
 - use rules only if a property and value work, with `@supports`
@@ -77,6 +81,8 @@ normal: you're asking about exactly what you mean to do.
 **You should see:** the corners of both quests curve inwards. CrystalGUI can do this one, so the answer was yes and the
 rule was used.
 
+<img src="../../../images/css/core/21-use-a-feature-only-where-it-works-with-supports/step-1.webp" alt="The two quest panels. Their corners curve inwards, scooped out like the corners of an old scroll" width="582">
+
 **If you don't:** check both pairs of braces. There's one for the `@supports` and one for the rule inside it.
 
 ### 2. Get a no
@@ -121,6 +127,8 @@ Read it aloud: *if CrystalGUI does **not** support paw corners, give the quests 
 
 **You should see:** both quests get a dashed gold border. That's your plan B, running.
 
+<img src="../../../images/css/core/21-use-a-feature-only-where-it-works-with-supports/step-3.webp" alt="The two quest panels, with ordinary round corners and dashed gold borders" width="582">
+
 **If you don't:** check there's a space between `not` and the bracket.
 
 That's the whole pattern: one block for yes, one for no, and exactly one of them is used.
@@ -148,6 +156,8 @@ For a selector, the question is `selector(...)`. Add this to the end of the file
 Save, then press **Accept** on *Feed the wolves*.
 
 **You should see:** that quest turns dark green. CrystalGUI can read `:has()`, so the rule was used.
+
+<img src="../../../images/css/core/21-use-a-feature-only-where-it-works-with-supports/step-4.webp" alt="The two quest panels with dashed gold borders, after Feed the wolves has been accepted. Its panel is dark green, and Find the lost wolf is still brown" width="582">
 
 **If you don't:** check for the word `selector` in front of the brackets. Without it, CSS tries to read the question as a
 property and a value, and the answer is no.
@@ -403,4 +413,4 @@ textfield {
 
 Every lesson so far has styled one page. [Lesson 22: Style each page of an app, with @navigation and
 @location](22-style-each-page-of-an-app-with-navigation.md) gives the board a second page, for the pack's rules, and
-makes that page green from your stylesheet alone. It starts from a fresh copy of the starter.
+makes that page green from your stylesheet alone. It begins with a fresh starter too.

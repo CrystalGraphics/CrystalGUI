@@ -398,14 +398,17 @@ end of `quest.css`, and save:
 inherited and no rule had set it. `.board .accept` has 20 points, more than `.accept`'s 10, so this rule wins. The word
 *Accept* is a part of the button, so it takes the button's colour.
 
-**You should see:** the word *Accept* on both buttons turns cream, the colour of the text around them.
+**You should see:** the word *Accept* takes the colour of the text around it. On *Find the lost wolf* that's cream. On
+*Feed the wolves*, which you accepted in step 1, it's pale green, like the rest of that quest's text.
+
+<img src="../../../images/css/core/05-pass-styles-down-with-inheritance/step-7.webp" alt="The Accept button on Find the lost wolf four times, labelled with each word. With inherit and unset, Accept is cream. With initial, it's white. With revert, it's light grey" width="432">
 
 **If you don't:** if the words stay dark brown, check the space between `.board` and `.accept`. Without it, the selector
 means one element with both classes, and no element has both.
 
 Now change `inherit` to each of the other three words, saving after each one:
 
-| Change it to | What it tells the element | What *Accept* looks like |
+| Change it to | What it tells the element | What *Accept* looks like on *Find the lost wolf* |
 |---|---|---|
 | `inherit` | use the value of the container it's directly inside | cream, like the text around the button |
 | `initial` | use the property's own default value, as if no rule anywhere had set it | white, because `color` starts at white |

@@ -1,7 +1,7 @@
 {
  "finished": {
   "inputs": "87c75c60a542846b",
-  "file": "c0835a9fd352a81a"
+  "file": "086667126f90b043"
  },
  "step-1": {
   "inputs": "b9dad52b9fb8d82d",
@@ -30,6 +30,10 @@
  "step-6-lightblue": {
   "inputs": "dd2ee36089a6d5df",
   "file": "17238d82d7e7bae9"
+ },
+ "step-7": {
+  "inputs": "0094cf5691662ae9",
+  "file": "55e4a0c99befe023"
  },
  "try-it-answer": {
   "inputs": "7c0c26907c334c43",

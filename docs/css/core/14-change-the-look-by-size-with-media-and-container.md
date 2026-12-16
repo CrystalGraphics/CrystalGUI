@@ -17,6 +17,10 @@ words crushed between them. Nobody would design it like that. At that width you'
 narrow. Then you'll hit the case where the window's width is the wrong thing to ask about, and fix that by asking the
 quest how wide *it* is.
 
+Here's the same board at the end of the lesson, in a wide window and a narrow one:
+
+<img src="../../../images/css/core/14-change-the-look-by-size-with-media-and-container/finished.webp" alt="The Wolf quest window twice at the end of the lesson. 800 pixels wide, the two quests sit side by side. 560 pixels wide, the second quest is below the first and each fills the width, with its emerald, words and button still in a row" width="880">
+
 **Get ready to:**
 
 - use rules only while the window is narrow, with `@media`
@@ -33,7 +37,7 @@ umbrella is always on the list. It's only followed while something is true.
 A **query** is that in CSS. It has a condition in brackets, and ordinary rules inside its braces:
 
 ```text
-@media (max-width: 600px) {          while the window is 600 pixels wide or less,
+@media (max-width: 700px) {          while the window is 700 pixels wide or less,
     #quests {
         flex-direction: column;      use this rule
     }
@@ -62,15 +66,16 @@ The starter puts the quests side by side with one line, `flex-direction: row;` o
 but only when there isn't room for a row. Add this to the **end** of `quest.css`:
 
 ```css
-@media (max-width: 600px) {
+@media (max-width: 700px) {
     #quests {
         flex-direction: column;
     }
 }
 ```
 
-`@media` asks about **your app's window**, and `max-width: 600px` reads as *while its width is 600 pixels at most*.
-Inside is a rule like any other. It goes at the end of the file because it has to beat the starter's `#quests` rule, and
+`@media` asks about **your app's window**, and `max-width: 700px` reads as *while its width is 700 pixels at most*.
+Why 700? The two quests need about 690 pixels side by side. Any narrower and the second one is cut off, and the window
+scrolls sideways to reach it, so we stack them just before that. Inside is a rule like any other. It goes at the end of the file because it has to beat the starter's `#quests` rule, and
 the two have the same selector, so the lower one wins.
 
 Save. The window starts 800 pixels wide, so before you touch it, guess what you'll see. Then drag the window's right
@@ -78,6 +83,8 @@ edge inwards, slowly, and back out. Make the window taller if the bottom of the 
 
 **You should see:** no change when you save, because the condition isn't true yet. As you drag inwards, at some point the
 second quest drops below the first, and both take the full width. Drag back out and they're side by side again.
+
+<img src="../../../images/css/core/14-change-the-look-by-size-with-media-and-container/step-1.webp" alt="A clip of the Wolf quest window as its right edge is dragged in and back out. Once the window is narrow, the second quest drops below the first and both fill the width. Dragged back out, they're side by side again" width="636">
 
 **If you don't:** check that the rule for `#quests` is inside both sets of braces, and that the query is below the
 starter's `#quests` rule.
@@ -101,7 +108,9 @@ the board, and it's taking space from the quests. Add:
 up, and down again.
 
 **You should see:** the note disappears partway up, once the window is 420 pixels tall or less, and comes back as you
-drag down.
+drag down. Just before it goes, the board is a little taller than the window, so the window scrolls for a moment.
+
+<img src="../../../images/css/core/14-change-the-look-by-size-with-media-and-container/step-2.webp" alt="A clip of the Wolf quest window as its bottom edge is dragged up and back down. Partway up, the note at the bottom disappears, and it comes back as the window grows again" width="636">
 
 **If you don't:** check it says `max-height`. With `max-width`, the note would go when the window got narrow.
 
@@ -111,19 +120,21 @@ drag down.
 
 ### 3. Find where the window is the wrong question
 
-Make the window about 700 pixels wide: narrower than it started, but wide enough that the quests are still side by side.
+Make the window about 720 pixels wide: narrower than it started, but wide enough that the quests are still side by side.
 Look at the bottom row of each one.
 
 The emerald and the **Accept** button have taken nearly all of it, and *Reward* and *Emeralds* are squeezed in between.
-That row would look better stacked too. So you might reach for `@media (max-width: 700px)`.
+That row would look better stacked too. So you might reach for `@media (max-width: 760px)`.
 
-Now drag the window in past 600, where the quests stack. **Each quest is suddenly the full width of the window, and its
-row has all the room it could want.** A rule that stacked the row below 700 would still be stacking it here, for no
+Now drag the window in past 700, where the quests stack. **Each quest is suddenly the full width of the window, and its
+row has all the room it could want.** A rule that stacked the row below 760 would still be stacking it here, for no
 reason.
 
 There's nothing to type in this step. **The row doesn't care how wide the window is. It cares how wide its quest is.**
 
-**You should see:** a cramped row at about 700, and a roomy one at about 580, in a *narrower* window.
+**You should see:** a cramped row at about 720, and a roomy one at about 680, in a *narrower* window.
+
+<img src="../../../images/css/core/14-change-the-look-by-size-with-media-and-container/step-3.webp" alt="The Wolf quest window twice. 720 pixels wide, the quests are side by side, and the emerald, the words and the button are squeezed together in each quest's row. 680 pixels wide, the quests are stacked, and each row has plenty of room" width="880">
 
 **If you don't:** if the quests never stack, finish step 1 first.
 
@@ -166,10 +177,12 @@ Now the query. It looks like the one in step 1, with `@container` in place of `@
 For each `.bottom`, CSS looks outwards for the nearest container, finds the quest panel it's in, and asks how wide
 **that** is, inside its border and padding.
 
-Save, then drag the window in from 800, past 700, to below 600.
+Save, then drag the window in from 800, past 720, to below 700.
 
-**You should see:** at 800, the rows are as they started. At about 700, the emerald, the words and the button stack up in
-each quest. Past 600, the quests stack, each becomes wide, **and the rows go back to being rows.**
+**You should see:** at 800, the rows are as they started. At about 720, the emerald, the words and the button stack up in
+each quest. Past 700, the quests stack, each becomes wide, **and the rows go back to being rows.**
+
+<img src="../../../images/css/core/14-change-the-look-by-size-with-media-and-container/step-5.webp" alt="A clip of the Wolf quest window as it's dragged narrower. At about 720, the emerald, the words and the button stack up inside each quest. Narrower than 700, the quests stack, each one fills the width, and the rows are rows again" width="636">
 
 **If you don't:** if nothing ever stacks, step 4's line is missing. A `@container` with no container around the element
 is never true.
@@ -389,7 +402,7 @@ textfield {
     font-size: 14px;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 700px) {
     #quests {
         flex-direction: column;
     }
@@ -425,4 +438,4 @@ textfield {
 
 So far, every word on the board has come from Java. [Lesson 15: Add text and numbers with ::before, ::after and
 counters](15-add-text-and-numbers-with-before-after-and-counters.md) adds words and numbers from CSS: it numbers the
-board's quests and marks the ones that are done. It starts from a fresh copy of the starter.
+board's quests and marks the ones that are done. Like the others, it begins with a fresh starter.

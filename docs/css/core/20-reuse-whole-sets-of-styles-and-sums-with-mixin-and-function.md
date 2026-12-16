@@ -17,6 +17,10 @@ A CSS variable can't help much, because this isn't one value. It's a little set 
 name, and it can give a sum a name too.** In this lesson you'll do both, and finish with a line that picks between two
 colours by itself.
 
+Here's the board at the end, with all three in it:
+
+<img src="../../../images/css/core/20-reuse-whole-sets-of-styles-and-sums-with-mixin-and-function/finished.webp" alt="The Wolf quest window at the end of the lesson. The quests have more room inside them than before, the rows inside them are dark with gold borders, and the strip with the progress bar is dark green with a gold border" width="636">
+
 **Get ready to:**
 
 - name a set of styles with `@mixin`, and use it with `@apply`
@@ -107,6 +111,8 @@ Save.
 
 **You should see:** both rows and the status strip get gold borders, from that one edit.
 
+<img src="../../../images/css/core/20-reuse-whole-sets-of-styles-and-sums-with-mixin-and-function/step-2.webp" alt="The Wolf quest window. The row inside each quest, and the strip with the progress bar, have the same dark background and a gold border" width="636">
+
 **If you don't:** if only some of them changed, the others still have their own `border` line. A line of a rule's own,
 below the `@apply`, beats the mixin's.
 
@@ -136,6 +142,8 @@ background reads it with `var()`, like any variable. `@apply --well(#1c2a17);` f
 `.bottom` still says `@apply --well;`, with no brackets. Before you save, guess what colour its rows will be.
 
 **You should see:** the status strip turns dark green, and the two rows stay brown, because they took the default.
+
+<img src="../../../images/css/core/20-reuse-whole-sets-of-styles-and-sums-with-mixin-and-function/step-3.webp" alt="The Wolf quest window. The strip with the progress bar is dark green now, and the rows inside the quests are still dark brown. All three have gold borders" width="636">
 
 **If you don't:** check the colon in `--fill: #1b140e`. That's what makes it a default.
 
@@ -193,7 +201,10 @@ Change the `4` in the padding to a `6`, and save.
 }
 ```
 
-**You should see:** both quests get roomier, with `24px` between their borders and their contents.
+**You should see:** both quests get roomier, with `24px` between their borders and their contents. They're taller too,
+so if the bottom of the board is cut off now, make the window taller.
+
+<img src="../../../images/css/core/20-reuse-whole-sets-of-styles-and-sums-with-mixin-and-function/step-5.webp" alt="The board twice. With padding: --space(4), there's 16 pixels between each quest's border and its contents. With padding: --space(6), there's 24, and the quests are taller" width="880">
 
 **If you don't:** check you changed the number inside the brackets, and not the `4px` in the function. That one would
 change every place that uses it, which is its job on another day.
@@ -209,18 +220,20 @@ write a whole `@media` block for that. For one value, `if()` fits on the line. I
 
 ```css
 #heading {
-    color: if(media(width >= 600px): #ffd257; else: #7be08a);
+    color: if(media(width >= 760px): #ffd257; else: #7be08a);
     font-size: 32px;
     font-weight: bold;
 }
 ```
 
-It reads left to right: *if the window is 600 pixels wide or more, gold; otherwise, green.* A colon comes between a
+It reads left to right: *if the window is 760 pixels wide or more, gold; otherwise, green.* A colon comes between a
 condition and its value, and a semicolon between one choice and the next.
 
-Save, then drag the window's right edge in until it's narrow, and back out.
+Save, then drag the window's right edge in a little, until it's about 740 pixels wide, and back out.
 
-**You should see:** *Wolf quests* turns green partway in, and gold again on the way out.
+**You should see:** *Wolf quests* turns green as the window gets narrower than 760 pixels, and gold again on the way out.
+
+<img src="../../../images/css/core/20-reuse-whole-sets-of-styles-and-sums-with-mixin-and-function/step-6.webp" alt="A clip of the Wolf quest window. Its right edge is dragged in a little and back out. While it's narrower than 760 pixels, the heading, Wolf quests, is green, and it's gold again once the window is wide" width="636">
 
 **If you don't:** check both kinds of punctuation: `:` after the condition and after `else`, and `;` before `else`.
 
@@ -305,7 +318,7 @@ The starter with every step of this lesson in it. Only `quest.css` changed.
 }
 
 #heading {
-    color: if(media(width >= 600px): #ffd257; else: #7be08a);
+    color: if(media(width >= 760px): #ffd257; else: #7be08a);
     font-size: 32px;
     font-weight: bold;
 }
@@ -468,5 +481,5 @@ textfield {
 
 Every feature so far works in the CrystalGUI on your screen. [Lesson 21: Use a feature only where it works, with
 @supports](21-use-a-feature-only-where-it-works-with-supports.md) is for the ones that might not work everywhere your
-stylesheet goes: it gives the quests scooped corners where they can be drawn, and a plan for where they can't. It starts
-from a fresh copy of the starter.
+stylesheet goes: it gives the quests scooped corners where they can be drawn, and a plan for where they can't. Start it
+from a fresh copy of the starter, as before.

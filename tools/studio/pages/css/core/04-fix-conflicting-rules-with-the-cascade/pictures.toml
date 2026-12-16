@@ -138,3 +138,16 @@ moments = [[0, "straight away"], [1, "after 1 second"], [2, "after 2 seconds"]]
 name = "try-it-answer"
 answer = true
 do = [["click", ".panel .accept"], ["point", "#quests > .panel:last-child .accept"], ["wait", 2.5]]
+
+# ── Step 9: both rules in layers, then the starter's colour commented out ───────────────────────────────────────────
+# Step 9 undoes its layers before it ends, so they're put into step 8's stylesheet here
+
+[[picture]]
+name = "step-9"
+step = 8
+crop = "#heading"
+around = 16
+panel = [
+    { label = "both rules in layers", change = [["/* The quest board's styles */", "/* The quest board's styles */\n\n@layer basics, mine;\n\n@layer basics {\n    #heading {\n        color: tomato;\n    }\n}\n\n@layer mine {\n    text {\n        color: skyblue;\n    }\n}"]] },
+    { label = "the starter's color line commented out", change = [["/* The quest board's styles */", "/* The quest board's styles */\n\n@layer basics, mine;\n\n@layer basics {\n    #heading {\n        color: tomato;\n    }\n}\n\n@layer mine {\n    text {\n        color: skyblue;\n    }\n}"], ["#heading {\n    color: #ffd257;", "#heading {\n    /* color: #ffd257; */"]] },
+]

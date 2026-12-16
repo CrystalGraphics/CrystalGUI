@@ -18,6 +18,10 @@ until changing the button means hunting for all four.
 inside it. By the end, you'll also have an accepted quest that turns its own title green, from a rule that lives with
 the title.
 
+Here's the board at the end, with *Feed the wolves* accepted:
+
+<img src="../../../images/css/core/12-nest-rules-inside-rules/finished.webp" alt="The Wolf quest window at the end of the lesson, after Feed the wolves has been accepted. Its title is green, and the title of Find the lost wolf is sky blue. Wolf quests, at the top, is still gold" width="636">
+
 **Get ready to:**
 
 - put a button's hover and press styles inside the button's rule
@@ -208,6 +212,8 @@ Save, and try it.
 **You should see:** a lighter strip behind the line you're pointing at, and not the whole panel. Move to the title, and
 the strip jumps to the title.
 
+<img src="../../../images/css/core/12-nest-rules-inside-rules/step-3.webp" alt="A clip of the two quest panels. The mouse moves onto the words Bring 5 bones to the pack., and a lighter brown strip appears behind that line only. It moves up to the title, and the strip moves with it, behind the title alone. The panel itself stays dark" width="582">
+
 A rule inside another rule means *inside that element* unless you say otherwise. So `:hover` on its own was read as
 `.panel :hover`, with a space: **anything inside a panel that's being pointed at.** The words are inside the panel, and
 they're being pointed at.
@@ -237,6 +243,8 @@ With the `&`, there's no space: `.panel:hover`, *the panel itself, while it's po
 
 **You should see:** the whole panel turns lighter wherever you point on it, words and all.
 
+<img src="../../../images/css/core/12-nest-rules-inside-rules/step-4.webp" alt="A clip of the board. The mouse moves from the heading onto the details of Feed the wolves, and that whole panel turns a lighter brown. It goes back to the heading, and the panel is dark again" width="636">
+
 **If you don't:** check that the `&` is hard against the colon. `& :hover`, with a space between them, is the same as
 leaving it out.
 
@@ -262,6 +270,8 @@ No `&` this time, on purpose. You do mean *inside*: a `.title` inside a `.panel`
 
 **You should see:** *Feed the wolves* and *Find the lost wolf* turn sky blue. *Wolf quests*, at the top of the board, stays
 gold: it isn't inside a panel.
+
+<img src="../../../images/css/core/12-nest-rules-inside-rules/step-5.webp" alt="The Wolf quest window. Both quest titles, Feed the wolves and Find the lost wolf, are sky blue. Wolf quests, at the top, is still gold" width="636">
 
 **If you don't:** if the titles stay gold, check that the block is inside `.panel`'s braces. The starter's own `.title`
 rule has one class in it and yours has two, so yours wins wherever it matches.
@@ -290,6 +300,8 @@ inside something with the class `accepted`.** Putting something in front of the 
 Save, and press **Accept** on *Feed the wolves*.
 
 **You should see:** *Feed the wolves* turns green, and *Find the lost wolf* stays sky blue.
+
+<img src="../../../images/css/core/12-nest-rules-inside-rules/step-6.webp" alt="A clip of the two quest panels, with both titles sky blue. The mouse moves to the Accept button on Feed the wolves and presses it, and that quest's title turns green. The other title stays sky blue" width="582">
 
 **If you don't:** check that there's a space between `.accepted` and the `&`. Without it, you've asked for a title that
 has the class `accepted` itself, and it's the panel that has it.
@@ -552,5 +564,5 @@ textfield {
 
 Your rules are together now, but every size in them is still a fixed number of pixels. [Lesson 13: Choose sizes that
 adapt to the text and the window, with em, vw, clamp() and calc()](13-choose-sizes-that-adapt-with-em-vw-and-clamp.md)
-makes the buttons grow with their words, and the heading grow with its window. It starts from a fresh copy of the
+makes the buttons grow with their words, and the heading grow with its window. Start it with a fresh copy of the
 starter.

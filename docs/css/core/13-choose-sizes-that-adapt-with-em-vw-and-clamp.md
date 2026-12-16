@@ -17,6 +17,10 @@ the size it was. Make the window twice as wide and the heading stays exactly as 
 you'll make the buttons fit their words at any size, and the heading grow and shrink as you drag the window, stopping
 before it gets silly.
 
+Here it is at the end, as the window is dragged narrow and then wide:
+
+<img src="../../../images/css/core/13-choose-sizes-that-adapt-with-em-vw-and-clamp/finished.webp" alt="A clip of the Wolf quest window as its right edge is dragged in until the window is narrow, then out until it's wide, then back. The heading, Wolf quests, shrinks and grows with it, and stops at a smallest and a largest size. While the window is narrow, the quests don't fit and are cut off at the right" width="825">
+
 **Get ready to:**
 
 - size a button by its text, with `em`
@@ -63,8 +67,10 @@ save:
     font-size: 40px;
 ```
 
-**You should see:** *Accept* at double size, in a button that hasn't grown at all. The word is jammed into it or
-spilling out of it.
+**You should see:** *Accept* at double size, in a button that hasn't grown at all. The word doesn't fit, so it's cut
+short, to *Acc…*.
+
+<img src="../../../images/css/core/13-choose-sizes-that-adapt-with-em-vw-and-clamp/step-1.webp" alt="The bottom row of Feed the wolves up close. The Accept button is its usual size, and its word is too big for it, cut short to Acc…" width="268">
 
 **If you don't:** check the line is in `.accept`, and not in `.accept:hover`, where it would only apply while you point.
 
@@ -90,7 +96,9 @@ letters wide and two tall, whatever size the letters are*. That's `em`. Change b
 Before you save, work one out. The text is `40px`. How tall is `2em`?
 
 **You should see:** a big button, 224 pixels wide and 80 tall, with *Accept* sitting comfortably inside it. `2em` of
-`40px` text is `80px`.
+`40px` text is `80px`. The quests are too wide for the window now, so it scrolls sideways. Step 3 puts that right.
+
+<img src="../../../images/css/core/13-choose-sizes-that-adapt-with-em-vw-and-clamp/step-2.webp" alt="The bottom row of Feed the wolves up close. The Accept button is twice as wide and twice as tall, and the big word fits inside it" width="319">
 
 **If you don't:** check there's no space between the number and `em`. `2 em` is two words to CSS, and it skips the line.
 
@@ -127,7 +135,12 @@ hundredth of that width, so `5vw` is a twentieth.
 
 Save, then drag the window's right edge: out as far as it goes, and then in until it's narrow.
 
-**You should see:** the heading grows as the window gets wider and shrinks as it gets narrower, while you drag.
+**You should see:** the heading grows as the window gets wider and shrinks as it gets narrower, while you drag. Once the
+window is narrower than the two quests side by side, about 690 pixels, they don't fit any more, and the window scrolls
+sideways. That's a different problem, with a lesson of its own: [Lesson 14: Change the look with the size of the window
+or a panel, with @media and @container](14-change-the-look-by-size-with-media-and-container.md).
+
+<img src="../../../images/css/core/13-choose-sizes-that-adapt-with-em-vw-and-clamp/step-4.webp" alt="A clip of the Wolf quest window as it's dragged narrow and wide. The heading, Wolf quests, shrinks until it's smaller than the quest titles, and grows until it's enormous" width="825">
 
 **If you don't:** check there's no space between `5` and `vw`. And make sure the line is in `quest.css`: a style set
 from Java can't use `vw`.
@@ -158,6 +171,8 @@ go past either end.
 Save, and drag the window again.
 
 **You should see:** the heading changes size in the middle of the drag, and stands still at both ends of it.
+
+<img src="../../../images/css/core/13-choose-sizes-that-adapt-with-em-vw-and-clamp/step-5.webp" alt="A clip of the same drag with clamp(). The heading shrinks and grows in the middle of the drag, and stops changing near both ends" width="825">
 
 **If you don't:** check the order inside the brackets, smallest first, and the two commas.
 
@@ -190,7 +205,10 @@ the `24px` it already had.
 
 Now drag the window wider.
 
-**You should see:** the space around the board opens up. At 1200 it's 32 pixels.
+**You should see:** the space around the board opens up. At 1200 it's 32 pixels. The space is above and below the board
+too, so if its bottom is cut off, make the window taller.
+
+<img src="../../../images/css/core/13-choose-sizes-that-adapt-with-em-vw-and-clamp/step-6.webp" alt="A clip of the Wolf quest window as its right edge is dragged out and back. The space between the window's edges and the board's contents grows as the window widens" width="825">
 
 **If you don't:** there has to be a space on both sides of the `+`. CSS needs them to tell a plus sign in a sum from the
 plus in a number such as `+2`.
@@ -425,4 +443,4 @@ textfield {
 Sizes can bend this far and no further. When a window gets really narrow, you don't want smaller quests, you want the
 two quests one above the other. [Lesson 14: Change the look with the size of the window or a panel, with @media and
 @container](14-change-the-look-by-size-with-media-and-container.md) does that, and does the same inside one quest when
-that quest is narrow. It starts from a fresh copy of the starter.
+that quest is narrow. You'll want a fresh copy of the starter for it.
