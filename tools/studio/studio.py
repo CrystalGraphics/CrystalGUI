@@ -988,6 +988,9 @@ def job(scene_, batches, sent=None, done=None):
             if not any(wanted in line for line in lines):
                 results[shot["id"]] = {**results[shot["id"]], "ok": False, "error": f"the log doesn't say {wanted!r}"}
             lines = [line for line in lines if wanted not in line]
+        # A warning the page describes that the game says only once, so it may have been said already: let through
+        if shot.get("allows"):
+            lines = [line for line in lines if shot["allows"] not in line]
         if shot["id"] in results and lines:
             why = [] if results[shot["id"]]["ok"] else [results[shot["id"]]["error"]]
             results[shot["id"]] = {**results[shot["id"]], "ok": False,
