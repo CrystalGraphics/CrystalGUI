@@ -231,7 +231,8 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `scale = 1` | the desktop's scale. It's 2 unless the shot needs another, such as 1 for a small picture in a table, or less than 2 to fit more of the desktop in |
 | `before_deleting = true` | with `step`, the stylesheet before the rules that step deletes at its end, such as a test rule the step adds and then removes |
 | `theme = "crystalgui:crystal-light"` | the theme the shot's app is in, or a stage's. Without it, the app is in its kind's theme, so a shot never keeps the last one's. It can be a panel's, to show the same thing in two themes |
-| `expects = "uses '--quest-done', which nothing sets"` | a warning the page quotes, which the game's log has to have while the shot is taken. Any other warning still fails it |
+| `expects = "uses '--quest-done', which nothing sets"` | a warning the page quotes or describes, which the game's log has to have while the shot is taken. Any other warning still fails it |
+| `allows = "reaches past its window's content"` | a warning the page quotes or describes that the game says only once for each element and size, or once for each value, so an earlier shot may already have said it: it's let through, but not required |
 | `also = { "wolfquest:tip" = { file = "examples/…/tip.css", change = [["a", "b"]] } }` | another stylesheet for the shot, from a `file` or its own `css`, such as one a class brings with it. A panel can have its own |
 | `also = { "theme/wolfquest:wolf-den" = { … } }` | a theme file instead of a stylesheet, such as a step's version of it. The id after `theme/` is the theme's. Put the finished themes in `[defaults]`, so every shot puts them back |
 | `class = "studio-scoped"`, on a stage element | gives that element's shadow root the sheet `studio:scoped`, as Java gives a widget a scoped stylesheet. Fill it with `also = { "studio:scoped" = { css = "…" } }` |
@@ -245,6 +246,7 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `cursor = false` | leaves out the mouse cursor. It's normally drawn wherever the pointer is, as the arrow or hand that CrystalGUI shows there |
 | `zoom = 3` | shows each pixel as a square 3 pixels wide and tall, for a detail that's too small to see |
 | `moving = true` | the shot never stops moving, so it's taken without checking that it has |
+| `opening = true` | a clip that starts as its app opens: time stands still while the studio opens it, so what an element does as it appears, such as an `@starting-style` fade, plays in the clip. It's a batch of its own |
 | `of = "margin"` | takes the same shot as another picture, to label it. It can have its own `crop` and `around` |
 | `like = "transform"` | copies an earlier picture's settings, except its name and panels |
 | `may_match = true` | it's meant to look exactly the same as another picture. Otherwise, that's an error |

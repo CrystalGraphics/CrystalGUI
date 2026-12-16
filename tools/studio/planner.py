@@ -69,6 +69,8 @@ def alone(shot):
     """Why this shot can't share the screen, or None."""
     if shot.get("solo"):
         return "it says solo"
+    if shot.get("opening"):
+        return "its clip starts as its app opens, so the batch's clock stands still"
     if shot.get("presents") == "screen":
         return "it's a game screen"
     if "window" not in shot:

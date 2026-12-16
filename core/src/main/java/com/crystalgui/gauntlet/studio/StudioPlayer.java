@@ -555,7 +555,9 @@ public final class StudioPlayer {
         for (StudioCard card : cards) if (card.needsHostInput() || card.gameScreen()) hostCard = card;
         StudioCard first = cards.get(0);
         gameScreen = first.gameScreen();
-        clock.run();
+        // An opening shot's clip starts as its app opens: nothing it does as it appears has happened yet
+        if (flag(first.shot, "opening")) clock.hold();
+        else clock.run();
         batch.then("open the desktop", () -> {
             if (!CgUiScreen.isOpen()) CgUiScreen.open();
             return true;
@@ -1198,7 +1200,7 @@ public final class StudioPlayer {
             });
             return true;
         });
-        double settle = number(cards.get(0).shot, "settle", SETTLE);
+        double settle = flag(cards.get(0).shot, "opening") ? 0 : number(cards.get(0).shot, "settle", SETTLE);
         batch.then("move time on", () -> {
             clock.forward(settle);
             return true;
