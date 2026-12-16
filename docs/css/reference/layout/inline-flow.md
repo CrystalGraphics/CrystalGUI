@@ -1,0 +1,283 @@
+---
+title: "Inline elements and floats: mix styles in one paragraph, and wrap text around a picture"
+description: How to make several elements read as one paragraph, and how to flow text round an element with float and clear.
+sidebar_position: 8
+kind: reference
+---
+
+# Inline elements and floats: mix styles in one paragraph, and wrap text around a picture
+
+<!-- remake: python tools/studio/studio.py take css/reference/layout/inline-flow -->
+
+When a villager says *Bring me **12 emeralds** before nightfall*, that's one sentence, but it has two looks: most of it
+is plain, and *12 emeralds* is bold and green. **An inline element is one that sits inside a line of text like that.** It
+keeps its own styles, and it wraps onto the next line with the words around it.
+
+A **float** is the other thing this page is about. In a newspaper, a photo sits against one side of a column and the
+story's lines go round it. A floated element does the same: it moves to one side, and the text beside it makes room.
+
+### The paragraph and the pieces inside it
+
+Inline text always involves two kinds of element: a **container** that becomes the paragraph, and the **pieces directly
+inside it**. You make them in Java. Each `UIText` is a piece, and the spaces between words are part of its text:
+
+```java
+UIElement quest = new UIElement();                     // the paragraph
+quest.addClass("quest");
+quest.append(new UIText("Bring me "));                 // its pieces
+UIText amount = new UIText("12 emeralds");
+amount.addClass("amount");
+quest.append(amount);
+quest.append(new UIText(" before nightfall."));
+```
+
+With no CSS, the three pieces are in a column, one under the other, as the elements in any container are. **One line of
+CSS makes them a sentence: give the container `display: block`.** Then style the piece that should stand out:
+
+```css
+.quest {
+    display: block;
+}
+
+.amount {
+    color: #5fbf4a;
+    font-weight: bold;
+}
+```
+
+You never have to tell a `UIText` that it's inline. Text next to other text in a `display: block` container joins it by
+itself.
+
+### When to use it
+
+Use it when some words in running text need to look or behave differently from the rest: a player's name in a chat line,
+a price in a description, a key to press in a hint. If the pieces are separate things in a row, such as buttons in a
+toolbar, use [flexbox](flexbox.md), which can space them and line them up.
+
+| Set it on | Property | What it does |
+|---|---|---|
+| the container | [display](#display-block-on-the-container): `block` | makes the text inside it one paragraph |
+| a piece | [display](#display-inline): `inline` | an element of yours joins the paragraph, words and all |
+| a piece | [display](#display-inline-block): `inline-block` | an element of yours sits in the paragraph as one piece |
+| a piece | [float](#float) | takes the element to one side, with the text going round it |
+| a piece | [clear](#clear) | starts a floated element below the floats before it |
+
+---
+
+## display: block on the container
+
+A container becomes a paragraph when its own `display` is `block`. [display](position-and-stacking.md#display) starts as
+`flex`, so this is always a line you write.
+
+What's inside then sorts itself:
+
+| Directly inside the container | What it does |
+|---|---|
+| a `UIText` with no `display` set | joins the paragraph |
+| an element with `display: inline` | joins the paragraph, with the text inside it |
+| an element with `display: inline-block` | sits in the paragraph as one piece |
+| an element with a [float](#float) | goes to one side of the paragraph |
+| any other element, such as a panel | takes a line of its own. Text before it is one paragraph, and text after it is another |
+
+**Each piece keeps its own** [color](../values/colours.md), [font-family](../text/fonts.md#font-family),
+[font-weight](../text/fonts.md#font-weight) and [font-style](../text/fonts.md#font-style). Some text properties, such as
+[text-stroke](../text/effects.md#text-stroke), are taken from one piece and drawn on the whole paragraph, so set those
+on every piece alike.
+
+[gap](flexbox.md#gap) does nothing in a paragraph. The space between two words is the space in your text.
+
+**Used in:** no guides at the moment
+
+---
+
+## display: inline
+
+Makes an element of yours join the paragraph around it, with whatever text is inside it. Use it when the piece is more
+than one `UIText`, or when several words should share one background.
+
+This puts a dark strip behind a warning, in the middle of a sentence:
+
+```java
+UIElement hint = new UIElement();
+hint.addClass("hint");
+hint.append(new UIText("Whatever you do, "));
+UIElement warning = new UIElement();
+warning.addClass("warning");
+warning.append(new UIText("don't look an enderman in the eye"));
+hint.append(warning);
+hint.append(new UIText(" until your helmet is on."));
+```
+
+```css
+.hint {
+    display: block;
+    width: 220px;
+}
+
+.warning {
+    display: inline;
+    background: #4a2b6b;
+    padding: 0px 4px;
+}
+```
+
+The warning is too long for what's left of the first line, so it breaks across two, like any other words.
+
+**How it combines:**
+
+- **Each line gets its own piece of the element.** A [background](../images/backgrounds.md#background),
+  [border](../borders/borders-and-corners.md#border) or [box-shadow](../borders/box-shadow.md#box-shadow) follows the
+  words onto each line, and doesn't fill the rectangle between them.
+- **Players click the words.** A click in the empty space at the end of a line doesn't hit the element.
+- **Its padding, border and margin make room on the left, before its first word, and on the right, after its last.**
+  Use lengths such as `4px` there. A percentage makes no room.
+- **Its [width](size.md#width) and [height](size.md#height) do nothing,** because it's as big as its words. To give it a
+  size, use [inline-block](#display-inline-block).
+
+**Default:** a `UIText` is inline by itself. Any other element isn't, until you write this · **Inherited:** no ·
+**Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## display: inline-block
+
+Makes an element sit in the paragraph as one piece, the way a single letter would. It has a size of its own and never
+breaks across lines. It's for a small picture, an item or a key cap in the middle of a sentence.
+
+```java
+UIElement hint = new UIElement();
+hint.addClass("hint");
+hint.append(new UIText("Press "));
+UIElement key = new UIElement();
+key.addClass("key");
+key.append(new UIText("E"));
+hint.append(key);
+hint.append(new UIText(" to open your inventory."));
+```
+
+```css
+.hint {
+    display: block;
+}
+
+.key {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 2px solid #8b8b8b;
+    border-radius: 4px;
+}
+```
+
+The `E` has a grey border round it, like a key on a keyboard, and the sentence carries on after it. If the key doesn't
+fit at the end of a line, the whole key moves to the next one.
+
+**How it combines:**
+
+- It takes [width](size.md#width), [height](size.md#height), [padding](spacing.md#padding) and
+  [margin](spacing.md#margin) like any element, and makes its line taller if it's taller than the words.
+- Without a width, it's as wide as its contents.
+- `inline-flex` and `inline-grid` are the same from outside. They differ in how they arrange what's inside them:
+  as a [flexbox](flexbox.md) or as a [grid](grid.md).
+
+**Default:** no element is an `inline-block` until you write it · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## float
+
+Moves an element to the left or the right of its paragraph, and makes the paragraph's lines go round it. When the text
+gets past the bottom of the element, the lines are full width again.
+
+```java
+UIElement entry = new UIElement();
+entry.addClass("entry");
+UIElement portrait = new UIElement();
+portrait.addClass("portrait");
+entry.append(portrait);
+entry.append(new UIText(story));
+```
+
+```css
+.entry {
+    display: block;
+    width: 260px;
+}
+
+.portrait {
+    float: left;
+    width: 72px;
+    height: 72px;
+    margin-right: 10px;
+    background: url("mymod:textures/gui/villager.png");
+    background-size: cover;
+}
+```
+
+The portrait is in the top left corner. The story's first lines start `10px` to the right of it, and the lines below it
+start at the left edge.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `none` | the element doesn't float | `float: none` |
+| `left` | the element goes against the left side, and lines go round its right | `float: left` |
+| `right` | the element goes against the right side, and lines go round its left | `float: right` |
+| `inline-start` | the same as `left` | `float: inline-start` |
+| `inline-end` | the same as `right` | `float: inline-end` |
+
+**How it combines:**
+
+- **The container needs `display: block`,** as for any paragraph. In a flexbox or a grid, `float` does nothing.
+- **Put the floated element before the text in your Java.** Floats are placed from the top of the paragraph.
+- **A margin keeps the words off it.** The lines go round the element's margin, so `margin-right` on a left float is the
+  space between the picture and the words.
+- **Two floats on the same side sit next to each other.** If there isn't room for the second, it goes below the first.
+- **A float only moves the text in its own container.** Text in the next panel down doesn't go round it. The container
+  is always tall enough to hold the float, even if its text is shorter.
+- **An element with `position: absolute` doesn't float.** It has left the paragraph already.
+
+**Default:** `none` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## clear
+
+Goes on a floated element, and starts it below the floats before it, instead of beside them. Two portraits that both
+float left sit side by side. With `clear: left` on the second, they're one above the other:
+
+```css
+.portrait {
+    float: left;
+    width: 48px;
+    height: 48px;
+}
+
+.portrait.second {
+    clear: left;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `none` | the element goes beside earlier floats if there's room | `clear: none` |
+| `left` | it starts below every earlier float on the left | `clear: left` |
+| `right` | it starts below every earlier float on the right | `clear: right` |
+| `both` | it starts below every earlier float, on either side | `clear: both` |
+| `inline-start` | the same as `left` | `clear: inline-start` |
+| `inline-end` | the same as `right` | `clear: inline-end` |
+
+**How it combines:** it only does something on an element that has a [float](#float) of its own. To start ordinary
+contents below a float, put them in the next container.
+
+**Default:** `none` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
