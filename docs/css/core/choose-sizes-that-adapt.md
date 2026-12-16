@@ -186,7 +186,11 @@ That's a sum of the two kinds, pixels and window, and **`calc()` does sums**. In
 Guess first: in a window 800 pixels wide, how much padding is that?
 
 **You should see:** no change at all, if your window is still about its starting size. `2vw` of 800 is 16, and 8 more is
-the `24px` it already had. Now drag the window wider, and the space around the board opens up. At 1200 it's 32 pixels.
+the `24px` it already had.
+
+Now drag the window wider.
+
+**You should see:** the space around the board opens up. At 1200 it's 32 pixels.
 
 **If you don't:** there has to be a space on both sides of the `+`. CSS needs them to tell a plus sign in a sum from the
 plus in a number such as `+2`.

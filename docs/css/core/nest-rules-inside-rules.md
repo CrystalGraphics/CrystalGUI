@@ -167,8 +167,10 @@ The press style and the keyboard outline belong with the button too. Delete `.ac
 `&:active` goes below `&:hover`, as it did before. Nesting doesn't change which of two rules wins: a button being
 pressed is also being pointed at, and the lower rule still wins.
 
-**You should see:** nothing new again. Hold the mouse down on **Accept** and it goes darker. Press **Tab** until you reach
-it, and it gets its cream outline.
+Save. Then hold the mouse down on **Accept**, and after that press **Tab** until you reach it.
+
+**You should see:** the same as before you moved them: the button goes darker while you hold it down, and it has its
+cream outline once **Tab** reaches it.
 
 **If you don't:** if it goes lighter instead of darker while you press it, `&:active` is above `&:hover`. Swap them.
 
