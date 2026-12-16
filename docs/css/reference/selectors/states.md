@@ -1,0 +1,150 @@
+---
+title: "States: every :hover, :checked and :disabled, and what sets each one"
+description: Every state CSS can choose an element by, when an element has it, and how to set it from Java.
+sidebar_position: 4
+kind: reference
+---
+
+# States: every :hover, :checked and :disabled, and what sets each one
+
+A light switch is the same switch whether it's on or off, but you'd paint it differently. **A state is something that's
+true of an element for now**: the mouse is over it, it's ticked, it's disabled. In a selector, a state is a colon and a
+name after whatever you'd normally write, and the rule is used only while the element has that state.
+
+```css
+button {
+    background: #8c6a2f;
+}
+
+button:hover {
+    background: #b8862b;
+}
+```
+
+The button is dark gold, and lighter while the mouse is over it. You never add or remove `:hover` yourself: CrystalGUI
+does.
+
+[Lesson 6: Use states to style elements when they're hovered, pressed or disabled](../../core/06-style-hovered-pressed-and-disabled-states.md) teaches states from
+the start, with something to try on each step. This page is for looking one up. Each table says **what sets the state**,
+because that's usually the question.
+
+| You want to react to | Look in |
+|---|---|
+| the mouse, or a press | [What the player is doing](#what-the-player-is-doing) |
+| Tab, or typing | [Focus](#focus) |
+| what's in a text box, or whether something is ticked | [What the element holds](#what-the-element-holds) |
+| whether players can use it | [Whether it can be used](#whether-it-can-be-used) |
+| a dialog or a menu being open | [Open and closed](#open-and-closed) |
+| something your own Java knows | [States your Java sets](#states-your-java-sets) |
+| the language of the text | [Language and direction](#language-and-direction) |
+| where a list is scrolled to | [Scroll markers](#scroll-markers) |
+
+---
+
+## What the player is doing
+
+| State | An element has it while | Set by | Try |
+|---|---|---|---|
+| `:hover` | the mouse is over it, or over an element inside it | the player | `button:hover { background: #b8862b; }` |
+| `:active` | it's being pressed, with the left mouse button, or with Space or Enter while it has focus | the player | `button:active { background: #70542f; }` |
+
+---
+
+## Focus
+
+| State | An element has it while | Set by | Try |
+|---|---|---|---|
+| `:focus` | it's the element that gets the player's key presses, however it got there | a click, Tab, or `focus()` in Java | `textfield:focus { border: 1px solid gold; }` |
+| `:focus-visible` | it has focus and the player needs to see where: after Tab, and always for a text box | the same, but not a click on a button | `button:focus-visible { outline: 2px solid gold; }` |
+| `:focus-within` | it has focus, or an element inside it does | the same | `.options:focus-within { background: #3d2e20; }` |
+
+---
+
+## What the element holds
+
+| State | An element has it while | Set by | Try |
+|---|---|---|---|
+| `:checked` | a `Checkbox` is ticked, a `Switch` is on, a `Tab` is the open one, or a `MenuItem` is selected | the player, or the element's own setter in Java | `switch:checked { background: gold; }` |
+| `:indeterminate` | a `ProgressBar` doesn't know how much is done | a progress bar with no fraction | `progressbar:indeterminate { opacity: 0.6; }` |
+| `:blank` | a `TextField` is empty, or an `ItemSlot` or `ItemView` has no item | what's in it | `itemslot:blank { opacity: 0.5; }` |
+| `:placeholder-shown` | a `TextField` is empty and has a hint | what's in it | `textfield:placeholder-shown { color: #b8a88f; }` |
+| `:valid` | a `TextField` or a `TextControl` holds something that's allowed. Elements that check nothing never have it | the element's own check | `textfield:valid { color: lightgreen; }` |
+| `:invalid` | it holds something that isn't allowed | the element's own check | `textfield:invalid { color: tomato; }` |
+| `:required` | it has the `required` attribute | your Java, with that attribute | `textfield:required { border: 1px solid gold; }` |
+| `:optional` | it's a form element without that attribute | the same attribute, left off | `textfield:optional { border: 1px solid gray; }` |
+| `:default` | it has the `default` attribute, such as the button that Enter presses | your Java, with that attribute | `button:default { font-weight: bold; }` |
+
+---
+
+## Whether it can be used
+
+| State | An element has it while | Set by | Try |
+|---|---|---|---|
+| `:disabled` | it's switched off | `setEnabled(false)` | `button:disabled { color: #b8a88f; }` |
+| `:enabled` | it isn't switched off, which includes elements nobody could press anyway, such as text | `setEnabled(true)`, the usual | `button:enabled { font-weight: bold; }` |
+| `:read-write` | players can type in it | a `TextField` or `TextEditor` that isn't disabled or read-only | `texteditor:read-write { background: #1e1a14; }` |
+| `:read-only` | players can't type in it. **Every other element has this, panels included,** so write a type with it | the opposite of the one above | `texteditor:read-only { opacity: 0.7; }` |
+
+---
+
+## Open and closed
+
+| State | An element has it while | Set by | Try |
+|---|---|---|---|
+| `:open` | it's a `Dialog`, `Popover`, `Menu` or a dropdown's list, and it's open | opening it | `dialog:open { border: 1px solid gold; }` |
+| `:popover-open` | the same, without dialogs | opening it | `menu:popover-open { border: 1px solid gold; }` |
+| `:modal` | it's a dialog that blocks everything behind it | `showModal()` | `dialog:modal { border: 2px solid gold; }` |
+| `:has-slotted` | it's a `slot` that has been given contents to show | contents put into the element the slot belongs to. See [Attributes and slots](attributes-and-slots.md) | `slot:has-slotted { padding: 4px; }` |
+| `:occluded` | it's a `SceneMarker` in a 3D view, and it's behind a block | where the camera is | `scenemarker:occluded { opacity: 0.2; }` |
+
+---
+
+## States your Java sets
+
+| State | An element has it while | Set by | Try |
+|---|---|---|---|
+| `:state(name)` | its own Java class says so. The name is yours | `setState("accepted", true)`, from inside that class. [Lesson 6](../../core/06-style-hovered-pressed-and-disabled-states.md#give-your-own-element-a-state) shows how | `.quest:state(accepted) { background: darkolivegreen; }` |
+| `:link` | it has a link address | `set(Attribute.HREF, "https://...")` | `text:link { color: #7bb3ff; }` |
+| `:any-link` | the same. Stylesheets from the web also write it `:-webkit-any-link` | the same | `text:any-link { color: #7bb3ff; }` |
+| `:target` | it's the one your app is pointing the player at | `set(Attribute.TARGET, true)` | `.quest:target { outline: 2px solid gold; }` |
+| `:root` | it's the root element: your app's document, which everything else is inside | CrystalGUI | `:root { --quest-gold: #d9a93f; }` |
+| `:defined` | always. On the web it's false for an element whose code hasn't loaded yet | CrystalGUI | `button:defined { color: white; }` |
+
+---
+
+## Language and direction
+
+| State | An element has it while | Set by | Try |
+|---|---|---|---|
+| `:lang(ja)` | its language is Japanese. `:lang()` takes any language tag, or several with commas, and `en` also matches `en-GB` | `set(Attribute.LANG, "ja")` on the element, or on anything it's inside. The nearest one counts | `text:lang(ja) { font-size: 24px; }` |
+| `:dir(ltr)` | always, because CrystalGUI lays every element out from left to right | nothing | `text:dir(ltr) { text-align: left; }` |
+| `:dir(rtl)` | never, for the same reason. The rule is read and not used | nothing | `text:dir(rtl) { text-align: right; }` |
+
+---
+
+## Scroll markers
+
+These are for the dots under a carousel, which [Carousels and scroll markers](../layout/carousels.md) explains.
+
+| State | A marker has it while | Set by | Try |
+|---|---|---|---|
+| `:target-current` | the list is scrolled to that marker's slide | the scrolling | `.slide::scroll-marker:target-current { background: gold; }` |
+| `:target-before` | its slide is before the one scrolled to | the scrolling | `.slide::scroll-marker:target-before { opacity: 0.5; }` |
+| `:target-after` | its slide is after the one scrolled to | the scrolling | `.slide::scroll-marker:target-after { opacity: 0.5; }` |
+
+While a [view transition](../motion/view-transitions.md#active-view-transition) is running there's also
+`:active-view-transition`, explained on that page.
+
+---
+
+## How states combine
+
+- **Several states in a row all have to be true:** `checkbox:checked:hover` is a ticked checkbox with the mouse over it.
+- **`:not()` turns one round:** `button:not(:disabled):hover` is a hovered button that players can actually press.
+- **`:is()` takes any of several:** `button:is(:hover, :focus-visible)` is either. CSS from the web sometimes writes it
+  `:-webkit-any()`, which is read as `:is()`.
+- **A state counts the same as a class** when two rules disagree.
+- **Some states from browsers never happen here,** such as `:visited` and `:fullscreen`, and three belong to printing:
+  `:first`, `:left` and `:right`. A rule with one loads and is never used.
+  [Stylesheets written for a browser](../web-compatibility.md#states-that-never-match) lists them.
+- **A name CrystalGUI doesn't know at all is a mistake,** and the game's log says so. Only that selector is skipped.

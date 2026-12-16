@@ -263,3 +263,23 @@ rules style the elements inside them.
 | `FrameStripTrack` | `framestrip` | a bar for each frame, showing how long it took | `width: 100%`. It's `144px` tall, but can shrink to `64px` |
 | `FrameScrollbar` | `framescrollbar` | scrolling a `FrameStripTrack` | `width: 100%`, and `24px` tall |
 | `FrameStatsOverlay` | `framestats` | showing the frame rate | up to `600px` wide |
+
+---
+
+## Types you'll meet but rarely make
+
+These turn up in selectors, in the inspector or in other pages. Most are made by CrystalGUI for you.
+
+| Java class | Its type | What it is |
+|---|---|---|
+| `UIDocument` | `document` | the root element of your app, which every window of it is inside. `:root` chooses it |
+| `UIImage` | `image` | a picture on its own, from a file or an address |
+| `SvgElement` | `svg` | a drawing made of shapes, whose shapes CSS can style |
+| `SvgForeignObjectElement` | `foreignobject` | ordinary elements placed inside an `svg` |
+| – | `style` | a `<style>` inside an SVG. It holds CSS and draws nothing |
+| `ScriptCanvas` | `canvas` | an area that a script draws on |
+| `Scroller` | `scroller` | one scrollbar of an element that scrolls |
+| `Resizer` | `resizer` | the handle that [resize](layout/scrolling-and-resizing.md#resize) puts on an element |
+| `UISlot` | `slot` | the position in a shadow tree where the elements from the light tree appear. It isn't an item slot |
+| `ShadowRoot` | `shadow-root` | the top of a shadow tree |
+| – | `view-transition-old` | the picture of how an element looked, while a [view transition](motion/view-transitions.md) runs |
