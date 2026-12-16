@@ -212,6 +212,8 @@ area:
 
 ---
 
+<a id="grid-template"></a>
+
 ## grid-template and grid
 
 Set a grid's rows, columns and areas in one line, with a `/` between rows and columns.
@@ -267,6 +269,8 @@ are then written out, without `repeat()`:
 **Used in:** no guides at the moment
 
 ---
+
+<a id="grid-column-start"></a><a id="grid-column-end"></a>
 
 ## grid-column
 
@@ -329,6 +333,8 @@ ones the grid adds by itself. Elements you place go in first, and the others fil
 **Used in:** no guides at the moment
 
 ---
+
+<a id="grid-row-start"></a><a id="grid-row-end"></a>
 
 ## grid-row
 

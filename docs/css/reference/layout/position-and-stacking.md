@@ -78,12 +78,12 @@ Chooses how an element arranges the elements inside it, or takes it off the scre
 | `grid` | arranges them in columns and rows, as [Grid](grid.md) describes | `display: grid` |
 | `block` | stacks them from top to bottom, each as wide as the container. Text is the exception: pieces of text next to each other join into one paragraph, and wrap together. [gap](flexbox.md#gap) does nothing here | `display: block` |
 | `flow`, `flow-root` | the same as `block` | `display: flow-root` |
-| `inline` | the element joins the paragraph around it, like a word in a sentence, and breaks across lines with it. Its container needs `display: block` | `display: inline` |
-| `inline-block` | the element sits in the paragraph as one piece, like a picture in a sentence, and never breaks across lines. Its container needs `display: block` | `display: inline-block` |
+| `inline` | the element joins the paragraph around it, like a word in a sentence, and breaks across lines with it. Its container needs `display: block`, as [Inline elements and floats](inline-flow.md) explains | `display: inline` |
+| `inline-block` | the element sits in the paragraph as one piece, like a picture in a sentence, and never breaks across lines. Its container needs `display: block`, as [Inline elements and floats](inline-flow.md) explains | `display: inline-block` |
 | `inline-flex` | `inline-block` on the outside, and a flexbox for the elements inside it | `display: inline-flex` |
 | `inline-grid` | `inline-block` on the outside, and a grid for the elements inside it | `display: inline-grid` |
-| `list-item` | a `block` with a bullet or a number in front of it | `display: list-item` |
-| `grid-lanes` | a grid for cards of different heights: each card goes wherever there's most room, like bricks of different sizes in a wall | `display: grid-lanes` |
+| `list-item` | a `block` with a bullet or a number in front of it. [Lists](lists.md) explains them | `display: list-item` |
+| `grid-lanes` | a grid for cards of different heights: each card goes wherever there's most room, like bricks of different sizes in a wall. [Grid lanes](grid-lanes.md) explains it | `display: grid-lanes` |
 | `inline-grid-lanes` | `grid-lanes`, for an element that sits in a paragraph | `display: inline-grid-lanes` |
 | `-webkit-box` | the web's old name for a flexbox. It's read as `flex`, in a row | `display: -webkit-box` |
 | `table`, `inline-table` and the `table-` values | the element is a table or one of its pieces, as [Tables](tables.md#the-table-values-of-display) lists | `display: table` |
@@ -95,7 +95,7 @@ Chooses how an element arranges the elements inside it, or takes it off the scre
 
   <img src="../../../../images/css/reference/layout/position-and-stacking/block-margins.webp" alt="Two elements with a 20 pixel margin each. In a flex column they're 40 pixels apart, and in a block 20 pixels apart" width="560">
 
-- The web's `display: contents` doesn't work here.
+- The web's `display: contents` doesn't work here. <!-- wrong -->
 
 **Default:** `flex`. The web starts at `block` or `inline` · **Inherited:** no · **Animates:** yes: an element fading to
 `none` stays until the [transition](../motion/transitions.md#transition) ends
@@ -158,7 +158,7 @@ on it, its contents appear.
 | `hidden` | the contents aren't laid out, drawn or clickable. An element that took its size from them gets smaller, so give it a size if it shouldn't | `content-visibility: hidden` |
 | `auto` | the same as `visible`. A browser uses it to skip contents that are scrolled out of view | `content-visibility: auto` |
 
-**How it differs:** [visibility](#visibility) keeps the room the contents take, and an element inside can show itself
+**How it combines:** [visibility](#visibility) keeps the room the contents take, and an element inside can show itself
 again. `content-visibility: hidden` keeps no room for them, and nothing inside can.
 
 **Default:** `visible` · **Inherited:** no · **Animates:** no
@@ -255,6 +255,8 @@ Chooses whether an element stays in line with the others, or is placed by its ed
   an element further up.
 - An absolute element is only as big as its contents, unless you set its size or two opposite edges.
 - The web's `static` doesn't exist here.
+- <a id="position-scheme"></a>**`position` sets two properties:** this one, and `position-scheme`, which remembers
+  whether you wrote `sticky` or `fixed`. Write `position`, never `position-scheme`.
 
 ### fixed
 
@@ -408,6 +410,9 @@ It takes one to four values, [as padding does](../shorthands.md#one-to-four-valu
 | two | top and bottom, then left and right | `inset: 8px 24px` |
 | three | top, then left and right, then bottom | `inset: 8px 24px 40px` |
 | four | top, right, bottom, then left | `inset: 8px auto auto 24px` |
+
+**How it combines:** it's a shorthand, so a [top](#top), `right`, `bottom` or `left` written after it changes that one
+edge again.
 
 **Default:** `auto` · **Inherited:** no · **Animates:** yes
 
