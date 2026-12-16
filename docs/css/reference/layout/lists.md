@@ -15,6 +15,8 @@ an item in the middle, and the numbers below it change by themselves.
 
 The bullet or number in front of an item is called its **marker**.
 
+<p><img src="../../../../images/css/reference/layout/lists/overview.webp" alt="Four slate cards, each with the same three steps as a list: with round bullets, with bold gold numbers, with blue Roman numerals and with green arrows" width="752"></p>
+
 ### The list and its items
 
 A list is two kinds of element: a **container**, and the **items directly inside it**. You make them in Java, with
@@ -162,6 +164,8 @@ a background, or with text long enough to wrap.
 ```
 
 The number is on the dark background, with the text straight after it.
+
+<p><img src="../../../../images/css/reference/layout/lists/list-style-position.webp" alt="Two cards with the same numbered item on a dark brown background. With outside, the gold number hangs to the left of the brown. With inside, the number is on the brown, before the text" width="724"></p>
 
 **Values**
 

@@ -13,6 +13,8 @@ A noughts and crosses board is nine squares with four lines drawn between them. 
 they're drawn in the space **between** the squares. **CSS can draw those lines for you, in the gaps of a container.** A
 line like that is called a **rule**, the old word for a line ruled with a ruler.
 
+<p><img src="../../../../images/css/reference/layout/gap-rules/overview.webp" alt="Four boards of nine squares, each with lines in its gaps: unbroken gold lines both ways, dashed blue lines, green lines only between the rows, and gold lines down crossing over red lines along" width="752"></p>
+
 You could give each square a border instead, but then two squares side by side draw two lines, the outside of the board
 gets a border you didn't want, and every new square needs the right borders turned off. With rules, you say it once, on
 the container.
@@ -236,6 +238,8 @@ that's half empty: should there be lines between the empty places?
 
 `column-rule-visibility-items` and `row-rule-visibility-items` set one kind.
 
+<p><img src="../../../../images/css/reference/layout/gap-rules/rule-visibility-items.webp" alt="Three bags of eight places with six items in them and gold lines in the gaps. With all, there is a line in every gap. With around, the lines stop between the two empty places. With between, there are lines only where two items are side by side or one above the other" width="724"></p>
+
 **Values**
 
 | Value | What it does | Try |
@@ -266,6 +270,8 @@ Chooses what a rule does where it meets another gap: carry on through, or stop a
     rule-break: none;
 }
 ```
+
+<p><img src="../../../../images/css/reference/layout/gap-rules/rule-break.webp" alt="Two boards of nine squares with gold lines. With none, each line runs unbroken from edge to edge. With intersection, each line is in three pieces, with a break at every crossing" width="724"></p>
 
 **Values**
 
@@ -312,6 +318,8 @@ out. The usual reason is a divider that shouldn't quite touch the edges:
 ```
 
 Each divider between the tabs stops `6px` short of the top and `6px` short of the bottom.
+
+<p><img src="../../../../images/css/reference/layout/gap-rules/rule-inset.webp" alt="Two rows of three tabs with gold dividers between them. With an inset of 0, the dividers run the full height. With an inset of 30 pixels, they stop well short of the top and the bottom" width="724"></p>
 
 A rule has two kinds of end, and they can be moved separately:
 
@@ -366,6 +374,8 @@ colours or kinds:
 ```
 
 The gold lines run unbroken over the orange-red ones.
+
+<p><img src="../../../../images/css/reference/layout/gap-rules/rule-overlap.webp" alt="Two boards with thick gold lines down and thick red lines along. In the first the red lines are on top where they cross, and in the second the gold ones are" width="724"></p>
 
 **Values**
 
