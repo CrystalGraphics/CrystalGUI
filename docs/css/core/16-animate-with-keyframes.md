@@ -1,6 +1,6 @@
 ---
 title: Animate with @keyframes, for movement that starts on its own
-description: Make your quest board's Accept buttons breathe, make a quest cheer when it's accepted, and fade the quests in when the board opens.
+description: Make your quest board's emeralds breathe, make a quest cheer when it's accepted, and fade the quests in when the board opens.
 sidebar_position: 16
 kind: lesson
 ---
@@ -11,15 +11,15 @@ kind: lesson
 
 The [starter quest board](00-get-the-starter-quest-board.md) already moves a little. An **Accept** button changes colour
 smoothly when you point at it, because of a `transition`. But a transition waits for something to change. Leave the
-board alone and nothing on it will ever move, including the two buttons you'd quite like players to notice.
+board alone and nothing on it will ever move, including the two emerald rewards you'd quite like players to notice.
 
-**An animation doesn't wait.** In this lesson you'll make those buttons grow and shrink gently by themselves, stop once
-they've been pressed, and have a quest give a little hop when it's accepted. At the end, the quests will fade in when the
+**An animation doesn't wait.** In this lesson you'll make those emeralds grow and shrink gently by themselves, stop once
+their quest has been accepted, and have a quest give a little hop when it's accepted. At the end, the quests will fade in when the
 board opens.
 
 Here are the quests at the end of the lesson. Nobody is touching anything:
 
-<img src="../../../images/css/core/16-animate-with-keyframes/finished.webp" alt="A clip of the two quest panels. Both Accept buttons slowly grow a little bigger and shrink back, over and over" width="582">
+<img src="../../../images/css/core/16-animate-with-keyframes/finished.webp" alt="A clip of the two quest panels. Both emeralds, each in its small frame, slowly grow a fifth bigger and shrink back, over and over" width="582">
 
 **Get ready to:**
 
@@ -55,11 +55,11 @@ CrystalGUI draws all the pages between.
 
 ---
 
-## Make the buttons breathe
+## Make the emeralds breathe
 
 ### 1. Draw the two ends
 
-First, the drawings. We want a button its ordinary size, and the same button a little bigger. Add this to the end of
+First, the drawings. We want an emerald its ordinary size, and the same emerald a little bigger. Add this to the end of
 `quest.css`, and save:
 
 ```css
@@ -69,13 +69,13 @@ First, the drawings. We want a button its ordinary size, and the same button a l
     }
 
     to {
-        transform: scale(1.1);
+        transform: scale(1.2);
     }
 }
 ```
 
 `breathe` is a name you've made up. `from` is the first drawing and `to` is the last, and inside each one is ordinary
-CSS: `scale(1)` is its normal size, and `scale(1.1)` is a tenth bigger.
+CSS: `scale(1)` is its normal size, and `scale(1.2)` is a fifth bigger.
 
 **You should see:** nothing at all. **That's right.** You've drawn a flipbook and put it on the table. No rule has asked
 for it yet.
@@ -87,19 +87,21 @@ for it yet.
 Now somebody has to flip it. Add this below the keyframes. **It won't look right yet**, and it's worth seeing why:
 
 ```css
-.accept {
+.item {
     animation: breathe 1.2s infinite;
 }
 ```
 
 Three words: **which** keyframes, **how long** one play takes, and **how many times**. `infinite` means it never stops.
+`.item` is the starter's class for an emerald and the frame around it. The starter already has a rule for `.item`, and
+this one only adds `animation`, so the two work together.
 
-Save, and watch a button for a few seconds.
+Save, and watch an emerald for a few seconds.
 
-**You should see:** the button swells up over a second or so, then snaps back to small, and swells again. It's less
+**You should see:** the emerald, frame and all, swells up over a second or so, then snaps back to small, and swells again. It's less
 *breathing* and more *hiccups*.
 
-<img src="../../../images/css/core/16-animate-with-keyframes/step-2.webp" alt="A clip of the bottom row of Feed the wolves. The Accept button swells up over a second, then jumps straight back to its normal size, and swells again" width="268">
+<img src="../../../images/css/core/16-animate-with-keyframes/step-2.webp" alt="A clip of the bottom row of Feed the wolves. The emerald and its frame swell up over a second, then jump straight back to their normal size, and swell again" width="268">
 
 **If you don't:** if nothing moves, compare the name in `animation` with the name after `@keyframes`. They have to be
 spelled the same, and a name that matches nothing plays nothing, without complaint.
@@ -110,16 +112,16 @@ The keyframes only go one way, from small to big. When a play ends, the next one
 the snap. We could draw the way back down, or we could ask for every other play to run backwards. That's one word:
 
 ```css
-.accept {
+.item {
     animation: breathe 1.2s infinite alternate;
 }
 ```
 
 `alternate` plays forwards, then backwards, then forwards.
 
-**You should see:** both buttons grow and shrink smoothly, over and over, without you touching anything.
+**You should see:** both emeralds grow and shrink smoothly, over and over, without you touching anything.
 
-<img src="../../../images/css/core/16-animate-with-keyframes/step-3.webp" alt="A clip of the bottom row of Feed the wolves. The Accept button grows and shrinks smoothly, with no jump" width="268">
+<img src="../../../images/css/core/16-animate-with-keyframes/step-3.webp" alt="A clip of the bottom row of Feed the wolves. The emerald and its frame grow and shrink smoothly, with no jump" width="268">
 
 **If you don't:** check `alternate` is on the same line, before the `;`.
 
@@ -129,34 +131,37 @@ That's an animation. The rest is deciding when.
 
 ## Decide when it plays
 
-### 4. Stop once it's pressed
+### 4. Stop once it's accepted
 
-Press **Accept** on *Feed the wolves*. The button is disabled now, and it's still breathing at you, asking to be pressed
-again. It should only breathe while it can be pressed.
+Press **Accept** on *Feed the wolves*. Its emerald is still breathing at you, as if the reward were still waiting to be
+claimed. It should only breathe while its quest is waiting.
 
 An animation belongs to the rule it's in, so **it plays for as long as the rule chooses the element.** We only need a
-rule that stops choosing a disabled button. Change the selector:
+rule that stops choosing the emerald of an accepted quest. When you press **Accept**, the board's Java gives that quest's
+panel the class `accepted`. So change the selector of the rule you added:
 
 ```css
-.accept:enabled {
+.panel:not(.accepted) .item {
     animation: breathe 1.2s infinite alternate;
 }
 ```
 
-`:enabled` is a state: it's true of a button until something disables it.
+Read it from the right: *an emerald inside a panel that isn't accepted.* `:not()` chooses what doesn't match what's in
+its brackets. [Lesson 2: Use selectors to choose which elements your CSS changes](02-choose-elements-with-selectors.md#14-leave-elements-out-with-not)
+has the rest of it.
 
-Save, then close the board's window and open it again, so both quests are unaccepted. Press one of the two buttons.
+Save, then close the board's window and open it again, so both quests are unaccepted. Press **Accept** on one of them.
 
-**You should see:** the button you pressed goes still, and the other carries on breathing.
+**You should see:** that quest's emerald goes still, and the other carries on breathing.
 
-<img src="../../../images/css/core/16-animate-with-keyframes/step-4.webp" alt="A clip of the two quest panels, both Accept buttons breathing. The mouse moves to the Accept button on Feed the wolves and presses it. That button goes still, and the one on Find the lost wolf carries on breathing" width="582">
+<img src="../../../images/css/core/16-animate-with-keyframes/step-4.webp" alt="A clip of the two quest panels, both emeralds breathing. The mouse moves to the Accept button on Feed the wolves and presses it. That quest's emerald goes still, and the one on Find the lost wolf carries on breathing" width="582">
 
-**If you don't:** check there's no space before `:enabled`.
+**If you don't:** check the space between `)` and `.item`. The emerald is inside the panel, not the panel itself.
 
 ### 5. Play something once
 
-Accepting a quest should feel like something. When the button is pressed, the board's Java gives that quest's panel the
-class `accepted`, so a rule for `.panel.accepted` starts choosing the panel at exactly the right moment.
+Accepting a quest should feel like something. As you saw in step 4, pressing **Accept** gives the quest's panel the class
+`accepted`, so a rule for `.panel.accepted` starts choosing the panel at exactly that moment.
 
 We want the panel to get a touch bigger and come back, once. This time the interesting drawing is in the **middle**, and
 a percentage names a moment in between: `50%` is halfway through. Add both to the end of the file:
@@ -446,11 +451,11 @@ textfield {
     }
 
     to {
-        transform: scale(1.1);
+        transform: scale(1.2);
     }
 }
 
-.accept:enabled {
+.panel:not(.accepted) .item {
     animation: breathe 1.2s infinite alternate;
 }
 
