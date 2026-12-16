@@ -7,6 +7,8 @@ kind: reference
 
 # Tables
 
+<!-- remake: python tools/studio/studio.py take css/reference/layout/tables -->
+
 A table lines elements up in rows and columns, such as a list of players and their scores. Every cell in a column is
 as wide as that column's widest one. HTML has `<table>` and `<td>` for this. CrystalGUI's elements have no tags of
 their own, so CSS says which element is the table, which are its rows and which are its cells:

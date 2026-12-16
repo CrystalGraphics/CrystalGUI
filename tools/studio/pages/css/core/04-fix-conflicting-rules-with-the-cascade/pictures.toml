@@ -24,6 +24,8 @@ sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 place = { ".panel .title" = ".title" }
 # Step 2's selector replaces .title, and step 6's test rule is deleted at the end of its step
 remove = { 2 = [".title"], 6 = [".board .bar .progress"] }
+# Step 9 undoes its layers before it ends
+not_sheet = { 9 = [0, 1] }
 # Try it yourself's third part adds this rule before its answer
 tried = [".bottom button"]
 

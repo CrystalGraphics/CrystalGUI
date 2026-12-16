@@ -7,6 +7,8 @@ kind: reference
 
 # View transitions
 
+<!-- remake: python tools/studio/studio.py take css/reference/motion/view-transitions -->
+
 When your Java changes the screen, such as moving a card or opening a page, it happens at once. A **view transition**
 animates the change instead: elements move and resize from where they were to where they are now, and fade from how
 they looked to how they look.
