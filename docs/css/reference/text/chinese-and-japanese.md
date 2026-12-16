@@ -345,3 +345,33 @@ downwards, which CrystalGUI doesn't draw, so they change nothing.
 **Default:** `auto` · **Inherited:** yes · **Animates:** no
 
 **Used in:** no guides at the moment
+
+---
+
+## text-spacing
+
+Sets [text-spacing-trim](#text-spacing-trim) and [text-autospace](#text-autospace) in one line: how much room Chinese and
+Japanese punctuation takes, and whether there's a little space between those characters and English letters or numbers.
+
+```css
+.signpost {
+    text-spacing: none;
+}
+```
+
+This turns both off, so every character takes exactly the room its font gives it.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | both are at their usual `normal` | `text-spacing: auto` |
+| `none` | no trimming and no added space: `space-all` and `no-autospace` | `text-spacing: none` |
+| a value of either property | that property is set, and the other is `normal` | `text-spacing: no-autospace` |
+| a value of each, in either order | both are set | `text-spacing: trim-start no-autospace` |
+
+**How it combines:** it always sets both properties. To change one and keep the other, write that property itself.
+
+**Default:** `auto` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment

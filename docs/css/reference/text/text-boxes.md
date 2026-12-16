@@ -222,6 +222,8 @@ its default value.
 
 **How it combines:** it's a shorthand, so anything you leave out is set back to its default value.
 
+**Default:** `auto` · **Inherited:** yes · **Animates:** its colour does
+
 **Used in:** no guides at the moment
 
 ---
@@ -346,3 +348,45 @@ textfield {
 - [text-overflow](lines-and-wrapping.md#text-overflow) and
   [text-decoration](lines-and-wrapping.md#text-decoration-line) have the rest of what they take.
 
+---
+
+### -webkit-text-security
+
+Draws every character of a `UIText` as a dot, the way a website hides a password. It's for text on screen that shouldn't
+be read over a player's shoulder, such as a server's join code on a stream.
+
+```java
+UIText code = new UIText("WOLF-4821");
+code.addClass("code");
+```
+
+```css
+.code {
+    -webkit-text-security: disc;
+}
+
+.code:hover {
+    -webkit-text-security: none;
+}
+```
+
+The code is nine dots until the player points at it.
+
+**Values**
+
+| Value | What each character is drawn as | Try |
+|---|---|---|
+| `none` | itself | `-webkit-text-security: none` |
+| `disc` | • | `-webkit-text-security: disc` |
+| `circle` | ◦ | `-webkit-text-security: circle` |
+| `square` | ▪ | `-webkit-text-security: square` |
+
+**How it combines:**
+
+- **It only changes what's drawn.** The real text is still in the element, and it's what a player gets if they select and
+  copy it, so it keeps nothing secret from the player.
+- **It works on a `UIText`.** A `TextField` draws what players type as it is.
+
+**Default:** `none` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
