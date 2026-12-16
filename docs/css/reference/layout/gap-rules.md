@@ -137,6 +137,8 @@ kind.
 | `thin`, `medium` or `thick` | the same three widths as for a [border](../borders/borders-and-corners.md#border-width) | `rule-width: thick` |
 | several, with commas | a width for each gap in turn | `rule-width: 1px, 4px` |
 
+**How it combines:** a width only shows with a [rule-style](#rule-style) other than `none`. [rule](#rule) sets it too, so write it after `rule` to change only the width.
+
 **Default:** `medium`, which is `3px` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
@@ -174,6 +176,8 @@ each there.
 | `outset` | a line shaded as if it sticks out | `rule-style: outset` |
 | several, with commas | a kind for each gap in turn | `rule-style: solid, dotted` |
 
+**How it combines:** without a style, nothing about a rule shows, whatever its width and colour. [rule](#rule) sets it too, so write it after `rule` to change only the kind of line.
+
 **Default:** `none` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
@@ -202,6 +206,9 @@ and grey lines along:
 | a colour | rules of that colour, written [any way a colour can be](../values/colours.md) | `rule-color: gold` |
 | `currentcolor` | rules the colour of the container's text | `rule-color: currentcolor` |
 | several, with commas | a colour for each gap in turn | `rule-color: gold, gray` |
+
+**How it combines:** `currentcolor` is the container's own [color](../text/effects.md#color), so the rules in a panel with gold text
+are gold. [rule](#rule) sets it too, so write it after `rule` to change only the colour.
 
 **Default:** `currentcolor` · **Inherited:** no · **Animates:** no
 
@@ -238,6 +245,8 @@ that's half empty: should there be lines between the empty places?
 | `between` | a rule only where there are elements on both sides of it | `rule-visibility-items: between` |
 | `normal` | `around` in a grid. In a flexbox there are no empty cells, so it makes no difference there | `rule-visibility-items: normal` |
 
+**How it combines:** it only changes anything in a grid. In a flexbox, every gap has an element on both sides.
+
 **Default:** `normal` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
@@ -267,6 +276,9 @@ Chooses what a rule does where it meets another gap: carry on through, or stop a
 | `normal` | `intersection` in a grid, and `none` in a flexbox and in columns | `rule-break: normal` |
 
 In a flexbox that wraps, `none` joins the rules of two lines into one only where their gaps line up.
+
+**How it combines:** with `none`, a rule has no junctions: its only ends are the two caps at the container's edges, so
+[rule-inset](#rule-inset)'s junction values do nothing.
 
 **Default:** `normal` · **Inherited:** no · **Animates:** no
 
@@ -313,7 +325,7 @@ And each rule has a **start**, its top or left end, and an **end**, its bottom o
 | Value | What it does | Try |
 |---|---|---|
 | a length | each end moves in by that much, or out if it's negative | `rule-inset: 6px` |
-| a percentage | that part of the width of the gap it meets | `rule-inset: 50%` |
+| a percentage | that part of the width of the gap it meets. Where a `12px` gap crosses, `50%` is `6px` | `rule-inset: 50%` |
 | `overlap-join` | a junction reaches into the crossing gap until it meets the other rule, so the two join up. A cap doesn't move | `rule-inset-junction: overlap-join` |
 
 **The names, from the broadest to the narrowest.** Each also exists with `column-` or `row-` in front, for one kind of
@@ -330,6 +342,9 @@ rule.
 The narrowest four only exist with a direction in front: `column-rule-inset-cap-start`, `column-rule-inset-cap-end`,
 `column-rule-inset-junction-start` and `column-rule-inset-junction-end`, and the same four beginning `row-`. Each takes
 one value and moves that one end.
+
+**How it combines:** which ends a rule has comes from [rule-break](#rule-break). A positive length pulls an end in even if that leaves
+no rule at all.
 
 **Default:** `0` · **Inherited:** no · **Animates:** no
 
@@ -358,6 +373,9 @@ The gold lines run unbroken over the orange-red ones.
 |---|---|---|
 | `row-over-column` | the rules that go along are on top | `rule-overlap: row-over-column` |
 | `column-over-row` | the rules that go down are on top | `rule-overlap: column-over-row` |
+
+**How it combines:** it only changes anything where a column rule and a row rule are both drawn and cross. [Columns](columns.md)
+have no row rules, so it does nothing there.
 
 **Default:** `row-over-column` · **Inherited:** no · **Animates:** no
 

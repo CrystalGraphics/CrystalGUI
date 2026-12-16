@@ -161,17 +161,25 @@ button.help {
 The tooltip shows as soon as the pointer reaches the button, and stays for 400 milliseconds after it leaves. Moving
 back before then keeps it up.
 
+**Values**
+
 | Value | What it does | Try |
 |---|---|---|
 | two times | the wait before it shows, then how long it stays | `interest-delay: 0s 400ms` |
 | one time | both | `interest-delay: 200ms` |
 | `normal` | the tooltip's own delay, and gone at once | `interest-delay: normal` |
 
-`interest-delay-start` and `interest-delay-end` set one end each.
+<a id="interest-delay-start"></a><a id="interest-delay-end"></a>`interest-delay-start` and `interest-delay-end` set one end each.
 
+**How it combines:**
+
+- **It wins over [tooltip-delay](#tooltip-delay)** for this element's tooltip. With `normal`, the tooltip's own
+  `tooltip-delay` is used.
 - **Pressing the element still hides the tooltip at once.**
 
 **Default:** `normal` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
