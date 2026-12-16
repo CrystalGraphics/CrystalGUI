@@ -175,106 +175,50 @@ back before then keeps it up.
 
 ---
 
-## Place a box beside another
+## Place a tooltip of your own beside an element
 
-CSS can put one element beside another without knowing where that one is. This is called **anchor positioning**. You
-give the element to follow, the **anchor**, a name starting with two hyphens, and tell the other element which side of
-it to go. If the anchor moves, or scrolls, the other element goes with it.
+A tooltip places itself. But sometimes you want one that stays up, such as a *New!* hint over the **Map** button until
+the player has opened the map. That's an ordinary element, and CSS can put it beside the button wherever the button is.
+This is called **anchor positioning**.
+
+You make both elements in Java:
 
 ```java
-UIElement map = new UIElement().addClass("map");
-UIElement tip = new UIElement().addClass("tip");
+Button map = new Button("Map");
+map.addClass("map");
+UIElement hint = new UIElement();
+hint.addClass("hint");
+hint.append(new UIText("New!"));
 board.append(map);
-board.append(tip);
+board.append(hint);
 ```
+
+Then CSS gives the button a name, which starts with two hyphens, and tells the hint to go above the element with that
+name:
 
 ```css
 .map {
     anchor-name: --map;
 }
-.tip {
+
+.hint {
     position: absolute;
     position-anchor: --map;
     position-area: top;
+    margin-bottom: 6px;
 }
 ```
 
-The tip is above the button, centred on it.
+The hint is above the button, centred on it and `6px` clear of it. If the button moves or scrolls, the hint goes with it.
 
-- **The element that moves needs `position: absolute`,** unless it's a popup that's already above everything else.
-- **It keeps the size it would have had.** Only where it goes changes.
-- **A margin is the gap** between it and its anchor.
-
-### position-area
-
-Which part of the space around the anchor the element goes in. The anchor's edges split that space into three columns
-and three rows:
+[position-area](../layout/anchor-positioning.md#position-area) chooses the side. Here it is with the hint in each place
+around the button:
 
 <p><img src="../../../../images/css/reference/motion/tooltips/position-area.webp" alt="Nine pictures of a brown button called Map, with a small gold tip in a different place around it in each: the corners, the sides, and over its middle" width="724"></p>
 
-Two words choose a column and a row, in either order. One word, such as `top`, takes the whole of the other direction,
-so the element is centred.
-
-A word that starts with `span-` covers the middle and one side, which lines up one edge with the anchor's:
+A word that starts with `span-` lines up one edge of the hint with one edge of the button:
 
 <p><img src="../../../../images/css/reference/motion/tooltips/position-area-span.webp" alt="Four pictures of the tip: below the button with their left edges lined up; below with right edges lined up; right of it with top edges lined up; and left of it with bottom edges lined up" width="480"></p>
 
-### position-try-fallbacks
-
-Other places to try when the element would go off the screen. They're tried in order, and the first that fits is used:
-
-```css
-.tip {
-    position-area: top;
-    position-try-fallbacks: flip-block, right, left;
-}
-```
-
-| Value | What it tries | Try |
-|---|---|---|
-| `flip-block` | the same place on the other side, up for down. Its margin flips too | `position-try-fallbacks: flip-block` |
-| `flip-inline` | the other side, left for right | `position-try-fallbacks: flip-inline` |
-| `flip-start` | swaps the directions, so below becomes right of | `position-try-fallbacks: flip-start` |
-| a `position-area` | that place | `position-try-fallbacks: right, left` |
-| the name of a `@position-try` rule | that rule's place and margin, and flipped too if you add a flip | `position-try-fallbacks: --under-with-room` |
-
-`position-try-order: most-height` takes the one with the most room instead of the first (`most-width` for across).
-`position-try` writes the order and the fallbacks together, such as `position-try: most-height flip-block`.
-
-A `@position-try` rule is a fallback you name yourself. This one puts the tip underneath, with `8px` of space:
-
-```css
-@position-try --under-with-room {
-    position-area: bottom;
-    margin-top: 8px;
-}
-
-.tip {
-    position-area: top;
-    position-try-fallbacks: --under-with-room, left;
-}
-```
-
-It takes `position-area`, [margin](../layout/spacing.md#margin) and the four margin sides, in pixels. What it leaves out stays as the element has
-it. It can't change the element's size.
-
-### position-visibility
-
-| Value | When the element isn't shown |
-|---|---|
-| `anchors-visible` | while its anchor is scrolled out of sight. This is the default |
-| `no-overflow` | while it doesn't fit anywhere it may go |
-| `anchor-valid` | while [position-anchor](#place-a-box-beside-another) names an anchor that isn't there |
-| `always` | never |
-
-You can list more than one, such as `anchors-visible no-overflow`.
-
-### anchor-scope
-
-Two cards with the same anchor name inside would each find the last one. `anchor-scope: --map` on each card keeps its
-anchor to its own card, and `anchor-scope: all` does that for every name inside.
-
-**Default:** `position-area: none` · **Inherited:** no · **Animates:** no
-
-**Used in:** no guides at the moment
-
+[Anchor positioning](../layout/anchor-positioning.md) has the rest: what to do when the hint would go off the screen,
+when to hide it, and every property in full.

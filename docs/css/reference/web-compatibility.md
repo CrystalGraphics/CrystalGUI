@@ -87,6 +87,7 @@ changes. You can delete the line or leave it.
 | <a id="ruby-align"></a>`ruby-align` | CrystalGUI doesn't draw ruby, the small reading aid above Japanese or Chinese text |
 | <a id="ruby-overhang"></a>`ruby-overhang` | CrystalGUI doesn't draw ruby, the small reading aid above Japanese or Chinese text |
 | <a id="ruby-position"></a>`ruby-position` | CrystalGUI doesn't draw ruby, the small reading aid above Japanese or Chinese text |
+| <a id="scroll-axis-lock"></a>`scroll-axis-lock` | it keeps a slanted swipe on a touch screen to one direction. The mouse wheel scrolls one direction at a time here |
 | <a id="shape-image-threshold"></a>`shape-image-threshold` | text wraps round the rectangle of a floated element, never round a shape |
 | <a id="shape-margin"></a>`shape-margin` | text wraps round the rectangle of a floated element, never round a shape |
 | <a id="shape-outside"></a>`shape-outside` | text wraps round the rectangle of a floated element, never round a shape |
@@ -400,7 +401,7 @@ couldn't use. They're listed here so you know it isn't a typing mistake of yours
 
 | You wrote | What it does in a browser | What to write here |
 |---|---|---|
-| `anchor()` | places an edge against another element's edge | [position-area](motion/tooltips.md#position-area) |
+| `anchor()` | places an edge against another element's edge | [position-area](layout/anchor-positioning.md#position-area) |
 | `anchor-size()` | sizes an element from another element's size | a size of its own |
 | `env()` | reads a value from the device, such as the space a phone's camera takes | the value itself |
 | `random()` | picks a random number | pick it in Java, and set it as a [CSS variable](../core/09-reuse-colours-and-sizes-with-variables.md) |
