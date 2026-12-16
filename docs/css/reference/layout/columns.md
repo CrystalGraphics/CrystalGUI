@@ -41,6 +41,8 @@ The columns end at about the same height: CrystalGUI works out the shortest heig
   }
   ```
 
+  <p><img src="../../../../images/css/reference/layout/columns/story.webp" alt="The same short story twice. With one column it is one block of text. With two, it reads down the left column and carries on at the top of the right one" width="724"></p>
+
   If the container also holds an element that takes a line of its own, such as a panel, each element stays whole again.
 - **Use columns** for a list that's too long and too narrow. For things that have to line up across as well, use a
   [grid](grid.md).

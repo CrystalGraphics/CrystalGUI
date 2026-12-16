@@ -8,12 +8,13 @@ kind: reference
 # Corner shapes: scoops, notches, bevels and squircles
 
 <!-- remake: python tools/studio/studio.py take css/reference/borders/borders-and-corners -->
+<!-- and: python tools/studio/studio.py take css/reference/borders/corner-shapes -->
 
 Look at the corners of a ticket for a train or a fair. They aren't square, and they aren't rounded off either: a quarter
 circle has been bitten out of each one. A name tag has its corners cut off straight. **CSS can draw an element's corners
 in shapes like these.**
 
-<p><img src="../../../../images/css/reference/borders/borders-and-corners/corner-shape-keywords.webp" alt="Six brown cards with 30px corners. With round, the corners are quarter circles. With squircle, they're fuller and flatter. With bevel, they're cut straight across. With scoop, they curve inwards. With notch, a square is cut out of each one. With square, the card is a plain rectangle" width="724"></p>
+<p><img src="../../../../images/css/reference/borders/corner-shapes/overview.webp" alt="Two cards. A gold ticket that says Admit one, with a quarter circle bitten out of each corner, and a red name tag that says Alex, with its corners cut off straight" width="752"></p>
 
 A shaped corner is two decisions. **How big** the corner is comes from
 [border-radius](borders-and-corners.md#border-radius), which you may know from rounding corners off. **What's drawn

@@ -520,6 +520,8 @@ story.addClass("story");
 
 This draws *The wolves came at night.*, with one space between each word and no line break.
 
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/white-space-collapse.webp" alt="The same text three times. With preserve, it has wide gaps of three spaces and breaks onto a second line after came. With collapse, it is one sentence with single spaces. With preserve-breaks, it still breaks after came, and the spaces are single" width="724"></p>
+
 **Values**
 
 | Value | What it draws for that text | Try |
@@ -590,6 +592,8 @@ Use it instead of `text-wrap` when the text already has a [white-space](#white-s
     text-wrap-style: balance;
 }
 ```
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-wrap-style.webp" alt="The same heading, The wolves came down at night, twice. With auto, the first line is full and the last word or two are left on their own below it. With balance, the two lines are about the same length" width="724"></p>
 
 **Values**
 

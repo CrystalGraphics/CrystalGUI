@@ -123,9 +123,17 @@
   "inputs": "05ca679249dbdf44",
   "file": "378b8162ccc6fba1"
  },
+ "text-wrap-style": {
+  "inputs": "b779895b6a88c61d",
+  "file": "1e3e090fb61f5f99"
+ },
  "white-space": {
   "inputs": "c971d9deca2fd613",
   "file": "7145c4a35986b9e1"
+ },
+ "white-space-collapse": {
+  "inputs": "a1fccd5123bbe446",
+  "file": "2132f8ea362c460d"
  },
  "word-break": {
   "inputs": "3dd0e3a1b9e30116",

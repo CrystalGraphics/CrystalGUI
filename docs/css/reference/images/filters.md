@@ -521,7 +521,9 @@ because it began in one browser, and it has no other name.
 ```
 
 That's three parts. `below` is where the reflection goes, `4px` is the gap between the portrait and its reflection, and
-the gradient fades the reflection out away from the portrait. Only the first part has to be there.
+the gradient fades part of the reflection out. Only the first part has to be there.
+
+<p><img src="../../../../images/css/reference/images/filters/webkit-box-reflect.webp" alt="A blue and purple tile with the word Iron, twice, each with a mirror image of itself. With below, the mirror image is under the tile and upside down. With right, it is beside the tile and back to front" width="724"></p>
 
 **Values**
 
