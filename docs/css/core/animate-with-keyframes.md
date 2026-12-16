@@ -137,8 +137,6 @@ rule that stops choosing a disabled button. Change the selector:
 
 `:enabled` is a state: it's true of a button until something disables it.
 
-Close the board's window and open it again, so both quests are unaccepted.
-
 Save, then close the board's window and open it again, so both quests are unaccepted. Press one of the two buttons.
 
 **You should see:** the button you pressed goes still, and the other carries on breathing.

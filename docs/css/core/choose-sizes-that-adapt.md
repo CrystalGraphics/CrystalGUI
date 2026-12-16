@@ -183,7 +183,7 @@ That's a sum of the two kinds, pixels and window, and **`calc()` does sums**. In
 }
 ```
 
-Guess first: in a window 800 pixels wide, how much padding is that?
+Guess first: in a window 800 pixels wide, how much padding is that? Then save.
 
 **You should see:** no change at all, if your window is still about its starting size. `2vw` of 800 is 16, and 8 more is
 the `24px` it already had.

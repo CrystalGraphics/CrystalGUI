@@ -21,4 +21,4 @@ css = """
 crop = ".card"
 around = 0
 columns = 2
-panel = [{ label = "the outer rule" }, { label = "& :hover, from inside it", do = [["point", ".b", 196, 58]] }]
+panel = [{ label = "the outer rule" }, { label = "&:hover, from inside it", do = [["point", ".b", 196, 58]] }]
