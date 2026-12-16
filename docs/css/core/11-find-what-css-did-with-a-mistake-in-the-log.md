@@ -1,13 +1,13 @@
 ---
 title: Find what CSS did with a mistake, using the game's log
 description: Break a rule on your quest board on purpose, and fix it by reading what CrystalGUI wrote in the game's log.
-sidebar_position: 12
+sidebar_position: 11
 kind: lesson
 ---
 
 # Find what CSS did with a mistake, using the game's log
 
-<!-- remake: python tools/studio/studio.py take css/core/find-what-css-did-with-a-mistake -->
+<!-- remake: python tools/studio/studio.py take css/core/11-find-what-css-did-with-a-mistake-in-the-log -->
 
 You write five lines of CSS, save, and one of them shows up. There's no red line in the game and nothing crashed. You
 could stare at the screen, change things and save again until you find it.
@@ -465,6 +465,6 @@ textfield {
 
 ## Next
 
-Now that a mistake is cheap, you can try things. [Lesson 6: Use states to style elements when they're hovered, pressed or
-disabled](06-style-hovered-pressed-and-disabled-states.md) has plenty more states to misspell, and shows what each one is
-for. It starts from a fresh copy of the starter.
+Now that a mistake is cheap, you can try things, and your stylesheet will grow as you do. [Lesson 12: Nest rules inside
+rules, so everything about an element is in one place](12-nest-rules-inside-rules.md) keeps it tidy: an element's hover
+and pressed styles go inside that element's own rule. It starts from a fresh copy of the starter.

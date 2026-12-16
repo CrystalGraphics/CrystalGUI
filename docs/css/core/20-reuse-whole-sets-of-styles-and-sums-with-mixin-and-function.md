@@ -7,7 +7,7 @@ kind: lesson
 
 # Reuse whole sets of styles and sums, with @mixin, @function and if()
 
-<!-- remake: python tools/studio/studio.py take css/core/reuse-whole-sets-of-styles-and-sums -->
+<!-- remake: python tools/studio/studio.py take css/core/20-reuse-whole-sets-of-styles-and-sums-with-mixin-and-function -->
 
 Look at two rules in the [starter quest board](00-get-the-starter-quest-board.md)'s `quest.css`: `.bottom`, the dark row
 at the bottom of each quest, and `.status`, the dark strip under them both. They have the same border, the same rounded
@@ -466,6 +466,7 @@ textfield {
 
 ## Next
 
-<!-- Next is written once the new lessons are in order. -->
-[Page 0: Get the starter quest board that every core page starts from](00-get-the-starter-quest-board.md) lists the other
-core ideas. Each one starts from a fresh copy of the starter.
+Every feature so far works in the CrystalGUI on your screen. [Lesson 21: Use a feature only where it works, with
+@supports](21-use-a-feature-only-where-it-works-with-supports.md) is for the ones that might not work everywhere your
+stylesheet goes: it gives the quests scooped corners where they can be drawn, and a plan for where they can't. It starts
+from a fresh copy of the starter.

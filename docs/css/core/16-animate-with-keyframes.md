@@ -1,13 +1,13 @@
 ---
 title: Animate with @keyframes, for movement that starts on its own
 description: Make your quest board's Accept buttons breathe, make a quest cheer when it's accepted, and fade the quests in when the board opens.
-sidebar_position: 15
+sidebar_position: 16
 kind: lesson
 ---
 
 # Animate with @keyframes, for movement that starts on its own
 
-<!-- remake: python tools/studio/studio.py take css/core/animate-with-keyframes -->
+<!-- remake: python tools/studio/studio.py take css/core/16-animate-with-keyframes -->
 
 The [starter quest board](00-get-the-starter-quest-board.md) already moves a little. An **Accept** button changes colour
 smoothly when you point at it, because of a `transition`. But a transition waits for something to change. Leave the
@@ -476,6 +476,7 @@ textfield {
 
 ## Next
 
-You switched an animation off by changing which state its rule asked for. [Lesson 6: Use states to style elements when
-they're hovered, pressed or disabled](06-style-hovered-pressed-and-disabled-states.md) has all the other moments you can
-hang one on. It starts from a fresh copy of the starter.
+Your stylesheet is getting longer, and some of it, such as how a button looks, would suit every app in your mod. [Lesson
+17: Bring other stylesheets and pictures into your CSS, with @import and
+url()](17-bring-in-other-stylesheets-and-pictures-with-import-and-url.md) moves those styles into a file of their own,
+and shows a picture from Minecraft on a quest panel. It starts from a fresh copy of the starter.

@@ -1635,6 +1635,7 @@ com.example.wolfquest.WolfQuestPlugin
 
 ## Next
 
-Your app and its window now take their colours from themes, and so would any panel you gave a theme of its own. Java can also change the styles of one
-element, with no stylesheet at all. [Use Java to set and read an element's
-styles](../styling/set-and-read-styles-in-java.md) shows you how, and when to use CSS instead.
+Your app and its window now take their colours from themes. Before the next idea, it's worth knowing what to do when a
+rule doesn't work. [Lesson 11: Find what CSS did with a mistake, using the game's
+log](11-find-what-css-did-with-a-mistake-in-the-log.md) breaks a rule on purpose, then finds out from the game's log
+what CrystalGUI did with it. It starts from a fresh copy of the starter.

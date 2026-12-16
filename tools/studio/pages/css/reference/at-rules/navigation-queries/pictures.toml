@@ -3,13 +3,13 @@
 
 page = "docs/css/reference/at-rules/navigation-queries.md"
 images = "images/css/reference/at-rules/navigation-queries"
-examples = ["css/core/style-each-page-of-an-app"]
+examples = ["css/core/22-style-each-page-of-an-app-with-navigation"]
 
 [[picture]]
 name = "two-pages"
 app = "wolfquest:quest"
 sheet = "wolfquest:quest"
-css_file = "examples/css/core/style-each-page-of-an-app/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+css_file = "examples/css/core/22-style-each-page-of-an-app-with-navigation/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 window = [40, 40, 800, 530]
 crop = "window"
 clip = { seconds = 5.0, fps = 20, start = [["point", "window", 620, 330]], later = [[0.8, ["glide", ".rules", 0.6]], [1.6, ["click", ".rules"]], [3.0, ["glide", ".back", 0.6]], [3.9, ["click", ".back"]]] }

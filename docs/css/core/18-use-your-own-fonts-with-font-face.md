@@ -7,7 +7,7 @@ kind: lesson
 
 # Use your own fonts, with @font-face
 
-<!-- remake: python tools/studio/studio.py take css/core/use-your-own-fonts -->
+<!-- remake: python tools/studio/studio.py take css/core/18-use-your-own-fonts-with-font-face -->
 
 *Wolf quests*, at the top of the [starter quest board](00-get-the-starter-quest-board.md), is gold and big and bold. It's
 also in the same clean modern font as everything else, which is a strange way for a wolf pack to write. That heading
@@ -432,6 +432,7 @@ textfield {
 
 ## Next
 
-<!-- Next is written once the new lessons are in order. -->
-[Page 0: Get the starter quest board that every core page starts from](00-get-the-starter-quest-board.md) lists the other
-core ideas. Each one starts from a fresh copy of the starter.
+The CSS variables you've used so far have no value until a rule sets one, and every element passes its value on to the
+elements inside it. [Lesson 19: Give a variable a default, and choose whether it's inherited, with
+@property](19-give-a-variable-a-default-with-property.md) gives a variable a value for when nothing has set it, and
+stops one quest's colour leaking into the row inside it. It starts from a fresh copy of the starter.

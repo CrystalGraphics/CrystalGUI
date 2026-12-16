@@ -1,13 +1,13 @@
 ---
 title: Choose sizes that adapt to the text and the window, with em, vw, clamp() and calc()
 description: Make your quest board's buttons grow with their words and its heading grow with its window, without picking new pixels.
-sidebar_position: 14
+sidebar_position: 13
 kind: lesson
 ---
 
 # Choose sizes that adapt to the text and the window, with em, vw, clamp() and calc()
 
-<!-- remake: python tools/studio/studio.py take css/core/choose-sizes-that-adapt -->
+<!-- remake: python tools/studio/studio.py take css/core/13-choose-sizes-that-adapt-with-em-vw-and-clamp -->
 
 Every size on the [starter quest board](00-get-the-starter-quest-board.md) is in pixels. The **Accept** buttons are
 `112px` wide and `40px` tall, and that fits their word nicely, today. Make the word bigger and the button stays exactly
@@ -423,6 +423,6 @@ textfield {
 ## Next
 
 Sizes can bend this far and no further. When a window gets really narrow, you don't want smaller quests, you want the
-two quests one above the other. [Lesson 2: Use selectors to choose which elements your CSS changes](02-choose-elements-with-selectors.md)
-is worth knowing well before that, because the rules that do it choose elements the same way. It starts from a fresh
-copy of the starter.
+two quests one above the other. [Lesson 14: Change the look with the size of the window or a panel, with @media and
+@container](14-change-the-look-by-size-with-media-and-container.md) does that, and does the same inside one quest when
+that quest is narrow. It starts from a fresh copy of the starter.

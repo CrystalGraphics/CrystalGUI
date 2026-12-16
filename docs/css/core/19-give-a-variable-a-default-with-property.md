@@ -7,7 +7,7 @@ kind: lesson
 
 # Give a variable a default, and choose whether it's inherited, with @property
 
-<!-- remake: python tools/studio/studio.py take css/core/give-a-variable-a-type-and-a-default -->
+<!-- remake: python tools/studio/studio.py take css/core/19-give-a-variable-a-default-with-property -->
 
 A CSS variable is a name for a value, and [Lesson 9: Use CSS variables to reuse colours and
 sizes](09-reuse-colours-and-sizes-with-variables.md) teaches how to make one. But a variable has two habits you don't
@@ -434,6 +434,7 @@ textfield {
 
 ## Next
 
-<!-- Next is written once the new lessons are in order. -->
-[Page 0: Get the starter quest board that every core page starts from](00-get-the-starter-quest-board.md) lists the other
-core ideas. Each one starts from a fresh copy of the starter.
+You've given one value a name and a default. [Lesson 20: Reuse whole sets of styles and sums, with @mixin, @function and
+if()](20-reuse-whole-sets-of-styles-and-sums-with-mixin-and-function.md) names whole sets of styles and sums: the
+board's dark look becomes one line you can put in any rule, and its spacing comes from one calculation. It starts from a
+fresh copy of the starter.

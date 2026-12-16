@@ -1,13 +1,13 @@
 ---
 title: Bring other stylesheets and pictures into your CSS, with @import and url()
 description: Move your quest board's button styles into a file of their own, then draw a Minecraft bone on a quest panel.
-sidebar_position: 13
+sidebar_position: 17
 kind: lesson
 ---
 
 # Bring other stylesheets and pictures into your CSS, with @import and url()
 
-<!-- remake: python tools/studio/studio.py take css/core/bring-in-other-stylesheets -->
+<!-- remake: python tools/studio/studio.py take css/core/17-bring-in-other-stylesheets-and-pictures-with-import-and-url -->
 
 The [starter quest board](00-get-the-starter-quest-board.md) has all its CSS in one file, `quest.css`, and that's fine
 for a board. But say you build a shop next, and you want its buttons to be these same gold buttons. You could copy the
@@ -473,6 +473,6 @@ textfield {
 
 ## Next
 
-You've borrowed Minecraft's pictures. Its look is the next thing you might want to change:
-[Lesson 10: Make and use themes, with global variables that work in every stylesheet](10-make-and-use-themes-with-global-variables.md)
-shares colours between stylesheets the way this lesson shared rules. It starts from a fresh copy of the starter.
+You've brought rules and pictures in from other files. A font is a file too: [Lesson 18: Use your own fonts, with
+@font-face](18-use-your-own-fonts-with-font-face.md) puts a medieval font on the board's heading, with a fallback in
+case it's missing. It starts from a fresh copy of the starter.

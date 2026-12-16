@@ -1,7 +1,7 @@
 # Wolf quest: style each page of an app
 
 This is the quest board as it is at the end of
-[Style each page of an app, with @navigation and @location](../../../../docs/css/core/style-each-page-of-an-app.md): the
+[Style each page of an app, with @navigation and @location](../../../../docs/css/core/22-style-each-page-of-an-app-with-navigation.md): the
 [starter](../starter/), with a second page for the pack's rules. `RulesPage.java` is new, and `QuestPage.java`,
 `WolfQuest.java` and `quest.css` are changed.
 

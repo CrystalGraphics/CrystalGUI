@@ -110,7 +110,7 @@ Here's an app with two pages, a quest board and the pack's rules. These are the 
 
 <p><img src="../../../../images/css/reference/at-rules/navigation-queries/two-pages.webp" alt="A clip of one app window. On its main page, the quest board, the background is dark brown and the heading is gold. Pressing Pack rules goes to the rules page, where the background is dark green and the heading is green. Pressing Back makes it brown and gold again" width="880"></p>
 
-[Style each page of an app](../../core/style-each-page-of-an-app.md) builds this app, step by step.
+[Style each page of an app](../../core/22-style-each-page-of-an-app-with-navigation.md) builds this app, step by step.
 
 **Values**
 
