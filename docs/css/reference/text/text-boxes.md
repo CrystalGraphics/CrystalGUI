@@ -383,8 +383,8 @@ The code is nine dots until the player points at it.
 
 **How it combines:**
 
-- **It only changes what's drawn.** The real text is still in the element, and it's what a player gets if they select and
-  copy it, so it keeps nothing secret from the player.
+- **A player who selects and copies it gets the dots too,** if [user-select](#user-select) lets them
+  select it at all. The text in your Java doesn't change.
 - **It works on a `UIText`.** A `TextField` draws what players type as it is.
 
 **Default:** `none` · **Inherited:** yes · **Animates:** no
