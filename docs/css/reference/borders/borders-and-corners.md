@@ -785,9 +785,9 @@ This makes a marker's lines `3px` thick. They stay that thick, however far away 
 
 | Value | What it does | Try |
 |---|---|---|
-| A length | sets how thick the lines are, in `px`. With `0` or less, there aren't any lines | `stroke-width: 3px` |
+| A length | sets how thick the lines are, in `px` or `em`. With `0` or less, there aren't any lines | `stroke-width: 3px` |
 
-You can't use `em`. A percentage always counts as `0`, so there aren't any lines.
+A percentage always counts as `0`, so there aren't any lines.
 
 **How it combines:** a `SceneMarker` draws its lines with the first width, and [pictures](../images/effects.md#stroke-width) and text use the whole list. It has no effect on other elements, but they pass it down to a marker, a picture or a word inside them.
 

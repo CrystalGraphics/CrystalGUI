@@ -7,8 +7,8 @@ kind: reference
 
 # Columns
 
-CSS can flow an element's children into columns, side by side, as a newspaper does. The element with the columns is
-the **container**, and each of its children goes into a column whole.
+CSS can flow an element's contents into columns, side by side, as a newspaper does. The element with the columns is
+the **container**, and each element inside it goes into a column whole.
 
 ```java
 UIElement list = new UIElement().addClass("wolves");
@@ -25,8 +25,23 @@ The columns end at about the same height: CrystalGUI works out the shortest heig
 
 <p><img src="../../../../images/css/reference/layout/columns/column-count.webp" alt="Four cards with the same six names: in one column; in two; in three; and in two columns chosen by a width of 90 pixels" width="480"></p>
 
-- **A child is never split between two columns.** A long paragraph stays whole in one column. To flow one piece of
-  writing over several, make each paragraph its own element.
+- **A card or a panel is never split between two columns, but text can be.** Give the container `display: block`, and
+  put only text inside it. Its lines are then shared between the columns, so a long story reads down the first column
+  and carries on at the top of the second:
+
+  ```java
+  UIElement story = new UIElement().addClass("story");
+  story.append(new UIText(chapter));
+  ```
+
+  ```css
+  .story {
+      display: block;
+      column-count: 2;
+  }
+  ```
+
+  If the container also holds something that isn't text, such as a picture's panel, each element stays whole again.
 - **Use columns** for a list that's too long and too narrow. For things that have to line up across as well, use a
   [grid](grid.md).
 

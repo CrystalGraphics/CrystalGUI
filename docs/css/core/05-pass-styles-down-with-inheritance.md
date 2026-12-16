@@ -493,8 +493,19 @@ If an element doesn't inherit the value you expected, check these in order. Stop
 | **3. Does a built-in rule set it on the element?** | Check the next table, or [the built-in rules](03-change-the-built-in-styles.md#read-the-built-in-rules) | set it on the element itself. You can't remove a built-in rule |
 | **4. Does a closer container have its own value?** | Start at the container the element is directly inside, then check each container around it. Use checks 2 and 3 on each one | change the value on the closest one, or remove the line that sets it |
 
-At the moment, CSS can't tell an element to inherit a property again. **Remove the styles that set it. If you can't, set
-the value you want on the element itself.**
+**If you can't remove the line that sets it, you can ask for inheriting back.** Give the property the value `inherit`,
+which means *use the value of the container I'm directly inside*. It works even when a built-in rule sets the property.
+For example, a button brings its own text colour, so its words don't turn gold inside a gold panel. This rule makes
+them match the text around them:
+
+```css
+.panel button {
+    color: inherit;
+}
+```
+
+[inherit, initial, unset and revert](../reference/values/inherit-initial-unset-revert.md) has `inherit` and the three
+other values like it.
 
 **These built-in rules stop some common elements from inheriting:**
 

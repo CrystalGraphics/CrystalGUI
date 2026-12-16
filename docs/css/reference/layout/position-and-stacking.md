@@ -74,7 +74,7 @@ Chooses how an element arranges the elements inside it, or takes it off the scre
 |---|---|---|
 | `flex` | arranges its elements in a row or column, as [Flexbox](flexbox.md) describes | `display: flex` |
 | `grid` | arranges them in columns and rows, as [Grid](grid.md) describes | `display: grid` |
-| `block` | stacks them from top to bottom, each as wide as the container. [gap](flexbox.md#gap) does nothing here | `display: block` |
+| `block` | stacks them from top to bottom, each as wide as the container. Text is the exception: pieces of text next to each other join into one paragraph, and wrap together. [gap](flexbox.md#gap) does nothing here | `display: block` |
 | `flow`, `flow-root` | the same as `block` | `display: flow-root` |
 | `none` | the element isn't there: it takes no room, isn't drawn and can't be clicked | `display: none` |
 
@@ -84,7 +84,7 @@ Chooses how an element arranges the elements inside it, or takes it off the scre
 
   <img src="../../../../images/css/reference/layout/position-and-stacking/block-margins.webp" alt="Two elements with a 20 pixel margin each. In a flex column they're 40 pixels apart, and in a block 20 pixels apart" width="560">
 
-- Web values such as `inline`, `inline-block` and `contents` don't exist here.
+- The web's `display: contents` doesn't work here.
 
 **Default:** `flex`. The web starts at `block` or `inline` · **Inherited:** no · **Animates:** yes: an element fading to
 `none` stays until the [transition](../motion/transitions.md#transition) ends
@@ -331,7 +331,8 @@ Here are common ways to use them:
 - **To centre an absolute element,** write `top: 50%; left: 50%`, which puts its **top left corner** in the middle. Then
   move it back by half its own width and height with [transform](../motion/transforms.md#transform):
   `translate(-50%, -50%)`.
-- The web's `inset` shorthand doesn't exist here, so write the four properties.
+- **To set all four at once, write `inset`.** `inset: 0` puts every edge against the container's, and it takes one to
+  four values, [as padding does](../shorthands.md#one-to-four-values).
 
 **Default:** `auto` · **Inherited:** no · **Animates:** yes
 

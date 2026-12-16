@@ -180,14 +180,13 @@ yourself, a `2px` outline is just inside the element's edges.
 | [overflow](layout/scrolling-and-resizing.md#overflow) | `overflow-x` (across), then `overflow-y` (down) | `overflow: hidden scroll` | on a [ScrollerView](element-types.md#containers-tabs-and-scrolling), shows the scrollbar for going up and down, even if everything fits. It never shows the one for going left and right | both use the same value |
 | [cursor](values/cursors.md#cursor) | the shape of the mouse pointer, and any pictures to use for it, which go **first** | `cursor: url("mymod:textures/gui/jewels.png") 8 8, pointer` | shows the picture as the pointer, with its point 8 pixels in from the top left. If the picture can't be used, you get the pointing hand | there's no picture, even if the element's container had one |
 
-- **In [flex](layout/flexbox.md#flex), the size always goes last.** At the moment, `flex: 120px 1` doesn't work. <!-- wrong -->
-- **In [flex](layout/flexbox.md#flex), a size of `0` always needs a unit, such as `0px`.** Without one, CrystalGUI doesn't use it as the size:
-  - `flex: 1 0px` sets the size to `0`, and lets the element shrink.
-  - In `flex: 1 0`, the `0` sets [flex-shrink](layout/flexbox.md#flex), so **the element can't shrink**. The size is also `0`, but only because
-    you left it out. There's no message in the game's log.
-  - To set all three values, write `flex: 1 1 0px`. At the moment, if you write `flex: 1 1 0`, <!-- wrong -->
-    CrystalGUI skips the whole line. The game's log has a message that ends with
-    `is '1 1 0', which the shorthand does not take — skipping declaration`.
+- **In [flex](layout/flexbox.md#flex), the size can go before the two numbers or after them,** so `flex: 120px 1` and
+  `flex: 1 120px` are the same. It can't go between them.
+- **A `0` without a unit is read as a number first.** It's only the size if both numbers are already written:
+  - In `flex: 1 0`, the `0` sets [flex-shrink](layout/flexbox.md#flex), so **the element can't shrink**. The size is also
+    `0`, but only because you left it out. There's no message in the game's log.
+  - In `flex: 1 0px`, the `0px` is the size, so the element can shrink.
+  - In `flex: 1 1 0`, both numbers come first, so the last `0` is the size.
 - **On any element, `overflow: hidden` cuts off contents that don't fit.** To let players scroll to the rest, put the
   contents in a `ScrollerView`. That's a Java class for an element that players can scroll. In Java,
   `new ScrollerView()` makes one. Then append your contents to it. In CSS, choose it with its type, `scrollerview`, or
