@@ -7,6 +7,9 @@ kind: reference
 
 # @function, @mixin and if(): reuse sums and whole sets of styles
 
+<!-- remake: python tools/studio/studio.py take css/reference/at-rules/functions-and-mixins -->
+
+
 A [CSS variable](../../core/09-reuse-colours-and-sizes-with-variables.md) lets you name one value and use it in twenty
 places. Sometimes what you're repeating is bigger than a value, or isn't the same each time. There are three tools for
 that, and which one you want depends on what's being repeated:
@@ -16,6 +19,8 @@ that, and which one you want depends on what's being repeated:
 | the same **few lines together**, such as a background, a border and some padding | [@mixin](#mixin) |
 | the same **sum with different numbers in it**, such as *twice the gap* | [@function](#function) |
 | **one of two values**, depending on something | [if()](#if) |
+
+<p><img src="../../../../images/css/reference/at-rules/functions-and-mixins/overview.webp" alt="Two tags made from one mixin. 40 gold is on a gold background, the mixin’s default. Sale is on a tomato red background, from the argument. Both have the same border, padding and corners" width="752"></p>
 
 ---
 

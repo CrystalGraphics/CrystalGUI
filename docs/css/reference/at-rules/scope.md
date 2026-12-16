@@ -7,6 +7,9 @@ kind: reference
 
 # @scope: keep rules to one element and what's inside it
 
+<!-- remake: python tools/studio/studio.py take css/reference/at-rules/scope -->
+
+
 A house rule like *shoes off* stops at the front door. Nobody takes it to mean the whole street. **`@scope` gives CSS
 rules a front door.** You name the element they start at, and the rules inside only reach that element and what's in it.
 
@@ -15,6 +18,8 @@ window around it. A rule for `.title` hits both.
 
 [Lesson 8: Use scoped styles to change only one element and its contents](../../core/08-style-one-element-and-its-contents-with-scoped-styles.md)
 teaches this from the start, with something to try. This page is for looking things up.
+
+<p><img src="../../../../images/css/reference/at-rules/scope/overview.webp" alt="Two titles with the same class. Iron sword, inside the shop, is gold. Feed the wolves, outside it, is white: the scoped rule did not reach it" width="752"></p>
 
 ---
 
