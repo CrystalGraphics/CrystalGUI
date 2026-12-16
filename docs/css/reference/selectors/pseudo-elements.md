@@ -139,9 +139,13 @@ Says what [::before and ::after](#before-and-after) add. It does nothing anywher
 | `attr(name, "text")` | the attribute's value, or the text if the element has none | `content: attr(rarity, "common")` |
 | `counter()` and `counters()` | a number CSS counts, on [its own page](counters-and-quotes.md#counter-and-counters) | `content: counter(quest) ". "` |
 | `open-quote` and `close-quote` | a quotation mark, which [quotes](counters-and-quotes.md#quotes) chooses | `content: open-quote` |
+| `no-open-quote` | nothing, but the quote still counts as opened, so a quote inside it gets the second pair of marks | `content: no-open-quote` |
+| `no-close-quote` | nothing, but the quote counts as closed | `content: no-close-quote` |
 | `url(...)` | a picture, [on a container](#show-a-picture) | `content: url(gem.png)` |
 | `""` | nothing you can see | `content: ""` |
 | `none` or `normal` | nothing | `content: none` |
+
+**How it combines:** the element doesn't exist until `content` gives it something, so a `::before` with styles and no `content` shows nothing.
 
 - **A backslash and a character's number add a character you can't type,** such as `\201C`, a curly opening quote.
 - **Text after a `/` is accepted and not used,** as in `content: "★" / "favourite"`. On the web, a screen reader
@@ -284,3 +288,16 @@ Everything behind this dialog turns a dark, see-through red.
 - **A dialog opened with `show()` has none.**
 
 **Used in:** no guides at the moment
+
+---
+
+## Pseudo-elements explained elsewhere
+
+A few belong with one feature, and are explained on that feature's page.
+
+| Pseudo-element | What it chooses |
+|---|---|
+| `::marker` | the bullet or number of a list item. [Lists](../layout/lists.md#marker-pseudo-element) |
+| `::view-transition()` and its relatives, such as `::view-transition-group()` | the pictures that move while one view changes into another. [View transitions](../motion/view-transitions.md) |
+| `::scroll-marker` | the dot for one slide of a carousel. [Carousels and scroll markers](../layout/carousels.md) |
+| `::part()` | a piece of a widget, such as a slider's handle. [Lesson 7](../../core/07-style-element-parts-with-part.md) |
