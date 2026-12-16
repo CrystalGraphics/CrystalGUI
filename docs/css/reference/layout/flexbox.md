@@ -584,6 +584,8 @@ Java added them, unless one has a different `order`.
 Every other element in the toolbar keeps `order: 0`, so the close button moves to the end of the line, after all of
 them.
 
+<p><img src="../../../../images/css/reference/layout/flexbox/order.webp" alt="A toolbar with Close, Map and Pack, twice. With order 0, the red Close button is first, where the Java added it. With order 1, it is last" width="724"></p>
+
 **Values**
 
 A whole number. Lower numbers come first, and elements with the same number stay in the order your Java added them.

@@ -7,6 +7,8 @@ kind: reference
 
 # Logical properties: block and inline names for sides and sizes
 
+<!-- remake: python tools/studio/studio.py take css/reference/logical-properties -->
+
 A logical property is a second name for a property you already know. CSS calls it *logical* because it names a
 side by where it is in the text, not on the screen. [margin-top](layout/spacing.md#margin) is the space above an element, and `margin-block-start` is the same space. Both of these rules do exactly the same:
 
@@ -50,6 +52,8 @@ CSS copied from the web.
 ---
 
 ## Margin and padding
+
+<p><img src="../../../images/css/reference/logical-properties/margin.webp" alt="A gold tile in a dark area, twice. With margin-inline-start of 80 pixels, the tile is moved across, away from the left edge. With margin-block-start of 80 pixels, it is moved down, away from the top edge" width="724"></p>
 
 The full entries are [margin](layout/spacing.md#margin) and [padding](layout/spacing.md#padding). The four names that set
 two sides at once have entries of their own there too.

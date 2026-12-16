@@ -13,7 +13,9 @@ A name tag in Minecraft floats above a player's head. Nobody works out where on 
 player*, and when the player walks away, the tag goes too. **Anchor positioning lets you say the same thing about two
 elements: put this one above that one.** If the other element moves, or scrolls, this one goes with it.
 
-<p><img src="../../../../images/css/reference/motion/tooltips/position-area.webp" alt="Nine pictures of a brown button called Map, with a small gold tip in a different place around it in each: the corners, the sides, and over its middle" width="724"></p>
+<p><img src="../../../../images/css/reference/layout/anchor-positioning/overview.webp" alt="A brown Map button with a gold New! tag above it, twice. The button is on the left in one picture and on the right in the other, and in both the tag is centred just above it" width="724"></p>
+
+The same CSS twice, with only the button moved. Nothing told the tag where to go.
 
 ### The anchor and the element that follows it
 

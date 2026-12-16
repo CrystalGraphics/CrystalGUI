@@ -1,0 +1,27 @@
+# The pictures in docs/css/reference/layout/anchor-positioning.md
+#   python tools/studio/studio.py take css/reference/layout/anchor-positioning
+
+page = "docs/css/reference/layout/anchor-positioning.md"
+images = "images/css/reference/layout/anchor-positioning"
+examples = []
+
+[[picture]]
+name = "overview"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "mat", children = [{ class = "field", children = [{ class = "who", children = [{ kind = "text", text = "Map" }] }, { class = "tag", children = [{ kind = "text", text = "New!" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+
+.field { width: 330px; height: 180px; position: relative; }
+.who { position: absolute; top: 112px; width: 110px; height: 56px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; anchor-name: --map; }
+.tag { position: absolute; position-anchor: --map; position-area: top; margin-bottom: 8px; padding: 8px 16px; border-radius: 10px; background: #ffd257; }
+.tag text { color: #1b140e; font-weight: bold; }
+"""
+on = ".who"
+crop = ".mat"
+around = 0
+columns = 2
+scale = 2
+panel = [{ css = "left: 24px;" }, { css = "left: 190px;" }]
