@@ -73,11 +73,11 @@ but only when there isn't room for a row. Add this to the **end** of `quest.css`
 Inside is a rule like any other. It goes at the end of the file because it has to beat the starter's `#quests` rule, and
 the two have the same selector, so the lower one wins.
 
-Save. The window starts 800 pixels wide, so before you touch it, guess what you'll see.
+Save. The window starts 800 pixels wide, so before you touch it, guess what you'll see. Then drag the window's right
+edge inwards, slowly, and back out. Make the window taller if the bottom of the board is cut off.
 
-**You should see:** no change yet. The condition isn't true. Now drag the window's right edge inwards, slowly. At some
-point the second quest drops below the first, and both take the full width. Drag back out and they're side by side again.
-Make the window taller if the bottom of the board is cut off.
+**You should see:** no change when you save, because the condition isn't true yet. As you drag inwards, at some point the
+second quest drops below the first, and both take the full width. Drag back out and they're side by side again.
 
 **If you don't:** check that the rule for `#quests` is inside both sets of braces, and that the query is below the
 starter's `#quests` rule.
@@ -97,10 +97,11 @@ the board, and it's taking space from the quests. Add:
 }
 ```
 
-`display: none` takes an element off the screen, along with the space it used.
+`display: none` takes an element off the screen, along with the space it used. Save, then drag the window's bottom edge
+up, and down again.
 
-**You should see:** drag the window's bottom edge up, and the note disappears partway. Drag it down, and the note comes
-back.
+**You should see:** the note disappears partway up, once the window is 420 pixels tall or less, and comes back as you
+drag down.
 
 **If you don't:** check it says `max-height`. With `max-width`, the note would go when the window got narrow.
 
@@ -165,8 +166,10 @@ Now the query. It looks like the one in step 1, with `@container` in place of `@
 For each `.bottom`, CSS looks outwards for the nearest container, finds the quest panel it's in, and asks how wide
 **that** is, inside its border and padding.
 
-**You should see:** at 800, the rows are as they started. Drag in to about 700 and the emerald, the words and the button
-stack up in each quest. Keep going past 600: the quests stack, each becomes wide, **and the rows go back to being rows.**
+Save, then drag the window in from 800, past 700, to below 600.
+
+**You should see:** at 800, the rows are as they started. At about 700, the emerald, the words and the button stack up in
+each quest. Past 600, the quests stack, each becomes wide, **and the rows go back to being rows.**
 
 **If you don't:** if nothing ever stacks, step 4's line is missing. A `@container` with no container around the element
 is never true.
