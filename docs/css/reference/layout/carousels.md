@@ -106,7 +106,11 @@ move. It starts as a row.
 - **It only works on an element that scrolls,** one with [overflow](scrolling-and-resizing.md#overflow) other than
   `visible`.
 
+**How it combines:** the dots only appear for elements that have a `::scroll-marker` with [content](../selectors/pseudo-elements.md#content).
+
 **Default:** `none` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -273,4 +277,8 @@ section.setId("cats");
 | `none` | links inside it are ordinary elements | `scroll-target-group: none` |
 | `auto` | links inside it scroll to what they name, and take `:target-current` | `scroll-target-group: auto` |
 
+**How it combines:** it only marks which link is current. The links still need something to make them scroll the list.
+
 **Default:** `none` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment

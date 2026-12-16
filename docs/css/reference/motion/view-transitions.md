@@ -36,6 +36,8 @@ after the call, not during it.
 - Use [transitions](transitions.md) when a single element's colours or size change. Use a view transition when an
   element moves to another place in your app, or the whole page changes.
 
+<a id="view-transition-class"></a>
+
 ## view-transition-name
 
 | Value | What it does | Try |
@@ -44,6 +46,26 @@ after the call, not during it.
 | `match-element` | follows this element, with no name for you to make up. Use it on many elements at once, such as every row of a list | `view-transition-name: match-element` |
 | `auto` | follows the element by its id, and works as `match-element` if it has none | `view-transition-name: auto` |
 | `none` | doesn't. This is the default | `view-transition-name: none` |
+
+```css
+.card.chosen {
+    view-transition-name: card;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| a name | the element moves on its own in a view transition, to wherever the element with that name is afterwards | `view-transition-name: card` |
+| `none` | the element has no part of its own, and fades with everything else | `view-transition-name: none` |
+
+**How it combines:** a name can only be on one element at a time. To style several named elements alike, give them a
+`view-transition-class` as well, as the next section shows.
+
+**Default:** `none` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ## ::view-transition-group, -old and -new
 

@@ -92,6 +92,7 @@ Each label is the CSS that's different in that panel. Each arrow has this too:
 | `circle()`, `ellipse()` | round [offset-position](#offset-position) unless `at` says where, starting at 3 o'clock and going clockwise | `offset-path: circle(50px at 50% 50%)` |
 | `inset()`, `rect()`, `xywh()`, `polygon()`, `shape()` | the outline of the shape, written as for [clip-path](../images/masks-and-clipping.md#clip-path) | `offset-path: inset(20px round 24px)` |
 | `border-box`, `padding-box`, `content-box` | the edge of the containing block | `offset-path: border-box` |
+| `fill-box`, `stroke-box`, `view-box` | SVG's names for those edges: `fill-box` is `content-box`, and `stroke-box` and `view-box` are `border-box` | `offset-path: fill-box` |
 | `ray(angle size)` | a straight line at an angle, `0deg` pointing up. `size` is how far `100%` reaches: `closest-side` (the default), `farthest-side`, `closest-corner`, `farthest-corner` or `sides`. Add `contain` to stop the element before the end | `offset-path: ray(90deg farthest-side)` |
 
 - **A closed line,** such as a circle, goes round again past `100%`. An open one stops at its ends, and a ray carries on.
@@ -182,6 +183,8 @@ lengths and percentages of a position such as `right` or `20px 10px`.
 
 **How it combines:** it does nothing without an `offset-path`.
 
+The position words work here too: `offset-anchor: center` puts the element's middle on the line, and `bottom` the middle of its bottom edge.
+
 **Default:** `auto` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
@@ -207,6 +210,7 @@ The ray leaves the containing block's top left corner, heading down and right.
 |---|---|---|
 | `normal` | the middle of the containing block | `offset-position: normal` |
 | `auto` | the element's own place | `offset-position: auto` |
+| `center`, `bottom` and the other position words | that point of the containing block: `center` is its middle, and `bottom` the middle of its bottom edge | `offset-position: bottom` |
 | A position | that point of the containing block | `offset-position: 20px 100%` |
 
 **How it combines:** it does nothing to a `path()` or a shape with its own `at`.
@@ -234,5 +238,7 @@ Write them in this order: [offset-position](#offset-position) (you can leave it 
 [offset-anchor](#offset-anchor) too, put it last after a `/`, as in `offset: ray(90deg) 20px / left top`.
 
 **How it combines:** it's a shorthand, so anything you leave out is set back to its default value.
+
+**Default:** each property's own · **Inherited:** no · **Animates:** as each property does
 
 **Used in:** no guides at the moment

@@ -44,6 +44,8 @@ In the examples, `.card` is an element inside a page.
 
 ---
 
+<a id="transition-delay"></a><a id="transition-duration"></a><a id="transition-property"></a><a id="transition-timing-function"></a>
+
 ## transition
 
 Makes changes to the properties you choose happen gradually, instead of all at once.

@@ -718,6 +718,16 @@ The bottom row has `object-fit: contain`, so there's empty space, and it chooses
 **Values:** the same as [background-position](#background-position): words, lengths, percentages, or a side and a
 distance in from it, such as `right 4px bottom`.
 
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| words, such as `left` or `top` | the picture goes against that side | `object-position: left top` |
+| percentages | that far across and down the room left over. `50% 50%` is the middle | `object-position: 25% 75%` |
+| lengths | that far from the left and from the top | `object-position: 10px 4px` |
+
+**How it combines:** it needs [object-fit](#object-fit) or a picture smaller than its element to show. A picture that fills the element exactly has nowhere to move.
+
 **Default:** `center` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment

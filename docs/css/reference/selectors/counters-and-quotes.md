@@ -97,6 +97,8 @@ Adds to a counter. Put it on the elements you're numbering, or on their `::befor
 
 - **An element with [display](../layout/position-and-stacking.md#display) set to `none` doesn't count,** so a list with a hidden quest has no gap in its numbers.
 
+**How it combines:** it adds to a counter that [counter-reset](#counter-reset) started. With none, it starts one itself at 0 and adds to that.
+
 **Default:** `none` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
@@ -115,6 +117,8 @@ Puts a counter at a number, where it stands. The elements after count on from th
 
 **Values** are written like [counter-reset](#counter-reset)'s. The difference: `counter-reset` starts a new counter,
 and `counter-set` changes the one that's already there.
+
+**How it combines:** it changes the number without starting a new counter, so it beats [counter-increment](#counter-increment) on the same element.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
 
@@ -234,6 +238,8 @@ The default marks, then French ones from `quotes: "«" "»" "‹" "›"`:
 
 - **`no-open-quote` and `no-close-quote`** go a level in or out without writing a mark.
 - **`auto` doesn't change with the player's language.**
+
+**How it combines:** it only chooses the marks. They appear where [content](pseudo-elements.md#content) says `open-quote` or `close-quote`.
 
 **Default:** `auto` · **Inherited:** yes · **Animates:** no
 

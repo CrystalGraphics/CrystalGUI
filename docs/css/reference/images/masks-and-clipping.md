@@ -695,7 +695,11 @@ This fades the card in from left to right, because the gradient goes from dark t
 | `alpha` | what's solid in the mask shows, and what's see-through hides | `mask-mode: alpha` |
 | `luminance` | what's bright in the mask shows, and what's dark or see-through hides | `mask-mode: luminance` |
 
+**How it combines:** it goes with [mask-image](#mask-image): it says how to read that picture, and does nothing without one.
+
 **Default:** `match-source` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -704,6 +708,13 @@ This fades the card in from left to right, because the gradient goes from dark t
 `mask-clip` chooses where a mask stops. Nothing outside that box shows, whatever the mask image says:
 
 <p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-clip.webp" alt="Three pictures of a moon gate with a thick gold border and padding, all masked by solid black. The first shows the border. The second doesn't. The third doesn't show the padding either" width="724"></p>
+
+```css
+.card {
+    mask-image: url("mymod:textures/gui/heart.png");
+    mask-clip: content-box;
+}
+```
 
 **Values**
 
@@ -716,9 +727,15 @@ This fades the card in from left to right, because the gradient goes from dark t
 
 [mask-offset](#mask-offset) makes this box bigger or smaller too.
 
+**How it combines:** it cuts what the mask lets through, so it does nothing without a [mask-image](#mask-image).
+
 **Default:** `border-box` · **Inherited:** no · **Animates:** no
 
+**Used in:** no guides at the moment
+
 ---
+
+<a id="mask-border-mode"></a><a id="mask-border-outset"></a><a id="mask-border-repeat"></a><a id="mask-border-slice"></a><a id="mask-border-source"></a><a id="mask-border-width"></a>
 
 ## mask-border
 
@@ -755,7 +772,11 @@ need it. Each part has its own property too:
 - **Without `fill`, the middle of the element is hidden,** as in the first card.
 - **[mask](#mask) sets `mask-border-source` back to `none`,** so write `mask-border` after it.
 
+**How it combines:** it masks with the edges of one picture, cut into nine as [border-image](../borders/border-images.md#border-image) cuts its own. A [mask-image](#mask-image) on the same element applies as well.
+
 **Default:** `none` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
