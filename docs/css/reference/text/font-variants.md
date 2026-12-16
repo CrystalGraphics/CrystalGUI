@@ -103,6 +103,8 @@ Shows lowercase letters as **small capitals**: capital shapes about as tall as a
 }
 ```
 
+**Values**
+
 | Value | What it does | Try |
 |---|---|---|
 | `normal` | the usual letters | `font-variant-caps: normal` |
@@ -115,7 +117,11 @@ Shows lowercase letters as **small capitals**: capital shapes about as tall as a
 - **IBM Plex Sans has no small capitals,** so CrystalGUI makes them from capitals drawn at 70% of the size. The last
   card above turns that off.
 
+**How it combines:** it changes how the letters are drawn, not the text. For letters that really become capitals, use [text-transform](fonts.md#text-transform).
+
 **Default:** `normal` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -133,6 +139,8 @@ Picks other shapes for figures: digits, fractions and endings like the *st* in *
 }
 ```
 
+**Values**
+
 | Value | What it does | Try |
 |---|---|---|
 | `normal` | the usual figures | `font-variant-numeric: normal` |
@@ -145,7 +153,11 @@ Picks other shapes for figures: digits, fractions and endings like the *st* in *
 Write one from each row together, such as `oldstyle-nums slashed-zero`. IBM Plex Sans's digits are already one width,
 and it has no stacked fractions.
 
+**How it combines:** one word from each row of the table can be written together. A word the font has no shapes for changes nothing.
+
 **Default:** `normal` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -163,17 +175,26 @@ JetBrains Mono joins `->`, `!=` and `>=`:
 }
 ```
 
+**Values**
+
 | Value | What it does | Try |
 |---|---|---|
 | `normal` | the joins the font uses by default | `font-variant-ligatures: normal` |
 | `none` | no joins at all | `font-variant-ligatures: none` |
 | `no-common-ligatures` | turns off the usual ones, such as `fi` | `font-variant-ligatures: no-common-ligatures` |
 | `no-contextual` | turns off shapes that depend on the neighbours, such as JetBrains Mono's arrows | `font-variant-ligatures: no-contextual` |
-| `discretionary-ligatures`, `historical-ligatures` | turns on decorative or old joins, if the font has them | `font-variant-ligatures: discretionary-ligatures` |
+| `discretionary-ligatures` | turns on decorative joins, if the font has them | `font-variant-ligatures: discretionary-ligatures` |
+| `no-discretionary-ligatures` | turns those off, which is how they start | `font-variant-ligatures: no-discretionary-ligatures` |
+| `historical-ligatures` | turns on joins from old books, if the font has them | `font-variant-ligatures: historical-ligatures` |
+| `no-historical-ligatures` | turns those off, which is how they start | `font-variant-ligatures: no-historical-ligatures` |
 
 Each also has its opposite, such as `common-ligatures` and `contextual`.
 
+**How it combines:** [letter-spacing](lines-and-wrapping.md#letter-spacing) pulls letters apart, and a join is one shape, so you may want `none` with a wide spacing.
+
 **Default:** `normal` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -191,6 +212,8 @@ Draws text as a superscript or a subscript.
 }
 ```
 
+**Values**
+
 | Value | What it does | Try |
 |---|---|---|
 | `normal` | on the line, full size | `font-variant-position: normal` |
@@ -199,7 +222,11 @@ Draws text as a superscript or a subscript.
 
 If the font has no superscript for some of the text, CrystalGUI draws all of it smaller and moved.
 
+**How it combines:** it's for a letter or two inside a word. To move a whole piece of text up or down without shrinking it, use [vertical-align](line-boxes.md#vertical-align).
+
 **Default:** `normal` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -222,6 +249,8 @@ Here `plain-a` means the font's first **style set**, a group of other shapes the
 [font-feature-settings](#font-feature-settings) switches the same set on by its tag, `"ss01"`, and shows what it
 draws.
 
+**Values**
+
 | Value | The block that names it | What it does |
 |---|---|---|
 | `styleset(name, ...)` | `@styleset` | one or more style sets, `1` to `20` |
@@ -234,7 +263,11 @@ draws.
 
 A name that no rule gives for the element's font does nothing.
 
+**How it combines:** a name only works for the font family its `@font-feature-values` rule names. For any other font it does nothing.
+
 **Default:** `normal` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -248,6 +281,8 @@ Picks forms of Chinese, Japanese and Korean text. A font for those languages is 
 }
 ```
 
+**Values**
+
 | Value | What it does |
 |---|---|
 | `jis78`, `jis83`, `jis90`, `jis04` | Japanese shapes from that year's standard |
@@ -255,13 +290,17 @@ Picks forms of Chinese, Japanese and Korean text. A font for those languages is 
 | `full-width`, `proportional-width` | every character the same width, or each its own |
 | `ruby` | shapes drawn for the small text above other text |
 
+**How it combines:** one word from each row can be written together. They only do something with a font that has those shapes.
+
 **Default:** `normal` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
 ## font-variant
 
-Sets all the `font-variant-` properties on this page in one line, with their keywords in any order.
+Sets all the `font-variant-` properties on this page in one line.
 
 ```css
 .title {
@@ -269,7 +308,23 @@ Sets all the `font-variant-` properties on this page in one line, with their key
 }
 ```
 
-What you leave out becomes `normal`. `font-variant: none` turns every ligature off.
+The title is in small capitals, and its zeros have a line through them.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `normal` | every one of them is `normal` | `font-variant: normal` |
+| `none` | every ligature is off, and the rest are `normal` | `font-variant: none` |
+| words from the entries above, in any order | each word sets the property it belongs to | `font-variant: small-caps oldstyle-nums` |
+| `no-discretionary-ligatures` or `no-historical-ligatures` | the same as in [font-variant-ligatures](#font-variant-ligatures) | `font-variant: small-caps no-historical-ligatures` |
+
+**How it combines:** what you leave out becomes `normal`, so `font-variant: slashed-zero` takes small capitals away again.
+To change one thing, write its own property.
+
+**Default:** `normal` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -288,15 +343,19 @@ other property names.
 }
 ```
 
+**Values**
+
 | Value | What it does | Try |
 |---|---|---|
 | `normal` | nothing extra | `font-feature-settings: normal` |
 | a tag in quotes | switches it on | `font-feature-settings: "ss01"` |
 | a tag, then `off`, `on` or a number | switches it off or on, or picks a numbered form | `font-feature-settings: "liga" off` |
 
-It wins over the `font-variant-` properties.
+**How it combines:** it wins over the `font-variant-` properties, so use those where one of them names what you want.
 
 **Default:** `normal` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -314,12 +373,18 @@ It wins over the `font-variant-` properties.
 }
 ```
 
+**Values**
+
 | Value | What it does | Try |
 |---|---|---|
 | `auto`, `normal` | kerns | `font-kerning: normal` |
 | `none` | every letter keeps its full width | `font-kerning: none` |
 
+**How it combines:** it's about pairs of letters. [letter-spacing](lines-and-wrapping.md#letter-spacing) adds the same space after every letter, and the two work together.
+
 **Default:** `auto` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -337,15 +402,29 @@ Makes the letters narrower or wider. It needs a variable font with a **width axi
 }
 ```
 
+**Values**
+
 | Value | What it does | Try |
 |---|---|---|
 | a percentage | that share of the normal width | `font-width: 85%` |
-| `ultra-condensed` to `ultra-expanded` | `50%` to `200%`, with `condensed` at `75%` and `expanded` at `125%` | `font-width: semi-condensed` |
+| `ultra-condensed` | the same as `50%` | `font-width: ultra-condensed` |
+| `extra-condensed` | the same as `62.5%` | `font-width: extra-condensed` |
+| `condensed` | the same as `75%` | `font-width: condensed` |
+| `semi-condensed` | the same as `87.5%` | `font-width: semi-condensed` |
+| `normal` | the same as `100%` | `font-width: normal` |
+| `semi-expanded` | the same as `112.5%` | `font-width: semi-expanded` |
+| `expanded` | the same as `125%` | `font-width: expanded` |
+| `extra-expanded` | the same as `150%` | `font-width: extra-expanded` |
+| `ultra-expanded` | the same as `200%` | `font-width: ultra-expanded` |
 
 IBM Plex Sans goes from `85%` to `100%`, so a value outside that gets the nearest it has. A font with no width axis
 doesn't change.
 
+**How it combines:** it asks the font for narrower or wider letters and never squashes them itself, so a font with no width axis doesn't change.
+
 **Default:** `100%` · **Inherited:** yes · **Animates:** yes
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -362,14 +441,18 @@ thickness (`wght`) or width (`wdth`).
 }
 ```
 
+**Values**
+
 | Value | What it does | Try |
 |---|---|---|
 | `normal` | nothing extra | `font-variation-settings: normal` |
 | a tag in quotes and a number, in a list | sets that axis | `font-variation-settings: "wght" 550` |
 
-It wins over [font-weight](fonts.md#font-weight) and [font-width](#font-width). Use those where they're enough.
+**How it combines:** it wins over [font-weight](fonts.md#font-weight) and [font-width](#font-width) for the axes it names. Use those where they're enough.
 
 **Default:** `normal` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -383,6 +466,8 @@ Some variable fonts draw small text with sturdier shapes and big text with finer
 }
 ```
 
+**Values**
+
 | Value | What it does |
 |---|---|
 | `auto` | the shapes follow the text's size |
@@ -390,7 +475,11 @@ Some variable fonts draw small text with sturdier shapes and big text with finer
 
 The fonts that come with CrystalGUI have no such axis, so you only see this with your own.
 
+**How it combines:** a value for `opsz` in [font-variation-settings](#font-variation-settings) wins over this.
+
 **Default:** `auto` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -409,13 +498,20 @@ sizes text by that height instead.
 }
 ```
 
+**Values**
+
 | Value | What it does | Try |
 |---|---|---|
 | `none` | the size as written | `font-size-adjust: none` |
 | a number | makes a lowercase `x` that share of the font size: with `0.5` on `20px` text, `10px` tall | `font-size-adjust: 0.5` |
 | `cap-height`, `ch-width`, `ic-width` or `ic-height`, then a number | sizes by capitals, the width of `0`, or a Chinese character instead | `font-size-adjust: cap-height 0.7` |
+| `from-font` | the number is taken from the element's first font, so the fonts that fill in for it come out the same height as it | `font-size-adjust: from-font` |
+
+**How it combines:** it changes the size the text is drawn at, on top of [font-size](fonts.md#font-size).
 
 **Default:** `none` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -473,9 +569,15 @@ Some fonts draw a character differently for different languages. This picks whic
 }
 ```
 
+**Values**
+
 | Value | What it does |
 |---|---|
 | `normal` | the language the element says it's in, with its `lang` attribute |
 | a tag in quotes | that language, such as `"TRK"` for Turkish |
 
+**How it combines:** without it, the font is told the element's own language, which your Java sets with `Attribute.LANG`.
+
 **Default:** `normal` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
