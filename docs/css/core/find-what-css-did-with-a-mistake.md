@@ -9,8 +9,8 @@ kind: lesson
 
 <!-- remake: python tools/studio/studio.py take css/core/find-what-css-did-with-a-mistake -->
 
-You write five lines of CSS, save, and one of them shows up. There's no red line in the game and nothing crashed. It's
-the most common way to lose twenty minutes: staring at the screen, changing things, saving again.
+You write five lines of CSS, save, and one of them shows up. There's no red line in the game and nothing crashed. You
+could stare at the screen, change things and save again until you find it.
 
 **CSS never stops for a mistake. It skips the part it can't read, uses the rest, and writes down what it skipped.** Once
 you know where it writes that down, most mistakes take seconds. In this lesson you'll add a rule with three mistakes in
@@ -46,7 +46,7 @@ It's less frightening in pieces:
 | Piece | What it tells you |
 |---|---|
 | `wolfquest:quest` | which stylesheet. This one is your `quest.css` |
-| `160` | the line in that file where the rule starts |
+| `160` | the line in that file where the rule starts. In your file it may be a line or two different |
 | `'.note { colour }'` | the rule's selector, and the property it got stuck on |
 | `is no style property` | what was wrong: CSS has no property called `colour` |
 | `skipping declaration` | what it did about it. A **declaration** is one line of a rule, such as `color: gold;` |
