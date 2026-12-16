@@ -524,6 +524,19 @@ Here are the first three, and then the [pill](#make-a-pill) from above:
   [backdrop-filter](../images/filters.md#backdrop-filter) follows them too, except on an open page that fills its
   window.
 
+
+**One side at a time:** there's a property for the two corners on each side. It takes one radius for both, or two.
+
+| Property | The corners it rounds | Try |
+|---|---|---|
+| <a id="border-top-radius"></a>`border-top-radius` | top left and top right, like a tab | `border-top-radius: 12px` |
+| <a id="border-right-radius"></a>`border-right-radius` | top right and bottom right | `border-right-radius: 12px` |
+| <a id="border-bottom-radius"></a>`border-bottom-radius` | bottom left and bottom right | `border-bottom-radius: 12px` |
+| <a id="border-left-radius"></a>`border-left-radius` | top left and bottom left | `border-left-radius: 12px 4px` |
+
+To cut a corner off, scoop it out or notch it instead of rounding it, see [Corner shapes](corner-shapes.md). The corners
+also have [logical names](../logical-properties.md), such as `border-start-start-radius` for the top left.
+
 **Default:** `0` · **Inherited:** no · **Animates:** yes. A curve changes smoothly if both values use `px`, or both use
 `%`. If they don't, it changes all at once, halfway through
 
@@ -600,121 +613,6 @@ set only one direction, because CrystalGUI's names for them, such as `border-top
 
 ---
 
-## corner-shape
-
-<a id="corner-top-left-shape"></a>
-<a id="corner-top-right-shape"></a>
-<a id="corner-bottom-right-shape"></a>
-<a id="corner-bottom-left-shape"></a>
-
-`corner-shape` chooses the shape of a rounded corner. A corner doesn't have to be a smooth curve: it can be cut straight
-across, like the corner of a name tag, or bitten inwards, like the corner of a ticket.
-
-[border-radius](#border-radius) still says how big each corner is, and `corner-shape` says what's drawn there. **With no
-`border-radius`, there's no corner to shape, so nothing changes.**
-
-Each of these cards has `30px` corners with a different shape. `round` is the usual one, and `square` leaves the corner
-as it was:
-
-<p><img src="../../../../images/css/reference/borders/borders-and-corners/corner-shape-keywords.webp" alt="Six brown cards with 30px corners. With round, the corners are quarter circles. With squircle, they're fuller and flatter. With bevel, they're cut straight across. With scoop, they curve inwards. With notch, a square is cut out of each one. With square, the card is a plain rectangle" width="724"></p>
-
-```css
-.card {
-    border-radius: 12px;
-    corner-shape: bevel;
-}
-```
-
-This cuts all four of the card's corners straight across, `12px` in from each end.
-
-**Values**
-
-| Value | What it does | Try |
-|---|---|---|
-| `round` | a quarter of a circle, or of an oval | `corner-shape: round` |
-| `squircle` | a curve that stays closer to the corner, between round and square | `corner-shape: squircle` |
-| `bevel` | a straight cut across the corner | `corner-shape: bevel` |
-| `scoop` | a curve that goes inwards | `corner-shape: scoop` |
-| `notch` | a rectangle cut out of the corner | `corner-shape: notch` |
-| `square` | a square corner, as if there were no radius | `corner-shape: square` |
-| `superellipse()` | any shape between these, from a number. `superellipse(1)` is `round`, `2` is `squircle`, `0` is `bevel` and `-1` is `scoop`. A bigger number is squarer, and `superellipse(infinity)` is `square` | `corner-shape: superellipse(1.5)` |
-
-Use one to four values. They go to the corners in the same order as [border-radius](#border-radius): top left, top
-right, bottom right, then bottom left.
-
-**Borders, outlines and shadows follow the shape,** and so do the background, [overflow](../layout/scrolling-and-resizing.md#overflow)'s
-cut and where the pointer reaches the element:
-
-<p><img src="../../../../images/css/reference/borders/borders-and-corners/corner-shape-borders.webp" alt="Six cards. A gold border follows scooped corners. A dashed border follows bevelled corners. A double border follows notched corners. A gold glow follows scooped corners. A gold outline follows bevelled corners. A gold border and an inner glow follow two bevelled corners and two square ones" width="800"></p>
-
-**How it combines:** there's also a property for each corner and each side. Each side's property takes one or two values.
-
-| Property | Sets |
-|---|---|
-| `corner-top-left-shape` | the top left corner |
-| `corner-top-right-shape` | the top right corner |
-| `corner-bottom-right-shape` | the bottom right corner |
-| `corner-bottom-left-shape` | the bottom left corner |
-| `corner-top-shape` | the two top corners |
-| `corner-right-shape` | the two right corners |
-| `corner-bottom-shape` | the two bottom corners |
-| `corner-left-shape` | the two left corners |
-
-CSS's other names for these work too, such as `corner-start-start-shape` for the top left and
-`corner-block-start-shape` for the top.
-
-- **A shadow with a [material()](../images/image-values.md#material) only uses its colour** on a shaped corner.
-- **A [border-image](border-images.md#border-image) is cut to the shape,** but doesn't bend round it.
-
-**Default:** `round` · **Inherited:** no · **Animates:** yes. One shape flows into the other
-
----
-
-## border-shape
-
-`border-shape` gives an element another outline instead of its rectangle, such as a diamond, a circle or a hexagon. Its
-border, background and shadows follow that outline, and players can only click inside it.
-
-It uses the same shapes as [clip-path](../images/masks-and-clipping.md#clip-path), such as `polygon()` and `circle()`.
-The difference is the border: `clip-path` cuts it off, but `border-shape` draws it along the shape.
-
-With one shape, the border is a line along it. With two, the border colour fills the space between them:
-
-<p><img src="../../../../images/css/reference/borders/borders-and-corners/border-shape.webp" alt="Six cards. A gold line goes round a diamond. A gold line goes round a circle. A dashed gold line goes round an oval. A thick gold ring is between two circles. Gold fills the space between a rectangle and a diamond inside it. A glowing gold line goes round a hexagon" width="824"></p>
-
-```css
-.card {
-    border: 4px solid gold;
-    border-shape: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-}
-```
-
-This turns the card into a diamond with a gold line round it. The four pairs of numbers are the diamond's points: the
-middle of the top, the middle of the right side, the middle of the bottom and the middle of the left side.
-
-**Values**
-
-| Value | What it does | Try |
-|---|---|---|
-| `none` | the element keeps its own outline | `border-shape: none` |
-| One shape | the element has this outline, and the border is a line along it. Half of the line is outside the shape | `border-shape: circle(40px)` |
-| Two shapes | the element has the first outline, and the border colour fills everything between the two | `border-shape: circle(40px) circle(30px)` |
-
-The shapes are [clip-path](../images/masks-and-clipping.md#clip-path)'s: `inset()`, `rect()`, `xywh()`, `circle()`,
-`ellipse()`, `polygon()` and `path()`.
-
-**How it combines:** the line's thickness, colour and style come from the **top** border:
-[border-top](#border-top). **With no border width, there's no line.**
-
-- **It replaces [border-radius](#border-radius) and [corner-shape](#corner-shape).**
-- **[outline](outlines.md#outline) stays a rectangle.**
-- **A [border-image](border-images.md#border-image) isn't drawn** on an element with a `border-shape`.
-
-**Default:** `none` · **Inherited:** no · **Animates:** yes, between two of the same kind of shape, as
-[clip-path](../images/masks-and-clipping.md#clip-path) does
-
----
-
 ## stroke
 
 Sets the colour of the lines that a `SceneMarker` draws in a 3D view. The same property also outlines [pictures](../images/effects.md#stroke) and text.
@@ -747,6 +645,8 @@ built-in styles also make the marker see-through while it's behind a block.
 |---|---|---|
 | A colour | colours the lines | `stroke: gold` |
 | `currentcolor` | uses the marker's own [color](../text/effects.md#color), even if the marker inherited it | `stroke: currentcolor` |
+| `context-fill` | for a shape in an SVG that's drawn for another one, such as an arrowhead on the end of a line: it takes that other shape's fill. On a marker it means nothing | `stroke: context-fill` |
+| `context-stroke` | the same, taking the other shape's stroke. It's how one arrowhead matches the colour of every line it's put on | `stroke: context-stroke` |
 
 To hide the lines, use `stroke: none` or `stroke: transparent`.
 
