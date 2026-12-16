@@ -18,10 +18,10 @@ around = 24
 [lesson]
 starter = "examples/css/core/starter"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
-append = { 2 = [".accept"], 6 = [".panel"] }
-remove = { 4 = [".accept#2"] }
+append = { 2 = [".item"], 6 = [".panel"] }
+remove = { 4 = [".item#2"] }
 
-# At the top: both buttons breathing
+# At the top: both emeralds breathing
 
 [[picture]]
 name = "finished"
@@ -48,7 +48,7 @@ crop = ".panel .bottom"
 around = 12
 clip = { seconds = 2.4, fps = 25, start = [["away"]] }
 
-# Step 4: the pressed button goes still, and the other breathes on
+# Step 4: the accepted quest's emerald goes still, and the other breathes on
 
 [[picture]]
 name = "step-4"

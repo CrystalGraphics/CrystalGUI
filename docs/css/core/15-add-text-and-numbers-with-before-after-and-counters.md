@@ -489,5 +489,4 @@ textfield::selection {
 ## Next
 
 Your board can change its own words now, but nothing on it moves until a player does something. [Lesson 16: Animate with
-@keyframes, for movement that starts on its own](16-animate-with-keyframes.md) makes the Accept buttons breathe on their
-own, and fades the quests in when the board opens. Begin it with a fresh copy of the starter.
+@keyframes, for movement that starts on its own](16-animate-with-keyframes.md) makes the emeralds breathe on their own, and fades the quests in when the board opens. Begin it with a fresh copy of the starter.
