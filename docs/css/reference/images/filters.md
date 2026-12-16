@@ -509,6 +509,47 @@ or out instead:
 
 ---
 
+## -webkit-box-reflect
+
+Draws a mirror image of an element beside it, like a sword lying on polished stone. The name starts with `-webkit-`
+because it began in one browser, and it has no other name.
+
+```css
+.portrait {
+    -webkit-box-reflect: below 4px linear-gradient(transparent 55%, rgb(255 255 255 / 40%));
+}
+```
+
+That's three parts. `below` is where the reflection goes, `4px` is the gap between the portrait and its reflection, and
+the gradient fades the reflection out away from the portrait. Only the first part has to be there.
+
+**Values**
+
+Write a direction, then a gap if you want one, then a fade if you want one.
+
+| Value | What it does | Try |
+|---|---|---|
+| `below` | the reflection is under the element, upside down | `-webkit-box-reflect: below` |
+| `above` | it's over the element, upside down | `-webkit-box-reflect: above` |
+| `left` | it's to the left, back to front | `-webkit-box-reflect: left` |
+| `right` | it's to the right, back to front | `-webkit-box-reflect: right` |
+| a length after the direction | that much room between the two | `-webkit-box-reflect: below 8px` |
+| a percentage after the direction | that part of the element's height, or its width for `left` and `right`. Under a portrait `120px` tall, `10%` is a `12px` gap | `-webkit-box-reflect: below 10%` |
+| a gradient last | the reflection shows where the gradient is solid and fades where it's see-through | `-webkit-box-reflect: below 0px linear-gradient(transparent, white)` |
+| `none` | no reflection | `-webkit-box-reflect: none` |
+
+**How it combines:**
+
+- **The reflection takes up no room,** as a shadow doesn't. Leave space for it, or it's drawn over whatever is there.
+- **A container that cuts off its contents cuts off the reflection too.**
+- **Only a gradient fades it.** With a picture as the fade, the reflection is drawn whole.
+
+**Default:** `none` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
 ## backdrop-filter
 
 Changes how an element's backdrop looks, without changing the element itself. The **backdrop** is whatever is behind the

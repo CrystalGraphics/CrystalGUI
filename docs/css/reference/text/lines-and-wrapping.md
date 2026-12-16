@@ -486,13 +486,55 @@ This keeps *Feed the wolves* on one line, however narrow the card is.
 [overflow](../layout/scrolling-and-resizing.md#overflow) cuts it off. To end it with *…* instead, use
 [text-overflow](#text-overflow).
 
-- **Your text's spaces and line breaks are always kept as you wrote them,** with every value. A web browser only keeps
-  them with `pre` and `pre-wrap`, so those two do nothing extra here.
+- **Your text's spaces and line breaks are kept as you wrote them,** with every value. A web browser only keeps them
+  with `pre` and `pre-wrap`, so those two do nothing extra here. To join them up as a browser does, use
+  [white-space-collapse](#white-space-collapse).
 - **At the moment, `pre-line` doesn't work.**
 - **At the moment, text boxes and the code editor don't use `white-space`.** A text box always keeps its text on one
   line.
 
 **Default:** `normal` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### white-space-collapse
+
+Says what happens to extra spaces and line breaks in your text.
+
+Text that comes from somewhere else, such as a quest description loaded from a file, often has line breaks and runs of
+spaces in odd places. A web browser would quietly turn them into single spaces. CrystalGUI draws them as they are, until
+you ask it not to:
+
+```java
+UIText story = new UIText("The wolves   came\nat   night.");
+story.addClass("story");
+```
+
+```css
+.story {
+    white-space-collapse: collapse;
+}
+```
+
+This draws *The wolves came at night.*, with one space between each word and no line break.
+
+**Values**
+
+| Value | What it draws for that text | Try |
+|---|---|---|
+| `preserve` | *The wolves*, three spaces, *came*, then *at*, three spaces, *night.* on a second line. Everything as written | `white-space-collapse: preserve` |
+| `collapse` | *The wolves came at night.* Every run of spaces and line breaks becomes one space, and there are none at the two ends | `white-space-collapse: collapse` |
+| `preserve-breaks` | *The wolves came*, then *at night.* on a second line. Line breaks stay, and runs of spaces become one | `white-space-collapse: preserve-breaks` |
+| `break-spaces` | the same as `preserve` | `white-space-collapse: break-spaces` |
+
+**How it combines:**
+
+- **It decides what the text is, and [white-space](#white-space) decides whether that text wraps.** You can use both.
+- **It changes what's drawn.** The string in your Java stays as it was.
+
+**Default:** `preserve`. A browser's is `collapse` · **Inherited:** yes · **Animates:** no
 
 **Used in:** no guides at the moment
 
@@ -535,6 +577,42 @@ The same heading in a `UIText`, the dashed line. As usual, *night* is left on it
 **Used in:** no guides at the moment
 
 ---
+
+### text-wrap-style
+
+Chooses how wrapped text is shared between its lines, without saying anything about whether it wraps. It's the half of
+[text-wrap](#text-wrap) that `balance` belongs to.
+
+Use it instead of `text-wrap` when the text already has a [white-space](#white-space) you don't want to disturb:
+
+```css
+.heading {
+    text-wrap-style: balance;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | each line takes as many words as fit | `text-wrap-style: auto` |
+| `balance` | the lines come out about the same length. A heading that would leave *night* alone on its second line gets two or three words on each | `text-wrap-style: balance` |
+| `stable` | the same as `auto` | `text-wrap-style: stable` |
+| `pretty` | the same as `auto` | `text-wrap-style: pretty` |
+
+**How it combines:**
+
+- **The text has to wrap for it to show.** With `white-space: nowrap` there's one line, and nothing to share.
+- **Only text of six lines or fewer is balanced.**
+- **`text-wrap` sets it too.** `text-wrap: nowrap` puts it back at `auto`.
+
+**Default:** `auto` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+<a id="word-wrap"></a>
 
 ### overflow-wrap
 
@@ -597,6 +675,7 @@ same Korean sentence, *Collect ten mushrooms, then go back to camp*:
 | `normal` | ends lines between words, and between Korean, Chinese and Japanese characters | `word-break: normal` |
 | `break-all` | ends a line after any character | `word-break: break-all` |
 | `keep-all` | ends lines only between words, in every language | `word-break: keep-all` |
+| `auto-phrase` | the same as `normal`. In Chrome, it ends a Japanese line between phrases | `word-break: auto-phrase` |
 
 **How it combines:** with `keep-all`, a word too long for a line is still split, unless
 [overflow-wrap](#overflow-wrap) is `normal`.
@@ -822,6 +901,45 @@ line that doesn't wrap, use [text-overflow](#text-overflow).
 
 ---
 
+<a id="-webkit-line-clamp"></a><a id="-webkit-box-orient"></a><a id="-webkit-box-direction"></a>
+
+### -webkit-line-clamp, -webkit-box-orient and -webkit-box-direction
+
+The older way of writing [line-clamp](#line-clamp). If you search the web for *how to cut text off after two lines*, this
+is what most answers tell you to paste, and it works as it is:
+
+```css
+.description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+```
+
+In CSS of your own, `line-clamp: 2` does the same in one line.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `-webkit-line-clamp` with a number | the same as [line-clamp](#line-clamp) with that number | `-webkit-line-clamp: 3` |
+| `-webkit-box-orient: vertical` | the element's contents go from top to bottom. The recipe above needs it for the text to be cut | `-webkit-box-orient: vertical` |
+| `-webkit-box-orient: horizontal` | the contents go from left to right | `-webkit-box-orient: horizontal` |
+| `-webkit-box-orient: block-axis` | the same as `vertical` | `-webkit-box-orient: block-axis` |
+| `-webkit-box-orient: inline-axis` | the same as `horizontal` | `-webkit-box-orient: inline-axis` |
+| `-webkit-box-direction: normal` | the contents go in the order they were added | `-webkit-box-direction: normal` |
+| `-webkit-box-direction: reverse` | the contents go in the opposite order | `-webkit-box-direction: reverse` |
+
+**How it combines:** the two `-webkit-box-` properties set which way the element's [flexbox](../layout/flexbox.md) runs,
+so they replace its [flex-direction](../layout/flexbox.md#flex-direction). Use `flex-direction` for that yourself.
+
+**Default:** none of them is set · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
 ### max-lines
 
 Shows only so many lines of a long text, and ends the last one as it falls, with no *…*.
@@ -933,6 +1051,7 @@ This draws a line under *Feed the wolves*, in the same colour as its letters.
 |---|---|---|
 | `none` | no lines | `text-decoration-line: none` |
 | `underline` | a line under the text | `text-decoration-line: underline` |
+| `blink` | nothing. It's from old web pages, and browsers don't blink text either | `text-decoration-line: blink` |
 | `overline` | a line over the text | `text-decoration-line: overline` |
 | `line-through` | a line through the middle of the text | `text-decoration-line: line-through` |
 | `spelling-error` | a red wavy underline, as a spelling checker draws | `text-decoration-line: spelling-error` |

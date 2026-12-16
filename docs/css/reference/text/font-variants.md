@@ -433,6 +433,8 @@ The Minecraft font has no italic, so it's slanted, unless that's off:
 }
 ```
 
+**Values**
+
 | Value | What CrystalGUI may make |
 |---|---|
 | `weight` | bold |
@@ -442,10 +444,22 @@ The Minecraft font has no italic, so it's slanted, unless that's off:
 | `position` | superscripts and subscripts |
 | `none` | nothing |
 
-Write several together, such as `weight style`. What you leave out is off. Each has its own property too:
-`font-synthesis-weight`, `-style`, `-small-caps` and `-position`, with `auto` or `none`.
+Write several together, such as `weight style`.
+
+**How it combines:** what you leave out is off, so `font-synthesis: weight` stops the fake italic as well as allowing the
+fake bold. Each one also has a property of its own, so you can switch one off and leave the others alone. Each takes `auto`, which
+allows the fake, or `none`:
+
+| Property | What `none` stops | Try |
+|---|---|---|
+| <a id="font-synthesis-weight"></a>`font-synthesis-weight` | a bold made by thickening the regular letters | `font-synthesis-weight: none` |
+| <a id="font-synthesis-style"></a>`font-synthesis-style` | an italic made by slanting them. This one also takes `oblique-only` | `font-synthesis-style: none` |
+| <a id="font-synthesis-small-caps"></a>`font-synthesis-small-caps` | small capitals made by shrinking ordinary ones | `font-synthesis-small-caps: none` |
+| <a id="font-synthesis-position"></a>`font-synthesis-position` | superscripts and subscripts made by shrinking and moving letters | `font-synthesis-position: none` |
 
 **Default:** all four · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 

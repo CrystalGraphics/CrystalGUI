@@ -214,6 +214,8 @@ area:
 
 <a id="grid-template"></a>
 
+<a id="grid-template"></a><a id="grid"></a>
+
 ## grid-template and grid
 
 Set a grid's rows, columns and areas in one line, with a `/` between rows and columns.

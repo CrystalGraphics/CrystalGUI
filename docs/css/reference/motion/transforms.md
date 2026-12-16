@@ -240,6 +240,8 @@ from `none` too
 
 ---
 
+<a id="transform-origin-z"></a>
+
 ## transform-origin
 
 Sets the point that [transform](#transform) turns, resizes and slants an element around.
@@ -272,12 +274,15 @@ Write one value, two or three, with spaces between them:
   always set how far across, and `top` and `bottom` always set how far down. If you use any of these four words, you can
   write the two values in either order: `top left` and `left top` are the same. If you don't use any of them, the first
   value sets how far across, and the second sets how far down.
-- **A third value** is a length toward the player, such as `center center -40px`. It only matters for 3D turns.
+- **A third value** says how far the point is out of the screen, towards the player, and a negative one puts it behind
+  the screen. It has to be a length. With `center center -40px`, a card turned with `rotateY()` swings round a pole
+  `40px` behind it, like a sign on a bracket, instead of spinning on the spot. It only matters for
+  [3D functions](#3d-functions).
 - **Some values can't be used:** two values for the same direction, such as `left right`, or more than three values.
 
 **How it combines:** `transform-origin` is a shorthand that always sets both directions: how far across the point is,
-and how far down. You can't set only one direction, because CrystalGUI's names for them, `transform-origin-x` and
-`transform-origin-y`, don't work in CSS.
+how far down and how far out. You can't set only one of them, because their own names, `transform-origin-x`,
+`transform-origin-y` and `transform-origin-z`, can't be written in CSS.
 
 - `transform-origin` has no effect unless the element has a [transform](#transform).
 - It doesn't change how far `translate` moves the element. It only changes the point that `rotate`, `scale` and `skew`
@@ -502,6 +507,7 @@ write one or more of these values, with commas between them:
 | [opacity](../images/filters.md#opacity) | only makes the element a stacking context | `will-change: opacity` |
 | [filter](../images/filters.md#filter) | only makes the element a stacking context | `will-change: filter` |
 | `scroll-position` | is allowed, but has no effect | `will-change: scroll-position` |
+| `contents` | is allowed, but has no effect | `will-change: contents` |
 
 CrystalGUI ignores any other name, and the log doesn't mention it.
 

@@ -223,6 +223,42 @@ another. You don't need a special function or property. Draw the file as you'd d
 
 ---
 
+## image-animation
+
+Holds an element's animated pictures still. An inventory full of animated icons is a lot to look at, and this lets each
+one stay put until the player points at it:
+
+```css
+.slot {
+    image-animation: stopped;
+}
+
+.slot:hover {
+    image-animation: running;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `normal` | the pictures play | `image-animation: normal` |
+| `running` | the same as `normal`. It's for undoing one of the next two | `image-animation: running` |
+| `paused` | each picture stops on whichever frame it was showing when this took effect | `image-animation: paused` |
+| `stopped` | each picture shows its first frame | `image-animation: stopped` |
+
+**How it combines:**
+
+- **It only holds this element's drawing of the file.** The same file on another element keeps playing.
+- **It's for [animated pictures](#animated-pictures).** A CSS animation is paused with
+  [animation-play-state](../motion/animations.md#animation-play-state).
+
+**Default:** `normal` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
 ## image-rendering
 
 Chooses how a picture is scaled when it's drawn bigger or smaller than its file.
