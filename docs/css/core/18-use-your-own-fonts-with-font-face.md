@@ -77,17 +77,20 @@ That's the second job done already. Now for the first.
 ### 2. Get a font file
 
 We need something more wolf-like. [MedievalSharp](https://fonts.google.com/specimen/MedievalSharp) is free, including in
-a mod you publish. Open that page, press **Get font**, then **Download all**, and unzip what you get. Inside is a file
-ending in `.ttf`, which is a font file.
+a mod you publish, as long as its licence goes everywhere the font goes. Open that page, press **Get font**, then
+**Download all**, and unzip what you get. Inside is a file ending in `.ttf`, which is a font file. Then download its
+licence too: [OFL.txt](https://github.com/google/fonts/blob/main/ofl/medievalsharp/OFL.txt), from the **Download raw
+file** button on that page.
 
-In your project, make a folder called `fonts` inside `src/main/resources/assets/wolfquest/ui/`. Put the file in it, and
-rename it to `medieval.ttf`, so there's less to type:
+In your project, make a folder called `fonts` inside `src/main/resources/assets/wolfquest/ui/`. Put both files in it,
+and rename the font to `medieval.ttf`, so there's less to type:
 
 ```text
 src/main/resources/assets/wolfquest/
 └─ ui/
    ├─ fonts/
-   │  └─ medieval.ttf      the new file
+   │  ├─ medieval.ttf      the new font
+   │  └─ OFL.txt           its licence, which ships in your mod with it
    └─ styles/
       └─ quest.css
 ```
@@ -97,7 +100,8 @@ This is a new file in your mod, so close the game and start it again.
 **You should see:** the board exactly as you left it. **That's right.** The font is in your mod, and nothing has mentioned
 it.
 
-**If you don't:** if the game won't start, check that only the font went into the folder, and not the whole zip.
+**If you don't:** if the game won't start, check that only the font and `OFL.txt` went into the folder, and not the
+whole zip.
 
 ### 3. Save it under a name, and ask for the name
 
@@ -235,8 +239,10 @@ The file was saved under `Quest` once, and any number of rules can ask for it. T
 
 ## The finished files
 
-The starter with every step of this lesson in it: `quest.css`, plus the font file you downloaded in step 2, at
-`src/main/resources/assets/wolfquest/ui/fonts/medieval.ttf`.
+The starter with every step of this lesson in it: `quest.css`, plus the two files you downloaded in step 2, at
+`src/main/resources/assets/wolfquest/ui/fonts/medieval.ttf` and `src/main/resources/assets/wolfquest/ui/fonts/OFL.txt`.
+The whole mod, with the font, is in
+[18-use-your-own-fonts-with-font-face](../../../examples/css/core/18-use-your-own-fonts-with-font-face/).
 
 <details>
 <summary><code>src/main/resources/assets/wolfquest/ui/styles/quest.css</code></summary>

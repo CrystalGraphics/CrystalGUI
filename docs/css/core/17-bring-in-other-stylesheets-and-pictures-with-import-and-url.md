@@ -271,7 +271,8 @@ To undo it, delete the rule.
 
 ## The finished files
 
-The starter with every step of this lesson in it. There are two stylesheets now.
+The starter with every step of this lesson in it. There are two stylesheets now. The whole mod is in
+[17-bring-in-other-stylesheets-and-pictures-with-import-and-url](../../../examples/css/core/17-bring-in-other-stylesheets-and-pictures-with-import-and-url/).
 
 <details>
 <summary><code>src/main/resources/assets/wolfquest/ui/styles/quest.css</code></summary>
@@ -345,7 +346,6 @@ The starter with every step of this lesson in it. There are two stylesheets now.
 .item-name {
     color: #7be08a;
 }
-
 
 .bottom:hover .item {
     border: 1px solid #ffe08a;
