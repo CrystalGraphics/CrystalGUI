@@ -129,8 +129,8 @@ Save, then drag the window's right edge: out as far as it goes, and then in unti
 
 **You should see:** the heading grows as the window gets wider and shrinks as it gets narrower, while you drag.
 
-**If you don't:** this unit only works in a stylesheet's own rules. If you wrote it in Java or inside a CSS variable,
-move it back into `#heading`.
+**If you don't:** check there's no space between `5` and `vw`. And make sure the line is in `quest.css`: a style set
+from Java can't use `vw`.
 
 ### 5. Give it a floor and a ceiling
 
