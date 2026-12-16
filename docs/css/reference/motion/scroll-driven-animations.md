@@ -138,6 +138,8 @@ Gives a name to one element's way through the list it's in: from the moment it p
 
 Here a banner at the top of a shop darkens as the *Legendary* heading travels up the list:
 
+<p><img src="../../../../images/css/reference/motion/scroll-driven-animations/view-timeline.webp" alt="A clip of a shop with a gold banner above a list. As the list is scrolled and the purple Legendary row travels up it, the banner darkens to brown, and it lightens again as the list is scrolled back" width="480"></p>
+
 ```css
 .shop {
     timeline-scope: --legendary;
@@ -199,6 +201,8 @@ fading in by the time all of it is on screen:
     animation-range-end: entry 100%;
 }
 ```
+
+<p><img src="../../../../images/css/reference/motion/scroll-driven-animations/animation-range.webp" alt="A clip of a list being scrolled down and back up. Each row fades in as it comes in at the bottom of the list, and is solid by the time all of it is on screen" width="480"></p>
 
 **Values**
 
