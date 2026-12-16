@@ -728,5 +728,5 @@ text { color: #f8fafc; font-size: 24px; }
 on = ".portrait"
 crop = ".mat"
 around = 0
-columns = 2
-panel = [{ css = "-webkit-box-reflect: below 6px;" }, { css = "-webkit-box-reflect: below 6px linear-gradient(transparent 35%, white);" }]
+columns = 1
+panel = [{ css = "-webkit-box-reflect: below 6px linear-gradient(transparent 35%, white);" }, { css = "-webkit-box-reflect: below 6px linear-gradient(white, transparent 65%);" }]
