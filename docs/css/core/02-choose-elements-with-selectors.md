@@ -258,7 +258,7 @@ selector won't always be enough. `.accept` chooses both **Accept** buttons, for 
 one in the **new** quest? You can do that by combining the four basic selectors. We'll combine them one step at a time,
 and you'll see the board change as you go.
 
-This lesson has six sections. Each one ends with something that works, so you can stop there and come back later:
+This lesson has seven sections. Each one ends with something that works, so you can stop there and come back later:
 
 1. [Test the basic selectors](#test-the-basic-selectors)
 2. [Choose an element more exactly](#choose-an-element-more-exactly)
@@ -266,6 +266,7 @@ This lesson has six sections. Each one ends with something that works, so you ca
 4. [Use several selectors, and tell them apart](#use-several-selectors-and-tell-them-apart)
 5. [Choose elements by their order and by what's around them](#choose-elements-by-their-order-and-by-whats-around-them)
 6. [More about types and classes](#more-about-types-and-classes)
+7. [Choose elements by an attribute](#choose-elements-by-an-attribute)
 
 When you need to look something up later, go to the end of the lesson.
 [Every way to combine selectors](#every-way-to-combine-selectors) has all the combinations in tables, and
@@ -281,7 +282,7 @@ When you need to look something up later, go to the end of the lesson.
   picture of the board as it starts.
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. Put each new rule at the end of the
   file, unless a step says otherwise, then save it. The window changes without restarting the game.
-- **`QuestPage.java`,** in `src/main/java/com/example/wolfquest/`. You'll change it in the setup below, and in step 18.
+- **`QuestPage.java`,** in `src/main/java/com/example/wolfquest/`. You'll change it in the setup below, and in steps 18 and 20.
 
 ---
 
@@ -1292,47 +1293,91 @@ Your quest board now shows players which quests they've accepted!
 
 ## Choose elements by an attribute
 
-A class says *this element is one of those*. Sometimes what you know about an element is a **value**: how rare a reward
-is, which team a player is on, what level a quest needs. Your Java can put that on the element as an **attribute**, which
-is a name with a value, and a selector can choose by it.
+A class says what an element **is**: a panel, a title, a quest that's new. Sometimes what matters is a **value** the
+element has, such as how hard a quest is. You'll give each panel that value in Java, then choose panels by it.
 
-Say each quest panel knows how hard it is. In `QuestPage.java`, you'd declare the attribute once, at the top of the
-class, and set it where each panel is made:
+### 20. Give each panel a value, and choose by it
+
+The two quests aren't equally hard, and nothing on the board says so. You could add classes such as `easy` and `hard`,
+but a quest's level is a value, and there could be many of them. Java can put a value on an element as an **attribute**:
+a name, and a value for it.
+
+In `QuestPage.java`, add this import with the others at the top:
 
 ```java
-private static final Attribute<String> LEVEL = Attribute.of("level", String.class, "");
+import com.crystalgui.ui.dom.Attribute;
 ```
+
+Add this line below `private static final int QUESTS = 2;`:
 
 ```java
-feedPanel.set(LEVEL, "easy");
-lostPanel.set(LEVEL, "very hard");
+    private static final Attribute<String> LEVEL = Attribute.of("level", String.class, "");
 ```
 
-(`Attribute` comes from `com.crystalgui.ui.dom.Attribute`.)
+Then give each panel its level, below the line that makes `findPanel`:
 
-In CSS, **square brackets ask about an attribute**:
+```java
+        feedPanel.set(LEVEL, "easy");
+        findPanel.set(LEVEL, "very hard");
+```
+
+- **`Attribute.of("level", String.class, "")`** makes an attribute called `level`. Its value is text (`String`), and
+  it's empty (`""`) on every element that hasn't been given one. The name in quotes is the one your CSS uses.
+- **`feedPanel.set(LEVEL, "easy")`** gives that panel the value `easy`.
+
+Now add this rule at the end of `quest.css`:
 
 ```css
-.panel[level="easy"] {
-    border: 2px solid #7be08a;
+.panel[level="easy"] .title {
+    color: #7be08a;
 }
 ```
 
-That reads *a panel whose `level` is `easy`*. *Feed the wolves* gets a green border, and *Find the lost wolf* keeps its
-gold one.
+**Square brackets ask about an attribute.** This says ***"Find the title inside every panel whose level is easy, and make
+it green."*** An attribute counts as much as a class, so the selector has 30 points, more than the 10 of the `.title`
+rule that makes titles gold.
 
-You don't have to match the whole value. The sign in front of the `=` says how much of it has to fit:
+Java has changed, so restart the game, then open **Wolf quest** again.
 
-| Write | It chooses a panel whose `level` | On this board, that's | Try |
-|---|---|---|---|
-| `[level]` | has been set at all, to anything | both | `.panel[level] { background: #33271c; }` |
-| `[level="easy"]` | is exactly `easy` | *Feed the wolves* | `.panel[level="easy"] { border: 2px solid #7be08a; }` |
-| `[level^="very"]` | **starts with** `very` | *Find the lost wolf* | `.panel[level^="very"] { border: 2px solid tomato; }` |
-| `[level$="hard"]` | **ends with** `hard` | *Find the lost wolf* | `.panel[level$="hard"] { border: 2px solid tomato; }` |
-| `[level*="ry h"]` | **has** `ry h` anywhere in it | *Find the lost wolf* | `.panel[level*="ry h"] { border: 2px solid tomato; }` |
-| `[level~="hard"]` | has `hard` as **one of its words**, with spaces between them | *Find the lost wolf* | `.panel[level~="hard"] { border: 2px solid tomato; }` |
-| `[level\|="very"]` | is `very`, or starts with `very` **and a hyphen**. It's made for language codes such as `en-GB` | neither, because there's a space after `very` | `.panel[level\|="very"] { border: 2px solid tomato; }` |
-| `[level="EASY" i]` | is `easy`, **whatever the capital letters**. That's what the `i` says | *Feed the wolves* | `.panel[level="EASY" i] { border: 2px solid #7be08a; }` |
+**You should see:** *Feed the wolves* has a green title. *Find the lost wolf* keeps its gold one.
+
+**If you don't:** if neither title changes, compare the name in `Attribute.of("level", ...)` with the one in
+`[level="easy"]`, and the value in `set(LEVEL, "easy")` with the one in the CSS. Each has to be spelled exactly the
+same, with the same capital letters.
+
+Each panel now carries its level, and CSS can choose by it.
+
+### 21. Match part of a value
+
+*Very hard* is hard too. If a third quest were *hard*, a rule for every hard quest would need to choose both values.
+**You don't have to match the whole value:** the sign in front of the `=` says how much of it has to fit.
+
+Change the rule's selector to each one in this table, saving after each, and see which title it chooses. Change
+`#7be08a` to `tomato` too, so the title it chooses is easy to spot:
+
+| Selector | It chooses the title in a panel whose `level` | On this board, that's |
+|---|---|---|
+| `.panel[level] .title` | has been set, to anything | both |
+| `.panel[level="easy"] .title` | is exactly `easy` | *Feed the wolves* |
+| `.panel[level^="very"] .title` | **starts with** `very` | *Find the lost wolf* |
+| `.panel[level$="hard"] .title` | **ends with** `hard` | *Find the lost wolf* |
+| `.panel[level*="ry h"] .title` | **has** `ry h` anywhere in it | *Find the lost wolf* |
+| `.panel[level~="hard"] .title` | has `hard` as **one of its words**, with spaces between them | *Find the lost wolf* |
+| `.panel[level\|="very"] .title` | is `very`, or starts with `very` **and a hyphen**. It's made for language codes such as `en-GB` | neither, because there's a space after `very` |
+| `.panel[level="EASY" i] .title` | is `easy`, **whatever the capital letters**. That's what the `i` says | *Feed the wolves* |
+
+**You should see:** the title or titles in the last column turn orange-red, and only those.
+
+**If you don't:** if nothing turns orange-red, check that the value is in quotes and there's no space between the sign
+and the `=`. `^ =` isn't a sign CSS knows, so the whole rule is skipped.
+
+Change the rule back to the one from step 20 before you go on:
+
+```css
+.panel[level="easy"] .title {
+    color: #7be08a;
+}
+```
 
 **An attribute selector combines like a class does,** with everything else in this lesson:
 
@@ -1342,11 +1387,9 @@ You don't have to match the whole value. The sign in front of the `=` says how m
 - with `:not()`: `.panel:not([level="easy"])` is every panel that isn't easy
 - with another attribute, which both have to fit: `.panel[level][reward]`
 
-It counts as much as a class when two rules disagree.
-
 **Use a class for what an element is, and an attribute for a value it has.** If you find yourself writing classes called
 `level-1`, `level-2` and `level-3`, that's an attribute. A class and an id have their own ways of being written, so
-`[class="panel"]` isn't one: write `.panel`.
+`[class="panel"]` doesn't choose anything: write `.panel`.
 
 ---
 
@@ -1623,6 +1666,10 @@ text.new {
 .panel.accepted {
     background: darkolivegreen;
 }
+
+.panel[level="easy"] .title {
+    color: #7be08a;
+}
 ```
 
 </details>
@@ -1634,6 +1681,7 @@ text.new {
 package com.example.wolfquest;
 
 import com.crystalgraphics.mc.item.CgItemStack;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.Checkbox;
@@ -1648,6 +1696,7 @@ import java.util.Locale;
 public final class QuestPage extends UIElement {
 
     private static final int QUESTS = 2;
+    private static final Attribute<String> LEVEL = Attribute.of("level", String.class, "");
 
     private final List<UIElement> panels = new ArrayList<>();
     private final List<String> titles = new ArrayList<>();
@@ -1679,6 +1728,8 @@ public final class QuestPage extends UIElement {
         quests.setId("quests");
         UIElement feedPanel = questPanel("Feed the wolves", "Bring 5 bones to the pack.", 10);
         UIElement findPanel = questPanel("Find the lost wolf", "Follow its tracks into the forest.", 5);
+        feedPanel.set(LEVEL, "easy");
+        findPanel.set(LEVEL, "very hard");
         findPanel.addClass("new");                                   // this whole quest is new
         feedPanel.querySelector(".item-name").addClass("new");       // this quest isn't new, but its reward is
         quests.append(feedPanel, findPanel);
@@ -2114,7 +2165,8 @@ open in your editor while you write CSS, or look at it here:
  *  11. Brackets: not, is, where and has
  *  12. Longer selectors
  *  13. Your own kinds of elements
- *  14. Common mistakes, and what CSS can't choose
+ *  14. Square brackets: a value from your Java
+ *  15. Common mistakes, and what CSS can't choose
  */
 
 
@@ -2672,7 +2724,43 @@ button:hover { outline: 2px solid red; }
 wolfquest|quest-panel { outline: 2px solid red; }
 
 
-/* ==== 14. COMMON MISTAKES, AND WHAT CSS CAN'T CHOOSE ====================================
+/* ==== 14. SQUARE BRACKETS: A VALUE FROM YOUR JAVA ======================================
+   An attribute is a name with a value that your Java puts on an element. Steps 20 and 21. */
+
+/* Every panel whose level has been set, to anything.
+   Java:  feedPanel.set(LEVEL, "easy") and findPanel.set(LEVEL, "very hard"),
+          with LEVEL = Attribute.of("level", String.class, "")
+   Board: both panels */
+.panel[level] { outline: 2px solid red; }
+
+/* Exactly that value.
+   Board: Feed the wolves */
+.panel[level="easy"] { outline: 2px solid red; }
+
+/* A value that starts with, ends with, or has those letters anywhere in it.
+   Board: Find the lost wolf, for each of the three */
+.panel[level^="very"] { outline: 2px solid red; }
+.panel[level$="hard"] { outline: 2px solid red; }
+.panel[level*="ry h"] { outline: 2px solid red; }
+
+/* A value with that word in it, among words with spaces between them.
+   Board: Find the lost wolf */
+.panel[level~="hard"] { outline: 2px solid red; }
+
+/* That word, or that word and a hyphen at the start, as in language codes such as en-GB.
+   Board: nothing, because there's a space after very */
+.panel[level|="very"] { outline: 2px solid red; }
+
+/* Whatever the capital letters: that's what the i says.
+   Board: Feed the wolves */
+.panel[level="EASY" i] { outline: 2px solid red; }
+
+/* Every panel whose level isn't easy.
+   Board: Find the lost wolf */
+.panel:not([level="easy"]) { outline: 2px solid red; }
+
+
+/* ==== 15. COMMON MISTAKES, AND WHAT CSS CAN'T CHOOSE ====================================
    There aren't any rules to try here.
 
    Common mistakes:
@@ -2713,7 +2801,8 @@ wolfquest|quest-panel { outline: 2px solid red; }
 
 - match a type, class or id in your Java with its selector in CSS, and find any element's type
 - combine selectors to describe one element, choose elements by what they're inside, or use one rule for several
-- choose elements by their order, by what comes before them, by what they don't have and by what's inside them
+- choose elements by their order, by what comes before them, by what they don't have, by what's inside them, and by
+  a value your Java gives them
 - read any selector from right to left, test exactly what it chooses, and change an element's classes in Java
 
 ---

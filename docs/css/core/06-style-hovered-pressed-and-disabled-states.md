@@ -756,7 +756,7 @@ from the web:
 | `:dir(ltr)` | always, because CrystalGUI lays everything out from left to right. `:dir(rtl)` is never true | `text:dir(ltr) { text-align: left; }` |
 | `:link` | it has a link address, which your Java sets with `set(Attribute.HREF, ...)` | `text:link { color: #7bb3ff; }` |
 | `:target` | your Java has marked it as the one to point the player at, with `set(Attribute.TARGET, true)` | `.panel:target { border: 2px solid white; }` |
-| `:required` | it has a `required` attribute. `:optional` is a form element without one | `textfield:required { border: 1px solid gold; }` |
+| `:required` | it has a `required` attribute. `:optional` is something players can type in that hasn't | `textfield:required { border: 1px solid gold; }` |
 | `:default` | it has a `default` attribute, such as the button that Enter should press | `button:default { font-weight: bold; }` |
 | `:defined` | always. On the web it's false until an element's code has loaded | `button:defined { color: white; }` |
 

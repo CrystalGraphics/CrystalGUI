@@ -1,6 +1,7 @@
 package com.example.wolfquest;
 
 import com.crystalgraphics.mc.item.CgItemStack;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.Checkbox;
@@ -15,6 +16,7 @@ import java.util.Locale;
 public final class QuestPage extends UIElement {
 
     private static final int QUESTS = 2;
+    private static final Attribute<String> LEVEL = Attribute.of("level", String.class, "");
 
     private final List<UIElement> panels = new ArrayList<>();
     private final List<String> titles = new ArrayList<>();
@@ -46,6 +48,8 @@ public final class QuestPage extends UIElement {
         quests.setId("quests");
         UIElement feedPanel = questPanel("Feed the wolves", "Bring 5 bones to the pack.", 10);
         UIElement findPanel = questPanel("Find the lost wolf", "Follow its tracks into the forest.", 5);
+        feedPanel.set(LEVEL, "easy");
+        findPanel.set(LEVEL, "very hard");
         findPanel.addClass("new");                                   // this whole quest is new
         feedPanel.querySelector(".item-name").addClass("new");       // this quest isn't new, but its reward is
         quests.append(feedPanel, findPanel);

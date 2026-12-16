@@ -74,7 +74,8 @@
  *  11. Brackets: not, is, where and has
  *  12. Longer selectors
  *  13. Your own kinds of elements
- *  14. Common mistakes, and what CSS can't choose
+ *  14. Square brackets: a value from your Java
+ *  15. Common mistakes, and what CSS can't choose
  */
 
 
@@ -632,7 +633,43 @@ button:hover { outline: 2px solid red; }
 wolfquest|quest-panel { outline: 2px solid red; }
 
 
-/* ==== 14. COMMON MISTAKES, AND WHAT CSS CAN'T CHOOSE ====================================
+/* ==== 14. SQUARE BRACKETS: A VALUE FROM YOUR JAVA ======================================
+   An attribute is a name with a value that your Java puts on an element. Steps 20 and 21. */
+
+/* Every panel whose level has been set, to anything.
+   Java:  feedPanel.set(LEVEL, "easy") and findPanel.set(LEVEL, "very hard"),
+          with LEVEL = Attribute.of("level", String.class, "")
+   Board: both panels */
+.panel[level] { outline: 2px solid red; }
+
+/* Exactly that value.
+   Board: Feed the wolves */
+.panel[level="easy"] { outline: 2px solid red; }
+
+/* A value that starts with, ends with, or has those letters anywhere in it.
+   Board: Find the lost wolf, for each of the three */
+.panel[level^="very"] { outline: 2px solid red; }
+.panel[level$="hard"] { outline: 2px solid red; }
+.panel[level*="ry h"] { outline: 2px solid red; }
+
+/* A value with that word in it, among words with spaces between them.
+   Board: Find the lost wolf */
+.panel[level~="hard"] { outline: 2px solid red; }
+
+/* That word, or that word and a hyphen at the start, as in language codes such as en-GB.
+   Board: nothing, because there's a space after very */
+.panel[level|="very"] { outline: 2px solid red; }
+
+/* Whatever the capital letters: that's what the i says.
+   Board: Feed the wolves */
+.panel[level="EASY" i] { outline: 2px solid red; }
+
+/* Every panel whose level isn't easy.
+   Board: Find the lost wolf */
+.panel:not([level="easy"]) { outline: 2px solid red; }
+
+
+/* ==== 15. COMMON MISTAKES, AND WHAT CSS CAN'T CHOOSE ====================================
    There aren't any rules to try here.
 
    Common mistakes:
@@ -662,7 +699,4 @@ wolfquest|quest-panel { outline: 2px solid red; }
    What CSS can't choose:
 
    The parts of an element, such as the word on a button. Ordinary selectors can't choose them,
-   but ::part() can. The guide to ::part() explains how.
-
-   An element by an attribute, such as [disabled]. CrystalGUI doesn't support attribute
-   selectors. Use a class, or :state() for a state of your own. */
+   but ::part() can. The guide to ::part() explains how. */

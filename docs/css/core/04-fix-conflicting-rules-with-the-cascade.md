@@ -534,8 +534,9 @@ every rule that is**, and the starter's own `#heading` rule isn't in one. Commen
 putting `/*` before it and `*/` after it, and save again. Now the heading is sky blue: `mine` is the later layer, so its
 `text` rule beat the id in `basics`.
 
-**If you don't:** check that the `@layer basics, mine;` line is there. Without it, the layers are in the order they first
-appear, and check that each block's name is spelled the same as in that line.
+**If you don't:** if the heading turns orange-red once the starter's line is commented out, your `#heading` rule is
+outside the `@layer basics { }` block, and a rule in no layer beats every layer. Check that each rule is inside its
+block's braces.
 
 That's what layers are for. Put rules you didn't write, or don't want to fight, in an early layer, and your own rules win
 with the simplest selector that chooses the element. [@layer](../reference/at-rules/layers.md) has the rest, including

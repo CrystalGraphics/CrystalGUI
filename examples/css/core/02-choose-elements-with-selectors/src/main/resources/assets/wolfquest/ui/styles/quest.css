@@ -197,3 +197,7 @@ text.new {
 .panel.accepted {
     background: darkolivegreen;
 }
+
+.panel[level="easy"] .title {
+    color: #7be08a;
+}

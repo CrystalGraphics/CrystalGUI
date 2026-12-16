@@ -27,7 +27,8 @@ take its colour. Here's the board at the end of the lesson, after a player has a
 
 - use one line to style all the text in a panel
 - work out where any element's text colour comes from
-- stop an element from inheriting a style, and find out why it hasn't inherited one
+- stop an element from inheriting a style, find out why it hasn't inherited one, and send any property back to its
+  container, its default value or the built-in styles with `inherit`, `initial` or `revert`
 - use an element's text colour for its border too
 
 ---
@@ -109,7 +110,7 @@ you need to look something up.
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. This lesson only changes CSS.
   Save after each change, unless a step tells you to wait.
 
-**Keep the board's window open from step 1 to step 6.** You'll accept *Feed the wolves* in step 1, and the next steps
+**Keep the board's window open from step 1 to step 7.** You'll accept *Feed the wolves* in step 1, and the next steps
 need it to stay accepted. Closing the window starts the board again.
 
 ---
@@ -286,7 +287,7 @@ Your containers now pass their colours down, so the text inside them doesn't nee
 ## Control what's passed down
 
 An element can be inside several containers, and you've seen which value it gets. Now you'll see a built-in style stop
-one, then use an inherited colour for a border.
+one, use an inherited colour for a border, and choose where a value comes from.
 
 ### 5. See a built-in style stop one
 
@@ -377,6 +378,48 @@ Only some properties accept `currentcolor`. `background` doesn't, for example. [
 works](../reference/values/colours.md#where-currentcolor-works) lists the ones that do.
 
 Now the colour for the details, the checkbox's words and the line around the bar is in one place. That's what inheritance is for!
+
+### 7. Choose where a value comes from
+
+In step 5, a built-in rule kept the board's shadow off the word *Accept*. Sometimes you want the opposite: to tell an
+element exactly where one of its values comes from, whatever other rules say. CSS has four words for that, and each one
+works as the value of **any** property.
+
+The words on the **Accept** buttons are dark brown, `#2b1d0c`, from the starter's `.accept` rule. Add this rule to the
+end of `quest.css`, and save:
+
+```css
+.board .accept {
+    color: inherit;
+}
+```
+
+**`inherit` tells the element to use the value of the container it's directly inside,** as if the property were
+inherited and no rule had set it. `.board .accept` has 20 points, more than `.accept`'s 10, so this rule wins. The word
+*Accept* is a part of the button, so it takes the button's colour.
+
+**You should see:** the word *Accept* on both buttons turns cream, the colour of the text around them.
+
+**If you don't:** if the words stay dark brown, check the space between `.board` and `.accept`. Without it, the selector
+means one element with both classes, and no element has both.
+
+Now change `inherit` to each of the other three words, saving after each one:
+
+| Change it to | What it tells the element | What *Accept* looks like |
+|---|---|---|
+| `inherit` | use the value of the container it's directly inside | cream, like the text around the button |
+| `initial` | use the property's own default value, as if no rule anywhere had set it | white, because `color` starts at white |
+| `unset` | inherit if the property is one that inherits, and otherwise use its default value | cream, because `color` inherits. On `padding`, it would mean no padding at all |
+| `revert` | use what CrystalGUI's built-in styles give it, as if your stylesheet had said nothing | light grey, `#DFE1E5` in the Crystal Dark theme: the theme's text colour, which the built-in rule for `button` uses |
+
+You can now choose where any property's value comes from. You'll use `inherit` most. The other three are for undoing:
+when a shared stylesheet styles something and you want it back the way it was.
+
+There's also a property called `all`, which gives **every** property one of these words at once. `all: unset` strips an
+element bare, ready for your own styles. [inherit, initial, unset and
+revert](../reference/values/inherit-initial-unset-revert.md) has both.
+
+Delete the rule, and save, before you go on.
 
 ---
 
@@ -520,41 +563,6 @@ other values like it.
 | `Dialog` | `color` and `cursor` |
 | `Popover` and `Menu` | `color` |
 | `MenuItem` | `cursor`, and also `color` while it's disabled |
-
----
-
-## Say where a value should come from
-
-Inheriting is one of the places a value can come from. CSS has four words that let you pick the place yourself, and they
-work as the value of **any** property. Each of these lines could go on the board's **Accept** buttons, which have
-`color: #2b1d0c`, dark brown, from the starter's `.accept` rule.
-
-Add this to the end of `quest.css` and save:
-
-```css
-.board .accept {
-    color: inherit;
-}
-```
-
-*Accept* turns cream, the colour of the text around it: the button now takes its colour from the container it's in. Now
-change `inherit` to each of the other words, saving after each one:
-
-| Change it to | What it tells the element | What *Accept* looks like |
-|---|---|---|
-| `inherit` | use the value of the container it's directly inside | cream, like the text around the button |
-| `initial` | use the property's own default value, as if no rule anywhere had set it | white, because `color` starts at white |
-| `unset` | inherit if the property is one that inherits, and otherwise use the default | cream, because `color` inherits. On `padding`, it would mean no padding at all |
-| `revert` | go back to CrystalGUI's built-in styles, as if your stylesheet had said nothing | the colour that the built-in rule for `button` gives it |
-
-The one you'll use most is `inherit`. The other three are for undoing: a shared stylesheet styles something, and you want
-it back the way it was.
-
-There's also a property called `all`, which gives **every** property one of these words at once. `all: unset` strips an
-element bare, ready for your own styles. [inherit, initial, unset and
-revert](../reference/values/inherit-initial-unset-revert.md) has both.
-
-Delete the rule before you go on.
 
 ---
 
@@ -1026,7 +1034,8 @@ com.example.wolfquest.WolfQuestPlugin
 
 - use one line on a container to style all the text inside it
 - work out where any element's value comes from: the element itself, its container or the property's default value
-- stop an element from inheriting a style, and find out why it hasn't inherited one
+- stop an element from inheriting a style, find out why it hasn't inherited one, and send any property back to its
+  container, its default value or the built-in styles with `inherit`, `initial` or `revert`
 - use `currentcolor` to give a border the same colour as an element's text
 
 ---
