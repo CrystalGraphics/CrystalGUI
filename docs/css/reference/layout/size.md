@@ -54,6 +54,7 @@ has to be exactly that big, such as an icon. To share a line's room between seve
 | [aspect-ratio](#aspect-ratio) | keeps its width and height in step |
 | [box-sizing](#box-sizing) | whether the width includes the padding and border |
 | [zoom](#zoom) | makes the whole element bigger or smaller |
+| [max-content-sizing](#max-content-sizing) | makes an element whose text wraps only as wide as its longest line |
 
 **If you know CSS from the web:** here the `width` includes the padding and border, elements are stacked from top to
 bottom unless a container says otherwise, and none of them shrinks to fit.
@@ -418,5 +419,37 @@ elements around it move over. `transform: scale(1.6)` only changes how it's draw
 inside `zoom: 2` draws four times as big.
 
 **Default:** `1` · **Inherited:** no, but it also changes the elements inside · **Animates:** yes
+
+**Used in:** no guides at the moment
+
+---
+
+## max-content-sizing
+
+Makes an element whose width comes from its text exactly as wide as the longest line, once the text has wrapped.
+
+Think of a speech bubble that may be up to `220px` wide, holding *Meet me at the windmill*. If the words wrap after
+*the*, the longest line might only be `150px`, but the bubble stays `220px`, with empty space down its right side. This
+takes that space away:
+
+```css
+.bubble {
+    width: fit-content;
+    max-width: 220px;
+    max-content-sizing: shrink-to-fit;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | the element is as wide as the room its text was given to wrap in | `max-content-sizing: auto` |
+| `shrink-to-fit` | the element is as wide as the longest line the text wrapped to. The lines stay where they were | `max-content-sizing: shrink-to-fit` |
+
+**How it combines:** it only does something if the element's [width](#width) is `fit-content` or `max-content`.
+With any other width, there's nothing for it to shrink.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment

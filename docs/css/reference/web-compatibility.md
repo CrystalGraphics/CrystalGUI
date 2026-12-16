@@ -75,6 +75,7 @@ changes. You can delete the line or leave it.
 | <a id="initial-letter"></a>`initial-letter` | CrystalGUI doesn't draw drop capitals |
 | <a id="interpolate-size"></a>`interpolate-size` | it lets a browser animate a size to or from `auto` |
 | <a id="link-parameters"></a>`link-parameters` | it passes values into a linked web file |
+| <a id="list-style-image"></a>`list-style-image` | it puts a picture in front of each list item instead of a bullet. For a picture there, give [::before](selectors/pseudo-elements.md) a background |
 | <a id="margin-trim"></a>`margin-trim` | margins stay as you wrote them. Set the first or last margin to `0` yourself |
 | <a id="math-depth"></a>`math-depth` | CrystalGUI doesn't lay out mathematical formulas |
 | <a id="math-shift"></a>`math-shift` | CrystalGUI doesn't lay out mathematical formulas |
@@ -284,10 +285,10 @@ it. When you write CSS of your own, use the name on the right.
 | `-webkit-column-break-inside` | [break-inside](layout/columns.md) |
 | `-webkit-column-count` | [column-count](layout/columns.md) |
 | `-webkit-column-gap` | [column-gap](layout/flexbox.md#gap) |
-| `-webkit-column-rule` | [column-rule](layout/columns.md#column-rule) |
-| `-webkit-column-rule-color` | [column-rule-color](layout/columns.md#column-rule) |
-| `-webkit-column-rule-style` | [column-rule-style](layout/columns.md#column-rule) |
-| `-webkit-column-rule-width` | [column-rule-width](layout/columns.md#column-rule) |
+| `-webkit-column-rule` | [column-rule](layout/gap-rules.md#rule) |
+| `-webkit-column-rule-color` | [column-rule-color](layout/gap-rules.md#column-rule-color) |
+| `-webkit-column-rule-style` | [column-rule-style](layout/gap-rules.md#column-rule-style) |
+| `-webkit-column-rule-width` | [column-rule-width](layout/gap-rules.md#column-rule-width) |
 | `-webkit-column-span` | [column-span](layout/columns.md#column-span) |
 | `-webkit-column-width` | [column-width](layout/columns.md) |
 | `-webkit-columns` | [columns](layout/columns.md) |

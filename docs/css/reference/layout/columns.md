@@ -92,16 +92,20 @@ writes these three as `page-break-before`, `page-break-after` and `page-break-in
 With `balance`, the usual one, the columns are made level. With `auto`, a container with its own
 [height](size.md#height) fills each column to the bottom before starting the next.
 
-## column-rule
+## Lines between columns
 
-Draws a line in the middle of each gap between columns. It takes a width, a style and a colour, like a
-[border](../borders/borders-and-corners.md#border):
+[column-rule](gap-rules.md#rule) draws a line in the middle of each gap between columns. It takes a width, a style and
+a colour, like a [border](../borders/borders-and-corners.md#border):
 
 <p><img src="../../../../images/css/reference/layout/columns/column-rule.webp" alt="Four cards of names in three columns with gold lines between them: solid, dashed, dotted and double" width="480"></p>
 
-For lines between the rows and columns of a flexbox or a grid, use [gap rules](gap-rules.md).
+```css
+.names {
+    column-count: 3;
+    column-gap: 16px;
+    column-rule: 2px dashed gold;
+}
+```
 
-**Default:** `column-count` and `column-width` are `auto`, so there are no columns · **Inherited:** no ·
-**Animates:** no
-
-**Used in:** no guides at the moment
+[Gap rules](gap-rules.md) has every property for these lines, and the same lines between the rows and columns of a
+flexbox or a grid.

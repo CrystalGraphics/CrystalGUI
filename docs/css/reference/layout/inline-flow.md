@@ -79,10 +79,10 @@ What's inside then sorts itself:
 | an element with a [float](#float) | goes to one side of the paragraph |
 | any other element, such as a panel | takes a line of its own. Text before it is one paragraph, and text after it is another |
 
-**Each piece keeps its own** [color](../values/colours.md), [font-family](../text/fonts.md#font-family),
-[font-weight](../text/fonts.md#font-weight) and [font-style](../text/fonts.md#font-style). Some text properties, such as
-[text-stroke](../text/effects.md#text-stroke), are taken from one piece and drawn on the whole paragraph, so set those
-on every piece alike.
+**Each piece keeps its own** [color](../text/effects.md#color), [font-family](../text/fonts.md#font-family),
+[font-weight](../text/fonts.md#font-weight), [font-style](../text/fonts.md#font-style) and
+[text-shadow](../text/effects.md#text-shadow). A [stroke](../text/effects.md#stroke) is the exception: the paragraph takes
+it from its first piece and draws it round every word. Set it on the container, and every piece inherits the same one.
 
 [gap](flexbox.md#gap) does nothing in a paragraph. The space between two words is the space in your text.
 
@@ -233,7 +233,8 @@ start at the left edge.
 **How it combines:**
 
 - **The container needs `display: block`,** as for any paragraph. In a flexbox or a grid, `float` does nothing.
-- **Put the floated element before the text in your Java.** Floats are placed from the top of the paragraph.
+- **A float always starts at the top of the paragraph,** wherever it is among the pieces in your Java. On the web, a
+  float that comes after some text starts on that text's line instead.
 - **A margin keeps the words off it.** The lines go round the element's margin, so `margin-right` on a left float is the
   space between the picture and the words.
 - **Two floats on the same side sit next to each other.** If there isn't room for the second, it goes below the first.

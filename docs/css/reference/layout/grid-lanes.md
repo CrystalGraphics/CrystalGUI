@@ -67,7 +67,6 @@ prices, use a [grid](grid.md). If they're all one line, use [flexbox](flexbox.md
 | [grid-lanes-pack](#grid-lanes-pack) | whether a card may go back to fill a gap |
 | [fit-tolerance](#fit-tolerance) | how much shorter a lane has to be to win the next card |
 | [grid-lanes](#grid-lanes) | the lanes and their direction, in one line |
-| [max-content-sizing](#max-content-sizing) | makes a card only as wide as its longest line |
 
 ---
 
@@ -137,6 +136,10 @@ Write `row` or `column` first. Either of the two other words, or both, can follo
 | `fill-reverse`, after `row` or `column` | each lane fills from its other end: columns from the bottom up, rows from the right | `grid-lanes-direction: column fill-reverse` |
 | `track-reverse`, after `row` or `column` | the lanes are counted from the other side, so the first card goes in the last lane | `grid-lanes-direction: column track-reverse` |
 
+**How it combines:** [grid-lanes](#grid-lanes) sets it too, so write `grid-lanes-direction` after `grid-lanes` to change only
+the direction. `track-reverse` changes which lane is lane 1 for [grid-lanes-pack](#grid-lanes-pack) and for a card
+pinned with `grid-column: 1`.
+
 **Default:** `normal` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
@@ -145,10 +148,8 @@ Write `row` or `column` first. Either of the two other words, or both, can follo
 
 ## grid-lanes-pack
 
-Chooses whether a later card may go back into room that earlier cards left behind.
-
-The difference shows with a card that spans two lanes. It has to start below the longer of its two lanes, which can leave
-room empty above it in the shorter one.
+Chooses which lane a card takes when several are a tie. Lanes are a tie when they're within
+[fit-tolerance](#fit-tolerance) of the shortest.
 
 ```css
 .wall {
@@ -158,12 +159,21 @@ room empty above it in the shorter one.
 }
 ```
 
+Say all three lanes are the same length, and the last card went in lane 2. With `normal`, the next card goes in lane 3.
+With `dense`, it goes in lane 1.
+
 **Values**
 
-| Value | What it does | Try |
+| Value | Which of the lanes that tie the card takes | Try |
 |---|---|---|
-| `normal` | when several lanes are about as short as each other, the card takes the next one along from the last card's, so cards read across in order | `grid-lanes-pack: normal` |
-| `dense` | the card takes the first place that's short enough, counting from the first lane, whichever lane the last card went in | `grid-lanes-pack: dense` |
+| `normal` | the next one after the last card's lane, going back to lane 1 after the last lane. Cards read across in order | `grid-lanes-pack: normal` |
+| `dense` | the first, counting from lane 1, whichever lane the last card went in | `grid-lanes-pack: dense` |
+
+**How it combines:**
+
+- **A card always goes at the end of a lane.** Neither value puts it back into room higher up, such as the room a card
+  that spans two lanes leaves above it in the shorter one.
+- **With `fit-tolerance: infinite`, every lane is a tie,** so `dense` puts every card in lane 1.
 
 **Default:** `normal` · **Inherited:** no · **Animates:** no
 
@@ -195,8 +205,10 @@ card can go in either, and takes whichever comes next in order. The third is `60
 |---|---|---|
 | `normal` | lanes within one [font-size](../text/fonts.md#font-size) of the shortest are a tie. With `20px` text, that's `20px` | `fit-tolerance: normal` |
 | a length | lanes within that much are a tie. `0` means only lanes of exactly the same length | `fit-tolerance: 40px` |
-| a percentage | lanes within that part of the container's width are a tie, for columns. For rows, part of its height | `fit-tolerance: 10%` |
-| `infinite` | every lane is a tie, so the cards go in lane 1, 2, 3, 1, 2, 3, however tall they are | `fit-tolerance: infinite` |
+| a percentage | lanes within that part of the container's width are a tie, for columns. For rows, part of its height. In a `300px` wide container, `10%` is `30px` | `fit-tolerance: 10%` |
+| `infinite` | every lane is a tie, so with [grid-lanes-pack](#grid-lanes-pack): `normal` the cards go in lane 1, 2, 3, 1, 2, 3, however tall they are | `fit-tolerance: infinite` |
+
+**How it combines:** it decides which lanes tie, and [grid-lanes-pack](#grid-lanes-pack) decides which of them the card takes.
 
 **Default:** `normal` · **Inherited:** no · **Animates:** no
 
@@ -227,38 +239,10 @@ It doesn't switch grid lanes on, so `display: grid-lanes` is still needed.
 | sizes and `row` | rows of those sizes | `grid-lanes: 80px 80px row` |
 | with `fill-reverse` or `track-reverse` | what that word does above. It needs `row` or `column` written too | `grid-lanes: 1fr 1fr column fill-reverse` |
 
+**How it combines:** it also sets [grid-template-columns](grid.md#grid-template-columns), [grid-template-rows](grid.md#grid-template-rows)
+and [grid-template-areas](grid.md#grid-template-areas): the lanes go in one of the first two, the other goes back to
+`none`, and so do the areas, unless you add their names in quotes.
+
 **Default:** no lanes · **Inherited:** no · **Animates:** no
-
-**Used in:** no guides at the moment
-
----
-
-## max-content-sizing
-
-Makes an element whose width comes from its text exactly as wide as the longest line, once the text has wrapped.
-
-Think of a speech bubble that may be up to `220px` wide, holding *Meet me at the windmill*. If the words wrap after
-*the*, the longest line might only be `150px`, but the bubble stays `220px`, with empty space down its right side. This
-takes that space away:
-
-```css
-.bubble {
-    width: fit-content;
-    max-width: 220px;
-    max-content-sizing: shrink-to-fit;
-}
-```
-
-**Values**
-
-| Value | What it does | Try |
-|---|---|---|
-| `auto` | the element is as wide as the room its text was given to wrap in | `max-content-sizing: auto` |
-| `shrink-to-fit` | the element is as wide as the longest line the text wrapped to. The lines stay where they were | `max-content-sizing: shrink-to-fit` |
-
-**How it combines:** it only does something if the element's [width](size.md#width) is `fit-content` or `max-content`.
-With any other width, there's nothing for it to shrink.
-
-**Default:** `auto` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment

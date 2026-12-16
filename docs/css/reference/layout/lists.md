@@ -71,7 +71,7 @@ pick from, such as a menu, they don't need markers, and an ordinary [flexbox](fl
 | [list-style-type](#list-style-type) | chooses the marker: a dot, numbers, letters or text of your own |
 | [list-style-position](#list-style-position) | puts the marker outside the item, or inside it |
 | [list-style](#list-style) | both of those in one line |
-| [::marker](#marker) | styles the marker: its colour, its font |
+| [::marker](#marker-pseudo-element) | styles the marker: its colour, its font |
 
 ---
 
@@ -119,7 +119,7 @@ A number or a letter is followed by a full stop and a space. A dot or a square i
 |---|---|---|
 | `disc` | • • • | `list-style-type: disc` |
 | `circle` | ◦ ◦ ◦ | `list-style-type: circle` |
-| `square` | ▪ ▪ ▪ | `list-style-type: square` |
+| `square` | ■ ■ ■ | `list-style-type: square` |
 | `decimal` | 1. 2. 3. | `list-style-type: decimal` |
 | `decimal-leading-zero` | 01. 02. 03. | `list-style-type: decimal-leading-zero` |
 | `lower-alpha` | a. b. c. | `list-style-type: lower-alpha` |
@@ -138,6 +138,9 @@ A name that isn't any of these numbers the items as `decimal`.
 **To number with words or symbols of your own,** make a style with
 [@counter-style](../selectors/counters-and-quotes.md#counter-styles) and use its name. The web's shorter way of writing
 one in place, `symbols("★" "☆")`, is accepted, but at the moment it numbers the items `1.`, `2.`, `3.`.
+
+**How it combines:** it only shows on an element with `display: list-item`. [list-style](#list-style) sets it too, so write it after
+`list-style` to change only the marker.
 
 **Default:** `disc` · **Inherited:** yes · **Animates:** no
 
@@ -167,6 +170,9 @@ The number is on the dark background, with the text straight after it.
 | `outside` | the marker hangs to the left of the item, outside its background and border. A long item's second line lines up with its first | `list-style-position: outside` |
 | `inside` | the marker is the first thing inside the item, within its padding and on its background | `list-style-position: inside` |
 
+**How it combines:** an `outside` marker is outside the item's background, so give the list some padding on the left for it, as
+the example at the top of the page does.
+
 **Default:** `outside` · **Inherited:** yes · **Animates:** no
 
 **Used in:** no guides at the moment
@@ -192,9 +198,11 @@ Sets [list-style-type](#list-style-type) and [list-style-position](#list-style-p
 | both | that marker, in that position | `list-style: upper-roman inside` |
 | `none` | no marker | `list-style: none` |
 
-It also sets `list-style-image`, the web's property for using a picture as the marker. **CrystalGUI accepts
-`list-style-image` and doesn't draw it.** For a picture in front of each item, give
+It also sets [list-style-image](../web-compatibility.md#list-style-image), the web's property for using a picture as
+the marker. **CrystalGUI accepts `list-style-image` and doesn't draw it.** For a picture in front of each item, give
 [::before](../selectors/pseudo-elements.md) a background.
+
+**How it combines:** a part you leave out goes back to its default, so `list-style: inside` makes the marker a disc again.
 
 **Default:** `disc outside` · **Inherited:** yes · **Animates:** no
 
@@ -202,7 +210,7 @@ It also sets `list-style-image`, the web's property for using a picture as the m
 
 ---
 
-<a id="marker"></a>
+<a id="marker-pseudo-element"></a>
 
 ## ::marker
 

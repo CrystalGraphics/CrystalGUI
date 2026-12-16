@@ -49,8 +49,8 @@ The hint is above the button, centred on it. Change `top` to `right` and it's be
 
 **Three things are true of the element that follows:**
 
-- **It needs [position](position-and-stacking.md#position): `absolute`,** unless it's a popup that's already above
-  everything else.
+- **It needs [position](position-and-stacking.md#position): `absolute`.** A popup, such as a dropdown's menu, is
+  the exception: CrystalGUI already draws it above every other element, so it follows its anchor without one.
 - **It keeps the size it would have had.** Only where it goes changes.
 - **Its [margin](spacing.md#margin) is the gap** between it and the anchor. `margin-bottom: 6px` lifts the hint `6px`
   clear of the button.
@@ -98,7 +98,8 @@ own words.
 | several names, with commas | it can be followed by any of them | `anchor-name: --map, --first-button` |
 | `none` | it has no name | `anchor-name: none` |
 
-**How it combines:** if several elements have the same name, a follower finds the last of them. To give each card its own
+**How it combines:** if several elements have the same name, a follower finds the last of them. An element can't
+follow an anchor that's inside it. To give each card its own
 `--map`, use [anchor-scope](#anchor-scope).
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
@@ -124,7 +125,11 @@ Says which anchor the element follows. On its own it moves nothing: [position-ar
 | Value | What it does | Try |
 |---|---|---|
 | a name | follows the element with that [anchor-name](#anchor-name) | `position-anchor: --map` |
-| `auto` | no anchor is named | `position-anchor: auto` |
+| `match-parent` | follows the same anchor as the element it's directly inside, or the nearest container above that names one | `position-anchor: match-parent` |
+| `auto` | no anchor is named, so the element stays where layout put it | `position-anchor: auto` |
+
+**How it combines:** it moves nothing without [position-area](#position-area). If no element has the name, the element stays where
+layout put it, unless [position-visibility](#position-visibility): `anchor-valid` hides it.
 
 **Default:** `auto` · **Inherited:** no · **Animates:** no
 
@@ -208,10 +213,13 @@ each of these is one of the words above. [Logical properties](../logical-propert
 | `span-start` | `span-top` or `span-left` |
 | `span-end` | `span-bottom` or `span-right` |
 
-Each of them also has a form with `self-` in it, which is the same again: `self-start`, `self-end`, `self-block-start`,
-`self-block-end`, `self-inline-start`, `self-inline-end`, `self-x-start`, `self-x-end`, `self-y-start`, `self-y-end`,
+Each of them also has a form with `self` in it, which is the same again: `self-start`, `self-end`, `self-block-start`,
+`self-block-end`, `self-inline-start`, `self-inline-end`, `x-self-start`, `x-self-end`, `y-self-start`, `y-self-end`,
 `span-self-start`, `span-self-end`, `span-self-block-start`, `span-self-block-end`, `span-self-inline-start`,
-`span-self-inline-end`, `span-self-x-start`, `span-self-x-end`, `span-self-y-start` and `span-self-y-end`.
+`span-self-inline-end`, `span-x-self-start`, `span-x-self-end`, `span-y-self-start` and `span-y-self-end`.
+
+**How it combines:** the element keeps the size layout gave it, and its [margin](spacing.md#margin) is the gap. When a
+[fallback](#position-try-fallbacks) flips the area, the margin flips with it.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
 
@@ -250,6 +258,9 @@ Write one, or several with commas. They're tried in order, and the first that fi
 | an area | that [position-area](#position-area) | `position-try-fallbacks: right, left` |
 | the name of a [@position-try](#position-try-rule) rule | that rule's area and margin | `position-try-fallbacks: --under-with-room` |
 | `none` | nothing else is tried | `position-try-fallbacks: none` |
+
+**How it combines:** a place fits when the whole element is inside the app's window. With
+[position-visibility](#position-visibility): `no-overflow`, the element is hidden when none of them fits.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
 
@@ -320,6 +331,9 @@ most room:
 | `most-block-size` | the same as `most-height` | `position-try-order: most-block-size` |
 | `most-inline-size` | the same as `most-width` | `position-try-order: most-inline-size` |
 
+**How it combines:** it needs at least one [position-try-fallbacks](#position-try-fallbacks). With none, there's only one place to
+choose.
+
 **Default:** `normal` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
@@ -343,6 +357,9 @@ order first.
 |---|---|---|
 | fallbacks on their own | those fallbacks, taking the first that fits | `position-try: flip-block, right` |
 | an order, then fallbacks | those fallbacks, choosing between them by that order | `position-try: most-height flip-block` |
+
+**How it combines:** it's a shorthand, so a later `position-try-order` or `position-try-fallbacks` changes that part again. Leave the
+order out and it's `normal`.
 
 **Default:** `normal none` · **Inherited:** no · **Animates:** no
 
@@ -377,6 +394,8 @@ You can write more than one, such as `anchors-visible no-overflow`. The element 
 | `anchors-valid` | the same as `anchor-valid` | `position-visibility: anchors-valid` |
 | `always` | never: it's shown wherever it ends up | `position-visibility: always` |
 
+**How it combines:** it only decides whether the element shows. Where it goes is still [position-area](#position-area)'s.
+
 **Default:** `anchors-visible` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
@@ -404,6 +423,8 @@ its own card:
 | a name, or several with commas | those names are only found inside this element | `anchor-scope: --claim` |
 | `all` | every name is only found inside this element | `anchor-scope: all` |
 | `none` | nothing is kept in | `anchor-scope: none` |
+
+**How it combines:** it keeps names in, not followers. An element inside the card can still follow an anchor outside it.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
 
