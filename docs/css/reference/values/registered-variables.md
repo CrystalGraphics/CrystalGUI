@@ -17,7 +17,7 @@ container was given.
 Here a card and the panel inside it both draw their borders with a variable. Only the card sets it to gold. With
 `inherits: true` the panel gets the gold too. With `inherits: false` it keeps the starting value, white:
 
-<p><img src="../../../../images/css/reference/values/registered-variables/inherits.webp" alt="Two gold-bordered cards, each with a smaller panel inside. In the first the panel's border is gold too, and in the second it is white" width="600"></p>
+<p><img src="../../../../images/css/reference/values/registered-variables/inherits.webp" alt="Two gold-bordered cards, each with a smaller panel inside. In the first the panel's border is gold too, and in the second it is white" width="700"></p>
 
 ```css
 @property --frame {

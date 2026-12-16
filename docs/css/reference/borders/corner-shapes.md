@@ -7,8 +7,7 @@ kind: reference
 
 # Corner shapes: scoops, notches, bevels and squircles
 
-<!-- remake: python tools/studio/studio.py take css/reference/borders/borders-and-corners -->
-<!-- and: python tools/studio/studio.py take css/reference/borders/corner-shapes -->
+<!-- remake: python tools/studio/studio.py take css/reference/borders/corner-shapes -->
 
 Look at the corners of a ticket for a train or a fair. They aren't square, and they aren't rounded off either: a quarter
 circle has been bitten out of each one. A name tag has its corners cut off straight. **CSS can draw an element's corners
@@ -47,6 +46,22 @@ all, such as a diamond or a hexagon, use [border-shape](#border-shape).
 | [corner](#corner) | their shape and their size, in one line |
 | [border-shape](#border-shape) | another outline for the whole element, with the border drawn along it |
 
+<details>
+<summary>The rest of the CSS in the pictures on this page</summary>
+
+```css
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+}
+```
+
+</details>
+
 ---
 
 <a id="corner-top-left-shape"></a><a id="corner-top-right-shape"></a><a id="corner-bottom-right-shape"></a><a id="corner-bottom-left-shape"></a><a id="corner-top-shape"></a><a id="corner-right-shape"></a><a id="corner-bottom-shape"></a><a id="corner-left-shape"></a><a id="corner-block-start-shape"></a><a id="corner-block-end-shape"></a><a id="corner-inline-start-shape"></a><a id="corner-inline-end-shape"></a><a id="corner-start-start-shape"></a><a id="corner-start-end-shape"></a><a id="corner-end-start-shape"></a><a id="corner-end-end-shape"></a>
@@ -62,7 +77,7 @@ across, like the corner of a name tag, or bitten inwards, like the corner of a t
 Each of these cards has `30px` corners with a different shape. `round` is the usual one, and `square` leaves the corner
 as it was:
 
-<p><img src="../../../../images/css/reference/borders/borders-and-corners/corner-shape-keywords.webp" alt="Six brown cards with 30px corners. With round, the corners are quarter circles. With squircle, they're fuller and flatter. With bevel, they're cut straight across. With scoop, they curve inwards. With notch, a square is cut out of each one. With square, the card is a plain rectangle" width="724"></p>
+<p><img src="../../../../images/css/reference/borders/corner-shapes/corner-shape-keywords.webp" alt="Six brown cards with 30px corners. With round, the corners are quarter circles. With squircle, they're fuller and flatter. With bevel, they're cut straight across. With scoop, they curve inwards. With notch, a square is cut out of each one. With square, the card is a plain rectangle" width="724"></p>
 
 ```css
 .card {
@@ -91,7 +106,7 @@ right, bottom right, then bottom left.
 **Borders, outlines and shadows follow the shape,** and so do the background, [overflow](../layout/scrolling-and-resizing.md#overflow)'s
 cut and where the pointer reaches the element:
 
-<p><img src="../../../../images/css/reference/borders/borders-and-corners/corner-shape-borders.webp" alt="Six cards. A gold border follows scooped corners. A dashed border follows bevelled corners. A double border follows notched corners. A gold glow follows scooped corners. A gold outline follows bevelled corners. A gold border and an inner glow follow two bevelled corners and two square ones" width="800"></p>
+<p><img src="../../../../images/css/reference/borders/corner-shapes/corner-shape-borders.webp" alt="Six cards. A gold border follows scooped corners. A dashed border follows bevelled corners. A double border follows notched corners. A gold glow follows scooped corners. A gold outline follows bevelled corners. A gold border and an inner glow follow two bevelled corners and two square ones" width="800"></p>
 
 **How it combines:** there's also a property for each corner and each side. Each side's property takes one or two values.
 
@@ -138,7 +153,7 @@ The difference is the border: `clip-path` cuts it off, but `border-shape` draws 
 
 With one shape, the border is a line along it. With two, the border colour fills the space between them:
 
-<p><img src="../../../../images/css/reference/borders/borders-and-corners/border-shape.webp" alt="Six cards. A gold line goes round a diamond. A gold line goes round a circle. A dashed gold line goes round an oval. A thick gold ring is between two circles. Gold fills the space between a rectangle and a diamond inside it. A glowing gold line goes round a hexagon" width="824"></p>
+<p><img src="../../../../images/css/reference/borders/corner-shapes/border-shape.webp" alt="Six cards. A gold line goes round a diamond. A gold line goes round a circle. A dashed gold line goes round an oval. A thick gold ring is between two circles. Gold fills the space between a rectangle and a diamond inside it. A glowing gold line goes round a hexagon" width="824"></p>
 
 ```css
 .card {

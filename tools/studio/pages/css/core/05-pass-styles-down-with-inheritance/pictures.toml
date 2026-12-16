@@ -22,7 +22,7 @@ do = [["click", ".panel .accept"], ["away"], ["wait", 1]]
 [lesson]
 starter = "examples/css/core/starter"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
-remove = { 5 = ["button"] }
+remove = { 5 = ["button"], 7 = [".board .accept"] }
 
 # ── At the top: the finished board, with Feed the wolves accepted ────────────────────────────────────────────────────
 

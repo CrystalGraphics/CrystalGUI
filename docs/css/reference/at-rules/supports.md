@@ -7,7 +7,7 @@ kind: reference
 
 # @supports: use some rules only if CrystalGUI understands them
 
-<!-- remake: python tools/studio/studio.py take css/reference/media-supports-layers-and-nesting -->
+<!-- remake: python tools/studio/studio.py take css/reference/at-rules/media-and-container-queries -->
 
 A recipe says *if you have a stand mixer, use it*. **`@supports` says that about CSS: if this line works here, use these
 rules.** You write the line you're unsure of as the question, and CrystalGUI answers by trying to read it.

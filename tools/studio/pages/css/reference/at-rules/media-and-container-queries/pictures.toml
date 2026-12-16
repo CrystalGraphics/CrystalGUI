@@ -1,8 +1,8 @@
-# The pictures in docs/css/reference/media-supports-layers-and-nesting.md: one stylesheet, two window sizes.
-#   python tools/studio/studio.py take css/reference/media-supports-layers-and-nesting
+# The pictures in docs/css/reference/at-rules/media-and-container-queries.md: one stylesheet, two window sizes.
+#   python tools/studio/studio.py take css/reference/at-rules/media-and-container-queries
 
-page = "docs/css/reference/media-supports-layers-and-nesting.md"
-images = "images/css/reference/media-supports-layers-and-nesting"
+page = "docs/css/reference/at-rules/media-and-container-queries.md"
+images = "images/css/reference/at-rules/media-and-container-queries"
 examples = []
 
 [[picture]]

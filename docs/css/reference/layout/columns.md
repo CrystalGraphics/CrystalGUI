@@ -7,6 +7,8 @@ kind: reference
 
 # Columns
 
+<!-- remake: python tools/studio/studio.py take css/reference/layout/columns -->
+
 CSS can flow an element's contents into columns, side by side, as a newspaper does. The element with the columns is
 the **container**, and each element inside it goes into a column whole.
 
@@ -23,7 +25,7 @@ for (String name : names) list.append(new UIText(name));
 
 The columns end at about the same height: CrystalGUI works out the shortest height that fits every child.
 
-<p><img src="../../../../images/css/reference/layout/columns/column-count.webp" alt="Four cards with the same six names: in one column; in two; in three; and in two columns chosen by a width of 90 pixels" width="480"></p>
+<p><img src="../../../../images/css/reference/layout/columns/column-count.webp" alt="Four cards with the same six names: in one column; in two; in three; and in two columns chosen by a width of 90 pixels" width="700"></p>
 
 - **A card or a panel is never split between two columns, but text can be.** Give the container `display: block`, and
   put only text inside it. Its lines are then shared between the columns, so a long story reads down the first column

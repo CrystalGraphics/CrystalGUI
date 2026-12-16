@@ -7,7 +7,7 @@ kind: reference
 
 # @media and @container: change the look with the size of the window or a panel
 
-<!-- remake: python tools/studio/studio.py take css/reference/media-supports-layers-and-nesting -->
+<!-- remake: python tools/studio/studio.py take css/reference/at-rules/media-and-container-queries -->
 
 A shop with two cards side by side looks fine in a wide window. Drag the window narrow and the cards are squashed. You'd
 like to say *side by side, unless there isn't room*. **A query is that "unless".** It's a condition with rules inside,
@@ -39,9 +39,9 @@ Uses the rules inside it only while its condition is true, most often something 
 
 The same two cards in a wide window, then in a narrow one:
 
-<p><img src="../../../../images/css/reference/media-supports-layers-and-nesting/media-wide.webp" alt="Two cards side by side in a wide window" width="520"></p>
+<p><img src="../../../../images/css/reference/at-rules/media-and-container-queries/media-wide.webp" alt="Two cards side by side in a wide window" width="520"></p>
 
-<p><img src="../../../../images/css/reference/media-supports-layers-and-nesting/media-narrow.webp" alt="The same two cards, one above the other, in a narrow window" width="300"></p>
+<p><img src="../../../../images/css/reference/at-rules/media-and-container-queries/media-narrow.webp" alt="The same two cards, one above the other, in a narrow window" width="300"></p>
 
 **The size is your app's window,** in the same pixels your CSS uses, so a player's UI scale is already counted. When the
 window is resized, the rules switch by themselves.
@@ -163,7 +163,7 @@ inventory.append(items);
 
 The same rules in two panels. The `200px` one keeps its items in a column, and the `420px` one puts them in a row:
 
-<p><img src="../../../../images/css/reference/media-supports-layers-and-nesting/container.webp" alt="Two panels, each with the items Sword, Shield and Bow. In the narrow panel they're stacked in a column. In the wide panel they're side by side in a row" width="724"></p>
+<p><img src="../../../../images/css/reference/at-rules/media-and-container-queries/container.webp" alt="Two panels, each with the items Sword, Shield and Bow. In the narrow panel they're stacked in a column. In the wide panel they're side by side in a row" width="724"></p>
 
 **What it can ask**
 
