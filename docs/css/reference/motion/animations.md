@@ -156,7 +156,7 @@ Names a list of moments, and what an element looks like at each one.
 
 ## animation
 
-Sets the eight properties below at once, in one line.
+Sets all the everyday animation properties in one line: the keyframes, the time, the speed and the rest.
 
 ```css
 .spinner {
@@ -168,12 +168,31 @@ Sets the eight properties below at once, in one line.
 }
 ```
 
-**Write the parts in any order, with spaces between them.** The first time is the duration and the second is the delay.
-A number on its own is how many times to play. Anything that isn't one of these words is read as the keyframes' name.
-A part you leave out gets its default value.
+The spinner turns once a second, forever. The toast fades in, then three seconds later fades out again.
 
-**To play several animations at once, separate them with commas.** If two of them change the same property, the later
-one in the list wins.
+**Values**
+
+Write the parts in any order, with spaces between them.
+
+| Part | What it sets | Try |
+|---|---|---|
+| a name | [animation-name](#animation-name). Any word that isn't one of the others is read as the name | `animation: spin 1s` |
+| the first time | [animation-duration](#animation-duration) | `animation: spin 1s` |
+| the second time | [animation-delay](#animation-delay) | `animation: spin 1s 0.5s` |
+| a number, or `infinite` | [animation-iteration-count](#animation-iteration-count) | `animation: spin 1s infinite` |
+| a speed, such as `linear` or `steps(4, jump-end)` | [animation-timing-function](#animation-timing-function) | `animation: spin 1s linear` |
+| a direction, such as `alternate` | [animation-direction](#animation-direction) | `animation: spin 1s alternate` |
+| `forwards`, `backwards` or `both` | [animation-fill-mode](#animation-fill-mode) | `animation: spin 1s both` |
+| `paused` or `running` | [animation-play-state](#animation-play-state) | `animation: spin 1s paused` |
+
+**How it combines:**
+
+- **A part you leave out goes back to its default,** so `animation: spin 1s` after `animation-delay: 2s` has no delay.
+- **Commas make several animations at once.** If two of them change the same property, the later one in the list wins.
+
+**Default:** each part's own · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -188,7 +207,15 @@ Chooses which `@keyframes` to play, by name.
 }
 ```
 
-**Values:** a name, or `none`, which is what you get if you leave it out. Several names with commas play together.
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| a name | plays the `@keyframes` with that name | `animation-name: pulse` |
+| several names, with commas | plays them all at once | `animation-name: pulse, spin` |
+| `none` | plays nothing | `animation-name: none` |
+
+**How it combines:** it needs an [animation-duration](#animation-duration), or there's nothing to see.
 
 - **A name with no `@keyframes` does nothing,** without a warning.
 - **An animation starts when its name is first given to the element.** Taking the name away and giving it back starts it
@@ -210,8 +237,17 @@ Sets how long one play of the keyframes takes.
 }
 ```
 
-**Values:** a time in seconds (`s`) or milliseconds (`ms`). **The default is `0s`,** so an animation with no duration
-doesn't move at all.
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| a time in seconds | one play takes that long | `animation-duration: 1.5s` |
+| a time in milliseconds | the same. `600ms` is `0.6s` | `animation-duration: 600ms` |
+| `0s` | the animation doesn't move at all | `animation-duration: 0s` |
+
+**How it combines:** it's the time for **one** play. With [animation-iteration-count](#animation-iteration-count): `3`,
+a `1s` animation runs for three seconds. An animation that follows a
+[timeline](#animation-timeline) doesn't use it.
 
 **Default:** `0s` · **Inherited:** no · **Animates:** no
 
@@ -227,6 +263,15 @@ The same slide with six timing functions, all started at once:
 
 <p><img src="../../../../images/css/reference/motion/animations/timing.webp" alt="A clip of six cards sliding along their strips together. One moves at an even speed, one starts and ends slowly, one starts slowly, one ends slowly, one moves in four jumps and one goes past the end and comes back" width="570"></p>
 
+```css
+.door {
+    animation: open 0.6s;
+    animation-timing-function: ease-out;
+}
+```
+
+**Values**
+
 | Value | What it does | Try |
 |---|---|---|
 | `ease` | starts gently, speeds up, then slows down. This is what you get if you leave it out | `animation-timing-function: ease` |
@@ -236,8 +281,12 @@ The same slide with six timing functions, all started at once:
 | `ease-in-out` | starts and ends slowly | `animation-timing-function: ease-in-out` |
 | `steps(4)` | moves in four jumps instead of smoothly. `step-start` and `step-end` make one jump | `animation-timing-function: steps(4)` |
 | `cubic-bezier(…)` | your own curve, as four numbers. [cubic-bezier.com](https://cubic-bezier.com) draws one for you to copy | `animation-timing-function: cubic-bezier(0.3, 1.6, 0.6, 1)` |
+| `steps()` with `jump-end` or `end` | each jump comes at the end of its share of the time, so the last value is only reached as the animation finishes. This is what `steps(4)` does | `animation-timing-function: steps(4, jump-end)` |
+| `steps()` with `jump-start` or `start` | each jump comes at the start of its share, so the first one happens straight away | `animation-timing-function: steps(4, jump-start)` |
+| `steps()` with `jump-both` | a jump at the very start and another at the very end | `animation-timing-function: steps(4, jump-both)` |
+| `steps()` with `jump-none` | no jump at either end, so both the first and the last value are held for a while | `animation-timing-function: steps(4, jump-none)` |
 
-**It works on each step between two moments,** not on the whole play. With `ease` and a `50%` moment, the card slows
+**How it combines:** it works on each step between two moments, With `ease` and a `50%` moment, the card slows
 down on its way to the middle, then speeds up again.
 
 **Default:** `ease` · **Inherited:** no · **Animates:** no
@@ -260,8 +309,16 @@ Sets how long to wait before the animation starts.
 }
 ```
 
-**Values:** a time in `s` or `ms`. **A negative time starts the animation partway through,** which is handy for making
-several dots move one after another.
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| a time | waits that long first | `animation-delay: 0.6s` |
+| a negative time | starts straight away, already that far in. With a `1.2s` animation, `-0.6s` starts halfway | `animation-delay: -0.6s` |
+| `0s` | starts straight away | `animation-delay: 0s` |
+
+**How it combines:** what the element looks like while it waits is up to [animation-fill-mode](#animation-fill-mode). Give
+several dots the same animation and delays `0.2s` apart, and they move one after another.
 
 **Default:** `0s` · **Inherited:** no · **Animates:** no
 
@@ -277,7 +334,23 @@ Once, one and a half times, and `infinite`:
 
 <p><img src="../../../../images/css/reference/motion/animations/count.webp" alt="A clip of three cards. The first slides across once and jumps back. The second slides across, starts again, and jumps back from halfway. The third keeps sliding over and over" width="570"></p>
 
-**Values:** a number, such as `1`, `3` or `1.5`, or `infinite`.
+```css
+.bell {
+    animation: ring 0.4s;
+    animation-iteration-count: 3;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| a whole number | plays that many times | `animation-iteration-count: 3` |
+| a number with a part | stops partway through its last play | `animation-iteration-count: 1.5` |
+| `infinite` | plays for as long as the element has the animation | `animation-iteration-count: infinite` |
+
+**How it combines:** after the last play, [animation-fill-mode](#animation-fill-mode) decides what the element looks
+like.
 
 **Default:** `1` · **Inherited:** no · **Animates:** no
 
@@ -291,12 +364,24 @@ Plays the keyframes forwards, backwards, or one way and then the other.
 
 <p><img src="../../../../images/css/reference/motion/animations/direction.webp" alt="A clip of four cards sliding over and over: left to right each time, right to left each time, there and back, and back and there" width="570"></p>
 
+```css
+.lantern {
+    animation: swing 1.5s infinite;
+    animation-direction: alternate;
+}
+```
+
+**Values**
+
 | Value | What it does | Try |
 |---|---|---|
 | `normal` | plays from `0%` to `100%` every time | `animation-direction: normal` |
 | `reverse` | plays from `100%` to `0%` | `animation-direction: reverse` |
 | `alternate` | forwards, then backwards, and so on | `animation-direction: alternate` |
 | `alternate-reverse` | backwards first, then forwards | `animation-direction: alternate-reverse` |
+
+**How it combines:** the two `alternate` values need an [animation-iteration-count](#animation-iteration-count) of `2` or
+more to show, since one play only goes one way.
 
 **Default:** `normal` · **Inherited:** no · **Animates:** no
 
@@ -314,12 +399,24 @@ place is on the left:
 
 <p><img src="../../../../images/css/reference/motion/animations/fill.webp" alt="A clip of four cards. With none, the card waits on the left, jumps to the middle, slides right and jumps back left. With forwards it stays on the right at the end. With backwards it waits in the middle. With both it waits in the middle and stays on the right" width="570"></p>
 
+```css
+.toast {
+    animation: leave 0.3s 3s;
+    animation-fill-mode: forwards;
+}
+```
+
+**Values**
+
 | Value | Before it starts (during the delay) | After it ends | Try |
 |---|---|---|---|
 | `none` | the element's own styles | the element's own styles | `animation-fill-mode: none` |
 | `forwards` | the element's own styles | keeps the last moment | `animation-fill-mode: forwards` |
 | `backwards` | takes the first moment | the element's own styles | `animation-fill-mode: backwards` |
 | `both` | takes the first moment | keeps the last moment | `animation-fill-mode: both` |
+
+**How it combines:** `backwards` only shows if there's an [animation-delay](#animation-delay), and `forwards` only if the
+animation ends, so not with `infinite`.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
 
@@ -345,7 +442,15 @@ A spinning card that stops while players point at the strip:
 }
 ```
 
-**Values:** `running` or `paused`.
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `running` | the animation plays | `animation-play-state: running` |
+| `paused` | it stops where it is, and carries on from there once it's `running` again | `animation-play-state: paused` |
+
+**How it combines:** pausing isn't the same as taking the [animation-name](#animation-name) away, which starts it over
+when the name comes back.
 
 **Default:** `running` · **Inherited:** no · **Animates:** no
 
@@ -363,79 +468,139 @@ A spinning card that stops while players point at the strip:
 
 ## animation-composition
 
-Whether an animation replaces what the element already has, or adds to it:
+Chooses whether an animation replaces the value the element already has, or adds to it.
+
+```css
+.card {
+    width: 100px;
+    animation: grow 1s infinite;
+    animation-composition: add;
+}
+
+@keyframes grow {
+    from { width: 0px; }
+    to   { width: 20px; }
+}
+```
+
+The card grows from `100px` to `120px`. With `replace`, it would shrink to nothing and grow to `20px`.
+
+**Values**
 
 | Value | What it does | Try |
 |---|---|---|
-| `replace` | uses the animation's value. This is the default | `animation-composition: replace` |
-| `add` or `accumulate` | puts the animation's value on top of the element's own | `animation-composition: add` |
+| `replace` | uses the animation's value on its own | `animation-composition: replace` |
+| `add` | puts the animation's value on top of the element's own | `animation-composition: add` |
+| `accumulate` | the same as `add` | `animation-composition: accumulate` |
 
-With `.card { width: 100px; }` and an animation from `width: 0` to `width: 20px`, `add` goes from 100px to 120px.
-Numbers, lengths in pixels, colours and transforms can be added. Anything else is replaced.
+**How it combines:** numbers, lengths in pixels, colours and transforms can be added. Any other value is replaced,
+whatever this says.
+
+**Default:** `replace` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
 ## animation-timeline
 
-An animation usually runs by the clock. It can follow scrolling instead: it's at its start when the list is at the
-top, and at its end when it's at the bottom. Stop scrolling and it stops.
-
-| Value | The animation follows | Try |
-|---|---|---|
-| `auto` | the clock. This is the default | `animation-timeline: auto` |
-| `scroll()` | how far the nearest scrolling container is scrolled | `animation-timeline: scroll()` |
-| `view()` | where this element is as it crosses the nearest scrolling container | `animation-timeline: view()` |
-| A name | the `scroll-timeline` or `view-timeline` with that name | `animation-timeline: --list` |
-| `none` | nothing, so it doesn't play | `animation-timeline: none` |
-
-`scroll()` can take `root` or `self`, and `x` or `y`, such as `scroll(root y)`. `view()` can take `x` or `y`, and how
-much to take off each end of the container, such as `view(20px)`.
-
-**`animation-duration` and `animation-delay` aren't used.** Write `animation: grow linear both` and leave the time out.
-
-### Name a timeline
-
-`scroll-timeline: --list` on a scrolling element names its scrolling. An element's animation can follow a name on
-itself or on an element around it. To follow one that isn't around it, such as a bar above the list, put
-`timeline-scope: --list` on an element around both:
-
-```css
-.scene { timeline-scope: --list; }
-.list  { scroll-timeline: --list; }
-
-@keyframes fill { from { transform: scaleX(0); } }
-.bar {
-    transform-origin: left;
-    animation: fill linear both;
-    animation-timeline: --list;
-}
-```
+Chooses what an animation follows. It usually runs by the clock, and it can follow scrolling instead: at its start when
+a list is at the top, at its end when the list is at the bottom, and standing still when the player stops scrolling.
 
 <p><img src="../../../../images/css/reference/motion/animations/scroll-timeline.webp" alt="A gold bar above a list of names grows as the list is scrolled down and shrinks as it is scrolled up" width="480"></p>
 
-`view-timeline: --card` names where an element is as it crosses its container, in the same way.
+```css
+@keyframes fade-in {
+    from { opacity: 0; }
+}
 
-### animation-range
+.quest {
+    animation: fade-in linear both;
+    animation-timeline: view();
+}
+```
 
-Which part of the crossing the animation runs over:
+Each quest in a scrolling list fades in as it comes into view. There's no time in the `animation` line, because the
+scrolling decides how far it has got.
 
-| Value | The animation runs while the element | Try |
+**Values**
+
+| Value | The animation follows | Try |
 |---|---|---|
-| `cover` | is anywhere in sight, from its first pixel to its last. This is the default | `animation-range: cover` |
+| `auto` | the clock | `animation-timeline: auto` |
+| `scroll()` | how far the nearest scrolling container is scrolled. `scroll(nearest)` says the same | `animation-timeline: scroll()` |
+| `scroll(root)` | how far your app's whole page is scrolled | `animation-timeline: scroll(root)` |
+| `scroll(self)` | how far this element itself is scrolled | `animation-timeline: scroll(self)` |
+| `scroll()` with `x` or `y` | scrolling across, or up and down | `animation-timeline: scroll(x)` |
+| `view()` | where this element is, on its way through the nearest scrolling container | `animation-timeline: view()` |
+| `view()` with a length | the same, counting the container as that much shorter at both ends | `animation-timeline: view(20px)` |
+| a name | the scrolling, or the element, that has been given that name | `animation-timeline: --list` |
+| `none` | nothing, so it doesn't play | `animation-timeline: none` |
+
+**How it combines:**
+
+- **A timeline replaces the clock,** so [animation-duration](#animation-duration) and
+  [animation-delay](#animation-delay) aren't used.
+- **[animation-range](#animation-range) chooses which part of the scrolling it uses.**
+- **[Scroll-driven animations](scroll-driven-animations.md) teaches this from the start,** including how to name a list's
+  scrolling and follow it from an element outside the list.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## animation-range
+
+Chooses which part of the scrolling an animation is played over. Without it, an animation that follows `view()` is still
+going until the element has completely left the list.
+
+<p><img src="../../../../images/css/reference/motion/animations/view-timeline.webp" alt="Each name in a list slides in from the left and fades in as it scrolls into view" width="480"></p>
+
+```css
+.quest {
+    animation: fade-in linear both;
+    animation-timeline: view();
+    animation-range: entry;
+}
+```
+
+Each quest has finished fading in by the time all of it is on screen.
+
+**Values**
+
+| Value | The animation plays while the element | Try |
+|---|---|---|
+| `normal` | is anywhere in sight, the same as `cover` | `animation-range: normal` |
+| `cover` | is anywhere in sight, from its first pixel to its last | `animation-range: cover` |
 | `contain` | is wholly in sight | `animation-range: contain` |
 | `entry` | is coming in | `animation-range: entry` |
 | `exit` | is going out | `animation-range: exit` |
-| two positions | between them | `animation-range: entry 50% contain 50%` |
+| `entry-crossing` | has its edge crossing the bottom of the list | `animation-range: entry-crossing` |
+| `exit-crossing` | has its edge crossing the top of the list | `animation-range: exit-crossing` |
+| two positions | is between them | `animation-range: entry 50% contain 50%` |
+| two lengths or percentages, with `scroll()` | the list is scrolled between those | `animation-range: 0px 200px` |
 
-With `scroll()`, give two lengths or percentages of the whole scroll, such as `animation-range: 0 200px`.
+**How it combines:**
 
-<p><img src="../../../../images/css/reference/motion/animations/view-timeline.webp" alt="Each name in a list slides in from the left and fades in as it scrolls into view" width="480"></p>
+- **It does nothing while the animation runs by the clock.** Set [animation-timeline](#animation-timeline) first.
+- **It's a shorthand** for
+  [animation-range-start and animation-range-end](scroll-driven-animations.md#animation-range-start-and-animation-range-end),
+  which have each stage worked out in pixels.
+
+**Default:** `normal` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
 ## animation-trigger
 
-A **trigger** starts an animation when something comes into view, and then lets it run by the clock:
+Says which **trigger** sets an animation off. A trigger is a moment in the scrolling, such as *all of this reward is on
+screen*. Once it happens, the animation runs by the clock, for its usual time.
+
+<p><img src="../../../../images/css/reference/motion/animations/animation-trigger.webp" alt="Names slide in as they become wholly visible in a list, and slide out again when scrolled away" width="480"></p>
 
 ```css
 .item {
@@ -445,21 +610,31 @@ A **trigger** starts an animation when something comes into view, and then lets 
 }
 ```
 
-`timeline-trigger` has a name, what to watch and the [range](#animation-range) that sets it off. `animation-trigger`
-has that name, what to do when the element comes into the range, and what to do when it leaves:
+The first line makes the trigger and calls it `--seen`, as
+[timeline-trigger](scroll-driven-animations.md#timeline-trigger) explains. The last says what to do with it: play
+forwards when it comes on, and backwards when it goes off.
 
-<p><img src="../../../../images/css/reference/motion/animations/animation-trigger.webp" alt="Names slide in as they become wholly visible in a list, and slide out again when scrolled away" width="480"></p>
+**Values**
 
-| Action | What it does |
-|---|---|
-| `play` or `play-forwards` | plays on from where it is |
-| `play-once` | plays the first time only |
-| `play-backwards` | plays back towards the start |
-| `pause` | stops where it is |
-| `reset` | goes back to the start and waits |
-| `replay` | starts again from the beginning |
+Write the trigger's name, then what to do when it comes on, then what to do when it goes off.
 
-A range after a `/`, such as `view() contain / cover`, keeps the trigger on until the element leaves that wider range.
+| Action | What it does | Try |
+|---|---|---|
+| `play` | plays on from where it is | `animation-trigger: --seen play` |
+| `play-forwards` | the same as `play` | `animation-trigger: --seen play-forwards` |
+| `play-once` | plays the first time only | `animation-trigger: --seen play-once` |
+| `play-backwards` | plays back towards the start | `animation-trigger: --seen play-forwards play-backwards` |
+| `pause` | stops where it is | `animation-trigger: --seen play-forwards pause` |
+| `reset` | goes back to the start and waits | `animation-trigger: --seen play-forwards reset` |
+| `replay` | starts again from the beginning | `animation-trigger: --seen replay` |
+| `none` | no trigger: the animation plays as usual | `animation-trigger: none` |
+
+**How it combines:** it needs a [timeline-trigger](scroll-driven-animations.md#timeline-trigger) with the same name, on
+this element or on one around it.
+
+**Default:** `none` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
