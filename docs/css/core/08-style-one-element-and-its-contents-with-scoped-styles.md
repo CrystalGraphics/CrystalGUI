@@ -695,6 +695,9 @@ table, `sheet` and `styles` are the same as in step 5:
 - **`::slotted(...)` chooses the elements from the light tree that a slot shows.** In a stylesheet whose scope is a
   shadow root, `::slotted(.title)` chooses each element with the class `title` that a slot in that tree shows. Its
   brackets take one selector with no spaces, such as `.title` or `text.title`.
+- **`:has-slotted` chooses a slot that's showing at least one element from the light tree.** It's for an element that
+  should look different while nobody has put anything in it, such as a list that says *No rewards yet*.
+  [:has-slotted](../reference/selectors/attributes-and-slots.md#has-slotted) has the whole example.
 - **Live reload works in scoped stylesheets too,** if you use `StyleSheetRegistry.of(...)` to find them.
 - **If you only want one element and everything inside it to use a different set of colours, you may not need a
   scoped stylesheet.** A **theme** is a set of colours that CrystalGUI's own elements use too, and one element can have
