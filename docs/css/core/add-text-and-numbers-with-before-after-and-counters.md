@@ -231,7 +231,7 @@ For looking up later:
 | `::selection` | selected text in a text box | [Pseudo-elements](../reference/selectors/pseudo-elements.md#selection) |
 | `::backdrop` | the sheet that dims everything behind a dialog that has to be answered | [Pseudo-elements](../reference/selectors/pseudo-elements.md#backdrop) |
 | `::marker` | the bullet or number of a list item | [Lists](../reference/layout/lists.md#marker-pseudo-element) |
-| `::highlight()` | a range of text that your Java marks, such as search matches | your Java names the range, and the name goes in the brackets |
+| `::highlight()` | a range of text that your Java marks and names, such as search matches. The name goes in the brackets | [Use ::highlight() to style some of the words in a text](../styling/style-some-words-with-highlight.md) |
 | `::part()` | a part of one of CrystalGUI's elements | [Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle](07-style-element-parts-with-part.md) |
 
 A counter can do more than *1, 2, 3*: letters, Roman numerals, numbers inside numbers, or symbols of your own.
