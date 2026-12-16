@@ -402,7 +402,6 @@ The starter with every step of this lesson in it. Only `quest.css` changed.
     &:hover {
         background: #4a3827;
     }
-
     .title {
         color: skyblue;
 
