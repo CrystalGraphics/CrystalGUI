@@ -150,6 +150,8 @@ now, such as the pages of a book that's closed: the book is drawn, and none of i
 While the pointer is away, the book is drawn with its background and border and nothing inside it. When the pointer is
 on it, its contents appear.
 
+<p><img src="../../../../images/css/reference/layout/position-and-stacking/content-visibility.webp" alt="A brown book with a gold border, twice. With content-visibility hidden, it is empty. With visible, it shows the words Wolf lore and They howl twice before snow" width="724"></p>
+
 **Values**
 
 | Value | What it does | Try |

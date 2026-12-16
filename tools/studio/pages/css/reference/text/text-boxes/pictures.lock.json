@@ -23,6 +23,10 @@
   "inputs": "9b65bb44b69b3fdc",
   "file": "aa41921b8d9c385c"
  },
+ "webkit-text-security": {
+  "inputs": "00099393a3f340a8",
+  "file": "634a53720c1ec5ed"
+ },
  "where-players-type": {
   "inputs": "4faba31c87f023cc",
   "file": "a3b7d1d2f963fdb3"

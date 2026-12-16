@@ -372,6 +372,8 @@ code.addClass("code");
 
 The code is nine dots until the player points at it.
 
+<p><img src="../../../../images/css/reference/text/text-boxes/webkit-text-security.webp" alt="A join code twice. At rest it is drawn as nine dots. With the mouse over it, it reads WOLF-4821" width="724"></p>
+
 **Values**
 
 | Value | What each character is drawn as | Try |
