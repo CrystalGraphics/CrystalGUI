@@ -14,7 +14,7 @@ The quests on the [starter quest board](00-get-the-starter-quest-board.md) would
 of the list, and every number after it is wrong.
 
 **CSS can write text of its own in front of an element's text, or after it, and it can count.** By the end of this
-lesson your quests number themselves, renumber themselves when a search hides one, and say *(done)* when they're
+lesson your quests number themselves, renumber themselves when you take one away, and say *(done)* when they're
 accepted. None of it is in the Java.
 
 **Get ready to:**
@@ -126,14 +126,26 @@ Before you save, work it through: what is `quest` by the time CSS reaches the se
 **If you don't:** the name has to be the same in all three places. `counter(quests)`, with an `s`, is a different
 counter.
 
-### 4. Hide one
+### 4. Take one away
 
-This is the part that typing the numbers could never do. There's nothing to add. Click the search box, and type *lost*.
+This is the part that typing the numbers could never do. Suppose *Feed the wolves* isn't on today. Add this to the end
+of the file, for a moment:
+
+```css
+.panel:first-child {
+    display: none;
+}
+```
+
+`display: none` takes an element off the board altogether. Before you save, guess the number on the quest that's left.
 
 **You should see:** *Feed the wolves* disappears, and the quest that's left says ***1.** Find the lost wolf*. An element
-that isn't being shown isn't counted. Delete the word, and it's *2* again.
+with `display: none` isn't counted.
 
-**If you don't:** check that you typed into the search box on the board, and that step 3 is saved.
+**If you don't:** if both quests disappeared, the `:first-child` is missing, and the rule is choosing every panel.
+
+Delete those three lines and save, and it's *2* again. (The board's search box hides quests another way, from Java, so
+a quest you search away keeps its number.)
 
 A list that renumbers itself, from four lines of CSS. That's a good one to show somebody.
 
