@@ -13,8 +13,12 @@ When a villager says *Bring me **12 emeralds** before nightfall*, that's one sen
 is plain, and *12 emeralds* is bold and green. **An inline element is one that sits inside a line of text like that.** It
 keeps its own styles, and it wraps onto the next line with the words around it.
 
+<p><img src="../../../../images/css/reference/layout/inline-flow/overview.webp" alt="The same three pieces of text twice. With display: flex they are stacked one under the other. With display: block they read as one sentence, Bring me 12 emeralds before nightfall, with 12 emeralds bold and green" width="724"></p>
+
 A **float** is the other thing this page is about. In a newspaper, a photo sits against one side of a column and the
 story's lines go round it. A floated element does the same: it moves to one side, and the text beside it makes room.
+
+<p><img src="../../../../images/css/reference/layout/inline-flow/float.webp" alt="A paragraph with a gold square in it, twice. Floated left, the square is at the top left and the words go round its right side and under it. Floated right, the square is at the top right and the words go round its left side" width="724"></p>
 
 ### The paragraph and the pieces inside it
 

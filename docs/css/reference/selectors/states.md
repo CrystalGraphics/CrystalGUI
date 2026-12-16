@@ -7,9 +7,13 @@ kind: reference
 
 # States: every :hover, :checked and :disabled, and what sets each one
 
+<!-- remake: python tools/studio/studio.py take css/reference/selectors/states -->
+
 A light switch is the same switch whether it's on or off, but you'd paint it differently. **A state is something that's
 true of an element for now**: the mouse is over it, it's ticked, it's disabled. In a selector, a state is a colon and a
 name after whatever you'd normally write, and the rule is used only while the element has that state.
+
+<p><img src="../../../../images/css/reference/selectors/states/overview.webp" alt="One Accept button in four states. At rest it is dark gold. With the mouse over it, :hover, it is bright gold. While it is pressed, :active, it is dark brown with a pale border. Disabled, it is grey and faded" width="724"></p>
 
 ```css
 button {

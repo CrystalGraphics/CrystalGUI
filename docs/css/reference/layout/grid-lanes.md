@@ -17,6 +17,8 @@ An ordinary [grid](grid.md) can't do this. It has rows, and a row is as tall as 
 next to a tall one leaves a hole under it. Grid lanes has no rows, so there's no hole. The web also calls it a *masonry*
 layout, after the way a mason fits stones of different sizes into a wall.
 
+<p><img src="../../../../images/css/reference/layout/grid-lanes/overview.webp" alt="The same six coloured cards of different heights, twice. With display: grid they are in two rows, with holes under the short cards. With display: grid-lanes each card moves up under the card above it, with no holes" width="724"></p>
+
 ### The container and the cards inside it
 
 Grid lanes involves two kinds of element: a **container**, and the **elements directly inside it**. You make them in
