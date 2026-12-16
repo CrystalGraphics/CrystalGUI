@@ -7,6 +7,8 @@ kind: reference
 
 # @navigation and @location: style each page of an app
 
+<!-- remake: python tools/studio/studio.py take css/reference/at-rules/navigation-queries -->
+
 An app can have several pages, such as a shop's *home* page and a page for each offer, and it shows one at a time. You
 might want the window's title gold on the offers and white everywhere else. **`@navigation` asks which page the app is
 showing, the way [@media](media-and-container-queries.md#media) asks how big its window is.**
@@ -87,6 +89,28 @@ Gives an address a name, so your `@navigation` rules can use the name and the ad
 ```
 
 The name starts with two hyphens. Inside, `pathname` is the address, or a pattern for it.
+
+Here's an app with two pages, a quest board and the pack's rules. These are the only rules that know there are two:
+
+```css
+@location --rules {
+    pathname: "/rules";
+}
+
+@navigation (at: --rules) {
+    .board {
+        background: #142012;
+    }
+
+    #heading {
+        color: #7be08a;
+    }
+}
+```
+
+<p><img src="../../../../images/css/reference/at-rules/navigation-queries/two-pages.webp" alt="A clip of one app window. On its main page, the quest board, the background is dark brown and the heading is gold. Pressing Pack rules goes to the rules page, where the background is dark green and the heading is green. Pressing Back makes it brown and gold again" width="880"></p>
+
+[Style each page of an app](../../core/style-each-page-of-an-app.md) builds this app, step by step.
 
 **Values**
 
