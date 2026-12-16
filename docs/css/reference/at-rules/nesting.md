@@ -7,7 +7,9 @@ kind: reference
 
 # Nesting: write rules inside rules
 
-<!-- remake: python tools/studio/studio.py take css/reference/media-supports-layers-and-nesting -->
+<!-- remake: python tools/studio/studio.py take css/reference/at-rules/nesting -->
+
+
 
 An address book doesn't write the town on every line. It writes the town once and lists the streets under it. **Nesting
 does that for selectors.** These three rules all start with `.card`:
@@ -36,6 +38,8 @@ Nested, `.card` is written once, and the other two go inside it:
 
 The two do exactly the same. Nesting keeps everything about a card in one place, so deleting the card's styles is
 deleting one block.
+
+<p><img src="../../../../images/css/reference/at-rules/nesting/overview.webp" alt="A Buy button twice. From the outer rule it is dark gold. With the mouse over it, the rule nested inside with &:hover makes it bright gold" width="724"></p>
 
 ---
 

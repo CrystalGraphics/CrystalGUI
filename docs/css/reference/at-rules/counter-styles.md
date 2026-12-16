@@ -7,9 +7,14 @@ kind: reference
 
 # @counter-style: number things your own way
 
+<!-- remake: python tools/studio/studio.py take css/reference/at-rules/counter-styles -->
+
+
 A list is numbered 1, 2, 3, and CSS also knows *a, b, c* and *I, II, III*. But a leaderboard might want *Gold, Silver,
 Bronze*, and a star rating wants ★, ★★, ★★★. **`@counter-style` describes a way of numbering: what to write for 1, what
 to write for 2, and so on.** You give it a name, and use the name wherever CSS asks for a numbering style.
+
+<p><img src="../../../../images/css/reference/at-rules/counter-styles/overview.webp" alt="Three names as a list, twice. With decimal they are numbered 1, 2 and 3. With a counter style of their own, the markers say Gold, Silver and Bronze" width="752"></p>
 
 ---
 

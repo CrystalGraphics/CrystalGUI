@@ -7,7 +7,9 @@ kind: reference
 
 # @layer: decide which group of rules wins
 
-<!-- remake: python tools/studio/studio.py take css/reference/media-supports-layers-and-nesting -->
+<!-- remake: python tools/studio/studio.py take css/reference/at-rules/layers -->
+
+
 
 Think of clear sheets stacked on an overhead projector. Whatever is drawn on the top sheet covers what's under it, and it
 doesn't matter how boldly the bottom sheet was drawn. **A cascade layer is one of those sheets, for CSS rules.** When two
@@ -16,6 +18,8 @@ rules disagree, the one in the higher layer wins, however specific the other one
 Normally, the more specific selector wins, and that becomes a fight once a stylesheet grows: to override one rule with an
 id in it, you write a rule with an id in it, and so does the next person. Layers end that. You say once which group of
 rules beats which.
+
+<p><img src="../../../../images/css/reference/at-rules/layers/overview.webp" alt="The words Wolf den twice, each with the same two rules: a long selector that says red and a short one that says gold. With no layers they are red. With the long selector in an earlier layer they are gold" width="752"></p>
 
 ---
 
