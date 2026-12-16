@@ -58,6 +58,9 @@ has to be exactly that big, such as an icon. To share a line's room between seve
 **If you know CSS from the web:** here the `width` includes the padding and border, elements are stacked from top to
 bottom unless a container says otherwise, and none of them shrinks to fit.
 
+In CSS from the web you might see `inline-size` for the width and `block-size` for the height. Those are
+[logical names](../logical-properties.md#sizes).
+
 For `px`, `%` and `em`, see [Units](../values/units.md).
 
 ---

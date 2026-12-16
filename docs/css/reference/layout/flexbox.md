@@ -316,6 +316,9 @@ whichever way the line goes:
 
 **One way at a time:** `row-gap` and `column-gap` each take one value.
 
+**Old names:** CSS from the web sometimes says `grid-gap`, `grid-row-gap` and `grid-column-gap`. They're read as `gap`,
+`row-gap` and `column-gap`.
+
 **How it combines:**
 
 - The gaps are added to any [margins](spacing.md#margin).

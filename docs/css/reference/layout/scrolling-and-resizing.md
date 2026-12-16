@@ -64,6 +64,7 @@ goes sideways.
 | Property | What it does |
 |---|---|
 | [overflow](#overflow) | whether contents that don't fit are cut off |
+| [contain](#contain) | the web's way of cutting off what an element draws outside itself |
 | [scroll-behavior](#scroll-behavior), [scroll-duration](#scroll-duration) | whether a scroll jumps or glides |
 | [overscroll-behavior](#overscroll-behavior) | what the wheel does at the end of a list inside a list |
 | [scroll-snap-type and scroll-snap-align](#scroll-snap-type-and-scroll-snap-align) | making a list stop on its elements |
@@ -163,6 +164,35 @@ This cuts the card's contents `12px` outside its padding box, instead of at its 
 - **Players can click what shows.**
 
 **Default:** `0px` · **Inherited:** no · **Animates:** no
+
+---
+
+## contain
+
+Cuts off whatever an element's contents draw outside it, such as a glow that spills over a card's edge. On the web,
+`contain` promises a browser that an element's insides don't affect the rest of the page, so it can do less work. **In
+CrystalGUI, cutting off is the only part of it that does anything.**
+
+```css
+.card {
+    contain: paint;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `paint` | cuts off what the contents draw outside the element, as [overflow](#overflow): `clip` does | `contain: paint` |
+| `content` | the same as `paint` | `contain: content` |
+| `strict` | the same as `paint` | `contain: strict` |
+| `none` | nothing is cut off by this property | `contain: none` |
+| `size`, `inline-size`, `layout` and `style` | accepted, and nothing changes. Written with `paint`, such as `layout paint`, the `paint` still cuts | `contain: layout paint` |
+
+For your own CSS, `overflow: clip` says the same thing more plainly. `contain` is here for stylesheets that already use
+it.
+
+**Default:** `none` · **Inherited:** no · **Animates:** no
 
 ---
 
@@ -384,7 +414,9 @@ Here the name with the pink border is where each list was asked to stop:
 | A percentage | a share of the list's width or height | `scroll-padding: 10%` |
 | One to four values | top, right, bottom, left, as [padding](spacing.md#padding) takes them | `scroll-padding: 30px 0 8px` |
 
-- **To set one side,** use `scroll-padding-top`, `-right`, `-bottom` or `-left`.
+- **To set one side,** use `scroll-padding-top`, `scroll-padding-right`, `scroll-padding-bottom` or
+  `scroll-padding-left`. They also have [logical names](../logical-properties.md#scrolling), such as
+  `scroll-padding-block-start`.
 - **It moves nothing on its own.** It only changes where a snap, a reveal or [overflow-anchor](#overflow-anchor) counts
   the edge to be.
 
@@ -415,7 +447,8 @@ The third list in the picture above uses it.
 | A length | that much room. A negative one lets the element go that far past the edge | `scroll-margin: 14px` |
 | One to four values | top, right, bottom, left | `scroll-margin: 14px 0` |
 
-- **To set one side,** use `scroll-margin-top`, `-right`, `-bottom` or `-left`.
+- **To set one side,** use `scroll-margin-top`, `scroll-margin-right`, `scroll-margin-bottom` or `scroll-margin-left`.
+  They also have [logical names](../logical-properties.md#scrolling), such as `scroll-margin-block-start`.
 
 **Default:** `0` · **Inherited:** no · **Animates:** yes
 
