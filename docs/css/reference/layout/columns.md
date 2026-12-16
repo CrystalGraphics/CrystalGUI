@@ -45,23 +45,132 @@ The columns end at about the same height: CrystalGUI works out the shortest heig
 - **Use columns** for a list that's too long and too narrow. For things that have to line up across as well, use a
   [grid](grid.md).
 
-<a id="column-count"></a><a id="column-width"></a><a id="columns"></a>
+| Property | What it does |
+|---|---|
+| [column-count](#column-count) | how many columns |
+| [column-width](#column-width) | how wide, with as many columns as fit |
+| [columns](#columns) | those two in one line |
+| [column-span](#column-span) | stretches one element across all of them |
+| [break-before and break-after](#break-before-and-break-after) | starts a new column at an element, or after it |
+| [column-fill](#column-fill) | whether the columns are made level |
 
-## column-count, column-width and columns
+---
+
+## column-count
+
+Sets how many columns the container has. They share its width equally.
+
+```css
+.wolves {
+    column-count: 3;
+}
+```
+
+**Values**
 
 | Value | What it does | Try |
 |---|---|---|
-| `column-count: 3` | three columns of equal width | `column-count: 3` |
-| `column-width: 90px` | as many columns of about that width as fit. They share the room, so they can be wider | `column-width: 90px` |
-| `columns: 90px 3` | both: columns of about that width, but no more than three | `columns: 90px 3` |
+| a whole number | that many columns. In a container `330px` wide with a `15px` gap, three columns are `100px` each | `column-count: 3` |
+| `auto` | the number comes from [column-width](#column-width), and with neither set there are no columns | `column-count: auto` |
 
-[column-gap](flexbox.md#gap) is the space between columns. In columns, it starts at the text's font size.
+**How it combines:**
+
+- **With [column-width](#column-width) as well, it's the most there can be.** A narrow container has fewer.
+- **The space between columns is [column-gap](flexbox.md#gap).** If you don't set one, it's as big as the text's
+  `font-size`.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## column-width
+
+Sets about how wide each column should be, and lets the number of columns follow. It's the one to use when the window
+can be resized: a wide window gets more columns, and a narrow one gets fewer.
+
+```css
+.wolves {
+    column-width: 90px;
+}
+```
+
+The four cards in the picture at the top show it beside fixed counts.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| a length | as many columns that wide as fit, then stretched to share what's left. In a container `300px` wide with a `15px` gap, `90px` gives two columns of `142.5px`, because a third wouldn't fit | `column-width: 90px` |
+| a length in `em` | the same, where `1em` is the container's `font-size`. With `20px` text, `6em` is `120px` | `column-width: 6em` |
+| `auto` | the width comes from [column-count](#column-count) | `column-width: auto` |
+
+**How it combines:** it's a target, not a promise. The columns are usually a bit wider than you wrote, and a container
+narrower than the width still gets one column.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## columns
+
+Sets [column-width](#column-width) and [column-count](#column-count) in one line.
+
+```css
+.wolves {
+    columns: 90px 3;
+}
+```
+
+Columns about `90px` wide, and never more than three of them.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| a length | that column width, with any number of columns | `columns: 90px` |
+| a whole number | that many columns | `columns: 3` |
+| both, in either order | that width, and no more columns than that | `columns: 90px 3` |
+
+**How it combines:** whichever of the two you leave out goes back to `auto`.
+
+**Default:** `auto auto` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
 
 ## column-span
 
-`column-span: all` stretches a child across every column. The columns above it end level, and start again below:
+Stretches one element across every column, such as a heading over a list in three columns. The columns above it end
+level, and start again below.
 
 <p><img src="../../../../images/css/reference/layout/columns/column-span.webp" alt="A card with a heading Wolves across the top, three names in three columns, a heading Foxes across, and three more names" width="240"></p>
+
+```css
+.wolves .heading {
+    column-span: all;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `all` | the element is as wide as all the columns together | `column-span: all` |
+| `none` | the element goes into a column like the others | `column-span: none` |
+
+**How it combines:** it goes on an element directly inside the container with the columns. There's no spanning two
+columns of three.
+
+**Default:** `none` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
 
 <a id="break-before"></a><a id="break-after"></a><a id="break-inside"></a><a id="page-break-before"></a><a id="page-break-after"></a><a id="page-break-inside"></a>
 
@@ -76,21 +185,60 @@ For example, this puts each heading at the top of a column of its own:
 }
 ```
 
+**Values**
+
 | Value | What it does | Try |
 |---|---|---|
 | `auto` | a new column starts where the columns need one | `break-before: auto` |
 | `column` | a new column always starts there | `break-before: column` |
 | `always` | the same as `column` | `break-before: always` |
+| `all` | the same as `column` | `break-before: all` |
 | `avoid` | accepted, and nothing changes | `break-before: avoid` |
 | `avoid-column` | accepted, and nothing changes | `break-before: avoid-column` |
 
-`break-inside` is accepted and changes nothing, because an element is never split between columns anyway. Older CSS
-writes these three as `page-break-before`, `page-break-after` and `page-break-inside`, and those names work too.
+**How it combines:**
+
+- **`break-inside` is accepted and changes nothing,** because an element is never split between columns anyway.
+- **Older CSS writes these three as `page-break-before`, `page-break-after` and `page-break-inside`,** and those names
+  work too. Their `left`, `right`, `recto` and `verso` are about the pages of a printed book, so there's nothing for them
+  to do here.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
 
 ## column-fill
 
-With `balance`, the usual one, the columns are made level. With `auto`, a container with its own
-[height](size.md#height) fills each column to the bottom before starting the next.
+Chooses whether the columns are made level, or filled one after the other.
+
+```css
+.wolves {
+    column-count: 3;
+    column-fill: auto;
+    height: 200px;
+}
+```
+
+The first column fills to the bottom of the `200px` before anything goes in the second.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `balance` | the columns end at about the same height: the shortest that fits everything | `column-fill: balance` |
+| `balance-all` | the same as `balance` | `column-fill: balance-all` |
+| `auto` | each column is filled to the bottom of the container before the next one starts | `column-fill: auto` |
+
+**How it combines:** `auto` needs the container to have a [height](size.md#height). Without one there's no bottom to fill
+to, and the columns are made level.
+
+**Default:** `balance` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
 
 ## Lines between columns
 

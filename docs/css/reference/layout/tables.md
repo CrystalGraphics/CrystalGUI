@@ -48,42 +48,153 @@ Use a table when each row is one record and the columns have to line up. To arra
   with that class.
 - **A cell takes one column and one row.** At the moment, CrystalGUI can't make a cell span several.
 
-<a id="border-spacing"></a><a id="border-collapse"></a><a id="-webkit-border-horizontal-spacing"></a><a id="-webkit-border-vertical-spacing"></a>
+<a id="border-spacing"></a><a id="-webkit-border-horizontal-spacing"></a><a id="-webkit-border-vertical-spacing"></a>
 
-## border-spacing and border-collapse
+## border-spacing
 
-`border-spacing` is the gap around every cell: one length for both directions, or two for across then down. With
-`border-collapse: collapse`, there's no gap, and neighbouring cells share one border:
-
-To set one direction on its own, there are Chrome's `-webkit-border-horizontal-spacing` for across and
-`-webkit-border-vertical-spacing` for down.
+Sets the space between a table's cells.
 
 <p><img src="../../../../images/css/reference/layout/tables/border-spacing.webp" alt="Four small tables of wolves with a gold border on each cell: touching; 6 pixels apart; far apart across and close down; and collapsed, with single lines between cells" width="480"></p>
 
-<a id="table-layout"></a>
+```css
+.scores {
+    display: table;
+    border-spacing: 6px;
+}
+```
 
-## width and table-layout
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| one length | that much space between cells, both ways | `border-spacing: 6px` |
+| two lengths | the first is across, between columns, and the second is down, between rows | `border-spacing: 16px 2px` |
+
+**How it combines:**
+
+- **It does nothing with [border-collapse](#border-collapse): `collapse`,** where the cells touch.
+- **To set one direction on its own,** there are Chrome's `-webkit-border-horizontal-spacing` for across and
+  `-webkit-border-vertical-spacing` for down.
+
+**Default:** `0` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## border-collapse
+
+Chooses whether neighbouring cells each draw their own border, or share one.
+
+Give every cell a `1px` border, and two cells side by side draw `2px` of line between them. Collapsed, they share a
+single line. The last table in the picture above is collapsed.
+
+```css
+.scores {
+    display: table;
+    border-collapse: collapse;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `separate` | each cell has its own border, [border-spacing](#border-spacing) apart | `border-collapse: separate` |
+| `collapse` | the cells touch, and neighbours share one border | `border-collapse: collapse` |
+
+**How it combines:** `collapse` switches off [border-spacing](#border-spacing) and [empty-cells](#empty-cells).
+
+**Default:** `separate` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## table-layout
+
+Chooses where a table's column widths come from: what's in the cells, or what you wrote.
 
 A table without a width is as wide as its columns, and never wider than its container. Give it a width and the columns
-share it, wider ones getting more. With `table-layout: fixed`, the widths set on the first row's cells are used, the
-other columns share what's left equally, and nothing in a cell changes them:
+share it:
 
 <p><img src="../../../../images/css/reference/layout/tables/width.webp" alt="Four tables of the same wolves: as wide as the words; stretched to 220 pixels with the wide column wider; 220 pixels with three equal columns; and squeezed to 150 pixels" width="480"></p>
 
+```css
+.scores {
+    display: table;
+    width: 220px;
+    table-layout: fixed;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | the columns share the width by what's in them, a column of long names getting more than a column of numbers | `table-layout: auto` |
+| `fixed` | the widths on the first row's cells are used, and the other columns share what's left equally. Nothing in a cell changes them. In a `220px` table with one cell set to `100px`, two other columns get `60px` each | `table-layout: fixed` |
+
+**How it combines:** `fixed` needs the table to have a [width](size.md#width) to share out.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
 ## caption-side
 
-The title goes above the table, or below it:
+Puts a table's title above it or below it. The title is the element with [display](#the-table-values-of-display):
+`table-caption`.
 
 <p><img src="../../../../images/css/reference/layout/tables/caption-side.webp" alt="Two tables with the title Pack, above the first and below the second" width="480"></p>
 
+```css
+.scores {
+    display: table;
+    caption-side: bottom;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `top` | the title is above the rows | `caption-side: top` |
+| `bottom` | the title is below the rows | `caption-side: bottom` |
+
+**How it combines:** set it on the table. The caption inherits it, so where in your Java you add the caption doesn't
+matter.
+
+**Default:** `top` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
 ## empty-cells
 
-`empty-cells: hide` draws no background or border for a cell with nothing in it. It does nothing with
-`border-collapse: collapse`:
+Chooses whether a cell with nothing in it still draws its background and border.
 
 <p><img src="../../../../images/css/reference/layout/tables/empty-cells.webp" alt="Two tables with one cell missing a number: the first draws the empty cell, the second leaves a hole" width="480"></p>
 
-**Default:** `border-collapse: separate` · `border-spacing: 0` · `table-layout: auto` · **Inherited:** yes, except
-`table-layout` · **Animates:** no
+```css
+.scores {
+    display: table;
+    empty-cells: hide;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `show` | an empty cell looks like the others | `empty-cells: show` |
+| `hide` | an empty cell draws no background and no border, and leaves a hole. It still takes its room | `empty-cells: hide` |
+
+**How it combines:** it does nothing with [border-collapse](#border-collapse): `collapse`.
+
+**Default:** `show` · **Inherited:** yes · **Animates:** no
 
 **Used in:** no guides at the moment

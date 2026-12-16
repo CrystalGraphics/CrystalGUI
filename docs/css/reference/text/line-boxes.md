@@ -22,7 +22,8 @@ These properties move text up and down, and cut that room off.
 
 ## vertical-align
 
-In a table cell, chooses whether the contents sit at the top, the middle or the bottom.
+In a table cell, chooses whether the contents sit at the top, the middle or the bottom. On other text, it raises or
+lowers the text.
 
 A row with one tall cell, then cells with `top`, `middle` and `bottom`:
 
@@ -35,7 +36,7 @@ A row with one tall cell, then cells with `top`, `middle` and `bottom`:
 }
 ```
 
-Anywhere else, it moves a piece of text up or down from where it would be, without moving anything around it:
+On text outside a table, it moves the text from where it would be, without moving anything around it:
 
 ```css
 .exponent {
@@ -43,20 +44,30 @@ Anywhere else, it moves a piece of text up or down from where it would be, witho
 }
 ```
 
+**Values**
+
 | Value | In a table cell | On other text | Try |
 |---|---|---|---|
-| `baseline` | the top | doesn't move it | `vertical-align: baseline` |
-| `top`, `middle`, `bottom` | places the contents there | doesn't move it | `vertical-align: middle` |
-| `super`, `sub` | the top | raises it or lowers it | `vertical-align: super` |
-| a length | the top | raises it by that much, or lowers it if it's below `0` | `vertical-align: 4px` |
-| a percentage | the top | the same, as a share of the line's height | `vertical-align: 25%` |
-| `text-top`, `text-bottom` | the top | doesn't move it | `vertical-align: text-top` |
+| `baseline` | the contents are at the top | doesn't move it | `vertical-align: baseline` |
+| `top` | at the top | doesn't move it | `vertical-align: top` |
+| `middle` | in the middle | doesn't move it | `vertical-align: middle` |
+| `bottom` | at the bottom | doesn't move it | `vertical-align: bottom` |
+| `super` | at the top | raises it, like the 2 in a square metre | `vertical-align: super` |
+| `sub` | at the top | lowers it, like the 2 in H2O | `vertical-align: sub` |
+| a length | at the top | raises it by that much, or lowers it if it's below `0` | `vertical-align: 4px` |
+| a percentage | at the top | the same, as a part of the line's height. On a line `30px` tall, `20%` raises it `6px` | `vertical-align: 20%` |
+| `text-top` | at the top | doesn't move it | `vertical-align: text-top` |
+| `text-bottom` | at the top | doesn't move it | `vertical-align: text-bottom` |
+
+**How it combines:**
 
 - **A row's `vertical-align` is used by its cells** that don't set their own.
-- **This doesn't centre text in an ordinary container.** Use [justify-content](../layout/flexbox.md#justify-content)
-  and [align-items](../layout/flexbox.md#align-items) for that.
+- **It doesn't centre text in an ordinary container.** Use [justify-content](../layout/flexbox.md#justify-content) and
+  [align-items](../layout/flexbox.md#align-items) for that.
 
 **Default:** `baseline` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -75,28 +86,85 @@ The same button, without and with it:
 }
 ```
 
-It's two properties in one: `text-box-trim` says which sides to cut, and `text-box-edge` says how far.
+That cuts down to the top of the capitals above, and up to the baseline below.
+
+**Values**
 
 | Value | What it does | Try |
 |---|---|---|
 | `normal` | cuts nothing | `text-box: normal` |
-| an edge | cuts both sides to it | `text-box: cap alphabetic` |
-| `trim-start`, `trim-end`, then an edge | cuts only the top, or only the bottom | `text-box: trim-start cap alphabetic` |
+| two edge words | cuts both sides, the top to the first word and the bottom to the second | `text-box: cap alphabetic` |
+| one edge word | cuts the top to it, and the bottom to `text` | `text-box: cap` |
+| `trim-start`, then edge words | cuts only the top | `text-box: trim-start cap alphabetic` |
+| `trim-end`, then edge words | cuts only the bottom | `text-box: trim-end cap alphabetic` |
 
-**An edge** is one word for the top, then one for the bottom:
-
-| Word | Where it cuts |
-|---|---|
-| `text` | where the font's tallest letters end, at either side. This takes only the extra of a tall line |
-| `cap` | the top of a capital letter |
-| `ex` | the top of a lowercase `x` |
-| `alphabetic` | the baseline, at the bottom |
-| `ideographic`, `ideographic-ink` | for Chinese and Japanese text. CrystalGUI cuts where `text` does |
-
-With one word for the top, the bottom is `text`.
-
-- **`text-box-trim`** takes `none`, `trim-start`, `trim-end` or `trim-both`.
-- **`text-box-edge`** takes `auto` or an edge, and is inherited, so a container can set it for all its text.
-- **They work on `UIText`,** not on text boxes or the code editor.
+**How it combines:** it's [text-box-trim](#text-box-trim) and [text-box-edge](#text-box-edge) in one line.
 
 **Default:** `normal` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## text-box-trim
+
+Chooses **which sides** of a text have their spare room cut off. How far is cut comes from
+[text-box-edge](#text-box-edge).
+
+```css
+.heading {
+    text-box-trim: trim-start;
+    text-box-edge: cap alphabetic;
+}
+```
+
+The heading's first line starts at the top of its capitals, so it lines up with a picture beside it.
+
+**Values**
+
+| Value | What it cuts | Try |
+|---|---|---|
+| `none` | neither side | `text-box-trim: none` |
+| `trim-start` | above the first line | `text-box-trim: trim-start` |
+| `trim-end` | below the last line | `text-box-trim: trim-end` |
+| `trim-both` | both | `text-box-trim: trim-both` |
+
+**How it combines:** it works on a `UIText`, not on text boxes or the code editor.
+
+**Default:** `none` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+## text-box-edge
+
+Chooses **how far** [text-box-trim](#text-box-trim) cuts: down to which line of the letters above, and up to which below.
+
+```css
+.panel {
+    text-box-edge: cap alphabetic;
+}
+```
+
+It's inherited, so this sets it once for all the text in the panel, and each text then only needs a `text-box-trim`.
+
+**Values**
+
+Write one word for the top, then one for the bottom. With one word, the bottom is `text`.
+
+| Word | Where it cuts | Try |
+|---|---|---|
+| `text` | where the font's tallest letters end. This takes off only the extra of a tall line | `text-box-edge: text` |
+| `cap` | the top of a capital letter | `text-box-edge: cap alphabetic` |
+| `ex` | the top of a lowercase `x` | `text-box-edge: ex alphabetic` |
+| `alphabetic` | the baseline, the line the letters stand on. It's a word for the bottom | `text-box-edge: cap alphabetic` |
+| `ideographic` | for Chinese and Japanese text. CrystalGUI cuts where `text` does | `text-box-edge: ideographic` |
+| `ideographic-ink` | the same | `text-box-edge: ideographic-ink` |
+| `auto` | the same as `text` | `text-box-edge: auto` |
+
+**How it combines:** on its own it cuts nothing. A side is only cut if [text-box-trim](#text-box-trim) says so.
+
+**Default:** `auto` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
