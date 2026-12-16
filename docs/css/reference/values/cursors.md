@@ -57,6 +57,25 @@ Write a keyword. Before it, you can also write [your own picture](#your-own-pict
 **Your computer draws some of these itself,** such as the arrow, the pointing hand and the text line, so they can look
 a little different from these pictures, which are CrystalGUI's own drawings. The arrow is always your computer's.
 
+If you're looking for a shape by what it's for, start here. The pictures follow.
+
+| While the player can | Write | Which looks like | Try |
+|---|---|---|---|
+| open a menu here | `context-menu` | an arrow with a small list | `cursor: context-menu` |
+| read what this is | `help` | an arrow with a question mark | `cursor: help` |
+| carry on while something loads | `progress` | an arrow with an hourglass | `cursor: progress` |
+| do nothing until something's done | `wait` | an hourglass | `cursor: wait` |
+| pick a cell of a grid | `cell` | a thick plus sign | `cursor: cell` |
+| aim at an exact point | `crosshair` | a thin cross | `cursor: crosshair` |
+| select or type text | `text` | the text line | `cursor: text` |
+| select text that runs downwards | `vertical-text` | the text line on its side | `cursor: vertical-text` |
+| make a shortcut to this by dropping it | `alias` | an arrow with a curved arrow | `cursor: alias` |
+| make a copy by dropping it | `copy` | an arrow with a plus sign | `cursor: copy` |
+| not drop what they're holding here | `no-drop` | an arrow with a no-entry sign | `cursor: no-drop` |
+| not do this at all | `not-allowed` | a no-entry sign | `cursor: not-allowed` |
+| zoom in on this | `zoom-in` | a magnifying glass with a plus | `cursor: zoom-in` |
+| zoom back out | `zoom-out` | a magnifying glass with a minus | `cursor: zoom-out` |
+
 Waiting, asking and hiding. `none` hides the cursor:
 
 <img src="../../../../images/css/reference/values/cursors/general.webp" alt="Five cells. none is empty. context-menu is an arrow with a small list, help an arrow with a question mark, progress an arrow with an hourglass, and wait an hourglass" width="750">

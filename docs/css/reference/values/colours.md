@@ -95,6 +95,8 @@ To give a colour a name of your own and use it in several places, see
 | `transparent` | a colour that's completely invisible | `transparent` |
 | `currentcolor` | the element's own [color](../text/effects.md#color). [Only some properties accept it](#where-currentcolor-works) | `currentcolor` |
 
+<a id="color-scheme"></a>
+
 **`color-scheme` chooses the side yourself,** for an element and everything inside it, whatever the theme. A parchment
 panel in a dark theme can still take the light colours:
 
@@ -105,6 +107,8 @@ panel in a dark theme can still take the light colours:
     color: light-dark(#2b2118, #f4ead8);
 }
 ```
+
+It takes `light`, `dark`, or `normal`, which gives the choice back to the theme. `light dark` also gives it back. CSS from the web sometimes puts `only` in front, as `only light`, which is the same as `light` here.
 
 Its values are `light`, `dark`, and `normal` or `light dark`, which give the theme's side back.
 
@@ -278,6 +282,8 @@ Other properties don't, such as a gradient's colours. In `@keyframes` and in a s
 properties in the last two lines.
 
 ---
+
+<a id="accent-color"></a>
 
 ## Colour the controls with accent-color
 

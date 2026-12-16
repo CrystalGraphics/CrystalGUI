@@ -118,7 +118,8 @@ A **length** is a distance, such as how wide an element is or how much space is 
 | `in` | **inches**, counted as `96px` each. On screen it isn't a real inch | `1in` |
 | `cm` | **centimetres**, counted from the inch, so `1cm` is about `37.8px` | `2cm` |
 | `mm` | **millimetres**. `10mm` is `1cm` | `5mm` |
-| `Q` | **quarter-millimetres**. `40Q` is `1cm` | `40Q` |
+| `Q` or `q` | **quarter-millimetres**. `40Q` is `1cm` | `40Q` |
+| `rch` | `ch` of the root element's text instead of this one's: half a `rem`. With the usual `20px`, `20rch` is `200px`. The web's `rex`, `ric` and `rcap` don't work | `20rch` |
 | `0` | no distance. It doesn't need a unit, but it can have one. **In most properties, every other length needs a unit.** A property's entry says if it's different | `0` |
 
 Numbers can have a decimal point. They can also be negative, such as `-4px`, in properties that accept negative lengths.
@@ -186,8 +187,18 @@ The same card with `width: 50vw` in a wide window, then in a narrow one. It's ha
 - **At the moment, they only work in a stylesheet's own rules:** not in an element's inline style, in a
   [CSS variable](../../core/09-reuse-colours-and-sizes-with-variables.md) or in `@keyframes`.
 - **`rem` has the same limits as these.**
-- **Other ways to write them:** `vi` is `vw`, `vb` is `vh`, and `svw`, `lvh`, `dvh` and the rest are the same as
-  without the first letter. On the web they differ when a phone's address bar comes and goes.
+- **Other ways to write them:** `vi` is `vw`, and `vb` is `vh`.
+- **The web also has each one with `s`, `l` or `d` in front,** for the smallest, largest and current size of a phone's
+  screen as its address bar comes and goes. A game window has no address bar, so each is the same as without the letter:
+
+  | The same as | With `s` | With `l` | With `d` |
+  |---|---|---|---|
+  | `vw` | `svw` | `lvw` | `dvw` |
+  | `vh` | `svh` | `lvh` | `dvh` |
+  | `vi` | `svi` | `lvi` | `dvi` |
+  | `vb` | `svb` | `lvb` | `dvb` |
+  | `vmin` | `svmin` | `lvmin` | `dvmin` |
+  | `vmax` | `svmax` | `lvmax` | `dvmax` |
 
 ---
 
