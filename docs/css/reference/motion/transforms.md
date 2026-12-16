@@ -278,6 +278,8 @@ Write one value, two or three, with spaces between them:
   the screen. It has to be a length. With `center center -40px`, a card turned with `rotateY()` swings round a pole
   `40px` behind it, like a sign on a bracket, instead of spinning on the spot. It only matters for
   [3D functions](#3d-functions).
+
+<p><img src="../../../../images/css/reference/motion/transforms/transform-origin-z.webp" alt="A clip of two gold signs turning left and right. With the point at the sign’s centre, it turns on the spot. With the point 110 pixels behind it, the whole sign swings from side to side, as if on a bracket" width="724"></p>
 - **Some values can't be used:** two values for the same direction, such as `left right`, or more than three values.
 
 **How it combines:** `transform-origin` is a shorthand that always sets both directions: how far across the point is,
