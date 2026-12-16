@@ -15,6 +15,9 @@ line like that is called a **rule**, the old word for a line ruled with a ruler.
 
 <p><img src="../../../../images/css/reference/layout/gap-rules/overview.webp" alt="Four boards of nine squares, each with lines in its gaps: unbroken gold lines both ways, dashed blue lines, green lines only between the rows, and gold lines down crossing over red lines along" width="752"></p>
 
+Four boards, four ways to rule them: gold lines both ways, dashed blue lines, green lines between the rows only, and
+gold lines down over red lines along.
+
 You could give each square a border instead, but then two squares side by side draw two lines, the outside of the board
 gets a border you didn't want, and every new square needs the right borders turned off. With rules, you say it once, on
 the container.
@@ -228,10 +231,10 @@ that's half empty: should there be lines between the empty places?
 ```css
 .bag {
     display: grid;
-    grid-template-columns: repeat(4, 32px);
-    grid-template-rows: repeat(2, 32px);
-    gap: 8px;
-    rule: 2px solid gray;
+    grid-template-columns: repeat(4, 60px);
+    grid-template-rows: repeat(2, 60px);
+    gap: 16px;
+    rule: 3px solid #ffd257;
     rule-visibility-items: all;
 }
 ```
@@ -311,13 +314,13 @@ out. The usual reason is a divider that shouldn't quite touch the edges:
 .tabs {
     display: flex;
     flex-direction: row;
-    gap: 16px;
-    rule: 1px solid gray;
-    rule-inset: 6px;
+    gap: 24px;
+    rule: 3px solid #ffd257;
+    rule-inset: 30px;
 }
 ```
 
-Each divider between the tabs stops `6px` short of the top and `6px` short of the bottom.
+Each divider between the tabs stops `30px` short of the top and `30px` short of the bottom.
 
 <p><img src="../../../../images/css/reference/layout/gap-rules/rule-inset.webp" alt="Two rows of three tabs with gold dividers between them. With an inset of 0, the dividers run the full height. With an inset of 30 pixels, they stop well short of the top and the bottom" width="724"></p>
 
