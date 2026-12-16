@@ -75,8 +75,8 @@ inside the outer one*:
   pointed at.
 - **If the outer rule lists several selectors,** such as `.card, .slot`, then `&:hover` means either of them while it's
   pointed at.
-- **Styles and nested rules can be mixed,** and rules can be nested as deep as you like. Two or three levels is usually
-  as far as it stays readable.
+- **Styles and nested rules can be mixed,** and rules can be nested up to 32 levels deep. Two or three levels is
+  usually as far as it stays readable.
 - **`@media`, `@container` and `@supports` can go inside a rule.** The styles in them are that rule's, while the
   condition is true:
 

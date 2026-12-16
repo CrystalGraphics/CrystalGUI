@@ -46,6 +46,7 @@ card.append(title);
 |---|---|---|
 | `@scope` and a selector in brackets | inside every element the selector picks | `@scope (.quest) { .title { color: gold; } }` |
 | `to` and a second selector | the same, stopping at any element the second selector picks: that element and everything in it are left alone | `@scope (.quest) to (.tip) { .title { color: gold; } }` |
+| `@scope` with no brackets | inside the element its stylesheet was installed on from Java. In an app's own stylesheet, that's the whole app | `@scope { .title { color: gold; } }` |
 | `:scope`, in a rule inside | the element the scope starts at | `@scope (.quest) { :scope { background: #2b2118; } }` |
 
 **How it combines:**
@@ -54,7 +55,8 @@ card.append(title);
 - **Scoping doesn't make a selector more specific.** `.title` inside a scope counts the same as `.title` outside one.
 - **When two scoped rules are equally specific, the nearer scope wins:** the one whose starting element is closer to the
   element being styled, whichever rule is written last.
-- **Only `@scope`, `@media` and `@supports` can go inside it,** besides ordinary rules.
+- **At-rules that hold rules can go inside it,** such as [@media](media-and-container-queries.md#media),
+  [@supports](supports.md), [@container](media-and-container-queries.md#container-rule) and another `@scope`.
 - **A whole stylesheet can be scoped from Java instead,** which suits an element that brings its own CSS. The lesson
   above shows both.
 
