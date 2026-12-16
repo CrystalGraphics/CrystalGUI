@@ -1,6 +1,6 @@
 ---
 title: Animate with @keyframes, for movement that starts on its own
-description: Make your quest board's Accept buttons breathe, make a quest cheer when it's accepted, and fade quests in when they appear.
+description: Make your quest board's Accept buttons breathe, make a quest cheer when it's accepted, and fade the quests in when the board opens.
 sidebar_position: 15
 kind: lesson
 ---
@@ -14,8 +14,8 @@ smoothly when you point at it, because of a `transition`. But a transition waits
 board alone and nothing on it will ever move, including the two buttons you'd quite like players to notice.
 
 **An animation doesn't wait.** In this lesson you'll make those buttons grow and shrink gently by themselves, stop once
-they've been pressed, and have a quest give a little hop when it's accepted. At the end, quests will fade in when a
-search brings them back.
+they've been pressed, and have a quest give a little hop when it's accepted. At the end, the quests will fade in when the
+board opens.
 
 **Get ready to:**
 
@@ -137,8 +137,9 @@ rule that stops choosing a disabled button. Change the selector:
 
 `:enabled` is a state: it's true of a button until something disables it.
 
-**You should see:** close the board's window and open it again, so both quests are unaccepted. Both buttons breathe.
-Press one, and that one goes still while the other carries on.
+Close the board's window and open it again, so both quests are unaccepted.
+
+**You should see:** both buttons breathe. Press one, and that one goes still while the other carries on.
 
 **If you don't:** check there's no space before `:enabled`.
 
@@ -171,20 +172,19 @@ down as it arrives at each drawing.
 **If you don't:** if nothing happens, check that `.panel.accepted` has no space in it. With a space, it asks for
 something accepted *inside* a panel.
 
-That one is worth pressing a few times. It's a lot of character for seven lines.
+To see it again, close the board's window and open it again. It's a lot of character for seven lines.
 
 ---
 
 ## Fade in
 
-### 6. Give a quest something to appear from
+### 6. Give the quests something to appear from
 
-Click the search box and type *lost*. *Feed the wolves* vanishes. Delete the word and it's back, all at once, as if it
-had been dropped there.
+Close the board's window and open it again. The two quests are simply there, all at once, as if they'd been dropped on
+the board. A fade would be nicer, and you know how to fade: a `transition` on `opacity`.
 
-A fade would be nicer, and you know how to fade: a `transition` on `opacity`. The trouble is what it would fade **from**.
-A transition goes from the old style to the new one, and an element that wasn't being shown a moment ago has no old
-style. **`@starting-style` gives it one.** Add this to the end of the file:
+The trouble is what it would fade **from**. A transition goes from an element's old style to its new one, and a panel
+that's only just been made has no old style. **`@starting-style` gives it one.** Add this to the end of the file:
 
 ```css
 .panel {
@@ -198,12 +198,12 @@ style. **`@starting-style` gives it one.** Add this to the end of the file:
 }
 ```
 
-The first rule says *change opacity gradually*. The second says *and when a panel first appears, pretend its opacity was
-`0` a moment ago*. It's only used for that first moment.
+The first rule says *change opacity gradually*. The second says *when a panel first appears, pretend its opacity was `0`
+a moment ago*. It's only used for that first moment, so it never makes a panel see-through later.
 
-Save, type *lost*, and delete it again.
+Save, then close the board's window and open it again.
 
-**You should see:** *Feed the wolves* fades in over a moment, where it used to pop in.
+**You should see:** both quests fade in over a moment as the board opens, where they used to pop in.
 
 **If you don't:** you need both rules. Without the transition there's nothing to do the fading, and without
 `@starting-style` there's nothing to fade from.
