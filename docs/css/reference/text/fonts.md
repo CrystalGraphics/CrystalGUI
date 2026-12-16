@@ -130,6 +130,37 @@ styles from a container to its contents](../../core/05-pass-styles-down-with-inh
 
 ---
 
+<a id="font"></a>
+
+### font
+
+Sets the style, weight, size, line height and family of text in one line.
+
+```css
+.title {
+    font: italic bold 24px/1.5 sans-serif;
+}
+```
+
+That's italic, bold, `24px` text with lines `36px` tall, in the plain sans font.
+
+**Values**
+
+| Value | What it sets | Try |
+|---|---|---|
+| a size and a family | those two, which always have to be there | `font: 20px sans-serif` |
+| a style or a weight in front | [font-style](#font-style) and [font-weight](#font-weight), in either order | `font: bold 20px sans-serif` |
+| `/` and a number after the size | [line-height](lines-and-wrapping.md#line-height) too. `1.5` on `24px` text is `36px` lines | `font: 24px/1.5 sans-serif` |
+
+**How it combines:** what you leave out goes back to `normal`, so `font: 20px sans-serif` un-bolds a bold title. To change
+one of them, write that property.
+
+**Default:** each property's own · **Inherited:** yes · **Animates:** as each property does
+
+**Used in:** no guides at the moment
+
+---
+
 ### font-family
 
 Chooses the font family that draws the text.
@@ -275,6 +306,8 @@ equal*, *less or equal* and *greater or equal*; then plus or minus, times, divid
 *is in*, *for all* and *there is*:
 
 <p><img src="../../../../images/css/reference/text/fonts/math.webp" alt="A wide slate card with eighteen mathematical symbols in Cambria Math, on two lines: integral, sum, product, square root, infinity, approximately equal, not equal, less or equal, greater or equal, plus or minus, times, divided by, partial derivative, nabla, pi, element of, for all and there exists" width="880"></p>
+
+CSS from the web sometimes names `fangsong`, a kind of Chinese font. It's read as a family name, so it only finds a font that's really called that.
 
 **How it combines:** CrystalGUI tries each font from left to right, and uses the first one it can load for the text.
 
@@ -447,7 +480,8 @@ what you gave it.
 | `full-size-kana` | small Japanese kana at full size, so `っ` shows as `つ` | `text-transform: full-size-kana` |
 | One of the three cases with `full-width`, `full-size-kana` or both | all of them at once | `text-transform: uppercase full-width` |
 
-Write one value. CSS also lets you combine them, which doesn't work here.
+**How it combines:** one of the first three cases can be written with `full-width`, `full-size-kana` or both. Two cases
+can't be written together.
 
 - **At the moment, text boxes and the code editor don't use `text-transform`.**
 
@@ -520,9 +554,26 @@ an element, so they're called **descriptors**.
 | `font-weight` | the weights the file draws: one, such as `bold` or `300`, or a range, such as `100 700`, for a variable font. Without it, the file draws `normal` | `font-weight: bold` |
 | `font-style` | whether the file's letters are upright or lean: `normal`; `italic` for italic letters, drawn to lean with their own shapes; or `oblique` and an angle, such as `oblique 20deg`, or a range, such as `oblique 10deg 20deg`, for upright letters that the file already leans. Without it, they're `normal` | `font-style: italic` |
 
+Most rules need only those four. These are for a file that needs adjusting, or one that comes in pieces or over the
+web:
+
+| Descriptor | What it says | Try |
+|---|---|---|
+| `unicode-range` | the characters this file has. It's loaded once some text needs one of them, so a big Japanese font costs nothing until there's Japanese on screen | `unicode-range: U+3040-30FF` |
+| `size-adjust` | how big to draw this file's letters, compared with `font-size`. It's for a font that looks small beside your others: `110%` draws `20px` text at `22px` | `size-adjust: 110%` |
+| `ascent-override` | how far the line reaches above the baseline, whatever the file says. `90%` of `20px` text is `18px` | `ascent-override: 90%` |
+| `descent-override` | how far the line reaches below the baseline. `25%` of `20px` text is `5px` | `descent-override: 25%` |
+| `line-gap-override` | the extra space the font asks for between lines | `line-gap-override: 0%` |
+| `font-stretch` | the widths a variable file draws, such as `condensed`, or a range. Text that asks for a width outside them gets the nearest | `font-stretch: 75% 125%` |
+| `font-variation-settings` | where a variable file's axes start, until the text's own CSS says otherwise | `font-variation-settings: "wght" 450` |
+| `font-feature-settings` | features of the file that start switched on | `font-feature-settings: "ss01" 1` |
+| `font-variant` | the same, written with [font-variant](font-variants.md#font-variant)'s words | `font-variant: small-caps` |
+| `font-display` | for a file from the web, how long to wait for it. `swap` uses the file whenever it arrives, `block` waits for it first, `fallback` and `optional` give up if it's slow and keep the next font, and `auto` leaves it to CrystalGUI | `font-display: swap` |
+
 - **`src` needs [url()](../values/url.md) or `local()`.** A path in quotes on its own skips the whole rule.
-- **After `url()`, `format()` can say what kind of file it is,** such as `format("truetype")` or `format("opentype")`.
-  If it names a kind CrystalGUI can't read, such as `format("woff2")`, CrystalGUI skips that file and tries the next.
+- **After `url()`, `format()` can say what kind of file it is,** such as `format("truetype")` or `format("woff2")`.
+  TrueType, OpenType, WOFF and WOFF2 files all work. If it names any other kind, CrystalGUI skips that file and tries
+  the next.
 
 **How it chooses a file:** the family's files are its members, and [font-weight](#font-weight) and
 [font-style](#font-style) choose between them, as in a web browser, except for oblique angles.
@@ -549,8 +600,8 @@ an element, so they're called **descriptors**.
 - **If your files don't have a letter,** the next font in [font-family](#font-family)'s list gives it, as for any font.
 - **If a rule has no `font-family`, or no `src` CrystalGUI can load,** it's skipped, and the log says
   `Skipping an @font-face with no` and what's missing, with the stylesheet and line. A rule with a value it doesn't
-  take, such as `font-weight: 1200`, is skipped too. A descriptor CrystalGUI doesn't read, such as `unicode-range`, is <!-- wrong -->
-  ignored with a warning, and the rest of the rule still works.
+  take, such as `font-weight: 1200`, is skipped too. <!-- wrong --> A descriptor CrystalGUI doesn't know is ignored with a warning, and
+  the rest of the rule still works.
 
 **Used in:** no guides at the moment
 
