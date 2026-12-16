@@ -1,13 +1,13 @@
 ---
 title: Nest rules inside rules, so everything about an element is in one place
 description: Write the rules for your quest board's buttons and panels inside each other, and learn what & stands for.
-sidebar_position: 11
+sidebar_position: 12
 kind: lesson
 ---
 
 # Nest rules inside rules, so everything about an element is in one place
 
-<!-- remake: python tools/studio/studio.py take css/core/nest-rules-inside-rules -->
+<!-- remake: python tools/studio/studio.py take css/core/12-nest-rules-inside-rules -->
 
 Open the [starter quest board](00-get-the-starter-quest-board.md)'s `quest.css` and look for the **Accept** button. It
 has four rules: `.accept`, `.accept:hover`, `.accept:active` and `.accept:focus-visible`. Each one starts by saying
@@ -551,6 +551,7 @@ textfield {
 
 ## Next
 
-Your rules are together now, but the gold in them is still typed out in each one.
-[Lesson 9: Use CSS variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md) gives that gold a
-name, so you can change it everywhere at once. It starts from a fresh copy of the starter.
+Your rules are together now, but every size in them is still a fixed number of pixels. [Lesson 13: Choose sizes that
+adapt to the text and the window, with em, vw, clamp() and calc()](13-choose-sizes-that-adapt-with-em-vw-and-clamp.md)
+makes the buttons grow with their words, and the heading grow with its window. It starts from a fresh copy of the
+starter.

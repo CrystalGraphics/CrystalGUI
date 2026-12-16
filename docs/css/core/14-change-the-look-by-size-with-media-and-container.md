@@ -1,13 +1,13 @@
 ---
 title: Change the look with the size of the window or a panel, with @media and @container
 description: Stack your board's quests when the window is narrow, and stack a quest's reward and button when that quest is narrow.
-sidebar_position: 16
+sidebar_position: 14
 kind: lesson
 ---
 
 # Change the look with the size of the window or a panel, with @media and @container
 
-<!-- remake: python tools/studio/studio.py take css/core/change-the-look-with-the-window-or-panel-size -->
+<!-- remake: python tools/studio/studio.py take css/core/14-change-the-look-by-size-with-media-and-container -->
 
 Open the [starter quest board](00-get-the-starter-quest-board.md) and drag its window narrower. The two quests stay side
 by side whatever you do, getting thinner and thinner, until each dark row at the bottom is an emerald, a button and two
@@ -423,6 +423,6 @@ textfield {
 
 ## Next
 
-<!-- Next is written once the new lessons are in order. -->
-[Page 0: Get the starter quest board that every core page starts from](00-get-the-starter-quest-board.md) lists the other
-core ideas. Each one starts from a fresh copy of the starter.
+So far, every word on the board has come from Java. [Lesson 15: Add text and numbers with ::before, ::after and
+counters](15-add-text-and-numbers-with-before-after-and-counters.md) adds words and numbers from CSS: it numbers the
+board's quests and marks the ones that are done. It starts from a fresh copy of the starter.

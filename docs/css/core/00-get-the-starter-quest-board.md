@@ -16,7 +16,8 @@ quest panel you made in [Introduction to CSS](../introduction/01-introduction-to
 page in this part of the guide starts from a fresh copy of it.
 
 These pages are the **core ideas of CSS**: selectors, built-in styles, the cascade, inheritance, states, parts, scopes,
-variables and themes. **Each page teaches one idea on its own.** It starts from the starter board, changes it, and
+variables and themes, then finding mistakes, nesting, sizes that adapt, animations, fonts and the other rules that
+start with `@`. **Each page teaches one idea on its own.** It starts from the starter board, changes it, and
 leaves nothing that another page needs. If a page uses an idea from another page, it links to that page, but it never
 needs that page's code. So once you've finished the Introduction, you can open the pages in any order. This order is
 the one we suggest, because the earlier ideas come up most often:
@@ -33,6 +34,18 @@ the one we suggest, because the earlier ideas come up most often:
 | [Lesson 8: Use scoped styles to change only one element and its contents](08-style-one-element-and-its-contents-with-scoped-styles.md) | how to make rules change only one part of your page |
 | [Lesson 9: Use CSS variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md) | how to keep a colour or size in one place |
 | [Lesson 10: Make and use themes, with global variables that work in every stylesheet](10-make-and-use-themes-with-global-variables.md) | how to change your app's colours, its window's and CrystalGUI's own elements' together |
+| [Lesson 11: Find what CSS did with a mistake, using the game's log](11-find-what-css-did-with-a-mistake-in-the-log.md) | how to find out from the game's log what CrystalGUI did with a rule it couldn't read |
+| [Lesson 12: Nest rules inside rules, so everything about an element is in one place](12-nest-rules-inside-rules.md) | how to write an element's rules inside each other, and what `&` stands for |
+| [Lesson 13: Choose sizes that adapt to the text and the window, with em, vw, clamp() and calc()](13-choose-sizes-that-adapt-with-em-vw-and-clamp.md) | how to choose sizes that grow with the text or the window, and keep them between limits |
+| [Lesson 14: Change the look with the size of the window or a panel, with @media and @container](14-change-the-look-by-size-with-media-and-container.md) | how to change the look when the window or a panel is narrow |
+| [Lesson 15: Add text and numbers with ::before, ::after and counters](15-add-text-and-numbers-with-before-after-and-counters.md) | how to add words, numbers and marks to elements from CSS |
+| [Lesson 16: Animate with @keyframes, for movement that starts on its own](16-animate-with-keyframes.md) | how to make an element move on its own, once or over and over |
+| [Lesson 17: Bring other stylesheets and pictures into your CSS, with @import and url()](17-bring-in-other-stylesheets-and-pictures-with-import-and-url.md) | how to use rules and pictures from other files |
+| [Lesson 18: Use your own fonts, with @font-face](18-use-your-own-fonts-with-font-face.md) | how to draw your text in a font you bring |
+| [Lesson 19: Give a variable a default, and choose whether it's inherited, with @property](19-give-a-variable-a-default-with-property.md) | how to give a variable a default value, and stop it passing to the contents |
+| [Lesson 20: Reuse whole sets of styles and sums, with @mixin, @function and if()](20-reuse-whole-sets-of-styles-and-sums-with-mixin-and-function.md) | how to name a set of styles or a sum and use it again, and choose a value with a condition |
+| [Lesson 21: Use a feature only where it works, with @supports](21-use-a-feature-only-where-it-works-with-supports.md) | how to use a feature only where CrystalGUI can draw it |
+| [Lesson 22: Style each page of an app, with @navigation and @location](22-style-each-page-of-an-app-with-navigation.md) | how to give each page of an app its own look |
 
 This page shows what's on the board, how it's different from your quest panel, and how to get a copy.
 

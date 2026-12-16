@@ -7,7 +7,7 @@ kind: lesson
 
 # Style each page of an app, with @navigation and @location
 
-<!-- remake: python tools/studio/studio.py take css/core/style-each-page-of-an-app -->
+<!-- remake: python tools/studio/studio.py take css/core/22-style-each-page-of-an-app-with-navigation -->
 
 The [starter quest board](00-get-the-starter-quest-board.md) is one page. Real apps grow more: a shop gets a page for
 each offer, a guild gets a page for its members. And then you want the pages to feel a little different from each other,
@@ -244,7 +244,7 @@ You already have the `@location`, so only the second block is new. To undo it, d
 ## The finished files
 
 The starter with every step of this lesson in it. The whole mod is in
-[style-each-page-of-an-app](../../../examples/css/core/style-each-page-of-an-app/), and these are the files that changed.
+[22-style-each-page-of-an-app-with-navigation](../../../examples/css/core/22-style-each-page-of-an-app-with-navigation/), and these are the files that changed.
 
 <details>
 <summary><code>src/main/java/com/example/wolfquest/RulesPage.java</code></summary>
@@ -639,6 +639,6 @@ textfield {
 
 ## Next
 
-<!-- Next is written once the new lessons are in order. -->
-[Page 0: Get the starter quest board that every core page starts from](00-get-the-starter-quest-board.md) lists the other
-core ideas. Each one starts from a fresh copy of the starter.
+That's the last of the core ideas. Java can also change the styles of one element, with no stylesheet at all. [Use Java
+to set and read an element's styles](../styling/set-and-read-styles-in-java.md) shows you how, and when to use CSS
+instead.

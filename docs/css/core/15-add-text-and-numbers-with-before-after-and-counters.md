@@ -1,13 +1,13 @@
 ---
 title: Add text and numbers with ::before, ::after and counters
 description: Number your board's quests from CSS, mark the ones that are done, and style the search box's hint and selection.
-sidebar_position: 17
+sidebar_position: 15
 kind: lesson
 ---
 
 # Add text and numbers with ::before, ::after and counters
 
-<!-- remake: python tools/studio/studio.py take css/core/add-text-and-numbers-with-before-after-and-counters -->
+<!-- remake: python tools/studio/studio.py take css/core/15-add-text-and-numbers-with-before-after-and-counters -->
 
 The quests on the [starter quest board](00-get-the-starter-quest-board.md) would be easier to talk about with numbers:
 *1. Feed the wolves*, *2. Find the lost wolf*. You could type the numbers into the Java. Then you add a quest at the top
@@ -470,6 +470,6 @@ textfield::selection {
 
 ## Next
 
-<!-- Next is written once the new lessons are in order. -->
-[Page 0: Get the starter quest board that every core page starts from](00-get-the-starter-quest-board.md) lists the other
-core ideas. Each one starts from a fresh copy of the starter.
+Your board can change its own words now, but nothing on it moves until a player does something. [Lesson 16: Animate with
+@keyframes, for movement that starts on its own](16-animate-with-keyframes.md) makes the Accept buttons breathe on their
+own, and fades the quests in when the board opens. It starts from a fresh copy of the starter.

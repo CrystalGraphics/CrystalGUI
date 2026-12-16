@@ -7,7 +7,7 @@ kind: lesson
 
 # Use a feature only where it works, with @supports
 
-<!-- remake: python tools/studio/studio.py take css/core/use-a-feature-only-where-it-works -->
+<!-- remake: python tools/studio/studio.py take css/core/21-use-a-feature-only-where-it-works-with-supports -->
 
 CSS keeps growing, and CrystalGUI with it. Sooner or later you'll read about something lovely, such as corners that curve
 inwards like an old scroll's, and want it on the [starter quest board](00-get-the-starter-quest-board.md). And you won't
@@ -401,6 +401,6 @@ textfield {
 
 ## Next
 
-<!-- Next is written once the new lessons are in order. -->
-[Page 0: Get the starter quest board that every core page starts from](00-get-the-starter-quest-board.md) lists the other
-core ideas. Each one starts from a fresh copy of the starter.
+Every lesson so far has styled one page. [Lesson 22: Style each page of an app, with @navigation and
+@location](22-style-each-page-of-an-app-with-navigation.md) gives the board a second page, for the pack's rules, and
+makes that page green from your stylesheet alone. It starts from a fresh copy of the starter.
