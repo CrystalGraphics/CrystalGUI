@@ -82,7 +82,8 @@ matches `/offer/3` and `/offer/41`, but not `/offer/3/map`.
 `at`, and `phase` with `committed`, last as long as the page does. **`from`, `to`, `between` and `history` last a
 moment:** they're true for one restyle, while the app changes page. That's what makes them useful with a
 [transition](../motion/transitions.md): write how the arriving page starts, and the transition carries it to how it
-ends up. Here the rules page slides in from the right as it arrives:
+ends up. Here the rules page slides in from the right as it arrives, and the quest board slides back in from the left
+when you press **Back**:
 
 ```css
 .board {
@@ -95,13 +96,19 @@ ends up. Here the rules page slides in from the right as it arrives:
         translate: 60px 0;
     }
 }
+
+@navigation (history: back) {
+    .board {
+        opacity: 0;
+        translate: -60px 0;
+    }
+}
 ```
 
-<p><img src="../../../../images/css/reference/at-rules/navigation-queries/moments.webp" alt="A clip of the quest board app. The mouse presses Pack rules, and the green rules page fades in, sliding from the right to its place" width="880"></p>
+<p><img src="../../../../images/css/reference/at-rules/navigation-queries/moments.webp" alt="A clip of the quest board app. The mouse presses Pack rules, and the green rules page fades in, sliding from the right to its place. Then it presses Back, and the brown quest board fades in, sliding from the left" width="880"></p>
 
-**At the moment, the page that Back returns to appears at once, without its transition.** CrystalGUI keeps a page while
-you're away from it, and a kept page doesn't play a transition when it comes back, whether you ask with `history` and
-`back` or with `to`. A page that's made as you go to it, such as the rules page here, does.
+A page you go back to arrives in the same way as a new one, even though CrystalGUI kept it while you were away, so its
+transition and any [@starting-style](../motion/transitions.md#starting-style) play again.
 
 `--rules` is the name `@location` gives the address `/rules`, as the next section shows.
 

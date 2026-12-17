@@ -29,9 +29,9 @@ panel = [
 
 [[picture]]
 name = "moments"
-clip = { seconds = 3.2, fps = 20, start = [["point", "window", 620, 330]], later = [[0.6, ["glide", ".rules", 0.6]], [1.4, ["click", ".rules"]]] }
+clip = { seconds = 5.6, fps = 20, start = [["point", "window", 620, 330]], later = [[0.6, ["glide", ".rules", 0.6]], [1.4, ["click", ".rules"]], [3.0, ["glide", ".back", 0.6]], [3.9, ["click", ".back"]]] }
 panel = [
-    { label = "", rules = ".board {\n    transition: opacity 0.6s, translate 0.6s;\n}\n\n@navigation (to: --rules) {\n    .board {\n        opacity: 0;\n        translate: 60px 0;\n    }\n}" },
+    { label = "", rules = ".board {\n    transition: opacity 0.6s, translate 0.6s;\n}\n\n@navigation (to: --rules) {\n    .board {\n        opacity: 0;\n        translate: 60px 0;\n    }\n}\n\n@navigation (history: back) {\n    .board {\n        opacity: 0;\n        translate: -60px 0;\n    }\n}" },
 ]
 
 [[picture]]
