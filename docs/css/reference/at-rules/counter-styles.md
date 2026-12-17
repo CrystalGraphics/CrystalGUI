@@ -93,15 +93,13 @@ The first three rows look the same in most cards. **The system shows itself on t
 | `range` | the numbers the style is used for, from and to. `infinite` is no limit. Others are written by the fallback | `1 10` |
 | `fallback` | the style to use for a number this one can't write. Without it, `decimal` | `upper-roman` |
 
-Each card is the same five rows, with a style that `extends decimal` and changes what its label says. The `negative` card
-writes its digits with a `numeric` system instead, because `negative` doesn't work on an `extends` style at the moment,
-and the `range` card numbers with a plus sign:
+Each card is the same five rows. The first three have a style that `extends decimal` and changes what its label says, and
+the `range` card numbers with a plus sign:
 
-<p><img src="../../../../images/css/reference/at-rules/counter-styles/descriptors.webp" alt="Four slate cards, each a list of the five names. prefix and suffix: (1), (2) and so on. pad 3 zero: 001. to 005. negative, with the ten digits as symbols, on a list that starts at minus 2: (2). (1). 0. 1. 2. range 1 3 with fallback upper-roman: a plus sign for 1 to 3, then IV. and V." width="880"></p>
+<p><img src="../../../../images/css/reference/at-rules/counter-styles/descriptors.webp" alt="Four slate cards, each a list of the five names. prefix and suffix: (1), (2) and so on. pad 3 zero: 001. to 005. negative, on a list that starts at minus 2: (2). (1). 0. 1. 2. range 1 3 with fallback upper-roman: a plus sign for 1 to 3, then IV. and V." width="880"></p>
 
 The `negative` card's list starts at −2, from `counter-reset: list-item -3` on the list: its first two rows are below
-zero, so they get the brackets instead of a minus sign. Its symbols are the ten digits, `"0"` to `"9"`, so it writes
-ordinary numbers, as `decimal` does.
+zero, so they get the brackets instead of a minus sign.
 
 ---
 

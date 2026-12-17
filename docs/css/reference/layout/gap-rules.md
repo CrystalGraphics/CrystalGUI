@@ -170,7 +170,7 @@ Sets what kind of line the rules are. `column-rule-style` and `row-rule-style` s
 
 Here's each kind on the board, `6px` thick and gold:
 
-<p><img src="../../../../images/css/reference/layout/gap-rules/rule-style.webp" alt="Five boards with 6 pixel gold rules: solid, dashed, dotted with square dots, double, and solid, dotted, where the gaps take turns between a solid line and dots" width="880"></p>
+<p><img src="../../../../images/css/reference/layout/gap-rules/rule-style.webp" alt="Seven boards with 6 pixel gold rules: solid, dashed, dotted with round dots, double, groove with the dark half first as if cut in, ridge with the light half first as if raised, and solid, dotted, where the gaps take turns between a solid line and dots" width="880"></p>
 
 **Values**
 
@@ -182,9 +182,12 @@ The kinds of line have the same names as [border-style](../borders/borders-and-c
 | `hidden` | the same as `none` | `rule-style: hidden` |
 | `solid` | one unbroken line | `rule-style: solid` |
 | `dashed` | short dashes | `rule-style: dashed` |
-| `dotted` | square dots, as long as the line is thick | `rule-style: dotted` |
+| `dotted` | round dots, as wide as the line is thick | `rule-style: dotted` |
 | `double` | two thin lines side by side | `rule-style: double` |
-| `groove`, `ridge`, `inset` or `outset` | **at the moment, one unbroken line, like `solid`.** On a border they're shaded to look carved, raised, pressed in or sticking out, but CrystalGUI doesn't shade a rule yet | `rule-style: groove` |
+| `groove` | a line in two shades, so it looks cut into the container | `rule-style: groove` |
+| `ridge` | the same two shades the other way round, so it looks raised | `rule-style: ridge` |
+| `inset` | the same as `ridge`. A rule has a square on each side, so it can't look pressed in as a border does | `rule-style: inset` |
+| `outset` | the same as `groove` | `rule-style: outset` |
 | several, with commas | a kind for each gap in turn | `rule-style: solid, dotted` |
 
 **How it combines:** without a style, nothing about a rule shows, whatever its width and colour. [rule](#rule) sets it too, so write it after `rule` to change only the kind of line.

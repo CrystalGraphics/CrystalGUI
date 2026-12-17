@@ -250,10 +250,9 @@ Sets the lanes and their direction in one line. Write the lanes' sizes, as
 
 It doesn't switch grid lanes on, so `display: grid-lanes` is still needed.
 
-<p><img src="../../../../images/css/reference/layout/grid-lanes/shorthand.webp" alt="The eight numbered cards twice. With grid-lanes repeat(3, 1fr) column, three lanes of the same width. With grid-lanes repeat(2, 1fr), two wider lanes, with the cards stretched across them" width="880"></p>
+<p><img src="../../../../images/css/reference/layout/grid-lanes/shorthand.webp" alt="The eight numbered cards twice. With grid-lanes repeat(3, 1fr) column, three lanes of the same width. With grid-lanes 1fr 2fr, two lanes, the right one twice as wide as the left" width="880"></p>
 
-**At the moment, lanes of different widths come out the wrong way round:** with `1fr 2fr`, the first lane is the wide one.
-Lanes of the same width, such as `repeat(3, 1fr)`, are as you write them.
+The lanes don't have to match. With `1fr 2fr`, the second lane is twice as wide as the first.
 
 **Values**
 

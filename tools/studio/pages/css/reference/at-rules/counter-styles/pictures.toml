@@ -111,7 +111,7 @@ text { color: #f8fafc; font-size: 22px; }
 panel = [
     { label = "prefix: \"(\";\nsuffix: \") \";", change = [["DESCRIPTORS", "prefix: \"(\";\n    suffix: \") \";"], ["STYLE", "desc1"], ["NAME", "desc1"]] },
     { label = "pad: 3 \"0\";", change = [["DESCRIPTORS", "pad: 3 \"0\";"], ["STYLE", "desc2"], ["NAME", "desc2"]] },
-    { label = "system: numeric;\nsymbols: \"0\" … \"9\";\nnegative: \"(\" \")\";", change = [["system: extends decimal;\n    DESCRIPTORS", "system: numeric;\n    symbols: \"0\" \"1\" \"2\" \"3\" \"4\" \"5\" \"6\" \"7\" \"8\" \"9\";\n    negative: \"(\" \")\";"], ["STYLE", "desc3"], ["NAME", "desc3"]], first = ".ranks { counter-reset: list-item -3; }" },
+    { label = "negative: \"(\" \")\";", change = [["DESCRIPTORS", "negative: \"(\" \")\";"], ["STYLE", "desc3"], ["NAME", "desc3"]], first = ".ranks { counter-reset: list-item -3; }" },
     { label = "system: cyclic;\nsymbols: \"+\";\nrange: 1 3;\nfallback: upper-roman;", change = [["system: extends decimal;\n    DESCRIPTORS", "system: cyclic;\n    symbols: \"+\";\n    range: 1 3;\n    fallback: upper-roman;"], ["STYLE", "desc4"], ["NAME", "desc4"]] },
 ]
 
