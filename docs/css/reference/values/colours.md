@@ -128,6 +128,10 @@ Its values are `light`, `dark`, and `normal` or `light dark`, which give the the
 - **If an amount in `rgb()` is too high or too low, CrystalGUI uses the nearest amount it can.** For example, as an
   amount of red, `300` counts as `255`, and `-5` counts as `0`.
 
+Here's the gold written nine of these ways. The see-through ones have the garden behind them:
+
+<p><img src="../../../../images/css/reference/values/colours/write.webp" alt="Nine swatches. #d9a93f, rgb(217 169 63) and hsl(40 66% 55%) are the same gold. #fd5 is a pale yellow. #d9a93f80 and hsl with / 50% are the gold, half see-through over the garden. oklch(0.75 0.12 80) is a slightly softer gold, hwb(40 10% 15%) a deeper orange gold, and color(srgb 0.64 0.4 0.9) a violet" width="880"></p>
+
 ---
 
 ## Write amounts from 0 to 1 with color()
@@ -215,6 +219,10 @@ Write `color-mix(in space, first colour, second colour)`:
   [background-color](../images/backgrounds.md#background-color). It doesn't on a border's, outline's or letter's
   colour.
 
+Here's each mix in the table:
+
+<p><img src="../../../../images/css/reference/values/colours/mix.webp" alt="Six swatches. Red and blue in srgb: purple. 30% gold and white in oklab: cream. Gold and transparent: the gold, half see-through over the garden. 30% gold and 20% white: a pale gold, half see-through. Gold and blue in oklch: green. The same with longer hue: pink" width="880"></p>
+
 ---
 
 ## Make a colour from another one
@@ -255,6 +263,10 @@ see-through.
   the only place where CrystalGUI can do sums.
 - **The colour after `from` can be a CSS variable,** such as `oklch(from var(--gold) calc(l + 0.1) c h)`, a lighter
   `--gold`. It can't be `currentcolor`.
+
+Here's the gold, then five colours made from it:
+
+<p><img src="../../../../images/css/reference/values/colours/from.webp" alt="Six swatches. The gold itself. oklch from the gold with hue 200: turquoise. hsl from the gold with 20 off its lightness: a darker gold. rgb from the gold with / 50%: the gold, half see-through over the garden. rgb from the gold with b g r: red and blue swapped, a sky blue. oklch from the gold with 0.1 more lightness: a lighter gold" width="880"></p>
 
 ---
 
