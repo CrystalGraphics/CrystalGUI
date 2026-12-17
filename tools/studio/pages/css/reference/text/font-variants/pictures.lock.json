@@ -3,9 +3,21 @@
   "inputs": "bf0b4d34938c8c16",
   "file": "8b7a15fc953f59ce"
  },
+ "axes": {
+  "inputs": "5b9dd3180d94f5e5",
+  "file": "1770a60454a725ed"
+ },
  "caps": {
   "inputs": "8a81ef20792ba8c2",
   "file": "b8d67cb15974519c"
+ },
+ "east-asian": {
+  "inputs": "5c7168cf25e63eb6",
+  "file": "ea3a7806caa2a98d"
+ },
+ "east-asian-widths": {
+  "inputs": "ca44cdfdcad2805e",
+  "file": "74e5f1a1f8c97c72"
  },
  "intro": {
   "inputs": "11de7009b3ecc7f0",
@@ -19,9 +31,29 @@
   "inputs": "67dfb80556581646",
   "file": "8ae52592202a0539"
  },
+ "ligatures-arrows": {
+  "inputs": "09afbc46c6136f34",
+  "file": "efa6a4b368682173"
+ },
+ "ligatures-brackets": {
+  "inputs": "22a7e86538ef2eda",
+  "file": "5c8e822b46dd2802"
+ },
+ "ligatures-equals": {
+  "inputs": "633994e0340ab672",
+  "file": "05fdb2da505471a5"
+ },
+ "ligatures-rest": {
+  "inputs": "24e733a58c18fb43",
+  "file": "9411c5c8b1264123"
+ },
  "numeric": {
   "inputs": "a866527d2f4c16f9",
   "file": "51146ea6330be59a"
+ },
+ "optical-sizing": {
+  "inputs": "c849b790b7314e32",
+  "file": "d9674c956445abbf"
  },
  "position": {
   "inputs": "0b766f0640a48649",
