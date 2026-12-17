@@ -147,7 +147,33 @@ Chooses what draws on top when elements overlap. A bigger number is nearer the p
 
 Only the order of the numbers matters, so `3`, `2` and `1` stack the same way as `30`, `20` and `10`:
 
-<img src="../../../../../images/css/reference/layout/positioning/stacking/z-index.webp" alt="Three overlapping cards. With no z-index, later ones cover earlier ones. Giving the first or second z-index: 1 brings it to the front. Giving the third -1 puts it behind. Giving them 3, 2 and 1 reverses the order" width="720">
+<img src="../../../../../images/css/reference/layout/positioning/stacking/z-index.webp" alt="Three overlapping cards. With no z-index, later ones cover earlier ones. Giving the first or second z-index: 1 brings it to the front. Giving the third -1 puts it behind. Giving them 3, 2 and 1 reverses the order" width="880">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.z4 .one { z-index: 3; }
+.z4 .two { z-index: 2; }
+.z4 .three, .z1 .one, .z2 .two { z-index: 1; }
+.deck {
+    width: 150px; height: 130px;
+    isolation: isolate;
+}
+.c {
+    position: absolute;
+    width: 74px; height: 74px;
+    align-items: center; justify-content: center;
+}
+.one { left: 8px; top: 8px; }
+.two { left: 38px; top: 28px; }
+.three { left: 68px; top: 48px; }
+.z3 .three { z-index: -1; }
+```
+
+</details>
 
 **Values**
 
@@ -193,7 +219,40 @@ board.append(b);
 .a      { z-index: 1; }               /* this line makes A a stacking context */
 ```
 
-<img src="../../../../../images/css/reference/layout/positioning/stacking/contexts.webp" alt="Element A holds a pop-up with z-index 999, and element B beside it has z-index 2. When A has no z-index, the pop-up is on top of B. When A has z-index 1, B covers the pop-up. When A has z-index 3, A and its pop-up are both above B" width="720">
+<img src="../../../../../images/css/reference/layout/positioning/stacking/contexts.webp" alt="Element A holds a pop-up with z-index 999, and element B beside it has z-index 2. When A has no z-index, the pop-up is on top of B. When A has z-index 1, B covers the pop-up. When A has z-index 3, A and its pop-up are both above B" width="880">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.deck {
+    width: 190px; height: 160px;
+    padding: 0;
+    isolation: isolate;
+}
+.a, .b {
+    position: absolute;
+    width: 112px; height: 100px;
+    align-items: flex-start;
+    padding: 6px 10px;
+}
+.a { left: 10px; top: 14px; }
+.b {
+    left: 66px; top: 46px; z-index: 2;
+    align-items: flex-end; justify-content: flex-end;
+}
+.pop {
+    position: absolute; left: 40px; top: 46px; z-index: 999;
+    width: 90px; height: 38px;
+    align-items: center; justify-content: center;
+}
+.k1 .a { z-index: 1; }
+.k2 .a { z-index: 3; }
+```
+
+</details>
 
 - **With no `z-index` on `A`,** it isn't a stacking context. The pop-up's `999` is compared with `B`'s `2`, and wins.
 - **With `z-index: 1` on `A`,** it is one. The `999` only counts inside `A`. Outside, there's just `A` at `1` against
@@ -241,6 +300,30 @@ nearest stacking context. Without `isolation` the tray isn't one, so the shine g
 too, and disappears. With it, the shine stops just in front of the tray's background:
 
 <img src="../../../../../images/css/reference/layout/positioning/stacking/isolation.webp" alt="A tray holding a card and a gold shine behind it. Without isolation the shine isn't visible. With isolation: isolate it shows on the tray, behind the card" width="560">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.outer {
+    width: 200px; height: 130px;
+    align-items: center; justify-content: center;
+}
+.tray {
+    width: 160px; height: 90px;
+    align-items: center; justify-content: center;
+}
+.shadow-card {
+    position: absolute; left: 12px; top: -10px; z-index: -1;
+    width: 100px; height: 110px;
+}
+.front { padding: 10px 20px; }
+.b { isolation: isolate; }
+```
+
+</details>
 
 **Values**
 

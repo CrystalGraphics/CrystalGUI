@@ -15,7 +15,30 @@ an item in the middle, and the numbers below it change by themselves.
 
 The bullet or number in front of an item is called its **marker**.
 
-<p><img src="../../../../../images/css/reference/layout/flow/lists/overview.webp" alt="Four slate cards, each with the same three steps as a list: with round bullets, with bold gold numbers, with blue Roman numerals and with green arrows" width="752"></p>
+<p><img src="../../../../../images/css/reference/layout/flow/lists/overview.webp" alt="Four slate cards, each with the same three steps as a list: with round bullets, with bold gold numbers, with blue Roman numerals and with green arrows" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 200px;
+    align-items: center; justify-content: center;
+}
+.list {
+    width: 270px;
+    gap: 12px;
+    padding-left: 52px;
+}
+.a { list-style-type: disc; }
+.b { list-style-type: decimal; }
+.c { list-style-type: upper-roman; }
+.d { list-style-type: "→ "; }
+```
+
+</details>
 
 ### How it works
 
@@ -164,6 +187,25 @@ Here are three steps as plain rows, as list items, and as list items whose count
 
 <p><img src="../../../../../images/css/reference/layout/flow/lists/list-item.webp" alt="Three steps on a slate card, three times. As plain rows they have no markers. With display list-item, each has a round bullet. With list-style-type decimal and counter-reset list-item 9 on the list, they're numbered 10, 11 and 12" width="880"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 190px;
+    align-items: center; justify-content: center;
+}
+.steps {
+    width: 270px;
+    gap: 8px;
+    padding-left: 60px;
+}
+```
+
+</details>
+
 **How it combines:**
 
 - **The items directly inside one container are one list,** and are counted together from 1.
@@ -191,6 +233,26 @@ The three steps are numbered *I.*, *II.* and *III.*
 Here are the same three steps with nine of the values in the table below:
 
 <p><img src="../../../../../images/css/reference/layout/flow/lists/types.webp" alt="Nine slate cards of the same three steps. disc: round bullets. circle: hollow circles. square: small squares. decimal-leading-zero: 01. 02. 03. lower-alpha: a. b. c. upper-roman: I. II. III. lower-greek: alpha, beta and gamma. An arrow in quotes: the same arrow on every step. none: no markers" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 190px;
+    align-items: center; justify-content: center;
+}
+.steps {
+    width: 270px;
+    gap: 8px;
+    padding-left: 70px;
+}
+.steps > * { display: list-item; }
+```
+
+</details>
 
 **Values**
 
@@ -242,7 +304,22 @@ a background, or with text long enough to wrap.
 
 The number is on the dark background, with the text straight after it.
 
-<p><img src="../../../../../images/css/reference/layout/flow/lists/list-style-position.webp" alt="Two cards with the same numbered item on a dark brown background. With outside, the gold number hangs to the left of the brown. With inside, the number is on the brown, before the text" width="724"></p>
+<p><img src="../../../../../images/css/reference/layout/flow/lists/list-style-position.webp" alt="Two cards with the same numbered item on a dark brown background. With outside, the gold number hangs to the left of the brown. With inside, the number is on the brown, before the text" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 200px;
+    align-items: center; justify-content: center;
+}
+.list { width: 300px; padding-left: 36px; }
+```
+
+</details>
 
 **Values**
 
@@ -269,6 +346,26 @@ Sets [list-style-type](#list-style-type) and [list-style-position](#list-style-p
 ```
 
 <p><img src="../../../../../images/css/reference/layout/flow/lists/list-style.webp" alt="Three slate cards of the steps on dark strips. With list-style square, small squares hang outside the strips. With upper-roman inside, I. II. III. are on the strips. With none, there are no markers" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 190px;
+    align-items: center; justify-content: center;
+}
+.steps {
+    width: 270px;
+    gap: 8px;
+    padding-left: 50px;
+}
+.steps > * { display: list-item; padding: 2px 8px; }
+```
+
+</details>
 
 **Values**
 
@@ -305,6 +402,26 @@ text:
 The numbers are gold and bold, and the steps beside them don't change.
 
 <p><img src="../../../../../images/css/reference/layout/flow/lists/marker.webp" alt="The three numbered steps twice. With no rule for ::marker, the numbers are white like the steps. With the rule, the numbers are gold and bold and the steps are still white" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 190px;
+    align-items: center; justify-content: center;
+}
+.steps {
+    width: 270px;
+    gap: 8px; list-style-type: decimal;
+    padding-left: 60px;
+}
+.steps > * { display: list-item; }
+```
+
+</details>
 
 **How it combines:**
 

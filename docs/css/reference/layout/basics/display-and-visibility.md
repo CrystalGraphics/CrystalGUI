@@ -102,7 +102,33 @@ Chooses how an element arranges the elements inside it, or takes it off the scre
 }
 ```
 
-<img src="../../../../../images/css/reference/layout/basics/display-and-visibility/display.webp" alt="Three elements in a flex row, in a grid of two columns, and stacked in a block. In the last container the second element has display: none, and the third moves up into its place" width="720">
+<img src="../../../../../images/css/reference/layout/basics/display-and-visibility/display.webp" alt="Three elements in a flex row, in a grid of two columns, and stacked in a block. In the last container the second element has display: none, and the third moves up into its place" width="880">
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+Leaving out the background and the captions:
+
+```css
+/* display */
+.hold {
+    width: 146px; height: 140px;
+    gap: 4px;
+}
+.d0 { flex-direction: row; }
+.d1 {
+    display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 40px;
+}
+.d2 { display: block; }
+.d3 .b { display: none; }
+
+/* block margins */
+.hold { width: 190px; }
+.bk { display: block; }
+.m { margin: 20px; }
+```
+
+</details>
 
 **Values**
 
@@ -143,7 +169,23 @@ Hides an element but keeps its space, so nothing around it moves.
 The same three elements, then the second one hidden, then the second one with [display](#display): `none`, which closes
 the gap instead:
 
-<img src="../../../../../images/css/reference/layout/basics/display-and-visibility/visibility.webp" alt="Three columns of three numbered elements. In the first all three show. In the second there is an empty gap where 2 was. In the third, 3 has moved up into 2's place" width="720">
+<img src="../../../../../images/css/reference/layout/basics/display-and-visibility/visibility.webp" alt="Three columns of three numbered elements. In the first all three show. In the second there is an empty gap where 2 was. In the third, 3 has moved up into 2's place" width="880">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.hold {
+    width: 146px; height: 150px;
+    gap: 4px;
+}
+.v1 .b { visibility: hidden; }
+.v2 .b { display: none; }
+```
+
+</details>
 
 ```css
 .reward {
@@ -180,7 +222,23 @@ now, such as the pages of a book that's closed: the book is drawn, and none of i
 While the pointer is away, the book is drawn with its background and border and nothing inside it. When the pointer is
 on it, its contents appear.
 
-<p><img src="../../../../../images/css/reference/layout/basics/display-and-visibility/content-visibility.webp" alt="A brown book with a gold border, twice. With content-visibility hidden, it is empty. With visible, it shows the words Wolf lore and They howl twice before snow" width="724"></p>
+<p><img src="../../../../../images/css/reference/layout/basics/display-and-visibility/content-visibility.webp" alt="A brown book with a gold border, twice. With content-visibility hidden, it is empty. With visible, it shows the words Wolf lore and They howl twice before snow" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.book {
+    width: 310px; height: 150px;
+    gap: 12px;
+    padding: 16px;
+    border: 3px solid #c9a15a;
+}
+```
+
+</details>
 
 **Values**
 

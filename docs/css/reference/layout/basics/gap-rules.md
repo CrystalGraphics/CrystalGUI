@@ -15,6 +15,30 @@ line like that is called a **rule**, the old word for a line ruled with a ruler.
 
 <p><img src="../../../../../images/css/reference/layout/basics/gap-rules/overview.webp" alt="Four boards of nine squares, each with lines in its gaps: unbroken gold lines both ways, dashed blue lines, green lines only between the rows, and gold lines down crossing over red lines along" width="880"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 200px;
+    align-items: center; justify-content: center;
+}
+.board {
+    display: grid; grid-template-columns: 48px 48px 48px; grid-template-rows: 48px 48px 48px; gap: 12px;
+}
+.a { rule: 3px solid #ffd257; rule-break: none; }
+.b { rule: 3px dashed #7cc4ff; }
+.c { row-rule: 3px solid #7be08a; }
+.d {
+    column-rule: 4px solid #ffd257; rule-break: none; rule-overlap: column-over-row;
+    row-rule: 4px solid #e0614f;
+}
+```
+
+</details>
+
 Four boards, four ways to rule them: gold lines both ways, dashed blue lines, green lines between the rows only, and
 gold lines down over red lines along.
 
@@ -167,6 +191,23 @@ Here's a board of nine squares in a grid with a `14px` gap, and six ways to rule
 
 <p><img src="../../../../../images/css/reference/layout/basics/gap-rules/rule.webp" alt="Six boards of nine dark squares. 3px solid gold: gold lines in every gap, down and along. dashed alone: dashed lines in the card's white text colour. row-rule: gold lines only along. column-rule: gold lines only down. A list of gold then gray: the gaps take turns. 3px gold with no style: no lines at all" width="880"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 200px;
+    align-items: center; justify-content: center;
+}
+.board {
+    display: grid; grid-template-columns: 48px 48px 48px; grid-template-rows: 48px 48px 48px; gap: 14px;
+}
+```
+
+</details>
+
 **Values**
 
 It takes what a [border](../../borders/borders-and-corners.md#border) takes, in any order.
@@ -204,6 +245,24 @@ kind.
 
 <p><img src="../../../../../images/css/reference/layout/basics/gap-rules/rule-width.webp" alt="Three boards with solid gold rules. 1px: hairlines. 6px: thick lines that fill nearly half of each 14 pixel gap. 1px, 6px: the gaps take turns, thin then thick" width="880"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 200px;
+    align-items: center; justify-content: center;
+}
+.board {
+    display: grid; grid-template-columns: 48px 48px 48px; grid-template-rows: 48px 48px 48px; gap: 14px;
+}
+.board { rule-color: #ffd257; }
+```
+
+</details>
+
 **Values**
 
 | Value | What it does | Try |
@@ -232,6 +291,24 @@ Sets what kind of line the rules are. `column-rule-style` and `row-rule-style` s
 Here's each kind on the board, `6px` thick and gold:
 
 <p><img src="../../../../../images/css/reference/layout/basics/gap-rules/rule-style.webp" alt="Seven boards with 6 pixel gold rules: solid, dashed, dotted with round dots, double, groove with the dark half first as if cut in, ridge with the light half first as if raised, and solid, dotted, where the gaps take turns between a solid line and dots" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 200px;
+    align-items: center; justify-content: center;
+}
+.board {
+    display: grid; grid-template-columns: 48px 48px 48px; grid-template-rows: 48px 48px 48px; gap: 14px;
+}
+.board { rule-width: 6px; rule-color: #ffd257; }
+```
+
+</details>
 
 **Values**
 
@@ -273,6 +350,24 @@ and grey lines along:
 
 <p><img src="../../../../../images/css/reference/layout/basics/gap-rules/rule-color.webp" alt="Three boards with solid 4 pixel rules. Gold down and gray along. currentcolor in a container with light blue text: light blue rules. gold, gray: the gaps take turns" width="880"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 200px;
+    align-items: center; justify-content: center;
+}
+.board {
+    display: grid; grid-template-columns: 48px 48px 48px; grid-template-rows: 48px 48px 48px; gap: 14px;
+}
+.board { rule-style: solid; rule-width: 4px; }
+```
+
+</details>
+
 **Values**
 
 | Value | What it does | Try |
@@ -309,6 +404,27 @@ that's half empty: should there be lines between the empty places?
 
 <p><img src="../../../../../images/css/reference/layout/basics/gap-rules/rule-visibility-items.webp" alt="Three bags of eight places with six items in them and gold lines in the gaps. With all, there is a line in every gap. With around, the lines stop between the two empty places. With between, there are lines only where two items are side by side or one above the other" width="880"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 200px;
+    align-items: center; justify-content: center;
+}
+.board {
+    display: grid; grid-template-columns: 48px 48px 48px; grid-template-rows: 48px 48px 48px; gap: 12px;
+}
+.bag {
+    display: grid; grid-template-columns: 60px 60px 60px 60px; grid-template-rows: 60px 60px; gap: 16px;
+    rule: 3px solid #ffd257;
+}
+```
+
+</details>
+
 **Values**
 
 | Value | What it does | Try |
@@ -338,6 +454,24 @@ Chooses what a rule does where it meets another gap: carry on through, or stop a
 ```
 
 <p><img src="../../../../../images/css/reference/layout/basics/gap-rules/rule-break.webp" alt="Two boards of nine squares with gold lines. With none, each line runs unbroken from edge to edge. With intersection, each line is in three pieces, with a break at every crossing" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 200px;
+    align-items: center; justify-content: center;
+}
+.board {
+    display: grid; grid-template-columns: 48px 48px 48px; grid-template-rows: 48px 48px 48px; gap: 12px;
+}
+.board { rule: 4px solid #ffd257; }
+```
+
+</details>
 
 **Values**
 
@@ -383,6 +517,24 @@ out. The usual reason is a divider that shouldn't quite touch the edges:
 Each divider between the tabs stops `30px` short of the top and `30px` short of the bottom.
 
 <p><img src="../../../../../images/css/reference/layout/basics/gap-rules/rule-inset.webp" alt="Two rows of three tabs with gold dividers between them. With an inset of 0, the dividers run the full height. With an inset of 30 pixels, they stop well short of the top and the bottom" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 200px;
+    align-items: center; justify-content: center;
+}
+.tabs {
+    flex-direction: row; gap: 24px; rule: 3px solid #ffd257;
+}
+.tab { height: 120px; justify-content: center; }
+```
+
+</details>
 
 A rule has two kinds of end, and they can be moved separately:
 
@@ -437,6 +589,27 @@ colours or kinds:
 The gold lines run unbroken over the orange-red ones.
 
 <p><img src="../../../../../images/css/reference/layout/basics/gap-rules/rule-overlap.webp" alt="Two boards with thick gold lines down and thick red lines along. In the first the red lines are on top where they cross, and in the second the gold ones are" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 200px;
+    align-items: center; justify-content: center;
+}
+.board {
+    display: grid; grid-template-columns: 48px 48px 48px; grid-template-rows: 48px 48px 48px; gap: 12px;
+}
+.board {
+    column-rule: 8px solid #ffd257; rule-break: none;
+    row-rule: 8px solid #e0614f;
+}
+```
+
+</details>
 
 **Values**
 

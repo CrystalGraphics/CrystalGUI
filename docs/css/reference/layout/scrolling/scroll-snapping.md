@@ -136,6 +136,22 @@ its middle:
 
 <img src="../../../../../images/css/reference/layout/scrolling/scroll-snapping/scroll-snap.webp" alt="A clip of two scrolling lists of pet names. Turning the wheel over the left list stops it partway between two cards. Turning it over the right list moves exactly one card at a time, each ending in the middle" width="720">
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.list {
+    width: 220px; height: 120px;
+    border: 2px solid #7f8da5;
+}
+.b { scroll-snap-type: y mandatory; }
+.b .item { scroll-snap-align: center; }
+```
+
+</details>
+
 **scroll-snap-type, on the list**
 
 | Value | What it does | Try |
@@ -181,7 +197,25 @@ Chooses whether one hard spin of the wheel can fly past an element.
 
 One hard turn of the wheel over each list:
 
-<img src="../../../../../images/css/reference/layout/scrolling/scroll-snapping/scroll-snap-stop.webp" alt="A clip of two snapping lists of pet names. One hard turn of the wheel takes the left list past several names, and the right list stops on the very next one" width="600">
+<img src="../../../../../images/css/reference/layout/scrolling/scroll-snapping/scroll-snap-stop.webp" alt="A clip of two snapping lists of pet names. One hard turn of the wheel takes the left list past several names, and the right list stops on the very next one" width="661">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.list {
+    width: 200px; height: 190px;
+    border: 2px solid #7f8da5;
+}
+.list {
+    scroll-snap-type: y mandatory; scroll-behavior: smooth; scroll-duration: 0.35s;
+}
+.b .item { scroll-snap-stop: always; }
+```
+
+</details>
 
 **Values**
 
@@ -211,7 +245,27 @@ yours covers the top of the list, such as a heading that stays there.
 
 Here the name with the pink border is where each list was asked to stop:
 
-<img src="../../../../../images/css/reference/layout/scrolling/scroll-snapping/scroll-padding.webp" alt="Three lists stopped at Fang. With nothing set, Fang is at the very top. With scroll-padding-top of 30px, the end of the name above shows. With scroll-margin-top of 14px, a smaller strip of it shows" width="700">
+<img src="../../../../../images/css/reference/layout/scrolling/scroll-snapping/scroll-padding.webp" alt="Three lists stopped at Fang. With nothing set, Fang is at the very top. With scroll-padding-top of 30px, the end of the name above shows. With scroll-margin-top of 14px, a smaller strip of it shows" width="880">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.list {
+    width: 200px; height: 190px;
+    border: 2px solid #7f8da5;
+}
+.n2 {
+    scroll-initial-target: nearest; scroll-snap-align: start;
+    border: 3px solid #d9728f;
+}
+.b { scroll-padding-top: 30px; }
+.c .n2 { scroll-margin-top: 14px; }
+```
+
+</details>
 
 **Values**
 
@@ -251,7 +305,28 @@ Keeps room round **one element** when its list snaps to it or brings it into vie
 
 Here are three lists stopped at Fang, which has the pink frame:
 
-<p><img src="../../../../../images/css/reference/layout/scrolling/scroll-snapping/scroll-margin.webp" alt="Three lists stopped at Fang. With scroll-margin-top 14px, a 14 pixel strip of the name above shows. With -14px, Fang's top goes 14 pixels past the list's edge and is cut off. With 30 pixels of scroll-padding on the list and 14 of margin on Fang, 44 pixels of the name above show" width="700"></p>
+<p><img src="../../../../../images/css/reference/layout/scrolling/scroll-snapping/scroll-margin.webp" alt="Three lists stopped at Fang. With scroll-margin-top 14px, a 14 pixel strip of the name above shows. With -14px, Fang's top goes 14 pixels past the list's edge and is cut off. With 30 pixels of scroll-padding on the list and 14 of margin on Fang, 44 pixels of the name above show" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.list {
+    width: 200px; height: 190px;
+    border: 2px solid #7f8da5;
+}
+.n2 {
+    scroll-initial-target: nearest; scroll-snap-align: start;
+    border: 3px solid #d9728f;
+}
+.a .n2, .c .n2 { scroll-margin-top: 14px; }
+.b .n2 { scroll-margin-top: -14px; }
+.c { scroll-padding-top: 30px; }
+```
+
+</details>
 
 **Values**
 
