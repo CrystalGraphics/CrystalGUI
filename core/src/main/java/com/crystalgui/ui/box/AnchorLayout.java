@@ -23,8 +23,8 @@ import java.util.Set;
  * anchor. Runs between layout and compose, so it follows a scroll with no relayout, and keeps the size layout gave
  * the box.
  *
- * <p>Positions are read from layout and scroll offsets, not transforms. The box fits if it lies inside the document;
- * margins are the gap, and are flipped with a flipped area.</p>
+ * <p>Positions are read from layout and scroll offsets, not transforms. The box fits if it lies inside its containing
+ * block, the padding box of the box it is placed in; margins are the gap, and are flipped with a flipped area.</p>
  */
 final class AnchorLayout {
 
@@ -33,6 +33,9 @@ final class AnchorLayout {
 
     /** Where a candidate area puts the box, kept to allocate nothing while something animates. */
     private float x, y;
+
+    /** The containing block of the box being placed, in the space of {@link #x} and {@link #y}. */
+    private float left, top, right, bottom;
 
     /** Notes what {@code box}'s style asks, as it is applied. */
     void styled(Box box, ComputedStyle style) {
@@ -59,7 +62,7 @@ final class AnchorLayout {
         placed.remove(box);
     }
 
-    void place(BoxTree tree, Box root) {
+    void place(BoxTree tree) {
         for (Box box : placed) {
             Box host = box.placedIn();
             ComputedStyle style = box.node.computedStyle();
@@ -72,20 +75,25 @@ final class AnchorLayout {
                 }
                 continue;
             }
-            place(tree, root, box, host, anchor, style);
+            place(tree, box, host, anchor, style);
         }
     }
 
-    private void place(BoxTree tree, Box root, Box box, Box host, Box anchor, ComputedStyle style) {
+    private void place(BoxTree tree, Box box, Box host, Box anchor, ComputedStyle style) {
         float ax = absoluteX(anchor), ay = absoluteY(anchor);
+        float hostX = absoluteX(host), hostY = absoluteY(host);
+        left = hostX + host.border.left;
+        top = hostY + host.border.top;
+        right = hostX + host.width - host.border.right;
+        bottom = hostY + host.height - host.border.bottom;
         PositionArea own = style.get(StylePropertyRegistry.POSITION_AREA);
         List<PositionTry.Fallback> fallbacks = style.get(StylePropertyRegistry.POSITION_TRY_FALLBACKS).fallbacks();
         TryOrder order = style.get(StylePropertyRegistry.POSITION_TRY_ORDER);
 
-        boolean fits = at(root, box, ax, ay, anchor, own, null, null);
+        boolean fits = at(box, ax, ay, anchor, own, null, null);
         float atX = x, atY = y;
         // With an order, the roomiest candidate that fits; without one, the first
-        float best = fits ? room(root, anchor, ax, ay, own, order) : -1f;
+        float best = fits ? room(anchor, ax, ay, own, order) : -1f;
         for (int i = 0; i < fallbacks.size() && !(fits && order == TryOrder.NORMAL); i++) {
             PositionTry.Fallback fallback = fallbacks.get(i);
             PositionTryRule rule = null;
@@ -95,8 +103,8 @@ final class AnchorLayout {
                 if (rule == null) continue;
             }
             PositionArea area = fallback.from(rule == null || rule.area() == null ? own : rule.area());
-            if (!at(root, box, ax, ay, anchor, area, fallback, rule)) continue;
-            float roomy = room(root, anchor, ax, ay, area, order);
+            if (!at(box, ax, ay, anchor, area, fallback, rule)) continue;
+            float roomy = room(anchor, ax, ay, area, order);
             if (!fits || roomy > best) {
                 atX = x;
                 atY = y;
@@ -104,8 +112,8 @@ final class AnchorLayout {
                 fits = true;
             }
         }
-        float x = atX - absoluteX(host) + (box.fixedIn != null ? 0f : host.scrollLeft() * host.zoom());
-        float y = atY - absoluteY(host) + (box.fixedIn != null ? 0f : host.scrollTop() * host.zoom());
+        float x = atX - hostX + (box.fixedIn != null ? 0f : host.scrollLeft() * host.zoom());
+        float y = atY - hostY + (box.fixedIn != null ? 0f : host.scrollTop() * host.zoom());
         if (x != box.x || y != box.y) {
             box.x = x;
             box.y = y;
@@ -121,36 +129,36 @@ final class AnchorLayout {
     }
 
     /** Sets {@link #x} and {@link #y} to the box in {@code area}, in device pixels; whether it fits there. */
-    private boolean at(Box root, Box box, float ax, float ay, Box anchor, PositionArea area,
+    private boolean at(Box box, float ax, float ay, Box anchor, PositionArea area,
                        @Nullable PositionTry.Fallback flipped, @Nullable PositionTryRule rule) {
-        float left = box.margin.left, right = box.margin.right, top = box.margin.top, bottom = box.margin.bottom;
+        float ml = box.margin.left, mr = box.margin.right, mt = box.margin.top, mb = box.margin.bottom;
         if (rule != null) {
             float[] own = rule.margin();
-            if (!Float.isNaN(own[0])) top = own[0] * box.zoom();
-            if (!Float.isNaN(own[1])) right = own[1] * box.zoom();
-            if (!Float.isNaN(own[2])) bottom = own[2] * box.zoom();
-            if (!Float.isNaN(own[3])) left = own[3] * box.zoom();
+            if (!Float.isNaN(own[0])) mt = own[0] * box.zoom();
+            if (!Float.isNaN(own[1])) mr = own[1] * box.zoom();
+            if (!Float.isNaN(own[2])) mb = own[2] * box.zoom();
+            if (!Float.isNaN(own[3])) ml = own[3] * box.zoom();
         }
         if (flipped != null) {
             if (flipped.inline()) {
-                float swap = left;
-                left = right;
-                right = swap;
+                float swap = ml;
+                ml = mr;
+                mr = swap;
             }
             if (flipped.block()) {
-                float swap = top;
-                top = bottom;
-                bottom = swap;
+                float swap = mt;
+                mt = mb;
+                mb = swap;
             }
         }
-        x = along(area.xFirst(), area.xLast(), root.width, ax, anchor.width, box.width, left, right);
-        y = along(area.yFirst(), area.yLast(), root.height, ay, anchor.height, box.height, top, bottom);
-        return x - left >= -0.5f && y - top >= -0.5f
-                && x + box.width + right <= root.width + 0.5f && y + box.height + bottom <= root.height + 0.5f;
+        x = along(area.xFirst(), area.xLast(), ax, anchor.width, box.width, ml, mr);
+        y = along(area.yFirst(), area.yLast(), ay, anchor.height, box.height, mt, mb);
+        return x - ml >= left - 0.5f && y - mt >= top - 0.5f
+                && x + box.width + mr <= right + 0.5f && y + box.height + mb <= bottom + 0.5f;
     }
 
     /** Where along one way: pushed against the anchor from a region beside it, centred on it from one over it. */
-    private static float along(int first, int last, float limit, float anchorAt, float anchorSize, float size,
+    private static float along(int first, int last, float anchorAt, float anchorSize, float size,
                                float before, float after) {
         if (last == 0) return anchorAt - size - after;                          // wholly before
         if (first == 2) return anchorAt + anchorSize + before;                  // wholly after
@@ -159,16 +167,16 @@ final class AnchorLayout {
         return anchorAt + (anchorSize - size) / 2f + (before - after) / 2f;     // centred on it
     }
 
-    private static float room(Box root, Box anchor, float ax, float ay, PositionArea area, TryOrder order) {
+    private float room(Box anchor, float ax, float ay, PositionArea area, TryOrder order) {
         return switch (order) {
             case NORMAL -> 0f;
-            case MOST_WIDTH, MOST_INLINE_SIZE -> extent(area.xFirst(), area.xLast(), root.width, ax, anchor.width);
-            case MOST_HEIGHT, MOST_BLOCK_SIZE -> extent(area.yFirst(), area.yLast(), root.height, ay, anchor.height);
+            case MOST_WIDTH, MOST_INLINE_SIZE -> extent(area.xFirst(), area.xLast(), left, right, ax, anchor.width);
+            case MOST_HEIGHT, MOST_BLOCK_SIZE -> extent(area.yFirst(), area.yLast(), top, bottom, ay, anchor.height);
         };
     }
 
-    private static float extent(int first, int last, float limit, float anchorAt, float anchorSize) {
-        float[] lines = {0f, anchorAt, anchorAt + anchorSize, limit};
+    private static float extent(int first, int last, float start, float end, float anchorAt, float anchorSize) {
+        float[] lines = {Math.min(start, anchorAt), anchorAt, anchorAt + anchorSize, Math.max(end, anchorAt + anchorSize)};
         return lines[last + 1] - lines[first];
     }
 

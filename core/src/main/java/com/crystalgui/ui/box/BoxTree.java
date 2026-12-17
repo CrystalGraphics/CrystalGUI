@@ -386,7 +386,7 @@ public final class BoxTree {
         }
         paintEpoch++;
         // Before the matrices, which a box moved onto its anchor needs: it follows a scroll with no relayout
-        if (!anchors.isEmpty()) anchors.place(this, root);
+        if (!anchors.isEmpty()) anchors.place(this);
         long composed = CgTrace.stamp(UiTrace.FRAME);
         composedBoxes = 0;
         compose(root, SURFACE, 0f, 0f, false);
