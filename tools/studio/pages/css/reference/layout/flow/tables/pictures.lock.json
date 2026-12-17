@@ -19,6 +19,10 @@
   "inputs": "b7a2c6b8b69941ac",
   "file": "b9d0444f4251e6be"
  },
+ "make": {
+  "inputs": "9cc32c92dd1d4c71",
+  "file": "6e53185f5efcf570"
+ },
  "width": {
   "inputs": "05a3f90ba8ee70db",
   "file": "f4bc1d1a24a4f7be"

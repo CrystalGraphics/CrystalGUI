@@ -6,6 +6,47 @@ images = "images/css/reference/layout/flow/inline-and-floats"
 examples = []
 
 [[picture]]
+name = "make"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = "a chat line", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "p", children = [{ kind = "text", class = "name", text = "Steve: " }, { kind = "text", text = "I just found " }, { kind = "text", class = "gem", text = "12 diamonds" }, { kind = "text", text = " down in the caves" }] }] }] }, rules = """
+.p { display: block; width: 240px; padding: 16px; border-radius: 16px; background: #1d2431; }
+.p text { font-size: 20px; white-space: normal; }
+.name { color: #7cc4ff; font-weight: bold; }
+.gem { color: #5eead4; font-weight: bold; }
+""" },
+    { label = "NPC dialogue", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "p", children = [{ class = "face", children = [{ kind = "text", text = "🧙" }] }, { kind = "text", text = "You should not go into the woods after dark. The wolves there do not sleep." }] }] }] }, rules = """
+.p { display: block; width: 250px; padding: 14px; border-radius: 16px; background: #1d2431; }
+.p text { font-size: 17px; white-space: normal; }
+.face { float: left; width: 78px; height: 78px; align-items: center; justify-content: center; margin: 0 12px 4px 0; border-radius: 14px; background: #6b5a8e; }
+.face text { font-size: 48px; }
+""" },
+    { label = "a key hint", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "p", children = [{ kind = "text", text = "Press " }, { class = "key", children = [{ kind = "text", text = "E" }] }, { kind = "text", text = " to open your bag" }] }] }] }, rules = """
+.p { display: block; width: 236px; padding: 18px; border-radius: 16px; background: #1d2431; }
+.p text { font-size: 21px; white-space: normal; }
+.key { display: inline-block; padding: 6px 12px; border: 2px solid #94a3b8; border-radius: 9px; background: #3b475c; }
+""" },
+    { label = "a lore page", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "p", children = [{ class = "pic", children = [{ kind = "text", text = "🐉" }] }, { kind = "text", text = "Long before the village had a name, something slept under the mountain. The miners were the first to hear it breathe." }] }] }] }, rules = """
+.p { display: block; width: 254px; padding: 14px; border-radius: 10px; background: #f0e2bf; }
+.p text { color: #4a3a1c; font-size: 16px; white-space: normal; }
+.pic { float: right; width: 92px; height: 92px; align-items: center; justify-content: center; margin: 0 0 6px 12px; border-radius: 50%; background: #d9bf8a; }
+.pic text { font-size: 56px; }
+""" },
+]
+
+[[picture]]
 name = "overview"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "card", children = [{ class = "quest", children = [{ kind = "text", text = "Bring me " }, { kind = "text", class = "amount", text = "12 emeralds" }, { kind = "text", text = " before nightfall." }] }] }] }

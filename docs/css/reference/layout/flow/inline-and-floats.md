@@ -20,10 +20,10 @@ story's lines go round it. A floated element does the same: it moves to one side
 
 <p><img src="../../../../../images/css/reference/layout/flow/inline-and-floats/float.webp" alt="A paragraph with a gold square in it, twice. Floated left, the square is at the top left and the words go round its right side and under it. Floated right, the square is at the top right and the words go round its left side" width="724"></p>
 
-### The paragraph and the pieces inside it
+### How it works
 
-Inline text always involves two kinds of element: a **container** that becomes the paragraph, and the **pieces directly
-inside it**. You make them in Java. Each `UIText` is a piece, and the spaces between words are part of its text:
+Let's write the villager's line. It's three `UIText`s, because the middle one needs its own colour, and the spaces
+between words are just part of the text:
 
 ```java
 UIElement quest = new UIElement();                     // the paragraph
@@ -51,6 +51,94 @@ CSS makes them a sentence: give the container `display: block`.** Then style the
 
 You never have to tell a `UIText` that it's inline. Text next to other text in a `display: block` container joins it by
 itself.
+
+### Things you can make
+
+Once text can change style halfway through a sentence, a lot of game UI opens up:
+
+<p><img src="../../../../../images/css/reference/layout/flow/inline-and-floats/make.webp" alt="Four UIs made with inline text and floats. A chat line with Steve in blue saying he found 12 diamonds in green. A villager's speech with their portrait floated to the left and the text wrapping round it. A hint saying press E to open your bag, with E drawn as a key. A parchment lore page with a dragon floated to the right of its story" width="880"></p>
+
+- **A chat line:** the name, the message and the item are three `UIText`s in one `display: block` container.
+- **NPC dialogue:** the portrait has `float: left`, so the lines start beside it and come back to full width under it.
+- **A key hint:** the key is `inline-block`: it sits in the sentence like a word, but has its own size and border.
+- **A lore page:** `float: right` on the picture, and the story does the rest.
+
+<details>
+<summary>The CSS for these</summary>
+
+**A chat line**
+
+```css
+.p {
+    width: 240px;
+    display: block;
+    padding: 16px;
+    border-radius: 16px; background: #1d2431;
+}
+.p text { font-size: 20px; white-space: normal; }
+.name { color: #7cc4ff; font-weight: bold; }
+.gem { color: #5eead4; font-weight: bold; }
+```
+
+**NPC dialogue**
+
+```css
+.p {
+    width: 250px;
+    display: block;
+    padding: 14px;
+    border-radius: 16px; background: #1d2431;
+}
+.p text { font-size: 17px; white-space: normal; }
+.face {
+    width: 78px; height: 78px;
+    float: left; align-items: center; justify-content: center;
+    margin: 0 12px 4px 0;
+    border-radius: 14px; background: #6b5a8e;
+}
+.face text { font-size: 48px; }
+```
+
+**A key hint**
+
+```css
+.p {
+    width: 236px;
+    display: block;
+    padding: 18px;
+    border-radius: 16px; background: #1d2431;
+}
+.p text { font-size: 21px; white-space: normal; }
+.key {
+    display: inline-block;
+    padding: 6px 12px;
+    border: 2px solid #94a3b8; border-radius: 9px; background: #3b475c;
+}
+```
+
+**A lore page**
+
+```css
+.p {
+    width: 254px;
+    display: block;
+    padding: 14px;
+    border-radius: 10px; background: #f0e2bf;
+}
+.p text {
+    color: #4a3a1c;
+    font-size: 16px; white-space: normal;
+}
+.pic {
+    width: 92px; height: 92px;
+    float: right; align-items: center; justify-content: center;
+    margin: 0 0 6px 12px;
+    border-radius: 50%; background: #d9bf8a;
+}
+.pic text { font-size: 56px; }
+```
+
+</details>
 
 ### When to use it
 
