@@ -25,23 +25,27 @@ css = """
 text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
 """
 panel = [
-    { label = "a chat", stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "scrollerview", class = "sv box", children = [{ kind = "text", text = "🐻 Steve: anyone got iron?" }, { kind = "text", text = "🐺 Alex: in the chest" }, { kind = "text", text = "🐻 Steve: which chest" }, { kind = "text", text = "🐺 Alex: the big one" }, { kind = "text", text = "🦊 Efe: there are six big ones" }, { kind = "text", text = "🐺 Alex: the biggest" }, { kind = "text", text = "🐻 Steve: found it" }, { kind = "text", text = "🦊 Efe: gg" }] }] }] }, rules = """
-.box { width: 258px; height: 156px; padding: 14px; border-radius: 18px; background: #1d2431; }
-.box text { margin-bottom: 12px; font-size: 15px; }
+    { label = "a chat", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "box", children = [{ kind = "scrollerview", class = "sv list", children = [{ kind = "text", text = "🐻 Steve: anyone got iron?" }, { kind = "text", text = "🐺 Alex: in the chest" }, { kind = "text", text = "🐻 Steve: which chest" }, { kind = "text", text = "🐺 Alex: the big one" }, { kind = "text", text = "🦊 Efe: there are six big ones" }, { kind = "text", text = "🐺 Alex: the biggest" }, { kind = "text", text = "🐻 Steve: found it" }, { kind = "text", text = "🦊 Efe: gg" }] }] }] }] }, rules = """
+.box { width: 258px; padding: 12px; border-radius: 18px; background: #1d2431; }
+.list { height: 144px; }
+.list text { margin-bottom: 12px; font-size: 15px; }
 """ },
-    { label = "a recipe book", stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "scrollerview", class = "sv box", children = [{ class = "r", children = [{ kind = "text", text = "🍞  Bread" }] }, { class = "r", children = [{ kind = "text", text = "🎂  Cake" }] }, { class = "r", children = [{ kind = "text", text = "🍪  Cookies" }] }, { class = "r", children = [{ kind = "text", text = "🥧  Pie" }] }, { class = "r", children = [{ kind = "text", text = "🍲  Stew" }] }, { class = "r", children = [{ kind = "text", text = "🍯  Honey" }] }] }] }] }, rules = """
-.box { width: 250px; height: 192px; padding: 12px; border-radius: 12px; background: #f0e2bf; scrollbar-color: #9a6b1f #e0cc9a; }
-.r { flex-shrink: 0; margin-bottom: 8px; padding: 12px; border-radius: 10px; background: #e6d3a3; }
+    { label = "a recipe book", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "box", children = [{ kind = "scrollerview", class = "sv list", children = [{ class = "r", children = [{ kind = "text", text = "🍞  Bread" }] }, { class = "r", children = [{ kind = "text", text = "🎂  Cake" }] }, { class = "r", children = [{ kind = "text", text = "🍪  Cookies" }] }, { class = "r", children = [{ kind = "text", text = "🥧  Pie" }] }, { class = "r", children = [{ kind = "text", text = "🍲  Stew" }] }, { class = "r", children = [{ kind = "text", text = "🍯  Honey" }] }] }] }] }] }, rules = """
+.box { width: 250px; padding: 12px; border-radius: 18px; background: #f0e2bf; }
+.list { height: 172px; scrollbar-color: #9a6b1f #e0cc9a; }
+.r { flex-shrink: 0; margin: 0 8px 8px 0; padding: 12px; border-radius: 10px; background: #e6d3a3; }
 .r text { color: #4a3a1c; font-size: 18px; }
 """ },
-    { label = "a mod list", stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "scrollerview", class = "sv box", children = [{ class = "m", children = [{ kind = "text", text = "⚔️  More swords" }] }, { class = "m", children = [{ kind = "text", text = "🐝  Better bees" }] }, { class = "m", children = [{ kind = "text", text = "🚂  Trains" }] }, { class = "m", children = [{ kind = "text", text = "🎣  Fishing+" }] }, { class = "m", children = [{ kind = "text", text = "🌵  Deserts" }] }, { class = "m", children = [{ kind = "text", text = "🔮  Magic" }] }] }] }] }, rules = """
-.box { width: 256px; height: 196px; padding: 12px; border-radius: 18px; background: #1d2431; scrollbar-width: thin; scrollbar-color: #7cc4ff #1d2431; }
-.m { flex-shrink: 0; margin-bottom: 8px; padding: 12px; border-radius: 12px; background: #3b475c; }
+    { label = "a mod list", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "box", children = [{ kind = "scrollerview", class = "sv list", children = [{ class = "m", children = [{ kind = "text", text = "⚔️  More swords" }] }, { class = "m", children = [{ kind = "text", text = "🐝  Better bees" }] }, { class = "m", children = [{ kind = "text", text = "🚂  Trains" }] }, { class = "m", children = [{ kind = "text", text = "🎣  Fishing+" }] }, { class = "m", children = [{ kind = "text", text = "🌵  Deserts" }] }, { class = "m", children = [{ kind = "text", text = "🔮  Magic" }] }] }] }] }] }, rules = """
+.box { width: 256px; padding: 12px; border-radius: 18px; background: #1d2431; }
+.list { height: 172px; scrollbar-width: thin; scrollbar-color: #7cc4ff #1d2431; }
+.m { flex-shrink: 0; margin: 0 8px 8px 0; padding: 12px; border-radius: 12px; background: #3b475c; }
 .m text { font-size: 17px; }
 """ },
-    { label = "a sideways hotbar", stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "scrollerview", class = "sv box", children = [{ class = "s", children = [{ kind = "text", text = "⚔️" }] }, { class = "s", children = [{ kind = "text", text = "⛏️" }] }, { class = "s", children = [{ kind = "text", text = "🏹" }] }, { class = "s", children = [{ kind = "text", text = "🍎" }] }, { class = "s", children = [{ kind = "text", text = "🧪" }] }, { class = "s", children = [{ kind = "text", text = "🛡️" }] }, { class = "s", children = [{ kind = "text", text = "💎" }] }] }] }] }, rules = """
-.box { width: 260px; height: 104px; flex-direction: row; padding: 12px; border-radius: 18px; background: #1d2431; }
-.s { width: 66px; height: 66px; flex-shrink: 0; margin-right: 8px; align-items: center; justify-content: center; border-radius: 14px; background: #3b475c; }
+    { label = "a sideways hotbar", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "box", children = [{ kind = "scrollerview", class = "sv list", children = [{ class = "s", children = [{ kind = "text", text = "⚔️" }] }, { class = "s", children = [{ kind = "text", text = "⛏️" }] }, { class = "s", children = [{ kind = "text", text = "🏹" }] }, { class = "s", children = [{ kind = "text", text = "🍎" }] }, { class = "s", children = [{ kind = "text", text = "🧪" }] }, { class = "s", children = [{ kind = "text", text = "🛡️" }] }, { class = "s", children = [{ kind = "text", text = "💎" }] }] }] }] }] }, rules = """
+.box { width: 260px; padding: 12px; border-radius: 18px; background: #1d2431; }
+.list { height: 80px; flex-direction: row; }
+.s { width: 66px; height: 66px; flex-shrink: 0; align-items: center; justify-content: center; margin-right: 8px; border-radius: 14px; background: #3b475c; }
 .s text { font-size: 36px; }
 """ },
 ]

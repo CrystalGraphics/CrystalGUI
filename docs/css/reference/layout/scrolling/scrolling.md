@@ -33,7 +33,7 @@ Leaving out the background and the captions:
 
 ### Things you can make
 
-All four are a `ScrollerView` with some CSS on it:
+All four are a `ScrollerView` inside an ordinary element. The outer one has the background and the round corners, because round corners on the `ScrollerView` itself would cut off the ends of its scrollbar:
 
 <p><img src="../../../../../images/css/reference/layout/scrolling/scrolling/make.webp" alt="Four scrolling UIs. A chat of messages from Steve, Alex and Efe with a scrollbar. A recipe book listing bread, cake and more with a gold scrollbar. A mod list with a thin blue scrollbar. A row of item slots that scrolls sideways" width="880"></p>
 
@@ -45,29 +45,32 @@ All four are a `ScrollerView` with some CSS on it:
 <details>
 <summary>The CSS for these</summary>
 
+In each one, `.list` is the `ScrollerView` and `.box` is an ordinary element around it.
+
 **A chat**
 
 ```css
 .box {
-    width: 258px; height: 156px;
-    padding: 14px;
+    width: 258px;
+    padding: 12px;
     border-radius: 18px; background: #1d2431;
 }
-.box text { margin-bottom: 12px; font-size: 15px; }
+.list { height: 144px; }
+.list text { margin-bottom: 12px; font-size: 15px; }
 ```
 
 **A recipe book**
 
 ```css
 .box {
-    width: 250px; height: 192px;
-    gap: 8px; scrollbar-color: #9a6b1f #e0cc9a;
+    width: 250px;
     padding: 12px;
-    border-radius: 12px; background: #f0e2bf;
+    border-radius: 18px; background: #f0e2bf;
 }
+.list { height: 172px; scrollbar-color: #9a6b1f #e0cc9a; }
 .r {
-    flex-shrink: 0; margin-bottom: 8px;
-    padding: 12px;
+    flex-shrink: 0;
+    margin: 0 8px 8px 0; padding: 12px;
     border-radius: 10px; background: #e6d3a3;
 }
 .r text { color: #4a3a1c; font-size: 18px; }
@@ -77,14 +80,17 @@ All four are a `ScrollerView` with some CSS on it:
 
 ```css
 .box {
-    width: 256px; height: 196px;
-    gap: 8px; scrollbar-width: thin; scrollbar-color: #7cc4ff #1d2431;
+    width: 256px;
     padding: 12px;
     border-radius: 18px; background: #1d2431;
 }
+.list {
+    height: 172px;
+    scrollbar-width: thin; scrollbar-color: #7cc4ff #1d2431;
+}
 .m {
-    flex-shrink: 0; margin-bottom: 8px;
-    padding: 12px;
+    flex-shrink: 0;
+    margin: 0 8px 8px 0; padding: 12px;
     border-radius: 12px; background: #3b475c;
 }
 .m text { font-size: 17px; }
@@ -94,14 +100,15 @@ All four are a `ScrollerView` with some CSS on it:
 
 ```css
 .box {
-    width: 260px; height: 104px;
-    flex-direction: row;
+    width: 260px;
     padding: 12px;
     border-radius: 18px; background: #1d2431;
 }
+.list { height: 80px; flex-direction: row; }
 .s {
     width: 66px; height: 66px;
-    flex-shrink: 0; margin-right: 8px; align-items: center; justify-content: center;
+    flex-shrink: 0; align-items: center; justify-content: center;
+    margin-right: 8px;
     border-radius: 14px; background: #3b475c;
 }
 .s text { font-size: 36px; }
