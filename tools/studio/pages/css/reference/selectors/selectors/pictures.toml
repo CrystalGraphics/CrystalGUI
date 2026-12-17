@@ -1,0 +1,498 @@
+# The pictures in docs/css/reference/selectors/selectors.md
+#   python tools/studio/studio.py take css/reference/selectors/selectors
+
+page = "docs/css/reference/selectors/selectors.md"
+images = "images/css/reference/selectors/selectors"
+examples = []
+
+[[picture]]
+name = "overview"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+narrow = true
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = ".r:nth-child(even)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "b", children = [{ class = "r", children = [{ kind = "text", text = "🥇  Efe" }] }, { class = "r", children = [{ kind = "text", text = "🥈  Alex" }] }, { class = "r", children = [{ kind = "text", text = "🥉  Steve" }] }, { class = "r", children = [{ kind = "text", text = "4.  Noor" }] }] }] }] }, rules = """
+
+.b { width: 236px; border-radius: 16px; background: #1d2431; overflow: hidden; }
+.r { height: 45px; padding: 0 16px; justify-content: center; }
+.r text { font-size: 19px; }
+.r:nth-child(even) { background: #3b475c; }
+""" },
+    { label = ".s:empty", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "s", children = [{ kind = "text", text = "⚔️" }] }, { class = "s", children = [{ kind = "text", text = "🍎" }] }, { class = "s" }, { class = "s", children = [{ kind = "text", text = "💎" }] }, { class = "s" }, { class = "s" }] }] }] }, rules = """
+
+.g { display: grid; grid-template-columns: 72px 72px 72px; grid-auto-rows: 72px; gap: 10px; }
+.s { align-items: center; justify-content: center; border: 3px solid #3b475c; border-radius: 16px; background: #1d2431; }
+.s text { font-size: 38px; }
+.s:empty { background: #2b3445; border-color: #56657f; opacity: 0.55; }
+""" },
+    { label = ".c:has(.sold)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "c", children = [{ class = "e", kind = "text", text = "🏹" }, { kind = "text", text = "💎 8" }] }, { class = "c", children = [{ class = "e", kind = "text", text = "🧪" }, { class = "sold", kind = "text", text = "SOLD" }] }, { class = "c", children = [{ class = "e", kind = "text", text = "🛡️" }, { kind = "text", text = "💎 20" }] }] }] }] }, rules = """
+
+.g { flex-direction: row; gap: 10px; }
+.c { width: 80px; height: 124px; align-items: center; justify-content: center; gap: 8px; border-radius: 16px; background: #3b475c; }
+.c .e { font-size: 44px; }
+.sold { color: #ff8a8a; font-weight: bold; }
+.c:has(.sold) { background: #1d2431; opacity: 0.45; }
+""" },
+    { label = ".k:last-child", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "m", children = [{ class = "k", children = [{ kind = "text", text = "Back to game" }] }, { class = "k", children = [{ kind = "text", text = "Settings" }] }, { class = "k", children = [{ kind = "text", text = "Quit" }] }] }] }] }, rules = """
+
+.m { width: 224px; gap: 12px; }
+.k { height: 48px; align-items: center; justify-content: center; border-radius: 12px; background: #3b475c; }
+.k text { font-size: 18px; }
+.k:last-child { background: #a33f4a; }
+""" },
+]
+
+[[picture]]
+name = "basic"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+narrow = true
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = "text", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "bag", children = [{ class = "h", kind = "text", text = "Loot" }, { class = "row", children = [{ class = "s" }, { class = "s rare" }, { class = "s rare" }, { class = "s", id = "boss" }] }] }] }] }, rules = """
+.bag { gap: 14px; align-items: center; padding: 14px; border-radius: 16px; background: #1d2431; }
+.h { font-size: 22px; font-weight: bold; padding: 2px 8px; }
+.row { flex-direction: row; gap: 8px; }
+.s { width: 52px; height: 52px; border-radius: 12px; background: #3b475c; border: 3px solid #56657f; }
+text { background: #d9a93f !important; }
+""" },
+    { label = ".rare", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "bag", children = [{ class = "h", kind = "text", text = "Loot" }, { class = "row", children = [{ class = "s" }, { class = "s rare" }, { class = "s rare" }, { class = "s", id = "boss" }] }] }] }] }, rules = """
+.bag { gap: 14px; align-items: center; padding: 14px; border-radius: 16px; background: #1d2431; }
+.h { font-size: 22px; font-weight: bold; padding: 2px 8px; }
+.row { flex-direction: row; gap: 8px; }
+.s { width: 52px; height: 52px; border-radius: 12px; background: #3b475c; border: 3px solid #56657f; }
+.rare { background: #d9a93f !important; }
+""" },
+    { label = "#boss", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "bag", children = [{ class = "h", kind = "text", text = "Loot" }, { class = "row", children = [{ class = "s" }, { class = "s rare" }, { class = "s rare" }, { class = "s", id = "boss" }] }] }] }] }, rules = """
+.bag { gap: 14px; align-items: center; padding: 14px; border-radius: 16px; background: #1d2431; }
+.h { font-size: 22px; font-weight: bold; padding: 2px 8px; }
+.row { flex-direction: row; gap: 8px; }
+.s { width: 52px; height: 52px; border-radius: 12px; background: #3b475c; border: 3px solid #56657f; }
+#boss { background: #d9a93f !important; }
+""" },
+    { label = "*", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "bag", children = [{ class = "h", kind = "text", text = "Loot" }, { class = "row", children = [{ class = "s" }, { class = "s rare" }, { class = "s rare" }, { class = "s", id = "boss" }] }] }] }] }, rules = """
+.bag { gap: 14px; align-items: center; padding: 14px; border-radius: 16px; background: #1d2431; }
+.h { font-size: 22px; font-weight: bold; padding: 2px 8px; }
+.row { flex-direction: row; gap: 8px; }
+.s { width: 52px; height: 52px; border-radius: 12px; background: #3b475c; border: 3px solid #56657f; }
+* { background: #d9a93f !important; }
+""" },
+]
+
+[[picture]]
+name = "together"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+narrow = true
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = ".food.rare", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "s", children = [{ kind = "text", text = "⚔️" }] }, { class = "s rare", children = [{ kind = "text", text = "🏹" }] }, { class = "s food", children = [{ kind = "text", text = "🍎" }] }, { class = "s food rare", children = [{ kind = "text", text = "🎂" }] }] }] }] }, rules = """
+.g { flex-direction: row; gap: 7px; }
+.s { width: 60px; height: 60px; align-items: center; justify-content: center; border-radius: 14px; background: #3b475c; }
+.s text { font-size: 33px; }
+.food.rare { background: #d9a93f !important; }
+""" },
+    { label = ".food, .rare", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "s", children = [{ kind = "text", text = "⚔️" }] }, { class = "s rare", children = [{ kind = "text", text = "🏹" }] }, { class = "s food", children = [{ kind = "text", text = "🍎" }] }, { class = "s food rare", children = [{ kind = "text", text = "🎂" }] }] }] }] }, rules = """
+.g { flex-direction: row; gap: 7px; }
+.s { width: 60px; height: 60px; align-items: center; justify-content: center; border-radius: 14px; background: #3b475c; }
+.s text { font-size: 33px; }
+.food, .rare { background: #d9a93f !important; }
+""" },
+]
+
+[[picture]]
+name = "combinators"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+narrow = true
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = ".bag .s", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "bag", children = [{ class = "s", children = [{ kind = "text", text = "1" }] }, { class = "pouch", children = [{ class = "s", children = [{ kind = "text", text = "2" }] }, { class = "s", children = [{ kind = "text", text = "3" }] }] }, { class = "s", children = [{ kind = "text", text = "4" }] }, { class = "s", children = [{ kind = "text", text = "5" }] }] }] }] }, rules = """
+.bag { flex-direction: row; align-items: center; gap: 5px; padding: 8px; border-radius: 16px; background: #1d2431; }
+.pouch { flex-direction: row; gap: 5px; padding: 8px 6px; border: 2px dashed #8fa0bd; border-radius: 14px; }
+.s { width: 36px; height: 48px; align-items: center; justify-content: center; border-radius: 10px; background: #3b475c; }
+.s text { font-size: 18px; font-weight: bold; }
+.bag .s { background: #d9a93f !important; }
+""" },
+    { label = ".bag > .s", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "bag", children = [{ class = "s", children = [{ kind = "text", text = "1" }] }, { class = "pouch", children = [{ class = "s", children = [{ kind = "text", text = "2" }] }, { class = "s", children = [{ kind = "text", text = "3" }] }] }, { class = "s", children = [{ kind = "text", text = "4" }] }, { class = "s", children = [{ kind = "text", text = "5" }] }] }] }] }, rules = """
+.bag { flex-direction: row; align-items: center; gap: 5px; padding: 8px; border-radius: 16px; background: #1d2431; }
+.pouch { flex-direction: row; gap: 5px; padding: 8px 6px; border: 2px dashed #8fa0bd; border-radius: 14px; }
+.s { width: 36px; height: 48px; align-items: center; justify-content: center; border-radius: 10px; background: #3b475c; }
+.s text { font-size: 18px; font-weight: bold; }
+.bag > .s { background: #d9a93f !important; }
+""" },
+    { label = ".pouch + .s", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "bag", children = [{ class = "s", children = [{ kind = "text", text = "1" }] }, { class = "pouch", children = [{ class = "s", children = [{ kind = "text", text = "2" }] }, { class = "s", children = [{ kind = "text", text = "3" }] }] }, { class = "s", children = [{ kind = "text", text = "4" }] }, { class = "s", children = [{ kind = "text", text = "5" }] }] }] }] }, rules = """
+.bag { flex-direction: row; align-items: center; gap: 5px; padding: 8px; border-radius: 16px; background: #1d2431; }
+.pouch { flex-direction: row; gap: 5px; padding: 8px 6px; border: 2px dashed #8fa0bd; border-radius: 14px; }
+.s { width: 36px; height: 48px; align-items: center; justify-content: center; border-radius: 10px; background: #3b475c; }
+.s text { font-size: 18px; font-weight: bold; }
+.pouch + .s { background: #d9a93f !important; }
+""" },
+    { label = ".pouch ~ .s", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "bag", children = [{ class = "s", children = [{ kind = "text", text = "1" }] }, { class = "pouch", children = [{ class = "s", children = [{ kind = "text", text = "2" }] }, { class = "s", children = [{ kind = "text", text = "3" }] }] }, { class = "s", children = [{ kind = "text", text = "4" }] }, { class = "s", children = [{ kind = "text", text = "5" }] }] }] }] }, rules = """
+.bag { flex-direction: row; align-items: center; gap: 5px; padding: 8px; border-radius: 16px; background: #1d2431; }
+.pouch { flex-direction: row; gap: 5px; padding: 8px 6px; border: 2px dashed #8fa0bd; border-radius: 14px; }
+.s { width: 36px; height: 48px; align-items: center; justify-content: center; border-radius: 10px; background: #3b475c; }
+.s text { font-size: 18px; font-weight: bold; }
+.pouch ~ .s { background: #d9a93f !important; }
+""" },
+]
+
+[[picture]]
+name = "first-last-only"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+narrow = true
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = ".s:first-child", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "c", children = [{ class = "row", children = [{ class = "s", children = [{ kind = "text", text = "1" }] }, { class = "s", children = [{ kind = "text", text = "2" }] }, { class = "s", children = [{ kind = "text", text = "3" }] }, { class = "s", children = [{ kind = "text", text = "4" }] }] }, { class = "row", children = [{ class = "s", children = [{ kind = "text", text = "5" }] }] }] }] }] }, rules = """
+.c { gap: 14px; }
+.row { flex-direction: row; gap: 7px; padding: 8px; border-radius: 16px; background: #1d2431; }
+.s { width: 50px; height: 58px; align-items: center; justify-content: center; border-radius: 12px; background: #3b475c; }
+.s text { font-size: 21px; font-weight: bold; }
+.s:first-child { background: #d9a93f !important; }
+""" },
+    { label = ".s:last-child", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "c", children = [{ class = "row", children = [{ class = "s", children = [{ kind = "text", text = "1" }] }, { class = "s", children = [{ kind = "text", text = "2" }] }, { class = "s", children = [{ kind = "text", text = "3" }] }, { class = "s", children = [{ kind = "text", text = "4" }] }] }, { class = "row", children = [{ class = "s", children = [{ kind = "text", text = "5" }] }] }] }] }] }, rules = """
+.c { gap: 14px; }
+.row { flex-direction: row; gap: 7px; padding: 8px; border-radius: 16px; background: #1d2431; }
+.s { width: 50px; height: 58px; align-items: center; justify-content: center; border-radius: 12px; background: #3b475c; }
+.s text { font-size: 21px; font-weight: bold; }
+.s:last-child { background: #d9a93f !important; }
+""" },
+    { label = ".s:only-child", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "c", children = [{ class = "row", children = [{ class = "s", children = [{ kind = "text", text = "1" }] }, { class = "s", children = [{ kind = "text", text = "2" }] }, { class = "s", children = [{ kind = "text", text = "3" }] }, { class = "s", children = [{ kind = "text", text = "4" }] }] }, { class = "row", children = [{ class = "s", children = [{ kind = "text", text = "5" }] }] }] }] }] }, rules = """
+.c { gap: 14px; }
+.row { flex-direction: row; gap: 7px; padding: 8px; border-radius: 16px; background: #1d2431; }
+.s { width: 50px; height: 58px; align-items: center; justify-content: center; border-radius: 12px; background: #3b475c; }
+.s text { font-size: 21px; font-weight: bold; }
+.s:only-child { background: #d9a93f !important; }
+""" },
+    { label = ".s:not(:only-child)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "c", children = [{ class = "row", children = [{ class = "s", children = [{ kind = "text", text = "1" }] }, { class = "s", children = [{ kind = "text", text = "2" }] }, { class = "s", children = [{ kind = "text", text = "3" }] }, { class = "s", children = [{ kind = "text", text = "4" }] }] }, { class = "row", children = [{ class = "s", children = [{ kind = "text", text = "5" }] }] }] }] }] }, rules = """
+.c { gap: 14px; }
+.row { flex-direction: row; gap: 7px; padding: 8px; border-radius: 16px; background: #1d2431; }
+.s { width: 50px; height: 58px; align-items: center; justify-content: center; border-radius: 12px; background: #3b475c; }
+.s text { font-size: 21px; font-weight: bold; }
+.s:not(:only-child) { background: #d9a93f !important; }
+""" },
+]
+
+[[picture]]
+name = "nth-child"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+narrow = true
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = ".s:nth-child(3)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "s", children = [{ kind = "text", text = "1" }] }, { class = "s", children = [{ kind = "text", text = "2" }] }, { class = "s", children = [{ kind = "text", text = "3" }] }, { class = "s", children = [{ kind = "text", text = "4" }] }, { class = "s", children = [{ kind = "text", text = "5" }] }, { class = "s", children = [{ kind = "text", text = "6" }] }, { class = "s", children = [{ kind = "text", text = "7" }] }, { class = "s", children = [{ kind = "text", text = "8" }] }, { class = "s", children = [{ kind = "text", text = "9" }] }, { class = "s", children = [{ kind = "text", text = "10" }] }, { class = "s", children = [{ kind = "text", text = "11" }] }, { class = "s", children = [{ kind = "text", text = "12" }] }] }] }] }, rules = """
+.g { display: grid; grid-template-columns: repeat(4, 56px); grid-auto-rows: 56px; gap: 8px; }
+.s { align-items: center; justify-content: center; border-radius: 12px; background: #3b475c; }
+.s text { font-size: 21px; font-weight: bold; }
+.s:nth-child(3) { background: #d9a93f !important; }
+""" },
+    { label = ".s:nth-child(odd)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "s", children = [{ kind = "text", text = "1" }] }, { class = "s", children = [{ kind = "text", text = "2" }] }, { class = "s", children = [{ kind = "text", text = "3" }] }, { class = "s", children = [{ kind = "text", text = "4" }] }, { class = "s", children = [{ kind = "text", text = "5" }] }, { class = "s", children = [{ kind = "text", text = "6" }] }, { class = "s", children = [{ kind = "text", text = "7" }] }, { class = "s", children = [{ kind = "text", text = "8" }] }, { class = "s", children = [{ kind = "text", text = "9" }] }, { class = "s", children = [{ kind = "text", text = "10" }] }, { class = "s", children = [{ kind = "text", text = "11" }] }, { class = "s", children = [{ kind = "text", text = "12" }] }] }] }] }, rules = """
+.g { display: grid; grid-template-columns: repeat(4, 56px); grid-auto-rows: 56px; gap: 8px; }
+.s { align-items: center; justify-content: center; border-radius: 12px; background: #3b475c; }
+.s text { font-size: 21px; font-weight: bold; }
+.s:nth-child(odd) { background: #d9a93f !important; }
+""" },
+    { label = ".s:nth-child(3n)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "s", children = [{ kind = "text", text = "1" }] }, { class = "s", children = [{ kind = "text", text = "2" }] }, { class = "s", children = [{ kind = "text", text = "3" }] }, { class = "s", children = [{ kind = "text", text = "4" }] }, { class = "s", children = [{ kind = "text", text = "5" }] }, { class = "s", children = [{ kind = "text", text = "6" }] }, { class = "s", children = [{ kind = "text", text = "7" }] }, { class = "s", children = [{ kind = "text", text = "8" }] }, { class = "s", children = [{ kind = "text", text = "9" }] }, { class = "s", children = [{ kind = "text", text = "10" }] }, { class = "s", children = [{ kind = "text", text = "11" }] }, { class = "s", children = [{ kind = "text", text = "12" }] }] }] }] }, rules = """
+.g { display: grid; grid-template-columns: repeat(4, 56px); grid-auto-rows: 56px; gap: 8px; }
+.s { align-items: center; justify-content: center; border-radius: 12px; background: #3b475c; }
+.s text { font-size: 21px; font-weight: bold; }
+.s:nth-child(3n) { background: #d9a93f !important; }
+""" },
+    { label = ".s:nth-child(-n + 4)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "s", children = [{ kind = "text", text = "1" }] }, { class = "s", children = [{ kind = "text", text = "2" }] }, { class = "s", children = [{ kind = "text", text = "3" }] }, { class = "s", children = [{ kind = "text", text = "4" }] }, { class = "s", children = [{ kind = "text", text = "5" }] }, { class = "s", children = [{ kind = "text", text = "6" }] }, { class = "s", children = [{ kind = "text", text = "7" }] }, { class = "s", children = [{ kind = "text", text = "8" }] }, { class = "s", children = [{ kind = "text", text = "9" }] }, { class = "s", children = [{ kind = "text", text = "10" }] }, { class = "s", children = [{ kind = "text", text = "11" }] }, { class = "s", children = [{ kind = "text", text = "12" }] }] }] }] }, rules = """
+.g { display: grid; grid-template-columns: repeat(4, 56px); grid-auto-rows: 56px; gap: 8px; }
+.s { align-items: center; justify-content: center; border-radius: 12px; background: #3b475c; }
+.s text { font-size: 21px; font-weight: bold; }
+.s:nth-child(-n + 4) { background: #d9a93f !important; }
+""" },
+    { label = ".s:nth-child(n + 9)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "s", children = [{ kind = "text", text = "1" }] }, { class = "s", children = [{ kind = "text", text = "2" }] }, { class = "s", children = [{ kind = "text", text = "3" }] }, { class = "s", children = [{ kind = "text", text = "4" }] }, { class = "s", children = [{ kind = "text", text = "5" }] }, { class = "s", children = [{ kind = "text", text = "6" }] }, { class = "s", children = [{ kind = "text", text = "7" }] }, { class = "s", children = [{ kind = "text", text = "8" }] }, { class = "s", children = [{ kind = "text", text = "9" }] }, { class = "s", children = [{ kind = "text", text = "10" }] }, { class = "s", children = [{ kind = "text", text = "11" }] }, { class = "s", children = [{ kind = "text", text = "12" }] }] }] }] }, rules = """
+.g { display: grid; grid-template-columns: repeat(4, 56px); grid-auto-rows: 56px; gap: 8px; }
+.s { align-items: center; justify-content: center; border-radius: 12px; background: #3b475c; }
+.s text { font-size: 21px; font-weight: bold; }
+.s:nth-child(n + 9) { background: #d9a93f !important; }
+""" },
+    { label = ".s:nth-last-child(2)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "s", children = [{ kind = "text", text = "1" }] }, { class = "s", children = [{ kind = "text", text = "2" }] }, { class = "s", children = [{ kind = "text", text = "3" }] }, { class = "s", children = [{ kind = "text", text = "4" }] }, { class = "s", children = [{ kind = "text", text = "5" }] }, { class = "s", children = [{ kind = "text", text = "6" }] }, { class = "s", children = [{ kind = "text", text = "7" }] }, { class = "s", children = [{ kind = "text", text = "8" }] }, { class = "s", children = [{ kind = "text", text = "9" }] }, { class = "s", children = [{ kind = "text", text = "10" }] }, { class = "s", children = [{ kind = "text", text = "11" }] }, { class = "s", children = [{ kind = "text", text = "12" }] }] }] }] }, rules = """
+.g { display: grid; grid-template-columns: repeat(4, 56px); grid-auto-rows: 56px; gap: 8px; }
+.s { align-items: center; justify-content: center; border-radius: 12px; background: #3b475c; }
+.s text { font-size: 21px; font-weight: bold; }
+.s:nth-last-child(2) { background: #d9a93f !important; }
+""" },
+]
+
+[[picture]]
+name = "nth-child-of"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+narrow = true
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = ".s:nth-child(2 of .rare)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "s", children = [{ kind = "text", text = "1" }] }, { class = "s rare", children = [{ kind = "text", text = "💎" }] }, { class = "s", children = [{ kind = "text", text = "3" }] }, { class = "s", children = [{ kind = "text", text = "4" }] }, { class = "s rare", children = [{ kind = "text", text = "💎" }] }, { class = "s rare", children = [{ kind = "text", text = "💎" }] }] }] }] }, rules = """
+.g { display: grid; grid-template-columns: repeat(3, 72px); grid-auto-rows: 72px; gap: 9px; }
+.s { align-items: center; justify-content: center; border-radius: 15px; background: #3b475c; }
+.s text { font-size: 30px; font-weight: bold; }
+.s:nth-child(2 of .rare) { background: #d9a93f !important; }
+""" },
+    { label = ".rare:nth-child(2)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "s", children = [{ kind = "text", text = "1" }] }, { class = "s rare", children = [{ kind = "text", text = "💎" }] }, { class = "s", children = [{ kind = "text", text = "3" }] }, { class = "s", children = [{ kind = "text", text = "4" }] }, { class = "s rare", children = [{ kind = "text", text = "💎" }] }, { class = "s rare", children = [{ kind = "text", text = "💎" }] }] }] }] }, rules = """
+.g { display: grid; grid-template-columns: repeat(3, 72px); grid-auto-rows: 72px; gap: 9px; }
+.s { align-items: center; justify-content: center; border-radius: 15px; background: #3b475c; }
+.s text { font-size: 30px; font-weight: bold; }
+.rare:nth-child(2) { background: #d9a93f !important; }
+""" },
+]
+
+[[picture]]
+name = "of-type"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+narrow = true
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = ".l > text:first-of-type", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "l", children = [{ class = "h", kind = "text", text = "Weapons" }, { class = "i" }, { class = "i" }, { class = "h", kind = "text", text = "Food" }, { class = "i" }, { class = "i" }] }] }] }, rules = """
+.l { width: 210px; gap: 7px; padding: 12px; border-radius: 16px; background: #1d2431; }
+.h { font-size: 17px; font-weight: bold; padding: 2px 6px; border-radius: 7px; }
+.i { height: 27px; border-radius: 9px; background: #3b475c; }
+.l > text:first-of-type { background: #d9a93f !important; }
+""" },
+    { label = ".l > text:last-of-type", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "l", children = [{ class = "h", kind = "text", text = "Weapons" }, { class = "i" }, { class = "i" }, { class = "h", kind = "text", text = "Food" }, { class = "i" }, { class = "i" }] }] }] }, rules = """
+.l { width: 210px; gap: 7px; padding: 12px; border-radius: 16px; background: #1d2431; }
+.h { font-size: 17px; font-weight: bold; padding: 2px 6px; border-radius: 7px; }
+.i { height: 27px; border-radius: 9px; background: #3b475c; }
+.l > text:last-of-type { background: #d9a93f !important; }
+""" },
+    { label = ".l > element:first-of-type", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "l", children = [{ class = "h", kind = "text", text = "Weapons" }, { class = "i" }, { class = "i" }, { class = "h", kind = "text", text = "Food" }, { class = "i" }, { class = "i" }] }] }] }, rules = """
+.l { width: 210px; gap: 7px; padding: 12px; border-radius: 16px; background: #1d2431; }
+.h { font-size: 17px; font-weight: bold; padding: 2px 6px; border-radius: 7px; }
+.i { height: 27px; border-radius: 9px; background: #3b475c; }
+.l > element:first-of-type { background: #d9a93f !important; }
+""" },
+    { label = ".l > element:nth-of-type(3)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "l", children = [{ class = "h", kind = "text", text = "Weapons" }, { class = "i" }, { class = "i" }, { class = "h", kind = "text", text = "Food" }, { class = "i" }, { class = "i" }] }] }] }, rules = """
+.l { width: 210px; gap: 7px; padding: 12px; border-radius: 16px; background: #1d2431; }
+.h { font-size: 17px; font-weight: bold; padding: 2px 6px; border-radius: 7px; }
+.i { height: 27px; border-radius: 9px; background: #3b475c; }
+.l > element:nth-of-type(3) { background: #d9a93f !important; }
+""" },
+]
+
+[[picture]]
+name = "empty"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+narrow = true
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = ".s:empty", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "s", children = [{ kind = "text", text = "⚔️" }] }, { class = "s" }, { class = "s", children = [{ kind = "text", text = "🍎" }] }, { class = "s" }, { class = "s", children = [{ kind = "text", text = "💎" }] }, { class = "s" }] }] }] }, rules = """
+.g { display: grid; grid-template-columns: repeat(3, 72px); grid-auto-rows: 72px; gap: 9px; }
+.s { align-items: center; justify-content: center; border-radius: 15px; background: #3b475c; }
+.s text { font-size: 38px; }
+.s:empty { background: #d9a93f !important; }
+""" },
+    { label = ".s:not(:empty)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "s", children = [{ kind = "text", text = "⚔️" }] }, { class = "s" }, { class = "s", children = [{ kind = "text", text = "🍎" }] }, { class = "s" }, { class = "s", children = [{ kind = "text", text = "💎" }] }, { class = "s" }] }] }] }, rules = """
+.g { display: grid; grid-template-columns: repeat(3, 72px); grid-auto-rows: 72px; gap: 9px; }
+.s { align-items: center; justify-content: center; border-radius: 15px; background: #3b475c; }
+.s text { font-size: 38px; }
+.s:not(:empty) { background: #d9a93f !important; }
+""" },
+]
+
+[[picture]]
+name = "not"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+narrow = true
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = ".s:not(.rare)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "s", children = [{ kind = "text", text = "⚔️" }] }, { class = "s rare", children = [{ kind = "text", text = "🏹" }] }, { class = "s food", children = [{ kind = "text", text = "🍎" }] }, { class = "s food rare", children = [{ kind = "text", text = "🎂" }] }] }] }] }, rules = """
+.g { flex-direction: row; gap: 7px; }
+.s { width: 60px; height: 60px; align-items: center; justify-content: center; border-radius: 14px; background: #3b475c; }
+.s text { font-size: 33px; }
+.s:not(.rare) { background: #d9a93f !important; }
+""" },
+    { label = ".s:not(.rare, .food)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "s", children = [{ kind = "text", text = "⚔️" }] }, { class = "s rare", children = [{ kind = "text", text = "🏹" }] }, { class = "s food", children = [{ kind = "text", text = "🍎" }] }, { class = "s food rare", children = [{ kind = "text", text = "🎂" }] }] }] }] }, rules = """
+.g { flex-direction: row; gap: 7px; }
+.s { width: 60px; height: 60px; align-items: center; justify-content: center; border-radius: 14px; background: #3b475c; }
+.s text { font-size: 33px; }
+.s:not(.rare, .food) { background: #d9a93f !important; }
+""" },
+]
+
+[[picture]]
+name = "is-where"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+narrow = true
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = ".s:is(.rare, .food), then .s", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "s", children = [{ kind = "text", text = "⚔️" }] }, { class = "s rare", children = [{ kind = "text", text = "🏹" }] }, { class = "s food", children = [{ kind = "text", text = "🍎" }] }, { class = "s food rare", children = [{ kind = "text", text = "🎂" }] }] }] }] }, rules = """
+.g { flex-direction: row; gap: 7px; }
+.s { width: 60px; height: 60px; align-items: center; justify-content: center; border-radius: 14px; background: #3b475c; }
+.s text { font-size: 33px; }
+.s:is(.rare, .food) { background: #d9a93f; }
+.s { background: #4a7fc0; }
+""" },
+    { label = ".s:where(.rare, .food), then .s", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "s", children = [{ kind = "text", text = "⚔️" }] }, { class = "s rare", children = [{ kind = "text", text = "🏹" }] }, { class = "s food", children = [{ kind = "text", text = "🍎" }] }, { class = "s food rare", children = [{ kind = "text", text = "🎂" }] }] }] }] }, rules = """
+.g { flex-direction: row; gap: 7px; }
+.s { width: 60px; height: 60px; align-items: center; justify-content: center; border-radius: 14px; background: #3b475c; }
+.s text { font-size: 33px; }
+.s:where(.rare, .food) { background: #d9a93f; }
+.s { background: #4a7fc0; }
+""" },
+]
+
+[[picture]]
+name = "has"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+narrow = true
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = ".c:has(.sale)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "c", children = [{ class = "e", kind = "text", text = "🏹" }] }, { class = "c", children = [{ class = "e", kind = "text", text = "🧪" }, { class = "sale", kind = "text", text = "SALE" }] }, { class = "c", children = [{ class = "e", kind = "text", text = "🛡️" }] }] }] }] }, rules = """
+.g { flex-direction: row; gap: 10px; }
+.c { width: 80px; height: 126px; align-items: center; justify-content: center; gap: 8px; border-radius: 16px; background: #3b475c; }
+.c .e { font-size: 44px; }
+.sale { font-weight: bold; }
+.c:has(.sale) { background: #d9a93f !important; }
+""" },
+    { label = ".c:not(:has(.sale))", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "c", children = [{ class = "e", kind = "text", text = "🏹" }] }, { class = "c", children = [{ class = "e", kind = "text", text = "🧪" }, { class = "sale", kind = "text", text = "SALE" }] }, { class = "c", children = [{ class = "e", kind = "text", text = "🛡️" }] }] }] }] }, rules = """
+.g { flex-direction: row; gap: 10px; }
+.c { width: 80px; height: 126px; align-items: center; justify-content: center; gap: 8px; border-radius: 16px; background: #3b475c; }
+.c .e { font-size: 44px; }
+.sale { font-weight: bold; }
+.c:not(:has(.sale)) { background: #d9a93f !important; }
+""" },
+    { label = ".c:has(+ .c .sale)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "c", children = [{ class = "e", kind = "text", text = "🏹" }] }, { class = "c", children = [{ class = "e", kind = "text", text = "🧪" }, { class = "sale", kind = "text", text = "SALE" }] }, { class = "c", children = [{ class = "e", kind = "text", text = "🛡️" }] }] }] }] }, rules = """
+.g { flex-direction: row; gap: 10px; }
+.c { width: 80px; height: 126px; align-items: center; justify-content: center; gap: 8px; border-radius: 16px; background: #3b475c; }
+.c .e { font-size: 44px; }
+.sale { font-weight: bold; }
+.c:has(+ .c .sale) { background: #d9a93f !important; }
+""" },
+    { label = ".g:has(.sale)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "g", children = [{ class = "c", children = [{ class = "e", kind = "text", text = "🏹" }] }, { class = "c", children = [{ class = "e", kind = "text", text = "🧪" }, { class = "sale", kind = "text", text = "SALE" }] }, { class = "c", children = [{ class = "e", kind = "text", text = "🛡️" }] }] }] }] }, rules = """
+.g { flex-direction: row; gap: 10px; }
+.c { width: 80px; height: 126px; align-items: center; justify-content: center; gap: 8px; border-radius: 16px; background: #3b475c; }
+.c .e { font-size: 44px; }
+.sale { font-weight: bold; }
+.g:has(.sale) { background: #d9a93f !important; }
+""" },
+]
+

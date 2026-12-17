@@ -17,6 +17,8 @@ file, and each of the other two starts with a line that reads it in. Change the 
 
 <p><img src="../../../../images/css/reference/at-rules/import/overview.webp" alt="A slate shop card with the price 40 gold and a Buy button, twice. With shop.css alone, the price is gold and the button is CrystalGUI's usual dark one. With the @import line at its top, the button is brown with a gold border and round corners, from buttons.css" width="880"></p>
 
+CSS from the web sometimes starts with `@charset "utf-8";`, which says what encoding the file is in. CrystalGUI skips it, so you can leave it in or take it out.
+
 ---
 
 ## @import
