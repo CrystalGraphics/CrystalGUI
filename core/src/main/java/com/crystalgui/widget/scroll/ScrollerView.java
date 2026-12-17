@@ -12,6 +12,9 @@ import com.crystalgui.ui.dom.*;
 import dev.vfyjxf.taffy.style.AlignContent;
 import dev.vfyjxf.taffy.style.AlignItems;
 import com.crystalgraphics.platform.input.CgModifiers;
+import dev.vfyjxf.taffy.style.LengthPercentage;
+import dev.vfyjxf.taffy.style.LengthPercentageAuto;
+import com.crystalgui.style.property.layout.length.LPSize;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.style.property.StyleProperty;
@@ -380,8 +383,8 @@ public class ScrollerView extends UIElement implements ViewState {
      * <p>Call after the content changes. Cheap and idempotent.</p>
      */
     /**
-     * Gives the slot the view's own {@code flex-direction}, {@code align-items} and
-     * {@code justify-content}.
+     * Gives the slot the view's own {@code flex-direction}, {@code align-items}, {@code justify-content},
+     * {@code flex-wrap} and gaps.
      *
      * <p><b>A slot is a real box between a host and its content, so it is the flex container the
      * content actually lays out in</b> — and none of the three inherits. The slot used to state
@@ -410,10 +413,11 @@ public class ScrollerView extends UIElement implements ViewState {
      * a row, because only one of the two is reproducible.</p>
      */
     private void mirrorFlexContainer() {
-        FlexDirection direction = computedStyle().get(LayoutProperties.FLEX_DIRECTION);
-        AlignItems align = computedStyle().get(LayoutProperties.ALIGN_ITEMS);
-        AlignContent justify = computedStyle().get(LayoutProperties.JUSTIFY_CONTENT);
-        FlexWrap wrap = computedStyle().get(LayoutProperties.FLEX_WRAP);
+        // getStyle(), not computedStyle(): computedChanged runs before that snapshot is dropped
+        FlexDirection direction = getStyle().getComputed(LayoutProperties.FLEX_DIRECTION);
+        AlignItems align = getStyle().getComputed(LayoutProperties.ALIGN_ITEMS);
+        AlignContent justify = getStyle().getComputed(LayoutProperties.JUSTIFY_CONTENT);
+        FlexWrap wrap = getStyle().getComputed(LayoutProperties.FLEX_WRAP);
         boolean row = direction == FlexDirection.ROW || direction == FlexDirection.ROW_REVERSE;
         StyleGroup.defaultPipeline(viewport.getStyle().getLayoutGroup(),
                 l -> {
@@ -421,6 +425,8 @@ public class ScrollerView extends UIElement implements ViewState {
                     if (align != null) l.alignItems(align);
                     if (justify != null) l.justifyContent(justify);
                     l.flexWrap(wrap == null ? FlexWrap.NO_WRAP : wrap);
+                    l.set(LayoutProperties.ROW_GAP, gap(LayoutProperties.ROW_GAP, true));
+                    l.set(LayoutProperties.COLUMN_GAP, gap(LayoutProperties.COLUMN_GAP, false));
                     // THE VIEW'S LENGTH ALONG THE CONTENT'S AXIS, or content-sized. @see #setFitsMainAxis
                     boolean fitsWidth = row ? fitsMainAxis : fitsCrossAxis;
                     boolean fitsHeight = row ? fitsCrossAxis : fitsMainAxis;
@@ -429,6 +435,15 @@ public class ScrollerView extends UIElement implements ViewState {
                     if (fitsHeight) l.heightPercent(100f);
                     else l.heightAuto();
                 });
+    }
+
+    private LengthPercentageAuto gap(StyleProperty<LengthPercentageAuto> own, boolean rows) {
+        LengthPercentageAuto longhand = getStyle().getComputed(own);
+        if (longhand != null) return longhand;
+        LPSize both = getStyle().getComputed(LayoutProperties.GAP);
+        if (both == null) return LengthPercentageAuto.ZERO;
+        LengthPercentage part = rows ? both.size().height : both.size().width;
+        return part.isPercent() ? LengthPercentageAuto.percent(part.getValue()) : LengthPercentageAuto.length(part.getValue());
     }
 
     /**
@@ -475,7 +490,10 @@ public class ScrollerView extends UIElement implements ViewState {
         if (property == LayoutProperties.FLEX_DIRECTION
                 || property == LayoutProperties.ALIGN_ITEMS
                 || property == LayoutProperties.JUSTIFY_CONTENT
-                || property == LayoutProperties.FLEX_WRAP) mirrorFlexContainer();
+                || property == LayoutProperties.FLEX_WRAP
+                || property == LayoutProperties.GAP
+                || property == LayoutProperties.ROW_GAP
+                || property == LayoutProperties.COLUMN_GAP) mirrorFlexContainer();
     }
 
     public void refreshScrollers() {

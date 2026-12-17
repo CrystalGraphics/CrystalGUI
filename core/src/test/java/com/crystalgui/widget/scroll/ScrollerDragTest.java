@@ -70,6 +70,27 @@ public class ScrollerDragTest extends UiDocumentTestBase {
 
 
 
+    /** The children lay out in the slot, so the view's gaps have to reach it. */
+    @Test
+    public void gapSpacesTheContent() {
+        for (FlexDirection direction : new FlexDirection[]{FlexDirection.COLUMN, FlexDirection.ROW}) {
+            setUp(1f);
+            boolean row = direction == FlexDirection.ROW;
+            view.removeAll();
+            UIElement first = new UIElement().layout(l -> l.width(40).height(40));
+            UIElement second = new UIElement().layout(l -> l.width(40).height(40));
+            view.append(first);
+            view.append(second);
+            document.styleEngine().addStylesheet(StyleSheet.parse(
+                    "scrollerview { flex-direction: " + (row ? "row" : "column") + "; gap: 12px; }"));
+            view.layout(l -> l.flexDirection(direction));
+            frame();
+            frame();
+            float apart = row ? second.box().x() - first.box().x() : second.box().y() - first.box().y();
+            assertEquals(direction.name(), 52f, apart, 0.01f);
+        }
+    }
+
     /** Runs enough frames for a smooth scroll to settle. */
     private void settle() {
         for (int i = 0; i < 120; i++) frame();
