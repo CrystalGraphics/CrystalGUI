@@ -7,6 +7,7 @@ examples = []
 
 [[picture]]
 name = "overview"
+narrow = true
 window = [20, 20, 290, 262]
 css = """
 .stage { width: 100%; height: 100%; }

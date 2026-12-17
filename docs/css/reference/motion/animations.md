@@ -46,7 +46,10 @@ rule that gives a card its animation begins with `.track:hover`. The six cards i
 each from `a` to `f`:
 
 ```css
-.card { width: 44px; height: 44px; border-radius: 8px; background: #d9a93f; }
+.card {
+    width: 44px; height: 44px;
+    border-radius: 8px; background: #d9a93f;
+}
 .track:hover .card { animation-duration: 1s; animation-iteration-count: infinite; }
 .track:hover .a { animation-name: pulse; }
 .track:hover .b { animation-name: spin; animation-timing-function: linear; }
@@ -85,8 +88,19 @@ The same two parts, keyframes and `animation`, on things you'd put in a game:
 **Loot waiting to be picked up**
 
 ```css
-.shade { position: absolute; left: 90px; top: 178px; width: 100px; height: 18px; border-radius: 9px; background: #141a26; animation: shade 2.4s ease-in-out infinite; }
-.loot { position: absolute; left: 84px; top: 52px; width: 112px; height: 112px; align-items: center; justify-content: center; border-radius: 28px; background: #2f6f7d; animation: float 2.4s ease-in-out infinite; }
+.shade {
+    position: absolute; left: 90px; top: 178px;
+    width: 100px; height: 18px;
+    border-radius: 9px; background: #141a26;
+    animation: shade 2.4s ease-in-out infinite;
+}
+.loot {
+    position: absolute; left: 84px; top: 52px;
+    width: 112px; height: 112px;
+    align-items: center; justify-content: center;
+    border-radius: 28px; background: #2f6f7d;
+    animation: float 2.4s ease-in-out infinite;
+}
 .loot text { font-size: 64px; }
 @keyframes float {
     from, to { transform: translateY(8px); }
@@ -101,8 +115,19 @@ The same two parts, keyframes and `animation`, on things you'd put in a game:
 **Low health**
 
 ```css
-.ring { position: absolute; left: 85px; top: 55px; width: 110px; height: 110px; border-radius: 55px; background: #e05252; animation: ring 1.2s ease-out infinite; }
-.heart { position: absolute; left: 85px; top: 55px; width: 110px; height: 110px; align-items: center; justify-content: center; border-radius: 55px; background: #7a3b46; animation: beat 1.2s ease-in-out infinite; }
+.ring {
+    position: absolute; left: 85px; top: 55px;
+    width: 110px; height: 110px;
+    border-radius: 55px; background: #e05252;
+    animation: ring 1.2s ease-out infinite;
+}
+.heart {
+    position: absolute; left: 85px; top: 55px;
+    width: 110px; height: 110px;
+    align-items: center; justify-content: center;
+    border-radius: 55px; background: #7a3b46;
+    animation: beat 1.2s ease-in-out infinite;
+}
 .heart text { font-size: 60px; }
 @keyframes beat {
     from, 40%, to { transform: scale(1); }
@@ -117,7 +142,13 @@ The same two parts, keyframes and `animation`, on things you'd put in a game:
 **A reward to open**
 
 ```css
-.gift { position: absolute; left: 80px; top: 50px; width: 120px; height: 120px; align-items: center; justify-content: center; border-radius: 30px; background: #6b5a8e; animation: wobble 2.4s ease-in-out infinite; }
+.gift {
+    position: absolute; left: 80px; top: 50px;
+    width: 120px; height: 120px;
+    align-items: center; justify-content: center;
+    border-radius: 30px; background: #6b5a8e;
+    animation: wobble 2.4s ease-in-out infinite;
+}
 .gift text { font-size: 68px; }
 @keyframes wobble {
     from, 50%, to { transform: rotate(0deg) scale(1); }
@@ -131,8 +162,18 @@ The same two parts, keyframes and `animation`, on things you'd put in a game:
 **A portal**
 
 ```css
-.portal { position: absolute; left: 60px; top: 30px; width: 160px; height: 160px; border-radius: 80px; background: conic-gradient(#1fb6ff, #7a5cff, #ff5fd2, #1fb6ff); animation: turn 2.4s linear infinite; }
-.hole { position: absolute; left: 76px; top: 46px; width: 128px; height: 128px; align-items: center; justify-content: center; border-radius: 64px; background: #171c2b; }
+.portal {
+    position: absolute; left: 60px; top: 30px;
+    width: 160px; height: 160px;
+    border-radius: 80px; background: conic-gradient(#1fb6ff, #7a5cff, #ff5fd2, #1fb6ff);
+    animation: turn 2.4s linear infinite;
+}
+.hole {
+    position: absolute; left: 76px; top: 46px;
+    width: 128px; height: 128px;
+    align-items: center; justify-content: center;
+    border-radius: 64px; background: #171c2b;
+}
 .hole text { font-size: 62px; animation: pull 2.4s ease-in-out infinite; }
 @keyframes turn {
     from { transform: rotate(0deg); }

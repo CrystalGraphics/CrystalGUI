@@ -85,12 +85,19 @@ tooltip.minecraft::part(label) {
     text-shadow: 2px 2px 0 #3f3f3f;
 }
 
-tooltip.neon { background: #0d0f1a; outline: 2px solid #5ad7ff; box-shadow: 0 0 18px #5ad7ff; }
+tooltip.neon {
+    background: #0d0f1a; outline: 2px solid #5ad7ff; box-shadow: 0 0 18px #5ad7ff;
+}
 tooltip.neon::part(label) { color: #cfefff; }
 
-tooltip.dusk { background: linear-gradient(135deg, #4b2a8e, #c2447a); outline: none; border-radius: 16px; }
+tooltip.dusk {
+    background: linear-gradient(135deg, #4b2a8e, #c2447a); outline: none; border-radius: 16px;
+}
 
-tooltip.pill { background: #d9a93f; outline: none; border-radius: 100px; padding-left: 22px; padding-right: 22px; }
+tooltip.pill {
+    padding-left: 22px; padding-right: 22px;
+    background: #d9a93f; outline: none; border-radius: 100px;
+}
 tooltip.pill::part(label) { color: #2b1d0c; }
 
 tooltip.gilded { background: #8c2f3a; outline: 2px solid #d9a93f; }
