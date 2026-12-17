@@ -13,7 +13,7 @@ A name tag in Minecraft floats above a player's head. Nobody works out where on 
 player*, and when the player walks away, the tag goes too. **Anchor positioning lets you say the same thing about two
 elements: put this one above that one.** If the other element moves, or scrolls, this one goes with it.
 
-<p><img src="../../../../images/css/reference/layout/anchor-positioning/overview.webp" alt="A brown Map button with a gold New! tag above it, twice. The button is on the left in one picture and on the right in the other, and in both the tag is centred just above it" width="724"></p>
+<p><img src="../../../../images/css/reference/layout/anchor-positioning/overview.webp" alt="A brown Map button with a gold New! tag above it, twice. The button is on the left in one picture and on the right in the other, and in both the tag is centred just above it" width="880"></p>
 
 The same CSS twice, with only the button moved. Nothing told the tag where to go.
 
@@ -92,6 +92,10 @@ own words.
 }
 ```
 
+Here a gold tag follows `--map`, with two buttons below it. The name decides which one it goes to:
+
+<p><img src="../../../../images/css/reference/layout/anchor-positioning/anchor-name.webp" alt="A Map button and a Shop button with a gold New! tag, three times. With anchor-name --map on Map, the tag is above Map. With it on Shop, the tag is above Shop. With --map on both, the tag goes to the last of them, Shop" width="880"></p>
+
 **Values**
 
 | Value | What it does | Try |
@@ -121,6 +125,10 @@ Says which anchor the element follows. On its own it moves nothing: [position-ar
     position-area: top;
 }
 ```
+
+Here Map is named `--map` and Shop `--shop`, and the tag follows each in turn:
+
+<p><img src="../../../../images/css/reference/layout/anchor-positioning/position-anchor.webp" alt="The Map and Shop buttons with the gold tag, three times. With position-anchor --map, the tag is above Map. With --shop, above Shop. With auto, it follows neither, and stays in the top left corner where layout put it" width="880"></p>
 
 **Values**
 
@@ -248,6 +256,11 @@ above it. This says *try below instead*:
 While there's room above, the hint is above. When there isn't, it's below, with its margin flipped too, so the gap stays
 between it and the button.
 
+Here the *Map* button is in a small window, first with room above it, then right against the top. The last card has no
+fallback, and uses [position-visibility](#position-visibility): `no-overflow` instead:
+
+<p><img src="../../../../images/css/reference/layout/anchor-positioning/fallbacks.webp" alt="The Map button and its gold hint, Open the map, three times. With room above, the hint is above the button. With the button against the top of the window, flip-block puts the hint below it. With no fallback and position-visibility no-overflow, the hint doesn't fit above, so it's hidden" width="880"></p>
+
 **Values**
 
 Write one, or several with commas. They're tried in order, and the first that fits is used.
@@ -261,7 +274,9 @@ Write one, or several with commas. They're tried in order, and the first that fi
 | the name of a [@position-try](#position-try-rule) rule | that rule's area and margin | `position-try-fallbacks: --under-with-room` |
 | `none` | nothing else is tried | `position-try-fallbacks: none` |
 
-**How it combines:** a place fits when the whole element is inside the app's window. With
+**How it combines:** a place fits when the whole element is on the screen. **At the moment, CrystalGUI checks the whole
+screen, not the app's window:** a hint can go past the window's edge as long as it stays on the screen. On the web, it
+has to fit inside the element it's placed in. With
 [position-visibility](#position-visibility): `no-overflow`, the element is hidden when none of them fits.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
@@ -383,6 +398,12 @@ scrolled away, instead of hanging in the air:
 }
 ```
 
+Here the *Map* row has a hint beside it, and the list scrolls the row out of sight and back:
+
+<p><img src="../../../../images/css/reference/layout/anchor-positioning/visibility.webp" alt="A clip of a scrolling list of names with a gold New! hint beside the Map row, twice. As the list scrolls down, the Map row goes out of the top. With always, the hint follows it up and hangs past the list's top edge. With anchors-visible, the hint goes as soon as the row is out of sight, and comes back when it scrolls back in" width="880"></p>
+
+For `no-overflow`, see the last card of the picture under [position-try-fallbacks](#position-try-fallbacks).
+
 **Values**
 
 You can write more than one, such as `anchors-visible no-overflow`. The element is hidden if any of them says so.
@@ -417,6 +438,8 @@ its own card:
     anchor-scope: --claim;
 }
 ```
+
+<p><img src="../../../../images/css/reference/layout/anchor-positioning/anchor-scope.webp" alt="Two quest cards, each with a Claim button and a gold Ready! hint, twice. With anchor-scope none, both hints follow the last card's button, so they sit on top of each other above it and the first card has none. With anchor-scope --claim, each card's hint is above its own button" width="880"></p>
 
 **Values**
 

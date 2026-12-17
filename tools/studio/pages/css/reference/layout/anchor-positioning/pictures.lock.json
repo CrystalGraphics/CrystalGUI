@@ -1,6 +1,27 @@
 {
+ "anchor-name": {
+  "inputs": "b68227386f65df3d",
+  "file": "18468d5d16aa5b79"
+ },
+ "anchor-scope": {
+  "inputs": "d8d30c10b2e1ecc7",
+  "file": "e7e4c709ced7de09"
+ },
+ "fallbacks": {
+  "inputs": "4979dc5703841e16",
+  "file": "b5f989ac94d8385f"
+ },
  "overview": {
-  "inputs": "9546cd2bad930d93",
-  "file": "73d2568cf374159b"
+  "inputs": "a7508b7d651c107f",
+  "file": "7be38d4b3ed3cb06"
+ },
+ "position-anchor": {
+  "inputs": "c3f5c168e2ea349f",
+  "file": "88471481786094fb"
+ },
+ "visibility": {
+  "inputs": "d7d40ee351f9b19b",
+  "file": "9b38795ff1ea73de",
+  "cursor": "40b74ba2c589d5ac"
  }
 }
