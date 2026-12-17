@@ -604,23 +604,23 @@ Use these examples to count the points in your own selectors:
 | `button:hover` | 1 type and 1 state | 11 |
 | `.panel text` and `.panel > text` | 1 class and 1 type. A space and `>` are both 0 | 11 |
 | `.panel.accepted` | 2 classes | 20 |
-| `.panel:not(.accepted)` | 2 classes. `:not()` counts what's in its brackets | 20 |
-| `.panel.accepted :where(.title, .item-name)` | 2 classes. `:where()` always counts 0 | 20 |
+| `.panel:not(.accepted)` | 2 classes. [:not()](../reference/selectors/selectors.md#not) counts what's in its brackets | 20 |
+| `.panel.accepted :where(.title, .item-name)` | 2 classes. [:where()](../reference/selectors/selectors.md#is-and-where) always counts 0 | 20 |
 | `.panel:hover .title` | 2 classes and 1 state | 30 |
-| `.panel:has(.accept:disabled)` | 2 classes and 1 state. `:has()` counts what's in its brackets | 30 |
+| `.panel:has(.accept:disabled)` | 2 classes and 1 state. [:has()](../reference/selectors/selectors.md#has) counts what's in its brackets | 30 |
 | `.panel.accepted > .bottom text` | 3 classes and 1 type | 31 |
 | `#heading` | 1 id | 100 |
-| `:is(.title, #heading)` | 1 id. `:is()` counts the selector in its brackets with the most points | 100 |
+| `:is(.title, #heading)` | 1 id. [:is()](../reference/selectors/selectors.md#is-and-where) counts the selector in its brackets with the most points | 100 |
 | `text#heading` | 1 type and 1 id | 101 |
 | `#quests .title` | 1 id and 1 class | 110 |
-| `#quests > :first-child` | 1 id and 1 class. `:first-child` counts like a class | 110 |
+| `#quests > :first-child` | 1 id and 1 class. [:first-child](../reference/selectors/selectors.md#first-child-last-child-and-only-child) counts like a class | 110 |
 
 - **Count each selector in a comma list separately.** In `#heading, .title`, the rule has 100 points when it chooses the
   heading, and 10 when it chooses a title.
 - **`::highlight()`** is worth 1, like a part. [Use ::highlight() to style some of the words in a
   text](../styling/style-some-words-with-highlight.md) explains what it does.
-- **`:first-child`, `:nth-child()` and the other selectors that count an element's order** are worth 10, like a class.
-  So are `:empty` and `:state()`. `:nth-child(2 of .accepted)` also adds the points of what comes after `of`.
+- **`:first-child`, [:nth-child()](../reference/selectors/selectors.md#nth-child-and-nth-last-child) and the other selectors that count an element's order** are worth 10, like a class.
+  So are [:empty](../reference/selectors/selectors.md#empty) and `:state()`. `:nth-child(2 of .accepted)` also adds the points of what comes after `of`.
 - **`:is()`, `:not()` and `:has()` count the selector in their brackets with the most points.** `:where()` counts 0, so
   it never makes a rule harder to beat.
 - **An id beats any number of classes, and a class beats any number of types.** CrystalGUI keeps the ids, the classes

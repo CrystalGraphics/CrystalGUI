@@ -52,7 +52,7 @@ CrystalGUI answers by trying to read it. If it knows the property and the value,
 
 ## What you need
 
-- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.** For step 4, it helps to have met `:has()`
+- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.** For step 4, it helps to have met [:has()](../reference/selectors/selectors.md#has)
   in [Lesson 2: Use selectors to choose which elements your CSS
   changes](02-choose-elements-with-selectors.md#15-choose-an-element-by-whats-inside-it-with-has).
 - **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.
@@ -139,7 +139,7 @@ That's the whole pattern: one block for yes, one for no, and exactly one of them
 
 ### 4. Check before you choose
 
-Sometimes it isn't a property you're unsure of, but a way of choosing elements. `:has()` is a good example, because it
+Sometimes it isn't a property you're unsure of, but a way of choosing elements. [:has()](../reference/selectors/selectors.md#has) is a good example, because it
 came to CSS late: `.panel:has(:disabled)` chooses a quest that has a disabled button inside it, which on this board means
 a quest you've accepted.
 

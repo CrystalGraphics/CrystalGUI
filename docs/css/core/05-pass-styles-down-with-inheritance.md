@@ -442,7 +442,7 @@ text already has its own `font-size`. It has 0 points, but it still stops the te
 - **To change the size of text, choose the text itself.** That's why [Lesson 2: Use selectors to choose which elements your CSS changes](02-choose-elements-with-selectors.md#7-choose-everything-inside-an-element) uses
   `.words * { font-size: 15px; }`, not `.words { font-size: 15px; }`.
 - **To change the size of the word on a button, put `font-size` on the button,** such as `.accept { font-size: 16px; }`.
-  The word is a part, so `*` doesn't choose it. It inherits the button's size instead.
+  The word is a part, so [\*](../reference/selectors/selectors.md#everything) doesn't choose it. It inherits the button's size instead.
 
 ---
 
@@ -640,7 +640,7 @@ The titles look the same, because the starter's `.title` rule already makes them
 words on the buttons. *Wolf quests*, the status strip and the note aren't inside `#quests`, so they don't change.
 
 **3.** Both details, both *Reward*s and the checkbox's words turn red, and so does the line around the progress bar.
-Before, they all inherited their colour. `*` chooses the details, `words`, the checkbox and the bar, so now they have a
+Before, they all inherited their colour. [\*](../reference/selectors/selectors.md#everything) chooses the details, `words`, the checkbox and the bar, so now they have a
 colour of their own. It has 0 points, but that's enough to beat an inherited value. The checkbox's words and the bar's
 `currentcolor` then use the red. These don't turn red:
 

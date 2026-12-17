@@ -154,7 +154,7 @@ with `display: none` isn't counted.
 
 <img src="../../../images/css/core/15-add-text-and-numbers-with-before-after-and-counters/step-4.webp" alt="One quest panel, Find the lost wolf, filling the row. Its title reads 1. Find the lost wolf" width="582">
 
-**If you don't:** if both quests disappeared, the `:first-child` is missing, and the rule is choosing every panel.
+**If you don't:** if both quests disappeared, the [:first-child](../reference/selectors/selectors.md#first-child-last-child-and-only-child) is missing, and the rule is choosing every panel.
 
 Delete those three lines and save, and it's *2* again. (The board's search box hides quests another way, from Java, so
 a quest you search away keeps its number.)

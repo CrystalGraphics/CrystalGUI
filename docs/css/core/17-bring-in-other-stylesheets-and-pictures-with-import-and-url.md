@@ -235,7 +235,7 @@ Both panels got a bone, because the rule is for `.panel`, and only one quest is 
 
 <img src="../../../images/css/core/17-bring-in-other-stylesheets-and-pictures-with-import-and-url/step-6.webp" alt="The two quest panels. Feed the wolves has a bone in its top right corner, and Find the lost wolf has none" width="582">
 
-**If you don't:** check there's no space before `:first-child`.
+**If you don't:** check there's no space before [:first-child](../reference/selectors/selectors.md#first-child-last-child-and-only-child).
 
 That's a quest board built out of two files of yours and one of Minecraft's.
 

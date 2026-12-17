@@ -211,7 +211,7 @@ panel
    └─ accept        the button
 ```
 
-A space means *anywhere inside*, and `>` means *directly inside*. **Both of them look through light trees**, so this
+A space means *anywhere inside*, and [&gt;](../reference/selectors/selectors.md#inside-another-element) means *directly inside*. **Both of them look through light trees**, so this
 rule finds the title:
 
 ```css
@@ -866,7 +866,7 @@ mouse to *Feed the wolves*, and the line moves with it:
 **If you don't:** check that there's no space in `.panel:hover`, and that there's one before `button`.
 
 `.panel` and `:hover` are 10 points each. `button` and `::part(label)` are 1 each, so that's **22**. You can use types,
-classes, ids, states, spaces and `>` before `::part()`. **After it, only use states.**
+classes, ids, states, spaces and [&gt;](../reference/selectors/selectors.md#inside-another-element) before `::part()`. **After it, only use states.**
 
 Your whole board now matches, right down to the parts inside its checkbox, slider and buttons!
 
@@ -908,7 +908,7 @@ append(heading, options, quests, status, pack, note);  // the whole board, with 
 | `checkbox:part(mark)` | `::part()` needs two colons. The log has a message with `Dropping the rule for` in it | add the second colon |
 | `checkbox::part()` | it needs a name. The log has a message with `Dropping the rule for` in it | put one name in the brackets |
 | `button::part(label) text` | after a part, a selector can only have its states, classes and ids, with no space, `>`, `+` or `~`. CrystalGUI skips it, and the log says `nothing can be chosen from a pseudo-element` | choose a part with its own name, if there is one |
-| `.bottom > button::part(label):last-child` | a part's order in its tree is private, so nothing that counts the order can follow `::part()`, and neither can `:has()`. The log says `':last-child' can't follow '::part()'` | put the order on the element instead. `.bottom > button:last-child::part(label)` chooses the word on a button that's last in its bottom row |
+| `.bottom > button::part(label):last-child` | a part's order in its tree is private, so nothing that counts the order can follow `::part()`, and neither can [:has()](../reference/selectors/selectors.md#has). The log says `':last-child' can't follow '::part()'` | put the order on the element instead. `.bottom > button:last-child::part(label)` chooses the word on a button that's last in its bottom row |
 | `.options::part(mark)` | the container doesn't have that part. The checkbox does | put the element before `::part()`, as in `.options checkbox::part(mark)` |
 | `dropdown::part(menu)::part(items)` | a selector can only have one `::part()`. CrystalGUI skips it, and the log says `it can only have one pseudo-element` | see [Parts inside other parts](#parts-inside-other-parts) |
 
