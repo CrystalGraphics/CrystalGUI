@@ -605,7 +605,7 @@ set a variable decides which elements can use it:**
 | on an element with a state | `.panel:hover { --quest-highlight: #fff0a8; }` | the panel and everything inside it, but only while the mouse is over the panel |
 | in Java | `panel.setVariable("--quest-highlight", "gold");` | the panel and everything inside it |
 
-- **Don't set a variable on `*`.** `*` sets it on every element it chooses, so those elements don't inherit it. If
+- **Don't set a variable on [\*](../reference/selectors/selectors.md#everything).** `*` sets it on every element it chooses, so those elements don't inherit it. If
   `* { --quest-highlight: tomato; }` were on your board, the title of the quest you point at would turn red, even though
   its panel makes the variable pale gold.
 - **In a [scoped stylesheet](08-style-one-element-and-its-contents-with-scoped-styles.md), `:root` doesn't work,**

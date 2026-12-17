@@ -683,7 +683,7 @@ table, `sheet` and `styles` are the same as in step 5:
 - **`:scope` chooses the element that starts the scope.** In `@scope`, that's the element the brackets chose. In a
   stylesheet that Java gave an element, it's that element. In a stylesheet with no scope, it's the same as `:root`. In a
   stylesheet whose scope is a shadow root, it doesn't choose anything.
-- **A rule inside `@scope` can start with `>`**, as in `> .title`, for the elements directly inside the scope's element.
+- **A rule inside `@scope` can start with [&gt;](../reference/selectors/selectors.md#inside-another-element)**, as in `> .title`, for the elements directly inside the scope's element.
 - **`@scope` can go inside another `@scope`.** Its brackets then choose an element inside the outer scope. If Java gave
   the stylesheet a scope too, the rules only change elements that are in both.
 - **The scope that starts closest to an element wins, after points**, just as for scopes from Java.
@@ -692,7 +692,7 @@ table, `sheet` and `styles` are the same as in step 5:
   everything inside it, with a message in the log.
 - **`:host` chooses the element that a shadow tree belongs to,** from a stylesheet whose scope is that shadow root.
   `:host(.open)` only chooses it while it also has the class `open`. Ordinary rules in that stylesheet can't choose it.
-- **`::slotted(...)` chooses the elements from the light tree that a slot shows.** In a stylesheet whose scope is a
+- **[::slotted(...)](../reference/selectors/selectors.md#slotted) chooses the elements from the light tree that a slot shows.** In a stylesheet whose scope is a
   shadow root, `::slotted(.title)` chooses each element with the class `title` that a slot in that tree shows. Its
   brackets take one selector with no spaces, such as `.title` or `text.title`.
 - **`:has-slotted` chooses a slot that's showing at least one element from the light tree.** It's for an element that

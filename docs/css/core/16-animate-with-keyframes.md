@@ -146,7 +146,7 @@ panel the class `accepted`. So change the selector of the rule you added:
 }
 ```
 
-Read it from the right: *an emerald inside a panel that isn't accepted.* `:not()` chooses what doesn't match what's in
+Read it from the right: *an emerald inside a panel that isn't accepted.* [:not()](../reference/selectors/selectors.md#not) chooses what doesn't match what's in
 its brackets. [Lesson 2: Use selectors to choose which elements your CSS changes](02-choose-elements-with-selectors.md#14-leave-elements-out-with-not)
 has the rest of it.
 

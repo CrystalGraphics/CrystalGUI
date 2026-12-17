@@ -213,7 +213,7 @@ Sometimes, you don't want to leave anything out:
 
 > - Clean **everything**.
 
-The last basic selector is an asterisk, `*`. It chooses **every** element, whatever its type, classes or id. It doesn't
+The last basic selector is an asterisk, [\*](../reference/selectors/selectors.md#everything). It chooses **every** element, whatever its type, classes or id. It doesn't
 look for anything in particular, so **you don't need to add anything to your Java:**
 
 ```css
@@ -270,7 +270,8 @@ This lesson has seven sections. Each one ends with something that works, so you 
 
 When you need to look something up later, go to the end of the lesson.
 [Every way to combine selectors](#every-way-to-combine-selectors) has all the combinations in tables, and
-[the cheat sheet](#the-cheat-sheet) has every selector in one CSS file.
+[the cheat sheet](#the-cheat-sheet) has every selector in one CSS file. Once you know them, [Selectors: choose which elements a rule styles](../reference/selectors/selectors.md) is
+the page to come back to when you want to look one up, with a picture of what each one chooses.
 
 ---
 
@@ -390,7 +391,7 @@ lines to show every element. Add it at the end of `quest.css`:
 }
 ```
 
-An outline doesn't take up any space, so the board's layout stays the same. On its own, `*` isn't limited to your page.
+An outline doesn't take up any space, so the board's layout stays the same. On its own, [\*](../reference/selectors/selectors.md#everything) isn't limited to your page.
 It also chooses any elements that CrystalGUI puts around your page.
 
 **You should see:** red lines along the edges of every piece of text, both buttons, both emerald pictures and the
@@ -545,7 +546,7 @@ These rules cover them all:
 - **Use as many classes as you like,** such as `.panel.new.popular`. The element has to have all of them.
 - **You can't combine two types, or two different ids.** An element only has one type and one id. `textbutton` isn't two
   types. It's one type called `textbutton`.
-- **You don't need `*` here.** `*.item-name` chooses the same elements as `.item-name`.
+- **You don't need [\*](../reference/selectors/selectors.md#everything) here.** `*.item-name` chooses the same elements as `.item-name`.
 
 `#heading.new` is useful when Java adds a class and takes it away again. The rule then only changes the heading while it
 has that class. If a selector doesn't choose anything, that isn't a mistake, so the log doesn't mention it.
@@ -673,7 +674,7 @@ inside the panels, so a space would choose all of them. But in Java, each panel 
 }
 ```
 
-`>` means *directly inside*, so this says ***"Find every text element directly inside an element with the class panel,
+[&gt;](../reference/selectors/selectors.md#inside-another-element) means *directly inside*, so this says ***"Find every text element directly inside an element with the class panel,
 and make it italic."*** For the decorator, it's *Paint every shelf in the kitchen, but not the ones inside the
 cupboards*. **Before you save, look at the map. Which text will be italic?**
 
@@ -717,7 +718,7 @@ styles**, give every element its own `font-size`. That means the text doesn't us
 choose the elements inside `.words`, not `.words` itself.**
 
 In Java, `words.append(rewardLabel, itemName)` puts only those two elements inside each `words`. We want to choose both,
-and `*` can do that. You can use any kind of selector on either side of a space or `>`, even `*`:
+and [\*](../reference/selectors/selectors.md#everything) can do that. You can use any kind of selector on either side of a space or `>`, even `*`:
 
 ```css
 .words * {
@@ -899,8 +900,8 @@ rule back at the end of `quest.css`, with this selector:
 }
 ```
 
-**`:first-child` means *"the first element directly inside its container"*.** It starts with a colon, and you can add
-it to any type, class, id or `*`. Read the whole selector as ***"Find the element directly inside #quests that comes
+**[:first-child](../reference/selectors/selectors.md#first-child-last-child-and-only-child) means *"the first element directly inside its container"*.** It starts with a colon, and you can add
+it to any type, class, id or [\*](../reference/selectors/selectors.md#everything). Read the whole selector as ***"Find the element directly inside #quests that comes
 first in it."*** Here, `:first-child` is on its own, so it means `*:first-child`.
 
 **You should see:** a red line around the *Feed the wolves* panel:
@@ -910,7 +911,7 @@ first in it."*** Here, `:first-child` is on its own, so it means `*:first-child`
 Now change `:first-child` to `:last-child` and save. The red line moves to *Find the lost wolf*.
 
 **If you don't:** check the colon before `first-child`. If there are red lines inside the panels too, check for the
-`>`. Without it, `#quests :first-child` chooses the first element in every container anywhere inside `#quests`.
+[&gt;](../reference/selectors/selectors.md#inside-another-element). Without it, `#quests :first-child` chooses the first element in every container anywhere inside `#quests`.
 
 **`:first-child` doesn't mean *"the first one this selector finds"*.** It asks each element whether it comes first in
 its own container. **Look at the map, and guess what this one chooses:** `.board text:first-child`.
@@ -922,7 +923,7 @@ the first element directly inside its own container: the board, a panel, `words`
 
 ### 12. Choose an element by its number in the order
 
-`:first-child` and `:last-child` only reach the ends. **`:nth-child()` chooses by a number**, counting from 1. Change
+`:first-child` and `:last-child` only reach the ends. **[:nth-child()](../reference/selectors/selectors.md#nth-child-and-nth-last-child) chooses by a number**, counting from 1. Change
 the test rule's selector to this:
 
 ```css
@@ -950,7 +951,7 @@ The brackets can also hold a pattern. Here are three, and
 | `even` | the 2nd, 4th, 6th and so on | *Find the lost wolf* |
 | `3n + 1` | every third one, starting from the 1st: the 1st, 4th, 7th and so on | *Feed the wolves* |
 
-**To count only one type, use `:nth-of-type()` instead.** The board has five elements directly inside it: *Wolf
+**To count only one type, use [:nth-of-type()](../reference/selectors/selectors.md#the-of-type-selectors) instead.** The board has five elements directly inside it: *Wolf
 quests*, `.options`, `#quests`, `.status` and the note. Two of them are text. Try these two selectors, and compare them:
 
 | Selector | It counts | Where the red lines are |
@@ -973,7 +974,7 @@ rule at the end of `quest.css`:
 }
 ```
 
-**`~` means *"anywhere after it, in the same container"*.** ***"Find every piece of text that comes anywhere after the
+**[~](../reference/selectors/selectors.md#after-another-element) means *"anywhere after it, in the same container"*.** ***"Find every piece of text that comes anywhere after the
 element with the id heading, and is directly inside the same container. Make it italic."*** On the map, *Wolf quests*
 and the note are both directly inside the board, with `.options`, `#quests` and `.status` between them. In Java,
 they're all in the board's `append(heading, options, quests, status, note)`.
@@ -1004,7 +1005,7 @@ rule.
 
 ### 14. Leave elements out with `:not()`
 
-Sometimes it's easier to say what you **don't** want. **`:not()` chooses elements that don't match what's in its
+Sometimes it's easier to say what you **don't** want. **[:not()](../reference/selectors/selectors.md#not) chooses elements that don't match what's in its
 brackets.** Put the test rule back with this selector:
 
 ```css
@@ -1042,7 +1043,7 @@ add this rule at the end of `quest.css`:
 }
 ```
 
-**`:has()` chooses an element by what's inside it.** ***"Find every panel that has an element with both of the classes
+**[:has()](../reference/selectors/selectors.md#has) chooses an element by what's inside it.** ***"Find every panel that has an element with both of the classes
 item-name and new anywhere inside it. Give it a thick gold line down its left side."*** The panel is the element that
 changes, not *Emeralds*.
 
@@ -1073,7 +1074,7 @@ What's in the brackets can start with `>`, `+` or `~`, to look somewhere else:
 
 ### 16. Write a list inside a selector with `:is()` and `:where()`
 
-In step 9, `.panel.new .title, .panel.new .item-name` repeated `.panel.new`. **`:is()` takes a list, and chooses anything
+In step 9, `.panel.new .title, .panel.new .item-name` repeated `.panel.new`. **[:is()](../reference/selectors/selectors.md#is-and-where) takes a list, and chooses anything
 that matches one of them.** Put the test rule back with this selector:
 
 ```css
@@ -1386,9 +1387,9 @@ Change the rule back to the one from step 20 before you go on:
 **An attribute selector combines like a class does,** with everything else in this lesson:
 
 - with a type or a class, no space between them: `.panel[level="easy"]`
-- with a space or `>`, for what's inside: `.panel[level="easy"] .title`
+- with a space or [&gt;](../reference/selectors/selectors.md#inside-another-element), for what's inside: `.panel[level="easy"] .title`
 - with a state: `.panel[level="easy"]:hover`
-- with `:not()`: `.panel:not([level="easy"])` is every panel that isn't easy
+- with [:not()](../reference/selectors/selectors.md#not): `.panel:not([level="easy"])` is every panel that isn't easy
 - with another attribute, which both have to fit: `.panel[level][reward]`
 
 **Use a class for what an element is, and an attribute for a value it has.** If you find yourself writing classes called
@@ -1455,7 +1456,7 @@ Here's the board with all three answers, using `.words .new` in the test rule:
 
 <img src="../../../images/css/core/02-choose-elements-with-selectors/try-it-answer.webp" alt="The board with the Try it yourself answers. The Accept button in Find the lost wolf is sky blue, the details in both panels are smaller, and Emeralds in Feed the wolves has a red line around it" width="636">
 
-**If you don't:** compare the spaces, dots, `+` and `>` in your selectors with the ones above.
+**If you don't:** compare the spaces, dots, [+](../reference/selectors/selectors.md#after-another-element) and [&gt;](../reference/selectors/selectors.md#inside-another-element) in your selectors with the ones above.
 
 Before you use the board for anything else, delete these three rules. Then it'll match the finished files below.
 
@@ -1907,9 +1908,9 @@ In the Java here, `title` and `itemName` are both pieces of text:
 |---|---|---|---|
 | nothing | they all describe the **same element**. [Step 4](#4-combine-a-type-a-class-and-an-id) lists every combination | `.panel.new` | `panel.addClass("panel")` and `findPanel.addClass("new")`. It chooses the *Find the lost wolf* panel |
 | a space | the second one has to be **anywhere inside** the first, which includes directly inside it | `.panel text` | `panel.append(title, details, bottom)`, `bottom.append(item, words, accept)` and `words.append(rewardLabel, itemName)`. It chooses `title` **and** `itemName` |
-| `>` | the second one has to be **directly inside** the first | `.panel > text` | the same Java. It chooses `title`, but **not** `itemName` |
-| `+` | the second one comes **straight after** the first, directly inside the same container | `#heading + .options` | `append(heading, options, ...)` in `QuestPage`. It chooses `options` |
-| `~` | the second one comes **anywhere after** the first, directly inside the same container | `#heading ~ text` | `append(heading, options, quests, status, note)`. It chooses `note` |
+| [&gt;](../reference/selectors/selectors.md#inside-another-element) | the second one has to be **directly inside** the first | `.panel > text` | the same Java. It chooses `title`, but **not** `itemName` |
+| [+](../reference/selectors/selectors.md#after-another-element) | the second one comes **straight after** the first, directly inside the same container | `#heading + .options` | `append(heading, options, ...)` in `QuestPage`. It chooses `options` |
+| [~](../reference/selectors/selectors.md#after-another-element) | the second one comes **anywhere after** the first, directly inside the same container | `#heading ~ text` | `append(heading, options, quests, status, note)`. It chooses `note` |
 | a comma | the rule is for the first one, **and also** the second | `#heading, .title` | `heading.setId("heading")` and `title.addClass("title")`. It chooses both |
 
 For a space or `>`, `panel` needs the class `panel` too, from `panel.addClass("panel")`.
@@ -1921,7 +1922,7 @@ Here are the examples for a space, `>`, `+` and `~`, each in the test rule on th
 
 ### Every pair with a space or `>`
 
-You can use a type, a class, an id or `*` on either side of a space or `>`. Here's each kind of container with each kind
+You can use a type, a class, an id or [\*](../reference/selectors/selectors.md#everything) on either side of a space or `>`. Here's each kind of container with each kind
 of element inside it:
 
 **Anywhere inside, with a space:**
@@ -1990,19 +1991,19 @@ Add any of these to a type, class, id or `*`, with no space before the colon. On
 
 | Selector | It chooses | Example | On this board, it chooses |
 |---|---|---|---|
-| `:first-child` | the first element directly inside its container | `#quests > :first-child` | *Feed the wolves* |
-| `:last-child` | the last element directly inside its container | `#quests > :last-child` | *Find the lost wolf* |
-| `:only-child` | an element that's alone in its container | `.bar > :only-child` | `.progress`, the only element in the progress bar |
-| `:nth-child(...)` | the element whose number in its container matches what's in the brackets, counting from 1 | `.panel > :nth-child(2)` | both details |
-| `:nth-last-child(...)` | the same, counting from the last one | `.panel > :nth-last-child(1)` | both `.bottom` rows |
-| `:first-of-type`, `:last-of-type`, `:only-of-type` | the same as `:first-child`, `:last-child` and `:only-child`, but they only count elements of the same type | `.board > text:last-of-type` | the note |
-| `:nth-of-type(...)`, `:nth-last-of-type(...)` | the same as `:nth-child(...)` and `:nth-last-child(...)`, but they only count elements of the same type | `.board > text:nth-of-type(2)` | the note |
+| [:first-child](../reference/selectors/selectors.md#first-child-last-child-and-only-child) | the first element directly inside its container | `#quests > :first-child` | *Feed the wolves* |
+| [:last-child](../reference/selectors/selectors.md#first-child-last-child-and-only-child) | the last element directly inside its container | `#quests > :last-child` | *Find the lost wolf* |
+| [:only-child](../reference/selectors/selectors.md#first-child-last-child-and-only-child) | an element that's alone in its container | `.bar > :only-child` | `.progress`, the only element in the progress bar |
+| [:nth-child(...)](../reference/selectors/selectors.md#nth-child-and-nth-last-child) | the element whose number in its container matches what's in the brackets, counting from 1 | `.panel > :nth-child(2)` | both details |
+| [:nth-last-child(...)](../reference/selectors/selectors.md#nth-child-and-nth-last-child) | the same, counting from the last one | `.panel > :nth-last-child(1)` | both `.bottom` rows |
+| [:first-of-type](../reference/selectors/selectors.md#the-of-type-selectors), `:last-of-type`, `:only-of-type` | the same as [:first-child](../reference/selectors/selectors.md#first-child-last-child-and-only-child), `:last-child` and `:only-child`, but they only count elements of the same type | `.board > text:last-of-type` | the note |
+| [:nth-of-type(...)](../reference/selectors/selectors.md#the-of-type-selectors), `:nth-last-of-type(...)` | the same as [:nth-child(...)](../reference/selectors/selectors.md#nth-child-and-nth-last-child) and `:nth-last-child(...)`, but they only count elements of the same type | `.board > text:nth-of-type(2)` | the note |
 
-| `:empty` | an element with no elements directly inside it and no text of its own | `.bar > :empty` | `.progress`. Nothing is inside it, so it's empty, even while it fills up |
-| `:not(...)` | an element that matches **none** of the selectors in the brackets | `.panel:not(.new)` | *Feed the wolves* |
-| `:is(...)` | an element that matches **any** of the selectors in the brackets | `.panel.new :is(.title, .item-name)` | *Find the lost wolf* and its *Emeralds* |
-| `:where(...)` | the same as `:is(...)`, but it [adds no points](04-fix-conflicting-rules-with-the-cascade.md) | `.panel.new :where(.title, .item-name)` | *Find the lost wolf* and its *Emeralds* |
-| `:has(...)` | an element with something in it, or after it, that matches what's in the brackets | `.panel:has(.item-name.new)` | *Feed the wolves* |
+| [:empty](../reference/selectors/selectors.md#empty) | an element with no elements directly inside it and no text of its own | `.bar > :empty` | `.progress`. Nothing is inside it, so it's empty, even while it fills up |
+| [:not(...)](../reference/selectors/selectors.md#not) | an element that matches **none** of the selectors in the brackets | `.panel:not(.new)` | *Feed the wolves* |
+| [:is(...)](../reference/selectors/selectors.md#is-and-where) | an element that matches **any** of the selectors in the brackets | `.panel.new :is(.title, .item-name)` | *Find the lost wolf* and its *Emeralds* |
+| [:where(...)](../reference/selectors/selectors.md#is-and-where) | the same as `:is(...)`, but it [adds no points](04-fix-conflicting-rules-with-the-cascade.md) | `.panel.new :where(.title, .item-name)` | *Find the lost wolf* and its *Emeralds* |
+| [:has(...)](../reference/selectors/selectors.md#has) | an element with something in it, or after it, that matches what's in the brackets | `.panel:has(.item-name.new)` | *Feed the wolves* |
 
 **What goes in `:nth-child()`'s brackets.** All four `nth` selectors take the same numbers and patterns:
 
@@ -2014,7 +2015,7 @@ Add any of these to a type, class, id or `*`, with no space before the colon. On
 | `2n + 1` | every 2nd one, starting from the 1st. It's the same as `odd` | *Feed the wolves* |
 | `n + 2` | every one from the 2nd on | *Find the lost wolf* |
 | `-n + 1` | every one up to the 1st | *Feed the wolves* |
-| `2 of .new` | the 2nd of the elements that match `.new`. Only `:nth-child()` and `:nth-last-child()` can have `of` | nothing. Only one panel has the class `new` |
+| `2 of .new` | the 2nd of the elements that match `.new`. Only [:nth-child()](../reference/selectors/selectors.md#nth-child-and-nth-last-child) and `:nth-last-child()` can have `of` | nothing. Only one panel has the class `new` |
 
 **Things to know about these:**
 
@@ -2067,7 +2068,7 @@ Other guides and tools may use these names:
 | the elements directly inside the same container | **siblings** |
 | a selector with spaces or `>` in it, such as `.panel > text` | **complex selector** |
 | selectors with commas between them | **selector list** |
-| a state, such as `:hover`, and everything in [Choose by order, and with brackets](#choose-by-order-and-with-brackets) | **pseudo-class**. `:first-child` and the others that count are **tree-structural pseudo-classes**, `:not()`, `:is()` and `:where()` are **logical combinations**, and `:has()` is the **relational pseudo-class** |
+| a state, such as `:hover`, and everything in [Choose by order, and with brackets](#choose-by-order-and-with-brackets) | **pseudo-class**. [:first-child](../reference/selectors/selectors.md#first-child-last-child-and-only-child) and the others that count are **tree-structural pseudo-classes**, [:not()](../reference/selectors/selectors.md#not), [:is()](../reference/selectors/selectors.md#is-and-where) and `:where()` are **logical combinations**, and [:has()](../reference/selectors/selectors.md#has) is the **relational pseudo-class** |
 | `::part()` | **pseudo-element** |
 
 ---

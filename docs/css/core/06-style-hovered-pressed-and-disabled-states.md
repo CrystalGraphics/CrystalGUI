@@ -108,7 +108,7 @@ CrystalGUI doesn't know what a quest is, so it doesn't have a state for acceptin
 class in a selector, but it isn't a real one, because your Java never adds it. If another guide or tool mentions
 pseudo-classes, look for the same names here. In these pages, we always call them **states**.
 
-Some pseudo-classes choose an element by its order or by what's around it, such as `:first-child` and `:has()`. They
+Some pseudo-classes choose an element by its order or by what's around it, such as [:first-child](../reference/selectors/selectors.md#first-child-last-child-and-only-child) and [:has()](../reference/selectors/selectors.md#has). They
 aren't states, so [Lesson 2: Use selectors to choose which elements your CSS changes](02-choose-elements-with-selectors.md)
 teaches them. [States CrystalGUI doesn't have](#states-crystalgui-doesnt-have) lists the few that don't exist here.
 
@@ -743,7 +743,7 @@ for CSS, make the Java name lowercase, change each `_` to `-`, and put a colon i
 
 ### States CrystalGUI doesn't have
 
-**Some of CSS's pseudo-classes aren't states.** `:first-child`, `:not()`, `:has()` and the others that choose an
+**Some of CSS's pseudo-classes aren't states.** [:first-child](../reference/selectors/selectors.md#first-child-last-child-and-only-child), [:not()](../reference/selectors/selectors.md#not), [:has()](../reference/selectors/selectors.md#has) and the others that choose an
 element by its order or by what's around it are in [Choose elements by their order and by what's around
 them](02-choose-elements-with-selectors.md#choose-elements-by-their-order-and-by-whats-around-them).
 
@@ -826,8 +826,8 @@ append(heading, options, quests, status, note);        // the whole board
 | in a comma list | `button:hover, button:focus-visible` | a button, while it has **either** state, or both. Count each selector separately | 11 each |
 | before a part | `button:hover::part(label)` | the word on a button, while the mouse is over the button | 12 |
 | after a part | `dropdown::part(menu):open` | the list that a dropdown opens, while it's open | 12 |
-| inside `:has()` | `.board:has(checkbox:checked)` | the board, while a checkbox anywhere inside it is ticked | 21 |
-| inside `:not()` | `button:not(:hover)` | every button that the mouse **isn't** over | 11 |
+| inside [:has()](../reference/selectors/selectors.md#has) | `.board:has(checkbox:checked)` | the board, while a checkbox anywhere inside it is ticked | 21 |
+| inside [:not()](../reference/selectors/selectors.md#not) | `button:not(:hover)` | every button that the mouse **isn't** over | 11 |
 
 [Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle](07-style-element-parts-with-part.md) explains
 parts.
@@ -990,7 +990,7 @@ Find what you see, then check what might be causing it:
 | **Pressing a panel doesn't start its `:active`** | which element players press. Only that exact element has `:active`, not the panel around it |
 | **`:focus` never starts** | whether the element can have focus. [Focus](#focus) shows how to let it |
 | **An outline appears when players click a button** | the state's name. Use `:focus-visible` instead of `:focus` |
-| **A state on one element should change another, but doesn't** | which element is inside which. The element that changes has to be inside the one with the state. If it isn't, start from a container around both of them with `:has()`, as in step 8 |
+| **A state on one element should change another, but doesn't** | which element is inside which. The element that changes has to be inside the one with the state. If it isn't, start from a container around both of them with [:has()](../reference/selectors/selectors.md#has), as in step 8 |
 | **Your own element has the state, but keeps its old styles** | if you wrote your own `isChecked()` or similar, whether your Java runs `invalidateStyleMatch()` each time the answer changes. `setState(...)` does that for you |
 | **A change is smooth when the state starts, but not when it stops** | which rule has the `transition`. Put it in the rule without the state, as in [Make the change smooth](../introduction/08-bring-the-quest-panel-to-life.md#2-make-the-change-smooth) |
 

@@ -141,7 +141,7 @@ is, for that one panel.
 
 <img src="../../../images/css/core/19-give-a-variable-a-default-with-property/step-3.webp" alt="The two quest panels. Feed the wolves has a green border, and Find the lost wolf a gold one" width="582">
 
-**If you don't:** check the two hyphens in front of `frame`, and that there's no space before `:first-child`.
+**If you don't:** check the two hyphens in front of `frame`, and that there's no space before [:first-child](../reference/selectors/selectors.md#first-child-last-child-and-only-child).
 
 ---
 
