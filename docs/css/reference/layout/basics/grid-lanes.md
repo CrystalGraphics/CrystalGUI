@@ -183,6 +183,8 @@ Makes a container lay the elements inside it out in lanes. The lanes themselves 
 | `grid-lanes` | the container is laid out in lanes | `display: grid-lanes` |
 | `inline-grid-lanes` | the same, for a container that sits in a [paragraph](../flow/inline-and-floats.md) | `display: inline-grid-lanes` |
 
+**Default:** [display](display-and-visibility.md#display) starts as `flex` · **Inherited:** no · **Animates:** no
+
 ### A card in more than one lane
 
 A card says which lane it wants, or how many, with [grid-column](grid.md#grid-column), as it would in a grid:
@@ -200,8 +202,6 @@ A card says which lane it wants, or how many, with [grid-column](grid.md#grid-co
 Here the same eight numbered cards are in three lanes, first with no span, then with card 3 two lanes wide:
 
 <p><img src="../../../../../images/css/reference/layout/basics/grid-lanes/span.webp" alt="Eight numbered cards of different heights in three lanes, twice. With no span, each card is one lane wide. With grid-column span 2 on card 3, it stretches across two lanes, and the cards after it fill in around it" width="880"></p>
-
-**Default:** [display](display-and-visibility.md#display) starts as `flex` · **Inherited:** no · **Animates:** no
 
 ---
 

@@ -9,11 +9,15 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/layout/positioning/position -->
 
-Think of the little red number on a phone app's icon. It isn't beside the icon with the others: it's stuck on its
-corner, on top. Usually elements sit one after another in their container, **in line**. **Positioning takes one out of
-that line and puts it where you like,** and **stacking** chooses which element draws on top when two overlap.
+You know the little red number on the corner of an app icon? It isn't *beside* the icon. It's stuck on top of it, hanging
+off the edge, and the icon doesn't move over to make room.
 
-You make the card and its badge in Java, with the badge **inside** the card, then place it in CSS:
+**That's positioning.** Normally elements take turns, one after another. `position: absolute` takes an element out of the
+queue, and `top`, `right`, `bottom` and `left` put it wherever you like.
+
+### How it works
+
+Put the badge **inside** the card in Java, then place it against the card's edges in CSS:
 
 ```java
 UIElement card = new UIElement();          // the container
@@ -35,6 +39,98 @@ card.append(badge);
 ```
 
 <p><img src="../../../../../images/css/reference/layout/positioning/position/build-up.webp" alt="A card with the word Quest and a New badge. In line, the badge is under the word. With position: absolute it leaves the line and sits in the middle. With top and right at 8px it moves to the corner, and at -12px it hangs off it" width="720"></p>
+
+### Things you can make
+
+Same two ideas every time: it's inside the thing it belongs to, and it's placed against that thing's edges.
+
+<p><img src="../../../../../images/css/reference/layout/positioning/position/make.webp" alt="Four UIs made with position. A mail icon with a red 3 hanging off its top right corner. A map window with a round red close button on its corner. A game view with a small minimap in the top right. A game view with a green Saved message pinned to the bottom" width="880"></p>
+
+- **A notification badge:** negative `top` and `right` hang it off the corner.
+- **A close button:** the same thing with a ✕ in it. The window's contents don't know it's there.
+- **A minimap:** `top: 12px; right: 12px` pins it to that corner however big the screen gets.
+- **A toast:** pinned to the bottom. Nothing else on the screen moves when it appears.
+
+<details>
+<summary>The CSS for these</summary>
+
+**A notification badge**
+
+```css
+.icon {
+    position: relative;
+    width: 140px; height: 140px;
+    align-items: center; justify-content: center;
+    border-radius: 34px; background: #1d2431;
+}
+.e { font-size: 72px; }
+.badge {
+    position: absolute; top: -14px; right: -14px;
+    width: 52px; height: 52px;
+    align-items: center; justify-content: center;
+    border-radius: 50%; background: #e05252;
+}
+.badge text { font-size: 26px; font-weight: bold; }
+```
+
+**A close button**
+
+```css
+.win {
+    position: relative;
+    width: 222px; height: 164px;
+    align-items: center; justify-content: center;
+    border-radius: 20px; background: #2f5a41;
+}
+.map { font-size: 96px; }
+.x {
+    position: absolute; top: -16px; right: -16px;
+    width: 48px; height: 48px;
+    align-items: center; justify-content: center;
+    border: 4px solid #2b3445; border-radius: 50%; background: #e05252;
+}
+.x text { font-size: 22px; font-weight: bold; }
+```
+
+**A minimap**
+
+```css
+.game {
+    position: relative;
+    width: 256px; height: 196px;
+    align-items: center; justify-content: center;
+    border-radius: 18px; background: #3f6b8a;
+}
+.wolf { font-size: 100px; }
+.mini {
+    position: absolute; top: 12px; right: 12px;
+    width: 66px; height: 66px;
+    align-items: center; justify-content: center;
+    border: 3px solid #f1f5f9; border-radius: 50%; background: #1d2431;
+}
+.mini text { font-size: 36px; }
+```
+
+**A toast**
+
+```css
+.game {
+    position: relative;
+    width: 256px; height: 196px;
+    align-items: center; justify-content: center;
+    border-radius: 18px; background: #2f4a3a;
+}
+.e { font-size: 96px; }
+.toast {
+    position: absolute; left: 14px; right: 14px; bottom: 14px;
+    align-items: center;
+    padding: 12px;
+    border-radius: 14px; background: #3f8f5f;
+}
+.toast text { font-size: 17px; font-weight: bold; }
+```
+
+</details>
 
 With no edge set, an absolute element lands where the container's alignment puts it, here the middle.
 
@@ -75,6 +171,8 @@ Chooses whether an element stays in line with the others, or is placed by its ed
 - The web's `static` doesn't exist here.
 - <a id="position-scheme"></a>**`position` sets two properties:** this one, and `position-scheme`, which remembers
   whether you wrote `sticky` or `fixed`. Write `position`, never `position-scheme`.
+
+**Default:** `relative`. The web starts at `static` · **Inherited:** no · **Animates:** no
 
 ### fixed
 
@@ -141,8 +239,6 @@ The same turns of the wheel in two lists:
 With `bottom: 0`, it waits at the bottom of the view until the list reaches its own place:
 
 <img src="../../../../../images/css/reference/layout/positioning/position/sticky-bottom.webp" alt="A clip of a list whose total waits at the bottom edge. As the list is scrolled to where the total belongs, it moves up with the other rows" width="300">
-
-**Default:** `relative`. The web starts at `static` · **Inherited:** no · **Animates:** no
 
 ---
 

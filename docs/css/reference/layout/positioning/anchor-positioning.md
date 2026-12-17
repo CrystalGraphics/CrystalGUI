@@ -309,6 +309,11 @@ direction,** so `top` is centred above the anchor.
 | `top left`, or any other pair | that corner | `position-area: top left` |
 | `none` | nowhere: the element is placed by its own [top and left](position.md#top) | `position-area: none` |
 
+**How it combines:** the element keeps the size layout gave it, and its [margin](../basics/spacing.md#margin) is the gap. When a
+[fallback](#position-try-fallbacks) flips the area, the margin flips with it.
+
+**Default:** `none` · **Inherited:** no · **Animates:** no
+
 ### Line up an edge with span-
 
 A word that starts with `span-` covers two squares: the middle one and one side. That lines up one edge of the element
@@ -356,11 +361,6 @@ Each of them also has a form with `self` in it, which is the same again: `self-s
 `self-block-end`, `self-inline-start`, `self-inline-end`, `x-self-start`, `x-self-end`, `y-self-start`, `y-self-end`,
 `span-self-start`, `span-self-end`, `span-self-block-start`, `span-self-block-end`, `span-self-inline-start`,
 `span-self-inline-end`, `span-x-self-start`, `span-x-self-end`, `span-y-self-start` and `span-y-self-end`.
-
-**How it combines:** the element keeps the size layout gave it, and its [margin](../basics/spacing.md#margin) is the gap. When a
-[fallback](#position-try-fallbacks) flips the area, the margin flips with it.
-
-**Default:** `none` · **Inherited:** no · **Animates:** no
 
 ---
 

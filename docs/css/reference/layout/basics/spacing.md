@@ -230,6 +230,19 @@ One to four values, which set the sides in the same order as [padding](#padding)
 
 **One side at a time:** `margin-top`, `margin-right`, `margin-bottom` and `margin-left` each take one value.
 
+**How it combines:**
+
+- **Margins that meet add up** in a flex or grid container, which every container is until you say otherwise. Two
+  elements with `margin: 24px` are `48px` apart. In [display](display-and-visibility.md#display): `block`, margins above
+  and below merge instead, and they're `24px` apart.
+
+  <img src="../../../../../images/css/reference/layout/basics/spacing/add-up.webp" alt="Two elements, one above the other. With no margin they touch. With a 24 pixel margin each they're 48 apart, and in display: block they're 24 apart" width="680">
+
+- The margin is outside the [width](size.md#width), and a background doesn't reach it.
+- A margin of `auto` turns off the stretching that [align-items](flexbox.md#align-items) would do on that element.
+
+**Default:** `0` · **Inherited:** no · **Animates:** yes
+
 ### Centre and push with auto
 
 An `auto` margin takes whatever room is left on that side, so it moves the element:
@@ -252,19 +265,6 @@ An `auto` margin takes whatever room is left on that side, so it moves the eleme
 The most common use is one button at the far end of a row:
 
 <img src="../../../../../images/css/reference/layout/basics/spacing/auto-push.webp" alt="A row of Map, Quests and Close. With no margin all three sit at the start. With margin-left: auto, Close moves to the far end" width="620">
-
-**How it combines:**
-
-- **Margins that meet add up** in a flex or grid container, which every container is until you say otherwise. Two
-  elements with `margin: 24px` are `48px` apart. In [display](display-and-visibility.md#display): `block`, margins above
-  and below merge instead, and they're `24px` apart.
-
-  <img src="../../../../../images/css/reference/layout/basics/spacing/add-up.webp" alt="Two elements, one above the other. With no margin they touch. With a 24 pixel margin each they're 48 apart, and in display: block they're 24 apart" width="680">
-
-- The margin is outside the [width](size.md#width), and a background doesn't reach it.
-- A margin of `auto` turns off the stretching that [align-items](flexbox.md#align-items) would do on that element.
-
-**Default:** `0` · **Inherited:** no · **Animates:** yes
 
 **Used in:** [Make room around elements](../../../introduction/05-make-room-around-elements.md)
 
