@@ -1346,8 +1346,10 @@ def label_size(picture, shots):
 
 def make(page, picture, shots, out, results):
     """The finished picture, beside the shots until every check has passed, and whether it shows the cursor."""
+    # The list's defaults count here as in its shots, such as `columns`
+    picture = {**page.defaults, **picture}
     file = out / "finished" / page.name.replace("/", "-") / f"{picture['name']}.webp"
-    allowed, drawn = {**page.defaults, **picture}.get("cursor", True), []
+    allowed, drawn = picture.get("cursor", True), []
 
     def taken(shot, frame=None):
         """What a shot looked like, with the cursor where its pointer was."""
