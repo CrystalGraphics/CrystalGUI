@@ -18,6 +18,74 @@ line like that is called a **rule**, the old word for a line ruled with a ruler.
 Four boards, four ways to rule them: gold lines both ways, dashed blue lines, green lines between the rows only, and
 gold lines down over red lines along.
 
+### Things you can make
+
+Any time you've wanted a thin line between two things and ended up adding an empty element to draw it, this is what you wanted:
+
+<p><img src="../../../../../images/css/reference/layout/basics/gap-rules/make.webp" alt="Four UIs with divider lines. An item's stats with a line between each row. A tab bar of three icons with lines between the tabs. A price list of three items with dashed lines between them. A crafting grid with gold lines both ways" width="880"></p>
+
+- **Item stats:** `row-rule` draws between the rows and nowhere else: not above the first, not under the last.
+- **Tabs:** `column-rule` for the dividers, and `rule-inset` so they stop short of the top and bottom.
+- **A price list:** dashed, like a receipt.
+- **A crafting grid:** `rule` sets both directions at once, on a grid.
+
+<details>
+<summary>The CSS for these</summary>
+
+**Item stats**
+
+```css
+.c {
+    width: 236px;
+    gap: 28px;
+    padding: 26px 20px;
+    border-radius: 18px; background: #1d2431;
+    row-rule: 2px solid #3b475c;
+}
+.c text { font-size: 19px; }
+```
+
+**Tabs**
+
+```css
+.c {
+    flex-direction: row; gap: 26px; column-rule: 2px solid #5b6b85; rule-inset: 14px;
+    padding: 10px 14px;
+    border-radius: 22px; background: #1d2431;
+}
+.t {
+    width: 56px; height: 72px;
+    align-items: center; justify-content: center;
+}
+.t text { font-size: 40px; }
+```
+
+**A price list**
+
+```css
+.c {
+    width: 242px;
+    gap: 28px;
+    padding: 26px 18px;
+    border-radius: 10px; background: #f1f5f9;
+    row-rule: 2px dashed #94a3b8;
+}
+.c text { color: #1e293b; font-size: 19px; }
+```
+
+**A crafting grid**
+
+```css
+.c {
+    display: grid; grid-template-columns: 58px 58px 58px; grid-template-rows: 58px 58px 58px; gap: 9px;
+    rule: 3px solid #d9a93f;
+}
+.s { align-items: center; justify-content: center; }
+.s text { font-size: 36px; }
+```
+
+</details>
+
 You could give each square a border instead, but then two squares side by side draw two lines, the outside of the board
 gets a border you didn't want, and every new square needs the right borders turned off. With rules, you say it once, on
 the container.

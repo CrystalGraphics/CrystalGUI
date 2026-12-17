@@ -9,10 +9,11 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/layout/basics/size -->
 
-Look at a framed picture on a wall. There's the picture, a card mount around it, then the wooden frame, and a strip of
-bare wall before the next picture. **Every element is built the same way.** Its contents are in the middle, with layers
-around them, and each layer makes the element take more room. This is called the **box model**, because each layer is a
-box around the one inside it.
+How big is a slot in your inventory? How wide is a health bar at half health? Every element in your UI is some width
+and some height, and this page is how you choose them, or let CrystalGUI work them out from what's inside.
+
+The first thing to know is what you're measuring. **An element is its contents with up to three layers around them:**
+padding, then a border, then a margin outside. That's called the **box model**.
 
 You make the element in Java, and give it its layers in CSS:
 
@@ -41,6 +42,76 @@ thing is now: each layer adds its size twice, once on each side.
 - **[padding](spacing.md#padding)** is the room between the contents and the border.
 - **[border](../../borders/borders-and-corners.md#border)** is the line around the element.
 - **[margin](spacing.md#margin)** is the room outside the border, which keeps other elements away.
+
+### Things you can make
+
+Four things from a game, and each one is mostly a decision about size:
+
+<p><img src="../../../../../images/css/reference/layout/basics/size/make.webp" alt="Four UIs. A square inventory slot holding a sword. A health bar whose red part is 70 percent of its width. A round fox avatar. A speech bubble exactly as wide as the words Follow me" width="880"></p>
+
+- **An item slot:** always the same square, whatever is in it. A set `width`, and `aspect-ratio: 1` for the height.
+- **A health bar:** the track has a set size, and the red part is a percentage of it. 70% health is `width: 70%`.
+- **An avatar:** equal width and height, then `border-radius: 50%` makes the square a circle.
+- **A speech bubble:** no width at all. `fit-content` makes it as wide as whatever the villager says.
+
+<details>
+<summary>The CSS for these</summary>
+
+**An item slot**
+
+```css
+.slot {
+    width: 120px; aspect-ratio: 1;
+    align-items: center; justify-content: center;
+    border: 4px solid #6b7a94; border-radius: 18px; background: #1d2431;
+}
+.slot text { font-size: 62px; }
+```
+
+**A health bar**
+
+```css
+.track {
+    position: relative;
+    width: 236px; height: 46px;
+    justify-content: center;
+    border: 3px solid #14181f; border-radius: 23px; background: #14181f;
+}
+.fill {
+    position: absolute; left: 0; top: 0;
+    width: 70%; height: 100%;
+    border-radius: 20px; background: #d9434e;
+}
+.hp {
+    position: relative;
+    align-self: center;
+    font-size: 18px; font-weight: bold;
+}
+```
+
+**An avatar**
+
+```css
+.face {
+    width: 150px; height: 150px;
+    align-items: center; justify-content: center;
+    border: 6px solid #d9a93f; border-radius: 50%; background: #b4632f;
+}
+.face text { font-size: 84px; }
+```
+
+**A speech bubble**
+
+```css
+.bubble {
+    width: fit-content;
+    padding: 16px 22px;
+    border-radius: 24px; background: #f1f5f9;
+}
+.bubble text { color: #1e293b; font-size: 26px; }
+```
+
+</details>
 
 **You often don't need to set a size at all:** an element takes one from its contents or its container. Set one when it
 has to be exactly that big, such as an icon. To share a line's room between several elements, use

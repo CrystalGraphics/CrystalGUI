@@ -6,6 +6,56 @@ images = "images/css/reference/layout/basics/grid-lanes"
 examples = []
 
 [[picture]]
+name = "make"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = "a screenshot wall", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "w", children = [{ class = "c a", children = [{ kind = "text", text = "🏔️" }] }, { class = "c b", children = [{ kind = "text", text = "🐺" }] }, { class = "c d", children = [{ kind = "text", text = "🏠" }] }, { class = "c e", children = [{ kind = "text", text = "🌅" }] }] }] }] }, rules = """
+.w { width: 250px; display: grid-lanes; grid-template-columns: 1fr 1fr; gap: 9px; }
+.c { align-items: center; justify-content: center; border-radius: 14px; }
+.c text { font-size: 44px; }
+.a { height: 116px; background: #4a6a8a; }
+.b { height: 78px; background: #6b5a8e; }
+.d { height: 112px; background: #3f7a5c; }
+.e { height: 76px; background: #b4632f; }
+""" },
+    { label = "sticky notes", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "w", children = [{ class = "c a", children = [{ kind = "text", text = "🦴" }] }, { class = "c b", children = [{ kind = "text", text = "⛏️" }] }, { class = "c d", children = [{ kind = "text", text = "🍞" }] }, { class = "c e", children = [{ kind = "text", text = "🔥" }] }, { class = "c f", children = [{ kind = "text", text = "🎣" }] }, { class = "c g", children = [{ kind = "text", text = "💤" }] }] }] }] }, rules = """
+.w { width: 254px; display: grid-lanes; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.c { align-items: center; justify-content: center; border-radius: 10px; }
+.c text { font-size: 32px; }
+.a { height: 104px; background: #fde68a; }
+.b { height: 70px; background: #a7f3d0; }
+.d { height: 86px; background: #fbcfe8; }
+.e { height: 98px; background: #bfdbfe; }
+.f { height: 82px; background: #ddd6fe; }
+.g { height: 74px; background: #fed7aa; }
+""" },
+    { label = "patch notes", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "w", children = [{ class = "c", children = [{ kind = "text", class = "h", text = "1.4" }, { kind = "text", text = "Wolves" }, { kind = "text", text = "Caves" }, { kind = "text", text = "Boats" }] }, { class = "c", children = [{ kind = "text", class = "h", text = "1.3" }, { kind = "text", text = "Bees" }] }, { class = "c", children = [{ kind = "text", class = "h", text = "1.2" }, { kind = "text", text = "Fixes" }, { kind = "text", text = "Maps" }] }, { class = "c", children = [{ kind = "text", class = "h", text = "1.1" }, { kind = "text", text = "Fish" }] }] }] }] }, rules = """
+.w { width: 252px; display: grid-lanes; grid-template-columns: 1fr 1fr; gap: 9px; }
+.c { gap: 4px; padding: 10px 12px; border-radius: 14px; background: #1d2431; }
+.h { color: #d9a93f; font-size: 19px; font-weight: bold; }
+""" },
+    { label = "achievements", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "w", children = [{ class = "c big", children = [{ kind = "text", text = "👑" }] }, { class = "c", children = [{ kind = "text", text = "🏆" }] }, { class = "c", children = [{ kind = "text", text = "⭐" }] }, { class = "c", children = [{ kind = "text", text = "💎" }] }] }] }] }, rules = """
+.w { width: 254px; display: grid-lanes; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.c { height: 76px; align-items: center; justify-content: center; border-radius: 14px; background: #1d2431; }
+.c text { font-size: 38px; }
+.big { grid-column: span 2; height: 112px; border: 3px solid #d9a93f; background: #4a3f22; }
+.big text { font-size: 62px; }
+""" },
+]
+
+[[picture]]
 name = "overview"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "card", children = [{ class = "wall", children = [{ class = "tile", style = { height = "110px", background-color = "#e0614f" } }, { class = "tile", style = { height = "56px", background-color = "#ffd257" } }, { class = "tile", style = { height = "80px", background-color = "#7be08a" } }, { class = "tile", style = { height = "50px", background-color = "#7cc4ff" } }, { class = "tile", style = { height = "92px", background-color = "#c58cff" } }, { class = "tile", style = { height = "60px", background-color = "#ff9f5a" } }] }] }] }
@@ -69,6 +119,7 @@ panel = [
 
 [[picture]]
 name = "pack"
+window = [20, 20, 820, 860]
 columns = 2
 css = """
 .stage { width: 100%%; height: 100%%; align-items: center; justify-content: center; }

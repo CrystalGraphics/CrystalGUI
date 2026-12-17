@@ -9,13 +9,95 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/layout/basics/spacing -->
 
-Look at your inventory: each item has a little room around it inside its slot, and the slots are set apart from the
-text above them. **Spacing is that empty room.** In CSS there's room inside an element and room outside it:
+Spacing is the difference between a UI that looks broken and the same UI looking finished. Nothing else in CSS does as
+much for as little typing.
 
-- **[padding](#padding)** is the room **inside** an element, between its edge and its contents.
-- **[margin](#margin)** is the room **outside** it, which keeps other elements away.
+There are only two kinds:
 
-<p><img src="../../../../../images/css/reference/layout/basics/size/box-model.webp" alt="Four rectangles inside each other. The contents are in the middle, with padding around them, then a border, then a margin outside the border" width="640"></p>
+- **[padding](#padding)** is room **inside** an element, between its edge and what's in it.
+- **[margin](#margin)** is room **outside** it, between it and the elements around it.
+
+### What it does to a UI
+
+Here's one quest card, four times. The elements and the colours never change. Only the spacing does:
+
+<p><img src="../../../../../images/css/reference/layout/basics/spacing/make.webp" alt="The same quest card four times: with no spacing its text touches every edge, with padding the text moves in from the edges, with a gap the title, text and button separate, and with more padding around a full width button it looks finished" width="880"></p>
+
+- **No spacing:** everything is jammed against everything.
+- **Padding on the card:** `padding: 18px` gets the contents off the edges. The background covers the new room.
+- **And a gap:** `gap` on the card puts the same room between all three rows, and none at the ends.
+- **And a margin:** the button gets `padding` to be easier to hit, and `margin-top` to stand apart from the text.
+
+<details>
+<summary>The CSS for these</summary>
+
+**No spacing**
+
+```css
+.card {
+    width: 232px;
+    border-radius: 18px; background: #1d2431;
+}
+.title { font-size: 21px; font-weight: bold; }
+.body { color: #aab6cb; font-size: 17px; }
+.btn {
+    align-items: center;
+    border-radius: 12px; background: #3f8f5f;
+}
+```
+
+**Padding on the card**
+
+```css
+.card {
+    width: 232px;
+    padding: 18px;
+    border-radius: 18px; background: #1d2431;
+}
+.title { font-size: 21px; font-weight: bold; }
+.body { color: #aab6cb; font-size: 17px; }
+.btn {
+    align-items: center;
+    border-radius: 12px; background: #3f8f5f;
+}
+```
+
+**And a gap**
+
+```css
+.card {
+    width: 232px;
+    gap: 12px;
+    padding: 18px;
+    border-radius: 18px; background: #1d2431;
+}
+.title { font-size: 21px; font-weight: bold; }
+.body { color: #aab6cb; font-size: 17px; }
+.btn {
+    align-items: center;
+    border-radius: 12px; background: #3f8f5f;
+}
+```
+
+**And a margin**
+
+```css
+.card {
+    width: 232px;
+    gap: 10px;
+    padding: 18px;
+    border-radius: 18px; background: #1d2431;
+}
+.title { font-size: 21px; font-weight: bold; }
+.body { color: #aab6cb; font-size: 17px; }
+.btn {
+    align-items: center;
+    margin-top: 14px; padding: 10px;
+    border-radius: 12px; background: #3f8f5f;
+}
+```
+
+</details>
 
 You make the elements in Java, and space them in CSS:
 
