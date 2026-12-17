@@ -174,16 +174,11 @@ public final class ScrollControls {
     }
 
     private static @Nullable String buttonContent(UIElement owner, String direction) {
-        for (String name : new String[] {"::scroll-button(" + direction + ")", "::scroll-button(*)"}) {
-            String content = content(owner, name);
-            if (content != null) return content;
-        }
         // `prev` and `next` are the ways along the axis the content runs further
         Box box = owner.box();
         boolean across = box != null && box.maxScrollLeft() > box.maxScrollTop();
-        if (direction.equals(across ? "left" : "up")) return content(owner, "::scroll-button(prev)");
-        if (direction.equals(across ? "right" : "down")) return content(owner, "::scroll-button(next)");
-        return null;
+        boolean along = across == (direction.equals("left") || direction.equals("right"));
+        return content(owner, "::scroll-button(" + direction + ")" + (along ? "+along" : ""));
     }
 
     private static @Nullable String content(UIElement element, String pseudo) {

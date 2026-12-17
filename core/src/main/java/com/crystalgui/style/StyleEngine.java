@@ -2291,13 +2291,39 @@ public final class StyleEngine {
                 Matched matched = matched(rule, declaration, sheet, context, specificity, proximity,
                         orderOf(rule, sheetIndex, i));
                 if (matched == null) continue;
-                if (highlights == null) highlights = new HashMap<>();
-                Map<StyleProperty<?>, Matched> winners = highlights.computeIfAbsent(name, k -> new HashMap<>());
-                Matched had = winners.get(declaration.property());
-                if (had == null || StyleSlot.compare(had.slot(), matched.slot()) < 0) {
-                    winners.put(declaration.property(), matched);
+                if (name.startsWith("::scroll-button(")) {
+                    for (String button : scrollButtonsNamed(name)) win(button, declaration.property(), matched);
+                } else {
+                    win(name, declaration.property(), matched);
                 }
             }
+        }
+
+        private void win(String name, StyleProperty<?> property, Matched matched) {
+            if (highlights == null) highlights = new HashMap<>();
+            Map<StyleProperty<?>, Matched> winners = highlights.computeIfAbsent(name, k -> new HashMap<>());
+            Matched had = winners.get(property);
+            if (had == null || StyleSlot.compare(had.slot(), matched.slot()) < 0) winners.put(property, matched);
+        }
+
+        /**
+         * The buttons a {@code ::scroll-button()} name chooses, each cascaded on its own so {@code (*)}, a side and
+         * {@code prev} or {@code next} compete. {@code +along} is that side while it pages along the content.
+         */
+        private static List<String> scrollButtonsNamed(String name) {
+            List<String> sides = switch (name) {
+                case "::scroll-button(*)" -> List.of("up", "left", "right", "down");
+                case "::scroll-button(prev)" -> List.of("up", "left");
+                case "::scroll-button(next)" -> List.of("right", "down");
+                default -> List.of(name.substring(16, name.length() - 1));
+            };
+            boolean pagingOnly = name.endsWith("(prev)") || name.endsWith("(next)");
+            List<String> out = new ArrayList<>(sides.size() * 2);
+            for (String side : sides) {
+                if (!pagingOnly) out.add("::scroll-button(" + side + ")");
+                out.add("::scroll-button(" + side + ")+along");
+            }
+            return out;
         }
 
         private static void refuseInHighlight(String name, StyleRule rule, StyleProperty<?> property) {
