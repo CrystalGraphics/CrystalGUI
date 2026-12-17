@@ -50,6 +50,9 @@ leaves that game alone. Each page has its own contact sheet too, `build/studio/<
 
 ## Run it
 
+**Give `take` every page you need in one command. Never loop it or call it once per page:** that restarts the game each
+time. One take gets through thousands of shots in 20 minutes or less.
+
 ```bash
 python tools/studio/studio.py take css/styling/frosted-glass     # every picture on that page
 python tools/studio/studio.py take css/styling/frosted-glass --only blur   # only some of them, from one page or several
