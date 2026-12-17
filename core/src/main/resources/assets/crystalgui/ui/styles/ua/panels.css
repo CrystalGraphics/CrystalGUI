@@ -102,8 +102,8 @@ notificationsview .__clear__:hover {
     color: var(--notifications-link-hover-fg, #6BA5DE);
 }
 
-/* No gap: a ScrollerView slots its children in its shadow tree, so a gap here falls between the slot and the bars. */
 notificationsview > .__notification-list__ {
+    gap: 12px;
     width: 100%;
     height: 0px;
     flex-grow: 1;
@@ -112,7 +112,6 @@ notificationsview > .__notification-list__ {
 
 notificationsview .__notification__ {
     min-width: 320px;
-    margin-bottom: 12px;
 }
 
 .__notification__ {
