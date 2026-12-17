@@ -64,6 +64,88 @@ each from `a` to `f`:
 
 </details>
 
+### More things you can make
+
+The same two parts, keyframes and `animation`, on things you'd put in a game:
+
+<p><img src="../../../../images/css/reference/motion/animations/more.webp" alt="Four looping clips. A diamond floats up and down while its shadow shrinks and grows. A heart beats while a red ring spreads out from behind it. A present wobbles from side to side, settles, then wobbles again. A ring of blue, purple and pink spins around a wolf that grows and shrinks" width="880"></p>
+
+- **Loot waiting to be picked up:** the diamond moves with `translateY`, and its shadow has keyframes of its own that
+  shrink it as the diamond rises. That's what makes it look like it's floating.
+- **Low health:** two animations of the same length. The heart swells and drops back early, and a red circle behind it
+  grows and fades out.
+- **A reward to open:** all the wobbling is in the first half of the keyframes. From `50%` to the end nothing changes,
+  which is the pause before it does it again.
+- **A portal:** a circle with a `conic-gradient`, turning with `linear` so it never slows down, and a darker circle on
+  top that leaves only the rim showing.
+
+<details>
+<summary>The CSS in these clips</summary>
+
+**Loot waiting to be picked up**
+
+```css
+.shade { position: absolute; left: 90px; top: 178px; width: 100px; height: 18px; border-radius: 9px; background: #141a26; animation: shade 2.4s ease-in-out infinite; }
+.loot { position: absolute; left: 84px; top: 52px; width: 112px; height: 112px; align-items: center; justify-content: center; border-radius: 28px; background: #2f6f7d; animation: float 2.4s ease-in-out infinite; }
+.loot text { font-size: 64px; }
+@keyframes float {
+    from, to { transform: translateY(8px); }
+    50% { transform: translateY(-26px); }
+}
+@keyframes shade {
+    from, to { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(0.6); opacity: 0.4; }
+}
+```
+
+**Low health**
+
+```css
+.ring { position: absolute; left: 85px; top: 55px; width: 110px; height: 110px; border-radius: 55px; background: #e05252; animation: ring 1.2s ease-out infinite; }
+.heart { position: absolute; left: 85px; top: 55px; width: 110px; height: 110px; align-items: center; justify-content: center; border-radius: 55px; background: #7a3b46; animation: beat 1.2s ease-in-out infinite; }
+.heart text { font-size: 60px; }
+@keyframes beat {
+    from, 40%, to { transform: scale(1); }
+    15% { transform: scale(1.22); }
+}
+@keyframes ring {
+    from { transform: scale(1); opacity: 0.7; }
+    80%, to { transform: scale(1.75); opacity: 0; }
+}
+```
+
+**A reward to open**
+
+```css
+.gift { position: absolute; left: 80px; top: 50px; width: 120px; height: 120px; align-items: center; justify-content: center; border-radius: 30px; background: #6b5a8e; animation: wobble 2.4s ease-in-out infinite; }
+.gift text { font-size: 68px; }
+@keyframes wobble {
+    from, 50%, to { transform: rotate(0deg) scale(1); }
+    10% { transform: rotate(-14deg) scale(1.08); }
+    20% { transform: rotate(12deg) scale(1.12); }
+    30% { transform: rotate(-8deg) scale(1.08); }
+    40% { transform: rotate(5deg) scale(1.03); }
+}
+```
+
+**A portal**
+
+```css
+.portal { position: absolute; left: 60px; top: 30px; width: 160px; height: 160px; border-radius: 80px; background: conic-gradient(#1fb6ff, #7a5cff, #ff5fd2, #1fb6ff); animation: turn 2.4s linear infinite; }
+.hole { position: absolute; left: 76px; top: 46px; width: 128px; height: 128px; align-items: center; justify-content: center; border-radius: 64px; background: #171c2b; }
+.hole text { font-size: 62px; animation: pull 2.4s ease-in-out infinite; }
+@keyframes turn {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+@keyframes pull {
+    from, to { transform: scale(1); }
+    50% { transform: scale(1.25); }
+}
+```
+
+</details>
+
 **The properties:**
 
 | Property | What it does |
