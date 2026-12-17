@@ -312,6 +312,14 @@ public class TaffyBridge {
         }
     }
 
+    /** Puts the item on {@code lines} of one axis; whether that moved it. */
+    public boolean pinGridLines(boolean column, Grid lines) {
+        if (Objects.equals(column ? style.gridColumn : style.gridRow, lines.grid())) return false;
+        if (column) setGridColumn(lines);
+        else setGridRow(lines);
+        return true;
+    }
+
     public void setLeft(LengthPercentageAuto left) {
         if (!Objects.equals(style.inset.left, left)) {
             style.inset = new TaffyRect<>(left, style.inset.right, style.inset.top, style.inset.bottom);
