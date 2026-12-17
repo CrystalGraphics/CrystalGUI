@@ -107,19 +107,19 @@ Read these first, roughly in this order. Size, spacing and flexbox alone will ge
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="basics/size.md"><img src="../../../../images/css/reference/layout/basics/size/make.webp" alt="Examples from the Size page"></a><br><b><a href="basics/size.md">Size</a></b><br>How wide and tall something is, and how small or big it's allowed to get.</td>
-<td width="50%" valign="top"><a href="basics/spacing.md"><img src="../../../../images/css/reference/layout/basics/spacing/make.webp" alt="Examples from the Spacing page"></a><br><b><a href="basics/spacing.md">Spacing</a></b><br>Padding, margin and gap: the room inside an element and around it.</td>
+<td width="50%" valign="top"><b><a href="basics/size.md">Size</a></b><br>How wide and tall something is, and how small or big it's allowed to get.<br><br><a href="basics/size.md"><img src="../../../../images/css/reference/layout/basics/size/make.webp" alt="Examples from the Size page"></a></td>
+<td width="50%" valign="top"><b><a href="basics/spacing.md">Spacing</a></b><br>Padding, margin and gap: the room inside an element and around it.<br><br><a href="basics/spacing.md"><img src="../../../../images/css/reference/layout/basics/spacing/make.webp" alt="Examples from the Spacing page"></a></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="basics/display-and-visibility.md"><img src="../../../../images/css/reference/layout/basics/display-and-visibility/make.webp" alt="Examples from the Display and visibility page"></a><br><b><a href="basics/display-and-visibility.md">Display and visibility</a></b><br>How an element arranges its contents, and how to hide it.</td>
-<td width="50%" valign="top"><a href="basics/flexbox.md"><img src="../../../../images/css/reference/layout/basics/flexbox/make.webp" alt="Examples from the Flexbox page"></a><br><b><a href="basics/flexbox.md">Flexbox</a></b><br>A line of things, across or down. Menus, hotbars, toolbars, rows.</td>
+<td width="50%" valign="top"><b><a href="basics/display-and-visibility.md">Display and visibility</a></b><br>How an element arranges its contents, and how to hide it.<br><br><a href="basics/display-and-visibility.md"><img src="../../../../images/css/reference/layout/basics/display-and-visibility/make.webp" alt="Examples from the Display and visibility page"></a></td>
+<td width="50%" valign="top"><b><a href="basics/flexbox.md">Flexbox</a></b><br>A line of things, across or down. Menus, hotbars, toolbars, rows.<br><br><a href="basics/flexbox.md"><img src="../../../../images/css/reference/layout/basics/flexbox/make.webp" alt="Examples from the Flexbox page"></a></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="basics/grid.md"><img src="../../../../images/css/reference/layout/basics/grid/make.webp" alt="Examples from the Grid page"></a><br><b><a href="basics/grid.md">Grid</a></b><br>Columns and rows at once. Inventories, shops, whole screens.</td>
-<td width="50%" valign="top"><a href="basics/grid-lanes.md"><img src="../../../../images/css/reference/layout/basics/grid-lanes/make.webp" alt="Examples from the Grid lanes page"></a><br><b><a href="basics/grid-lanes.md">Grid lanes</a></b><br>Cards of different heights, packed together with no holes.</td>
+<td width="50%" valign="top"><b><a href="basics/grid.md">Grid</a></b><br>Columns and rows at once. Inventories, shops, whole screens.<br><br><a href="basics/grid.md"><img src="../../../../images/css/reference/layout/basics/grid/make.webp" alt="Examples from the Grid page"></a></td>
+<td width="50%" valign="top"><b><a href="basics/grid-lanes.md">Grid lanes</a></b><br>Cards of different heights, packed together with no holes.<br><br><a href="basics/grid-lanes.md"><img src="../../../../images/css/reference/layout/basics/grid-lanes/make.webp" alt="Examples from the Grid lanes page"></a></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="basics/gap-rules.md"><img src="../../../../images/css/reference/layout/basics/gap-rules/make.webp" alt="Examples from the Gap rules page"></a><br><b><a href="basics/gap-rules.md">Gap rules</a></b><br>Divider lines between rows and columns, with no extra elements.</td>
+<td width="50%" valign="top"><b><a href="basics/gap-rules.md">Gap rules</a></b><br>Divider lines between rows and columns, with no extra elements.<br><br><a href="basics/gap-rules.md"><img src="../../../../images/css/reference/layout/basics/gap-rules/make.webp" alt="Examples from the Gap rules page"></a></td>
 </tr>
 </table>
 
@@ -131,12 +131,12 @@ For content that reads: sentences, pages, lists and records.
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="flow/inline-and-floats.md"><img src="../../../../images/css/reference/layout/flow/inline-and-floats/make.webp" alt="Examples from the Inline and floats page"></a><br><b><a href="flow/inline-and-floats.md">Inline and floats</a></b><br>Change colour halfway through a sentence, and wrap text round a picture.</td>
-<td width="50%" valign="top"><a href="flow/columns.md"><img src="../../../../images/css/reference/layout/flow/columns/make.webp" alt="Examples from the Columns page"></a><br><b><a href="flow/columns.md">Columns</a></b><br>Text or tiles split into columns, like the pages of a book.</td>
+<td width="50%" valign="top"><b><a href="flow/inline-and-floats.md">Inline and floats</a></b><br>Change colour halfway through a sentence, and wrap text round a picture.<br><br><a href="flow/inline-and-floats.md"><img src="../../../../images/css/reference/layout/flow/inline-and-floats/make.webp" alt="Examples from the Inline and floats page"></a></td>
+<td width="50%" valign="top"><b><a href="flow/columns.md">Columns</a></b><br>Text or tiles split into columns, like the pages of a book.<br><br><a href="flow/columns.md"><img src="../../../../images/css/reference/layout/flow/columns/make.webp" alt="Examples from the Columns page"></a></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="flow/lists.md"><img src="../../../../images/css/reference/layout/flow/lists/make.webp" alt="Examples from the Lists page"></a><br><b><a href="flow/lists.md">Lists</a></b><br>Bullets and numbers in front of things, or ticks, or medals.</td>
-<td width="50%" valign="top"><a href="flow/tables.md"><img src="../../../../images/css/reference/layout/flow/tables/make.webp" alt="Examples from the Tables page"></a><br><b><a href="flow/tables.md">Tables</a></b><br>Rows of records whose columns line up by themselves.</td>
+<td width="50%" valign="top"><b><a href="flow/lists.md">Lists</a></b><br>Bullets and numbers in front of things, or ticks, or medals.<br><br><a href="flow/lists.md"><img src="../../../../images/css/reference/layout/flow/lists/make.webp" alt="Examples from the Lists page"></a></td>
+<td width="50%" valign="top"><b><a href="flow/tables.md">Tables</a></b><br>Rows of records whose columns line up by themselves.<br><br><a href="flow/tables.md"><img src="../../../../images/css/reference/layout/flow/tables/make.webp" alt="Examples from the Tables page"></a></td>
 </tr>
 </table>
 
@@ -148,11 +148,11 @@ For things that don't wait their turn in the line.
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="positioning/position.md"><img src="../../../../images/css/reference/layout/positioning/position/make.webp" alt="Examples from the Position page"></a><br><b><a href="positioning/position.md">Position</a></b><br>Take an element out of the line and pin it where you like.</td>
-<td width="50%" valign="top"><a href="positioning/stacking.md"><img src="../../../../images/css/reference/layout/positioning/stacking/make.webp" alt="Examples from the Stacking page"></a><br><b><a href="positioning/stacking.md">Stacking</a></b><br>Which element is on top, and why z-index sometimes does nothing.</td>
+<td width="50%" valign="top"><b><a href="positioning/position.md">Position</a></b><br>Take an element out of the line and pin it where you like.<br><br><a href="positioning/position.md"><img src="../../../../images/css/reference/layout/positioning/position/make.webp" alt="Examples from the Position page"></a></td>
+<td width="50%" valign="top"><b><a href="positioning/stacking.md">Stacking</a></b><br>Which element is on top, and why z-index sometimes does nothing.<br><br><a href="positioning/stacking.md"><img src="../../../../images/css/reference/layout/positioning/stacking/make.webp" alt="Examples from the Stacking page"></a></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="positioning/anchor-positioning.md"><img src="../../../../images/css/reference/layout/positioning/anchor-positioning/overview.webp" alt="Examples from the Anchor positioning page"></a><br><b><a href="positioning/anchor-positioning.md">Anchor positioning</a></b><br>Stick an element to another one, wherever that one goes.</td>
+<td width="50%" valign="top"><b><a href="positioning/anchor-positioning.md">Anchor positioning</a></b><br>Stick an element to another one, wherever that one goes.<br><br><a href="positioning/anchor-positioning.md"><img src="../../../../images/css/reference/layout/positioning/anchor-positioning/overview.webp" alt="Examples from the Anchor positioning page"></a></td>
 </tr>
 </table>
 
@@ -164,11 +164,11 @@ For when it doesn't all fit.
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="scrolling/scrolling.md"><img src="../../../../images/css/reference/layout/scrolling/scrolling/make.webp" alt="Examples from the Scrolling page"></a><br><b><a href="scrolling/scrolling.md">Scrolling</a></b><br>More content than room: the ScrollerView and its scrollbar.</td>
-<td width="50%" valign="top"><a href="scrolling/scroll-snapping.md"><img src="../../../../images/css/reference/layout/scrolling/scroll-snapping/make.webp" alt="Examples from the Scroll snapping page"></a><br><b><a href="scrolling/scroll-snapping.md">Scroll snapping</a></b><br>Make a list always stop on a whole item.</td>
+<td width="50%" valign="top"><b><a href="scrolling/scrolling.md">Scrolling</a></b><br>More content than room: the ScrollerView and its scrollbar.<br><br><a href="scrolling/scrolling.md"><img src="../../../../images/css/reference/layout/scrolling/scrolling/make.webp" alt="Examples from the Scrolling page"></a></td>
+<td width="50%" valign="top"><b><a href="scrolling/scroll-snapping.md">Scroll snapping</a></b><br>Make a list always stop on a whole item.<br><br><a href="scrolling/scroll-snapping.md"><img src="../../../../images/css/reference/layout/scrolling/scroll-snapping/make.webp" alt="Examples from the Scroll snapping page"></a></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="scrolling/carousels.md"><img src="../../../../images/css/reference/layout/scrolling/carousels/make.webp" alt="Examples from the Carousels page"></a><br><b><a href="scrolling/carousels.md">Carousels</a></b><br>One slide at a time, with dots and arrows CSS makes for you.</td>
+<td width="50%" valign="top"><b><a href="scrolling/carousels.md">Carousels</a></b><br>One slide at a time, with dots and arrows CSS makes for you.<br><br><a href="scrolling/carousels.md"><img src="../../../../images/css/reference/layout/scrolling/carousels/make.webp" alt="Examples from the Carousels page"></a></td>
 </tr>
 </table>
 
