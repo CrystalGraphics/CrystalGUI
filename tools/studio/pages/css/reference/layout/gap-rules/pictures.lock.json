@@ -3,9 +3,17 @@
   "inputs": "ce3282cd814f5aeb",
   "file": "75dfed6b23b54947"
  },
+ "rule": {
+  "inputs": "8804c77fec6d26d0",
+  "file": "d2db7510cc7053ff"
+ },
  "rule-break": {
   "inputs": "e58ff9b08367dc54",
   "file": "1707a1e23121c0e2"
+ },
+ "rule-color": {
+  "inputs": "156a503054fff171",
+  "file": "95dd7c93e7cbcda3"
  },
  "rule-inset": {
   "inputs": "1a649d631a6ff43d",
@@ -15,8 +23,16 @@
   "inputs": "d014d57d91e11d79",
   "file": "1fbdc77cd18cd600"
  },
+ "rule-style": {
+  "inputs": "d3f9d02efa0ba07c",
+  "file": "ece3c88e85d8a433"
+ },
  "rule-visibility-items": {
   "inputs": "5f353a3a59511f4d",
   "file": "1f216a80356dfae4"
+ },
+ "rule-width": {
+  "inputs": "cf2294c126507435",
+  "file": "dd1581d0c58c284e"
  }
 }
