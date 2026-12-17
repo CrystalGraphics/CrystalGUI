@@ -55,7 +55,7 @@ A tooltip makes its own text, so choose each piece with [::part()](../../core/07
 | `arrow` | a small point aimed at the element. There isn't one unless you ask | `tooltip.setArrow(true)` |
 
 A tooltip's own [background](../images/backgrounds.md#background), [outline](../borders/outlines.md#outline),
-[border-radius](../borders/borders-and-corners.md#border-radius) and [padding](../layout/spacing.md#padding) go in a
+[border-radius](../borders/borders-and-corners.md#border-radius) and [padding](../layout/basics/spacing.md#padding) go in a
 rule for `tooltip`. Its text's [color](../text/effects.md#color) and [font-size](../text/fonts.md#font-size) go in a
 rule for a part, because CrystalGUI's default CSS rules already set them there.
 
@@ -226,7 +226,7 @@ name:
 
 The hint is above the button, centred on it and `6px` clear of it. If the button moves or scrolls, the hint goes with it.
 
-[position-area](../layout/anchor-positioning.md#position-area) chooses the side. Here it is with the hint in each place
+[position-area](../layout/positioning/anchor-positioning.md#position-area) chooses the side. Here it is with the hint in each place
 around the button:
 
 <p><img src="../../../../images/css/reference/motion/tooltips/position-area.webp" alt="Nine pictures of a brown button called Map, with a small gold tip in a different place around it in each: the corners, the sides, and over its middle" width="724"></p>
@@ -235,5 +235,5 @@ A word that starts with `span-` lines up one edge of the hint with one edge of t
 
 <p><img src="../../../../images/css/reference/motion/tooltips/position-area-span.webp" alt="Four pictures of the tip: below the button with their left edges lined up; below with right edges lined up; right of it with top edges lined up; and left of it with bottom edges lined up" width="480"></p>
 
-[Anchor positioning](../layout/anchor-positioning.md) has the rest: what to do when the hint would go off the screen,
+[Anchor positioning](../layout/positioning/anchor-positioning.md) has the rest: what to do when the hint would go off the screen,
 when to hide it, and every property in full.

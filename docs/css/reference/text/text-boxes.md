@@ -263,8 +263,8 @@ This text box is as wide as twenty `0` characters, whatever is typed in it.
 | `content` | as wide as its text, growing as players type. Text boxes start this way | `field-sizing: content` |
 | `fixed` | as wide as twenty `0` characters | `field-sizing: fixed` |
 
-**How it combines:** a [width](../layout/size.md#width) wins over both. In a column, a text box usually stretches across
-its container, so you only see this in a row or with [align-self](../layout/flexbox.md#align-self).
+**How it combines:** a [width](../layout/basics/size.md#width) wins over both. In a column, a text box usually stretches across
+its container, so you only see this in a row or with [align-self](../layout/basics/flexbox.md#align-self).
 
 - **At the moment, the code editor doesn't use it.**
 

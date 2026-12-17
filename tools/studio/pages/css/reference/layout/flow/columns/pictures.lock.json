@@ -1,0 +1,34 @@
+{
+ "break": {
+  "inputs": "ee205e09a25f5594",
+  "file": "a025b4d44c6aec56"
+ },
+ "column-count": {
+  "inputs": "ac1d1cf46f4f5074",
+  "file": "b3d29c621c0ef73a"
+ },
+ "column-fill": {
+  "inputs": "442f9abc4f3ab2e7",
+  "file": "1b9983faca59537c"
+ },
+ "column-rule": {
+  "inputs": "e7003e2820033d62",
+  "file": "6ebd75c2dab0b767"
+ },
+ "column-span": {
+  "inputs": "9f6cfae0cda8dfbf",
+  "file": "92cb4d19f359a3b8"
+ },
+ "column-width": {
+  "inputs": "84eb3348b0f9b012",
+  "file": "3ee83faacda32eaf"
+ },
+ "columns": {
+  "inputs": "5564dd6249188979",
+  "file": "ddab77a61b0cfef0"
+ },
+ "story": {
+  "inputs": "74d248c41f69160d",
+  "file": "b8b5ef16f077bf24"
+ }
+}

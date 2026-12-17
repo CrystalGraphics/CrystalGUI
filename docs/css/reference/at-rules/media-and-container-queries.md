@@ -183,8 +183,8 @@ The same rules in two panels. The `200px` one keeps its items in a column, and t
 | a name, then a condition | the nearest panel above with that [name](#container) is that size | `@container sidebar (max-width: 200px)` |
 | `scroll-state(scrollable: bottom)` | the nearest panel above with `container-type: scroll-state` can be scrolled further down. Also `top`, `left` and `right` | `@container scroll-state(scrollable: bottom)` |
 | `scroll-state(scrolled: bottom)` | that panel was last scrolled down. Also `top`, `left` and `right` | `@container scroll-state(scrolled: bottom)` |
-| `scroll-state(stuck: top)` | that panel is a [sticky](../layout/position-and-stacking.md#position) one, and is stuck against the top right now. Also `bottom`, `left` and `right` | `@container scroll-state(stuck: top)` |
-| `scroll-state(snapped: y)` | the list around that panel has [snapped](../layout/scrolling-and-resizing.md#scroll-snap-type-and-scroll-snap-align) to it, going up and down. Also `x` and `both` | `@container scroll-state(snapped: y)` |
+| `scroll-state(stuck: top)` | that panel is a [sticky](../layout/positioning/position.md#position) one, and is stuck against the top right now. Also `bottom`, `left` and `right` | `@container scroll-state(stuck: top)` |
+| `scroll-state(snapped: y)` | the list around that panel has [snapped](../layout/scrolling/scroll-snapping.md#scroll-snap-type-and-scroll-snap-align) to it, going up and down. Also `x` and `both` | `@container scroll-state(snapped: y)` |
 
 The `scroll-state()` ones are for things like a *more below* arrow that goes away at the end of a list. Here `.quests`
 is a `ScrollerView`, a list players can scroll, with a row for each quest and the arrow as its last element:

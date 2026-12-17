@@ -210,7 +210,7 @@ reward.append(new UIText("Amulet"));
 
 - **A text element doesn't show it.** Put the text in a container, as above.
 - **It has to be the only value:** write words in the element, or in `::after`.
-- **Style it like any element,** such as [width](../layout/size.md#width) to size it.
+- **Style it like any element,** such as [width](../layout/basics/size.md#width) to size it.
 
 ---
 
@@ -297,7 +297,7 @@ A few belong with one feature, and are explained on that feature's page.
 
 | Pseudo-element | What it chooses |
 |---|---|
-| `::marker` | the bullet or number of a list item. [Lists](../layout/lists.md#marker-pseudo-element) |
+| `::marker` | the bullet or number of a list item. [Lists](../layout/flow/lists.md#marker-pseudo-element) |
 | `::view-transition()` and its relatives, such as `::view-transition-group()` | the pictures that move while one view changes into another. [View transitions](../motion/view-transitions.md) |
-| `::scroll-marker` | the dot for one slide of a carousel. [Carousels and scroll markers](../layout/carousels.md) |
+| `::scroll-marker` | the dot for one slide of a carousel. [Carousels and scroll markers](../layout/scrolling/carousels.md) |
 | `::part()` | a piece of a widget, such as a slider's handle. [Lesson 7](../../core/07-style-element-parts-with-part.md) |

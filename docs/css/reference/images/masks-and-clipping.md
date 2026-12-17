@@ -58,7 +58,7 @@ In the examples, `.card` is an element with other elements inside it.
 - **The mask's area** is the part of the element that the image can use. Normally, that's
   the whole element, including its border.
 - **Solid** means you can't see through something at all. **See-through** means you can see at least partly through it.
-- **A [stacking context](../layout/position-and-stacking.md#stacking-contexts)** is an element whose contents are layered as one group. Elements
+- **A [stacking context](../layout/positioning/stacking.md#stacking-contexts)** is an element whose contents are layered as one group. Elements
   outside the group can be in front of it or behind it, but not between its contents.
 
 For lengths and colours, see [Units](../values/units.md) and [Colours](../values/colours.md).
@@ -918,7 +918,7 @@ you can see what's cut off. The gold line goes around the rectangle that's kept,
 
 <p><img src="../../../../images/css/reference/images/masks-and-clipping/clip-path-inset.webp" alt="A picture of a moon gate, faint except for a rectangle inside it, which has a gold line around it. The gap above the rectangle is labelled 20px, the gap on its right 40px, the gap below it 30px and the gap on its left 60px" width="272"></p>
 
-The distances go in the same order as [padding](../layout/spacing.md#padding): top, right, bottom, then left. So the
+The distances go in the same order as [padding](../layout/basics/spacing.md#padding): top, right, bottom, then left. So the
 rectangle starts `20px` below the card's top edge, `40px` in from its right edge, `30px` up from its bottom edge and
 `60px` in from its left edge. That leaves a rectangle `140px` wide and `110px` tall.
 
@@ -960,7 +960,7 @@ sides. Write these parts inside the brackets, **with spaces between them, not co
 
 | Part | What it does | If you leave it out | Try |
 |---|---|---|---|
-| **Distances** | one to four lengths or percentages. They say how far to move each side inwards, in the same order as [padding](../layout/spacing.md#padding): top, right, bottom, then left. A negative distance moves a side outwards | you have to write at least one. [Shorthands](../shorthands.md) says how one, two or three values work | `clip-path: inset(0 10px)` |
+| **Distances** | one to four lengths or percentages. They say how far to move each side inwards, in the same order as [padding](../layout/basics/spacing.md#padding): top, right, bottom, then left. A negative distance moves a side outwards | you have to write at least one. [Shorthands](../shorthands.md) says how one, two or three values work | `clip-path: inset(0 10px)` |
 | **`round`, then the corners' sizes** (optional) | rounds the rectangle's corners. Write them as in [border-radius](../borders/borders-and-corners.md#border-radius): one to four sizes, and a `/` for curves that are wider than they're tall | the corners are square | `clip-path: inset(4px round 12px)` |
 
 Corners can each have their own size, as in the first three of these. The others are explained further down:
@@ -1110,7 +1110,7 @@ box on its own cuts the element to that box:
 | `border-box` | the whole element | `clip-path: border-box` |
 | `padding-box` | everything inside the border | `clip-path: padding-box` |
 | `content-box` | everything inside the padding | `clip-path: circle(closest-side) content-box` |
-| `margin-box` | the element and its [margin](../layout/spacing.md#margin) | `clip-path: inset(0) margin-box` |
+| `margin-box` | the element and its [margin](../layout/basics/spacing.md#margin) | `clip-path: inset(0) margin-box` |
 | `half-border-box` | as far as the middle of the border | `clip-path: half-border-box` |
 
 A box on its own keeps the element's [round corners](../borders/borders-and-corners.md#border-radius).
@@ -1136,10 +1136,10 @@ A box on its own keeps the element's [round corners](../borders/borders-and-corn
 
 - **It cuts off a [filter](filters.md#filter)'s blur or shadow too,** because the filter comes first. A
   negative distance can make room for it.
-- **[overflow](../layout/scrolling-and-resizing.md#overflow) is different.** It only cuts off an element's contents, where they
+- **[overflow](../layout/scrolling/scrolling.md#overflow) is different.** It only cuts off an element's contents, where they
   go past its sides. It doesn't cut off the element itself.
 - **It cuts off every element inside,** even ones drawn out of the usual order, such as with `position: absolute` or a
-  [z-index](../layout/position-and-stacking.md#z-index). Players can't click what's cut off. Here, the gold circle has `position: absolute`. In the
+  [z-index](../layout/positioning/stacking.md#z-index). Players can't click what's cut off. Here, the gold circle has `position: absolute`. In the
   second picture, `clip-path` cuts off most of it:
 
   <p><img src="../../../../images/css/reference/images/masks-and-clipping/clip-path-inside.webp" alt="Two pictures of a moon gate. In the first, nothing is cut, and there's a whole gold circle over its top right corner. In the second, clip-path cuts the picture down to a smaller rectangle, and most of the circle is cut off with it" width="480"></p>

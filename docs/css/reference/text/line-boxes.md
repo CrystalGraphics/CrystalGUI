@@ -62,8 +62,8 @@ On text outside a table, it moves the text from where it would be, without movin
 **How it combines:**
 
 - **A row's `vertical-align` is used by its cells** that don't set their own.
-- **It doesn't centre text in an ordinary container.** Use [justify-content](../layout/flexbox.md#justify-content) and
-  [align-items](../layout/flexbox.md#align-items) for that.
+- **It doesn't centre text in an ordinary container.** Use [justify-content](../layout/basics/flexbox.md#justify-content) and
+  [align-items](../layout/basics/flexbox.md#align-items) for that.
 
 **Default:** `baseline` · **Inherited:** no · **Animates:** no
 

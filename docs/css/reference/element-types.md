@@ -289,7 +289,7 @@ These turn up in selectors, in the inspector or in other pages. Most are made by
 | – | `style` | a `<style>` inside an SVG. It holds CSS and draws nothing |
 | `ScriptCanvas` | `canvas` | an area that a script draws on |
 | `Scroller` | `scroller` | one scrollbar of an element that scrolls |
-| `Resizer` | `resizer` | the handle that [resize](layout/scrolling-and-resizing.md#resize) puts on an element |
+| `Resizer` | `resizer` | the handle that [resize](player-interaction.md#resize) puts on an element |
 | `UISlot` | `slot` | the position in a shadow tree where the elements from the light tree appear. It isn't an item slot |
 | `ShadowRoot` | `shadow-root` | the top of a shadow tree |
 | – | `view-transition-old` | the picture of how an element looked, while a [view transition](motion/view-transitions.md) runs |

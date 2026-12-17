@@ -278,7 +278,7 @@ The pictures here have this CSS, as well as the CSS in their labels:
 **You can combine them,** such as `first allow-end last`. Choose only one of `force-end` and `allow-end`.
 
 **How it combines:** a hanging mark is drawn outside the `UIText`, so a container that
-[clips](../layout/scrolling-and-resizing.md#overflow) with no [padding](../layout/spacing.md#padding) cuts it off.
+[clips](../layout/scrolling/scrolling.md#overflow) with no [padding](../layout/basics/spacing.md#padding) cuts it off.
 
 **Default:** `none` · **Inherited:** yes · **Animates:** no
 

@@ -180,7 +180,7 @@ text:lang(ja) {
 
 ## Scroll markers
 
-These are for the dots under a carousel, which [Carousels and scroll markers](../layout/carousels.md) explains.
+These are for the dots under a carousel, which [Carousels and scroll markers](../layout/scrolling/carousels.md) explains.
 
 | State | A marker has it while | Set by | Try |
 |---|---|---|---|

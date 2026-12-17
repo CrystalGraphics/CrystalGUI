@@ -90,7 +90,7 @@ page lists them all, with the page that has each one's whole entry.
 | [@font-feature-values](../text/font-variants.md#font-variant-alternates) | names for a font's other letter shapes |
 | [@font-palette-values](../text/emoji.md) | a set of colours for a colour font |
 | [@counter-style](counter-styles.md) | a way of numbering things |
-| [@position-try](../layout/anchor-positioning.md#position-try-rule) | another place for an element to go when it doesn't fit beside its anchor |
+| [@position-try](../layout/positioning/anchor-positioning.md#position-try-rule) | another place for an element to go when it doesn't fit beside its anchor |
 
 ---
 
