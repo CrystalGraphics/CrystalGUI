@@ -122,6 +122,12 @@ A **length** is a distance, such as how wide an element is or how much space is 
 | `rch` | `ch` of the root element's text instead of this one's: half a `rem`. With the usual `20px`, `20rch` is `200px`. The web's `rex`, `ric` and `rcap` don't work | `20rch` |
 | `0` | no distance. It doesn't need a unit, but it can have one. **In most properties, every other length needs a unit.** A property's entry says if it's different | `0` |
 
+Here's a gold bar set to nine of them, with `20px` text, under a grey bar `100px` long. `4em` is `80px`, `6ex` is `60px`,
+`7ch` is `70px`, `4cap` is `56px`, `3lh` is `72px` and `20rch` is `200px`. Of the print units, `60pt` is `80px`, `1in`
+is `96px` and `2cm` is about `75.6px`:
+
+<p><img src="../../../../images/css/reference/values/units/lengths.webp" alt="Nine cards, each with a grey bar 100 pixels long and a gold bar under it. 4em: four fifths of the grey bar. 6ex: three fifths. 7ch: seven tenths. 4cap: a little over half. 3lh: nearly three quarters. 20rch: twice as long as the grey bar. 60pt: four fifths, like 4em. 1in: almost as long as the grey bar. 2cm: about three quarters" width="880"></p>
+
 Numbers can have a decimal point. They can also be negative, such as `-4px`, in properties that accept negative lengths.
 
 ---

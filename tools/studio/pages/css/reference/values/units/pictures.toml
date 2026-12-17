@@ -147,3 +147,32 @@ crop = ".scene"
 scale = 3
 columns = 1
 panel = [{ label = "", first = "" }]
+
+# The units from the table that count in letters or in print, each under a 100px bar for scale. Text is 20px
+[[picture]]
+name = "lengths"
+stage = { class = "stage", children = [{ class = "card", children = [{ class = "ref" }, { class = "len" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 240px; height: 110px; padding: 0 20px; gap: 10px; justify-content: center; background: #22262d; font-size: 20px; }
+.ref { width: 100px; height: 14px; border-radius: 3px; background: #64748b; }
+.len { height: 22px; border-radius: 4px; background: #d9a93f; }
+"""
+setup = ""
+on = ".len"
+crop = ".card"
+around = 0
+scale = 4
+columns = 3
+cursor = false
+panel = [
+    { css = "width: 4em;" },
+    { css = "width: 6ex;" },
+    { css = "width: 7ch;" },
+    { css = "width: 4cap;" },
+    { css = "width: 3lh;" },
+    { css = "width: 20rch;" },
+    { css = "width: 60pt;" },
+    { css = "width: 1in;" },
+    { css = "width: 2cm;" },
+]

@@ -456,7 +456,9 @@ Keeps room round **one element** when its list snaps to it or brings it into vie
 }
 ```
 
-The third list in the picture above uses it.
+Here are three lists stopped at Fang, which has the pink frame:
+
+<p><img src="../../../../images/css/reference/layout/scrolling-and-resizing/scroll-margin.webp" alt="Three lists stopped at Fang. With scroll-margin-top 14px, a 14 pixel strip of the name above shows. With -14px, Fang's top goes 14 pixels past the list's edge and is cut off. With 30 pixels of scroll-padding on the list and 14 of margin on Fang, 44 pixels of the name above show" width="700"></p>
 
 **Values**
 

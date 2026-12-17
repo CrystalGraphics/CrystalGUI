@@ -361,6 +361,10 @@ Japanese punctuation takes, and whether there's a little space between those cha
 
 This turns both off, so every character takes exactly the room its font gives it.
 
+Here are two Japanese words in brackets, then the character for wolf right before the letters abc, with each value:
+
+<p><img src="../../../../images/css/reference/text/chinese-and-japanese/text-spacing.webp" alt="Three slate cards of the same Japanese text. With auto, the brackets that meet sit close together, and there's a small gap between the wolf character and abc. With none, there's a wide gap where the brackets meet, and abc touches the character. With no-autospace, the brackets sit close, and abc touches the character" width="700"></p>
+
 **Values**
 
 | Value | What it does | Try |
