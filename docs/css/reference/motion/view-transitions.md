@@ -9,68 +9,117 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/motion/view-transitions -->
 
-When you click an app on your phone, its icon seems to grow into the app's window. It isn't really one thing growing:
-there was an icon before, there's a window now, and the phone animates from one to the other so you can see that they
-belong together.
+When you tap an app on your phone, its icon grows into the app. It isn't really one thing growing: there was a small
+icon before, there's a full screen now, and the phone animates from one to the other so you can see that they belong
+together.
 
 **A view transition does that for your UI.** Your Java makes a change that would normally happen at once, and CrystalGUI
-animates from how the screen looked before it to how it looks after it. Here a small card becomes a big one:
+animates from how the screen looked before it to how it looks after it. An app opening from its icon, a shop item
+opening into its details and the highlight on a tab bar sliding to the tab you clicked are all the same feature:
 
-<p><img src="../../../../images/css/reference/motion/view-transitions/view-transition.webp" alt="A clip of a small brown card with the word Rex. It grows and slides into a large gold card further right, then shrinks back" width="880"></p>
+<p><img src="../../../../images/css/reference/motion/view-transitions/view-transition.webp" alt="Three clips side by side. A map icon among other app icons is clicked and grows to fill the screen. A diamond among three shop items is clicked and grows into a large card. A gold highlight behind the Items tab slides across to the Friends tab when it's clicked. Then each one goes back" width="880"></p>
 
 ### How it works
 
-Let's make that card, in three steps.
+Let's make the first one, in three steps.
 
-**1. Write how it looks before and after.** This is ordinary CSS, with nothing about animation in it. A card with the
-class `big` is bigger, gold and further right:
+**1. Write how it looks before and after.** This is ordinary CSS, with nothing about animation in it. Closed, the map is
+a small icon in the corner. With the class `open`, it fills the screen:
 
 ```css
-.card {
-    width: 80px;
-    height: 40px;
-    background: #5c4526;
+.map {
+    position: absolute;
+    left: 212px;
+    top: 148px;
+    width: 54px;
+    height: 54px;
+    border-radius: 15px;
+    background: #3f8f5f;
 }
 
-.card.big {
-    width: 160px;
-    height: 90px;
-    margin-left: 100px;
-    background: #d9a93f;
+.map.open {
+    left: 14px;
+    top: 12px;
+    width: 252px;
+    height: 196px;
+    border-radius: 20px;
 }
 ```
 
-If your Java ran `card.addClass("big")` now, the card would jump: small in one frame, big in the next.
+If your Java ran `map.addClass("open")` now, the app would pop open: an icon in one frame, a full screen in the next.
 
-**2. Give the card a name**, with [view-transition-name](#view-transition-name):
+**2. Give it a name**, with [view-transition-name](#view-transition-name):
 
 ```css
-.card {
-    view-transition-name: rex;
+.map {
+    view-transition-name: opening;
 }
 ```
 
-**You make up the name.** `rex` doesn't come from the card's class, its text or anything else. `banana` would work
-exactly as well. It's only a label, and the next step is why CrystalGUI needs one.
+**You make up the name.** `opening` doesn't come from the element's class or anything else. `banana` would work exactly
+as well. It's only a label, and the next step is why CrystalGUI needs one.
 
 **3. Make the change inside `startViewTransition`**, instead of on its own:
 
 ```java
-card.document().startViewTransition(() -> card.addClass("big"));
+map.document().startViewTransition(() -> map.addClass("open"));
 ```
 
 That's all. When this line runs, CrystalGUI:
 
-1. looks for every element that has a name, finds `rex`, and takes a picture of it: small, brown, on the left
-2. runs your code, so the card gets the class `big`
-3. looks for `rex` again, and finds it: big, gold, further right
-4. because it's the same name, knows these are **the same thing before and after**, so it slides and grows the card from
+1. looks for every element that has a name, finds `opening`, and takes a picture of it: small, in the corner
+2. runs your code, so the map gets the class `open`
+3. looks for `opening` again, and finds it: big, filling the screen
+4. because it's the same name, knows these are **the same thing before and after**, so it slides and grows the map from
    the first place to the second, while the old picture fades out
 
 So the name is how CrystalGUI matches up *before* with *after*. It doesn't even have to be the same element: if your code
-removed the card and added a brand new element named `rex` somewhere else, the old card would fly into the new one.
+removed the icon and added a brand new window named `opening`, the icon would still grow into the window.
 
 Your code in the brackets runs a frame or two after the call, once the picture has been taken.
+
+### More things you can make
+
+Once you've got those three steps, the fun part is that they don't change. Every one of these is a class that moves or
+resizes something, a name, and `startViewTransition`:
+
+<p><img src="../../../../images/css/reference/motion/view-transitions/more.webp" alt="Six clips, each started by a click. A sword flies from a chest slot down into a hotbar slot. A big apple shrinks into a shopping cart. A wolf quest card slides from To do to Done and turns green. Four tiles in a grid become four rows of a list. A thin music bar grows into a full player. A small fox avatar in a banner grows into a big one in the middle" width="880"></p>
+
+- **An item into your hotbar:** the sword only changes its `left` and `top`. The view transition does the flying.
+- **Add to cart:** the apple's "after" is tiny and on top of the cart, so it shrinks into it.
+- **A quest marked done:** it moves to the other column and turns green. The colour fades while the card slides.
+- **A grid into a list:** four elements with four names, all changed by one class on their container.
+- **A music player:** a thin bar whose `open` class makes it tall.
+- **A profile:** a small round avatar that becomes a big round avatar somewhere else.
+
+<details>
+<summary>The CSS for one of these: add to cart</summary>
+
+```css
+.fruit {
+    position: absolute;
+    left: 40px;
+    top: 82px;
+    width: 116px;
+    height: 116px;
+    border-radius: 24px;
+    view-transition-name: fruit;
+}
+
+.fruit.added {
+    left: 244px;
+    top: 50px;
+    width: 28px;
+    height: 28px;
+    border-radius: 14px;
+}
+```
+
+```java
+fruit.document().startViewTransition(() -> fruit.addClass("added"));
+```
+
+</details>
 
 ### View transition or transition?
 
@@ -89,16 +138,16 @@ Gives an element the name that a view transition matches it by. An element with 
 new one. An element without one fades.
 
 ```css
-.card {
-    view-transition-name: rex;
+.map {
+    view-transition-name: opening;
 }
 ```
 
-Here's the same change twice. On the left the card has a name, so CrystalGUI knows the big card is the small one, and
-moves it. On the right it has none, so as far as CrystalGUI knows, a small card disappeared and a big one appeared, and
-all it can do is fade between them:
+Here's the same app opening twice. On the left the map has a name, so CrystalGUI knows the big window is the small icon,
+and grows one into the other. On the right it has none, so as far as CrystalGUI knows, an icon disappeared and a window
+appeared, and all it can do is fade between them:
 
-<p><img src="../../../../images/css/reference/motion/view-transitions/name.webp" alt="A clip of two scenes side by side. With view-transition-name rex, the small brown card grows and slides into the big gold one. With none, the small card fades out where it was while the big card fades in where it ends up" width="880"></p>
+<p><img src="../../../../images/css/reference/motion/view-transitions/name.webp" alt="A clip of a map icon being clicked, twice side by side. With view-transition-name opening, the icon grows out of its corner into a window that fills the screen. With none, the icon fades out while the full window fades in already at its final size" width="880"></p>
 
 ### When there are lots of elements
 
@@ -113,16 +162,17 @@ rows, you'd have to make up fifty names.
 }
 ```
 
-Now move *Wolf* from the top of the list to the bottom inside `startViewTransition`. On the left, each row slides to its
-new place. On the right, without the rule, the list only fades from one order to the other:
+A leaderboard is the classic one. When Steve takes the lead, reorder the rows inside `startViewTransition`. On the left,
+Steve's row slides up to first place and the other two move down. On the right, without the rule, the names only fade
+from one order to the other:
 
-<p><img src="../../../../images/css/reference/motion/view-transitions/match-element.webp" alt="A clip of a list of three rows, Wolf, Fox and Bear, twice side by side. With match-element on every row, Wolf slides down through the other two to the bottom while Fox and Bear slide up a place, crossing it halfway, and back. With no name, the list fades from one order to the other" width="880"></p>
+<p><img src="../../../../images/css/reference/motion/view-transitions/match-element.webp" alt="A clip of a leaderboard with Alex, Efe and Steve, twice side by side. A button, Steve takes the lead, is clicked. With match-element on every row, Steve's row slides up to the top while Alex and Efe slide down a place. With no name, the list fades from one order to the other" width="880"></p>
 
 **Values**
 
 | Value | What it does | Try |
 |---|---|---|
-| a name you make up | matches this element with whichever element has that name after the change | `view-transition-name: rex` |
+| a name you make up | matches this element with whichever element has that name after the change | `view-transition-name: opening` |
 | `match-element` | matches this element with itself, with no name to make up. For lists and grids | `view-transition-name: match-element` |
 | `auto` | uses the element's id as its name. An element with no id works as `match-element` | `view-transition-name: auto` |
 | `none` | no name, so it fades with the rest of the screen. This is the default | `view-transition-name: none` |
@@ -145,26 +195,52 @@ new place. On the right, without the rule, the list only fades from one order to
 
 These change **how** the animation plays, such as how long it takes.
 
-A view transition takes a quarter of a second unless you say otherwise. To slow the card from before down, you'd want to
+A view transition takes a quarter of a second unless you say otherwise. To slow the app opening down, you'd want to
 write `animation-duration` on *the movement*, but the movement isn't one of your elements. So while a transition runs,
-CrystalGUI adds temporary elements for each name, and these selectors choose them. For the name `rex`:
+CrystalGUI adds temporary elements for each name, and these selectors choose them. For the name `opening`:
 
 | Selector | What it chooses | What you'd set on it |
 |---|---|---|
-| `::view-transition-group(rex)` | the movement from the old place and size to the new ones | how long it takes, with `animation-duration`. When it starts, with `animation-delay`. How it speeds up and slows down, with `animation-timing-function` |
-| `::view-transition-old(rex)` | the picture of how the card looked before, which fades out | an [animation](animations.md#animation) of your own, to make it leave some other way |
-| `::view-transition-new(rex)` | how the card looks after, which is the card itself | an animation of `opacity`, to change how it comes in |
+| `::view-transition-group(opening)` | the movement from the old place and size to the new ones | how long it takes, with `animation-duration`. When it starts, with `animation-delay`. How it speeds up and slows down, with `animation-timing-function` |
+| `::view-transition-old(opening)` | the picture of how the icon looked before, which fades out | an [animation](animations.md#animation) of your own, to make it leave some other way |
+| `::view-transition-new(opening)` | how the app looks after, which is the element itself | an animation of `opacity`, to change how it comes in |
 
-Most of the time you only want the first one. This makes the card take `1.2s`, starting and ending gently:
+Most of the time you only want the first one, and it changes how the whole thing feels. Here's the same app opening
+with no rule, then slower with a gentle start and end, then with a curve that overshoots a little and settles back, which
+makes it feel springy:
 
 ```css
-::view-transition-group(rex) {
-    animation-duration: 1.2s;
-    animation-timing-function: ease-in-out;
+::view-transition-group(opening) {
+    animation-duration: 0.7s;
+    animation-timing-function: cubic-bezier(0.3, 1.5, 0.6, 1);
 }
 ```
 
-<p><img src="../../../../images/css/reference/motion/view-transitions/group.webp" alt="A clip of the card growing and sliding twice side by side. With no rule, it takes a quarter of a second. With animation-duration 1.2s and ease-in-out, it starts slowly, speeds up and settles, taking more than a second" width="880"></p>
+<p><img src="../../../../images/css/reference/motion/view-transitions/group.webp" alt="A clip of the map icon opening three times side by side. With no rule, it opens in a quarter of a second. With one second and ease-in-out, it starts slowly and settles slowly. With a cubic-bezier that overshoots, it grows slightly past its final size and springs back" width="880"></p>
+
+### One after another
+
+Each name has its own `::view-transition-group`, so each one can have its own timing. Three cards dealt from a pile all
+move at once by default. Give the second and third an [animation-delay](animations.md#animation-delay) and they're dealt
+one by one:
+
+```css
+::view-transition-group(*) {
+    animation-duration: 0.45s;
+}
+
+::view-transition-group(second) {
+    animation-delay: 0.2s;
+}
+
+::view-transition-group(third) {
+    animation-delay: 0.4s;
+}
+```
+
+<p><img src="../../../../images/css/reference/motion/view-transitions/stagger.webp" alt="A clip of three cards, a sword, a shield and a diamond, moving from a pile in the corner to a row at the top, twice side by side. On the left all three move together. On the right the sword goes first, then the shield, then the diamond" width="880"></p>
+
+### Choosing several names at once
 
 In the brackets, you can also write:
 
@@ -196,13 +272,13 @@ document.startViewTransition(() -> show(lastPage), "backwards");
 Then `:active-view-transition-type()` is only on for that word:
 
 ```css
-:root:active-view-transition-type(forwards) .page {
-    view-transition-name: page;
+:root:active-view-transition-type(forwards)::view-transition-group(*) {
+    animation-duration: 0.6s;
 }
 ```
 
-This only gives the page a name while you're going forwards. So going forwards, the page moves, and going backwards it
-has no name, so it fades. To match either of several types, list them with commas.
+Turning forwards now takes `0.6s`, and turning backwards keeps the usual quarter of a second. To match either of several
+types, list them with commas.
 
 ---
 
