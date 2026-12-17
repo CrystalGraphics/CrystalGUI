@@ -9,7 +9,129 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/layout/positioning/stacking -->
 
-Which element draws on top when two overlap, and why a big z-index sometimes does nothing.
+*Why is this behind that?* It's one of the most asked questions in all of CSS, and this page is the answer.
+
+When two elements overlap, one of them has to draw on top. Normally it's whichever comes later, like cards dealt onto a
+table: the last one down covers the others. **[z-index](#z-index) lets you change that.** A bigger number is nearer to
+you.
+
+And when you've set `z-index: 999` and the thing is *still* behind, that's a
+[stacking context](#stacking-contexts), which is further down.
+
+### Things you can make
+
+A surprising amount of nice-looking UI is just things overlapping in the right order:
+
+<p><img src="../../../../../images/css/reference/layout/positioning/stacking/make.webp" alt="Four UIs made by overlapping elements. A hand of three cards with the middle one raised in front of the other two. Three round avatars overlapping like a party list. A dialog box asking to delete a world, on top of a dimmed menu. A sale ribbon lying over the corner of a shop item" width="880"></p>
+
+- **A hand of cards:** the middle card has `z-index: 1`, so it's in front of the one dealt after it.
+- **A party list:** a negative `margin-left` makes them overlap, and descending `z-index` puts the leader on top.
+- **A confirm dialog:** a see-through black layer over the menu, and the dialog over that.
+- **A sale ribbon:** it comes after the item and has a `z-index`, so it lies over the corner.
+
+<details>
+<summary>The CSS for these</summary>
+
+**A hand of cards**
+
+```css
+.hand {
+    position: relative;
+    width: 256px; height: 180px;
+}
+.c {
+    position: absolute; top: 30px;
+    width: 106px; height: 140px;
+    align-items: center; justify-content: center;
+    border: 4px solid #f1f5f9; border-radius: 16px;
+}
+.c text { font-size: 54px; }
+.a { left: 6px; background: #4a6a8a; }
+.b {
+    left: 75px; top: 8px; z-index: 1;
+    background: #7a3b46;
+}
+.d { left: 144px; background: #6b5a8e; }
+```
+
+**A party list**
+
+```css
+.row { flex-direction: row; }
+.p {
+    width: 106px; height: 106px;
+    align-items: center; justify-content: center;
+    border: 5px solid #2b3445; border-radius: 50%;
+}
+.p text { font-size: 58px; }
+.a { z-index: 3; background: #b4632f; }
+.b {
+    z-index: 2;
+    margin-left: -34px;
+    background: #4a6a8a;
+}
+.c {
+    z-index: 1;
+    margin-left: -34px;
+    background: #6b5a2e;
+}
+```
+
+**A confirm dialog**
+
+```css
+.menu {
+    position: relative;
+    width: 256px; height: 196px;
+    justify-content: center; gap: 10px;
+    padding: 18px;
+    border-radius: 18px; background: #1d2431;
+}
+.b {
+    height: 42px;
+    align-items: center; justify-content: center;
+    border-radius: 11px; background: #3b475c;
+}
+.shade {
+    position: absolute; inset: 0; z-index: 1;
+    border-radius: 18px; background: rgb(0 0 0 / 62%);
+}
+.dialog {
+    position: absolute; left: 16px; right: 16px; top: 66px; z-index: 2;
+    align-items: center;
+    padding: 20px 8px;
+    border-radius: 16px; background: #f1f5f9;
+}
+.dialog text {
+    color: #1e293b;
+    font-size: 17px; font-weight: bold;
+}
+```
+
+**A sale ribbon**
+
+```css
+.item {
+    position: relative;
+    width: 176px; height: 176px;
+    align-items: center; justify-content: center;
+    border-radius: 26px; background: #1d2431;
+}
+.e { font-size: 100px; }
+.tag {
+    position: absolute; top: 8px; right: -28px; z-index: 1;
+    align-items: center;
+    padding: 10px 26px;
+    border-radius: 12px; background: #d9a93f;
+    transform: rotate(18deg);
+}
+.tag text {
+    color: #241c08;
+    font-size: 22px; font-weight: bold;
+}
+```
+
+</details>
 
 ---
 

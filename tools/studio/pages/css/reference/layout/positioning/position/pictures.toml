@@ -9,6 +9,48 @@ examples = []
 window = [20, 20, 760, 720]
 crop = ".scene"
 
+[[picture]]
+name = "make"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = "a notification badge", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "icon", children = [{ kind = "text", class = "e", text = "✉️" }, { class = "badge", children = [{ kind = "text", text = "3" }] }] }] }] }, rules = """
+.icon { width: 140px; height: 140px; position: relative; align-items: center; justify-content: center; border-radius: 34px; background: #1d2431; }
+.e { font-size: 72px; }
+.badge { position: absolute; top: -14px; right: -14px; width: 52px; height: 52px; align-items: center; justify-content: center; border-radius: 50%; background: #e05252; }
+.badge text { font-size: 26px; font-weight: bold; }
+""" },
+    { label = "a close button", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "win", children = [{ kind = "text", class = "map", text = "🗺️" }, { class = "x", children = [{ kind = "text", text = "✕" }] }] }] }] }, rules = """
+.win { width: 222px; height: 164px; position: relative; align-items: center; justify-content: center; border-radius: 20px; background: #2f5a41; }
+.map { font-size: 96px; }
+.x { position: absolute; top: -16px; right: -16px; width: 48px; height: 48px; align-items: center; justify-content: center; border: 4px solid #2b3445; border-radius: 50%; background: #e05252; }
+.x text { font-size: 22px; font-weight: bold; }
+""" },
+    { label = "a minimap", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "game", children = [{ kind = "text", class = "wolf", text = "🐺" }, { class = "mini", children = [{ kind = "text", text = "🧭" }] }] }] }] }, rules = """
+.game { width: 256px; height: 196px; position: relative; align-items: center; justify-content: center; border-radius: 18px; background: #3f6b8a; }
+.wolf { font-size: 100px; }
+.mini { position: absolute; top: 12px; right: 12px; width: 66px; height: 66px; align-items: center; justify-content: center; border: 3px solid #f1f5f9; border-radius: 50%; background: #1d2431; }
+.mini text { font-size: 36px; }
+""" },
+    { label = "a toast", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "game", children = [{ kind = "text", class = "e", text = "🌲" }, { class = "toast", children = [{ kind = "text", text = "💾  World saved" }] }] }] }] }, rules = """
+.game { width: 256px; height: 196px; position: relative; align-items: center; justify-content: center; border-radius: 18px; background: #2f4a3a; }
+.e { font-size: 96px; }
+.toast { position: absolute; left: 14px; right: 14px; bottom: 14px; align-items: center; padding: 12px; border-radius: 14px; background: #3f8f5f; }
+.toast text { font-size: 17px; font-weight: bold; }
+""" },
+]
+
 # Moving the middle element
 [[picture]]
 name = "position"

@@ -149,12 +149,12 @@ panel = [{ css = "position-anchor: --map;" }, { css = "position-anchor: --shop;"
 [[picture]]
 name = "visibility"
 window = [20, 20, 820, 520]
-stage = { class = "stage", children = [{ class = "mat", children = [{ class = "field", children = [{ kind = "scrollerview", class = "list", children = [{ class = "row", children = [{ kind = "text", text = "Rex" }] }, { class = "row map", children = [{ kind = "text", text = "Map" }] }, { class = "row", children = [{ kind = "text", text = "Luna" }] }, { class = "row", children = [{ kind = "text", text = "Fang" }] }, { class = "row", children = [{ kind = "text", text = "Moss" }] }, { class = "row", children = [{ kind = "text", text = "Ash" }] }, { class = "row", children = [{ kind = "text", text = "Birch" }] }, { class = "row", children = [{ kind = "text", text = "Pip" }] }] }, { class = "hint", children = [{ kind = "text", text = "New!" }] }] }] }] }
+stage = { class = "stage", children = [{ class = "mat", children = [{ class = "field", children = [{ kind = "scrollerview", class = "list", children = [{ class = "row", children = [{ kind = "text", text = "Rex" }] }, { class = "row map", children = [{ kind = "text", text = "Map" }] }, { class = "row", children = [{ kind = "text", text = "Luna" }] }, { class = "row", children = [{ kind = "text", text = "Fang" }] }, { class = "row", children = [{ kind = "text", text = "Moss" }] }, { class = "row", children = [{ kind = "text", text = "Ash" }] }, { class = "row", children = [{ kind = "text", text = "Birch" }] }] }, { class = "hint", children = [{ kind = "text", text = "New!" }] }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.mat { width: 352px; height: 270px; align-items: center; justify-content: center; background: #475569; }
 text { color: #f8fafc; font-size: 20px; }
-.field { width: 330px; height: 180px; position: relative; justify-content: center; }
+.field { width: 330px; height: 250px; position: relative; justify-content: center; }
 .list { width: 150px; height: 150px; gap: 6px; }
 .row { height: 34px; flex-shrink: 0; padding: 0 12px; justify-content: center; background: #2b3442; }
 .map { background: #8c6a2f; anchor-name: --map; }
