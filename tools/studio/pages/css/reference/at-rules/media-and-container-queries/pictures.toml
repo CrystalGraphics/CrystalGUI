@@ -1,57 +1,143 @@
-# The pictures in docs/css/reference/at-rules/media-and-container-queries.md: one stylesheet, two window sizes.
+# The pictures in docs/css/reference/at-rules/media-and-container-queries.md, in order.
 #   python tools/studio/studio.py take css/reference/at-rules/media-and-container-queries
+#
+# @media asks about the window, so its comparisons give each panel its own `window`. The scene is a fixed size that
+# fits in every window, so the panels are the same size, and only the rules' answer differs.
 
 page = "docs/css/reference/at-rules/media-and-container-queries.md"
 images = "images/css/reference/at-rules/media-and-container-queries"
 examples = []
 
-[[picture]]
-name = "media-wide"
-window = [40, 40, 700, 360]
-stage = { class = "stage", children = [{ class = "shop", children = [{ class = "card", children = [{ kind = "text", text = "Sword" }] }, { class = "card", children = [{ kind = "text", text = "Shield" }] }] }] }
-css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.shop { flex-direction: row; align-items: center; justify-content: center; gap: 12px; padding: 18px; background: #22262d; }
-.card { width: 130px; height: 70px; align-items: center; justify-content: center; background: #5c4526; }
-.card text { color: #f4e9d8; }
-@media (max-width: 400px) { .shop { flex-direction: column; } }
-"""
-panel = [{ label = "", first = "" }]
-on = ".shop"
-crop = ".shop"
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "shop", children = [{ class = "card", children = [{ kind = "text", text = "Sword" }] }, { class = "card", children = [{ kind = "text", text = "Shield" }] }] }] }] }
+window = [40, 40, 700, 420]
+crop = ".scene"
+scale = 4
+cursor = false
 
 [[picture]]
-name = "media-narrow"
-window = [40, 40, 320, 420]
-stage = { class = "stage", children = [{ class = "shop", children = [{ class = "card", children = [{ kind = "text", text = "Sword" }] }, { class = "card", children = [{ kind = "text", text = "Shield" }] }] }] }
+name = "media"
+columns = 2
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.shop { flex-direction: row; align-items: center; justify-content: center; gap: 12px; padding: 18px; background: #22262d; }
-.card { width: 130px; height: 70px; align-items: center; justify-content: center; background: #5c4526; }
-.card text { color: #f4e9d8; }
-@media (max-width: 400px) { .shop { flex-direction: column; } }
-"""
-panel = [{ label = "", first = "" }]
-on = ".shop"
-crop = ".shop"
+.scene { width: 340px; height: 300px; align-items: center; justify-content: center; background: #1e2227; }
+.shop { gap: 14px; }
+.card { width: 140px; height: 90px; align-items: center; justify-content: center; background: #5c4526; border: 2px solid #c9a15a; }
+.card text { color: #f4e9d8; font-size: 24px; }
 
-# One set of @container rules in a narrow panel and a wide one
+.shop {
+    flex-direction: row;
+}
+
+@media (max-width: 400px) {
+    .shop {
+        flex-direction: column;
+    }
+}
+"""
+panel = [
+    { label = "a window 700 pixels wide" },
+    { label = "a window 380 pixels wide", window = [40, 40, 380, 420] },
+]
+
+[[picture]]
+name = "orientation"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 340px; height: 300px; align-items: center; justify-content: center; background: #1e2227; }
+.shop { flex-direction: row; gap: 14px; }
+.card { width: 140px; height: 90px; align-items: center; justify-content: center; background: #5c4526; border: 2px solid #c9a15a; }
+.card text { color: #f4e9d8; font-size: 24px; }
+
+@media (orientation: portrait) {
+    .shop {
+        flex-direction: column;
+    }
+}
+"""
+panel = [
+    { label = "a window 700 by 420 pixels" },
+    { label = "a window 380 by 600 pixels", window = [40, 40, 380, 600] },
+]
+
 [[picture]]
 name = "container"
-window = [20, 20, 760, 420]
+scale = 3
+window = [20, 20, 780, 420]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "inventory narrow", children = [{ class = "items", children = [{ class = "item", children = [{ kind = "text", text = "Sword" }] }, { class = "item", children = [{ kind = "text", text = "Shield" }] }, { class = "item", children = [{ kind = "text", text = "Bow" }] }] }] }, { class = "inventory wide", children = [{ class = "items", children = [{ class = "item", children = [{ kind = "text", text = "Sword" }] }, { class = "item", children = [{ kind = "text", text = "Shield" }] }, { class = "item", children = [{ kind = "text", text = "Bow" }] }] }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; align-items: flex-start; gap: 36px; padding: 24px 30px; background: #22262d; }
-.inventory { container-type: inline-size; padding: 10px; background: #2b303b; border: 2px solid #7f8da5; }
-.narrow { width: 180px; }
+.scene { flex-direction: row; align-items: flex-start; gap: 36px; padding: 24px 30px; background: #1e2227; }
+.inventory { padding: 10px; background: #2b303b; border: 2px solid #7f8da5; }
+.narrow { width: 200px; }
 .wide { width: 420px; }
 .items { gap: 8px; }
 .item { background: #d9a93f; padding: 8px 22px; align-items: center; }
 .item text { color: #1b140c; font-size: 20px; }
-@container (min-width: 300px) { .items { flex-direction: row; } }
+
+.inventory {
+    container-type: inline-size;
+}
+
+@container (min-width: 300px) {
+    .items {
+        flex-direction: row;
+    }
+}
 """
 panel = [{ label = "", first = "" }]
 on = ".scene"
-crop = ".scene"
 
+[[picture]]
+name = "scroll-state"
+cursor = true
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "scrollerview", class = "quests", children = [{ kind = "text", class = "row", text = "Feed the wolves" }, { kind = "text", class = "row", text = "Find the lost wolf" }, { kind = "text", class = "row", text = "Clear the den" }, { kind = "text", class = "row", text = "Guard the flock" }, { kind = "text", class = "row", text = "Bring three bones" }, { kind = "text", class = "row", text = "Howl at the moon" }, { kind = "text", class = "row", text = "Track the bear" }, { kind = "text", class = "more-arrow", text = "More below" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 260px; align-items: center; justify-content: center; background: #1e2227; }
+.quests { width: 300px; height: 220px; padding: 10px; gap: 8px; background: #475569; }
+.row { flex-shrink: 0; padding: 8px 10px; background: #2b3440; color: #f8fafc; font-size: 20px; }
+.more-arrow { flex-shrink: 0; padding: 6px 10px; background: #5c4526; color: #ffd257; font-size: 18px; font-weight: bold; }
+
+.quests {
+    container-type: scroll-state;
+}
+
+.more-arrow {
+    position: sticky;
+    bottom: 0;
+    opacity: 0;
+}
+
+@container scroll-state(scrollable: bottom) {
+    .more-arrow {
+        opacity: 1;
+    }
+}
+"""
+clip = { seconds = 6.0, fps = 20, start = [["point", ".quests", 150, 110]], later = [[0.6, ["scroll", ".quests", 1]], [1.0, ["scroll", ".quests", 1]], [1.4, ["scroll", ".quests", 1]], [1.8, ["scroll", ".quests", 1]], [2.2, ["scroll", ".quests", 1]], [3.6, ["scroll", ".quests", -1]], [4.0, ["scroll", ".quests", -1]], [4.4, ["scroll", ".quests", -1]], [4.8, ["scroll", ".quests", -1]], [5.2, ["scroll", ".quests", -1]]] }
+
+[[picture]]
+name = "custom-media"
+columns = 2
+may_match = true
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 340px; height: 300px; align-items: center; justify-content: center; background: #1e2227; }
+.shop { flex-direction: row; gap: 14px; }
+.card { width: 140px; height: 90px; align-items: center; justify-content: center; background: #5c4526; border: 2px solid #c9a15a; }
+.card text { color: #f4e9d8; font-size: 24px; }
+
+@custom-media --narrow (max-width: 600px);
+
+@media (--narrow) {
+    .shop {
+        flex-direction: column;
+    }
+}
+"""
+panel = [
+    { label = "a window 700 pixels wide" },
+    { label = "a window 380 pixels wide", window = [40, 40, 380, 420] },
+]

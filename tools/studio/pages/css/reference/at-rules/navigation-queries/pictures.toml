@@ -1,15 +1,39 @@
-# The pictures in docs/css/reference/at-rules/navigation-queries.md
+# The pictures in docs/css/reference/at-rules/navigation-queries.md, in order.
 #   python tools/studio/studio.py take css/reference/at-rules/navigation-queries
+#
+# The quest board app of core/22, whose stylesheet ends with its @location and @navigation rules. Each picture changes
+# that end to the page's own CSS for its section.
 
 page = "docs/css/reference/at-rules/navigation-queries.md"
 images = "images/css/reference/at-rules/navigation-queries"
 examples = ["css/core/22-style-each-page-of-an-app-with-navigation"]
 
-[[picture]]
-name = "two-pages"
+[defaults]
 app = "wolfquest:quest"
 sheet = "wolfquest:quest"
 css_file = "examples/css/core/22-style-each-page-of-an-app-with-navigation/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 window = [40, 40, 800, 530]
 crop = "window"
+
+[[picture]]
+name = "at"
+columns = 2
+cursor = false
+crop = ".board"
+label_size = 30
+change = [["@location --rules {\n    pathname: \"/rules\";\n}\n\n@navigation (at: --rules)", "@navigation (at: url(\"/rules\"))"]]
+panel = [
+    { label = "the main page" },
+    { label = "the rules page", do = [["click", ".rules"], ["away"]] },
+]
+
+[[picture]]
+name = "moments"
+clip = { seconds = 3.2, fps = 20, start = [["point", "window", 620, 330]], later = [[0.6, ["glide", ".rules", 0.6]], [1.4, ["click", ".rules"]]] }
+panel = [
+    { label = "", rules = ".board {\n    transition: opacity 0.6s, translate 0.6s;\n}\n\n@navigation (to: --rules) {\n    .board {\n        opacity: 0;\n        translate: 60px 0;\n    }\n}" },
+]
+
+[[picture]]
+name = "two-pages"
 clip = { seconds = 5.0, fps = 20, start = [["point", "window", 620, 330]], later = [[0.8, ["glide", ".rules", 0.6]], [1.6, ["click", ".rules"]], [3.0, ["glide", ".back", 0.6]], [3.9, ["click", ".back"]]] }

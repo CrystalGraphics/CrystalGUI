@@ -7,6 +7,8 @@ kind: reference
 
 # At-rules: every rule that starts with @
 
+<!-- remake: python tools/studio/studio.py take css/reference/at-rules/README -->
+
 Most of a stylesheet is rules like this one: a selector, which picks elements, and the styles they get.
 
 ```css
@@ -30,6 +32,21 @@ Quest Serif*, *read that other file first*.
 That one has a condition and some ordinary rules inside it. Others have no rules inside at all. The word after the `@`
 tells you which it is, so find that word below.
 
+Here are six of them at work, each on the page it has below:
+
+<p><img src="../../../../images/css/reference/at-rules/README/overview.webp" alt="Six cards, each labelled with an at-rule. @media: a shop's two cards stacked in a narrow window. @layer: a Buy button that's a gold round one, from the top layer. @scope: a quest card's titles gold and the board's heading white. @counter-style: a list numbered Gold, Silver and Bronze. @supports: a gold badge cut into a triangle. @mixin: three tags with the same border and padding" width="880"></p>
+
+---
+
+## Where to start
+
+The at-rules are taught one at a time in the [core lessons](../../core/00-get-the-starter-quest-board.md), from
+[Lesson 12: Nest rules inside rules, so everything about an element is in one place](../../core/12-nest-rules-inside-rules.md)
+on, each with something to build. This
+page lists them all, with the page that has each one's whole entry.
+
+---
+
 ## To decide when rules are used
 
 | At-rule | What it does |
@@ -41,6 +58,8 @@ tells you which it is, so find that word below.
 | [@navigation](navigation-queries.md#navigation) | uses some rules only while your app is showing a certain page |
 | [@location](navigation-queries.md#location) | gives one of your app's addresses a name, for `@navigation` to ask about |
 
+---
+
 ## To organise your stylesheets
 
 | At-rule | What it does |
@@ -49,6 +68,8 @@ tells you which it is, so find that word below.
 | [@layer](layers.md) | puts rules in groups, so one group beats another |
 | [@scope](scope.md) | keeps some rules to one element and what's inside it |
 
+---
+
 ## To reuse CSS
 
 | At-rule | What it does |
@@ -56,6 +77,8 @@ tells you which it is, so find that word below.
 | [@mixin and @apply](functions-and-mixins.md#mixin) | names a set of styles, and puts that set into any rule |
 | [@function](functions-and-mixins.md#function) | names a calculation, and works it out wherever you call it |
 | [@property](../values/registered-variables.md) | gives a CSS variable a default value |
+
+---
 
 ## To describe something CSS can then use
 
@@ -68,6 +91,8 @@ tells you which it is, so find that word below.
 | [@font-palette-values](../text/emoji.md) | a set of colours for a colour font |
 | [@counter-style](counter-styles.md) | a way of numbering things |
 | [@position-try](../layout/anchor-positioning.md#position-try-rule) | another place for an element to go when it doesn't fit beside its anchor |
+
+---
 
 ## From the web, with nothing to do here
 
