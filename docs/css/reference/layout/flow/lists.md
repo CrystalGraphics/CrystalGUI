@@ -17,10 +17,10 @@ The bullet or number in front of an item is called its **marker**.
 
 <p><img src="../../../../../images/css/reference/layout/flow/lists/overview.webp" alt="Four slate cards, each with the same three steps as a list: with round bullets, with bold gold numbers, with blue Roman numerals and with green arrows" width="752"></p>
 
-### The list and its items
+### How it works
 
-A list is two kinds of element: a **container**, and the **items directly inside it**. You make them in Java, with
-nothing special about them:
+A recipe for bread is three steps. In Java that's three ordinary elements in a container, with nothing list-like about
+them yet:
 
 ```java
 UIElement steps = new UIElement();                 // the list
@@ -55,6 +55,79 @@ That's a list, with a dot in front of each step. For a recipe, change what the m
 ```
 
 Now it reads *1. Find three wheat*, *2. Open a crafting table*, *3. Make the bread*.
+
+### Things you can make
+
+The marker can be a number, a numeral or any text you like, emoji included, which is where it gets fun:
+
+<p><img src="../../../../../images/css/reference/layout/flow/lists/make.webp" alt="Four lists. Quest objectives with green ticks in front of three tasks. A recipe numbered 1, 2 and 3 in gold. Server rules numbered with Roman numerals. A leaderboard with gold, silver and bronze medals in front of three names" width="880"></p>
+
+- **Quest objectives:** `list-style-type` takes any text in quotes. Here it's a tick.
+- **A recipe:** `decimal` numbers them, and `::marker` makes only the numbers gold.
+- **Server rules:** `upper-roman`, for when the rules are Very Official.
+- **A leaderboard:** a different marker on each row, with `:nth-child()`.
+
+<details>
+<summary>The CSS for these</summary>
+
+**Quest objectives**
+
+```css
+.l {
+    width: 250px;
+    gap: 12px;
+    padding: 20px 18px 20px 52px;
+    border-radius: 18px; background: #1d2431;
+}
+.i { display: list-item; list-style-type: "✅ "; }
+.i text { font-size: 19px; }
+```
+
+**A recipe**
+
+```css
+.l {
+    width: 254px;
+    gap: 12px;
+    padding: 20px 14px 20px 44px;
+    border-radius: 18px; background: #1d2431;
+}
+.i { display: list-item; list-style-type: decimal; }
+.i text { font-size: 18px; }
+.i::marker { color: #f6c453; font-weight: bold; }
+```
+
+**Server rules**
+
+```css
+.l {
+    width: 252px;
+    gap: 12px;
+    padding: 20px 14px 20px 58px;
+    border-radius: 10px; background: #f0e2bf;
+}
+.i { display: list-item; list-style-type: upper-roman; }
+.i text { color: #4a3a1c; font-size: 19px; }
+.i::marker { color: #9a3b2e; font-weight: bold; }
+```
+
+**A leaderboard**
+
+```css
+.l {
+    width: 232px;
+    gap: 14px;
+    padding: 20px 14px 20px 58px;
+    border-radius: 18px; background: #1d2431;
+}
+.i { display: list-item; }
+.i text { font-size: 23px; font-weight: bold; }
+.i:nth-child(1) { list-style-type: "🥇 "; }
+.i:nth-child(2) { list-style-type: "🥈 "; }
+.i:nth-child(3) { list-style-type: "🥉 "; }
+```
+
+</details>
 
 ### The parts of a list item
 

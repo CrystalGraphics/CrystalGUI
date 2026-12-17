@@ -9,8 +9,11 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/layout/flow/columns -->
 
-CSS can flow an element's contents into columns, side by side, as a newspaper does. The element with the columns is
-the **container**, and each element inside it goes into a column whole.
+Open a book in Minecraft and you get two pages side by side. The story runs down the left one and carries on at the top
+of the right one, and nobody decided which words go on which page.
+
+**That's what columns do.** You put your content in one element, say how many columns, and CSS splits it up so they come
+out about level. You don't make an element per column, and you don't work out where to break.
 
 ```java
 UIElement list = new UIElement().addClass("wolves");
@@ -48,6 +51,89 @@ The columns end at about the same height: CrystalGUI works out the shortest heig
   If the container also holds an element that takes a line of its own, such as a panel, each element stays whole again.
 - **Use columns** for a list that's too long and too narrow. For things that have to line up across as well, use a
   [grid](../basics/grid.md).
+
+### Things you can make
+
+One property, `column-count`, is doing the work in all four:
+
+<p><img src="../../../../../images/css/reference/layout/flow/columns/make.webp" alt="Four UIs split into columns. An open book with a story running down the left page and continuing on the right. A credits screen with six names in three columns. A mod list of eight icons in four columns. A changelog with a heading across the top and four entries in two columns" width="880"></p>
+
+- **A lore book:** only text inside, and `display: block`, so the story itself splits between the two pages.
+- **Credits:** six names, three columns. Add a seventh and it rebalances.
+- **A mod list:** four columns of tiles, from one flat list of eight.
+- **A changelog:** the heading has `column-span: all`, so it stretches over both columns.
+
+<details>
+<summary>The CSS for these</summary>
+
+**A lore book**
+
+```css
+.b {
+    width: 262px;
+    display: block; column-count: 2; column-gap: 20px; column-rule: 2px solid #c8ad75;
+    padding: 16px;
+    border-radius: 10px; background: #f0e2bf;
+}
+.b text {
+    color: #4a3a1c;
+    font-size: 16px; white-space: normal;
+}
+```
+
+**Credits**
+
+```css
+.b {
+    width: 262px;
+    column-count: 3; column-gap: 8px;
+    padding: 14px 10px;
+    border-radius: 16px; background: #1d2431;
+}
+.n { align-items: center; padding: 18px 2px; }
+.n text { font-size: 15px; }
+```
+
+**A mod list**
+
+```css
+.b {
+    width: 258px;
+    column-count: 4; column-gap: 8px;
+}
+.m {
+    height: 58px;
+    align-items: center; justify-content: center;
+    margin-bottom: 8px;
+    border-radius: 14px; background: #1d2431;
+}
+.m text { font-size: 32px; }
+```
+
+**A changelog**
+
+```css
+.b {
+    width: 260px;
+    column-count: 2; column-gap: 9px;
+}
+.h {
+    column-span: all; align-items: center;
+    margin-bottom: 9px; padding: 12px;
+    border-radius: 12px; background: #4a3f22;
+}
+.h text {
+    color: #f6d27a;
+    font-size: 19px; font-weight: bold;
+}
+.e {
+    margin-bottom: 9px; padding: 16px 12px;
+    border-radius: 12px; background: #1d2431;
+}
+.e text { font-size: 17px; }
+```
+
+</details>
 
 | Property | What it does |
 |---|---|

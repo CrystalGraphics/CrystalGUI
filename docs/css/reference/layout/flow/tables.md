@@ -9,9 +9,16 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/layout/flow/tables -->
 
-A table lines elements up in rows and columns, such as a list of players and their scores. Every cell in a column is
-as wide as that column's widest one. HTML has `<table>` and `<td>` for this. CrystalGUI's elements have no tags of
-their own, so CSS says which element is the table, which are its rows and which are its cells:
+Press Tab on a server and you get a scoreboard: names down the left, kills in the middle, ping on the right. The names
+are all different lengths, and the columns still line up perfectly.
+
+**That's a table.** Every cell in a column is as wide as the widest one in it, and you never measure anything. If you're
+showing rows of records, such as players, trades or servers, this is the layout.
+
+### How it works
+
+HTML has `<table>` and `<td>` for this. CrystalGUI's elements have no tags, so you make ordinary elements, one per row
+with one per cell inside it, and CSS says which is which:
 
 ```java
 UIElement scores = new UIElement().addClass("scores");
@@ -33,6 +40,78 @@ Use a table when each row is one record and the columns have to line up. To arra
 [grid](../basics/grid.md).
 
 ---
+
+### Things you can make
+
+Three lines of CSS give you the columns. The rest of each of these is colours:
+
+<p><img src="../../../../../images/css/reference/layout/flow/tables/make.webp" alt="Four tables. A scoreboard of three players with their kills and ping. Item stats comparing an iron and a diamond sword. A villager's trades showing what you give and what you get. A server list with names, player counts and coloured status dots" width="880"></p>
+
+- **A scoreboard:** the classic. The name column is as wide as the longest name.
+- **Comparing items:** `border-collapse: collapse` and a border on the cells gives you ruled lines.
+- **Villager trades:** `border-spacing` pulls the cells apart, so each one is a tile.
+- **A server list:** a status light is just a column with an emoji in it.
+
+<details>
+<summary>The CSS for these</summary>
+
+**A scoreboard**
+
+```css
+.t {
+    display: table;
+    border-radius: 14px; background: #1d2431;
+}
+.r { display: table-row; }
+.c { display: table-cell; padding: 13px 12px; }
+.c text { font-size: 17px; }
+.h .c text { color: #94a3b8; font-size: 14px; }
+```
+
+**Comparing items**
+
+```css
+.t {
+    display: table;
+    border-radius: 14px; background: #1d2431;
+}
+.r { display: table-row; }
+.c { display: table-cell; padding: 13px 12px; }
+.c text { font-size: 17px; }
+.h .c text { color: #94a3b8; font-size: 14px; }
+.t { border-collapse: collapse; border-radius: 0; }
+.c { border: 2px solid #3b475c; padding: 11px 10px; }
+```
+
+**Villager trades**
+
+```css
+.t { display: table; border-spacing: 7px; }
+.r { display: table-row; }
+.c {
+    display: table-cell;
+    padding: 10px 12px;
+    border-radius: 12px; background: #1d2431;
+}
+.c text { font-size: 18px; }
+.h .c { background: none; }
+.h .c text { color: #94a3b8; font-size: 14px; }
+```
+
+**A server list**
+
+```css
+.t {
+    display: table;
+    border-radius: 14px; background: #1d2431;
+}
+.r { display: table-row; }
+.c { display: table-cell; padding: 13px 12px; }
+.c text { font-size: 17px; }
+.h .c text { color: #94a3b8; font-size: 14px; }
+```
+
+</details>
 
 ## The table values of display
 
