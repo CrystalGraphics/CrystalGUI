@@ -206,6 +206,11 @@ Sets the shape and the size of the corners in one line. It's [corner-shape](#cor
 
 That's the same as `corner-shape: scoop` and `border-radius: 14px`.
 
+Here's a ticket with six of them. The last two set only one side or one corner, with the properties listed under *How it
+combines*:
+
+<p><img src="../../../../images/css/reference/borders/corner-shapes/corner.webp" alt="Six gold Admit one tickets. scoop 24px: every corner scooped in. bevel 24px: every corner cut off straight. 24px alone: round corners. scoop 40px 8px: big scoops top left and bottom right, small ones on the other two. corner-top notch 24px: square notches in the two top corners only. corner-bottom-right bevel 50px: one big straight cut at the bottom right" width="880"></p>
+
 **Values**
 
 | Value | What it does | Try |
