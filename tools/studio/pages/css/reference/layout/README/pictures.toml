@@ -1,0 +1,71 @@
+# The pictures in docs/css/reference/layout/README.md
+#   python tools/studio/studio.py take css/reference/layout/README
+
+page = "docs/css/reference/layout/README.md"
+images = "images/css/reference/layout/README"
+examples = []
+
+[[picture]]
+name = "build-up"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = "1. no layout yet", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "bag", children = [{ class = "head", children = [{ kind = "text", class = "title", text = "Bag" }, { class = "x", children = [{ kind = "text", text = "✕" }] }] }, { class = "slots", children = [{ class = "s", children = [{ kind = "text", text = "⚔️" }] }, { class = "s", children = [{ kind = "text", text = "🛡️" }] }, { class = "s", children = [{ kind = "text", text = "🍎" }] }, { class = "s", children = [{ kind = "text", text = "💎" }] }, { class = "s pot", children = [{ kind = "text", text = "🧪" }] }, { class = "s", children = [{ kind = "text", text = "🏹" }] }] }] }] }] }, rules = """
+.bag { width: 236px; padding: 10px; border-radius: 18px; background: #1d2431; }
+.title { font-size: 18px; font-weight: bold; }
+.x { border-radius: 9px; background: #e05252; }
+.x text { font-size: 13px; }
+.s text { font-size: 17px; }
+""" },
+    { label = "2. flexbox, for the title bar", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "bag", children = [{ class = "head", children = [{ kind = "text", class = "title", text = "Bag" }, { class = "x", children = [{ kind = "text", text = "✕" }] }] }, { class = "slots", children = [{ class = "s", children = [{ kind = "text", text = "⚔️" }] }, { class = "s", children = [{ kind = "text", text = "🛡️" }] }, { class = "s", children = [{ kind = "text", text = "🍎" }] }, { class = "s", children = [{ kind = "text", text = "💎" }] }, { class = "s pot", children = [{ kind = "text", text = "🧪" }] }, { class = "s", children = [{ kind = "text", text = "🏹" }] }] }] }] }] }, rules = """
+.bag { width: 236px; padding: 10px; border-radius: 18px; background: #1d2431; }
+.title { font-size: 18px; font-weight: bold; }
+.x { border-radius: 9px; background: #e05252; }
+.x text { font-size: 13px; }
+.s text { font-size: 17px; }
+.head { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.x { width: 30px; height: 30px; align-items: center; justify-content: center; }
+.s text { font-size: 15px; }
+""" },
+    { label = "3. grid, for the slots", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "bag", children = [{ class = "head", children = [{ kind = "text", class = "title", text = "Bag" }, { class = "x", children = [{ kind = "text", text = "✕" }] }] }, { class = "slots", children = [{ class = "s", children = [{ kind = "text", text = "⚔️" }] }, { class = "s", children = [{ kind = "text", text = "🛡️" }] }, { class = "s", children = [{ kind = "text", text = "🍎" }] }, { class = "s", children = [{ kind = "text", text = "💎" }] }, { class = "s pot", children = [{ kind = "text", text = "🧪" }] }, { class = "s", children = [{ kind = "text", text = "🏹" }] }] }] }] }] }, rules = """
+.bag { width: 236px; padding: 10px; border-radius: 18px; background: #1d2431; }
+.title { font-size: 18px; font-weight: bold; }
+.x { border-radius: 9px; background: #e05252; }
+.x text { font-size: 13px; }
+.s text { font-size: 17px; }
+.head { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.x { width: 30px; height: 30px; align-items: center; justify-content: center; }
+.s text { font-size: 15px; }
+.slots { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-auto-rows: 66px; gap: 8px; }
+.s { align-items: center; justify-content: center; border-radius: 13px; background: #3b475c; }
+.s text { font-size: 37px; }
+""" },
+    { label = "4. position, for the count", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "bag", children = [{ class = "head", children = [{ kind = "text", class = "title", text = "Bag" }, { class = "x", children = [{ kind = "text", text = "✕" }] }] }, { class = "slots", children = [{ class = "s", children = [{ kind = "text", text = "⚔️" }] }, { class = "s", children = [{ kind = "text", text = "🛡️" }] }, { class = "s", children = [{ kind = "text", text = "🍎" }] }, { class = "s", children = [{ kind = "text", text = "💎" }] }, { class = "s pot", children = [{ kind = "text", text = "🧪" }, { class = "n", children = [{ kind = "text", text = "3" }] }] }, { class = "s", children = [{ kind = "text", text = "🏹" }] }] }] }] }] }, rules = """
+.bag { width: 236px; padding: 10px; border-radius: 18px; background: #1d2431; }
+.title { font-size: 18px; font-weight: bold; }
+.x { border-radius: 9px; background: #e05252; }
+.x text { font-size: 13px; }
+.s text { font-size: 17px; }
+.head { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.x { width: 30px; height: 30px; align-items: center; justify-content: center; }
+.s text { font-size: 15px; }
+.slots { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-auto-rows: 66px; gap: 8px; }
+.s { align-items: center; justify-content: center; border-radius: 13px; background: #3b475c; }
+.s text { font-size: 37px; }
+.pot { position: relative; border: 3px solid #d9a93f; background: #4a3f22; }
+.n { position: absolute; right: -9px; top: -10px; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 50%; background-color: #3f8f5f; color: #ffffff; }
+.n text { font-size: 16px; font-weight: bold; }
+""" },
+]
+
