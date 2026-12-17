@@ -39,6 +39,8 @@ public final class CounterStyleRule implements CounterFormat {
     private final List<String> symbols;
     private final List<Weighted> additive;
     private final String negativeBefore, negativeAfter;
+    /** Whether the rule wrote {@code negative}: one that extends another takes its base's otherwise. */
+    private final boolean signed;
     @Nullable
     private final int[][] ranges;
     private final int padLength;
@@ -48,7 +50,7 @@ public final class CounterStyleRule implements CounterFormat {
 
     private CounterStyleRule(String name, System system, int first, @Nullable String base, List<String> symbols,
                              List<Weighted> additive, String negativeBefore, String negativeAfter,
-                             @Nullable int[][] ranges, int padLength, String padSymbol, String fallback, String prefix,
+                             boolean signed, @Nullable int[][] ranges, int padLength, String padSymbol, String fallback, String prefix,
                              String suffix) {
         this.name = name;
         this.system = system;
@@ -58,6 +60,7 @@ public final class CounterStyleRule implements CounterFormat {
         this.additive = additive;
         this.negativeBefore = negativeBefore;
         this.negativeAfter = negativeAfter;
+        this.signed = signed;
         this.ranges = ranges;
         this.padLength = padLength;
         this.padSymbol = padSymbol;
@@ -96,7 +99,7 @@ public final class CounterStyleRule implements CounterFormat {
         List<String> symbols = List.of();
         List<Weighted> additive = List.of();
         int[][] ranges = null;
-        boolean systemGiven = false;
+        boolean systemGiven = false, signed = false;
         for (String[] each : descriptors) {
             String value = each[1].trim();
             switch (each[0].toLowerCase(Locale.ROOT)) {
@@ -145,6 +148,7 @@ public final class CounterStyleRule implements CounterFormat {
                     negativeBefore = symbol(words.get(0));
                     negativeAfter = words.size() == 2 ? symbol(words.get(1)) : "";
                     if (negativeBefore == null || negativeAfter == null) return null;
+                    signed = true;
                 }
                 case "prefix" -> prefix = symbol(value) == null ? prefix : symbol(value);
                 case "suffix" -> suffix = symbol(value) == null ? suffix : symbol(value);
@@ -174,7 +178,7 @@ public final class CounterStyleRule implements CounterFormat {
         };
         if (system != System.ADDITIVE && system != System.EXTENDS && symbols.size() < least) return null;
         if (system == System.ADDITIVE && additive.isEmpty()) return null;
-        return new CounterStyleRule(name, system, first, base, symbols, additive, negativeBefore, negativeAfter, ranges,
+        return new CounterStyleRule(name, system, first, base, symbols, additive, negativeBefore, negativeAfter, signed, ranges,
                 padLength, padSymbol, fallback, prefix, suffix);
     }
 
@@ -223,7 +227,7 @@ public final class CounterStyleRule implements CounterFormat {
     }
 
     String format(int value, int depth) {
-        String text = inRange(value) ? represent(value, depth) : null;
+        String text = inRange(value) ? represent(value, depth, null) : null;
         if (text == null) {
             // A number this cannot write goes to the fallback, and a chain of fallbacks that loops to decimal
             return depth >= MAX_FALLBACKS ? Integer.toString(value) : CounterStyles.format(fallback, value, depth + 1);
@@ -244,7 +248,7 @@ public final class CounterStyleRule implements CounterFormat {
     }
 
     @Nullable
-    private String represent(int value, int depth) {
+    private String represent(int value, int depth, @Nullable CounterStyleRule sign) {
         String body;
         boolean negative = value < 0 && (system == System.NUMERIC || system == System.ALPHABETIC
                 || system == System.SYMBOLIC || system == System.ADDITIVE);
@@ -270,13 +274,27 @@ public final class CounterStyleRule implements CounterFormat {
                 if (base == null) return null;
                 CounterFormat parent = CounterStyles.resolve(base);
                 if (parent == null || parent == this) return null;
-                body = parent instanceof CounterStyleRule rule ? rule.represent(value, depth + 1) : parent.format(value);
+                CounterStyleRule signs = sign != null || !signed ? sign : this;
+                if (parent instanceof CounterStyleRule rule) body = rule.represent(value, depth + 1, signs);
+                else body = signs == null ? parent.format(value) : signs.resign(parent, value);
                 return body == null ? null : pad(body);
             }
         }
         if (body == null) return null;
-        if (negative) body = negativeBefore + body + negativeAfter;
+        if (negative) body = (sign == null ? this : sign).signed(body);
         return pad(body);
+    }
+
+    private String signed(String body) {
+        return negativeBefore + body + negativeAfter;
+    }
+
+    /** {@code value} as {@code predefined} writes it, with this rule's sign where that wrote a minus. */
+    private String resign(CounterFormat predefined, int value) {
+        String text = predefined.format(value);
+        if (value >= 0 || value == Integer.MIN_VALUE) return text;
+        String unsigned = predefined.format(-value);
+        return text.equals("-" + unsigned) ? signed(unsigned) : text;
     }
 
     private String pad(String body) {

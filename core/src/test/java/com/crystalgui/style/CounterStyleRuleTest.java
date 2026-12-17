@@ -85,6 +85,18 @@ public class CounterStyleRuleTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void extendsTakesItsOwnNegativeElseTheBases() {
+        CounterStyleRule paren = rule("e", "system", "extends decimal", "negative", "\"(\" \")\"");
+        assertEquals("(2)", paren.format(-2));
+        assertEquals("2", paren.format(2));
+        document.styles().addStylesheet(StyleSheet.parse(
+                "@counter-style qa-debt { system: numeric; symbols: \"0\" \"1\" \"2\"; negative: \"owe \"; }"));
+        frame();
+        assertEquals("owe 2", rule("a", "system", "extends qa-debt").format(-2));
+        assertEquals("<2>", rule("b", "system", "extends qa-debt", "negative", "\"<\" \">\"").format(-2));
+    }
+
+    @Test
     public void negativeRangeAndPadApply() {
         CounterStyleRule paren = rule("n", "system", "numeric", "symbols", "\"0\" \"1\" \"2\"", "negative", "\"(\" \")\"");
         assertEquals("(2)", paren.format(-2));
