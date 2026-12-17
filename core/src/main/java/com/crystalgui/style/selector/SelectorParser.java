@@ -118,7 +118,9 @@ final class SelectorParser {
         Matcher found = VIEW_TRANSITION.matcher(selector);
         StringBuilder out = new StringBuilder();
         while (found.find()) {
-            StringBuilder element = new StringBuilder("view-transition");
+            // The temporary elements are inside the root, so what was tested on it is tested on an ancestor
+            boolean onCompound = found.start() > 0 && " \t\r\n\f,>+~(".indexOf(selector.charAt(found.start() - 1)) < 0;
+            StringBuilder element = new StringBuilder(onCompound ? " view-transition" : "view-transition");
             if (found.group(1) != null) element.append(found.group(1));
             String argument = found.group(2);
             if (argument != null) {
