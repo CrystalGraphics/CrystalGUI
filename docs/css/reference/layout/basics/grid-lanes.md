@@ -254,9 +254,9 @@ Chooses whether the lanes are columns or rows, and which end they fill from.
 The shelf has two lanes running left to right, each `80px` tall. Each new card goes on the end of whichever row is
 shortest.
 
-Here are the eight cards in three columns, filled three ways. The numbers show the order the cards were placed in:
+Here are the eight cards in three columns filled three ways, and then in three rows. The numbers show the order the cards were placed in:
 
-<p><img src="../../../../../images/css/reference/layout/basics/grid-lanes/direction.webp" alt="The eight numbered cards in three lanes, three times. With column, card 1 is at the top left and the lanes fill downwards. With column fill-reverse, the lanes fill from the bottom up, so card 1 is at the bottom left. With column track-reverse, card 1 is in the right-hand lane" width="880"></p>
+<p><img src="../../../../../images/css/reference/layout/basics/grid-lanes/direction.webp" alt="The eight numbered cards in three lanes, three times. With column, card 1 is at the top left and the lanes fill downwards. With column fill-reverse, the lanes fill from the bottom up, so card 1 is at the bottom left. With column track-reverse, card 1 is in the right-hand lane. With row, the lanes are rows and the cards fill them to the right" width="880"></p>
 
 <details>
 <summary>The CSS in this picture</summary>
@@ -291,6 +291,62 @@ Write `row` or `column` first. Either of the two other words, or both, can follo
 **How it combines:** [grid-lanes](#grid-lanes) sets it too, so write `grid-lanes-direction` after `grid-lanes` to change only
 the direction. `track-reverse` changes which lane is lane 1 for [grid-lanes-pack](#grid-lanes-pack) and for a card
 pinned with `grid-column: 1`.
+
+**Default:** `normal` · **Inherited:** no · **Animates:** no
+
+---
+
+## fit-tolerance
+
+Chooses how close in height two lanes have to be to count as equally short.
+
+Without it, a lane that's one pixel shorter would always win the next card, and cards that look level would fill in a
+scrambled order. Lanes within this much of the shortest are a tie, and a tie goes to the next lane along.
+
+```css
+.wall {
+    display: grid-lanes;
+    grid-template-columns: 1fr 1fr 1fr;
+    fit-tolerance: 40px;
+}
+```
+
+Say the lanes are `200px`, `230px` and `260px` long so far. The first two are within `40px` of the shortest, so the next
+card can go in either, and takes whichever comes next in order. The third is `60px` longer, so it's out.
+
+The same eight cards with three tolerances. As it grows, cards stop going to the strictly shortest lane and go round the
+lanes in order instead:
+
+<p><img src="../../../../../images/css/reference/layout/basics/grid-lanes/tolerance.webp" alt="The eight numbered cards in three lanes, three times. With fit-tolerance 0, each card goes in the strictly shortest lane, so card 8 goes under card 6. With normal, lanes within 20 pixels tie, and card 8 goes in the third lane instead. With infinite, the cards go 1, 2, 3, 1, 2, 3 across, however tall each lane gets" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 400px;
+    align-items: center; justify-content: center;
+}
+.wall {
+    display: grid-lanes; grid-template-columns: 92px 92px 92px; gap: 10px;
+}
+.tile { align-items: center; justify-content: center; }
+```
+
+</details>
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `normal` | lanes within one [font-size](../../text/fonts.md#font-size) of the shortest are a tie. With `20px` text, that's `20px` | `fit-tolerance: normal` |
+| a length | lanes within that much are a tie. `0` means only lanes of exactly the same length | `fit-tolerance: 40px` |
+| a percentage | lanes within that part of the container's width are a tie, for columns. For rows, part of its height. In a `300px` wide container, `10%` is `30px` | `fit-tolerance: 10%` |
+| `infinite` | every lane is a tie, so with [grid-lanes-pack](#grid-lanes-pack): `normal` the cards go in lane 1, 2, 3, 1, 2, 3, however tall they are | `fit-tolerance: infinite` |
+
+**How it combines:** it decides which lanes tie, and [grid-lanes-pack](#grid-lanes-pack) decides which of them the card takes.
 
 **Default:** `normal` · **Inherited:** no · **Animates:** no
 
@@ -348,62 +404,6 @@ Leaving out the background and the captions:
 - **A card always goes at the end of a lane.** Neither value puts it back into room higher up, such as the room a card
   that spans two lanes leaves above it in the shorter one.
 - **With `fit-tolerance: infinite`, every lane is a tie,** so `dense` puts every card in lane 1.
-
-**Default:** `normal` · **Inherited:** no · **Animates:** no
-
----
-
-## fit-tolerance
-
-Chooses how close in height two lanes have to be to count as equally short.
-
-Without it, a lane that's one pixel shorter would always win the next card, and cards that look level would fill in a
-scrambled order. Lanes within this much of the shortest are a tie, and a tie goes to the next lane along.
-
-```css
-.wall {
-    display: grid-lanes;
-    grid-template-columns: 1fr 1fr 1fr;
-    fit-tolerance: 40px;
-}
-```
-
-Say the lanes are `200px`, `230px` and `260px` long so far. The first two are within `40px` of the shortest, so the next
-card can go in either, and takes whichever comes next in order. The third is `60px` longer, so it's out.
-
-The same eight cards with three tolerances. As it grows, cards stop going to the strictly shortest lane and go round the
-lanes in order instead:
-
-<p><img src="../../../../../images/css/reference/layout/basics/grid-lanes/tolerance.webp" alt="The eight numbered cards in three lanes, three times. With fit-tolerance 0, each card goes in the strictly shortest lane, so card 8 goes under card 6. With normal, lanes within 20 pixels tie, and card 8 goes in the third lane instead. With infinite, the cards go 1, 2, 3, 1, 2, 3 across, however tall each lane gets" width="880"></p>
-
-<details>
-<summary>The CSS in this picture</summary>
-
-Leaving out the background and the captions:
-
-```css
-.card {
-    width: 352px; height: 400px;
-    align-items: center; justify-content: center;
-}
-.wall {
-    display: grid-lanes; grid-template-columns: 92px 92px 92px; gap: 10px;
-}
-.tile { align-items: center; justify-content: center; }
-```
-
-</details>
-
-**Values**
-
-| Value | What it does | Try |
-|---|---|---|
-| `normal` | lanes within one [font-size](../../text/fonts.md#font-size) of the shortest are a tie. With `20px` text, that's `20px` | `fit-tolerance: normal` |
-| a length | lanes within that much are a tie. `0` means only lanes of exactly the same length | `fit-tolerance: 40px` |
-| a percentage | lanes within that part of the container's width are a tie, for columns. For rows, part of its height. In a `300px` wide container, `10%` is `30px` | `fit-tolerance: 10%` |
-| `infinite` | every lane is a tie, so with [grid-lanes-pack](#grid-lanes-pack): `normal` the cards go in lane 1, 2, 3, 1, 2, 3, however tall they are | `fit-tolerance: infinite` |
-
-**How it combines:** it decides which lanes tie, and [grid-lanes-pack](#grid-lanes-pack) decides which of them the card takes.
 
 **Default:** `normal` · **Inherited:** no · **Animates:** no
 
