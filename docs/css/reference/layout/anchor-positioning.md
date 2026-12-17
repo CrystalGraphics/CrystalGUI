@@ -94,7 +94,7 @@ own words.
 
 Here a gold tag follows `--map`, with two buttons below it. The name decides which one it goes to:
 
-<p><img src="../../../../images/css/reference/layout/anchor-positioning/anchor-name.webp" alt="A Map button and a Shop button with a gold New! tag, three times. With anchor-name --map on Map, the tag is above Map. With it on Shop, the tag is above Shop. With --map on both, the tag goes to the last of them, Shop" width="880"></p>
+<p><img src="../../../../images/css/reference/layout/anchor-positioning/anchor-name.webp" alt="A Map button and a Shop button with a gold New! tag, three times. With anchor-name --map on Map, the tag is above Map. With it on Shop, the tag is above Shop. With --map on both, each outlined in gold, the tag goes to the last of them, Shop" width="880"></p>
 
 **Values**
 
@@ -241,8 +241,7 @@ Each of them also has a form with `self` in it, which is the same again: `self-s
 
 Gives the element other places to go when it wouldn't fit where [position-area](#position-area) puts it.
 
-A hint above a button is fine in the middle of the screen. Move the button to the top of the screen and there's no room
-above it. This says *try below instead*:
+A hint above a button is fine in the middle of a window. Move the button to the top and there's no room above it. This says *try below instead*:
 
 ```css
 .hint {
@@ -274,9 +273,8 @@ Write one, or several with commas. They're tried in order, and the first that fi
 | the name of a [@position-try](#position-try-rule) rule | that rule's area and margin | `position-try-fallbacks: --under-with-room` |
 | `none` | nothing else is tried | `position-try-fallbacks: none` |
 
-**How it combines:** a place fits when the whole element is on the screen. **At the moment, CrystalGUI checks the whole
-screen, not the app's window:** a hint can go past the window's edge as long as it stays on the screen. On the web, it
-has to fit inside the element it's placed in. With
+**How it combines:** a place fits when the whole element is inside its parent, the element you appended it to. So
+append the hint to something as big as the space it may use: in a small row, nothing above the row counts as room. With
 [position-visibility](#position-visibility): `no-overflow`, the element is hidden when none of them fits.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
@@ -329,14 +327,19 @@ Chooses between the places that fit. Normally the first one wins. A long menu wo
 most room:
 
 ```css
-.menu {
+.hint {
     position: absolute;
-    position-anchor: --button;
+    position-anchor: --map;
     position-area: bottom;
     position-try-fallbacks: flip-block;
     position-try-order: most-height;
 }
 ```
+
+The *Map* button is near the bottom of its window, and the hint fits on either side of it. With `normal` it goes below,
+where [position-area](#position-area) says. With `most-height` it goes above, where there's far more room:
+
+<p><img src="../../../../images/css/reference/layout/anchor-positioning/try-order.webp" alt="A Map button near the bottom of a slate window, twice. With position-try-order normal, its gold hint is below the button. With most-height, the hint is above the button, on the side with more room" width="880"></p>
 
 **Values**
 
