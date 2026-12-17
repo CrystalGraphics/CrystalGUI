@@ -87,6 +87,35 @@ public class AnchorPositionTest extends UiDocumentTestBase {
         assertTipAt(102f, 36f);
     }
 
+    /** A 200x150 window 100px into the document, holding the anchor and its tip. */
+    private void layInWindow(String anchorAt, String tipCss) {
+        document.styles().addStylesheet(StyleSheet.parse(
+                ".window { position: absolute; left: 100px; top: 100px; width: 200px; height: 150px; }"
+                        + ".anchor { position: absolute; width: 40px; height: 20px; anchor-name: --a; " + anchorAt + " }"
+                        + ".tip { position: absolute; width: 60px; height: 30px; position-anchor: --a; " + tipCss + " }"));
+        UIElement window = new UIElement().addClass("window");
+        anchor = new UIElement().addClass("anchor");
+        tip = new UIElement().addClass("tip");
+        window.append(anchor);
+        window.append(tip);
+        document.append(window);
+        document.update(400, 300);
+    }
+
+    @Test
+    public void aFitIsMeasuredAgainstTheContainingBlock() {
+        layInWindow("left: 60px; top: 10px;", "position-area: top; position-try-fallbacks: flip-block;");
+        assertTipAt(50f, 30f);
+    }
+
+    @Test
+    public void roomIsMeasuredInTheContainingBlock() {
+        // 80px above and 50px below in the window; on the screen there is more below
+        layInWindow("left: 60px; top: 80px;",
+                "position-area: top; position-try-fallbacks: flip-block; position-try-order: most-height;");
+        assertTipAt(50f, 50f);
+    }
+
     @Test
     public void theAreasAreReadInEitherOrder() {
         assertEquals(PositionArea.parse("top span-right"), PositionArea.parse("span-right top"));
