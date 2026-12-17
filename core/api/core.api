@@ -15611,6 +15611,7 @@ com/crystalgui/style/sheet/syntax/CssSyntax
   method public,static rules (Ljava/lang/String;)Ljava/util/List;
   method public,static rules (Ljava/lang/String;Ljava/util/function/Predicate;)Ljava/util/List;
 com/crystalgui/style/sheet/syntax/CssSyntax$Declaration
+  method public,static unnamedLayer ()Ljava/lang/String;
   access public,final,record
   extends java/lang/Record
   method public <init> (Ljava/lang/String;Ljava/lang/String;ZIIIIIII)V

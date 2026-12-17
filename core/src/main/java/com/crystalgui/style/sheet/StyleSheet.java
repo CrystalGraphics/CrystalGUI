@@ -306,8 +306,6 @@ public final class StyleSheet {
         boolean waiting;
         /** Every {@code @layer} named, in the order first named. */
         Set<String> layers = new LinkedHashSet<>();
-        /** How many {@code @import ... layer} without a name have been read. */
-        int unnamed;
         /** Its {@code @keyframes} by name, a later one in place of an earlier. */
         final Map<String, Keyframes> keyframes = new HashMap<>();
         /** Its {@code @property} rules by name, a later one in place of an earlier. */
@@ -481,7 +479,7 @@ public final class StyleSheet {
                 Matcher layered = IMPORT_LAYER.matcher(head);
                 if (layered.find()) {
                     // No name is a layer of its own, which no sheet can name again
-                    layer = layered.group(1) != null ? layered.group(1) : "#import" + ++imports.unnamed;
+                    layer = layered.group(1) != null ? layered.group(1) : CssSyntax.unnamedLayer();
                     head = head.substring(0, layered.start());
                     imports.layers.add(layer);
                 }
@@ -628,8 +626,8 @@ public final class StyleSheet {
             if (rule.atRule() != null) {
                 SourcePlace at = source.place(line, rule.atRule());
                 CrystalGuiCore.LOGGER.warn("{}:{} Skipping '{}' and everything inside it: the at-rules that are"
-                        + " supported are '@import', '@media', '@supports', '@starting-style', '@property', '@position-try', '@layer', '@scope', '@keyframes', '@font-face', '@counter-style' and"
-                        + " '@font-palette-values', '@font-feature-values', '@custom-media', '@function', '@mixin', '@location', '@navigation', and '@page' and '@view-transition', which are read and do nothing; inside '@scope', only '@scope', '@media' and '@supports'", at.sheet(),
+                        + " supported are '@import', '@media', '@container', '@supports', '@starting-style', '@property', '@position-try', '@layer', '@scope', '@keyframes', '@font-face', '@counter-style' and"
+                        + " '@font-palette-values', '@font-feature-values', '@custom-media', '@function', '@mixin', '@location', '@navigation', and '@page' and '@view-transition', which are read and do nothing; inside '@scope', only '@scope', '@media', '@container', '@supports', '@navigation' and '@starting-style'", at.sheet(),
                         at.line(),
                         rule.atRule());
                 continue;
