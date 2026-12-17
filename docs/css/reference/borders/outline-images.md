@@ -311,6 +311,26 @@ element, as a border image would be. With `0`, it's just outside, and with `8px`
 
 <p><img src="../../../../images/css/reference/borders/outline-images/offset.webp" alt="Three cards with the jewel frame: inside the card's edges, just outside them, and outside them with a gap" width="750"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 160px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+    outline: 16px solid #8a6a3a;
+    outline-offset: 0;
+}
+```
+
+</details>
+
 **Default:** `none` · **Inherited:** no · **Animates:** only [the source](#outline-image-source)
 
 **Used in:** no guides at the moment
@@ -324,6 +344,26 @@ Chooses the image that draws the outline.
 With `none`, the card has its ordinary brown outline. Then the jewel frame, and a gradient:
 
 <p><img src="../../../../images/css/reference/borders/outline-images/source.webp" alt="Three cards. The first has a plain brown outline. The second has the jewel frame, with its small jewels stretched long. The third has an outline that blends from gold at the top to orange-red at the bottom" width="750"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 160px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+    outline: 16px solid #8a6a3a;
+    outline-offset: 0;
+}
+```
+
+</details>
 
 ```css
 .card {
@@ -434,6 +474,26 @@ outline, so it covers the word. With `8`, each piece shows only part of a jewel.
 
 <p><img src="../../../../images/css/reference/borders/outline-images/slice.webp" alt="Four cards. With none, one big stretched copy of the picture covers the card. With 8, each piece of the frame shows part of a jewel. With 16, the frame has whole jewels, stretched long, round the card. With 16 fill, the blue middle also covers the card" width="500"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 160px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+    outline: 16px solid #8a6a3a;
+    outline-offset: 0;
+}
+```
+
+</details>
+
 ```css
 .card {
     outline-image-source: url("mymod:textures/gui/jewels.png");
@@ -476,6 +536,26 @@ On a `16px` outline, `8px` is thinner than the outline and leaves a gap next to 
 
 <p><img src="../../../../images/css/reference/borders/outline-images/width.webp" alt="Three cards. With 8px, the frame is thin, with a gap between it and the card. With 1, it meets the card's edges. With 24px, it's thick and covers the edges of the card" width="750"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 160px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+    outline: 16px solid #8a6a3a;
+    outline-offset: 0;
+}
+```
+
+</details>
+
 ```css
 .card {
     outline-image: url("mymod:textures/gui/jewels.png") 16 round;
@@ -514,6 +594,26 @@ With `stretch`, each side's jewel is pulled long. With `repeat`, the ones at the
 jewels fill each side, and with `space`, they have gaps between them:
 
 <p><img src="../../../../images/css/reference/borders/outline-images/repeat.webp" alt="Four cards with a thick jewel frame. With stretch, each side's jewel is pulled long. With repeat, jewels follow each other and are cut off at the ends. With round, whole jewels fill each side. With space, whole jewels have small gaps between them" width="528"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 160px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+    outline: 16px solid #8a6a3a;
+    outline-offset: 0;
+}
+```
+
+</details>
 
 ```css
 .card {

@@ -220,6 +220,21 @@ also be a percentage, so `140%` is the same as `1.4`.
 
 <p><img src="../../../../images/css/reference/images/filters/filter-blur.webp" alt="With blur(0), the card and its word are sharp. They get blurrier with blur(1px), blur(2px) and blur(4px), and the card's edges get softer too" width="880"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 90px;
+    border-radius: 16px;
+}
+```
+
+</details>
+
 #### `brightness` makes the element darker or brighter
 
 <p><img src="../../../../images/css/reference/images/filters/filter-brightness.webp" alt="brightness(0) is a black card. brightness(0.6) is darker, brightness(1) is unchanged, and brightness(1.5) is brighter" width="880"></p>
@@ -524,6 +539,21 @@ That's three parts. `below` is where the reflection goes, `4px` is the gap betwe
 the gradient fades the reflection out away from the portrait. Only the first part has to be there.
 
 <p><img src="../../../../images/css/reference/images/filters/webkit-box-reflect.webp" alt="A blue and purple tile with the word Iron, twice, each with a mirror image of itself. With below, the mirror image is under the tile and upside down. With right, it is beside the tile and back to front" width="724"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 90px;
+    border-radius: 16px;
+}
+```
+
+</details>
 
 **Values**
 

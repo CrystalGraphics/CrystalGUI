@@ -72,6 +72,28 @@ With `normal`, it can start a line:
 
 <p><img src="../../../../images/css/reference/text/chinese-and-japanese/line-break.webp" alt="Two slate cards with a short row of Japanese characters in a narrow space. In the first, every line holds a large character and the small one after it. In the second, the small characters start lines of their own" width="700"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 300px;
+    height: 150px;
+    justify-content: center;
+    padding: 0 14px;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 32px;
+}
+```
+
+</details>
+
 ```css
 .title {
     line-break: strict;
@@ -104,6 +126,28 @@ writing, such as an English word, so the two don't crowd each other.
 The same line with no room added, then with `normal`:
 
 <p><img src="../../../../images/css/reference/text/chinese-and-japanese/text-autospace.webp" alt="Two slate cards with Japanese text around the letters abc and the number 12. In the first, they touch the Japanese characters. In the second, there's a small gap on each side" width="700"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 300px;
+    height: 150px;
+    justify-content: center;
+    padding: 0 14px;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 32px;
+}
+```
+
+</details>
 
 ```css
 .title {
@@ -138,6 +182,28 @@ Two brackets and a full stop, with all their blanks, then trimmed as usual:
 
 <p><img src="../../../../images/css/reference/text/chinese-and-japanese/text-spacing-trim.webp" alt="Two slate cards with Japanese words in corner brackets. In the first, there are wide gaps where one bracket meets another. In the second, the marks sit close together" width="700"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 300px;
+    height: 150px;
+    justify-content: center;
+    padding: 0 14px;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 32px;
+}
+```
+
+</details>
+
 ```css
 .title {
     text-spacing-trim: space-all;
@@ -170,6 +236,28 @@ Printers do this with quotation marks.
 A quotation as usual, then with its quotation marks hanging outside the dashed line:
 
 <p><img src="../../../../images/css/reference/text/chinese-and-japanese/hanging-punctuation.webp" alt="Two slate cards with a two-line quotation. In the first, the opening quotation mark pushes the first letter in. In the second, the mark sits left of the dashed line and the letters of both lines start in the same place" width="700"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 300px;
+    height: 150px;
+    justify-content: center;
+    padding: 0 14px;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 32px;
+}
+```
+
+</details>
 
 ```css
 .quote {
@@ -267,6 +355,28 @@ The five shapes, one in each row, solid on the left and open on the right:
 
 <p><img src="../../../../images/css/reference/text/chinese-and-japanese/text-emphasis-style.webp" alt="Ten slate cards with the word Wolves, each with a different mark over its letters: dots, circles, double circles, triangles and sesame teardrops, solid and then outlined" width="750"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 300px;
+    height: 150px;
+    justify-content: center;
+    align-items: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 72px;
+}
+```
+
+</details>
+
 ```css
 .title {
     text-emphasis-style: open double-circle;
@@ -298,6 +408,28 @@ White letters with marks in their own colour, then in gold:
 
 <p><img src="../../../../images/css/reference/text/chinese-and-japanese/text-emphasis-color.webp" alt="Two slate cards with the word Wolves and a dot over each letter. The dots are white in the first and gold in the second" width="700"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 300px;
+    height: 150px;
+    justify-content: center;
+    align-items: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 72px;
+}
+```
+
+</details>
+
 ```css
 .title {
     text-emphasis-style: filled dot;
@@ -327,6 +459,28 @@ Puts the marks over the text or under it.
 The same marks over the word, then under it:
 
 <p><img src="../../../../images/css/reference/text/chinese-and-japanese/text-emphasis-position.webp" alt="Two slate cards with the word Wolves and dots beside its letters: above them in the first, below them in the second" width="700"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 300px;
+    height: 150px;
+    justify-content: center;
+    align-items: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 72px;
+}
+```
+
+</details>
 
 ```css
 .title {
@@ -369,6 +523,28 @@ This turns both off, so every character takes exactly the room its font gives it
 Here are two Japanese words in brackets, then the character for wolf right before the letters abc, with each value:
 
 <p><img src="../../../../images/css/reference/text/chinese-and-japanese/text-spacing.webp" alt="Three slate cards of the same Japanese text. With auto, the brackets that meet sit close together, and there's a small gap between the wolf character and abc. With none, there's a wide gap where the brackets meet, and abc touches the character. With no-autospace, the brackets sit close, and abc touches the character" width="700"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 300px;
+    height: 150px;
+    justify-content: center;
+    padding: 0 14px;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 32px;
+}
+```
+
+</details>
 
 **Values**
 

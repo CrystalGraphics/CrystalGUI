@@ -120,6 +120,28 @@ and the space is shared above and below each line:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/line-height.webp" alt="Four slate cards with the same two-line title, with line-height normal, 1, 1.5 and 2. The two lines are closest together at 1 and furthest apart at 2, and the dashed line around the text gets taller with them" width="724"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
+
 ```css
 .story {
     line-height: 1.5;
@@ -181,6 +203,28 @@ then on the right:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-align.webp" alt="Three slate cards with the words Feed the wolves inside a dashed line as wide as the card: against its left edge, in the middle, and against its right edge" width="700"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
+
 ```css
 .title {
     width: 100%;
@@ -238,6 +282,28 @@ right and spread to fill the width:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-align-last.webp" alt="Four slate cards with the same filled sentence. Only the last line moves: against the left edge, in the middle, against the right edge, and spread from edge to edge" width="700"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
+
 ```css
 .story {
     text-align: justify;
@@ -271,6 +337,28 @@ The same filled line with its room between the words, then between every letter:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-justify.webp" alt="Two slate cards with a filled sentence. In the first, the gaps between words are wide and the letters are close. In the second, every letter is spread apart a little" width="700"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
+
 ```css
 .title {
     text-align: justify;
@@ -303,6 +391,28 @@ The same text with no indent, then with `2em`, which is `56px` on this `28px` te
 the first is indented. With `each-line`, the line after a line break is indented too:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-indent.webp" alt="Four slate cards with two short paragraphs. The first starts every line at the left. In the second, the first line starts further in. In the third, every line but the first does. In the fourth, the first line of each paragraph does" width="700"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
 
 ```css
 .story {
@@ -342,6 +452,28 @@ A price list written with tabs, with stops every 8 spaces as usual, every 20 spa
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/tab-size.webp" alt="Three slate cards with a small list of names and prices. The prices line up in a column in each, further to the right in the second and furthest in the third" width="700"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
+
 ```java
 UIText prices = new UIText("sword\t12\nlamp\t3");
 ```
@@ -379,6 +511,28 @@ overlap:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/letter-spacing.webp" alt="Four slate cards with the word Wolves. The first is ordinary. In the second and third, the letters are further and further apart. In the fourth, they crowd into each other" width="880"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
+
 ```css
 .title {
     letter-spacing: 4px;
@@ -414,6 +568,28 @@ the gaps:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/word-spacing.webp" alt="Four slate cards with the words Feed the wolves. The first is ordinary. In the second and third, the gaps between the words are wider and wider. In the fourth, the words run into each other" width="880"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
+
 ```css
 .title {
     word-spacing: 12px;
@@ -447,6 +623,28 @@ With `normal`, the long title wraps onto two lines inside its `UIText`, the dash
 line and goes past the `UIText` and the card:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/white-space.webp" alt="Two slate cards with the words Feed the wolves at the frozen lake. In the first, they wrap onto two lines inside the dashed line. In the second, they stay on one line and run past the dashed line and the card's right edge" width="700"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
 
 ```css
 .title {
@@ -505,6 +703,28 @@ This draws *The wolves came at night.*, with one space between each word and no 
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/white-space-collapse.webp" alt="The same text three times. With preserve, it has wide gaps of three spaces and breaks onto a second line after came. With collapse, it is one sentence with single spaces. With preserve-breaks, it still breaks after came, and the spaces are single" width="724"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
+
 **Values**
 
 | Value | What it draws for that text | Try |
@@ -533,6 +753,28 @@ heading doesn't end with one word on its own.
 The same heading in a `UIText`, the dashed line. As usual, *night* is left on its own. Balanced, it has company:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-wrap.webp" alt="Two slate cards with the title Feed the wolves at night, centred. As usual, the word night is alone on the second line. Balanced, each line has about half the words" width="700"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
 
 ```css
 .heading {
@@ -578,6 +820,28 @@ Use it instead of `text-wrap` when the text already has a [white-space](#white-s
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-wrap-style.webp" alt="The same heading, The wolves came down at night, twice. With auto, the first line is full and the last word or two are left on their own below it. With balance, the two lines are about the same length" width="724"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
+
 **Values**
 
 | Value | What it does | Try |
@@ -609,6 +873,28 @@ The same title in a `UIText`, the dashed line. With `break-word`, the long name 
 `normal`, it stays whole and goes past the edge:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/overflow-wrap.webp" alt="Two slate cards with the title Visit Llanfairpwllgwyngyllgogery today. In the first, the long name is split across two lines. In the second, it stays whole and runs past the card's right edge" width="700"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
 
 ```css
 .sign {
@@ -643,6 +929,28 @@ With `normal`, the long name moves to a new line before it's split. With `break-
 and words are cut wherever the line ends:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/word-break.webp" alt="Two slate cards with the title Visit Llanfairpwllgwyngyllgogery today. With normal, Visit is alone on the first line and the long name starts on the second. With break-all, the long name starts beside Visit and is cut where each line ends" width="700"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
 
 Korean, Chinese and Japanese text can wrap between any two characters. `keep-all` keeps their words whole. Here's the
 same Korean sentence, *Collect ten mushrooms, then go back to camp*:
@@ -681,6 +989,28 @@ The same filled sentence with `manual`, which leaves its words whole, then with 
 closes most of the gaps:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/hyphens.webp" alt="Two slate cards with the same filled sentence. In the first, the gaps between words are very wide. In the second, long words are divided with a hyphen and the gaps are even" width="700"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
 
 ```css
 .story {
@@ -731,6 +1061,28 @@ A divided word with the usual hyphen, then marked with `=`, then with nothing:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/hyphenate-character.webp" alt="Three slate cards with a long word divided across two lines. The first line ends with a hyphen, then with an equals sign, then with no mark" width="700"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
+
 ```css
 .sign {
     hyphenate-character: "=";
@@ -760,6 +1112,28 @@ The same sentence with `hyphens: auto` as usual, then dividing only words of `12
 11, so it moves to the next line whole:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/hyphenate-limit-chars.webp" alt="Two slate cards with the same sentence. In the first, temperature is divided with a hyphen. In the second, it stays whole and the gaps are wider" width="700"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
 
 ```css
 .story {
@@ -799,6 +1173,28 @@ The title's `UIText` is `120px` wide, shown by the dashed line. With `clip`, the
 ends with *…* inside it:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-overflow.webp" alt="Two slate cards with a long title on one line and a narrow dashed line around its element. In the first, the words run past the dashed line. In the second, they read Feed the w and three dots, inside it" width="700"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
 
 ```css
 .title {
@@ -848,6 +1244,28 @@ The same long title in a `UIText`, the dashed line: with every line, then with o
 only as tall as the lines it shows:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/line-clamp.webp" alt="Three slate cards with a long title. In the first, it wraps onto three lines. In the second, one line shows, ending with three dots. In the third, two lines show, the second ending with three dots" width="700"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
 
 ```css
 .story {
@@ -934,6 +1352,28 @@ Shows only so many lines of a long text, and ends the last one as it falls, with
 A sentence shown whole, then cut to two lines:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/max-lines.webp" alt="Two slate cards with a sentence about feeding wolves. The first shows every line of it. The second shows only its first two lines, with nothing to mark the cut" width="700"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
 
 ```css
 .story {
@@ -1068,6 +1508,28 @@ property's name, and [text-decoration-color](#text-decoration-color)'s, come fro
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-decoration-line.webp" alt="Four slate cards with the word Wolves: with a line under it, a line over it, a line through it, and all three lines at once" width="880"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
+
 ```css
 .title {
     text-decoration-line: underline;
@@ -1115,6 +1577,28 @@ An underline in the text's own white, then in orange-red:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-decoration-color.webp" alt="Two slate cards with the word Wolves underlined. The first line is white, like the word. The second is orange-red" width="880"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
+
 ```css
 .title {
     text-decoration-line: underline;
@@ -1149,6 +1633,28 @@ misspelled word.
 The same underline, `6px` thick, in each style:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-decoration-style.webp" alt="Five slate cards with the word Wolves underlined: with one line, two lines, a row of square dots, a row of dashes, and a wave" width="880"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
 
 ```css
 .misspelled {
@@ -1186,6 +1692,28 @@ An underline as thick as the font says, then `10px`, then `18px`:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-decoration-thickness.webp" alt="Three slate cards with the word Wolves underlined, with a thin line, a thicker one and a very thick one" width="880"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
+
 ```css
 .title {
     text-decoration-line: underline;
@@ -1218,6 +1746,28 @@ The font's own place, then `0px`, then `22px`:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-underline-offset.webp" alt="Three slate cards with the word Wolves underlined. The first line is a little below the letters, the second touches their bottoms, and the third is well below them" width="880"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
+
 ```css
 .title {
     text-decoration-line: underline;
@@ -1247,6 +1797,28 @@ Says where an underline starts from: the font's own place, or below the lowest l
 The same word with the font's place, then with `under`, which puts the line below the tails of *g* and *y*:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-underline-position.webp" alt="Two slate cards with the word gypsy underlined. In the first, the line runs close under the letters and breaks round their tails. In the second, it runs below the tails, unbroken" width="880"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
 
 ```css
 .title {
@@ -1279,6 +1851,28 @@ The same word with one unbroken line, then with `auto`, which leaves a gap round
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-decoration-skip-ink.webp" alt="Two slate cards with the word gypsy underlined. In the first, the line runs through the tails of the letters. In the second, it stops short of each tail and carries on after it" width="880"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
+
 ```css
 .title {
     text-decoration-line: underline;
@@ -1309,6 +1903,28 @@ Makes a line shorter than its text at each end, or longer.
 The same word underlined as usual, then `20px` short at each end, then `16px` longer:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-decoration-inset.webp" alt="Three slate cards with the word Wolves underlined. The first line is as wide as the word, the second is shorter at both ends, and the third sticks out past both" width="880"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
 
 ```css
 .title {

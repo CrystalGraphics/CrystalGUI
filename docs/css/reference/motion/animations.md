@@ -39,31 +39,11 @@ Six cards with six animations, started by pointing at the strip:
 The badge grows to one and a quarter times its size and shrinks back, once every second, for as long as it's there.
 
 <details>
-<summary>The rest of the CSS in the clips on this page</summary>
+<summary>The rest of the CSS in this clip</summary>
 
 Each card is a plain element inside `.track`, the dark strip. The clips are started by pointing at the strip, so the
-rule that gives a card its animation begins with `.track:hover`. The cards that move along the strip have this CSS:
-
-```css
-.card {
-    width: 36px;
-    height: 24px;
-    border-radius: 6px;
-    background: #d9a93f;
-}
-
-.track:hover .card {
-    animation-name: slide;
-    animation-duration: 1.2s;
-}
-
-@keyframes slide {
-    from { transform: translateX(0); }
-    to   { transform: translateX(220px); }
-}
-```
-
-**The six cards in the first clip** have this CSS instead, one class each from `a` to `f`:
+rule that gives a card its animation begins with `.track:hover`. The six cards in this clip have this CSS, one class
+each from `a` to `f`:
 
 ```css
 .card { width: 44px; height: 44px; border-radius: 8px; background: #d9a93f; }
@@ -117,6 +97,32 @@ reaches the strip:
 
 <p><img src="../../../../images/css/reference/motion/animations/keyframes.webp" alt="A clip of a gold card on a dark strip, three times. From 0 to 220px: it slides across once. Only 50%: it slides out and back, because from and to are left out and use the card's own place. Four moments: it goes across and back twice in one play" width="570"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+}
+
+.track:hover .card {
+    animation-name: slide;
+    animation-duration: 1.2s;
+}
+
+@keyframes slide {
+    from { transform: translateX(0); }
+    to   { transform: translateX(220px); }
+}
+```
+
+</details>
+
 - **Each moment is a percentage of one play.** `from` means `0%` and `to` means `100%`. Two moments with the same styles
   can share a line, with a comma between them.
 - **Inside each moment, write ordinary properties.** `em` and `var()` work, using the element's own font size and
@@ -143,6 +149,32 @@ Sets all the everyday animation properties in one line: the keyframes, the time,
 ```
 
 <p><img src="../../../../images/css/reference/motion/animations/shorthand.webp" alt="A clip of the gold card three times. slide 1.2s: it slides across once and jumps back. slide 0.6s ease-in-out infinite alternate: it glides back and forth without stopping. slide 1.2s steps(4) 0.5s both: after half a second it moves across in four jumps, and stays at the end" width="570"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+}
+
+.track:hover .card {
+    animation-name: slide;
+    animation-duration: 1.2s;
+}
+
+@keyframes slide {
+    from { transform: translateX(0); }
+    to   { transform: translateX(220px); }
+}
+```
+
+</details>
 
 The spinner turns once a second, forever. The toast fades in, then three seconds later fades out again.
 
@@ -185,6 +217,32 @@ Chooses which `@keyframes` to play, by name.
 
 <p><img src="../../../../images/css/reference/motion/animations/name.webp" alt="A clip of the gold card three times. slide: it slides across. slide, glow: it slides and turns red halfway, both at once. slyde, a name with no keyframes: it doesn't move" width="570"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+}
+
+.track:hover .card {
+    animation-name: slide;
+    animation-duration: 1.2s;
+}
+
+@keyframes slide {
+    from { transform: translateX(0); }
+    to   { transform: translateX(220px); }
+}
+```
+
+</details>
+
 **Values**
 
 | Value | What it does | Try |
@@ -217,6 +275,32 @@ Sets how long one play of the keyframes takes.
 
 <p><img src="../../../../images/css/reference/motion/animations/duration.webp" alt="A clip of the gold card three times, starting together. With 0.6s it's across first, with 1.2s it takes twice as long, and with 2.4s it's still on its way when the others have finished" width="570"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+}
+
+.track:hover .card {
+    animation-name: slide;
+    animation-duration: 1.2s;
+}
+
+@keyframes slide {
+    from { transform: translateX(0); }
+    to   { transform: translateX(220px); }
+}
+```
+
+</details>
+
 **Values**
 
 | Value | What it does | Try |
@@ -242,6 +326,32 @@ Sets how the speed changes as the animation goes from one moment to the next.
 The same slide with six timing functions, all started at once:
 
 <p><img src="../../../../images/css/reference/motion/animations/timing.webp" alt="A clip of six cards sliding along their strips together. One moves at an even speed, one starts and ends slowly, one starts slowly, one ends slowly, one moves in four jumps and one goes past the end and comes back" width="570"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+}
+
+.track:hover .card {
+    animation-name: slide;
+    animation-duration: 1.2s;
+}
+
+@keyframes slide {
+    from { transform: translateX(0); }
+    to   { transform: translateX(220px); }
+}
+```
+
+</details>
 
 ```css
 .door {
@@ -283,6 +393,32 @@ Sets how long to wait before the animation starts.
 
 <p><img src="../../../../images/css/reference/motion/animations/delay.webp" alt="A clip of three cards. The first slides straight away, the second waits before sliding, and the third starts in the middle of its strip" width="570"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+}
+
+.track:hover .card {
+    animation-name: slide;
+    animation-duration: 1.2s;
+}
+
+@keyframes slide {
+    from { transform: translateX(0); }
+    to   { transform: translateX(220px); }
+}
+```
+
+</details>
+
 ```css
 .second-dot {
     animation-delay: 0.2s;
@@ -314,6 +450,32 @@ Once, one and a half times, and `infinite`:
 
 <p><img src="../../../../images/css/reference/motion/animations/count.webp" alt="A clip of three cards. The first slides across once and jumps back. The second slides across, starts again, and jumps back from halfway. The third keeps sliding over and over" width="570"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+}
+
+.track:hover .card {
+    animation-name: slide;
+    animation-duration: 1.2s;
+}
+
+@keyframes slide {
+    from { transform: translateX(0); }
+    to   { transform: translateX(220px); }
+}
+```
+
+</details>
+
 ```css
 .bell {
     animation: ring 0.4s;
@@ -343,6 +505,32 @@ like.
 Plays the keyframes forwards, backwards, or one way and then the other.
 
 <p><img src="../../../../images/css/reference/motion/animations/direction.webp" alt="A clip of four cards sliding over and over: left to right each time, right to left each time, there and back, and back and there" width="570"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+}
+
+.track:hover .card {
+    animation-name: slide;
+    animation-duration: 1.2s;
+}
+
+@keyframes slide {
+    from { transform: translateX(0); }
+    to   { transform: translateX(220px); }
+}
+```
+
+</details>
 
 ```css
 .lantern {
@@ -509,6 +697,32 @@ The card grows from `100px` to `120px`. With `replace`, it would shrink to nothi
 Here the same goes for a move. The card already has `transform: translateX(100px)`, and `slide` goes from `0` to `100px`:
 
 <p><img src="../../../../images/css/reference/motion/animations/composition.webp" alt="A clip of the gold card twice. With replace, it jumps back to the start of the strip and slides to 100 pixels. With add, it slides from 100 pixels to 200, because the animation's move is added to the one it already had" width="570"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+}
+
+.track:hover .card {
+    animation-name: slide;
+    animation-duration: 1.2s;
+}
+
+@keyframes slide {
+    from { transform: translateX(0); }
+    to   { transform: translateX(220px); }
+}
+```
+
+</details>
 
 **Values**
 

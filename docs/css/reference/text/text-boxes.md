@@ -79,6 +79,22 @@ one or the other, never both at once:
 
 <p><img src="../../../../images/css/reference/text/text-boxes/where-players-type.webp" alt="Two dark text boxes with a blue edge and the words Feed the wolves. In the first, a gold line stands after the words. In the second, the words have a gold background" width="560"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+textfield {
+    width: 340px;
+    height: 56px;
+    color: #f8fafc;
+    font-size: 30px;
+}
+```
+
+</details>
+
 ---
 
 ### caret-color
@@ -336,6 +352,22 @@ A text box can cut off words that don't fit with *…*, and draw lines under wha
 box, and its words are too long for it:
 
 <p><img src="../../../../images/css/reference/text/text-boxes/box-lines.webp" alt="Three dark text boxes with the words Feed the wolves before nightfall. The first cuts the words off at its edge. The second ends in an ellipsis. The third has a wavy gold underline" width="400"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+textfield {
+    width: 340px;
+    height: 56px;
+    color: #f8fafc;
+    font-size: 30px;
+}
+```
+
+</details>
 
 ```css
 textfield {

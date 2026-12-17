@@ -79,6 +79,24 @@ as it was:
 
 <p><img src="../../../../images/css/reference/borders/corner-shapes/corner-shape-keywords.webp" alt="Six brown cards with 30px corners. With round, the corners are quarter circles. With squircle, they're fuller and flatter. With bevel, they're cut straight across. With scoop, they curve inwards. With notch, a square is cut out of each one. With square, the card is a plain rectangle" width="724"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+}
+```
+
+</details>
+
 ```css
 .card {
     border-radius: 12px;
@@ -154,6 +172,24 @@ The difference is the border: `clip-path` cuts it off, but `border-shape` draws 
 With one shape, the border is a line along it. With two, the border colour fills the space between them:
 
 <p><img src="../../../../images/css/reference/borders/corner-shapes/border-shape.webp" alt="Six cards. A gold line goes round a diamond. A gold line goes round a circle. A dashed gold line goes round an oval. A thick gold ring is between two circles. Gold fills the space between a rectangle and a diamond inside it. A glowing gold line goes round a hexagon" width="824"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+}
+```
+
+</details>
 
 ```css
 .card {

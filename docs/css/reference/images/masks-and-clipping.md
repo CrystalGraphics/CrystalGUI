@@ -273,6 +273,21 @@ heart-shaped part of the card is left:
 
 <p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-image.webp" alt="Two cards with a fountain, a gold border and the word Fountain. The first is whole. The second is cut into the shape of a heart" width="480"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 150px;
+    height: 100px;
+    border: 4px solid #ffd257;
+}
+```
+
+</details>
+
 ```css
 .card {
     mask-image: url("mymod:textures/gui/heart.png");
@@ -645,6 +660,23 @@ black hides and white shows.
 
 <p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-mode.webp" alt="Three pictures of a moon gate. The first, masked by a black to white gradient, shows completely. The second fades in from left to right. The third shows brightly in the middle and fades out in an oval" width="724"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 150px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+}
+```
+
+</details>
+
 ```css
 .card {
     mask: linear-gradient(to right, black, white) luminance;
@@ -674,6 +706,23 @@ This fades the card in from left to right, because the gradient goes from dark t
 `mask-clip` chooses where a mask stops. Nothing outside that box shows, whatever the mask image says:
 
 <p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-clip.webp" alt="Three pictures of a moon gate with a thick gold border and padding, all masked by solid black. The first shows the border. The second doesn't. The third doesn't show the padding either" width="724"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 150px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+}
+```
+
+</details>
 
 ```css
 .card {
@@ -711,6 +760,23 @@ and the middle, and lays them over the element, just as
 big the element is.
 
 <p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-border.webp" alt="Three pictures of a moon gate. The first has round corners and a rectangular hole in the middle. The second has round corners and no hole. The third has soft, faded edges" width="724"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 150px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+}
+```
+
+</details>
 
 ```css
 .card {
@@ -763,6 +829,23 @@ shows where each card is. Each card is `150px` wide and `100px` tall:
   that's over the card.
 
 <p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-offset.webp" alt="Four brown rectangles with a heart-shaped piece of a fountain. With 0, the heart is as big as the rectangle. With -10px, it's a little smaller. With -25%, it's half as wide and half as tall. With 25%, it's bigger than the rectangle, so only its middle shows" width="480"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 150px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+}
+```
+
+</details>
 
 ```css
 .card {

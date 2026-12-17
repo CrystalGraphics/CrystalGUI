@@ -132,6 +132,20 @@ Here's the gold written nine of these ways. The see-through ones have the garden
 
 <p><img src="../../../../images/css/reference/values/colours/write.webp" alt="Nine swatches. #d9a93f, rgb(217 169 63) and hsl(40 66% 55%) are the same gold. #fd5 is a pale yellow. #d9a93f80 and hsl with / 50% are the gold, half see-through over the garden. oklch(0.75 0.12 80) is a slightly softer gold, hwb(40 10% 15%) a deeper orange gold, and color(srgb 0.64 0.4 0.9) a violet" width="880"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 190px;
+    height: 80px;
+}
+```
+
+</details>
+
 ---
 
 ## Write amounts from 0 to 1 with color()
@@ -152,6 +166,20 @@ The first word, here `srgb`, says which space the numbers are in. The same numbe
 one. Both of these cards say `0.5 0.5 0.5`:
 
 <p><img src="../../../../images/css/reference/values/colours/color-spaces.webp" alt="Two grey cards. The one labelled srgb is a middle grey. The one labelled srgb-linear is much paler" width="440"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 190px;
+    height: 80px;
+}
+```
+
+</details>
 
 That first word is the **colour space**. It says what the three numbers measure. **If your numbers are ordinary red, green and blue, write `srgb`.** It's what hex
 colours and `rgb()` use. The others are for numbers from a program that says which space it used:
@@ -223,6 +251,20 @@ Here's each mix in the table:
 
 <p><img src="../../../../images/css/reference/values/colours/mix.webp" alt="Six swatches. Red and blue in srgb: purple. 30% gold and white in oklab: cream. Gold and transparent: the gold, half see-through over the garden. 30% gold and 20% white: a pale gold, half see-through. Gold and blue in oklch: green. The same with longer hue: pink" width="880"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 190px;
+    height: 80px;
+}
+```
+
+</details>
+
 ---
 
 ## Make a colour from another one
@@ -267,6 +309,20 @@ see-through.
 Here's the gold, then five colours made from it:
 
 <p><img src="../../../../images/css/reference/values/colours/from.webp" alt="Six swatches. The gold itself. oklch from the gold with hue 200: turquoise. hsl from the gold with 20 off its lightness: a darker gold. rgb from the gold with / 50%: the gold, half see-through over the garden. rgb from the gold with b g r: red and blue swapped, a sky blue. oklch from the gold with 0.1 more lightness: a lighter gold" width="880"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 190px;
+    height: 80px;
+}
+```
+
+</details>
 
 ---
 
@@ -321,6 +377,20 @@ options.append(new Switch());
 The same controls without it, and with it:
 
 <p><img src="../../../../images/css/reference/values/colours/accent-color.webp" alt="Two columns of a checked checkbox, a switch that's on and a slider. In the first, they're filled in green. In the second, in gold" width="724"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 190px;
+    height: 80px;
+}
+```
+
+</details>
 
 | Value | What it does | Try |
 |---|---|---|

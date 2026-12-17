@@ -74,6 +74,24 @@ one goes past them too. The last card only has a width, so its outline is the sa
 
 <p><img src="../../../../images/css/reference/borders/outlines/outline.webp" alt="Four brown cards. The first has no outline. The second has a thin gold outline just inside its edges. The third has a thicker orange-red outline that also goes outside them. The last has a thin cream outline, the same colour as its text" width="480"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+}
+```
+
+</details>
+
 ```css
 button:focus-visible {
     outline: 2px solid gold;
@@ -160,6 +178,24 @@ Sets how thick the outline is, on all four sides.
 
 <p><img src="../../../../images/css/reference/borders/outlines/outline-width.webp" alt="Three cards with gold outlines. With 1px, it's very thin. With 3px, it's thicker. With 5%, it's thicker still, and goes outside the card's edges" width="724"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+}
+```
+
+</details>
+
 ```css
 .card {
     outline-width: 3px;
@@ -206,6 +242,24 @@ Says whether there's an outline.
 `none` removes the outline:
 
 <p><img src="../../../../images/css/reference/borders/outlines/outline-style.webp" alt="Two cards. With solid, there's a gold outline around the first one. With none, the second one doesn't have an outline" width="480"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+}
+```
+
+</details>
 
 ```css
 .card {
@@ -256,6 +310,24 @@ Sets the outline's colour.
 
 <p><img src="../../../../images/css/reference/borders/outlines/outline-color.webp" alt="Three cards with outlines. The first is cream, like the word Card. The second is gold, and the third is orange-red" width="724"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+}
+```
+
+</details>
+
 ```css
 .card {
     outline: 2px solid gold;
@@ -299,6 +371,24 @@ left and right, and part of its height on the top and bottom. The last card has 
 another for the sides:
 
 <p><img src="../../../../images/css/reference/borders/outlines/outline-offset.webp" alt="Six cards with thin gold outlines. With -2px, it's just inside the card's edges, and with 0, it's just outside them. With 4px, there's a small gap. With -12px, it's well inside the card. With 10%, the gaps on the sides are bigger than the ones above and below. With 4px 20px, there are small gaps above and below, and big ones on the sides" width="724"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+}
+```
+
+</details>
 
 ```css
 .card {

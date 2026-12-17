@@ -210,6 +210,20 @@ purple and black checkerboard. The second card here asks for `scrol.png`, with o
 
 <p><img src="../../../../images/css/reference/values/url/missing.webp" alt="Two dark cards. The first shows a treasure map. The second is filled with a purple and black checkerboard" width="640"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 90px;
+    height: 90px;
+}
+```
+
+</details>
+
 The log says what went wrong:
 
 ```text
