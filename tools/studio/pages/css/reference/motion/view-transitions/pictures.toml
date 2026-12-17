@@ -30,6 +30,7 @@ clip = { seconds = 4.2, fps = 30, start = [["point", "window", 250, 90]], later 
 
 [[picture]]
 name = "view-transition"
+narrow = true
 columns = 3
 panel = [
     { label = "an app opening" },
