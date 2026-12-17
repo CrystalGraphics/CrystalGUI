@@ -246,8 +246,9 @@ Picks a font's other forms **by names you give them**, so your CSS doesn't depen
 ```
 
 Here `plain-a` means the font's first **style set**, a group of other shapes the font's maker numbered.
-[font-feature-settings](#font-feature-settings) switches the same set on by its tag, `"ss01"`, and shows what it
-draws.
+[font-feature-settings](#font-feature-settings) switches the same set on by its tag, `"ss01"`.
+
+<p><img src="../../../../images/css/reference/text/font-variants/alternates.webp" alt="The words a bag of 10 twice. Without alternates, the a has two bowls, one on top of the other. With styleset(plain-a), both a's are drawn with one round bowl, like a handwritten a" width="880"></p>
 
 **Values**
 
@@ -309,6 +310,8 @@ Sets all the `font-variant-` properties on this page in one line.
 ```
 
 The title is in small capitals, and its zeros have a line through them.
+
+<p><img src="../../../../images/css/reference/text/font-variants/variant.webp" alt="Level 10 four times. normal: as written. small-caps slashed-zero: EVEL in small capitals and the 0 with a slash. small-caps oldstyle-nums: small capitals, and the 1 and 0 the height of lowercase letters. slashed-zero alone: the slashed 0, and the small capitals are gone again" width="880"></p>
 
 **Values**
 
