@@ -1,4 +1,8 @@
 {
+ "alternates": {
+  "inputs": "bf0b4d34938c8c16",
+  "file": "8b7a15fc953f59ce"
+ },
  "caps": {
   "inputs": "8a81ef20792ba8c2",
   "file": "b8d67cb15974519c"
@@ -34,6 +38,10 @@
  "synthesis": {
   "inputs": "abfcf525f97019e5",
   "file": "b78fae0a614c4573"
+ },
+ "variant": {
+  "inputs": "a9d8dfe45958f5a4",
+  "file": "a6437c8809831faa"
  },
  "variations": {
   "inputs": "c19b83eb68a9467c",

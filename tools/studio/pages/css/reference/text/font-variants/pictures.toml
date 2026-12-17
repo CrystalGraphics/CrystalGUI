@@ -165,3 +165,25 @@ panel = [
     { css = "font-style: italic;\nfont-family:\n  \"Minecraft\";" },
     { css = "font-synthesis: none;\nfont-style: italic;\nfont-family:\n  \"Minecraft\";" },
 ]
+
+# font-variant-alternates: the first style set, by a name of our own
+[[picture]]
+name = "alternates"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "a bag of 10" }] }] }] }
+columns = 2
+panel = [
+    { label = "no alternates" },
+    { label = "font-variant-alternates: styleset(plain-a);", rules = "@font-feature-values \"IBM Plex Sans\" {\n    @styleset { plain-a: 1; }\n}\n.title { font-variant-alternates: styleset(plain-a); }" },
+]
+
+# font-variant: several of the page's properties in one line
+[[picture]]
+name = "variant"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Level 10" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-variant: normal;" },
+    { css = "font-variant:\n  small-caps slashed-zero;" },
+    { css = "font-variant:\n  small-caps oldstyle-nums;" },
+    { css = "font-variant:\n  slashed-zero;" },
+]
