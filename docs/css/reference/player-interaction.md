@@ -286,8 +286,6 @@ The buttons are drawn from right to left, and Tab now goes from left to right, t
 **How it combines:** it only changes where Tab goes, never where anything is drawn. A flex value does nothing to a grid,
 and a grid value nothing to a flex container.
 
-CSS also has `legacy` for `justify-items`, left over from old web pages. It does nothing here.
-
 **Default:** `normal` · **Inherited:** no · **Animates:** no
 
 ---

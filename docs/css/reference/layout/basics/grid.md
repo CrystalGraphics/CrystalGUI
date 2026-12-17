@@ -868,6 +868,7 @@ Leaving out the background and the captions:
 
 - [justify-self](#justify-self) on one element wins over it.
 - [align-items](flexbox.md#align-items) does the same job going **down** the cell, and `place-items` sets both in one line.
+- CSS also has `legacy`, left over from old web pages. It does nothing here.
 - It's for grids. In a flexbox it does nothing: use [justify-content](flexbox.md#justify-content) there.
 
 **Default:** `normal` · **Inherited:** no · **Animates:** no

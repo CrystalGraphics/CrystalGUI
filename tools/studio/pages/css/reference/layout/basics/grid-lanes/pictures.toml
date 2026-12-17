@@ -115,6 +115,7 @@ panel = [
     { css = "grid-lanes-direction: column;" },
     { css = "grid-lanes-direction: column fill-reverse;" },
     { css = "grid-lanes-direction: column track-reverse;" },
+    { label = "grid-lanes-direction: row;", stage = { class = "stage", children = [{ class = "card", children = [{ class = "wall", children = [{ class = "tile t1", style = { width = "110px", background-color = "#e0614f" }, children = [{ kind = "text", text = "1" }] }, { class = "tile t2", style = { width = "56px", background-color = "#ffd257" }, children = [{ kind = "text", text = "2" }] }, { class = "tile t3", style = { width = "80px", background-color = "#7cc4ff" }, children = [{ kind = "text", text = "3" }] }, { class = "tile t4", style = { width = "64px", background-color = "#7be08a" }, children = [{ kind = "text", text = "4" }] }, { class = "tile t5", style = { width = "96px", background-color = "#c084fc" }, children = [{ kind = "text", text = "5" }] }, { class = "tile t6", style = { width = "50px", background-color = "#f59e0b" }, children = [{ kind = "text", text = "6" }] }, { class = "tile t7", style = { width = "72px", background-color = "#5eead4" }, children = [{ kind = "text", text = "7" }] }, { class = "tile t8", style = { width = "88px", background-color = "#f472b6" }, children = [{ kind = "text", text = "8" }] }] }] }] }, rules = ".wall { grid-lanes-direction: row; grid-template-columns: none; grid-template-rows: 92px 92px 92px; }" },
 ]
 
 [[picture]]
