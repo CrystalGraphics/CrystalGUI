@@ -9,65 +9,103 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/motion/view-transitions -->
 
-When your Java changes the screen, such as moving a card or opening a page, it happens at once. A **view transition**
-animates the change instead: elements move and resize from where they were to where they are now, and fade from how
-they looked to how they look.
+When you click an app on your phone, its icon seems to grow into the app's window. It isn't really one thing growing:
+there was an icon before, there's a window now, and the phone animates from one to the other so you can see that they
+belong together.
 
-You need two things. In CSS, name the element to follow:
+**A view transition does that for your UI.** Your Java makes a change that would normally happen at once, and CrystalGUI
+animates from how the screen looked before it to how it looks after it. Here a small card becomes a big one:
+
+<p><img src="../../../../images/css/reference/motion/view-transitions/view-transition.webp" alt="A clip of a small brown card with the word Rex. It grows and slides into a large gold card further right, then shrinks back" width="880"></p>
+
+### How it works
+
+Let's make that card, in three steps.
+
+**1. Write how it looks before and after.** This is ordinary CSS, with nothing about animation in it. A card with the
+class `big` is bigger, gold and further right:
 
 ```css
 .card {
-    view-transition-name: card;
+    width: 80px;
+    height: 40px;
+    background: #5c4526;
+}
+
+.card.big {
+    width: 160px;
+    height: 90px;
+    margin-left: 100px;
+    background: #d9a93f;
 }
 ```
 
-In Java, make the change inside `startViewTransition`:
+If your Java ran `card.addClass("big")` now, the card would jump: small in one frame, big in the next.
+
+**2. Give the card a name**, with [view-transition-name](#view-transition-name):
+
+```css
+.card {
+    view-transition-name: rex;
+}
+```
+
+**You make up the name.** `rex` doesn't come from the card's class, its text or anything else. `banana` would work
+exactly as well. It's only a label, and the next step is why CrystalGUI needs one.
+
+**3. Make the change inside `startViewTransition`**, instead of on its own:
 
 ```java
 card.document().startViewTransition(() -> card.addClass("big"));
 ```
 
-Here `.card.big` is wider, taller, further right and gold. Without the transition the card would jump there. With it,
-it grows and slides:
+That's all. When this line runs, CrystalGUI:
 
-<p><img src="../../../../images/css/reference/motion/view-transitions/view-transition.webp" alt="A clip of a small brown card with the word Rex. It grows and slides into a large gold card further right, then shrinks back" width="880"></p>
+1. looks for every element that has a name, finds `rex`, and takes a picture of it: small, brown, on the left
+2. runs your code, so the card gets the class `big`
+3. looks for `rex` again, and finds it: big, gold, further right
+4. because it's the same name, knows these are **the same thing before and after**, so it slides and grows the card from
+   the first place to the second, while the old picture fades out
 
-CrystalGUI takes a picture of each named element, runs your change, then animates from the picture to the element as it
-is now. The change happens a frame or two after the call, not during it.
+So the name is how CrystalGUI matches up *before* with *after*. It doesn't even have to be the same element: if your code
+removed the card and added a brand new element named `rex` somewhere else, the old card would fly into the new one.
 
-Use [transitions](transitions.md) when one element's colours or size change and it stays where it is. Use a view
-transition when an element moves to another place in your app, or the whole page changes.
+Your code in the brackets runs a frame or two after the call, once the picture has been taken.
+
+### View transition or transition?
+
+A [transition](transitions.md) animates a property of one element, such as its colour on hover. You write which
+properties, and it happens whenever they change.
+
+A view transition animates **one change your Java makes**, however much that change does: moving an element to another
+part of your app, reordering a list, swapping one page for another. You don't list any properties.
 
 ---
 
 <a id="view-transition-class"></a>
 ## view-transition-name
 
-Says which elements a view transition follows on their own. Everything without a name cross-fades together, as one
-picture called `root`.
+Gives an element the name that a view transition matches it by. An element with a name moves from its old place to its
+new one. An element without one fades.
 
 ```css
 .card {
-    view-transition-name: card;
+    view-transition-name: rex;
 }
 ```
 
-**Values**
+Here's the same change twice. On the left the card has a name, so CrystalGUI knows the big card is the small one, and
+moves it. On the right it has none, so as far as CrystalGUI knows, a small card disappeared and a big one appeared, and
+all it can do is fade between them:
 
-| Value | What it does | Try |
-|---|---|---|
-| a name | follows this element from before the change to after it, to wherever the element with that name is afterwards | `view-transition-name: card` |
-| `match-element` | follows this element, with no name for you to make up. Use it on many elements at once, such as every row of a list | `view-transition-name: match-element` |
-| `auto` | follows the element by its id, and works as `match-element` if it has none | `view-transition-name: auto` |
-| `none` | doesn't follow it: it fades with everything else. This is the default | `view-transition-name: none` |
+<p><img src="../../../../images/css/reference/motion/view-transitions/name.webp" alt="A clip of two scenes side by side. With view-transition-name rex, the small brown card grows and slides into the big gold one. With none, the small card fades out where it was while the big card fades in where it ends up" width="880"></p>
 
-Here's the same change twice, on one clock. The card on the left has a name, and grows and slides. The one on the
-right has `none`, so it fades from its old place to its new one:
+### When there are lots of elements
 
-<p><img src="../../../../images/css/reference/motion/view-transitions/name.webp" alt="A clip of two scenes side by side. With view-transition-name card, the small brown card grows and slides into the big gold one. With none, the small card fades out where it was while the big card fades in where it ends up" width="880"></p>
+Two elements can't share a name, or CrystalGUI wouldn't know which one went where. That's awkward for a list: with fifty
+rows, you'd have to make up fifty names.
 
-`match-element` is the way to follow every row of a list. Here the list's Java moves *Wolf* from the top to the bottom
-inside `startViewTransition`, and each row slides to its new place:
+`match-element` does it for you. It means *match each of these with itself*, so one rule covers every row:
 
 ```css
 .list > * {
@@ -75,14 +113,27 @@ inside `startViewTransition`, and each row slides to its new place:
 }
 ```
 
+Now move *Wolf* from the top of the list to the bottom inside `startViewTransition`. On the left, each row slides to its
+new place. On the right, without the rule, the list only fades from one order to the other:
+
 <p><img src="../../../../images/css/reference/motion/view-transitions/match-element.webp" alt="A clip of a list of three rows, Wolf, Fox and Bear, twice side by side. With match-element on every row, Wolf slides down through the other two to the bottom while Fox and Bear slide up a place, crossing it halfway, and back. With no name, the list fades from one order to the other" width="880"></p>
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| a name you make up | matches this element with whichever element has that name after the change | `view-transition-name: rex` |
+| `match-element` | matches this element with itself, with no name to make up. For lists and grids | `view-transition-name: match-element` |
+| `auto` | uses the element's id as its name. An element with no id works as `match-element` | `view-transition-name: auto` |
+| `none` | no name, so it fades with the rest of the screen. This is the default | `view-transition-name: none` |
 
 **How it combines:**
 
-- **A name can only be on one element at a time.** If two elements have the same name, only the first is followed.
-- **The element that moves is the real one,** so a container that cuts off its contents still does while it moves.
-- **To style several named elements alike,** give them a `view-transition-class` as well, such as
-  `view-transition-class: panel`. The next section chooses a class with `::view-transition-group(.panel)`.
+- **If two elements have the same name, only the first one moves.** The other fades.
+- **Everything without a name fades together.** Your app's root element has the name `root` already, and that's what
+  does it.
+- **It's the real element that moves,** so if it's inside a container that cuts off its contents, it's still cut off on
+  the way.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
 
@@ -92,19 +143,22 @@ inside `startViewTransition`, and each row slides to its new place:
 
 ## ::view-transition-group, -old and -new
 
-While a transition runs, CrystalGUI adds temporary elements for each name, which these selectors choose:
+These change **how** the animation plays, such as how long it takes.
 
-| Selector | What it is | What to set on it |
+A view transition takes a quarter of a second unless you say otherwise. To slow the card from before down, you'd want to
+write `animation-duration` on *the movement*, but the movement isn't one of your elements. So while a transition runs,
+CrystalGUI adds temporary elements for each name, and these selectors choose them. For the name `rex`:
+
+| Selector | What it chooses | What you'd set on it |
 |---|---|---|
-| `::view-transition-group(card)` | what moves and resizes | `animation-duration`, `animation-delay`, `animation-timing-function` |
-| `::view-transition-old(card)` | the picture of how it looked, which fades out | any [animation](animations.md#animation) |
-| `::view-transition-new(card)` | how it looks now | an animation of `opacity`, which plays on the element |
+| `::view-transition-group(rex)` | the movement from the old place and size to the new ones | how long it takes, with `animation-duration`. When it starts, with `animation-delay`. How it speeds up and slows down, with `animation-timing-function` |
+| `::view-transition-old(rex)` | the picture of how the card looked before, which fades out | an [animation](animations.md#animation) of your own, to make it leave some other way |
+| `::view-transition-new(rex)` | how the card looks after, which is the card itself | an animation of `opacity`, to change how it comes in |
 
-Use `*` for every name, such as `::view-transition-group(*)`, or a class, such as `::view-transition-group(.panel)`.
-**A transition takes a quarter of a second unless you say otherwise.** Here the same card is timed two ways:
+Most of the time you only want the first one. This makes the card take `1.2s`, starting and ending gently:
 
 ```css
-::view-transition-group(card) {
+::view-transition-group(rex) {
     animation-duration: 1.2s;
     animation-timing-function: ease-in-out;
 }
@@ -112,16 +166,34 @@ Use `*` for every name, such as `::view-transition-group(*)`, or a class, such a
 
 <p><img src="../../../../images/css/reference/motion/view-transitions/group.webp" alt="A clip of the card growing and sliding twice side by side. With no rule, it takes a quarter of a second. With animation-duration 1.2s and ease-in-out, it starts slowly, speeds up and settles, taking more than a second" width="880"></p>
 
+In the brackets, you can also write:
+
+- `*` for every name at once: `::view-transition-group(*)`
+- a class, for some of them. Give the elements `view-transition-class: panel` as well as their names, then write
+  `::view-transition-group(.panel)`
+
 ---
 
 ## :active-view-transition
 
-While a view transition runs, `:root:active-view-transition` matches. Give `startViewTransition` words of your own,
-called **types**, and `:active-view-transition-type()` matches those, so one change can move differently from another:
+A [state](../selectors/states.md) that's on while a view transition is running, and off the rest of the time. Use it for
+CSS that should only apply during one:
+
+```css
+:root:active-view-transition .tooltip {
+    display: none;
+}
+```
+
+Sometimes you have more than one kind of change, and want different CSS for each. Going to the next page of a book and
+going back a page are both view transitions, for example. Add a word of your own after the code, called a **type**:
 
 ```java
-document.startViewTransition(() -> show(next), "forwards");
+document.startViewTransition(() -> show(nextPage), "forwards");
+document.startViewTransition(() -> show(lastPage), "backwards");
 ```
+
+Then `:active-view-transition-type()` is only on for that word:
 
 ```css
 :root:active-view-transition-type(forwards) .page {
@@ -129,18 +201,25 @@ document.startViewTransition(() -> show(next), "forwards");
 }
 ```
 
-Here `.page` is only followed while a `forwards` transition runs. List several types with commas to match any of them.
+This only gives the page a name while you're going forwards. So going forwards, the page moves, and going backwards it
+has no name, so it fades. To match either of several types, list them with commas.
 
 ---
 
 ## From Java
 
-`startViewTransition` returns the transition, so your Java can follow it or end it early:
+`startViewTransition` gives you back the transition, for when your Java needs to know it's over, or wants to end it
+early:
 
 ```java
 ViewTransition transition = document.startViewTransition(() -> list.insertAt(0, row));
-transition.onFinished.connect(done -> row.addClass("settled"));
-transition.skipTransition();   // jumps to the end; the change still happens
+
+transition.onFinished.connect(done -> row.addClass("settled"));   // runs when the animation ends
+transition.skipTransition();                                      // or: jump to the end now
 ```
+
+Skipping only skips the animation. Your change still happens.
+
+If you start a second view transition while one is running, the first one is skipped.
 
 **Used in:** no guides at the moment
