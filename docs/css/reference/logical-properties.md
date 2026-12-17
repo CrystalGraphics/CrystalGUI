@@ -79,6 +79,10 @@ two sides at once have entries of their own there too.
 
 These place an element whose position you've set. The full entry is [top, right, bottom and left](layout/position-and-stacking.md#top).
 
+Each card places the same tile, with `position: absolute`, by one logical name:
+
+<p><img src="../../../images/css/reference/logical-properties/position.webp" alt="A gold tile placed in a dark area, four times. With inset-block-start 20px, it is 20 pixels from the top. With inset-block-end, 20 pixels from the bottom. With inset-inline-start, 20 pixels from the left. With inset-inline-end, 20 pixels from the right" width="880"></p>
+
 | Name | Is the same as |
 |---|---|
 | <a id="inset-block"></a>`inset-block` | [top](layout/position-and-stacking.md#top) and [bottom](layout/position-and-stacking.md#top) |
@@ -94,6 +98,10 @@ These place an element whose position you've set. The full entry is [top, right,
 
 A size along the line is a width, and a size down the page is a height.
 
+A size along the line is the width, and a size down the page is the height:
+
+<p><img src="../../../images/css/reference/logical-properties/sizes.webp" alt="A gold tile twice. With inline-size 220px, it is 220 pixels wide. With block-size 140px, it is 140 pixels tall" width="880"></p>
+
 | Name | Is the same as |
 |---|---|
 | <a id="inline-size"></a>`inline-size` | [width](layout/size.md#width) |
@@ -108,6 +116,10 @@ A size along the line is a width, and a size down the page is a height.
 ## Borders
 
 `border-block: 2px solid gold` draws a gold line along the top and another along the bottom. The full entry is [border](borders/borders-and-corners.md#border).
+
+Each card draws a dark `6px` line with one logical name:
+
+<p><img src="../../../images/css/reference/logical-properties/borders.webp" alt="A gold tile four times. With border-block, dark lines along its top and bottom. With border-inline, along its left and right. With border-block-start, only along the top. With border-inline-end, only along the right" width="880"></p>
 
 | Name | Is the same as |
 |---|---|
@@ -141,6 +153,10 @@ A size along the line is a width, and a size down the page is a height.
 ## Round corners
 
 A corner is where a block side meets an inline side, so its name has two words. **The block word comes first:** `start-end` is at the top, on the right. The full entry is [border-radius](borders/borders-and-corners.md#border-radius).
+
+Each card rounds one corner with one logical name. The block word comes first, then the inline word:
+
+<p><img src="../../../images/css/reference/logical-properties/corners.webp" alt="A gold tile four times, each with one rounded corner. start-start is the top left, start-end the top right, end-start the bottom left and end-end the bottom right" width="880"></p>
 
 | Name | Is the same as |
 |---|---|

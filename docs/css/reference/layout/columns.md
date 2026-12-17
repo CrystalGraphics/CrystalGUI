@@ -25,7 +25,7 @@ for (String name : names) list.append(new UIText(name));
 
 The columns end at about the same height: CrystalGUI works out the shortest height that fits every child.
 
-<p><img src="../../../../images/css/reference/layout/columns/column-count.webp" alt="Four cards with the same six names: in one column; in two; in three; and in two columns chosen by a width of 90 pixels" width="700"></p>
+<p><img src="../../../../images/css/reference/layout/columns/column-count.webp" alt="Four cards with the same six names: in one column; in two; in three; and in two columns chosen by a width of 90 pixels" width="880"></p>
 
 - **A card or a panel is never split between two columns, but text can be.** Give the container `display: block`, and
   put only text inside it. Its lines are then shared between the columns, so a long story reads down the first column
@@ -43,7 +43,7 @@ The columns end at about the same height: CrystalGUI works out the shortest heig
   }
   ```
 
-  <p><img src="../../../../images/css/reference/layout/columns/story.webp" alt="The same short story twice. With one column it is one block of text. With two, it reads down the left column and carries on at the top of the right one" width="724"></p>
+  <p><img src="../../../../images/css/reference/layout/columns/story.webp" alt="The same short story twice. With one column it is one block of text. With two, it reads down the left column and carries on at the top of the right one" width="880"></p>
 
   If the container also holds an element that takes a line of its own, such as a panel, each element stays whole again.
 - **Use columns** for a list that's too long and too narrow. For things that have to line up across as well, use a
@@ -100,7 +100,9 @@ can be resized: a wide window gets more columns, and a narrow one gets fewer.
 }
 ```
 
-The four cards in the picture at the top show it beside fixed counts.
+The number of columns follows the width you ask for. In a container `212px` wide:
+
+<p><img src="../../../../images/css/reference/layout/columns/column-width.webp" alt="The same list of names three times. With column-width 40px, three columns. With 90px, two. With 140px, one" width="880"></p>
 
 **Values**
 
@@ -131,6 +133,8 @@ Sets [column-width](#column-width) and [column-count](#column-count) in one line
 
 Columns about `90px` wide, and never more than three of them.
 
+<p><img src="../../../../images/css/reference/layout/columns/columns.webp" alt="The list of names twice. With columns 40px, three columns. With columns 40px 2, the count caps it at two" width="880"></p>
+
 **Values**
 
 | Value | What it does | Try |
@@ -152,7 +156,7 @@ Columns about `90px` wide, and never more than three of them.
 Stretches one element across every column, such as a heading over a list in three columns. The columns above it end
 level, and start again below.
 
-<p><img src="../../../../images/css/reference/layout/columns/column-span.webp" alt="A card with a heading Wolves across the top, three names in three columns, a heading Foxes across, and three more names" width="240"></p>
+<p><img src="../../../../images/css/reference/layout/columns/column-span.webp" alt="The list in three columns with the headings Wolves and Foxes, twice. With column-span none, each heading is one column wide among the names. With column-span all, each heading runs across all three columns, and the names start again in columns below it" width="880"></p>
 
 ```css
 .wolves .heading {
@@ -188,6 +192,10 @@ For example, this puts each heading at the top of a column of its own:
     break-before: column;
 }
 ```
+
+Here the list is in three columns, with a heading over the wolves and one over the foxes:
+
+<p><img src="../../../../images/css/reference/layout/columns/break.webp" alt="The list in three columns, twice. With no break-before, the Foxes heading starts partway down the second column, wherever the wolves end. With break-before column, the wolves fill the first column and Foxes starts at the top of the second" width="880"></p>
 
 **Values**
 
@@ -227,6 +235,8 @@ Chooses whether the columns are made level, or filled one after the other.
 
 The first column fills to the bottom of the `200px` before anything goes in the second.
 
+<p><img src="../../../../images/css/reference/layout/columns/column-fill.webp" alt="The list in three columns 200 pixels tall, twice. With balance, the three columns end at about the same height. With auto, the first column fills to the bottom before the second starts" width="880"></p>
+
 **Values**
 
 | Value | What it does | Try |
@@ -249,7 +259,7 @@ to, and the columns are made level.
 [column-rule](gap-rules.md#rule) draws a line in the middle of each gap between columns. It takes a width, a style and
 a colour, like a [border](../borders/borders-and-corners.md#border):
 
-<p><img src="../../../../images/css/reference/layout/columns/column-rule.webp" alt="Four cards of names in three columns with gold lines between them: solid, dashed, dotted and double" width="480"></p>
+<p><img src="../../../../images/css/reference/layout/columns/column-rule.webp" alt="Four cards of names in three columns with gold lines between them: solid, dashed, dotted and double" width="880"></p>
 
 ```css
 .names {

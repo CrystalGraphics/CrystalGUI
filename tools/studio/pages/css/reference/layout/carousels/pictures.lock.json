@@ -1,16 +1,20 @@
 {
  "carousel": {
-  "inputs": "2777ac5416503f45",
-  "file": "274eaa67bb5261c5",
+  "inputs": "4197d753fb65663a",
+  "file": "c074bf902cc57d20",
   "cursor": "40b74ba2c589d5ac"
  },
  "contents": {
-  "inputs": "d7ae84dba953c7b2",
-  "file": "7a5007a3ca1dde01",
+  "inputs": "473039438de037d2",
+  "file": "c3f5ac2b0dfd4a2d",
   "cursor": "40b74ba2c589d5ac"
  },
+ "marker-group": {
+  "inputs": "44cf7935333e87d7",
+  "file": "4aefd943af2abe19"
+ },
  "markers": {
-  "inputs": "e9c9b22736bf3757",
-  "file": "fa56969d5df6fd9b"
+  "inputs": "80b372f6490c6ae0",
+  "file": "440c17e96bf66f14"
  }
 }

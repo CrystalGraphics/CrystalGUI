@@ -1,6 +1,22 @@
 {
+ "borders": {
+  "inputs": "6d4688d30b083e79",
+  "file": "f534b7b21b382633"
+ },
+ "corners": {
+  "inputs": "7295e52bdc68d584",
+  "file": "14ba61126df48276"
+ },
  "margin": {
-  "inputs": "bd49f369ccc8bd68",
-  "file": "8c051f3cb75a9f8d"
+  "inputs": "285bd8c88c3db0db",
+  "file": "88a8047c61363519"
+ },
+ "position": {
+  "inputs": "68818d9c14b7464a",
+  "file": "c4ce873f2ae07ace"
+ },
+ "sizes": {
+  "inputs": "a279e69ded69badc",
+  "file": "9eee794e94455e3b"
  }
 }

@@ -105,6 +105,10 @@ A card says which lane it wants, or how many, with [grid-column](grid.md#grid-co
 }
 ```
 
+Here the same eight numbered cards are in three lanes, first with no span, then with card 3 two lanes wide:
+
+<p><img src="../../../../images/css/reference/layout/grid-lanes/span.webp" alt="Eight numbered cards of different heights in three lanes, twice. With no span, each card is one lane wide. With grid-column span 2 on card 3, it stretches across two lanes, and the cards after it fill in around it" width="880"></p>
+
 **Default:** [display](position-and-stacking.md#display) starts as `flex` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
@@ -125,6 +129,10 @@ Chooses whether the lanes are columns or rows, and which end they fill from.
 
 The shelf has two lanes running left to right, each `80px` tall. Each new card goes on the end of whichever row is
 shortest.
+
+Here are the eight cards in three columns, filled three ways. The numbers show the order the cards were placed in:
+
+<p><img src="../../../../images/css/reference/layout/grid-lanes/direction.webp" alt="The eight numbered cards in three lanes, three times. With column, card 1 is at the top left and the lanes fill downwards. With column fill-reverse, the lanes fill from the bottom up, so card 1 is at the bottom left. With column track-reverse, card 1 is in the right-hand lane" width="880"></p>
 
 **Values**
 
@@ -164,6 +172,11 @@ Chooses which lane a card takes when several are a tie. Lanes are a tie when the
 Say all three lanes are the same length, and the last card went in lane 2. With `normal`, the next card goes in lane 3.
 With `dense`, it goes in lane 1.
 
+The difference shows best when every lane is a tie. With [fit-tolerance](#fit-tolerance): `infinite`, all three lanes
+always tie, whatever their length:
+
+<p><img src="../../../../images/css/reference/layout/grid-lanes/pack.webp" alt="The eight numbered cards, twice, with fit-tolerance infinite. With grid-lanes-pack normal, they go in lane 1, 2, 3, 1, 2, 3 and so on, across in order. With dense, every card goes in lane 1, so all eight are stacked in one column" width="880"></p>
+
 **Values**
 
 | Value | Which of the lanes that tie the card takes | Try |
@@ -201,6 +214,11 @@ scrambled order. Lanes within this much of the shortest are a tie, and a tie goe
 Say the lanes are `200px`, `230px` and `260px` long so far. The first two are within `40px` of the shortest, so the next
 card can go in either, and takes whichever comes next in order. The third is `60px` longer, so it's out.
 
+The same eight cards with three tolerances. As it grows, cards stop going to the strictly shortest lane and go round the
+lanes in order instead:
+
+<p><img src="../../../../images/css/reference/layout/grid-lanes/tolerance.webp" alt="The eight numbered cards in three lanes, three times. With fit-tolerance 0, each card goes in the strictly shortest lane, so card 8 goes under card 6. With normal, lanes within 20 pixels tie, and card 8 goes in the third lane instead. With infinite, the cards go 1, 2, 3, 1, 2, 3 across, however tall each lane gets" width="880"></p>
+
 **Values**
 
 | Value | What it does | Try |
@@ -231,6 +249,11 @@ Sets the lanes and their direction in one line. Write the lanes' sizes, as
 ```
 
 It doesn't switch grid lanes on, so `display: grid-lanes` is still needed.
+
+<p><img src="../../../../images/css/reference/layout/grid-lanes/shorthand.webp" alt="The eight numbered cards twice. With grid-lanes repeat(3, 1fr) column, three lanes of the same width. With grid-lanes repeat(2, 1fr), two wider lanes, with the cards stretched across them" width="880"></p>
+
+**At the moment, lanes of different widths come out the wrong way round:** with `1fr 2fr`, the first lane is the wide one.
+Lanes of the same width, such as `repeat(3, 1fr)`, are as you write them.
 
 **Values**
 
