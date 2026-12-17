@@ -103,6 +103,8 @@ Gives a list's scrolling a name, so an animation can follow it. It goes on the e
 }
 ```
 
+The clip under [timeline-scope](#timeline-scope) shows a reading bar following `--read` as the list scrolls.
+
 **Values**
 
 It sets `scroll-timeline-name` and `scroll-timeline-axis`, which you can also write on their own.
@@ -138,7 +140,7 @@ Gives a name to one element's way through the list it's in: from the moment it p
 
 Here a banner at the top of a shop darkens as the *Legendary* heading travels up the list:
 
-<p><img src="../../../../images/css/reference/motion/scroll-driven-animations/view-timeline.webp" alt="A clip of a shop with a gold banner above a list. As the list is scrolled and the purple Legendary row travels up it, the banner darkens to brown, and it lightens again as the list is scrolled back" width="480"></p>
+<p><img src="../../../../images/css/reference/motion/scroll-driven-animations/view-timeline.webp" alt="A clip of a shop with a gold banner above a list. As the list is scrolled and the purple Legendary row travels up it, the banner darkens to brown, and it lightens again as the list is scrolled back" width="440"></p>
 
 ```css
 .shop {
@@ -202,7 +204,7 @@ fading in by the time all of it is on screen:
 }
 ```
 
-<p><img src="../../../../images/css/reference/motion/scroll-driven-animations/animation-range.webp" alt="A clip of a list being scrolled down and back up. Each row fades in as it comes in at the bottom of the list, and is solid by the time all of it is on screen" width="480"></p>
+<p><img src="../../../../images/css/reference/motion/scroll-driven-animations/animation-range.webp" alt="A clip of a list being scrolled down and back up. Each row fades in as it comes in at the bottom of the list, and is solid by the time all of it is on screen" width="440"></p>
 
 **Values**
 
@@ -249,6 +251,11 @@ the list would never hear it. Put `timeline-scope` on an element around both, wi
     timeline-scope: --read;
 }
 ```
+
+Here the list is named `--read`, and the gold bar above it follows `--read` with
+[animation-timeline](animations.md#animation-timeline). The bar is outside the list, so it only finds the name through the scope:
+
+<p><img src="../../../../images/css/reference/motion/scroll-driven-animations/timeline-scope.webp" alt="A clip of a list of quests scrolling down to the end and back up, twice, with a bar above it. With timeline-scope none, the bar stays empty. With timeline-scope --read, the gold bar fills as the list scrolls down and empties as it scrolls back" width="880"></p>
 
 **Values**
 
@@ -350,6 +357,8 @@ view. The trigger is on the quest, and the animation is on the button:
     animation-trigger: --done play-forwards play-backwards;
 }
 ```
+
+<p><img src="../../../../images/css/reference/motion/scroll-driven-animations/trigger-scope.webp" alt="A clip of the quest list scrolling down and back, twice, with a Claim button below it. With trigger-scope none, the button stays grey. With trigger-scope --done, the button turns gold once Claim the crown, the last quest, is wholly in view, and grey again when it scrolls away" width="880"></p>
 
 **Values**
 
