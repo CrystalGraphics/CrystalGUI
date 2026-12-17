@@ -38,7 +38,25 @@ card.append(badge);
 }
 ```
 
-<p><img src="../../../../../images/css/reference/layout/positioning/position/build-up.webp" alt="A card with the word Quest and a New badge. In line, the badge is under the word. With position: absolute it leaves the line and sits in the middle. With top and right at 8px it moves to the corner, and at -12px it hangs off it" width="720"></p>
+<p><img src="../../../../../images/css/reference/layout/positioning/position/build-up.webp" alt="A card with the word Quest and a New badge. In line, the badge is under the word. With position: absolute it leaves the line and sits in the middle. With top and right at 8px it moves to the corner, and at -12px it hangs off it" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 140px; height: 110px;
+    align-items: center; justify-content: center;
+}
+.tag { padding: 4px 10px; align-items: center; }
+.s1, .s2, .s3 { position: absolute; }
+.s2 { top: 8px; right: 8px; }
+.s3 { top: -12px; right: -12px; }
+```
+
+</details>
 
 ### Things you can make
 
@@ -152,7 +170,27 @@ Chooses whether an element stays in line with the others, or is placed by its ed
 }
 ```
 
-<img src="../../../../../images/css/reference/layout/positioning/position/position.webp" alt="Three elements in a column. Moved with relative and left or top, the middle one shifts but its place stays empty. With absolute it leaves the column, the third moves up, and it sits in the top right corner" width="720">
+<img src="../../../../../images/css/reference/layout/positioning/position/position.webp" alt="Three elements in a column. Moved with relative and left or top, the middle one shifts but its place stays empty. With absolute it leaves the column, the third moves up, and it sits in the top right corner" width="880">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.hold {
+    width: 146px; height: 150px;
+    gap: 4px;
+    padding: 4px;
+}
+.p1 .b { left: 40px; }
+.p2 .b { top: 20px; }
+.p3 .b {
+    position: absolute; right: 0; top: 0;
+}
+```
+
+</details>
 
 **Values**
 
@@ -188,7 +226,32 @@ A fixed element is like Minecraft's hotbar: it stays at its place on the screen 
 
 The same list in two panels. The green badge is inside the list, `6px` from the bottom:
 
-<img src="../../../../../images/css/reference/layout/positioning/position/fixed.webp" alt="A clip of two panels, each with a scrolling list holding a green badge. With absolute, the badge sits at the bottom of the list's contents and scrolls with them. With fixed, it stays at the bottom of the panel, outside the list" width="640">
+<img src="../../../../../images/css/reference/layout/positioning/position/fixed.webp" alt="A clip of two panels, each with a scrolling list holding a green badge. With absolute, the badge sits at the bottom of the list's contents and scrolls with them. With fixed, it stays at the bottom of the panel, outside the list" width="821">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.screen {
+    width: 260px; height: 230px;
+    padding: 14px;
+    transform: translate(0px, 0px);
+}
+.list {
+    width: 170px; height: 150px;
+    border: 2px solid #7f8da5;
+}
+.badge {
+    right: 6px; bottom: 6px; z-index: 2;
+    padding: 8px 12px;
+}
+.a .badge { position: absolute; }
+.b .badge { position: fixed; }
+```
+
+</details>
 
 - **Its edges are the screen's,** and its percentages too: `width: 50%` is half the screen.
 - **It takes no room,** in line or in a scrolling list.
@@ -226,7 +289,33 @@ pets.append(wolves);
 
 The same turns of the wheel in two lists:
 
-<img src="../../../../../images/css/reference/layout/positioning/position/sticky.webp" alt="A clip of two lists of pets in three kinds. In the left one each heading scrolls away with its names. In the right one the heading stays at the top until the next kind's heading pushes it out" width="600">
+<img src="../../../../../images/css/reference/layout/positioning/position/sticky.webp" alt="A clip of two lists of pets in three kinds. In the left one each heading scrolls away with its names. In the right one the heading stays at the top until the next kind's heading pushes it out" width="661">
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+Leaving out the background and the captions:
+
+```css
+/* sticky */
+.list {
+    width: 200px; height: 190px;
+    border: 2px solid #7f8da5;
+}
+.list { height: 230px; }
+.section { flex-shrink: 0; }
+.head {
+    height: 34px;
+    flex-shrink: 0; align-items: center; justify-content: center;
+}
+.b .head { position: sticky; top: 0; }
+
+/* sticky bottom */
+.list { height: 190px; }
+.b .head { top: auto; bottom: 0; }
+```
+
+</details>
 
 - **The edge you name is the one it sticks to.** `top: 0` holds it at the top of the view, and `top: 10px` holds it
   `10px` below. `left` and `right` do the same in a list that scrolls sideways. With no edge named, it never sticks.
@@ -261,14 +350,99 @@ The badge hangs off the card's top right corner.
 
 <img src="../../../../../images/css/reference/layout/positioning/position/edges.webp" alt="A rectangle holding two elements. One is 40 pixels from the top and 80 from the left. The other is 30 from the bottom and 60 from the right" width="580">
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+Leaving out the background and the captions:
+
+```css
+/* edges */
+.room { width: 520px; height: 240px; }
+.chip, .rule, .size { position: absolute; }
+.chip {
+    width: 210px; height: 40px;
+    align-items: center; justify-content: center;
+}
+.a { top: 40px; left: 80px; }
+.b { bottom: 30px; right: 60px; }
+.v1 {
+    left: 110px; top: 0;
+    width: 2px; height: 40px;
+}
+.h1 {
+    left: 0; top: 60px;
+    width: 80px; height: 2px;
+}
+.v2 {
+    left: 430px; bottom: 0;
+    width: 2px; height: 30px;
+}
+.h2 {
+    right: 0; bottom: 50px;
+    width: 60px; height: 2px;
+}
+.t1 { left: 118px; top: 10px; }
+.t2 { left: 24px; top: 66px; }
+.t3 { left: 438px; bottom: 6px; }
+.t4 { right: 14px; bottom: 56px; }
+
+/* offsets */
+.card {
+    width: 150px; height: 110px;
+    align-items: center; justify-content: center;
+}
+.badge {
+    position: absolute;
+    align-items: center; justify-content: center;
+    padding: 4px 10px;
+}
+.a { top: 6px; left: 6px; }
+.b { top: -12px; right: -12px; }
+.c {
+    bottom: 0; left: 0; right: 0;
+}
+.d {
+    top: 10px; right: 10px; bottom: 10px; left: 10px;
+}
+.e { top: 50%; left: 50%; }
+.f {
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+}
+.g { right: 25%; bottom: 25%; }
+.h { left: -20px; top: 40px; }
+
+/* nudge */
+.yard {
+    width: 150px; height: 100px;
+    padding: 0;
+}
+.ghost, .mover { width: 56px; height: 34px; }
+.ghost {
+    position: absolute; left: 45px; top: 31px;
+    border: 2px dashed #cbd5e1;
+}
+.mover {
+    align-items: center; justify-content: center;
+    margin-left: 45px; margin-top: 31px;
+    opacity: 0.9;
+}
+.n0 { top: 20px; }
+.n1 { left: 40px; }
+.n2 { bottom: 20px; }
+.n3 { right: 40px; }
+```
+
+</details>
+
 Here are common ways to use them:
 
-<img src="../../../../../images/css/reference/layout/positioning/position/offsets.webp" alt="Eight cards with a pink badge placed against their edges: at a corner, hanging off a corner, across the bottom, filling the card, in the middle, and hanging off the left" width="720">
+<img src="../../../../../images/css/reference/layout/positioning/position/offsets.webp" alt="Eight cards with a pink badge placed against their edges: at a corner, hanging off a corner, across the bottom, filling the card, in the middle, and hanging off the left" width="880">
 
 **With `relative`, the number pushes the element away from that edge of its own place.** So `left: 40px` moves it
 **right**, and a negative number moves it the other way. The outline is where it was:
 
-<img src="../../../../../images/css/reference/layout/positioning/position/nudge.webp" alt="Four elements moved from their own places: top 20px moves down, left 40px moves right, bottom 20px moves up and right 40px moves left" width="720">
+<img src="../../../../../images/css/reference/layout/positioning/position/nudge.webp" alt="Four elements moved from their own places: top 20px moves down, left 40px moves right, bottom 20px moves up and right 40px moves left" width="880">
 **Values**
 
 | Value | What it does | Try |
@@ -308,7 +482,22 @@ absolute element against its container's, so the element covers the container ex
 
 This darkens the whole container, however big it is.
 
-<p><img src="../../../../../images/css/reference/layout/positioning/position/inset.webp" alt="A gold card with a half-dark shade over it, twice. With inset 0, the shade covers the whole card. With inset 8px 24px 40px, it stops 8 pixels from the top, 24 from each side and 40 from the bottom" width="724"></p>
+<p><img src="../../../../../images/css/reference/layout/positioning/position/inset.webp" alt="A gold card with a half-dark shade over it, twice. With inset 0, the shade covers the whole card. With inset 8px 24px 40px, it stops 8 pixels from the top, 24 from each side and 40 from the bottom" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.loot {
+    width: 290px; height: 140px;
+    align-items: center; justify-content: center;
+}
+.shade { position: absolute; }
+```
+
+</details>
 
 **Values**
 

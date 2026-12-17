@@ -131,6 +131,18 @@ caption goes above:
 
 <p><img src="../../../../../images/css/reference/layout/flow/tables/display.webp" alt="The Pack table's elements twice. Without the table values, each row's cells are as wide as their own words, so the columns don't line up, and Pack is just one more line. With them, the cells line up in columns and Pack is the table's title above it" width="880"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.pack-row { flex-direction: row; }
+.cell { border: 1px solid #8a6a3a; padding: 3px 6px; }
+```
+
+</details>
+
 - **A cell has to be directly inside a row,** and a row directly inside the table or one of its row groups.
 - **Don't give your rows the class `row`.** A built-in style puts a 16px gap between whatever is inside an element
   with that class.
@@ -144,6 +156,24 @@ caption goes above:
 Sets the space between a table's cells.
 
 <p><img src="../../../../../images/css/reference/layout/flow/tables/border-spacing.webp" alt="Four small tables of wolves with a gold border on each cell: touching; 6 pixels apart; far apart across and close down; and collapsed, with single lines between cells" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.list { display: table; }
+.pack-row { display: table-row; }
+.cell {
+    display: table-cell;
+    padding: 3px 6px;
+    border: 1px solid #8a6a3a;
+}
+.caption { display: table-caption; align-items: center; }
+```
+
+</details>
 
 ```css
 .scores {
@@ -185,6 +215,24 @@ single line. The last table in the picture above is collapsed.
 
 <p><img src="../../../../../images/css/reference/layout/flow/tables/border-collapse.webp" alt="The Pack table twice. With border-collapse separate and 6 pixels of spacing, each cell has its own gold border with gaps between. With collapse, neighbouring cells share one line" width="880"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.list { display: table; }
+.pack-row { display: table-row; }
+.cell {
+    display: table-cell;
+    padding: 3px 6px;
+    border: 1px solid #8a6a3a;
+}
+.caption { display: table-caption; align-items: center; }
+```
+
+</details>
+
 **Values**
 
 | Value | What it does | Try |
@@ -206,6 +254,24 @@ A table without a width is as wide as its columns, and never wider than its cont
 share it:
 
 <p><img src="../../../../../images/css/reference/layout/flow/tables/width.webp" alt="Four tables of the same wolves: as wide as the words; stretched to 220 pixels with the wide column wider; 220 pixels with three equal columns; and squeezed to 150 pixels" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.list { display: table; }
+.pack-row { display: table-row; }
+.cell {
+    display: table-cell;
+    padding: 3px 6px;
+    border: 1px solid #8a6a3a;
+}
+.caption { display: table-caption; align-items: center; }
+```
+
+</details>
 
 ```css
 .scores {
@@ -235,6 +301,24 @@ Puts a table's title above it or below it. The title is the element with [displa
 
 <p><img src="../../../../../images/css/reference/layout/flow/tables/caption-side.webp" alt="Two tables with the title Pack, above the first and below the second" width="880"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.list { display: table; }
+.pack-row { display: table-row; }
+.cell {
+    display: table-cell;
+    padding: 3px 6px;
+    border: 1px solid #8a6a3a;
+}
+.caption { display: table-caption; align-items: center; }
+```
+
+</details>
+
 ```css
 .scores {
     display: table;
@@ -261,6 +345,24 @@ matter.
 Chooses whether a cell with nothing in it still draws its background and border.
 
 <p><img src="../../../../../images/css/reference/layout/flow/tables/empty-cells.webp" alt="Two tables with one cell missing a number: the first draws the empty cell, the second leaves a hole" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.list { display: table; }
+.pack-row { display: table-row; }
+.cell {
+    display: table-cell;
+    padding: 3px 6px;
+    border: 1px solid #8a6a3a;
+}
+.caption { display: table-caption; align-items: center; }
+```
+
+</details>
 
 ```css
 .scores {

@@ -13,12 +13,36 @@ When a villager says *Bring me **12 emeralds** before nightfall*, that's one sen
 is plain, and *12 emeralds* is bold and green. **An inline element is one that sits inside a line of text like that.** It
 keeps its own styles, and it wraps onto the next line with the words around it.
 
-<p><img src="../../../../../images/css/reference/layout/flow/inline-and-floats/overview.webp" alt="The same three pieces of text twice. With display: flex they are stacked one under the other. With display: block they read as one sentence, Bring me 12 emeralds before nightfall, with 12 emeralds bold and green" width="724"></p>
+<p><img src="../../../../../images/css/reference/layout/flow/inline-and-floats/overview.webp" alt="The same three pieces of text twice. With display: flex they are stacked one under the other. With display: block they read as one sentence, Bring me 12 emeralds before nightfall, with 12 emeralds bold and green" width="880"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+Leaving out the background and the captions:
+
+```css
+/* overview */
+.card {
+    width: 352px; height: 200px;
+    align-items: center; justify-content: center;
+}
+.quest { width: 290px; }
+
+/* float */
+.card { height: 250px; }
+.note { display: block; width: 310px; }
+.pic {
+    width: 104px; height: 104px;
+    margin: 4px 12px 4px 0;
+}
+```
+
+</details>
 
 A **float** is the other thing this page is about. In a newspaper, a photo sits against one side of a column and the
 story's lines go round it. A floated element does the same: it moves to one side, and the text beside it makes room.
 
-<p><img src="../../../../../images/css/reference/layout/flow/inline-and-floats/float.webp" alt="A paragraph with a gold square in it, twice. Floated left, the square is at the top left and the words go round its right side and under it. Floated right, the square is at the top right and the words go round its left side" width="724"></p>
+<p><img src="../../../../../images/css/reference/layout/flow/inline-and-floats/float.webp" alt="A paragraph with a gold square in it, twice. Floated left, the square is at the top left and the words go round its right side and under it. Floated right, the square is at the top right and the words go round its left side" width="880"></p>
 
 ### How it works
 
@@ -183,6 +207,21 @@ the middle as a piece of its own:
 
 <p><img src="../../../../../images/css/reference/layout/flow/inline-and-floats/wrap.webp" alt="The sentence Bring me 12 emeralds before nightfall on a slate card, twice. 290 pixels wide, it fits on two lines. 160 pixels wide, it takes four, and 12 emeralds, bold and green, breaks between its words like the rest" width="880"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 220px;
+    align-items: center; justify-content: center;
+}
+.quest { display: block; }
+```
+
+</details>
+
 ---
 
 ## display: inline
@@ -223,6 +262,22 @@ Without `display: inline`, the warning is an ordinary element, so it takes a lin
 in three:
 
 <p><img src="../../../../../images/css/reference/layout/flow/inline-and-floats/inline.webp" alt="The enderman hint twice. Without display inline, the purple warning is a block on its own line between the two halves of the sentence. With it, the warning runs on in the middle of the sentence, and its purple strip follows the words onto a second line" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 240px;
+    align-items: center; justify-content: center;
+}
+.hint { display: block; width: 260px; }
+.warning { padding: 0px 4px; }
+```
+
+</details>
 
 **How it combines:**
 
@@ -276,6 +331,21 @@ The same key with `display: inline` is only as tall as its letter: its border hu
 words apart, but not the lines. With `inline-block` it's a box of its own, and the line grows to fit it:
 
 <p><img src="../../../../../images/css/reference/layout/flow/inline-and-floats/inline-block.webp" alt="Press E to open your inventory, twice. With display inline, the E's grey border is tight round the letter. With inline-block, the E is a key cap with room above and below it, and the line is taller" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 200px;
+    align-items: center; justify-content: center;
+}
+.hint { display: block; width: 290px; }
+```
+
+</details>
 
 **How it combines:**
 
@@ -366,6 +436,26 @@ float left sit side by side. With `clear: left` on the second, they're one above
 ```
 
 <p><img src="../../../../../images/css/reference/layout/flow/inline-and-floats/clear.webp" alt="Two gold portraits floated left at the start of a short story, twice. With clear none, they sit side by side and the lines go round both. With clear left on the second, it starts below the first, and the lines go round the two of them stacked" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 240px;
+    align-items: center; justify-content: center;
+}
+.note { display: block; width: 300px; }
+.portrait {
+    width: 48px; height: 48px;
+    float: left;
+    margin-right: 8px; margin-bottom: 6px;
+}
+```
+
+</details>
 
 **Values**
 

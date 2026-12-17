@@ -17,7 +17,23 @@ An ordinary [grid](grid.md) can't do this. It has rows, and a row is as tall as 
 next to a tall one leaves a hole under it. Grid lanes has no rows, so there's no hole. The web also calls it a *masonry*
 layout, after the way a mason fits stones of different sizes into a wall.
 
-<p><img src="../../../../../images/css/reference/layout/basics/grid-lanes/overview.webp" alt="The same six coloured cards of different heights, twice. With display: grid they are in two rows, with holes under the short cards. With display: grid-lanes each card moves up under the card above it, with no holes" width="724"></p>
+<p><img src="../../../../../images/css/reference/layout/basics/grid-lanes/overview.webp" alt="The same six coloured cards of different heights, twice. With display: grid they are in two rows, with holes under the short cards. With display: grid-lanes each card moves up under the card above it, with no holes" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 200px;
+    align-items: center; justify-content: center;
+}
+.card { height: 330px; }
+.wall { grid-template-columns: 92px 92px 92px; gap: 10px; }
+```
+
+</details>
 
 ### How it works
 
@@ -203,6 +219,24 @@ Here the same eight numbered cards are in three lanes, first with no span, then 
 
 <p><img src="../../../../../images/css/reference/layout/basics/grid-lanes/span.webp" alt="Eight numbered cards of different heights in three lanes, twice. With no span, each card is one lane wide. With grid-column span 2 on card 3, it stretches across two lanes, and the cards after it fill in around it" width="880"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 400px;
+    align-items: center; justify-content: center;
+}
+.wall {
+    display: grid-lanes; grid-template-columns: 92px 92px 92px; gap: 10px;
+}
+.tile { align-items: center; justify-content: center; }
+```
+
+</details>
+
 ---
 
 ## grid-lanes-direction
@@ -223,6 +257,24 @@ shortest.
 Here are the eight cards in three columns, filled three ways. The numbers show the order the cards were placed in:
 
 <p><img src="../../../../../images/css/reference/layout/basics/grid-lanes/direction.webp" alt="The eight numbered cards in three lanes, three times. With column, card 1 is at the top left and the lanes fill downwards. With column fill-reverse, the lanes fill from the bottom up, so card 1 is at the bottom left. With column track-reverse, card 1 is in the right-hand lane" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 400px;
+    align-items: center; justify-content: center;
+}
+.wall {
+    display: grid-lanes; grid-template-columns: 92px 92px 92px; gap: 10px;
+}
+.tile { align-items: center; justify-content: center; }
+```
+
+</details>
 
 **Values**
 
@@ -265,6 +317,25 @@ always tie, whatever their length:
 
 <p><img src="../../../../../images/css/reference/layout/basics/grid-lanes/pack.webp" alt="The eight numbered cards, twice, with fit-tolerance infinite. With grid-lanes-pack normal, they go in lane 1, 2, 3, 1, 2, 3 and so on, across in order. With dense, every card goes in lane 1, so all eight are stacked in one column" width="880"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 400px;
+    align-items: center; justify-content: center;
+}
+.wall {
+    display: grid-lanes; grid-template-columns: 92px 92px 92px; gap: 10px;
+}
+.tile { align-items: center; justify-content: center; }
+.card { height: 780px; }
+```
+
+</details>
+
 **Values**
 
 | Value | Which of the lanes that tie the card takes | Try |
@@ -305,6 +376,24 @@ lanes in order instead:
 
 <p><img src="../../../../../images/css/reference/layout/basics/grid-lanes/tolerance.webp" alt="The eight numbered cards in three lanes, three times. With fit-tolerance 0, each card goes in the strictly shortest lane, so card 8 goes under card 6. With normal, lanes within 20 pixels tie, and card 8 goes in the third lane instead. With infinite, the cards go 1, 2, 3, 1, 2, 3 across, however tall each lane gets" width="880"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 400px;
+    align-items: center; justify-content: center;
+}
+.wall {
+    display: grid-lanes; grid-template-columns: 92px 92px 92px; gap: 10px;
+}
+.tile { align-items: center; justify-content: center; }
+```
+
+</details>
+
 **Values**
 
 | Value | What it does | Try |
@@ -335,6 +424,25 @@ Sets the lanes and their direction in one line. Write the lanes' sizes, as
 It doesn't switch grid lanes on, so `display: grid-lanes` is still needed.
 
 <p><img src="../../../../../images/css/reference/layout/basics/grid-lanes/shorthand.webp" alt="The eight numbered cards twice. With grid-lanes repeat(3, 1fr) column, three lanes of the same width. With grid-lanes 1fr 2fr, two lanes, the right one twice as wide as the left" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 352px; height: 400px;
+    align-items: center; justify-content: center;
+}
+.wall {
+    display: grid-lanes; grid-template-columns: 92px 92px 92px; gap: 10px;
+}
+.tile { align-items: center; justify-content: center; }
+.wall { width: 296px; }
+```
+
+</details>
 
 The lanes don't have to match. With `1fr 2fr`, the second lane is twice as wide as the first.
 

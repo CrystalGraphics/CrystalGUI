@@ -17,6 +17,20 @@ the scrollbar come free:
 
 <p><img src="../../../../../images/css/reference/layout/scrolling/scrolling/scrollerview.webp" alt="A clip of a list of names being scrolled down and back up with the mouse wheel, its scrollbar moving with it" width="360"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.list {
+    width: 200px; height: 180px;
+    border: 2px solid #7f8da5;
+}
+```
+
+</details>
+
 ### Things you can make
 
 All four are a `ScrollerView` with some CSS on it:
@@ -98,12 +112,12 @@ All four are a `ScrollerView` with some CSS on it:
 Contents that don't fit in a plain element spill out of it. CSS can cut them off, but to let players reach them, you
 need the `ScrollerView`:
 
-<p><img src="../../../../../images/css/reference/layout/scrolling/scrolling/build-up.webp" alt="A list of names too long for its element. In a plain element the names run out below. With overflow: hidden they're cut off. In a ScrollerView they're cut off and there's a scrollbar" width="620"></p>
+<p><img src="../../../../../images/css/reference/layout/scrolling/scrolling/build-up.webp" alt="A list of names too long for its element. In a plain element the names run out below. With overflow: hidden they're cut off. In a ScrollerView they're cut off and there's a scrollbar" width="826"></p>
 
 Its parts are the **view**, which is the part you can see, and the **scrollbar** beside it. The contents are whatever
 you add, and can be much longer than the view:
 
-<p><img src="../../../../../images/css/reference/layout/scrolling/scrolling/parts.webp" alt="A ScrollerView with its view, the part you can see, and its scrollbar labelled. The contents carry on below the view" width="640"></p>
+<p><img src="../../../../../images/css/reference/layout/scrolling/scrolling/parts.webp" alt="A ScrollerView with its view, the part you can see, and its scrollbar labelled. The contents carry on below the view" width="853"></p>
 
 You make one in Java, add your elements to it, and give it a size in CSS:
 
@@ -137,6 +151,24 @@ sideways:
 ```
 
 <p><img src="../../../../../images/css/reference/layout/scrolling/scrolling/across.webp" alt="A clip of a row of names scrolled sideways with the mouse wheel, its scrollbar along the bottom" width="360"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.list {
+    width: 200px; height: 180px;
+    border: 2px solid #7f8da5;
+}
+.list {
+    width: 280px; height: 74px;
+    flex-direction: row; align-items: flex-start;
+}
+```
+
+</details>
 
 The wheel scrolls it sideways when there's nothing to scroll up or down. When it can scroll both ways, **Shift and the wheel**
 goes sideways.
@@ -174,7 +206,39 @@ Chooses what happens to contents that don't fit in an element.
 }
 ```
 
-<img src="../../../../../images/css/reference/layout/scrolling/scrolling/overflow.webp" alt="Six names in an element too short for them. With visible, they run out below it. With hidden, clip, scroll and auto they're cut off at its edge, and none shows a scrollbar" width="720">
+<img src="../../../../../images/css/reference/layout/scrolling/scrolling/overflow.webp" alt="Six names in an element too short for them. With visible, they run out below it. With hidden, clip, scroll and auto they're cut off at its edge, and none shows a scrollbar" width="880">
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+Leaving out the background and the captions:
+
+```css
+/* overflow */
+.hold { width: 112px; height: 120px; }
+.line .col { height: 260px; }
+.o1 { overflow: hidden; }
+.o2 { overflow: clip; }
+.o3 { overflow: scroll; }
+.o4 { overflow: auto; }
+
+/* bars */
+.list {
+    width: 150px; height: 130px;
+    border: 2px solid #7f8da5;
+}
+.list { width: 140px; }
+.s { overflow: scroll; }
+.h { overflow: hidden; }
+
+/* axes */
+.hold { width: 130px; height: 60px; }
+.wide { width: 200px; flex-shrink: 0; }
+.x1 { overflow-x: hidden; }
+.x2 { overflow-y: hidden; }
+```
+
+</details>
 
 **Values**
 
@@ -193,7 +257,7 @@ Chooses what happens to contents that don't fit in an element.
 | `scroll` | always shows |
 | `hidden`, `clip`, `visible` | never shows |
 
-<img src="../../../../../images/css/reference/layout/scrolling/scrolling/bars.webp" alt="Four ScrollerViews. With auto and two names there's no bar. With auto and twelve there's one. With scroll and two names both bars show. With hidden and twelve names there's none" width="680">
+<img src="../../../../../images/css/reference/layout/scrolling/scrolling/bars.webp" alt="Four ScrollerViews. With auto and two names there's no bar. With auto and twelve there's one. With scroll and two names both bars show. With hidden and twelve names there's none" width="880">
 
 **One way at a time:** `overflow-x` is left and right, and `overflow-y` is top and bottom. With two values, `overflow`
 sets **x then y**, as in `overflow: hidden visible`. That's standard CSS, and the opposite way round from
@@ -203,7 +267,7 @@ sets **x then y**, as in `overflow: hidden visible`. That's standard CSS, and th
 
 - **Cutting one way cuts both.** With only `overflow-y: hidden`, contents that are too wide are cut off too:
 
-  <img src="../../../../../images/css/reference/layout/scrolling/scrolling/axes.webp" alt="A long label in a narrow element. With nothing set it sticks out. With overflow-x: hidden or only overflow-y: hidden, it's cut off at the side" width="720">
+  <img src="../../../../../images/css/reference/layout/scrolling/scrolling/axes.webp" alt="A long label in a narrow element. With nothing set it sticks out. With overflow-x: hidden or only overflow-y: hidden, it's cut off at the side" width="880">
 
 - With [border-radius](../../borders/borders-and-corners.md#border-radius), the contents are cut to the rounded corners.
 - Players can't click what's been cut off.
@@ -221,6 +285,19 @@ Lets contents that [overflow: clip](#overflow) would cut off show a little way p
 badge that pokes out of a card can show, while a list that's far too long is still cut.
 
 <img src="../../../../../images/css/reference/layout/scrolling/scrolling/overflow-clip-margin.webp" alt="Six names in an element too short for them. With clip alone, they're cut off at its edge. With a margin of 12px, a little more shows below it, and with 30px, more still" width="520">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.hold { width: 112px; height: 100px; }
+.m1 { overflow-clip-margin: 12px; }
+.m2 { overflow-clip-margin: 30px; }
+```
+
+</details>
 
 ```css
 .card {
@@ -259,7 +336,23 @@ CrystalGUI, cutting off is the only part of it that does anything.**
 }
 ```
 
-<p><img src="../../../../../images/css/reference/layout/scrolling/scrolling/contain.webp" alt="A dark card with a glowing gold shape near its bottom right corner, twice. With contain none, the shape and its glow spill out over the card’s edges. With contain paint, they are cut off at the edges" width="724"></p>
+<p><img src="../../../../../images/css/reference/layout/scrolling/scrolling/contain.webp" alt="A dark card with a glowing gold shape near its bottom right corner, twice. With contain none, the shape and its glow spill out over the card’s edges. With contain paint, they are cut off at the edges" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.loot { width: 220px; height: 120px; }
+.orb {
+    position: absolute; left: 150px; top: 58px;
+    width: 116px; height: 96px;
+    box-shadow: 0 0 28px #ffd257;
+}
+```
+
+</details>
 
 **Values**
 
@@ -290,7 +383,21 @@ Chooses whether a `ScrollerView` jumps to where it's going, or glides there.
 
 The same turns of the wheel, with each value:
 
-<img src="../../../../../images/css/reference/layout/scrolling/scrolling/scroll-behavior.webp" alt="Two lists scrolled together. The first jumps with each turn of the wheel. The second glides" width="608">
+<img src="../../../../../images/css/reference/layout/scrolling/scrolling/scroll-behavior.webp" alt="Two lists scrolled together. The first jumps with each turn of the wheel. The second glides" width="810">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.list {
+    width: 200px; height: 180px;
+    border: 2px solid #7f8da5;
+}
+```
+
+</details>
 
 **Values**
 
@@ -320,7 +427,21 @@ Sets how long a smooth scroll takes. It's CrystalGUI's own: the web has no such 
 **The time is how long one glide takes,** so a bigger one is slower. `1s` is `1000ms`, ten times as long as `100ms`.
 The same turns of the wheel:
 
-<img src="../../../../../images/css/reference/layout/scrolling/scrolling/scroll-duration.webp" alt="Three lists scrolled together, gliding for 100 milliseconds, 400 milliseconds and 1 second. The first arrives almost at once and the last is still moving" width="720">
+<img src="../../../../../images/css/reference/layout/scrolling/scrolling/scroll-duration.webp" alt="Three lists scrolled together, gliding for 100 milliseconds, 400 milliseconds and 1 second. The first arrives almost at once and the last is still moving" width="880">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.list {
+    width: 200px; height: 180px;
+    border: 2px solid #7f8da5;
+}
+```
+
+</details>
 
 **Values**
 
@@ -346,7 +467,27 @@ Chooses what happens when a player keeps turning the wheel after a list inside a
 
 Here each pink list is at its end when the player turns the wheel again:
 
-<img src="../../../../../images/css/reference/layout/scrolling/scrolling/overscroll.webp" alt="Two scrolling lists, each inside a longer one. With auto, turning the wheel past the inner list's end scrolls the outer list. With contain, the outer list stays still" width="608">
+<img src="../../../../../images/css/reference/layout/scrolling/scrolling/overscroll.webp" alt="Two scrolling lists, each inside a longer one. With auto, turning the wheel past the inner list's end scrolls the outer list. With contain, the outer list stays still" width="810">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.list {
+    width: 200px; height: 180px;
+    border: 2px solid #7f8da5;
+}
+.list { height: 190px; }
+.inner {
+    height: 100px;
+    flex-shrink: 0;
+    border: 2px solid #d9728f;
+}
+```
+
+</details>
 
 **Values**
 
@@ -380,6 +521,21 @@ Makes a list start at this element instead of at the top, such as today in a cal
 
 <img src="../../../../../images/css/reference/layout/scrolling/scrolling/scroll-initial-target.webp" alt="Two lists of pet names. The first starts at Rex. The second starts at Moss, which is marked" width="460">
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.list {
+    width: 200px; height: 190px;
+    border: 2px solid #7f8da5;
+}
+.b .n3 { scroll-initial-target: nearest; }
+```
+
+</details>
+
 **Values**
 
 | Value | What it does | Try |
@@ -409,6 +565,24 @@ picture loads further up: without this, the words you're reading jump down.
 The green item above each view grows and shrinks:
 
 <img src="../../../../../images/css/reference/layout/scrolling/scrolling/overflow-anchor.webp" alt="A clip of two lists. As an item above grows, the names in the left list are pushed down. The names in the right list don't move" width="460">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.list {
+    width: 200px; height: 190px;
+    border: 2px solid #7f8da5;
+}
+.grow { animation: grow 3s ease-in-out infinite; }
+.n3 { scroll-initial-target: nearest; }
+.a { overflow-anchor: none; }
+@keyframes grow { 0%, 15% { height: 48px; } 45%, 65% { height: 130px; } 95%, 100% { height: 48px; } }
+```
+
+</details>
 
 **Values**
 
@@ -440,7 +614,24 @@ sideways when the bar appears.
 
 Two names in each list, so none has a bar:
 
-<img src="../../../../../images/css/reference/layout/scrolling/scrolling/scrollbar-gutter.webp" alt="Three short lists with nothing to scroll. With auto the names reach both edges. With stable there's an empty strip on the right. With stable both-edges there's one on each side" width="700">
+<img src="../../../../../images/css/reference/layout/scrolling/scrolling/scrollbar-gutter.webp" alt="Three short lists with nothing to scroll. With auto the names reach both edges. With stable there's an empty strip on the right. With stable both-edges there's one on each side" width="880">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.list {
+    width: 200px; height: 190px;
+    border: 2px solid #7f8da5;
+}
+.list { height: 110px; }
+.b { scrollbar-gutter: stable; }
+.c { scrollbar-gutter: stable both-edges; }
+```
+
+</details>
 
 **Values**
 
@@ -462,7 +653,23 @@ Makes a `ScrollerView`'s scrollbars narrow, or hides them.
 
 The same list with the usual bar, a thin one, and none:
 
-<img src="../../../../../images/css/reference/layout/scrolling/scrolling/scrollbar-width.webp" alt="Three lists of wolf names. The first has an ordinary scrollbar on its right, the second a narrow one, and the third none" width="720">
+<img src="../../../../../images/css/reference/layout/scrolling/scrolling/scrollbar-width.webp" alt="Three lists of wolf names. The first has an ordinary scrollbar on its right, the second a narrow one, and the third none" width="880">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.list {
+    width: 200px; height: 180px;
+    border: 2px solid #7f8da5;
+}
+.w1 { scrollbar-width: thin; }
+.w2 { scrollbar-width: none; }
+```
+
+</details>
 
 ```css
 .chat {
@@ -490,7 +697,23 @@ Sets the colour of the **thumb**, the part players drag, and of the **track** it
 
 The theme's colours, then gold on dark brown, then white on blue:
 
-<img src="../../../../../images/css/reference/layout/scrolling/scrolling/scrollbar-color.webp" alt="Three lists of wolf names. The first has a grey scrollbar, the second a gold thumb on a brown track, and the third a white thumb on a blue track" width="720">
+<img src="../../../../../images/css/reference/layout/scrolling/scrolling/scrollbar-color.webp" alt="Three lists of wolf names. The first has a grey scrollbar, the second a gold thumb on a brown track, and the third a white thumb on a blue track" width="880">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.list {
+    width: 200px; height: 180px;
+    border: 2px solid #7f8da5;
+}
+.w1 { scrollbar-color: gold #3b2a14; }
+.w2 { scrollbar-color: white #1d3b66; }
+```
+
+</details>
 
 ```css
 .chat {

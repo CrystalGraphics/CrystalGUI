@@ -34,9 +34,32 @@ claim.append(new UIText("Claim"));         // its contents
 Here are the layers going on one at a time, around contents `80px` wide. The number under each is how wide the whole
 thing is now: each layer adds its size twice, once on each side.
 
-<p><img src="../../../../../images/css/reference/layout/basics/size/build-up.webp" alt="80 pixels of contents. With 24 pixels of padding it's 128 wide, with a 14 pixel border 156, and with a 28 pixel margin 212" width="680"></p>
+<p><img src="../../../../../images/css/reference/layout/basics/size/build-up.webp" alt="80 pixels of contents. With 24 pixels of padding it's 128 wide, with a 14 pixel border 156, and with a 28 pixel margin 212" width="880"></p>
 
-<p><img src="../../../../../images/css/reference/layout/basics/size/box-model.webp" alt="Four rectangles inside each other. The contents are in the middle, with padding around them, then a border, then a margin outside the border" width="640"></p>
+<details>
+<summary>The CSS in these pictures</summary>
+
+Leaving out the background and the captions:
+
+```css
+/* build up */
+.c { width: 80px; height: 36px; }
+.p { padding: 24px; }
+.b { padding: 24px; border: 14px solid #d9a93f; }
+.m { padding: 28px; }
+
+/* box model */
+.element {
+    margin: 28px; padding: 24px;
+    border: 14px solid #d9a93f;
+}
+.content { padding: 10px 60px; }
+.legend { flex-direction: row; gap: 16px; }
+```
+
+</details>
+
+<p><img src="../../../../../images/css/reference/layout/basics/size/box-model.webp" alt="Four rectangles inside each other. The contents are in the middle, with padding around them, then a border, then a margin outside the border" width="853"></p>
 
 - **The contents** are the element's text, or the elements inside it.
 - **[padding](spacing.md#padding)** is the room between the contents and the border.
@@ -151,21 +174,53 @@ Here's one element in a container, with a different width in each row. The dashe
 
 **In a container that stacks from top to bottom**, `auto` fills it:
 
-<img src="../../../../../images/css/reference/layout/basics/size/width-values.webp" alt="Five rows. With auto the element fills the container. With 300px it's 300 pixels wide. With 50% it's half the container, and its words wrap. With 12em it's 240 pixels. With align-self: flex-start it's only as wide as its words" width="720">
+<img src="../../../../../images/css/reference/layout/basics/size/width-values.webp" alt="Five rows. With auto the element fills the container. With 300px it's 300 pixels wide. With 50% it's half the container, and its words wrap. With 12em it's 240 pixels. With align-self: flex-start it's only as wide as its words" width="880">
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+Leaving out the background and the captions:
+
+```css
+/* width values */
+.a { width: 300px; }
+.b { width: 50%; }
+.c { width: auto; }
+.d { width: 12em; }
+.e { align-self: flex-start; }
+
+/* width row */
+.b { width: 360px; }
+.c { width: 100%; }
+
+/* percent width */
+.holder {
+    width: 600px;
+    align-items: flex-start;
+    padding: 20px;
+}
+
+/* width keywords */
+.k1 { width: max-content; }
+.k2 { width: min-content; }
+.k3 { width: fit-content; }
+```
+
+</details>
 
 **In a row**, `auto` is only as wide as the contents:
 
-<img src="../../../../../images/css/reference/layout/basics/size/width-row.webp" alt="Three containers that put their element in a row. With auto it's as wide as its words, with 360px it's wider, and with 100% it fills the container" width="720">
+<img src="../../../../../images/css/reference/layout/basics/size/width-row.webp" alt="Three containers that put their element in a row. With auto it's as wide as its words, with 360px it's wider, and with 100% it fills the container" width="880">
 
 **A percentage is worked out from the room inside the container,** after its padding. This container is `600px` wide
 with `20px` of padding on each side, so there's `560px` inside, and `50%` of that is `280px`:
 
-<img src="../../../../../images/css/reference/layout/basics/size/percent-width.webp" alt="A 600 pixel container with 20 pixels of padding, holding an element at width: 50%, which is 280 pixels" width="680">
+<img src="../../../../../images/css/reference/layout/basics/size/percent-width.webp" alt="A 600 pixel container with 20 pixels of padding, holding an element at width: 50%, which is 280 pixels" width="880">
 
 **Three more values take the width from the contents.** The same element holds a few words, then many, in a `230px`
 container:
 
-<img src="../../../../../images/css/reference/layout/basics/size/width-keywords.webp" alt="Four widths, each with few words and many. auto fills the container both times, wrapping the many. max-content is as wide as the words on one line, so the many stick out. min-content is as wide as the longest word, so every word is on its own line. fit-content is as wide as the few words, and fills the container and wraps for the many" width="760">
+<img src="../../../../../images/css/reference/layout/basics/size/width-keywords.webp" alt="Four widths, each with few words and many. auto fills the container both times, wrapping the many. max-content is as wide as the words on one line, so the many stick out. min-content is as wide as the longest word, so every word is on its own line. fit-content is as wide as the few words, and fills the container and wraps for the many" width="880">
 
 - **`max-content`** puts all the words on one line, even if that's wider than the container.
 - **`min-content`** is as narrow as it can be without cutting a word: the width of the longest one.
@@ -213,11 +268,37 @@ These containers are all `180px` tall.
 
 **In a row**, `auto` fills the height:
 
-<img src="../../../../../images/css/reference/layout/basics/size/height-values.webp" alt="Five tall containers. With auto the element fills the height. With 60px it's short. With 50% it's half as tall as the container. With 100% it fills it. With align-self: flex-start it's only as tall as its word" width="720">
+<img src="../../../../../images/css/reference/layout/basics/size/height-values.webp" alt="Five tall containers. With auto the element fills the height. With 60px it's short. With 50% it's half as tall as the container. With 100% it fills it. With align-self: flex-start it's only as tall as its word" width="880">
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+Leaving out the background and the captions:
+
+```css
+/* height values */
+.tall {
+    width: 110px; height: 180px;
+    flex-direction: row; justify-content: center;
+}
+.b { height: 60px; }
+.c { height: 50%; }
+.d { height: 100%; }
+.e { align-self: flex-start; }
+
+/* height column */
+.tall { width: 130px; height: 180px; }
+
+/* percent height */
+.set { height: 180px; }
+.half { height: 50%; }
+```
+
+</details>
 
 **In a container that stacks from top to bottom**, `auto` is only as tall as the contents:
 
-<img src="../../../../../images/css/reference/layout/basics/size/height-column.webp" alt="Four containers that stack from top to bottom. With auto the element is as tall as its word, with 60px it's 60 pixels, with 50% half the container and with 100% all of it" width="720">
+<img src="../../../../../images/css/reference/layout/basics/size/height-column.webp" alt="Four containers that stack from top to bottom. With auto the element is as tall as its word, with 60px it's 60 pixels, with 50% half the container and with 100% all of it" width="880">
 
 **Values**
 
@@ -256,7 +337,21 @@ Sets the narrowest an element may be.
 
 Here's an element that asks for `width: 100px`, with a different smallest width in each row:
 
-<img src="../../../../../images/css/reference/layout/basics/size/limits.webp" alt="Four rows. With width 100px the element is 100 wide. With min-width 340px it's 340, and with min-width 50% half the container. With min-width 300px and max-width 140px it's 300 wide" width="720">
+<img src="../../../../../images/css/reference/layout/basics/size/limits.webp" alt="Four rows. With width 100px the element is 100 wide. With min-width 340px it's 340, and with min-width 50% half the container. With min-width 300px and max-width 140px it's 300 wide" width="880">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.a, .b, .c { width: 100px; }
+.b { min-width: 340px; }
+.c { min-width: 50%; }
+.d { min-width: 300px; max-width: 140px; }
+```
+
+</details>
 
 **Values**
 
@@ -289,7 +384,26 @@ Sets the shortest an element may be.
 
 The element is at least `50px` tall, and grows when its contents need more. Here's the same with `80px`:
 
-<img src="../../../../../images/css/reference/layout/basics/size/min-height.webp" alt="Three elements. With no limit it's as tall as its word. With min-height 80px it's 80 tall with the same word. With more words it grows past 80 to hold them" width="720">
+<img src="../../../../../images/css/reference/layout/basics/size/min-height.webp" alt="Three elements. With no limit it's as tall as its word. With min-height 80px it's 80 tall with the same word. With more words it grows past 80 to hold them" width="880">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.room {
+    width: 130px; height: 160px;
+    border: 2px dashed #7f8da5;
+}
+.holder { padding: 0 6px; }
+.m80 { min-height: 80px; }
+.x50 { max-height: 50px; }
+.cut { max-height: 50px; overflow: hidden; }
+.tall { height: 150px; max-height: 50px; }
+```
+
+</details>
 
 **Values**
 
@@ -317,7 +431,20 @@ Sets the widest an element may be.
 The card fills its container up to `220px`. Here's an element that would fill its container, with a different largest
 width in each row. In the last one it asks for `340px`, and gets `180px`:
 
-<img src="../../../../../images/css/reference/layout/basics/size/max-width.webp" alt="Four rows. With no limit the element fills the container. With max-width 220px it's 220 wide, with 50% half the container, and with width 340px and max-width 180px it's 180 wide" width="720">
+<img src="../../../../../images/css/reference/layout/basics/size/max-width.webp" alt="Four rows. With no limit the element fills the container. With max-width 220px it's 220 wide, with 50% half the container, and with width 340px and max-width 180px it's 180 wide" width="880">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.b { max-width: 220px; }
+.c { max-width: 50%; }
+.d { width: 340px; max-width: 180px; }
+```
+
+</details>
 
 **Values**
 
@@ -349,7 +476,26 @@ Sets the tallest an element may be.
 The list grows with its contents up to `200px`, and [overflow](../scrolling/scrolling.md#overflow) cuts off the rest.
 To let players scroll to it, use a [ScrollerView](../scrolling/scrolling.md).
 
-<img src="../../../../../images/css/reference/layout/basics/size/max-height.webp" alt="Four elements. With no limit all three lines of words are inside. With max-height 50px the third line is drawn below it. With overflow hidden too, the third line isn't drawn. An element asking for 150px with max-height 50px is 50 tall" width="720">
+<img src="../../../../../images/css/reference/layout/basics/size/max-height.webp" alt="Four elements. With no limit all three lines of words are inside. With max-height 50px the third line is drawn below it. With overflow hidden too, the third line isn't drawn. An element asking for 150px with max-height 50px is 50 tall" width="880">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.room {
+    width: 130px; height: 160px;
+    border: 2px dashed #7f8da5;
+}
+.holder { padding: 0 6px; }
+.m80 { min-height: 80px; }
+.x50 { max-height: 50px; }
+.cut { max-height: 50px; overflow: hidden; }
+.tall { height: 150px; max-height: 50px; }
+```
+
+</details>
 
 In the last one, the element asks for `height: 150px` and `max-height: 50px`, and is `50px` tall.
 
@@ -371,7 +517,22 @@ In the last one, the element asks for `height: 150px` and `max-height: 50px`, an
 
 A set size stays set, even when the contents need more room. They're still drawn, outside the element:
 
-<img src="../../../../../images/css/reference/layout/basics/size/spill.webp" alt="Four elements with the same three lines of words. With height: auto the element holds all three. With height: 50px the third line is drawn below the element. With overflow: hidden as well, the third line isn't drawn. With min-height: 50px the element grows to hold all three" width="720">
+<img src="../../../../../images/css/reference/layout/basics/size/spill.webp" alt="Four elements with the same three lines of words. With height: auto the element holds all three. With height: 50px the third line is drawn below the element. With overflow: hidden as well, the third line isn't drawn. With min-height: 50px the element grows to hold all three" width="880">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.holder { width: 130px; padding: 6px; }
+.b { height: 50px; }
+.c { height: 50px; overflow: hidden; }
+.d { min-height: 50px; }
+.room { height: 100px; }
+```
+
+</details>
 
 - **[height](#height): `auto`** grows to hold them.
 - **A set `height`** leaves them sticking out. Elements after this one don't move out of their way.
@@ -395,7 +556,26 @@ Keeps an element's width and height in step: it's the width divided by the heigh
 The map is `150px` wide, so CrystalGUI works out its height: `150 ÷ 1.78` is about `84px`. Here's an element with no
 ratio, then four ratios at the same width. Each height is the width divided by the number:
 
-<img src="../../../../../images/css/reference/layout/basics/size/ratios.webp" alt="An element with no ratio, only as tall as its word. Then a picture of gems 150 wide with ratios 1, 1.78, 0.75 and 3, which make it 150, 84, 200 and 50 tall" width="720">
+<img src="../../../../../images/css/reference/layout/basics/size/ratios.webp" alt="An element with no ratio, only as tall as its word. Then a picture of gems 150 wide with ratios 1, 1.78, 0.75 and 3, which make it 150, 84, 200 and 50 tall" width="880">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.plain { width: 150px; padding: 0; }
+.map {
+    width: 150px;
+    background-image: url("mymod:textures/gui/jewels.png"); background-size: 100% 100%;
+}
+.a { aspect-ratio: 1; }
+.b { aspect-ratio: 1.78; }
+.c { aspect-ratio: 0.75; }
+.d { aspect-ratio: 3; }
+```
+
+</details>
 
 **Values**
 
@@ -432,6 +612,30 @@ and border are added on, making `324px`. The white bar is `240px` long:
 
 <img src="../../../../../images/css/reference/layout/basics/size/box-sizing.webp" alt="A 240 pixel bar above two elements. The border-box one is 240 wide with 156 pixels of contents. The content-box one has 240 pixels of contents and is 324 wide" width="520">
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.ruler {
+    width: 240px; height: 28px;
+    align-items: center; justify-content: center;
+}
+.el {
+    width: 240px;
+    padding: 28px;
+    border: 14px solid #d9a93f;
+}
+.cb { box-sizing: content-box; }
+.inside {
+    height: 34px;
+    align-items: center; justify-content: center;
+}
+```
+
+</details>
+
 **Values**
 
 | Value | What it does | Try |
@@ -458,7 +662,33 @@ Makes an element and everything inside it bigger or smaller: its text, padding, 
 Here's a card `80px` wide and `40px` tall at four zooms. The number multiplies both, so `1.5` makes it `120px` by
 `60px`:
 
-<img src="../../../../../images/css/reference/layout/basics/size/zoom.webp" alt="A card saying Claim at zoom 0.75, 1, 1.5 and 2, which make it 60 by 30, 80 by 40, 120 by 60 and 160 by 80, with its words growing too" width="720">
+<img src="../../../../../images/css/reference/layout/basics/size/zoom.webp" alt="A card saying Claim at zoom 0.75, 1, 1.5 and 2, which make it 60 by 30, 80 by 40, 120 by 60 and 160 by 80, with its words growing too" width="880">
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+Leaving out the background and the captions:
+
+```css
+/* zoom */
+.card {
+    width: 80px; height: 40px;
+    align-items: center; justify-content: center;
+}
+.a { zoom: 0.75; }
+.c { zoom: 1.5; }
+.d { zoom: 2; }
+
+/* zoom or scale */
+.bar {
+    height: 70px;
+    flex-direction: row; gap: 8px; align-items: center;
+}
+.z { zoom: 1.6; }
+.t { transform: scale(1.6); }
+```
+
+</details>
 
 **Values**
 

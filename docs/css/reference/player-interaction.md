@@ -130,7 +130,30 @@ Lets the pointer go through an element to whatever is behind it.
 A see-through pane lies over a button. The button changes colour when the pointer is on it. With `auto`, the pane takes
 the pointer, so the button never changes. With `none`, the pointer goes through:
 
-<img src="../../../images/css/reference/player-interaction/pointer-events.webp" alt="A clip of two buttons, each under a faint pane. The pointer moves onto the first and nothing changes. It moves onto the second and the button lights up" width="720">
+<img src="../../../images/css/reference/player-interaction/pointer-events.webp" alt="A clip of two buttons, each under a faint pane. The pointer moves onto the first and nothing changes. It moves onto the second and the button lights up" width="880">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.spot {
+    width: 220px; height: 90px;
+    align-items: center; justify-content: center;
+}
+.btn {
+    width: 140px; height: 48px;
+    align-items: center; justify-content: center;
+}
+.pane {
+    position: absolute; left: 10px; top: 10px;
+    width: 200px; height: 70px;
+}
+.two .pane { pointer-events: none; }
+```
+
+</details>
 
 ```css
 .shine {
@@ -197,6 +220,21 @@ There's no handle to see. The mouse turns into a resize [cursor](values/cursors.
 edge, bottom edge and corner:
 
 <img src="../../../images/css/reference/player-interaction/resizing.webp" alt="Four clips of a player dragging an element's corner. With none it doesn't move. With both it gets wider and taller, with horizontal only wider, and with vertical only taller" width="720">
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.pad {
+    width: 130px; height: 90px; min-width: 90px; min-height: 60px;
+    align-items: center; justify-content: center;
+    border: 2px solid #7f8da5;
+}
+```
+
+</details>
 
 **Values**
 

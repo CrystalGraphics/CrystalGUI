@@ -229,6 +229,33 @@ Here a gold tag follows `--map`, with two buttons below it. The name decides whi
 
 <p><img src="../../../../../images/css/reference/layout/positioning/anchor-positioning/anchor-name.webp" alt="A Map button and a Shop button with a gold New! tag, three times. With anchor-name --map on Map, the tag is above Map. With it on Shop, the tag is above Shop. With --map on both, each outlined in gold, the tag goes to the last of them, Shop" width="880"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.field {
+    position: relative;
+    width: 330px; height: 180px;
+}
+.btn {
+    position: absolute; top: 110px;
+    width: 110px; height: 52px;
+    align-items: center; justify-content: center;
+}
+.map { left: 30px; }
+.shop { left: 190px; }
+.tag {
+    position: absolute;
+    margin-bottom: 8px; padding: 6px 14px;
+    position-anchor: --map; position-area: top;
+}
+.map, .shop { anchor-name: --map; border: 3px solid #ffd257; }
+```
+
+</details>
+
 **Values**
 
 | Value | What it does | Try |
@@ -261,6 +288,32 @@ Here Map is named `--map` and Shop `--shop`, and the tag follows each in turn:
 
 <p><img src="../../../../../images/css/reference/layout/positioning/anchor-positioning/position-anchor.webp" alt="The Map and Shop buttons with the gold tag, three times. With position-anchor --map, the tag is above Map. With --shop, above Shop. With auto, it follows neither, and stays in the top left corner where layout put it" width="880"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.field {
+    position: relative;
+    width: 330px; height: 180px;
+}
+.btn {
+    position: absolute; top: 110px;
+    width: 110px; height: 52px;
+    align-items: center; justify-content: center;
+}
+.map { left: 30px; anchor-name: --map; }
+.shop { left: 190px; anchor-name: --shop; }
+.tag {
+    position: absolute;
+    margin-bottom: 8px; padding: 6px 14px;
+    position-area: top;
+}
+```
+
+</details>
+
 **Values**
 
 | Value | What it does | Try |
@@ -284,7 +337,7 @@ Draw a noughts and crosses board over the anchor, with the anchor itself as the 
 the space around it into three columns and three rows, and `position-area` names a square. `top left` is the square above
 and to the left. `bottom` is below:
 
-<p><img src="../../../../../images/css/reference/motion/tooltips/position-area.webp" alt="Nine pictures of a brown button called Map, with a small gold tip in a different place around it in each: the corners, the sides, and over its middle" width="724"></p>
+<p><img src="../../../../../images/css/reference/motion/tooltips/position-area.webp" alt="Nine pictures of a brown button called Map, with a small gold tip in a different place around it in each: the corners, the sides, and over its middle" width="880"></p>
 
 ```css
 .hint {
@@ -387,6 +440,31 @@ fallback, and uses [position-visibility](#position-visibility): `no-overflow` in
 
 <p><img src="../../../../../images/css/reference/layout/positioning/anchor-positioning/fallbacks.webp" alt="The Map button and its gold hint, Open the map, three times. With room above, the hint is above the button. With the button against the top of the window, flip-block puts the hint below it. With no fallback and position-visibility no-overflow, the hint doesn't fit above, so it's hidden" width="880"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.field {
+    position: relative;
+    width: 100%; height: 100%;
+}
+.who {
+    position: absolute; left: 110px;
+    width: 110px; height: 52px;
+    align-items: center; justify-content: center;
+    anchor-name: --map;
+}
+.hint {
+    position: absolute;
+    margin-bottom: 8px; padding: 6px 12px;
+    position-anchor: --map; position-area: top;
+}
+```
+
+</details>
+
 **Values**
 
 Write one, or several with commas. They're tried in order, and the first that fits is used.
@@ -463,6 +541,31 @@ where [position-area](#position-area) says. With `most-height` it goes above, wh
 
 <p><img src="../../../../../images/css/reference/layout/positioning/anchor-positioning/try-order.webp" alt="A Map button near the bottom of a slate window, twice. With position-try-order normal, its gold hint is below the button. With most-height, the hint is above the button, on the side with more room" width="880"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.field {
+    position: relative;
+    width: 100%; height: 100%;
+}
+.who {
+    position: absolute; left: 110px; top: 164px;
+    width: 110px; height: 46px;
+    align-items: center; justify-content: center;
+    anchor-name: --map;
+}
+.hint {
+    position: absolute;
+    margin-top: 6px; padding: 5px 12px;
+    position-anchor: --map; position-area: bottom; position-try-fallbacks: flip-block;
+}
+```
+
+</details>
+
 **Values**
 
 | Value | Which place it takes | Try |
@@ -523,6 +626,31 @@ Here the *Map* row has a hint beside it, and the list scrolls the row out of sig
 
 <p><img src="../../../../../images/css/reference/layout/positioning/anchor-positioning/visibility.webp" alt="A clip of a scrolling list of names with a gold New! hint beside the Map row, twice. As the list scrolls down, the Map row goes out of the top. With always, the hint follows it up and hangs past the list's top edge. With anchors-visible, the hint goes as soon as the row is out of sight, and comes back when it scrolls back in" width="880"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.field {
+    position: relative;
+    width: 330px; height: 250px;
+    justify-content: center;
+}
+.list {
+    width: 150px; height: 150px;
+    gap: 6px;
+}
+.map { anchor-name: --map; }
+.hint {
+    position: absolute;
+    margin-left: 8px; padding: 4px 12px;
+    position-anchor: --map; position-area: right;
+}
+```
+
+</details>
+
 For `no-overflow`, see the last card of the picture under [position-try-fallbacks](#position-try-fallbacks).
 
 **Values**
@@ -559,6 +687,31 @@ its own card:
 ```
 
 <p><img src="../../../../../images/css/reference/layout/positioning/anchor-positioning/anchor-scope.webp" alt="Two quest cards, each with a Claim button and a gold Ready! hint, twice. With anchor-scope none, both hints follow the last card's button, so they sit on top of each other above it and the first card has none. With anchor-scope --claim, each card's hint is above its own button" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the captions:
+
+```css
+.card {
+    width: 150px; height: 120px;
+    align-items: center; justify-content: flex-end;
+    padding-bottom: 12px;
+}
+.claim {
+    width: 100px; height: 40px;
+    align-items: center; justify-content: center;
+    anchor-name: --claim;
+}
+.hint {
+    position: absolute;
+    margin-bottom: 6px; padding: 4px 10px;
+    position-anchor: --claim; position-area: top;
+}
+```
+
+</details>
 
 **Values**
 
