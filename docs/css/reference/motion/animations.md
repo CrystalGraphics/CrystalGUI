@@ -143,6 +143,11 @@ Names a list of moments, and what an element looks like at each one.
 }
 ```
 
+Here's the gold card on its strip, sliding by `@keyframes slide` written three ways. Each clip starts when the pointer
+reaches the strip:
+
+<p><img src="../../../../images/css/reference/motion/animations/keyframes.webp" alt="A clip of a gold card on a dark strip, three times. From 0 to 220px: it slides across once. Only 50%: it slides out and back, because from and to are left out and use the card's own place. Four moments: it goes across and back twice in one play" width="570"></p>
+
 - **Each moment is a percentage of one play.** `from` means `0%` and `to` means `100%`. Two moments with the same styles
   can share a line, with a comma between them.
 - **Inside each moment, write ordinary properties.** `em` and `var()` work, using the element's own font size and
@@ -167,6 +172,8 @@ Sets all the everyday animation properties in one line: the keyframes, the time,
     animation: appear 0.3s ease-out both, leave 0.3s ease-in 3s forwards;
 }
 ```
+
+<p><img src="../../../../images/css/reference/motion/animations/shorthand.webp" alt="A clip of the gold card three times. slide 1.2s: it slides across once and jumps back. slide 0.6s ease-in-out infinite alternate: it glides back and forth without stopping. slide 1.2s steps(4) 0.5s both: after half a second it moves across in four jumps, and stays at the end" width="570"></p>
 
 The spinner turns once a second, forever. The toast fades in, then three seconds later fades out again.
 
@@ -207,6 +214,8 @@ Chooses which `@keyframes` to play, by name.
 }
 ```
 
+<p><img src="../../../../images/css/reference/motion/animations/name.webp" alt="A clip of the gold card three times. slide: it slides across. slide, glow: it slides and turns red halfway, both at once. slyde, a name with no keyframes: it doesn't move" width="570"></p>
+
 **Values**
 
 | Value | What it does | Try |
@@ -236,6 +245,8 @@ Sets how long one play of the keyframes takes.
     animation-duration: 600ms;
 }
 ```
+
+<p><img src="../../../../images/css/reference/motion/animations/duration.webp" alt="A clip of the gold card three times, starting together. With 0.6s it's across first, with 1.2s it takes twice as long, and with 2.4s it's still on its way when the others have finished" width="570"></p>
 
 **Values**
 
@@ -484,6 +495,10 @@ Chooses whether an animation replaces the value the element already has, or adds
 ```
 
 The card grows from `100px` to `120px`. With `replace`, it would shrink to nothing and grow to `20px`.
+
+Here the same goes for a move. The card already has `transform: translateX(100px)`, and `slide` goes from `0` to `100px`:
+
+<p><img src="../../../../images/css/reference/motion/animations/composition.webp" alt="A clip of the gold card twice. With replace, it jumps back to the start of the strip and slides to 100 pixels. With add, it slides from 100 pixels to 200, because the animation's move is added to the one it already had" width="570"></p>
 
 **Values**
 
