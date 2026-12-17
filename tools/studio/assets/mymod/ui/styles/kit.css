@@ -1,0 +1,6 @@
+/* A stylesheet the reader didn't write, for docs/css/reference/at-rules/layers and import */
+.shop #buy {
+    background: #6b7280;
+    color: white;
+    border-radius: 0;
+}

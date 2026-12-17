@@ -843,6 +843,8 @@ public final class StudioPlayer {
         steps.then("save the theme " + id, () -> {
             write(folder.resolve(path), css);
             CgAssetReloader.changed(path);
+            // A theme no mod lists, such as a reference page's own, is only found once it is registered
+            if (ThemeRegistry.get(id) == null) ThemeRegistry.registerTheme(id);
             return true;
         });
         // The file's own @id, which is the id the page gives it too

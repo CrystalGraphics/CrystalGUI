@@ -267,7 +267,7 @@ class Page:
         panels = picture.get("panel") or [{}]
         out = []
         for i, panel in enumerate(panels):
-            shot = {**base, **{k: v for k, v in panel.items() if k not in ("css", "label", "quoted", "section", "on", "first", "change", "also", "look")}}
+            shot = {**base, **{k: v for k, v in panel.items() if k not in ("css", "label", "quoted", "section", "on", "first", "change", "also", "look", "rules")}}
             shot["id"] = "--".join([self.name.replace("/", "-"), picture["name"]] + ([str(i + 1)] if len(panels) > 1 else []))
             if os.environ.get("STUDIO_EVERY_FRAME") and "clip" in shot:
                 # Every frame of a clip held to two matching reads, to compare with the quick way: what a clip is
@@ -333,6 +333,9 @@ class Page:
         if "first" in panel:
             # Another stylesheet listed before this one, such as a shared one: its rules lose any tie with the picture's
             css = panel["first"].strip() + "\n\n" + (css or "")
+        if "rules" in panel:
+            # Whole rules of the panel's own, at-rules too, after the picture's: they win its ties, and are its label
+            css = (css or "") + "\n" + panel["rules"].strip() + "\n"
         if "css" in panel or "quoted" in panel:
             # The label is the CSS, exactly: one rule for the element the comparison is about. Quoted CSS is too long for one.
             # A named look's label is its name, and the page shows its CSS under the picture
@@ -1445,6 +1448,8 @@ def labels(picture):
             return panel["label"]
         if "look" in panel:
             return panel["look"]
+        if "rules" in panel:
+            return panel["rules"].strip()
         css = panel.get("css", "").strip()
         if "on" in panel and picture.get("label_rule") and css:
             return f"{panel['on']} {{ {css} }}"

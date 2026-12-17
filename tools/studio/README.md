@@ -299,7 +299,9 @@ around = 12
 ```
 
 A panel can change any key instead of the CSS, such as `do` or `section`. Then it needs a `label`. `first = "…"` is CSS
-from another stylesheet listed before the picture's own, such as a shared one, so its rules lose any tie.
+from another stylesheet listed before the picture's own, such as a shared one, so its rules lose any tie. `rules = "…"`
+is whole rules of the panel's own, at-rules too, such as `@layer kit { * { … } }`, added after the picture's CSS so they
+win its ties. They're the panel's label, exactly, unless it has a `label`.
 
 **A grid of whole windows** is shown much smaller than it was taken, so give it `columns = 2`, crop each panel to what it
 compares, such as `crop = ".board"`, and make its labels bigger with `label_size = 30`, in CSS pixels (13 unless you change
