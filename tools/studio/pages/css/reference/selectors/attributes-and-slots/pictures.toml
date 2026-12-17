@@ -21,3 +21,31 @@ crop = ".scene"
 scale = 3
 columns = 1
 panel = [{ label = "", first = "" }]
+
+# ── The matching forms: five items, a card for each selector ─────────────────────────────────────────────────────────
+
+[[picture]]
+name = "forms"
+window = [20, 40, 700, 460]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "item", attrs = { rarity = "common", tags = "wood" }, children = [{ kind = "text", class = "name", text = "Stick" }, { kind = "text", class = "values", text = "common · wood" }] }, { class = "item", attrs = { rarity = "rare", tags = "sharp shiny" }, children = [{ kind = "text", class = "name", text = "Fang" }, { kind = "text", class = "values", text = "rare · sharp shiny" }] }, { class = "item", attrs = { rarity = "rare-plus", tags = "sharp" }, children = [{ kind = "text", class = "name", text = "Claw" }, { kind = "text", class = "values", text = "rare-plus · sharp" }] }, { class = "item", attrs = { rarity = "legendary", tags = "shiny gold" }, children = [{ kind = "text", class = "name", text = "Crown" }, { kind = "text", class = "values", text = "legendary · shiny gold" }] }, { class = "item", attrs = { rarity = "Rare", tags = "shiny" }, children = [{ kind = "text", class = "name", text = "Gem" }, { kind = "text", class = "values", text = "Rare · shiny" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 280px; gap: 6px; padding: 10px; justify-content: center; background: #1e2227; }
+.item { flex-direction: row; align-items: center; justify-content: space-between; padding: 5px 12px; background: #475569; }
+.name { color: #f8fafc; font-size: 20px; font-weight: bold; }
+.values { color: #cbd5e1; font-size: 15px; }
+"""
+crop = ".scene"
+scale = 4
+columns = 2
+cursor = false
+panel = [
+    { label = "[rarity]", rules = ".item[rarity] {\n    outline: 3px solid #ffd257;\n    background: #5c4526;\n}" },
+    { label = "[rarity=\"rare\"]", rules = ".item[rarity=\"rare\"] {\n    outline: 3px solid #ffd257;\n    background: #5c4526;\n}" },
+    { label = "[rarity=\"rare\" i]", rules = ".item[rarity=\"rare\" i] {\n    outline: 3px solid #ffd257;\n    background: #5c4526;\n}" },
+    { label = "[rarity|=\"rare\"]", rules = ".item[rarity|=\"rare\"] {\n    outline: 3px solid #ffd257;\n    background: #5c4526;\n}" },
+    { label = "[rarity^=\"le\"]", rules = ".item[rarity^=\"le\"] {\n    outline: 3px solid #ffd257;\n    background: #5c4526;\n}" },
+    { label = "[rarity$=\"mon\"]", rules = ".item[rarity$=\"mon\"] {\n    outline: 3px solid #ffd257;\n    background: #5c4526;\n}" },
+    { label = "[rarity*=\"ar\"]", rules = ".item[rarity*=\"ar\"] {\n    outline: 3px solid #ffd257;\n    background: #5c4526;\n}" },
+    { label = "[tags~=\"shiny\"]", rules = ".item[tags~=\"shiny\"] {\n    outline: 3px solid #ffd257;\n    background: #5c4526;\n}" },
+]

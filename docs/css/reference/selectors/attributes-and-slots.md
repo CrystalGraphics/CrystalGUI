@@ -13,9 +13,21 @@ An **attribute** is a named value that an element carries, such as how rare an i
 written in square brackets, chooses elements by that value. Your Java sets the value, and your CSS decides what each
 value looks like.
 
-The same three pieces of text, each with its own rarity:
+The same three pieces of text, each with its own rarity, and two rules that give the rare and legendary ones a colour:
 
-<p><img src="../../../../images/css/reference/selectors/attributes-and-slots/attributes.webp" alt="Three slate cards. Stick has white text and no border, Fang blue text and a blue border, and Crown gold text and a gold border" width="720"></p>
+```css
+.item[rarity="rare"] {
+    color: #7cc4ff;
+    border-color: #7cc4ff;
+}
+
+.item[rarity="legendary"] {
+    color: gold;
+    border-color: gold;
+}
+```
+
+<p><img src="../../../../images/css/reference/selectors/attributes-and-slots/attributes.webp" alt="Three slate cards. Stick, which is common, has white text and no border, Fang, which is rare, blue text and a blue border, and Crown, which is legendary, gold text and a gold border" width="880"></p>
 
 | Selector | What it chooses |
 |---|---|
@@ -56,6 +68,21 @@ fang.set(RARITY, "rare");
 | `[name$="text"]` | ends with the text | `[file$=".png"]` |
 | `[name*="text"]` | has the text anywhere in it | `[title*="wolf"]` |
 
+Each card is the same five items, each with a `rarity` and some `tags`, written under its name. One rule, with the
+card's selector, gives what it chooses a gold outline and a brown background:
+
+```css
+.item[rarity="rare"] {
+    outline: 3px solid #ffd257;
+    background: #5c4526;
+}
+```
+
+<p><img src="../../../../images/css/reference/selectors/attributes-and-slots/forms.webp" alt="Eight cards of the same five items: Stick, common, wood; Fang, rare, sharp shiny; Claw, rare-plus, sharp; Crown, legendary, shiny gold; Gem, Rare, shiny. [rarity] chooses all five. [rarity=rare] chooses Fang. [rarity=rare i] chooses Fang and Gem. [rarity|=rare] chooses Fang and Claw. [rarity^=le] chooses Crown. [rarity$=mon] chooses Stick. [rarity*=ar] chooses Fang, Claw, Crown and Gem. [tags~=shiny] chooses Fang, Crown and Gem" width="880"></p>
+
+`[rarity|="rare"]` takes *rare-plus* because the text is followed by a hyphen, but `[rarity^="le"]` and `[rarity*="ar"]`
+look at the letters alone: `[rarity*="ar"]` takes *Crown* too, because *legendary* has `ar` in it. `[tags~="shiny"]` takes *Crown*, whose tags are two words, one of them `shiny`.
+
 - **Add an `i` to ignore capital letters,** as in `[rarity="rare" i]`, which also chooses `Rare`.
 - **The value is compared as text.** A `Boolean` is `true` or `false`, and an `enum` constant such as `VERY_RARE` is
   written `very-rare`.
@@ -64,7 +91,7 @@ fang.set(RARITY, "rare");
 - **It counts as much as a class** when two rules disagree: see
   [the cascade](../../core/04-fix-conflicting-rules-with-the-cascade.md).
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 2: Use selectors to choose which elements your CSS changes](../../core/02-choose-elements-with-selectors.md)
 
 ---
 

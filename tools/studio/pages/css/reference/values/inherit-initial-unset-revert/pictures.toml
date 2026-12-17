@@ -18,6 +18,16 @@ crop = ".scene"
 scale = 3
 
 [setups]
+gold = """
+.scene {
+    color: #ffd257;
+    background: #1f5c5c;
+}
+
+.scene text {
+    color: tomato;
+}
+"""
 red = """
 .scene {
     padding: 24px;
@@ -38,4 +48,32 @@ panel = [
     { css = "padding: initial;" },
     { css = "padding: inherit;" },
     { css = "padding: revert;" },
+]
+
+# On color, which is inherited: unset takes the panel's gold, as inherit does
+[[picture]]
+name = "color"
+columns = 2
+setup = "gold"
+on = ".scene text"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Wolf den" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 130px; align-items: center; justify-content: center; }
+.scene text { font-size: 34px; font-weight: bold; }
+"""
+panel = [
+    { css = "color: tomato;" },
+    { css = "color: inherit;" },
+    { css = "color: initial;" },
+    { css = "color: unset;" },
+]
+
+# all: unset on the button, after the rule that gives it its look
+[[picture]]
+name = "all"
+columns = 2
+panel = [
+    { label = "the button as it is" },
+    { css = "all: unset;" },
 ]

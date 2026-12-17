@@ -62,6 +62,28 @@ because that's usually the question.
 | `:focus-visible` | it has focus and the player needs to see where: after Tab, and always for a text box | the same, but not a click on a button | `button:focus-visible { outline: 2px solid gold; }` |
 | `:focus-within` | it has focus, or an element inside it does | the same | `.options:focus-within { background: #3d2e20; }` |
 
+Here a panel, `.options`, holds a text box and a button, with these three rules:
+
+```css
+textfield:focus {
+    outline-color: #ffd257;
+}
+
+button:focus-visible {
+    outline: 3px solid #ffd257;
+}
+
+.options:focus-within {
+    background: #5c4526;
+}
+```
+
+<p><img src="../../../../images/css/reference/selectors/states/focus.webp" alt="A slate panel with a text box and an OK button, four times. With nothing focused, nothing is gold. After a click on the text box, its focus ring is gold and the panel turns brown. After Tab to the button, the button has a gold outline and the panel is brown. After a click on the button, the panel is brown but the button has no outline" width="880"></p>
+
+A focused text box already has a focus ring from the built-in styles, so the first rule only changes its colour. The
+panel turns brown whenever anything inside it has focus. The button's outline only comes with Tab: a player who
+clicked it knows where they are, so a click gives it `:focus` but not `:focus-visible`.
+
 ---
 
 ## What the element holds
@@ -71,12 +93,24 @@ because that's usually the question.
 | `:checked` | a `Checkbox` is ticked, a `Switch` is on, a `Tab` is the open one, or a `MenuItem` is selected | the player, or the element's own setter in Java | `switch:checked { background: gold; }` |
 | `:indeterminate` | a `ProgressBar` doesn't know how much is done | a progress bar with no fraction | `progressbar:indeterminate { opacity: 0.6; }` |
 | `:blank` | a `TextField` is empty, or an `ItemSlot` or `ItemView` has no item | what's in it | `itemslot:blank { opacity: 0.5; }` |
-| `:placeholder-shown` | a `TextField` is empty and has a hint | what's in it | `textfield:placeholder-shown { color: #b8a88f; }` |
+| `:placeholder-shown` | a `TextField` is empty and has a hint. The hint itself is only drawn while the text box has focus | what's in it | `textfield:placeholder-shown { color: #b8a88f; }` |
 | `:valid` | a `TextField` or a `TextControl` holds something that's allowed. Elements that check nothing never have it | the element's own check | `textfield:valid { color: lightgreen; }` |
 | `:invalid` | it holds something that isn't allowed | the element's own check | `textfield:invalid { color: tomato; }` |
 | `:required` | it has the `required` attribute | your Java, with that attribute | `textfield:required { border: 1px solid gold; }` |
 | `:optional` | players can type in it, and it hasn't got that attribute | the same attribute, left off | `textfield:optional { border: 1px solid gray; }` |
 | `:default` | it has the `default` attribute, such as the button that Enter presses | your Java, with that attribute | `button:default { font-weight: bold; }` |
+
+Each card has the element twice, without the state and with it, and one rule with the card's selector gives the
+element that has the state a gold outline, such as:
+
+```css
+checkbox:checked {
+    outline: 3px solid #ffd257;
+    outline-offset: 4px;
+}
+```
+
+<p><img src="../../../../images/css/reference/selectors/states/holds.webp" alt="Five slate cards, each with two of an element. A checkbox unticked, then ticked and outlined. A switch off, then on and outlined. A progress bar at 60 percent, then one with no fraction, outlined. A text box with the word Fang, then an empty one with a hint, outlined: the hint itself only shows while it has focus. A text box with the hint Nickname, then one with the hint Name and the required attribute, outlined" width="880"></p>
 
 ---
 
@@ -113,6 +147,24 @@ because that's usually the question.
 | `:target` | it's the one your app is pointing the player at | `set(Attribute.TARGET, true)` | `.quest:target { outline: 2px solid gold; }` |
 | `:root` | it's the root element: your app's document, which everything else is inside | CrystalGUI | `:root { --quest-gold: #d9a93f; }` |
 | `:defined` | always. On the web it's false for an element whose code hasn't loaded yet | CrystalGUI | `button:defined { color: white; }` |
+
+Each card has two pieces of text, and only the second has the attribute from the table:
+
+```css
+text:link {
+    color: #7bb3ff;
+}
+
+.quest:target {
+    outline: 2px solid #ffd257;
+}
+
+text:lang(ja) {
+    color: #ffd257;
+}
+```
+
+<p><img src="../../../../images/css/reference/selectors/states/java.webp" alt="Three slate cards with two pieces of text each. With an href on the second, it's light blue. With is-target on the second quest, it has a gold outline. With lang set to ja on the second, it's gold" width="880"></p>
 
 ---
 

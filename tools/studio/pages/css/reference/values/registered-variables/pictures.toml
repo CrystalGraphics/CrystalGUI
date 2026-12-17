@@ -32,3 +32,26 @@ panel = [
 .inner { border-color: var(--frame); }
 """ },
 ]
+
+# initial-value: the card's border reads a variable nothing sets. Each panel names its own, since a registration is
+# shared by every stylesheet in the game, and two panels taken together would see each other's.
+[[picture]]
+name = "initial-value"
+scale = 4
+columns = 2
+panel = [
+    { label = "without @property", first = """
+.card { border-color: var(--trim-a); }
+.inner { display: none; }
+""" },
+    { label = "with the @property rule", first = """
+@property --trim-b { syntax: "<color>"; inherits: false; initial-value: #d9a93f; }
+.card { border-color: var(--trim-b); }
+.inner { display: none; }
+""" },
+    { label = "the same rule, inherits left out", allows = "it needs a --name, a quoted syntax and inherits", first = """
+@property --trim-c { syntax: "<color>"; initial-value: #d9a93f; }
+.card { border-color: var(--trim-c); }
+.inner { display: none; }
+""" },
+]
