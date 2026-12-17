@@ -9,6 +9,8 @@ import com.crystalgui.style.property.visual.lanes.FitTolerance;
 import com.crystalgui.style.property.visual.lanes.GridLanes;
 import com.crystalgui.style.property.visual.lanes.GridLanesDirection;
 import dev.vfyjxf.taffy.style.AlignItems;
+import dev.vfyjxf.taffy.geometry.TaffyLine;
+import dev.vfyjxf.taffy.style.GridPlacement;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import dev.vfyjxf.taffy.style.TaffyDimension;
 import dev.vfyjxf.taffy.style.TaffyPosition;
@@ -136,9 +138,15 @@ final class LanesLayout {
             float want = start[highest] + size[highest] - start[lane]
                     - (columns ? child.margin.left + child.margin.right : child.margin.top + child.margin.bottom);
             float have = columns ? child.width : child.height;
+            // On its lane in Taffy too, or auto placement puts it in another track and its width sizes that one
+            boolean moved = child.bridge.pinGridLines(columns, new com.crystalgui.style.property.layout.grid.Grid(
+                    new TaffyLine<>(GridPlacement.line(lane + 1), GridPlacement.span(span))));
             if (thickness.isAuto() && want > 0f && Math.abs(have - want) > 0.01f) {
                 if (columns) child.bridge.setWidth(TaffyDimension.length(want));
                 else child.bridge.setHeight(TaffyDimension.length(want));
+                moved = true;
+            }
+            if (moved) {
                 taffy.markDirty(child.taffyId);
                 again = true;
             }

@@ -10849,6 +10849,7 @@ com/crystalgui/style/TaffyBridge
   method public <init> (Lcom/crystalgui/style/ElementStyle;)V
   method public getStyleList ()Lcom/crystalgui/style/ElementStyle;
   method public setAlignContent (Ldev/vfyjxf/taffy/style/AlignContent;)V
+  method public pinGridLines (ZLcom/crystalgui/style/property/layout/grid/Grid;)Z
   method public setAlignItems (Ldev/vfyjxf/taffy/style/AlignItems;)V
   method public setAlignSelf (Ldev/vfyjxf/taffy/style/AlignItems;)V
   method public setAspectRate (F)V
