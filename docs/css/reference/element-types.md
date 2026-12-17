@@ -7,6 +7,8 @@ kind: reference
 
 # Element types
 
+<!-- remake: python tools/studio/studio.py take css/reference/element-types -->
+
 Everything players see in your app is made from **elements**, such as pieces of text, buttons and sliders. Each kind of
 element has a **type**, which is its name in CSS. A button's type is `button`, for example. You use that name in your
 CSS to change how buttons look.
@@ -125,6 +127,10 @@ they don't set any for that type. Your own rules can change all of them.
 
 ### Containers, tabs and scrolling
 
+The two simplest elements, each labelled with its Java class and its type:
+
+<p><img src="../../../images/css/reference/element-types/basics.webp" alt="Two cards. UIText, type text: the words Feed the wolves. UIElement, type element: a dark rounded panel holding the words a panel, which has a background because our CSS gave it one" width="880"></p>
+
 | Java class | Type | What it's for | Size and layout |
 |---|---|---|---|
 | `UIElement` | `element` | holding other elements | – |
@@ -149,6 +155,10 @@ they don't set any for that type. Your own rules can change all of them.
 ---
 
 ### Buttons and other controls
+
+Here's how each of them looks with only the built-in styles, labelled with its Java class and its type:
+
+<p><img src="../../../images/css/reference/element-types/controls.webp" alt="Nine cards. Button, type button: Accept. Checkbox: a ticked green square and the words Hide accepted quests. Switch: a green switch turned on. Slider: a green line with a round handle about a third of the way along. TextField: a dark box with Rex typed in it. SearchField: a box with a magnifying glass, wolf typed in it and a small x to clear it. Dropdown: Wolf with an arrow. Tab: Quests. ProgressBar: a blue bar about 60 percent full" width="880"></p>
 
 | Java class | Type | What it's for | Size and layout |
 |---|---|---|---|
