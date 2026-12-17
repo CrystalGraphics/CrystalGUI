@@ -1,11 +1,13 @@
 package com.crystalgui.ui.box;
 
 import com.crystalgraphics.api.canvas.CgCanvas;
+import com.crystalgraphics.api.vector.CgVectorPath;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.OutlineStyle;
+import com.crystalgui.style.property.visual.border.BorderStyle;
 import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.visual.rule.GapDecoration;
 import com.crystalgui.style.property.visual.rule.RuleBreak;
@@ -385,12 +387,26 @@ final class GapRules {
     /** A rule {@code width} wide from {@code a} to {@code b} along its gap, its near edge at {@code at} across. */
     private static void stroke(CgCanvas canvas, boolean column, float at, float a, float b, float width,
                                OutlineStyle line, int color) {
-        if (line == OutlineStyle.DASHED || line == OutlineStyle.DOTTED) {
-            float mark = line == OutlineStyle.DOTTED ? width : width * 3f;
+        if (line == OutlineStyle.DOTTED) {
+            float mid = at + width / 2f;
+            CgVectorPath.Builder path = CgVectorPath.builder();
+            if (column) path.moveTo(mid, a).lineTo(mid, b);
+            else path.moveTo(a, mid).lineTo(b, mid);
+            canvas.stroke(path.build(), BorderLines.dashes(BorderStyle.DOTTED, width, b - a, false), color);
+        } else if (line == OutlineStyle.DASHED) {
+            float mark = width * 3f;
             for (float p = a; p < b; p += mark * 2f) rect(canvas, column, at, p, width, Math.min(mark, b - p), color);
         } else if (line == OutlineStyle.DOUBLE) {
             rect(canvas, column, at, a, width / 3f, b - a, color);
             rect(canvas, column, at + width * 2f / 3f, a, width / 3f, b - a, color);
+        } else if (line == OutlineStyle.GROOVE || line == OutlineStyle.OUTSET
+                || line == OutlineStyle.RIDGE || line == OutlineStyle.INSET) {
+            // A left or top border of the style; inset is ridge and outset groove, as between collapsed borders
+            BorderStyle as = line == OutlineStyle.GROOVE || line == OutlineStyle.OUTSET ? BorderStyle.GROOVE : BorderStyle.RIDGE;
+            float edge = BorderLines.edgeWidth(as, width);
+            rect(canvas, column, at, a, edge, b - a, BorderLines.edgeColour(as, color, true));
+            rect(canvas, column, at + edge, a, width - edge, b - a,
+                    BoxPainter.shaded(color, as == BorderStyle.GROOVE ? BorderStyle.OUTSET : BorderStyle.INSET, true));
         } else {
             rect(canvas, column, at, a, width, b - a, color);
         }
