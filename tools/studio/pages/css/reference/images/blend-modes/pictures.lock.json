@@ -29,19 +29,19 @@
  },
  "letters-darken": {
   "inputs": "2013801f34c1b80a",
-  "file": "532814ad125027ae"
+  "file": "330547435edae7db"
  },
  "letters-lighten": {
   "inputs": "9de29c5be6aca0a0",
-  "file": "4775f89d2599acf0"
+  "file": "923df5e34e243145"
  },
  "letters-outline": {
   "inputs": "67f12ab63b1d73de",
-  "file": "a01d3197939575ae"
+  "file": "c1ae8b206b7a7712"
  },
  "letters-shadow": {
   "inputs": "215175e1705ed4ba",
-  "file": "94d23854b4f4729e"
+  "file": "d5ceb994bc8aa423"
  },
  "lighten": {
   "inputs": "88505461357c1bbf",
@@ -57,6 +57,6 @@
  },
  "whole-element": {
   "inputs": "83a462df16306fc1",
-  "file": "6b68ee1a0b422284"
+  "file": "af2f23e984cbd64f"
  }
 }
