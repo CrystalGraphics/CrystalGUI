@@ -9,11 +9,99 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/layout/scrolling/scroll-snapping -->
 
-How to make a scrolling list stop on a whole element every time.
+Scroll through a skin picker and there's nothing worse than the wheel leaving you with half of one skin and half of the
+next. You wanted *a* skin.
+
+**Scroll snapping fixes that.** However far the player scrolls, the list settles with a whole element in place. It's two
+properties: one on the list to say *snap*, and one on the things inside to say *here's where*.
 
 ---
 
 <a id="scroll-snap-type"></a><a id="scroll-snap-align"></a>
+### Things you can make
+
+The same eight lines of CSS, four times. Each turn of the wheel lands on the next whole thing:
+
+<p><img src="../../../../../images/css/reference/layout/scrolling/scroll-snapping/make.webp" alt="Four scrolling pickers being scrolled together, each stopping on one whole item at a time: skins of a wolf, a fox and a bear, levels of a forest, a volcano and the sea, photos of a house, a sunset and a mountain, and weather of sun, rain and snow" width="880"></p>
+
+- **A skin picker:** each skin is as tall as the list, so there's only ever one on show.
+- **Level select:** `scroll-behavior: smooth` makes it glide to the next one instead of jumping.
+- **Screenshots:** `scrollbar-width: none` hides the bar, so it feels like flicking through photos.
+- **A setting:** it works as a little wheel for choosing one value out of a few.
+
+<details>
+<summary>The CSS for these</summary>
+
+**A skin picker**
+
+```css
+.sv {
+    width: 210px; height: 190px;
+    scroll-snap-type: y mandatory; scroll-behavior: smooth; scroll-duration: 0.35s;
+    scrollbar-width: none;
+    border-radius: 22px; background: #1d2431;
+}
+.i {
+    height: 190px;
+    flex-shrink: 0; align-items: center; justify-content: center; gap: 6px; scroll-snap-align: start;
+}
+.i text { font-size: 20px; }
+.i .e { font-size: 96px; }
+```
+
+**Level select**
+
+```css
+.sv {
+    width: 210px; height: 190px;
+    scroll-snap-type: y mandatory; scroll-behavior: smooth; scroll-duration: 0.35s;
+    scrollbar-width: none;
+    border-radius: 22px; background: #1d2431;
+}
+.i {
+    height: 190px;
+    flex-shrink: 0; align-items: center; justify-content: center; gap: 6px; scroll-snap-align: start;
+}
+.i text { font-size: 20px; }
+.i .e { font-size: 96px; }
+```
+
+**Screenshots**
+
+```css
+.sv {
+    width: 210px; height: 190px;
+    scroll-snap-type: y mandatory; scroll-behavior: smooth; scroll-duration: 0.35s;
+    scrollbar-width: none;
+    border-radius: 22px; background: #1d2431;
+}
+.i {
+    height: 190px;
+    flex-shrink: 0; align-items: center; justify-content: center; gap: 6px; scroll-snap-align: start;
+}
+.i text { font-size: 20px; }
+.i .e { font-size: 96px; }
+```
+
+**A setting**
+
+```css
+.sv {
+    width: 210px; height: 190px;
+    scroll-snap-type: y mandatory; scroll-behavior: smooth; scroll-duration: 0.35s;
+    scrollbar-width: none;
+    border-radius: 22px; background: #1d2431;
+}
+.i {
+    height: 190px;
+    flex-shrink: 0; align-items: center; justify-content: center; gap: 6px; scroll-snap-align: start;
+}
+.i text { font-size: 20px; }
+.i .e { font-size: 96px; }
+```
+
+</details>
+
 ## scroll-snap-type and scroll-snap-align
 
 Makes a scrolling list stop on its elements, such as one whole card at a time, instead of wherever the wheel leaves it.
