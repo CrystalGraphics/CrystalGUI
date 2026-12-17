@@ -21,8 +21,10 @@ capitals, or a single shape that draws `->` as one arrow. These properties switc
 `super`, bold and italic are the exceptions: CrystalGUI can make those itself, and
 [font-synthesis](#font-synthesis) turns that off.
 
-The fonts in these pictures come with CrystalGUI: **IBM Plex Sans**, which text uses by default, **JetBrains Mono** in
-[the ligatures](#font-variant-ligatures), and **Minecraft**.
+Most fonts in these pictures come with CrystalGUI: **IBM Plex Sans**, which text uses by default, **JetBrains Mono** in
+[the ligatures](#font-variant-ligatures), and **Minecraft**. Two properties need shapes that none of those has, so
+their pictures use fonts you can download: **Source Han Sans JP** in [font-variant-east-asian](#font-variant-east-asian),
+and **Roboto Flex** in [font-optical-sizing](#font-optical-sizing).
 
 They're all inherited, and they change `UIText`, text boxes and the code editor.
 
@@ -63,6 +65,54 @@ The ligature picture uses JetBrains Mono:
     color: #f8fafc;
     font-family: "JetBrains Mono";
     font-size: 56px;
+    white-space: nowrap;
+}
+```
+
+The Japanese pictures use Source Han Sans JP, from the file `assets/mymod/ui/fonts/SourceHanSansJP-Regular.otf`:
+
+```css
+@font-face {
+    font-family: "Source Han Sans JP";
+    src: url("mymod:ui/fonts/SourceHanSansJP-Regular.otf");
+}
+
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-family: "Source Han Sans JP";
+    font-size: 64px;
+    white-space: nowrap;
+}
+```
+
+The optical sizing picture uses Roboto Flex, from `assets/mymod/ui/fonts/RobotoFlex.ttf`:
+
+```css
+@font-face {
+    font-family: "Roboto Flex";
+    src: url("mymod:ui/fonts/RobotoFlex.ttf");
+}
+
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-family: "Roboto Flex";
+    font-size: 64px;
     white-space: nowrap;
 }
 ```
@@ -190,6 +240,27 @@ JetBrains Mono joins `->`, `!=` and `>=`:
 
 Each also has its opposite, such as `common-ligatures` and `contextual`.
 
+JetBrains Mono has 153 ligatures, all of them `contextual`, so `none` and `no-contextual` both turn every one off. In
+each card below, the big shape is how the characters draw with `normal`, and the small text under it is the same
+characters with `none`.
+
+**Arrows** join their lines and heads into one unbroken arrow:
+
+<p><img src="../../../../images/css/reference/text/font-variants/ligatures-arrows.webp" alt="33 cards of arrows: each pair of characters such as minus and greater than drawn as one long arrow, with the separate characters under it" width="880"></p>
+
+**Comparisons and brackets** become single symbols, such as `>=` as ≥ and `<|>` as a diamond:
+
+<p><img src="../../../../images/css/reference/text/font-variants/ligatures-brackets.webp" alt="38 cards of comparisons and brackets, each joined into one symbol, with the separate characters under it" width="880"></p>
+
+**Equals signs and logic** join into longer bars, crossed bars and tees, such as `!=` as ≠ and `===` as three bars:
+
+<p><img src="../../../../images/css/reference/text/font-variants/ligatures-equals.webp" alt="37 cards of equals signs, bars and ampersands, each joined into one symbol, with the separate characters under it" width="880"></p>
+
+**Comments, repeats and the rest** mostly move their characters closer, or join a run of them into one line, such as
+`__` and `++`:
+
+<p><img src="../../../../images/css/reference/text/font-variants/ligatures-rest.webp" alt="45 cards of comment marks, colons, dots, hashes and slashes: some joined into one line, most only moved closer together, with the separate characters under them" width="880"></p>
+
 **How it combines:** [letter-spacing](lines-and-wrapping.md#letter-spacing) pulls letters apart, and a join is one shape, so you may want `none` with a wide spacing.
 
 **Default:** `normal` · **Inherited:** yes · **Animates:** no
@@ -274,7 +345,20 @@ A name that no rule gives for the element's font does nothing.
 
 ## font-variant-east-asian
 
-Picks forms of Chinese, Japanese and Korean text. A font for those languages is needed, and CrystalGUI ships none.
+Picks forms of Chinese, Japanese and Korean text. A font for those languages is needed, and CrystalGUI ships none, so
+these pictures use [Source Han Sans JP](https://github.com/adobe-fonts/source-han-sans/releases), which you can
+download. Its `@font-face` is in *The rest of the CSS in these pictures*, at the top of this page.
+
+Japan's standard shapes for its characters were redrawn in 1978, 1983, 1990 and 2004, and a few characters changed
+each time. Source Han Sans JP draws the 2004 shapes as usual. Under `jis78`, the top stroke of 扉 slants and the right
+half of 厩 changes. Under `jis83` and `jis90`, the stroke at the bottom left of 厩 changes:
+
+<p><img src="../../../../images/css/reference/text/font-variants/east-asian.webp" alt="Two kanji, 厩 and 扉, four times. normal: the 2004 shapes. jis78: the top stroke of 扉 slants and the right half of 厩 is drawn differently. jis83 and jis90: the bottom left stroke of 厩 is drawn differently" width="880"></p>
+
+`full-width` puts each Latin letter in a square as wide as a Chinese character. `proportional-width` does the opposite
+to letters typed full width, such as Ｗｏｌｆ, and gives them their usual widths:
+
+<p><img src="../../../../images/css/reference/text/font-variants/east-asian-widths.webp" alt="Wolf as usual, then with full-width, each letter alone in a wide square, then the full-width letters Ｗｏｌｆ with proportional-width, close together again" width="880"></p>
 
 ```css
 .name {
@@ -290,6 +374,9 @@ Picks forms of Chinese, Japanese and Korean text. A font for those languages is 
 | `simplified`, `traditional` | simplified or traditional Chinese shapes |
 | `full-width`, `proportional-width` | every character the same width, or each its own |
 | `ruby` | shapes drawn for the small text above other text |
+
+Source Han Sans JP has no `simplified`, `traditional` or `jis04` forms, so those change nothing in it, and its `ruby`
+forms only cover five tone marks.
 
 **How it combines:** one word from each row can be written together. They only do something with a font that has those shapes.
 
@@ -433,8 +520,9 @@ doesn't change.
 
 ## font-variation-settings
 
-Sets any **axis** of a variable font by its tag. An axis is something the font can change smoothly, such as its
-thickness (`wght`) or width (`wdth`).
+Sets any **axis** of a variable font by its tag. A variable font is one file that holds a whole range of designs
+instead of one. An axis is one thing it can change smoothly, such as its thickness or width, and a number chooses a
+point along it.
 
 <p><img src="../../../../images/css/reference/text/font-variants/variations.webp" alt="Four slate cards with Wolves: very thin, normal, bold, and bold and narrower" width="880"></p>
 
@@ -444,12 +532,47 @@ thickness (`wght`) or width (`wdth`).
 }
 ```
 
+**A tag** is the axis's four-letter name, in quotes. The five in lowercase are defined by OpenType, the standard font
+files follow, so they mean the same in every font that has them:
+
+| Tag | What it changes | Its numbers |
+|---|---|---|
+| `wght` | weight, from thin to heavy | the same as [font-weight](fonts.md#font-weight)'s: `400` is regular and `700` bold |
+| `wdth` | width | a percentage of the usual width: `100` is usual and `85` narrower |
+| `slnt` | slant | degrees, and below zero leans right: `-10` |
+| `ital` | italic shapes | `0` for upright and `1` for italic |
+| `opsz` | optical size, as in [font-optical-sizing](#font-optical-sizing) | the text size the shapes are drawn for, in pixels |
+
+A tag in capitals is the font's own. Its designer chose what it changes and what it's called, such as Roboto Flex's
+`GRAD`.
+
+**Each font has its own axes, and its own range for each.** A number past either end draws that end, and a tag the font
+doesn't have changes nothing. These are the axes of the fonts that come with CrystalGUI:
+
+| Font | Axes |
+|---|---|
+| IBM Plex Sans | `wght` from 100 to 700, and `wdth` from 85 to 100 |
+| JetBrains Mono | `wght` from 100 to 800 |
+| Minecraft | none |
+
+**To find another font's axes,** look at the page you download it from: on [Google Fonts](https://fonts.google.com),
+the page for a variable font has a slider for each axis. Or drop the font file on
+[Wakamai Fondue](https://wakamaifondue.com), which lists every axis with its tag, lowest, usual and highest numbers.
+It reads the file in your browser, without uploading it.
+
+Roboto Flex has 13 axes. In each card below, one is set to an end of its range. `"wght" 1000` is the heaviest, and
+`"wdth" 25` the narrowest. `"GRAD" 150` makes the strokes heavier without making the letters wider, `"XTRA" 603`
+widens the space inside them, `"XOPQ" 175` thickens only the upright strokes, and `"YTUC" 528` makes the capital W
+as short as the lowercase letters. `normal` still has `opsz` 64 from [font-optical-sizing](#font-optical-sizing):
+
+<p><img src="../../../../images/css/reference/text/font-variants/axes.webp" alt="Wolves eight times in Roboto Flex: as usual; very heavy; very narrow; leaning right; heavier but no wider; with wider letters; with thick upright strokes; and with a W as short as the lowercase letters" width="880"></p>
+
 **Values**
 
 | Value | What it does | Try |
 |---|---|---|
 | `normal` | nothing extra | `font-variation-settings: normal` |
-| a tag in quotes and a number, in a list | sets that axis | `font-variation-settings: "wght" 550` |
+| a tag in quotes and a number, in a list | sets that axis | `font-variation-settings: "wght" 550, "wdth" 90` |
 
 **How it combines:** it wins over [font-weight](fonts.md#font-weight) and [font-width](#font-width) for the axes it names. Use those where they're enough.
 
@@ -462,6 +585,13 @@ thickness (`wght`) or width (`wdth`).
 ## font-optical-sizing
 
 Some variable fonts draw small text with sturdier shapes and big text with finer ones, along an axis called `opsz`.
+
+[Roboto Flex](https://fonts.google.com/specimen/Roboto+Flex) has one, from 8 to 144. With `auto`, CrystalGUI sets it to
+the text's `font-size` in pixels, so this `64px` text gets `opsz` 64 and thinner strokes. `none` leaves the font's usual
+14, drawn for small text. The bottom two set the axis's two ends with
+[font-variation-settings](#font-variation-settings):
+
+<p><img src="../../../../images/css/reference/text/font-variants/optical-sizing.webp" alt="Wolves four times in Roboto Flex: with auto, thin strokes; with none, sturdier; with opsz 8, sturdier still and wider; with opsz 144, the thinnest" width="880"></p>
 
 ```css
 .title {
@@ -476,7 +606,7 @@ Some variable fonts draw small text with sturdier shapes and big text with finer
 | `auto` | the shapes follow the text's size |
 | `none` | the font's usual shapes at every size |
 
-The fonts that come with CrystalGUI have no such axis, so you only see this with your own.
+The fonts that come with CrystalGUI have no such axis, so you only see this with a font of your own, such as Roboto Flex.
 
 **How it combines:** a value for `opsz` in [font-variation-settings](#font-variation-settings) wins over this.
 
