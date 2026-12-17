@@ -183,6 +183,8 @@ panel = [
     { css = "rule-style: dashed;" },
     { css = "rule-style: dotted;" },
     { css = "rule-style: double;" },
+    { css = "rule-style: groove;" },
+    { css = "rule-style: ridge;" },
     { css = "rule-style: solid, dotted;" },
 ]
 

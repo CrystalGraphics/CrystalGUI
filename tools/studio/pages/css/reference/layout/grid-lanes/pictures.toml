@@ -112,5 +112,5 @@ css = """
 """
 panel = [
     { css = "grid-lanes: repeat(3, 1fr) column;" },
-    { css = "grid-lanes: repeat(2, 1fr);" },
+    { css = "grid-lanes: 1fr 2fr;" },
 ]
