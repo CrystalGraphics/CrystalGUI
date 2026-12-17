@@ -54,6 +54,11 @@ for (String name : List.of("Feed the wolves", "Clear the den", "Find the amulet"
 
 The three elements read *1. Feed the wolves*, *2. Clear the den* and *3. Find the amulet*.
 
+Here's a list of five quests with that `::before`. A number after the name is where the counter starts, and each
+quest's `::before` adds one before it's written, so `quest 4` makes the first quest 5:
+
+<p><img src="../../../../images/css/reference/selectors/counters-and-quotes/counter-reset.webp" alt="Five quests numbered in gold, twice. With counter-reset quest, they're 1 to 5. With counter-reset quest 4, they're 5 to 9" width="880"></p>
+
 **Values**
 
 | Value | What it does | Try |
@@ -86,6 +91,10 @@ Adds to a counter. Put it on the elements you're numbering, or on their `::befor
 }
 ```
 
+The same five quests, adding four ways:
+
+<p><img src="../../../../images/css/reference/selectors/counters-and-quotes/counter-increment.webp" alt="The five quests four times. Adding 1: 1 to 5. Adding 10: 10, 20, 30, 40, 50. Adding -1: -1 to -5. With the third quest hidden by display none, the four that show are 1 to 4, with no gap" width="880"></p>
+
 **Values**
 
 | Value | What it does | Try |
@@ -114,6 +123,11 @@ Puts a counter at a number, where it stands. The elements after count on from th
     counter-set: quest 10;
 }
 ```
+
+Here it's on the fourth quest. The counter goes to 10 there, then that quest's `::before` adds one as usual, so it
+reads 11, and the quest after it 12:
+
+<p><img src="../../../../images/css/reference/selectors/counters-and-quotes/counter-set.webp" alt="The five quests twice. With no counter-set, 1 to 5. With counter-set quest 10 on the fourth quest, they read 1, 2, 3, 11, 12" width="880"></p>
 
 **Values** are written like [counter-reset](#counter-reset)'s. The difference: `counter-reset` starts a new counter,
 and `counter-set` changes the one that's already there.

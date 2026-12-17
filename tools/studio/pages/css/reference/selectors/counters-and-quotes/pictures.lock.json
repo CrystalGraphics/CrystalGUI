@@ -1,4 +1,16 @@
 {
+ "counter-increment": {
+  "inputs": "edf87bfc48755238",
+  "file": "8ca86a420a3eb914"
+ },
+ "counter-reset": {
+  "inputs": "5b938a82b9965c13",
+  "file": "be92866eef73522f"
+ },
+ "counter-set": {
+  "inputs": "efb563032e8b0028",
+  "file": "3a527363a3bdb79f"
+ },
  "counter-styles": {
   "inputs": "25c184a17b5679ac",
   "file": "50e1bb291085d7f3"
