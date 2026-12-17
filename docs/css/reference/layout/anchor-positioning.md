@@ -13,9 +13,142 @@ A name tag in Minecraft floats above a player's head. Nobody works out where on 
 player*, and when the player walks away, the tag goes too. **Anchor positioning lets you say the same thing about two
 elements: put this one above that one.** If the other element moves, or scrolls, this one goes with it.
 
-<p><img src="../../../../images/css/reference/layout/anchor-positioning/overview.webp" alt="A brown Map button with a gold New! tag above it, twice. The button is on the left in one picture and on the right in the other, and in both the tag is centred just above it" width="880"></p>
+<p><img src="../../../../images/css/reference/layout/anchor-positioning/overview.webp" alt="Nine cards, each a brown element with another one following it in a different place. A green Lv 12 above and left of Steve, a hint Open map above Map, a red 3 on the top right corner of Quests, Muted to the left of Sound, Locked over the middle of Nether, +7 attack to the right of Sword, Alex is typing below and left of Chat, a menu of Name, Price and Newest below Sort, and a purple -50% on the bottom right corner of Shop" width="880"></p>
 
-The same CSS twice, with only the button moved. Nothing told the tag where to go.
+<details>
+<summary>The CSS in these pictures</summary>
+
+In each card, the brown element is `.who`, and the element that follows it has the class `f` and one more, such as
+`hint` or `badge`. Each label is the line that puts it in its place:
+
+```css
+.stage {
+    width: 100%;
+    height: 100%;
+}
+
+.field {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    background: #475569;
+}
+
+text {
+    color: #f8fafc;
+    font-size: 17px;
+    white-space: nowrap;
+}
+
+.who {
+    position: absolute;
+    left: 100px;
+    top: 84px;
+    width: 90px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #8c6a2f;
+    anchor-name: --it;
+}
+
+.f {
+    position: absolute;
+    position-anchor: --it;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: #ffd257;
+}
+
+.f text {
+    color: #1b140e;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.name {
+    position-area: top left;
+    margin: 0 4px 4px 0;
+    background: #7be08a;
+}
+
+.hint {
+    position-area: top;
+    margin-bottom: 7px;
+}
+
+.badge {
+    position-area: top right;
+    margin: 0 0 -10px -12px;
+    min-width: 28px;
+    align-items: center;
+    border-radius: 14px;
+    background: #e05252;
+}
+
+.badge text {
+    color: #ffffff;
+}
+
+.off {
+    position-area: left;
+    margin-right: 6px;
+    background: #2f3a4a;
+}
+
+.off text {
+    color: #cbd5e1;
+}
+
+.lock {
+    position-area: center;
+    background: #14161be0;
+}
+
+.lock text {
+    color: #ff9a9a;
+}
+
+.stat {
+    position-area: right;
+    margin-left: 5px;
+    padding: 5px 6px;
+    background: #7cc4ff;
+}
+
+.typing {
+    position-area: bottom left;
+    margin: 4px -40px 0 0;
+    background: #e8edf5;
+}
+
+.menu {
+    position-area: bottom;
+    margin-top: 5px;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-width: 90px;
+    background: #2f3a4a;
+}
+
+.menu text {
+    color: #f8fafc;
+    font-weight: normal;
+}
+
+.sale {
+    position-area: bottom right;
+    margin: -10px 0 0 -18px;
+    background: #c084fc;
+}
+```
+
+</details>
+
+A hint, a badge, a menu, a lock over a level: nine different things, and it's the same idea each time. **Each one only
+says which element it belongs to and which side of it to go.** Move the brown element and the other one goes with it.
 
 ### The anchor and the element that follows it
 
