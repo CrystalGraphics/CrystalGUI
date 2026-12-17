@@ -37,11 +37,9 @@ Uses the rules inside it only while its condition is true, most often something 
 }
 ```
 
-The same two cards in a wide window, then in a narrow one:
+The same shop in a window 700 pixels wide, then in one 380 pixels wide:
 
-<p><img src="../../../../images/css/reference/at-rules/media-and-container-queries/media-wide.webp" alt="Two cards side by side in a wide window" width="520"></p>
-
-<p><img src="../../../../images/css/reference/at-rules/media-and-container-queries/media-narrow.webp" alt="The same two cards, one above the other, in a narrow window" width="300"></p>
+<p><img src="../../../../images/css/reference/at-rules/media-and-container-queries/media.webp" alt="A shop of two cards, Sword and Shield, twice. In a window 700 pixels wide they're side by side. In a window 380 pixels wide, one above the other" width="880"></p>
 
 **The size is your app's window,** in the same pixels your CSS uses, so a player's UI scale is already counted. When the
 window is resized, the rules switch by themselves.
@@ -64,6 +62,18 @@ window is resized, the rules switch by themselves.
 | `inline-size` | the same as `width` | `@media (inline-size >= 600px)` |
 | `block-size` | the same as `height` | `@media (block-size >= 400px)` |
 | `device-width`, `device-height`, `device-aspect-ratio` | the same as `width`, `height` and `aspect-ratio`. On a website these measure the whole monitor | `@media (device-width: 800px)` |
+
+Here the shop stacks its cards whenever the window is taller than it's wide:
+
+```css
+@media (orientation: portrait) {
+    .shop {
+        flex-direction: column;
+    }
+}
+```
+
+<p><img src="../../../../images/css/reference/at-rules/media-and-container-queries/orientation.webp" alt="The shop twice. In a window 700 pixels wide and 420 tall, the cards are side by side. In one 380 wide and 600 tall, they're one above the other" width="880"></p>
 
 **Conditions about the player's settings**
 
@@ -124,7 +134,7 @@ one answer and never changes. They're here so that CSS from the web takes the ri
 - **`prefers-color-scheme` asks about the player's theme,** not one your app sets on an element. For that, use
   [light-dark()](../../core/10-make-and-use-themes-with-global-variables.md).
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 14: Change the look with the size of the window or a panel, with @media and @container](../../core/14-change-the-look-by-size-with-media-and-container.md)
 
 ---
 
@@ -176,7 +186,8 @@ The same rules in two panels. The `200px` one keeps its items in a column, and t
 | `scroll-state(stuck: top)` | that panel is a [sticky](../layout/position-and-stacking.md#position) one, and is stuck against the top right now. Also `bottom`, `left` and `right` | `@container scroll-state(stuck: top)` |
 | `scroll-state(snapped: y)` | the list around that panel has [snapped](../layout/scrolling-and-resizing.md#scroll-snap-type-and-scroll-snap-align) to it, going up and down. Also `x` and `both` | `@container scroll-state(snapped: y)` |
 
-The `scroll-state()` ones are for things like a *more below* arrow that goes away at the end of a list:
+The `scroll-state()` ones are for things like a *more below* arrow that goes away at the end of a list. Here `.quests`
+is a `ScrollerView`, a list players can scroll, with a row for each quest and the arrow as its last element:
 
 ```css
 .quests {
@@ -184,6 +195,8 @@ The `scroll-state()` ones are for things like a *more below* arrow that goes awa
 }
 
 .more-arrow {
+    position: sticky;
+    bottom: 0;
     opacity: 0;
 }
 
@@ -194,6 +207,11 @@ The `scroll-state()` ones are for things like a *more below* arrow that goes awa
 }
 ```
 
+<p><img src="../../../../images/css/reference/at-rules/media-and-container-queries/scroll-state.webp" alt="A clip of a list of quests with a gold More below line stuck to its bottom edge. As the mouse wheel scrolls the list down, the line stays, until the list reaches its end and the line disappears. Scrolling back up brings it back" width="440"></p>
+
+The arrow is the list's last element. `position: sticky` and `bottom: 0` keep it at the list's bottom edge while there's
+more to see. It has to be inside the list, because `@container` asks about a panel above the element.
+
 **How it combines:**
 
 - **With no marked panel above the element, the rules aren't used.** If nothing happens, that's the first thing to check.
@@ -202,7 +220,7 @@ The `scroll-state()` ones are for things like a *more below* arrow that goes awa
   size. At the moment, CrystalGUI doesn't.
 - **To use the panel's size in a value,** there are the [cqw and cqh](../values/units.md#sizes-from-a-panel) units.
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 14: Change the look with the size of the window or a panel, with @media and @container](../../core/14-change-the-look-by-size-with-media-and-container.md)
 
 ---
 
@@ -237,7 +255,7 @@ That's the same as `container-name: sidebar` and `container-type: inline-size`.
 
 **Default:** `none` and `normal` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 14: Change the look with the size of the window or a panel, with @media and @container](../../core/14-change-the-look-by-size-with-media-and-container.md)
 
 ---
 
@@ -259,6 +277,8 @@ becomes `640px`:
 ```
 
 The first line names the condition. The name starts with two hyphens, and `@media` asks it by that name, in brackets.
+
+<p><img src="../../../../images/css/reference/at-rules/media-and-container-queries/custom-media.webp" alt="The shop twice. In a window 700 pixels wide, its cards are side by side. In one 380 pixels wide, (--narrow) is true and they're one above the other" width="880"></p>
 
 **What it can hold**
 

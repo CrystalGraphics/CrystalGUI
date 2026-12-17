@@ -1,0 +1,30 @@
+# The picture in docs/css/reference/at-rules/README.md: six at-rules at work, each the result its own page shows.
+#   python tools/studio/studio.py take css/reference/at-rules/README
+#
+# Each panel has its own stage and CSS, from that at-rule's page, in a scene of one size.
+
+page = "docs/css/reference/at-rules/README.md"
+images = "images/css/reference/at-rules/README"
+examples = []
+
+[[picture]]
+name = "overview"
+window = [40, 40, 700, 420]
+crop = ".scene"
+scale = 4
+columns = 2
+cursor = false
+stage = { class = "stage", children = [{ class = "scene" }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 340px; height: 300px; align-items: center; justify-content: center; background: #1e2227; }
+text { color: #f8fafc; font-size: 24px; }
+"""
+panel = [
+    { label = "@media", window = [40, 40, 380, 420], stage = { class = "stage", children = [{ class = "scene", children = [{ class = "shop", children = [{ class = "card", children = [{ kind = "text", text = "Sword" }] }, { class = "card", children = [{ kind = "text", text = "Shield" }] }] }] }] }, rules = ".shop { gap: 14px; }\n.card { width: 140px; height: 90px; align-items: center; justify-content: center; background: #5c4526; border: 2px solid #c9a15a; }\n.shop { flex-direction: row; }\n@media (max-width: 400px) { .shop { flex-direction: column; } }" },
+    { label = "@layer", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card shop", children = [{ kind = "button", id = "buy", text = "Buy" }] }] }] }, rules = ".card { width: 300px; height: 200px; align-items: center; justify-content: center; background: #475569; }\n.card > * { width: 180px; height: 70px; font-size: 32px; }\n@layer kit, event, theme;\n@layer kit { .shop #buy { background: #6b7280; color: white; border-radius: 0; } }\n@layer theme { .shop button { background: #d9a93f; color: #2b2118; border-radius: 12px; } }\n@layer event { button { background: #7c3aed; color: #fde68a; border-radius: 999px; } }" },
+    { label = "@scope", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ kind = "text", class = "title", text = "Quest board" }, { class = "quest", children = [{ kind = "text", class = "title", text = "Feed the wolves" }, { class = "tip", children = [{ kind = "text", class = "title", text = "Wolves like bones" }] }] }] }] }] }, rules = ".board { width: 310px; height: 260px; padding: 14px; gap: 10px; background: #2b3440; }\n.quest { flex-grow: 1; padding: 12px; gap: 10px; background: #475569; }\n.tip { padding: 8px 10px; background: #1f2a37; }\ntext { font-size: 20px; }\n.board > text { font-size: 26px; font-weight: bold; }\n@scope (.quest) { .title { color: #ffd257; } }" },
+    { label = "@counter-style", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "ranks", children = [{ children = [{ kind = "text", text = "Alex" }] }, { children = [{ kind = "text", text = "Steve" }] }, { children = [{ kind = "text", text = "Efe" }] }] }] }] }] }, rules = ".card { width: 300px; height: 200px; justify-content: center; background: #475569; }\n.ranks { gap: 4px; padding-left: 100px; }\n.ranks > *::marker { color: #ffd257; font-weight: bold; }\n@counter-style medal { system: fixed; symbols: \"Gold\" \"Silver\" \"Bronze\"; suffix: \": \"; }\n.ranks > * { display: list-item; list-style-type: medal; }" },
+    { label = "@supports", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "badge" }] }] }] }, rules = ".card { width: 300px; height: 200px; align-items: center; justify-content: center; background: #475569; }\n.badge { width: 120px; height: 120px; background: #d9a93f; }\n@supports (clip-path: polygon(0 0, 100% 0, 50% 100%)) { .badge { clip-path: polygon(0 0, 100% 0, 50% 100%); } }" },
+    { label = "@mixin", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "price", text = "40 gold" }, { kind = "text", class = "reward", text = "Wolf pelt" }, { kind = "text", class = "sale", text = "Sale" }] }] }] }, rules = ".card { width: 300px; height: 200px; gap: 12px; align-items: center; justify-content: center; background: #475569; }\n@mixin --tag(--fill: #d9a93f) { background: var(--fill); color: #2b2118; border: 2px solid #5c4526; padding: 4px 8px; }\n.price { @apply --tag; }\n.reward { @apply --tag; border-radius: 8px; }\n.sale { @apply --tag(tomato); }" },
+]
