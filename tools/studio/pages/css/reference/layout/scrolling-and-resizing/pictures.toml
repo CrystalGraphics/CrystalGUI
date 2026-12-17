@@ -402,6 +402,29 @@ on = ".scene"
 panel = [{ label = "", first = "" }]
 columns = 1
 
+# scroll-margin: a margin, a negative one, and one added to the list's padding
+[[picture]]
+name = "scroll-margin"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ kind = "scrollerview", class = "list a", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }, { class = "item n2", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue n3", children = [{ kind = "text", text = "Moss" }] }, { class = "item n4", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue n5", children = [{ kind = "text", text = "Birch" }] }, { class = "item n6", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue n7", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "scroll-margin-top: 14px", class = "cap" }] }, { class = "col", children = [{ kind = "scrollerview", class = "list b", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }, { class = "item n2", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue n3", children = [{ kind = "text", text = "Moss" }] }, { class = "item n4", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue n5", children = [{ kind = "text", text = "Birch" }] }, { class = "item n6", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue n7", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "scroll-margin-top: -14px", class = "cap" }] }, { class = "col", children = [{ kind = "scrollerview", class = "list c", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }, { class = "item n2", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue n3", children = [{ kind = "text", text = "Moss" }] }, { class = "item n4", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue n5", children = [{ kind = "text", text = "Birch" }] }, { class = "item n6", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue n7", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "padding 30px, margin 14px", class = "cap" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; gap: 36px; padding: 24px 30px; justify-content: center; align-items: flex-start; background: #2b303b; }
+.col { align-items: center; gap: 10px; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.list { width: 200px; height: 190px; border: 2px solid #7f8da5; }
+.item { height: 48px; flex-shrink: 0; align-items: center; justify-content: center; background: #d9a93f; }
+.item text { color: #1b140c; font-size: 20px; }
+.blue { background: #5b8fd6; }
+.n2 { scroll-initial-target: nearest; scroll-snap-align: start; border: 3px solid #d9728f; }
+.a .n2 { scroll-margin-top: 14px; }
+.b .n2 { scroll-margin-top: -14px; }
+.c { scroll-padding-top: 30px; }
+.c .n2 { scroll-margin-top: 14px; }
+"""
+on = ".scene"
+panel = [{ label = "", first = "" }]
+columns = 1
+
 # A list that starts at the top, and one that starts at the marked name
 [[picture]]
 name = "scroll-initial-target"

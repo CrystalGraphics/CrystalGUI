@@ -152,3 +152,19 @@ panel = [
     { css = "text-emphasis-style: filled dot;\ntext-emphasis-position: over;" },
     { css = "text-emphasis-style: filled dot;\ntext-emphasis-position: under;" },
 ]
+
+# text-spacing: brackets and letters together, so both halves show
+[[picture]]
+name = "text-spacing"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 520px; height: 190px; justify-content: center; padding-left: 20px; background: #1e2227; }
+.scene .card { width: 400px; }
+"""
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "「狼」「湖」狼abc" }] }] }] }
+edges = ".title"
+panel = [
+    { css = "text-spacing: auto;" },
+    { css = "text-spacing: none;" },
+    { css = "text-spacing: no-autospace;" },
+]
