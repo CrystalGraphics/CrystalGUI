@@ -9,7 +9,117 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/player-interaction -->
 
-What players can do to an element: click it, drag it bigger, and reach it with the Tab key.
+Most of CSS is about how your UI looks. These few properties are about how it behaves under someone's hands:
+
+- **Can they click it?** A sparkle drawn over a button shouldn't swallow the click: [pointer-events](#pointer-events).
+- **Is it switched off?** A shop that hasn't opened yet shouldn't answer at all: [interactivity](#interactivity).
+- **Can they make it bigger?** A notes panel they can drag out by its corner: [resize](#resize).
+- **Where does Tab take them?** The order the keyboard moves through your buttons: [reading-flow](#reading-flow) and
+  [reading-order](#reading-order).
+
+### Things you can make
+
+Here's the pointer going to the same button four times. A button that hears it turns green:
+
+<p><img src="../../../images/css/reference/player-interaction/make.webp" alt="Four buttons with the pointer moving onto each. A plain Claim button turns green. The same button under a sparkle layer stays grey. With pointer-events none on the sparkle layer, it turns green again. A faded Buy button that is inert stays grey" width="880"></p>
+
+- **A normal button:** nothing special. It turns green under the pointer.
+- **With a sparkle on top:** the sparkle is an element lying over the button, so it takes the pointer and the button never hears about it.
+- **Letting the pointer through:** `pointer-events: none` on the sparkle, and the button works again.
+- **Switched off:** `interactivity: inert` turns it off completely. Fade it as well, so players can tell.
+
+<details>
+<summary>The CSS for these</summary>
+
+**A normal button**
+
+```css
+.wrap {
+    position: relative;
+    width: 232px; height: 74px;
+    justify-content: center;
+}
+.hit {
+    height: 74px;
+    align-items: center; justify-content: center;
+    border-radius: 20px; background: #3b475c;
+    transition: background-color 0.25s;
+}
+.hit:hover { background: #3f8f5f; }
+.hit text { font-size: 22px; font-weight: bold; }
+```
+
+**With a sparkle on top**
+
+```css
+.wrap {
+    position: relative;
+    width: 232px; height: 74px;
+    justify-content: center;
+}
+.hit {
+    height: 74px;
+    align-items: center; justify-content: center;
+    border-radius: 20px; background: #3b475c;
+    transition: background-color 0.25s;
+}
+.hit:hover { background: #3f8f5f; }
+.hit text { font-size: 22px; font-weight: bold; }
+.over {
+    position: absolute; inset: 0; z-index: 1;
+    align-items: flex-end; justify-content: center;
+    padding-right: 22px;
+    border-radius: 20px; background: rgb(255 255 255 / 9%);
+}
+.over text { font-size: 30px; }
+```
+
+**Letting the pointer through**
+
+```css
+.wrap {
+    position: relative;
+    width: 232px; height: 74px;
+    justify-content: center;
+}
+.hit {
+    height: 74px;
+    align-items: center; justify-content: center;
+    border-radius: 20px; background: #3b475c;
+    transition: background-color 0.25s;
+}
+.hit:hover { background: #3f8f5f; }
+.hit text { font-size: 22px; font-weight: bold; }
+.over {
+    position: absolute; inset: 0; z-index: 1;
+    align-items: flex-end; justify-content: center;
+    padding-right: 22px;
+    border-radius: 20px; background: rgb(255 255 255 / 9%);
+    pointer-events: none;
+}
+.over text { font-size: 30px; }
+```
+
+**Switched off**
+
+```css
+.wrap {
+    position: relative;
+    width: 232px; height: 74px;
+    justify-content: center;
+}
+.hit {
+    height: 74px;
+    align-items: center; justify-content: center;
+    border-radius: 20px; background: #3b475c;
+    transition: background-color 0.25s;
+}
+.hit:hover { background: #3f8f5f; }
+.hit text { font-size: 22px; font-weight: bold; }
+.wrap { interactivity: inert; opacity: 0.45; }
+```
+
+</details>
 
 ---
 

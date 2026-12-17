@@ -9,11 +9,91 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/layout/scrolling/scrolling -->
 
-Think of Minecraft's chat, or a long list of recipes. There's more than fits, so you see part of it, and turn the mouse
-wheel for the rest. **That's scrolling.** Here you get it from a **`ScrollerView`**, an element that shows a scrollbar
-and answers the wheel:
+Join a busy server and watch the chat. Messages keep coming, the box stays the same size, and you roll the wheel up to
+see what you missed. **That's scrolling: more content than room, and a window onto part of it.**
+
+In CrystalGUI you get it from one element, the **`ScrollerView`**. Put things in it, give it a height, and the wheel and
+the scrollbar come free:
 
 <p><img src="../../../../../images/css/reference/layout/scrolling/scrolling/scrollerview.webp" alt="A clip of a list of names being scrolled down and back up with the mouse wheel, its scrollbar moving with it" width="360"></p>
+
+### Things you can make
+
+All four are a `ScrollerView` with some CSS on it:
+
+<p><img src="../../../../../images/css/reference/layout/scrolling/scrolling/make.webp" alt="Four scrolling UIs. A chat of messages from Steve, Alex and Efe with a scrollbar. A recipe book listing bread, cake and more with a gold scrollbar. A mod list with a thin blue scrollbar. A row of item slots that scrolls sideways" width="880"></p>
+
+- **A chat:** a set `height` is all it needs. The messages are ordinary text.
+- **A recipe book:** `scrollbar-color` takes the thumb's colour, then the track's.
+- **A mod list:** `scrollbar-width: thin`, for a bar that stays out of the way.
+- **A sideways hotbar:** make it a row with `flex-direction: row` and it scrolls sideways.
+
+<details>
+<summary>The CSS for these</summary>
+
+**A chat**
+
+```css
+.box {
+    width: 258px; height: 156px;
+    padding: 14px;
+    border-radius: 18px; background: #1d2431;
+}
+.box text { margin-bottom: 12px; font-size: 15px; }
+```
+
+**A recipe book**
+
+```css
+.box {
+    width: 250px; height: 192px;
+    gap: 8px; scrollbar-color: #9a6b1f #e0cc9a;
+    padding: 12px;
+    border-radius: 12px; background: #f0e2bf;
+}
+.r {
+    flex-shrink: 0; margin-bottom: 8px;
+    padding: 12px;
+    border-radius: 10px; background: #e6d3a3;
+}
+.r text { color: #4a3a1c; font-size: 18px; }
+```
+
+**A mod list**
+
+```css
+.box {
+    width: 256px; height: 196px;
+    gap: 8px; scrollbar-width: thin; scrollbar-color: #7cc4ff #1d2431;
+    padding: 12px;
+    border-radius: 18px; background: #1d2431;
+}
+.m {
+    flex-shrink: 0; margin-bottom: 8px;
+    padding: 12px;
+    border-radius: 12px; background: #3b475c;
+}
+.m text { font-size: 17px; }
+```
+
+**A sideways hotbar**
+
+```css
+.box {
+    width: 260px; height: 104px;
+    flex-direction: row;
+    padding: 12px;
+    border-radius: 18px; background: #1d2431;
+}
+.s {
+    width: 66px; height: 66px;
+    flex-shrink: 0; margin-right: 8px; align-items: center; justify-content: center;
+    border-radius: 14px; background: #3b475c;
+}
+.s text { font-size: 36px; }
+```
+
+</details>
 
 Contents that don't fit in a plain element spill out of it. CSS can cut them off, but to let players reach them, you
 need the `ScrollerView`:

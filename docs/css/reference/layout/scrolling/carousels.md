@@ -15,6 +15,120 @@ clicked:
 
 <p><img src="../../../../../images/css/reference/layout/scrolling/carousels/carousel.webp" alt="A clip of a carousel of pet names. The right arrow is clicked three times, and each click slides the next coloured card in and moves the white dot along. Then the left arrow brings them back" width="880"></p>
 
+### Things you can make
+
+Same carousel, different dots:
+
+<p><img src="../../../../../images/css/reference/layout/scrolling/carousels/make.webp" alt="Four carousels. A wolf skin picker with round white dots. A screenshot of a sunset with a long gold bar for the current slide. A tutorial step with a pickaxe and green dots. A featured sword in a shop with pink square markers" width="880"></p>
+
+- **A skin picker:** plain round dots, with the current one white.
+- **Screenshots:** the current dot is wider, which is one extra line on `:target-current`.
+- **A tutorial:** one step per slide, and the dots double as a progress indicator.
+- **A featured item:** a marker is an ordinary element to style, so it doesn't have to be round.
+
+<details>
+<summary>The CSS for these</summary>
+
+**A skin picker**
+
+```css
+.scene { flex-direction: column; gap: 12px; }
+.t {
+    width: 226px; height: 160px;
+    flex-direction: row; overflow: hidden; scroll-snap-type: x mandatory; scroll-marker-group: after;
+    border-radius: 20px; background: #1d2431;
+}
+.t::scroll-marker-group { gap: 9px; justify-content: center; }
+.s {
+    width: 226px; height: 160px;
+    flex-shrink: 0; align-items: center; justify-content: center; scroll-snap-align: start;
+}
+.s text { font-size: 19px; }
+.s .e { font-size: 84px; }
+.s::scroll-marker {
+    width: 14px; height: 14px;
+    border-radius: 7px; background-color: #5b6b85;
+    content: "";
+}
+.s::scroll-marker:target-current { background-color: #ffffff; }
+```
+
+**Screenshots**
+
+```css
+.scene { flex-direction: column; gap: 12px; }
+.t {
+    width: 226px; height: 160px;
+    flex-direction: row; overflow: hidden; scroll-snap-type: x mandatory; scroll-marker-group: after;
+    border-radius: 20px; background: #4a3f22;
+}
+.t::scroll-marker-group { gap: 9px; justify-content: center; }
+.s {
+    width: 226px; height: 160px;
+    flex-shrink: 0; align-items: center; justify-content: center; scroll-snap-align: start;
+}
+.s text { font-size: 19px; }
+.s .e { font-size: 84px; }
+.s::scroll-marker {
+    width: 14px; height: 14px;
+    border-radius: 7px; background-color: #6b5a2e;
+    content: "";
+}
+.s::scroll-marker:target-current { background-color: #f6c453; }
+.s::scroll-marker:target-current { width: 42px; }
+```
+
+**A tutorial**
+
+```css
+.scene { flex-direction: column; gap: 12px; }
+.t {
+    width: 226px; height: 160px;
+    flex-direction: row; overflow: hidden; scroll-snap-type: x mandatory; scroll-marker-group: after;
+    border-radius: 20px; background: #2f4a3a;
+}
+.t::scroll-marker-group { gap: 9px; justify-content: center; }
+.s {
+    width: 226px; height: 160px;
+    flex-shrink: 0; align-items: center; justify-content: center; scroll-snap-align: start;
+}
+.s text { font-size: 19px; }
+.s .e { font-size: 84px; }
+.s::scroll-marker {
+    width: 14px; height: 14px;
+    border-radius: 7px; background-color: #3f6b50;
+    content: "";
+}
+.s::scroll-marker:target-current { background-color: #86efac; }
+```
+
+**A featured item**
+
+```css
+.scene { flex-direction: column; gap: 12px; }
+.t {
+    width: 226px; height: 160px;
+    flex-direction: row; overflow: hidden; scroll-snap-type: x mandatory; scroll-marker-group: after;
+    border-radius: 20px; background: #4a2b45;
+}
+.t::scroll-marker-group { gap: 9px; justify-content: center; }
+.s {
+    width: 226px; height: 160px;
+    flex-shrink: 0; align-items: center; justify-content: center; scroll-snap-align: start;
+}
+.s text { font-size: 19px; }
+.s .e { font-size: 84px; }
+.s::scroll-marker {
+    width: 14px; height: 14px;
+    border-radius: 7px; background-color: #7a4a72;
+    content: "";
+}
+.s::scroll-marker:target-current { background-color: #f472b6; }
+.s::scroll-marker { border-radius: 4px; }
+```
+
+</details>
+
 CSS makes the dots and the arrows for you. You write no Java for them: no click handlers, and nothing to keep in step.
 
 The carousel itself is an element that scrolls sideways and [snaps](scroll-snapping.md#scroll-snap-type-and-scroll-snap-align)
@@ -280,7 +394,7 @@ section.setId("cats");
 | `none` | links inside it are ordinary elements | `scroll-target-group: none` |
 | `auto` | links inside it scroll to what they name, and take `:target-current` | `scroll-target-group: auto` |
 
-**How it combines:** it only marks which link is current. The links still need something to make them scroll the list.
+**How it combines:** clicking a link scrolls its target into view, and the link is `:target-current` while that part is the one on screen. A link outside the group does neither.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
 

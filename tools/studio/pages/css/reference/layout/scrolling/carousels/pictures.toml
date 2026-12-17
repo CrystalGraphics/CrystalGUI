@@ -10,6 +10,66 @@ window = [20, 20, 760, 720]
 crop = ".scene"
 scale = 4
 
+[[picture]]
+name = "make"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = "a skin picker", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "t", children = [{ class = "s", children = [{ kind = "text", class = "e", text = "🐺" }, { kind = "text", text = "Wolf" }] }, { class = "s", children = [{ kind = "text", class = "e", text = "🦊" }, { kind = "text", text = "Fox" }] }, { class = "s", children = [{ kind = "text", class = "e", text = "🐻" }, { kind = "text", text = "Bear" }] }] }] }] }, rules = """
+.scene { flex-direction: column; gap: 12px; }
+.t { width: 226px; height: 160px; flex-direction: row; overflow: hidden; border-radius: 20px; background: #1d2431; scroll-snap-type: x mandatory; scroll-marker-group: after; }
+.t::scroll-marker-group { gap: 9px; justify-content: center; }
+.s { width: 226px; height: 160px; flex-shrink: 0; align-items: center; justify-content: center; scroll-snap-align: start; }
+.s text { font-size: 19px; }
+.s .e { font-size: 84px; }
+.s::scroll-marker { content: ""; width: 14px; height: 14px; border-radius: 7px; background-color: #5b6b85; }
+.s::scroll-marker:target-current { background-color: #ffffff; }
+""" },
+    { label = "screenshots", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "t", children = [{ class = "s", children = [{ kind = "text", class = "e", text = "🌅" }, { kind = "text", text = "Sunset" }] }, { class = "s", children = [{ kind = "text", class = "e", text = "🏔️" }, { kind = "text", text = "Peak" }] }, { class = "s", children = [{ kind = "text", class = "e", text = "🏰" }, { kind = "text", text = "Castle" }] }] }] }] }, rules = """
+.scene { flex-direction: column; gap: 12px; }
+.t { width: 226px; height: 160px; flex-direction: row; overflow: hidden; border-radius: 20px; background: #4a3f22; scroll-snap-type: x mandatory; scroll-marker-group: after; }
+.t::scroll-marker-group { gap: 9px; justify-content: center; }
+.s { width: 226px; height: 160px; flex-shrink: 0; align-items: center; justify-content: center; scroll-snap-align: start; }
+.s text { font-size: 19px; }
+.s .e { font-size: 84px; }
+.s::scroll-marker { content: ""; width: 14px; height: 14px; border-radius: 7px; background-color: #6b5a2e; }
+.s::scroll-marker:target-current { background-color: #f6c453; }
+.s::scroll-marker:target-current { width: 42px; }
+""" },
+    { label = "a tutorial", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "t", children = [{ class = "s", children = [{ kind = "text", class = "e", text = "⛏️" }, { kind = "text", text = "1. Dig" }] }, { class = "s", children = [{ kind = "text", class = "e", text = "🪵" }, { kind = "text", text = "2. Build" }] }, { class = "s", children = [{ kind = "text", class = "e", text = "🔥" }, { kind = "text", text = "3. Cook" }] }] }] }] }, rules = """
+.scene { flex-direction: column; gap: 12px; }
+.t { width: 226px; height: 160px; flex-direction: row; overflow: hidden; border-radius: 20px; background: #2f4a3a; scroll-snap-type: x mandatory; scroll-marker-group: after; }
+.t::scroll-marker-group { gap: 9px; justify-content: center; }
+.s { width: 226px; height: 160px; flex-shrink: 0; align-items: center; justify-content: center; scroll-snap-align: start; }
+.s text { font-size: 19px; }
+.s .e { font-size: 84px; }
+.s::scroll-marker { content: ""; width: 14px; height: 14px; border-radius: 7px; background-color: #3f6b50; }
+.s::scroll-marker:target-current { background-color: #86efac; }
+""" },
+    { label = "a featured item", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "t", children = [{ class = "s", children = [{ kind = "text", class = "e", text = "⚔️" }, { kind = "text", text = "New!" }] }, { class = "s", children = [{ kind = "text", class = "e", text = "🏹" }, { kind = "text", text = "Sale" }] }, { class = "s", children = [{ kind = "text", class = "e", text = "🛡️" }, { kind = "text", text = "Rare" }] }] }] }] }, rules = """
+.scene { flex-direction: column; gap: 12px; }
+.t { width: 226px; height: 160px; flex-direction: row; overflow: hidden; border-radius: 20px; background: #4a2b45; scroll-snap-type: x mandatory; scroll-marker-group: after; }
+.t::scroll-marker-group { gap: 9px; justify-content: center; }
+.s { width: 226px; height: 160px; flex-shrink: 0; align-items: center; justify-content: center; scroll-snap-align: start; }
+.s text { font-size: 19px; }
+.s .e { font-size: 84px; }
+.s::scroll-marker { content: ""; width: 14px; height: 14px; border-radius: 7px; background-color: #7a4a72; }
+.s::scroll-marker:target-current { background-color: #f472b6; }
+.s::scroll-marker { border-radius: 4px; }
+""" },
+]
+
 # A carousel with a dot for each slide and a button each way
 [[picture]]
 name = "carousel"
