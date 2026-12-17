@@ -137,6 +137,20 @@ public class CarouselTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void aLaterNoneForEveryButtonRemovesThem() {
+        build(".view::scroll-button(*) { content: none; }");
+        assertTrue(view.scrollControls().before().isEmpty());
+    }
+
+    @Test
+    public void aLaterNoneForOneSideRemovesThatButton() {
+        build(".view::scroll-button(*) { content: \"x\"; width: 10px; height: 10px; }"
+                + " .view::scroll-button(left) { content: none; }");
+        List<UIElement> buttons = view.scrollControls().before();
+        assertEquals(3, buttons.size());
+    }
+
+    @Test
     public void takingTheStyleAwayTakesTheControls() {
         build("");
         view.addClass("plain");
