@@ -48,7 +48,33 @@ Write `@property`, then the variable's name with its two hyphens, then these lin
 | `inherits` | `true` if elements inside get the value their container has, `false` if each starts again | `inherits: false;` |
 | `initial-value` | the value it has until a rule sets one. It can't use `var()` | `initial-value: 4px;` |
 
-**How it combines:**
+---
+
+### A value before any rule sets one
+
+`initial-value` is what the variable is wherever no rule sets it. Here the card's border uses `--trim`, and no rule
+sets `--trim` at all:
+
+```css
+@property --trim {
+    syntax: "<color>";
+    inherits: false;
+    initial-value: #d9a93f;
+}
+
+.card {
+    border-color: var(--trim);
+}
+```
+
+<p><img src="../../../../images/css/reference/values/registered-variables/initial-value.webp" alt="Three slate cards with a thick border. Without @property, --trim has no value, so the border isn't gold. With the @property rule, the border is gold, from initial-value. With the same rule but inherits left out, the whole rule is skipped, and the border isn't gold" width="880"></p>
+
+Without `@property`, a variable nobody sets has no value, so the line that uses it does nothing. The third card's rule
+leaves out `inherits`, so CrystalGUI skips all of it, `initial-value` too.
+
+---
+
+### How it combines
 
 - **`syntax` and `inherits` are needed,** and `initial-value` too unless the syntax is `"*"`. If one is missing,
   CrystalGUI skips the whole rule and logs why.
@@ -56,4 +82,4 @@ Write `@property`, then the variable's name with its two hyphens, then these lin
   property that uses it.
 - **At the moment, a registered variable can't be animated.** It changes at once, as any variable does.
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 19: Give a variable a default, and choose whether it's inherited, with @property](../../core/19-give-a-variable-a-default-with-property.md)

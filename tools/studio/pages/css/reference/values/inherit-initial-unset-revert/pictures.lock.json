@@ -1,4 +1,12 @@
 {
+ "all": {
+  "inputs": "b5cefbf42000d4f1",
+  "file": "161b120351b57065"
+ },
+ "color": {
+  "inputs": "3b7a41a6b213c081",
+  "file": "00f997bf4fad4618"
+ },
  "words": {
   "inputs": "5272ef030b628428",
   "file": "6f95600d938d0e59"
