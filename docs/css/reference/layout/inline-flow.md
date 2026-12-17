@@ -90,6 +90,11 @@ it from its first piece and draws it round every word. Set it on the container, 
 
 [gap](flexbox.md#gap) does nothing in a paragraph. The space between two words is the space in your text.
 
+The paragraph wraps as one, wherever its pieces break. Here's the quest's sentence at two widths, with *12 emeralds* in
+the middle as a piece of its own:
+
+<p><img src="../../../../images/css/reference/layout/inline-flow/wrap.webp" alt="The sentence Bring me 12 emeralds before nightfall on a slate card, twice. 290 pixels wide, it fits on two lines. 160 pixels wide, it takes four, and 12 emeralds, bold and green, breaks between its words like the rest" width="880"></p>
+
 **Used in:** no guides at the moment
 
 ---
@@ -115,7 +120,7 @@ hint.append(new UIText(" until your helmet is on."));
 ```css
 .hint {
     display: block;
-    width: 220px;
+    width: 260px;
 }
 
 .warning {
@@ -125,7 +130,13 @@ hint.append(new UIText(" until your helmet is on."));
 }
 ```
 
-The warning is too long for what's left of the first line, so it breaks across two, like any other words.
+The warning starts after *Whatever you do,* and is too long for what's left of that line, so it breaks onto the next
+lines, like any other words.
+
+Without `display: inline`, the warning is an ordinary element, so it takes a line of its own and the sentence is split
+in three:
+
+<p><img src="../../../../images/css/reference/layout/inline-flow/inline.webp" alt="The enderman hint twice. Without display inline, the purple warning is a block on its own line between the two halves of the sentence. With it, the warning runs on in the middle of the sentence, and its purple strip follows the words onto a second line" width="880"></p>
 
 **How it combines:**
 
@@ -168,7 +179,7 @@ hint.append(new UIText(" to open your inventory."));
 
 .key {
     display: inline-block;
-    padding: 2px 8px;
+    padding: 6px 10px;
     border: 2px solid #8b8b8b;
     border-radius: 4px;
 }
@@ -176,6 +187,11 @@ hint.append(new UIText(" to open your inventory."));
 
 The `E` has a grey border round it, like a key on a keyboard, and the sentence carries on after it. If the key doesn't
 fit at the end of a line, the whole key moves to the next one.
+
+The same key with `display: inline` is only as tall as its letter: its border hugs the `E` and its padding pushes the
+words apart, but not the lines. With `inline-block` it's a box of its own, and the line grows to fit it:
+
+<p><img src="../../../../images/css/reference/layout/inline-flow/inline-block.webp" alt="Press E to open your inventory, twice. With display inline, the E's grey border is tight round the letter. With inline-block, the E is a key cap with room above and below it, and the line is taller" width="880"></p>
 
 **How it combines:**
 
@@ -268,6 +284,8 @@ float left sit side by side. With `clear: left` on the second, they're one above
     clear: left;
 }
 ```
+
+<p><img src="../../../../images/css/reference/layout/inline-flow/clear.webp" alt="Two gold portraits floated left at the start of a short story, twice. With clear none, they sit side by side and the lines go round both. With clear left on the second, it starts below the first, and the lines go round the two of them stacked" width="880"></p>
 
 **Values**
 

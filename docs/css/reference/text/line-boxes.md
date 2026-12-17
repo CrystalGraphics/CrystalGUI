@@ -27,7 +27,7 @@ lowers the text.
 
 A row with one tall cell, then cells with `top`, `middle` and `bottom`:
 
-<p><img src="../../../../images/css/reference/text/line-boxes/cells.webp" alt="A row of four slate cells. The first holds three lines of text and makes the row tall. In the others, the words top, middle and bottom each sit at that height" width="600"></p>
+<p><img src="../../../../images/css/reference/text/line-boxes/cells.webp" alt="A row of four slate cells. The first holds three lines of text and makes the row tall. In the others, the words top, middle and bottom each sit at that height" width="880"></p>
 
 ```css
 .score-cell {
@@ -120,6 +120,11 @@ Chooses **which sides** of a text have their spare room cut off. How far is cut 
 
 The heading's first line starts at the top of its capitals, so it lines up with a picture beside it.
 
+Here a `48px` word in a tall line, with `text-box-edge: cap alphabetic`, has each value. The dashed line is the text's own
+edges, and the gold frame is the button around it:
+
+<p><img src="../../../../images/css/reference/text/line-boxes/box-trim.webp" alt="The word Howl in a gold-framed button, four times, with a dashed line round the text. With none, there's tall empty room above and below the word. With trim-start, the text starts at the top of the H. With trim-end, it ends on the line the letters stand on. With trim-both, both, so the frame is close round the letters" width="880"></p>
+
 **Values**
 
 | Value | What it cuts | Try |
@@ -148,6 +153,10 @@ Chooses **how far** [text-box-trim](#text-box-trim) cuts: down to which line of 
 ```
 
 It's inherited, so this sets it once for all the text in the panel, and each text then only needs a `text-box-trim`.
+
+The same word with `text-box-trim: trim-both`, cut to three edges:
+
+<p><img src="../../../../images/css/reference/text/line-boxes/box-edge.webp" alt="The word Howl with both sides trimmed, three times. With text, only the extra of the tall line is cut, so there's still room above the H. With cap alphabetic, the text runs from the top of the H to the line the letters stand on. With ex alphabetic, it starts lower, at the top of the o and w, so the H sticks out above the dashed line" width="880"></p>
 
 **Values**
 

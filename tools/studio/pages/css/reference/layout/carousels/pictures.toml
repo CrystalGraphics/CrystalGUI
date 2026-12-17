@@ -8,6 +8,7 @@ examples = []
 [defaults]
 window = [20, 20, 760, 720]
 crop = ".scene"
+scale = 4
 
 # A carousel with a dot for each slide and a button each way
 [[picture]]
@@ -108,3 +109,39 @@ on = ".scene"
 panel = [{ label = "", first = "" }]
 columns = 1
 clip = { seconds = 5.2, fps = 25, start = [["point", ".list", 100, 90]], later = [[0.4, ["scroll", ".list", 1]], [0.65, ["scroll", ".list", 1]], [0.9, ["scroll", ".list", 1]], [1.15, ["scroll", ".list", 1]], [1.4, ["scroll", ".list", 1]], [1.65, ["scroll", ".list", 1]], [1.9, ["scroll", ".list", 1]], [2.15, ["scroll", ".list", 1]], [2.4, ["scroll", ".list", 1]], [2.65, ["scroll", ".list", 1]], [3.3, ["point", ".l0"]], [3.7, ["click", ".l0"]], [4.5, ["point", ".l1"]]] }
+
+# scroll-marker-group: the dots after the track, or before it
+[[picture]]
+name = "marker-group"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "hold a", children = [{ class = "track", children = [{ class = "slide s0", children = [{ kind = "text", text = "Rex" }] }, { class = "slide s1", children = [{ kind = "text", text = "Luna" }] }, { class = "slide s2", children = [{ kind = "text", text = "Fang" }] }, { class = "slide s3", children = [{ kind = "text", text = "Moss" }] }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; flex-wrap: wrap; width: 640px; gap: 26px 30px; padding: 24px; justify-content: center; align-items: flex-start; background: #2b303b; }
+.col { align-items: center; gap: 10px; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.hold { align-items: center; gap: 8px; }
+.track { flex-direction: row; width: 270px; height: 140px; overflow: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; scroll-duration: 0.3s; }
+.slide { width: 270px; height: 140px; flex-shrink: 0; scroll-snap-align: start; align-items: center; justify-content: center; }
+.slide text { color: #1b140c; font-size: 34px; }
+.s0 { background: #d9a93f; } .s1 { background: #5b8fd6; } .s2 { background: #d9728f; } .s3 { background: #5fae7f; }
+.track::scroll-marker-group { gap: 8px; height: 22px; align-items: center; justify-content: center; }
+.slide::scroll-marker { content: ""; width: 12px; height: 12px; border-radius: 6px; background-color: #64748b; }
+.slide::scroll-marker:target-current { background-color: #ffffff; }
+.track { scroll-marker-group: after; }
+.scene { width: 420px; }
+.track::scroll-button(left) { content: "<"; }
+.track::scroll-button(right) { content: ">"; }
+.hold { width: 270px; }
+.track::scroll-button(left) { left: 6px; }
+.track::scroll-button(right) { right: 6px; }
+.track::scroll-button(*) { position: absolute; top: 55px; z-index: 2; width: 30px; height: 30px; align-items: center; justify-content: center; background: #3a4150; color: #ffffff; font-size: 20px; line-height: 30px; text-align: center; border-radius: 15px; }
+.track::scroll-button(*):disabled { opacity: 0.3; }
+.track::scroll-button(*) { display: none; }
+"""
+on = ".scene"
+columns = 2
+cursor = false
+panel = [
+    { label = "scroll-marker-group: after;" },
+    { label = "scroll-marker-group: before;", change = [[".track { scroll-marker-group: after; }", ".track { scroll-marker-group: before; }"]] },
+]

@@ -13,7 +13,7 @@ A **carousel** is a row of pictures or cards that you look through one at a time
 download page. Under it is a dot for each one, and beside it an arrow each way. Here is one, with its arrows being
 clicked:
 
-<p><img src="../../../../images/css/reference/layout/carousels/carousel.webp" alt="A clip of a carousel of pet names. The right arrow is clicked three times, and each click slides the next coloured card in and moves the white dot along. Then the left arrow brings them back" width="420"></p>
+<p><img src="../../../../images/css/reference/layout/carousels/carousel.webp" alt="A clip of a carousel of pet names. The right arrow is clicked three times, and each click slides the next coloured card in and moves the white dot along. Then the left arrow brings them back" width="880"></p>
 
 CSS makes the dots and the arrows for you. You write no Java for them: no click handlers, and nothing to keep in step.
 
@@ -92,6 +92,8 @@ Makes one element to hold the markers of everything inside a scrolling element, 
 `::scroll-marker-group` is that element. It lies **beside** the track, not inside it, so it stays put while the slides
 move. It starts as a row.
 
+<p><img src="../../../../images/css/reference/layout/carousels/marker-group.webp" alt="The pet carousel twice. With scroll-marker-group after, the row of dots is under the slides. With before, it's above them" width="880"></p>
+
 **Values**
 
 | Value | What it does | Try |
@@ -132,7 +134,7 @@ give a size and a colour. Text makes a labelled one.
 
 Six looks for the same four markers:
 
-<img src="../../../../images/css/reference/layout/carousels/markers.webp" alt="Six carousels, each on its third slide. Their markers are round dots, flat bars, dots whose current one is long, numbered circles, the pets' names, and dots coloured gold up to the current one" width="640">
+<img src="../../../../images/css/reference/layout/carousels/markers.webp" alt="Six carousels, each on its third slide. Their markers are round dots, flat bars, dots whose current one is long, numbered circles, the pets' names, and dots coloured gold up to the current one" width="880">
 
 ```css
 /* The current one stretches */
@@ -185,6 +187,9 @@ In the last carousel above, that rule fills the dots you've passed, like a progr
 ## ::scroll-button()
 
 An arrow button that scrolls the element it's written on. The word in the brackets says which way.
+
+The clip at the top of the page shows the two of them, the right one pressed three times and the left one three times
+back, each greyed out when there's nowhere further to go.
 
 ```css
 .track::scroll-button(left) {
@@ -248,7 +253,7 @@ clip at the top, place them with [position](position-and-stacking.md#position):
 Turns links you add yourself into scroll markers, such as the list of contents beside a long guide. The link for the
 part on screen is `:target-current`.
 
-<p><img src="../../../../images/css/reference/layout/carousels/contents.webp" alt="A clip of a list of three pet kinds beside a long list. As the long list scrolls, the gold highlight moves down the contents. Then a click on the first entry scrolls the list back to the top" width="480"></p>
+<p><img src="../../../../images/css/reference/layout/carousels/contents.webp" alt="A clip of a list of three pet kinds beside a long list. As the long list scrolls, the gold highlight moves down the contents. Then a click on the first entry scrolls the list back to the top" width="880"></p>
 
 A link here is any element with an `href` of `#` and an element's id:
 

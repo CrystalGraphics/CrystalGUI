@@ -21,5 +21,73 @@ on = ".chip"
 crop = ".mat"
 around = 0
 columns = 2
-scale = 2
+scale = 4
 panel = [{ css = "margin-inline-start: 80px;" }, { css = "margin-block-start: 80px;" }]
+
+# ── One per family: the same gold tile, each card with one logical name ──────────────────────────────────────────────
+
+[[picture]]
+name = "position"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "mat", children = [{ class = "track", children = [{ class = "chip" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.track { width: 280px; height: 160px; background: #2b3442; }
+.chip { position: absolute; width: 110px; height: 64px; border-radius: 10px; background: #ffd257; }
+"""
+on = ".chip"
+crop = ".mat"
+around = 0
+columns = 2
+scale = 4
+panel = [{ css = "inset-block-start: 20px;" }, { css = "inset-block-end: 20px;" }, { css = "inset-inline-start: 20px;" }, { css = "inset-inline-end: 20px;" }]
+
+[[picture]]
+name = "sizes"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "mat", children = [{ class = "track", children = [{ class = "chip" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.track { width: 280px; height: 160px; align-items: flex-start; justify-content: flex-start; background: #2b3442; }
+.chip { width: 60px; height: 40px; border-radius: 10px; background: #ffd257; }
+"""
+on = ".chip"
+crop = ".mat"
+around = 0
+columns = 2
+scale = 4
+panel = [{ css = "inline-size: 220px;" }, { css = "block-size: 140px;" }]
+
+[[picture]]
+name = "borders"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "mat", children = [{ class = "chip" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.chip { width: 200px; height: 110px; background: #ffd257; }
+"""
+on = ".chip"
+crop = ".mat"
+around = 0
+columns = 2
+scale = 4
+panel = [{ css = "border-block: 6px solid #1e2227;" }, { css = "border-inline: 6px solid #1e2227;" }, { css = "border-block-start: 6px solid #1e2227;" }, { css = "border-inline-end: 6px solid #1e2227;" }]
+
+[[picture]]
+name = "corners"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "mat", children = [{ class = "chip" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.chip { width: 200px; height: 120px; background: #ffd257; }
+"""
+on = ".chip"
+crop = ".mat"
+around = 0
+columns = 2
+scale = 4
+panel = [{ css = "border-start-start-radius: 50px;" }, { css = "border-start-end-radius: 50px;" }, { css = "border-end-start-radius: 50px;" }, { css = "border-end-end-radius: 50px;" }]

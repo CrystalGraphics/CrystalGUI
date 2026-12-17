@@ -87,6 +87,10 @@ Makes an element a list item. It's laid out like [display](position-and-stacking
 }
 ```
 
+Here are three steps as plain rows, as list items, and as list items whose counter starts at 9:
+
+<p><img src="../../../../images/css/reference/layout/lists/list-item.webp" alt="Three steps on a slate card, three times. As plain rows they have no markers. With display list-item, each has a round bullet. With list-style-type decimal and counter-reset list-item 9 on the list, they're numbered 10, 11 and 12" width="880"></p>
+
 **How it combines:**
 
 - **The items directly inside one container are one list,** and are counted together from 1.
@@ -112,6 +116,10 @@ Chooses what the marker is. Set it on the items, or on the list: they inherit it
 ```
 
 The three steps are numbered *I.*, *II.* and *III.*
+
+Here are the same three steps with nine of the values in the table below:
+
+<p><img src="../../../../images/css/reference/layout/lists/types.webp" alt="Nine slate cards of the same three steps. disc: round bullets. circle: hollow circles. square: small squares. decimal-leading-zero: 01. 02. 03. lower-alpha: a. b. c. upper-roman: I. II. III. lower-greek: alpha, beta and gamma. An arrow in quotes: the same arrow on every step. none: no markers" width="880"></p>
 
 **Values**
 
@@ -193,6 +201,8 @@ Sets [list-style-type](#list-style-type) and [list-style-position](#list-style-p
 }
 ```
 
+<p><img src="../../../../images/css/reference/layout/lists/list-style.webp" alt="Three slate cards of the steps on dark strips. With list-style square, small squares hang outside the strips. With upper-roman inside, I. II. III. are on the strips. With none, there are no markers" width="880"></p>
+
 **Values**
 
 | Value | What it does | Try |
@@ -229,6 +239,8 @@ text:
 ```
 
 The numbers are gold and bold, and the steps beside them don't change.
+
+<p><img src="../../../../images/css/reference/layout/lists/marker.webp" alt="The three numbered steps twice. With no rule for ::marker, the numbers are white like the steps. With the rule, the numbers are gold and bold and the steps are still white" width="880"></p>
 
 **How it combines:**
 
