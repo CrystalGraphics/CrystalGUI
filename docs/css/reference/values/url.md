@@ -39,15 +39,6 @@ Each card above also has this rule:
 }
 ```
 
-The cards further down the page are smaller:
-
-```css
-.card {
-    width: 90px;
-    height: 90px;
-}
-```
-
 </details>
 
 | What you want to know | Where it is |
@@ -153,6 +144,20 @@ This one is a whole PNG file, a picture of a single gold pixel:
 The one pixel is stretched to fill the element, so all of it is gold:
 
 <p><img src="../../../../images/css/reference/values/url/data.webp" alt="A dark panel with a plain gold square in the middle" width="360"></p>
+
+<details>
+<summary>The rest of the CSS in this picture</summary>
+
+Each card has this CSS, as well as the CSS in the label. So do the cards under [When a file can't be read](#when-a-file-cant-be-read).
+
+```css
+.card {
+    width: 90px;
+    height: 90px;
+}
+```
+
+</details>
 
 An SVG's kind is `image/svg+xml`. It's already text, so you can also leave out `;base64` and write the SVG after the
 comma. If you do, write each `#` in it as `%23`, as on the web, because a `#` would end the file there.

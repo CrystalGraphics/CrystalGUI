@@ -30,7 +30,7 @@ has none.
 <summary>The rest of the CSS in these pictures</summary>
 
 In these pictures, the card is slate grey, and it's on a dark background. Its text is a `UIText` with the class `title`.
-Each label is the CSS that's different in that panel. The `UIText`'s own edges are drawn as a thin dashed line.
+Each label is the CSS that's different in that panel. The `UIText`'s own edges are drawn as a thin dashed line. The pictures of marks are different, and their CSS is under [text-emphasis](#text-emphasis).
 
 ```css
 .card {
@@ -44,23 +44,6 @@ Each label is the CSS that's different in that panel. The `UIText`'s own edges a
 .title {
     color: #f8fafc;
     font-size: 32px;
-}
-```
-
-The `UIText` in the pictures of marks has no dashed line, and is in the middle of its card. They have this instead:
-
-```css
-.card {
-    width: 300px;
-    height: 150px;
-    justify-content: center;
-    align-items: center;
-    background: #475569;
-}
-
-.title {
-    color: #f8fafc;
-    font-size: 72px;
 }
 ```
 
@@ -224,6 +207,28 @@ Puts a small mark beside every character, which is how Japanese and Chinese stre
 *Wolves* with solid dots, with gold sesame marks, with open triangles in orange-red, and with a star of your own:
 
 <p><img src="../../../../images/css/reference/text/chinese-and-japanese/text-emphasis.webp" alt="Four slate cards with the word Wolves and a mark over every letter: white dots, gold teardrop marks, outlined red triangles, and white stars" width="700"></p>
+
+<details>
+<summary>The rest of the CSS in the pictures of marks</summary>
+
+In this picture, the other pictures of marks and the one at the top of the page, the `UIText` has no dashed line and is in the middle of its card:
+
+```css
+.card {
+    width: 300px;
+    height: 150px;
+    justify-content: center;
+    align-items: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 72px;
+}
+```
+
+</details>
 
 ```css
 .warning {

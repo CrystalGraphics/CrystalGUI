@@ -82,37 +82,6 @@ rule that gives a card its animation begins with `.track:hover`. The cards that 
 @keyframes shake { from, to { transform: translateX(0); } 25% { transform: translateX(-14px); } 75% { transform: translateX(14px); } }
 ```
 
-**The clip about `animation-fill-mode`** has this:
-
-```css
-.card {
-    width: 36px;
-    height: 24px;
-    border-radius: 6px;
-    background: #d9a93f;
-}
-
-.track:hover .card {
-    animation-name: arrive;
-    animation-duration: 1s;
-    animation-delay: 0.5s;
-}
-
-@keyframes arrive {
-    from { transform: translateX(110px); }
-    to   { transform: translateX(220px); }
-}
-```
-
-**The spinning card in the last clip** has this:
-
-```css
-.card { width: 40px; height: 40px; border-radius: 6px; background: #d9a93f;
-    animation-name: spin; animation-duration: 1.2s; animation-timing-function: linear; animation-iteration-count: infinite; }
-.track:hover .card { animation-play-state: paused; }
-@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-```
-
 </details>
 
 **The properties:**
@@ -410,6 +379,33 @@ place is on the left:
 
 <p><img src="../../../../images/css/reference/motion/animations/fill.webp" alt="A clip of four cards. With none, the card waits on the left, jumps to the middle, slides right and jumps back left. With forwards it stays on the right at the end. With backwards it waits in the middle. With both it waits in the middle and stays on the right" width="570"></p>
 
+<details>
+<summary>The rest of the CSS in this clip</summary>
+
+The card has this CSS, as well as the CSS in the label:
+
+```css
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+}
+
+.track:hover .card {
+    animation-name: arrive;
+    animation-duration: 1s;
+    animation-delay: 0.5s;
+}
+
+@keyframes arrive {
+    from { transform: translateX(110px); }
+    to   { transform: translateX(220px); }
+}
+```
+
+</details>
+
 ```css
 .toast {
     animation: leave 0.3s 3s;
@@ -442,6 +438,20 @@ Pauses an animation, and carries on from the same place later.
 A spinning card that stops while players point at the strip:
 
 <p><img src="../../../../images/css/reference/motion/animations/paused.webp" alt="A clip of a card spinning until the pointer reaches the strip, when it stops where it is" width="570"></p>
+
+<details>
+<summary>The rest of the CSS in this clip</summary>
+
+The spinning card has this CSS:
+
+```css
+.card { width: 40px; height: 40px; border-radius: 6px; background: #d9a93f;
+    animation-name: spin; animation-duration: 1.2s; animation-timing-function: linear; animation-iteration-count: infinite; }
+.track:hover .card { animation-play-state: paused; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+```
+
+</details>
 
 ```css
 .spinner {

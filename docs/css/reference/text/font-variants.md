@@ -32,7 +32,7 @@ They're all inherited, and they change `UIText`, text boxes and the code editor.
 <summary>The rest of the CSS in these pictures</summary>
 
 Each picture is a `UIText` with the class `title`, on a slate card. Each label is the CSS that's different in that
-panel, on the title.
+panel, on the title. A picture in another font, or with a different card, has its CSS under it.
 
 ```css
 .card {
@@ -45,73 +45,6 @@ panel, on the title.
 
 .title {
     color: #f8fafc;
-    font-size: 64px;
-    white-space: nowrap;
-}
-```
-
-The ligature picture uses JetBrains Mono:
-
-```css
-.card {
-    width: 330px;
-    height: 140px;
-    align-items: center;
-    justify-content: center;
-    background: #475569;
-}
-
-.title {
-    color: #f8fafc;
-    font-family: "JetBrains Mono";
-    font-size: 56px;
-    white-space: nowrap;
-}
-```
-
-The Japanese pictures use Source Han Sans JP, from the file `assets/mymod/ui/fonts/SourceHanSansJP-Regular.otf`:
-
-```css
-@font-face {
-    font-family: "Source Han Sans JP";
-    src: url("mymod:ui/fonts/SourceHanSansJP-Regular.otf");
-}
-
-.card {
-    width: 330px;
-    height: 140px;
-    align-items: center;
-    justify-content: center;
-    background: #475569;
-}
-
-.title {
-    color: #f8fafc;
-    font-family: "Source Han Sans JP";
-    font-size: 64px;
-    white-space: nowrap;
-}
-```
-
-The optical sizing picture uses Roboto Flex, from `assets/mymod/ui/fonts/RobotoFlex.ttf`:
-
-```css
-@font-face {
-    font-family: "Roboto Flex";
-    src: url("mymod:ui/fonts/RobotoFlex.ttf");
-}
-
-.card {
-    width: 330px;
-    height: 140px;
-    align-items: center;
-    justify-content: center;
-    background: #475569;
-}
-
-.title {
-    color: #f8fafc;
-    font-family: "Roboto Flex";
     font-size: 64px;
     white-space: nowrap;
 }
@@ -219,6 +152,30 @@ JetBrains Mono joins `->`, `!=` and `>=`:
 
 <p><img src="../../../../images/css/reference/text/font-variants/ligatures.webp" alt="Two slate cards. In the first, an arrow, a not equal sign and a greater than or equal sign. In the second, the same text as separate characters" width="880"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+The title is in JetBrains Mono, at a slightly smaller size:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-family: "JetBrains Mono";
+    font-size: 56px;
+    white-space: nowrap;
+}
+```
+
+</details>
+
 ```css
 .code {
     font-variant-ligatures: none;
@@ -260,6 +217,50 @@ characters with `none`.
 `__` and `++`:
 
 <p><img src="../../../../images/css/reference/text/font-variants/ligatures-rest.webp" alt="45 cards of comment marks, colons, dots, hashes and slashes: some joined into one line, most only moved closer together, with the separate characters under them" width="880"></p>
+
+<details>
+<summary>The CSS in these four pictures</summary>
+
+Each card is a `.cell` holding two `UIText`s with the same characters: `.joined` above, and `.apart` under it.
+
+```css
+.scene {
+    width: 880px;
+    padding: 20px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #1e2227;
+}
+
+.cell {
+    width: 98px;
+    height: 84px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #475569;
+}
+
+.joined, .apart {
+    font-family: "JetBrains Mono";
+    white-space: nowrap;
+}
+
+.joined {
+    color: #f8fafc;
+    font-size: 30px;
+}
+
+.apart {
+    color: #cbd5e1;
+    font-size: 18px;
+    font-variant-ligatures: none;
+}
+```
+
+</details>
 
 **How it combines:** [letter-spacing](lines-and-wrapping.md#letter-spacing) pulls letters apart, and a join is one shape, so you may want `none` with a wide spacing.
 
@@ -347,7 +348,7 @@ A name that no rule gives for the element's font does nothing.
 
 Picks forms of Chinese, Japanese and Korean text. A font for those languages is needed, and CrystalGUI ships none, so
 these pictures use [Source Han Sans JP](https://github.com/adobe-fonts/source-han-sans/releases), which you can
-download. Its `@font-face` is in *The rest of the CSS in these pictures*, at the top of this page.
+download. Its `@font-face` is under the second picture.
 
 Japan's standard shapes for its characters were redrawn in 1978, 1983, 1990 and 2004, and a few characters changed
 each time. Source Han Sans JP draws the 2004 shapes as usual. Under `jis78`, the top stroke of 扉 slants and the right
@@ -359,6 +360,35 @@ half of 厩 changes. Under `jis83` and `jis90`, the stroke at the bottom left of
 to letters typed full width, such as Ｗｏｌｆ, and gives them their usual widths:
 
 <p><img src="../../../../images/css/reference/text/font-variants/east-asian-widths.webp" alt="Wolf as usual, then with full-width, each letter alone in a wide square, then the full-width letters Ｗｏｌｆ with proportional-width, close together again" width="880"></p>
+
+<details>
+<summary>The CSS in these two pictures</summary>
+
+The font is Source Han Sans JP, from the file `assets/mymod/ui/fonts/SourceHanSansJP-Regular.otf`. In the first picture, the title also has `font-size: 110px`.
+
+```css
+@font-face {
+    font-family: "Source Han Sans JP";
+    src: url("mymod:ui/fonts/SourceHanSansJP-Regular.otf");
+}
+
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-family: "Source Han Sans JP";
+    font-size: 64px;
+    white-space: nowrap;
+}
+```
+
+</details>
 
 ```css
 .name {
@@ -567,6 +597,35 @@ as short as the lowercase letters. `normal` still has `opsz` 64 from [font-optic
 
 <p><img src="../../../../images/css/reference/text/font-variants/axes.webp" alt="Wolves eight times in Roboto Flex: as usual; very heavy; very narrow; leaning right; heavier but no wider; with wider letters; with thick upright strokes; and with a W as short as the lowercase letters" width="880"></p>
 
+<details>
+<summary>The CSS in this picture</summary>
+
+The font is Roboto Flex, from the file `assets/mymod/ui/fonts/RobotoFlex.ttf`:
+
+```css
+@font-face {
+    font-family: "Roboto Flex";
+    src: url("mymod:ui/fonts/RobotoFlex.ttf");
+}
+
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-family: "Roboto Flex";
+    font-size: 64px;
+    white-space: nowrap;
+}
+```
+
+</details>
+
 **Values**
 
 | Value | What it does | Try |
@@ -592,6 +651,35 @@ the text's `font-size` in pixels, so this `64px` text gets `opsz` 64 and thinner
 [font-variation-settings](#font-variation-settings):
 
 <p><img src="../../../../images/css/reference/text/font-variants/optical-sizing.webp" alt="Wolves four times in Roboto Flex: with auto, thin strokes; with none, sturdier; with opsz 8, sturdier still and wider; with opsz 144, the thinnest" width="880"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+The font is Roboto Flex, from the file `assets/mymod/ui/fonts/RobotoFlex.ttf`:
+
+```css
+@font-face {
+    font-family: "Roboto Flex";
+    src: url("mymod:ui/fonts/RobotoFlex.ttf");
+}
+
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-family: "Roboto Flex";
+    font-size: 64px;
+    white-space: nowrap;
+}
+```
+
+</details>
 
 ```css
 .title {

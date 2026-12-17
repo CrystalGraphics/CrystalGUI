@@ -61,7 +61,7 @@ too. Only some of them have the word *Card* inside:
 }
 ```
 
-The two pictures at the top, and those under `material()`, have bigger cards, on a dark background:
+The two pictures at the top have bigger cards, on a dark background:
 
 ```css
 .card {
@@ -1029,6 +1029,21 @@ This card's background is a material. Nothing about it is a picture file: the sh
 a second, so the colours drift and the light runs round:
 
 <p><img src="../../../../images/css/reference/images/image-values/material-neon.webp" alt="A dark card whose inside slowly shifts between blue and plum, with bright cyan, violet and pink light running round its edges" width="440"></p>
+
+<details>
+<summary>The rest of the CSS in the pictures of materials</summary>
+
+The cards in this section's pictures are bigger, on a dark background. Each card has this CSS, as well as the CSS in the label:
+
+```css
+.card {
+    width: 250px;
+    height: 150px;
+    border-radius: 8px;
+}
+```
+
+</details>
 
 Each material takes two files in your mod and one line of CSS. We'll write a drift of colour first, then a light round
 the edges, then put the two together into the card above.

@@ -36,61 +36,6 @@ doesn't change that kind of text:
 | [line-height](#line-height) | yes | yes | yes |
 | [text-align](#text-align), [letter-spacing](#letter-spacing), [word-spacing](#word-spacing), [text-offset](#text-offset) | yes | yes | no |
 
-<details>
-<summary>The rest of the CSS in these pictures</summary>
-
-In these pictures, the card is slate grey, and it's on a dark background. Its text is a `UIText` with the class `title`.
-Each label is the CSS that's different in that panel, on the title or the text box.
-
-**The pictures of lines on the text, and the ones of `text-offset`, show one word, *Wolves*.** Their card and title have
-this CSS too:
-
-```css
-.card {
-    width: 330px;
-    height: 140px;
-    align-items: center;
-    justify-content: center;
-    background: #475569;
-}
-
-.title {
-    color: #f8fafc;
-    font-size: 80px;
-}
-```
-
-**The pictures about lines and wrapping show a sentence.** The `UIText`'s own edges are drawn as a thin dashed line, so
-you can see where the element ends. They have this CSS instead:
-
-```css
-.card {
-    width: 300px;
-    height: 150px;
-    justify-content: center;
-    padding: 0 14px;
-    background: #475569;
-}
-
-.title {
-    color: #f8fafc;
-    font-size: 28px;
-}
-```
-
-**The text box pictures have this instead:**
-
-```css
-textfield {
-    width: 340px;
-    height: 56px;
-    color: #f8fafc;
-    font-size: 30px;
-}
-```
-
-</details>
-
 **The properties, by what they change:**
 
 | Property | What it does |
@@ -142,6 +87,28 @@ card:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/lines-and-wrapping.webp" alt="Three slate cards with the words Feed the wolves at the frozen lake, and a dashed line around the text's element. In the first, the words wrap onto two lines inside it. In the second, the element is narrow and the words end with three dots. In the third, the words stay on one line and run past the element and the card" width="700"></p>
 
+<details>
+<summary>The rest of the CSS in these pictures</summary>
+
+Most pictures in this part of the page show a sentence, in a `UIText` with the class `title`, on a slate card. The `UIText`'s own edges are drawn as a thin dashed line, so you can see where the element ends. Each label is the CSS that's different in that panel.
+
+```css
+.card {
+    width: 300px;
+    height: 150px;
+    justify-content: center;
+    padding: 0 14px;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 28px;
+}
+```
+
+</details>
+
 ---
 
 ### line-height
@@ -182,6 +149,22 @@ read.
   `line-height: normal`, then `2`:
 
   <p><img src="../../../../images/css/reference/text/lines-and-wrapping/line-height-field.webp" alt="Two dark text boxes with the words Feed the wolves. The second box is taller" width="560"></p>
+
+<details>
+<summary>The rest of the CSS in this picture</summary>
+
+Each picture of a text box has this CSS, as well as the CSS in the label:
+
+```css
+textfield {
+    width: 340px;
+    height: 56px;
+    color: #f8fafc;
+    font-size: 30px;
+}
+```
+
+</details>
 
 **Default:** `normal` · **Inherited:** yes · **Animates:** yes
 
@@ -985,6 +968,28 @@ line: first as it is, then with the `0 2px` that `crystalgui:ore` uses to centre
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-offset.webp" alt="Six slate cards with a big word Wolves inside a dashed line. In the second, the letters sit lower inside the line; in the third, further right, past its edge; in the fourth, higher. The fifth and sixth are in Minecraft's blocky font, high in the line and then centred" width="880"></p>
 
+<details>
+<summary>The rest of the CSS in this picture</summary>
+
+The word is a `UIText` with the class `title`, on a slate card:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
+
 ```css
 .title {
     text-offset: 0 2px;
@@ -1029,6 +1034,28 @@ These draw a line under the text, over it or through it, such as a line through 
 *Wolves* underlined, then with a line through it:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/lines-on-the-text.webp" alt="Two slate cards with the word Wolves. In the first, it's underlined. In the second, a line goes through it" width="880"></p>
+
+<details>
+<summary>The rest of the CSS in these pictures</summary>
+
+The pictures in this part of the page show one word, *Wolves*, in a `UIText` with the class `title`, on a slate card. Each label is the CSS that's different in that panel.
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+</details>
 
 ---
 

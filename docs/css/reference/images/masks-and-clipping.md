@@ -33,40 +33,6 @@ The fountain is an element inside each card. Each card has this CSS:
 }
 ```
 
-**The [clip-path](#clip-path) pictures have this instead:**
-
-```css
-.card {
-    width: 150px;
-    height: 100px;
-    align-items: center;
-    justify-content: center;
-    color: #ffffff;
-}
-```
-
-**The one with the gold circle has this:**
-
-```css
-.card {
-    width: 150px;
-    height: 100px;
-    align-items: center;
-    justify-content: center;
-    color: #ffffff;
-}
-
-.corner {
-    position: absolute;
-    right: 8px;
-    top: 8px;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: gold;
-}
-```
-
 </details>
 
 A mask can move, too. Each card here has a different moving mask on the same fountain: blotches that come and go, rings
@@ -878,6 +844,23 @@ fourth one also cuts off part of the words:
 
 <p><img src="../../../../images/css/reference/images/masks-and-clipping/clip-path.webp" alt="Six pictures of a moon gate. The first isn't cut. The second is cut on every side. The third is only narrower. The fourth is only the top half, with round corners. The fifth has very round corners. The last is an oval" width="724"></p>
 
+<details>
+<summary>The rest of the CSS in the clip-path pictures</summary>
+
+Each card has this CSS, as well as the CSS in the label:
+
+```css
+.card {
+    width: 150px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+}
+```
+
+</details>
+
 ```css
 .card {
     clip-path: inset(0 0 50% 0 round 8px);
@@ -1077,6 +1060,33 @@ A box on its own keeps the element's [round corners](../borders/borders-and-corn
   second picture, `clip-path` cuts off most of it:
 
   <p><img src="../../../../images/css/reference/images/masks-and-clipping/clip-path-inside.webp" alt="Two pictures of a moon gate. In the first, nothing is cut, and there's a whole gold circle over its top right corner. In the second, clip-path cuts the picture down to a smaller rectangle, and most of the circle is cut off with it" width="480"></p>
+
+<details>
+<summary>The rest of the CSS in this picture</summary>
+
+The gold circle is an element inside each card:
+
+```css
+.card {
+    width: 150px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+}
+
+.corner {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: gold;
+}
+```
+
+</details>
 
 **Default:** `none` · **Inherited:** no, but it also cuts off the elements inside · **Animates:** yes
 
