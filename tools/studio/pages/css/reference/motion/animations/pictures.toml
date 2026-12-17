@@ -92,6 +92,76 @@ panel = [{ css = "animation-iteration-count: infinite;" }]
 clip = { seconds = 4.0, fps = 30, start = [["point", ".track"]] }
 
 [[picture]]
+name = "more"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+moving = true
+lossy = 85
+clip = { seconds = 2.4, fps = 30, start = [] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; background: #2b3445; }
+"""
+panel = [
+    { label = "loot waiting to be picked up", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "shade" }, { class = "loot", children = [{ kind = "text", text = "💎" }] }] }] }, rules = """
+.shade { position: absolute; left: 90px; top: 178px; width: 100px; height: 18px; border-radius: 9px; background: #141a26; animation: shade 2.4s ease-in-out infinite; }
+.loot { position: absolute; left: 84px; top: 52px; width: 112px; height: 112px; align-items: center; justify-content: center; border-radius: 28px; background: #2f6f7d; animation: float 2.4s ease-in-out infinite; }
+.loot text { font-size: 64px; }
+@keyframes float {
+    from, to { transform: translateY(8px); }
+    50% { transform: translateY(-26px); }
+}
+@keyframes shade {
+    from, to { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(0.6); opacity: 0.4; }
+}
+""" },
+    { label = "low health", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "ring" }, { class = "heart", children = [{ kind = "text", text = "❤️" }] }] }] }, rules = """
+.ring { position: absolute; left: 85px; top: 55px; width: 110px; height: 110px; border-radius: 55px; background: #e05252; animation: ring 1.2s ease-out infinite; }
+.heart { position: absolute; left: 85px; top: 55px; width: 110px; height: 110px; align-items: center; justify-content: center; border-radius: 55px; background: #7a3b46; animation: beat 1.2s ease-in-out infinite; }
+.heart text { font-size: 60px; }
+@keyframes beat {
+    from, 40%, to { transform: scale(1); }
+    15% { transform: scale(1.22); }
+}
+@keyframes ring {
+    from { transform: scale(1); opacity: 0.7; }
+    80%, to { transform: scale(1.75); opacity: 0; }
+}
+""" },
+    { label = "a reward to open", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "gift", children = [{ kind = "text", text = "🎁" }] }] }] }, rules = """
+.gift { position: absolute; left: 80px; top: 50px; width: 120px; height: 120px; align-items: center; justify-content: center; border-radius: 30px; background: #6b5a8e; animation: wobble 2.4s ease-in-out infinite; }
+.gift text { font-size: 68px; }
+@keyframes wobble {
+    from, 50%, to { transform: rotate(0deg) scale(1); }
+    10% { transform: rotate(-14deg) scale(1.08); }
+    20% { transform: rotate(12deg) scale(1.12); }
+    30% { transform: rotate(-8deg) scale(1.08); }
+    40% { transform: rotate(5deg) scale(1.03); }
+}
+""" },
+    { label = "a portal", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "portal" }, { class = "hole", children = [{ kind = "text", text = "🐺" }] }] }] }, rules = """
+.portal { position: absolute; left: 60px; top: 30px; width: 160px; height: 160px; border-radius: 80px; background: conic-gradient(#1fb6ff, #7a5cff, #ff5fd2, #1fb6ff); animation: turn 2.4s linear infinite; }
+.hole { position: absolute; left: 76px; top: 46px; width: 128px; height: 128px; align-items: center; justify-content: center; border-radius: 64px; background: #171c2b; }
+.hole text { font-size: 62px; animation: pull 2.4s ease-in-out infinite; }
+@keyframes turn {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+@keyframes pull {
+    from, to { transform: scale(1); }
+    50% { transform: scale(1.25); }
+}
+""" },
+]
+
+[[picture]]
 name = "timing"
 panel = [
     { css = "animation-timing-function: linear;" },
