@@ -1,5 +1,6 @@
 package com.crystalgui.style.sheet.syntax;
 
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Predicate;
 import org.jetbrains.annotations.Nullable;
 
@@ -140,7 +141,12 @@ public final class CssSyntax {
     private int order;
     /** The {@code @layer} block being read, its names joined by dots, or null. */
     private String layer;
-    private int layers;
+    private static final AtomicLong UNNAMED_LAYERS = new AtomicLong();
+
+    /** A name for a layer written without one. Unique across sheets, whose layers merge by name. */
+    public static String unnamedLayer() {
+        return "#" + UNNAMED_LAYERS.incrementAndGet();
+    }
     private Predicate<String> supported = condition -> true;
     /** How many {@code @supports} and {@code @media} blocks are being read. */
     private int conditions;
@@ -312,7 +318,7 @@ public final class CssSyntax {
             String written = source.substring(atRuleEnd, tokens.start()).trim();
             String outer = layer;
             // An unnamed one is a layer of its own
-            layer = (outer == null ? "" : outer + ".") + (written.isEmpty() ? "#" + ++layers : written);
+            layer = (outer == null ? "" : outer + ".") + (written.isEmpty() ? unnamedLayer() : written);
             out.add(Rule.at(atRule, start, tokens.end(), layer));
             tokens.next();
             rules(out, null);
