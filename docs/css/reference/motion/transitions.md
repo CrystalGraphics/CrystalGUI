@@ -210,7 +210,7 @@ shader: mymod:shaders/ui/wipe.shader
 **How it combines:**
 
 - **A property uses the first transition item that names that property, or names a shorthand that sets it.** In
-  `margin 1s, margin-left 2s`, [margin-left](../layout/spacing.md#margin) takes 1 second, because [margin](../layout/spacing.md#margin) comes first. `all` is only used for
+  `margin 1s, margin-left 2s`, [margin-left](../layout/basics/spacing.md#margin) takes 1 second, because [margin](../layout/basics/spacing.md#margin) comes first. `all` is only used for
   properties that no other transition item includes, wherever you write `all`.
 - **A rule replaces the whole value.** While you point at the card, a `transition` in `.card:hover` replaces the whole
   `transition` from `.card`.

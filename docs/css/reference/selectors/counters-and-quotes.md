@@ -104,7 +104,7 @@ The same five quests, adding four ways:
 | Several of them | adds to each one | `counter-increment: quest step 2` |
 | `none` | adds nothing | `counter-increment: none` |
 
-- **An element with [display](../layout/position-and-stacking.md#display) set to `none` doesn't count,** so a list with a hidden quest has no gap in its numbers.
+- **An element with [display](../layout/basics/display-and-visibility.md#display) set to `none` doesn't count,** so a list with a hidden quest has no gap in its numbers.
 
 **How it combines:** it adds to a counter that [counter-reset](#counter-reset) started. With none, it starts one itself at 0 and adds to that.
 

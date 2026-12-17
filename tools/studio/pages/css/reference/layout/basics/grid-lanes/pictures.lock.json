@@ -1,0 +1,26 @@
+{
+ "direction": {
+  "inputs": "fe025bd9b60b5f62",
+  "file": "4c58783f9dacd734"
+ },
+ "overview": {
+  "inputs": "f1c757024dba9aaf",
+  "file": "fbad5e35fab39bef"
+ },
+ "pack": {
+  "inputs": "01d0a29824947970",
+  "file": "a2e189cdfd8190e7"
+ },
+ "shorthand": {
+  "inputs": "acc25982eacd98e9",
+  "file": "ce691b3eabca8f4a"
+ },
+ "span": {
+  "inputs": "231a3b1cc3747cb6",
+  "file": "86ea415b21223a0e"
+ },
+ "tolerance": {
+  "inputs": "2c2cbaaaa243505a",
+  "file": "23301c96d323a036"
+ }
+}

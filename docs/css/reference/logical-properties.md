@@ -10,7 +10,7 @@ kind: reference
 <!-- remake: python tools/studio/studio.py take css/reference/logical-properties -->
 
 A logical property is a second name for a property you already know. CSS calls it *logical* because it names a
-side by where it is in the text, not on the screen. [margin-top](layout/spacing.md#margin) is the space above an element, and `margin-block-start` is the same space. Both of these rules do exactly the same:
+side by where it is in the text, not on the screen. [margin-top](layout/basics/spacing.md#margin) is the space above an element, and `margin-block-start` is the same space. Both of these rules do exactly the same:
 
 ```css
 .quest {
@@ -55,29 +55,29 @@ CSS copied from the web.
 
 <p><img src="../../../images/css/reference/logical-properties/margin.webp" alt="A gold tile in a dark area, twice. With margin-inline-start of 80 pixels, the tile is moved across, away from the left edge. With margin-block-start of 80 pixels, it is moved down, away from the top edge" width="724"></p>
 
-The full entries are [margin](layout/spacing.md#margin) and [padding](layout/spacing.md#padding). The four names that set
+The full entries are [margin](layout/basics/spacing.md#margin) and [padding](layout/basics/spacing.md#padding). The four names that set
 two sides at once have entries of their own there too.
 
 | Name | Is the same as |
 |---|---|
-| [margin-block](layout/spacing.md#margin-block) | [margin-top](layout/spacing.md#margin) and [margin-bottom](layout/spacing.md#margin) |
-| <a id="margin-block-start"></a>`margin-block-start` | [margin-top](layout/spacing.md#margin) |
-| <a id="margin-block-end"></a>`margin-block-end` | [margin-bottom](layout/spacing.md#margin) |
-| [margin-inline](layout/spacing.md#margin-inline) | [margin-left](layout/spacing.md#margin) and [margin-right](layout/spacing.md#margin) |
-| <a id="margin-inline-start"></a>`margin-inline-start` | [margin-left](layout/spacing.md#margin) |
-| <a id="margin-inline-end"></a>`margin-inline-end` | [margin-right](layout/spacing.md#margin) |
-| [padding-block](layout/spacing.md#padding-block) | [padding-top](layout/spacing.md#padding) and [padding-bottom](layout/spacing.md#padding) |
-| <a id="padding-block-start"></a>`padding-block-start` | [padding-top](layout/spacing.md#padding) |
-| <a id="padding-block-end"></a>`padding-block-end` | [padding-bottom](layout/spacing.md#padding) |
-| [padding-inline](layout/spacing.md#padding-inline) | [padding-left](layout/spacing.md#padding) and [padding-right](layout/spacing.md#padding) |
-| <a id="padding-inline-start"></a>`padding-inline-start` | [padding-left](layout/spacing.md#padding) |
-| <a id="padding-inline-end"></a>`padding-inline-end` | [padding-right](layout/spacing.md#padding) |
+| [margin-block](layout/basics/spacing.md#margin-block) | [margin-top](layout/basics/spacing.md#margin) and [margin-bottom](layout/basics/spacing.md#margin) |
+| <a id="margin-block-start"></a>`margin-block-start` | [margin-top](layout/basics/spacing.md#margin) |
+| <a id="margin-block-end"></a>`margin-block-end` | [margin-bottom](layout/basics/spacing.md#margin) |
+| [margin-inline](layout/basics/spacing.md#margin-inline) | [margin-left](layout/basics/spacing.md#margin) and [margin-right](layout/basics/spacing.md#margin) |
+| <a id="margin-inline-start"></a>`margin-inline-start` | [margin-left](layout/basics/spacing.md#margin) |
+| <a id="margin-inline-end"></a>`margin-inline-end` | [margin-right](layout/basics/spacing.md#margin) |
+| [padding-block](layout/basics/spacing.md#padding-block) | [padding-top](layout/basics/spacing.md#padding) and [padding-bottom](layout/basics/spacing.md#padding) |
+| <a id="padding-block-start"></a>`padding-block-start` | [padding-top](layout/basics/spacing.md#padding) |
+| <a id="padding-block-end"></a>`padding-block-end` | [padding-bottom](layout/basics/spacing.md#padding) |
+| [padding-inline](layout/basics/spacing.md#padding-inline) | [padding-left](layout/basics/spacing.md#padding) and [padding-right](layout/basics/spacing.md#padding) |
+| <a id="padding-inline-start"></a>`padding-inline-start` | [padding-left](layout/basics/spacing.md#padding) |
+| <a id="padding-inline-end"></a>`padding-inline-end` | [padding-right](layout/basics/spacing.md#padding) |
 
 ---
 
 ## Position
 
-These place an element whose position you've set. The full entry is [top, right, bottom and left](layout/position-and-stacking.md#top).
+These place an element whose position you've set. The full entry is [top, right, bottom and left](layout/positioning/position.md#top).
 
 Each card places the same tile, with `position: absolute`, by one logical name:
 
@@ -85,12 +85,12 @@ Each card places the same tile, with `position: absolute`, by one logical name:
 
 | Name | Is the same as |
 |---|---|
-| <a id="inset-block"></a>`inset-block` | [top](layout/position-and-stacking.md#top) and [bottom](layout/position-and-stacking.md#top) |
-| <a id="inset-block-start"></a>`inset-block-start` | [top](layout/position-and-stacking.md#top) |
-| <a id="inset-block-end"></a>`inset-block-end` | [bottom](layout/position-and-stacking.md#top) |
-| <a id="inset-inline"></a>`inset-inline` | [left](layout/position-and-stacking.md#top) and [right](layout/position-and-stacking.md#top) |
-| <a id="inset-inline-start"></a>`inset-inline-start` | [left](layout/position-and-stacking.md#top) |
-| <a id="inset-inline-end"></a>`inset-inline-end` | [right](layout/position-and-stacking.md#top) |
+| <a id="inset-block"></a>`inset-block` | [top](layout/positioning/position.md#top) and [bottom](layout/positioning/position.md#top) |
+| <a id="inset-block-start"></a>`inset-block-start` | [top](layout/positioning/position.md#top) |
+| <a id="inset-block-end"></a>`inset-block-end` | [bottom](layout/positioning/position.md#top) |
+| <a id="inset-inline"></a>`inset-inline` | [left](layout/positioning/position.md#top) and [right](layout/positioning/position.md#top) |
+| <a id="inset-inline-start"></a>`inset-inline-start` | [left](layout/positioning/position.md#top) |
+| <a id="inset-inline-end"></a>`inset-inline-end` | [right](layout/positioning/position.md#top) |
 
 ---
 
@@ -104,12 +104,12 @@ A size along the line is the width, and a size down the page is the height:
 
 | Name | Is the same as |
 |---|---|
-| <a id="inline-size"></a>`inline-size` | [width](layout/size.md#width) |
-| <a id="block-size"></a>`block-size` | [height](layout/size.md#height) |
-| <a id="min-inline-size"></a>`min-inline-size` | [min-width](layout/size.md#min-width) |
-| <a id="min-block-size"></a>`min-block-size` | [min-height](layout/size.md#min-height) |
-| <a id="max-inline-size"></a>`max-inline-size` | [max-width](layout/size.md#max-width) |
-| <a id="max-block-size"></a>`max-block-size` | [max-height](layout/size.md#max-height) |
+| <a id="inline-size"></a>`inline-size` | [width](layout/basics/size.md#width) |
+| <a id="block-size"></a>`block-size` | [height](layout/basics/size.md#height) |
+| <a id="min-inline-size"></a>`min-inline-size` | [min-width](layout/basics/size.md#min-width) |
+| <a id="min-block-size"></a>`min-block-size` | [min-height](layout/basics/size.md#min-height) |
+| <a id="max-inline-size"></a>`max-inline-size` | [max-width](layout/basics/size.md#max-width) |
+| <a id="max-block-size"></a>`max-block-size` | [max-height](layout/basics/size.md#max-height) |
 
 ---
 
@@ -173,14 +173,14 @@ Each card rounds one corner with one logical name. The block word comes first, t
 
 ## Scrolling
 
-The full entries are in [Scrolling and resizing](layout/scrolling-and-resizing.md).
+The full entries are in [Scrolling and resizing](layout/scrolling/scrolling.md).
 
 | Name | Is the same as |
 |---|---|
-| <a id="overflow-inline"></a>`overflow-inline` | [overflow-x](layout/scrolling-and-resizing.md#overflow), for contents that are too wide |
-| <a id="overflow-block"></a>`overflow-block` | [overflow-y](layout/scrolling-and-resizing.md#overflow), for contents that are too tall |
-| <a id="overscroll-behavior-inline"></a>`overscroll-behavior-inline` | [overscroll-behavior](layout/scrolling-and-resizing.md#overscroll-behavior), across only |
-| <a id="overscroll-behavior-block"></a>`overscroll-behavior-block` | [overscroll-behavior](layout/scrolling-and-resizing.md#overscroll-behavior), up and down only |
+| <a id="overflow-inline"></a>`overflow-inline` | [overflow-x](layout/scrolling/scrolling.md#overflow), for contents that are too wide |
+| <a id="overflow-block"></a>`overflow-block` | [overflow-y](layout/scrolling/scrolling.md#overflow), for contents that are too tall |
+| <a id="overscroll-behavior-inline"></a>`overscroll-behavior-inline` | [overscroll-behavior](layout/scrolling/scrolling.md#overscroll-behavior), across only |
+| <a id="overscroll-behavior-block"></a>`overscroll-behavior-block` | [overscroll-behavior](layout/scrolling/scrolling.md#overscroll-behavior), up and down only |
 | <a id="scroll-margin-block"></a>`scroll-margin-block` | `scroll-margin-top` and `scroll-margin-bottom` |
 | <a id="scroll-margin-block-start"></a>`scroll-margin-block-start` | `scroll-margin-top` |
 | <a id="scroll-margin-block-end"></a>`scroll-margin-block-end` | `scroll-margin-bottom` |
@@ -195,5 +195,35 @@ The full entries are in [Scrolling and resizing](layout/scrolling-and-resizing.m
 | <a id="scroll-padding-inline-end"></a>`scroll-padding-inline-end` | `scroll-padding-right` |
 
 ---
+
+**Used in:** no guides at the moment
+
+---
+
+## direction
+
+Mirrors the layout of an element's contents, for languages that are read from right to left.
+
+```css
+.menu {
+    direction: rtl;
+}
+```
+
+<img src="../../../images/css/reference/logical-properties/direction.webp" alt="A panel written left to right and right to left. In the second, the row of numbers runs from the right and the Join button moves to the right. The title stays on the left" width="620">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `ltr` | rows run from left to right | `direction: ltr` |
+| `rtl` | rows run from right to left, and `flex-start` is the right | `direction: rtl` |
+| `inherit` | the same as the container | `direction: inherit` |
+
+**How it combines:** it moves elements, but doesn't align text. To put text on the right too, set
+[text-align](text/lines-and-wrapping.md#text-align): `right`.
+
+**Default:** `inherit`, which is `ltr` unless something above says otherwise · **Inherited:** yes, through that default ·
+**Animates:** no
 
 **Used in:** no guides at the moment

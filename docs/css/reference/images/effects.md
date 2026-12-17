@@ -178,7 +178,7 @@ Every photo comes from this rule, and each panel's label is the CSS that's diffe
 
 ## An item, a picture Minecraft draws
 
-An item's icon is a picture too, but one that Minecraft draws for you. An [itemview](../../reference/element-types.md) shows an
+An item's icon is a picture too, but one that Minecraft draws for you. An [itemview](../element-types.md) shows an
 item, and its picture is the part `icon`, which [Style the parts of an element](../../core/07-style-element-parts-with-part.md)
 explains. These pictures use `itemview::part(icon)` to reach it. The first is a diamond sword with no effect:
 
@@ -216,7 +216,7 @@ come from this rule:
 
 ## The player, a picture that changes shape
 
-An [entityview](../../reference/element-types.md) shows a creature as Minecraft draws it. This one shows the player, turned
+An [entityview](../element-types.md) shows a creature as Minecraft draws it. This one shows the player, turned
 30 degrees from you and walking, with its pose set to `body -30 head -30 0 walk 0.421`. The last number is how fast it
 walks, chosen so that one step cycle takes `1.12` seconds and the clips loop. Its arms and legs swing, so its silhouette
 changes every frame, and the effect follows it each time:

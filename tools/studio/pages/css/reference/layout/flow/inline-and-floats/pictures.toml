@@ -1,0 +1,156 @@
+# The pictures in docs/css/reference/layout/flow/inline-and-floats.md
+#   python tools/studio/studio.py take css/reference/layout/flow/inline-and-floats
+
+page = "docs/css/reference/layout/flow/inline-and-floats.md"
+images = "images/css/reference/layout/flow/inline-and-floats"
+examples = []
+
+[[picture]]
+name = "overview"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "card", children = [{ class = "quest", children = [{ kind = "text", text = "Bring me " }, { kind = "text", class = "amount", text = "12 emeralds" }, { kind = "text", text = " before nightfall." }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+
+.quest { width: 290px; }
+.amount { color: #7be08a; font-weight: bold; }
+"""
+on = ".quest"
+crop = ".card"
+around = 0
+columns = 2
+panel = [{ css = "display: flex;" }, { css = "display: block;" }]
+
+[[picture]]
+name = "float"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "card", children = [{ class = "note", children = [{ class = "pic" }, { kind = "text", text = "The wolves came down from the hills at dusk, and nobody has seen the baker since." }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+
+.card { height: 250px; }
+.note { display: block; width: 310px; }
+.note text { font-size: 22px; }
+.pic { width: 104px; height: 104px; margin: 4px 12px 4px 0; border-radius: 10px; background: #ffd257; }
+"""
+on = ".pic"
+crop = ".card"
+around = 0
+columns = 2
+panel = [{ css = "float: left;" }, { css = "float: right; margin: 4px 0 4px 12px;" }]
+
+# ── The paragraph at two widths ──────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "wrap"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "card", children = [{ class = "quest", children = [{ kind = "text", text = "Bring me " }, { kind = "text", class = "amount", text = "12 emeralds" }, { kind = "text", text = " before nightfall." }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 352px; height: 220px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+.quest { display: block; }
+.amount { color: #7be08a; font-weight: bold; }
+"""
+on = ".quest"
+crop = ".card"
+around = 0
+scale = 4
+columns = 2
+cursor = false
+panel = [{ css = "width: 290px;" }, { css = "width: 160px;" }]
+
+# ── display: inline: the warning in the middle of a sentence ─────────────────────────────────────────────────────────
+
+[[picture]]
+name = "inline"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "card", children = [{ class = "hint", children = [{ kind = "text", text = "Whatever you do, " }, { class = "warning", children = [{ kind = "text", text = "don't look an enderman in the eye" }] }, { kind = "text", text = " until your helmet is on." }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 352px; height: 240px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 22px; }
+
+.hint {
+    display: block;
+    width: 260px;
+}
+
+.warning {
+    background: #4a2b6b;
+    padding: 0px 4px;
+}
+"""
+on = ".warning"
+crop = ".card"
+around = 0
+scale = 4
+columns = 2
+cursor = false
+panel = [{ label = "without display: inline" }, { css = "display: inline;" }]
+
+# ── display: inline-block: the key cap ───────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "inline-block"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "card", children = [{ class = "hint", children = [{ kind = "text", text = "Press " }, { class = "key", children = [{ kind = "text", text = "E" }] }, { kind = "text", text = " to open your inventory." }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 22px; }
+
+.hint {
+    display: block;
+    width: 290px;
+}
+
+.key {
+    padding: 6px 10px;
+    border: 2px solid #8b8b8b;
+    border-radius: 4px;
+}
+"""
+on = ".key"
+crop = ".card"
+around = 0
+scale = 4
+columns = 2
+cursor = false
+panel = [{ css = "display: inline;" }, { css = "display: inline-block;" }]
+
+# ── clear: two floated portraits ─────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "clear"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "card", children = [{ class = "note", children = [{ class = "portrait" }, { class = "portrait second" }, { kind = "text", text = "The wolves came down from the hills at dusk, and nobody has seen the baker since. His cart is still by the well." }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 352px; height: 240px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 18px; }
+.note { display: block; width: 300px; }
+
+.portrait {
+    float: left;
+    width: 48px;
+    height: 48px;
+    margin-right: 8px;
+    margin-bottom: 6px;
+    background: #d9a93f;
+}
+"""
+on = ".portrait.second"
+crop = ".card"
+around = 0
+scale = 4
+columns = 2
+cursor = false
+panel = [{ css = "clear: none;" }, { css = "clear: left;" }]
+

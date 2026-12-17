@@ -59,8 +59,8 @@ changes. You can delete the line or leave it.
 | <a id="box-decoration-break"></a>`box-decoration-break` | a background that covers several lines is always cut into one piece for each line |
 | <a id="buffered-rendering"></a>`buffered-rendering` | it is a hint about SVG speed, which browsers ignore too |
 | <a id="color-rendering"></a>`color-rendering` | it is a hint about SVG speed, which browsers ignore too |
-| <a id="column-height"></a>`column-height` | [columns](layout/columns.md) are balanced, or as tall as their container |
-| <a id="column-wrap"></a>`column-wrap` | [columns](layout/columns.md) never start a second row |
+| <a id="column-height"></a>`column-height` | [columns](layout/flow/columns.md) are balanced, or as tall as their container |
+| <a id="column-wrap"></a>`column-wrap` | [columns](layout/flow/columns.md) never start a second row |
 | <a id="contain-intrinsic-block-size"></a>`contain-intrinsic-block-size` | CrystalGUI measures contents as they are, so it never needs an estimated size |
 | <a id="contain-intrinsic-height"></a>`contain-intrinsic-height` | CrystalGUI measures contents as they are, so it never needs an estimated size |
 | <a id="contain-intrinsic-inline-size"></a>`contain-intrinsic-inline-size` | CrystalGUI measures contents as they are, so it never needs an estimated size |
@@ -186,15 +186,15 @@ The ones that do work are in [Pseudo-elements](selectors/pseudo-elements.md).
 
 | Pseudo-element | Why it never matches, or what to write instead |
 |---|---|
-| `::-webkit-resizer` | style the handle that [resize](layout/scrolling-and-resizing.md#resize) draws instead |
-| `::-webkit-scrollbar` | [scrollbar-color](layout/scrolling-and-resizing.md#scrollbar-color) and [scrollbar-width](layout/scrolling-and-resizing.md#scrollbar-width) colour and size a scrollbar |
+| `::-webkit-resizer` | style the handle that [resize](player-interaction.md#resize) draws instead |
+| `::-webkit-scrollbar` | [scrollbar-color](layout/scrolling/scrolling.md#scrollbar-color) and [scrollbar-width](layout/scrolling/scrolling.md#scrollbar-width) colour and size a scrollbar |
 | `::-webkit-scrollbar-button` | it's for the parts of a browser's own scrollbar |
 | `::-webkit-scrollbar-corner` | it's for the parts of a browser's own scrollbar |
-| `::-webkit-scrollbar-thumb` | [scrollbar-color](layout/scrolling-and-resizing.md#scrollbar-color)'s first colour is the thumb's |
-| `::-webkit-scrollbar-track` | [scrollbar-color](layout/scrolling-and-resizing.md#scrollbar-color)'s second colour is the track's |
+| `::-webkit-scrollbar-thumb` | [scrollbar-color](layout/scrolling/scrolling.md#scrollbar-color)'s first colour is the thumb's |
+| `::-webkit-scrollbar-track` | [scrollbar-color](layout/scrolling/scrolling.md#scrollbar-color)'s second colour is the track's |
 | `::-webkit-scrollbar-track-piece` | it's for the parts of a browser's own scrollbar |
 | `::checkmark` | `checkbox::part(mark)` is a checkbox's tick, as [::part()](../core/07-style-element-parts-with-part.md) explains |
-| `::column` | a column of [columns](layout/columns.md) isn't something you can style on its own |
+| `::column` | a column of [columns](layout/flow/columns.md) isn't something you can style on its own |
 | `::cue` | it's a video's subtitles |
 | `::details-content` | it's part of a web element that opens and closes |
 | `::expand-icon` | it's part of a web element that opens and closes |
@@ -223,7 +223,7 @@ it. When you write CSS of your own, use the name on the right.
 
 | If the stylesheet says | CrystalGUI reads it as |
 |---|---|
-| `-epub-caption-side` | [caption-side](layout/tables.md#caption-side) |
+| `-epub-caption-side` | [caption-side](layout/flow/tables.md#caption-side) |
 | `-epub-text-combine` | [text-combine-upright](#properties-that-are-accepted-and-do-nothing) |
 | `-epub-text-emphasis` | [text-emphasis](text/chinese-and-japanese.md#text-emphasis) |
 | `-epub-text-emphasis-color` | [text-emphasis-color](text/chinese-and-japanese.md#text-emphasis-color) |
@@ -232,9 +232,9 @@ it. When you write CSS of your own, use the name on the right.
 | `-epub-text-transform` | [text-transform](text/fonts.md#text-transform) |
 | `-epub-word-break` | [word-break](text/lines-and-wrapping.md#word-break) |
 | `-epub-writing-mode` | [writing-mode](#properties-that-are-accepted-and-do-nothing) |
-| `-webkit-align-content` | [align-content](layout/flexbox.md#align-content) |
-| `-webkit-align-items` | [align-items](layout/flexbox.md#align-items) |
-| `-webkit-align-self` | [align-self](layout/flexbox.md#align-self) |
+| `-webkit-align-content` | [align-content](layout/basics/flexbox.md#align-content) |
+| `-webkit-align-items` | [align-items](layout/basics/flexbox.md#align-items) |
+| `-webkit-align-self` | [align-self](layout/basics/flexbox.md#align-self) |
 | `-webkit-animation` | [animation](motion/animations.md#animation) |
 | `-webkit-animation-delay` | [animation-delay](motion/animations.md#animation-delay) |
 | `-webkit-animation-direction` | [animation-direction](motion/animations.md#animation-direction) |
@@ -272,37 +272,37 @@ it. When you write CSS of your own, use the name on the right.
 | `-webkit-border-start-width` | [border-inline-start-width](logical-properties.md) |
 | `-webkit-border-top-left-radius` | [border-top-left-radius](borders/borders-and-corners.md#border-top-left-radius) |
 | `-webkit-border-top-right-radius` | [border-top-right-radius](borders/borders-and-corners.md) |
-| `-webkit-box-align` | [align-items](layout/flexbox.md#align-items) |
+| `-webkit-box-align` | [align-items](layout/basics/flexbox.md#align-items) |
 | `-webkit-box-decoration-break` | [box-decoration-break](#properties-that-are-accepted-and-do-nothing) |
-| `-webkit-box-flex` | [flex-grow](layout/flexbox.md#flex-grow) |
-| `-webkit-box-ordinal-group` | [order](layout/flexbox.md) |
-| `-webkit-box-pack` | [justify-content](layout/flexbox.md#justify-content) |
+| `-webkit-box-flex` | [flex-grow](layout/basics/flexbox.md#flex-grow) |
+| `-webkit-box-ordinal-group` | [order](layout/basics/flexbox.md) |
+| `-webkit-box-pack` | [justify-content](layout/basics/flexbox.md#justify-content) |
 | `-webkit-box-shadow` | [box-shadow](borders/box-shadow.md#box-shadow) |
-| `-webkit-box-sizing` | [box-sizing](layout/size.md#box-sizing) |
+| `-webkit-box-sizing` | [box-sizing](layout/basics/size.md#box-sizing) |
 | `-webkit-clip-path` | [clip-path](images/masks-and-clipping.md#clip-path) |
-| `-webkit-column-break-after` | [break-after](layout/columns.md) |
-| `-webkit-column-break-before` | [break-before](layout/columns.md) |
-| `-webkit-column-break-inside` | [break-inside](layout/columns.md) |
-| `-webkit-column-count` | [column-count](layout/columns.md) |
-| `-webkit-column-gap` | [column-gap](layout/flexbox.md#gap) |
-| `-webkit-column-rule` | [column-rule](layout/gap-rules.md#rule) |
-| `-webkit-column-rule-color` | [column-rule-color](layout/gap-rules.md#column-rule-color) |
-| `-webkit-column-rule-style` | [column-rule-style](layout/gap-rules.md#column-rule-style) |
-| `-webkit-column-rule-width` | [column-rule-width](layout/gap-rules.md#column-rule-width) |
-| `-webkit-column-span` | [column-span](layout/columns.md#column-span) |
-| `-webkit-column-width` | [column-width](layout/columns.md) |
-| `-webkit-columns` | [columns](layout/columns.md) |
+| `-webkit-column-break-after` | [break-after](layout/flow/columns.md) |
+| `-webkit-column-break-before` | [break-before](layout/flow/columns.md) |
+| `-webkit-column-break-inside` | [break-inside](layout/flow/columns.md) |
+| `-webkit-column-count` | [column-count](layout/flow/columns.md) |
+| `-webkit-column-gap` | [column-gap](layout/basics/flexbox.md#gap) |
+| `-webkit-column-rule` | [column-rule](layout/basics/gap-rules.md#rule) |
+| `-webkit-column-rule-color` | [column-rule-color](layout/basics/gap-rules.md#column-rule-color) |
+| `-webkit-column-rule-style` | [column-rule-style](layout/basics/gap-rules.md#column-rule-style) |
+| `-webkit-column-rule-width` | [column-rule-width](layout/basics/gap-rules.md#column-rule-width) |
+| `-webkit-column-span` | [column-span](layout/flow/columns.md#column-span) |
+| `-webkit-column-width` | [column-width](layout/flow/columns.md) |
+| `-webkit-columns` | [columns](layout/flow/columns.md) |
 | `-webkit-filter` | [filter](images/filters.md#filter) |
-| `-webkit-flex` | [flex](layout/flexbox.md#flex) |
-| `-webkit-flex-basis` | [flex-basis](layout/flexbox.md#flex-basis) |
-| `-webkit-flex-direction` | [flex-direction](layout/flexbox.md#flex-direction) |
+| `-webkit-flex` | [flex](layout/basics/flexbox.md#flex) |
+| `-webkit-flex-basis` | [flex-basis](layout/basics/flexbox.md#flex-basis) |
+| `-webkit-flex-direction` | [flex-direction](layout/basics/flexbox.md#flex-direction) |
 | `-webkit-flex-flow` | [flex-flow](shorthands.md) |
-| `-webkit-flex-grow` | [flex-grow](layout/flexbox.md#flex-grow) |
-| `-webkit-flex-shrink` | [flex-shrink](layout/flexbox.md#flex-shrink) |
-| `-webkit-flex-wrap` | [flex-wrap](layout/flexbox.md#flex-wrap) |
+| `-webkit-flex-grow` | [flex-grow](layout/basics/flexbox.md#flex-grow) |
+| `-webkit-flex-shrink` | [flex-shrink](layout/basics/flexbox.md#flex-shrink) |
+| `-webkit-flex-wrap` | [flex-wrap](layout/basics/flexbox.md#flex-wrap) |
 | `-webkit-font-feature-settings` | [font-feature-settings](text/font-variants.md#font-feature-settings) |
 | `-webkit-hyphenate-character` | [hyphenate-character](text/lines-and-wrapping.md#hyphenate-character) |
-| `-webkit-justify-content` | [justify-content](layout/flexbox.md#justify-content) |
+| `-webkit-justify-content` | [justify-content](layout/basics/flexbox.md#justify-content) |
 | `-webkit-line-break` | [line-break](text/chinese-and-japanese.md#line-break) |
 | `-webkit-logical-height` | [block-size](logical-properties.md) |
 | `-webkit-logical-width` | [inline-size](logical-properties.md) |
@@ -331,7 +331,7 @@ it. When you write CSS of your own, use the name on the right.
 | `-webkit-min-logical-height` | [min-block-size](logical-properties.md) |
 | `-webkit-min-logical-width` | [min-inline-size](logical-properties.md) |
 | `-webkit-opacity` | [opacity](images/filters.md#opacity) |
-| `-webkit-order` | [order](layout/flexbox.md) |
+| `-webkit-order` | [order](layout/basics/flexbox.md) |
 | `-webkit-padding-after` | [padding-block-end](logical-properties.md) |
 | `-webkit-padding-before` | [padding-block-start](logical-properties.md) |
 | `-webkit-padding-end` | [padding-inline-end](logical-properties.md) |
@@ -370,9 +370,9 @@ it. When you write CSS of your own, use the name on the right.
 | `-webkit-user-select` | [user-select](text/text-boxes.md#user-select) |
 | `-webkit-writing-mode` | [writing-mode](#properties-that-are-accepted-and-do-nothing) |
 | `clip` | [clip-path](images/masks-and-clipping.md#clip-path) |
-| `grid-column-gap` | [column-gap](layout/flexbox.md#gap) |
-| `grid-gap` | [gap](layout/flexbox.md#gap) |
-| `grid-row-gap` | [row-gap](layout/flexbox.md#gap) |
+| `grid-column-gap` | [column-gap](layout/basics/flexbox.md#gap) |
+| `grid-gap` | [gap](layout/basics/flexbox.md#gap) |
+| `grid-row-gap` | [row-gap](layout/basics/flexbox.md#gap) |
 | `word-wrap` | [overflow-wrap](text/lines-and-wrapping.md#overflow-wrap) |
 
 A few old names also have old values, and those are renamed too. `-webkit-box-pack: justify` is read as
@@ -402,7 +402,7 @@ couldn't use. They're listed here so you know it isn't a typing mistake of yours
 
 | You wrote | What it does in a browser | What to write here |
 |---|---|---|
-| `anchor()` | places an edge against another element's edge | [position-area](layout/anchor-positioning.md#position-area) |
+| `anchor()` | places an edge against another element's edge | [position-area](layout/positioning/anchor-positioning.md#position-area) |
 | `anchor-size()` | sizes an element from another element's size | a size of its own |
 | `env()` | reads a value from the device, such as the space a phone's camera takes | the value itself |
 | `random()` | picks a random number | pick it in Java, and set it as a [CSS variable](../core/09-reuse-colours-and-sizes-with-variables.md) |

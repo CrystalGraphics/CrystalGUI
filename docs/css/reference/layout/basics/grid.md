@@ -1,0 +1,464 @@
+---
+title: Grid
+description: Every value for laying elements out in columns and rows, naming areas of a grid and placing elements in them.
+sidebar_position: 5
+kind: reference
+---
+
+# Grid
+
+<!-- remake: python tools/studio/studio.py take css/reference/layout/basics/grid -->
+
+Open your inventory in Minecraft. The slots are in **columns and rows at once**: nine across, and each one lines up with
+the one above and below it. **A grid is how CSS lays elements out like that.** You say what the columns are, and the
+elements fill them one after another, starting a new row when one is full.
+
+[Flexbox](flexbox.md) can wrap elements onto new rows too, but each row is on its own, so nothing lines up from one row
+to the next. A grid lines them up:
+
+<p><img src="../../../../../images/css/reference/layout/basics/grid/grid-or-flex.webp" alt="Eight item names of different lengths. Wrapped by flexbox, each row is ragged and nothing lines up. In a grid with three columns, they line up in both directions" width="720"></p>
+
+### The parts of a grid
+
+<p><img src="../../../../../images/css/reference/layout/basics/grid/parts.webp" alt="A grid of three columns and two rows. The lines between and around the columns are numbered 1 to 4. One slot is marked as a cell, and two neighbouring slots as an area" width="620"></p>
+
+- **Columns** go down, and **rows** go across.
+- **A cell** is where one column crosses one row.
+- **An area** is a rectangle of cells that one element covers.
+- **Lines** are the edges of the columns and rows, numbered from `1`. Three columns have four lines. You use them to
+  say [where an element goes](#grid-column).
+
+### Make one
+
+As with flexbox, you make a **container** and the **elements directly inside it** in Java:
+
+```java
+UIElement bag = new UIElement();            // the container
+bag.addClass("bag");
+for (String name : List.of("Rex", "Luna", "Fang", "Moss", "Ash", "Pip")) {
+    bag.append(new UIText(name));           // the elements inside it
+}
+```
+
+A container is a flexbox until you say otherwise. CSS turns it into a grid and gives it columns:
+
+```css
+.bag {
+    display: grid;                          /* make it a grid */
+    grid-template-columns: repeat(3, 1fr);  /* three columns, sharing the width equally */
+    gap: 8px;                               /* room between the cells */
+}
+
+.bag text:first-child {
+    grid-column: span 2;                    /* the first one covers two columns */
+}
+```
+
+<p><img src="../../../../../images/css/reference/layout/basics/grid/intro.webp" alt="Six names. With no CSS they're in a column. As a grid with three columns they make two rows. With a gap the cells separate. When the first spans two columns, the others move along to make room" width="720"></p>
+
+**You don't place every element.** The grid puts each one in the next free cell, and adds rows as it needs them.
+
+### When to use it
+
+Use a grid for anything that has to line up both ways: an inventory, a shop's shelves, a form with labels beside their
+fields, or a screen with a header, a menu and a main part. For one line of elements, [flexbox](flexbox.md) is simpler.
+
+You can also name the parts of a grid and put elements in them by name:
+
+<p><img src="../../../../../images/css/reference/layout/basics/grid/areas.webp" alt="A grid with a header across the top, a menu at the left, a large main part beside it, and a footer under the main part" width="580"></p>
+
+| Set it on | Property | What it does |
+|---|---|---|
+| the grid | [grid-template-columns](#grid-template-columns), [grid-template-rows](#grid-template-rows) | the columns and rows |
+| the grid | [grid-template-areas](#grid-template-areas) | names for parts of the grid |
+| the grid | [grid-template and grid](#grid-template-and-grid) | several of these at once |
+| the grid | [grid-auto-rows](#grid-auto-rows), [grid-auto-columns](#grid-auto-columns) | the size of rows and columns the grid adds by itself |
+| the grid | [grid-auto-flow](#grid-auto-flow) | the order elements fill it in |
+| the grid | [gap](flexbox.md#gap) | room between the cells |
+| an element inside | [grid-column](#grid-column), [grid-row](#grid-row) | where it goes |
+
+---
+
+## grid-template-columns
+
+Sets how many columns a grid has, and how wide each one is.
+
+```css
+.inventory {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+}
+```
+
+Each size you write makes one column, from left to right. With `none` there's a single column, as wide as the grid:
+
+<img src="../../../../../images/css/reference/layout/basics/grid/columns.webp" alt="Seven grids: no columns, which makes one full-width column; three of 120 pixels; shares 1, 2 and 1; two of 80 pixels with the rest for the third; five equal columns; a first column at least 260 pixels; and as many 90 pixel columns as fit" width="720">
+
+**`fr` is one part of the room that's left over.** Fixed sizes and gaps are taken out first, then the rest is cut into as
+many parts as the `fr` numbers add up to. In a `600px` grid, `1fr 2fr 1fr` is `4` parts of `150px`. With
+`200px 1fr 3fr`, the `200px` is taken first, and the `400px` left makes `4` parts of `100px`:
+
+<img src="../../../../../images/css/reference/layout/basics/grid/fr-sizes.webp" alt="A 600 pixel grid. With 1fr 1fr 1fr each column is 200. With 1fr 2fr 1fr they're 150, 300 and 150. With 200px 1fr 3fr they're 200, 100 and 300" width="680">
+
+**`repeat(auto-fill, 90px)` counts how many fit.** The last grid in the first picture is `420px` wide, which has room
+for four `90px` columns and their gaps, so the fifth element starts a new row.
+
+**`auto` columns start as wide as their words, then share any room left over.** With `auto auto`, both grow, and
+*Golden apple* stays the wider one. Beside an `fr` column there's nothing left to share, so *Map*'s column is only as
+wide as its word. [justify-content](flexbox.md#justify-content): `start` on the grid stops the sharing.
+
+**`min-content` and `max-content` columns never share the room.** `min-content` is as narrow as the longest word, so
+*Golden apple* wraps, and `max-content` keeps all the words on one line:
+
+<img src="../../../../../images/css/reference/layout/basics/grid/auto-widths.webp" alt="Map and Golden apple in a grid 420 pixels wide. With auto auto both columns grow to fill it. With auto 1fr, Map's column fits its word and the other takes the rest. With justify-content: start, both fit their words and room is left at the right. With min-content, Golden apple wraps onto two lines in a narrow column. With max-content, both columns fit their words on one line" width="720">
+
+**Values**
+
+Write one size for each column, with spaces between them.
+
+| Size | What it does | Try |
+|---|---|---|
+| A length or percentage | that wide | `grid-template-columns: 120px 120px` |
+| `fr` | that many parts of the room that's left. With `420px` left, `1fr 2fr` makes `140px` and `280px` | `grid-template-columns: 1fr 2fr` |
+| `auto` | as wide as its contents, then a share of any room left over | `grid-template-columns: auto auto` |
+| `min-content` | as narrow as its longest word | `grid-template-columns: min-content 1fr` |
+| `max-content` | as wide as its contents on one line | `grid-template-columns: max-content 1fr` |
+| `minmax(smallest, largest)` | never smaller than the first, or bigger than the second | `grid-template-columns: minmax(260px, 1fr) 1fr` |
+| `fit-content(length)` | fits its contents, up to that length | `grid-template-columns: fit-content(200px) 1fr` |
+| `repeat(count, sizes)` | the sizes, that many times | `grid-template-columns: repeat(5, 1fr)` |
+| `repeat(auto-fill, size)` | as many columns of that size as fit | `grid-template-columns: repeat(auto-fill, 90px)` |
+| `none` | no columns of your own | `grid-template-columns: none` |
+
+- `em` doesn't work here.
+
+**How it combines:** [gap](flexbox.md#gap) comes out of the width before `fr` shares it.
+
+**Default:** `none`, which makes one column as wide as the grid · **Inherited:** no · **Animates:** yes
+
+---
+
+## grid-template-rows
+
+Sets how many rows a grid has, and how tall each one is.
+
+```css
+.screen {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: 40px 1fr 30px;
+}
+```
+
+Each size makes one row, from top to bottom. With `none`, the rows share the height:
+
+<img src="../../../../../images/css/reference/layout/basics/grid/rows.webp" alt="Four grids 200 pixels tall: no rows, so the three share the height; three 40 pixel rows with room left below; rows in the shares 1, 2 and 1; and a fixed top and bottom with the rest in the middle" width="720">
+
+**Values**
+
+The same sizes as [grid-template-columns](#grid-template-columns), one for each row.
+
+| Value | What it does | Try |
+|---|---|---|
+| A list of sizes | one row for each | `grid-template-rows: 40px 1fr 30px` |
+| `none` | no rows of your own | `grid-template-rows: none` |
+
+**How it combines:** `fr` and percentages need the grid to have a height. Elements that don't fit in your rows go into
+rows sized by [grid-auto-rows](#grid-auto-rows).
+
+**Default:** `none` · **Inherited:** no · **Animates:** yes
+
+---
+
+## grid-template-areas
+
+Gives names to parts of the grid, drawn as a little map: one quoted line for each row, one name for each column.
+
+```css
+.screen {
+    grid-template-areas: "header header header"
+                         "menu   main   main"
+                         ".      footer footer";
+}
+
+.top  { grid-column: header; grid-row: header; }
+.side { grid-column: menu;   grid-row: menu; }
+```
+
+A name that appears in several cells makes one area that covers them. This is that map, with an element put in each
+area:
+
+<img src="../../../../../images/css/reference/layout/basics/grid/areas.webp" alt="A grid with a header across the top, a menu at the left, a large main part beside it, and a footer under the main part" width="580">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| Quoted lines | the map. A `.` is a cell with no name | `grid-template-areas: "map list" "map bag"` |
+| `none` | no names | `grid-template-areas: none` |
+
+**How it combines:**
+
+- **Every line needs the same number of names,** or CrystalGUI skips the whole value.
+- **To put an element in an area, write its name** in [grid-column](#grid-column) and [grid-row](#grid-row), as above.
+- **[grid-area](../../shorthands.md) puts it in both at once,** such as `grid-area: header`.
+
+**Default:** `none` · **Inherited:** no · **Animates:** no
+
+---
+
+<a id="grid-template"></a>
+<a id="grid-template"></a><a id="grid"></a>
+## grid-template and grid
+
+Set a grid's rows, columns and areas in one line, with a `/` between rows and columns.
+
+```css
+.screen {
+    grid-template: 40px 1fr / 120px 1fr;    /* two rows, then two columns */
+}
+```
+
+**To draw areas too,** write each row's names in quotes, with that row's height after them. This makes the map in the
+picture:
+
+```css
+.screen {
+    grid-template: "header header header" 40px
+                   "menu   main   main"   1fr
+                   ".      footer footer" 30px
+                 / 90px 1fr 1fr;
+}
+```
+
+<img src="../../../../../images/css/reference/layout/basics/grid/areas.webp" alt="A grid with a header across the top, a menu at the left, a large main part beside it, and a footer under the main part" width="580">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `rows / columns` | the sizes of both | `grid-template: 40px 1fr / 1fr 1fr` |
+| Quoted rows with heights, then `/ columns` | areas, rows and columns. A row with no height is as tall as its contents | `grid-template: "map list" 1fr / 2fr 1fr` |
+| `none` | no rows, columns or areas of your own | `grid-template: none` |
+
+**`grid` does all of that too, and can make rows or columns as they're needed** with `auto-flow`:
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto-flow size / columns` | your columns, and a new row of that size each time one is needed | `grid: auto-flow 32px / 1fr 1fr` |
+| `rows / auto-flow size` | your rows, and a new column each time one is needed | `grid: 1fr 1fr / auto-flow 80px` |
+
+- **`dense` after `auto-flow`** lets a later element fill a gap, as in [grid-auto-flow](#grid-auto-flow).
+- **What you leave out goes back to its default,** such as areas when you write only rows and columns.
+- **If CrystalGUI can't read one part,** it skips the whole line.
+
+**Lines can have names beside the rows of areas,** in square brackets before or after a row. The columns after the `/`
+are then written out, without `repeat()`:
+
+```css
+.page {
+    grid-template: [top] "head head" 40px [middle] "side main" 1fr [bottom] / 120px 1fr;
+}
+```
+
+---
+
+<a id="grid-column-start"></a><a id="grid-column-end"></a>
+## grid-column
+
+Chooses which columns an element sits in.
+
+```css
+.map {
+    grid-column: 2 / 4;
+}
+```
+
+**The numbers are lines, not columns:** `2 / 4` means *start at line 2 and stop at line 4*. Lines are the edges of the
+columns and rows, numbered from `1` at the left and at the top, so four columns have five lines.
+[grid-column](#grid-column) counts the pink ones, left to right, and [grid-row](#grid-row) the gold ones, top to bottom:
+
+<img src="../../../../../images/css/reference/layout/basics/grid/lines.webp" alt="A grid of four columns and three rows with its lines numbered, 1 to 5 across the top and -5 to -1 across the bottom, and 1 to 4 down the left side and -4 to -1 down the right. An element at grid-column 2 / 4 covers from line 2 to line 4 across. One at grid-row 2 / 4 covers from line 2 to line 4 down" width="620">
+
+**A negative number counts the lines from the other end,** so `-1` is the last line, shown under and to the right of
+the grid above. `1 / -1` goes from the first line to the last, however many columns there are.
+
+Here are the ways to write it, on a grid of three columns:
+
+<img src="../../../../../images/css/reference/layout/basics/grid/placing.webp" alt="Six grids of three columns, with a gold element placed: over the last two columns, over two columns from the start, over two rows, in the third column, in the third column of the second row, and across all three with 1 / -1" width="720">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `start / end` | from one line to another | `grid-column: 2 / 4` |
+| one line number | the column after that line | `grid-column: 3` |
+| `span count` | that many columns, from wherever the element lands | `grid-column: span 2` |
+| `start / span count` | that many columns from a line | `grid-column: 1 / span 2` |
+| a negative number | a line counted from the end. `-1` is the last one | `grid-column: 1 / -1` |
+| a name | the [area](#grid-template-areas) with that name | `grid-column: main` |
+| `auto` | the next free cell | `grid-column: auto` |
+
+**To change only one end,** write `grid-column-start` or `grid-column-end`. Each takes one line: a number, `span` and a
+count, a name or `auto`. The other end stays where it was:
+
+```css
+.map {
+    grid-column: 2 / 4;
+}
+
+.map.wide {
+    grid-column-end: 5;
+}
+```
+
+<img src="../../../../../images/css/reference/layout/basics/grid/one-end.webp" alt="Three grids of four columns. At grid-column 2 / 4 the gold element covers the second and third columns. With grid-column-end 5 it also covers the fourth. With grid-column-start 1 as well, it covers all four" width="720">
+
+`grid-row-start` and `grid-row-end` do the same for rows. A `grid-column`, `grid-row` or `grid-area` written later sets
+both ends again.
+
+**How it combines:** negative numbers count only the columns and rows you set with the grid's template properties, not
+ones the grid adds by itself. Elements you place go in first, and the others fill the cells around them.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** no
+
+---
+
+<a id="grid-row-start"></a><a id="grid-row-end"></a>
+## grid-row
+
+Chooses which rows an element sits in. It takes the same values as [grid-column](#grid-column).
+
+```css
+.portrait {
+    grid-row: 1 / span 2;
+}
+```
+
+The portrait starts at the top line and is two rows tall. Here the gold element, `A`, is moved down a grid of three
+rows, and the others fill the cells around it:
+
+<img src="../../../../../images/css/reference/layout/basics/grid/row-placing.webp" alt="Four grids of two columns and three rows. Not placed, A is in the first cell. At grid-row 2 it's in the second row. At 2 / 4 it covers the second and third rows. At 1 / span 2 it covers the first two" width="720">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| Any value of [grid-column](#grid-column) | the same, for rows | `grid-row: 2 / 3` |
+
+**How it combines:** with `grid-column`, it picks the exact cells.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** no
+
+---
+
+## grid-auto-rows
+
+Sets how tall the rows are that the grid adds by itself, for elements that don't fit in your rows.
+
+```css
+.log {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 60px;
+}
+```
+
+With `none` each added row is as tall as its contents:
+
+<img src="../../../../../images/css/reference/layout/basics/grid/auto-rows.webp" alt="Six elements in two columns: with no size the rows fit their words, then they're 30 pixels tall, 60 pixels tall, and taking turns at 40 and 20" width="720">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| one size | every added row | `grid-auto-rows: 60px` |
+| several sizes | the added rows take them in turn | `grid-auto-rows: 40px 20px` |
+| `none` | each row is as tall as its contents | `grid-auto-rows: none` |
+
+The sizes are the ones [grid-template-columns](#grid-template-columns) lists, without `repeat()`.
+
+**How it combines:** rows you set with [grid-template-rows](#grid-template-rows) keep their own sizes.
+
+**Default:** `none` · **Inherited:** no · **Animates:** no
+
+---
+
+## grid-auto-columns
+
+Sets how wide the columns are that the grid adds by itself, when [grid-auto-flow](#grid-auto-flow) is `column`, or an
+element is placed past your last column.
+
+```css
+.hotbar {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 40px;
+}
+```
+
+Each element gets a new `40px` column. Here that's the middle grid. Above it, with no size, the columns share the grid's
+width, and below it, they take two sizes in turn:
+
+<img src="../../../../../images/css/reference/layout/basics/grid/auto-columns.webp" alt="Four elements in columns the grid makes. With no size each column fits its word and shares the room left over. At 40px all are 40 wide. At 40px 90px they take turns" width="720">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| one size | every added column | `grid-auto-columns: 40px` |
+| several sizes | taken in turn | `grid-auto-columns: 40px 80px` |
+| `none` | each column fits its contents, then takes a share of any room left over | `grid-auto-columns: none` |
+
+**How it combines:** columns you set with [grid-template-columns](#grid-template-columns) keep their own sizes.
+
+**Default:** `none` · **Inherited:** no · **Animates:** no
+
+---
+
+## grid-auto-flow
+
+Chooses the order in which elements you haven't placed fill the grid.
+
+```css
+.bag {
+    grid-auto-flow: row dense;
+}
+```
+
+Here, element 2 is as wide as the whole grid:
+
+<img src="../../../../../images/css/reference/layout/basics/grid/flow.webp" alt="Three grids. row fills across then down, leaving a gap before the wide element. column fills down then across. row dense moves later elements back to fill the gap" width="720">
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `row` | across each row, then down | `grid-auto-flow: row` |
+| `column` | down each column, then across | `grid-auto-flow: column` |
+| `row dense`, or `dense` | like `row`, but later elements fill earlier gaps | `grid-auto-flow: row dense` |
+| `column dense` | the same for columns | `grid-auto-flow: column dense` |
+
+**How it combines:** with `column`, set the rows with [grid-template-rows](#grid-template-rows).
+
+**Default:** `row` · **Inherited:** no · **Animates:** no
+
+---
+
+## Where elements sit in their cells
+
+An element fills its cell unless you say otherwise:
+
+<img src="../../../../../images/css/reference/layout/basics/grid/in-cells.webp" alt="Four grids of two cells. By default each element fills its cell. justify-items: center makes both narrow and centred. align-items: center makes both short and centred. justify-self: end moves one to the right of its cell" width="720">
+
+| Property | Set it on | What it does |
+|---|---|---|
+| [justify-items](flexbox.md#justify-items) | the grid | where every element sits going across its cell: `start`, `center`, `end` or `stretch` |
+| [justify-self](flexbox.md#justify-self) | one element | the same, for that element |
+| [align-items](flexbox.md#align-items) | the grid | where every element sits going down |
+| [align-self](flexbox.md#align-self) | one element | the same, for that element |
+| [justify-content](flexbox.md#justify-content), [align-content](flexbox.md#align-content) | the grid | where the columns and rows sit when they don't fill it |
+
+`justify-content` moves the columns across, and `align-content` moves the rows down. Here two `40px` columns and rows
+sit in a bigger grid:
+
+<img src="../../../../../images/css/reference/layout/basics/grid/content.webp" alt="Eight grids holding two small columns and rows. justify-content puts them at the left, middle, right, or at both sides. align-content puts them at the top, middle, bottom, or at top and bottom" width="720">

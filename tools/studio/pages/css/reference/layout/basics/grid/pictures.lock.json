@@ -1,0 +1,70 @@
+{
+ "areas": {
+  "inputs": "38549953cb73bcb6",
+  "file": "0d5ffb50e42a76ab"
+ },
+ "auto-columns": {
+  "inputs": "60e14c10c2fe46e8",
+  "file": "9dc4801d55f270f4"
+ },
+ "auto-rows": {
+  "inputs": "67b4f8d55a3c508d",
+  "file": "0eb0bd6fc3284282"
+ },
+ "auto-widths": {
+  "inputs": "f55d51e219801358",
+  "file": "4ff25cb96f58af38"
+ },
+ "columns": {
+  "inputs": "12d9b9b0a47707e4",
+  "file": "eaf5bd7b4adbdc1d"
+ },
+ "content": {
+  "inputs": "5782c16b099bd5b4",
+  "file": "2a381f90e65269c0"
+ },
+ "flow": {
+  "inputs": "006643688cfd2326",
+  "file": "52e58e3e24d789d9"
+ },
+ "fr-sizes": {
+  "inputs": "1bb2832b92dd47df",
+  "file": "4c1451623ad961b4"
+ },
+ "grid-or-flex": {
+  "inputs": "8b60f72c0b99391e",
+  "file": "4705858e3392d6fc"
+ },
+ "in-cells": {
+  "inputs": "d42e71fb8cad6e3c",
+  "file": "180d9662f23f0f94"
+ },
+ "intro": {
+  "inputs": "e05bf75855ff6e6d",
+  "file": "f590598ab866235c"
+ },
+ "lines": {
+  "inputs": "f88ffd2e40d75395",
+  "file": "00d141d309b8d7ba"
+ },
+ "one-end": {
+  "inputs": "617414c32a1748fb",
+  "file": "9b2b55b950dd5512"
+ },
+ "parts": {
+  "inputs": "f0f508f26ac74a42",
+  "file": "79efa4650a5c59a5"
+ },
+ "placing": {
+  "inputs": "8425321c43e82eae",
+  "file": "a6f4778aadf8ecaa"
+ },
+ "row-placing": {
+  "inputs": "bae18c7f98e09a35",
+  "file": "2cf7dfc9a8690ecf"
+ },
+ "rows": {
+  "inputs": "a7ce96b1fe2244dd",
+  "file": "b938903ee2a543da"
+ }
+}

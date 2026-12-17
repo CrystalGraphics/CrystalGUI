@@ -52,7 +52,7 @@ switch on and off while you drag.
 ## What you need
 
 - **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.** It teaches rows and columns with
-  [flex-direction](../reference/layout/flexbox.md#flex-direction).
+  [flex-direction](../reference/layout/basics/flexbox.md#flex-direction).
 - **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. You won't touch the Java.
 

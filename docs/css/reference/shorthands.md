@@ -19,7 +19,7 @@ add padding on all four sides of an element. In these examples, `.panel` is an e
 }
 ```
 
-[padding](layout/spacing.md#padding) is a shorthand for those four properties, so one line does the same job:
+[padding](layout/basics/spacing.md#padding) is a shorthand for those four properties, so one line does the same job:
 
 ```css
 .panel {
@@ -75,11 +75,11 @@ values it accepts. `currentcolor` means the element's own text colour.
 
 ### Placing an element by its edges
 
-For an element with [position](layout/position-and-stacking.md#position): `absolute` or `relative`:
+For an element with [position](layout/positioning/position.md#position): `absolute` or `relative`:
 
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
 |---|---|---|---|---|
-| `inset` | [top, right, bottom and left](layout/position-and-stacking.md#top) | `inset: 8px` | puts an absolute element `8px` in from all four edges | it uses the value for the [opposite side](#one-to-four-values) |
+| `inset` | [top, right, bottom and left](layout/positioning/position.md#top) | `inset: 8px` | puts an absolute element `8px` in from all four edges | it uses the value for the [opposite side](#one-to-four-values) |
 | `inset-inline` | `left`, then `right` | `inset-inline: 0` | stretches an absolute element across its container | the right uses the same value as the left |
 | `inset-block` | `top`, then `bottom` | `inset-block: 4px 12px` | keeps it `4px` from the top and `12px` from the bottom | the bottom uses the same value as the top |
 
@@ -97,7 +97,7 @@ left to right and top to bottom, so each is another name for one side. They're h
 | `margin-block-start` and the others ending `-block-start` | the top |
 | `margin-block-end` and the others ending `-block-end` | the bottom |
 | `inline-size`, `block-size`, and their `min-` and `max-` forms | `width`, `height`, and theirs |
-| `grid-gap`, `grid-row-gap`, `grid-column-gap` (old names) | [gap](layout/flexbox.md#gap), `row-gap`, `column-gap` |
+| `grid-gap`, `grid-row-gap`, `grid-column-gap` (old names) | [gap](layout/basics/flexbox.md#gap), `row-gap`, `column-gap` |
 
 ---
 
@@ -107,12 +107,12 @@ A **margin** is the space around an element. **Padding** is the space between an
 
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
 |---|---|---|---|---|
-| [margin](layout/spacing.md#margin) | `margin-top`, `margin-right`, `margin-bottom` and `margin-left` | `margin: 8px 16px` | adds an `8px` margin above and below the element, and a `16px` margin on its left and right | it uses the value for the [opposite side](#one-to-four-values) |
-| [margin-inline](layout/spacing.md#margin-inline) | [margin-left](layout/spacing.md#margin), then [margin-right](layout/spacing.md#margin) | `margin-inline: 8px 24px` | adds an `8px` margin on the left, and a `24px` margin on the right | the right uses the same value as the left |
-| [margin-block](layout/spacing.md#margin-block) | [margin-top](layout/spacing.md#margin), then [margin-bottom](layout/spacing.md#margin) | `margin-block: 4px 12px` | adds a `4px` margin above the element, and a `12px` margin below it | the bottom uses the same value as the top |
-| [padding](layout/spacing.md#padding) | `padding-top`, `padding-right`, `padding-bottom` and `padding-left` | `padding: 10px 20px 14px` | adds `10px` of padding at the top, `20px` on the left and right, and `14px` at the bottom | it uses the value for the [opposite side](#one-to-four-values) |
-| [padding-inline](layout/spacing.md#padding-inline) | [padding-left](layout/spacing.md#padding), then [padding-right](layout/spacing.md#padding) | `padding-inline: 12px 32px` | adds `12px` of padding on the left, and `32px` on the right | the right uses the same value as the left |
-| [padding-block](layout/spacing.md#padding-block) | [padding-top](layout/spacing.md#padding), then [padding-bottom](layout/spacing.md#padding) | `padding-block: 6px` | adds `6px` of padding at the top, and `6px` at the bottom | the bottom uses the same value as the top |
+| [margin](layout/basics/spacing.md#margin) | `margin-top`, `margin-right`, `margin-bottom` and `margin-left` | `margin: 8px 16px` | adds an `8px` margin above and below the element, and a `16px` margin on its left and right | it uses the value for the [opposite side](#one-to-four-values) |
+| [margin-inline](layout/basics/spacing.md#margin-inline) | [margin-left](layout/basics/spacing.md#margin), then [margin-right](layout/basics/spacing.md#margin) | `margin-inline: 8px 24px` | adds an `8px` margin on the left, and a `24px` margin on the right | the right uses the same value as the left |
+| [margin-block](layout/basics/spacing.md#margin-block) | [margin-top](layout/basics/spacing.md#margin), then [margin-bottom](layout/basics/spacing.md#margin) | `margin-block: 4px 12px` | adds a `4px` margin above the element, and a `12px` margin below it | the bottom uses the same value as the top |
+| [padding](layout/basics/spacing.md#padding) | `padding-top`, `padding-right`, `padding-bottom` and `padding-left` | `padding: 10px 20px 14px` | adds `10px` of padding at the top, `20px` on the left and right, and `14px` at the bottom | it uses the value for the [opposite side](#one-to-four-values) |
+| [padding-inline](layout/basics/spacing.md#padding-inline) | [padding-left](layout/basics/spacing.md#padding), then [padding-right](layout/basics/spacing.md#padding) | `padding-inline: 12px 32px` | adds `12px` of padding on the left, and `32px` on the right | the right uses the same value as the left |
+| [padding-block](layout/basics/spacing.md#padding-block) | [padding-top](layout/basics/spacing.md#padding), then [padding-bottom](layout/basics/spacing.md#padding) | `padding-block: 6px` | adds `6px` of padding at the top, and `6px` at the bottom | the bottom uses the same value as the top |
 
 ---
 
@@ -171,19 +171,19 @@ yourself, a `2px` outline is just inside the element's edges.
 
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
 |---|---|---|---|---|
-| [flex](layout/flexbox.md#flex) | `flex-grow`, `flex-shrink` and `flex-basis` | `flex: 1 0 120px` | if its container is a row, the element starts `120px` wide. It can grow into empty space (`1`), but it doesn't shrink (`0`). In a column, this changes its height instead | `flex-grow` and `flex-shrink` are `1`, and `flex-basis` is `0` |
-| <a id="flex-flow"></a>`flex-flow` | [flex-direction](layout/flexbox.md#flex-direction) and [flex-wrap](layout/flexbox.md#flex-wrap), **in any order** | `flex-flow: row wrap` | lays the elements out in a row that goes onto more lines when it's full | the direction is `column`, which is CrystalGUI's own default, and there's no wrapping |
-| <a id="place-content"></a>`place-content` | [align-content](layout/flexbox.md#align-content), then [justify-content](layout/flexbox.md#justify-content) | `place-content: center` | centres the elements both ways | the second uses the same value as the first |
-| <a id="place-items"></a>`place-items` | [align-items](layout/flexbox.md#align-items), then [justify-items](layout/flexbox.md#justify-items-and-justify-self) | `place-items: center` | in a grid, centres each element in its cell | the second uses the same value as the first |
-| <a id="place-self"></a>`place-self` | [align-self](layout/flexbox.md#align-self), then [justify-self](layout/flexbox.md#justify-items-and-justify-self) | `place-self: end center` | in a grid, puts this element at the bottom middle of its cell | the second uses the same value as the first |
-| <a id="grid-area"></a>`grid-area` | [grid-row](layout/grid.md#grid-row) and [grid-column](layout/grid.md#grid-column), written `row start / column start / row end / column end` | `grid-area: 1 / 2 / 3 / 4` | covers rows 1 to 3 and columns 2 to 4. A single name, such as `grid-area: header`, puts the element in that named area | what's left out is `auto`, or the same name |
-| [overflow](layout/scrolling-and-resizing.md#overflow) | `overflow-x` (across), then `overflow-y` (down) | `overflow: hidden scroll` | on a [ScrollerView](element-types.md#containers-tabs-and-scrolling), shows the scrollbar for going up and down, even if everything fits. It never shows the one for going left and right | both use the same value |
+| [flex](layout/basics/flexbox.md#flex) | `flex-grow`, `flex-shrink` and `flex-basis` | `flex: 1 0 120px` | if its container is a row, the element starts `120px` wide. It can grow into empty space (`1`), but it doesn't shrink (`0`). In a column, this changes its height instead | `flex-grow` and `flex-shrink` are `1`, and `flex-basis` is `0` |
+| <a id="flex-flow"></a>`flex-flow` | [flex-direction](layout/basics/flexbox.md#flex-direction) and [flex-wrap](layout/basics/flexbox.md#flex-wrap), **in any order** | `flex-flow: row wrap` | lays the elements out in a row that goes onto more lines when it's full | the direction is `column`, which is CrystalGUI's own default, and there's no wrapping |
+| <a id="place-content"></a>`place-content` | [align-content](layout/basics/flexbox.md#align-content), then [justify-content](layout/basics/flexbox.md#justify-content) | `place-content: center` | centres the elements both ways | the second uses the same value as the first |
+| <a id="place-items"></a>`place-items` | [align-items](layout/basics/flexbox.md#align-items), then [justify-items](layout/basics/flexbox.md#justify-items-and-justify-self) | `place-items: center` | in a grid, centres each element in its cell | the second uses the same value as the first |
+| <a id="place-self"></a>`place-self` | [align-self](layout/basics/flexbox.md#align-self), then [justify-self](layout/basics/flexbox.md#justify-items-and-justify-self) | `place-self: end center` | in a grid, puts this element at the bottom middle of its cell | the second uses the same value as the first |
+| <a id="grid-area"></a>`grid-area` | [grid-row](layout/basics/grid.md#grid-row) and [grid-column](layout/basics/grid.md#grid-column), written `row start / column start / row end / column end` | `grid-area: 1 / 2 / 3 / 4` | covers rows 1 to 3 and columns 2 to 4. A single name, such as `grid-area: header`, puts the element in that named area | what's left out is `auto`, or the same name |
+| [overflow](layout/scrolling/scrolling.md#overflow) | `overflow-x` (across), then `overflow-y` (down) | `overflow: hidden scroll` | on a [ScrollerView](element-types.md#containers-tabs-and-scrolling), shows the scrollbar for going up and down, even if everything fits. It never shows the one for going left and right | both use the same value |
 | [cursor](values/cursors.md#cursor) | the shape of the mouse pointer, and any pictures to use for it, which go **first** | `cursor: url("mymod:textures/gui/jewels.png") 8 8, pointer` | shows the picture as the pointer, with its point 8 pixels in from the top left. If the picture can't be used, you get the pointing hand | there's no picture, even if the element's container had one |
 
-- **In [flex](layout/flexbox.md#flex), the size can go before the two numbers or after them,** so `flex: 120px 1` and
+- **In [flex](layout/basics/flexbox.md#flex), the size can go before the two numbers or after them,** so `flex: 120px 1` and
   `flex: 1 120px` are the same. It can't go between them.
 - **A `0` without a unit is read as a number first.** It's only the size if both numbers are already written:
-  - In `flex: 1 0`, the `0` sets [flex-shrink](layout/flexbox.md#flex), so **the element can't shrink**. The size is also
+  - In `flex: 1 0`, the `0` sets [flex-shrink](layout/basics/flexbox.md#flex), so **the element can't shrink**. The size is also
     `0`, but only because you left it out. There's no message in the game's log.
   - In `flex: 1 0px`, the `0px` is the size, so the element can shrink.
   - In `flex: 1 1 0`, both numbers come first, so the last `0` is the size.
@@ -191,7 +191,7 @@ yourself, a `2px` outline is just inside the element's edges.
   contents in a `ScrollerView`. That's a Java class for an element that players can scroll. In Java,
   `new ScrollerView()` makes one. Then append your contents to it. In CSS, choose it with its type, `scrollerview`, or
   give it a class. That's also the element to use `overflow: hidden scroll` on.
-- **[gap](layout/flexbox.md#gap) also uses one or two values, but it isn't a shorthand,** so it doesn't set `row-gap` or
+- **[gap](layout/basics/flexbox.md#gap) also uses one or two values, but it isn't a shorthand,** so it doesn't set `row-gap` or
   `column-gap`. If an element has `row-gap` as well as `gap`, its `row-gap` sets the space between rows, whichever one
   you write first. `column-gap` does the same for the space between columns.
 
@@ -218,7 +218,7 @@ properties that the shorthand sets.
 
 ## One to four values
 
-With [margin](layout/spacing.md#margin), [padding](layout/spacing.md#padding), [border-width](borders/borders-and-corners.md#border-width), [border-style](borders/borders-and-corners.md#border-style), [border-color](borders/borders-and-corners.md#border-color) and [outline-offset](borders/outlines.md#outline-offset), you can set all four
+With [margin](layout/basics/spacing.md#margin), [padding](layout/basics/spacing.md#padding), [border-width](borders/borders-and-corners.md#border-width), [border-style](borders/borders-and-corners.md#border-style), [border-color](borders/borders-and-corners.md#border-color) and [outline-offset](borders/outlines.md#outline-offset), you can set all four
 sides with one to four values. **They start at the top and go clockwise:**
 
 | What you write | Top | Right | Bottom | Left |
@@ -231,7 +231,7 @@ sides with one to four values. **They start at the top and go clockwise:**
 **Any side you leave out uses the value of the opposite side.** If there's only one value, all four sides use it.
 
 - **If CrystalGUI can't use one of the values, it only skips the sides that use that value.** The game's log names each
-  side separately, such as [padding-left](layout/spacing.md#padding).
+  side separately, such as [padding-left](layout/basics/spacing.md#padding).
 - **If there are more than four values, CrystalGUI skips the whole shorthand.** The game's log has a message with
   `which the shorthand does not take` in it.
 

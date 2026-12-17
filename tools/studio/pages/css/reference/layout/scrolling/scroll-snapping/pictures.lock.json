@@ -1,0 +1,20 @@
+{
+ "scroll-margin": {
+  "inputs": "c8b761615d0acf05",
+  "file": "570b48992e1ed32a"
+ },
+ "scroll-padding": {
+  "inputs": "0d14c8f0a694cd24",
+  "file": "4928a7b75f5f98ef"
+ },
+ "scroll-snap": {
+  "inputs": "54ab7a0e5e85ef60",
+  "file": "85a04e4383d20b30",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "scroll-snap-stop": {
+  "inputs": "b9eb8408c02c9a20",
+  "file": "96e3e016bd00f8fd",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}

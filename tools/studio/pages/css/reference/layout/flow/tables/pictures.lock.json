@@ -1,0 +1,26 @@
+{
+ "border-collapse": {
+  "inputs": "9f6b1bee6b8de9ee",
+  "file": "a9b079dc47c0bbbf"
+ },
+ "border-spacing": {
+  "inputs": "be33b8ae9f7f5e9d",
+  "file": "928b47ab53ad5f04"
+ },
+ "caption-side": {
+  "inputs": "d26134a9e401e4f7",
+  "file": "7e6dccd0217780f9"
+ },
+ "display": {
+  "inputs": "68c778165a982a17",
+  "file": "a585276ad82cdba9"
+ },
+ "empty-cells": {
+  "inputs": "b7a2c6b8b69941ac",
+  "file": "b9d0444f4251e6be"
+ },
+ "width": {
+  "inputs": "05a3f90ba8ee70db",
+  "file": "f4bc1d1a24a4f7be"
+ }
+}

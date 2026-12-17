@@ -166,7 +166,7 @@ read.
 **How it combines:**
 
 - **In the code editor,** it sets the height of every line. The built-in styles give it `1.4`.
-- **In a text box,** it sets how tall the box is when nothing sets its [height](../layout/size.md#height). The built-in styles make every text box
+- **In a text box,** it sets how tall the box is when nothing sets its [height](../layout/basics/size.md#height). The built-in styles make every text box
   `32px` tall, so you'll only see a difference if you set its `height` to `auto`. Here it is `auto`, with
   `line-height: normal`, then `2`:
 
@@ -252,16 +252,16 @@ it counts as a last line. Here's the same sentence on the left, with `justify`, 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-align-justify.webp" alt="Three slate cards with the same sentence on three lines. With left, the right side is uneven. With justify, the first two lines reach both edges and the last doesn't. With justify-all, all three reach both edges" width="750"></p>
 
 **How it combines:** it moves the text inside the `UIText`'s own width. **If the `UIText` is only as wide as its text,
-nothing moves.** Give it a [width](../layout/size.md#width), or let its container stretch it. In a column, CrystalGUI's
-containers stretch each element to their own width unless [align-items](../layout/flexbox.md#align-items) says otherwise.
+nothing moves.** Give it a [width](../layout/basics/size.md#width), or let its container stretch it. In a column, CrystalGUI's
+containers stretch each element to their own width unless [align-items](../layout/basics/flexbox.md#align-items) says otherwise.
 
 - **Each line of a wrapped text is placed on its own,** so a short line is centred, or put on the right, by itself.
   Here's the same title on the left, in the centre and on the right:
 
   <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-align-wrapped.webp" alt="Three slate cards with the same title wrapped onto two lines. With left, both lines start at the left edge. With center, each line is centred, so the shorter one starts further in. With right, both lines end at the right edge" width="750"></p>
 
-- **To move the whole `UIText` instead,** use its container's [align-items](../layout/flexbox.md#align-items) or
-  [justify-content](../layout/flexbox.md#justify-content).
+- **To move the whole `UIText` instead,** use its container's [align-items](../layout/basics/flexbox.md#align-items) or
+  [justify-content](../layout/basics/flexbox.md#justify-content).
 - **Filling lines needs text that wraps,** so it does nothing with [white-space](#white-space) at `nowrap`.
 - **A text box uses it while its text fits.** Longer text starts at the left, so players can read it from the beginning.
   It has one line, so `justify` does nothing there.
@@ -664,7 +664,7 @@ This keeps *Feed the wolves* on one line, however narrow the card is.
 | `pre` | the same as `nowrap` here | `white-space: pre` |
 
 **How it combines:** with `nowrap`, the text past the edge is still drawn, unless a container's
-[overflow](../layout/scrolling-and-resizing.md#overflow) cuts it off. To end it with *…* instead, use
+[overflow](../layout/scrolling/scrolling.md#overflow) cuts it off. To end it with *…* instead, use
 [text-overflow](#text-overflow).
 
 - **Your text's spaces and line breaks are kept as you wrote them,** with every value. A web browser only keeps them
@@ -1219,7 +1219,7 @@ after it.
 
 **How it combines:** **`ellipsis` needs all three lines of the example, on the `UIText` itself:**
 
-- **A width** that's narrower than the text. A [width](../layout/size.md#width), a [max-width](../layout/size.md#max-width), or a container that stretches the `UIText` all
+- **A width** that's narrower than the text. A [width](../layout/basics/size.md#width), a [max-width](../layout/basics/size.md#max-width), or a container that stretches the `UIText` all
   work.
 - **`white-space: nowrap`.** Text that can wrap onto another line always fits, so there's nothing to cut off.
 - **`text-overflow` on the `UIText`, not on a container.** It isn't inherited, so
@@ -1336,8 +1336,8 @@ In CSS of your own, `line-clamp: 2` does the same in one line.
 | `-webkit-box-direction: normal` | the contents go in the order they were added | `-webkit-box-direction: normal` |
 | `-webkit-box-direction: reverse` | the contents go in the opposite order | `-webkit-box-direction: reverse` |
 
-**How it combines:** the two `-webkit-box-` properties set which way the element's [flexbox](../layout/flexbox.md) runs,
-so they replace its [flex-direction](../layout/flexbox.md#flex-direction). Use `flex-direction` for that yourself.
+**How it combines:** the two `-webkit-box-` properties set which way the element's [flexbox](../layout/basics/flexbox.md) runs,
+so they replace its [flex-direction](../layout/basics/flexbox.md#flex-direction). Use `flex-direction` for that yourself.
 
 **Default:** none of them is set · **Inherited:** no · **Animates:** no
 
@@ -1452,7 +1452,7 @@ Each one can be a length in `px`, or a percentage. **A percentage is of the elem
 
 **How it combines:** **only the letters move.** The element's size and position stay the same, so nothing around it
 moves, and players still click the element where it was. That's why it's the right fix for a font whose letters sit too
-high or too low in their line. [padding](../layout/spacing.md#padding) would move the element's contents, but the font's letters would still sit
+high or too low in their line. [padding](../layout/basics/spacing.md#padding) would move the element's contents, but the font's letters would still sit
 unevenly. The optional stylesheet `crystalgui:ore` writes `text-offset: 0 2px` for Minecraft's font, whose letters sit
 too high.
 

@@ -50,7 +50,7 @@ for (String name : List.of("Alex", "Steve", "Efe")) {
 ```
 
 The three rows read *Gold: Alex*, *Silver: Steve* and *Bronze: Efe*, as the second card above shows.
-[display: list-item](../layout/lists.md#display-list-item) makes each row an item of a list, with a marker in front of
+[display: list-item](../layout/flow/lists.md#display-list-item) makes each row an item of a list, with a marker in front of
 it, and `padding-left` leaves the markers room.
 
 The lines inside `@counter-style` are called **descriptors**, because they describe the style.
@@ -111,7 +111,7 @@ Each of these is about every `@counter-style`.
 
 ### Use its name for list markers or in counter()
 
-Use the name in [list-style-type](../layout/lists.md#list-style-type) for list markers, as above, or as the second
+Use the name in [list-style-type](../layout/flow/lists.md#list-style-type) for list markers, as above, or as the second
 word of [counter() or counters()](../selectors/counters-and-quotes.md#counter-and-counters) for a number in generated
 text. **`prefix` and `suffix` are only for list markers.** `counter(list-item, medal)` writes *Gold* on its own:
 

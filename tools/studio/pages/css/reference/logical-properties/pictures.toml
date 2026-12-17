@@ -91,3 +91,37 @@ around = 0
 columns = 2
 scale = 4
 panel = [{ css = "border-start-start-radius: 50px;" }, { css = "border-start-end-radius: 50px;" }, { css = "border-end-start-radius: 50px;" }, { css = "border-end-end-radius: 50px;" }]
+
+# The same panel, written left to right and right to left
+[[picture]]
+window = [20, 20, 760, 720]
+crop = ".scene"
+name = "direction"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame hold l", children = [{ kind = "text", text = "Wolf pack", class = "t" }, { class = "bar", children = [{ class = "item", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item green", children = [{ kind = "text", text = "3" }] }] }, { class = "item violet join", children = [{ kind = "text", text = "Join" }] }] }, { kind = "text", text = "direction: ltr", class = "cap" }] }, { class = "col", children = [{ class = "frame hold r", children = [{ kind = "text", text = "Wolf pack", class = "t" }, { class = "bar", children = [{ class = "item", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item green", children = [{ kind = "text", text = "3" }] }] }, { class = "item violet join", children = [{ kind = "text", text = "Join" }] }] }, { kind = "text", text = "direction: rtl", class = "cap" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 620px; }
+.line { gap: 50px; }
+.hold { width: 230px; padding: 8px; gap: 8px; }
+.t { color: #f8fafc; font-size: 18px; }
+.bar { flex-direction: row; gap: 4px; }
+.item { padding: 4px 14px; }
+.join { align-self: flex-start; }
+.r { direction: rtl; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+

@@ -479,7 +479,7 @@ repeat into.
 Chooses the area a background picture is sized and placed in.
 
 An element has three areas, one inside another: out to its **border**'s outer edge, inside the border where the
-**padding** is, and inside the padding where the **content** goes ([the box model](../layout/size.md)). Each card here has
+**padding** is, and inside the padding where the **content** goes ([the box model](../layout/basics/size.md)). Each card here has
 a see-through dashed border `10px` wide and `14px` of padding, with the map drawn once at the top left:
 
 <p><img src="../../../../images/css/reference/images/backgrounds/background-origin.webp" alt="Three cards with dashed borders. With padding-box the map starts just inside the border. With border-box it starts at the card's outer corner, under the border. With content-box it starts further in, inside the padding" width="724"></p>

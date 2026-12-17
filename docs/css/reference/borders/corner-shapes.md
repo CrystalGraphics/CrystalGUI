@@ -121,7 +121,7 @@ This cuts all four of the card's corners straight across, `12px` in from each en
 Use one to four values. They go to the corners in the same order as [border-radius](borders-and-corners.md#border-radius): top left, top
 right, bottom right, then bottom left.
 
-**Borders, outlines and shadows follow the shape,** and so do the background, [overflow](../layout/scrolling-and-resizing.md#overflow)'s
+**Borders, outlines and shadows follow the shape,** and so do the background, [overflow](../layout/scrolling/scrolling.md#overflow)'s
 cut and where the pointer reaches the element:
 
 <p><img src="../../../../images/css/reference/borders/corner-shapes/corner-shape-borders.webp" alt="Six cards. A gold border follows scooped corners. A dashed border follows bevelled corners. A double border follows notched corners. A gold glow follows scooped corners. A gold outline follows bevelled corners. A gold border and an inner glow follow two bevelled corners and two square ones" width="800"></p>
