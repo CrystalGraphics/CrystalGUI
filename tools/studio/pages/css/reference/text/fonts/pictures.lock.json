@@ -1,11 +1,11 @@
 {
  "colour-and-font": {
   "inputs": "7e5c5e54bbb5fadb",
-  "file": "082a6436030f4d43"
+  "file": "d5a5b58235221ae5"
  },
  "emoji": {
   "inputs": "901c72e26defe8d0",
-  "file": "274055b6150ef763"
+  "file": "578daef1071d9d30"
  },
  "font-face": {
   "inputs": "bf59baa5e4bc9e38",
@@ -21,11 +21,11 @@
  },
  "font-style": {
   "inputs": "e72b2b88f357f87d",
-  "file": "d0b9a5a2c65f2ed0"
+  "file": "a03dcf96822d9db9"
  },
  "font-style-change": {
   "inputs": "f13cdd85bd8c8eaa",
-  "file": "84e820dca75d79e7",
+  "file": "dd8a3a11181618b9",
   "cursor": "40b74ba2c589d5ac"
  },
  "font-weight": {
@@ -34,7 +34,7 @@
  },
  "font-weight-change": {
   "inputs": "da9995b22390c3ef",
-  "file": "b4b5860cf6f92e84",
+  "file": "86cf298e3e75b3d1",
   "cursor": "40b74ba2c589d5ac"
  },
  "general-names": {
@@ -43,14 +43,14 @@
  },
  "italic-or-oblique": {
   "inputs": "04cf30d92b78162f",
-  "file": "85ad599b627715c1"
+  "file": "24f7120196cddc07"
  },
  "math": {
   "inputs": "036f1bb8e4915e3b",
-  "file": "e8a6c8c1edcc4281"
+  "file": "704eb7d4725ca5f9"
  },
  "text-transform": {
   "inputs": "dba759d2d1173327",
-  "file": "980df4683364891e"
+  "file": "809b6df284f3ca15"
  }
 }

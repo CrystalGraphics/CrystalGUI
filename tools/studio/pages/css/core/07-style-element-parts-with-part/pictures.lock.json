@@ -1,87 +1,87 @@
 {
  "accept-gold": {
   "inputs": "77dea8e98b004707",
-  "file": "798510ea4c7f8ba5"
+  "file": "1945b18fc543ba40"
  },
  "dropdown-menu": {
   "inputs": "9ff319726d9154f8",
-  "file": "2045808d5a341ae2"
+  "file": "7897ada43048ccee"
  },
  "finished": {
   "inputs": "688d6585d13e3b3b",
-  "file": "1e83a72bd6081729",
+  "file": "73297f312b2ca687",
   "cursor": "40b74ba2c589d5ac"
  },
  "own-parts": {
   "inputs": "620392795d6c1908",
-  "file": "d5cd173103f16ebe"
+  "file": "70ae9b593aecc92f"
  },
  "parts-controls": {
   "inputs": "d07f3340fd46312d",
-  "file": "5f3d6d209f3cd76e"
+  "file": "028a0ceae36c2ec4"
  },
  "parts-items": {
   "inputs": "10089e5377f49b2a",
-  "file": "d29ca00e3a7fc884"
+  "file": "c89f5af2e5fee617"
  },
  "parts-map": {
   "inputs": "8f4021df29111da2",
-  "file": "0d8c1607618f4387"
+  "file": "c3e9ba2fd8c0e89c"
  },
  "parts-progress": {
   "inputs": "be73b4b541435592",
-  "file": "16323ca65bca854c"
+  "file": "8a65045879796c8d"
  },
  "parts-scrolling": {
   "inputs": "d7079207591b9fd9",
-  "file": "92b4914435d4bc65"
+  "file": "1c0b5476b408067c"
  },
  "parts-tabs": {
   "inputs": "14c902d23da0ed24",
-  "file": "8f26a521cd60b0dd"
+  "file": "c61e73215a786031"
  },
  "same-text": {
   "inputs": "20214d78cd42ceb6",
-  "file": "2fbb35556e310b45"
+  "file": "072464a2811174b9"
  },
  "step-2": {
   "inputs": "32eeee9e8f4b0e9d",
-  "file": "dcfc7bc289da3292"
+  "file": "3610fee486fbb454"
  },
  "step-3": {
   "inputs": "6271a0e6200e9346",
-  "file": "c25f1395ad21c938",
+  "file": "c477d6ca37a6aa9c",
   "cursor": "40b74ba2c589d5ac"
  },
  "step-4": {
   "inputs": "e8e5989a83890d95",
-  "file": "83051fbdb3c9a676"
+  "file": "08733d1ea5148644"
  },
  "step-5": {
   "inputs": "24ba93c98641acf2",
-  "file": "720a00fcf0660afb"
+  "file": "49c5d17bb20fb69d"
  },
  "step-6": {
   "inputs": "fbe902d752a54532",
-  "file": "56e60a7f2bd3fa83"
+  "file": "78b024ac9c293067"
  },
  "step-7": {
   "inputs": "ec8559f9c2c3b63d",
-  "file": "b5d825ee95418a45",
+  "file": "8f26564a0f5f3e65",
   "cursor": "40b74ba2c589d5ac"
  },
  "step-8": {
   "inputs": "5c6d2934db96138b",
-  "file": "5aa9d743be5928ef"
+  "file": "e5bbaff7bbf77c1f"
  },
  "step-9": {
   "inputs": "c9b52d270f8148f9",
-  "file": "b6876375d1c6330f",
+  "file": "2101a58ec2d718e8",
   "cursor": "40b74ba2c589d5ac"
  },
  "try-it-answer": {
   "inputs": "a1749aa510074479",
-  "file": "92cd12f517bb1991",
+  "file": "bc48623a7a66a4e0",
   "cursor": "40b74ba2c589d5ac"
  }
 }
