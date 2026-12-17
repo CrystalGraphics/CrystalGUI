@@ -34,7 +34,7 @@ label_size = 26
 
 [[picture]]
 name = "two-stylesheets"
-panel = [{ label = "quest.css" }, { label = "shared.css, then quest.css", first = """
+panel = [{ label = "quest.css", rules = ".panel { width: 370px; flex-grow: 0; }" }, { label = "shared.css, then quest.css", rules = ".panel { width: 370px; flex-grow: 0; }", first = """
 .board {
     background: darkgreen;
 }

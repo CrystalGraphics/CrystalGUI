@@ -34,6 +34,8 @@ do = [["click", ".rules"], ["away"]]
 name = "step-3"
 step = 3
 window = [280, 100, 800, 530]
+# For a frame after Back, the kept page and the one leaving are both laid out
+allows = "reaches past its window's content"
 clip = { seconds = 5.0, fps = 20, start = [["point", "window", 620, 330]], later = [[0.8, ["glide", ".rules", 0.6]], [1.6, ["click", ".rules"]], [3.0, ["glide", ".back", 0.6]], [3.9, ["click", ".back"]]] }
 
 # Step 4: the rules page forest green
