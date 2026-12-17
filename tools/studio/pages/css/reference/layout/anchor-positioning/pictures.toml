@@ -50,6 +50,30 @@ panel = [
     { label = "no room above: no-overflow", first = ".who { top: 6px; }\n.hint { position-visibility: no-overflow; }" },
 ]
 
+# position-try-order: both places fit, and there is far more room above the button than below
+[[picture]]
+name = "try-order"
+window = [20, 20, 360, 300]
+stage = { class = "stage", children = [{ class = "field", children = [{ class = "who", children = [{ kind = "text", text = "Map" }] }, { class = "hint", children = [{ kind = "text", text = "Open the map" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; }
+.field { width: 100%; height: 100%; position: relative; background: #475569; }
+text { color: #f8fafc; font-size: 22px; }
+.who { position: absolute; left: 110px; top: 164px; width: 110px; height: 46px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; anchor-name: --map; }
+.hint { position: absolute; position-anchor: --map; position-area: bottom; margin-top: 6px; padding: 5px 12px; border-radius: 10px; background: #ffd257; position-try-fallbacks: flip-block; }
+.hint text { color: #1b140e; font-weight: bold; }
+"""
+crop = ".field"
+around = 0
+columns = 2
+scale = 4
+cursor = false
+on = ".hint"
+panel = [
+    { css = "position-try-order: normal;" },
+    { css = "position-try-order: most-height;" },
+]
+
 # anchor-name and position-anchor: two buttons, one gold tag
 [[picture]]
 name = "anchor-name"
@@ -74,7 +98,7 @@ cursor = false
 panel = [
     { label = "anchor-name: --map on Map", first = ".map { anchor-name: --map; }" },
     { label = "anchor-name: --map on Shop", first = ".shop { anchor-name: --map; }" },
-    { label = "--map on both", first = ".map, .shop { anchor-name: --map; }" },
+    { label = "--map on both, outlined", rules = ".map, .shop { anchor-name: --map; border: 3px solid #ffd257; }" },
 ]
 
 [[picture]]
