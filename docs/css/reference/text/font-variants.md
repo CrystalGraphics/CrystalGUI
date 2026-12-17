@@ -80,6 +80,29 @@ Shows lowercase letters as **small capitals**: capital shapes about as tall as a
 
 <p><img src="../../../../images/css/reference/text/font-variants/caps.webp" alt="Four slate cards with the words Wolf Den: as usual, with small capitals after a full-size W and D, with every letter a small capital, and as usual again" width="880"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 64px;
+    white-space: nowrap;
+}
+```
+
+</details>
+
 ```css
 .title {
     font-variant-caps: small-caps;
@@ -115,6 +138,29 @@ Picks other shapes for figures: digits, fractions and endings like the *st* in *
 *3/10* as it is, with figures that rise and drop, with a slashed zero, and as a fraction:
 
 <p><img src="../../../../images/css/reference/text/font-variants/numeric.webp" alt="Four slate cards with three over ten: as usual, with digits that drop below the line, with a line through the zero, and as one small fraction" width="880"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 64px;
+    white-space: nowrap;
+}
+```
+
+</details>
 
 ```css
 .score {
@@ -278,6 +324,29 @@ Draws text as a superscript or a subscript.
 
 <p><img src="../../../../images/css/reference/text/font-variants/position.webp" alt="Three slate cards with 2nd: full size, small and raised, and small and lowered" width="880"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 64px;
+    white-space: nowrap;
+}
+```
+
+</details>
+
 ```css
 .footnote {
     font-variant-position: super;
@@ -321,6 +390,29 @@ Here `plain-a` means the font's first **style set**, a group of other shapes the
 [font-feature-settings](#font-feature-settings) switches the same set on by its tag, `"ss01"`.
 
 <p><img src="../../../../images/css/reference/text/font-variants/alternates.webp" alt="The words a bag of 10 twice. Without alternates, the a has two bowls, one on top of the other. With styleset(plain-a), both a's are drawn with one round bowl, like a handwritten a" width="880"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 64px;
+    white-space: nowrap;
+}
+```
+
+</details>
 
 **Values**
 
@@ -430,6 +522,29 @@ The title is in small capitals, and its zeros have a line through them.
 
 <p><img src="../../../../images/css/reference/text/font-variants/variant.webp" alt="Level 10 four times. normal: as written. small-caps slashed-zero: EVEL in small capitals and the 0 with a slash. small-caps oldstyle-nums: small capitals, and the 1 and 0 the height of lowercase letters. slashed-zero alone: the slashed 0, and the small capitals are gone again" width="880"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 64px;
+    white-space: nowrap;
+}
+```
+
+</details>
+
 **Values**
 
 | Value | What it does | Try |
@@ -456,6 +571,29 @@ other property names.
 *a bag of 10* with IBM Plex Sans's first three style sets, which change the `a`, the `g` and the `0`:
 
 <p><img src="../../../../images/css/reference/text/font-variants/sets.webp" alt="Four slate cards with the words a bag of 10: as usual, then with a different a, a different g and a different zero" width="880"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 64px;
+    white-space: nowrap;
+}
+```
+
+</details>
 
 ```css
 .title {
@@ -487,6 +625,29 @@ other property names.
 
 <p><img src="../../../../images/css/reference/text/font-variants/kerning.webp" alt="Two slate cards with AVATAR. In the second, the gaps between the letters are wider" width="880"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 64px;
+    white-space: nowrap;
+}
+```
+
+</details>
+
 ```css
 .title {
     font-kerning: none;
@@ -515,6 +676,29 @@ Makes the letters narrower or wider. It needs a variable font with a **width axi
 *Wolves* at three widths:
 
 <p><img src="../../../../images/css/reference/text/font-variants/width.webp" alt="Three slate cards with Wolves, each narrower than the one before" width="880"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 64px;
+    white-space: nowrap;
+}
+```
+
+</details>
 
 ```css
 .title {
@@ -555,6 +739,29 @@ instead of one. An axis is one thing it can change smoothly, such as its thickne
 point along it.
 
 <p><img src="../../../../images/css/reference/text/font-variants/variations.webp" alt="Four slate cards with Wolves: very thin, normal, bold, and bold and narrower" width="880"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 64px;
+    white-space: nowrap;
+}
+```
+
+</details>
 
 ```css
 .title {
@@ -713,6 +920,29 @@ sizes text by that height instead.
 
 <p><img src="../../../../images/css/reference/text/font-variants/size-adjust.webp" alt="Four slate cards with the word axes. In the top two, the Minecraft font's letters and IBM Plex Sans's are different heights. In the bottom two they are bigger and the same height" width="880"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 64px;
+    white-space: nowrap;
+}
+```
+
+</details>
+
 ```css
 .chat {
     font-size-adjust: 0.5;
@@ -743,6 +973,29 @@ Chooses what CrystalGUI may fake for a font that lacks it.
 The Minecraft font has no italic, so it's slanted, unless that's off:
 
 <p><img src="../../../../images/css/reference/text/font-variants/synthesis.webp" alt="Two slate cards with Wolves in the Minecraft font: leaning, then upright" width="880"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 64px;
+    white-space: nowrap;
+}
+```
+
+</details>
 
 ```css
 .pixel {

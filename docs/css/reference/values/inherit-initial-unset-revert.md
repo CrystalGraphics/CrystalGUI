@@ -82,4 +82,23 @@ works when players click it. Add your own styles below `all` to start from a bla
 
 <p><img src="../../../../images/css/reference/values/inherit-initial-unset-revert/all.webp" alt="The teal panel twice. With the red Claim button as it is, it's red and padded. With all: unset, only the word Claim is left, with no background, border or padding" width="880"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.scene {
+    padding: 24px;
+    background: #1f5c5c;
+}
+
+.scene button {
+    padding: 6px 40px;
+    background: tomato;
+}
+```
+
+</details>
+
 **Values:** `initial`, `inherit`, `unset` or `revert`, and nothing else.

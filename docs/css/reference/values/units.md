@@ -282,6 +282,28 @@ Each of these bars is in an area `300px` wide, and has `--size: 80px`. Its width
 
 <p><img src="../../../../images/css/reference/values/units/sums.webp" alt="Four gold bars. calc of the size times 2 is 160 pixels long. min of the size and 50 pixels is 50. max of the size and 200 pixels is 200. clamp of 100 pixels, the size and 200 pixels is 100" width="650"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.area {
+    width: 300px;
+    height: 60px;
+    align-items: flex-start;
+    justify-content: center;
+    background: #343b47;
+}
+
+.bar {
+    height: 24px;
+    background: #d9a93f;
+}
+```
+
+</details>
+
 **Values**
 
 | Value | What it does | Try |

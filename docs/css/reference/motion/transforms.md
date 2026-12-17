@@ -280,6 +280,25 @@ Write one value, two or three, with spaces between them:
   [3D functions](#3d-functions).
 
 <p><img src="../../../../images/css/reference/motion/transforms/transform-origin-z.webp" alt="A clip of two gold signs turning left and right. With the point at the sign’s centre, it turns on the spot. With the point 110 pixels behind it, the whole sign swings from side to side, as if on a bracket" width="724"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 76px;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #2b1d0c;
+    background: #d9a93f;
+}
+```
+
+</details>
 - **Some values can't be used:** two values for the same direction, such as `left right`, or more than three values.
 
 **How it combines:** `transform-origin` is a shorthand that always sets both directions: how far across the point is,

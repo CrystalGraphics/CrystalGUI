@@ -91,6 +91,24 @@ colour as its text:
 
 <p><img src="../../../../images/css/reference/borders/borders-and-corners/border.webp" alt="Four brown cards. The first has no border. The second has a thin gold border, and the third has a thicker orange-red one. The last has a thin cream border, the same colour as the word Card" width="480"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+}
+```
+
+</details>
+
 ```css
 .card {
     border: 2px solid gold;
@@ -153,6 +171,24 @@ The third card has a border on all four sides, then [border-bottom](#border-bott
 
 <p><img src="../../../../images/css/reference/borders/borders-and-corners/border-side.webp" alt="Four cards. The first has a very thin gold line along its top. The second has a thick orange-red line down its right side. The third has gold borders on every side except the bottom. The last has a thick cream line down its left side" width="480"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+}
+```
+
+</details>
+
 ```css
 .card {
     border-left: 6px solid gold;
@@ -199,6 +235,24 @@ The first three cards have one value, so all four sides are the same. `1em` is t
 part of its container's width. The others have two, three and four values:
 
 <p><img src="../../../../images/css/reference/borders/borders-and-corners/border-width.webp" alt="Six cards with gold borders. With 1px, it's a thin line on every side. 1em is thicker, and 5% is thick too. With 1px 4px, the sides are thicker than the top and bottom. With three values, the top, sides and bottom are all different. With four, there's no top border, and the right, bottom and left ones get thicker in that order" width="724"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+}
+```
+
+</details>
 
 ```css
 .card {
@@ -286,6 +340,24 @@ bottom, then from the right and bottom:
 
 <p><img src="../../../../images/css/reference/borders/borders-and-corners/border-style.webp" alt="Four cards with thick gold borders. With solid, all four sides have one. With none, there's no border. With none solid, only the left and right sides have one. With solid none none solid, only the top and left sides do" width="480"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+}
+```
+
+</details>
+
 ```css
 .card {
     border: 2px solid gold;
@@ -346,6 +418,24 @@ Sets the border's colour. `border-color` sets all four sides. `border-top-color`
 left and right. Four change the top, right, bottom and left:
 
 <p><img src="../../../../images/css/reference/borders/borders-and-corners/border-color.webp" alt="Four cards with thick borders. The first is cream, like its text. The second is gold. The third is gold at the top and bottom, and orange-red on the sides. The last has gold at the top, orange-red on the right, light blue at the bottom and light purple on the left" width="480"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+}
+```
+
+</details>
 
 ```css
 .card {
@@ -434,6 +524,24 @@ Rounds all four corners of an element's background and border.
 oval:
 
 <p><img src="../../../../images/css/reference/borders/borders-and-corners/border-radius.webp" alt="Four brown cards. With 0, the corners are square. With 12px, they're a little round. With 20%, they're rounder, and wider than they are tall. With 50%, the whole card is an oval" width="480"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+}
+```
+
+</details>
 
 ```css
 .card {
@@ -583,6 +691,24 @@ corners, then makes the bottom left one square:
 
 <p><img src="../../../../images/css/reference/borders/borders-and-corners/border-top-left-radius.webp" alt="Four brown cards. The first only has a round top left corner. The second has a wide curve in its top right corner. The third has a tall curve in its bottom right corner. The last has three round corners, and a square bottom left one" width="480"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+}
+```
+
+</details>
+
 ```css
 .card {
     border-radius: 12px;
@@ -671,6 +797,24 @@ Sets how thick a `SceneMarker`'s lines are in a 3D view. It also sets how thick 
 All three use the same gold. `1.5px` is the built-in width:
 
 <p><img src="../../../../images/css/reference/borders/borders-and-corners/stroke-width.webp" alt="The same tower three times, with gold lines around one of its top blocks. The lines get thicker from 1.5px to 3px, then 6px" width="724"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+}
+```
+
+</details>
 
 ```css
 scenemarker {

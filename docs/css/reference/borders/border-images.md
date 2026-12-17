@@ -128,20 +128,6 @@ The cards in the sixth row have this CSS:
 }
 ```
 
-The cards in the pictures further down have this:
-
-```css
-.card {
-    width: 160px;
-    height: 100px;
-    align-items: center;
-    justify-content: center;
-    color: #f4e9d8;
-    background: #5c4526;
-    border: 16px solid #8a6a3a;
-}
-```
-
 </details>
 
 ---
@@ -314,6 +300,25 @@ Chooses the image that draws the border.
 
 <p><img src="../../../../images/css/reference/borders/border-images/source.webp" alt="Three cards. With none, the card has its ordinary brown border. With the picture and a slice of 16, it has the jewel frame, with its small jewels stretched long. With a gradient and a slice of 16, the border blends from gold at the top to orange-red at the bottom" width="724"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 160px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+    border: 16px solid #8a6a3a;
+}
+```
+
+</details>
+
 ```css
 .card {
     border-image-source: linear-gradient(gold, tomato);
@@ -410,6 +415,25 @@ first card here has no slice, and the second has `16`:
 
 <p><img src="../../../../images/css/reference/borders/border-images/no-slice.webp" alt="Two cards. Without a slice, a tiny copy of the whole frame is in each corner and the sides are bare. With 16, the frame goes all the way round" width="480"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 160px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+    border: 16px solid #8a6a3a;
+}
+```
+
+</details>
+
 ```css
 .card {
     border-image-source: url("mymod:textures/gui/jewels.png");
@@ -449,6 +473,25 @@ Sets how thick the image is drawn on each side.
 
 <p><img src="../../../../images/css/reference/borders/border-images/width.webp" alt="Three cards. With 8px, the frame is thin and its jewels small. With 1, it's as thick as the border. With 24px, it's thicker than the border and reaches into the card" width="724"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 160px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+    border: 16px solid #8a6a3a;
+}
+```
+
+</details>
+
 ```css
 .card {
     border-image: url("mymod:textures/gui/jewels.png") 16 round;
@@ -487,6 +530,25 @@ Draws the image further out than the element's edges.
 
 <p><img src="../../../../images/css/reference/borders/border-images/outset.webp" alt="Three cards. With 0, the frame is on the card's edges. With 8px, it's a little outside them all round. With 1, it's a whole border's width outside" width="724"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 160px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+    border: 16px solid #8a6a3a;
+}
+```
+
+</details>
+
 ```css
 .card {
     border-image: url("mymod:textures/gui/jewels.png") 16 round;
@@ -521,6 +583,25 @@ Percentages and negative values don't work.
 Chooses how the four sides and the middle fill their length.
 
 <p><img src="../../../../images/css/reference/borders/border-images/repeat.webp" alt="Four cards with a thick jewel frame. With stretch, each side's jewel is pulled long. With repeat, jewels follow each other and are cut off at the ends. With round, whole jewels fill each side. With space, whole jewels have small gaps between them" width="480"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 160px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+    border: 16px solid #8a6a3a;
+}
+```
+
+</details>
 
 ```css
 .card {

@@ -46,22 +46,7 @@ pixels and smooth blending.
 <details>
 <summary>The rest of the CSS in these pictures</summary>
 
-The labels have the CSS that's different in each panel. Some cards are in front of the screenshot, so you can see what's
-see-through. The others are on a dark background. Unless the page gives other CSS below a picture, the card has this CSS
-too. Only some of them have the word *Card* inside:
-
-```css
-.card {
-    width: 140px;
-    height: 90px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 8px;
-    color: #ffffff;
-}
-```
-
-The two pictures at the top have bigger cards, on a dark background:
+The two pictures at the top have big cards, on a dark background. Each label is the CSS that's different in that panel:
 
 ```css
 .card {
@@ -150,6 +135,24 @@ pixels. The numbers along the edges count its pixels from its top-left corner:
 
 <p><img src="../../../../images/css/reference/images/image-values/image-area.webp" alt="The treasure map enlarged, with lines that divide it into four rows of four squares. The numbers 0, 16, 32, 48 and 64 run along its top and left edges. An orange-red outline covers the two left squares of the second row, which hold two trees and a mountain" width="324"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 90px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #ffffff;
+}
+```
+
+</details>
+
 The orange-red outline is the area `"0 16 32 16"`:
 
 1. **`x` is `0`,** so the area starts at the picture's left edge.
@@ -213,6 +216,20 @@ another. You don't need a special function or property. Draw the file as you'd d
 ```
 
 <p><img src="../../../../images/css/reference/images/image-values/animated.webp" alt="Nyan Cat running, a grey cat with a pink pastry for a body" width="360"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 140px;
+}
+```
+
+</details>
 
 - **It works with [url()](#url) and [image()](#image),** and wherever they do.
 - **Every element showing the same file shows the same frame,** so copies move together.
@@ -278,6 +295,24 @@ picture sharp:
 Both cards show the same small part of the treasure map, 32 pixels wide and 16 tall:
 
 <p><img src="../../../../images/css/reference/images/image-values/image-rendering.webp" alt="Two cards with the same trees and mountain, much enlarged. In the first, every pixel is a sharp square. In the second, the pixels blend into each other, so the picture is soft and blurred" width="453"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 90px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #ffffff;
+}
+```
+
+</details>
 
 **Values**
 
@@ -353,6 +388,24 @@ The examples use these two files, a compass drawn at two sizes. The bigger one h
 points, because it has the pixels to draw them. Both are shown pixel for pixel, enlarged three times:
 
 <p><img src="../../../../images/css/reference/images/image-values/image-set-files.webp" alt="Two compasses on dark squares. crest.png is small, with a plain gold ring. crest-2x.png is twice as wide, with a ring of 24 dots and finer points" width="718"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 90px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #ffffff;
+}
+```
+
+</details>
 
 Write both inside `image-set()`, and say after each one which scale it's for:
 
@@ -470,6 +523,24 @@ panel on the left, and a button on the right. Here it is as it is, eight times a
 top and the left:
 
 <p><img src="../../../../images/css/reference/images/image-values/sprite-png.webp" alt="panel.png enlarged. Its left half is a dark square panel with a gold corner in each corner and brown stripes along its sides. Its right half is a gold button with a dark strip along its bottom. The numbers 0, 8, 16, 24 and 32 run along its top, and 0, 8 and 16 down its left" width="324"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 90px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #ffffff;
+}
+```
+
+</details>
 
 CrystalGUI cuts a picture into nine pieces, like a noughts-and-crosses board, then puts each piece in the element.
 Here are the nine pieces of the panel, numbered, in `panel.png` and in an element `36px` wide and `22px` tall. Both are
@@ -605,9 +676,41 @@ file, with a faint line around every pixel. Each picture's `sprite` area is outl
 
 <p><img src="../../../../images/css/reference/images/image-values/asset-sheet.webp" alt="theme.png enlarged: a panel with gold corners fills its left half, and a green gem sits in the top left of its right half. An orange-red outline goes around the whole panel, which is the area [0, 0, 16, 16]. A gold outline goes around the gem, which is the area [16, 0, 8, 8]" width="304"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+This picture, and the others on cards like it, have this CSS as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 90px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #ffffff;
+}
+```
+
+</details>
+
 The first two cards use those two pictures. The last card uses CrystalGUI's own sheet:
 
 <p><img src="../../../../images/css/reference/images/image-values/asset.webp" alt="Three cards. The first is a panel with gold corners. The second is a green gem that's stretched wide. The last is one of Ore's grey Minecraft buttons" width="724"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+This picture, and the others on cards like it, have this CSS as well as the CSS in their labels:
+
+```css
+.card {
+    width: 116px;
+    height: 44px;
+}
+```
+
+</details>
 
 The panel has a `border`, so its corners don't stretch. The gem doesn't have one, so all of it stretches. You can use
 these fields in a sheet:
@@ -656,6 +759,24 @@ around them. Here it is as it is, eight times as big, with its pixels counted al
 only shows where the file ends:
 
 <p><img src="../../../../images/css/reference/images/image-values/pattern-png.webp" alt="nyan-cat.png enlarged: Nyan Cat, a grey cat with a pink pastry body, with a rainbow behind it. The numbers 0, 10, 20, 30, 40 and 53 run along its top, and 0, 11 and 22 down its left" width="492"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 90px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #ffffff;
+}
+```
+
+</details>
 
 Each copy of the picture keeps the file's own size, so every copy of `nyan-cat.png` is 53 pixels wide and 22 pixels
 tall. A bigger element has more copies, and the ones at its edges are cut off. Copies side by side join the next cat's
@@ -802,6 +923,24 @@ bottle. `monochrome` changes the whole icon:
 
 <p><img src="../../../../images/css/reference/images/image-values/icon.webp" alt="Four icons. The first is a white bin. The second is a potion in a white bottle, with purple inside. In the third, the bottle is gold, but it's still purple inside. The fourth is all gold" width="480"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 90px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #ffffff;
+}
+```
+
+</details>
+
 - **An icon can have a second version for dark themes.** Give it the same name with `_dark` at the end. With
   `sword.svg` and `sword_dark.svg`, `icon("mymod:sword")` uses the second one in dark themes, and the first one in light
   themes. If there's only `sword.svg`, every theme uses it.
@@ -835,6 +974,24 @@ treasure map from [image()](#image). The percentage says how much of the badge t
 With `0%` you only see the map, and with `100%` you only see the badge, each as it is:
 
 <p><img src="../../../../images/css/reference/images/image-values/cross-fade.webp" alt="Four square cards. With 0%, you only see the treasure map. With 30%, you mostly see the map, with a faint blue shield and gold star. With 70%, you mostly see the shield and star, with a faint map. With 100%, you only see the blue shield and its gold star" width="687"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 90px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #ffffff;
+}
+```
+
+</details>
 
 | Part | What it does | Try |
 |---|---|---|
@@ -968,6 +1125,24 @@ lines. You can see the bridge through all the gaps:
 
 <p><img src="../../../../images/css/reference/images/image-values/grid.webp" alt="Four cards with grids in front of a red bridge. The first has thin gold lines that make squares. The second has wide, short rectangles. The third has thicker gold lines. The last has see-through white lines" width="744"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 90px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #ffffff;
+}
+```
+
+</details>
+
 Write all the lengths in `px`. You can leave out the unit. They can't use `%` or `em`. Each spacing has to be more
 than `0`, and the line width can't be negative. With a line width of `0`, there are no lines.
 
@@ -1000,6 +1175,24 @@ This fills the card with upright brown stripes, `4px` wide, with `4px` gaps betw
 Here are the stripes in two colours. [background-tint](backgrounds.md#background-tint) is the `colour` in the Java:
 
 <p><img src="../../../../images/css/reference/images/image-values/paint.webp" alt="Two cards in front of a red bridge, with upright stripes and gaps between them. The first card's stripes are brown, and the second card's are gold. You can see the bridge through the gaps" width="368"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 90px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #ffffff;
+}
+```
+
+</details>
 
 - **The top-left corner of the element is `0, 0`.** `width` and `height` are the element's size.
 - **`colour` is [background-tint](backgrounds.md#background-tint) in a background.** In

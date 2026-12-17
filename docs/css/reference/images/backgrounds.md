@@ -182,6 +182,24 @@ The second colour is see-through, so you can still see some of the bridge:
 
 <p><img src="../../../../images/css/reference/images/backgrounds/background-color.webp" alt="Four cards with the word Card, in front of a red bridge. You can see through the first one. You can see part of the bridge through the second, which is dark brown. The third is solid dark brown, and the last is blue-green" width="744"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 90px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #ffffff;
+}
+```
+
+</details>
+
 ```css
 .card {
     background-color: #2b211899;
@@ -222,6 +240,24 @@ Both cards have the same two images, in a different order. **The first image is 
 gradient is solid, so it hides the grid:
 
 <p><img src="../../../../images/css/reference/images/backgrounds/background-image.webp" alt="Two cards. The first has dark lines in front of a gold and orange-red gradient. The second only shows the gradient" width="368"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 90px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #ffffff;
+}
+```
+
+</details>
 
 ```css
 .card {
@@ -586,6 +622,24 @@ blue. The see-through colour makes the picture see-through:
 
 <p><img src="../../../../images/css/reference/images/backgrounds/background-tint.webp" alt="Four pictures of a cottage, in front of a red bridge. The first has its usual colours. The second is darker. The third is yellower. You can see the bridge through the last one" width="744"></p>
 
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 90px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #ffffff;
+}
+```
+
+</details>
+
 ```css
 .card {
     background-image: asset("crystalgui:ore", "button");
@@ -707,6 +761,24 @@ The top row has `object-fit: cover`, so part of the picture is cut off, and `obj
 The bottom row has `object-fit: contain`, so there's empty space, and it chooses which side the space is on:
 
 <p><img src="../../../../images/css/reference/images/backgrounds/object-position.webp" alt="Six pictures of a moon gate in dark rectangles. In the top row the picture fills a narrow rectangle and shows its left part, its middle, then its right part. In the bottom row the whole picture sits at the top, the middle, then the bottom of a square" width="724"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+The pictures here have this CSS, as well as the CSS in their labels:
+
+```css
+.card {
+    width: 140px;
+    height: 90px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #ffffff;
+}
+```
+
+</details>
 
 ```css
 .portrait {
