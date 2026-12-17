@@ -19,18 +19,17 @@ layout, after the way a mason fits stones of different sizes into a wall.
 
 <p><img src="../../../../../images/css/reference/layout/basics/grid-lanes/overview.webp" alt="The same six coloured cards of different heights, twice. With display: grid they are in two rows, with holes under the short cards. With display: grid-lanes each card moves up under the card above it, with no holes" width="724"></p>
 
-### The container and the cards inside it
+### How it works
 
-Grid lanes involves two kinds of element: a **container**, and the **elements directly inside it**. You make them in
-Java, as you would for a grid:
+Say you have a screen of quests, and some have two lines of description and some have six. Make a card for each, all
+inside one element:
 
 ```java
-UIElement wall = new UIElement();                  // the container
+UIElement wall = new UIElement();
 wall.addClass("wall");
 for (Quest quest : quests) {
-    UIElement card = new UIElement();              // one card, as tall as its text
+    UIElement card = new UIElement();   // as tall as its description needs
     card.addClass("card");
-    card.append(new UIText(quest.description()));
     wall.append(card);
 }
 ```
@@ -48,6 +47,99 @@ In CSS, two lines do it. `display` switches grid lanes on, and
 
 The first three cards start at the top, one in each lane. The fourth goes under whichever of those is shortest, the
 fifth under whichever is shortest then, and so on. Each card is as wide as its lane and as tall as its contents.
+
+### Things you can make
+
+It's the layout for anything where you don't know how tall each thing will be:
+
+<p><img src="../../../../../images/css/reference/layout/basics/grid-lanes/make.webp" alt="Four walls of cards of different heights packed with no holes. Screenshot tiles of a mountain, a wolf, a house and a sunset. Coloured sticky notes. Patch notes of different lengths. Achievement cards with a trophy, a star, a diamond and a crown" width="880"></p>
+
+- **A screenshot wall:** two lanes, and each shot keeps its own height.
+- **Sticky notes:** three lanes. A new note always drops into whichever column is shortest.
+- **Patch notes:** short entries and long ones, with no awkward space under the short ones.
+- **Achievements:** give the big one `grid-column: span 2` and it takes two lanes.
+
+<details>
+<summary>The CSS for these</summary>
+
+**A screenshot wall**
+
+```css
+.w {
+    width: 250px;
+    display: grid-lanes; grid-template-columns: 1fr 1fr; gap: 9px;
+}
+.c {
+    align-items: center; justify-content: center;
+    border-radius: 14px;
+}
+.c text { font-size: 44px; }
+.a { height: 116px; background: #4a6a8a; }
+.b { height: 78px; background: #6b5a8e; }
+.d { height: 112px; background: #3f7a5c; }
+.e { height: 76px; background: #b4632f; }
+```
+
+**Sticky notes**
+
+```css
+.w {
+    width: 254px;
+    display: grid-lanes; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+}
+.c {
+    align-items: center; justify-content: center;
+    border-radius: 10px;
+}
+.c text { font-size: 32px; }
+.a { height: 104px; background: #fde68a; }
+.b { height: 70px; background: #a7f3d0; }
+.d { height: 86px; background: #fbcfe8; }
+.e { height: 98px; background: #bfdbfe; }
+.f { height: 82px; background: #ddd6fe; }
+.g { height: 74px; background: #fed7aa; }
+```
+
+**Patch notes**
+
+```css
+.w {
+    width: 252px;
+    display: grid-lanes; grid-template-columns: 1fr 1fr; gap: 9px;
+}
+.c {
+    gap: 4px;
+    padding: 10px 12px;
+    border-radius: 14px; background: #1d2431;
+}
+.h {
+    color: #d9a93f;
+    font-size: 19px; font-weight: bold;
+}
+```
+
+**Achievements**
+
+```css
+.w {
+    width: 254px;
+    display: grid-lanes; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+}
+.c {
+    height: 76px;
+    align-items: center; justify-content: center;
+    border-radius: 14px; background: #1d2431;
+}
+.c text { font-size: 38px; }
+.big {
+    height: 112px;
+    grid-column: span 2;
+    border: 3px solid #d9a93f; background: #4a3f22;
+}
+.big text { font-size: 62px; }
+```
+
+</details>
 
 ### The parts
 

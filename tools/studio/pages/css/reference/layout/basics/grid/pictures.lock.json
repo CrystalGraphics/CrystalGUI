@@ -47,6 +47,10 @@
   "inputs": "f88ffd2e40d75395",
   "file": "00d141d309b8d7ba"
  },
+ "make": {
+  "inputs": "eb5c5d0ea0be7f08",
+  "file": "67f3840bec7e2c23"
+ },
  "one-end": {
   "inputs": "617414c32a1748fb",
   "file": "9b2b55b950dd5512"

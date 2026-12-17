@@ -9,7 +9,86 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/layout/basics/display-and-visibility -->
 
-How an element arranges what's inside it, and whether it's on the screen at all.
+Two questions come before any other layout question:
+
+1. **How does this element arrange what's inside it?** In a line, in a grid, or running on like text. That's
+   [display](#display).
+2. **Is it on the screen at all?** A menu that's closed, a tab that isn't selected, a reward you haven't earned. That's
+   [display](#display) again with `none`, or [visibility](#visibility) if it should keep its space.
+
+
+### Things you can make
+
+The same four items, and one line of CSS apart:
+
+<p><img src="../../../../../images/css/reference/layout/basics/display-and-visibility/make.webp" alt="Four panels of the same items. With display flex four item tiles sit in a row. With display grid they're in two rows of two. With display none on one tile it's gone and the others close up. With visibility hidden on the same tile there's an empty gap where it was" width="880"></p>
+
+- **Display: flex:** the items make one line. [Flexbox](flexbox.md) takes it from here.
+- **Display: grid:** columns and rows. [Grid](grid.md) takes it from here.
+- **Display: none:** the diamond is gone, and the apple moves up into its place. This is how you close a menu.
+- **Visibility: hidden:** the diamond is gone and its space isn't, so nothing jumps. This is a slot waiting for its item.
+
+<details>
+<summary>The CSS for these</summary>
+
+**Display: flex**
+
+```css
+.bag {
+    display: flex; flex-direction: row; gap: 8px;
+}
+.i {
+    width: 58px; height: 58px;
+    align-items: center; justify-content: center;
+    border-radius: 14px; background: #1d2431;
+}
+.i text { font-size: 30px; }
+```
+
+**Display: grid**
+
+```css
+.bag {
+    display: grid; grid-template-columns: 84px 84px; grid-auto-rows: 84px; gap: 10px;
+}
+.i {
+    align-items: center; justify-content: center;
+    border-radius: 18px; background: #1d2431;
+}
+.i text { font-size: 42px; }
+```
+
+**Display: none**
+
+```css
+.bag {
+    display: flex; flex-direction: row; gap: 8px;
+}
+.i {
+    width: 58px; height: 58px;
+    align-items: center; justify-content: center;
+    border-radius: 14px; background: #1d2431;
+}
+.i text { font-size: 30px; }
+.gone { display: none; }
+```
+
+**Visibility: hidden**
+
+```css
+.bag {
+    display: flex; flex-direction: row; gap: 8px;
+}
+.i {
+    width: 58px; height: 58px;
+    align-items: center; justify-content: center;
+    border-radius: 14px; background: #1d2431;
+}
+.i text { font-size: 30px; }
+.gone { visibility: hidden; }
+```
+
+</details>
 
 ---
 
@@ -78,7 +157,7 @@ the gap instead:
 |---|---|---|
 | `visible` | shows the element | `visibility: visible` |
 | `hidden` | doesn't draw it, and players can't click it, but it still takes up its room | `visibility: hidden` |
-| `collapse` | the same as `hidden`. On the web it only differs in tables, which CrystalGUI doesn't have | `visibility: collapse` |
+| `collapse` | the same as `hidden`. On the web it closes up a table's row instead, which CrystalGUI doesn't do | `visibility: collapse` |
 
 **How it combines:** it's inherited, so the elements inside are hidden too. **One of them can show itself again** with
 `visibility: visible`, which `display: none` and [opacity](../../images/filters.md#opacity) can't do.

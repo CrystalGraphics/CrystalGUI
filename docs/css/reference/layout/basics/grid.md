@@ -9,14 +9,102 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/layout/basics/grid -->
 
-Open your inventory in Minecraft. The slots are in **columns and rows at once**: nine across, and each one lines up with
-the one above and below it. **A grid is how CSS lays elements out like that.** You say what the columns are, and the
-elements fill them one after another, starting a new row when one is full.
+Open your inventory in Minecraft. The slots are in **columns and rows at once**: every slot lines up with the one above
+it and the one beside it. **That's a grid.** You say how many columns you want, throw your elements in, and they fill it
+up cell by cell, starting a new row whenever one is full.
 
 [Flexbox](flexbox.md) can wrap elements onto new rows too, but each row is on its own, so nothing lines up from one row
 to the next. A grid lines them up:
 
 <p><img src="../../../../../images/css/reference/layout/basics/grid/grid-or-flex.webp" alt="Eight item names of different lengths. Wrapped by flexbox, each row is ragged and nothing lines up. In a grid with three columns, they line up in both directions" width="720"></p>
+
+### Things you can make
+
+Here's that inventory, and three more:
+
+<p><img src="../../../../../images/css/reference/layout/basics/grid/make.webp" alt="Four UIs made with grid. An inventory of three rows of four item slots. A shop of four items with prices under them. A crafting table with a three by three grid and the sword it makes beside it. A dashboard with a header across the top, icons down the side and a map filling the rest" width="880"></p>
+
+- **An inventory:** `repeat(4, 1fr)` is four equal columns. Twelve slots make three rows without being told.
+- **A shop:** two columns, and each cell is a little flexbox of its own: the item on top, its price under it.
+- **A crafting table:** three fixed columns for the recipe, then a fourth for the result. The sword is placed with `grid-column` and `grid-row`.
+- **A whole screen:** `grid-template-areas` draws the layout as a little map, and each part says which name it goes in.
+
+<details>
+<summary>The CSS for these</summary>
+
+**An inventory**
+
+```css
+.inv {
+    width: 252px;
+    display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 57px; gap: 8px;
+}
+.s {
+    align-items: center; justify-content: center;
+    border-radius: 11px; background: #1d2431;
+}
+.s text { font-size: 31px; }
+```
+
+**A shop**
+
+```css
+.shop {
+    width: 248px;
+    display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 96px; gap: 10px;
+}
+.c {
+    align-items: center; justify-content: center; gap: 4px;
+    border-radius: 16px; background: #1d2431;
+}
+.i { font-size: 42px; }
+```
+
+**A crafting table**
+
+```css
+.t {
+    display: grid; grid-template-columns: 50px 50px 50px 80px; grid-template-rows: 50px 50px 50px;
+    gap: 7px;
+}
+.s {
+    align-items: center; justify-content: center;
+    border-radius: 10px; background: #1d2431;
+}
+.s text { font-size: 28px; }
+.out {
+    grid-column: 4; grid-row: 1 / 4; align-items: center; justify-content: center;
+    border: 3px solid #d9a93f; border-radius: 16px; background: #4a3f22;
+}
+.out text { font-size: 46px; }
+```
+
+**A whole screen**
+
+```css
+.app {
+    width: 256px; height: 198px;
+    display: grid; grid-template-columns: 62px 1fr; grid-template-rows: 42px 1fr;
+    grid-template-areas: "head head" "side main"; gap: 8px;
+}
+.head {
+    grid-column: head; grid-row: head; align-items: center; justify-content: center;
+    border-radius: 12px; background: #3b475c;
+}
+.side {
+    grid-column: side; grid-row: side; align-items: center;
+    padding: 12px 0;
+    border-radius: 12px; background: #1d2431;
+}
+.side text { font-size: 30px; }
+.main {
+    grid-column: main; grid-row: main; align-items: center; justify-content: center;
+    border-radius: 12px; background: #2f5a41;
+}
+.main text { font-size: 84px; }
+```
+
+</details>
 
 ### The parts of a grid
 
@@ -30,7 +118,7 @@ to the next. A grid lines them up:
 
 ### Make one
 
-As with flexbox, you make a **container** and the **elements directly inside it** in Java:
+Here's an inventory's worth of Java. Nothing in it knows it's going to be a grid:
 
 ```java
 UIElement bag = new UIElement();            // the container
@@ -62,10 +150,6 @@ A container is a flexbox until you say otherwise. CSS turns it into a grid and g
 
 Use a grid for anything that has to line up both ways: an inventory, a shop's shelves, a form with labels beside their
 fields, or a screen with a header, a menu and a main part. For one line of elements, [flexbox](flexbox.md) is simpler.
-
-You can also name the parts of a grid and put elements in them by name:
-
-<p><img src="../../../../../images/css/reference/layout/basics/grid/areas.webp" alt="A grid with a header across the top, a menu at the left, a large main part beside it, and a footer under the main part" width="580"></p>
 
 | Set it on | Property | What it does |
 |---|---|---|
@@ -218,8 +302,7 @@ Set a grid's rows, columns and areas in one line, with a `/` between rows and co
 }
 ```
 
-**To draw areas too,** write each row's names in quotes, with that row's height after them. This makes the map in the
-picture:
+**To draw areas too,** write each row's names in quotes, with that row's height after them. This makes the same map as the one in [grid-template-areas](#grid-template-areas):
 
 ```css
 .screen {
@@ -229,8 +312,6 @@ picture:
                  / 90px 1fr 1fr;
 }
 ```
-
-<img src="../../../../../images/css/reference/layout/basics/grid/areas.webp" alt="A grid with a header across the top, a menu at the left, a large main part beside it, and a footer under the main part" width="580">
 
 **Values**
 
@@ -444,19 +525,69 @@ Here, element 2 is as wide as the whole grid:
 
 ---
 
-## Where elements sit in their cells
+<a id="justify-items"></a>
+## justify-items
 
-An element fills its cell unless you say otherwise:
+An element normally fills its cell. `justify-items` says where every element in the grid sits **across** its cell
+instead, so they can be their own width:
+
+```css
+.shop {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-items: center;
+}
+```
+
+Here are four ways a grid's elements can sit in their cells. The first is what you get with nothing set:
 
 <img src="../../../../../images/css/reference/layout/basics/grid/in-cells.webp" alt="Four grids of two cells. By default each element fills its cell. justify-items: center makes both narrow and centred. align-items: center makes both short and centred. justify-self: end moves one to the right of its cell" width="720">
 
-| Property | Set it on | What it does |
+**Values**
+
+| Value | What it does | Try |
 |---|---|---|
-| [justify-items](flexbox.md#justify-items) | the grid | where every element sits going across its cell: `start`, `center`, `end` or `stretch` |
-| [justify-self](flexbox.md#justify-self) | one element | the same, for that element |
-| [align-items](flexbox.md#align-items) | the grid | where every element sits going down |
-| [align-self](flexbox.md#align-self) | one element | the same, for that element |
-| [justify-content](flexbox.md#justify-content), [align-content](flexbox.md#align-content) | the grid | where the columns and rows sit when they don't fill it |
+| `stretch`, or `normal` | each element is as wide as its cell | `justify-items: stretch` |
+| `start` | each is as wide as its contents, at the left of its cell | `justify-items: start` |
+| `center` | each is as wide as its contents, in the middle | `justify-items: center` |
+| `end` | each is as wide as its contents, at the right | `justify-items: end` |
+
+**How it combines:**
+
+- [justify-self](#justify-self) on one element wins over it.
+- [align-items](flexbox.md#align-items) does the same job going **down** the cell, and `place-items` sets both in one line.
+- It's for grids. In a flexbox it does nothing: use [justify-content](flexbox.md#justify-content) there.
+
+**Default:** `normal` · **Inherited:** no · **Animates:** no
+
+---
+
+<a id="justify-self"></a>
+## justify-self
+
+Where **one** element sits across its cell, whatever the grid's [justify-items](#justify-items) says. A price tag in the
+corner of an otherwise centred shop, for example:
+
+```css
+.shop .sale {
+    justify-self: end;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `auto` | what the grid's `justify-items` says | `justify-self: auto` |
+| `stretch`, `start`, `center` or `end` | that, for this element alone, as described under [justify-items](#justify-items) | `justify-self: end` |
+
+**How it combines:** [align-self](flexbox.md#align-self) does the same going down the cell, and `place-self` sets both.
+
+**Default:** `auto` · **Inherited:** no · **Animates:** no
+
+---
+
+## When the cells don't fill the grid
 
 `justify-content` moves the columns across, and `align-content` moves the rows down. Here two `40px` columns and rows
 sit in a bigger grid:

@@ -6,6 +6,42 @@ images = "images/css/reference/layout/basics/gap-rules"
 examples = []
 
 [[picture]]
+name = "make"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = "item stats", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "c", children = [{ kind = "text", text = "⚔️  Damage   7" }, { kind = "text", text = "⚡  Speed   1.6" }, { kind = "text", text = "🔧  Uses   250" }] }] }] }, rules = """
+.c { width: 236px; gap: 28px; padding: 26px 20px; border-radius: 18px; background: #1d2431; row-rule: 2px solid #3b475c; }
+.c text { font-size: 19px; }
+""" },
+    { label = "tabs", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "c", children = [{ class = "t", children = [{ kind = "text", text = "🎒" }] }, { class = "t", children = [{ kind = "text", text = "🗺️" }] }, { class = "t", children = [{ kind = "text", text = "⚙️" }] }] }] }] }, rules = """
+.c { flex-direction: row; gap: 26px; padding: 10px 14px; border-radius: 22px; background: #1d2431; column-rule: 2px solid #5b6b85; rule-inset: 14px; }
+.t { width: 56px; height: 72px; align-items: center; justify-content: center; }
+.t text { font-size: 40px; }
+""" },
+    { label = "a price list", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "c", children = [{ kind = "text", text = "🍞  Bread   💎 2" }, { kind = "text", text = "🧪  Potion   💎 9" }, { kind = "text", text = "🏹  Bow   💎 14" }] }] }] }, rules = """
+.c { width: 242px; gap: 28px; padding: 26px 18px; border-radius: 10px; background: #f1f5f9; row-rule: 2px dashed #94a3b8; }
+.c text { color: #1e293b; font-size: 19px; }
+""" },
+    { label = "a crafting grid", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "c", children = [{ class = "s", children = [{ kind = "text", text = "" }] }, { class = "s", children = [{ kind = "text", text = "💎" }] }, { class = "s", children = [{ kind = "text", text = "" }] }, { class = "s", children = [{ kind = "text", text = "" }] }, { class = "s", children = [{ kind = "text", text = "💎" }] }, { class = "s", children = [{ kind = "text", text = "" }] }, { class = "s", children = [{ kind = "text", text = "" }] }, { class = "s", children = [{ kind = "text", text = "🪵" }] }, { class = "s", children = [{ kind = "text", text = "" }] }] }] }] }, rules = """
+.c { display: grid; grid-template-columns: 58px 58px 58px; grid-template-rows: 58px 58px 58px; gap: 9px; rule: 3px solid #d9a93f; }
+.s { align-items: center; justify-content: center; }
+.s text { font-size: 36px; }
+""" },
+]
+
+[[picture]]
 name = "overview"
 window = [20, 20, 820, 620]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "board a", children = [{ class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }] }] }, { class = "card", children = [{ class = "board b", children = [{ class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }] }] }, { class = "card", children = [{ class = "board c", children = [{ class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }] }] }, { class = "card", children = [{ class = "board d", children = [{ class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }, { class = "cell" }] }] }] }] }

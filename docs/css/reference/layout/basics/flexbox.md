@@ -9,17 +9,15 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/layout/basics/flexbox -->
 
-Look at the buttons in Minecraft's pause menu, or the slots in your hotbar. Each is a set of things in **one line**: the
-buttons go down the screen, and the slots go across it. **Flexbox is how CSS arranges elements in a line like that.** It
-decides which way the line goes, where the elements sit in it, and what happens to the room that's left over.
+Pause the game and look at the menu: buttons stacked down the middle, all the same width. Close it and look at your
+hotbar: nine slots across, evenly spaced. **Both of those are a line of elements, and arranging a line is what flexbox
+does.** Which way it runs, where things sit in it, who gets the leftover room.
 
-The name is short for *flexible box*. The elements in the line aren't stuck at one size: they can stretch to fill the
-room that's left, or squeeze to fit when there isn't enough.
+If you learn one layout page, make it this one. Most of most UIs is flexbox.
 
-### The container and the elements inside it
+### How it works
 
-Flexbox always involves two kinds of element: a **container**, and the **elements directly inside it**. You make them in
-Java, as you'd make anything else:
+You make a container and put elements in it:
 
 ```java
 UIElement menu = new UIElement();          // the container
@@ -31,7 +29,7 @@ close.addClass("close");
 menu.append(close);
 ```
 
-**Every container is already a flex container,** so there's nothing to switch on. Until you say otherwise, it puts its
+**Every container in CrystalGUI is already a flexbox,** so there's nothing to switch on. Until you say otherwise, it puts its
 elements in a **column**, one under the other, each as wide as the container. Then you change that in CSS:
 
 ```css
@@ -46,6 +44,94 @@ elements in a **column**, one under the other, each as wide as the container. Th
 ```
 
 <p><img src="../../../../../images/css/reference/layout/basics/flexbox/intro.webp" alt="Three buttons, Map, Quests and Close. With no CSS they're in a column, each the full width. With flex-direction: row they sit side by side. With a gap they have room between them. With margin-left: auto, Close moves to the far end" width="740"></p>
+
+### Things you can make
+
+Once you have those three lines, you have most of a game's UI. All four of these are flexbox, and none needs more than a few properties:
+
+<p><img src="../../../../../images/css/reference/layout/basics/flexbox/make.webp" alt="Four UIs made with flexbox. A pause menu with three buttons stacked. A hotbar of four item slots in a row. A title bar with a back arrow at the left, the word Settings in the middle and a close button at the right. A player row with a fox avatar, the name Efe taking the room, and a green ping at the end" width="880"></p>
+
+- **A pause menu:** a column, which is what you get by default. The buttons stretch to the menu's width by themselves.
+- **A hotbar:** `flex-direction: row` and a `gap`. That's the whole thing.
+- **A title bar:** `justify-content: space-between` puts the first at one end, the last at the other, and the title between them.
+- **A player row:** the name has `flex-grow: 1`, so it takes all the room that's left and pushes the ping to the far end.
+
+<details>
+<summary>The CSS for these</summary>
+
+**A pause menu**
+
+```css
+.menu { width: 230px; gap: 12px; }
+.b {
+    height: 48px;
+    align-items: center; justify-content: center;
+    border-radius: 12px; background: #3b475c;
+}
+.b text { font-size: 18px; }
+.quit { background: #7a3b46; }
+```
+
+**A hotbar**
+
+```css
+.bar {
+    flex-direction: row; gap: 7px;
+    padding: 8px;
+    border-radius: 16px; background: #1d2431;
+}
+.slot {
+    width: 54px; height: 54px;
+    align-items: center; justify-content: center;
+    border: 3px solid #3b475c; border-radius: 11px;
+}
+.slot text { font-size: 30px; }
+.on { border-color: #d9a93f; background: #4a3f22; }
+```
+
+**A title bar**
+
+```css
+.bar {
+    width: 254px;
+    flex-direction: row; align-items: center; justify-content: space-between;
+    padding: 9px;
+    border-radius: 16px; background: #1d2431;
+}
+.title { font-size: 21px; font-weight: bold; }
+.k {
+    width: 44px; height: 44px;
+    align-items: center; justify-content: center;
+    border-radius: 11px; background: #3b475c;
+}
+.k text { font-size: 20px; }
+```
+
+**A player row**
+
+```css
+.row {
+    width: 254px;
+    flex-direction: row; align-items: center; gap: 12px;
+    padding: 11px;
+    border-radius: 18px; background: #1d2431;
+}
+.face {
+    width: 54px; height: 54px;
+    align-items: center; justify-content: center;
+    border-radius: 50%; background: #b4632f;
+}
+.face text { font-size: 31px; }
+.name { flex-grow: 1; }
+.name text { font-size: 21px; font-weight: bold; }
+.ping {
+    padding: 6px 10px;
+    border-radius: 10px; background: #2f5a41;
+}
+.ping text { color: #86efac; }
+```
+
+</details>
 
 ### Along the line and across it
 
@@ -593,8 +679,3 @@ A whole number. Lower numbers come first, and elements with the same number stay
 
 ---
 
-<a id="justify-items"></a><a id="justify-self"></a>
-## justify-items and justify-self
-
-These two line elements up **inside a [grid](grid.md)** cell. In a flex container they do nothing: use
-[justify-content](#justify-content), or an [auto margin](spacing.md#centre-and-push-with-auto) for one element.
