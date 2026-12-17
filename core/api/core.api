@@ -10641,6 +10641,7 @@ com/crystalgui/style/StyleEngine
   method public <init> (Ljava/util/function/Supplier;)V
   method public addStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;)V
   method public addStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/StyleScope;)V
+  method public arriving (Lcom/crystalgui/ui/dom/UIElement;)V
   method public calculateStyle (F)V
   method public childrenChangedBelow (Lcom/crystalgui/style/invalidation/SiblingGroup;I)V
   method public childrenMoved (Lcom/crystalgui/style/invalidation/SiblingGroup;II)V
@@ -10848,8 +10849,8 @@ com/crystalgui/style/TaffyBridge
   field public,static,final DEFAULT_TAFFY_STYLE Ldev/vfyjxf/taffy/style/TaffyStyle;
   method public <init> (Lcom/crystalgui/style/ElementStyle;)V
   method public getStyleList ()Lcom/crystalgui/style/ElementStyle;
-  method public setAlignContent (Ldev/vfyjxf/taffy/style/AlignContent;)V
   method public pinGridLines (ZLcom/crystalgui/style/property/layout/grid/Grid;)Z
+  method public setAlignContent (Ldev/vfyjxf/taffy/style/AlignContent;)V
   method public setAlignItems (Ldev/vfyjxf/taffy/style/AlignItems;)V
   method public setAlignSelf (Ldev/vfyjxf/taffy/style/AlignItems;)V
   method public setAspectRate (F)V
@@ -15610,8 +15611,8 @@ com/crystalgui/style/sheet/syntax/CssSyntax
   method public,static mixinsOf (Ljava/lang/String;)Ljava/util/Map;
   method public,static rules (Ljava/lang/String;)Ljava/util/List;
   method public,static rules (Ljava/lang/String;Ljava/util/function/Predicate;)Ljava/util/List;
-com/crystalgui/style/sheet/syntax/CssSyntax$Declaration
   method public,static unnamedLayer ()Ljava/lang/String;
+com/crystalgui/style/sheet/syntax/CssSyntax$Declaration
   access public,final,record
   extends java/lang/Record
   method public <init> (Ljava/lang/String;Ljava/lang/String;ZIIIIIII)V

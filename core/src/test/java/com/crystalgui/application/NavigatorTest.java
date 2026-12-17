@@ -16,6 +16,7 @@ import com.crystalgui.application.nav.Navigator;
 import com.crystalgui.application.nav.Page;
 import com.crystalgui.application.nav.Route;
 import com.crystalgui.application.nav.Routes;
+import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.TextField;
@@ -133,6 +134,35 @@ public class NavigatorTest extends UiDocumentTestBase {
         assertEquals("/b", styles.navigation().from());
         frame();
         assertEquals("/a", styles.navigation().at());
+    }
+
+    /** A page Back returns to is styled as one arriving, so it animates from what the navigation's rules give it. */
+    @Test
+    public void aKeptPageComingBackTransitionsFromTheStyleOfTheNavigation() {
+        long[] now = {0L};
+        TransitionEngine.timeSource(() -> now[0]);
+        try {
+            document.styles().addStylesheet(com.crystalgui.style.sheet.StyleSheet.parse(
+                    ".home { width: 100px; transition: width 1s linear; }"
+                    + "@navigation (history: back) { .home { width: 300px; } }"));
+            UIElement home = nav.page();
+            home.addClass("home");
+            frame();
+            nav.push(B);
+            frame();
+            frame();
+            nav.back();
+            frame();
+            now[0] = 500_000_000L;
+            frame();
+            assertEquals("half way from 300 to 100", 200f, widthOf(home), 5f);
+            now[0] = 2_000_000_000L;
+            frame();
+            frame();
+            assertEquals(100f, widthOf(home), 0.5f);
+        } finally {
+            TransitionEngine.timeSource(System::nanoTime);
+        }
     }
 
     /** {@code @navigation (preview)} holds while the navigator previews a page, as Chromium's {@code IsInPreview}. */

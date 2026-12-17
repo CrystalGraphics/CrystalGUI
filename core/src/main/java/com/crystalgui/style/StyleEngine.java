@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.color.CurrentColorValue;
@@ -607,12 +608,39 @@ public final class StyleEngine {
         }
     }
 
+    private final List<ElementStyle> arrivals = new ArrayList<>();
+
+    /**
+     * {@code root} and everything in it are coming back into the document after being out of it. Their next style pass
+     * is a first one: nothing transitions from what they last held, and {@code @starting-style} applies.
+     *
+     * <pre>{@code
+     * layer.append(keptPage);
+     * document.styles().arriving(keptPage);
+     * }</pre>
+     */
+    public void arriving(UIElement root) {
+        for (UIElement each : root.composedSubtree()) {
+            ElementStyle style = each.getStyle();
+            style.cascaded = false;
+            style.arriving = true;
+            arrivals.add(style);
+        }
+        root.getStyle().cascaded = false;
+        root.getStyle().arriving = true;
+        arrivals.add(root.getStyle());
+    }
+
     private void calculatePass(float deltaSeconds) {
         // THE TWO HALVES REPORTED APART. They cost differently and for unrelated reasons -- the drain is
         // proportional to how many elements were invalidated, the tick to how many transitions are in
         // flight -- so one `style` bucket cannot say which of them a slow frame is.
         long timed = CgTrace.stamp(UiTrace.FRAME);
         drainDirtyMatch();
+        if (!arrivals.isEmpty()) {
+            for (ElementStyle style : arrivals) style.arriving = false;
+            arrivals.clear();
+        }
         CgTrace.zoneDone(UiTrace.FRAME, "style:drainDirtyMatch", timed);
         timed = CgTrace.stamp(UiTrace.FRAME);
         transitionEngine.tick(deltaSeconds);

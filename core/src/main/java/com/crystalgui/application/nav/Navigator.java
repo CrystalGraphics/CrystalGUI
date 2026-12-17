@@ -469,6 +469,7 @@ public final class Navigator extends UIElement implements DataProvider {
     private void show(Entry entry) {
         if (shown != null && shown != entry) hide(shown);
         UIElement page = pages.get(entry);
+        boolean kept = page != null && page.parentElement() != pageLayer;
         if (page == null) {
             page = build(entry.route);
             if (page == null) page = new UIElement();
@@ -478,6 +479,8 @@ public final class Navigator extends UIElement implements DataProvider {
         }
         shown = entry;
         if (page.parentElement() != pageLayer) pageLayer.append(page);
+        // Kept out of the tree, it has no style to transition from: it arrives as a page just built does
+        if (kept && document() != null) document().styles().arriving(page);
         if (page instanceof Page hooks) hooks.shown();
         UIElement was = focus.remove(entry);
         UIDocument document = document();
