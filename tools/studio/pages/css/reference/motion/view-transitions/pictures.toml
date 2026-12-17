@@ -56,7 +56,8 @@ panel = [
 
 [[picture]]
 name = "more"
-columns = 3
+columns = 2
+scale = 3
 lossy = 85
 panel = [
     { label = "an item into your hotbar", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "slot s1" }, { class = "slot s2" }, { class = "slot s3" }, { class = "slot h1" }, { class = "slot h2" }, { class = "slot h3" }, { class = "slot h4" }, { class = "loot hit", children = [{ kind = "text", text = "⚔️" }] }] }] }, rules = """
@@ -71,14 +72,6 @@ panel = [
 .loot { position: absolute; left: 112px; top: 28px; width: 56px; height: 56px; align-items: center; justify-content: center; border-radius: 12px; background: #7a4a52; view-transition-name: loot; }
 .loot text { font-size: 30px; }
 .scene.open .loot { left: 146px; top: 150px; }
-""" },
-    { label = "add to cart", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "cart", children = [{ kind = "text", text = "🛒" }] }, { class = "fruit hit", children = [{ kind = "text", text = "🍎" }] }] }] }, rules = """
-.cart { position: absolute; left: 204px; top: 12px; width: 64px; height: 64px; align-items: center; justify-content: center; border-radius: 32px; background: #1d2431; }
-.cart text { font-size: 30px; }
-.fruit { position: absolute; left: 40px; top: 82px; width: 116px; height: 116px; align-items: center; justify-content: center; border-radius: 24px; background: #7a4a52; view-transition-name: fruit; }
-.fruit text { font-size: 66px; }
-.scene.open .fruit { left: 244px; top: 50px; width: 28px; height: 28px; border-radius: 14px; }
-.scene.open .fruit text { font-size: 16px; }
 """ },
     { label = "a quest marked done", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col c1", children = [{ kind = "text", class = "head", text = "To do" }] }, { class = "col c2", children = [{ kind = "text", class = "head", text = "Done" }] }, { class = "quest hit", children = [{ kind = "text", text = "🐺" }] }] }] }, rules = """
 .col { position: absolute; top: 14px; width: 120px; height: 192px; padding: 12px; align-items: center; border-radius: 16px; background: #1d2431; }
@@ -102,12 +95,6 @@ panel = [
 .scene.open .t2 { top: 64px; }
 .scene.open .t3 { top: 114px; }
 .scene.open .t4 { top: 164px; }
-""" },
-    { label = "a music player", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "player hit", children = [{ kind = "text", text = "🎵" }] }] }] }, rules = """
-.player { position: absolute; left: 14px; top: 156px; width: 252px; height: 50px; align-items: center; justify-content: center; border-radius: 25px; background: #6b5a8e; view-transition-name: player; }
-.player text { font-size: 28px; }
-.scene.open .player { top: 12px; height: 196px; border-radius: 24px; }
-.scene.open .player text { font-size: 110px; }
 """ },
     { label = "a profile", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "banner" }, { class = "face hit", children = [{ kind = "text", text = "🦊" }] }] }] }, rules = """
 .banner { position: absolute; left: 14px; top: 14px; width: 252px; height: 84px; border-radius: 18px; background: #1d2431; }

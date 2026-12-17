@@ -83,40 +83,35 @@ Your code in the brackets runs a frame or two after the call, once the picture h
 Once you've got those three steps, the fun part is that they don't change. Every one of these is a class that moves or
 resizes something, a name, and `startViewTransition`:
 
-<p><img src="../../../../images/css/reference/motion/view-transitions/more.webp" alt="Six clips, each started by a click. A sword flies from a chest slot down into a hotbar slot. A big apple shrinks into a shopping cart. A wolf quest card slides from To do to Done and turns green. Four tiles in a grid become four rows of a list. A thin music bar grows into a full player. A small fox avatar in a banner grows into a big one in the middle" width="880"></p>
+<p><img src="../../../../images/css/reference/motion/view-transitions/more.webp" alt="Four clips, each started by a click. A sword flies from a chest slot down into a hotbar slot. A wolf quest card slides from To do to Done and turns green. Four tiles in a grid become four rows of a list. A small fox avatar in a banner grows into a big one in the middle" width="880"></p>
 
 - **An item into your hotbar:** the sword only changes its `left` and `top`. The view transition does the flying.
-- **Add to cart:** the apple's "after" is tiny and on top of the cart, so it shrinks into it.
 - **A quest marked done:** it moves to the other column and turns green. The colour fades while the card slides.
 - **A grid into a list:** four elements with four names, all changed by one class on their container.
-- **A music player:** a thin bar whose `open` class makes it tall.
 - **A profile:** a small round avatar that becomes a big round avatar somewhere else.
 
 <details>
-<summary>The CSS for one of these: add to cart</summary>
+<summary>The CSS for one of these: an item into your hotbar</summary>
 
 ```css
-.fruit {
+.sword {
     position: absolute;
-    left: 40px;
-    top: 82px;
-    width: 116px;
-    height: 116px;
-    border-radius: 24px;
-    view-transition-name: fruit;
+    left: 112px;
+    top: 28px;
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    view-transition-name: loot;
 }
 
-.fruit.added {
-    left: 244px;
-    top: 50px;
-    width: 28px;
-    height: 28px;
-    border-radius: 14px;
+.sword.taken {
+    left: 146px;
+    top: 150px;
 }
 ```
 
 ```java
-fruit.document().startViewTransition(() -> fruit.addClass("added"));
+sword.document().startViewTransition(() -> sword.addClass("taken"));
 ```
 
 </details>
