@@ -1,73 +1,188 @@
 # The pictures in docs/css/reference/motion/view-transitions.md, in order.
 #   python tools/studio/studio.py take css/reference/motion/view-transitions
 #
-# Every clip changes one class inside startViewTransition, as the page's Java does (the studio's "transition" action),
-# and changes it back. A comparison's panels share one clock, so the two ways move together.
+# Each clip clicks something and toggles `open` on the scene inside startViewTransition (the studio's "transition"
+# action), then clicks and toggles it back. A comparison's panels share one clock.
 
 page = "docs/css/reference/motion/view-transitions.md"
 images = "images/css/reference/motion/view-transitions"
 examples = []
 
 [defaults]
-window = [20, 20, 640, 360]
+window = [20, 20, 640, 400]
 crop = ".scene"
 scale = 4
-cursor = false
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Rex" }] }] }] }
+cursor = true
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "app a1", children = [{ kind = "text", text = "⚔️" }] }, { class = "app a2", children = [{ kind = "text", text = "🛒" }] }, { class = "app a3", children = [{ kind = "text", text = "💬" }] }, { class = "app map hit", children = [{ kind = "text", text = "🗺️" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 130px; padding: 14px; background: #1e2227; }
-.card {
-    view-transition-name: rex;
-    align-self: flex-start;
-    width: 80px;
-    height: 40px;
-    align-items: center;
-    justify-content: center;
-    background: #5c4526;
-    border-radius: 6px;
-}
-.card.big { width: 160px; height: 90px; margin-left: 100px; background: #d9a93f; }
-.card text { color: #f4e9d8; font-size: 16px; }
-.card.big text { color: #2b2118; font-size: 28px; }
+.scene { width: 280px; height: 220px; position: relative; background: #2b3445; }
+.app { position: absolute; top: 148px; width: 54px; height: 54px; align-items: center; justify-content: center; border-radius: 15px; }
+.app text { font-size: 28px; }
+.a1 { left: 14px; background: #7a4a52; }
+.a2 { left: 80px; background: #6b5a8e; }
+.a3 { left: 146px; background: #4a6a8a; }
+.map { left: 212px; background: #3f8f5f; view-transition-name: opening; }
+.scene.open .map { left: 14px; top: 12px; width: 252px; height: 196px; border-radius: 20px; }
+.scene.open .map text { font-size: 110px; }
 """
-clip = { seconds = 2.8, fps = 30, start = [], later = [[0.4, ["transition", ".card", "big"]], [1.6, ["transition", ".card", "big"]]] }
+clip = { seconds = 4.2, fps = 30, start = [["point", "window", 250, 90]], later = [[0.3, ["glide", ".hit", 0.6]], [1.1, ["transition", ".scene", "open"]], [2.7, ["transition", ".scene", "open"]]] }
 
 [[picture]]
 name = "view-transition"
-panel = [{ label = "", first = "" }]
+columns = 3
+panel = [
+    { label = "an app opening" },
+    { label = "an item's details", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "item i1", children = [{ kind = "text", text = "🍎" }] }, { class = "item i2", children = [{ kind = "text", text = "🛡️" }] }, { class = "item i3 hit", children = [{ kind = "text", text = "💎" }] }] }] }, rules = """
+.item { position: absolute; top: 78px; width: 72px; height: 72px; align-items: center; justify-content: center; border-radius: 16px; background: #3b475c; }
+.item text { font-size: 38px; }
+.i1 { left: 16px; }
+.i2 { left: 104px; }
+.i3 { left: 192px; background: #2f6f7d; view-transition-name: opening; }
+.scene.open .i3 { left: 30px; top: 14px; width: 220px; height: 192px; border-radius: 22px; }
+.scene.open .i3 text { font-size: 120px; }
+""" },
+    { label = "a tab bar", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "bar", children = [{ class = "pill" }, { class = "tab t1", children = [{ kind = "text", text = "Items" }] }, { class = "tab t2", children = [{ kind = "text", text = "Quests" }] }, { class = "tab t3 hit", children = [{ kind = "text", text = "Friends" }] }] }] }] }, rules = """
+.bar { position: absolute; left: 8px; top: 88px; width: 264px; height: 44px; border-radius: 22px; background: #1d2431; }
+.pill { position: absolute; left: 4px; top: 4px; width: 84px; height: 36px; border-radius: 18px; background: #d9a93f; view-transition-name: opening; }
+.scene.open .pill { left: 176px; }
+.tab { position: absolute; top: 0; width: 88px; height: 44px; align-items: center; justify-content: center; }
+.tab text { font-size: 16px; color: #f8fafc; }
+.t1 { left: 0; }
+.t2 { left: 88px; }
+.t3 { left: 176px; }
+""" },
+]
+
+[[picture]]
+name = "more"
+columns = 3
+lossy = 85
+panel = [
+    { label = "an item into your hotbar", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "slot s1" }, { class = "slot s2" }, { class = "slot s3" }, { class = "slot h1" }, { class = "slot h2" }, { class = "slot h3" }, { class = "slot h4" }, { class = "loot hit", children = [{ kind = "text", text = "⚔️" }] }] }] }, rules = """
+.slot { position: absolute; width: 56px; height: 56px; border-radius: 12px; background: #1d2431; }
+.s1 { left: 44px; top: 28px; }
+.s2 { left: 112px; top: 28px; }
+.s3 { left: 180px; top: 28px; }
+.h1 { left: 10px; top: 150px; border: 2px solid #5b6b85; }
+.h2 { left: 78px; top: 150px; border: 2px solid #5b6b85; }
+.h3 { left: 146px; top: 150px; border: 2px solid #5b6b85; }
+.h4 { left: 214px; top: 150px; border: 2px solid #5b6b85; }
+.loot { position: absolute; left: 112px; top: 28px; width: 56px; height: 56px; align-items: center; justify-content: center; border-radius: 12px; background: #7a4a52; view-transition-name: loot; }
+.loot text { font-size: 30px; }
+.scene.open .loot { left: 146px; top: 150px; }
+""" },
+    { label = "add to cart", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "cart", children = [{ kind = "text", text = "🛒" }] }, { class = "fruit hit", children = [{ kind = "text", text = "🍎" }] }] }] }, rules = """
+.cart { position: absolute; left: 204px; top: 12px; width: 64px; height: 64px; align-items: center; justify-content: center; border-radius: 32px; background: #1d2431; }
+.cart text { font-size: 30px; }
+.fruit { position: absolute; left: 40px; top: 82px; width: 116px; height: 116px; align-items: center; justify-content: center; border-radius: 24px; background: #7a4a52; view-transition-name: fruit; }
+.fruit text { font-size: 66px; }
+.scene.open .fruit { left: 244px; top: 50px; width: 28px; height: 28px; border-radius: 14px; }
+.scene.open .fruit text { font-size: 16px; }
+""" },
+    { label = "a quest marked done", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col c1", children = [{ kind = "text", class = "head", text = "To do" }] }, { class = "col c2", children = [{ kind = "text", class = "head", text = "Done" }] }, { class = "quest hit", children = [{ kind = "text", text = "🐺" }] }] }] }, rules = """
+.col { position: absolute; top: 14px; width: 120px; height: 192px; padding: 12px; align-items: center; border-radius: 16px; background: #1d2431; }
+.c1 { left: 14px; }
+.c2 { left: 146px; }
+.head { color: #94a3b8; font-size: 16px; }
+.quest { position: absolute; left: 26px; top: 64px; width: 96px; height: 96px; align-items: center; justify-content: center; border-radius: 18px; background: #6b5a2e; view-transition-name: quest; }
+.quest text { font-size: 48px; }
+.scene.open .quest { left: 158px; background: #3f8f5f; }
+""" },
+    { label = "a grid into a list", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "t t1 hit", children = [{ kind = "text", text = "🍎" }] }, { class = "t t2", children = [{ kind = "text", text = "🛡️" }] }, { class = "t t3", children = [{ kind = "text", text = "💎" }] }, { class = "t t4", children = [{ kind = "text", text = "🧪" }] }] }] }, rules = """
+.t { position: absolute; width: 116px; height: 88px; align-items: center; justify-content: center; border-radius: 16px; background: #3b475c; }
+.t text { font-size: 34px; }
+.t1 { left: 16px; top: 16px; view-transition-name: one; }
+.t2 { left: 148px; top: 16px; view-transition-name: two; }
+.t3 { left: 16px; top: 116px; view-transition-name: three; }
+.t4 { left: 148px; top: 116px; view-transition-name: four; }
+.scene.open .t { left: 16px; width: 248px; height: 42px; border-radius: 12px; }
+.scene.open .t text { font-size: 25px; }
+.scene.open .t1 { top: 14px; }
+.scene.open .t2 { top: 64px; }
+.scene.open .t3 { top: 114px; }
+.scene.open .t4 { top: 164px; }
+""" },
+    { label = "a music player", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "player hit", children = [{ kind = "text", text = "🎵" }] }] }] }, rules = """
+.player { position: absolute; left: 14px; top: 156px; width: 252px; height: 50px; align-items: center; justify-content: center; border-radius: 25px; background: #6b5a8e; view-transition-name: player; }
+.player text { font-size: 28px; }
+.scene.open .player { top: 12px; height: 196px; border-radius: 24px; }
+.scene.open .player text { font-size: 110px; }
+""" },
+    { label = "a profile", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "banner" }, { class = "face hit", children = [{ kind = "text", text = "🦊" }] }] }] }, rules = """
+.banner { position: absolute; left: 14px; top: 14px; width: 252px; height: 84px; border-radius: 18px; background: #1d2431; }
+.face { position: absolute; left: 28px; top: 28px; width: 56px; height: 56px; align-items: center; justify-content: center; border-radius: 28px; background: #b4632f; view-transition-name: face; }
+.face text { font-size: 30px; }
+.scene.open .face { left: 70px; top: 58px; width: 140px; height: 140px; border-radius: 70px; }
+.scene.open .face text { font-size: 80px; }
+""" },
+]
 
 [[picture]]
 name = "name"
 columns = 2
-label_rule = true
 panel = [
-    { css = "view-transition-name: rex;", on = ".card" },
-    { css = "view-transition-name: none;", on = ".card" },
+    { label = "view-transition-name: opening;" },
+    { label = "view-transition-name: none;", rules = ".map { view-transition-name: none; }" },
 ]
 
 [[picture]]
 name = "match-element"
 columns = 2
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "row wolf", children = [{ kind = "text", text = "Wolf" }] }, { class = "row", children = [{ kind = "text", text = "Fox" }] }, { class = "row", children = [{ kind = "text", text = "Bear" }] }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "row alex", children = [{ kind = "text", text = "🐺  Alex" }, { kind = "text", class = "pts", text = "120" }] }, { class = "row efe", children = [{ kind = "text", text = "🦊  Efe" }, { kind = "text", class = "pts", text = "95" }] }, { class = "row steve", children = [{ kind = "text", text = "🐻  Steve" }, { kind = "text", class = "pts", text = "80" }] }] }, { class = "add hit", children = [{ kind = "text", text = "Steve takes the lead" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 180px; padding: 14px; align-items: center; justify-content: center; background: #1e2227; }
-.list { width: 220px; gap: 8px; }
-.list.moved > .wolf { order: 1; }
-.row { height: 40px; padding: 0 14px; justify-content: center; background: #475569; }
-.row text { color: #f8fafc; font-size: 20px; }
+.scene { width: 280px; height: 220px; padding: 14px; gap: 14px; align-items: center; background: #2b3445; }
+.list { width: 252px; gap: 8px; }
+.row { height: 42px; padding: 0 14px; flex-direction: row; align-items: center; justify-content: space-between; border-radius: 12px; background: #3b475c; }
+.row text { color: #f8fafc; font-size: 19px; }
+.steve { background: #6b5a2e; }
+.scene.open .steve { order: -1; }
+.add { height: 34px; padding: 0 16px; align-items: center; justify-content: center; border-radius: 17px; background: #3f8f5f; }
+.add text { color: #f8fafc; font-size: 15px; }
 """
-clip = { seconds = 2.8, fps = 30, start = [], later = [[0.4, ["transition", ".list", "moved"]], [1.6, ["transition", ".list", "moved"]]] }
+clip = { seconds = 4.2, fps = 30, start = [["point", "window", 260, 215]], later = [[0.3, ["glide", ".hit", 0.6]], [1.1, ["transition", ".scene", "open"]], [2.7, ["transition", ".scene", "open"]]] }
 panel = [
-    { rules = ".list > * {\n    view-transition-name: match-element;\n}" },
+    { label = "view-transition-name: match-element;", rules = ".list > * {\n    view-transition-name: match-element;\n}" },
     { label = "no name" },
 ]
 
 [[picture]]
 name = "group"
-columns = 2
+columns = 3
 panel = [
     { label = "no rule" },
-    { rules = "::view-transition-group(rex) {\n    animation-duration: 1.2s;\n    animation-timing-function: ease-in-out;\n}" },
+    { label = "animation-duration: 1s;\nanimation-timing-function:\n  ease-in-out;", rules = "::view-transition-group(opening) {\n    animation-duration: 1s;\n    animation-timing-function: ease-in-out;\n}" },
+    { label = "animation-duration: 0.7s;\nanimation-timing-function:\n  cubic-bezier(0.3, 1.5, 0.6, 1);", rules = "::view-transition-group(opening) {\n    animation-duration: 0.7s;\n    animation-timing-function: cubic-bezier(0.3, 1.5, 0.6, 1);\n}" },
+]
+
+[[picture]]
+name = "stagger"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "c k1 hit", children = [{ kind = "text", text = "⚔️" }] }, { class = "c k2", children = [{ kind = "text", text = "🛡️" }] }, { class = "c k3", children = [{ kind = "text", text = "💎" }] }] }] }
+panel = [
+    { label = "all at once", rules = """
+.c { position: absolute; left: 14px; top: 130px; width: 74px; height: 76px; align-items: center; justify-content: center; border-radius: 14px; }
+.c text { font-size: 36px; }
+.k1 { background: #7a4a52; view-transition-name: first; }
+.k2 { background: #4a6a8a; view-transition-name: second; }
+.k3 { background: #2f6f7d; view-transition-name: third; }
+.scene.open .k1 { left: 14px; top: 30px; }
+.scene.open .k2 { left: 103px; top: 30px; }
+.scene.open .k3 { left: 192px; top: 30px; }
+::view-transition-group(*) { animation-duration: 0.45s; }
+""" },
+    { label = "one after another", rules = """
+.c { position: absolute; left: 14px; top: 130px; width: 74px; height: 76px; align-items: center; justify-content: center; border-radius: 14px; }
+.c text { font-size: 36px; }
+.k1 { background: #7a4a52; view-transition-name: first; }
+.k2 { background: #4a6a8a; view-transition-name: second; }
+.k3 { background: #2f6f7d; view-transition-name: third; }
+.scene.open .k1 { left: 14px; top: 30px; }
+.scene.open .k2 { left: 103px; top: 30px; }
+.scene.open .k3 { left: 192px; top: 30px; }
+::view-transition-group(*) { animation-duration: 0.45s; }
+::view-transition-group(second) { animation-delay: 0.2s; }
+::view-transition-group(third) { animation-delay: 0.4s; }
+""" },
 ]
