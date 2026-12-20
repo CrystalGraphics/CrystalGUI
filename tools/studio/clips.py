@@ -16,9 +16,11 @@ from PIL import Image, ImageSequence
 QUALITY = 95
 # libwebp's slowest method (6) takes ten times as long as 4 for a file 2% smaller
 METHOD = 4
-# Only the first frame is stored whole. Pillow stores a lossy clip's whole picture again every 5 frames, which made clips with a
-# still background about five times the size
-FIRST_ONLY = {"kmin": 0, "kmax": 0}
+# A lossy frame holds the squares of this many pixels that changed, WebP's own, so its blocks are never cut
+BLOCK = 16
+# How far a pixel may be from the game's before its square is stored again, out of 255. It is counted from when the square
+# was last stored, not from the last frame: libwebp counts from the last frame, so a slow glow broke up into old patches
+STALE = 1
 
 
 # The threads that encode clips' frames, whoever asks: two are plenty, and they leave the computer to whoever uses it
@@ -33,10 +35,10 @@ def _u24(value):
     return struct.pack("<I", value)[:3]
 
 
-def _bitstream(picture):
-    """One lossless WebP's image chunks, to go inside a clip's frame."""
+def _bitstream(picture, **how):
+    """One WebP's image chunks, lossless unless `how` says otherwise, to go inside a clip's frame."""
     out = io.BytesIO()
-    picture.save(out, "WEBP", lossless=True, quality=100, method=1)
+    picture.save(out, "WEBP", **(how or {"lossless": True, "quality": 100, "method": 1}))
     data, at, chunks = out.getvalue(), 12, b""
     while at < len(data):
         tag, size = data[at:at + 4], struct.unpack("<I", data[at + 4:at + 8])[0]
@@ -44,6 +46,19 @@ def _bitstream(picture):
             chunks += data[at:at + 8 + size + (size & 1)]
         at += 8 + size + (size & 1)
     return chunks
+
+
+def _animation(size, boxes, bitstreams, lasts):
+    """A clip's file: each frame's chunks in its box, shown for that many milliseconds over the frame before."""
+    body = _chunk(b"VP8X", bytes([0x12, 0, 0, 0]) + _u24(size[0] - 1) + _u24(size[1] - 1))
+    body += _chunk(b"ANIM", b"\x00\x00\x00\x00" + struct.pack("<H", 0))
+    parts = [body]
+    for (left, top, right, bottom), bits, last in zip(boxes, bitstreams, lasts):
+        # Blended over the last frame, which stays: only what is not transparent changes
+        parts.append(_chunk(b"ANMF", _u24(left // 2) + _u24(top // 2) + _u24(right - left - 1) + _u24(bottom - top - 1)
+                            + _u24(last) + bytes([0]) + bits))
+    body = b"".join(parts)
+    return b"RIFF" + struct.pack("<I", 4 + len(body)) + b"WEBP" + body
 
 
 def save_lossless(frames, fps, path):
@@ -71,14 +86,8 @@ def save_lossless(frames, fps, path):
         rgba = np.dstack([np.where(same[..., None], 0, now), np.where(same, 0, 255)]).astype(np.uint8)
         return _bitstream(Image.fromarray(rgba))
 
-    bitstreams = list(ENCODERS.map(encode, range(len(pixels))))
-    body = _chunk(b"VP8X", bytes([0x12, 0, 0, 0]) + _u24(width - 1) + _u24(height - 1))
-    body += _chunk(b"ANIM", b"\x00\x00\x00\x00" + struct.pack("<H", 0))
-    for (left, top, right, bottom), bits in zip(boxes, bitstreams):
-        # Blended over the last frame, which stays: only what is not transparent changes
-        body += _chunk(b"ANMF", _u24(left // 2) + _u24(top // 2) + _u24(right - left - 1) + _u24(bottom - top - 1)
-                       + _u24(round(1000 / fps)) + bytes([0]) + bits)
-    part.write_bytes(b"RIFF" + struct.pack("<I", 4 + len(body)) + b"WEBP" + body)
+    part.write_bytes(_animation((width, height), boxes, ENCODERS.map(encode, range(len(pixels))),
+                                [round(1000 / fps)] * len(pixels)))
     with Image.open(part) as back:
         if back.n_frames != len(pixels) or any(not np.array_equal(np.asarray(shown.convert("RGB")), was)
                                                 for shown, was in zip(ImageSequence.Iterator(back), pixels)):
@@ -88,32 +97,54 @@ def save_lossless(frames, fps, path):
     part.replace(path)
 
 
-def save_clip_lossy(frames, fps, path, quality):
-    """As save_clip, but lossy: for a clip whose every frame differs, such as glass with grain, that lossless makes huge."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    part = path.with_suffix(".part")
-    frames[0].save(part, "WEBP", save_all=True, append_images=frames[1:], duration=round(1000 / fps), loop=0,
-                   lossless=False, quality=quality, method=6, **FIRST_ONLY)
-    part.replace(path)
+def _squares(changed):
+    """`changed`, with every square of BLOCK pixels that has a changed pixel changed all over."""
+    height, width = changed.shape
+    padded = np.pad(changed, ((0, -height % BLOCK), (0, -width % BLOCK)))
+    squares = padded.reshape(padded.shape[0] // BLOCK, BLOCK, padded.shape[1] // BLOCK, BLOCK).any(axis=(1, 3))
+    return squares.repeat(BLOCK, axis=0).repeat(BLOCK, axis=1)[:height, :width]
+
+
+def _grown(squares):
+    """`squares` and the squares that touch them."""
+    out = squares.copy()
+    for axis in (0, 1):
+        was = out.copy()
+        ahead, behind = [slice(None)] * 2, [slice(None)] * 2
+        ahead[axis], behind[axis] = slice(BLOCK, None), slice(None, -BLOCK)
+        out[tuple(ahead)] |= was[tuple(behind)]
+        out[tuple(behind)] |= was[tuple(ahead)]
+    return out
 
 
 def save_lossy(frames, fps, path, quality):
+    """A lossy animated WebP. The first frame is whole; each after it is only the squares that no longer look like what is
+    on the screen, so a still background costs nothing. A frame that changes nothing makes the one before it last longer."""
     path.parent.mkdir(parents=True, exist_ok=True)
     part = path.with_suffix(".part")
-    frames[0].save(part, "WEBP", save_all=True, append_images=frames[1:], duration=round(1000 / fps), loop=0,
-                   lossless=False, quality=quality, method=METHOD, **FIRST_ONLY)
-    # The encoder merges frames that are the same, so what has to be right is how long it plays
-    want, plays = len(frames) * round(1000 / fps), 0
-    with Image.open(part) as back:
-        for i in range(back.n_frames):
-            back.seek(i)
-            back.load()
-            plays += back.info.get("duration", 0)
-        count = back.n_frames
-    # A clip that is one picture all through is one frame, which has no duration
-    if count > 1 and plays != want:
-        part.unlink()
-        raise ValueError(f"{path.name} plays for {plays} ms, not {want}")
+    how = {"lossless": False, "quality": quality, "method": METHOD, "exact": True}
+    each = round(1000 / fps)
+    shown = np.asarray(frames[0].convert("RGB")).astype(np.int16)
+    height, width = shown.shape[:2]
+    boxes, lasts = [(0, 0, width, height)], [each]
+    coded = [ENCODERS.submit(_bitstream, Image.fromarray(shown.astype(np.uint8)), **how)]
+    for frame in frames[1:]:
+        now = np.asarray(frame.convert("RGB")).astype(np.int16)
+        changed = _squares(np.abs(now - shown).max(axis=2) > STALE)
+        if not changed.any():
+            lasts[-1] += each
+            continue
+        # Their neighbours too, see-through: WebP smooths across its squares' edges, so beside a blank one an edge goes dark
+        around = _grown(changed)
+        rows, columns = np.where(around.any(axis=1))[0], np.where(around.any(axis=0))[0]
+        box = int(columns[0]), int(rows[0]), int(columns[-1]) + 1, int(rows[-1]) + 1
+        shown = np.where(changed[..., None], now, shown)
+        inside = np.s_[box[1]:box[3], box[0]:box[2]]
+        rgba = np.dstack([np.where(around[inside][..., None], now[inside], 0), np.where(changed[inside], 255, 0)]).astype(np.uint8)
+        boxes.append(box)
+        lasts.append(each)
+        coded.append(ENCODERS.submit(_bitstream, Image.fromarray(rgba), **how))
+    part.write_bytes(_animation((width, height), boxes, [one.result() for one in coded], lasts))
     part.replace(path)
 
 

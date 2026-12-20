@@ -428,6 +428,8 @@ class EpisodeLesson(Lesson):
             if path == sheet or path in self.settings.get("fetched", []):
                 continue          # the sheet is proven by the steps above, and the shots bring it into the game
             real = example / path
+            if path not in files and path in theirs and real.is_file() and real.read_bytes() == (starter / path).read_bytes():
+                continue          # a picture can't be read as text
             want, what = (files[path], "on the page") if path in files else (read(starter / path), "in the starter")
             if not real.is_file():
                 out.append(f"{real} doesn't exist")
