@@ -926,6 +926,15 @@ public final class UIDocument extends UIElement {
         return viewTransition = new ViewTransition(this, this, update, types);
     }
 
+    /**
+     * Every animation in the document, element by element in tree order: the web's {@code document.getAnimations()}.
+     * {@code getAnimations(false)} is the document element's own.
+     */
+    @Override
+    public List<com.crystalgui.style.animation.Animation> getAnimations() {
+        return super.getAnimations(true);
+    }
+
     /** The scoped transitions running, by the element they cover. */
     private final Map<UIElement, ViewTransition> scopedTransitions = new IdentityHashMap<>();
 

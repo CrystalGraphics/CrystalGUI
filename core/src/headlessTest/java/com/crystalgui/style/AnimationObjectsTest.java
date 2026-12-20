@@ -1,0 +1,169 @@
+package com.crystalgui.style;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Test;
+
+import com.crystalgui.style.animation.Animation;
+import com.crystalgui.style.animation.EffectTiming;
+import com.crystalgui.style.animation.Keyframe;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.transition.TransitionEngine;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
+
+/** {@code Animation}, {@code animate()} and {@code getAnimations()}, on a clock the test moves. */
+public class AnimationObjectsTest {
+
+    private long now = 1_000_000_000L;
+    private UIDocument document;
+    private UIElement card;
+
+    private void play(String css) {
+        TransitionEngine.timeSource(() -> now);
+        document = new UIDocument();
+        document.styles().addStylesheet(StyleSheet.parse(
+                "@keyframes grow { from { width: 10px; } to { width: 30px; } }"
+                        + " .card { height: 5px; width: 20px; align-self: flex-start; } " + css));
+        card = new UIElement().addClass("card");
+        document.append(card);
+        document.update(200f, 200f);
+    }
+
+    private float at(double seconds) {
+        now = 1_000_000_000L + (long) (seconds * 1e9);
+        document.update(200f, 200f);
+        return card.box().width();
+    }
+
+    private Animation grow(double ms) {
+        return card.animate(List.of(Keyframe.at(0).set("width", "10px"), Keyframe.at(1).set("width", "30px")),
+                EffectTiming.of(ms));
+    }
+
+    @After
+    public void restoreClock() {
+        TransitionEngine.timeSource(System::nanoTime);
+    }
+
+    @Test
+    public void animateRunsAndLeavesNothingBehindWithNoFill() {
+        play("");
+        Animation animation = grow(1000);
+        List<String> told = new ArrayList<>();
+        animation.onFinish.connect(a -> told.add("finish"));
+        assertEquals(Animation.Origin.SCRIPT, animation.origin());
+        assertEquals(List.of(animation), card.getAnimations());
+        assertEquals(10f, at(0), 0.5f);
+        assertEquals(20f, at(0.5), 0.5f);
+        assertEquals(Animation.PlayState.RUNNING, animation.playState());
+        assertEquals("back to the cascade", 20f, at(1.2), 0.5f);
+        assertEquals(Animation.PlayState.FINISHED, animation.playState());
+        assertEquals(List.of("finish"), told);
+        at(1.3);
+        assertEquals("a finished one that fills nothing is gone", List.of(), card.getAnimations());
+        assertEquals(Animation.ReplaceState.REMOVED, animation.replaceState());
+    }
+
+    @Test
+    public void aCssAnimationIsListedPausedAndSeekedAndStaysSo() {
+        play(".card.on { animation: grow 2s linear forwards; } .card.go { animation-play-state: running; }"
+                + " .card.hold { animation-play-state: paused; }");
+        card.addClass("on");
+        at(0);
+        Animation animation = card.getAnimations().get(0);
+        assertEquals(Animation.Origin.CSS_ANIMATION, animation.origin());
+        assertEquals("grow", animation.animationName());
+        assertNull(animation.transitionProperty());
+        assertEquals(15f, at(0.5), 0.5f);
+        animation.pause();
+        assertEquals(Animation.PlayState.PAUSED, animation.playState());
+        assertEquals("held", 15f, at(1.5), 0.5f);
+        // The CSS says run, and a paused animation stays paused
+        card.addClass("go");
+        assertEquals(15f, at(1.6), 0.5f);
+        animation.currentTime(1500);
+        assertEquals("seeked, still paused", 25f, at(1.7), 0.5f);
+        animation.play();
+        assertEquals(Animation.PlayState.RUNNING, animation.playState());
+        assertEquals(30f, at(2.4), 0.5f);
+    }
+
+    @Test
+    public void reverseAndPlaybackRateAndFinishMoveTheTime() {
+        play("");
+        Animation animation = card.animate(List.of(Keyframe.at(0).set("width", "10px"), Keyframe.at(1).set("width", "30px")),
+                EffectTiming.of(1000).fill(EffectTiming.Fill.BOTH));
+        at(0);
+        assertEquals(20f, at(0.5), 0.5f);
+        animation.playbackRate(2);
+        assertEquals("twice as fast: 0.5s + 0.25s x 2 is the end", 30f, at(0.75), 0.5f);
+        animation.reverse();
+        assertEquals(-2.0, animation.playbackRate(), 0.001);
+        assertEquals("back from the end at twice the speed", 20f, at(1.0), 0.5f);
+        animation.finish();
+        assertEquals("finished the way it was playing: at its start", 10f, at(1.0), 0.5f);
+        assertEquals(Animation.PlayState.FINISHED, animation.playState());
+    }
+
+    @Test
+    public void cancelTakesItOffAndAnAnimationCancelledStaysSoUntilPlayed() {
+        play(".card { animation: grow 2s linear forwards; }");
+        at(0);
+        Animation animation = card.getAnimations().get(0);
+        List<String> told = new ArrayList<>();
+        animation.onCancel.connect(a -> told.add("cancel"));
+        assertEquals(12.5f, at(0.25), 0.5f);
+        animation.cancel();
+        assertEquals(Animation.PlayState.IDLE, animation.playState());
+        assertEquals("what it showed is gone", 20f, at(0.3), 0.5f);
+        assertEquals(List.of("cancel"), told);
+        assertEquals(List.of(), card.getAnimations());
+        animation.play();
+        assertEquals("from the start", 10f, at(0.3), 0.5f);
+        assertEquals(30f, at(2.5), 0.5f);
+    }
+
+    @Test
+    public void commitStylesKeepsWhatItShowedAsInlineStyle() {
+        play("");
+        Animation animation = card.animate(List.of(Keyframe.at(0).set("width", "10px"), Keyframe.at(1).set("width", "30px")),
+                EffectTiming.of(1000));
+        at(0);
+        at(0.5);
+        animation.commitStyles();
+        animation.cancel();
+        assertEquals("the inline value outlives the animation", 20f, at(0.6), 0.5f);
+    }
+
+    @Test
+    public void updateTimingAndSetKeyframesChangeAPlayingAnimation() {
+        play("");
+        Animation animation = grow(1000);
+        at(0);
+        animation.effect().updateTiming(animation.effect().timing().duration(2000));
+        assertEquals("a quarter of two seconds", 15f, at(0.5), 0.5f);
+        animation.effect().keyframes(List.of(Keyframe.at(0).set("width", "100px"), Keyframe.at(1).set("width", "200px")));
+        assertEquals(125f, at(0.5), 1f);
+        assertEquals(2000.0, animation.effect().computedTiming().endTime(), 0.001);
+        assertEquals(2, animation.effect().keyframes().size());
+    }
+
+    @Test
+    public void finishedCompletesAndAnimateOnTheDocumentListsEverything() {
+        play("");
+        Animation animation = grow(100);
+        boolean[] done = {false};
+        animation.finished().thenAccept(a -> done[0] = true);
+        assertTrue(document.getAnimations().contains(animation));
+        at(0);
+        at(0.5);
+        assertTrue(done[0]);
+    }
+}
