@@ -34,6 +34,9 @@ public class StyleProperty<VALUE> {
     // config
     @Setter @Getter
     private boolean allowTransition = false;
+    /** Whether the values cannot be blended, so a transition of it needs {@code transition-behavior: allow-discrete}. */
+    @Setter @Getter
+    private boolean discrete = false;
     /** Whether an element with no candidate at any origin for this property falls back to its
      * parent's computed value instead of {@link #initialValue} — e.g. {@code color} in real CSS.
      * Most properties (anything box-model/layout: width, margin, display, position, ...) do not

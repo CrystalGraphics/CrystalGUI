@@ -11340,12 +11340,14 @@ com/crystalgui/style/property/StyleProperty
   method public getInterpolator ()Lcom/crystalgui/style/property/IValueInterpolator;
   method public hashCode ()I
   method public isAllowTransition ()Z
+  method public isDiscrete ()Z
   method public isInheritable ()Z
   method public isResetElided ()Z
   method public parsing (Ljava/util/function/UnaryOperator;)Lcom/crystalgui/style/property/StyleProperty;
   method public refusing (Ljava/util/function/Predicate;)Lcom/crystalgui/style/property/StyleProperty;
   method public setAllowTransition (Z)Lcom/crystalgui/style/property/StyleProperty;
   method public setAuthoredThrough (Ljava/lang/String;)Lcom/crystalgui/style/property/StyleProperty;
+  method public setDiscrete (Z)Lcom/crystalgui/style/property/StyleProperty;
   method public setInheritable (Z)Lcom/crystalgui/style/property/StyleProperty;
   method public setInterpolator (Lcom/crystalgui/style/property/IValueInterpolator;)Lcom/crystalgui/style/property/StyleProperty;
   method public setWriter (Lcom/crystalgui/style/property/StyleProperty$ValueWriter;)Lcom/crystalgui/style/property/StyleProperty;
@@ -11624,6 +11626,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final TRANSFORM_ORIGIN_Z Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSFORM_STYLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSITION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TRANSITION_BEHAVIOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSITION_DELAY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSITION_DURATION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSITION_PROPERTY Lcom/crystalgui/style/property/StyleProperty;
@@ -13256,7 +13259,6 @@ com/crystalgui/style/property/visual/compat/WebCompat
   field public,static,final TEXT_RENDERING Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_SIZE_ADJUST Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TOUCH_ACTION Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final TRANSITION_BEHAVIOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final UNICODE_BIDI Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final VIEW_TRANSITION_GROUP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final VIEW_TRANSITION_SCOPE Lcom/crystalgui/style/property/StyleProperty;
@@ -15890,6 +15892,7 @@ com/crystalgui/style/transition/TransitionLonghand
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;Ljava/util/function/Predicate;)V
+  method public,static isBehavior (Ljava/lang/String;)Z
   method public,static isDuration (Ljava/lang/String;)Z
   method public,static isName (Ljava/lang/String;)Z
   method public,static isTime (Ljava/lang/String;)Z
@@ -15908,7 +15911,8 @@ com/crystalgui/style/transition/TransitionSpec
   access public,final,record
   extends java/lang/Record
   field public,static,final ALL Ljava/lang/String;
-  method public <init> (Ljava/lang/String;JJLcom/crystalgraphics/easing/CgEasing;Lcom/crystalgui/render/image/CgUiImage$Material;)V
+  method public <init> (Ljava/lang/String;JJLcom/crystalgraphics/easing/CgEasing;Lcom/crystalgui/render/image/CgUiImage$Material;Z)V
+  method public allowDiscrete ()Z
   method public delayNanos ()J
   method public durationNanos ()J
   method public easing ()Lcom/crystalgraphics/easing/CgEasing;
@@ -15918,6 +15922,7 @@ com/crystalgui/style/transition/TransitionSpec
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
   method public,static overlay (Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;)Ljava/util/List;
+  method public,static overlay (Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;)Ljava/util/List;
   method public,static parse (Ljava/lang/String;)Ljava/util/List;
   method public,static parseTime (Ljava/lang/String;Ljava/lang/String;)J
   method public,static parseTimingFunction (Ljava/lang/String;)Lcom/crystalgraphics/easing/CgEasing;

@@ -45,7 +45,7 @@ import java.util.function.Predicate;
  *       {@code appearance}, {@code print-color-adjust}, {@code forced-color-adjust},
  *       {@code image-orientation}, {@code text-rendering}, {@code text-size-adjust}, {@code text-fit},
  *       {@code text-decoration-skip-spaces}, {@code white-space-collapse}, {@code margin-trim},
- *       {@code interpolate-size}, {@code transition-behavior}, {@code column-height}, {@code column-wrap},
+ *       {@code interpolate-size}, {@code column-height}, {@code column-wrap},
  *       {@code flex-line-count}, {@code baseline-source}, {@code dynamic-range-limit}.</li>
  * </ul>
  */
@@ -416,10 +416,6 @@ public final class WebCompat {
     });
     public static final StyleProperty<String> INTERPOLATE_SIZE = keyword("interpolate-size", "numeric-only", true,
             "numeric-only", "allow-keywords");
-    public static final StyleProperty<String> TRANSITION_BEHAVIOR = prop("transition-behavior", "normal", false, v -> {
-        for (String t : CssParsingUtil.splitTopLevelCommas(v)) if (!t.trim().equals("normal") && !t.trim().equals("allow-discrete")) return false;
-        return true;
-    });
 
     // ── shorthands ──
 
