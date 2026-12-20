@@ -278,8 +278,8 @@ class Page:
             if shot.get("presents") == "screen":
                 shot.pop("window", None)
             if shot.get("app") == "":
-                # The desktop, with nothing open
-                for key in ("app", "sheet", "window"):
+                # The desktop, with nothing open, or a stage on a page whose shots have an app: it keeps its window's size
+                for key in ("app", "sheet") if "stage" in shot else ("app", "sheet", "window"):
                     shot.pop(key, None)
             if "moment" in picture:
                 # A clip's second frame, which is always exactly this long after what starts it
@@ -332,6 +332,9 @@ class Page:
             if (css or "").count(old) != 1:
                 raise Trouble(f"{picture['name']} changes {old!r}, which is in its CSS {(css or '').count(old)} times, not once")
             css = css.replace(old, new)
+        if picture.get("rules"):
+            # Whole rules for every panel, before each one's own
+            css = (css or "") + "\n" + picture["rules"].strip() + "\n"
         if "first" in panel:
             # Another stylesheet listed before this one, such as a shared one: its rules lose any tie with the picture's
             css = panel["first"].strip() + "\n\n" + (css or "")
@@ -389,7 +392,7 @@ def assets_in(text):
 
 NOT_SHOT = {"name", "panel", "css", "css_file", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure",
             "moment", "start", "change", "section", "setup", "zoom", "cursor", "cursor_size", "label_size", "list_columns", "label_rule", "moments", "also", "before_deleting",
-            "edges", "lossy", "lossless", "narrow", "identical"}
+            "edges", "lossy", "lossless", "narrow", "identical", "rules"}
 
 
 def measured(picture):

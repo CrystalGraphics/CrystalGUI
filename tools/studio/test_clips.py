@@ -51,6 +51,32 @@ class ClipsTest(unittest.TestCase):
         with Image.open(path) as back:
             self.assertEqual(back.n_frames, 4)
 
+    def test_a_slow_glow_never_leaves_old_patches(self):
+        # A third of a level each frame: no frame differs from the last by enough to see, and the last is far from the first
+        made = [Image.new("RGB", (64, 48), (round(20 + i / 3), 10, 40)) for i in range(90)]
+        path = self.folder / "d.webp"
+        clips.save(made, 30, path)
+        with Image.open(path) as back:
+            back.seek(back.n_frames - 1)
+            last = np.asarray(back.convert("RGB")).astype(int)
+        self.assertLess(np.abs(last - np.asarray(made[-1]).astype(int)).max(), 5)
+
+    def test_a_redrawn_square_leaves_no_line_round_it(self):
+        # A light turning round on near-black: each frame redraws some squares beside others that stay
+        y, x = np.mgrid[0:200, 0:320]
+        band = np.exp(-((np.hypot((x - 160) / 1.6, y - 100) - 60) / 18) ** 2)[..., None]
+        made = []
+        for i in range(20):
+            turn = np.arctan2(y - 100, x - 160) + i / 20
+            light = np.stack([np.clip(np.sin(turn), 0, 1) * 180, np.clip(-np.sin(turn), 0, 1) * 160, np.full(x.shape, 60.0)], 2)
+            made.append(Image.fromarray((light * band + 12).astype(np.uint8)))
+        path = self.folder / "e.webp"
+        clips.save(made, 30, path, quality=85)
+        with Image.open(path) as back:
+            worst = max(np.abs(np.asarray(shown.convert("RGB")).astype(int) - np.asarray(was).astype(int)).max()
+                        for shown, was in zip(ImageSequence.Iterator(back), made))
+        self.assertLess(worst, 25)
+
 
 class HeldFramesTest(unittest.TestCase):
     def test_a_clip_that_holds_still_for_a_while_saves(self):

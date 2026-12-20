@@ -221,7 +221,7 @@ On the page, give each picture alt text, and say once how to remake them all:
 
 | Key | What it does |
 |---|---|
-| `app = "wolfquest:quest"` | opens a real app, from one of the page's `examples`. `app = ""` is the desktop with nothing open |
+| `app = "wolfquest:quest"` | opens a real app, from one of the page's `examples`. `app = ""` is the desktop with nothing open, or no app behind a `stage`, which still opens in `window` |
 | `sheet = "wolfquest:quest"` | the app's stylesheet, which the picture's CSS replaces while the shot is taken. The example's own files never change |
 | `stage = { … }` | the elements for a picture with no app: each one's `kind` (its CSS type, or `element`), `class`, `id`, `style` (its own properties, such as `{ width = "112px" }`, to frame it), `text`, `state`, `attrs` (such as `{ enabled = false }`) and `children`. It can also be the path of a UI document |
 | `class = "studio-shadow"`, on a stage element | puts that element's `children` in its shadow tree, not its light tree, so ordinary rules can't reach them and `::part()` can. Give a child `attrs = { part = "title" }` to name it |
@@ -309,7 +309,7 @@ around = 12
 A panel can change any key instead of the CSS, such as `do` or `section`. Then it needs a `label`. `first = "…"` is CSS
 from another stylesheet listed before the picture's own, such as a shared one, so its rules lose any tie. `rules = "…"`
 is whole rules of the panel's own, at-rules too, such as `@layer kit { * { … } }`, added after the picture's CSS so they
-win its ties. They're the panel's label, exactly, unless it has a `label`.
+win its ties. They're the panel's label, exactly, unless it has a `label`. A picture can have `rules` too, for all its panels.
 
 **A grid of whole windows** is shown much smaller than it was taken, so give it `columns = 2`, crop each panel to what it
 compares, such as `crop = ".board"`, and make its labels bigger with `label_size = 30`, in CSS pixels (13 unless you change
