@@ -10778,6 +10778,7 @@ com/crystalgui/style/Styleable
   method public contentLanguage ()Ljava/lang/String;
   method public contentSize ()[F
   method public customStates ()Ljava/util/Set;
+  method public edgeProgress (Lcom/crystalgui/style/animation/AnimationTimeline;Lcom/crystalgui/style/animation/AnimationRange;Lcom/crystalgui/style/animation/AnimationRange$Edge;)D
   method public followsPageZoom ()Z
   method public forEachInheritor (Ljava/util/function/Consumer;)V
   method public forcedState (Lcom/crystalgui/style/PseudoClasses;)Ljava/lang/Boolean;
@@ -10981,6 +10982,7 @@ com/crystalgui/style/animation/AnimationRange
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static phase (Ljava/lang/String;)Lcom/crystalgui/style/animation/AnimationRange$Phase;
 com/crystalgui/style/animation/AnimationRange$Edge
   access public,final,record
   extends java/lang/Record
@@ -11085,6 +11087,7 @@ com/crystalgui/style/animation/Keyframes
   method public <init> (Ljava/lang/String;Ljava/util/List;)V
   method public frames ()Ljava/util/List;
   method public name ()Ljava/lang/String;
+  method public ranged ()Z
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -11093,13 +11096,16 @@ com/crystalgui/style/animation/Keyframes$Frame
   extends java/lang/Record
   method public <init> (FLjava/util/List;)V
   method public <init> (FLjava/util/List;Lcom/crystalgraphics/easing/CgEasing;Ljava/lang/String;)V
+  method public <init> (FLjava/util/List;Lcom/crystalgraphics/easing/CgEasing;Ljava/lang/String;Lcom/crystalgui/style/animation/AnimationRange$Phase;)V
   method public composition ()Ljava/lang/String;
   method public declarations ()Ljava/util/List;
   method public easing ()Lcom/crystalgraphics/easing/CgEasing;
   method public offset ()F
+  method public phase ()Lcom/crystalgui/style/animation/AnimationRange$Phase;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static of (FLcom/crystalgui/style/animation/AnimationRange$Phase;Ljava/util/List;)Lcom/crystalgui/style/animation/Keyframes$Frame;
   method public,static of (FLjava/util/List;)Lcom/crystalgui/style/animation/Keyframes$Frame;
 com/crystalgui/style/animation/TimelineShorthands
   access public,final
@@ -18180,6 +18186,7 @@ com/crystalgui/ui/box/ScrollStates
 com/crystalgui/ui/box/ScrollTimelines
   access public,final
   extends java/lang/Object
+  method public,static edgeProgress (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/style/animation/AnimationTimeline;Lcom/crystalgui/style/animation/AnimationRange;Lcom/crystalgui/style/animation/AnimationRange$Edge;)D
   method public,static progress (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/style/animation/AnimationTimeline;Lcom/crystalgui/style/animation/AnimationRange;)D
   method public,static trigger (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Z)I
 com/crystalgui/ui/contract/Event
@@ -18745,6 +18752,7 @@ com/crystalgui/ui/dom/UIElement
   method public consumesTextInput ()Z
   method public containerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
   method public contentSize ()[F
+  method public edgeProgress (Lcom/crystalgui/style/animation/AnimationTimeline;Lcom/crystalgui/style/animation/AnimationRange;Lcom/crystalgui/style/animation/AnimationRange$Edge;)D
   method public forceState (Lcom/crystalgui/style/PseudoClasses;Ljava/lang/Boolean;)Lcom/crystalgui/ui/dom/UIElement;
   method public forcedState (Lcom/crystalgui/style/PseudoClasses;)Ljava/lang/Boolean;
   method public generalStyle (Ljava/util/function/Consumer;)Lcom/crystalgui/ui/dom/UIElement;

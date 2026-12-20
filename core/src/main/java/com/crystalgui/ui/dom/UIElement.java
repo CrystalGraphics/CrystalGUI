@@ -176,6 +176,11 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     }
 
     @Override
+    public double edgeProgress(AnimationTimeline timeline, AnimationRange range, AnimationRange.Edge edge) {
+        return ScrollTimelines.edgeProgress(this, timeline, range, edge);
+    }
+
+    @Override
     public double timelineProgress(AnimationTimeline timeline, AnimationRange range) {
         return ScrollTimelines.progress(this, timeline, range);
     }

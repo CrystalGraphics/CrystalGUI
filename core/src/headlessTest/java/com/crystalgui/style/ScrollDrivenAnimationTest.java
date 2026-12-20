@@ -134,4 +134,19 @@ public class ScrollDrivenAnimationTest {
         assertNull(AnimationRange.Edge.parse("entry exit"));
         assertEquals(AnimationTimeline.Axis.X, AnimationTimeline.parse("scroll(x root)").axis());
     }
+
+    /** A keyframe named for a range of the view timeline sits where that range falls: here `entry 100%` is offset 60. */
+    @Test
+    public void aKeyframeCanBeNamedForATimelineRange() {
+        lay("@keyframes k { from { width: 10px; } entry 100% { width: 50px; } to { width: 110px; } }"
+                + " .card { animation: k linear; animation-timeline: view(); }");
+        scroll(40f);
+        assertEquals(10f, card.box().width(), 0.5f);
+        scroll(60f);
+        assertEquals("the entry range is over", 50f, card.box().width(), 0.5f);
+        scroll(110f);
+        assertEquals("half way from there to the end", 80f, card.box().width(), 0.5f);
+        scroll(160f);
+        assertEquals(110f, card.box().width(), 0.5f);
+    }
 }

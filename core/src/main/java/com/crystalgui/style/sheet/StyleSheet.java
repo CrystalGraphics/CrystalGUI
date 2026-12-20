@@ -2,6 +2,7 @@ package com.crystalgui.style.sheet;
 
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
+import com.crystalgui.style.animation.AnimationRange;
 import com.crystalgui.style.animation.Keyframes;
 import com.crystalgraphics.storage.web.CgWebUrl;
 import com.crystalgraphics.storage.web.CgDataUrl;
@@ -397,7 +398,10 @@ public final class StyleSheet {
             CrystalGuiCore.LOGGER.warn("{} needs a name and a block — skipping", place.of("@keyframes"));
             return Optional.empty();
         }
-        TreeMap<Float, List<StyleRule.Declaration>> frames = new TreeMap<>();
+        // Plain frames by offset, then each phase's by its offset: the order a keyframes rule keeps them in
+        TreeMap<FrameKey, List<StyleRule.Declaration>> frames = new TreeMap<>(
+                java.util.Comparator.comparingInt((FrameKey key) -> key.phase == null ? -1 : key.phase.ordinal())
+                        .thenComparingDouble(key -> key.offset));
         for (CssSyntax.Rule frame : CssSyntax.rules(written.substring(open + 1, close))) {
             List<StyleRule.Declaration> declarations = new ArrayList<>();
             for (CssSyntax.Declaration declared : frame.declarations()) {
@@ -405,18 +409,34 @@ public final class StyleSheet {
                 if (!declared.isCustom() && !declared.important()) DeclarationParser.parse(declarations, declared, place);
             }
             for (CssSyntax.Selector selector : frame.selectors()) {
-                Float offset = offsetOf(selector.text());
-                if (offset == null) {
-                    CrystalGuiCore.LOGGER.warn("{}: '{}' is no keyframe: from, to or a percentage", place.of(name),
-                            selector.text());
+                FrameKey key = keyOf(selector.text());
+                if (key == null) {
+                    CrystalGuiCore.LOGGER.warn("{}: '{}' is no keyframe: from, to, a percentage or a timeline range and a percentage",
+                            place.of(name), selector.text());
                 } else {
-                    frames.computeIfAbsent(offset, k -> new ArrayList<>()).addAll(declarations);
+                    frames.computeIfAbsent(key, k -> new ArrayList<>()).addAll(declarations);
                 }
             }
         }
         List<Keyframes.Frame> out = new ArrayList<>();
-        frames.forEach((offset, declarations) -> out.add(Keyframes.Frame.of(offset, declarations)));
+        frames.forEach((key, declarations) -> out.add(Keyframes.Frame.of(key.offset, key.phase, declarations)));
         return Optional.of(new Keyframes(name, List.copyOf(out)));
+    }
+
+    /** Where a keyframe sits: a share of the animation, or of one of a view timeline's ranges (`entry 25%`). */
+    private record FrameKey(@Nullable AnimationRange.Phase phase, float offset) {
+    }
+
+    @Nullable
+    private static FrameKey keyOf(String selector) {
+        String[] words = selector.trim().split("\\s+");
+        if (words.length == 2) {
+            AnimationRange.Phase phase = AnimationRange.phase(words[0].toLowerCase(java.util.Locale.ROOT));
+            Float share = phase == null ? null : offsetOf(words[1]);
+            return share == null || !words[1].endsWith("%") ? null : new FrameKey(phase, share);
+        }
+        Float offset = words.length == 1 ? offsetOf(words[0]) : null;
+        return offset == null ? null : new FrameKey(null, offset);
     }
 
     @Nullable

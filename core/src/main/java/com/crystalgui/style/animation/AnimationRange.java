@@ -54,6 +54,13 @@ public record AnimationRange(Edge start, Edge end) {
 
     public static final AnimationRange NORMAL = new AnimationRange(Edge.NORMAL, Edge.NORMAL);
 
+    /** A range name that can place a keyframe: {@code normal} cannot. */
+    @Nullable
+    public static Phase phase(String word) {
+        Phase phase = named(word);
+        return phase == Phase.NORMAL ? null : phase;
+    }
+
     @Nullable
     static Phase named(String word) {
         return switch (word) {
