@@ -11646,6 +11646,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final VIEW_TRANSITION_CLASS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final VIEW_TRANSITION_GROUP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final VIEW_TRANSITION_NAME Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final VIEW_TRANSITION_SCOPE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final VISIBILITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WHITE_SPACE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WILL_CHANGE Lcom/crystalgui/style/property/StyleProperty;
@@ -13265,7 +13266,6 @@ com/crystalgui/style/property/visual/compat/WebCompat
   field public,static,final TEXT_SIZE_ADJUST Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TOUCH_ACTION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final UNICODE_BIDI Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final VIEW_TRANSITION_SCOPE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WHITE_SPACE_COLLAPSE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WIDOWS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WINDOW_DRAG Lcom/crystalgui/style/property/StyleProperty;
@@ -15956,6 +15956,13 @@ com/crystalgui/style/transition/TransitionValue
   extends com/crystalgui/style/property/StyleValue
   method protected doCompute (Ljava/lang/String;)Ljava/util/List;
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/transition/ViewTransitionScope
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ALL Lcom/crystalgui/style/transition/ViewTransitionScope;
+  field public,static,final NONE Lcom/crystalgui/style/transition/ViewTransitionScope;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/transition/ViewTransitionScope;
+  method public,static values ()[Lcom/crystalgui/style/transition/ViewTransitionScope;
 com/crystalgui/style/variable/Conditions
   access public,final
   extends java/lang/Object
@@ -18719,6 +18726,7 @@ com/crystalgui/ui/dom/UIDocument
   method public update (FF)V
   method public useTopLayer (Lcom/crystalgui/ui/dom/UIElement;)V
   method public viewTransition ()Lcom/crystalgui/ui/dom/ViewTransition;
+  method public viewTransitions ()Ljava/util/List;
   method public workArea ()Lcom/crystalgui/ui/dom/UIElement;
   method public,static current ()Lcom/crystalgui/ui/dom/UIDocument;
 com/crystalgui/ui/dom/UIDocument$Local
@@ -18784,6 +18792,7 @@ com/crystalgui/ui/dom/UIElement
   method protected,final setState (Ljava/lang/String;Z)V
   method public <init> ()V
   method public <init> (Lcom/crystalgui/ui/dom/Name;)V
+  method public activeViewTransition ()Lcom/crystalgui/ui/dom/ViewTransition;
   method public addClass (Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
   method public animationEvent (Ljava/lang/String;Lcom/crystalgui/style/animation/AnimationPhase;)V
   method public append (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
@@ -18864,6 +18873,7 @@ com/crystalgui/ui/dom/UIElement
   method public setScrollExempt (Z)Lcom/crystalgui/ui/dom/UIElement;
   method public setTheme (Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
   method public setVariable (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
+  method public startViewTransition (Ljava/lang/Runnable;[Ljava/lang/String;)Lcom/crystalgui/ui/dom/ViewTransition;
   method public style (Ljava/util/function/Consumer;)Lcom/crystalgui/ui/dom/UIElement;
   method public textInputArea ()[F
   method public timelineProgress (Lcom/crystalgui/style/animation/AnimationTimeline;Lcom/crystalgui/style/animation/AnimationRange;)D

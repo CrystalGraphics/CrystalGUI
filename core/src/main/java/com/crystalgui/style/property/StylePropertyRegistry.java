@@ -189,6 +189,7 @@ import com.crystalgui.style.property.visual.backdrop.BackdropFilterValue;
 import com.crystalgui.style.transition.InterpolateSize;
 import com.crystalgui.style.transition.TransitionSpec;
 import com.crystalgui.style.transition.TransitionValue;
+import com.crystalgui.style.transition.ViewTransitionScope;
 import com.crystalgui.style.property.visual.transform.Transform;
 import org.jetbrains.annotations.Nullable;
 
@@ -1474,6 +1475,9 @@ public class StylePropertyRegistry {
                         && !lower.matches("none|auto|match-element");
                 return StyleValue.of(raw, ident ? word : null);
             }).setWriter(word -> word);
+    /** CSS {@code view-transition-scope}: {@code all} makes an element's contents a scope for its own transitions. */
+    public static final StyleProperty<ViewTransitionScope> VIEW_TRANSITION_SCOPE =
+            create("view-transition-scope", ViewTransitionScope.class, ViewTransitionScope.NONE);
     /** CSS {@code view-transition-class}: classes {@code ::view-transition-group(.card)} chooses the parts by. */
     public static final StyleProperty<List<String>> VIEW_TRANSITION_CLASS = create(new StyleProperty<List<String>>(
             "view-transition-class", (Class<List<String>>) (Class<?>) List.class, List.<String>of(), raw -> {

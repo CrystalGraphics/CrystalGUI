@@ -923,7 +923,33 @@ public final class UIDocument extends UIElement {
      */
     public ViewTransition startViewTransition(Runnable update, String... types) {
         if (viewTransition != null) viewTransition.skipTransition();
-        return viewTransition = new ViewTransition(this, update, types);
+        return viewTransition = new ViewTransition(this, this, update, types);
+    }
+
+    /** The scoped transitions running, by the element they cover. */
+    private final Map<UIElement, ViewTransition> scopedTransitions = new IdentityHashMap<>();
+
+    /** An element's own transition: {@link UIElement#startViewTransition}. */
+    ViewTransition startViewTransition(UIElement scope, Runnable update, String... types) {
+        ViewTransition running = scopedTransitions.get(scope);
+        if (running != null) running.skipTransition();
+        ViewTransition made = new ViewTransition(this, scope, update, types);
+        scopedTransitions.put(scope, made);
+        return made;
+    }
+
+    /** The scoped transition running on {@code scope}, or null. */
+    @Nullable
+    ViewTransition viewTransitionOn(UIElement scope) {
+        return scopedTransitions.get(scope);
+    }
+
+    /** Every view transition running: the document's, and those on elements. */
+    public List<ViewTransition> viewTransitions() {
+        if (viewTransition == null && scopedTransitions.isEmpty()) return List.of();
+        List<ViewTransition> out = new ArrayList<>(scopedTransitions.values());
+        if (viewTransition != null) out.add(0, viewTransition);
+        return out;
     }
 
     /** The view transition running, or null. */
@@ -934,6 +960,7 @@ public final class UIDocument extends UIElement {
 
     void finished(ViewTransition transition) {
         if (viewTransition == transition) viewTransition = null;
+        scopedTransitions.values().remove(transition);
     }
 
     /**

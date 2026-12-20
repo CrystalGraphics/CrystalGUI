@@ -10,6 +10,7 @@ import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.style.transition.TransitionSpec;
+import com.crystalgui.style.transition.ViewTransitionScope;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.service.AnchoredPlacement;
 import org.jetbrains.annotations.Nullable;
@@ -167,6 +168,8 @@ public final class ViewTransition {
     public final Signal.Value<ViewTransition> onSkipped = new Signal.Value<>();
 
     private final UIDocument document;
+    /** The element it covers: the document, or one with {@code view-transition-scope: all}. */
+    private final UIElement scope;
     private final Runnable update;
     private final Map<String, Capture> captures = new LinkedHashMap<>();
     private final UIElement overlay = new UIElement(OVERLAY);
@@ -178,15 +181,17 @@ public final class ViewTransition {
     /** The states the document holds while this runs: {@code :active-view-transition} and its types'. */
     private final List<String> states = new ArrayList<>();
 
-    ViewTransition(UIDocument document, Runnable update, String... given) {
+    ViewTransition(UIDocument document, UIElement scope, Runnable update, String... given) {
         this.document = document;
+        this.scope = scope;
+        this.overlay.addClass("_vt-overlay");
         this.update = update;
         states.add("active-view-transition");
         for (String type : given) {
             states.add("view-transition-type-" + type);
             typeNames.add(type);
         }
-        for (String each : states) document.setState(each, true);
+        for (String each : states) scope.setState(each, true);
         Map<String, Named> before = named();
         duplicated = duplicate;
         for (Map.Entry<String, Named> each : before.entrySet()) {
@@ -194,7 +199,7 @@ public final class ViewTransition {
             AnchoredPlacement.Rect rect = AnchoredPlacement.anchorRectInRoot(element, document);
             if (rect != null && !duplicated) {
                 captures.put(each.getKey(), new Capture(each.getKey(), element, rect, each.getValue().parent(),
-                        element == document));
+                        element == scope));
             }
         }
         document.animation().every(document, delta -> beforeStyle());
@@ -240,7 +245,7 @@ public final class ViewTransition {
         public boolean add(String type) {
             if (state == State.DONE || !typeNames.add(type)) return false;
             states.add("view-transition-type-" + type);
-            document.setState("view-transition-type-" + type, true);
+            scope.setState("view-transition-type-" + type, true);
             return true;
         }
 
@@ -248,7 +253,7 @@ public final class ViewTransition {
         public boolean remove(Object type) {
             if (!typeNames.remove(type)) return false;
             states.remove("view-transition-type-" + type);
-            document.setState("view-transition-type-" + type, false);
+            scope.setState("view-transition-type-" + type, false);
             return true;
         }
 
@@ -282,9 +287,9 @@ public final class ViewTransition {
     };
     private final java.util.Set<String> typeNames = new java.util.LinkedHashSet<>();
 
-    /** The element the transition covers: the document. */
+    /** The element the transition covers: the document, or the element it was started on. */
     public UIElement transitionRoot() {
-        return document;
+        return scope;
     }
 
     /**
@@ -361,8 +366,9 @@ public final class ViewTransition {
                 capture.element = null;
                 group(capture);
             }
-            document.append(overlay);
-            document.promote(overlay);
+            scope.append(overlay);
+            // The document's covers everything; an element's lies in it, over what it holds
+            if (scope == document) document.promote(overlay);
             state = State.SWAPPED;
         } else if (state == State.SWAPPED && started != 0L) {
             for (Capture capture : captures.values()) {
@@ -415,7 +421,16 @@ public final class ViewTransition {
         return in == null ? rect : new AnchoredPlacement.Rect(rect.x() - in.x(), rect.y() - in.y(), rect.width(), rect.height());
     }
 
-    private static void size(Capture capture, AnchoredPlacement.Rect rect) {
+    /** {@code rect}, from the document's corner, from the scope's. */
+    private AnchoredPlacement.Rect inScope(AnchoredPlacement.Rect rect) {
+        if (scope == document) return rect;
+        AnchoredPlacement.Rect origin = AnchoredPlacement.anchorRectInRoot(scope, document);
+        return origin == null ? rect : new AnchoredPlacement.Rect(rect.x() - origin.x(), rect.y() - origin.y(),
+                rect.width(), rect.height());
+    }
+
+    private void size(Capture capture, AnchoredPlacement.Rect given) {
+        AnchoredPlacement.Rect rect = capture.parent == null ? inScope(given) : given;
         if (rect.equals(capture.written)) return;
         capture.written = rect;
         StyleGroup.inlinePipeline(capture.group.getStyle().getLayoutGroup(),
@@ -442,7 +457,7 @@ public final class ViewTransition {
                 Capture capture = captures.get(each.getKey());
                 if (capture == null) {
                     captures.put(each.getKey(), capture = new Capture(each.getKey(), element, null,
-                            each.getValue().parent(), element == document));
+                            each.getValue().parent(), element == scope));
                 }
                 capture.element = element;
                 capture.after = rect;
@@ -486,7 +501,7 @@ public final class ViewTransition {
             }
             Box live = capture.element == null ? null : capture.element.box();
             // The root is the whole surface: it fades under its old picture, and never moves
-            if (live == null || capture.element == document) continue;
+            if (live == null || capture.element == scope) continue;
             // A named element is shown by its picture; until it is drawn, it stays where it is
             if (capture.incoming == null && capture.before == null) live.setOpacity(0f);
         }
@@ -514,17 +529,17 @@ public final class ViewTransition {
     private void finish() {
         if (state == State.DONE) return;
         state = State.DONE;
-        for (String each : states) document.setState(each, false);
+        for (String each : states) scope.setState(each, false);
         for (Capture capture : captures.values()) {
             if (capture.picture != null) capture.picture.keep(false);
             if (capture.live != null) capture.live.keep(false);
             Box live = capture.element == null ? null : capture.element.box();
-            if (live == null || capture.element == document) continue;
+            if (live == null || capture.element == scope) continue;
             live.setOpacity(null);
         }
         if (overlay.parent() != null) {
-            document.demote(overlay);
-            document.remove(overlay);
+            if (scope == document) document.demote(overlay);
+            scope.remove(overlay);
         }
         document.finished(this);
         onFinished.emit(this);
@@ -537,7 +552,7 @@ public final class ViewTransition {
     private Map<String, Named> named() {
         Map<String, Named> out = new LinkedHashMap<>();
         duplicate = false;
-        collect(document, out, new ArrayList<>());
+        collect(scope, out, new ArrayList<>());
         return out;
     }
 
@@ -570,8 +585,13 @@ public final class ViewTransition {
             if (out.putIfAbsent(name, new Named(element, parent)) != null) duplicate = true;
             above.add(new String[] {name, mode});
         }
-        for (Object child : element.composedChildren()) {
-            if (child instanceof UIElement each) collect(each, out, above);
+        // What lies in another scope is that scope's own to transition
+        boolean other = element != scope && element.computedStyle().get(StylePropertyRegistry.VIEW_TRANSITION_SCOPE)
+                == ViewTransitionScope.ALL;
+        if (!other) {
+            for (Object child : element.composedChildren()) {
+                if (child instanceof UIElement each) collect(each, out, above);
+            }
         }
         if (named) above.remove(above.size() - 1);
     }
