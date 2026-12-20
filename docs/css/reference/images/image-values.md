@@ -318,13 +318,61 @@ The pictures here have this CSS, as well as the CSS in their labels:
 
 | Value | What it does | OpenGL filter | Try |
 |---|---|---|---|
-| `auto` | keeps every pixel sharp when the picture is drawn at its file's size or bigger, and blends them when it's drawn smaller | `GL_NEAREST`, or `GL_LINEAR` when smaller | `image-rendering: auto` |
+| `auto` | keeps the pixels of an enlarged picture sharp, and blends them when it's drawn smaller. It never jumps from one to the other | `GL_LINEAR`, read where each pixel stays sharp | `image-rendering: auto` |
 | `pixelated` | keeps every pixel sharp at any size | `GL_NEAREST` | `image-rendering: pixelated` |
 | `crisp-edges` | the same as `pixelated` | `GL_NEAREST` | `image-rendering: crisp-edges` |
 | `smooth` | blends neighbouring pixels at any size, which suits enlarged photos and drawings | `GL_LINEAR` | `image-rendering: smooth` |
 | `high-quality` | the same as `smooth` | `GL_LINEAR` | `image-rendering: high-quality` |
 
-**`auto` only differs from `pixelated` when a picture is shrunk.** Here a picture of Nyan Cat, 264 pixels wide, is drawn
+**`auto` and `pixelated` look the same on an enlarged picture that stays still.** They differ when a picture moves or
+is shrunk.
+
+**When a picture is zoomed, `auto` is the smooth one:**
+
+<p><img src="../../../../images/css/reference/images/image-values/image-rendering-zoom.webp" alt="Four clips of pictures slowly zooming in. With pixelated, the lines of a red bridge and the edges of a pixel art cat shiver as they grow. With auto, both grow steadily, and the cat's pixels are still sharp squares" width="880"></p>
+
+- **With `pixelated`,** each pixel of the file has to cover a whole number of pixels on the screen. As the picture
+  grows, some get one more before others do, so its lines shiver.
+- **With `auto`,** where two of the file's pixels meet inside a pixel of the screen, that one is a mix of both. So every
+  edge can move by less than a pixel, and the squares still look sharp.
+
+<details>
+<summary>The CSS in these clips</summary>
+
+```css
+.window {
+    width: 220px; height: 154px;
+    align-items: center; justify-content: center;
+    overflow: hidden;
+    background: #26262b;
+}
+
+.photo {
+    width: 220px; height: 154px;
+    background: image("studio:textures/bridge.png"); background-size: 100% 100%;
+    animation: zoom 3s linear infinite alternate;
+}
+
+.cat {
+    width: 80px; height: 33px;
+    background: image("mymod:textures/gui/nyan-cat.png"); background-size: 100% 100%;
+    animation: grow 3s linear infinite alternate;
+}
+
+@keyframes zoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.2); }
+}
+
+@keyframes grow {
+    from { transform: scale(1); }
+    to { transform: scale(2.4); }
+}
+```
+
+</details>
+
+**When a picture is shrunk,** `auto` blends it. Here a picture of Nyan Cat, 264 pixels wide, is drawn
 on a card `28px` wide, which covers 56 pixels of the screen. Both cards are enlarged five times, so you can see each of
 those pixels:
 
@@ -335,9 +383,7 @@ those pixels:
 <p><img src="../../../../images/css/reference/images/image-values/image-rendering-shrunk.webp" alt="Two much enlarged pictures of a small Nyan Cat. On the left, its edges are hard, its pink dots are squares and bars of different sizes, and its outline is uneven. On the right, its edges are soft and its dots look alike" width="880"></p>
 
 **Bigger and smaller are counted in the screen's pixels.** At a [scale](../values/units.md#how-big-a-css-pixel-is) of
-`2`, a file 16 pixels wide on a card `16px` wide covers 32 pixels of the screen, so it counts as enlarged. A picture
-counts as smaller if either its width or its height is. For a [sprite()](#sprite) with sides or repeats, what counts is
-how big one pixel of a corner or a repeated piece is drawn.
+`2`, a file 16 pixels wide on a card `16px` wide covers 32 pixels of the screen, so it counts as enlarged.
 
 **The third column is for readers who know graphics programming.** It's the filter the picture's **sampler** uses, which
 is the setting that tells the graphics card how to read pixels from a file. On Vulkan, they're the nearest and linear filters.
@@ -345,6 +391,9 @@ is the setting that tells the graphics card how to read pixels from a file. On V
 - **`GL_NEAREST` takes the one pixel of the file that's closest.** When the picture's size on screen isn't a whole
   number of times the file's, some pixels come out wider than others, as they do in a web browser.
 - **`GL_LINEAR` blends the four closest pixels.**
+- **`auto` uses `GL_LINEAR` too, but moves where it reads.** Inside one of the file's pixels it reads that pixel's
+  centre, so nothing is blended. Only across the one screen pixel where two of them meet does it read between the two. At the
+  file's own size or smaller, that's ordinary `GL_LINEAR`.
 - **There are no mipmaps,** the ready-made smaller copies that graphics cards often use. Instead, when a picture drawn
   smaller than its file is blended, the file is read into a copy nearer the size it's drawn at.
 - **A `border-image`, and a [sprite()](#sprite) with sides or repeats, are always read at full size.** Shrunk to less
