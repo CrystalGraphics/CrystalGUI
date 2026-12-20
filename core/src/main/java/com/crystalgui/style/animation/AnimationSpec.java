@@ -13,7 +13,7 @@ import java.util.Locale;
 /** One of an element's animations, read from the {@code animation-*} longhands. */
 record AnimationSpec(String name, long duration, CgEasing easing, long delay, double iterations, boolean reverse,
                      boolean alternate, boolean forwards, boolean backwards, boolean paused,
-                     AnimationTimeline timeline, AnimationRange range, boolean adds,
+                     AnimationTimeline timeline, AnimationRange range, Composition.Mode composition,
                      @Nullable AnimationTrigger trigger) {
 
 
@@ -47,8 +47,7 @@ record AnimationSpec(String name, long duration, CgEasing easing, long delay, do
                     timeline(at(style.getComputed(StylePropertyRegistry.ANIMATION_TIMELINE), i, "auto")),
                     range(at(style.getComputed(StylePropertyRegistry.ANIMATION_RANGE_START), i, "normal"),
                             at(style.getComputed(StylePropertyRegistry.ANIMATION_RANGE_END), i, "normal")),
-                    !at(style.getComputed(StylePropertyRegistry.ANIMATION_COMPOSITION), i, "replace")
-                            .equalsIgnoreCase("replace"),
+                    Composition.Mode.of(at(style.getComputed(StylePropertyRegistry.ANIMATION_COMPOSITION), i, "replace")),
                     AnimationTrigger.parse(at(style.getComputed(StylePropertyRegistry.ANIMATION_TRIGGER), i, "none"))));
         }
         return out;

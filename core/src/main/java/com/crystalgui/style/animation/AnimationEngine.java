@@ -1,5 +1,6 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgraphics.easing.CgEasing;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleValue;
@@ -387,12 +388,10 @@ public final class AnimationEngine {
 
     private void values(Styleable element, Running one, double at) {
         for (StyleProperty<?> property : one.named) {
-            Object value = between(element, one.frames, one.spec, property, at);
-            if (value == null) continue;
             int had = sampled.indexOf(property);
-            if (one.spec.adds()) {
-                value = Composition.add(property, had < 0 ? underlying(element, property) : sampledValues.get(had), value);
-            }
+            Object under = had < 0 ? underlying(element, property) : sampledValues.get(had);
+            Object value = between(element, one.frames, one.spec, property, at, under);
+            if (value == null) continue;
             if (had < 0) {
                 sampled.add(property);
                 sampledValues.add(value);
@@ -402,17 +401,25 @@ public final class AnimationEngine {
         }
     }
 
+    /**
+     * {@code property} at {@code at} between the frames that set it. Each frame's value is composed with
+     * {@code under} by that frame's {@code animation-composition} (the animation's own where it has none), and the
+     * interval it starts eases by that frame's {@code animation-timing-function}.
+     */
     @Nullable
     private static <T> T between(Styleable element, Keyframes frames, AnimationSpec spec, StyleProperty<T> property,
-                                 double at) {
+                                 double at, @Nullable Object under) {
         float fromAt = 0, toAt = 1;
         T from = null, to = null;
+        Keyframes.Frame fromFrame = null;
         for (Keyframes.Frame frame : frames.frames()) {
             T value = declared(element, frame, property);
             if (value == null) continue;
+            value = composed(spec, frame, property, under, value);
             if (frame.offset() <= at) {
                 from = value;
                 fromAt = frame.offset();
+                fromFrame = frame;
             }
             // The first frame past `at`; at 1 itself, the frame at 1
             if (frame.offset() > at || frame.offset() >= 1f && at >= 1) {
@@ -421,12 +428,21 @@ public final class AnimationEngine {
                 break;
             }
         }
-        if (from == null) from = underlying(element, property);
-        if (to == null) to = underlying(element, property);
+        @SuppressWarnings("unchecked") T base = (T) under;
+        if (from == null) from = base;
+        if (to == null) to = base;
         if (from == null || to == null) return from != null ? from : to;
         if (toAt <= fromAt) return to;
-        float local = (float) spec.easing().ease(Math.max(0, Math.min(1, (at - fromAt) / (toAt - fromAt))));
+        CgEasing easing = fromFrame != null && fromFrame.easing() != null ? fromFrame.easing() : spec.easing();
+        float local = (float) easing.ease(Math.max(0, Math.min(1, (at - fromAt) / (toAt - fromAt))));
         return property.getInterpolator().interpolate(from, to, local);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T composed(AnimationSpec spec, Keyframes.Frame frame, StyleProperty<T> property,
+                                  @Nullable Object under, T value) {
+        Composition.Mode mode = frame.composition() == null ? spec.composition() : Composition.Mode.of(frame.composition());
+        return mode == Composition.Mode.REPLACE ? value : (T) Composition.combine(mode, property, under, value);
     }
 
     private static <T> T underlying(Styleable element, StyleProperty<T> property) {

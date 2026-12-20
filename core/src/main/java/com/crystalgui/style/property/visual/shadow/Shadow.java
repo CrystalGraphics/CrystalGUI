@@ -100,6 +100,12 @@ public record Shadow(float x, float y, float blur, float spread, StyleColor colo
         return blur * 0.5f;
     }
 
+    /** {@code a} accumulated with {@code b} (the same {@code inset}): offsets, blur and spread added; {@code b}'s paint. */
+    public static Shadow accumulate(Shadow a, Shadow b) {
+        return new Shadow(a.x + b.x, a.y + b.y, Math.max(0f, a.blur + b.blur), a.spread + b.spread, b.color, b.inset,
+                b.fromFill, b.blend, b.material, b.falloff);
+    }
+
     /**
      * Pairwise linear, colour included; the caller has already checked {@code inset} matches. A material of one id
      * mixes its arguments and a gradient of one shape its stops; two other materials or two other gradients cross-fade.

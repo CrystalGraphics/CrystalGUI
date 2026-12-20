@@ -11092,11 +11092,15 @@ com/crystalgui/style/animation/Keyframes$Frame
   access public,final,record
   extends java/lang/Record
   method public <init> (FLjava/util/List;)V
+  method public <init> (FLjava/util/List;Lcom/crystalgraphics/easing/CgEasing;Ljava/lang/String;)V
+  method public composition ()Ljava/lang/String;
   method public declarations ()Ljava/util/List;
+  method public easing ()Lcom/crystalgraphics/easing/CgEasing;
   method public offset ()F
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static of (FLjava/util/List;)Lcom/crystalgui/style/animation/Keyframes$Frame;
 com/crystalgui/style/animation/TimelineShorthands
   access public,final
   extends java/lang/Object
@@ -13331,6 +13335,8 @@ com/crystalgui/style/property/visual/filter/FilterList
   method public toCg (I)Lcom/crystalgraphics/api/paint/effect/CgFilter;
   method public toCg (ILjava/util/function/Function;)Lcom/crystalgraphics/api/paint/effect/CgFilter;
   method public toString ()Ljava/lang/String;
+  method public,static accumulate (Lcom/crystalgui/style/property/visual/filter/FilterList;Lcom/crystalgui/style/property/visual/filter/FilterList;)Lcom/crystalgui/style/property/visual/filter/FilterList;
+  method public,static concat (Lcom/crystalgui/style/property/visual/filter/FilterList;Lcom/crystalgui/style/property/visual/filter/FilterList;)Lcom/crystalgui/style/property/visual/filter/FilterList;
   method public,static interpolate (Lcom/crystalgui/style/property/visual/filter/FilterList;Lcom/crystalgui/style/property/visual/filter/FilterList;F)Lcom/crystalgui/style/property/visual/filter/FilterList;
   method public,static of ([Lcom/crystalgui/style/property/visual/filter/FilterFunction;)Lcom/crystalgui/style/property/visual/filter/FilterList;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/filter/FilterList;
@@ -13972,6 +13978,7 @@ com/crystalgui/style/property/visual/shadow/Shadow
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static accumulate (Lcom/crystalgui/style/property/visual/shadow/Shadow;Lcom/crystalgui/style/property/visual/shadow/Shadow;)Lcom/crystalgui/style/property/visual/shadow/Shadow;
   method public,static currentColor (FFFFZ)Lcom/crystalgui/style/property/visual/shadow/Shadow;
   method public,static lerp (Lcom/crystalgui/style/property/visual/shadow/Shadow;Lcom/crystalgui/style/property/visual/shadow/Shadow;F)Lcom/crystalgui/style/property/visual/shadow/Shadow;
   method public,static neutralLike (Lcom/crystalgui/style/property/visual/shadow/Shadow;)Lcom/crystalgui/style/property/visual/shadow/Shadow;
@@ -14020,6 +14027,8 @@ com/crystalgui/style/property/visual/shadow/ShadowList
   method public isEmpty ()Z
   method public size ()I
   method public toString ()Ljava/lang/String;
+  method public,static accumulate (Lcom/crystalgui/style/property/visual/shadow/ShadowList;Lcom/crystalgui/style/property/visual/shadow/ShadowList;)Lcom/crystalgui/style/property/visual/shadow/ShadowList;
+  method public,static concat (Lcom/crystalgui/style/property/visual/shadow/ShadowList;Lcom/crystalgui/style/property/visual/shadow/ShadowList;)Lcom/crystalgui/style/property/visual/shadow/ShadowList;
   method public,static interpolate (Lcom/crystalgui/style/property/visual/shadow/ShadowList;Lcom/crystalgui/style/property/visual/shadow/ShadowList;F)Lcom/crystalgui/style/property/visual/shadow/ShadowList;
   method public,static of (Ljava/util/List;)Lcom/crystalgui/style/property/visual/shadow/ShadowList;
   method public,static of ([Lcom/crystalgui/style/property/visual/shadow/Shadow;)Lcom/crystalgui/style/property/visual/shadow/ShadowList;

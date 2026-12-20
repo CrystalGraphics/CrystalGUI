@@ -147,6 +147,18 @@ public record FilterFunction(Kind kind, float amount, @Nullable Shadow shadow,
         return other.shadow == null ? of(other.kind, other.kind.neutral) : dropShadow(Shadow.neutralLike(other.shadow));
     }
 
+    /** {@code a} accumulated with {@code b} (same kind): their amounts added from the amount that changes nothing. */
+    static FilterFunction accumulate(FilterFunction a, FilterFunction b) {
+        if (a.shadow != null) return dropShadow(Shadow.accumulate(a.shadow, b.shadow));
+        return of(a.kind, a.amount + b.amount - a.kind.neutral);
+    }
+
+    /** Whether {@code accumulate} can combine this with {@code other}: one kind, no material, no reference. */
+    boolean accumulatesWith(FilterFunction other) {
+        return kind == other.kind && material == null && other.material == null
+                && (shadow == null || other.shadow != null && shadow.inset() == other.shadow.inset());
+    }
+
     /** Between two functions of one kind, held to its range. */
     static FilterFunction lerp(FilterFunction from, FilterFunction to, float t) {
         if (from.kind == Kind.REFERENCE) return t < 0.5f ? from : to;
