@@ -777,4 +777,4 @@ This lesson's mod with every step in it. Only `pack.css` changed.
 ## Next
 
 Your pack fits anywhere now. But it only moves when a player does something. [Lesson 18, Animations: make elements move on their
-own](18-animations.md) is where everything starts to shake, burst and fly.
+own](18-animations.md) is where everything starts to glow, drift and slide.

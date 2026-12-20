@@ -7,146 +7,468 @@ examples = ["css/core/18-animations"]
 scene = "default"
 
 [defaults]
-app = "wolfquest:reward"
-sheet = "wolfquest:reward"
-window = [240, 60, 560, 440]
-scale = 2
+app = "wolfquest:card"
+sheet = "wolfquest:card"
+window = [30, 20, 720, 450]
+scale = 1.6
 crop = ".stage"
 around = 0
 
 [lesson]
 starter = "examples/css/core/18-animations"
-sheet = "src/main/resources/assets/wolfquest/ui/styles/reward.css"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/card.css"
 
-
-# Where you'd use it: four small game UIs
+# At the top: the card as it starts, then finished
 
 [[picture]]
-name = "make"
-on = ".scene"
-crop = ".scene"
-around = 0
-columns = 2
-scale = 3
-window = [20, 20, 640, 400]
+name = "start"
+step = 0
 cursor = false
-moving = true
-lossy = 85
-clip = { seconds = 2.4, fps = 30, start = [] }
-css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
-text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
-
-'''
-panel = [
-    { label = "a coin to pick up", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "coin", children = [{ kind = "text", text = "🐺" }] }] }] }, rules = '''
-.coin { width: 120px; height: 120px; align-items: center; justify-content: center; border: 8px solid #ffe08a; border-radius: 60px; background: #d9a93f; animation: turn 0.6s ease-in infinite alternate; }
-.coin text { font-size: 62px; }
-@keyframes turn {
-    from { transform: scale(1, 1); }
-    to { transform: scale(0.08, 1); }
-}
-''' },
-    { label = "loading", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "dots", children = [{ class = "d d1" }, { class = "d d2" }, { class = "d d3" }] }] }] }, rules = '''
-.dots { flex-direction: row; gap: 18px; }
-.d { width: 34px; height: 34px; border-radius: 17px; background: #5fb4ff; animation: hop 1.2s ease-in-out infinite; }
-.d2 { animation-delay: -1s; }
-.d3 { animation-delay: -0.8s; }
-@keyframes hop {
-    from, 50%, to { transform: translateY(0); opacity: 0.4; }
-    25% { transform: translateY(-34px); opacity: 1; }
-}
-''' },
-    { label = "a message", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "toast", children = [{ kind = "text", class = "i", text = "🏆" }, { class = "side", children = [{ kind = "text", class = "n", text = "Quest complete" }, { kind = "text", text = "Feed the wolves" }] }] }] }] }, rules = '''
-.toast { width: 230px; padding: 14px; flex-direction: row; align-items: center; gap: 14px; border: 2px solid #ffd257; border-radius: 16px; background: #1d2431; animation: visit 2.4s ease-in-out infinite; }
-.i { font-size: 40px; }
-.n { color: #ffd257; font-weight: bold; }
-@keyframes visit {
-    from, to { transform: translateX(280px); }
-    25%, 75% { transform: translateX(0); }
-}
-''' },
-    { label = "someone with a quest", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "mark", children = [{ kind = "text", text = "❗" }] }, { kind = "text", class = "man", text = "🧙" }] }] }] }, rules = '''
-.col { align-items: center; gap: 10px; }
-.man { font-size: 86px; }
-.mark { animation: ball 0.6s ease-out infinite alternate; }
-.mark text { font-size: 46px; }
-@keyframes ball {
-    from { transform: translateY(6px); }
-    to { transform: translateY(-16px); }
-}
-''' },
-]
-
-# At the top: the whole reveal
 
 [[picture]]
 name = "finished"
-step = 10
-crop = "window"
-around = 20
-scale = 1.5
+step = 7
+cursor = false
 lossy = 85
-clip = { seconds = 5.2, fps = 30, start = [["point", ".stage", 470, 330]], later = [[1.2, ["glide", ".present", 0.5]], [1.9, ["click", ".present"]], [2.4, ["glide", ".stage", 470, 330, 0.5]]] }
+clip = { seconds = 8, fps = 30, start = [] }
 
-# Steps 1 to 3: the present on its own
+# Where you'd use it: the four modern ones together. The hub shows this picture too
+
+[[picture]]
+name = "make"
+app = ""
+css_file = "examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
+window = [20, 10, 760, 520]
+scale = 1.3
+crop = ".scene"
+columns = 2
+cursor = false
+lossy = 85
+rules = ".shot { width: 100%; height: 100%; align-items: center; justify-content: center; }"
+clip = { seconds = 8, fps = 30, start = [] }
+panel = [
+    { label = "a card", stage = { class = "shot", children = [{ class = "scene card-scene", children = [{ class = "card", children = [{ class = "glow", children = [{ class = "light" }] }, { class = "edge", children = [{ class = "light" }] }, { class = "face", children = [{ class = "photo" }, { class = "dim" }, { class = "live", children = [{ class = "dot", children = [{ class = "ping" }] }, { kind = "text", text = "Live" }, { kind = "text", class = "players", text = "7 of 10 players" }] }, { class = "text", children = [{ kind = "text", class = "name", text = "Moon Gate" }, { kind = "text", class = "about", text = "Hide and seek, on until 9 pm" }] }, { class = "join", children = [{ kind = "text", text = "Join" }] }, { class = "shine" }] }] }] }] }, rules = '''
+
+.unused {
+    width: 100%; height: 100%;
+    align-items: center; justify-content: center;
+    background: #0b0b0d;
+}
+
+.card {
+    position: relative;
+    width: 560px; height: 280px;
+}
+
+.light {
+    position: absolute; left: -120px; top: -260px;
+    width: 800px; height: 800px;
+    background: conic-gradient(#22e6ff00 0deg, #22e6ff 70deg, #8a5bff 115deg, #ff3fb4 160deg, #ff3fb400 180deg,
+        #22e6ff00 180deg, #22e6ff 250deg, #8a5bff 295deg, #ff3fb4 340deg, #ff3fb400 360deg);
+}
+
+.glow {
+    position: absolute; left: -6px; top: -6px;
+    width: 572px; height: 292px;
+    overflow: hidden;
+    border-radius: 30px;
+    opacity: 0.75;
+    filter: blur(20px);
+}
+
+.edge {
+    position: absolute; left: 0; top: 0;
+    width: 560px; height: 280px;
+    overflow: hidden;
+    border-radius: 26px; background: #34343a;
+}
+
+.face {
+    position: absolute; left: 3px; top: 3px; z-index: 0;
+    width: 554px; height: 274px;
+    overflow: hidden;
+    border-radius: 23px; background: #101012;
+}
+
+.photo {
+    position: absolute; left: 0; top: 0; z-index: -2;
+    width: 554px; height: 274px;
+    background: image("wolfquest:textures/ui/moon-gate.webp"); background-size: cover; background-position: center;
+}
+
+.dim {
+    position: absolute; left: 0; top: 0; z-index: -1;
+    width: 554px; height: 274px;
+    background: linear-gradient(to bottom, #10101200 35%, #101012e0 88%);
+}
+
+.shine {
+    position: absolute; left: -190px; top: -220px;
+    width: 90px; height: 720px;
+    background: linear-gradient(to right, #ffffff00, #ffffff4d, #ffffff00);
+    transform: rotate(20deg);
+    pointer-events: none;
+}
+
+.live {
+    position: absolute; left: 22px; top: 22px;
+    height: 32px;
+    flex-direction: row; align-items: center; gap: 8px;
+    padding: 0 13px 0 11px;
+    border-radius: 16px; background: #000000a8;
+}
+
+.live text {
+    color: white;
+    font-size: 14px; font-weight: bold;
+}
+
+.live .players {
+    color: #d6d6dc;
+    font-weight: normal;
+}
+
+.dot {
+    position: relative;
+    width: 8px; height: 8px;
+    border-radius: 4px; background: #ff4b4b;
+}
+
+.ping {
+    position: absolute; left: 0; top: 0;
+    width: 8px; height: 8px;
+    border-radius: 4px; background: #ff4b4b;
+}
+
+.text {
+    position: absolute; left: 26px; bottom: 22px;
+    gap: 4px;
+}
+
+.name {
+    color: white;
+    font-size: 34px; font-weight: bold;
+}
+
+.about {
+    color: #dcdce2;
+    font-size: 16px;
+}
+
+.join {
+    position: absolute; right: 24px; bottom: 24px;
+    width: 184px; height: 50px;
+    border-radius: 13px; background: white; color: #101012;
+    font-size: 18px; font-weight: bold;
+}
+@keyframes turn {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.light {
+    position: absolute; left: -120px; top: -260px;
+    width: 800px; height: 800px;
+    background: conic-gradient(#22e6ff00 0deg, #22e6ff 70deg, #8a5bff 115deg, #ff3fb4 160deg, #ff3fb400 180deg,
+        #22e6ff00 180deg, #22e6ff 250deg, #8a5bff 295deg, #ff3fb4 340deg, #ff3fb400 360deg);
+    animation: turn 4s infinite;
+}
+
+.light {
+    position: absolute; left: -120px; top: -260px;
+    width: 800px; height: 800px;
+    background: conic-gradient(#22e6ff00 0deg, #22e6ff 70deg, #8a5bff 115deg, #ff3fb4 160deg, #ff3fb400 180deg,
+        #22e6ff00 180deg, #22e6ff 250deg, #8a5bff 295deg, #ff3fb4 340deg, #ff3fb400 360deg);
+    animation: turn 4s linear infinite;
+}
+
+@keyframes breathe {
+    from {
+        opacity: 0.5;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.glow {
+    position: absolute; left: -6px; top: -6px;
+    width: 572px; height: 292px;
+    overflow: hidden;
+    border-radius: 30px;
+    opacity: 0.75;
+    filter: blur(20px);
+    animation: breathe 2s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+    to {
+        transform: scale(1.08);
+    }
+}
+
+.photo {
+    position: absolute; left: 0; top: 0; z-index: -2;
+    width: 554px; height: 274px;
+    background: image("wolfquest:textures/ui/moon-gate.webp"); background-size: cover; background-position: center;
+    animation: drift 4s ease-in-out infinite alternate;
+}
+
+@keyframes ping {
+    from {
+        transform: scale(1);
+        opacity: 0.8;
+    }
+
+    75%, to {
+        transform: scale(3.2);
+        opacity: 0;
+    }
+}
+
+.ping {
+    position: absolute; left: 0; top: 0;
+    width: 8px; height: 8px;
+    border-radius: 4px; background: #ff4b4b;
+    animation: ping 1.6s ease-out infinite;
+}
+
+@keyframes sweep {
+    from, 30% {
+        transform: translateX(0px) rotate(20deg);
+    }
+
+    65%, to {
+        transform: translateX(950px) rotate(20deg);
+    }
+}
+
+.shine {
+    position: absolute; left: -190px; top: -220px;
+    width: 90px; height: 720px;
+    background: linear-gradient(to right, #ffffff00, #ffffff4d, #ffffff00);
+    transform: rotate(20deg);
+    pointer-events: none;
+    animation: sweep 4s ease-in-out infinite;
+}
+
+@keyframes arrive {
+    from {
+        transform: translateY(40px);
+        opacity: 0;
+    }
+}
+
+.card {
+    position: relative;
+    width: 560px; height: 280px;
+    animation: arrive 0.6s ease-out both;
+}
+
+.text {
+    position: absolute; left: 26px; bottom: 22px;
+    gap: 4px;
+    animation: arrive 0.5s ease-out 0.3s both;
+}
+
+.join {
+    position: absolute; right: 24px; bottom: 24px;
+    width: 184px; height: 50px;
+    border-radius: 13px; background: white; color: #101012;
+    font-size: 18px; font-weight: bold;
+    animation: arrive 0.5s ease-out 0.45s both;
+}
+.card, .text, .join { animation: none; }
+.card-scene { background: #0b0b0d; } .card .name { color: white; font-size: 34px; font-weight: bold; } .card .about { color: #dcdce2; font-size: 16px; font-weight: normal; } .live text { color: white; font-size: 14px; } .live .players { color: #d6d6dc; font-weight: normal; } .join { align-items: center; justify-content: center; } .join text { color: #101012; font-size: 18px; font-weight: bold; }
+.scene { width: 680px; height: 425px; }''' },
+    { label = "notifications", stage = { class = "shot", children = [{ class = "scene notifications-scene", children = [{ class = "notes", children = [{ class = "note saved", children = [{ class = "world", children = [{ class = "tick" }] }, { class = "words", children = [{ kind = "text", class = "what", text = "Riverside saved" }, { kind = "text", class = "more", text = "214 days, 38 MB" }] }, { class = "time" }] }, { class = "note friend", children = [{ class = "face", children = [{ kind = "text", text = "M" }] }, { class = "words", children = [{ kind = "text", class = "what", text = "Mia joined your world" }, { kind = "text", class = "more", text = "Waiting at the front gate" }] }, { class = "time" }] }, { class = "note failed", children = [{ class = "cross" }, { class = "words", children = [{ kind = "text", class = "what", text = "Couldn't upload Riverside" }, { kind = "text", class = "more", text = "It's 12 MB too big" }] }, { class = "fix", children = [{ kind = "text", text = "Make room" }] }] }] }] }] }, rules = '''
+.note, .note .time, .tick { animation-duration: 8s; animation-iteration-count: infinite; }
+.scene { width: 680px; height: 425px; }''' },
+    { label = "a level bar", stage = { class = "shot", children = [{ class = "scene level-scene", children = [{ class = "level", children = [{ class = "top", children = [{ class = "num", children = [{ kind = "text", class = "digits old", text = "12" }, { kind = "text", class = "digits new", text = "13" }] }, { class = "lines", children = [{ class = "line", children = [{ kind = "text", class = "big old", text = "Builder" }, { kind = "text", class = "big new", text = "Level 13" }] }, { class = "line", children = [{ kind = "text", class = "little old", text = "360 XP to go" }, { kind = "text", class = "little new", text = "You can now build above the clouds" }] }] }, { class = "gain", children = [{ kind = "text", text = "+360 XP" }] }] }, { class = "bar", children = [{ class = "earned" }, { class = "fill", children = [{ class = "wave" }] }] }] }] }] }, rules = '''
+.level .bar, .level .earned, .level .fill, .level .wave, .level .gain, .level .old, .level .new { animation-duration: 8s; animation-iteration-count: infinite; }
+.scene { width: 680px; height: 425px; }''' },
+    { label = "a menu", stage = { class = "shot", children = [{ class = "scene menu-scene", children = [{ class = "choices", children = [{ class = "choice", children = [{ kind = "text", class = "word", text = "Continue" }, { kind = "text", class = "note-text", text = "Riverside, day 214" }] }, { class = "choice", children = [{ kind = "text", class = "word", text = "New world" }] }, { class = "choice", children = [{ kind = "text", class = "word", text = "Friends" }, { kind = "text", class = "note-text", text = "3 online" }] }, { class = "choice", children = [{ kind = "text", class = "word", text = "Settings" }] }, { class = "choice", children = [{ kind = "text", class = "word", text = "Quit" }] }] }] }] }, rules = '''
+@keyframes enter { from { transform: translateX(-60px); opacity: 0; animation-timing-function: ease-out; } 6%, 92% { transform: translateX(0px); opacity: 1; } 96%, to { transform: translateX(0px); opacity: 0; } }
+.choice { animation-duration: 8s; animation-iteration-count: infinite; }
+.scene { width: 680px; height: 425px; }''' },
+]
+
+# What the light is: the edge with no card on it, then the whole wheel
+
+[[picture]]
+name = "wheel"
+step = 0
+cursor = false
+scale = 1
+window = [30, 20, 900, 900]
+columns = 2
+panel = [
+    { label = "the edge and the glow, without the card", rules = ".face { display: none; }" },
+    { label = "the whole wheel", rules = ".face, .glow { display: none; } .edge { overflow: visible; background: none; }" },
+]
+
+# The steps
 
 [[picture]]
 name = "step-1"
 step = 1
-# A fixed part of the screen: a crop of the present would turn with it
-crop = [410, 190, 220, 220]
 cursor = false
-clip = { seconds = 1.2, fps = 30, start = [["away"]] }
-
+lossy = 85
+clip = { seconds = 4, fps = 30, start = [] }
 
 [[picture]]
 name = "step-2"
 step = 2
-# A fixed part of the screen: a crop of the present would turn with it
-crop = [410, 190, 220, 220]
 cursor = false
-clip = { seconds = 1.2, fps = 30, start = [["away"]] }
-
+lossy = 85
+clip = { seconds = 4, fps = 30, start = [] }
 
 [[picture]]
 name = "step-3"
 step = 3
-# A fixed part of the screen: a crop of the present would turn with it
-crop = [410, 190, 220, 220]
 cursor = false
-clip = { seconds = 2.4, fps = 30, start = [["away"]] }
-
-# Steps 4 to 9: the click, and what it sets off
+lossy = 85
+clip = { seconds = 4, fps = 30, start = [] }
 
 [[picture]]
-name = "step-4"
-step = 4
-scale = 1.5
+name = "step-5"
+step = 5
+cursor = false
+crop = ".live"
+around = 14
+scale = 4
 lossy = 85
-clip = { seconds = 2.6, fps = 30, start = [["point", ".stage", 470, 330]], later = [[0.2, ["glide", ".present", 0.5]], [0.9, ["click", ".present"]], [1.4, ["glide", ".stage", 470, 330, 0.5]]] }
-
+clip = { seconds = 1.6, fps = 30, start = [] }
 
 [[picture]]
-name = "step-6"
-step = 6
-scale = 1.5
+name = "step-7"
+step = 7
+cursor = false
+opening = true
 lossy = 85
-clip = { seconds = 2.8, fps = 30, start = [["point", ".stage", 470, 330]], later = [[0.2, ["glide", ".present", 0.5]], [0.9, ["click", ".present"]], [1.4, ["glide", ".stage", 470, 330, 0.5]]] }
+clip = { seconds = 2.4, fps = 30, start = [] }
 
+# The seven examples. What plays once in the mod plays again and again here
 
 [[picture]]
-name = "step-8"
-step = 8
-scale = 1.5
-lossy = 85
-clip = { seconds = 4.0, fps = 30, start = [["point", ".stage", 470, 330]], later = [[0.2, ["glide", ".present", 0.5]], [0.9, ["click", ".present"]], [1.4, ["glide", ".stage", 470, 330, 0.5]]] }
-
+name = "notifications"
+app = ""
+css_file = "examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
+window = [20, 10, 690, 600]
+crop = ".notifications-scene"
+cursor = false
+lossy = 88
+stage = { class = "shot", children = [{ class = "scene notifications-scene", children = [{ class = "notes", children = [{ class = "note saved", children = [{ class = "world", children = [{ class = "tick" }] }, { class = "words", children = [{ kind = "text", class = "what", text = "Riverside saved" }, { kind = "text", class = "more", text = "214 days, 38 MB" }] }, { class = "time" }] }, { class = "note friend", children = [{ class = "face", children = [{ kind = "text", text = "M" }] }, { class = "words", children = [{ kind = "text", class = "what", text = "Mia joined your world" }, { kind = "text", class = "more", text = "Waiting at the front gate" }] }, { class = "time" }] }, { class = "note failed", children = [{ class = "cross" }, { class = "words", children = [{ kind = "text", class = "what", text = "Couldn't upload Riverside" }, { kind = "text", class = "more", text = "It's 12 MB too big" }] }, { class = "fix", children = [{ kind = "text", text = "Make room" }] }] }] }] }] }
+rules = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
+.note, .note .time, .tick { animation-iteration-count: infinite; }
+'''
+clip = { seconds = 7, fps = 30, start = [] }
 
 [[picture]]
-name = "step-9"
-step = 9
-scale = 1.5
+name = "level"
+app = ""
+css_file = "examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
+window = [20, 10, 690, 600]
+crop = ".level-scene"
+cursor = false
+lossy = 88
+stage = { class = "shot", children = [{ class = "scene level-scene", children = [{ class = "level", children = [{ class = "top", children = [{ class = "num", children = [{ kind = "text", class = "digits old", text = "12" }, { kind = "text", class = "digits new", text = "13" }] }, { class = "lines", children = [{ class = "line", children = [{ kind = "text", class = "big old", text = "Builder" }, { kind = "text", class = "big new", text = "Level 13" }] }, { class = "line", children = [{ kind = "text", class = "little old", text = "360 XP to go" }, { kind = "text", class = "little new", text = "You can now build above the clouds" }] }] }, { class = "gain", children = [{ kind = "text", text = "+360 XP" }] }] }, { class = "bar", children = [{ class = "earned" }, { class = "fill", children = [{ class = "wave" }] }] }] }] }] }
+rules = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
+.level .bar, .level .earned, .level .fill, .level .wave, .level .gain, .level .old, .level .new { animation-iteration-count: infinite; }
+'''
+clip = { seconds = 6, fps = 30, start = [] }
+
+[[picture]]
+name = "menu"
+app = ""
+css_file = "examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
+window = [20, 10, 690, 600]
+crop = ".menu-scene"
+cursor = false
+lossy = 88
+stage = { class = "shot", children = [{ class = "scene menu-scene", children = [{ class = "choices", children = [{ class = "choice", children = [{ kind = "text", class = "word", text = "Continue" }, { kind = "text", class = "note-text", text = "Riverside, day 214" }] }, { class = "choice", children = [{ kind = "text", class = "word", text = "New world" }] }, { class = "choice", children = [{ kind = "text", class = "word", text = "Friends" }, { kind = "text", class = "note-text", text = "3 online" }] }, { class = "choice", children = [{ kind = "text", class = "word", text = "Settings" }] }, { class = "choice", children = [{ kind = "text", class = "word", text = "Quit" }] }] }] }] }
+rules = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
+@keyframes enter { from { transform: translateX(-60px); opacity: 0; animation-timing-function: ease-out; } 10%, 90% { transform: translateX(0px); opacity: 1; } 94%, to { transform: translateX(0px); opacity: 0; } }
+.choice { animation-duration: 5s; animation-iteration-count: infinite; }
+'''
+clip = { seconds = 5, fps = 30, start = [] }
+
+[[picture]]
+name = "jeb"
+app = ""
+css_file = "examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
+window = [20, 10, 690, 600]
+crop = ".jeb-scene"
+cursor = false
+moving = true
+lossy = 88
+stage = { class = "shot", children = [{ class = "scene jeb-scene", children = [{ class = "pen", children = [{ class = "pen-glow", children = [{ class = "wool" }] }, { class = "pen-edge", children = [{ class = "wool" }] }, { class = "field", children = [{ class = "garden" }, { class = "dusk" }, { class = "shade" }, { kind = "entityview", class = "sheep", state = { entity = "sheep{CustomName:'{\"text\":\"jeb_\"}'}", pose = "body 62 head 30 4" } }, { kind = "text", class = "name-tag", text = "jeb_" }, { kind = "text", class = "fact", text = "One sheep, sixteen colours of wool" }, { class = "shear", children = [{ kind = "itemview", class = "tool", state = { items = 'minecraft:shears' } }, { kind = "text", text = "Shear" }] }] }] }] }] }
+rules = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
+
+'''
+clip = { seconds = 20, fps = 30, start = [] }
+
+[[picture]]
+name = "toasts"
+app = ""
+css_file = "examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
+window = [20, 10, 690, 600]
+crop = ".toasts-scene"
+cursor = false
+moving = true
+lossy = 88
+stage = { class = "shot", children = [{ class = "scene toasts-scene", children = [{ class = "toasts", children = [{ class = "toast home", children = [{ kind = "itemview", class = "icon", state = { items = 'minecraft:red_bed' } }, { class = "says", children = [{ kind = "text", class = "title", text = "Home set" }, { kind = "text", class = "detail", text = "You will wake up at Riverside" }] }, { class = "left" }] }, { class = "toast pal", children = [{ kind = "itemview", class = "icon", state = { items = 'minecraft:bone' } }, { class = "says", children = [{ kind = "text", class = "title", text = "Fang joined your party" }, { kind = "text", class = "detail", text = "4 of 5 wolves" }] }, { class = "left" }] }, { class = "toast short", children = [{ kind = "itemview", class = "icon", state = { items = 'minecraft:emerald' } }, { class = "says", children = [{ kind = "text", class = "title", text = "You need 38 more emeralds" }, { kind = "text", class = "detail", text = "A saddle costs 50" }] }, { class = "left" }] }] }] }] }
+rules = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
+.toast, .left { animation-iteration-count: infinite; }
+'''
+clip = { seconds = 6, fps = 30, start = [] }
+
+[[picture]]
+name = "xp"
+app = ""
+css_file = "examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
+window = [20, 10, 690, 600]
+crop = ".xp-scene"
+cursor = false
+moving = true
+lossy = 88
+stage = { class = "shot", children = [{ class = "scene xp-scene", children = [{ class = "hud", children = [{ class = "count", children = [{ kind = "text", class = "lv was", text = "29" }, { kind = "text", class = "lv now", text = "30" }] }, { class = "track", children = [{ class = "green", children = [{ class = "shine-through" }] }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notes-flash" }] }, { class = "said", children = [{ kind = "itemview", class = "book", state = { items = 'minecraft:enchanted_book' } }, { kind = "text", text = "Level 30. The best enchantments are open." }] }] }] }] }
+rules = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
+.hud .count, .green, .shine-through, .notes-flash, .hud .was, .hud .now, .said { animation-iteration-count: infinite; }
+'''
+clip = { seconds = 6, fps = 30, start = [] }
+
+[[picture]]
+name = "shortcuts"
+app = ""
+css_file = "examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
+window = [20, 10, 690, 600]
+crop = ".shortcuts-scene"
+cursor = false
+moving = true
+lossy = 88
+stage = { class = "shot", children = [{ class = "scene shortcuts-scene", children = [{ class = "rows", children = [{ kind = "text", class = "place", text = "Riverside" }, { class = "row", children = [{ kind = "itemview", class = "thing", state = { items = 'minecraft:filled_map' } }, { kind = "text", class = "called", text = "Map" }, { class = "key", children = [{ kind = "text", text = "M" }] }] }, { class = "row", children = [{ kind = "itemview", class = "thing", state = { items = 'minecraft:bundle' } }, { kind = "text", class = "called", text = "Backpack" }, { kind = "text", class = "amount", text = "41 / 54" }, { class = "key", children = [{ kind = "text", text = "E" }] }] }, { class = "row ready", children = [{ kind = "itemview", class = "thing", state = { items = 'minecraft:writable_book' } }, { kind = "text", class = "called", text = "Quests" }, { kind = "text", class = "amount", text = "2 ready" }, { class = "key", children = [{ kind = "text", text = "J" }] }] }, { class = "row", children = [{ kind = "itemview", class = "thing", state = { items = 'minecraft:blaze_powder' } }, { kind = "text", class = "called", text = "Abilities" }, { class = "key", children = [{ kind = "text", text = "K" }] }] }, { class = "row", children = [{ kind = "itemview", class = "thing", state = { items = 'minecraft:comparator' } }, { kind = "text", class = "called", text = "Settings" }, { class = "key", children = [{ kind = "text", text = "O" }] }] }] }] }] }
+rules = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
+@keyframes march { from { transform: translateX(-420px); animation-timing-function: ease-out; } 9% { transform: translateX(10px); } 12%, 88% { transform: translateX(0px); } 94%, to { transform: translateX(-420px); } }
+.row { animation-duration: 5s; animation-iteration-count: infinite; }
+'''
+clip = { seconds = 5, fps = 30, start = [] }
+
+# Try it yourself: fire. The picture keeps still, so the clip is only as long as one turn
+
+[[picture]]
+name = "fire"
+answer = "a fire edge"
+rules = ".photo { animation: none; }"
+cursor = false
 lossy = 85
-clip = { seconds = 3.2, fps = 30, start = [["point", ".stage", 470, 330]], later = [[0.2, ["glide", ".present", 0.5]], [0.9, ["click", ".present"]], [1.4, ["glide", ".stage", 470, 330, 0.5]]] }
+clip = { seconds = 4, fps = 30, start = [] }
