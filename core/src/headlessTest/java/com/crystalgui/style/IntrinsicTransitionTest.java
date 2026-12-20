@@ -67,4 +67,32 @@ public class IntrinsicTransitionTest {
         at(0);
         assertEquals(40f, at(0.2), 0.5f);
     }
+
+    @Test
+    public void calcSizeIsWhatItsKeywordComesToWorkedOut() {
+        play(".card { height: calc-size(auto, size + 10px); }");
+        assertEquals("the contents' 40px and 10 more", 50f, at(0), 0.5f);
+        play(".card { height: calc-size(auto, size * 2); }");
+        assertEquals(80f, at(0), 0.5f);
+        play(".card { height: calc-size(10px, size * 3); }");
+        assertEquals("a length for a basis comes to a length", 30f, at(0), 0.5f);
+    }
+
+    @Test
+    public void aCalcSizeChangesWithItsContents() {
+        play(".card { height: calc-size(auto, size + 10px); } .kid.tall { height: 100px; }");
+        assertEquals(50f, at(0), 0.5f);
+        card.children().get(0).addClass("tall");
+        assertEquals("measured again", 110f, at(0.1), 0.5f);
+    }
+
+    @Test
+    public void aCalcSizeTransitionsWithoutInterpolateSize() {
+        play(".card.open { height: calc-size(auto, size + 10px); }");
+        card.addClass("open");
+        at(0);
+        assertEquals(5f, at(0), 0.5f);
+        assertEquals(27.5f, at(0.5), 1f);
+        assertEquals(50f, at(1.2), 0.5f);
+    }
 }
