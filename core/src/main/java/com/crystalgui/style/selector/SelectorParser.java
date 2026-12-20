@@ -51,7 +51,7 @@ final class SelectorParser {
             "spelling-error", "target-text", "select-listbox");
 
     private static final Set<String> NEVER_ELEMENT_FUNCTIONS = Set.of(
-            "picker", "view-transition-group-children", "view-transition-image-pair");
+            "picker");
 
     /** A state name no {@code setState} can set, since a CSS name has no space: what a never-matching state is. */
     private static SimpleSelector never(String name) {
@@ -107,7 +107,7 @@ final class SelectorParser {
     }
 
     private static final Pattern VIEW_TRANSITION =
-            Pattern.compile("(?::root|html)?::view-transition(-group|-old|-new)?(?:\\(\\s*([^)]*?)\\s*\\))?(?![\\w-])");
+            Pattern.compile("(?::root|html)?::view-transition(-group-children|-group|-image-pair|-old|-new)?(?:\\(\\s*([^)]*?)\\s*\\))?(?![\\w-])");
 
     /**
      * {@code ::view-transition-old(card)} as the temporary element it names: {@code view-transition-old._vt-card}, and

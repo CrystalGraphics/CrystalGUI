@@ -122,9 +122,14 @@ public final class BoxPainter {
     void paint(BoxTree tree, CgUiPaintContext ctx) {
         Box root = tree.root();
         if (root == null) return;
+        ViewTransition transition = root.node() instanceof UIDocument document ? document.viewTransition() : null;
+        // An element a view transition shows by its picture is not drawn where it lies
+        leftOut = transition == null ? null : transition.hiddenBoxes();
         paintBox(root, ctx, baseOf(ctx), true);
-        if (root.node() instanceof UIDocument document && document.viewTransition() != null) {
-            photograph(document.viewTransition(), ctx);
+        leftOut = null;
+        if (transition != null) {
+            photograph(transition, ctx);
+            redraw(transition, ctx);
         }
     }
 
@@ -163,6 +168,39 @@ public final class BoxPainter {
         }
         transition.photographed();
     }
+
+    /** Draws again, from the elements as they are now, each new picture of a view transition that is running. */
+    private void redraw(ViewTransition transition, CgUiPaintContext ctx) {
+        List<ViewTransition.Capture> live = transition.liveCaptures();
+        if (live.isEmpty()) return;
+        Set<Box> named = new HashSet<>();
+        for (ViewTransition.Capture capture : transition.allCaptures()) {
+            Box box = capture.element() == null ? null : capture.element().box();
+            if (box != null) named.add(box);
+        }
+        CgCanvas canvas = ctx.canvas();
+        for (ViewTransition.Capture capture : live) {
+            Box box = capture.element().box();
+            Matrix4f world = box.localToWorld();
+            Matrix4f base = new Matrix4f().translation(-world.m30(), -world.m31(), 0f);
+            canvas.save().setTransform(1f, 0f, 0f, 1f, 0f, 0f);
+            try (CgKeptLayer.Walk walk = canvas.kept(capture.live(), 0f, 0f, box.width, box.height, ++liveRevision)) {
+                walk.opacity(0f);
+                if (walk.draws()) {
+                    named.remove(box);
+                    leftOut = named;
+                    ctx.withoutRetention(() -> paintBox(box, ctx, base, true));
+                    leftOut = null;
+                    named.add(box);
+                }
+            } finally {
+                canvas.restore();
+            }
+        }
+    }
+
+    /** A number no walk of a view transition's live picture has had, so each frame draws it again. */
+    private long liveRevision = 1L << 20;
 
     /**
      * Paints ONE box and what it hosts, under the canvas's transform as the surface transform.

@@ -1459,6 +1459,21 @@ public class StylePropertyRegistry {
                 return StyleValue.of(raw, AnimationGrammar.NAME.test(name) && name.charAt(0) != '"' && name.charAt(0) != '\''
                         ? name : null);
             }).setWriter(name -> name);
+    /**
+     * CSS {@code view-transition-group}: where this element's group goes in the transition's pseudo-element tree.
+     * {@code normal} puts it under {@code ::view-transition}; {@code contain} makes it hold nested groups in its
+     * {@code ::view-transition-group-children}; {@code nearest} puts it in the nearest containing group's, and a name
+     * in that of the nearest ancestor group with that name.
+     */
+    public static final StyleProperty<String> VIEW_TRANSITION_GROUP = create("view-transition-group", String.class, "normal",
+            raw -> {
+                String word = raw.trim();
+                String lower = word.toLowerCase(Locale.ROOT);
+                if (lower.equals("normal") || lower.equals("contain") || lower.equals("nearest")) return StyleValue.of(raw, lower);
+                boolean ident = AnimationGrammar.NAME.test(word) && word.charAt(0) != '"' && word.charAt(0) != '\''
+                        && !lower.matches("none|auto|match-element");
+                return StyleValue.of(raw, ident ? word : null);
+            }).setWriter(word -> word);
     /** CSS {@code view-transition-class}: classes {@code ::view-transition-group(.card)} chooses the parts by. */
     public static final StyleProperty<List<String>> VIEW_TRANSITION_CLASS = create(new StyleProperty<List<String>>(
             "view-transition-class", (Class<List<String>>) (Class<?>) List.class, List.<String>of(), raw -> {

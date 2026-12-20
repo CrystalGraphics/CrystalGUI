@@ -34,7 +34,7 @@ import java.util.function.Predicate;
  *       {@code writing-mode}, {@code text-orientation}, {@code text-combine-upright}, {@code ruby-*},
  *       {@code unicode-bidi}, {@code initial-letter}, {@code math-*} (no vertical, ruby, bidi or math layout);
  *       {@code shape-outside}, {@code shape-margin}, {@code shape-image-threshold}, {@code object-view-box},
- *       {@code link-parameters}, {@code view-transition-group}, {@code view-transition-scope}, {@code window-drag},
+ *       {@code link-parameters}, {@code view-transition-scope}, {@code window-drag},
  *       {@code frame-sizing}, {@code touch-action}.</li>
  *   <li><b>Paint containment</b>: {@code contain: paint}, {@code strict} and {@code content} clip what the box hosts to
  *       its border box, as {@code overflow: clip} does; the rest of {@code contain} does nothing.</li>
@@ -355,8 +355,6 @@ public final class WebCompat {
             v -> v.equals("none") || function(v, "inset", "rect", "xywh"));
     public static final StyleProperty<String> LINK_PARAMETERS = prop("link-parameters", "none", false,
             v -> v.equals("none") || v.matches("[a-z-]+\\(.*\\)"));
-    public static final StyleProperty<String> VIEW_TRANSITION_GROUP = prop("view-transition-group", "normal", false,
-            v -> v.equals("normal") || v.equals("contain") || v.equals("nearest") || ident(v));
     public static final StyleProperty<String> VIEW_TRANSITION_SCOPE = keyword("view-transition-scope", "none", false,
             "none", "all");
     public static final StyleProperty<String> WINDOW_DRAG = keyword("window-drag", "none", true,
