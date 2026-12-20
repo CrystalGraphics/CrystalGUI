@@ -181,13 +181,12 @@ public final class ScrollTimelines {
     private static double edge(AnimationRange.Edge edge, double normal, int which, double max, @Nullable View view) {
         if (view == null) {
             // A scroll timeline has no phases: a length or a share of the whole scroll
-            CssLength offset = edge.offset();
-            return offset == null ? normal : pixels(offset, max);
+            return edge.hasOffset() ? edge.offsetPixels(max) : normal;
         }
         AnimationRange.Phase phase = edge.phase();
-        if (edge.offset() == null) return view.at(phase, which == 1);
+        if (!edge.hasOffset()) return view.at(phase, which == 1);
         double from = view.at(phase, false);
-        return from + pixels(edge.offset(), view.at(phase, true) - from);
+        return from + edge.offsetPixels(view.at(phase, true) - from);
     }
 
     private static double pixels(CssLength length, double of) {

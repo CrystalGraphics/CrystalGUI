@@ -11108,7 +11108,11 @@ com/crystalgui/style/animation/AnimationRange$Edge
   access public,final,record
   extends java/lang/Record
   method public <init> (Lcom/crystalgui/style/animation/AnimationRange$Phase;Lcom/crystalgui/style/CssLength;)V
+  method public <init> (Lcom/crystalgui/style/animation/AnimationRange$Phase;Lcom/crystalgui/style/CssLength;Ldev/vfyjxf/taffy/style/CalcExpression;)V
+  method public calc ()Ldev/vfyjxf/taffy/style/CalcExpression;
+  method public hasOffset ()Z
   method public offset ()Lcom/crystalgui/style/CssLength;
+  method public offsetPixels (D)D
   method public phase ()Lcom/crystalgui/style/animation/AnimationRange$Phase;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I

@@ -1471,8 +1471,7 @@ public class StylePropertyRegistry {
                 String word = raw.trim();
                 String lower = word.toLowerCase(Locale.ROOT);
                 if (lower.equals("normal") || lower.equals("contain") || lower.equals("nearest")) return StyleValue.of(raw, lower);
-                boolean ident = AnimationGrammar.NAME.test(word) && word.charAt(0) != '"' && word.charAt(0) != '\''
-                        && !lower.matches("none|auto|match-element");
+                boolean ident = AnimationGrammar.NAME.test(word) && word.charAt(0) != '"' && word.charAt(0) != '\'';
                 return StyleValue.of(raw, ident ? word : null);
             }).setWriter(word -> word);
     /** CSS {@code view-transition-scope}: {@code all} makes an element's contents a scope for its own transitions. */
