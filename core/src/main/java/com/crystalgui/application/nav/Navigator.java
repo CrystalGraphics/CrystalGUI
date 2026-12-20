@@ -16,6 +16,9 @@ import com.crystalgraphics.job.reply.CgPendingReply;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgui.application.AppContext;
 import com.crystalgui.style.sheet.NavigationState;
+import com.crystalgui.style.sheet.ViewTransitionRule;
+import com.crystalgui.core.signal.Signal;
+import com.crystalgui.ui.dom.ViewTransition;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.data.DataContext;
 import com.crystalgui.core.data.DataKey;
@@ -465,8 +468,39 @@ public final class Navigator extends UIElement implements DataProvider {
         moving = null;
     }
 
-    /** Hides what is shown and puts {@code entry}'s page on top, building it the first time. */
+    /** Fires as a move between pages leaves the old one: inside its view transition, when it has one. */
+    public final Signal.Value<PageTransition> onPageSwap = new Signal.Value<>();
+    /** Fires as the new page is on the screen: inside its view transition, when it has one. */
+    public final Signal.Value<PageTransition> onPageReveal = new Signal.Value<>();
+
+    /**
+     * Shows {@code entry}'s page. With {@code @view-transition { navigation: auto; }} the move is a view transition:
+     * the old page is kept as a picture first, and the new one arrives a frame or two later.
+     */
     private void show(Entry entry) {
+        UIDocument document = document();
+        ViewTransitionRule rule = document == null || shown == null || shown == entry ? null
+                : document.styles().navigationViewTransition();
+        String from = lastLocation, to = location(entry.route), type = moving == null ? "push" : moving;
+        if (rule == null || !rule.auto()) {
+            reveal(entry);
+            if (shown == entry && from != null && !from.equals(to)) {
+                PageTransition move = new PageTransition(from, to, type, null);
+                onPageSwap.emit(move);
+                onPageReveal.emit(move);
+            }
+            return;
+        }
+        ViewTransition[] running = new ViewTransition[1];
+        running[0] = document.startViewTransition(() -> {
+            reveal(entry);
+            onPageReveal.emit(new PageTransition(from, to, type, running[0]));
+        }, rule.types().toArray(new String[0]));
+        onPageSwap.emit(new PageTransition(from, to, type, running[0]));
+    }
+
+    /** Hides what is shown and puts {@code entry}'s page on top, building it the first time. */
+    private void reveal(Entry entry) {
         if (shown != null && shown != entry) hide(shown);
         UIElement page = pages.get(entry);
         boolean kept = page != null && page.parentElement() != pageLayer;

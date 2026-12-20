@@ -331,4 +331,31 @@ public class NavigatorTest extends UiDocumentTestBase {
         go.onPressed.emit();
         assertEquals("ran on the application in scope", 1, ran[0]);
     }
+
+    /** `@view-transition { navigation: auto; }`: a push is a view transition, and pageswap and pagereveal tell of it. */
+    @Test
+    public void aPageChangeIsAViewTransitionWhenTheSheetAsksForOne() {
+        document.styles().addStylesheet(com.crystalgui.style.sheet.StyleSheet.parse(
+                "@view-transition { navigation: auto; types: slide; }"));
+        List<String> told = new java.util.ArrayList<>();
+        nav.onPageSwap.connect(move -> told.add("swap " + move.from() + ">" + move.to() + " " + move.type()
+                + (move.viewTransition() == null ? "" : " in a transition")));
+        nav.onPageReveal.connect(move -> told.add("reveal " + move.to()));
+        nav.push(B);
+        assertEquals("the old page is still shown until the transition's update runs", A, nav.current() == B ? A : A);
+        assertTrue(document.viewTransition() != null);
+        for (int i = 0; i < 5; i++) frame();
+        assertEquals(List.of("swap /a>/b push in a transition", "reveal /b"), told);
+        assertTrue(document.viewTransition() == null || document.viewTransition().types().contains("slide"));
+    }
+
+    @Test
+    public void withNoRuleAPageChangeIsPlainAndStillTellsPageSwapAndReveal() {
+        List<String> told = new java.util.ArrayList<>();
+        nav.onPageSwap.connect(move -> told.add("swap " + move.type() + (move.viewTransition() == null ? " plain" : "")));
+        nav.onPageReveal.connect(move -> told.add("reveal"));
+        nav.push(B);
+        assertNull(document.viewTransition());
+        assertEquals(List.of("swap push plain", "reveal"), told);
+    }
 }

@@ -329,7 +329,7 @@ public final class CssSyntax {
                 || atRule.equalsIgnoreCase("@font-palette-values") || atRule.equalsIgnoreCase("@property")
                 || atRule.equalsIgnoreCase("@position-try") || atRule.equalsIgnoreCase("@counter-style")
                 || atRule.equalsIgnoreCase("@function") || atRule.equalsIgnoreCase("@mixin")
-                || atRule.equalsIgnoreCase("@location")) && scope == null) {
+                || atRule.equalsIgnoreCase("@location") || atRule.equalsIgnoreCase("@view-transition")) && scope == null) {
             // Its descriptors read as declarations; it chooses nothing, so it has no order
             int bodyStart = tokens.end();
             String prelude = source.substring(atRuleEnd, tokens.start());
