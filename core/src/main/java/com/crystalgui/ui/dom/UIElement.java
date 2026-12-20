@@ -13,6 +13,7 @@ import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.animation.AnimationEvent;
 import com.crystalgui.style.transition.TransitionEvent;
+import com.crystalgui.style.transition.ViewTransitionScope;
 import com.crystalgui.style.transition.TransitionPhase;
 import com.crystalgui.style.animation.AnimationPhase;
 import java.util.Locale;
@@ -175,6 +176,33 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     @Override
     public void animationEvent(String name, AnimationPhase phase) {
         onAnimation.emit(new AnimationEvent(name, phase));
+    }
+
+    /**
+     * Runs {@code update} and animates what it changed inside this element only, which needs
+     * {@code view-transition-scope: all}. The document's transition and other elements' are not touched.
+     *
+     * <pre>{@code
+     * panel.generalStyle(g -> g.set(StylePropertyRegistry.VIEW_TRANSITION_SCOPE, ViewTransitionScope.ALL));   // or CSS
+     * panel.startViewTransition(() -> list.insertAt(0, row));
+     * }</pre>
+     *
+     * @throws IllegalStateException when the element is not a scope, or is not in a document
+     */
+    public ViewTransition startViewTransition(Runnable update, String... types) {
+        UIDocument owner = document();
+        if (owner == null) throw new IllegalStateException("<" + name + "> is not in a document");
+        if (computedStyle().get(StylePropertyRegistry.VIEW_TRANSITION_SCOPE) != ViewTransitionScope.ALL) {
+            throw new IllegalStateException("<" + name + "> has no view-transition-scope: all, so it has no transitions of its own");
+        }
+        return owner.startViewTransition(this, update, types);
+    }
+
+    /** The view transition running inside this element, or null. */
+    @Nullable
+    public ViewTransition activeViewTransition() {
+        UIDocument owner = document();
+        return owner == null ? null : owner.viewTransitionOn(this);
     }
 
     /**

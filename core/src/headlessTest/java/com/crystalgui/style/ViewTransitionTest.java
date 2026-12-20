@@ -217,4 +217,44 @@ public class ViewTransitionTest {
         transition.skipTransition();
         assertEquals(List.of("skipped"), seen);
     }
+
+    /** An element with `view-transition-scope: all` has transitions of its own, over what it holds. */
+    @Test
+    public void aScopedTransitionCoversOnlyItsElement() {
+        TransitionEngine.timeSource(() -> now);
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        document.styles().addStylesheet(StyleSheet.parse(
+                ".panel { view-transition-scope: all; width: 200px; height: 100px; margin-left: 20px; }"
+                        + " .inside { view-transition-name: inside; width: 40px; height: 20px; align-self: flex-start; }"
+                        + " .outside { view-transition-name: outside; width: 40px; height: 20px; align-self: flex-start; }"
+                        + " .panel:active-view-transition .inside { background-color: #00ff00; }"));
+        UIElement panel = new UIElement().addClass("panel");
+        UIElement inside = new UIElement().addClass("inside");
+        UIElement outside = new UIElement().addClass("outside");
+        panel.append(inside);
+        document.append(panel);
+        document.append(outside);
+        frame(0);
+        ViewTransition transition = panel.startViewTransition(() -> inside.getStyle().getLayoutGroup().marginLeft(50f));
+        assertEquals(transition, panel.activeViewTransition());
+        assertNull("the document has none of its own", document.viewTransition());
+        for (int i = 0; i < 4; i++) frame(1);
+        assertEquals("its pictures are inside the panel", true,
+                document.querySelector(".panel > view-transition > view-transition-group._vt-inside") != null);
+        assertEquals("what is outside it is not captured", true,
+                document.querySelector("view-transition-group._vt-outside") == null);
+        assertEquals(0xff00ff00, (int) inside.computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR));
+        assertEquals(panel, transition.transitionRoot());
+        frame(600);
+        frame(1);
+        assertEquals(true, transition.isFinished());
+        assertNull(panel.activeViewTransition());
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void anElementThatIsNoScopeHasNoTransitionOfItsOwn() {
+        lay("");
+        card.startViewTransition(() -> {
+        });
+    }
 }

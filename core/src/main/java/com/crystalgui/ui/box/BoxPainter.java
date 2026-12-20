@@ -122,12 +122,19 @@ public final class BoxPainter {
     void paint(BoxTree tree, CgUiPaintContext ctx) {
         Box root = tree.root();
         if (root == null) return;
-        ViewTransition transition = root.node() instanceof UIDocument document ? document.viewTransition() : null;
+        List<ViewTransition> transitions = root.node() instanceof UIDocument document ? document.viewTransitions() : List.of();
         // An element a view transition shows by its picture is not drawn where it lies
-        leftOut = transition == null ? null : transition.hiddenBoxes();
+        Set<Box> hidden = null;
+        for (ViewTransition transition : transitions) {
+            Set<Box> some = transition.hiddenBoxes();
+            if (some == null) continue;
+            if (hidden == null) hidden = some;
+            else hidden.addAll(some);
+        }
+        leftOut = hidden;
         paintBox(root, ctx, baseOf(ctx), true);
         leftOut = null;
-        if (transition != null) {
+        for (ViewTransition transition : transitions) {
             photograph(transition, ctx);
             redraw(transition, ctx);
         }
