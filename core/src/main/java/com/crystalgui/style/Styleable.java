@@ -133,6 +133,12 @@ public interface Styleable extends StyleScope {
         return Float.NaN;
     }
 
+    /** The scroll offsets a view timeline's cover range starts and ends at, in CSS pixels; null without a box or scroller. */
+    @Nullable
+    default double[] viewOffsets(AnimationTimeline timeline) {
+        return null;
+    }
+
     default double edgeProgress(AnimationTimeline timeline, AnimationRange range, AnimationRange.Edge edge) {
         return Double.NaN;
     }

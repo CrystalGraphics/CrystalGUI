@@ -45,8 +45,26 @@ public final class ScrollTimelines {
         return resolve(element, timeline, range, edge);
     }
 
+    /**
+     * The scroll offsets, in CSS pixels, that a view timeline's cover range starts and ends at; null where there is no
+     * box or scroller. What {@code ViewTimeline.startOffset} and {@code endOffset} answer.
+     */
+    @Nullable
+    public static double[] viewOffsets(UIElement subject, AnimationTimeline timeline) {
+        double[] out = new double[2];
+        resolve(subject, timeline, AnimationRange.NORMAL, null, out);
+        return out[1] > out[0] || out[0] != 0 ? out : null;
+    }
+
     private static double resolve(UIElement element, AnimationTimeline timeline, AnimationRange range,
                                   @Nullable AnimationRange.Edge probe) {
+        return resolve(element, timeline, range, probe, null);
+    }
+
+    private static double resolve(UIElement element, AnimationTimeline timeline, AnimationRange range,
+                                  @Nullable AnimationRange.Edge probe, @Nullable double[] offsets) {
+        // A timeline made from Java names the element it follows
+        if (timeline.source() instanceof UIElement named) element = named;
         UIElement source = element;
         boolean view = timeline.kind() == AnimationTimeline.Kind.VIEW;
         boolean horizontal = timeline.axis().horizontal();
@@ -74,7 +92,8 @@ public final class ScrollTimelines {
         Box scroller;
         if (view) {
             scroller = scrollerAbove(box, horizontal);
-        } else if (timeline.kind() == AnimationTimeline.Kind.NAMED || timeline.scroller() == AnimationTimeline.Scroller.SELF) {
+        } else if (timeline.kind() == AnimationTimeline.Kind.NAMED || timeline.scroller() == AnimationTimeline.Scroller.SELF
+                || timeline.source() != null) {
             scroller = box;
         } else if (timeline.scroller() == AnimationTimeline.Scroller.ROOT) {
             UIDocument document = source.document();
@@ -104,6 +123,11 @@ public final class ScrollTimelines {
         View in = new View(at - (port - after), at + size - before, size, port - before - after);
         double start = edge(range.start(), in.coverStart(), 0, 0, in);
         double end = edge(range.end(), in.coverEnd(), 1, 0, in);
+        if (offsets != null) {
+            offsets[0] = start;
+            offsets[1] = end;
+            return 0;
+        }
         if (probe != null) return end > start ? (edge(probe, in.coverStart(), 0, 0, in) - start) / (end - start) : Double.NaN;
         return end > start ? (offset - start) / (end - start) : offset >= end ? 2 : -1;
     }

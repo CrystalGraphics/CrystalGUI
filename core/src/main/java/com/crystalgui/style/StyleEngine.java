@@ -227,6 +227,12 @@ public final class StyleEngine {
         return animationEngine.animate(element, effect);
     }
 
+    /** @see AnimationEngine#animate(Styleable, com.crystalgui.style.animation.KeyframeEffect, com.crystalgui.style.animation.AnimationTimeline) */
+    public com.crystalgui.style.animation.Animation animate(Styleable element, com.crystalgui.style.animation.KeyframeEffect effect,
+                                                            com.crystalgui.style.animation.AnimationTimeline timeline) {
+        return animationEngine.animate(element, effect, timeline);
+    }
+
     /** The animations on {@code element}: its CSS animations, then those made from Java. */
     public java.util.List<com.crystalgui.style.animation.Animation> animationsOf(Styleable element) {
         java.util.List<com.crystalgui.style.animation.Animation> out = new java.util.ArrayList<>(

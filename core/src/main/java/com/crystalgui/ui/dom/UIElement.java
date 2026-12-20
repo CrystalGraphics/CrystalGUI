@@ -16,6 +16,9 @@ import com.crystalgui.style.animation.AnimationEvent;
 import com.crystalgui.style.animation.EffectTiming;
 import com.crystalgui.style.animation.Keyframe;
 import com.crystalgui.style.animation.KeyframeEffect;
+import com.crystalgui.style.animation.ScrollTimeline;
+import com.crystalgui.style.animation.Timeline;
+import com.crystalgui.style.animation.ViewTimeline;
 import com.crystalgui.style.transition.TransitionEvent;
 import com.crystalgui.style.transition.ViewTransitionScope;
 import com.crystalgui.style.transition.TransitionPhase;
@@ -204,6 +207,20 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return owner.styles().animate(this, effect);
     }
 
+    /**
+     * As {@link #animate(KeyframeEffect)}, its progress following {@code timeline}: a {@link ScrollTimeline} or
+     * {@link ViewTimeline} made from Java, or the document's clock.
+     *
+     * <pre>{@code
+     * bar.animate(new KeyframeEffect(bar, grow, EffectTiming.of(1)), new ScrollTimeline(list, AnimationTimeline.Axis.BLOCK));
+     * }</pre>
+     */
+    public Animation animate(KeyframeEffect effect, Timeline timeline) {
+        UIDocument owner = document();
+        if (owner == null) throw new IllegalStateException("<" + name + "> is not in a document");
+        return owner.styles().animate(this, effect, timeline.spec());
+    }
+
     /** Every animation on this element, in the web's order: CSS animations, then those made from Java. */
     public List<Animation> getAnimations() {
         return getAnimations(false);
@@ -264,6 +281,11 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     @Override
     public void transitionEvent(String property, TransitionPhase phase) {
         onTransition.emit(new TransitionEvent(property, phase));
+    }
+
+    @Override
+    public double[] viewOffsets(AnimationTimeline timeline) {
+        return ScrollTimelines.viewOffsets(this, timeline);
     }
 
     @Override

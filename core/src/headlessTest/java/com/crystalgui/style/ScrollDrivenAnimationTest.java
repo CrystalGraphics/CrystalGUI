@@ -7,6 +7,7 @@ import org.junit.Test;
 
 import com.crystalgui.style.animation.AnimationRange;
 import com.crystalgui.style.animation.AnimationTimeline;
+import java.util.List;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.transition.TransitionEngine;
@@ -148,5 +149,93 @@ public class ScrollDrivenAnimationTest {
         assertEquals("half way from there to the end", 80f, card.box().width(), 0.5f);
         scroll(160f);
         assertEquals(110f, card.box().width(), 0.5f);
+    }
+
+    private com.crystalgui.style.animation.KeyframeEffect grow(UIElement target, double ms) {
+        return new com.crystalgui.style.animation.KeyframeEffect(target, java.util.List.of(
+                com.crystalgui.style.animation.Keyframe.at(0).set("width", "10px"),
+                com.crystalgui.style.animation.Keyframe.at(1).set("width", "110px")),
+                com.crystalgui.style.animation.EffectTiming.of(ms));
+    }
+
+    /** A scroll timeline made from Java: progress follows how far the list is scrolled. */
+    @Test
+    public void aScrollTimelineFromJavaDrivesAnAnimate() {
+        lay("");
+        com.crystalgui.style.animation.ScrollTimeline timeline = new com.crystalgui.style.animation.ScrollTimeline(
+                list, AnimationTimeline.Axis.BLOCK);
+        card.animate(grow(card, 1), timeline);
+        scroll(0f);
+        assertEquals(10f, card.box().width(), 0.5f);
+        scroll(100f);
+        assertEquals(60f, card.box().width(), 0.5f);
+        assertEquals(50.0, timeline.currentTime(), 0.5);
+        assertEquals(100.0, timeline.duration(), 0.001);
+    }
+
+    @Test
+    public void aViewTimelineFromJavaKnowsItsOffsetsAndDrivesAnimate() {
+        lay("");
+        com.crystalgui.style.animation.ViewTimeline timeline = new com.crystalgui.style.animation.ViewTimeline(
+                card, AnimationTimeline.Axis.BLOCK, null, null);
+        card.animate(grow(card, 1), timeline);
+        scroll(100f);
+        assertEquals(60f, card.box().width(), 0.5f);
+        assertEquals(40.0, timeline.startOffset(), 0.5);
+        assertEquals(160.0, timeline.endOffset(), 0.5);
+        assertEquals(50.0, timeline.currentTime(), 0.5);
+        com.crystalgui.style.animation.Animation animation = card.getAnimations().get(0);
+        assertEquals(0.5, animation.overallProgress(), 0.01);
+        animation.range(com.crystalgui.style.animation.AnimationRange.parse("entry"));
+        scroll(50f);
+        assertEquals("entry is 40 to 60: half way at 50", 60f, card.box().width(), 0.5f);
+    }
+
+    @Test
+    public void aTriggerFromJavaPlaysItsAnimationWhileTheTimelineIsInItsRange() {
+        lay("");
+        long[] clock = {1_000_000_000L};
+        TransitionEngine.timeSource(() -> clock[0]);
+        try {
+            com.crystalgui.style.animation.TimelineTrigger trigger = new com.crystalgui.style.animation.TimelineTrigger(
+                    new com.crystalgui.style.animation.ScrollTimeline(list, AnimationTimeline.Axis.BLOCK),
+                    com.crystalgui.style.animation.AnimationRange.parse("0px 50px"),
+                    com.crystalgui.style.animation.AnimationRange.NORMAL);
+            com.crystalgui.style.animation.KeyframeEffect effect = new com.crystalgui.style.animation.KeyframeEffect(
+                    bar, java.util.List.of(
+                    com.crystalgui.style.animation.Keyframe.at(0).set("width", "10px"),
+                    com.crystalgui.style.animation.Keyframe.at(1).set("width", "110px")),
+                    com.crystalgui.style.animation.EffectTiming.of(1000)
+                            .fill(com.crystalgui.style.animation.EffectTiming.Fill.BOTH));
+            com.crystalgui.style.animation.Animation animation = bar.animate(effect);
+            trigger.addAnimation(animation, com.crystalgui.style.animation.AnimationTrigger.Action.PLAY_FORWARDS,
+                    com.crystalgui.style.animation.AnimationTrigger.Action.PAUSE);
+            assertEquals(List.of(animation), trigger.getAnimations());
+            frame();
+            clock[0] += 500_000_000L;
+            frame();
+            assertEquals("in range: it plays", 60f, bar.box().width(), 1f);
+            scroll(100f);
+            float held = bar.box().width();
+            clock[0] += 400_000_000L;
+            frame();
+            assertEquals("out of range: it paused", held, bar.box().width(), 0.5f);
+            trigger.removeAnimation(animation);
+            assertEquals(List.of(), trigger.getAnimations());
+        } finally {
+            TransitionEngine.timeSource(System::nanoTime);
+        }
+    }
+
+    @Test
+    public void aDocumentTimelineCountsMillisecondsFromItsOrigin() {
+        long[] clock = {5_000_000_000L};
+        TransitionEngine.timeSource(() -> clock[0]);
+        try {
+            assertEquals(4500.0, new com.crystalgui.style.animation.DocumentTimeline(500).currentTime(), 0.001);
+            assertEquals(null, new com.crystalgui.style.animation.DocumentTimeline().duration());
+        } finally {
+            TransitionEngine.timeSource(System::nanoTime);
+        }
     }
 }

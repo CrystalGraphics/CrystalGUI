@@ -113,12 +113,17 @@ public final class AnimationEngine {
      * It runs after the CSS animations, so it wins a property both move.
      */
     public Animation animate(Styleable element, KeyframeEffect effect) {
+        return animate(element, effect, AnimationTimeline.AUTO);
+    }
+
+    /** As {@link #animate(Styleable, KeyframeEffect)}, its progress following {@code timeline}. */
+    public Animation animate(Styleable element, KeyframeEffect effect, AnimationTimeline timeline) {
         Running one = new Running();
         one.scripted = true;
         one.effect = effect;
         one.frames = effect.compiled();
         one.named = named(one.frames);
-        one.spec = specOf(effect.timing(), effect.composite());
+        one.spec = specOf(effect.timing(), effect.composite()).withTimeline(timeline);
         one.start = TransitionEngine.now();
         Animated animated = active.computeIfAbsent(element, e -> new Animated());
         animated.running.add(one);
@@ -343,6 +348,30 @@ public final class AnimationEngine {
         @Override
         public AnimationTimeline timeline() {
             return one.spec.timeline();
+        }
+
+        @Override
+        public AnimationRange range() {
+            return one.spec.range();
+        }
+
+        @Override
+        public void range(AnimationRange range) {
+            one.spec = one.spec.withRange(range);
+            one.timingFrozen = true;
+            stale();
+        }
+
+        @Override
+        public void trigger(@Nullable AnimationTrigger trigger) {
+            one.spec = one.spec.withTrigger(trigger);
+            one.timingFrozen = true;
+            one.triggered = false;
+            one.active = false;
+            one.held = 0;
+            one.direction = 0;
+            one.moved = now();
+            stale();
         }
     }
 
@@ -653,7 +682,8 @@ public final class AnimationEngine {
             if (one.direction > 0 && one.held >= total || one.direction < 0 && one.held <= 0) one.direction = 0;
         }
         one.moved = now;
-        int state = element.triggerState(spec.trigger().name(), one.active);
+        TimelineTrigger object = spec.trigger().object();
+        int state = object != null ? object.state(one.active, element) : element.triggerState(spec.trigger().name(), one.active);
         if (state >= 0 && state == 1 != one.active) {
             one.active = state == 1;
             act(one, one.active ? spec.trigger().in() : spec.trigger().out(), total);

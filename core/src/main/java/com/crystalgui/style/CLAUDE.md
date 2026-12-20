@@ -459,6 +459,9 @@ end.
 rate, reverse, finish, cancel, `commitStyles`) over the same `Running` the CSS makes, so a CSS animation is controlled
 the same way. A script animation (`Running.scripted`) survives a re-read of the style; a CSS one you play or pause stays
 so (`userPlayState`) until the CSS stops asking for it. Times are milliseconds at the API, nanoseconds inside.
+`Timeline`s (`DocumentTimeline`, `ScrollTimeline`, `ViewTimeline`) and `TimelineTrigger` are the Java forms of
+`animation-timeline` and `timeline-trigger`: an `AnimationTimeline` with a `source` element is what the engine reads. A
+`KeyframesRule` (`StyleSheet.keyframesRule`) edits `@keyframes` live.
 
 ### `transform`
 

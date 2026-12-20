@@ -18,6 +18,21 @@ record AnimationSpec(String name, long duration, CgEasing easing, @Nullable CgEa
                      @Nullable AnimationTrigger trigger) {
 
 
+    AnimationSpec withTimeline(AnimationTimeline value) {
+        return new AnimationSpec(name, duration, easing, effectEasing, iterationStart, delay, delayEnd, iterations, reverse,
+                alternate, forwards, backwards, paused, value, range, composition, trigger);
+    }
+
+    AnimationSpec withRange(AnimationRange value) {
+        return new AnimationSpec(name, duration, easing, effectEasing, iterationStart, delay, delayEnd, iterations, reverse,
+                alternate, forwards, backwards, paused, timeline, value, composition, trigger);
+    }
+
+    AnimationSpec withTrigger(@Nullable AnimationTrigger value) {
+        return new AnimationSpec(name, duration, easing, effectEasing, iterationStart, delay, delayEnd, iterations, reverse,
+                alternate, forwards, backwards, paused, timeline, range, composition, value);
+    }
+
     /** The animations {@code style} asks for, {@code none}s left out. */
     static List<AnimationSpec> of(ElementStyle style) {
         List<String> names = style.getComputed(StylePropertyRegistry.ANIMATION_NAME);
