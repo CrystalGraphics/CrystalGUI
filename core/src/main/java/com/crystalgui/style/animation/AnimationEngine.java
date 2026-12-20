@@ -124,6 +124,7 @@ public final class AnimationEngine {
         changed.remove(element);
         Animated gone = active.remove(element);
         if (gone == null) return;
+        for (Running one : gone.running) cancelled(element, one);
         for (StyleProperty<?> property : gone.shown.keySet()) element.getStyle().endAnimationSlot(property);
     }
 
@@ -179,8 +180,14 @@ public final class AnimationEngine {
             one.frames = frames;
             animated.running.add(one);
         }
+        // What is no longer asked for was cancelled, unless it had finished: `animationcancel`
+        for (Running gone : before) cancelled(element, gone);
         animated.stale = true;
         active.put(element, animated);
+    }
+
+    private static void cancelled(Styleable element, Running one) {
+        if (!one.ended) element.animationEvent(one.spec.name(), AnimationPhase.CANCEL);
     }
 
     private static StyleProperty<?>[] named(Keyframes frames) {

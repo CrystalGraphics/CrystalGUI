@@ -10812,6 +10812,7 @@ com/crystalgui/style/Styleable
   method public takesOuterRules ()Z
   method public themeId ()Ljava/lang/String;
   method public timelineProgress (Lcom/crystalgui/style/animation/AnimationTimeline;Lcom/crystalgui/style/animation/AnimationRange;)D
+  method public transitionEvent (Ljava/lang/String;Lcom/crystalgui/style/transition/TransitionPhase;)V
   method public triggerState (Ljava/lang/String;Z)I
   method public typeKeys ()Ljava/util/Collection;
   method public,abstract computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
@@ -10967,6 +10968,7 @@ com/crystalgui/style/animation/AnimationList
 com/crystalgui/style/animation/AnimationPhase
   access public,final,enum
   extends java/lang/Enum
+  field public,static,final CANCEL Lcom/crystalgui/style/animation/AnimationPhase;
   field public,static,final END Lcom/crystalgui/style/animation/AnimationPhase;
   field public,static,final ITERATION Lcom/crystalgui/style/animation/AnimationPhase;
   field public,static,final START Lcom/crystalgui/style/animation/AnimationPhase;
@@ -15873,6 +15875,15 @@ com/crystalgui/style/transition/TransitionEngine
   method public tryStart (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)Z
   method public,static now ()J
   method public,static timeSource (Ljava/util/function/LongSupplier;)V
+com/crystalgui/style/transition/TransitionEvent
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Lcom/crystalgui/style/transition/TransitionPhase;)V
+  method public phase ()Lcom/crystalgui/style/transition/TransitionPhase;
+  method public property ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/transition/TransitionLonghand
   access public,final
   extends com/crystalgui/style/property/StyleValue
@@ -15882,6 +15893,15 @@ com/crystalgui/style/transition/TransitionLonghand
   method public,static isTime (Ljava/lang/String;)Z
   method public,static isTimingFunction (Ljava/lang/String;)Z
   method public,static write (Ljava/util/List;)Ljava/lang/String;
+com/crystalgui/style/transition/TransitionPhase
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final CANCEL Lcom/crystalgui/style/transition/TransitionPhase;
+  field public,static,final END Lcom/crystalgui/style/transition/TransitionPhase;
+  field public,static,final RUN Lcom/crystalgui/style/transition/TransitionPhase;
+  field public,static,final START Lcom/crystalgui/style/transition/TransitionPhase;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/transition/TransitionPhase;
+  method public,static values ()[Lcom/crystalgui/style/transition/TransitionPhase;
 com/crystalgui/style/transition/TransitionSpec
   access public,final,record
   extends java/lang/Record
@@ -18716,6 +18736,7 @@ com/crystalgui/ui/dom/UIElement
   field public,final onMouseMove Lcom/crystalgui/ui/event/EventListenerGroup;
   field public,final onMouseScroll Lcom/crystalgui/ui/event/EventListenerGroup;
   field public,final onMouseUp Lcom/crystalgui/ui/event/EventListenerGroup;
+  field public,final onTransition Lcom/crystalgui/core/signal/Signal$Value;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final USER_SIZED_HEIGHT_CLASS Ljava/lang/String;
   field public,static,final USER_SIZED_WIDTH_CLASS Ljava/lang/String;
@@ -18816,6 +18837,7 @@ com/crystalgui/ui/dom/UIElement
   method public timelineProgress (Lcom/crystalgui/style/animation/AnimationTimeline;Lcom/crystalgui/style/animation/AnimationRange;)D
   method public toString ()Ljava/lang/String;
   method public toggleClass (Ljava/lang/String;Z)Lcom/crystalgui/ui/dom/UIElement;
+  method public transitionEvent (Ljava/lang/String;Lcom/crystalgui/style/transition/TransitionPhase;)V
   method public triggerState (Ljava/lang/String;Z)I
   method public,final allowsUserScrolling ()Z
   method public,final bind (Lcom/crystalgui/ui/contract/State;Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/core/signal/Connection;
