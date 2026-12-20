@@ -32,6 +32,84 @@ whose reward has gone up has a thick gold side, the easy quest has a green title
 
 ---
 
+## Where you'd use it
+
+In lists that change. A shop sells out, a score goes up, a quest moves down. Nobody in these four has a class that says *I'm
+third* or *I'm done*:
+
+<p><img src="../../../images/css/core/04-select-by-order-contents-and-attributes/make.webp" alt="Four small game UIs. A leaderboard whose first three places are gold, silver and bronze. A row of five quest steps where the two before the current one are green. A grid of levels where the ones that are not open are faded. Three spells, and the fire one is glowing orange" width="880"></p>
+
+- **`.r:nth-child(1), (2), (3)`:** medals for the top three. When the scores change places, the medals stay where they are.
+- **`.step:has(~ .now)`:** every step that has the current one somewhere after it. Those are the ones you've done.
+- **`.level:not(.open)`:** whatever isn't open yet is faded.
+- **`.spell[element="fire"]`:** a value your Java gives each spell, instead of a class for every kind.
+
+<details>
+<summary>The CSS for these</summary>
+
+**`.r:nth-child(1), (2), (3)`**
+
+```css
+.list { width: 220px; gap: 5px; }
+.r {
+    flex-direction: row; justify-content: space-between;
+    padding: 5px 14px;
+    border-radius: 10px; background: #1d2431;
+}
+.r:nth-child(1) { background: #b8862b; }
+.r:nth-child(2) { background: #7c8798; }
+.r:nth-child(3) { background: #8a5a3a; }
+```
+
+**`.step:has(~ .now)`**
+
+```css
+.col { align-items: center; gap: 18px; }
+.cap { font-size: 22px; font-weight: bold; }
+.steps { flex-direction: row; gap: 8px; }
+.step {
+    width: 42px; height: 42px;
+    align-items: center; justify-content: center;
+    border-radius: 21px; background: #1d2431;
+}
+.step text { font-size: 19px; font-weight: bold; }
+.step.now { border: 3px solid #ffd257; }
+.step:has(~ .now) { background: #3f8f5f; }
+```
+
+**`.level:not(.open)`**
+
+```css
+.grid {
+    width: 210px;
+    flex-direction: row; flex-wrap: wrap; gap: 10px;
+}
+.level {
+    width: 62px; height: 62px;
+    align-items: center; justify-content: center;
+    border-radius: 14px; background: #3f6f8f;
+}
+.level text { font-size: 34px; }
+.level:not(.open) { background: #1d2431; opacity: 0.4; }
+```
+
+**`.spell[element="fire"]`**
+
+```css
+.col { width: 210px; gap: 10px; }
+.spell {
+    flex-direction: row; align-items: center; gap: 12px;
+    padding: 8px 14px;
+    border-radius: 14px; background: #1d2431;
+}
+.spell text { font-size: 20px; }
+.spell[element="fire"] { background: linear-gradient(to right, #b03a1e, #e08a2b); }
+```
+
+</details>
+
+---
+
 ## Four questions a selector can ask
 
 Think of a teacher with a class of children whose names they don't know yet. They can still say exactly who they mean:

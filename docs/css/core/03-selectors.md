@@ -67,6 +67,81 @@ First, you'll meet the four basic selectors. Then you'll use them on the board, 
 
 ---
 
+## Where you'd use it
+
+In every rule you'll ever write. The selector is how you say *this one, not that one*. Each picture has one selector as its
+label, and everything that stands out in it was chosen by that selector:
+
+<p><img src="../../../images/css/core/03-selectors/make.webp" alt="Four small game UIs. An inventory where two rare items have purple frames. A list of monsters where one, the dragon, is big and red. A party list where the leader has a gold row. A chat where your own messages have blue words" width="880"></p>
+
+- **`.s.rare`:** every slot that's **also** rare. The other slots don't change.
+- **`#boss`:** the one element with that id, however many monsters there are.
+- **`.party .leader`:** a leader, but only one that's inside the party list.
+- **`.mine text`:** all the text anywhere inside a message of yours.
+
+<details>
+<summary>The CSS for these</summary>
+
+**`.s.rare`**
+
+```css
+.inv {
+    width: 190px;
+    flex-direction: row; flex-wrap: wrap; gap: 10px;
+}
+.s {
+    width: 54px; height: 54px;
+    align-items: center; justify-content: center;
+    border: 3px solid #3b475c; border-radius: 12px; background: #1d2431;
+}
+.s text { font-size: 30px; }
+.s.rare { border-color: #b57bff; background: #43306b; }
+```
+
+**`#boss`**
+
+```css
+.list { width: 200px; gap: 8px; }
+.m {
+    padding: 5px 14px;
+    border-radius: 10px; background: #1d2431;
+}
+#boss { padding: 12px 14px; background: #a83a3a; }
+#boss text { font-size: 26px; font-weight: bold; }
+```
+
+**`.party .leader`**
+
+```css
+.party { width: 200px; gap: 8px; }
+.p {
+    flex-direction: row; align-items: center; gap: 12px;
+    padding: 8px 14px;
+    border-radius: 12px; background: #1d2431;
+}
+.p text { font-size: 20px; }
+.party .leader { background: #8c6a2f; }
+```
+
+**`.mine text`**
+
+```css
+.chat {
+    width: 220px;
+    gap: 8px; align-items: flex-start;
+}
+.msg {
+    padding: 6px 14px;
+    border-radius: 14px; background: #1d2431;
+}
+.mine { align-self: flex-end; }
+.mine text { color: #7cc7ff; font-weight: bold; }
+```
+
+</details>
+
+---
+
 ## The four basic selectors
 
 **Three of the four match something in your Java.** For each of those, you'll see the Java first, then the CSS that goes

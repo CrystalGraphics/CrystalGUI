@@ -61,6 +61,98 @@ First, you'll see how a scope works. You don't need to copy any code until step 
 
 ---
 
+## Where you'd use it
+
+As soon as two parts of your app use the same class names. Every one of these has a `.title` and two `.row`s, and each has its
+own rules for them. All four could be on the screen at once, and none of their rules would reach the others:
+
+<p><img src="../../../images/css/core/12-scoped-styles/make.webp" alt="Four small panels that all have a title and two rows, in four different looks: a green shop, a blue party list, a parchment wanted notice and a black and yellow debug panel" width="880"></p>
+
+<details>
+<summary>The CSS for these</summary>
+
+**`@scope (.shop)`**
+
+```css
+.box {
+    width: 210px;
+    gap: 8px;
+    padding: 14px;
+    border-radius: 16px; background: #1d3a2d;
+}
+@scope (.shop) {
+.title {
+    color: #7be08a;
+    font-size: 26px; font-weight: bold;
+}
+.row {
+    flex-direction: row; justify-content: space-between;
+    padding: 6px 10px;
+    border-radius: 10px; background: #14291f;
+}
+}
+```
+
+**`@scope (.party)`**
+
+```css
+.box {
+    width: 210px;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 16px; background: #22406b;
+}
+@scope (.party) {
+.title {
+    color: white;
+    font-size: 18px; text-align: center;
+}
+.row {
+    flex-direction: row; justify-content: space-between;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #4f7fc0;
+}
+}
+```
+
+**`@scope (.notice)`**
+
+```css
+.box {
+    width: 200px;
+    gap: 8px;
+    padding: 16px;
+    border-radius: 4px; background: #e8d5a8;
+}
+@scope (.notice) {
+text { color: #4a2f16; }
+.title {
+    font-size: 30px; font-weight: bold; text-align: center;
+}
+.row { flex-direction: row; justify-content: space-between; }
+}
+```
+
+**`@scope (.debug)`**
+
+```css
+.box {
+    width: 200px;
+    gap: 4px;
+    padding: 12px;
+    border: 2px solid #ffd257; background: black;
+}
+@scope (.debug) {
+text { color: #ffd257; font-family: "JetBrains Mono"; }
+.title { font-size: 14px; }
+.row { flex-direction: row; justify-content: space-between; }
+}
+```
+
+</details>
+
+---
+
 ## How a scope works
 
 So far, the decorator has followed your list in the whole house. Now suppose you pin a **second list to the bedroom
@@ -1401,4 +1493,4 @@ com.example.wolfquest.WolfQuestPlugin
 The starter's stylesheet uses the cream `#f4e9d8` in three rules: for the board's text, the search box's text and the
 outline around an **Accept** button that players reach with **Tab**. To change that cream, you'd have to find all
 three. Next, [Lesson 13, Variables: reuse colours and sizes](13-variables.md) shows you how
-to change it in only one place. Like every core page, it starts fresh from the starter quest board.
+to change it in only one place. Like every core lesson, it starts fresh from the starter quest board.

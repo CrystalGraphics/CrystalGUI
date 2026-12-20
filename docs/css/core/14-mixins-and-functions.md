@@ -28,6 +28,42 @@ Here's the board at the end, with both in it:
 
 ---
 
+## Where you'd use it
+
+When a whole *look* keeps coming back with one thing changed. Every item in a loot game has a rarity, and every rarity is the same
+frame in another colour. Here that frame is written once, and each card asks for it with one line:
+
+<p><img src="../../../images/css/core/14-mixins-and-functions/make.webp" alt="Four loot cards with the same glowing frame in different colours: a grey common stick, a blue rare bow, a purple epic crystal and an orange legendary sword" width="880"></p>
+
+<details>
+<summary>The CSS for these</summary>
+
+**The mixin, and what every card has**
+
+```css
+@mixin --loot(--rarity) {
+border: 3px solid var(--rarity);
+border-radius: 20px;
+background: linear-gradient(to bottom, color-mix(in srgb, var(--rarity) 45%, #1d2431), #1d2431);
+box-shadow: 0 0 18px var(--rarity);
+}
+
+.card {
+    width: 160px; height: 176px;
+    align-items: center; justify-content: center; gap: 4px;
+}
+.icon { font-size: 60px; }
+.name { font-size: 19px; font-weight: bold; }
+.kind { font-size: 14px; }
+
+/* and one line of its own for each card */
+.card { @apply --loot(#9aa5b5); }
+```
+
+</details>
+
+---
+
 ## Two things you might repeat
 
 Picture ordering at a café:

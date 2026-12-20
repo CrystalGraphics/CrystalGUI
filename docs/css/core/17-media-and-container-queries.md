@@ -31,6 +31,117 @@ Here's the same board at the end of the lesson, in a wide window and a narrow on
 
 ---
 
+## Where you'd use it
+
+In anything that's shown in more than one place. Each of these has the same piece of UI twice, with the same Java and the same
+rules, once where there's plenty of room and once where there isn't:
+
+<p><img src="../../../images/css/core/17-media-and-container-queries/make.webp" alt="Four small game UIs, each shown wide and narrow. A player card goes from a row to a column. A toolbar loses its words and keeps its icons. A shop goes from four across to two. A health bar drops its name" width="880"></p>
+
+- **A player card:** a row when there's room, a column when there isn't.
+- **A toolbar:** icons with words, then only the icons.
+- **A shop:** four across, then two.
+- **A health bar:** its name goes before the bar does.
+
+<details>
+<summary>The CSS for these</summary>
+
+**A player card**
+
+```css
+.col { gap: 12px; align-items: center; }
+.spot { container-type: inline-size; }
+.wide { width: 240px; }
+.thin { width: 96px; }
+.me {
+    flex-direction: row; align-items: center; gap: 12px;
+    padding: 8px 12px;
+    border-radius: 14px; background: #1d2431;
+}
+.face { font-size: 34px; }
+.n { font-size: 19px; font-weight: bold; }
+@container (max-width: 150px) {
+.me { flex-direction: column; gap: 0; }
+}
+```
+
+**A toolbar**
+
+```css
+.col { gap: 24px; align-items: center; }
+.spot { container-type: inline-size; }
+.wide { width: 240px; }
+.thin { width: 120px; }
+.bar {
+    flex-direction: row; justify-content: center; gap: 8px;
+    padding: 8px;
+    border-radius: 16px; background: #1d2431;
+}
+.b {
+    height: 44px;
+    flex-direction: row; align-items: center; gap: 6px;
+    padding: 0 10px;
+    border-radius: 10px; background: #3f6f8f;
+}
+.b text { font-size: 21px; }
+@container (max-width: 180px) {
+.w { display: none; }
+}
+```
+
+**A shop**
+
+```css
+.col { gap: 12px; align-items: center; }
+.spot { container-type: inline-size; }
+.wide { width: 240px; }
+.thin { width: 116px; }
+.shop {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+}
+.s {
+    height: 54px;
+    align-items: center; justify-content: center;
+    border-radius: 12px; background: #1d2431;
+}
+.s text { font-size: 28px; }
+@container (max-width: 150px) {
+.shop { grid-template-columns: repeat(2, 1fr); }
+}
+```
+
+**A health bar**
+
+```css
+.col { gap: 26px; align-items: center; }
+.spot { container-type: inline-size; }
+.wide { width: 250px; }
+.thin { width: 110px; }
+.hp {
+    flex-direction: row; align-items: center; gap: 12px;
+    padding: 10px;
+    border-radius: 14px; background: #1d2431;
+}
+.n { font-size: 18px; font-weight: bold; }
+.bar {
+    height: 22px;
+    flex-grow: 1;
+    padding: 4px;
+    border-radius: 11px; background: #0f141d;
+}
+.fill {
+    width: 70%; height: 14px;
+    border-radius: 7px; background: #e05252;
+}
+@container (max-width: 180px) {
+.n { display: none; }
+}
+```
+
+</details>
+
+---
+
 ## Rules with an "only while"
 
 You follow instructions like this all day: *walk the dog, and take an umbrella if it's raining.* The part about the

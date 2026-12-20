@@ -40,10 +40,13 @@ Here are six of them at work, each on the page it has below:
 
 ## Where to start
 
-The at-rules are taught one at a time in the [core lessons](../../core/00-starter-quest-board.md), from
-[Lesson 9, Nesting: keep an element's rules together](../../core/09-nesting.md)
-on, each with something to build. This
-page lists them all, with the page that has each one's whole entry.
+[The core ideas of CSS](../../core/README.md) teaches the ones you'll use most, each with something to build:
+[@import](../../core/01-stylesheets.md), [@layer](../../core/06-cascade.md#10-put-it-in-a-layer),
+[@scope](../../core/12-scoped-styles.md), [@property](../../core/13-variables.md#set-rules-for-a-variable),
+[@mixin and @function](../../core/14-mixins-and-functions.md),
+[@media, @container and @supports](../../core/17-media-and-container-queries.md),
+[@keyframes](../../core/18-animations.md) and [@font-face](../../core/19-fonts.md). This page lists them all, with the page that
+has each one's whole entry.
 
 ---
 

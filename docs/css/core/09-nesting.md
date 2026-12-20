@@ -30,6 +30,89 @@ Here's the board at the end, with *Feed the wolves* accepted:
 
 ---
 
+## Where you'd use it
+
+For anything you'd give a name to: a slot, a message, a tab. Each of these is **one rule**, with everything about that piece of
+UI tucked inside it:
+
+<p><img src="../../../images/css/core/09-nesting/make.webp" alt="Four small game UIs. Inventory slots, one rare and two faded. Chat messages, yours on the right in green. Three joined tabs with the middle one gold. Three pop-up messages with green, red and blue edges" width="880"></p>
+
+- **`.slot { }`:** its item, its rare look and its empty look.
+- **`.msg { }`:** its name, and how it looks when it's yours.
+- **`.tab { }`:** the open one, and the round corners at each end.
+- **`.toast { }`:** good news, bad news, and everything else.
+
+<details>
+<summary>The CSS for these</summary>
+
+**`.slot { }`**
+
+```css
+.inv {
+    width: 200px;
+    flex-direction: row; flex-wrap: wrap; gap: 10px;
+}
+.slot {
+width: 58px; height: 58px;
+align-items: center; justify-content: center;
+border: 3px solid #3b475c; border-radius: 12px; background: #1d2431;
+
+text { font-size: 32px; }
+&.rare { border-color: #b57bff; background: #43306b; }
+&.empty { opacity: 0.4; }
+}
+```
+
+**`.msg { }`**
+
+```css
+.chat {
+    width: 230px;
+    gap: 10px; align-items: flex-start;
+}
+.msg {
+padding: 8px 14px;
+border-radius: 14px; background: #1d2431;
+
+.name { color: #94a3b8; font-size: 13px; }
+&.mine { align-self: flex-end; background: #2f6f4d; }
+}
+```
+
+**`.tab { }`**
+
+```css
+.tabs { flex-direction: row; gap: 2px; }
+.tab {
+width: 80px; height: 48px;
+align-items: center; justify-content: center;
+background: #1d2431;
+
+&:first-child { border-top-left-radius: 16px; border-bottom-left-radius: 16px; }
+&:last-child { border-top-right-radius: 16px; border-bottom-right-radius: 16px; }
+&.open { background: #d9a93f; }
+&.open text { color: #2b1d0c; font-weight: bold; }
+}
+```
+
+**`.toast { }`**
+
+```css
+.col { width: 230px; gap: 10px; }
+.toast {
+padding: 10px 14px;
+border-left: 6px solid #5b9bd5; border-radius: 10px; background: #1d2431;
+
+text { font-size: 17px; }
+&.good { border-color: #54b87a; }
+&.bad { border-color: #e05252; }
+}
+```
+
+</details>
+
+---
+
 ## What nesting is
 
 Think of how you'd write down three friends' addresses when they all live in Oakvale. You could write:

@@ -17,10 +17,10 @@ You can write rules that only work while an element has it.**
 On the starter, only the buttons and the emeralds use states. Point anywhere else on the board, and nothing changes. In
 this lesson, the whole board will react. Panels will light up when players point at them, and an accepted quest will
 stay green. The search box will turn red if players type something no quest title has, and the checkbox will change
-colour when it's ticked. Players who use the keyboard will always be able to see where they are. Here's the board at the
-end of the lesson, while a player points at *Find the lost wolf*:
+colour when it's ticked. Players who use the keyboard will always be able to see where they are. Here's the
+board at the end of the lesson, with *Feed the wolves* already accepted:
 
-<img src="../../../images/css/core/08-states/finished.webp" alt="The starter quest board at the end of the lesson. Feed the wolves has been accepted, so its panel is dark olive green. The mouse is over Find the lost wolf, so its panel is a lighter brown and its title is pale gold" width="636">
+<img src="../../../images/css/core/08-states/finished.webp" alt="A clip of the quest board at the end of the lesson. Feed the wolves has been accepted, so its panel is dark olive green. The pointer moves over Find the lost wolf, and its panel turns a lighter brown and its title pale gold. Then it ticks Hide accepted quests: the words turn green and the accepted quest disappears. Another click brings it back" width="636">
 
 **Get ready to:**
 
@@ -28,6 +28,90 @@ end of the lesson, while a player points at *Find the lost wolf*:
 - show when a text box is empty, or has text that isn't allowed
 - combine states, and stop them from getting in each other's way
 - show players which element they're using with the keyboard
+
+---
+
+## Where you'd use it
+
+Anywhere players point, click or type. These are four ordinary pieces of a game's UI, and the only thing that changes them is a
+state:
+
+<p><img src="../../../images/css/core/08-states/make.webp" alt="Four clips with a mouse pointer. Pointing at an inventory slot lights it up and makes its sword bigger. Pressing a Craft button makes it sink. Clicking a switch turns a whole row green, then back. Pointing at a level card lifts it and turns its border gold" width="880"></p>
+
+- **`.s:hover`:** a slot lights up, and its item grows.
+- **`button:active`:** a button sinks while it's pressed.
+- **`.row:has(switch:checked)`:** the switch is on, so the whole row is green.
+- **`.card:hover`:** a level card lifts off the page.
+
+<details>
+<summary>The CSS for these</summary>
+
+**`.s:hover`**
+
+```css
+.inv {
+    width: 190px;
+    flex-direction: row; flex-wrap: wrap; gap: 10px;
+}
+.s {
+    width: 54px; height: 54px;
+    align-items: center; justify-content: center;
+    border: 3px solid #3b475c; border-radius: 12px; background: #1d2431;
+}
+.s text { font-size: 30px; }
+.s, .s text { transition: all 0.15s; }
+.s:hover { border-color: #ffd257; background: #5a4430; }
+.s:hover text { transform: scale(1.3); }
+```
+
+**`button:active`**
+
+```css
+button {
+    width: 180px; height: 64px;
+    border-radius: 16px; background: #3f8f5f; color: white; box-shadow: 0 8px 0 #245a3a;
+    font-size: 26px; font-weight: bold;
+    transition: all 0.08s;
+}
+button:hover { background: #4ca871; }
+button:active {
+    background: #357a50; box-shadow: 0 2px 0 #245a3a;
+    transform: translateY(6px);
+}
+```
+
+**`.row:has(switch:checked)`**
+
+```css
+.row {
+    width: 230px;
+    flex-direction: row; align-items: center; justify-content: space-between;
+    padding: 18px;
+    border-radius: 16px; background: #1d2431;
+    transition: background 0.25s;
+}
+.row text { font-size: 24px; font-weight: bold; }
+.row:has(switch:checked) { background: #2f6f4d; }
+```
+
+**`.card:hover`**
+
+```css
+.cards { flex-direction: row; gap: 14px; }
+.card {
+    width: 110px; height: 140px;
+    align-items: center; justify-content: center; gap: 8px;
+    border: 3px solid #3b475c; border-radius: 18px; background: #1d2431;
+    transition: all 0.2s;
+}
+.icon { font-size: 54px; }
+.card:hover {
+    border-color: #ffd257; background: #39435a;
+    transform: translateY(-12px);
+}
+```
+
+</details>
 
 ---
 

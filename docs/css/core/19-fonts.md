@@ -30,6 +30,89 @@ Here's the board at the end, with its new heading:
 
 ---
 
+## Where you'd use it
+
+Wherever the words should sound like something. Look at each of these, and you already know what kind of game it is:
+
+<p><img src="../../../images/css/core/19-fonts/make.webp" alt="Four titles in four fonts. Iron Fang in carved medieval letters on a brown sign. Wolf Craft in blocky Minecraft letters on grass green. A green terminal in letters of equal width. WOLF GP in heavy leaning letters on red and yellow" width="880"></p>
+
+- **A medieval quest:** *MedievalSharp*, the font you'll download.
+- **A block game:** *Minecraft*, which comes with CrystalGUI.
+- **A hacker's terminal:** *JetBrains Mono*, where every letter is the same width.
+- **A racing game:** *IBM Plex Sans*, the usual font, made bold and italic.
+
+<details>
+<summary>The CSS for these</summary>
+
+**A medieval quest**
+
+```css
+@font-face {
+font-family: "Quest";
+src: url("wolfquest:ui/fonts/medieval.ttf");
+}
+.box {
+    width: 240px; height: 150px;
+    align-items: center; justify-content: center; gap: 6px;
+    border: 4px solid #c9a15a; border-radius: 10px; background: #3a2615;
+    font-family: "Quest";
+}
+.big { color: #ffd257; font-size: 46px; }
+.sub { color: #e8d5a8; font-size: 20px; }
+```
+
+**A block game**
+
+```css
+.box {
+    width: 240px; height: 150px;
+    align-items: center; justify-content: center; gap: 12px;
+    background: #3f7d3a;
+    font-family: "Minecraft";
+}
+.big {
+    color: white;
+    font-size: 36px; text-shadow: 4px 4px 0 #1c3d1a;
+}
+.sub { color: #d6f5c8; font-size: 18px; }
+```
+
+**A hacker's terminal**
+
+```css
+.box {
+    width: 240px; height: 150px;
+    justify-content: center; gap: 4px;
+    padding: 14px;
+    border: 2px solid #2f8f5d; border-radius: 8px; background: #07130c;
+    font-family: "JetBrains Mono";
+}
+.box text { color: #54d98c; font-size: 19px; }
+```
+
+**A racing game**
+
+```css
+.box {
+    width: 240px; height: 150px;
+    align-items: center; justify-content: center; gap: 4px;
+    border-radius: 14px; background: linear-gradient(100deg, #b01e1e 88%, #ffd257 88%);
+    font-style: italic;
+}
+.big {
+    color: white;
+    font-size: 44px; font-weight: bold;
+}
+.sub {
+    color: white;
+    font-size: 20px; font-weight: bold;
+}
+```
+
+</details>
+
+---
+
 ## A font and its name
 
 Your phone knows your friend as *Sam*. Somewhere it also knows their number, and you never type that: you saved it once,
@@ -449,8 +532,8 @@ textfield {
 
 ## Next
 
-That's the last of the core ideas, and the whole CSS language with it. You can read any stylesheet now, and say what each
-line does.
+That's the last of the core ideas. The next time you open somebody else's stylesheet, you'll know what nearly every line in it
+is there for.
 
 From here, go by what you want to make. [The core ideas of CSS](README.md) lists every lesson for when you want one again, the
 [layout pages](../reference/layout/README.md) put elements where you want them, and

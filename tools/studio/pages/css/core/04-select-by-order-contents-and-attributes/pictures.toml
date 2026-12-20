@@ -23,6 +23,54 @@ sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 # Each test rule is deleted at the end of its step
 remove = { 1 = ["#quests > :first-child"], 2 = [".panel > :nth-child(2)"], 4 = [".panel text:not(.title)"], 6 = [".panel.new :is(.title, .item-name)"] }
 
+# Where you'd use it: four small game UIs
+
+[[picture]]
+name = "make"
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+
+'''
+panel = [
+    { label = ".r:nth-child(1), (2), (3)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "r", children = [{ kind = "text", text = "Luna" }, { kind = "text", text = "980" }] }, { class = "r", children = [{ kind = "text", text = "Ash" }, { kind = "text", text = "870" }] }, { class = "r", children = [{ kind = "text", text = "Fang" }, { kind = "text", text = "640" }] }, { class = "r", children = [{ kind = "text", text = "Moss" }, { kind = "text", text = "410" }] }, { class = "r", children = [{ kind = "text", text = "Pip" }, { kind = "text", text = "95" }] }] }] }] }, rules = '''
+.list { width: 220px; gap: 5px; }
+.r { padding: 5px 14px; flex-direction: row; justify-content: space-between; border-radius: 10px; background: #1d2431; }
+.r:nth-child(1) { background: #b8862b; }
+.r:nth-child(2) { background: #7c8798; }
+.r:nth-child(3) { background: #8a5a3a; }
+''' },
+    { label = ".step:has(~ .now)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ kind = "text", class = "cap", text = "Tame a wolf" }, { class = "steps", children = [{ class = "step", children = [{ kind = "text", text = "1" }] }, { class = "step", children = [{ kind = "text", text = "2" }] }, { class = "step now", children = [{ kind = "text", text = "3" }] }, { class = "step", children = [{ kind = "text", text = "4" }] }, { class = "step", children = [{ kind = "text", text = "5" }] }] }] }] }] }, rules = '''
+.col { align-items: center; gap: 18px; }
+.cap { font-size: 22px; font-weight: bold; }
+.steps { flex-direction: row; gap: 8px; }
+.step { width: 42px; height: 42px; align-items: center; justify-content: center; border-radius: 21px; background: #1d2431; }
+.step text { font-size: 19px; font-weight: bold; }
+.step.now { border: 3px solid #ffd257; }
+.step:has(~ .now) { background: #3f8f5f; }
+''' },
+    { label = ".level:not(.open)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "grid", children = [{ class = "level open", children = [{ kind = "text", text = "🌲" }] }, { class = "level open", children = [{ kind = "text", text = "🌵" }] }, { class = "level open", children = [{ kind = "text", text = "🌊" }] }, { class = "level", children = [{ kind = "text", text = "🌋" }] }, { class = "level", children = [{ kind = "text", text = "🏰" }] }, { class = "level", children = [{ kind = "text", text = "👑" }] }] }] }] }, rules = '''
+.grid { width: 210px; flex-direction: row; flex-wrap: wrap; gap: 10px; }
+.level { width: 62px; height: 62px; align-items: center; justify-content: center; border-radius: 14px; background: #3f6f8f; }
+.level text { font-size: 34px; }
+.level:not(.open) { background: #1d2431; opacity: 0.4; }
+''' },
+    { label = ".spell[element=\"fire\"]", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "spell", attrs = { element = "ice" }, children = [{ kind = "text", text = "❄️" }, { kind = "text", text = "Frost ring" }] }, { class = "spell", attrs = { element = "fire" }, children = [{ kind = "text", text = "🔥" }, { kind = "text", text = "Fireball" }] }, { class = "spell", attrs = { element = "ice" }, children = [{ kind = "text", text = "🧊" }, { kind = "text", text = "Ice wall" }] }] }] }] }, rules = '''
+.col { width: 210px; gap: 10px; }
+.spell { padding: 8px 14px; flex-direction: row; align-items: center; gap: 12px; border-radius: 14px; background: #1d2431; }
+.spell text { font-size: 20px; }
+.spell[element="fire"] { background: linear-gradient(to right, #b03a1e, #e08a2b); }
+''' },
+]
+
 # At the top: what the lesson adds, none of it with a class of its own
 
 [[picture]]

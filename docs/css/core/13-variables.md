@@ -36,6 +36,47 @@ yellow-green title. The mouse is over *Find the lost wolf*, so its title is pale
 
 ---
 
+## Where you'd use it
+
+Whenever one colour turns up in more than one place. These four cards have **the same stylesheet**. Each sets a single variable,
+and its border, its name, its button and its glow all follow:
+
+<p><img src="../../../images/css/core/13-variables/make.webp" alt="The same team card four times, in red, blue, green and purple. In each, the border, the name, the button and the glow are the same colour" width="880"></p>
+
+<details>
+<summary>The CSS for these</summary>
+
+**The stylesheet, the same for all four**
+
+```css
+.card {
+    width: 170px; height: 176px;
+    align-items: center; justify-content: center; gap: 8px;
+    border: 3px solid var(--team); border-radius: 22px; background: #1d2431;
+    box-shadow: 0 0 16px var(--team);
+}
+.icon { font-size: 50px; }
+.name {
+    color: var(--team);
+    font-size: 24px; font-weight: bold;
+}
+.go {
+    padding: 5px 24px;
+    border-radius: 14px; background: var(--team);
+}
+.go text {
+    color: #1d2431;
+    font-size: 17px; font-weight: bold;
+}
+
+/* and one line of its own for each card */
+.card { --team: #ff6b5e; }
+```
+
+</details>
+
+---
+
 ## What a CSS variable is
 
 Here's a variable for the board's cream, and a rule that uses it. You'll add them to your board in step 1:

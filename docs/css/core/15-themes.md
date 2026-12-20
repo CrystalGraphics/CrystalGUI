@@ -24,9 +24,9 @@ of those can change together.
 In this lesson, you'll make a theme called *Wolf den*, so your window matches your board. Then you'll make *Winter den*,
 which turns everything icy blue, and add a switch so players can choose between them.
 
-Here's the board at the end of this lesson, first in *Wolf den*, then with its switch on, in *Winter den*:
+Here's the board at the end of this lesson. It starts in *Wolf den*, and the switch changes it to *Winter den* and back:
 
-<img src="../../../images/css/core/15-themes/finished.webp" alt="The board twice. In Wolf den, its window and title bar are brown and its highlights gold. With the switch on, in Winter den, they're dark blue with light blue highlights" width="880">
+<img src="../../../images/css/core/15-themes/finished.webp" alt="A clip of the board. Its window is brown with gold highlights. The pointer clicks a switch at the top, and the window, its title bar and every panel turn dark blue with light blue highlights. Another click turns them back" width="636">
 
 **Get ready to:**
 
@@ -34,6 +34,38 @@ Here's the board at the end of this lesson, first in *Wolf den*, then with its s
 - use its colours on your board
 - make a second theme from the first, and let players switch between them
 - give one panel a theme of its own
+
+---
+
+## Where you'd use it
+
+When your whole app should change its colours at once, because it's winter, because a player likes light themes, or because it
+belongs to another team. This is one shop with one stylesheet, in four themes. The last two are the ones you'll make:
+
+<p><img src="../../../images/css/core/15-themes/make.webp" alt="One small shop in four themes. Its stylesheet is the same each time, and only the theme's variables change: dark grey, then white, then brown and gold, then icy blue" width="880"></p>
+
+<details>
+<summary>The CSS for these</summary>
+
+**The stylesheet, the same for all four**
+
+```css
+.scene { background: var(--surface-panel); }
+.box { width: 220px; gap: 10px; }
+.box text { color: var(--fg); font-size: 18px; }
+.box .title {
+    color: var(--accent);
+    font-size: 28px; font-weight: bold;
+}
+.row {
+    flex-direction: row; justify-content: space-between;
+    padding: 8px 12px;
+    border: 1px solid var(--border-base); border-radius: 10px; background: var(--surface-raised);
+}
+.box .cost { color: var(--accent); }
+```
+
+</details>
 
 ---
 

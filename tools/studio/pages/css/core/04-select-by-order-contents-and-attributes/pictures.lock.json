@@ -1,0 +1,58 @@
+{
+ "finished": {
+  "inputs": "c48f89b33c86e401",
+  "file": "dfbcb7d2eaaa1f72"
+ },
+ "make": {
+  "inputs": "a039c2ee18d44be2",
+  "file": "f0b408bba8f89931"
+ },
+ "step-1": {
+  "inputs": "0707c495ae7c4a2e",
+  "file": "dcd0b4195b26cf9b"
+ },
+ "step-1-guess": {
+  "inputs": "7a28381606a68315",
+  "file": "78a7af7df7c446ab"
+ },
+ "step-2": {
+  "inputs": "969ab44a99431be8",
+  "file": "fda12b650ecfc2d3"
+ },
+ "step-3": {
+  "inputs": "d948d64ecd564f7b",
+  "file": "2b9e35ba1ed34208"
+ },
+ "step-3-close": {
+  "inputs": "5f67d7133f3a0b69",
+  "file": "65b7d2013b8e81ea"
+ },
+ "step-4": {
+  "inputs": "eb9b4ae0517b5fb2",
+  "file": "78c1053712ba128a"
+ },
+ "step-5": {
+  "inputs": "88bc4e386d860123",
+  "file": "7d52b79a0ea5e8e8"
+ },
+ "step-5-close": {
+  "inputs": "98d23d2053c087d2",
+  "file": "7377bed72ca04e74"
+ },
+ "step-6": {
+  "inputs": "19f162e4adcffbd3",
+  "file": "bdfc157e46efed7b"
+ },
+ "step-7": {
+  "inputs": "c125b45259fb8b59",
+  "file": "d24c75e2a5c16661"
+ },
+ "step-8": {
+  "inputs": "9877c96237390717",
+  "file": "0f93ca6b72933a27"
+ },
+ "try-it-answer": {
+  "inputs": "9b9349dae2179611",
+  "file": "1123d583cb066ec2"
+ }
+}

@@ -35,6 +35,92 @@ from your CSS. Here's the board at the end of the lesson, after a player has acc
 
 ---
 
+## Where you'd use it
+
+Wherever two rules want the same thing, which is all the time. One rule says how something usually looks, and another says when
+it's different. In each of these, **the second rule has to win**:
+
+<p><img src="../../../images/css/core/06-cascade/make.webp" alt="Four small game UIs. A sword with a gold price beside a shield with a red sale price. An inventory where the selected slot is white even though it is rare. Two health bars, green and red. Two buttons, gold and a dull grey one that says Sold out" width="880"></p>
+
+- **A sale beats the usual price:** prices are gold, except in a sale.
+- **Selected beats rare:** two of these are rare. The one you've picked has to look picked.
+- **Danger beats healthy:** a health bar is green until it's low.
+- **Sold out beats gold:** a button you can't press shouldn't look like one you can.
+
+<details>
+<summary>The CSS for these</summary>
+
+**A sale beats the usual price**
+
+```css
+.row { flex-direction: row; gap: 14px; }
+.c {
+    width: 108px; height: 140px;
+    align-items: center; justify-content: center; gap: 6px;
+    border-radius: 16px; background: #1d2431;
+}
+.icon { font-size: 54px; }
+.price {
+    color: #ffd257;
+    font-size: 26px; font-weight: bold;
+}
+.sale .price { color: #ff6b5e; font-size: 32px; }
+```
+
+**Selected beats rare**
+
+```css
+.inv {
+    width: 190px;
+    flex-direction: row; flex-wrap: wrap; gap: 10px;
+}
+.s {
+    width: 54px; height: 54px;
+    align-items: center; justify-content: center;
+    border: 3px solid #3b475c; border-radius: 12px; background: #1d2431;
+}
+.s text { font-size: 30px; }
+.s.rare { border-color: #b57bff; background: #43306b; }
+.s.on { border-color: white; background: #56657f; }
+```
+
+**Danger beats healthy**
+
+```css
+.col { width: 210px; gap: 8px; }
+.hp {
+    height: 26px;
+    padding: 4px; margin-bottom: 8px;
+    border-radius: 13px; background: #141a26;
+}
+.fill {
+    width: 160px; height: 18px;
+    border-radius: 9px; background: #54b87a;
+}
+.low .fill { width: 36px; background: #e05252; }
+```
+
+**Sold out beats gold**
+
+```css
+.col { gap: 18px; }
+.b {
+    width: 170px; height: 52px;
+    align-items: center; justify-content: center;
+    border-radius: 14px; background: #d9a93f;
+}
+.b text {
+    color: #2b1d0c;
+    font-size: 22px; font-weight: bold;
+}
+.b.out { background: #3b4250; }
+.b.out text { color: #8b94a3; }
+```
+
+</details>
+
+---
+
 ## What the cascade is
 
 Here's the starter's rule for the titles, and the rule you'll add in step 1 to make the text in the panels cream:
@@ -490,14 +576,14 @@ Counting works while all the rules are yours. It stops working when they aren't.
 
 ### 9. Lose to somebody else's rule
 
-A friend has made a kit of nice buttons, and you'd like its chunky shadow on yours. Whoever wrote the kit wanted to be sure
+A friend has made a kit of nice buttons, and you'd like its thick brown shadow on yours. Whoever wrote the kit wanted to be sure
 its buttons always won, so its selector starts with an id. Add its rule to the **end** of `quest.css`:
 
 ```css
 #quests .panel .accept {
     border-radius: 0;
     background: slategray;
-    box-shadow: 0 4px 0 #1b140e;
+    box-shadow: 0 4px 0 #8f4a1c;
 }
 ```
 
@@ -506,7 +592,7 @@ does each selector have, and what will the buttons look like?** Make your guess,
 
 **You should see:** grey buttons with square corners. The kit's selector has 120 points, and `.accept` has 10:
 
-<img src="../../../images/css/core/06-cascade/step-9.webp" alt="The bottom row of Feed the wolves up close. The Accept button is slate grey with square corners and a dark shadow under it" width="880">
+<img src="../../../images/css/core/06-cascade/step-9.webp" alt="The quest Feed the wolves up close. The Accept button is slate grey with square corners and a thick brown shadow under it" width="880">
 
 **If you don't:** check the spaces in the selector. `#quests`, `.panel` and `.accept` are three different elements, one inside
 another.
@@ -525,7 +611,7 @@ paint underneath. Put the kit's rule inside `@layer`, and leave the rest of your
     #quests .panel .accept {
         border-radius: 0;
         background: slategray;
-        box-shadow: 0 4px 0 #1b140e;
+        box-shadow: 0 4px 0 #8f4a1c;
     }
 }
 ```
@@ -534,7 +620,7 @@ Its selector still has 120 points, and yours still has 10. Guess again, then sav
 
 **You should see:** gold buttons with round corners, **and the kit's shadow under them**:
 
-<img src="../../../images/css/core/06-cascade/step-10.webp" alt="The bottom row of Feed the wolves up close. The Accept button is gold with round corners again, and has the kit's dark shadow under it" width="880">
+<img src="../../../images/css/core/06-cascade/step-10.webp" alt="The quest Feed the wolves up close. The Accept button is gold with round corners again, and has the kit's thick brown shadow under it" width="880">
 
 **If you don't:** if the buttons are still grey, the rule is outside the `@layer kit { }` braces, or there's a second copy of
 it.
@@ -929,7 +1015,7 @@ textfield {
     #quests .panel .accept {
         border-radius: 0;
         background: slategray;
-        box-shadow: 0 4px 0 #1b140e;
+        box-shadow: 0 4px 0 #8f4a1c;
     }
 }
 ```
@@ -1141,4 +1227,4 @@ com.example.wolfquest.WolfQuestPlugin
 
 The cascade chooses between styles that are set on the **same element**. But look at the word *Accept*. It's dark brown,
 and no rule chooses the word itself. Next, [Lesson 7, Inheritance: pass styles down to what's inside](07-inheritance.md) shows where its colour comes from, and how one rule can style a whole
-group of elements. Like every core page, it starts fresh from the starter quest board.
+group of elements. Like every core lesson, it starts fresh from the starter quest board.
