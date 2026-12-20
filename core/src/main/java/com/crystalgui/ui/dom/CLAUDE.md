@@ -63,9 +63,11 @@ every frame and used when it changes. Instant where the named thread is the one 
 hop, the answer landing at the next frame. Each loader answers the threads through CrystalGraphics' `CgGameThreads`; the guide is
 `docs/CGUI_BUILDING_UIS.md` §4c.
 
-**`startViewTransition`** (`ViewTransition`): the old state is a kept picture, the moving element is the real one under
-a compositor override, and `::view-transition-*` are temporary elements (`view-transition-group._vt-<name>`). While one
-runs the document holds the states `:active-view-transition` and its types read.
+**`startViewTransition`** (`ViewTransition`): both states are kept pictures (the new one drawn again each frame from the
+real element, which the page does not paint while it runs; the root alone is drawn live), and `::view-transition-*` are
+temporary elements in Chromium's tree: `view-transition-group._vt-<name>` > `view-transition-image-pair` > old and new,
+nested groups in `view-transition-group-children`. While one runs the document holds the states
+`:active-view-transition` and its types read. A name on two elements skips the animation, not the update.
 
 ### `ShadowRoot` and `UISlot`
 
