@@ -1939,7 +1939,7 @@ public final class StyleEngine {
             // part's
             String painted = via == Via.ITSELF && pseudo != null ? pseudo.name()
                     : via == Via.PART ? generatedAfterPart(selector) : null;
-            if (painted != null) into.addHighlight(painted, rule, sheet, index, near, ranked);
+            if (painted != null) into.addHighlight(painted, rule, sheet, index, near, ranked, element.generatesBoxes());
             else into.add(rule, sheet, index, near, ranked);
         }
     }
@@ -2276,7 +2276,8 @@ public final class StyleEngine {
          * {@code font-size} here would reflow the text as you typed in a search box. Silently ignoring it
          * would leave an author with a rule that looks right and does nothing.</p>
          */
-        void addHighlight(String name, StyleRule rule, StyleSheet sheet, int sheetIndex, int proximity, int context) {
+        void addHighlight(String name, StyleRule rule, StyleSheet sheet, int sheetIndex, int proximity, int context,
+                          boolean boxed) {
             int specificity = rule.selector().specificity();
             List<StyleRule.Declaration> declared = rule.declarations();
             for (int i = 0; i < declared.size(); i++) {
@@ -2284,6 +2285,9 @@ public final class StyleEngine {
                 boolean content = name.startsWith("::") && HighlightStyle.GENERATED.contains(declaration.property());
                 // A carousel control is an element with a cascade of its own; its owner needs only its content
                 if (!content && name.startsWith("::scroll-")) continue;
+                // Nor is a property refused that a generated element takes in its own cascade
+                if (boxed && name.startsWith("::") && !HighlightStyle.ALLOWED.contains(declaration.property())
+                        && !content) continue;
                 if (!content && !HighlightStyle.ALLOWED.contains(declaration.property())) {
                     if (declaration.value().reportOnce()) refuseInHighlight(name, rule, declaration.property());
                     continue;

@@ -10784,6 +10784,7 @@ com/crystalgui/style/Styleable
   method public generatedContentChanged ()V
   method public generatedFor ()Lcom/crystalgui/style/Styleable;
   method public generatedName ()Ljava/lang/String;
+  method public generatesBoxes ()Z
   method public hasScrollControls ()Z
   method public hasSlotted ()Z
   method public inheritsFrom ()Lcom/crystalgui/style/Styleable;
@@ -18704,7 +18705,6 @@ com/crystalgui/ui/dom/UIElement
   implements com/crystalgui/ui/event/EventTarget
   method protected attributeSet (Lcom/crystalgui/ui/dom/Attribute;)V
   method protected generatedString (Ljava/lang/String;Lcom/crystalgui/style/property/visual/text/GeneratedContent;)Ljava/lang/String;
-  method protected generatesBoxes ()Z
   method protected languageChanged ()V
   method protected setBackdrop (Lcom/crystalgui/ui/dom/UIElement;)V
   method protected,final attachDefaultListener (Lcom/crystalgui/ui/event/EventListenerGroup;Lcom/crystalgui/ui/event/UIEvent$Listener;)V
@@ -18740,6 +18740,7 @@ com/crystalgui/ui/dom/UIElement
   method public generatedContentChanged ()V
   method public generatedFor ()Lcom/crystalgui/style/Styleable;
   method public generatedName ()Ljava/lang/String;
+  method public generatesBoxes ()Z
   method public hasLayoutBox ()Z
   method public hasScrollControls ()Z
   method public hitsOutsideBox (FF)Z
