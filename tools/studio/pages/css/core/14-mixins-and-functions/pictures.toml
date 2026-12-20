@@ -25,7 +25,7 @@ remove = { 3 = ["@mixin --well"] }
 
 [[picture]]
 name = "finished"
-step = 6
+step = 5
 window = [280, 100, 800, 540]
 
 # Step 2: gold borders on both rows and the status strip
@@ -55,11 +55,3 @@ step = 5
 panel = [{ label = "padding: --space(4)", change = [["padding: --space(6);", "padding: --space(4);"]] }, { label = "padding: --space(6)", change = [["padding: --space(6);", "padding: --space(6);"]] }]
 
 # Step 6: the window dragged narrower than 760, the heading green, then gold again
-
-[[picture]]
-name = "step-6"
-step = 6
-window = [280, 100, 800, 540]
-crop = [256, 76, 848, 588]
-around = 0
-clip = { seconds = 3.1, fps = 25, start = [["point", "desktop .__resizer-right__"]], later = [[0.3, ["press", "desktop .__resizer-right__"]], [0.5, ["glide", "desktop :root", 1020, 370, 0.8]], [1.6, ["glide", "desktop :root", 1080, 370, 0.8]], [2.7, ["release"]]] }

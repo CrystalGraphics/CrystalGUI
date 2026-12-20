@@ -949,7 +949,7 @@ to:**
 |---|---|---|
 | **a theme's variables** | you only want different colours, corners or gaps | this lesson |
 | **a theme's rules** | you want to change something that no variable controls, everywhere the theme is used | the example above |
-| **a whole stylesheet** | you want a completely different look, such as drawing buttons with Minecraft's pictures. *Ore* does this | [Ore](05-built-in-styles.md#ore) |
+| **a whole stylesheet** | you want a completely different look, such as drawing buttons with Minecraft's pictures. *Ore* does this | [Ore](01-stylesheets.md#ore) |
 
 ### Colours for code
 
@@ -1523,6 +1523,6 @@ com.example.wolfquest.WolfQuestPlugin
 
 ## Next
 
-Your app and its window now take their colours from themes. Before the next idea, it's worth knowing what to do when a
-rule doesn't work. [Lesson 2: Find and fix mistakes in your CSS](02-find-and-fix-mistakes.md) breaks a rule on purpose, then finds out from the game's log
-what CrystalGUI did with it. Like every core page, it starts fresh from the starter.
+Your app's colours fit any theme now. Its sizes don't fit any window: every one is a fixed number of pixels.
+[Lesson 16: Sizes that adapt to the text and the window](16-sizes-that-adapt.md) makes the buttons grow with their words, and
+the heading grow with its window. Like every core lesson, it starts fresh from the starter.

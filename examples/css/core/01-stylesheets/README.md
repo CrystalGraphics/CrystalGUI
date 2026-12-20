@@ -1,9 +1,8 @@
-# Wolf quest: bring in other stylesheets and pictures
+# Wolf quest: stylesheets
 
 This is the quest board as it is at the end of
 [Stylesheets: add them to your app and split them up](../../../../docs/css/core/01-stylesheets.md):
-the [starter](../starter/), with the **Accept** button's rules in a stylesheet of their own and a bone on the first
-quest. `buttons.css` is new, and `quest.css` is changed. The Java is the starter's.
+the [starter](../starter/), with the **Accept** button's rules in a stylesheet of their own. `buttons.css` is new, and `quest.css` is changed. The Java is the starter's.
 
 ## Before you run it
 

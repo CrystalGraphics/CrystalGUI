@@ -488,4 +488,6 @@ textfield::selection {
 
 ## Next
 
-Your board can change its own words now, but nothing on it moves until a player does something. [Lesson 18, Animations: make elements move on their own](18-animations.md) makes the emeralds breathe on their own, and fades the quests in when the board opens. Begin it with a fresh copy of the starter.
+You've styled pieces that CSS adds, and two that the search box draws. The checkbox beside it has pieces too: its dark square
+is still CrystalGUI's, and nothing you know can choose it.
+[Lesson 11, Parts: style the pieces inside an element](11-parts.md) shows you how. Begin it with a fresh copy of the starter.

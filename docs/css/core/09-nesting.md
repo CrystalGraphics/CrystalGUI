@@ -562,6 +562,6 @@ textfield {
 
 ## Next
 
-Your rules are together now, but every size in them is still a fixed number of pixels. [Lesson 16: Sizes that adapt to the text and the window](16-sizes-that-adapt.md)
-makes the buttons grow with their words, and the heading grow with its window. Start it with a fresh copy of the
-starter.
+Every rule so far has changed an element your Java made. CSS can also add a piece that your Java never did.
+[Lesson 10, ::before and ::after: add text and numbers](10-before-and-after.md) numbers the quests, marks the ones that are
+done and pins a badge on a panel. Start it with a fresh copy of the starter.

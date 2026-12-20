@@ -70,3 +70,21 @@ window = [280, 30, 800, 740]
 crop = [256, 10, 848, 774]
 around = 0
 clip = { seconds = 4.2, fps = 25, start = [["point", "desktop .__resizer-right__"]], later = [[0.3, ["press", "desktop .__resizer-right__"]], [0.5, ["glide", "desktop :root", 995, 400, 0.8]], [1.6, ["glide", "desktop :root", 940, 400, 0.8]], [2.7, ["glide", "desktop :root", 1080, 400, 0.8]], [3.8, ["release"]]] }
+
+# Step 6: dragged past 700 and back, the heading smaller while the quests are stacked
+
+[[picture]]
+name = "step-6"
+step = 6
+window = [280, 30, 800, 740]
+crop = [256, 10, 848, 774]
+around = 0
+clip = { seconds = 3.1, fps = 25, start = [["point", "desktop .__resizer-right__"]], later = [[0.3, ["press", "desktop .__resizer-right__"]], [0.5, ["glide", "desktop :root", 920, 400, 0.8]], [1.6, ["glide", "desktop :root", 1080, 400, 0.8]], [2.7, ["release"]]] }
+
+# Step 7: scooped corners on both quests
+
+[[picture]]
+name = "step-7"
+step = 7
+crop = "#quests"
+around = 12

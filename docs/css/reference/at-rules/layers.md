@@ -51,7 +51,7 @@ layer:
 
 <p><img src="../../../../images/css/reference/at-rules/layers/overview.webp" alt="A slate shop card with a Buy button, twice. With both rules as they are, the button is a gray square with white letters: the shared stylesheet's id wins. With the shared rule in a layer, it's gold and round with dark letters: your button rule wins" width="880"></p>
 
-[Lesson 6, The cascade: decide which rule wins](../../core/06-cascade.md#9-see-a-group-beat-the-points)
+[Lesson 6, The cascade: decide which rule wins](../../core/06-cascade.md#10-put-it-in-a-layer)
 shows where layers come in among everything else that decides a winner. This page is for looking things up.
 
 ---
@@ -337,4 +337,4 @@ button {
 The web's `revert-layer` value, which takes a property back to what the layers below would give it, doesn't work in
 CrystalGUI at the moment. A line that uses it is skipped, as if it weren't there.
 
-**Used in:** [Lesson 6, The cascade: decide which rule wins](../../core/06-cascade.md#9-see-a-group-beat-the-points)
+**Used in:** [Lesson 6, The cascade: decide which rule wins](../../core/06-cascade.md#10-put-it-in-a-layer)

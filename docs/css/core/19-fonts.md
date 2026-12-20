@@ -449,6 +449,11 @@ textfield {
 
 ## Next
 
-The CSS variables you've used so far have no value until a rule sets one, and every element passes its value on to the
-elements inside it. [Lesson 13, Variables: reuse colours and sizes](13-variables.md) gives a variable a value for when nothing has set it, and
-stops one quest's colour leaking into the row inside it. Take a fresh copy of the starter for it.
+That's the last of the core ideas, and the whole CSS language with it. You can read any stylesheet now, and say what each
+line does.
+
+From here, go by what you want to make. [The core ideas of CSS](README.md) lists every lesson for when you want one again, the
+[layout pages](../reference/layout/README.md) put elements where you want them, and
+[Picture effects](../reference/images/effects.md) and [Text effects](../reference/text/effects.md) are full of looks to take.
+To change one element's styles with no stylesheet at all,
+[Use Java to set and read an element's styles](../styling/set-and-read-styles-in-java.md) shows how.

@@ -24,7 +24,7 @@ use a variable to fill the progress bar.
 Here's the board at the end of this lesson. *Feed the wolves* has been accepted, so it's dark olive green with a
 yellow-green title. The mouse is over *Find the lost wolf*, so its title is pale gold:
 
-<img src="../../../images/css/core/13-variables/finished.webp" alt="The board at the end of the lesson. Feed the wolves has been accepted, so it's dark olive green with a yellow-green title. The mouse is over Find the lost wolf, so its title is pale gold" width="636">
+<img src="../../../images/css/core/13-variables/finished.webp" alt="The board at the end of the lesson. Feed the wolves has been accepted, so it's dark olive green with a green border and a yellow-green title. The mouse is over Find the lost wolf, so its title is pale gold" width="636">
 
 **Get ready to:**
 
@@ -32,6 +32,7 @@ yellow-green title. The mouse is over *Find the lost wolf*, so its title is pale
 - change a variable in only one part of your board
 - make one variable from another
 - let Java choose a value, while CSS decides how to use it
+- give a variable a value to start with, and choose how far it reaches, with `@property`
 
 ---
 
@@ -150,12 +151,13 @@ can use.
 
 ## What you'll do
 
-This lesson's steps are in three sections. Each one ends with something that works, so you can stop there and come back
+This lesson's steps are in four sections. Each one ends with something that works, so you can stop there and come back
 later:
 
 1. [Keep each value in one place](#keep-each-value-in-one-place)
 2. [Change a variable in part of your board](#change-a-variable-in-part-of-your-board)
 3. [Let Java choose a value](#let-java-choose-a-value)
+4. [Set rules for a variable](#set-rules-for-a-variable)
 
 After the steps, there's everything else you might need to look up, such as [where to set a
 variable](#where-to-set-a-variable), [ways to use one](#ways-to-use-a-variable) and [what to check when one doesn't
@@ -592,6 +594,129 @@ Java now says how many quests have been accepted, and your CSS decides how to sh
 
 ---
 
+## Set rules for a variable
+
+A variable has two habits you haven't had a say in yet. **Until something sets it, it has no value at all**, which is how
+the whole bar turned gold in step 7. And **once something does set it, everything inside that element gets it too**, whether
+you wanted that or not. `@property` gives you a say in both.
+
+Think of a school uniform list with a blank on it: *Jumper colour: ____*. The school adds two notes underneath: *if you
+leave it blank, it's navy*, and *your choice is for this child only, not their brothers and sisters*. Nobody has picked a
+colour yet. They've said how the blank behaves. **`@property` is those two notes, for a variable.**
+
+### 10. Give it a value to start with
+
+Let's put a variable in charge of the border round each quest, so a quest can have its own. In the `.panel` rule, change the
+colour in `border`:
+
+```css
+.panel {
+    --quest-title: var(--quest-highlight);
+    flex-grow: 1;
+    padding: 16px;
+    border: 2px solid var(--quest-frame);
+    border-radius: 14px;
+    gap: 10px;
+    background: #2b2118;
+}
+```
+
+If you save now, the borders disappear, because nothing sets `--quest-frame`. You could write a fallback, as in step 8, but
+then you'd have to repeat it in every rule that uses the variable. Instead, say once what it starts as. Add the second rule here to
+the end of `quest.css`. (`.note` is already there, so you can find the place.) Then save:
+
+```css
+.note {
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+@property --quest-frame {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #c9a15a;
+}
+```
+
+| Line | What it says |
+|---|---|
+| `syntax: "<color>";` | what kind of value this variable is meant to hold: here, a colour |
+| `inherits: true;` | if an element sets it, the elements inside get that value too. It's what variables do anyway |
+| `initial-value: #c9a15a;` | what it is wherever nobody has set it |
+
+**You should see:** both quests have their gold borders, the same as before you started.
+
+**If you don't:** if there are no borders, search the game's log for `@property`. All three lines have to be there, with the
+quotes round `<color>`, or CrystalGUI skips the whole rule and says so.
+
+### 11. Watch a value leak
+
+*Feed the wolves* is the easy quest, so let's give it a green border. The panel already draws its border with
+`--quest-frame`, so we only change what that is, for that one panel. The dark row at the bottom of each quest could use
+`--quest-frame` too, so it always matches. Add the first rule at the end of the file, and change one line in `.bottom`:
+
+```css
+.panel:first-child {
+    --quest-frame: #7be08a;
+}
+
+.bottom {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--quest-space);
+    padding: 10px;
+    border: 1px solid var(--quest-frame);
+    border-radius: 10px;
+    background: #1b140e;
+}
+```
+
+No rule sets `--quest-frame` on either row. **What colour will each row's border be?** Make your guess, then save.
+
+**You should see:** *Feed the wolves* has a green border, **and so does the row inside it**. *Find the lost wolf* and its row
+are gold:
+
+<img src="../../../images/css/core/13-variables/step-11.webp" alt="The two quest panels. Feed the wolves has a green border, and the row inside it has a green border too. Find the lost wolf's border and row are gold" width="880">
+
+**If you don't:** if neither row changed, the line you edited is in another rule. `.bottom:hover .item` is nearby, and looks
+similar.
+
+The row is inside a panel that set `--quest-frame` to green, so it inherited the green. That's often exactly what you want:
+it's how one line recoloured a whole title in step 4.
+
+### 12. Stop it
+
+Suppose it isn't what you want here. Green means *this quest is easy*, and that's about the quest, not about its reward. In
+your `@property` rule, change one word:
+
+```css
+.note {
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+@property --quest-frame {
+    syntax: "<color>";
+    inherits: false;
+    initial-value: #c9a15a;
+}
+```
+
+**You should see:** *Feed the wolves* keeps its green border, and the row inside it turns gold:
+
+<img src="../../../images/css/core/13-variables/step-12.webp" alt="The two quest panels. Feed the wolves still has a green border, and the row inside it has a gold border. Find the lost wolf's border and row are both gold" width="880">
+
+**If you don't:** check you changed `inherits` and not `syntax`.
+
+With `inherits: false`, the panel's green stays on the panel. Nothing sets `--quest-frame` on the row, so the row gets the
+starting value.
+
+**Most variables don't need `@property`.** Reach for it when one is used in many rules and needs the same fallback in all of
+them, or when a value keeps turning up further in than you meant. [@property](../reference/values/registered-variables.md#property)
+has what else `syntax` can say.
+
+---
+
 ## Where to set a variable
 
 You don't have to read the rest of these sections now. They're here for when you need to look something up. **Where you
@@ -755,8 +880,8 @@ rule starts, such as `wolfquest:quest:154`:
 
 ## Try it yourself
 
-1. Four rules use the same dark brown, `#5c4526`, for a border: `.bottom`, `textfield`, `.status` and `.bar`. Put it in
-   a variable called `--quest-edge`, set it with your other variables, and use it in all four rules. Then change it to
+1. Three rules use the same dark brown, `#5c4526`, for a border: `textfield`, `.status` and `.bar`. Put it in a variable
+   called `--quest-edge`, set it with your other variables, and use it in all three rules. Then change it to
    `goldenrod`. **Which borders will change?** Make your guess before you save.
 2. Suppose you add this rule at the end of `quest.css`. **Which of these will turn plum, a light purple: what you type
    in the search box, its hint, and *Hide accepted quests*? Why doesn't the other one change?** Make your guesses, then
@@ -791,11 +916,11 @@ rule starts, such as `wolfquest:quest:154`:
 }
 ```
 
-Then, in each of the four rules, change the `border` line's `#5c4526` to `var(--quest-edge)`. In `.bottom`, `.status`
-and `.bar`, that line is `border: 1px solid var(--quest-edge);`, and it's the same in `textfield`.
+Then, in each of the three rules, change the `border` line's `#5c4526` to `var(--quest-edge)`, so it's
+`border: 1px solid var(--quest-edge);`.
 
-With `goldenrod`, the borders of both bottom rows, the search box, the status strip and the progress bar turn a deep
-yellow. The panels keep their own gold border, because `.panel` uses `#c9a15a`, not `#5c4526`.
+With `goldenrod`, the borders of the search box, the status strip and the progress bar turn a deep yellow. The quests and
+their bottom rows keep theirs, because those come from `--quest-frame`.
 
 **2.** What you type and the hint both turn plum. The `textfield` rule uses `var(--quest-text)`, and the search box is
 inside `options`, where it's now plum. The hint is a darker plum, because a hint is half as bright.
@@ -816,10 +941,9 @@ Now `options` works out its own colour, which is plum, and the checkbox inherits
 **3.** It's **bright red**. `--quest-title` is only set on the panels, and the heading isn't inside one. So it has no
 value there, and the heading uses the fallback.
 
-**You should see:** for part 1, deep yellow borders around both bottom rows, the search box, the status strip and the
-progress bar:
+**You should see:** for part 1, deep yellow borders around the search box, the status strip and the progress bar:
 
-<img src="../../../images/css/core/13-variables/try-it-1.webp" alt="The board with --quest-edge set to goldenrod. Both bottom rows, the search box, the status strip and the bar have deep yellow borders. The panels' borders don't change" width="636">
+<img src="../../../images/css/core/13-variables/try-it-1.webp" alt="The board with --quest-edge set to goldenrod. The search box, the status strip and the bar have deep yellow borders. The quests' borders don't change" width="636">
 
 For part 2, type in the search box to see plum text. Once you've added `color`, *Hide accepted quests* is plum too.
 Here's the row with the search box, first with the first rule, then with `color` added:
@@ -830,7 +954,7 @@ For part 3, *Wolf quests* is bright red:
 
 <img src="../../../images/css/core/13-variables/try-it-3.webp" alt="Wolf quests in bright red" width="880">
 
-**If you don't:** for part 1, check that each of the four `border` lines uses `var(--quest-edge)`. For part 2, check
+**If you don't:** for part 1, check that each of the three `border` lines uses `var(--quest-edge)`. For part 2, check
 the dot in `.options`. For part 3, check the `#`, and the comma before `tomato`.
 
 </details>
@@ -883,7 +1007,7 @@ The other files are the same as the starter's. The answers to *Try it yourself* 
     --quest-title: var(--quest-highlight);
     flex-grow: 1;
     padding: 16px;
-    border: 2px solid #c9a15a;
+    border: 2px solid var(--quest-frame);
     border-radius: 14px;
     gap: 10px;
     background: #2b2118;
@@ -894,7 +1018,7 @@ The other files are the same as the starter's. The answers to *Try it yourself* 
     align-items: center;
     gap: var(--quest-space);
     padding: 10px;
-    border: 1px solid #5c4526;
+    border: 1px solid var(--quest-frame);
     border-radius: 10px;
     background: #1b140e;
 }
@@ -1020,6 +1144,16 @@ textfield {
 .panel.accepted {
     --quest-highlight: yellowgreen;
     background: darkolivegreen;
+}
+
+@property --quest-frame {
+    syntax: "<color>";
+    inherits: false;
+    initial-value: #c9a15a;
+}
+
+.panel:first-child {
+    --quest-frame: #7be08a;
 }
 ```
 
@@ -1222,12 +1356,12 @@ com.example.wolfquest.WolfQuestPlugin
 - give one element and everything inside it their own value, and work out which value each element uses
 - make one variable from another, and choose where to set it
 - add a fallback, and let Java set a value that CSS uses
+- give a variable a starting value, and stop it being passed down, with `@property`
 
 ---
 
 ## Next
 
-The board's cream, its gold and its main gap now come from its own variables. But look around it. The window's title bar still has
-CrystalGUI's colours, and tooltips, menus and dialogs would too. Their colours come from variables as well, in the
-player's **theme**. Next, [Lesson 15, Themes: recolour your whole app at once](15-themes.md) shows you how to make your own theme, so that they match
-your board. Like every core page, it starts fresh from the starter quest board.
+A variable names one value. Look at `.bottom` and `.status` in the starter, though: they share three lines, typed out twice.
+[Lesson 14, Mixins and functions: reuse whole sets of styles](14-mixins-and-functions.md) gives a whole set of lines a name,
+and a sum one too. Like every core lesson, it starts fresh from the starter quest board.

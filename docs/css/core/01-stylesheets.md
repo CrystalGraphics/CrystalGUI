@@ -1,61 +1,39 @@
 ---
 title: "Stylesheets: add them to your app and split them up"
-description: Connect a CSS file to your app, then change how the app looks while the game is running.
+description: Connect CSS files to your app, see changes while the game runs, and share one file of styles between several apps.
 sidebar_position: 2
-kind: task
+kind: lesson
 ---
 
 # Stylesheets: add them to your app and split them up
 
 <!-- remake: python tools/studio/studio.py take css/core/01-stylesheets -->
 
-A **stylesheet** is a text file of CSS **rules**. Each rule says how some of your elements should look, such as *make
-the title gold*. You connect the stylesheet to your app once. After that, you can change a colour in the file and save
-it while the game is running, and your app's open window changes too. This is called **live reload**.
+The [starter quest board](00-starter-quest-board.md) keeps all its CSS in one file, `quest.css`. That's fine for one board.
+But say you build a shop next, and you want its buttons to be these same gold buttons. You could copy the rules across.
+Then one day you make the gold a little darker, in one of the two files, and your shop and your board no longer match.
 
-Here's the starter quest board with the game running. On the left, its heading is gold. On the right, the heading's
-colour has been changed to `lightgreen` in the stylesheet, and the file saved:
+A **stylesheet** is a text file of CSS rules, and **an app can use as many as you like.** In this lesson, you'll change the
+board while the game is running, then move its buttons into a file of their own that any app can read. Here's the board at
+the end, with its buttons rounder and wider. The round ends come from the shared file, and the width is the board's own:
 
-<img src="../../../images/css/core/01-stylesheets/live-reload.webp" alt="Two copies of the starter quest board. On the left, labelled color: #ffd257, the heading Wolf quests is gold. On the right, labelled color: lightgreen, the same heading is light green, and nothing else has changed" width="880">
+<img src="../../../images/css/core/01-stylesheets/finished.webp" alt="The bottom of both quest panels up close, at the end of the lesson. The gold Accept buttons have completely round ends, like pills, and are wider than before" width="880">
 
-Use a stylesheet when you want to choose your app's colours, sizes and layout. Live reload makes it quicker to find the
-ones that look right, because you don't have to restart the game to see each change.
+**Get ready to:**
 
----
+- find the line of Java that connects a stylesheet, and change a colour without restarting the game
+- split a stylesheet into two files with `@import`
+- change a shared style in one place, and override it in another
+- give a whole app a new look with one line
 
-## What you need
-
-- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.** You'll use types, classes, ids,
-  colours and sizes.
-- **A fresh copy of [the starter quest board](00-starter-quest-board.md).** This page uses its stylesheet, and
-  adds a second one in [Use more than one stylesheet](#use-more-than-one-stylesheet).
+<!-- use -->
 
 ---
 
-## The whole example
+## How a stylesheet gets onto your app
 
-The starter quest board already has a stylesheet. It takes two pieces: the CSS file, and one line of Java that connects
-it to the app.
-
-The CSS file is `src/main/resources/assets/wolfquest/ui/styles/quest.css`. Its first rules style the board and its
-heading:
-
-```css
-.board {
-    padding: 24px;
-    gap: 12px;
-    background: #140f0a;
-    color: #f4e9d8;
-}
-
-#heading {
-    color: #ffd257;
-    font-size: 32px;
-    font-weight: bold;
-}
-```
-
-The line that connects it is in `src/main/java/com/example/wolfquest/WolfQuest.java`, where the app is set up:
+The starter already has a stylesheet. It takes two pieces: the CSS file, and one line of Java that connects it. The file
+is `src/main/resources/assets/wolfquest/ui/styles/quest.css`, and the line is in `WolfQuest.java`, where the app is set up:
 
 ```java
     public static final ApplicationKind APP = ApplicationKind.define("wolfquest:quest")
@@ -67,151 +45,223 @@ The line that connects it is in `src/main/java/com/example/wolfquest/WolfQuest.j
             .build();
 ```
 
-`.sheet("wolfquest:quest")` tells CrystalGUI to use `quest.css` for this app. [How CrystalGUI finds the
-file](#how-crystalgui-finds-the-file) explains how that name leads to the file. **To add a stylesheet to your own
-app**, put your CSS file in your mod's `ui/styles` folder, and add a `.sheet(...)` line like this one.
+`.sheet("wolfquest:quest")` says *use `quest.css`, from `wolfquest`'s assets, for every page of this app*. **To add one to
+your own app**, put a CSS file in your mod's `ui/styles` folder, and write a `.sheet(...)` line like this one.
 
-Now see it change:
+Think of the decorator from the Introduction. A stylesheet is the list you hand them. `.sheet(...)` is you handing it
+over. A list that's still in your pocket changes nothing, however good it is.
+
+---
+
+## What you need
+
+- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.**
+- **A fresh copy of [the starter quest board](00-starter-quest-board.md),** open in your editor.
+- **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** and the game's log where you can see it. You won't
+  touch the Java.
+
+---
+
+## See changes while the game runs
+
+### 1. Change a colour without restarting
+
+Finding the right gold takes a few tries, and you don't want to restart Minecraft for each one. **You don't have to.**
+When you start the game from your project, CrystalGUI watches your CSS files, and reads one again whenever you save it.
+That's called **live reload**.
 
 1. **Start the game from your project,** such as with `runClient` in Gradle, and open a world.
-2. Press **left Alt** to show CrystalGUI's desktop. On CrystalGUI's taskbar, press **Start**, the button with a *C* and
-   a gem on it. That opens the launcher, which lists the apps you can open. Choose **Wolf quest**.
+2. Press **left Alt** to show CrystalGUI's desktop. On CrystalGUI's taskbar, press **Start**, the button with a *C* and a
+   gem on it. That opens the launcher, which lists the apps you can open. Choose **Wolf quest**.
 3. Leave that window open. In `quest.css`, in the `#heading` rule, change `#ffd257` to `lightgreen`, then save the file.
 
-**You should see:** the board, with *Wolf quests* in big gold letters at the top. When you save the file, *Wolf quests*
-turns light green, and the game's log says `CrystalGUI hot reload: wolfquest:ui/styles/quest.css`. Change it back to
-`#ffd257`, and save again.
+**You should see:** *Wolf quests* turns light green as soon as you save, and the game's log says
+`CrystalGUI hot reload: wolfquest:ui/styles/quest.css`:
+
+<img src="../../../images/css/core/01-stylesheets/live-reload.webp" alt="Two copies of the starter quest board. On the left, labelled color: #ffd257, the heading Wolf quests is gold. On the right, labelled color: lightgreen, the same heading is light green, and nothing else has changed" width="880">
 
 **If you don't:**
 
 - **The board has no dark brown background, and its text isn't gold:** look in the game's log for
   `StyleSheetRegistry: no stylesheet found for 'wolfquest:quest'`. If that message is there, check the CSS file's
-  folders and name, then close the window and open it again. If it isn't, check that `QuestPage.java` is the starter's.
-- **The heading stays gold after you save, and there's no `hot reload` message:** check that you changed `quest.css` in
+  folders and name, then close the window and open it again.
+- **The heading stays gold, and there's no `hot reload` message:** check that you changed `quest.css` in
   `src/main/resources`, not a copy in a folder such as `build`. [How live reload works](#how-live-reload-works) has more
   to check.
 - **There's a `hot reload` message, but the heading stays gold:** CrystalGUI has read the file, so check the line you
   changed. It needs a colon after `color`, and a semicolon at the end.
-- **The app isn't in the launcher:** check the file in `META-INF/services`. It has to say
-  `com.example.wolfquest.WolfQuestPlugin`. Then restart the game.
+
+Change it back to `#ffd257`, and save again. From now on, save after every change and watch the window.
 
 ---
 
-## How it works
+## Give the buttons a file of their own
 
-### How CrystalGUI finds the file
+A recipe for a pie says *make the pastry on page 12*. It doesn't print the pastry recipe again. When you get to that line,
+you turn to page 12, do what it says, and come back. CSS has a line like that, and it's called **`@import`**.
 
-`.sheet("wolfquest:quest")` connects the stylesheet. It gives CrystalGUI the file's name in two parts, with a colon
-between them:
+### 2. Move the rules out
 
-- **`wolfquest`** is a folder inside `assets`. It's normally your mod's id.
-- **`quest`** is the CSS file's name, without `.css`. CrystalGUI always looks in the `ui/styles` folder.
-
-You can also put your stylesheets in folders of their own:
-
-| In your Java | The file, inside `src/main/resources` |
-|---|---|
-| `.sheet("wolfquest:quest")` | `assets/wolfquest/ui/styles/quest.css` |
-| `.sheet("wolfquest:shop/prices")` | `assets/wolfquest/ui/styles/shop/prices.css` |
-
-Use only lowercase letters, numbers, `_` and `-` in the names of your folders and CSS files. Some Minecraft versions
-can't find files with capital letters or spaces in their names.
-
-**Don't mix this up with the name in `define("wolfquest:quest")`.** That's the app's unique name, and it doesn't choose
-a file. On the starter board the two names happen to be the same, but they do different jobs, so they don't have to
-match.
-
-### What the stylesheet changes
-
-The stylesheet works on **every page in this app**, but not on other apps. `.board` chooses the page, because
-`QuestPage.java` gives it that class with `addClass("board")`. `#heading` chooses the heading, because `QuestPage.java`
-gives it that id with `setId("heading")`. To find out more, see [Lesson 3, Selectors: choose which elements to style](03-selectors.md).
-
-> [!WARNING]
-> Show your pages with `.routes(...)`, as `WolfQuest.java` does. At the moment, if you use `.content(...)` to show a
-> page that's a Java class, such as `QuestPage`, CrystalGUI doesn't load the stylesheet from `.sheet(...)`. You can
-> still [add it in Java](#add-a-stylesheet-in-java).
-
-### How live reload works
-
-When you start the game **from your project**, CrystalGUI finds your project's own `src/main/resources` folder, and
-watches the `assets` folder inside it. You don't have to turn anything on. When you save a CSS file that's in use,
-CrystalGUI reads it again. Every open window that uses the file then changes.
-
-- **This works in normal Gradle, IntelliJ, Eclipse and VS Code projects.** The game's log says which folders CrystalGUI
-  is watching, in messages that start with `[hot reload] watching`. If none of them has your `assets` folder, add
-  `-Dcrystalgraphics.resourceOverrideDirs=` to the JVM arguments you start the game with. Straight after the `=`, put
-  the full path of your `src/main/resources` folder. Then restart the game.
-- **If there's a mistake in a rule, CrystalGUI can skip part or all of that rule.** The log normally says what it
-  skipped. If you leave out a `}`, CrystalGUI can skip the next rule too.
-- **Live reload is for CSS, not Java.** If you change a Java file, including its `.sheet(...)` line, restart the game.
-
-**A normal game doesn't have live reload.** There, CrystalGUI reads every stylesheet again when Minecraft reloads its
-resources. Minecraft does that when you change resource packs. You can also do it yourself: go back to the game, with no
-menus or windows open, then hold **F3** and press **T**. The log then says how many stylesheets CrystalGUI read, in a
-message that starts with `CrystalGUI resource reload:`.
-
----
-
-## Variations
-
-Each variation starts from the example above.
-
-### Use more than one stylesheet
-
-A big app is easier to change when its CSS is in several files. For example, the rules that every page uses could have a
-file of their own, called `shared.css`. Below, the rule for `text` works on every page. The rule for `.board` is only
-there to show what happens when two files disagree. Put both rules in
-`src/main/resources/assets/wolfquest/ui/styles/shared.css`:
+First, the file to read. In the same folder as `quest.css`, make a new file called `buttons.css`. **Cut** the four rules
+for the **Accept** button out of `quest.css`, from `.accept {` to the end of `.accept:focus-visible`, and paste them in:
 
 ```css
-.board {
-    background: darkgreen;
+.accept {
+    width: 112px;
+    height: 40px;
+    border: 1px solid #ffe08a;
+    border-radius: 8px;
+    background: #d9a93f;
+    color: #2b1d0c;
+    font-weight: bold;
+    transition: background 0.2s ease-out;
 }
 
-text {
-    font-weight: bold;
+.accept:hover {
+    background: #f0c865;
+}
+
+.accept:active {
+    background: #b8862b;
+}
+
+.accept:focus-visible {
+    outline: 2px solid #f4e9d8;
+    outline-offset: 2px;
 }
 ```
 
-Now connect it too. In `WolfQuest.java`, add its name before `"wolfquest:quest"`, with a comma between them. Then
-restart the game and open **Wolf quest** again:
+Save both files.
+
+**You should see:** the **Accept** buttons lose their gold, and go back to how CrystalGUI draws a button by default.
+**That's right for now.** Your Java connects one stylesheet to the app, `quest.css`. A file sitting next to it isn't read
+by anybody until something points at it.
+
+<img src="../../../images/css/core/01-stylesheets/step-2.webp" alt="The bottom row of Feed the wolves up close. The Accept button is plain: grey, with light grey letters and small round corners, and none of the gold" width="880">
+
+**If you don't:** if the buttons are still gold, the rules are still in `quest.css`. You've copied them where this step
+needs them cut.
+
+### 3. Read them back in
+
+Add this as the **very first line** of `quest.css`, above everything, and save:
+
+```css
+@import "wolfquest:ui/styles/buttons.css";
+
+/* The quest board's styles */
+
+.board {
+    padding: 24px;
+    gap: 12px;
+    background: #140f0a;
+    color: #f4e9d8;
+}
+```
+
+Only the first line is new. It says *read `buttons.css`, and use its rules as if they were written here*. Here's the
+address in pieces:
+
+```text
+"wolfquest:ui/styles/buttons.css"
+ └───┬───┘ └────────┬──────────┘
+  whose it is    where it is, inside that mod's assets folder
+```
+
+`wolfquest` is your mod's id, so this is `src/main/resources/assets/wolfquest/ui/styles/buttons.css`. It's how Minecraft
+names its own files too. `@import` is an **at-rule**: a line that starts with `@` is an instruction about the stylesheet
+itself, not a style for some elements.
+
+**You should see:** the buttons are gold again, exactly as they started.
+
+**If you don't:** search the game's log for `@import`.
+
+- **`no such file`** means the address is wrong. Check the file's name and folder against the line.
+- **`it applies only before every other rule`** means there's a rule above your `@import`. Move the line to the top. CSS
+  wants to know everything it's reading before it starts on your own rules.
+
+### 4. Change the shared file
+
+Here's what the split is for. Leave `quest.css` alone, and in `buttons.css` make the corners completely round. Change one
+line in `.accept`:
+
+```css
+    border-radius: 20px;
+```
+
+Save `buttons.css`.
+
+**You should see:** both buttons turn into pills, straight away. CrystalGUI knows `quest.css` read this file, so saving
+either one updates the board. A shop that imported the same file would have pill buttons too.
+
+<img src="../../../images/css/core/01-stylesheets/step-4.webp" alt="The bottom row of Feed the wolves up close. The Accept button is gold again, and its ends are completely round, like a pill" width="880">
+
+**If you don't:** check you changed the `border-radius` in `.accept`, in `buttons.css`.
+
+### 5. Disagree with it, in your own file
+
+A shared file won't always be right for one app. Suppose the board's buttons should be wider than everybody else's. Add
+this to the **end** of `quest.css`:
+
+```css
+.accept {
+    width: 150px;
+}
+```
+
+Now two files set the width of the same button: `112px` over there, `150px` here. Guess which wins, then save.
+
+**You should see:** wider buttons. **Imported rules count as if they were typed where the `@import` is,** and that's the
+top of the file. So your rule is the lower of the two, and when two rules are otherwise even, the lower one wins.
+
+<img src="../../../images/css/core/01-stylesheets/step-5.webp" alt="The bottom row of Feed the wolves up close. The gold pill button is wider than before" width="880">
+
+**If you don't:** check that the rule is in `quest.css` and not in `buttons.css`.
+
+That's a shared stylesheet you can still argue with. **Put what your apps agree on in one file, and what's different about
+each one in its own.**
+
+---
+
+## Shorter addresses
+
+An address without a mod's id in front **starts from the folder the stylesheet is in**. `quest.css` is in
+`assets/wolfquest/ui/styles/`, so from there:
+
+| You write | The file that's read |
+|---|---|
+| `"buttons.css"` | `assets/wolfquest/ui/styles/buttons.css`, next to it |
+| `"shared/buttons.css"` | `assets/wolfquest/ui/styles/shared/buttons.css`, in a folder next to it |
+| `"../../textures/gui/paw.png"` | `assets/wolfquest/textures/gui/paw.png`. Each `../` goes up one folder |
+
+Pictures have addresses in the same form, inside `url(...)`, as in
+`background-image: url("minecraft:textures/item/bone.png");`. [url()](../reference/values/url.md) has every kind, and
+[@import](../reference/at-rules/import.md) has the rest of what an import can do.
+
+---
+
+## Three other ways to add a stylesheet
+
+| You want to | Use |
+|---|---|
+| have one CSS file bring in another | `@import`, as you did above |
+| list several files for one app, in your Java | `.sheet(...)` with more than one name |
+| add a file only while one page is on the screen | `addStylesheet(...)` |
+| use a ready-made look | an [optional stylesheet](#optional-stylesheets) |
+
+### List several in `.sheet(...)`
+
+This connects the same two files without the `@import` line:
 
 ```java
-            .sheet("wolfquest:shared", "wolfquest:quest")
+            .sheet("wolfquest:buttons", "wolfquest:quest")
 ```
 
-**You should see:** the text that `QuestPage.java` makes is all bold now, because of the rule for `text` in
-`shared.css`. You'll notice it most in the details under each title, and in *Quests accepted*. But the board's
-background is still dark brown, not dark green.
-
-Here's the *Feed the wolves* panel up close. On the left, with only `quest.css`. On the right, with `shared.css` listed
-first: its details, *Reward* and *Emeralds* are bold, and the board around the panel is still dark brown:
-
-<img src="../../../images/css/core/01-stylesheets/two-stylesheets.webp" alt="The Feed the wolves panel twice. On the left, labelled quest.css, its details are in normal letters. On the right, labelled shared.css, then quest.css, the details, Reward and Emeralds are bold, and the board behind the panel is the same dark brown" width="880">
-
-**If you don't:** if the details aren't bold, look in the game's log for
-`StyleSheetRegistry: no stylesheet found for 'wolfquest:shared'`. If it's there, check that `shared.css` is in the same
-folder as `quest.css`.
-
-The background stays brown because both files have a rule for `.board`, and the rules disagree about `background`.
-**When two rules have the same selector, the one in the last stylesheet in the list wins.** Here, that's `quest.css`. So put the styles that every page uses first, and the styles for one page after them. You can now delete
-the `.board` rule from `shared.css`.
+**When two rules have the same selector, the one in the last stylesheet in the list wins.** So put what every page shares
+first, and your own page after it. Java only changes when the game starts, so you'd restart after this.
 
 When the selectors are different, the order doesn't always decide.
 [Lesson 6, The cascade: decide which rule wins](06-cascade.md) explains what else does.
-
-To use the same rules in several apps, add the same stylesheet to each app.
-
-> [!TIP]
-> **A stylesheet can also bring in another one itself,** with a line called `@import`. Put `@import url("shared.css");`
-> at the top of `quest.css`, before its rules, and your Java only has to name `"wolfquest:quest"`. It works like listing
-> `shared.css` first. [url()](../reference/values/url.md) says how to write where the other file is.
-
-> [!TIP]
-> **Your stylesheets can share CSS variables.** A **CSS variable** is a name you give to a value, such as `--gold` for a
-> colour. If you set it in a rule for `:root`, all of your app's stylesheets can use it. [Use CSS variables to reuse
-> colours and sizes](13-variables.md) shows how.
 
 ### Add a stylesheet in Java
 
@@ -262,19 +312,338 @@ pack. To test a resource pack, use your mod's jar in a normal game.
 
 ---
 
-## Related guides
+## Optional stylesheets
 
-- [Optional stylesheets](05-built-in-styles.md#optional-stylesheets) lists the ones that come with
-  CrystalGUI. One of them is Ore, which uses pictures for buttons and other controls, and a Minecraft font for all text.
-- [Lesson 3, Selectors: choose which elements to style](03-selectors.md) shows how to choose
-  exactly the elements you want.
-- [Lesson 6, The cascade: decide which rule wins](06-cascade.md) explains which rule
-  wins, including when the rules are in different stylesheets.
-- [Lesson 13, Variables: reuse colours and sizes](13-variables.md) shows how to use the same
-  values in many rules.
-- [Lesson 12, Scoped styles: change only one part of your app](12-scoped-styles.md) shows how to stop a stylesheet from changing
-  other elements.
-- [When styles go wrong](../styling/when-it-goes-wrong.md) helps when a change doesn't show up.
-- [Lesson 5, Built-in styles: change how elements look by default](05-built-in-styles.md) explains why elements
-  already have colours and sizes before you add a stylesheet, and shows how to change them.
-- [Element types](../reference/element-types.md) lists the elements you can use, and their names in CSS.
+CrystalGUI comes with two stylesheets that your app only uses if you ask for them. **`crystalgui:ore` gives every control
+Minecraft's own look**, with its pictures and its font. These are the same controls with the same Java, without it and with
+it:
+
+<img src="../../../images/css/core/01-stylesheets/ore.webp" alt="The same five controls twice: a button, a text box, a checkbox, a switch and a slider. On the left they have CrystalGUI's flat dark look. On the right, with Ore, they're drawn with Minecraft's stone and wood pictures, and its pixel font" width="880">
+
+To use it, put its name in `.sheet(...)`, **before your own stylesheet**:
+
+```java
+            .sheet("crystalgui:ore", "wolfquest:quest")        // your own stylesheet goes last
+```
+
+**Ore's rules count like yours, so your own don't always win.** The more specific selector wins, and if they're equal, the
+one in the last stylesheet does. That's why yours goes last.
+
+### Ore
+
+Ore uses pictures instead of flat colours for buttons, dropdowns, text fields, checkboxes, switches, sliders, tabs,
+scrollbars and the dividers in a `SplitView`. It also makes these changes:
+
+- **Every element uses the Minecraft font that comes with CrystalGraphics,** the mod that CrystalGUI uses to draw
+  everything. Its `font-size` is `20px`. All text is `2px` lower than usual. Ore gives every element its own
+  `font-family`, so elements don't inherit one from their container. To use another font, give it to the text itself.
+- **Buttons, dropdowns, text fields, switches, sliders and tabs have square corners,** because any round corners are
+  part of their pictures.
+- **Some sizes are different:** text fields and switches are `28px` tall, and tabs are `36px` tall.
+- **Some parts of a `GraphView` don't follow the rules above.** Node titles are `18px`. Text fields and dropdowns
+  beside a port are `22px` tall, with `14px` text and `4px` round corners. They have a flat background instead of a
+  picture.
+- **The class `panel` has styles too:** a picture for its background, a `gap` of `8px`, and `10px` of padding, except
+  for `14px` at the bottom. Any of your own elements with the class `panel` get these styles too, except for properties
+  you set in your own `.panel` rule. Your quest board's `.panel` rule already sets its `gap`, `padding` and
+  `background`, so its panels keep your own.
+
+**Ore has its own rules for states,** such as `button:hover`. They're more specific than a rule for `button` or for one
+class, such as `.accept`. If you change an element's `background`, add rules for its states as well, such as
+`.accept:hover`. Put your stylesheet after Ore, as in the example above.
+
+### Decorations
+
+In apps with an editor and a list of files, CrystalGUI can give a file or its tab a class, such as when the file has an
+error. This stylesheet gives each of these classes a text colour:
+
+`decoration-modified`, `decoration-added`, `decoration-deleted`, `decoration-renamed`, `decoration-untracked`,
+`decoration-conflict`, `decoration-ignored`, `decoration-error`, `decoration-warning`, `decoration-info`,
+`decoration-dirty`, `decoration-readonly` and `decoration-running`.
+
+It also draws a line through text with the class `decoration-deleted`. **You don't need to add these classes yourself.**
+CrystalGUI adds them, and this stylesheet only chooses how they look.
+
+---
+
+## How it all works
+
+### How CrystalGUI finds the file
+
+`.sheet("wolfquest:quest")` connects the stylesheet. It gives CrystalGUI the file's name in two parts, with a colon
+between them:
+
+- **`wolfquest`** is a folder inside `assets`. It's normally your mod's id.
+- **`quest`** is the CSS file's name, without `.css`. CrystalGUI always looks in the `ui/styles` folder.
+
+You can also put your stylesheets in folders of their own:
+
+| In your Java | The file, inside `src/main/resources` |
+|---|---|
+| `.sheet("wolfquest:quest")` | `assets/wolfquest/ui/styles/quest.css` |
+| `.sheet("wolfquest:shop/prices")` | `assets/wolfquest/ui/styles/shop/prices.css` |
+
+Use only lowercase letters, numbers, `_` and `-` in the names of your folders and CSS files. Some Minecraft versions
+can't find files with capital letters or spaces in their names.
+
+**Don't mix this up with the name in `define("wolfquest:quest")`.** That's the app's unique name, and it doesn't choose
+a file. On the starter board the two names happen to be the same, but they do different jobs, so they don't have to
+match.
+
+### How live reload works
+
+When you start the game **from your project**, CrystalGUI finds your project's own `src/main/resources` folder, and
+watches the `assets` folder inside it. You don't have to turn anything on. When you save a CSS file that's in use,
+CrystalGUI reads it again. Every open window that uses the file then changes.
+
+- **This works in normal Gradle, IntelliJ, Eclipse and VS Code projects.** The game's log says which folders CrystalGUI
+  is watching, in messages that start with `[hot reload] watching`. If none of them has your `assets` folder, add
+  `-Dcrystalgraphics.resourceOverrideDirs=` to the JVM arguments you start the game with. Straight after the `=`, put
+  the full path of your `src/main/resources` folder. Then restart the game.
+- **If there's a mistake in a rule, CrystalGUI can skip part or all of that rule.** The log normally says what it
+  skipped. If you leave out a `}`, CrystalGUI can skip the next rule too.
+- **Live reload is for CSS, not Java.** If you change a Java file, including its `.sheet(...)` line, restart the game.
+
+**A normal game doesn't have live reload.** There, CrystalGUI reads every stylesheet again when Minecraft reloads its
+resources. Minecraft does that when you change resource packs. You can also do it yourself: go back to the game, with no
+menus or windows open, then hold **F3** and press **T**. The log then says how many stylesheets CrystalGUI read, in a
+message that starts with `CrystalGUI resource reload:`.
+
+---
+
+## Try it yourself
+
+The search box and the status strip share a look too. Move the starter's `textfield` rule into a new file called
+`inputs.css`, and have `quest.css` read it as well. Then make the search box's corners completely round, **without
+opening `quest.css` again**.
+
+<details>
+<summary>The answer</summary>
+
+Make `inputs.css` beside `buttons.css`, with the `textfield` rule cut out of `quest.css` and its `border-radius` changed:
+
+```css
+textfield {
+    padding: 6px;
+    border: 1px solid #5c4526;
+    border-radius: 20px;
+    background: #1b140e;
+    color: #f4e9d8;
+}
+```
+
+Then read it in, at the top of `quest.css`. Both `@import` lines go before every rule:
+
+```text
+@import "wolfquest:ui/styles/buttons.css";
+@import "wolfquest:ui/styles/inputs.css";
+```
+
+**You should see:** the search box with round ends, like the buttons.
+
+**If you don't:** if the search box turned grey, `inputs.css` isn't being read. Search the log for `@import`.
+
+</details>
+
+---
+
+## The finished files
+
+The starter with every step of this lesson in it. There are two stylesheets now. The whole mod is in
+[01-stylesheets](../../../examples/css/core/01-stylesheets/).
+
+<details>
+<summary><code>src/main/resources/assets/wolfquest/ui/styles/quest.css</code></summary>
+
+```css
+@import "wolfquest:ui/styles/buttons.css";
+
+/* The quest board's styles */
+
+.board {
+    padding: 24px;
+    gap: 12px;
+    background: #140f0a;
+    color: #f4e9d8;
+}
+
+#heading {
+    color: #ffd257;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+#quests {
+    flex-direction: row;
+    gap: 12px;
+}
+
+.title {
+    color: #ffd257;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.panel {
+    flex-grow: 1;
+    padding: 16px;
+    border: 2px solid #c9a15a;
+    border-radius: 14px;
+    gap: 10px;
+    background: #2b2118;
+}
+
+.bottom {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
+    background: #1b140e;
+}
+
+.item {
+    width: 48px;
+    height: 48px;
+    padding: 7px;
+    border: 1px solid #c9a15a;
+    border-radius: 8px;
+    background: #3d2e20;
+}
+
+.words {
+    flex-grow: 1;
+}
+
+.reward-label {
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.item-name {
+    color: #7be08a;
+}
+
+.bottom:hover .item {
+    border: 1px solid #ffe08a;
+    background: #5a4430;
+}
+
+.options {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+}
+
+.search {
+    flex-grow: 1;
+}
+
+textfield {
+    padding: 6px;
+    border: 1px solid #5c4526;
+    border-radius: 8px;
+    background: #1b140e;
+    color: #f4e9d8;
+}
+
+.status {
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
+    background: #1b140e;
+}
+
+.status-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.status-label {
+    flex-grow: 1;
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.count {
+    color: #ffd257;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.bar {
+    height: 10px;
+    border: 1px solid #5c4526;
+    border-radius: 5px;
+    background: #2b2118;
+}
+
+.progress {
+    width: 0%;
+    height: 100%;
+    border-radius: 5px;
+    background: #ffd257;
+    transition: width 0.5s ease-out;
+}
+
+.note {
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.accept {
+    width: 150px;
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/main/resources/assets/wolfquest/ui/styles/buttons.css</code></summary>
+
+```css
+.accept {
+    width: 112px;
+    height: 40px;
+    border: 1px solid #ffe08a;
+    border-radius: 20px;
+    background: #d9a93f;
+    color: #2b1d0c;
+    font-weight: bold;
+    transition: background 0.2s ease-out;
+}
+
+.accept:hover {
+    background: #f0c865;
+}
+
+.accept:active {
+    background: #b8862b;
+}
+
+.accept:focus-visible {
+    outline: 2px solid #f4e9d8;
+    outline-offset: 2px;
+}
+```
+
+</details>
+
+---
+
+## You can now
+
+- connect a stylesheet to your app, and change it while the game is running
+- keep styles that several apps share in one file, and read them in with `@import`
+- override a shared style for one app, from that app's own stylesheet
+- give an app Minecraft's look with Ore
+
+---
+
+## Next
+
+Once you save a file and nothing happens, you need to know why. [Lesson 2: Find and fix mistakes in your
+CSS](02-find-and-fix-mistakes.md) breaks a rule on purpose, then finds out from the game's log what CrystalGUI did with it.
+It starts from a fresh copy of the starter, as every core lesson does.

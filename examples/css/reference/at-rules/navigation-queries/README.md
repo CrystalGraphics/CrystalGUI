@@ -1,8 +1,8 @@
 # Wolf quest: style each page of an app
 
-This is the quest board as it is at the end of
-[Media and container queries: change styles to fit the space](../../../../docs/css/core/17-media-and-container-queries.md): the
-[starter](../starter/), with a second page for the pack's rules. `RulesPage.java` is new, and `QuestPage.java`,
+This is the quest board that the examples in
+[@navigation and @location](../../../../../docs/css/reference/at-rules/navigation-queries.md) use: the
+[starter](../../../core/starter/), with a second page for the pack's rules. `RulesPage.java` is new, and `QuestPage.java`,
 `WolfQuest.java` and `quest.css` are changed.
 
 ## Before you run it
@@ -14,7 +14,7 @@ in `src/main/resources/META-INF/mods.toml`.
 The project is for Forge on Minecraft 1.20.1, and needs Java 17 or newer to run Gradle. To start the game, open a
 terminal in this folder. On Windows, run `gradlew.bat runClient`. On a Mac or Linux, run `./gradlew runClient`. For
 another version or loader, start from its usual mod template, set it up with
-[CrystalGUI's setup guide](../../../../docs/CGUI_SETUP.md#one-version), then copy in `src/main/java`,
+[CrystalGUI's setup guide](../../../../../docs/CGUI_SETUP.md#one-version), then copy in `src/main/java`,
 `src/main/resources/assets` and `src/main/resources/META-INF/services`.
 
 ## What's been tested

@@ -1,28 +1,40 @@
-# The pictures in docs/css/core/01-stylesheets.md.
+# The pictures in docs/css/core/01-stylesheets.md, in the order the page shows them.
 #   python tools/studio/studio.py take css/core/01-stylesheets
-#
-# The board is examples/css/core/starter, which has exactly the starter's files (examples/css/core/starter). Every picture
-# starts from the starter's stylesheet, and the page's changes are a panel's own CSS.
 
 page = "docs/css/core/01-stylesheets.md"
 images = "images/css/core/01-stylesheets"
-examples = ["css/core/starter"]
+examples = ["css/core/01-stylesheets"]
 scene = "default"
 
 [defaults]
 app = "wolfquest:quest"
 sheet = "wolfquest:quest"
-css_file = "examples/css/core/starter/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 window = [280, 140, 800, 480]
 # The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
 scale = 1.5
 crop = "window"
 around = 24
 
-# ── At the top: live reload, before and after the heading's colour is changed and saved ──────────────────────────────
+[lesson]
+starter = "examples/css/core/starter"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+not_sheet = { 2 = [0] }
+remove = { 2 = [".accept", ".accept:hover", ".accept:active", ".accept:focus-visible"] }
+
+# At the top: pill buttons, 150px wide
+
+[[picture]]
+name = "finished"
+step = 5
+scale = 2
+crop = "#quests"
+around = 12
+
+# Step 1: live reload, before and after the heading's colour is changed and saved
 
 [[picture]]
 name = "live-reload"
+css_file = "examples/css/core/starter/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 on = "#heading"
 panel = [{ css = "color: #ffd257;" }, { css = "color: lightgreen;" }]
 columns = 2
@@ -30,20 +42,52 @@ crop = ".board"
 around = 0
 label_size = 26
 
-# ── Use more than one stylesheet: shared.css comes first, so quest.css's .board wins ─────────────────────────────────
+# Step 2: the buttons as CrystalGUI draws them by default
 
 [[picture]]
-name = "two-stylesheets"
-panel = [{ label = "quest.css", rules = ".panel { width: 370px; flex-grow: 0; }" }, { label = "shared.css, then quest.css", rules = ".panel { width: 370px; flex-grow: 0; }", first = """
-.board {
-    background: darkgreen;
-}
-
-text {
-    font-weight: bold;
-}
-""" }]
-columns = 2
+name = "step-2"
+step = 2
+scale = 2
 crop = ".panel"
 around = 12
-label_size = 20
+
+# Step 4: pills, from buttons.css
+
+[[picture]]
+name = "step-4"
+step = 4
+scale = 2
+crop = ".panel"
+around = 12
+
+# Step 5: wider pills, from quest.css
+
+[[picture]]
+name = "step-5"
+step = 5
+scale = 2
+crop = ".panel"
+around = 12
+
+# Optional stylesheets: the same controls without Ore, then with it
+
+[[picture]]
+name = "ore"
+stage = { class = "stage", children = [{ class = "scene", children = [
+    { kind = "button", text = "Accept" },
+    { kind = "textfield", state = { text = "Fang" } },
+    { kind = "checkbox", text = "Hide accepted quests", state = { checked = true } },
+    { kind = "switch", state = { checked = true } },
+    { kind = "slider", state = { min = 1, max = 10, step = 1, value = 6 } },
+] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 340px; height: 270px; padding: 24px 40px; gap: 14px; justify-content: center; background: #2b3445; }
+"""
+window = [20, 20, 640, 400]
+scale = 3
+crop = ".scene"
+around = 0
+cursor = false
+columns = 2
+panel = [{ label = "without Ore" }, { label = "with crystalgui:ore", first = '@import "crystalgui:ui/styles/ore.css";' }]
