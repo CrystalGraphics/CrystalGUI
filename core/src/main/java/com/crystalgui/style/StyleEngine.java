@@ -182,6 +182,16 @@ public final class StyleEngine {
     @Getter
     private final TransitionEngine transitionEngine = new TransitionEngine();
 
+    /** What the sheets' {@code @view-transition} says: the last that has one decides. */
+    public com.crystalgui.style.sheet.ViewTransitionRule navigationViewTransition() {
+        java.util.List<StyleSheet> all = getSheets();
+        for (int i = all.size() - 1; i >= 0; i--) {
+            com.crystalgui.style.sheet.ViewTransitionRule rule = com.crystalgui.style.sheet.ViewTransitionRule.of(all.get(i));
+            if (rule.auto() || !rule.types().isEmpty()) return rule;
+        }
+        return new com.crystalgui.style.sheet.ViewTransitionRule(false, java.util.List.of());
+    }
+
     /** Whether a size transition waits for a layout to measure the keyword it goes to. */
     public boolean hasIntrinsicRequests() {
         return transitionEngine.hasRequests();

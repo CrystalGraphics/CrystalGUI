@@ -3538,6 +3538,8 @@ com/crystalgui/application/nav/NavCommands
 com/crystalgui/application/nav/Navigator
   access public,final
   extends com/crystalgui/ui/dom/UIElement
+  field public,final onPageReveal Lcom/crystalgui/core/signal/Signal$Value;
+  field public,final onPageSwap Lcom/crystalgui/core/signal/Signal$Value;
   field public,static,final DATA_KEY Lcom/crystalgui/core/data/DataKey;
   implements com/crystalgui/core/data/DataProvider
   method public <init> (Lcom/crystalgui/application/AppContext;Lcom/crystalgui/application/nav/Routes;Ljava/lang/Object;I)V
@@ -3569,6 +3571,17 @@ com/crystalgui/application/nav/Page
   method public restore (Lcom/crystalgraphics/serialization/CgStateMap;)V
   method public save (Lcom/crystalgraphics/serialization/CgStateMap;)V
   method public shown ()V
+com/crystalgui/application/nav/PageTransition
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/crystalgui/ui/dom/ViewTransition;)V
+  method public from ()Ljava/lang/String;
+  method public to ()Ljava/lang/String;
+  method public type ()Ljava/lang/String;
+  method public viewTransition ()Lcom/crystalgui/ui/dom/ViewTransition;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/application/nav/Route
   access public,final
   extends java/lang/Object
@@ -10668,6 +10681,7 @@ com/crystalgui/style/StyleEngine
   method public markWeightRelative (Lcom/crystalgui/style/Styleable;)V
   method public navigation ()Lcom/crystalgui/style/sheet/NavigationState;
   method public navigation (Lcom/crystalgui/style/sheet/NavigationState;)V
+  method public navigationViewTransition ()Lcom/crystalgui/style/sheet/ViewTransitionRule;
   method public onElementAttached (Lcom/crystalgui/style/Styleable;)V
   method public onElementDetached (Lcom/crystalgui/style/Styleable;)V
   method public onThemeSet (Lcom/crystalgui/style/Styleable;)V
@@ -15565,6 +15579,16 @@ com/crystalgui/style/sheet/SupportsCondition
   access public,final
   extends java/lang/Object
   method public,static holds (Ljava/lang/String;)Z
+com/crystalgui/style/sheet/ViewTransitionRule
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (ZLjava/util/List;)V
+  method public auto ()Z
+  method public types ()Ljava/util/List;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static of (Lcom/crystalgui/style/sheet/StyleSheet;)Lcom/crystalgui/style/sheet/ViewTransitionRule;
 com/crystalgui/style/sheet/source/CssEdits
   access public,final
   extends java/lang/Object

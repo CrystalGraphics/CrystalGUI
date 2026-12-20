@@ -379,7 +379,8 @@ getter**; `Tab.isChecked()` is the whole implementation of `tab:checked`. **One 
   variation settings, checked and not yet drawn with.
 - `@counter-style` — a `CounterStyleRule` each (CSS Counter Styles 3's algorithms), declared into `CounterStyles` as
   `@font-face` is; `counter(name, style)` finds the style by name when it writes the number, so a later sheet's rule
-  counts. `@page` and `@view-transition` are read and do nothing: nothing here prints or navigates.
+  counts. `@page` is read and does nothing: nothing here prints. `@view-transition { navigation: auto; types: ... }` makes a
+  `Navigator`'s page changes view transitions (`ViewTransitionRule`, read from a sheet's own text).
 - `StyleSheet.DEFAULT` — the user-agent sheet (see the headless trap above). **Not applied
   automatically**: a host calls `UiThemeManager.getInstance().installInto(document.styles())`, which adds it with the
   theme slots. A test that only needs the sheet calls `document.styles().addStylesheet(StyleSheet.DEFAULT)`. One that
