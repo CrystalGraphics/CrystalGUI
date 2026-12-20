@@ -34,19 +34,32 @@ can stop at any of them and use what you have.
 
 Wherever you want players to look, or to know that something has happened:
 
-<img src="../../../images/css/core/18-animations/make.webp" alt="Four clips. A card with light travelling round its edge. Notifications that slide in over a garden, wait and leave. A level bar that fills up while its number rolls from 12 to 13. A menu whose five lines slide in one after another" width="880">
+<table>
+<tr>
+<td width="50%" valign="top"><b><a href="#light-up-the-edge">A card</a></b><br>Light travels round its edge, and its picture slowly moves closer.<br><br><a href="#light-up-the-edge"><img src="../../../images/css/core/18-animations/finished.webp" alt="A card for a game called Moon Gate, with neon light travelling round its edge"></a></td>
+<td width="50%" valign="top"><b><a href="#notifications">Notifications</a></b><br>They slide in, wait to be read, and leave.<br><br><a href="#notifications"><img src="../../../images/css/core/18-animations/notifications.webp" alt="Three white notifications sliding in over a garden"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b><a href="#a-level-bar">A level bar</a></b><br>It fills up, and the number rolls over to the next level.<br><br><a href="#a-level-bar"><img src="../../../images/css/core/18-animations/level.webp" alt="A level bar filling up while its number rolls from 12 to 13"></a></td>
+<td width="50%" valign="top"><b><a href="#a-menu">A menu</a></b><br>Its lines arrive one after another.<br><br><a href="#a-menu"><img src="../../../images/css/core/18-animations/menu.webp" alt="A game menu whose five lines slide in one after another"></a></td>
+</tr>
+</table>
 
 They don't have to look modern. The same ideas work in Minecraft style:
 
-<img src="../../../images/css/core/18-animations/make-minecraft.webp" alt="Four clips. A card with a jeb_ sheep whose wool keeps changing colour, inside an edge of turning wool colours. Dark notifications with a bed, a bone and an emerald that slide in and leave. A green XP bar that fills up as its number changes from 29 to 30. A menu whose five rows, each with an item, march in one after another" width="880">
+<table>
+<tr>
+<td width="50%" valign="top"><b><a href="#jeb_">jeb_</a></b><br>A sheep you may know, in a card as colourful as its wool.<br><br><a href="#jeb_"><img src="../../../images/css/core/18-animations/jeb.webp" alt="A jeb_ sheep changing colour in a card whose edge turns through the colours of wool"></a></td>
+<td width="50%" valign="top"><b><a href="#a-menu-with-items">A menu with items</a></b><br>Its rows march in and settle, and one asks for attention.<br><br><a href="#a-menu-with-items"><img src="../../../images/css/core/18-animations/shortcuts.webp" alt="Five dark rows with Minecraft items marching in one after another"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b><a href="#notifications-with-items">Notifications with items</a></b><br>The same movements as the white ones, dressed for Minecraft.<br><br><a href="#notifications-with-items"><img src="../../../images/css/core/18-animations/toasts.webp" alt="Three dark notifications with a bed, a bone and an emerald"></a></td>
+<td width="50%" valign="top"><b><a href="#an-xp-bar">An XP bar</a></b><br>It fills in gulps, and flashes when you reach the next level.<br><br><a href="#an-xp-bar"><img src="../../../images/css/core/18-animations/xp.webp" alt="A green XP bar filling up as its number changes from 29 to 30"></a></td>
+</tr>
+</table>
 
-You'll make the neon card yourself. **The other seven are further down, finished.** All of them are in this lesson's mod, so you can
-play with them and take what you like:
-
-- **[Notifications](#notifications)** that slide in, wait to be read, and leave
-- **[A level bar](#a-level-bar)** that fills up and celebrates
-- **[A menu](#a-menu)** whose lines arrive one after another
-- **[Four more, in Minecraft style](#four-more-in-minecraft-style),** one of them with a sheep you may know
+You'll make the first card yourself. **The other seven are further down, finished.** They're all in this lesson's mod, so you can play
+with them and take what you like.
 
 ---
 

@@ -183,7 +183,7 @@ The last touches, and the ones players notice.
 <td width="50%" valign="top"><b><a href="17-media-and-container-queries.md">17. Media and container queries</a></b><br>You'll build one card that rearranges itself wherever you put it.<br><br><a href="17-media-and-container-queries.md"><img src="../../../images/css/core/17-media-and-container-queries/make.webp" alt="Examples from lesson 17, Media and container queries"></a></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b><a href="18-animations.md">18. Animations</a></b><br>You'll give a card a travelling neon edge, and take seven more animated examples for your own mod.<br><br><a href="18-animations.md"><img src="../../../images/css/core/18-animations/make.webp" alt="Examples from lesson 18, Animations"></a></td>
+<td width="50%" valign="top"><b><a href="18-animations.md">18. Animations</a></b><br>You'll give a card a travelling neon edge, and take seven more animated examples for your own mod.<br><br><a href="18-animations.md"><img src="../../../images/css/core/18-animations/finished.webp" alt="The card from lesson 18, Animations, with neon light travelling round its edge"></a></td>
 <td width="50%" valign="top"><b><a href="19-fonts.md">19. Fonts</a></b><br>You'll give four games four titles nobody could mix up.<br><br><a href="19-fonts.md"><img src="../../../images/css/core/19-fonts/make.webp" alt="Examples from lesson 19, Fonts"></a></td>
 </tr>
 </table>
