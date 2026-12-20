@@ -821,7 +821,7 @@ taskbar > .__window-preview__.__placing__,
 taskbar > .__window-preview__.__closing__,
 .__preview-row__.__closing__ {
     opacity: 0;
-    transition: opacity 83ms linear, display 83ms linear;
+    transition: opacity 83ms linear, display 83ms linear allow-discrete;
 }
 
 .__preview-row__ {
@@ -864,7 +864,7 @@ menu.__jump-list__ {
     transform: translate(0, 0%);
     clip-path: inset(0 0 0 0 round var(--radius-panel, 16px));
     /* A transition plays the list of the state it goes to, so the open names its own. */
-    transition: opacity 120ms ease-out, display 120ms ease-out;
+    transition: opacity 120ms ease-out, display 120ms ease-out allow-discrete;
 }
 
 menu.__jump-list__:open {

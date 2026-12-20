@@ -43,6 +43,10 @@ public final class TransitionLonghand extends StyleValue<List<String>> {
         return !item.isEmpty() && item.indexOf(' ') < 0 && !Character.isDigit(item.charAt(0));
     }
 
+    public static boolean isBehavior(String item) {
+        return item.equalsIgnoreCase("normal") || item.equalsIgnoreCase("allow-discrete");
+    }
+
     public static boolean isDuration(String item) {
         return isTime(item) && !item.startsWith("-");
     }

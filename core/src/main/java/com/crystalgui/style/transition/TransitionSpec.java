@@ -36,9 +36,10 @@ import javax.annotation.Nullable;
  * {@code mask}: see {@link CgUiImage.Change}. Any other property ignores it.</p>
  *
  * @param material what drives an image's change; null for the ordinary transition
+ * @param allowDiscrete {@code allow-discrete}: a property that cannot be blended, such as {@code display}, transitions too
  */
 public record TransitionSpec(String propertyNameOrAll, long durationNanos, long delayNanos, CgEasing easing,
-                             @Nullable CgUiImage.Material material) {
+                             @Nullable CgUiImage.Material material, boolean allowDiscrete) {
 
     public static final String ALL = "all";
 
@@ -86,7 +87,7 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
         // Shared with `transform`'s function-list parsing — a cubic-bezier(...) call and a
         // translate(...) call tokenise by the same rule.
         List<String> tokens = new ArrayList<>(CssParsingUtil.splitFunctionList(entry));
-        // `transition-behavior`: a discrete property such as display already transitions, so there is nothing to ask for
+        boolean discrete = tokens.stream().anyMatch(token -> token.equalsIgnoreCase("allow-discrete"));
         tokens.removeIf(token -> token.equalsIgnoreCase("allow-discrete") || token.equalsIgnoreCase("normal"));
         CgUiImage.Material material = null;
         if (!tokens.isEmpty() && tokens.get(tokens.size() - 1).toLowerCase(Locale.ROOT).startsWith("material(")) {
@@ -131,7 +132,7 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
         if (delay == null) delay = 0L;
         if (easing == null) easing = parseTimingFunction("ease"); // CSS default transition-timing-function
 
-        return new TransitionSpec(propertyName, duration, delay, easing, material);
+        return new TransitionSpec(propertyName, duration, delay, easing, material, discrete);
     }
 
     /**
@@ -141,13 +142,23 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
     public static List<TransitionSpec> overlay(@Nullable List<TransitionSpec> shorthand, @Nullable List<String> names,
                                                @Nullable List<String> durations, @Nullable List<String> easings,
                                                @Nullable List<String> delays) {
+        return overlay(shorthand, names, durations, easings, delays, null);
+    }
+
+    /** As the five-list form, with {@code transition-behavior}'s list laid over {@code allow-discrete}. */
+    public static List<TransitionSpec> overlay(@Nullable List<TransitionSpec> shorthand, @Nullable List<String> names,
+                                               @Nullable List<String> durations, @Nullable List<String> easings,
+                                               @Nullable List<String> delays, @Nullable List<String> behaviors) {
         // Null is a property nothing declares
         if (shorthand == null) shorthand = List.of();
         if (names == null) names = List.of();
         if (durations == null) durations = List.of();
         if (easings == null) easings = List.of();
         if (delays == null) delays = List.of();
-        if (names.isEmpty() && durations.isEmpty() && easings.isEmpty() && delays.isEmpty()) return shorthand;
+        if (behaviors == null) behaviors = List.of();
+        if (names.isEmpty() && durations.isEmpty() && easings.isEmpty() && delays.isEmpty() && behaviors.isEmpty()) {
+            return shorthand;
+        }
         int count = !names.isEmpty() ? names.size() : Math.max(1, shorthand.size());
         List<TransitionSpec> out = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
@@ -162,7 +173,9 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
                             : base == null ? 0L : base.delayNanos(),
                     !easings.isEmpty() ? parseTimingFunction(easings.get(i % easings.size()))
                             : base == null ? parseTimingFunction("ease") : base.easing(),
-                    base == null ? null : base.material()));
+                    base == null ? null : base.material(),
+                    !behaviors.isEmpty() ? behaviors.get(i % behaviors.size()).equalsIgnoreCase("allow-discrete")
+                            : base != null && base.allowDiscrete()));
         }
         return out;
     }
@@ -240,6 +253,7 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
             if (spec.delayNanos() != 0L) out.append(' ').append(millis(spec.delayNanos()));
             out.append(' ').append(timingFunction(spec.easing()));
             if (spec.material() != null) out.append(' ').append(spec.material().css());
+            if (spec.allowDiscrete()) out.append(" allow-discrete");
         }
         return out.toString();
     }

@@ -42,7 +42,7 @@ public class TimingFunctionTest {
     @Test
     public void aTransitionsPartsInAnyOrderAndAnyLeftOut() {
         assertEquals("left 200ms 50ms linear", TransitionSpec.write(TransitionSpec.parse("linear 200ms left 50ms")));
-        assertEquals("display 0ms linear", TransitionSpec.write(TransitionSpec.parse("display linear allow-discrete")));
+        assertEquals("display 0ms linear allow-discrete", TransitionSpec.write(TransitionSpec.parse("display linear allow-discrete")));
         assertThrows(IllegalArgumentException.class, () -> TransitionSpec.parse("left 200"));
         assertThrows(IllegalArgumentException.class, () -> TransitionSpec.parse("left 1s steps(0)"));
     }

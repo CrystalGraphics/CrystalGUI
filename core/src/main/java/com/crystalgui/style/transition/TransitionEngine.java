@@ -1,6 +1,7 @@
 package com.crystalgui.style.transition;
 
 import com.crystalgui.style.ElementStyle;
+import com.crystalgui.style.property.IValueInterpolator;
 import com.crystalgui.style.property.Shorthands;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -69,7 +70,9 @@ public final class TransitionEngine {
         }
 
         TransitionSpec spec = findApplicableSpec(element, property);
-        if (spec == null || spec.durationNanos() <= 0) {
+        // A property that cannot be blended changes at once unless the transition says `allow-discrete`
+        boolean discrete = property.isDiscrete() || property.getInterpolator() == IValueInterpolator.BINARY;
+        if (spec == null || spec.durationNanos() <= 0 || discrete && !spec.allowDiscrete()) {
             cancelIfActive(element, property);
             return false;
         }
@@ -133,7 +136,8 @@ public final class TransitionEngine {
                 style.getComputed(StylePropertyRegistry.TRANSITION_PROPERTY),
                 style.getComputed(StylePropertyRegistry.TRANSITION_DURATION),
                 style.getComputed(StylePropertyRegistry.TRANSITION_TIMING_FUNCTION),
-                style.getComputed(StylePropertyRegistry.TRANSITION_DELAY));
+                style.getComputed(StylePropertyRegistry.TRANSITION_DELAY),
+                style.getComputed(StylePropertyRegistry.TRANSITION_BEHAVIOR));
         if (specs.isEmpty()) return null;
         TransitionSpec fallbackAll = null;
         for (var spec : specs) {

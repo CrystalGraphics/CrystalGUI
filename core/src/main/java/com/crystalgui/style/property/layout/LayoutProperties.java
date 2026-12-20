@@ -66,7 +66,7 @@ public class LayoutProperties {
      */
     public static final StyleProperty<TaffyDisplay> DISPLAY = StylePropertyRegistry
             .create("display", TaffyDisplay.class, TaffyDisplay.FLEX)
-            .setAllowTransition(true)
+            .setAllowTransition(true).setDiscrete(true)
             .setInterpolator(DISPLAY_ALLOW_DISCRETE)
             // A block is every formatting root here
             .parsing(parser -> raw -> parser.parse(raw.trim().matches("(?i)flow|flow-root") ? "block" : raw));

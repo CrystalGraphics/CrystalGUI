@@ -106,4 +106,31 @@ public class AnimationEventsTest {
         assertEquals(List.of("0s"), card.getStyle().getComputed(
                 com.crystalgui.style.property.StylePropertyRegistry.ANIMATION_DELAY_END));
     }
+
+    @Test
+    public void aDiscretePropertyOnlyTransitionsWithAllowDiscrete() {
+        play(".card { transition: display 1s linear; } .card.off { display: none; }");
+        card.addClass("off");
+        at(0);
+        at(0.2);
+        assertEquals("normal: it changed at once", null, card.box());
+        card.removeClass("off");
+        at(0.3);
+        play(".card { transition: display 1s linear allow-discrete; } .card.off { display: none; }");
+        card.addClass("off");
+        at(0);
+        at(0.2);
+        assertEquals("allow-discrete: hiding waits for the end", 20f, card.box().width(), 0.5f);
+        at(1.1);
+        assertEquals(null, card.box());
+    }
+
+    @Test
+    public void transitionBehaviorLaysOverTheShorthand() {
+        play(".card { transition: display 1s linear; transition-behavior: allow-discrete; } .card.off { display: none; }");
+        card.addClass("off");
+        at(0);
+        at(0.2);
+        assertEquals(20f, card.box().width(), 0.5f);
+    }
 }

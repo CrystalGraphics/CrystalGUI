@@ -1111,6 +1111,10 @@ public class StylePropertyRegistry {
     public static final StyleProperty<List<String>> TRANSITION_DELAY =
             transitionPart("transition-delay", TransitionLonghand::isTime);
 
+    /** {@code allow-discrete} lets a property that cannot be blended, such as {@code display}, flip at the halfway point. */
+    public static final StyleProperty<List<String>> TRANSITION_BEHAVIOR =
+            transitionPart("transition-behavior", TransitionLonghand::isBehavior);
+
     private static StyleProperty<List<String>> transitionPart(String name, Predicate<String> accepts) {
         return create(name, List.<String>of(), raw -> new TransitionLonghand(raw, accepts))
                 .setWriter(TransitionLonghand::write);
