@@ -98,7 +98,7 @@ def use(backend):
     _HERE.path = BASE / backend
 SAID = re.compile(r"/(WARN|ERROR|FATAL)\] \[([^\]]*?)/?\]: (.*)")
 # The harness writes the level alone. What it says about its own loading is no fault of a picture's
-HARNESS_SAID = re.compile(r"^(WARN|ERROR|FATAL)\s+(?!\[(?:studio|loading)\])(.*)")
+HARNESS_SAID = re.compile(r"^(WARN|ERROR|FATAL)\s+(?!\s|\[(?:studio|loading)\]|Sound )(.*)")
 # A game from any launcher: only one may run while the build's own files are in use
 GAMES = "devlaunch|KnotClient|GradleStart|NewLaunch|BootstrapLauncher|clientRunProgramArgs|FontDebugHarnessMain"
 START_SECONDS, SHOT_SECONDS = 1200, 60

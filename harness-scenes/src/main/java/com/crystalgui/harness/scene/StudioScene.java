@@ -36,7 +36,7 @@ import java.util.List;
 public final class StudioScene implements InteractiveSceneLifecycle {
     /** For stages that show attributes: a stage can only set one some Java has declared. */
     static final Attribute<String> RARITY = Attribute.of("rarity", String.class, ""),
-            ELEMENT = Attribute.of("element", String.class, ""), COUNT = Attribute.of("count", String.class, "");
+            ELEMENT = Attribute.of("element", String.class, "");
 
 
     private HarnessContext ctx;
