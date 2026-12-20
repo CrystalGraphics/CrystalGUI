@@ -164,7 +164,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      *
      * <pre>{@code
      * toast.onAnimation.connect(event -> {
-     *     if (event.phase() == AnimationPhase.END) toast.remove();
+     *     if (event.phase() == AnimationPhase.END) toast.removeSelf();
      * });
      * }</pre>
      */

@@ -1007,7 +1007,7 @@ removes itself once it has faded out:
 
 ```java
 toast.onAnimation.connect(event -> {
-    if (event.name().equals("leave") && event.phase() == AnimationPhase.END) toast.remove();
+    if (event.name().equals("leave") && event.phase() == AnimationPhase.END) toast.removeSelf();
 });
 ```
 
