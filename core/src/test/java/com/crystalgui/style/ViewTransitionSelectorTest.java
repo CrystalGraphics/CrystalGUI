@@ -48,4 +48,19 @@ public class ViewTransitionSelectorTest extends UiDocumentTestBase {
     public void itLeavesOtherTransitionsAlone() {
         assertEquals(List.of("5s"), groupDuration("backwards"));
     }
+
+    /** A `::before` is an element for the transition: it can be named and followed on its own. */
+    @Test
+    public void aGeneratedBoxCanHaveAName() {
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        document.styles().addStylesheet(StyleSheet.parse(
+                ".card { width: 60px; height: 20px; }"
+                + " .card::before { content: 'x'; view-transition-name: lead; }"));
+        UIElement card = new UIElement().addClass("card");
+        document.append(card);
+        frame();
+        document.startViewTransition(() -> {});
+        for (int i = 0; i < 4; i++) frame();
+        assertEquals(true, document.querySelector("view-transition-group._vt-lead") != null);
+    }
 }

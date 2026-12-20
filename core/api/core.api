@@ -10954,8 +10954,10 @@ com/crystalgui/style/animation/AnimationEvent
   access public,final,record
   extends java/lang/Record
   method public <init> (Ljava/lang/String;Lcom/crystalgui/style/animation/AnimationPhase;)V
+  method public <init> (Ljava/lang/String;Lcom/crystalgui/style/animation/AnimationPhase;Ljava/lang/String;)V
   method public name ()Ljava/lang/String;
   method public phase ()Lcom/crystalgui/style/animation/AnimationPhase;
+  method public pseudoElement ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
