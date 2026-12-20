@@ -1,6 +1,7 @@
 package com.crystalgui.style.animation;
 
 import com.crystalgraphics.easing.CgEasing;
+import com.crystalgui.style.CssLength;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleValue;
@@ -64,6 +65,8 @@ public final class AnimationEngine {
         boolean triggered, active;
         /** Where it was last sampled: what it shows is a function of this alone. @see #position */
         double position = Double.NaN;
+        /** The frames with each range-placed one at its offset now, or null where none is. */
+        Keyframes resolved;
     }
 
     private static final class Animated {
@@ -355,6 +358,7 @@ public final class AnimationEngine {
     private void scrolled(Styleable element, Running one) {
         AnimationSpec spec = one.spec;
         if (spec.timeline().kind() == AnimationTimeline.Kind.NONE) return;
+        one.resolved = one.frames.ranged() ? placed(element, one) : null;
         double progress = one.position;
         if (progress == -Double.MAX_VALUE) return;
         double iterations = Double.isInfinite(spec.iterations()) ? 1 : spec.iterations();
@@ -381,6 +385,23 @@ public final class AnimationEngine {
         values(element, one, directed(spec, iteration, position - iteration));
     }
 
+    /** {@code one}'s frames, those named by a timeline range put where that range falls in the animation's, in order. */
+    private static Keyframes placed(Styleable element, Running one) {
+        List<Keyframes.Frame> out = new ArrayList<>(one.frames.frames().size());
+        for (Keyframes.Frame frame : one.frames.frames()) {
+            float offset = frame.offset();
+            if (frame.phase() != null) {
+                double at = element.edgeProgress(one.spec.timeline(), one.spec.range(),
+                        new AnimationRange.Edge(frame.phase(), new CssLength(frame.offset() * 100f, CssLength.Unit.PERCENT)));
+                // Where there is no timeline yet, the frame sits where the animation starts
+                offset = Double.isNaN(at) ? 0f : (float) Math.max(0, Math.min(1, at));
+            }
+            out.add(new Keyframes.Frame(offset, frame.declarations(), frame.easing(), frame.composition(), null));
+        }
+        out.sort(java.util.Comparator.comparingDouble(Keyframes.Frame::offset));
+        return new Keyframes(one.frames.name(), out);
+    }
+
     private static double directed(AnimationSpec spec, long iteration, double progress) {
         boolean backwards = spec.reverse() ^ (spec.alternate() && (iteration & 1) == 1);
         return backwards ? 1 - progress : progress;
@@ -390,7 +411,7 @@ public final class AnimationEngine {
         for (StyleProperty<?> property : one.named) {
             int had = sampled.indexOf(property);
             Object under = had < 0 ? underlying(element, property) : sampledValues.get(had);
-            Object value = between(element, one.frames, one.spec, property, at, under);
+            Object value = between(element, one.resolved != null ? one.resolved : one.frames, one.spec, property, at, under);
             if (value == null) continue;
             if (had < 0) {
                 sampled.add(property);

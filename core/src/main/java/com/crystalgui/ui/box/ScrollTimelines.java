@@ -33,6 +33,20 @@ public final class ScrollTimelines {
 
     /** 0 at the range's start, 1 at its end, outside that before or after; NaN where there is no timeline. */
     public static double progress(UIElement element, AnimationTimeline timeline, AnimationRange range) {
+        return resolve(element, timeline, range, null);
+    }
+
+    /**
+     * Where {@code edge} falls in {@code range}: 0 at its start, 1 at its end, outside them before or after. This is
+     * what a keyframe such as {@code entry 25%} is placed by; NaN without a view timeline.
+     */
+    public static double edgeProgress(UIElement element, AnimationTimeline timeline, AnimationRange range,
+                                      AnimationRange.Edge edge) {
+        return resolve(element, timeline, range, edge);
+    }
+
+    private static double resolve(UIElement element, AnimationTimeline timeline, AnimationRange range,
+                                  @Nullable AnimationRange.Edge probe) {
         UIElement source = element;
         boolean view = timeline.kind() == AnimationTimeline.Kind.VIEW;
         boolean horizontal = timeline.axis().horizontal();
@@ -72,7 +86,7 @@ public final class ScrollTimelines {
         float offset = horizontal ? scroller.scrollLeft() : scroller.scrollTop();
         float max = horizontal ? scroller.maxScrollLeft() : scroller.maxScrollTop();
         if (!view) {
-            if (!(max > 0f)) return Double.NaN;
+            if (probe != null || !(max > 0f)) return Double.NaN;
             double start = edge(range.start(), 0, 0, max, null), end = edge(range.end(), max, 0, max, null);
             return end > start ? (offset - start) / (end - start) : offset >= end ? 2 : -1;
         }
@@ -90,6 +104,7 @@ public final class ScrollTimelines {
         View in = new View(at - (port - after), at + size - before, size, port - before - after);
         double start = edge(range.start(), in.coverStart(), 0, 0, in);
         double end = edge(range.end(), in.coverEnd(), 1, 0, in);
+        if (probe != null) return end > start ? (edge(probe, in.coverStart(), 0, 0, in) - start) / (end - start) : Double.NaN;
         return end > start ? (offset - start) / (end - start) : offset >= end ? 2 : -1;
     }
 
