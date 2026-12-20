@@ -159,9 +159,9 @@ def stays(backend, keep_open):
 
 
 def busy():
-    """A job is waiting for the game, or being played: whoever sent it hasn't seen it finish."""
+    """A job is waiting for the game, or being played: whoever sent it hasn't seen it finish. Being told to quit is no job."""
     inbox = WORK / "inbox"
-    if inbox.is_dir() and any(inbox.glob("*.json")):
+    if inbox.is_dir() and any(each.stem != "quit" for each in inbox.glob("*.json")):
         return True
     out = WORK / "out"
     return out.is_dir() and any(not (each / "result.json").is_file() for each in out.iterdir() if each.is_dir())
@@ -676,20 +676,61 @@ def timeline():
     TIMELINE.clear()
 
 
+# Why this take may close the game its own session opened for other pages: take's --again
+AGAIN = {"why": None}
+
+
+def me():
+    return {"session": os.environ.get("CLAUDE_CODE_SESSION_ID") or os.environ.get("USERNAME", ""), "pid": os.getpid()}
+
+
+def refuse_second(up, page):
+    """Fails a take that would restart the game this session has just opened for other pages: they belong in one take.
+    Another session's, a game whose code has changed, and the games of one take pass."""
+    try:
+        opener = json.loads((WORK / "opener.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    if AGAIN["why"] or opener.get("session") != me()["session"] or opener.get("pid") == me()["pid"]:
+        return
+    if keepopen.compare(keepopen.load(WORK / "stamp.json"), keepopen.take(ROOT, ASSETS))[0] == "restart":
+        return
+    opened, asked = str(up.get("page")).split(", "), page.name.split(", ")
+    if set(opened) <= set(asked):
+        return
+    both = " ".join(dict.fromkeys(opened + asked))
+    raise Trouble(f"""you already have the studio open for {up.get("page")}. A take of its own for {page.name} would close it and start the game
+again, which takes longer than the pictures do. Take them together, in ONE command, with every other page you're about to take:
+
+  python tools/studio/studio.py take {both}
+
+If the first ones are finished and this really is new work, say why, with --again""")
+
+
+def same_game(up, wanted):
+    """Whether the open game can take another page's pictures. With no examples there is nothing of a page in it but its name."""
+    def made_from(game):
+        return {key: value for key, value in game.items() if key != "page"}
+    return up == wanted or not wanted["examples"] and not wanted["copies"] and made_from(up) == made_from(wanted)
+
+
 def start(page, backend="minecraft"):
     """Opens the game for one page, or for several (`runs`). Another page's examples would be in its launcher, so its game
     can't be used. `page.copies` has the renamed mods a game for several pages runs: (example, its id, the copy's, the page's ids)."""
     use(backend)
     USED.add(backend)
     place = scene(page.list)
-    wanted = {"page": page.name, "examples": page.examples, "scene": place["name"], "blocks": place.get("blocks"),
+    wanted = {"page": page.name, "examples": page.examples, "copies": str(getattr(page, "copies", None) or ""),
+              "scene": place["name"], "blocks": place.get("blocks"),
               "backend": backend, "hidden": not os.environ.get("STUDIO_SHOW"), "area": list(area(backend))}
     LOG["file"] = WORK / "gradle.log" if backend == "harness" else RUN / "logs/latest.log"
     if running():
         up = json.loads((WORK / "started.json").read_text(encoding="utf-8"))
-        if up == wanted and not renew():
+        fits = same_game(up, wanted)
+        if fits and not renew():
             return
-        if up != wanted:
+        if not fits:
+            refuse_second(up, page)
             if busy():
                 print(f"the studio is playing jobs for {up.get('page')}: waiting for them to finish")
                 began = time.monotonic()
@@ -736,6 +777,7 @@ def start(page, backend="minecraft"):
     if backend == "minecraft":
         prepare_game_folder(place)
     (WORK / "started.json").write_text(json.dumps(wanted), encoding="utf-8")
+    (WORK / "opener.json").write_text(json.dumps(me()), encoding="utf-8")
     flags = {"crystalgraphics.demo": "false", "crystalgraphics.gauntlet": "crystalgui:studio",
              "crystalgraphics.gauntlet.out": WORK / "run", "crystalgraphics.gauntlet.world": "studio",
              # STUDIO_SHOW=1 leaves the game's window on the screen, to watch it
@@ -883,14 +925,20 @@ def stop():
 
 
 def closed():
-    """Waits for a game that has been told to close."""
+    """Waits for a game that has been told to close. One whose engine was rebuilt while it was open can't: its shutdown needs
+    classes that aren't there any more, and it plays on. It's only the studio's, so it's ended."""
     mark("told to close")
-    for _ in range(60):
-        if not any(ours for _, ours in games(WORK)):
+    for second in range(60):
+        left = [pid for pid, ours in games(WORK) if ours]
+        if not left:
             (WORK / "ready").unlink(missing_ok=True)
+            (WORK / "inbox/quit.json").unlink(missing_ok=True)
             mark("closed")
             print("the studio has closed")
             return
+        if second >= 20 and not busy():
+            for pid in left:
+                subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True)
         time.sleep(1)
     raise Trouble("the studio was told to close, and is still open after a minute")
 
@@ -1672,6 +1720,7 @@ def main():
     one.add_argument("pages", nargs="+")
     one.add_argument("--only", nargs="+", default=[], metavar="NAME")
     one.add_argument("--keep-open", action="store_true", help="no longer needed: the game stays open for the next take")
+    one.add_argument("--again", metavar="WHY", help="close the game you opened for other pages, and why these weren't in that take")
     one.add_argument("--close", action="store_true", help="close the game after the last shot: it closes itself otherwise, "
                      "after 30 minutes without a take (15 for Minecraft)")
     commands.add_parser("check").add_argument("pages", nargs="*")
@@ -1691,6 +1740,7 @@ def main():
         if args.command in ("take", "prove", "scene"):
             args.keep_open = getattr(args, "keep_open", False)
             KEPT["open"], KEPT["close"] = args.keep_open, getattr(args, "close", False)
+            AGAIN["why"] = getattr(args, "again", None)
             try:
                 if args.command == "scene":
                     look(args.name)
