@@ -897,6 +897,32 @@ css = """
 columns = 2
 panel = [{ css = "image-rendering: pixelated;" }, { css = "image-rendering: smooth;" }]
 
+# Slowly zooming, past its size and past whole numbers of it: pixelated shivers, auto glides
+[[picture]]
+name = "image-rendering-zoom"
+stage = { class = "stage", children = [{ class = "window", children = [{ class = "photo" }, { class = "cat" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.window { width: 220px; height: 154px; align-items: center; justify-content: center; overflow: hidden; background: #26262b; }
+.photo { width: 220px; height: 154px; background: image("studio:textures/bridge.png"); background-size: 100% 100%; animation: zoom 3s linear infinite alternate; }
+.cat { width: 80px; height: 33px; background: image("mymod:textures/gui/nyan-cat.png"); background-size: 100% 100%; animation: grow 3s linear infinite alternate; }
+@keyframes zoom { from { transform: scale(1); } to { transform: scale(1.2); } }
+@keyframes grow { from { transform: scale(1); } to { transform: scale(2.4); } }
+"""
+on = ".window"
+crop = ".window"
+around = 0
+columns = 2
+cursor = false
+lossy = 80
+panel = [
+    { label = "image-rendering: pixelated;", rules = ".window { image-rendering: pixelated; } .cat { display: none; }" },
+    { label = "image-rendering: auto;", rules = ".window { image-rendering: auto; } .cat { display: none; }" },
+    { label = "image-rendering: pixelated;", rules = ".window { image-rendering: pixelated; } .photo { display: none; }" },
+    { label = "image-rendering: auto;", rules = ".window { image-rendering: auto; } .photo { display: none; }" },
+]
+clip = { seconds = 6, fps = 25, start = [] }
+
 # A picture shrunk to under a third, shown enlarged: auto smooths it
 [[picture]]
 name = "image-rendering-shrunk"
