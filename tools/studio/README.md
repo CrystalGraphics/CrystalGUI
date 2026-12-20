@@ -53,6 +53,11 @@ leaves that game alone. Each page has its own contact sheet too, `build/studio/<
 **Give `take` every page you need in one command. Never loop it or call it once per page:** that restarts the game each
 time. One take gets through thousands of shots in 20 minutes or less.
 
+**The studio refuses a second take that would restart the game you've just opened.** It prints the one command to run instead.
+If the first pages are finished and this really is new work, say why with `--again "..."`. Another session's take still waits
+its turn, and a game whose code has changed opens again as before. Pages with no example mods share an open game, so those never
+restart it.
+
 ```bash
 python tools/studio/studio.py take css/styling/frosted-glass     # every picture on that page
 python tools/studio/studio.py take css/styling/frosted-glass --only blur   # only some of them, from one page or several
