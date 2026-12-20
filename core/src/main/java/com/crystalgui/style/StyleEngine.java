@@ -181,6 +181,19 @@ public final class StyleEngine {
 
     @Getter
     private final TransitionEngine transitionEngine = new TransitionEngine();
+
+    /** Whether a size transition waits for a layout to measure the keyword it goes to. */
+    public boolean hasIntrinsicRequests() {
+        return transitionEngine.hasRequests();
+    }
+
+    public java.util.List<TransitionEngine.Request> intrinsicRequests() {
+        return transitionEngine.requests();
+    }
+
+    public void resolveIntrinsic(TransitionEngine.Request request, float pixels) {
+        transitionEngine.resolve(request, pixels);
+    }
     private final AnimationEngine animationEngine = new AnimationEngine(this::keyframes);
 
     /** The {@code @keyframes} named {@code name}: the last sheet's that defines it, as CSS has it. */

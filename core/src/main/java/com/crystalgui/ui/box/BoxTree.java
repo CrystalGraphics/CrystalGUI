@@ -16,6 +16,8 @@ import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.WebkitAxisProperties;
 import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.ZoomedLengths;
+import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.transform.Transform;
@@ -331,6 +333,41 @@ public final class BoxTree {
             composeIfDirty();
             scrolling.afterLayout();
         }
+        if (document.styles().hasIntrinsicRequests()) measureIntrinsics(width, height);
+        composeIfDirty();
+    }
+
+    /**
+     * Sizes a transition to {@code auto}, {@code min-content}, {@code max-content} or {@code fit-content} needs: each
+     * box is laid out once with its keyword to read what it comes to, then as it was. Costs nothing but a check where
+     * no such transition waits.
+     */
+    private void measureIntrinsics(float width, float height) {
+        boolean measured = false;
+        for (TransitionEngine.Request request : document.styles().intrinsicRequests()) {
+            if (!(request.element() instanceof UIElement node)) continue;
+            Box box = boxes.get(node);
+            if (box == null || box.read && taffy.isDirty(box.taffyId)) continue;
+            boolean horizontal = request.property() == LayoutProperties.WIDTH;
+            float zoom = box.zoom();
+            if (horizontal) box.bridge.setWidth(ZoomedLengths.of(request.keyword(), zoom));
+            else box.bridge.setHeight(ZoomedLengths.of(request.keyword(), zoom));
+            taffy.markDirty(box.taffyId);
+            taffy.computeLayout(root.taffyId, TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
+            layoutPasses++;
+            Layout layout = taffy.getLayout(box.taffyId);
+            float pixels = (horizontal ? layout.size().width : layout.size().height) / zoom;
+            // As it was: what the slot shows now
+            if (horizontal) box.bridge.setWidth(ZoomedLengths.of(node.computedStyle().get(LayoutProperties.WIDTH), zoom));
+            else box.bridge.setHeight(ZoomedLengths.of(node.computedStyle().get(LayoutProperties.HEIGHT), zoom));
+            taffy.markDirty(box.taffyId);
+            document.styles().resolveIntrinsic(request, pixels);
+            measured = true;
+        }
+        if (!measured) return;
+        taffy.computeLayout(root.taffyId, TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
+        layoutPasses++;
+        readAll();
         composeIfDirty();
     }
 

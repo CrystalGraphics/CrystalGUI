@@ -186,6 +186,7 @@ import com.crystalgui.style.property.visual.transform.TransformOriginShorthand;
 import com.crystalgui.style.property.visual.transform.TransformProperty;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.property.visual.backdrop.BackdropFilterValue;
+import com.crystalgui.style.transition.InterpolateSize;
 import com.crystalgui.style.transition.TransitionSpec;
 import com.crystalgui.style.transition.TransitionValue;
 import com.crystalgui.style.property.visual.transform.Transform;
@@ -1114,6 +1115,9 @@ public class StylePropertyRegistry {
     /** {@code allow-discrete} lets a property that cannot be blended, such as {@code display}, flip at the halfway point. */
     public static final StyleProperty<List<String>> TRANSITION_BEHAVIOR =
             transitionPart("transition-behavior", TransitionLonghand::isBehavior);
+
+    public static final StyleProperty<InterpolateSize> INTERPOLATE_SIZE =
+            create("interpolate-size", InterpolateSize.class, InterpolateSize.NUMERIC_ONLY).setInheritable(true);
 
     private static StyleProperty<List<String>> transitionPart(String name, Predicate<String> accepts) {
         return create(name, List.<String>of(), raw -> new TransitionLonghand(raw, accepts))

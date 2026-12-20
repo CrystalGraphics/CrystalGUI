@@ -195,6 +195,12 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     }
 
     @Override
+    public float measuredSize(boolean horizontal) {
+        var box = box();
+        return box == null ? Float.NaN : horizontal ? box.width() : box.height();
+    }
+
+    @Override
     public double edgeProgress(AnimationTimeline timeline, AnimationRange range, AnimationRange.Edge edge) {
         return ScrollTimelines.edgeProgress(this, timeline, range, edge);
     }

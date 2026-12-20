@@ -45,7 +45,7 @@ import java.util.function.Predicate;
  *       {@code appearance}, {@code print-color-adjust}, {@code forced-color-adjust},
  *       {@code image-orientation}, {@code text-rendering}, {@code text-size-adjust}, {@code text-fit},
  *       {@code text-decoration-skip-spaces}, {@code white-space-collapse}, {@code margin-trim},
- *       {@code interpolate-size}, {@code column-height}, {@code column-wrap},
+ *       {@code column-height}, {@code column-wrap},
  *       {@code flex-line-count}, {@code baseline-source}, {@code dynamic-range-limit}.</li>
  * </ul>
  */
@@ -414,8 +414,6 @@ public final class WebCompat {
         }
         return x || y || pinch;
     });
-    public static final StyleProperty<String> INTERPOLATE_SIZE = keyword("interpolate-size", "numeric-only", true,
-            "numeric-only", "allow-keywords");
 
     // ── shorthands ──
 
