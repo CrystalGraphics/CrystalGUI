@@ -245,6 +245,8 @@ public class ViewTransitionTest {
                 document.querySelector("view-transition-group._vt-outside") == null);
         assertEquals(0xff00ff00, (int) inside.computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR));
         assertEquals(panel, transition.transitionRoot());
+        assertEquals("the scope is named root, as Chromium's built-in styles have it", true,
+                document.querySelector("view-transition-group._vt-root") != null);
         frame(600);
         frame(1);
         assertEquals(true, transition.isFinished());
@@ -256,5 +258,42 @@ public class ViewTransitionTest {
         lay("");
         card.startViewTransition(() -> {
         });
+    }
+
+    /** Animations on the temporary elements reach the scope's onAnimation, with the pseudo-element's name. */
+    @Test
+    public void animationEventsOfThePseudoElementsNameThemAndReachTheRoot() {
+        lay("::view-transition-group(card) { animation-duration: 1s; }");
+        List<String> seen = new java.util.ArrayList<>();
+        document.onAnimation.connect(event -> {
+            if (event.pseudoElement() != null) seen.add(event.pseudoElement() + " " + event.phase());
+        });
+        document.startViewTransition(() -> card.getStyle().getLayoutGroup().marginLeft(100f));
+        for (int i = 0; i < 5; i++) frame(1);
+        assertEquals(true, seen.contains("::view-transition-old(card) START"));
+        assertEquals(true, seen.contains("::view-transition-new(card) START"));
+    }
+
+    /** Names inside shadow trees, and class selectors in the pseudo-elements. */
+    @Test
+    public void shadowContentTakesANameAndClassesChooseGroups() {
+        lay("::view-transition-group(*.fancy) { animation-duration: 3s; }");
+        UIElement host = new UIElement();
+        UIElement inner = new UIElement();
+        host.attachShadow(false).append(inner);
+        document.append(host);
+        // A sheet of the document does not reach into a shadow tree, so the element says it itself
+        inner.generalStyle(g -> {
+            g.set(StylePropertyRegistry.VIEW_TRANSITION_NAME, "deep");
+            g.set(StylePropertyRegistry.VIEW_TRANSITION_CLASS, List.of("fancy"));
+        });
+        inner.getStyle().getLayoutGroup().width(5f).height(5f);
+        host.getStyle().getLayoutGroup().width(20f).height(20f);
+        frame(0);
+        document.startViewTransition(() -> card.getStyle().getLayoutGroup().marginLeft(100f));
+        for (int i = 0; i < 4; i++) frame(1);
+        UIElement deep = (UIElement) document.querySelector("view-transition-group._vt-deep");
+        assertEquals("an element in a shadow tree has a group", true, deep != null);
+        assertEquals("the class chooses it", List.of("3s"), deep.computedStyle().get(StylePropertyRegistry.ANIMATION_DURATION));
     }
 }

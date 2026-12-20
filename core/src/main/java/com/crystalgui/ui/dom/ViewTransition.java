@@ -5,6 +5,7 @@ import com.crystalgraphics.easing.CgEasing;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.StyleGroup;
+import com.crystalgui.style.animation.AnimationEvent;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.transform.Transform;
@@ -388,9 +389,9 @@ public final class ViewTransition {
     /** The group of {@code capture}, in the one it is nested in, or under {@code ::view-transition}. */
     private void group(Capture capture) {
         UIElement group = new UIElement(GROUP);
-        dress(group, capture);
         capture.group = group;
         capture.pair = new UIElement(PAIR);
+        dress(group, capture);
         dress(capture.pair, capture);
         group.append(capture.pair);
         AnchoredPlacement.Rect at = capture.before != null ? capture.before : capture.after;
@@ -437,7 +438,12 @@ public final class ViewTransition {
                 l -> l.left(rect.x()).top(rect.y()).width(rect.width()).height(rect.height()));
     }
 
-    private static void dress(UIElement element, Capture capture) {
+    /** What an animation on one of the temporary elements tells the scope it ran on: the pseudo-element's name. */
+    private void dress(UIElement element, Capture capture) {
+        String kind = element == capture.group ? "group" : element == capture.pair ? "image-pair"
+                : element == capture.children ? "group-children" : element instanceof Old ? "old" : "new";
+        element.onAnimation.connect(event -> scope.onAnimation.emit(new AnimationEvent(event.name(), event.phase(),
+                "::view-transition-" + kind + "(" + capture.name + ")")));
         element.addClass("_vt-" + capture.name);
         for (String name : capture.classes) element.addClass("_vtc-" + name);
     }
