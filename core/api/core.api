@@ -10675,6 +10675,7 @@ com/crystalgui/style/StyleEngine
   method public invalidateAllMatches ()V
   method public isTransitioning ()Z
   method public keyframes (Ljava/lang/String;)Lcom/crystalgui/style/animation/Keyframes;
+  method public keyframesEdited ()V
   method public layoutZoom ()F
   method public markColorRelative (Lcom/crystalgui/style/Styleable;)V
   method public markDirty (Lcom/crystalgui/style/Styleable;)V
@@ -15611,6 +15612,24 @@ com/crystalgui/style/sheet/FontPalettes
   access public,final
   extends java/lang/Object
   method public,static resolve (Ljava/lang/String;Ljava/util/List;)Lcom/crystalgraphics/api/text/CgFontPalette;
+com/crystalgui/style/sheet/KeyframesRule
+  access public,final
+  extends java/lang/Object
+  method public appendRule (Ljava/lang/String;)Lcom/crystalgui/style/sheet/KeyframesRule$Frame;
+  method public cssText ()Ljava/lang/String;
+  method public deleteRule (Ljava/lang/String;)V
+  method public findRule (Ljava/lang/String;)Lcom/crystalgui/style/sheet/KeyframesRule$Frame;
+  method public name ()Ljava/lang/String;
+  method public rules ()Ljava/util/List;
+com/crystalgui/style/sheet/KeyframesRule$Frame
+  access public,final
+  extends java/lang/Object
+  method public cssText ()Ljava/lang/String;
+  method public keyText ()Ljava/lang/String;
+  method public keyText (Ljava/lang/String;)V
+  method public removeProperty (Ljava/lang/String;)V
+  method public setProperty (Ljava/lang/String;Ljava/lang/String;)V
+  method public style ()Ljava/util/Map;
 com/crystalgui/style/sheet/Locations
   access public,final
   extends java/lang/Object
@@ -15727,13 +15746,17 @@ com/crystalgui/style/sheet/StyleSheet
   access public,final
   extends java/lang/Object
   field public,static,final DEFAULT Lcom/crystalgui/style/sheet/StyleSheet;
+  method public attach (Lcom/crystalgui/style/StyleEngine;)V
   method public candidatesFor (Lcom/crystalgui/style/Styleable;)Ljava/util/List;
+  method public deleteKeyframes (Ljava/lang/String;)V
   method public getOrigin ()Lcom/crystalgui/style/StyleOrigin;
   method public getRules ()Ljava/util/List;
   method public hostRules ()Ljava/util/List;
+  method public insertKeyframes (Ljava/lang/String;)Lcom/crystalgui/style/sheet/KeyframesRule;
   method public invalidation ()Lcom/crystalgui/style/invalidation/InvalidationSets;
   method public isEmpty ()Z
   method public keyframes (Ljava/lang/String;)Lcom/crystalgui/style/animation/Keyframes;
+  method public keyframesRule (Ljava/lang/String;)Lcom/crystalgui/style/sheet/KeyframesRule;
   method public layers ()Ljava/util/List;
   method public positionTry (Ljava/lang/String;)Lcom/crystalgui/style/sheet/PositionTryRule;
   method public properties ()Ljava/util/Map;

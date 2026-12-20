@@ -192,6 +192,12 @@ public final class StyleEngine {
         return new com.crystalgui.style.sheet.ViewTransitionRule(false, java.util.List.of());
     }
 
+    /** A sheet's {@code @keyframes} were edited from Java: the animations running them look their frames up again. */
+    public void keyframesEdited() {
+        readSheets();
+        animationEngine.keyframesChanged();
+    }
+
     /** Whether a size transition waits for a layout to measure the keyword it goes to. */
     public boolean hasIntrinsicRequests() {
         return transitionEngine.hasRequests();
@@ -283,6 +289,7 @@ public final class StyleEngine {
     public void addStylesheet(StyleSheet sheet, @Nullable StyleScope root) {
         sheet.warmValues();
         adoptIfNew();
+        sheet.attach(this);
         sheets.add(new Installed(sheet, sheet.revision(), root));
         sheetsRevision++;
         asked = null;
