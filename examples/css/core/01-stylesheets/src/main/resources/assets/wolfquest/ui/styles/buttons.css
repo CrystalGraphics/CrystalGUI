@@ -1,20 +1,22 @@
 .accept {
     width: 112px;
     height: 40px;
-    border: 1px solid #ffe08a;
+    border: 2px solid #fff0b8;
     border-radius: 20px;
-    background: #d9a93f;
+    background: linear-gradient(to bottom, #ffe08a, #e0962a);
+    box-shadow: 0 6px 0 #8a5212;
     color: #2b1d0c;
     font-weight: bold;
-    transition: background 0.2s ease-out;
+    transition: all 0.1s ease-out;
 }
 
 .accept:hover {
-    background: #f0c865;
+    background: linear-gradient(to bottom, #fff0b8, #f2ae45);
 }
 
 .accept:active {
-    background: #b8862b;
+    box-shadow: 0 1px 0 #8a5212;
+    transform: translateY(5px);
 }
 
 .accept:focus-visible {

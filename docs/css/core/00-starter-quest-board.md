@@ -14,8 +14,9 @@ kind: task
 The **starter quest board** is a small Minecraft mod with one app in it: a board of quests for a wolf pack. It's the quest
 panel you made in [Introduction to CSS](../introduction/01-introduction-to-css.md), grown into a whole board.
 
-Every lesson in [the core ideas of CSS](README.md) starts from a fresh copy of it, changes it, and leaves nothing that
-another lesson needs. So you only have to get to know one board, and you can open the lessons in any order.
+About half of the lessons in [the core ideas of CSS](README.md) start from a fresh copy of it. Each one changes it, and leaves
+nothing that another lesson needs, so you can open them in any order. The other lessons build something of their own, and come
+with their own small mod.
 
 This page shows what's on the board, how it's different from your quest panel, and how to get a copy.
 

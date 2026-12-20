@@ -1,6 +1,6 @@
 ---
 title: "::before and ::after: add text and numbers"
-description: Number your board's quests from CSS, mark the ones that are done, and style the search box's hint and selection.
+description: Fill a shop with price gems, a SALE ribbon, numbered steps and a SOLD stamp, all from CSS.
 sidebar_position: 11
 kind: lesson
 ---
@@ -9,61 +9,42 @@ kind: lesson
 
 <!-- remake: python tools/studio/studio.py take css/core/10-before-and-after -->
 
-The quests on the [starter quest board](00-starter-quest-board.md) would be easier to talk about with numbers:
-*1. Feed the wolves*, *2. Find the lost wolf*. You could type the numbers into the Java. Then you add a quest at the top
-of the list, and every number after it is wrong.
+A shop without its stickers is only a cupboard. What makes you stop and look is everything stuck *on top* of the goods: the
+little gem by the price, the red **SALE** ribbon, the *3* that says there are only three left, and the big **SOLD** stamp on the
+one you wanted.
 
-**CSS can write text of its own in front of an element's text, or after it, and it can count.** By the end of this
-lesson your quests number themselves, renumber themselves when you take one away, and say *(done)* when they're
-accepted. None of it is in the Java.
+You could make every one of those in Java, and then keep them all up to date. Or you could let the stylesheet stick them on.
+**`::before` and `::after` are stickers.** Any element can have one of each, and your Java never has to know:
 
-Here's the board at the end, after *Feed the wolves* has been accepted:
+<img src="../../../images/css/core/10-before-and-after/finished.webp" alt="A shop window. A sword has a tilted red SALE ribbon across its corner, and a white 3 in a circle on the other. A potion has a 12 and a shield has a 1. Each price has a blue gem in front of it. Below, a wolf says Everything must go! in a speech bubble that points at him, beside three lines numbered 1, 2 and 3 in gold circles" width="700">
 
-<img src="../../../images/css/core/10-before-and-after/finished.webp" alt="The Wolf quest window at the end of the lesson, after Feed the wolves has been accepted. The titles read 1. Feed the wolves (done), with (done) in green, and 2. Find the lost wolf. The hint in the empty search box, Search quests, is gold" width="636">
+**Not one of those stickers is in the Java.** Without the stylesheet you're about to write, it's just the cupboard:
+
+<img src="../../../images/css/core/10-before-and-after/start.webp" alt="The same shop as it starts. Three plain cards with a sword, a potion and a shield, each with a name, a green number and a Buy button. Below, a wolf beside a plain white box of words, and three plain lines of text" width="700">
 
 **Get ready to:**
 
-- put text in front of a title with `::before`
-- number the quests with a counter
-- put text after a title, only once its quest is accepted, with `::after`
-- pin a badge on the corner of a panel
-- style two pieces of the search box that aren't elements either: its hint and its selected text
+- put a gem in front of every price with `::before`
+- tie a ribbon across a corner with `::after`
+- show a number from your Java, and make a list that counts itself
+- draw shapes that aren't there, such as the tail of a speech bubble
 
 ---
 
 ## Where you'd use it
 
-For the little extras that aren't worth an element of their own. The badge, the ticks, the numbers and the counts here are all
+For the little extras that aren't worth an element of their own. The ticks, the dots, the arrows and the quote marks here are all
 from CSS. None of them is in the Java:
 
-<p><img src="../../../images/css/core/10-before-and-after/make.webp" alt="Four small game UIs. A shop card with a red SALE badge on its corner. A list of objectives with green ticks in front of the finished ones. A recipe whose three steps are numbered in gold circles. Three items with counts in their corners" width="880"></p>
+<p><img src="../../../images/css/core/10-before-and-after/make.webp" alt="Four small game UIs. A list of objectives with green ticks in front of the finished ones. A friends list with a green or grey dot on each wolf picture. A trail of places, Home, Forest, Den, with arrows between them. A villain's words between two big red quote marks" width="880"></p>
 
-- **`.card::after`:** a badge on a corner.
 - **`.task::before`:** a tick on what's done, and a dot on what isn't.
-- **`counter(step)`:** steps that number themselves.
-- **`attr(count)`:** a number the Java gave the element, shown in its corner.
+- **`.face::after`:** who's playing, and who isn't.
+- **`.place:not(:last-child)::after`:** an arrow after every place but the last.
+- **`.quote::before and ::after`:** a big quote mark at each end.
 
 <details>
 <summary>The CSS for these</summary>
-
-**`.card::after`**
-
-```css
-.card {
-    width: 150px; height: 150px;
-    align-items: center; justify-content: center; gap: 6px;
-    border-radius: 20px; background: #1d2431;
-}
-.icon { font-size: 66px; }
-.name { font-size: 18px; }
-.card::after {
-    position: absolute; top: -12px; right: -18px;
-    padding: 4px 12px;
-    border-radius: 14px; background: #e05252; color: white;
-    font-size: 17px; font-weight: bold;
-    content: "SALE";
-}
-```
 
 **`.task::before`**
 
@@ -87,64 +68,77 @@ from CSS. None of them is in the Java:
 .task.done text { color: #94a3b8; }
 ```
 
-**`counter(step)`**
+**`.face::after`**
 
 ```css
-.col {
-    width: 220px;
-    gap: 12px;
-    counter-reset: step;
+.col { width: 190px; gap: 12px; }
+.f {
+    flex-direction: row; align-items: center; gap: 16px;
 }
-.step {
-    flex-direction: row; align-items: center; gap: 12px;
-    counter-increment: step;
+.f text { font-size: 21px; }
+.face {
+    width: 50px; height: 50px;
+    align-items: center; justify-content: center;
+    border-radius: 25px; background: #1d2431;
 }
-.step text { font-size: 20px; }
-.step::before {
-    width: 34px; height: 34px;
-    border-radius: 17px; background: #d9a93f; color: #2b1d0c;
-    line-height: 34px; text-align: center; font-size: 20px; font-weight: bold;
-    content: counter(step);
+.face text { font-size: 30px; }
+.face::after {
+    position: absolute; right: -2px; bottom: -2px;
+    width: 18px; height: 18px;
+    border: 3px solid #2b3445; border-radius: 9px; background: #64748b;
+    content: "";
 }
+.on .face::after { background: #54d98c; }
 ```
 
-**`attr(count)`**
+**`.place:not(:last-child)::after`**
 
 ```css
-.row { flex-direction: row; gap: 12px; }
-.s {
-    width: 74px; height: 74px;
-    align-items: center; justify-content: center;
-    border: 3px solid #3b475c; border-radius: 16px; background: #1d2431;
+.row {
+    flex-direction: row;
+    padding: 12px 14px;
+    border-radius: 14px; background: #1d2431;
 }
-.s text { font-size: 40px; }
-.s::after {
-    position: absolute; right: -6px; bottom: -8px;
-    padding: 1px 7px;
-    border-radius: 10px; background: #f8fafc; color: #1d2431;
-    font-size: 16px; font-weight: bold;
-    content: attr(count);
+.place { font-size: 17px; color: #94a3b8; }
+.place:not(:last-child)::after { content: "  ›  "; color: #ffb938; }
+.place:last-child { color: white; font-weight: bold; }
+```
+
+**`.quote::before and ::after`**
+
+```css
+.quote {
+    width: 220px;
+    align-items: center; gap: 4px;
+    padding: 10px;
 }
+.quote text { font-size: 19px; font-style: italic; }
+.quote::before, .quote::after {
+    height: 40px;
+    color: #ff5b6e;
+    font-size: 70px; font-weight: bold; line-height: 70px;
+}
+.quote::before { content: "“"; align-self: flex-start; }
+.quote::after { content: "”"; align-self: flex-end; }
 ```
 
 </details>
 
 ---
 
-## A piece that isn't an element
+## A sticker isn't part of the jar
 
-A shop assistant sticks a price label on a jar of honey. The label is on the shelf in front of you, you can read it, and
-it isn't honey. Ask what's in the jar and nobody says *honey and a label*.
+A shop assistant sticks a price label on a jar of honey. The label is right there in front of you and you can read it. But ask
+what's in the jar, and nobody says *honey and a label*.
 
-CSS can stick labels on your elements in the same way. **`::before` is a piece in front of an element's text, and
-`::after` is a piece behind it.** Neither is an element: your Java didn't make them and can't see them. They exist
-because a rule says they do. CSS calls a piece like this a **pseudo-element**, *pseudo* meaning *sort of*, and you write
-one with two colons:
+CSS can stick labels on your elements in the same way. **`::before` is stuck on in front of what's in an element, and `::after`
+comes after it.** Your Java didn't make them and can't see them. They're there because a rule says so. CSS calls a sticker like
+this a **pseudo-element**, *pseudo* meaning *sort of*, and you write one with two colons:
 
 ```text
-.title::before
+.price::before
  └─┬─┘ └──┬───┘
-   │      the piece in front of its text
+   │      the sticker in front of what's in it
    which elements
 ```
 
@@ -153,264 +147,389 @@ one with two colons:
 ## What you need
 
 - **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.**
-- **A fresh copy of [the starter quest board](00-starter-quest-board.md),** open in the game.
-- **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. You won't touch the Java.
+- **A fresh copy of [this lesson's mod](../../../examples/css/core/10-before-and-after/),** open in the game. This lesson leaves the quest
+  board behind: its mod has an app of its own, called *Shop*. Copy the whole folder to a new place, such as
+  `wolfquest-before`, start the game from there, and open *Shop* from the launcher.
+- **`src/main/resources/assets/wolfquest/ui/styles/shop.css`,** open in your editor. You won't touch the Java.
 
-Each quest's title has the class `title`, and both quests are inside an element with the id `quests`. That's all you
-need to know about the board for this.
+These are the names you'll need from the Java:
 
----
-
-## Number the quests
-
-### 1. Put a word in front
-
-Before any counting, let's see that we can put anything there at all. Add this to the end of `quest.css`:
-
-```css
-.title::before {
-    content: "Quest: ";
-}
-```
-
-`content` is the property that fills the piece in, and text goes in quotes. The space before the closing quote is part
-of the text.
-
-**You should see:** *Quest: Feed the wolves* and *Quest: Find the lost wolf*, gold and bold like the rest of each title.
-
-<img src="../../../images/css/core/10-before-and-after/step-1.webp" alt="The two quest panels. Their titles read Quest: Feed the wolves and Quest: Find the lost wolf, all in gold" width="582">
-
-**If you don't:** check for two colons, and no space before them. `.title ::before` asks for the pieces of elements
-*inside* a title.
-
-### 2. Give it a colour of its own
-
-The piece takes its look from the title, until you say otherwise. It can be styled by itself. Add a line:
-
-```css
-.title::before {
-    content: "Quest: ";
-    color: #b8a88f;
-}
-```
-
-**You should see:** *Quest:* turns a quiet beige, and the titles themselves stay gold.
-
-<img src="../../../images/css/core/10-before-and-after/step-2.webp" alt="The two quest panels. In each title, Quest: is a quiet beige, and the quest's name is still gold" width="582">
-
-**If you don't:** if the whole title turned beige, the rule is for `.title`, without the `::before`.
-
-### 3. Count
-
-Now the numbers. CSS can keep a number for you, called a **counter**, and it needs telling three things:
-
-1. **where to start counting:** at the element that holds the quests
-2. **what to count:** each title
-3. **where to write the number:** in the piece you already have
-
-That's one line each. Change your rule, and add one above it:
-
-```css
-#quests {
-    counter-reset: quest;
-}
-
-.title::before {
-    counter-increment: quest;
-    content: counter(quest) ". ";
-    color: #b8a88f;
-}
-```
-
-| Line | What it says |
+| On the screen | Its class |
 |---|---|
-| `counter-reset: quest;` | start a counter called `quest`, at 0. The name is yours to choose |
-| `counter-increment: quest;` | each time you get to one of these, add 1 to `quest` |
-| `content: counter(quest) ". ";` | write what `quest` is now, then a full stop and a space |
+| a card | `item`, and the sword's is also `sale` |
+| the picture on it | `picture`, inside `art` |
+| its price | `price` |
+| what the wolf says | `bubble` |
+| each line of help | `line`, and all three are inside `help` |
 
-Before you save, work it through: what is `quest` by the time CSS reaches the second title?
+<details>
+<summary>The whole page, if you'd like to read it</summary>
 
-**You should see:** *1. Feed the wolves* and *2. Find the lost wolf*.
+```java
+package com.example.wolfquest;
 
-<img src="../../../images/css/core/10-before-and-after/step-3.webp" alt="The two quest panels, titled 1. Feed the wolves and 2. Find the lost wolf, with the numbers in beige" width="582">
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.text.UIText;
 
-**If you don't:** the name has to be the same in all three places. `counter(quests)`, with an `s`, is a different
-counter.
+public final class ShopPage extends UIElement {
 
-### 4. Take one away
+    // How many of an item there are. Giving it a name here is what lets CSS read it
+    private static final Attribute<String> COUNT = Attribute.of("count", String.class, "");
 
-This is the part that typing the numbers could never do. Suppose *Feed the wolves* isn't on today. Add this to the end
-of the file, for a moment:
+    public ShopPage() {
+        addClass("shop");
 
-```css
-.panel:first-child {
-    display: none;
+        UIElement sword = item("🗡️", "Moonfang", "250", "3");
+        sword.addClass("sale");
+
+        UIElement items = new UIElement();
+        items.addClass("items");
+        items.append(sword, item("🧪", "Wolf tonic", "40", "12"), item("🛡️", "Oak shield", "90", "1"));
+
+        UIElement help = new UIElement();
+        help.addClass("help");
+        help.append(text("line", "Pick something you like"), text("line", "Press Buy"), text("line", "Try not to lose it"));
+
+        UIElement keeper = new UIElement();
+        keeper.addClass("keeper");
+        UIElement bubble = new UIElement();
+        bubble.addClass("bubble");
+        bubble.append(text("words", "Everything must go!"));
+        keeper.append(text("face", "🐺"), bubble);
+
+        UIElement bottom = new UIElement();
+        bottom.addClass("bottom");
+        bottom.append(keeper, help);
+
+        append(items, bottom);
+    }
+
+    private static UIElement item(String picture, String name, String price, String count) {
+        UIElement art = new UIElement();
+        art.addClass("art");
+        art.append(text("picture", picture));
+
+        Button buy = new Button("Buy");
+        buy.addClass("buy");
+
+        UIElement item = new UIElement();
+        item.addClass("item");
+        item.set(COUNT, count);
+        item.append(art, text("name", name), text("price", price), buy);
+
+        buy.onPressed.connect(() -> item.addClass("sold"));
+        return item;
+    }
+
+    private static UIText text(String name, String words) {
+        UIText text = new UIText(words);
+        text.addClass(name);
+        return text;
+    }
 }
 ```
 
-`display: none` takes an element off the board altogether. Before you save, guess the number on the quest that's left.
-
-**You should see:** *Feed the wolves* disappears, and the quest that's left says ***1.** Find the lost wolf*. An element
-with `display: none` isn't counted.
-
-<img src="../../../images/css/core/10-before-and-after/step-4.webp" alt="One quest panel, Find the lost wolf, filling the row. Its title reads 1. Find the lost wolf" width="582">
-
-**If you don't:** if both quests disappeared, the [:first-child](../reference/selectors/selectors.md#first-child-last-child-and-only-child) is missing, and the rule is choosing every panel.
-
-Delete those three lines and save, and it's *2* again. (The board's search box hides quests another way, from Java, so
-a quest you search away keeps its number.)
-
-A list that renumbers itself, from four lines of CSS. That's a good one to show somebody.
+</details>
 
 ---
 
-## Say when a quest is done
+## Stick on some words
 
-### 5. Add a word after it
+### 1. Put a gem on every price
 
-`::after` is the same thing at the other end. We only want it on accepted quests, and you don't need anything new for
-*only*: it's an ordinary selector. The board's Java gives a quest's panel the class `accepted` when its button is
-pressed. Add this to the end of the file:
+`250` what? Coins? Wolves? Add this to the end of `shop.css`:
 
 ```css
-.accepted .title::after {
-    content: " (done)";
-    color: #7be08a;
+.price::before {
+    content: "💎 ";
 }
 ```
 
-Read the selector from the right: *the piece after a title, when the title is inside something accepted.*
+**[content](../reference/selectors/pseudo-elements.md#content) is what's on the sticker**, in quotes. The space before the last quote is part of it, so the gem doesn't touch the
+number.
 
-Save, and press **Accept** on *Feed the wolves*.
+**You should see:** a blue gem in front of all three prices. You wrote one rule, and you'd have written the same one for three
+hundred items.
 
-**You should see:** *1. Feed the wolves (done)*, with *(done)* in green. The other title has nothing after it.
+<img src="../../../images/css/core/10-before-and-after/step-1.webp" alt="The three cards. In front of each green price there's now a blue gem" width="700">
 
-<img src="../../../images/css/core/10-before-and-after/step-5.webp" alt="The two quest panels, after Feed the wolves has been accepted. Its title reads 1. Feed the wolves (done), with (done) in green. The other reads 2. Find the lost wolf, with nothing after it" width="582">
+**If you don't:** check for two colons, and no space before them. `.price ::before` asks for stickers on things *inside* a
+price.
 
-**If you don't:** check the space between `.accepted` and `.title`. The class is on the panel, and the title is inside
-the panel.
+### 2. Put SALE on the sword
 
-### 6. Pin a badge on a panel
-
-So far each piece has been some words in a line of text. **A piece can be a shape too, and it can go anywhere on its
-element.** Let's pin a red **NEW** badge on the corner of the first quest. Add this to the end of the file:
+The sword's card has the class `sale`. Its sticker can go at the other end, with `::after`:
 
 ```css
-.panel:first-child::after {
-    content: "NEW";
-    position: absolute; top: -12px; right: 16px;
-    padding: 2px 10px;
-    border-radius: 12px;
-    background: tomato;
+.sale::after {
+    content: "SALE";
+    padding: 4px 18px;
+    background: #e6455a;
     color: white;
-    font-size: 14px;
+    font-size: 17px; font-weight: bold;
+}
+```
+
+A sticker can have its own colours, its own size and its own space, like any element.
+
+**You should see:** a red label that says **SALE**, at the very bottom of the sword's card, under **Buy**. The cards have
+had to grow to fit it. That's `::after`: it comes after everything else in there.
+
+<img src="../../../images/css/core/10-before-and-after/step-2.webp" alt="The three cards. They've got taller, because there's a red SALE label at the bottom of the sword's card, under its Buy button" width="700">
+
+**If you don't:** if there's no label at all, check the `content` line. **A sticker with no `content` doesn't exist**, however
+well it's dressed.
+
+It's a fine label. It isn't a *ribbon*.
+
+### 3. Tie it across the corner
+
+Two things make a ribbon: it sits **on** the card, not in it, and it's crooked.
+
+```css
+.sale::after {
+    content: "SALE";
+    position: absolute; top: 14px; right: -18px;
+    padding: 4px 18px;
+    background: #e6455a;
+    color: white;
+    font-size: 17px; font-weight: bold;
+    box-shadow: 0 4px 8px #00000080;
+    transform: rotate(14deg);
+}
+```
+
+| Line | What it does |
+|---|---|
+| `position: absolute;` | lifts it out of the card's layout, so nothing has to make room for it |
+| `top: 14px; right: -18px;` | pins it `14px` from the top, and `18px` **past** the right edge. That's what the minus is for |
+| `transform: rotate(14deg);` | tilts it |
+| [box-shadow](../reference/borders/box-shadow.md#box-shadow) | puts a shadow under it, so it looks like it's on top |
+
+**You should see:** a red ribbon hanging off the corner of the sword, and cards that are back to their proper size.
+
+<img src="../../../images/css/core/10-before-and-after/step-3.webp" alt="The three cards. A tilted red SALE ribbon with a shadow sticks out past the top right corner of the sword's card" width="700">
+
+**If you don't:** if the ribbon isn't on the card at all, look for the minus in `right: -18px`.
+
+**You'll use that trick for years.** *New* badges, unread dots, crowns on the winner: they're all a sticker with
+`position: absolute`.
+
+---
+
+## Stick on things that change
+
+### 4. Show how many are left
+
+The Java knows how many of each item there are, and has written it on the card, in an **attribute** called `count`:
+
+```java
+item.set(COUNT, count);
+```
+
+An attribute is a note pinned to an element. Nobody can see it, but **`attr()` reads it out**. Let's put it in the other
+corner, in a circle:
+
+```css
+.item::before {
+    content: attr(count);
+    position: absolute; top: -12px; left: -12px;
+    min-width: 34px; height: 34px;
+    padding: 0 8px;
+    border-radius: 17px;
+    background: #f8fafc;
+    color: #2a2350;
+    font-size: 19px; font-weight: bold;
+    line-height: 34px; text-align: center;
+}
+```
+
+`.item::before` and `.sale::after` are both on the sword's card now. That's fine. **An element can have one of each.**
+
+**You should see:** a white circle on every card, with *3*, *12* and *1*. When the Java changes the note, the circle changes
+with it.
+
+<img src="../../../images/css/core/10-before-and-after/step-4.webp" alt="The three cards. Each has a white circle on its top left corner: 3 on the sword, 12 on the potion and 1 on the shield" width="700">
+
+**If you don't:** if the circles are empty, check the word in the brackets. It has to be the attribute's name, `count`, with no
+quotes.
+
+### 5. Let a list count itself
+
+Now the wolf's three lines of advice. They'd look better numbered. You could type *1*, *2* and *3* in the Java, but then
+somebody adds a line at the top and every number is wrong.
+
+CSS can count for you. It needs three things, and they're three lines:
+
+```css
+.help {
+    gap: 8px;
+    counter-reset: step;
+}
+
+.line::before {
+    counter-increment: step;
+    content: counter(step) " ";
+    color: #ffb938;
     font-weight: bold;
 }
 ```
 
-The piece belongs to the **panel** this time, not to a title. Two lines matter most:
-
 | Line | What it says |
 |---|---|
-| `content: "NEW";` | what's in it. **Without `content`, there's no piece at all.** For a plain shape, write `content: "";` |
-| `position: absolute; top: -12px; right: 16px;` | lift it out of the panel's layout and put it `12px` above the top edge and `16px` in from the right |
+| `counter-reset: step;` | on the list: *start counting, from 0, and call it `step`* |
+| `counter-increment: step;` | on each line: *one more* |
+| `content: counter(step) " ";` | *write down what we've got to* |
 
-**You should see:** a red badge that sits across the top edge of *Feed the wolves*. Nothing inside the panel has moved to
-make room for it.
+**You should see:** *1*, *2* and *3*, in gold.
 
-<img src="../../../images/css/core/10-before-and-after/step-6.webp" alt="The two quest panels. A red badge that says NEW, with round ends, sits across the top right edge of Feed the wolves" width="880">
+<img src="../../../images/css/core/10-before-and-after/step-5.webp" alt="The bottom of the shop. The three lines of help are numbered 1, 2 and 3 in gold" width="360">
 
-**If you don't:** if the badge is at the bottom of the panel, like another row, the `position` line is missing.
+**If you don't:** the name has to be the same in all three places. `counter(steps)`, with an `s`, is a different counter.
 
-That's a badge on any element you like, with no element of its own in your Java.
-
----
-
-## Style the pieces CrystalGUI draws
-
-`::before` and `::after` are pieces that exist because you ask for them. A few others exist already, because an element
-draws them itself. They're written the same way, without any `content`. The search box has two.
-
-### 7. Colour the hint
-
-*Search quests*, in the empty search box, isn't text anybody typed. It's the box's hint, and its pseudo-element is
-`::placeholder`. Add:
+**Now break it.** Add this to the end of the file for a moment, and guess what the second line's number will be:
 
 ```css
-textfield::placeholder {
-    color: #d9a93f;
+.line:first-child {
+    display: none;
 }
 ```
 
-`textfield` is the search box's type.
-
-**You should see:** *Search quests* turns gold.
-
-<img src="../../../images/css/core/10-before-and-after/step-7.webp" alt="The empty search box up close. Its hint, Search quests, is gold" width="400">
-
-**If you don't:** if the box has text in it, there's no hint to see. Delete the text.
-
-### 8. Colour the selection
-
-The other one only exists while a player has selected some text, and it's called `::selection`. Add:
-
-```css
-textfield::selection {
-    background-color: #d9a93f;
-    color: #1b140e;
-}
-```
-
-`background-color` is the band behind the selected letters, and `color` is the letters.
-
-Save, type a word in the search box, and drag across it with the mouse.
-
-**You should see:** dark letters on a gold band.
-
-<img src="../../../images/css/core/10-before-and-after/step-8.webp" alt="The search box up close, with the word wolves typed in it and selected. The letters are dark, on a gold band" width="400">
-
-**If you don't:** check that the letters are selected. Clicking in the box without dragging selects nothing.
+The first line vanishes, and *Press Buy* becomes **1**. Try doing that with numbers you typed yourself. Take those three lines
+out again, and it's back to *2*.
 
 ---
 
-## All of them in one place
+## Stick on shapes
 
-For looking up later:
+### 6. Give the bubble a tail
+
+A speech bubble without a tail is only a rectangle. But you can't type a triangle. So here's a trick that has been used a million
+times: **take a little square, turn it on its corner, and hide half of it behind the bubble.**
+
+A sticker doesn't have to say anything. `content: ""` is an empty one, for when all you want is a shape:
+
+```css
+.bubble::before {
+    content: "";
+    position: absolute; left: -9px; top: 12px;
+    width: 20px; height: 20px;
+    background: #f8fafc;
+    transform: rotate(45deg);
+}
+```
+
+It's a `20px` square, the same white as the bubble. Turned `45deg`, its corner points left. It hangs `9px` over the edge, so
+half of it shows and the rest melts into the bubble.
+
+**You should see:** the bubble points at the wolf. He's talking!
+
+<img src="../../../images/css/core/10-before-and-after/step-6.webp" alt="The wolf and his speech bubble up close. The white bubble has a pointed tail on its left side, aimed at him" width="400">
+
+**If you don't:** if nothing's there, the empty quotes are missing. *Nothing in quotes* is something. *No `content`* is nothing.
+
+### 7. Stamp it SOLD
+
+One more, and this one answers the player. When somebody presses **Buy**, the Java gives that card the class `sold`. So you can
+write a sticker that **only exists on cards that are sold**:
+
+```css
+.sold .art::after {
+    content: "SOLD";
+    position: absolute; top: 24px; left: -18px;
+    padding: 2px 14px;
+    border: 4px solid #ff5b6e;
+    border-radius: 10px;
+    background: #2a2350dd;
+    color: #ff5b6e;
+    font-size: 30px; font-weight: bold;
+    transform: rotate(-16deg);
+}
+
+.sold .picture {
+    opacity: 0.35;
+}
+```
+
+It's on `.art`, the element around the picture, so it lands right across it. Why not on the card? Because the sword's card has
+already used its `::before` and its `::after`. When you run out of stickers, use the element next door.
+
+**You should see:** press **Buy** on anything, and it's stamped. Press them all.
+
+<img src="../../../images/css/core/10-before-and-after/step-7.webp" alt="A clip of the shop. The pointer presses Buy on the potion, its picture fades, and a tilted red SOLD stamp appears across it" width="700">
+
+**If you don't:** check the space between `.sold` and `.art`. The card is sold, and the picture is inside the card.
+
+**Count what you've added:** three gems, a ribbon, three circles, three numbers, a tail and up to three stamps. Then count the
+lines of Java you wrote.
+
+---
+
+## Other pieces you can style
+
+`::before` and `::after` are there because you ask for them. A few more exist already, because an element draws them itself.
+They're written in the same way, and don't need any `content`:
 
 | Write | The piece it styles | Where it's explained in full |
 |---|---|---|
-| `::before`, `::after` | one you add, in front of or behind an element's contents. On a panel, it can be a shape or a picture too | [Pseudo-elements](../reference/selectors/pseudo-elements.md#before-and-after) |
-| `::placeholder` | a text box's hint | [Pseudo-elements](../reference/selectors/pseudo-elements.md#placeholder) |
-| `::selection` | selected text in a text box | [Pseudo-elements](../reference/selectors/pseudo-elements.md#selection) |
+| `::before`, `::after` | the two you add | [Pseudo-elements](../reference/selectors/pseudo-elements.md#before-and-after) |
+| `::placeholder` | the grey hint in an empty text box | [Pseudo-elements](../reference/selectors/pseudo-elements.md#placeholder) |
+| `::selection` | the letters a player has selected in a text box | [Pseudo-elements](../reference/selectors/pseudo-elements.md#selection) |
 | `::backdrop` | the sheet that dims everything behind a dialog that has to be answered | [Pseudo-elements](../reference/selectors/pseudo-elements.md#backdrop) |
 | `::marker` | the bullet or number of a list item | [Lists](../reference/layout/flow/lists.md#marker-pseudo-element) |
 | `::highlight()` | a range of text that your Java marks and names, such as search matches. The name goes in the brackets | [Use ::highlight() to style some of the words in a text](../styling/style-some-words-with-highlight.md) |
 | `::part()` | a part of one of CrystalGUI's elements | [Lesson 11, Parts: style the pieces inside an element](11-parts.md) |
 
 A counter can do more than *1, 2, 3*: letters, Roman numerals, numbers inside numbers, or symbols of your own.
-[Counters and quotes](../reference/selectors/counters-and-quotes.md) has those, along with `open-quote` for quotation
-marks.
+[Counters and quotes](../reference/selectors/counters-and-quotes.md) has those.
+
+**On a piece of text, a sticker is more of the same text.** It can have its own colour and style, as your gems and numbers do,
+but it can't have a box, a position or a tilt. Put those on a container, as you did with the ribbon.
 
 ---
 
 ## Try it yourself
 
-Put *Pack:* in front of the number in the status strip, so that it reads *Pack: 0 of 2*. That text has the class
-`count`.
+1. Wolf tonic is the shop's bestseller. Put a **🔥** on the top right corner of the **second** card, at `40px`.
+2. Make the numbers in the help say *Step 1:*, *Step 2:* and *Step 3:*.
 
 <details>
-<summary>The answer</summary>
-
-Add this to the end of `quest.css`:
+<summary>Answer: a flame on the bestseller</summary>
 
 ```css
-.count::before {
-    content: "Pack: ";
+.item:nth-child(2)::after {
+    content: "🔥";
+    position: absolute; top: -24px; right: -14px;
+    font-size: 40px;
 }
 ```
 
-Accept a quest and it reads *Pack: 1 of 2*. Java changes its own text, and your piece stays in front of it. To undo it,
-delete the rule.
+**You should see:** a flame burning on the corner of the potion.
+
+It's the ribbon from step 3 with a different word in it. A picture that's really a letter, such as an emoji, can go in
+`content` like any other text.
+
+<img src="../../../images/css/core/10-before-and-after/try-it-1.webp" alt="The three cards. The potion in the middle has a big flame on its top right corner" width="700">
+
+</details>
+
+<details>
+<summary>Answer: Step 1:</summary>
+
+```css
+.line::before {
+    counter-increment: step;
+    content: "Step " counter(step) ": ";
+    color: #ffb938;
+    font-weight: bold;
+}
+```
+
+**You should see:** *Step 1: Pick something you like*, and so on.
+
+`content` takes as many pieces as you like, one after another, with a space between them.
 
 </details>
 
@@ -418,204 +537,152 @@ delete the rule.
 
 ## The finished files
 
-The starter with every step of this lesson in it. Only `quest.css` changed.
+This lesson's mod with every step in it. Only `shop.css` changed.
 
 <details>
-<summary><code>src/main/resources/assets/wolfquest/ui/styles/quest.css</code></summary>
+<summary><code>src/main/resources/assets/wolfquest/ui/styles/shop.css</code></summary>
 
 ```css
-/* The quest board's styles */
+/* A shop with nothing but the goods */
 
-.board {
-    padding: 24px;
-    gap: 12px;
-    background: #140f0a;
-    color: #f4e9d8;
+.shop {
+    width: 100%; height: 100%;
+    align-items: center; justify-content: center;
+    gap: 34px;
+    background: linear-gradient(to bottom, #2a2350, #141022);
 }
 
-#heading {
-    color: #ffd257;
-    font-size: 32px;
-    font-weight: bold;
-}
-
-#quests {
+.items {
     flex-direction: row;
-    gap: 12px;
+    gap: 34px;
 }
 
-.title {
-    color: #ffd257;
-    font-size: 22px;
-    font-weight: bold;
+.item {
+    width: 172px;
+    align-items: center;
+    gap: 6px;
+    padding: 18px 14px 14px;
+    border: 2px solid #5b4d94;
+    border-radius: 20px;
+    background: linear-gradient(to bottom, #443a75, #2a2350);
 }
 
-.panel {
-    flex-grow: 1;
-    padding: 16px;
-    border: 2px solid #c9a15a;
-    border-radius: 14px;
-    gap: 10px;
-    background: #2b2118;
+.picture {
+    font-size: 80px;
+}
+
+.name {
+    color: #f8fafc;
+    font-size: 21px; font-weight: bold;
+}
+
+.price {
+    color: #7be08a;
+    font-size: 20px;
+}
+
+.buy {
+    width: 110px; height: 36px;
+    margin-top: 6px;
+    border-radius: 18px;
+    background: #ffb938;
+    color: #3b2300;
+    font-size: 18px; font-weight: bold;
 }
 
 .bottom {
     flex-direction: row;
     align-items: center;
-    gap: 12px;
-    padding: 10px;
-    border: 1px solid #5c4526;
-    border-radius: 10px;
-    background: #1b140e;
+    gap: 60px;
 }
 
-.item {
-    width: 48px;
-    height: 48px;
-    padding: 7px;
-    border: 1px solid #c9a15a;
-    border-radius: 8px;
-    background: #3d2e20;
+.keeper {
+    flex-direction: row;
+    align-items: center;
+    gap: 22px;
+}
+
+.face {
+    font-size: 70px;
+}
+
+.bubble {
+    padding: 10px 18px;
+    border-radius: 10px;
+    background: #f8fafc;
 }
 
 .words {
-    flex-grow: 1;
+    color: #2a2350;
+    font-size: 19px; font-weight: bold;
 }
 
-.reward-label {
-    color: #b8a88f;
-    font-size: 14px;
-}
-
-.item-name {
-    color: #7be08a;
-}
-
-.accept {
-    width: 112px;
-    height: 40px;
-    border: 1px solid #ffe08a;
-    border-radius: 8px;
-    background: #d9a93f;
-    color: #2b1d0c;
-    font-weight: bold;
-    transition: background 0.2s ease-out;
-}
-
-.accept:hover {
-    background: #f0c865;
-}
-
-.accept:active {
-    background: #b8862b;
-}
-
-.accept:focus-visible {
-    outline: 2px solid #f4e9d8;
-    outline-offset: 2px;
-}
-
-.bottom:hover .item {
-    border: 1px solid #ffe08a;
-    background: #5a4430;
-}
-
-.options {
-    flex-direction: row;
-    align-items: center;
-    gap: 16px;
-}
-
-.search {
-    flex-grow: 1;
-}
-
-textfield {
-    padding: 6px;
-    border: 1px solid #5c4526;
-    border-radius: 8px;
-    background: #1b140e;
-    color: #f4e9d8;
-}
-
-.status {
+.help {
     gap: 8px;
-    padding: 12px;
-    border: 1px solid #5c4526;
-    border-radius: 10px;
-    background: #1b140e;
+    counter-reset: step;
 }
 
-.status-row {
-    flex-direction: row;
-    align-items: center;
+.line {
+    color: #d9d2f5;
+    font-size: 17px;
 }
 
-.status-label {
-    flex-grow: 1;
-    color: #b8a88f;
-    font-size: 14px;
+.price::before {
+    content: "💎 ";
 }
 
-.count {
-    color: #ffd257;
-    font-size: 14px;
-    font-weight: bold;
-}
-
-.bar {
-    height: 10px;
-    border: 1px solid #5c4526;
-    border-radius: 5px;
-    background: #2b2118;
-}
-
-.progress {
-    width: 0%;
-    height: 100%;
-    border-radius: 5px;
-    background: #ffd257;
-    transition: width 0.5s ease-out;
-}
-
-.note {
-    color: #b8a88f;
-    font-size: 14px;
-}
-
-#quests {
-    counter-reset: quest;
-}
-
-.title::before {
-    counter-increment: quest;
-    content: counter(quest) ". ";
-    color: #b8a88f;
-}
-
-.accepted .title::after {
-    content: " (done)";
-    color: #7be08a;
-}
-
-.panel:first-child::after {
-    content: "NEW";
-    position: absolute; top: -12px; right: 16px;
-    padding: 2px 10px;
-    border-radius: 12px;
-    background: tomato;
+.sale::after {
+    content: "SALE";
+    position: absolute; top: 14px; right: -18px;
+    padding: 4px 18px;
+    background: #e6455a;
     color: white;
-    font-size: 14px;
+    font-size: 17px; font-weight: bold;
+    box-shadow: 0 4px 8px #00000080;
+    transform: rotate(14deg);
+}
+
+.item::before {
+    content: attr(count);
+    position: absolute; top: -12px; left: -12px;
+    min-width: 34px; height: 34px;
+    padding: 0 8px;
+    border-radius: 17px;
+    background: #f8fafc;
+    color: #2a2350;
+    font-size: 19px; font-weight: bold;
+    line-height: 34px; text-align: center;
+}
+
+.line::before {
+    counter-increment: step;
+    content: counter(step) " ";
+    color: #ffb938;
     font-weight: bold;
 }
 
-textfield::placeholder {
-    color: #d9a93f;
+.bubble::before {
+    content: "";
+    position: absolute; left: -9px; top: 12px;
+    width: 20px; height: 20px;
+    background: #f8fafc;
+    transform: rotate(45deg);
 }
 
-textfield::selection {
-    background-color: #d9a93f;
-    color: #1b140e;
+.sold .art::after {
+    content: "SOLD";
+    position: absolute; top: 24px; left: -18px;
+    padding: 2px 14px;
+    border: 4px solid #ff5b6e;
+    border-radius: 10px;
+    background: #2a2350dd;
+    color: #ff5b6e;
+    font-size: 30px; font-weight: bold;
+    transform: rotate(-16deg);
+}
+
+.sold .picture {
+    opacity: 0.35;
 }
 ```
 
@@ -625,16 +692,16 @@ textfield::selection {
 
 ## You can now
 
-- add text in front of or after an element's text, from CSS
-- number elements with a counter, and have the numbers stay right
-- show a piece only in some situations, by choosing when its rule applies
-- pin a badge or a shape anywhere on an element
-- style a text box's hint and its selected text
+- stick words, pictures and numbers on an element from CSS
+- pin a badge or a ribbon to any corner
+- make a list that counts itself, and stays right when it changes
+- draw a shape with an empty sticker
+- have a sticker appear when something happens
 
 ---
 
 ## Next
 
-You've styled pieces that CSS adds, and two that the search box draws. The checkbox beside it has pieces too: its dark square
-is still CrystalGUI's, and nothing you know can choose it.
-[Lesson 11, Parts: style the pieces inside an element](11-parts.md) shows you how. Begin it with a fresh copy of the starter.
+You've dressed up elements that were yours. CrystalGUI gives you some ready-made ones too, such as sliders, checkboxes and
+dropdowns, and they come with pieces inside that you didn't make. [Lesson 11, Parts: style the pieces inside an
+element](11-parts.md) shows you how to reach them. It goes back to the quest board, so start from a fresh copy of the starter.

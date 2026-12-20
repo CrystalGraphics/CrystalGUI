@@ -1083,4 +1083,4 @@ com.example.wolfquest.WolfQuestPlugin
 
 The board only changes when players point at its buttons, press them or accept a quest. There are many more states,
 such as one for when players type something a text box doesn't allow. Next, [Lesson 8, States: style elements when they're hovered, pressed or disabled](08-states.md) covers every state, and shows how to make
-your own. Like every core lesson, it starts fresh from the starter quest board.
+your own. It starts fresh from the starter quest board.

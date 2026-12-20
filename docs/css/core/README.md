@@ -86,8 +86,9 @@ Find what's bothering you, and go straight there:
 
 **Finish the [Introduction](../introduction/01-introduction-to-css.md) first.** These lessons use everything it teaches.
 
-Every lesson starts from the same small mod, a quest board for a wolf pack, and leaves nothing behind that another one needs.
-So [get the starter quest board](00-starter-quest-board.md) once, and then open the lessons in any order you like.
+Each lesson starts from a small mod that you copy, and leaves nothing behind that another one needs, so you can open them in any
+order. About half of them share one, [the starter quest board](00-starter-quest-board.md), so get that first. The others, such as the
+leaderboard and the ability bar, come with a mod of their own.
 
 **If you'd rather be told: 1, 2, 3, 6 and 8.** Those five will carry you through most of a mod's UI. Come back for the others
 when you catch yourself thinking one of the lines above.
@@ -114,7 +115,7 @@ Every rule starts by saying which elements it's for.
 <table>
 <tr>
 <td width="50%" valign="top"><b><a href="03-selectors.md">3. Selectors</a></b><br>By kind, by class, by id, and by what they're inside.<br><br><a href="03-selectors.md"><img src="../../../images/css/core/03-selectors/make.webp" alt="Examples from lesson 3, Selectors"></a></td>
-<td width="50%" valign="top"><b><a href="04-select-by-order-contents-and-attributes.md">4. Order, contents and attributes</a></b><br>The first one, every other one, the one with something in it.<br><br><a href="04-select-by-order-contents-and-attributes.md"><img src="../../../images/css/core/04-select-by-order-contents-and-attributes/make.webp" alt="Examples from lesson 4, Order, contents and attributes"></a></td>
+<td width="50%" valign="top"><b><a href="04-select-by-order-contents-and-attributes.md">4. Order, contents and attributes</a></b><br>You'll build a leaderboard whose medals follow the scores.<br><br><a href="04-select-by-order-contents-and-attributes.md"><img src="../../../images/css/core/04-select-by-order-contents-and-attributes/make.webp" alt="Examples from lesson 4, Order, contents and attributes"></a></td>
 </tr>
 </table>
 
@@ -143,10 +144,10 @@ For when an element isn't always the same, or isn't all one thing.
 <table>
 <tr>
 <td width="50%" valign="top"><b><a href="08-states.md">8. States</a></b><br>Pointed at, pressed, ticked, empty, switched off.<br><br><a href="08-states.md"><img src="../../../images/css/core/08-states/make.webp" alt="Examples from lesson 8, States"></a></td>
-<td width="50%" valign="top"><b><a href="09-nesting.md">9. Nesting</a></b><br>Keep everything about one element in one rule.<br><br><a href="09-nesting.md"><img src="../../../images/css/core/09-nesting/make.webp" alt="Examples from lesson 9, Nesting"></a></td>
+<td width="50%" valign="top"><b><a href="09-nesting.md">9. Nesting</a></b><br>Everything about one element in one rule. You'll build an ability bar that jumps, glows and explains itself.<br><br><a href="09-nesting.md"><img src="../../../images/css/core/09-nesting/make.webp" alt="Examples from lesson 9, Nesting"></a></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b><a href="10-before-and-after.md">10. ::before and ::after</a></b><br>Badges, ticks and numbers that aren't in your Java.<br><br><a href="10-before-and-after.md"><img src="../../../images/css/core/10-before-and-after/make.webp" alt="Examples from lesson 10, ::before and ::after"></a></td>
+<td width="50%" valign="top"><b><a href="10-before-and-after.md">10. ::before and ::after</a></b><br>Pieces that aren't in your Java. You'll fill a shop with ribbons, badges and a speech bubble.<br><br><a href="10-before-and-after.md"><img src="../../../images/css/core/10-before-and-after/make.webp" alt="Examples from lesson 10, ::before and ::after"></a></td>
 <td width="50%" valign="top"><b><a href="11-parts.md">11. Parts</a></b><br>A slider's handle, a checkbox's square, a dropdown's list.<br><br><a href="11-parts.md"><img src="../../../images/css/core/11-parts/make.webp" alt="Examples from lesson 11, Parts"></a></td>
 </tr>
 <tr>
@@ -163,7 +164,7 @@ Write it once, then change it once.
 <table>
 <tr>
 <td width="50%" valign="top"><b><a href="13-variables.md">13. Variables</a></b><br>Give a colour or a size a name.<br><br><a href="13-variables.md"><img src="../../../images/css/core/13-variables/make.webp" alt="Examples from lesson 13, Variables"></a></td>
-<td width="50%" valign="top"><b><a href="14-mixins-and-functions.md">14. Mixins and functions</a></b><br>Give a whole look a name, or a sum.<br><br><a href="14-mixins-and-functions.md"><img src="../../../images/css/core/14-mixins-and-functions/make.webp" alt="Examples from lesson 14, Mixins and functions"></a></td>
+<td width="50%" valign="top"><b><a href="14-mixins-and-functions.md">14. Mixins and functions</a></b><br>Give a whole look a name. You'll dress a collection of loot cards, one line each.<br><br><a href="14-mixins-and-functions.md"><img src="../../../images/css/core/14-mixins-and-functions/make.webp" alt="Examples from lesson 14, Mixins and functions"></a></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b><a href="15-themes.md">15. Themes</a></b><br>Recolour the whole app, its window included, and let players switch.<br><br><a href="15-themes.md"><img src="../../../images/css/core/15-themes/make.webp" alt="Examples from lesson 15, Themes"></a></td>
@@ -178,12 +179,12 @@ The last touches, and the ones players notice.
 
 <table>
 <tr>
-<td width="50%" valign="top"><b><a href="16-sizes-that-adapt.md">16. Sizes that adapt</a></b><br>Sizes worked out from the text or the window, not fixed in pixels.<br><br><a href="16-sizes-that-adapt.md"><img src="../../../images/css/core/16-sizes-that-adapt/make.webp" alt="Examples from lesson 16, Sizes that adapt"></a></td>
-<td width="50%" valign="top"><b><a href="17-media-and-container-queries.md">17. Media and container queries</a></b><br>A different layout when there's less room.<br><br><a href="17-media-and-container-queries.md"><img src="../../../images/css/core/17-media-and-container-queries/make.webp" alt="Examples from lesson 17, Media and container queries"></a></td>
+<td width="50%" valign="top"><b><a href="16-sizes-that-adapt.md">16. Sizes that adapt</a></b><br>You'll build a title screen that's right in every window.<br><br><a href="16-sizes-that-adapt.md"><img src="../../../images/css/core/16-sizes-that-adapt/make.webp" alt="Examples from lesson 16, Sizes that adapt"></a></td>
+<td width="50%" valign="top"><b><a href="17-media-and-container-queries.md">17. Media and container queries</a></b><br>You'll build one card that rearranges itself wherever you put it.<br><br><a href="17-media-and-container-queries.md"><img src="../../../images/css/core/17-media-and-container-queries/make.webp" alt="Examples from lesson 17, Media and container queries"></a></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b><a href="18-animations.md">18. Animations</a></b><br>Things that move on their own.<br><br><a href="18-animations.md"><img src="../../../images/css/core/18-animations/make.webp" alt="Examples from lesson 18, Animations"></a></td>
-<td width="50%" valign="top"><b><a href="19-fonts.md">19. Fonts</a></b><br>Letters that fit your game.<br><br><a href="19-fonts.md"><img src="../../../images/css/core/19-fonts/make.webp" alt="Examples from lesson 19, Fonts"></a></td>
+<td width="50%" valign="top"><b><a href="18-animations.md">18. Animations</a></b><br>You'll build a present that shakes, bursts and reveals a legendary sword.<br><br><a href="18-animations.md"><img src="../../../images/css/core/18-animations/make.webp" alt="Examples from lesson 18, Animations"></a></td>
+<td width="50%" valign="top"><b><a href="19-fonts.md">19. Fonts</a></b><br>You'll give four games four titles nobody could mix up.<br><br><a href="19-fonts.md"><img src="../../../images/css/core/19-fonts/make.webp" alt="Examples from lesson 19, Fonts"></a></td>
 </tr>
 </table>
 

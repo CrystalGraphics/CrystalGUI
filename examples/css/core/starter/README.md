@@ -1,11 +1,11 @@
 # Wolf quest: the starter quest board
 
-This is the quest board that every page in [the core ideas of CSS](../../../../docs/css/core/) starts from.
+This is the quest board that about half of the lessons in [the core ideas of CSS](../../../../docs/css/core/) start from.
 [Get the starter quest board](../../../../docs/css/core/00-starter-quest-board.md) shows what's in it.
 
 It grows the quest panel from [Introduction to CSS](../../../../docs/css/introduction/01-introduction-to-css.md) into a
 board with two quests, a progress bar, a text box and a checkbox. Its stylesheet only uses what the Introduction
-teaches. **Copy this folder fresh for each page**, because no page needs another page's changes.
+teaches. **Copy this folder fresh for each lesson**, because no lesson needs another one's changes.
 
 ## Before you run it
 

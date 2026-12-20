@@ -4,11 +4,11 @@ import com.crystalgui.application.ApplicationKind;
 
 public final class WolfQuest {
 
-    public static final ApplicationKind APP = ApplicationKind.define("wolfquest:quest")
-            .title("Wolf quest")
-            .window(w -> w.size(800, 480))
-            .sheet("wolfquest:quest")        // this connects your CSS file
-            .routes(r -> r.page("main", app -> new QuestPage()))
+    public static final ApplicationKind APP = ApplicationKind.define("wolfquest:scores")
+            .title("Scores")
+            .window(w -> w.size(520, 540))
+            .sheet("wolfquest:scores")        // this connects your CSS file
+            .routes(r -> r.page("main", app -> new ScoresPage()))
             .start("main")
             .build();
 

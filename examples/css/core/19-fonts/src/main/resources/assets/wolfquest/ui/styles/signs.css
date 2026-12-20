@@ -1,0 +1,43 @@
+/* Four signs, all in the same handwriting */
+
+.street {
+    width: 100%; height: 100%;
+    display: grid; grid-template-columns: 370px 370px; grid-template-rows: 196px 196px;
+    align-content: center; justify-content: center;
+    gap: 14px;
+    background: #0d1020;
+}
+
+.sign {
+    width: 370px; height: 196px;
+    align-items: center; justify-content: center;
+    gap: 8px;
+    border-radius: 16px;
+}
+
+.big {
+    color: white;
+    font-size: 54px;
+}
+
+.small {
+    color: white;
+    font-size: 22px;
+}
+
+.tavern {
+    background: radial-gradient(circle, #6b4423, #21130a);
+}
+
+.blocks {
+    background: linear-gradient(to bottom, #4b93e0 70%, #4f9a3d 70%);
+}
+
+.arcade {
+    border: 2px solid #ff4fd8;
+    background: #0b0418;
+}
+
+.race {
+    background: linear-gradient(110deg, #c81d25 88%, #ffd23f 88%);
+}

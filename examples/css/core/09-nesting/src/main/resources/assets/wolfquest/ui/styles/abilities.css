@@ -1,0 +1,64 @@
+/* An ability bar that doesn't do anything yet */
+
+.stage {
+    width: 100%; height: 100%;
+    align-items: center; justify-content: center;
+    gap: 26px;
+    padding-top: 70px;
+    background: linear-gradient(to bottom, #2b3758, #141a2b);
+}
+
+.bar {
+    flex-direction: row;
+    gap: 14px;
+}
+
+.slot {
+    width: 84px; height: 84px;
+    align-items: center; justify-content: center;
+    border: 3px solid #4d5d85;
+    border-radius: 18px;
+    background: #1b2338;
+    transition: all 0.2s ease-out;
+}
+
+.slot .icon {
+    font-size: 48px;
+    transition: all 0.2s ease-out;
+}
+
+.slot .key {
+    position: absolute; right: 7px; bottom: 2px;
+    color: #94a3b8;
+    font-size: 15px;
+}
+
+.tip {
+    position: absolute; left: -46px; bottom: 100px;
+    width: 176px;
+    align-items: center;
+    padding: 10px;
+    border-radius: 12px;
+    background: #f8fafc;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: all 0.2s ease-out;
+}
+
+.tip-name {
+    color: #1b2338;
+    font-size: 18px; font-weight: bold;
+}
+
+.tip-text {
+    color: #475569;
+    font-size: 14px;
+}
+
+.fight {
+    width: 120px; height: 40px;
+    border-radius: 20px;
+    background: #39456b;
+    color: #f8fafc;
+    font-size: 18px; font-weight: bold;
+}

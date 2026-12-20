@@ -2,8 +2,10 @@
     flex-direction: row;
     align-items: center;
     gap: 8px;
-    padding: 6px 10px;
-    background: midnightblue;
+    padding: 6px 12px;
+    border-left: 5px solid skyblue;
+    border-radius: 8px;
+    background: linear-gradient(to right, #2c4fa3, #16204a);
 }
 
 .title {

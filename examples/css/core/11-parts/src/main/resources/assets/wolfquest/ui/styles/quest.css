@@ -187,7 +187,8 @@ slider {
 }
 
 slider::part(fill) {
-    background: gold;
+    background: linear-gradient(to right, #e0562b, gold);
+    box-shadow: 0 0 12px #ff9d1c;
 }
 
 slider::part(spacer) {
@@ -197,10 +198,12 @@ slider::part(spacer) {
 slider::part(thumb) {
     border-color: #f4e9d8;
     background: #d9a93f;
+    transition: all 0.15s ease-out;
 }
 
 slider:hover::part(thumb) {
     background: #f0c865;
+    transform: scale(1.3);
 }
 
 slider:active::part(thumb) {

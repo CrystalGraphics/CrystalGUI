@@ -1555,6 +1555,6 @@ com.example.wolfquest.WolfQuestPlugin
 
 ## Next
 
-Your app's colours fit any theme now. Its sizes don't fit any window: every one is a fixed number of pixels.
-[Lesson 16: Sizes that adapt to the text and the window](16-sizes-that-adapt.md) makes the buttons grow with their words, and
-the heading grow with its window. Like every core lesson, it starts fresh from the starter.
+Your app's colours fit any theme now. Its sizes don't fit any window: every one is a fixed number of pixels. [Lesson 16: Sizes
+that adapt to the text and the window](16-sizes-that-adapt.md) builds a title screen that looks right in a tiny window, a huge one
+and everything between. It starts from a small mod of its own.

@@ -1,0 +1,51 @@
+/* A leaderboard where everybody looks the same */
+
+.scores {
+    width: 100%; height: 100%;
+    align-items: center; justify-content: center;
+    gap: 14px;
+    background: linear-gradient(to bottom, #2f2760, #120f24);
+}
+
+.heading {
+    font-size: 34px; font-weight: bold;
+    fill: linear-gradient(to bottom, #fff3a0, #ff9d1c);
+}
+
+.rows {
+    width: 380px;
+    gap: 7px;
+}
+
+.row {
+    height: 46px;
+    flex-direction: row;
+    align-items: center; justify-content: space-between;
+    padding: 0 20px;
+    border-radius: 12px;
+    background: #3a3270;
+    transition: all 0.2s;
+}
+
+.name {
+    color: #f8fafc;
+    font-size: 21px; font-weight: bold;
+}
+
+.points {
+    color: #d9d2f5;
+    font-size: 19px;
+}
+
+.you {
+    outline: 3px solid #5ff0ff;
+}
+
+.win {
+    width: 170px; height: 42px;
+    margin-top: 4px;
+    border-radius: 21px;
+    background: #ffb938;
+    color: #3b2300;
+    font-size: 19px; font-weight: bold;
+}

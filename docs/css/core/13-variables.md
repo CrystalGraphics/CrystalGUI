@@ -1403,6 +1403,6 @@ com.example.wolfquest.WolfQuestPlugin
 
 ## Next
 
-A variable names one value. Look at `.bottom` and `.status` in the starter, though: they share three lines, typed out twice.
-[Lesson 14, Mixins and functions: reuse whole sets of styles](14-mixins-and-functions.md) gives a whole set of lines a name,
-and a sum one too. Like every core lesson, it starts fresh from the starter quest board.
+A variable names one value. But a legendary card has a border, a light *and* a glow, and every rarity needs all three.
+[Lesson 14, Mixins and functions: reuse whole sets of styles](14-mixins-and-functions.md) gives a whole look a name, and dresses a
+collection of loot with it, one line for each card. It starts from a small mod of its own.

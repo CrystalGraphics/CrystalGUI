@@ -234,24 +234,43 @@ class set the same property.
 ### 1. Light up a whole panel
 
 A quest's panel looks the same wherever the mouse is. If it lights up, players can tell which quest they're pointing at.
-Add this rule:
+Let's have it rise to meet them, too. Add this rule at the end of the file:
 
 ```css
 .panel:hover {
     background: #3a2c1f;
+    box-shadow: 0 10px 18px #00000090;
+    transform: translateY(-5px);
 }
 ```
 
-This says ***"Find every element with the class panel, but only while the mouse is over it, and make its background a
-lighter brown."***
+This says ***"Find every element with the class panel, but only while the mouse is over it. Make its background a
+lighter brown, put a shadow under it, and lift it `5px`."***
+
+A panel that jumps up in an instant looks like a glitch, so let's make it glide. Find the `.panel` rule near the top of
+the file, and add its last line:
+
+```css
+.panel {
+    flex-grow: 1;
+    padding: 16px;
+    border: 2px solid #c9a15a;
+    border-radius: 14px;
+    gap: 10px;
+    background: #2b2118;
+    transition: all 0.2s ease-out;
+}
+```
+
+That's the panel's usual rule, so the `transition` works both ways: as the mouse arrives, and as it leaves.
 
 Point at an empty part of *Feed the wolves*. Then point at its title, its details and its **Accept** button. **Will the
 panel stay lighter the whole time?** Make your guess before you try it.
 
-**You should see:** the panel is lighter brown **wherever you point on it**. When you move the mouse to the other panel,
-that one lights up instead:
+**You should see:** the panel lifts off the board and turns lighter brown, **wherever you point on it**. When you move the
+mouse to the other panel, that one rises instead:
 
-<img src="../../../images/css/core/08-states/step-1.webp" alt="The board with the mouse over the details of Feed the wolves. That whole panel is a lighter brown than Find the lost wolf" width="636">
+<img src="../../../images/css/core/08-states/step-1.webp" alt="A clip of the two quest panels. The pointer moves onto Feed the wolves, and the whole panel rises, turns a lighter brown and gets a shadow. It moves to Find the lost wolf, which rises while the first one sinks back" width="636">
 
 **If you don't:** check that there isn't a space in `.panel:hover`. With a space before the colon, the selector looks
 for elements *inside* a panel that the mouse is over.
@@ -565,7 +584,7 @@ element .board
 ```
 
 **A selector can't go from the search box to the panels, but it can start from a container around both of them.** The
-board is one. [:has()](04-select-by-order-contents-and-attributes.md#5-choose-an-element-by-whats-inside-it-with-has)
+board is one. [:has()](04-select-by-order-contents-and-attributes.md#5-mark-the-one-to-beat)
 chooses an element by what's inside it, so it can choose the board while it holds a search box that isn't empty:
 
 ```css
@@ -1064,6 +1083,7 @@ the line from step 5. The other files are the same as the starter's. The answers
     border-radius: 14px;
     gap: 10px;
     background: #2b2118;
+    transition: all 0.2s ease-out;
 }
 
 .bottom {
@@ -1187,6 +1207,8 @@ textfield {
 
 .panel:hover {
     background: #3a2c1f;
+    box-shadow: 0 10px 18px #00000090;
+    transform: translateY(-5px);
 }
 
 .panel.accepted {
@@ -1442,7 +1464,7 @@ com.example.wolfquest.WolfQuestPlugin
 
 ## Next
 
-The **Accept** button alone has four rules now: one for how it usually looks, and one for each state. They're scattered down
-the file, and each starts by saying `.accept` again.
-[Lesson 9, Nesting: keep an element's rules together](09-nesting.md) tucks them all into one. Like every core lesson, it starts
-fresh from the starter quest board.
+The **Accept** button alone has four rules now: one for how it usually looks, and one for each state. They're scattered down the
+file, and each starts by saying `.accept` again. [Lesson 9, Nesting: keep an element's rules together](09-nesting.md) puts
+everything about one element in one rule, and uses it to build an ability bar that jumps, glows and explains itself. It starts
+from a small mod of its own.

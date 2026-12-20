@@ -1,6 +1,6 @@
 ---
 title: "Fonts: use your own"
-description: Put a medieval font on your quest board's heading, give it a fallback, and switch on a letter shape hidden in the built-in font.
+description: Give four signs their own letters, from glowing neon to carved gold, with built-in fonts and one of your own.
 sidebar_position: 20
 kind: lesson
 ---
@@ -9,103 +9,119 @@ kind: lesson
 
 <!-- remake: python tools/studio/studio.py take css/core/19-fonts -->
 
-*Wolf quests*, at the top of the [starter quest board](00-starter-quest-board.md), is gold and big and bold. It's
-also in the same clean modern font as everything else, which is a strange way for a wolf pack to write. That heading
-wants to look like it was lettered onto a tavern sign.
+Walk down a street with your eyes half shut, so you can't quite read the signs. You still know which door is the tavern, which is
+the arcade and which one's the bank. **The shape of the letters tells you before the words do.**
 
-**You can put any font you like on your UI.** In this lesson you'll download a free one, ship it in your mod and write
-your heading in it. You'll make sure the heading still looks right if the file ever goes missing, and finish by changing
-the shape of one letter in the font that's already there.
+Here are four signs. Each of them is a different game, and you knew which was which before you'd read a word:
 
-Here's the board at the end, with its new heading:
+<img src="../../../images/css/core/19-fonts/finished.webp" alt="Four signs. Iron Fang is in golden, carved-looking medieval letters on dark wood. Wolf Craft is in white blocky pixel letters with a hard shadow, against sky and grass. Neon Howl is in glowing pink letters of equal width on black. Wolf GP is in huge white leaning letters on racing red" width="800">
 
-<img src="../../../images/css/core/19-fonts/finished.webp" alt="The Wolf quest window at the end of the lesson. The heading, Wolf quests, is in carved-looking medieval letters, and everything under it is in the usual font" width="636">
+And here they are without their fonts. **Same words, same colours behind them, and all the life gone:**
+
+<img src="../../../images/css/core/19-fonts/start.webp" alt="The same four signs as they start. All four names are in the same plain white letters" width="800">
+
+In this lesson you'll put every one of them back.
 
 **Get ready to:**
 
-- choose a font that comes with CrystalGUI, with `font-family`
-- add a font file of your own, with `@font-face`
-- give it a fallback
-- switch on a shape that's hidden inside a font, with `@font-feature-values`
+- use the fonts that come with CrystalGUI, with `font-family`
+- add a glow, a shadow or a lean, so a font looks like it belongs
+- bring in a font file of your own, with `@font-face`
+- make sure it still looks right on the day the file goes missing
 
 ---
 
 ## Where you'd use it
 
-Wherever the words should sound like something. Look at each of these, and you already know what kind of game it is:
+Wherever letters have a job to do. A word's font says what kind of thing it is before anybody reads it:
 
-<p><img src="../../../images/css/core/19-fonts/make.webp" alt="Four titles in four fonts. Iron Fang in carved medieval letters on a brown sign. Wolf Craft in blocky Minecraft letters on grass green. A green terminal in letters of equal width. WOLF GP in heavy leaning letters on red and yellow" width="880"></p>
+<p><img src="../../../images/css/core/19-fonts/make.webp" alt="Four small game UIs. Damage numbers in chunky pixel letters. A wanted poster in medieval letters. A map's coordinates in letters of equal width, lined up in columns. A hint in small leaning letters under a bold title" width="880"></p>
 
-- **A medieval quest:** *MedievalSharp*, the font you'll download.
-- **A block game:** *Minecraft*, which comes with CrystalGUI.
-- **A hacker's terminal:** *JetBrains Mono*, where every letter is the same width.
-- **A racing game:** *IBM Plex Sans*, the usual font, made bold and italic.
+- **Damage:** *Minecraft*, for numbers that jump out at you.
+- **A poster:** *MedievalSharp*, the font in this lesson's mod.
+- **Coordinates:** *JetBrains Mono*, so the numbers line up and don't jiggle as you walk.
+- **A tooltip:** one font, *IBM Plex Sans*, in bold, then in italic.
 
 <details>
 <summary>The CSS for these</summary>
 
-**A medieval quest**
+**Damage**
+
+```css
+.hit {
+    width: 220px; height: 170px;
+    font-family: "Minecraft";
+}
+.n { position: absolute; text-shadow: 3px 3px 0 #141a26; }
+.a {
+    left: 10px; top: 80px;
+    color: #ffd257;
+    font-size: 30px;
+}
+.b {
+    left: 70px; top: 16px;
+    color: #ff5b5b;
+    font-size: 54px;
+}
+.c {
+    left: 130px; top: 116px;
+    color: #6fdc8c;
+    font-size: 36px;
+}
+```
+
+**A poster**
 
 ```css
 @font-face {
-font-family: "Quest";
+font-family: "Poster";
 src: url("wolfquest:ui/fonts/medieval.ttf");
 }
-.box {
-    width: 240px; height: 150px;
-    align-items: center; justify-content: center; gap: 6px;
-    border: 4px solid #c9a15a; border-radius: 10px; background: #3a2615;
-    font-family: "Quest";
+.poster {
+    width: 160px;
+    align-items: center;
+    padding: 12px;
+    background: #e8d5a8;
+    font-family: "Poster";
 }
-.big { color: #ffd257; font-size: 46px; }
-.sub { color: #e8d5a8; font-size: 20px; }
+.poster text { color: #4a2f16; }
+.w { font-size: 38px; }
+.f { font-size: 58px; }
+.r { font-size: 24px; }
 ```
 
-**A block game**
+**Coordinates**
 
 ```css
-.box {
-    width: 240px; height: 150px;
-    align-items: center; justify-content: center; gap: 12px;
-    background: #3f7d3a;
-    font-family: "Minecraft";
-}
-.big {
-    color: white;
-    font-size: 36px; text-shadow: 4px 4px 0 #1c3d1a;
-}
-.sub { color: #d6f5c8; font-size: 18px; }
-```
-
-**A hacker's terminal**
-
-```css
-.box {
-    width: 240px; height: 150px;
-    justify-content: center; gap: 4px;
-    padding: 14px;
-    border: 2px solid #2f8f5d; border-radius: 8px; background: #07130c;
+.map {
+    gap: 4px;
+    padding: 14px 20px;
+    border-radius: 12px; background: #0f141d;
     font-family: "JetBrains Mono";
 }
-.box text { color: #54d98c; font-size: 19px; }
+.map text {
+    color: #8ff0b0;
+    font-size: 24px; white-space: pre;
+}
 ```
 
-**A racing game**
+**A tooltip**
 
 ```css
-.box {
-    width: 240px; height: 150px;
-    align-items: center; justify-content: center; gap: 4px;
-    border-radius: 14px; background: linear-gradient(100deg, #b01e1e 88%, #ffd257 88%);
-    font-style: italic;
+.tip {
+    width: 200px;
+    gap: 6px;
+    padding: 16px;
+    border: 2px solid #b57bff; border-radius: 14px; background: #1d1730;
 }
-.big {
-    color: white;
-    font-size: 44px; font-weight: bold;
+.t {
+    color: #d9b8ff;
+    font-size: 26px; font-weight: bold;
 }
-.sub {
-    color: white;
-    font-size: 20px; font-weight: bold;
+.s { font-size: 18px; }
+.q {
+    color: #a99cc9;
+    font-size: 17px; font-style: italic;
 }
 ```
 
@@ -115,158 +131,262 @@ src: url("wolfquest:ui/fonts/medieval.ttf");
 
 ## A font and its name
 
-Your phone knows your friend as *Sam*. Somewhere it also knows their number, and you never type that: you saved it once,
-under the name, and ever since you've asked for Sam.
+Your phone knows your friend as *Sam*. Somewhere it also knows their number, and you never type that. You saved it once, under the
+name, and ever since you've asked for Sam.
 
-Fonts work the same way in CSS. The font itself is a file, such as `medieval.ttf`. **`font-family` never takes a file. It
-takes a name.** So there are two jobs:
+Fonts work the same way in CSS. The font itself is a file, such as `medieval.ttf`. **`font-family` never takes a file. It takes a
+name.** So there are two jobs:
 
 1. **`@font-face` saves the file under a name**, once.
-2. **`font-family` asks for the name**, in any rule that wants it.
+2. **[font-family](../reference/text/fonts.md#font-family) asks for the name**, in any rule that wants it.
 
-Some names are saved already, by CrystalGUI. That's where we'll start, because you can use one of those today.
+Some names are saved already, by CrystalGUI. We'll start with those.
 
 ---
 
 ## What you need
 
 - **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.**
-- **A fresh copy of [the starter quest board](00-starter-quest-board.md),** open in the game.
-- **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. You won't touch the Java.
-- **A web browser,** for one download in step 2.
+- **A fresh copy of [this lesson's mod](../../../examples/css/core/19-fonts/),** open in the game. This lesson leaves the quest
+  board behind: its mod has an app of its own, called *Signs*. Copy the whole folder to a new place, such as
+  `wolfquest-fonts`, start the game from there, and open *Signs* from the launcher.
+- **`src/main/resources/assets/wolfquest/ui/styles/signs.css`,** open in your editor. You won't touch the Java.
 
----
+Every sign has the class `sign`, and one of its own: `tavern`, `blocks`, `arcade` or `race`. Inside each are two pieces of text,
+`big` and `small`.
 
-## Put a font on the heading
+<details>
+<summary>The whole page, if you'd like to read it</summary>
 
-### 1. Ask for one that's already there
+```java
+package com.example.wolfquest;
 
-CrystalGUI comes with a few families, and one of them is called *JetBrains Mono*. Find `#heading`, and add one line:
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.text.UIText;
 
-```css
-#heading {
-    color: #ffd257;
-    font-size: 32px;
-    font-weight: bold;
-    font-family: "JetBrains Mono";
+public final class SignsPage extends UIElement {
+
+    public SignsPage() {
+        addClass("street");
+        append(sign("tavern", "Iron Fang", "a tale of wolves"),
+                sign("blocks", "Wolf Craft", "Press any key"),
+                sign("arcade", "Neon Howl", "insert coin"),
+                sign("race", "Wolf GP", "Lap 2 of 3"));
+    }
+
+    private static UIElement sign(String name, String big, String small) {
+        UIElement sign = new UIElement();
+        sign.addClass("sign");
+        sign.addClass(name);
+        sign.append(text("big", big), text("small", small));
+        return sign;
+    }
+
+    private static UIText text(String name, String words) {
+        UIText text = new UIText(words);
+        text.addClass(name);
+        return text;
+    }
 }
 ```
 
-The quotes are there because the name has a space in it.
+</details>
 
-**You should see:** *Wolf quests* changes to a font where every letter is the same width, like a typewriter's.
+---
 
-<img src="../../../images/css/core/19-fonts/step-1.webp" alt="The heading Wolf quests up close, in JetBrains Mono, where every letter is the same width, like a typewriter's" width="450">
+## Use the fonts you already have
 
-**If you don't:** check the spelling inside the quotes. A name CSS doesn't know is passed over, and you get the ordinary
-font.
+### 1. A game made of blocks
 
-That's the second job done already. Now for the first.
+CrystalGUI comes with Minecraft's own letters, and the font's name is *Minecraft*. Ask for it in `.blocks`, then give the big words
+a hard, square shadow in a rule of their own:
 
-### 2. Get a font file
+```css
+.blocks {
+    background: linear-gradient(to bottom, #4b93e0 70%, #4f9a3d 70%);
+    font-family: "Minecraft";
+}
 
-We need something more wolf-like. [MedievalSharp](https://fonts.google.com/specimen/MedievalSharp) is free, including in
-a mod you publish, as long as its licence goes everywhere the font goes. Open that page, press **Get font**, then
-**Download all**, and unzip what you get. Inside is a file ending in `.ttf`, which is a font file. Then download its
-licence too: [OFL.txt](https://github.com/google/fonts/blob/main/ofl/medievalsharp/OFL.txt), from the **Download raw
-file** button on that page.
+.blocks .big {
+    font-size: 45px;
+    text-shadow: 5px 5px 0 #1d3d66;
+}
+```
 
-In your project, make a folder called `fonts` inside `src/main/resources/assets/wolfquest/ui/`. Put both files in it,
-and rename the font to `medieval.ttf`, so there's less to type:
+The `font-family` is on the **sign**, and not on its words. Text takes its font from whatever it's inside, so one line reaches both
+of them. The quotes are there because it's a name.
+
+**You should see:** blocky letters, big and small. The shadow has no blur (that's the `0`), so it looks like another block behind.
+
+<img src="../../../images/css/core/19-fonts/step-1.webp" alt="The Wolf Craft sign. Its name and Press any key are in white pixel letters, and the name has a hard dark blue shadow below and to its right" width="560">
+
+**If you don't:** check the spelling inside the quotes. CSS passes over a name it doesn't know, and you get the ordinary font.
+
+### 2. An arcade at midnight
+
+Old computers gave every letter the same amount of room, so an *i* was as wide as a *w*. Fonts like that are called *monospace*,
+and there's one called *JetBrains Mono*. On its own it looks like a till receipt. Light it up, and it's a neon sign:
+
+```css
+.arcade {
+    border: 2px solid #ff4fd8;
+    background: #0b0418;
+    font-family: "JetBrains Mono";
+}
+
+.arcade .big {
+    color: #ffe6fb;
+    font-weight: bold;
+    text-shadow: 0 0 8px #ff4fd8, 0 0 26px #ff4fd8;
+}
+
+.arcade .small {
+    color: #5ff0ff;
+    text-shadow: 0 0 10px #5ff0ff;
+}
+```
+
+A glow is a shadow that doesn't go anywhere: `0` across, `0` down, and lots of blur. The big letters have **two**, with a comma
+between them: a tight bright one, and a wide soft one. And the letters themselves are *almost* white, with only a breath of pink.
+Real neon is white in the middle, too.
+
+**You should see:** pale pink letters, glowing in the dark, with *insert coin* in blue under them. You can nearly hear it hum.
+
+<img src="../../../images/css/core/19-fonts/step-2.webp" alt="The Neon Howl sign. Its name is in pale pink letters of equal width with a strong pink glow, and insert coin glows blue under it" width="560">
+
+**If you don't:** if there's a shadow but no glow, look at the third number in each shadow. That's the blur.
+
+### 3. A very fast car
+
+You don't always need another font. The one you already have comes in a **bold** and an *italic*, and together they look like they're
+doing two hundred:
+
+```css
+.race {
+    background: linear-gradient(110deg, #c81d25 88%, #ffd23f 88%);
+    font-style: italic; font-weight: bold;
+}
+
+.race .big {
+    font-size: 72px;
+}
+```
+
+**You should see:** big, heavy letters, leaning into the corner.
+
+<img src="../../../images/css/core/19-fonts/step-3.webp" alt="The Wolf GP sign. Its name is in huge, heavy white letters that lean to the right" width="560">
+
+**If you don't:** if they lean but aren't heavy, check that there's a `;` between the two.
+
+**That's three signs, and you haven't added a single file.**
+
+---
+
+## Bring your own
+
+### 4. Find the file
+
+Nothing that comes with CrystalGUI looks like it was carved over a tavern door. We need a font of our own, and there's one in your
+mod already:
 
 ```text
 src/main/resources/assets/wolfquest/
 └─ ui/
    ├─ fonts/
-   │  ├─ medieval.ttf      the new font
-   │  └─ OFL.txt           its licence, which ships in your mod with it
+   │  ├─ medieval.ttf      the font
+   │  └─ OFL.txt           its licence, which says you can put it in your mod
    └─ styles/
-      └─ quest.css
+      └─ signs.css
 ```
 
-This is a new file in your mod, so close the game and start it again.
+It's called [MedievalSharp](https://fonts.google.com/specimen/MedievalSharp), and it's free. **For any other font, do the same:**
+find one on [Google Fonts](https://fonts.google.com), press **Get font**, then **Download all**, and put the `.ttf` file from inside
+the zip into that folder, with its licence beside it. A new file in your mod needs a restart of the game before anything can use it.
 
-**You should see:** the board exactly as you left it. **That's right.** The font is in your mod, and nothing has mentioned
-it.
+> **Always check the licence.** Fonts are made by people, and not all of them are free to share. If it says *OFL*, as this one does,
+> you can ship it in a mod as long as the licence goes with it.
 
-**If you don't:** if the game won't start, check that only the font and `OFL.txt` went into the folder, and not the
-whole zip.
+**You should see:** no change. The font's in the building, but nobody has introduced it.
 
-### 3. Save it under a name, and ask for the name
+**If you don't:** if you can't find the folder, make sure you're looking inside `src/main/resources`.
 
-Now both jobs at once. Add this to the **end** of `quest.css`:
+### 5. Save it under a name
+
+Now both jobs at once. First introduce the file. Then ask for it by name, and dress the letters up in gold:
 
 ```css
 @font-face {
-    font-family: "Quest";
+    font-family: "Tavern";
     src: url("wolfquest:ui/fonts/medieval.ttf");
 }
-```
 
-Read it as *the name `Quest` means this file*. `src` is short for *source*, where the font comes from, and `url()` holds
-the file's address: your mod's id, then where the file is inside its assets.
+.tavern {
+    background: radial-gradient(circle, #6b4423, #21130a);
+    font-family: "Tavern";
+}
 
-Then change the line you wrote in step 1 to ask for the new name:
+.tavern .big {
+    font-size: 68px;
+    fill: linear-gradient(to bottom, #fff3a0, #d98a1c);
+    text-shadow: 0 4px 0 #2a1405;
+}
 
-```css
-#heading {
-    color: #ffd257;
-    font-size: 32px;
-    font-weight: bold;
-    font-family: "Quest";
+.tavern .small {
+    color: #e8d5a8;
+    font-size: 26px;
 }
 ```
 
-`Quest` is a name you made up. It doesn't have to match the file, or what the font's maker called it.
+Read the first block as *the name `Tavern` means this file*. `src` is short for *source*, where the font comes from. `url()` holds
+the file's address: your mod's id, then where the file is inside its assets. `Tavern` is a name you made up, and it doesn't have to
+match anything.
 
-**You should see:** *Wolf quests* in carved-looking medieval letters. They're bold too: your file only has ordinary
-letters in it, so for `font-weight: bold` CrystalGUI thickens them itself.
+[fill](../reference/text/effects.md#fill) paints the inside of the letters, and it can be a gradient. From pale at the top to deep gold at the bottom, it looks like
+light falling on metal.
 
-<img src="../../../images/css/core/19-fonts/step-3.webp" alt="The heading Wolf quests up close, in MedievalSharp's carved-looking letters, made bold" width="450">
+**You should see:** golden letters, straight off a swinging wooden sign.
 
-**If you don't:** check the address against the file: the folder, the name `medieval.ttf`, and that you restarted the
-game after adding it.
+<img src="../../../images/css/core/19-fonts/step-5.webp" alt="The Iron Fang sign. Its name is in golden, carved-looking medieval letters with a dark edge under them, on dark wood. Under it, a tale of wolves is in the same letters, smaller" width="560">
 
-That's your font, in your mod, on your board. It changes how the whole thing feels, doesn't it?
+**If you don't:** search the game's log for `No source of the @font-face for 'Tavern' loads`. If it's there, the address is wrong.
+Check it against the file, one piece at a time: the folder, then the name, `medieval.ttf`.
 
-### 4. Give it a fallback
+**That's your font, in your mod.** Anybody who installs it sees those letters, whatever's on their own computer.
 
-One day you'll rename that file, or forget to copy it into a release. Try it now: in the `@font-face` rule, change
-`medieval.ttf` to `missing.ttf`, and save.
+### 6. Give it a fallback
 
-The heading drops back to the ordinary font, the same as all the text under it. It would be better if it fell back to
-something that still looks like a heading of yours. **`font-family` takes a list, with commas, and uses the first name
-that works.** Add a second one:
+One day you'll rename that file, or leave it out of a release. Try it now. In the `@font-face` block, change `medieval.ttf` to
+`missing.ttf`, and save.
+
+The tavern's letters are plain again. It would be better if they fell back on something with *some* character. **`font-family` takes
+a list, with commas, and uses the first name that works:**
 
 ```css
-#heading {
-    color: #ffd257;
-    font-size: 32px;
-    font-weight: bold;
-    font-family: "Quest", "JetBrains Mono";
+.tavern {
+    background: radial-gradient(circle, #6b4423, #21130a);
+    font-family: "Tavern", "Minecraft";
 }
 ```
 
-Save, with `missing.ttf` still in the `@font-face` rule.
+**You should see:** golden pixel letters, because `Tavern` has no file to draw with at the moment.
 
-**You should see:** the typewriter letters from step 1, because `Quest` has no file to draw with at the moment.
+<img src="../../../images/css/core/19-fonts/step-6.webp" alt="The Iron Fang sign with its font file missing. Its name is in golden pixel letters" width="560">
 
-**If you don't:** check the comma is between the two names, outside both pairs of quotes.
+**If you don't:** check that the comma is between the two names, outside both pairs of quotes.
 
-Put `medieval.ttf` back in the `@font-face` rule and save before you go on, and you have your medieval heading again.
+Put `medieval.ttf` back in the `@font-face` block and save before you go on, and the tavern's open again.
 
 ---
 
-## Change a letter in a font you already have
+## Change one letter
 
-### 5. Switch on a hidden shape
+### 7. Switch on a hidden shape
 
-Font makers often draw some letters twice, and hide the second drawing inside the file for anyone who wants it. A set of
-these is called a **style set**, and they're numbered. CrystalGUI's ordinary font, IBM Plex Sans, has one that draws the
-letter `a` differently.
+Here's a secret. Font makers often draw some letters **twice**, and hide the second drawing inside the file for anybody who looks. A
+set of these is called a **style set**, and they're numbered. CrystalGUI's ordinary font, *IBM Plex Sans*, has one that draws a
+different `a`.
 
-A number isn't much to remember, so CSS has you name it first, the way you named the file. Add both of these to the end
-of `quest.css`:
+A number isn't much to remember, so CSS has you name it first, the way you named the file:
 
 ```css
 @font-feature-values "IBM Plex Sans" {
@@ -275,24 +395,23 @@ of `quest.css`:
     }
 }
 
-.details {
+.race .small {
+    font-style: normal; font-weight: normal;
     font-variant-alternates: styleset(round-a);
 }
 ```
 
-The first block says *in IBM Plex Sans, `round-a` means style set 1*. The rule under it says *draw the quests' details
-with `round-a`*.
+The first block says *in IBM Plex Sans, `round-a` means style set 1*. The rule under it says *draw this text with `round-a`*. (The
+other line stands the letters up straight, so you can see it better.)
 
-Before you save, find an `a` to watch. There's one in *Bring 5 bones to the pack.*
+Before you save, have a good look at the `a` in *Lap*.
 
-**You should see:** the `a` in *pack* changes shape, from two storeys, a bowl with a hook over it, to one round bowl. So
-does every other `a` in the two quests' details. The same
-letter in *Quests accepted*, further down, doesn't.
+**You should see:** it loses its little hood, and becomes one round bowl, the way you'd write it by hand.
 
-<img src="../../../images/css/core/19-fonts/step-5.webp" alt="Bring 5 bones to the pack., twice, large. Before, the a in pack has two storeys, a bowl with a hook over it. With round-a, it's one round bowl" width="880">
+<img src="../../../images/css/core/19-fonts/step-7.webp" alt="Lap 2 of 3, twice, large. Before, the a in Lap has two parts, a bowl with a hook over it. With round-a, it's one round bowl" width="420">
 
-**If you don't:** the name in the brackets has to match the name in the block, and the family in quotes has to be the
-one the text is really in.
+**If you don't:** the name in the brackets has to match the name in the block, and the family in quotes has to be the one the text
+is really in.
 
 ---
 
@@ -305,27 +424,54 @@ For looking up later:
 | a bold or italic drawn by the font's maker, from a second file | [@font-face](../reference/text/fonts.md#font-face): write one rule for each file, with the same name |
 | a font that's installed on the player's computer | [font-family](../reference/text/fonts.md#font-family) |
 | small capitals, fractions, or numbers that line up in columns | [Font variants](../reference/text/font-variants.md) |
+| letters filled with fire, jewels or a moving picture | [Text effects](../reference/text/effects.md) |
 | to recolour a font or an emoji that comes with colours of its own, with `@font-palette-values` | [Emoji](../reference/text/emoji.md) |
 
 ---
 
 ## Try it yourself
 
-Put the two quests' titles in your medieval font as well. They have the class `title`. You don't need another
-`@font-face`.
+1. The neon sign's owner wants it **green**. Change its border, and both shadows on its big letters.
+2. Pick any font you like from [Google Fonts](https://fonts.google.com), and give the **race** sign a completely new look with it.
 
 <details>
-<summary>The answer</summary>
-
-Add this to the end of `quest.css`:
+<summary>Answer: green neon</summary>
 
 ```css
-.title {
-    font-family: "Quest", "JetBrains Mono";
+.arcade {
+    border: 2px solid #54ff9a;
+    background: #0b0418;
+    font-family: "JetBrains Mono";
+}
+
+.arcade .big {
+    color: #eafff2;
+    font-weight: bold;
+    text-shadow: 0 0 8px #54ff9a, 0 0 26px #54ff9a;
 }
 ```
 
-The file was saved under `Quest` once, and any number of rules can ask for it. To undo it, delete the rule.
+**You should see:** the same sign, humming in green. The letters are nearly white again, with a breath of green this time.
+
+<img src="../../../images/css/core/19-fonts/try-it-1.webp" alt="The Neon Howl sign with a green border and a strong green glow around its letters" width="560">
+
+</details>
+
+<details>
+<summary>Answer: a font of your own</summary>
+
+Put the `.ttf` file and its licence in the `fonts` folder and restart the game. Then add a second `@font-face` with a name of its
+own, and ask for that name in `.race`:
+
+```text
+@font-face {
+    font-family: "Race";
+    src: url("wolfquest:ui/fonts/your-font.ttf");
+}
+```
+
+**You should see:** your font. If the letters look oddly thick, take out `font-weight: bold`. Many display fonts are heavy already,
+and CrystalGUI makes a bold by thickening what's there.
 
 </details>
 
@@ -333,178 +479,95 @@ The file was saved under `Quest` once, and any number of rules can ask for it. T
 
 ## The finished files
 
-The starter with every step of this lesson in it: `quest.css`, plus the two files you downloaded in step 2, at
+This lesson's mod with every step in it. Only `signs.css` changed. The font and its licence are in the mod, at
 `src/main/resources/assets/wolfquest/ui/fonts/medieval.ttf` and `src/main/resources/assets/wolfquest/ui/fonts/OFL.txt`.
-The whole mod, with the font, is in
-[19-fonts](../../../examples/css/core/19-fonts/).
 
 <details>
-<summary><code>src/main/resources/assets/wolfquest/ui/styles/quest.css</code></summary>
+<summary><code>src/main/resources/assets/wolfquest/ui/styles/signs.css</code></summary>
 
 ```css
-/* The quest board's styles */
+/* Four signs, all in the same handwriting */
 
-.board {
-    padding: 24px;
-    gap: 12px;
-    background: #140f0a;
-    color: #f4e9d8;
+.street {
+    width: 100%; height: 100%;
+    display: grid; grid-template-columns: 370px 370px; grid-template-rows: 196px 196px;
+    align-content: center; justify-content: center;
+    gap: 14px;
+    background: #0d1020;
 }
 
-#heading {
-    color: #ffd257;
-    font-size: 32px;
-    font-weight: bold;
-    font-family: "Quest", "JetBrains Mono";
-}
-
-#quests {
-    flex-direction: row;
-    gap: 12px;
-}
-
-.title {
-    color: #ffd257;
-    font-size: 22px;
-    font-weight: bold;
-}
-
-.panel {
-    flex-grow: 1;
-    padding: 16px;
-    border: 2px solid #c9a15a;
-    border-radius: 14px;
-    gap: 10px;
-    background: #2b2118;
-}
-
-.bottom {
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-    padding: 10px;
-    border: 1px solid #5c4526;
-    border-radius: 10px;
-    background: #1b140e;
-}
-
-.item {
-    width: 48px;
-    height: 48px;
-    padding: 7px;
-    border: 1px solid #c9a15a;
-    border-radius: 8px;
-    background: #3d2e20;
-}
-
-.words {
-    flex-grow: 1;
-}
-
-.reward-label {
-    color: #b8a88f;
-    font-size: 14px;
-}
-
-.item-name {
-    color: #7be08a;
-}
-
-.accept {
-    width: 112px;
-    height: 40px;
-    border: 1px solid #ffe08a;
-    border-radius: 8px;
-    background: #d9a93f;
-    color: #2b1d0c;
-    font-weight: bold;
-    transition: background 0.2s ease-out;
-}
-
-.accept:hover {
-    background: #f0c865;
-}
-
-.accept:active {
-    background: #b8862b;
-}
-
-.accept:focus-visible {
-    outline: 2px solid #f4e9d8;
-    outline-offset: 2px;
-}
-
-.bottom:hover .item {
-    border: 1px solid #ffe08a;
-    background: #5a4430;
-}
-
-.options {
-    flex-direction: row;
-    align-items: center;
-    gap: 16px;
-}
-
-.search {
-    flex-grow: 1;
-}
-
-textfield {
-    padding: 6px;
-    border: 1px solid #5c4526;
-    border-radius: 8px;
-    background: #1b140e;
-    color: #f4e9d8;
-}
-
-.status {
+.sign {
+    width: 370px; height: 196px;
+    align-items: center; justify-content: center;
     gap: 8px;
-    padding: 12px;
-    border: 1px solid #5c4526;
-    border-radius: 10px;
-    background: #1b140e;
+    border-radius: 16px;
 }
 
-.status-row {
-    flex-direction: row;
-    align-items: center;
+.big {
+    color: white;
+    font-size: 54px;
 }
 
-.status-label {
-    flex-grow: 1;
-    color: #b8a88f;
-    font-size: 14px;
+.small {
+    color: white;
+    font-size: 22px;
 }
 
-.count {
-    color: #ffd257;
-    font-size: 14px;
+.tavern {
+    background: radial-gradient(circle, #6b4423, #21130a);
+    font-family: "Tavern", "Minecraft";
+}
+
+.blocks {
+    background: linear-gradient(to bottom, #4b93e0 70%, #4f9a3d 70%);
+    font-family: "Minecraft";
+}
+
+.arcade {
+    border: 2px solid #ff4fd8;
+    background: #0b0418;
+    font-family: "JetBrains Mono";
+}
+
+.race {
+    background: linear-gradient(110deg, #c81d25 88%, #ffd23f 88%);
+    font-style: italic; font-weight: bold;
+}
+
+.blocks .big {
+    font-size: 45px;
+    text-shadow: 5px 5px 0 #1d3d66;
+}
+
+.arcade .big {
+    color: #ffe6fb;
     font-weight: bold;
+    text-shadow: 0 0 8px #ff4fd8, 0 0 26px #ff4fd8;
 }
 
-.bar {
-    height: 10px;
-    border: 1px solid #5c4526;
-    border-radius: 5px;
-    background: #2b2118;
+.arcade .small {
+    color: #5ff0ff;
+    text-shadow: 0 0 10px #5ff0ff;
 }
 
-.progress {
-    width: 0%;
-    height: 100%;
-    border-radius: 5px;
-    background: #ffd257;
-    transition: width 0.5s ease-out;
-}
-
-.note {
-    color: #b8a88f;
-    font-size: 14px;
+.race .big {
+    font-size: 72px;
 }
 
 @font-face {
-    font-family: "Quest";
+    font-family: "Tavern";
     src: url("wolfquest:ui/fonts/medieval.ttf");
+}
+
+.tavern .big {
+    font-size: 68px;
+    fill: linear-gradient(to bottom, #fff3a0, #d98a1c);
+    text-shadow: 0 4px 0 #2a1405;
+}
+
+.tavern .small {
+    color: #e8d5a8;
+    font-size: 26px;
 }
 
 @font-feature-values "IBM Plex Sans" {
@@ -513,7 +576,8 @@ textfield {
     }
 }
 
-.details {
+.race .small {
+    font-style: normal; font-weight: normal;
     font-variant-alternates: styleset(round-a);
 }
 ```
@@ -525,6 +589,7 @@ textfield {
 ## You can now
 
 - choose a font with `font-family`, and list fallbacks for it
+- make letters glow, stand out or lean with a shadow, a weight and a style
 - ship a font file in your mod and give it a name with `@font-face`
 - switch on a font's other letter shapes, with `@font-feature-values`
 
@@ -532,8 +597,8 @@ textfield {
 
 ## Next
 
-That's the last of the core ideas. The next time you open somebody else's stylesheet, you'll know what nearly every line in it
-is there for.
+That's the last of the core ideas. You've built a leaderboard, an ability bar, a shop, a chest of loot, a title screen, a party and
+a legendary reward, and you could put all of them in the same mod tonight.
 
 From here, go by what you want to make. [The core ideas of CSS](README.md) lists every lesson for when you want one again, the
 [layout pages](../reference/layout/README.md) put elements where you want them, and
