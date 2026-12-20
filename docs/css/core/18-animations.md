@@ -36,8 +36,12 @@ Wherever you want players to look, or to know that something has happened:
 
 <img src="../../../images/css/core/18-animations/make.webp" alt="Four clips. A card with light travelling round its edge. Notifications that slide in over a garden, wait and leave. A level bar that fills up while its number rolls from 12 to 13. A menu whose five lines slide in one after another" width="880">
 
-You'll make the first one yourself. **The others are further down, finished,** with four more in Minecraft style. All of them are in
-this lesson's mod, so you can play with them and take what you like:
+They don't have to look modern. The same ideas work in Minecraft style:
+
+<img src="../../../images/css/core/18-animations/make-minecraft.webp" alt="Four clips. A card with a jeb_ sheep whose wool keeps changing colour, inside an edge of turning wool colours. Dark notifications with a bed, a bone and an emerald that slide in and leave. A green XP bar that fills up as its number changes from 29 to 30. A menu whose five rows, each with an item, march in one after another" width="880">
+
+You'll make the neon card yourself. **The other seven are further down, finished.** All of them are in this lesson's mod, so you can
+play with them and take what you like:
 
 - **[Notifications](#notifications)** that slide in, wait to be read, and leave
 - **[A level bar](#a-level-bar)** that fills up and celebrates
