@@ -1487,7 +1487,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
      */
     private float balanced(float width) {
         if (width <= 0f || computedStyle().get(StylePropertyRegistry.TEXT_WRAP_STYLE) != TextWrapStyle.BALANCE) {
-            return width;
+            return unrounded(width);
         }
         CgShapedParagraph shaped = ensureShaped();
         if (shaped == balancedOf && width == balancedFor) return balancedWidth;
@@ -1505,6 +1505,17 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         balancedOf = shaped;
         balancedFor = width;
         return balancedWidth = found;
+    }
+
+    /**
+     * {@code width}, or the whole line's where that is under a pixel more. A box is laid out on whole device pixels, so
+     * one made to fit its text can end up a little narrower than it, and its last letter would wrap.
+     */
+    private float unrounded(float width) {
+        CgShapedParagraph shaped = ensureShaped();
+        if (shaped.layout(width, 0f).lines().size() <= 1) return width;
+        float whole = shaped.layout(0f, 0f).totalWidth();
+        return whole > width && whole - width < 1f ? whole : width;
     }
 
     /**
@@ -1749,7 +1760,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     private String truncatedStringFor(CgFontFamily family, float contentWidth) {
         String source = content();
         if (!isEllipsized()) return source;
-        if (contentWidth <= 0f || ensureShaped().layout(0f, 0f).totalWidth() <= contentWidth) {
+        // Under a pixel over is the box rounded to whole device pixels, as in unrounded()
+        if (contentWidth <= 0f || ensureShaped().layout(0f, 0f).totalWidth() - contentWidth < 1f) {
             return source;
         }
         if (truncated != null && source.equals(truncatedForText) && family == truncatedForFamily
