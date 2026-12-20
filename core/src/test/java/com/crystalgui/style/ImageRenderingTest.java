@@ -1,9 +1,8 @@
 package com.crystalgui.style;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
 
+import com.crystalgraphics.api.texture.CgSampler;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.image.ImageRendering;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -16,7 +15,7 @@ import org.junit.Test;
 public class ImageRenderingTest extends UiDocumentTestBase {
 
     @Test
-    public void everyKeywordParsesAndAutoFiltersOnlyWhatIsShrunk() {
+    public void everyKeywordParsesToItsFilter() {
         String[] keywords = {"auto", "smooth", "high-quality", "crisp-edges", "pixelated"};
         StringBuilder css = new StringBuilder();
         UIElement root = new UIElement();
@@ -33,12 +32,11 @@ public class ImageRenderingTest extends UiDocumentTestBase {
         for (int i = 0; i < keywords.length; i++) {
             assertEquals(keywords[i], expected[i], rendering(elements[i]));
         }
-        assertFalse("auto stays sharp: pixel art", ImageRendering.AUTO.smooth(false));
-        assertTrue("auto filters a shrunk picture", ImageRendering.AUTO.smooth(true));
-        assertTrue(ImageRendering.SMOOTH.smooth(false));
-        assertTrue(ImageRendering.HIGH_QUALITY.smooth(false));
-        assertFalse(ImageRendering.PIXELATED.smooth(true));
-        assertFalse(ImageRendering.CRISP_EDGES.smooth(true));
+        assertEquals(CgSampler.Filter.CRISP, ImageRendering.AUTO.filter());
+        assertEquals(CgSampler.Filter.BILINEAR, ImageRendering.SMOOTH.filter());
+        assertEquals(CgSampler.Filter.BILINEAR, ImageRendering.HIGH_QUALITY.filter());
+        assertEquals(CgSampler.Filter.NEAREST, ImageRendering.PIXELATED.filter());
+        assertEquals(CgSampler.Filter.NEAREST, ImageRendering.CRISP_EDGES.filter());
     }
 
     @Test
