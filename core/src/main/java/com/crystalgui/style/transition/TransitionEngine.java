@@ -6,7 +6,11 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.Styleable;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.Set;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +43,13 @@ public final class TransitionEngine {
     }
 
     private final Map<Styleable, Map<StyleProperty<?>, ActiveTransition<?>>> active = new HashMap<>();
+    /** The transitions whose delay is over: they have sent {@code transitionstart}. */
+    private final Set<ActiveTransition<?>> begun = Collections.newSetFromMap(new IdentityHashMap<>());
+    /** Events a tick reached, sent once it is over: a listener may remove the element it is told of. */
+    private final List<Pending> pending = new ArrayList<>();
+
+    private record Pending(Styleable element, String property, TransitionPhase phase) {
+    }
 
     /**
      * Offered first refusal on every transition-eligible computed-value change (see
@@ -74,6 +85,7 @@ public final class TransitionEngine {
                 // Interrupt-and-retarget: animate from wherever it currently visually is, not from
                 // the old resting value — matches real CSS transition behavior.
                 animateFrom = inFlight.currentValue(now);
+                cancelled(element, property, inFlight);
             }
         }
 
@@ -81,6 +93,7 @@ public final class TransitionEngine {
                 spec.easing(), drivenByMaterial(property) ? spec.material() : null);
         active.computeIfAbsent(element, e -> new HashMap<>()).put(property, transition);
         element.getStyle().startAnimationSlot(property, animateFrom, 0);
+        element.transitionEvent(property.name, TransitionPhase.RUN);
         return true;
     }
 
@@ -100,10 +113,17 @@ public final class TransitionEngine {
     private <T> void cancelIfActive(Styleable element, StyleProperty<T> property) {
         var byProperty = active.get(element);
         if (byProperty == null) return;
-        if (byProperty.remove(property) != null) {
+        ActiveTransition<?> removed = byProperty.remove(property);
+        if (removed != null) {
+            cancelled(element, property, removed);
             element.getStyle().endAnimationSlot(property);
             if (byProperty.isEmpty()) active.remove(element);
         }
+    }
+
+    private void cancelled(Styleable element, StyleProperty<?> property, ActiveTransition<?> one) {
+        begun.remove(one);
+        element.transitionEvent(property.name, TransitionPhase.CANCEL);
     }
 
     @SuppressWarnings("unchecked")
@@ -161,6 +181,7 @@ public final class TransitionEngine {
     /** Advances every active transition. Called once per frame. */
     public void tick(float deltaSeconds) {
         if (active.isEmpty()) return;
+        pending.clear();
         long now = time.getAsLong();
 
         var elementIterator = active.entrySet().iterator();
@@ -179,6 +200,11 @@ public final class TransitionEngine {
             }
             if (byProperty.isEmpty()) elementIterator.remove();
         }
+        for (int i = 0; i < pending.size(); i++) {
+            Pending one = pending.get(i);
+            one.element.transitionEvent(one.property, one.phase);
+        }
+        pending.clear();
     }
 
     @SuppressWarnings("unchecked")
@@ -186,6 +212,9 @@ public final class TransitionEngine {
         StyleProperty<T> property = (StyleProperty<T>) propertyRaw;
         ActiveTransition<T> transition = (ActiveTransition<T>) transitionRaw;
 
+        if (transition.startNanos() + transition.delayNanos() <= now && begun.add(transition)) {
+            pending.add(new Pending(element, property.name, TransitionPhase.START));
+        }
         T interpolated = transition.currentValue(now);
         element.getStyle().tickAnimationSlot(property, interpolated, 0);
         // 'fromValue' as the notified old value is an approximation (the real previous tick's value
@@ -195,6 +224,8 @@ public final class TransitionEngine {
 
         if (transition.isFinished(now)) {
             element.getStyle().endAnimationSlot(property);
+            begun.remove(transition);
+            pending.add(new Pending(element, property.name, TransitionPhase.END));
         }
     }
 
@@ -209,8 +240,9 @@ public final class TransitionEngine {
     public void onElementDetached(Styleable element) {
         var byProperty = active.remove(element);
         if (byProperty == null) return;
-        for (var property : byProperty.keySet()) {
-            element.getStyle().endAnimationSlot(property);
+        for (var each : byProperty.entrySet()) {
+            cancelled(element, each.getKey(), each.getValue());
+            element.getStyle().endAnimationSlot(each.getKey());
         }
     }
 }

@@ -144,6 +144,9 @@ public interface Styleable extends StyleScope {
     default void animationEvent(String name, AnimationPhase phase) {
     }
 
+    default void transitionEvent(String property, com.crystalgui.style.transition.TransitionPhase phase) {
+    }
+
     /**
      * Attribute {@code name}'s value as an {@code [name=value]} selector reads it, or null for one there is none of: a
      * string as it is, an enum hyphenated, anything else its {@code toString()}.

@@ -12,6 +12,8 @@ import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.animation.AnimationEvent;
+import com.crystalgui.style.transition.TransitionEvent;
+import com.crystalgui.style.transition.TransitionPhase;
 import com.crystalgui.style.animation.AnimationPhase;
 import java.util.Locale;
 import com.crystalgui.core.signal.Connection;
@@ -173,6 +175,23 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     @Override
     public void animationEvent(String name, AnimationPhase phase) {
         onAnimation.emit(new AnimationEvent(name, phase));
+    }
+
+    /**
+     * Fires as each {@code transition} on this element is created, begins, ends or is cancelled: CSS's
+     * {@code transitionrun}, {@code transitionstart}, {@code transitionend} and {@code transitioncancel}.
+     *
+     * <pre>{@code
+     * panel.onTransition.connect(event -> {
+     *     if (event.phase() == TransitionPhase.END && event.property().equals("opacity")) panel.removeSelf();
+     * });
+     * }</pre>
+     */
+    public final Signal.Value<TransitionEvent> onTransition = new Signal.Value<>();
+
+    @Override
+    public void transitionEvent(String property, TransitionPhase phase) {
+        onTransition.emit(new TransitionEvent(property, phase));
     }
 
     @Override

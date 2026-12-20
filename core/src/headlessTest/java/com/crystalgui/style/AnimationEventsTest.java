@@ -1,0 +1,91 @@
+package com.crystalgui.style;
+
+import static org.junit.Assert.assertEquals;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Test;
+
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.transition.TransitionEngine;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
+
+/** {@code animationcancel} and the four transition events, on a clock the test moves. */
+public class AnimationEventsTest {
+
+    private long now = 1_000_000_000L;
+    private UIDocument document;
+    private UIElement card;
+    private final List<String> events = new ArrayList<>();
+
+    private void play(String css) {
+        TransitionEngine.timeSource(() -> now);
+        document = new UIDocument();
+        document.styles().addStylesheet(StyleSheet.parse(
+                "@keyframes grow { from { width: 10px; } to { width: 30px; } }"
+                        + " .card { height: 5px; width: 20px; align-self: flex-start; } " + css));
+        card = new UIElement().addClass("card");
+        card.onAnimation.connect(event -> events.add("animation " + event.name() + " " + event.phase()));
+        card.onTransition.connect(event -> events.add("transition " + event.property() + " " + event.phase()));
+        document.append(card);
+        document.update(200f, 200f);
+    }
+
+    private void at(double seconds) {
+        now = 1_000_000_000L + (long) (seconds * 1e9);
+        document.update(200f, 200f);
+    }
+
+    @After
+    public void restoreClock() {
+        TransitionEngine.timeSource(System::nanoTime);
+    }
+
+    @Test
+    public void takingAnAnimationAwayWhileItRunsCancelsIt() {
+        play(".card.on { animation: grow 2s linear; }");
+        card.addClass("on");
+        at(0);
+        at(1);
+        card.removeClass("on");
+        at(1.1);
+        assertEquals(List.of("animation grow START", "animation grow CANCEL"), events);
+    }
+
+    @Test
+    public void aFinishedAnimationIsNotCancelled() {
+        play(".card.on { animation: grow 1s linear forwards; }");
+        card.addClass("on");
+        at(0);
+        at(2);
+        card.removeClass("on");
+        at(2.1);
+        assertEquals(List.of("animation grow START", "animation grow END"), events);
+    }
+
+    @Test
+    public void aTransitionRunsStartsAndEnds() {
+        play(".card { transition: width 1s linear 0.5s; } .card.on { width: 40px; }");
+        card.addClass("on");
+        at(0);
+        assertEquals("created, its delay still running", List.of("transition width RUN"), events);
+        at(0.6);
+        at(1.6);
+        assertEquals(List.of("transition width RUN", "transition width START", "transition width END"), events);
+    }
+
+    @Test
+    public void aTransitionTurnedAroundIsCancelledAndRunsAgain() {
+        play(".card { transition: width 1s linear; } .card.on { width: 40px; }");
+        card.addClass("on");
+        at(0);
+        at(0.5);
+        card.removeClass("on");
+        at(0.6);
+        assertEquals(List.of("transition width RUN", "transition width START", "transition width CANCEL",
+                "transition width RUN", "transition width START"), events);
+    }
+}

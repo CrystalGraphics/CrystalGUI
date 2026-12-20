@@ -7,5 +7,7 @@ public enum AnimationPhase {
     /** It started another iteration. */
     ITERATION,
     /** Its last iteration finished. */
-    END
+    END,
+    /** It was removed, or its element left the document, before it finished: {@code animationcancel}. */
+    CANCEL
 }
