@@ -11644,6 +11644,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final VIEW_TIMELINE_INSET Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final VIEW_TIMELINE_NAME Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final VIEW_TRANSITION_CLASS Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final VIEW_TRANSITION_GROUP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final VIEW_TRANSITION_NAME Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final VISIBILITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WHITE_SPACE Lcom/crystalgui/style/property/StyleProperty;
@@ -13264,7 +13265,6 @@ com/crystalgui/style/property/visual/compat/WebCompat
   field public,static,final TEXT_SIZE_ADJUST Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TOUCH_ACTION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final UNICODE_BIDI Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final VIEW_TRANSITION_GROUP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final VIEW_TRANSITION_SCOPE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WHITE_SPACE_COLLAPSE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WIDOWS Lcom/crystalgui/style/property/StyleProperty;
@@ -19079,14 +19079,24 @@ com/crystalgui/ui/dom/ViewTransition
   access public,final
   extends java/lang/Object
   field public,final onFinished Lcom/crystalgui/core/signal/Signal$Value;
+  field public,final onReady Lcom/crystalgui/core/signal/Signal$Value;
+  field public,final onSkipped Lcom/crystalgui/core/signal/Signal$Value;
+  field public,final onUpdateCallbackDone Lcom/crystalgui/core/signal/Signal$Value;
+  method public allCaptures ()Ljava/util/List;
+  method public hiddenBoxes ()Ljava/util/Set;
   method public isFinished ()Z
+  method public liveCaptures ()Ljava/util/List;
   method public pending ()Ljava/util/List;
   method public photographed ()V
   method public skipTransition ()V
+  method public transitionRoot ()Lcom/crystalgui/ui/dom/UIElement;
+  method public types ()Ljava/util/Set;
+  method public waitUntil (Ljava/util/concurrent/CompletionStage;)V
 com/crystalgui/ui/dom/ViewTransition$Capture
   access public,final
   extends java/lang/Object
   method public element ()Lcom/crystalgui/ui/dom/UIElement;
+  method public live ()Lcom/crystalgraphics/api/canvas/CgKeptLayer;
   method public picture ()Lcom/crystalgraphics/api/canvas/CgKeptLayer;
 com/crystalgui/ui/event/CloseEvent
   access public,abstract

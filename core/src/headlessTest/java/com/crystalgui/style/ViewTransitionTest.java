@@ -36,9 +36,10 @@ public class ViewTransitionTest {
         document.frame(millis / 1000f, 300f, 200f);
     }
 
-    /** Where the card is drawn, across. */
+    /** Where the card is drawn, across: its group's box while it runs, as its picture rides there. */
     private float shownX() {
-        return card.box().localToWorld().m30();
+        UIElement group = (UIElement) document.querySelector("view-transition-group:not(._vt-root)");
+        return (group != null ? group : card).box().localToWorld().m30();
     }
 
     @After
@@ -98,5 +99,122 @@ public class ViewTransitionTest {
         document.startViewTransition(() -> card.getStyle().getLayoutGroup().marginLeft(100f)).skipTransition();
         frame(1);
         assertEquals(100f, shownX(), 0.5f);
+    }
+
+    /** Two elements with one name: Chromium skips the transition, and the update still runs. */
+    @Test
+    public void oneNameOnTwoElementsSkipsTheTransitionButNotTheUpdate() {
+        lay("");
+        UIElement twin = new UIElement().addClass("card");
+        document.append(twin);
+        frame(0);
+        boolean[] ran = {false};
+        ViewTransition transition = document.startViewTransition(() -> ran[0] = true);
+        for (int i = 0; i < 4; i++) frame(1);
+        assertEquals(true, ran[0]);
+        assertEquals(true, transition.isFinished());
+        assertNull(document.querySelector("view-transition-group"));
+    }
+
+    /** The update brings a second element with the name: the transition ends, the page stays as updated. */
+    @Test
+    public void aNameTheUpdateDuplicatesEndsTheTransition() {
+        lay("");
+        ViewTransition transition = document.startViewTransition(
+                () -> document.append(new UIElement().addClass("card")));
+        for (int i = 0; i < 4; i++) frame(1);
+        assertEquals(true, transition.isFinished());
+        assertNull(document.querySelector("view-transition-group"));
+    }
+
+    /** Chromium's tree: group, then image pair, then old and new; and `::view-transition-image-pair()` reaches it. */
+    @Test
+    public void eachGroupHoldsAnImagePairWithTheOldAndNewPictures() {
+        lay("::view-transition-image-pair(card) { opacity: 0.5; }");
+        document.startViewTransition(() -> card.getStyle().getLayoutGroup().marginLeft(100f));
+        for (int i = 0; i < 4; i++) frame(1);
+        UIElement pair = (UIElement) document.querySelector("view-transition-group._vt-card > view-transition-image-pair");
+        assertEquals("the pair is reached by its pseudo-element", 0.5f,
+                pair.computedStyle().get(StylePropertyRegistry.OPACITY), 0.001f);
+        assertEquals(2, pair.children().size());
+        assertEquals("crystalgui:view-transition-old", pair.children().get(0).name().toString());
+        assertEquals("crystalgui:view-transition-new", pair.children().get(1).name().toString());
+    }
+
+    /** `view-transition-group: contain` on a named ancestor: the nested group goes in its group-children. */
+    @Test
+    public void aNestedGroupGoesInItsContainersGroupChildren() {
+        lay(".card { view-transition-group: contain; } .badge { view-transition-name: badge; view-transition-group: nearest;"
+                + " width: 10px; height: 10px; }");
+        UIElement badge = new UIElement().addClass("badge");
+        card.append(badge);
+        frame(0);
+        document.startViewTransition(() -> card.getStyle().getLayoutGroup().marginLeft(100f));
+        for (int i = 0; i < 4; i++) frame(1);
+        assertEquals("the badge's group is inside the card's group-children", true, document.querySelector(
+                "view-transition-group._vt-card > view-transition-group-children > view-transition-group._vt-badge") != null);
+        assertEquals("and not under the overlay", true, document.querySelector(
+                "view-transition > view-transition-group._vt-badge") == null);
+    }
+
+    /** The picture stands in for the element: the page does not draw the real one while it runs. */
+    @Test
+    public void theRealElementIsHiddenWhileItsPictureRuns() {
+        lay("::view-transition-group(card) { animation-duration: 1s; }");
+        ViewTransition transition = document.startViewTransition(() -> card.getStyle().getLayoutGroup().marginLeft(100f));
+        for (int i = 0; i < 4; i++) frame(1);
+        assertEquals(true, transition.hiddenBoxes().contains(card.box()));
+        frame(1200);
+        frame(1);
+        assertNull(transition.hiddenBoxes());
+    }
+
+    @Test
+    public void readyAndUpdateCallbackDoneFireOnceAndATypeCanBeAddedWhileItRuns() {
+        lay(":root:active-view-transition-type(quick) .card { background-color: #00ff00; }"
+                + " ::view-transition-group(card) { animation-duration: 1s; }");
+        List<String> seen = new java.util.ArrayList<>();
+        ViewTransition transition = document.startViewTransition(() -> seen.add("update"));
+        transition.onUpdateCallbackDone.connect(t -> seen.add("updated"));
+        transition.onReady.connect(t -> seen.add("ready"));
+        transition.onFinished.connect(t -> seen.add("finished"));
+        for (int i = 0; i < 5; i++) frame(1);
+        assertEquals(List.of("update", "updated", "ready"), seen);
+        transition.types().add("quick");
+        frame(1);
+        assertEquals(0xff00ff00, tint());
+        transition.types().remove("quick");
+        assertEquals(java.util.Set.of(), transition.types());
+        frame(1200);
+        frame(1);
+        assertEquals(List.of("update", "updated", "ready", "finished"), seen);
+    }
+
+    @Test
+    public void waitUntilKeepsItRunningTillTheWorkIsDone() {
+        lay("::view-transition-group(card) { animation-duration: 0.1s; }");
+        java.util.concurrent.CompletableFuture<Void> work = new java.util.concurrent.CompletableFuture<>();
+        ViewTransition transition = document.startViewTransition(() -> card.getStyle().getLayoutGroup().marginLeft(100f));
+        transition.waitUntil(work);
+        for (int i = 0; i < 4; i++) frame(1);
+        frame(500);
+        frame(1);
+        assertEquals("the animation is over but the work is not", false, transition.isFinished());
+        work.complete(null);
+        frame(1);
+        frame(1);
+        assertEquals(true, transition.isFinished());
+    }
+
+    @Test
+    public void aSkippedTransitionSendsSkippedAndNotReady() {
+        lay("");
+        List<String> seen = new java.util.ArrayList<>();
+        ViewTransition transition = document.startViewTransition(() -> {
+        });
+        transition.onReady.connect(t -> seen.add("ready"));
+        transition.onSkipped.connect(t -> seen.add("skipped"));
+        transition.skipTransition();
+        assertEquals(List.of("skipped"), seen);
     }
 }
