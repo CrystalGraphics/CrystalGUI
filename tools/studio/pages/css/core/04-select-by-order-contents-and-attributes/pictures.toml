@@ -1,7 +1,5 @@
-# The pictures in docs/css/core/04-select-by-order-contents-and-attributes.md, in the order the page teaches them.
+# The pictures in docs/css/core/04-select-by-order-contents-and-attributes.md, in the order the page shows them.
 #   python tools/studio/studio.py take css/core/04-select-by-order-contents-and-attributes
-#
-# The test rule's red lines are a panel's own `on`, so they never become part of a step's stylesheet.
 
 page = "docs/css/core/04-select-by-order-contents-and-attributes.md"
 images = "images/css/core/04-select-by-order-contents-and-attributes"
@@ -9,19 +7,17 @@ examples = ["css/core/04-select-by-order-contents-and-attributes"]
 scene = "default"
 
 [defaults]
-app = "wolfquest:quest"
-sheet = "wolfquest:quest"
-window = [280, 140, 800, 480]
-# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
-scale = 1.5
-crop = "window"
-around = 24
+app = "wolfquest:scores"
+sheet = "wolfquest:scores"
+window = [200, 40, 520, 540]
+scale = 1.7
+crop = ".scores"
+around = 0
 
 [lesson]
-starter = "examples/css/core/starter"
-sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
-# Each test rule is deleted at the end of its step
-remove = { 1 = ["#quests > :first-child"], 2 = [".panel > :nth-child(2)"], 4 = [".panel text:not(.title)"], 6 = [".panel.new :is(.title, .item-name)"] }
+starter = "examples/css/core/04-select-by-order-contents-and-attributes"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/scores.css"
+remove = { 8 = [".row[team=\"frost\"] .name", ".row[team=\"ember\"] .name"] }
 
 # Where you'd use it: four small game UIs
 
@@ -41,12 +37,11 @@ text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
 
 '''
 panel = [
-    { label = ".r:nth-child(1), (2), (3)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "r", children = [{ kind = "text", text = "Luna" }, { kind = "text", text = "980" }] }, { class = "r", children = [{ kind = "text", text = "Ash" }, { kind = "text", text = "870" }] }, { class = "r", children = [{ kind = "text", text = "Fang" }, { kind = "text", text = "640" }] }, { class = "r", children = [{ kind = "text", text = "Moss" }, { kind = "text", text = "410" }] }, { class = "r", children = [{ kind = "text", text = "Pip" }, { kind = "text", text = "95" }] }] }] }] }, rules = '''
-.list { width: 220px; gap: 5px; }
-.r { padding: 5px 14px; flex-direction: row; justify-content: space-between; border-radius: 10px; background: #1d2431; }
-.r:nth-child(1) { background: #b8862b; }
-.r:nth-child(2) { background: #7c8798; }
-.r:nth-child(3) { background: #8a5a3a; }
+    { label = ".opt:not(:last-child)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "menu", children = [{ class = "opt", children = [{ kind = "text", text = "Resume" }] }, { class = "opt", children = [{ kind = "text", text = "Friends" }] }, { class = "opt", children = [{ kind = "text", text = "Settings" }] }, { class = "opt", children = [{ kind = "text", text = "Quit" }] }] }] }] }, rules = '''
+.menu { width: 190px; padding: 4px 18px; border-radius: 16px; background: #1d2431; }
+.opt { padding: 10px 0; align-items: center; }
+.opt text { font-size: 21px; }
+.opt:not(:last-child) { border-bottom: 2px solid #56657f; }
 ''' },
     { label = ".step:has(~ .now)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ kind = "text", class = "cap", text = "Tame a wolf" }, { class = "steps", children = [{ class = "step", children = [{ kind = "text", text = "1" }] }, { class = "step", children = [{ kind = "text", text = "2" }] }, { class = "step now", children = [{ kind = "text", text = "3" }] }, { class = "step", children = [{ kind = "text", text = "4" }] }, { class = "step", children = [{ kind = "text", text = "5" }] }] }] }] }] }, rules = '''
 .col { align-items: center; gap: 18px; }
@@ -71,100 +66,69 @@ panel = [
 ''' },
 ]
 
-# At the top: what the lesson adds, none of it with a class of its own
+# At the top: four rounds won
 
 [[picture]]
 name = "finished"
-step = 8
+step = 9
+lossy = 85
+clip = { seconds = 5.8, fps = 30, start = [["point", ".scores", 480, 470]], later = [[0.5, ["glide", ".win", 0.5]], [1.3, ["click", ".win"]], [2.2, ["click", ".win"]], [3.1, ["click", ".win"]], [4.0, ["click", ".win"]]] }
 
-# ── Steps 1 to 6 ───────────────────────────────────────────────────────────────────────────────────────────────────
+# The mod as it starts
+
+[[picture]]
+name = "start"
+css_file = "examples/css/core/04-select-by-order-contents-and-attributes/src/main/resources/assets/wolfquest/ui/styles/scores.css"
+
+# Steps 1 to 3: the order
 
 [[picture]]
 name = "step-1"
 step = 1
-panel = [{ on = "#quests > :first-child", css = "outline: 2px solid red;" }]
 
-[[picture]]
-name = "step-1-guess"
-step = 1
-panel = [{ on = ".board text:first-child", css = "outline: 2px solid red;" }]
 
 [[picture]]
 name = "step-2"
 step = 2
-panel = [{ on = ".panel > :nth-child(2)", css = "outline: 2px solid red;" }]
+
 
 [[picture]]
 name = "step-3"
 step = 3
 
-[[picture]]
-name = "step-3-close"
-step = 3
-crop = ".note"
-# The note is near the window's bottom edge, so a little room keeps the picture inside the window
-around = 24
+# Step 4: three rounds won, and four wolves beaten
 
 [[picture]]
 name = "step-4"
 step = 4
-columns = 2
-# Each copy is cropped to the board, and its label made bigger, so the grid stays readable at the page's width
-crop = ".board"
-around = 0
-label_size = 26
-panel = [
-    { on = ".panel text:not(.title)", css = "outline: 2px solid red;" },
-    { on = ".panel:not(.new)", css = "outline: 2px solid red;" },
-    { on = ".panel text:not(.title, .item-name)", css = "outline: 2px solid red;" },
-]
+do = [["click", ".win"], ["click", ".win"], ["click", ".win"], ["away"]]
+
+# Step 5: the one to beat
 
 [[picture]]
 name = "step-5"
 step = 5
 
-[[picture]]
-name = "step-5-close"
-step = 5
-crop = ".panel"
-around = 12
+# Step 6: the spotlight
 
 [[picture]]
 name = "step-6"
 step = 6
-panel = [{ on = ".panel.new :is(.title, .item-name)", css = "outline: 2px solid red;" }]
+lossy = 85
+clip = { seconds = 4.0, fps = 30, start = [["point", ".scores", 490, 60]], later = [[0.3, ["glide", ".row:nth-child(1)", 0.5]], [1.2, ["glide", ".row:nth-child(6)", 1.6]], [3.2, ["glide", ".scores", 490, 480, 0.5]]] }
 
-# ── Step 7: an attribute chooses Feed the wolves' title ────────────────────────────────────────────────────────────
+# Steps 7 to 9: the teams, and the two special rows
 
 [[picture]]
 name = "step-7"
 step = 7
-crop = "#quests"
-around = 12
 
-# ── Step 8: every way to match part of a value, each card's chosen title in orange-red ─────────────────────────────
-# Four selectors choose the same title, so the cards are in an order where no two that match sit side by side
 
 [[picture]]
 name = "step-8"
-step = 7
-crop = "#quests"
-around = 12
-columns = 2
-label_size = 26
-panel = [
-    { label = ".panel[level^=\"very\"] .title", change = [[".panel[level=\"easy\"] .title {\n    color: #7be08a;", ".panel[level^=\"very\"] .title {\n    color: tomato;"]] },
-    { label = ".panel[level] .title", change = [[".panel[level=\"easy\"] .title {\n    color: #7be08a;", ".panel[level] .title {\n    color: tomato;"]] },
-    { label = ".panel[level$=\"hard\"] .title", change = [[".panel[level=\"easy\"] .title {\n    color: #7be08a;", ".panel[level$=\"hard\"] .title {\n    color: tomato;"]] },
-    { label = ".panel[level=\"easy\"] .title", change = [[".panel[level=\"easy\"] .title {\n    color: #7be08a;", ".panel[level=\"easy\"] .title {\n    color: tomato;"]] },
-    { label = ".panel[level*=\"ry h\"] .title", change = [[".panel[level=\"easy\"] .title {\n    color: #7be08a;", ".panel[level*=\"ry h\"] .title {\n    color: tomato;"]] },
-    { label = ".panel[level|=\"very\"] .title", change = [[".panel[level=\"easy\"] .title {\n    color: #7be08a;", ".panel[level|=\"very\"] .title {\n    color: tomato;"]] },
-    { label = ".panel[level~=\"hard\"] .title", change = [[".panel[level=\"easy\"] .title {\n    color: #7be08a;", ".panel[level~=\"hard\"] .title {\n    color: tomato;"]] },
-    { label = ".panel[level=\"EASY\" i] .title", change = [[".panel[level=\"easy\"] .title {\n    color: #7be08a;", ".panel[level=\"EASY\" i] .title {\n    color: tomato;"]] },
-]
+step = 8
 
-# Try it yourself
 
 [[picture]]
-name = "try-it-answer"
-answer = true
+name = "step-9"
+step = 9

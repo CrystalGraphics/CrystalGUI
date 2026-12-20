@@ -1,6 +1,6 @@
 ---
 title: "Nesting: keep an element's rules together"
-description: Write the rules for your quest board's buttons and panels inside each other, and learn what & stands for.
+description: Build an ability bar whose slots jump, glow and show a tip, with everything about a slot in one rule, and learn what & stands for.
 sidebar_position: 10
 kind: lesson
 ---
@@ -9,24 +9,21 @@ kind: lesson
 
 <!-- remake: python tools/studio/studio.py take css/core/09-nesting -->
 
-Open the [starter quest board](00-starter-quest-board.md)'s `quest.css` and look for the **Accept** button. It
-has four rules: `.accept`, `.accept:hover`, `.accept:active` and `.accept:focus-visible`. Each one starts by saying
-*the Accept button* again, and nothing keeps them together. Add a few more rules to the file and they'll drift apart,
-until changing the button means hunting for all four.
+Look at the ability bar in any game you love. Point at a slot and it jumps up to meet you. A card slides out and tells you what
+it does. If it's still cooling down, it's dark, with a slice of light creeping round it. If you haven't unlocked it, it's grey.
 
-**CSS lets you write a rule inside another rule.** The button's four rules become one, with the other three tucked
-inside it. By the end, you'll also have an accepted quest that turns its own title green, from a rule that lives with
-the title.
+That's one little square, and it has a *lot* of rules. If they're spread all over your file, changing the square means going on
+a hunt. **CSS lets you put rules inside a rule.** So everything about a slot can live in one place, in one block that says
+*here is a slot, and here is everything a slot can do*:
 
-Here's the board at the end, with *Feed the wolves* accepted:
-
-<img src="../../../images/css/core/09-nesting/finished.webp" alt="The Wolf quest window at the end of the lesson, after Feed the wolves has been accepted. Its title is green, and the title of Find the lost wolf is sky blue. Wolf quests, at the top, is still gold" width="636">
+<img src="../../../images/css/core/09-nesting/finished.webp" alt="A clip of an ability bar with five square slots. The pointer moves along them. Fireball jumps up, glows gold and shows a white card that says Burns for 5 seconds. Then Frost ring does the same. Storm is dark, with a lighter slice, and Eclipse is grey and faded. The pointer presses Fight! and the slots' borders turn red" width="640">
 
 **Get ready to:**
 
-- put a button's hover and press styles inside the button's rule
+- make a slot jump, glow and show its tip, from inside its own rule
 - say *this element itself* with `&`
-- style something only when it's inside something else, without writing the outer selector twice
+- give it a different look while it's cooling down or locked
+- let it notice what's going on around it
 
 ---
 
@@ -53,13 +50,13 @@ UI tucked inside it:
     flex-direction: row; flex-wrap: wrap; gap: 10px;
 }
 .slot {
-width: 58px; height: 58px;
-align-items: center; justify-content: center;
-border: 3px solid #3b475c; border-radius: 12px; background: #1d2431;
+    width: 58px; height: 58px;
+    align-items: center; justify-content: center;
+    border: 3px solid #3b475c; border-radius: 12px; background: #1d2431;
 
-text { font-size: 32px; }
-&.rare { border-color: #b57bff; background: #43306b; }
-&.empty { opacity: 0.4; }
+    text { font-size: 32px; }
+    &.rare { border-color: #b57bff; background: #43306b; }
+    &.empty { opacity: 0.4; }
 }
 ```
 
@@ -71,11 +68,11 @@ text { font-size: 32px; }
     gap: 10px; align-items: flex-start;
 }
 .msg {
-padding: 8px 14px;
-border-radius: 14px; background: #1d2431;
+    padding: 8px 14px;
+    border-radius: 14px; background: #1d2431;
 
-.name { color: #94a3b8; font-size: 13px; }
-&.mine { align-self: flex-end; background: #2f6f4d; }
+    .name { color: #94a3b8; font-size: 13px; }
+    &.mine { align-self: flex-end; background: #2f6f4d; }
 }
 ```
 
@@ -84,14 +81,14 @@ border-radius: 14px; background: #1d2431;
 ```css
 .tabs { flex-direction: row; gap: 2px; }
 .tab {
-width: 80px; height: 48px;
-align-items: center; justify-content: center;
-background: #1d2431;
+    width: 80px; height: 48px;
+    align-items: center; justify-content: center;
+    background: #1d2431;
 
-&:first-child { border-top-left-radius: 16px; border-bottom-left-radius: 16px; }
-&:last-child { border-top-right-radius: 16px; border-bottom-right-radius: 16px; }
-&.open { background: #d9a93f; }
-&.open text { color: #2b1d0c; font-weight: bold; }
+    &:first-child { border-top-left-radius: 16px; border-bottom-left-radius: 16px; }
+    &:last-child { border-top-right-radius: 16px; border-bottom-right-radius: 16px; }
+    &.open { background: #d9a93f; }
+    &.open text { color: #2b1d0c; font-weight: bold; }
 }
 ```
 
@@ -100,12 +97,12 @@ background: #1d2431;
 ```css
 .col { width: 230px; gap: 10px; }
 .toast {
-padding: 10px 14px;
-border-left: 6px solid #5b9bd5; border-radius: 10px; background: #1d2431;
+    padding: 10px 14px;
+    border-left: 6px solid #5b9bd5; border-radius: 10px; background: #1d2431;
 
-text { font-size: 17px; }
-&.good { border-color: #54b87a; }
-&.bad { border-color: #e05252; }
+    text { font-size: 17px; }
+    &.good { border-color: #54b87a; }
+    &.bad { border-color: #e05252; }
 }
 ```
 
@@ -129,283 +126,539 @@ Or you could write the town once, and put the streets under it:
 > - High Street
 
 Nobody reading the second one thinks Mill Lane has moved. **Nesting does the same for selectors.** These two rules say
-*panel* twice:
+*slot* twice:
 
 ```css
-.panel {
-    background: #2b2118;
+.slot {
+    background: #1b2338;
 }
 
-.panel .title {
-    color: skyblue;
+.slot .icon {
+    font-size: 48px;
 }
 ```
 
 Nested, the second one goes inside the first, and leaves out the part it would repeat:
 
 ```css
-.panel {
-    background: #2b2118;
+.slot {
+    background: #1b2338;
 
-    .title {
-        color: skyblue;
+    .icon {
+        font-size: 48px;
     }
 }
 ```
 
-CSS reads the inner rule as `.panel .title`: a title anywhere inside a panel. The two versions do exactly the same.
+CSS reads the inner rule as `.slot .icon`: an icon anywhere inside a slot. The two versions do exactly the same.
 
 ---
 
 ## What you need
 
-- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.** You'll use states such as `:hover`, which
-  it teaches.
-- **A fresh copy of [the starter quest board](00-starter-quest-board.md),** open in the game.
-- **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. You won't touch the Java. Save after
-  each change, except where a step asks you to guess first.
+- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.** You'll use states such as `:hover`, which it teaches.
+- **A fresh copy of [this lesson's mod](../../../examples/css/core/09-nesting/),** open in the game. This lesson leaves the quest
+  board behind: its mod has an app of its own, called *Abilities*. Copy the whole folder to a new place, such as
+  `wolfquest-nesting`, start the game from there, and open *Abilities* from the launcher.
+- **`src/main/resources/assets/wolfquest/ui/styles/abilities.css`,** open in your editor. You won't touch the Java.
+
+### What's in the mod
+
+Open *Abilities*. There are five slots and a button, and none of them does anything interesting yet:
+
+<img src="../../../images/css/core/09-nesting/start.webp" alt="The ability bar as it starts. Five identical dark slots in a row, with a flame, a snowflake, a lightning bolt, a wolf and a moon, numbered 1 to 5. Under them is a Fight! button" width="640">
+
+The Java builds each slot out of the same pieces:
+
+```java
+bar.append(slot("ready", "🔥", "1", "Fireball", "Burns for 5 seconds"),
+        slot("ready", "❄️", "2", "Frost ring", "Slows everything"),
+        slot("cooling", "⚡", "3", "Storm", "Ready in 8 seconds"),
+        // and two more: Call wolf, and Eclipse, which is locked
+```
+
+| In the Java | Its class |
+|---|---|
+| the square itself | `slot`, and also `ready`, `cooling` or `locked` |
+| the picture | `icon` |
+| the number in the corner | `key` |
+| the card with its name and what it does | `tip` |
+
+**The tip is in there already.** The stylesheet hides it with [opacity](../reference/images/filters.md#opacity) at `0`, and puts it `16px` too low. You'll bring it out in
+step 4.
+
+<details>
+<summary>The whole page, if you'd like to read it</summary>
+
+```java
+package com.example.wolfquest;
+
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.text.UIText;
+
+public final class AbilityPage extends UIElement {
+
+    public AbilityPage() {
+        addClass("stage");
+
+        UIElement bar = new UIElement();
+        bar.addClass("bar");
+        bar.append(slot("ready", "🔥", "1", "Fireball", "Burns for 5 seconds"),
+                slot("ready", "❄️", "2", "Frost ring", "Slows everything"),
+                slot("cooling", "⚡", "3", "Storm", "Ready in 8 seconds"),
+                slot("ready", "🐺", "4", "Call wolf", "A friend for a minute"),
+                slot("locked", "🌙", "5", "Eclipse", "Opens at level 20"));
+
+        // Each press starts or ends a fight, by giving the whole page the class "fighting" or taking it away
+        Button fight = new Button("Fight!");
+        fight.addClass("fight");
+        fight.onPressed.connect(() -> toggleClass("fighting", !hasClass("fighting")));
+
+        append(bar, fight);
+    }
+
+    // One slot: its picture, its key, and a tip that's hidden until somebody writes the CSS for it
+    private static UIElement slot(String state, String icon, String key, String name, String does) {
+        UIElement tip = new UIElement();
+        tip.addClass("tip");
+        tip.append(text("tip-name", name), text("tip-text", does));
+
+        UIElement slot = new UIElement();
+        slot.addClass("slot");
+        slot.addClass(state);
+        slot.append(text("icon", icon), text("key", key), tip);
+        return slot;
+    }
+
+    private static UIText text(String name, String words) {
+        UIText text = new UIText(words);
+        text.addClass(name);
+        return text;
+    }
+}
+```
+
+</details>
 
 ---
 
-## Put a button's rules in one place
+## Make a slot come alive
 
-### 1. Move the hover rule inside
+### 1. Say what it does when you point at it
 
-Let's start with one. Find these two rules:
-
-```css
-.accept {
-    width: 112px;
-    height: 40px;
-    border: 1px solid #ffe08a;
-    border-radius: 8px;
-    background: #d9a93f;
-    color: #2b1d0c;
-    font-weight: bold;
-    transition: background 0.2s ease-out;
-}
-
-.accept:hover {
-    background: #f0c865;
-}
-```
-
-Delete the second one, and write it inside the first, just above the last `}`:
+Find `.slot` in `abilities.css`. Normally you'd write a second rule called `.slot:hover` somewhere below it. This time, put it
+**inside**, just above the last `}`:
 
 ```css
-.accept {
-    width: 112px;
-    height: 40px;
-    border: 1px solid #ffe08a;
-    border-radius: 8px;
-    background: #d9a93f;
-    color: #2b1d0c;
-    font-weight: bold;
-    transition: background 0.2s ease-out;
+.slot {
+    width: 84px; height: 84px;
+    align-items: center; justify-content: center;
+    border: 3px solid #4d5d85;
+    border-radius: 18px;
+    background: #1b2338;
+    transition: all 0.2s ease-out;
 
     &:hover {
-        background: #f0c865;
+        border-color: #ffd257;
+        background: #4a3827;
+        box-shadow: 0 0 22px #ffb938;
+        transform: translateY(-10px) scale(1.12);
     }
 }
 ```
 
-The new piece is `&`. **`&` stands for the selector of the rule you're inside.** You're inside `.accept`, so `&:hover`
-is read as `.accept:hover`: exactly the rule you deleted.
+The new piece is `&`. **`&` means *me*: the element this rule is about.** You're inside `.slot`, so `&:hover` is read as
+`.slot:hover`. *Me, while somebody's pointing at me.*
 
-Save, and point at an **Accept** button.
+Inside it, the slot gets a gold border, a warm background and a glow, and it moves up `10px` and grows a little. It does all
+that smoothly, because `.slot` already has a [transition](../reference/motion/transitions.md#transition).
 
-**You should see:** the button turns lighter gold, as it did before you touched anything. **That's what you want.** You've
-moved a rule, and moving it shouldn't change what it does.
+Save, and run your mouse along the bar.
 
-**If you don't:** check that the `&:hover` block is above `.accept`'s own last `}`. If it's below, it's outside the rule,
-and there's nothing for `&` to stand for.
+**You should see:** each slot hops up, grows and lights up as you reach it, and drops back as you leave. Go on, do it fast.
 
-### 2. Bring the other two in
+<img src="../../../images/css/core/09-nesting/step-1.webp" alt="A clip of the ability bar. As the pointer moves along it, each slot it reaches jumps up, grows and glows gold, then drops back" width="640">
 
-The press style and the keyboard outline belong with the button too. Delete `.accept:active` and
-`.accept:focus-visible`, and add both inside, under the hover:
+**If you don't:** check that the `&:hover` block is above `.slot`'s own last `}`. If it's below, it's outside the rule, and
+there's nobody for `&` to be.
 
-```css
-.accept {
-    width: 112px;
-    height: 40px;
-    border: 1px solid #ffe08a;
-    border-radius: 8px;
-    background: #d9a93f;
-    color: #2b1d0c;
-    font-weight: bold;
-    transition: background 0.2s ease-out;
+### 2. Take the & away
 
-    &:hover {
-        background: #f0c865;
-    }
-
-    &:active {
-        background: #b8862b;
-    }
-
-    &:focus-visible {
-        outline: 2px solid #f4e9d8;
-        outline-offset: 2px;
-    }
-}
-```
-
-`&:active` goes below `&:hover`, as it did before. Nesting doesn't change which of two rules wins: a button being
-pressed is also being pointed at, and the lower rule still wins.
-
-Save. Then hold the mouse down on **Accept**, and after that press **Tab** until you reach it.
-
-**You should see:** the same as before you moved them: the button goes darker while you hold it down, and it has its
-cream outline once **Tab** reaches it.
-
-**If you don't:** if it goes lighter instead of darker while you press it, `&:active` is above `&:hover`. Swap them.
-
-Everything about the **Accept** button is now in one block. If you ever delete the button, you delete one rule.
-
----
-
-## See what the & is for
-
-### 3. Leave it out
-
-Now let's make a panel lighter while the mouse is over it. You might write the hover without the `&`, since it's already
-inside `.panel`. **This one won't do what we want, and it's worth seeing why.** Find `.panel`, and add the last three
-lines:
+It's only one character, so it's tempting to leave it out. **Try it, because what happens is funny, and you'll want to
+recognise it.** Delete the `&`:
 
 ```css
-.panel {
-    flex-grow: 1;
-    padding: 16px;
-    border: 2px solid #c9a15a;
-    border-radius: 14px;
-    gap: 10px;
-    background: #2b2118;
+.slot {
+    width: 84px; height: 84px;
+    align-items: center; justify-content: center;
+    border: 3px solid #4d5d85;
+    border-radius: 18px;
+    background: #1b2338;
+    transition: all 0.2s ease-out;
 
     :hover {
+        border-color: #ffd257;
         background: #4a3827;
+        box-shadow: 0 0 22px #ffb938;
+        transform: translateY(-10px) scale(1.12);
     }
 }
 ```
 
-Before you save, guess: you point at the words *Bring 5 bones to the pack.* What turns lighter?
+Before you save, guess what will jump.
 
-Save, and try it.
+**You should see:** the slot stays where it is, **and its picture jumps out of it**, with a gold box of its own.
 
-**You should see:** a lighter strip behind the line you're pointing at, and not the whole panel. Move to the title, and
-the strip jumps to the title.
+<img src="../../../images/css/core/09-nesting/step-2.webp" alt="A clip of the ability bar. The pointer moves onto the flame in the first slot. The slot stays still, and the flame jumps up inside it with a glowing brown box behind it" width="640">
 
-<img src="../../../images/css/core/09-nesting/step-3.webp" alt="A clip of the two quest panels. The mouse moves onto the words Bring 5 bones to the pack., and a lighter brown strip appears behind that line only. It moves up to the title, and the strip moves with it, behind the title alone. The panel itself stays dark" width="582">
+Here's why. A rule inside another rule means *something inside me*, unless you say otherwise. So `:hover` alone was read as
+`.slot :hover`, with a space: **anything inside a slot that's being pointed at.** You were pointing at the picture, so the
+picture jumped.
 
-A rule inside another rule means *inside that element* unless you say otherwise. So `:hover` on its own was read as
-`.panel :hover`, with a space: **anything inside a panel that's being pointed at.** The words are inside the panel, and
-they're being pointed at.
+**If you don't:** if the whole slot still jumps, the `&` is still there.
 
-**If you don't:** if nothing lights up at all, check that the block is inside `.panel` and that the file is saved.
-
-### 4. Put it back
-
-One character fixes it. Add the `&`:
+### 3. Put it back
 
 ```css
-.panel {
-    flex-grow: 1;
-    padding: 16px;
-    border: 2px solid #c9a15a;
-    border-radius: 14px;
-    gap: 10px;
-    background: #2b2118;
+.slot {
+    width: 84px; height: 84px;
+    align-items: center; justify-content: center;
+    border: 3px solid #4d5d85;
+    border-radius: 18px;
+    background: #1b2338;
+    transition: all 0.2s ease-out;
 
     &:hover {
+        border-color: #ffd257;
         background: #4a3827;
+        box-shadow: 0 0 22px #ffb938;
+        transform: translateY(-10px) scale(1.12);
     }
 }
 ```
 
-With the `&`, there's no space: `.panel:hover`, *the panel itself, while it's pointed at*.
+**You should see:** whole slots, jumping like they should.
 
-**You should see:** the whole panel turns lighter wherever you point on it, words and all.
+**If you don't:** check that the `&` is hard against the colon. `& :hover`, with a space between them, is the same as leaving
+it out.
 
-<img src="../../../images/css/core/09-nesting/step-4.webp" alt="A clip of the board. The mouse moves from the heading onto the details of Feed the wolves, and that whole panel turns a lighter brown. It goes back to the heading, and the panel is dark again" width="636">
-
-**If you don't:** check that the `&` is hard against the colon. `& :hover`, with a space between them, is the same as
-leaving it out.
-
-That's the whole difference, and it's the one mistake worth remembering: **`&:hover` is me while I'm hovered, and
-`:hover` is whatever's hovered inside me.**
+That's the mistake to watch for with nesting, and you've already made it. **`&:hover` is *me, hovered*. `:hover` is
+*whatever's hovered inside me*.**
 
 ---
 
-## Style something because of where it is
+## Put rules inside rules inside rules
 
-### 5. Put a title's colour inside its panel
+### 4. Slide out the tip
 
-The starter's titles are gold, from a rule for `.title`. Let's make the titles inside quest panels sky blue. Add this
-inside `.panel`, below the hover:
-
-```css
-    .title {
-        color: skyblue;
-    }
-```
-
-No `&` this time, on purpose. You do mean *inside*: a `.title` inside a `.panel`.
-
-**You should see:** *Feed the wolves* and *Find the lost wolf* turn sky blue. *Wolf quests*, at the top of the board, stays
-gold: it isn't inside a panel.
-
-<img src="../../../images/css/core/09-nesting/step-5.webp" alt="The Wolf quest window. Both quest titles, Feed the wolves and Find the lost wolf, are sky blue. Wolf quests, at the top, is still gold" width="636">
-
-**If you don't:** if the titles stay gold, check that the block is inside `.panel`'s braces. The starter's own `.title`
-rule has one class in it and yours has two, so yours wins wherever it matches.
-
-### 6. Let a title notice its quest was accepted
-
-One more, and it's the clever one. When you press **Accept**, the board's Java gives that quest's panel the class
-`accepted`. We'd like its title to turn green.
-
-This is a rule *about the title*, so it would be nice to keep it with the title. But the condition is about something
-**around** the title. Put the `&` at the end, inside `.title`:
+Sometimes *something inside me* is exactly what you want. While a slot is pointed at, the **tip inside it** should appear. So
+that's a rule inside the hover, which is inside the slot:
 
 ```css
-    .title {
-        color: skyblue;
+.slot {
+    width: 84px; height: 84px;
+    align-items: center; justify-content: center;
+    border: 3px solid #4d5d85;
+    border-radius: 18px;
+    background: #1b2338;
+    transition: all 0.2s ease-out;
 
-        .accepted & {
-            color: #7be08a;
+    &:hover {
+        border-color: #ffd257;
+        background: #4a3827;
+        box-shadow: 0 0 22px #ffb938;
+        transform: translateY(-10px) scale(1.12);
+
+        .tip {
+            opacity: 1;
+            transform: translateY(0px);
         }
     }
+}
 ```
 
-Read it from the inside out. `&` is the selector so far, `.panel .title`. So `.accepted &` is **a `.panel .title` that's
-inside something with the class `accepted`.** Putting something in front of the `&` says where the element has to be.
+Read it from the outside in, like opening a set of boxes: *a slot... while it's pointed at... the tip in it.* No `&` this time,
+because the tip isn't the slot. It's in the slot.
 
-Save, and press **Accept** on *Feed the wolves*.
+The tip starts see-through and `16px` too low. Now, while you point, it's solid and in place. Its own `transition` turns that
+into a slide.
 
-**You should see:** *Feed the wolves* turns green, and *Find the lost wolf* stays sky blue.
+**You should see:** a white card slides up out of each slot and tells you what it does. Try all five.
 
-<img src="../../../images/css/core/09-nesting/step-6.webp" alt="A clip of the two quest panels, with both titles sky blue. The mouse moves to the Accept button on Feed the wolves and presses it, and that quest's title turns green. The other title stays sky blue" width="582">
+<img src="../../../images/css/core/09-nesting/step-4.webp" alt="A clip of the ability bar. The pointer reaches Fireball, which jumps up, and a white card slides up above it: Fireball, Burns for 5 seconds. At Call wolf, the card says A friend for a minute" width="640">
 
-**If you don't:** check that there's a space between `.accepted` and the `&`. Without it, you've asked for a title that
-has the class `accepted` itself, and it's the panel that has it.
+**If you don't:** if nothing slides out, check that `.tip` is inside the `&:hover` braces. Count them: the block ends with two
+closing braces, then the slot's own.
 
-That's a quest board that reacts to what you did, and the rule for it is exactly where you'd look for it.
+**That's a proper ability bar.** A stylesheet without nesting would need a rule called `.slot:hover .tip`, living somewhere
+else.
+
+### 5. Bring the rest of the slot home
+
+Two rules are still living outside: `.slot .icon` and `.slot .key`. They're about slots, and they even say so. Delete both of
+them, and write them inside, above the hover:
+
+```css
+.slot {
+    width: 84px; height: 84px;
+    align-items: center; justify-content: center;
+    border: 3px solid #4d5d85;
+    border-radius: 18px;
+    background: #1b2338;
+    transition: all 0.2s ease-out;
+
+    .icon {
+        font-size: 48px;
+        transition: all 0.2s ease-out;
+    }
+
+    .key {
+        position: absolute; right: 7px; bottom: 2px;
+        color: #94a3b8;
+        font-size: 15px;
+    }
+
+    &:hover {
+        border-color: #ffd257;
+        background: #4a3827;
+        box-shadow: 0 0 22px #ffb938;
+        transform: translateY(-10px) scale(1.12);
+
+        .tip {
+            opacity: 1;
+            transform: translateY(0px);
+        }
+    }
+}
+```
+
+**You should see:** no change. **That's right.** You've moved two rules, and moving house doesn't change who you are.
+
+**If you don't:** if the numbers have jumped to the middle of their slots, `.key` didn't make it inside.
+
+Now scroll through `.slot` from top to bottom. What it looks like, what's in it, what it does. If a friend wants this ability
+bar in their own mod, you know exactly what to copy.
+
+---
+
+## Give it more than one look
+
+### 6. Show what's cooling down
+
+*Storm* was used a moment ago, so the Java gave its slot a second class, `cooling`. We want a rule for *me, when I'm also
+cooling*. You know how to say *me*:
+
+```css
+.slot {
+    width: 84px; height: 84px;
+    align-items: center; justify-content: center;
+    border: 3px solid #4d5d85;
+    border-radius: 18px;
+    background: #1b2338;
+    transition: all 0.2s ease-out;
+
+    .icon {
+        font-size: 48px;
+        transition: all 0.2s ease-out;
+    }
+
+    .key {
+        position: absolute; right: 7px; bottom: 2px;
+        color: #94a3b8;
+        font-size: 15px;
+    }
+
+    &:hover {
+        border-color: #ffd257;
+        background: #4a3827;
+        box-shadow: 0 0 22px #ffb938;
+        transform: translateY(-10px) scale(1.12);
+
+        .tip {
+            opacity: 1;
+            transform: translateY(0px);
+        }
+    }
+
+    &.cooling {
+        background: conic-gradient(#0c101c 0deg 220deg, #3a4a75 220deg);
+
+        .icon {
+            opacity: 0.35;
+        }
+    }
+}
+```
+
+`&.cooling`, with nothing between, is a slot that **also** has the class `cooling`. The `conic-gradient` goes round like the
+hands of a clock: dark for the first `220` degrees, then lighter for the rest. And there's a rule inside again, which fades the
+picture.
+
+**You should see:** Storm turns dark, with a lighter slice, like a clock that's nearly back to the top.
+
+<img src="../../../images/css/core/09-nesting/step-6.webp" alt="The ability bar. The third slot, Storm, is mostly dark with a lighter blue slice at the top left, and its lightning bolt is faded" width="640">
+
+**If you don't:** check that there's no space in `&.cooling`. With a space, you'd be asking for something cooling *inside* a
+slot.
+
+### 7. Show what's locked
+
+One more class, and only two lines:
+
+```css
+.slot {
+    width: 84px; height: 84px;
+    align-items: center; justify-content: center;
+    border: 3px solid #4d5d85;
+    border-radius: 18px;
+    background: #1b2338;
+    transition: all 0.2s ease-out;
+
+    .icon {
+        font-size: 48px;
+        transition: all 0.2s ease-out;
+    }
+
+    .key {
+        position: absolute; right: 7px; bottom: 2px;
+        color: #94a3b8;
+        font-size: 15px;
+    }
+
+    &:hover {
+        border-color: #ffd257;
+        background: #4a3827;
+        box-shadow: 0 0 22px #ffb938;
+        transform: translateY(-10px) scale(1.12);
+
+        .tip {
+            opacity: 1;
+            transform: translateY(0px);
+        }
+    }
+
+    &.cooling {
+        background: conic-gradient(#0c101c 0deg 220deg, #3a4a75 220deg);
+
+        .icon {
+            opacity: 0.35;
+        }
+    }
+
+    &.locked {
+        filter: grayscale(1);
+        opacity: 0.45;
+    }
+}
+```
+
+`grayscale(1)` takes every bit of colour out of an element and everything in it, so you don't have to think of a grey for each
+thing.
+
+**You should see:** *Eclipse* turns grey and fades back. Point at it and it still tells you how to open it.
+
+<img src="../../../images/css/core/09-nesting/step-7.webp" alt="The ability bar. The fifth slot, Eclipse, is grey and faded, while the other slots keep their colours" width="640">
+
+**If you don't:** if it's the whole bar that's grey, `&.locked` is outside `.slot`.
+
+---
+
+## Notice what's going on around you
+
+### 8. Turn red in a fight
+
+So far the slot has looked at itself, and at what's inside it. Here's the clever one: it can also look **out**.
+
+Press **Fight!** Nothing happens yet, but Java has given the whole page the class `fighting`. We'd like every slot to turn red
+while that lasts. It's a rule *about the slot*, so it belongs in the slot. But the thing that decides is around it.
+
+Put `fighting` **in front of** the `&`:
+
+```css
+.slot {
+    width: 84px; height: 84px;
+    align-items: center; justify-content: center;
+    border: 3px solid #4d5d85;
+    border-radius: 18px;
+    background: #1b2338;
+    transition: all 0.2s ease-out;
+
+    .icon {
+        font-size: 48px;
+        transition: all 0.2s ease-out;
+    }
+
+    .key {
+        position: absolute; right: 7px; bottom: 2px;
+        color: #94a3b8;
+        font-size: 15px;
+    }
+
+    &:hover {
+        border-color: #ffd257;
+        background: #4a3827;
+        box-shadow: 0 0 22px #ffb938;
+        transform: translateY(-10px) scale(1.12);
+
+        .tip {
+            opacity: 1;
+            transform: translateY(0px);
+        }
+    }
+
+    &.cooling {
+        background: conic-gradient(#0c101c 0deg 220deg, #3a4a75 220deg);
+
+        .icon {
+            opacity: 0.35;
+        }
+    }
+
+    &.locked {
+        filter: grayscale(1);
+        opacity: 0.45;
+    }
+
+    .fighting & {
+        border-color: #ff5b5b;
+        box-shadow: 0 0 16px #ff2d2d;
+    }
+}
+```
+
+`&` is still *me*, so `.fighting &` says ***me, when I'm inside something that's fighting***. What's in front of the `&` is
+what's around you.
+
+**You should see:** press **Fight!** and the bar goes to red alert. Only *Eclipse* stays out of it, because `grayscale(1)` takes
+the red away too. Press the button again, and everyone calms down.
+
+<img src="../../../images/css/core/09-nesting/step-8.webp" alt="A clip of the ability bar. The pointer presses Fight!, and every slot but the locked one gets a red border and a red glow at once. It presses again, and they go back to normal" width="640">
+
+**If you don't:** check for the space between `.fighting` and the `&`. Without it, you've asked for a slot that's fighting
+itself.
+
+**One class on the page, one rule in the slot, and the whole bar reacts.** You could do the same for *frozen*, *poisoned* or
+*underwater*.
 
 ---
 
 ## Every way to nest
 
-For looking up later. Each row is something you can write inside `.panel { }`:
+For looking up later. Each row is something you can write inside `.slot { }`:
 
-| Inside `.panel`, you write | CSS reads it as | Which is |
+| Inside `.slot`, you write | CSS reads it as | Which is |
 |---|---|---|
-| `.title` | `.panel .title` | a title anywhere inside a panel |
-| `> .title` | `.panel > .title` | a title directly inside a panel |
-| `&:hover` | `.panel:hover` | the panel, while it's pointed at |
-| `:hover` | `.panel :hover` | anything inside the panel that's pointed at |
-| `&.accepted` | `.panel.accepted` | a panel that's also accepted |
-| `#quests &` | `#quests .panel` | a panel that's inside `#quests` |
-| `&:hover .title` | `.panel:hover .title` | the title, while its panel is pointed at |
+| `.icon` | `.slot .icon` | an icon anywhere inside a slot |
+| `> .icon` | `.slot > .icon` | an icon directly inside a slot |
+| `&:hover` | `.slot:hover` | the slot, while it's pointed at |
+| `:hover` | `.slot :hover` | anything inside the slot that's pointed at |
+| `&.cooling` | `.slot.cooling` | a slot that's also cooling |
+| `.fighting &` | `.fighting .slot` | a slot that's inside something fighting |
+| `&:hover .tip` | `.slot:hover .tip` | the tip, while its slot is pointed at |
+
+**Nesting doesn't change who wins.** A nested rule counts exactly as it would if you'd written it out in full, and if two are
+even, the lower one still wins. [Lesson 6, The cascade: decide which rule wins](06-cascade.md) has the whole story.
 
 `@media` and the other at-rules with conditions can go inside a rule too. [Nesting](../reference/at-rules/nesting.md) has
 those, and how deep you can go.
@@ -414,39 +667,47 @@ those, and how deep you can go.
 
 ## Try it yourself
 
-In the dark row at the bottom of each quest, make the word *Reward* gold **while the mouse is anywhere over that row**.
-Write it nested, inside the starter's `.bottom` rule.
+1. A locked slot still jumps when you point at it, which looks like a promise it can't keep. Make it **stay down**, but still
+   show its tip.
+2. Make the slot's **number** turn gold while the slot is pointed at.
 
-One hint: the thing being pointed at is the row, and the thing changing colour is inside it.
+Write both inside `.slot`.
 
 <details>
-<summary>The answer</summary>
-
-Add this inside `.bottom`, above its last `}`:
+<summary>Answer: a locked slot stays down</summary>
 
 ```css
-.bottom {
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-    padding: 10px;
-    border: 1px solid #5c4526;
-    border-radius: 10px;
-    background: #1b140e;
+.slot {
+    &.locked:hover {
+        transform: none;
+    }
+}
+```
 
-    &:hover .reward-label {
+Put the inner block inside your own `.slot`, below `&.locked`.
+
+**You should see:** *Eclipse* stays in its place when you point at it, and its tip still slides out.
+
+You can join as many conditions to the `&` as you like. This one reads *me, locked **and** pointed at*. It's more particular
+than `&:hover`, so it wins.
+
+</details>
+
+<details>
+<summary>Answer: a golden number</summary>
+
+```css
+.slot {
+    &:hover .key {
         color: #ffd257;
     }
 }
 ```
 
-`&:hover` is the row while it's pointed at, and ` .reward-label` is the label inside it. Read together, it's
-`.bottom:hover .reward-label`.
+**You should see:** the little number lights up with its slot.
 
-If you wrote `.reward-label { &:hover { color: #ffd257; } }`, that works too, but it's a different thing: the word only
-turns gold while the mouse is on the word itself.
-
-To undo it, delete the three lines.
+The thing being pointed at is the slot, and the thing changing is the number inside it. You could also have put `.key { }`
+inside your `&:hover` block, next to `.tip`. They're the same.
 
 </details>
 
@@ -454,180 +715,105 @@ To undo it, delete the three lines.
 
 ## The finished files
 
-The starter with every step of this lesson in it. Only `quest.css` changed.
+This lesson's mod with every step in it. Only `abilities.css` changed.
 
 <details>
-<summary><code>src/main/resources/assets/wolfquest/ui/styles/quest.css</code></summary>
+<summary><code>src/main/resources/assets/wolfquest/ui/styles/abilities.css</code></summary>
 
 ```css
-/* The quest board's styles */
+/* An ability bar that doesn't do anything yet */
 
-.board {
-    padding: 24px;
-    gap: 12px;
-    background: #140f0a;
-    color: #f4e9d8;
-}
-
-#heading {
-    color: #ffd257;
-    font-size: 32px;
-    font-weight: bold;
-}
-
-#quests {
-    flex-direction: row;
-    gap: 12px;
-}
-
-.title {
-    color: #ffd257;
-    font-size: 22px;
-    font-weight: bold;
-}
-
-.panel {
-    flex-grow: 1;
-    padding: 16px;
-    border: 2px solid #c9a15a;
-    border-radius: 14px;
-    gap: 10px;
-    background: #2b2118;
-
-    &:hover {
-        background: #4a3827;
-    }
-    .title {
-        color: skyblue;
-
-        .accepted & {
-            color: #7be08a;
-        }
-    }
-}
-
-.bottom {
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-    padding: 10px;
-    border: 1px solid #5c4526;
-    border-radius: 10px;
-    background: #1b140e;
-}
-
-.item {
-    width: 48px;
-    height: 48px;
-    padding: 7px;
-    border: 1px solid #c9a15a;
-    border-radius: 8px;
-    background: #3d2e20;
-}
-
-.words {
-    flex-grow: 1;
-}
-
-.reward-label {
-    color: #b8a88f;
-    font-size: 14px;
-}
-
-.item-name {
-    color: #7be08a;
-}
-
-.accept {
-    width: 112px;
-    height: 40px;
-    border: 1px solid #ffe08a;
-    border-radius: 8px;
-    background: #d9a93f;
-    color: #2b1d0c;
-    font-weight: bold;
-    transition: background 0.2s ease-out;
-
-    &:hover {
-        background: #f0c865;
-    }
-
-    &:active {
-        background: #b8862b;
-    }
-
-    &:focus-visible {
-        outline: 2px solid #f4e9d8;
-        outline-offset: 2px;
-    }
-}
-
-.bottom:hover .item {
-    border: 1px solid #ffe08a;
-    background: #5a4430;
-}
-
-.options {
-    flex-direction: row;
-    align-items: center;
-    gap: 16px;
-}
-
-.search {
-    flex-grow: 1;
-}
-
-textfield {
-    padding: 6px;
-    border: 1px solid #5c4526;
-    border-radius: 8px;
-    background: #1b140e;
-    color: #f4e9d8;
-}
-
-.status {
-    gap: 8px;
-    padding: 12px;
-    border: 1px solid #5c4526;
-    border-radius: 10px;
-    background: #1b140e;
-}
-
-.status-row {
-    flex-direction: row;
-    align-items: center;
-}
-
-.status-label {
-    flex-grow: 1;
-    color: #b8a88f;
-    font-size: 14px;
-}
-
-.count {
-    color: #ffd257;
-    font-size: 14px;
-    font-weight: bold;
+.stage {
+    width: 100%; height: 100%;
+    align-items: center; justify-content: center;
+    gap: 26px;
+    padding-top: 70px;
+    background: linear-gradient(to bottom, #2b3758, #141a2b);
 }
 
 .bar {
-    height: 10px;
-    border: 1px solid #5c4526;
-    border-radius: 5px;
-    background: #2b2118;
+    flex-direction: row;
+    gap: 14px;
 }
 
-.progress {
-    width: 0%;
-    height: 100%;
-    border-radius: 5px;
-    background: #ffd257;
-    transition: width 0.5s ease-out;
+.slot {
+    width: 84px; height: 84px;
+    align-items: center; justify-content: center;
+    border: 3px solid #4d5d85;
+    border-radius: 18px;
+    background: #1b2338;
+    transition: all 0.2s ease-out;
+
+    .icon {
+        font-size: 48px;
+        transition: all 0.2s ease-out;
+    }
+
+    .key {
+        position: absolute; right: 7px; bottom: 2px;
+        color: #94a3b8;
+        font-size: 15px;
+    }
+
+    &:hover {
+        border-color: #ffd257;
+        background: #4a3827;
+        box-shadow: 0 0 22px #ffb938;
+        transform: translateY(-10px) scale(1.12);
+
+        .tip {
+            opacity: 1;
+            transform: translateY(0px);
+        }
+    }
+
+    &.cooling {
+        background: conic-gradient(#0c101c 0deg 220deg, #3a4a75 220deg);
+
+        .icon {
+            opacity: 0.35;
+        }
+    }
+
+    &.locked {
+        filter: grayscale(1);
+        opacity: 0.45;
+    }
+
+    .fighting & {
+        border-color: #ff5b5b;
+        box-shadow: 0 0 16px #ff2d2d;
+    }
 }
 
-.note {
-    color: #b8a88f;
+.tip {
+    position: absolute; left: -46px; bottom: 100px;
+    width: 176px;
+    align-items: center;
+    padding: 10px;
+    border-radius: 12px;
+    background: #f8fafc;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: all 0.2s ease-out;
+}
+
+.tip-name {
+    color: #1b2338;
+    font-size: 18px; font-weight: bold;
+}
+
+.tip-text {
+    color: #475569;
     font-size: 14px;
+}
+
+.fight {
+    width: 120px; height: 40px;
+    border-radius: 20px;
+    background: #39456b;
+    color: #f8fafc;
+    font-size: 18px; font-weight: bold;
 }
 ```
 
@@ -637,14 +823,15 @@ textfield {
 
 ## You can now
 
-- keep an element's states in the same rule as its ordinary styles
+- keep everything about one element in one rule
 - tell `&:hover` apart from `:hover`, before it costs you an afternoon
+- give an element as many looks as it needs, such as *cooling* and *locked*
 - style an element by what it's inside, with a selector in front of the `&`
 
 ---
 
 ## Next
 
-Every rule so far has changed an element your Java made. CSS can also add a piece that your Java never did.
-[Lesson 10, ::before and ::after: add text and numbers](10-before-and-after.md) numbers the quests, marks the ones that are
-done and pins a badge on a panel. Start it with a fresh copy of the starter.
+Every rule so far has changed an element that your Java made. But CSS can add pieces your Java has never heard of.
+[Lesson 10, ::before and ::after: add text and numbers](10-before-and-after.md) uses them to fill a shop with price tags,
+ribbons and speech bubbles.

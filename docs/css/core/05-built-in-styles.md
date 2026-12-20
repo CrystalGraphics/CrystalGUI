@@ -1018,4 +1018,4 @@ com.example.wolfquest.WolfQuestPlugin
 
 Your rules always beat the built-in ones. But what happens when **your own** rules disagree, and the wrong one wins?
 Next, [Lesson 6, The cascade: decide which rule wins](06-cascade.md) shows you how to
-find out why, and how to fix it. Like every core lesson, it starts fresh from the starter quest board.
+find out why, and how to fix it. It starts fresh from the starter quest board.

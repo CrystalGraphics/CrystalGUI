@@ -3,24 +3,21 @@
 
 page = "docs/css/core/10-before-and-after.md"
 images = "images/css/core/10-before-and-after"
-examples = ["css/core/starter"]
+examples = ["css/core/10-before-and-after"]
 scene = "default"
 
 [defaults]
-app = "wolfquest:quest"
-sheet = "wolfquest:quest"
-window = [280, 140, 800, 480]
-# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
-scale = 1.5
-crop = "window"
-around = 24
+app = "wolfquest:shop"
+sheet = "wolfquest:shop"
+window = [160, 60, 700, 480]
+scale = 1.6
+crop = ".shop"
+around = 0
 
 [lesson]
-starter = "examples/css/core/starter"
-sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
-append = { 3 = ["#quests"] }
-place = { "#quests" = ".title::before" }
-remove = { 4 = [".panel:first-child"] }
+starter = "examples/css/core/10-before-and-after"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/shop.css"
+remove = { 5 = [".line:first-child"] }
 
 # Where you'd use it: four small game UIs
 
@@ -40,12 +37,6 @@ text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
 
 '''
 panel = [
-    { label = ".card::after", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "icon", text = "🛡️" }, { kind = "text", class = "name", text = "Iron shield" }] }] }] }, rules = '''
-.card { width: 150px; height: 150px; align-items: center; justify-content: center; gap: 6px; border-radius: 20px; background: #1d2431; }
-.icon { font-size: 66px; }
-.name { font-size: 18px; }
-.card::after { content: "SALE"; position: absolute; top: -12px; right: -18px; padding: 4px 12px; border-radius: 14px; background: #e05252; color: white; font-size: 17px; font-weight: bold; }
-''' },
     { label = ".task::before", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "task done", children = [{ kind = "text", text = "Find 5 bones" }] }, { class = "task done", children = [{ kind = "text", text = "Feed the pups" }] }, { class = "task", children = [{ kind = "text", text = "Howl at the moon" }] }] }] }] }, rules = '''
 .col { width: 220px; gap: 14px; }
 .task { flex-direction: row; align-items: center; gap: 12px; }
@@ -54,91 +45,98 @@ panel = [
 .task.done::before { content: "✓"; color: #54d98c; font-weight: bold; }
 .task.done text { color: #94a3b8; }
 ''' },
-    { label = "counter(step)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "step", children = [{ kind = "text", text = "Heat the pan" }] }, { class = "step", children = [{ kind = "text", text = "Crack an egg" }] }, { class = "step", children = [{ kind = "text", text = "Wait for it" }] }] }] }] }, rules = '''
-.col { width: 220px; gap: 12px; counter-reset: step; }
-.step { flex-direction: row; align-items: center; gap: 12px; counter-increment: step; }
-.step text { font-size: 20px; }
-.step::before { content: counter(step); width: 34px; height: 34px; line-height: 34px; text-align: center; border-radius: 17px; background: #d9a93f; color: #2b1d0c; font-size: 20px; font-weight: bold; }
+    { label = ".face::after", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "f on", children = [{ class = "face", children = [{ kind = "text", text = "🐺" }] }, { kind = "text", text = "Luna" }] }, { class = "f on", children = [{ class = "face", children = [{ kind = "text", text = "🦊" }] }, { kind = "text", text = "Ash" }] }, { class = "f", children = [{ class = "face", children = [{ kind = "text", text = "🐻" }] }, { kind = "text", text = "Moss" }] }] }] }] }, rules = '''
+.col { width: 190px; gap: 12px; }
+.f { flex-direction: row; align-items: center; gap: 16px; }
+.f text { font-size: 21px; }
+.face { width: 50px; height: 50px; align-items: center; justify-content: center; border-radius: 25px; background: #1d2431; }
+.face text { font-size: 30px; }
+.face::after { content: ""; position: absolute; right: -2px; bottom: -2px; width: 18px; height: 18px; border: 3px solid #2b3445; border-radius: 9px; background: #64748b; }
+.on .face::after { background: #54d98c; }
 ''' },
-    { label = "attr(count)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row", children = [{ class = "s", attrs = { count = "12" }, children = [{ kind = "text", text = "🍎" }] }, { class = "s", attrs = { count = "64" }, children = [{ kind = "text", text = "🪵" }] }, { class = "s", attrs = { count = "3" }, children = [{ kind = "text", text = "💎" }] }] }] }] }, rules = '''
-.row { flex-direction: row; gap: 12px; }
-.s { width: 74px; height: 74px; align-items: center; justify-content: center; border: 3px solid #3b475c; border-radius: 16px; background: #1d2431; }
-.s text { font-size: 40px; }
-.s::after { content: attr(count); position: absolute; right: -6px; bottom: -8px; padding: 1px 7px; border-radius: 10px; background: #f8fafc; color: #1d2431; font-size: 16px; font-weight: bold; }
+    { label = ".place:not(:last-child)::after", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row", children = [{ kind = "text", class = "place", text = "Home" }, { kind = "text", class = "place", text = "Forest" }, { kind = "text", class = "place", text = "Den" }] }] }] }, rules = '''
+.row { flex-direction: row; padding: 12px 14px; border-radius: 14px; background: #1d2431; }
+.place { font-size: 17px; color: #94a3b8; }
+.place:not(:last-child)::after { content: "  ›  "; color: #ffb938; }
+.place:last-child { color: white; font-weight: bold; }
+''' },
+    { label = ".quote::before and ::after", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "quote", children = [{ kind = "text", text = "You should not have" }, { kind = "text", text = "come here, little wolf." }] }] }] }, rules = '''
+.quote { width: 220px; align-items: center; gap: 4px; padding: 10px; }
+.quote text { font-size: 19px; font-style: italic; }
+.quote::before, .quote::after { height: 40px; color: #ff5b6e; font-size: 70px; font-weight: bold; line-height: 70px; }
+.quote::before { content: "“"; align-self: flex-start; }
+.quote::after { content: "”"; align-self: flex-end; }
 ''' },
 ]
 
-# At the top: the quests numbered, the first one accepted and done
+# At the top: the shop with all its stickers, and without them
 
 [[picture]]
 name = "finished"
-step = 8
-do = [["click", ".panel .accept"], ["away"]]
+step = 7
 
-# Step 1: Quest: in front of both titles
+[[picture]]
+name = "start"
+css_file = "examples/css/core/10-before-and-after/src/main/resources/assets/wolfquest/ui/styles/shop.css"
+
+# Steps 1 to 4: the cards
 
 [[picture]]
 name = "step-1"
 step = 1
-crop = "#quests"
-around = 12
-
-# Step 2: Quest: in beige
+crop = ".items"
+around = 26
 
 [[picture]]
 name = "step-2"
 step = 2
-crop = "#quests"
-around = 12
-
-# Step 3: 1. and 2.
+crop = ".items"
+around = 26
 
 [[picture]]
 name = "step-3"
 step = 3
-crop = "#quests"
-around = 12
-
-# Step 4: the first quest gone, and the other one 1.
+crop = ".items"
+around = 26
 
 [[picture]]
 name = "step-4"
 step = 4
-before_deleting = true
-crop = "#quests"
-around = 12
+crop = ".items"
+around = 26
 
-# Step 5: (done) in green after the accepted title
+# Step 5: the lines that count themselves
 
 [[picture]]
 name = "step-5"
 step = 5
-crop = "#quests"
-around = 12
-do = [["click", ".panel .accept"], ["away"]]
+crop = ".help"
+around = 16
+scale = 2
 
-# Step 6: a badge on the first quest
+# Step 6: the bubble's tail
 
 [[picture]]
 name = "step-6"
 step = 6
-crop = "#quests"
-around = 12
+crop = ".keeper"
+around = 16
+scale = 2
 
-# Step 7: the empty search box's hint in gold
+# Step 7: a potion, sold
 
 [[picture]]
 name = "step-7"
 step = 7
-crop = ".search"
-# Any more, and the badge on the panel below pokes in
-around = 2
+crop = ".items"
+around = 26
+lossy = 85
+clip = { seconds = 2.6, fps = 30, start = [["point", ".shop", 350, 400]], later = [[0.3, ["glide", ".item:nth-child(2) .buy", 0.6]], [1.1, ["click", ".item:nth-child(2) .buy"]]] }
 
-# Step 8: selected letters dark on a gold band
+# Try it yourself: the bestseller
 
 [[picture]]
-name = "step-8"
-step = 8
-crop = ".search"
-around = 12
-do = [["click", ".search"], ["type", "wolves"], ["press", ".search", 120, 12], ["point", ".search", 2, 12], ["release", ".search"], ["away"]]
+name = "try-it-1"
+answer = "a flame on the bestseller"
+crop = ".items"
+around = 26

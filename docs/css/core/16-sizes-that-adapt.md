@@ -1,6 +1,6 @@
 ---
 title: Sizes that adapt to the text and the window
-description: Make your quest board's buttons grow with their words and its heading grow with its window, without picking new pixels.
+description: Build a title screen that looks right in every window, with a title, a moon and buttons that grow and shrink as it's dragged.
 sidebar_position: 17
 kind: lesson
 ---
@@ -9,27 +9,21 @@ kind: lesson
 
 <!-- remake: python tools/studio/studio.py take css/core/16-sizes-that-adapt -->
 
-Every size on the [starter quest board](00-starter-quest-board.md) is in pixels. The **Accept** buttons are
-`112px` wide and `40px` tall, and that fits their word nicely, today. Make the word bigger and the button stays exactly
-the size it was. Make the window twice as wide and the heading stays exactly as small.
+This is your game's title screen. It's the first thing anybody sees, and it looks great on *your* computer. Then a friend opens
+it in a little window beside their chat, and the title has snapped in half. Another friend has a screen the size of a
+door, and your title is a tiny sign in the middle of a field.
 
-**CSS can work a size out from something else**: from how big the text is, or how wide the window is. In this lesson
-you'll make the buttons fit their words at any size, and the heading grow and shrink as you drag the window, stopping
-before it gets silly.
+You can't make a title screen for each of them. **But you can write sizes that work themselves out.** At the end of this lesson
+one stylesheet fits every window there is, and you'll have tested it by grabbing the corner and pulling:
 
-Here it is at the end, as the window is dragged narrow and then wide:
-
-<img src="../../../images/css/core/16-sizes-that-adapt/finished.webp" alt="A clip of the Wolf quest window as its right edge is dragged in until the window is narrow, then out until it's wide, then back. The heading, Wolf quests, shrinks and grows with it, and stops at a smallest and a largest size. While the window is narrow, the quests don't fit and are cut off at the right" width="825">
-
-The quests don't stack when it's narrow, so the second one is cut off. That's a different idea, *change the layout when there's
-less room*, and it's all of [Lesson 17](17-media-and-container-queries.md). Here, watch the words.
+<img src="../../../images/css/core/16-sizes-that-adapt/finished.webp" alt="A clip of a title screen at night, with a big moon, WOLF QUEST in icy letters, and three buttons: Play, Options and Quit. The window is dragged wider and narrower. The moon, the letters and the buttons all grow and shrink with it, and a strip of news along the bottom always fits" width="860">
 
 **Get ready to:**
 
-- size a button by its text, with `em`
-- size a heading by the window, with `vw`
-- give that size a smallest and a largest, with `clamp()`
-- mix the two kinds of size in one sum, with `calc()`
+- size a title and a moon by the window, with `vw`
+- keep a size from getting silly, with `clamp()`
+- size a button by its own words, with `em`
+- mix two kinds of size in one sum, with `calc()` and `min()`
 
 ---
 
@@ -127,17 +121,16 @@ drag. Each of these is one rule, and it's right at every size:
 
 ## Sizes that are worked out
 
-You already talk like this. *Cut the shelf to 80 centimetres* is a fixed size. *Cut the shelf twice as long as a book*
-is a size worked out from something else, and it's still right when the books turn out to be atlases.
+You already talk like this. *Cut the shelf to 80 centimetres* is a fixed size. *Cut the shelf twice as long as a book* is
+a size worked out from something else, and it's still right when the books turn out to be atlases.
 
-`px` is the first kind. CSS has units of the second kind, and the only new question for each one is **measured against
-what?**
+`px` is the first kind. CSS has units of the second kind, and the only new question for each one is **measured against what?**
 
 | Unit | Measured against | So |
 |---|---|---|
 | `px` | nothing | `40px` is 40 pixels, always |
+| `vw` | the width of your app's window | in a window 800 pixels wide, `10vw` is 80 pixels. Drag it to 400 and it's 40 |
 | `em` | the size of the element's own text | with `20px` text, `2em` is 40 pixels. With `30px` text, it's 60 |
-| `vw` | the width of your app's window | in a window 800 pixels wide, `5vw` is 40 pixels. Drag it to 600 and it's 30 |
 
 That's all three for this lesson.
 
@@ -146,166 +139,273 @@ That's all three for this lesson.
 ## What you need
 
 - **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.**
-- **A fresh copy of [the starter quest board](00-starter-quest-board.md),** open in the game.
-- **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. You won't touch the Java.
+- **A fresh copy of [this lesson's mod](../../../examples/css/core/16-sizes-that-adapt/),** open in the game. This lesson leaves the quest
+  board behind: its mod has an app of its own, called *Title*. Copy the whole folder to a new place, such as
+  `wolfquest-sizes`, start the game from there, and open *Title* from the launcher.
+- **`src/main/resources/assets/wolfquest/ui/styles/title.css`,** open in your editor. You won't touch the Java.
+
+Each thing on the screen has a class with the name you'd expect: `moon`, `logo`, `tagline`, `news`, and `choice` for each of the
+three buttons. Every size in `title.css` is in pixels.
+
+<details>
+<summary>The whole page, if you'd like to read it</summary>
+
+```java
+package com.example.wolfquest;
+
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.text.UIText;
+
+public final class TitlePage extends UIElement {
+
+    public TitlePage() {
+        addClass("night");
+
+        UIElement moon = new UIElement();
+        moon.addClass("moon");
+
+        UIElement news = new UIElement();
+        news.addClass("news");
+        news.append(text("news-text", "New: the frozen den is open"));
+
+        append(moon, text("logo", "WOLF QUEST"), text("tagline", "The frozen den"),
+                choice("Play"), choice("Options"), choice("Quit"), news);
+    }
+
+    private static Button choice(String words) {
+        Button choice = new Button(words);
+        choice.addClass("choice");
+        return choice;
+    }
+
+    private static UIText text(String name, String words) {
+        UIText text = new UIText(words);
+        text.addClass(name);
+        return text;
+    }
+}
+```
+
+</details>
+
+**Before you change anything, break it.** Open *Title*, take hold of the window's right edge, and drag it in, then out as far as
+it goes:
+
+<img src="../../../images/css/core/16-sizes-that-adapt/start.webp" alt="A clip of the title screen as it starts, being dragged. When the window is narrow, WOLF QUEST breaks into two lines and the news strip runs off the edges. When it's wide, the letters, the moon and the buttons stay small in the middle of an empty sky" width="860">
+
+Keep doing that after every step. It's the best test there is.
 
 ---
 
-## Fit a button to its word
+## Measure by the window
 
-### 1. Make the word too big
+### 1. A title that fills the sky
 
-Let's cause the problem first, so you can watch the fix work. Find `.accept`, add this line above its closing `}`, and
-save:
-
-```css
-    font-size: 40px;
-```
-
-**You should see:** *Accept* at double size, in a button that hasn't grown at all. The word doesn't fit, so it's cut
-short, to *Acc…*.
-
-<img src="../../../images/css/core/16-sizes-that-adapt/step-1.webp" alt="The bottom row of Feed the wolves up close. The Accept button is its usual size, and its word is too big for it, cut short to Acc…" width="268">
-
-**If you don't:** check the line is in `.accept`, and not in `.accept:hover`, where it would only apply while you point.
-
-### 2. Measure the button in letters
-
-The button's size is in the same rule, as `width: 112px;` and `height: 40px;`. We want to say *about five and a half
-letters wide and two tall, whatever size the letters are*. That's `em`. Change both lines:
+Let's say *the letters are an eighth of the window's width*. Windows come in hundredths here: `1vw` is one hundredth of the
+width, so an eighth is about `12vw`. Change the size in `.logo`:
 
 ```css
-.accept {
-    width: 5.6em;
-    height: 2em;
-    border: 1px solid #ffe08a;
-    border-radius: 8px;
-    background: #d9a93f;
-    color: #2b1d0c;
-    font-weight: bold;
-    transition: background 0.2s ease-out;
-    font-size: 40px;
+.logo {
+    font-size: 12vw; font-weight: bold;
+    fill: linear-gradient(to bottom, #ffffff, #7cc7ff);
+    text-shadow: 0 4px 0 #12365c;
 }
 ```
 
-Before you save, work one out. The text is `40px`. How tall is `2em`?
+`vw` is short for *viewport width*. The **viewport** is the space your app is shown in, which is its window.
 
-**You should see:** a big button, 224 pixels wide and 80 tall, with *Accept* sitting comfortably inside it. `2em` of
-`40px` text is `80px`. The quests are too wide for the window now, so it scrolls sideways. Step 3 puts that right.
+**You should see:** drag the window, and **the title breathes with it**. It always fills the same share of the sky.
 
-<img src="../../../images/css/core/16-sizes-that-adapt/step-2.webp" alt="The bottom row of Feed the wolves up close. The Accept button is twice as wide and twice as tall, and the big word fits inside it" width="319">
+<img src="../../../images/css/core/16-sizes-that-adapt/step-1.webp" alt="A clip of the window being dragged narrow and wide. WOLF QUEST shrinks and grows with it, always filling most of the width" width="860">
 
-**If you don't:** check there's no space between the number and `em`. `2 em` is two words to CSS, and it skips the line.
+**If you don't:** check there's no space between `12` and `vw`. And make sure the line is in `title.css`: a style set from Java
+can't use `vw`.
 
-### 3. Put the word back
+### 2. A moon that does the same
 
-Now delete the `font-size: 40px;` line, and save.
-
-**You should see:** the buttons exactly as they were before you started the lesson. The board's text is `20px`, so
-`5.6em` is `112px` and `2em` is `40px`: the same two numbers the starter had.
-
-**If you don't:** check that only the `font-size` line is gone.
-
-That's what `em` buys you. **The button is the same today, and it'll still fit on the day you change its text.**
-
----
-
-## Fit the heading to the window
-
-### 4. Size it by the window
-
-*Wolf quests* is `32px`, in a window that players can drag to any size. Find `#heading`, and change its `font-size` to
-this:
+`vw` isn't only for letters. Anything with a size can use it:
 
 ```css
-#heading {
-    color: #ffd257;
-    font-size: 5vw;
-    font-weight: bold;
+.moon {
+    position: absolute; top: 20px;
+    z-index: -1;
+    width: 44vw; height: 44vw;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 30%, #5f9fd4, #2b5f92 70%);
+    box-shadow: 0 0 70px #7cc7ff88;
 }
 ```
 
-`vw` is short for *viewport width*, and the **viewport** is the area your app is shown in: its window. `1vw` is a
-hundredth of that width, so `5vw` is a twentieth.
+The height is in `vw` too, though it's a height. **That's what keeps it round:** both sides are measured against the same thing.
+(There's a `vh` for the window's height. With `44vh` here, you'd get an egg.)
 
-Save, then drag the window's right edge: out as far as it goes, and then in until it's narrow.
+**You should see:** a great big moon behind the title, always nearly half as wide as the sky.
 
-**You should see:** the heading grows as the window gets wider and shrinks as it gets narrower, while you drag. Once the
-window is narrower than the two quests side by side, about 690 pixels, they don't fit any more, and the window scrolls
-sideways. That's a different problem, with a lesson of its own: [Lesson 17, Media and container queries: change styles to fit the space](17-media-and-container-queries.md).
+<img src="../../../images/css/core/16-sizes-that-adapt/step-2.webp" alt="The title screen with a much bigger moon, round and glowing, behind the title and the buttons" width="620">
 
-<img src="../../../images/css/core/16-sizes-that-adapt/step-4.webp" alt="A clip of the Wolf quest window as it's dragged narrow and wide. The heading, Wolf quests, shrinks until it's smaller than the quest titles, and grows until it's enormous" width="825">
+**If you don't:** if the moon has turned into an egg, one of its two sides is still in pixels.
 
-**If you don't:** check there's no space between `5` and `vw`. And make sure the line is in `quest.css`: a style set
-from Java can't use `vw`.
+### 3. Not too small, not too big
 
-### 5. Give it a floor and a ceiling
+Now be mean to it. Drag the window in as narrow as it will go: the title is too small to be a title. Then drag it out to the
+edge of your screen: the title has squashed everything else off the page.
 
-You'll have found both problems while dragging: in a narrow window the heading is smaller than the quests under it, and
-in a wide one it's enormous. We want *a twentieth of the window, but never under 26 pixels or over 44*. CSS has a
-function for that sentence:
+What we really want is *an eighth of the window, but never under 40 pixels, and never over 96*. CSS has a function for exactly
+that sentence:
 
 ```css
-#heading {
-    color: #ffd257;
-    font-size: clamp(26px, 5vw, 44px);
-    font-weight: bold;
+.logo {
+    font-size: clamp(40px, 12vw, 96px); font-weight: bold;
+    fill: linear-gradient(to bottom, #ffffff, #7cc7ff);
+    text-shadow: 0 4px 0 #12365c;
 }
 ```
 
-**`clamp()` takes three sizes: the smallest, the one you want, the largest.** You get the middle one until it tries to
-go past either end.
+**`clamp()` takes three sizes: the smallest, the one you want, and the largest.** You get the middle one until it tries to go
+past either end.
 
-| The window is | `5vw` would be | So the heading is |
+| The window is | `12vw` would be | So the title is |
 |---|---|---|
-| 400 pixels wide | 20 pixels | `26px`, held up by the smallest |
-| 800 pixels wide | 40 pixels | `40px`, the one you wanted |
-| 1200 pixels wide | 60 pixels | `44px`, held down by the largest |
+| 300 pixels wide | 36 pixels | `40px`, held up by the smallest |
+| 700 pixels wide | 84 pixels | `84px`, the one you wanted |
+| 1000 pixels wide | 120 pixels | `96px`, held down by the largest |
 
-Save, and drag the window again.
+**You should see:** the title moves with the window through the middle of the drag, and stands still at both ends.
 
-**You should see:** the heading changes size in the middle of the drag, and stands still at both ends of it.
+**If you don't:** check the order: smallest, wanted, largest. And check for two commas.
 
-<img src="../../../images/css/core/16-sizes-that-adapt/step-5.webp" alt="A clip of the same drag with clamp(). The heading shrinks and grows in the middle of the drag, and stops changing near both ends" width="825">
-
-**If you don't:** check the order inside the brackets, smallest first, and the two commas.
-
-That heading now looks right in windows you've never seen. That's worth a lot.
+**That title now looks right in windows you've never seen.**
 
 ---
 
-## Add the two kinds together
+## Measure by the words
 
-### 6. Let the space around the board grow
+### 4. Let the buttons' words grow too
 
-One more. The board keeps `24px` of space between its contents and the window's edges. In a big window that looks
-cramped. We'd like *some space that's always there, plus a bit more the wider the window is*.
-
-That's a sum of the two kinds, pixels and window, and **`calc()` does sums**. In `.board`, change the padding:
+The title is enormous and the buttons still whisper. Give their words the same treatment:
 
 ```css
-.board {
-    padding: calc(8px + 2vw);
-    gap: 12px;
-    background: #140f0a;
-    color: #f4e9d8;
+.choice {
+    width: 84px; height: 28px;
+    margin-top: 8px;
+    border: 2px solid #7cc7ff;
+    border-radius: 10px;
+    background: #12365c;
+    color: white;
+    font-size: clamp(14px, 3.2vw, 26px); font-weight: bold;
 }
 ```
 
-Guess first: in a window 800 pixels wide, how much padding is that? Then save.
+Before you save, look at the first line of that rule, and guess what's about to go wrong.
 
-**You should see:** no change at all, if your window is still about its starting size. `2vw` of 800 is 16, and 8 more is
-the `24px` it already had.
+**You should see:** big words, **squeezed into little buttons**. *Options* doesn't even fit. The words grew, and the buttons have
+no idea.
 
-Now drag the window wider.
+<img src="../../../images/css/core/16-sizes-that-adapt/step-4.webp" alt="The three buttons up close. The words are big now, but the buttons are their old small size. Play only just fits, and Options is cut short" width="420">
 
-**You should see:** the space around the board opens up. At 1200 it's 32 pixels. The space is above and below the board
-too, so if its bottom is cut off, make the window taller.
+**If you don't:** make the window wider. In a narrow one, the words are still small enough.
 
-<img src="../../../images/css/core/16-sizes-that-adapt/step-6.webp" alt="A clip of the Wolf quest window as its right edge is dragged out and back. The space between the window's edges and the board's contents grows as the window widens" width="825">
+### 5. Cut each button to fit its words
 
-**If you don't:** there has to be a space on both sides of the `+`. CSS needs them to tell a plus sign in a sum from the
-plus in a number such as `+2`.
+`84px` was right for words of `14px`. What you *meant* was *about six letters wide and two tall, whatever size the letters
+are*. That's `em`: **`1em` is the size of this element's own text.**
+
+```css
+.choice {
+    width: 6em; height: 2em;
+    margin-top: 0.4em;
+    border: 2px solid #7cc7ff;
+    border-radius: 0.5em;
+    background: #12365c;
+    color: white;
+    font-size: clamp(14px, 3.2vw, 26px); font-weight: bold;
+}
+```
+
+The corners and the gap above are in `em` as well, so the whole button keeps its shape. The border isn't. A thin line should
+stay a thin line.
+
+**You should see:** buttons that fit, at every size. Drag the window and they swell and shrink like one solid thing.
+
+<img src="../../../images/css/core/16-sizes-that-adapt/step-5.webp" alt="A clip of the window being dragged narrow and wide. The buttons and their words grow and shrink together, and the words always fit" width="860">
+
+**If you don't:** check for a space between a number and its `em`. `2 em` is two words to CSS, and it skips the line.
+
+**This is the trick to take home.** Put a button's sizes in `em`, and from then on you only ever change *one* number, its
+`font-size`.
+
+### 6. Give the letters some weight
+
+One more use for it. The title has a dark edge under it, `4px` deep, which makes the letters look thick. Under small
+letters that's plenty. Under huge ones you can hardly see it. So measure the edge by the letters:
+
+```css
+.logo {
+    font-size: clamp(40px, 12vw, 96px); font-weight: bold;
+    fill: linear-gradient(to bottom, #ffffff, #7cc7ff);
+    text-shadow: 0 0.1em 0 #12365c;
+}
+```
+
+**You should see:** in a big window, letters like slabs of ice. In the smallest one, the same `4px` as before: a tenth of `40px`.
+
+<img src="../../../images/css/core/16-sizes-that-adapt/step-6.webp" alt="The large WOLF QUEST twice. With 4px, the dark edge under the letters is thin. With 0.1em it's more than twice as deep, and the letters look like thick slabs" width="620">
+
+**If you don't:** check that it's a dot in `0.1em`, and not a comma.
+
+---
+
+## Mix two kinds of size
+
+### 7. A strip that's always nearly full width
+
+The strip of news at the bottom is `480px` wide, so a narrow window cuts it off. We'd like it to be *the whole width, except for
+a little gap at each side*.
+
+*The whole width* is `100%`. The gap is `24px`, twice. They're two different kinds of size, and **`calc()` does sums with
+both**:
+
+```css
+.news {
+    position: absolute; bottom: 16px;
+    width: calc(100% - 48px); height: 36px;
+    align-items: center; justify-content: center;
+    border-radius: 18px;
+    background: #0a1730aa;
+}
+```
+
+**You should see:** a strip that stretches with the window, and always stops `24px` from each edge.
+
+<img src="../../../images/css/core/16-sizes-that-adapt/step-7.webp" alt="The title screen in a wide window. The strip of news runs along the whole bottom, with a small gap at each end" width="860">
+
+**If you don't:** there has to be a space on each side of the `-`. Without them, CSS reads `-48px` as a number below zero.
+
+### 8. But no wider than it needs
+
+In a wide window that strip is a runway, with five words in the middle. So: *nearly the full width, **or** 460 pixels,
+whichever is smaller*:
+
+```css
+.news {
+    position: absolute; bottom: 16px;
+    width: min(100% - 48px, 460px); height: 36px;
+    align-items: center; justify-content: center;
+    border-radius: 18px;
+    background: #0a1730aa;
+}
+```
+
+**`min()` gives you the smallest of the sizes in its brackets.** You can do sums inside it without another `calc()`. Work one
+out: in a window 400 pixels wide, `100% - 48px` is 352, which is less than 460, so that's the one you get.
+
+**You should see:** a neat strip in a wide window, and one that squeezes itself in when the window is narrow.
+
+**If you don't:** if it's always the full width, you might have written `max()`, which does the opposite.
+
+**Now give it one last, long drag, from one side of your screen to the other.** Nothing falls off, and nothing gets lost. That's
+one stylesheet.
 
 ---
 
@@ -315,38 +415,52 @@ For looking up later:
 
 | You want a size that | Use | For example |
 |---|---|---|
-| never changes | `px` | a `1px` border |
+| never changes | `px` | a thin border |
 | fits some text | `em` | a button, the padding in a badge |
-| follows the window | `vw`, or `vh` for its height | a title, a banner |
-| follows something, within limits | `clamp()` | a heading |
-| is partly fixed and partly not | `calc()` | the space around a page |
+| follows the window | `vw`, or `vh` for its height | a title, a moon |
+| follows something, within limits | `clamp()` | a title |
+| is partly fixed and partly not | `calc()` | the full width with a gap |
+| is the smaller, or the larger, of two | `min()` or `max()` | a strip that isn't too wide |
 | is a share of the element it's in | `%` | a progress bar |
 
-[Units](../reference/values/units.md) has the rest, including `rem`, units that measure a panel instead of the window,
-and the other sums CSS can do.
+[Units](../reference/values/units.md) has the rest, including `rem`, units that measure a panel instead of the window, and the
+other sums CSS can do.
 
 ---
 
 ## Try it yourself
 
-The progress bar in the status strip is `10px` tall. Make it **half as tall as its text size**, so that it would grow
-with the text, and check that it looks the same as before.
+1. The tagline is still `20px` in every window. Make it **3% of the window's width**, but never under `14px` or over `32px`.
+2. Make the **Quit** button smaller than the other two, with one line.
 
 <details>
-<summary>The answer</summary>
-
-In `.bar`, change the height:
+<summary>Answer: the tagline</summary>
 
 ```css
-.bar {
-    height: 0.5em;
-    border: 1px solid #5c4526;
-    border-radius: 5px;
-    background: #2b2118;
+.tagline {
+    margin-bottom: 14px;
+    color: #cfe6ff;
+    font-size: clamp(14px, 3vw, 32px);
 }
 ```
 
-The text size is `20px`, so half of it is the `10px` it already was. To undo it, put `10px` back.
+**You should see:** the tagline keeps up with the title as you drag.
+
+</details>
+
+<details>
+<summary>Answer: a smaller Quit</summary>
+
+```css
+.choice:nth-last-child(2) {
+    font-size: 16px;
+}
+```
+
+**You should see:** a little **Quit** button, with its corners, its gap and its shape all in proportion.
+
+You only changed its text. Its width, height, corners and gap are in `em`, so they followed. **Quit** is the last but one element
+in the Java, before the news, and that's what `:nth-last-child(2)` counts.
 
 </details>
 
@@ -354,169 +468,70 @@ The text size is `20px`, so half of it is the `10px` it already was. To undo it,
 
 ## The finished files
 
-The starter with every step of this lesson in it. Only `quest.css` changed.
+This lesson's mod with every step in it. Only `title.css` changed.
 
 <details>
-<summary><code>src/main/resources/assets/wolfquest/ui/styles/quest.css</code></summary>
+<summary><code>src/main/resources/assets/wolfquest/ui/styles/title.css</code></summary>
 
 ```css
-/* The quest board's styles */
+/* A title screen where every size is in pixels */
 
-.board {
-    padding: calc(8px + 2vw);
-    gap: 12px;
-    background: #140f0a;
-    color: #f4e9d8;
+.night {
+    width: 100%; height: 100%;
+    align-items: center; justify-content: center;
+    overflow: hidden;
+    isolation: isolate;
+    padding-bottom: 50px;
+    background: linear-gradient(to bottom, #0a1730, #2f6d9f);
 }
 
-#heading {
-    color: #ffd257;
-    font-size: clamp(26px, 5vw, 44px);
-    font-weight: bold;
+.moon {
+    position: absolute; top: 20px;
+    z-index: -1;
+    width: 44vw; height: 44vw;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 30%, #5f9fd4, #2b5f92 70%);
+    box-shadow: 0 0 70px #7cc7ff88;
 }
 
-#quests {
-    flex-direction: row;
-    gap: 12px;
+.logo {
+    font-size: clamp(40px, 12vw, 96px); font-weight: bold;
+    fill: linear-gradient(to bottom, #ffffff, #7cc7ff);
+    text-shadow: 0 0.1em 0 #12365c;
 }
 
-.title {
-    color: #ffd257;
-    font-size: 22px;
-    font-weight: bold;
+.tagline {
+    margin-bottom: 14px;
+    color: #cfe6ff;
+    font-size: 20px;
 }
 
-.panel {
-    flex-grow: 1;
-    padding: 16px;
-    border: 2px solid #c9a15a;
-    border-radius: 14px;
-    gap: 10px;
-    background: #2b2118;
+.choice {
+    width: 6em; height: 2em;
+    margin-top: 0.4em;
+    border: 2px solid #7cc7ff;
+    border-radius: 0.5em;
+    background: #12365c;
+    color: white;
+    font-size: clamp(14px, 3.2vw, 26px); font-weight: bold;
 }
 
-.bottom {
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-    padding: 10px;
-    border: 1px solid #5c4526;
-    border-radius: 10px;
-    background: #1b140e;
+.choice:hover {
+    background: #ffb938;
+    color: #3b2300;
 }
 
-.item {
-    width: 48px;
-    height: 48px;
-    padding: 7px;
-    border: 1px solid #c9a15a;
-    border-radius: 8px;
-    background: #3d2e20;
+.news {
+    position: absolute; bottom: 16px;
+    width: min(100% - 48px, 460px); height: 36px;
+    align-items: center; justify-content: center;
+    border-radius: 18px;
+    background: #0a1730aa;
 }
 
-.words {
-    flex-grow: 1;
-}
-
-.reward-label {
-    color: #b8a88f;
-    font-size: 14px;
-}
-
-.item-name {
-    color: #7be08a;
-}
-
-.accept {
-    width: 5.6em;
-    height: 2em;
-    border: 1px solid #ffe08a;
-    border-radius: 8px;
-    background: #d9a93f;
-    color: #2b1d0c;
-    font-weight: bold;
-    transition: background 0.2s ease-out;
-}
-
-.accept:hover {
-    background: #f0c865;
-}
-
-.accept:active {
-    background: #b8862b;
-}
-
-.accept:focus-visible {
-    outline: 2px solid #f4e9d8;
-    outline-offset: 2px;
-}
-
-.bottom:hover .item {
-    border: 1px solid #ffe08a;
-    background: #5a4430;
-}
-
-.options {
-    flex-direction: row;
-    align-items: center;
-    gap: 16px;
-}
-
-.search {
-    flex-grow: 1;
-}
-
-textfield {
-    padding: 6px;
-    border: 1px solid #5c4526;
-    border-radius: 8px;
-    background: #1b140e;
-    color: #f4e9d8;
-}
-
-.status {
-    gap: 8px;
-    padding: 12px;
-    border: 1px solid #5c4526;
-    border-radius: 10px;
-    background: #1b140e;
-}
-
-.status-row {
-    flex-direction: row;
-    align-items: center;
-}
-
-.status-label {
-    flex-grow: 1;
-    color: #b8a88f;
-    font-size: 14px;
-}
-
-.count {
-    color: #ffd257;
-    font-size: 14px;
-    font-weight: bold;
-}
-
-.bar {
-    height: 10px;
-    border: 1px solid #5c4526;
-    border-radius: 5px;
-    background: #2b2118;
-}
-
-.progress {
-    width: 0%;
-    height: 100%;
-    border-radius: 5px;
-    background: #ffd257;
-    transition: width 0.5s ease-out;
-}
-
-.note {
-    color: #b8a88f;
-    font-size: 14px;
+.news-text {
+    color: #cfe6ff;
+    font-size: 16px;
 }
 ```
 
@@ -526,14 +541,15 @@ textfield {
 
 ## You can now
 
-- make an element fit its text with `em`
-- make a size follow the window with `vw`, and keep it sensible with `clamp()`
-- mix pixels and a window size in one `calc()`
+- make anything follow the window with `vw`
+- keep it between two limits with `clamp()`
+- build a button that fits its words at any size, with `em`
+- mix pixels and percentages with `calc()`, `min()` and `max()`
 
 ---
 
 ## Next
 
-Sizes can bend this far and no further. When a window gets really narrow, you don't want smaller quests, you want the
-two quests one above the other. [Lesson 17, Media and container queries: change styles to fit the space](17-media-and-container-queries.md) does that, and does the same inside one quest when
-that quest is narrow. You'll want a fresh copy of the starter for it.
+Your screen can stretch and shrink now. But sometimes smaller isn't enough. When there's really no room, you want a different
+layout: a column instead of a row, or the words gone and only the picture left. [Lesson 17, Media and container queries: change
+styles to fit the space](17-media-and-container-queries.md) does that.

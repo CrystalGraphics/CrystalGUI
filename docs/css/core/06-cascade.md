@@ -1227,4 +1227,4 @@ com.example.wolfquest.WolfQuestPlugin
 
 The cascade chooses between styles that are set on the **same element**. But look at the word *Accept*. It's dark brown,
 and no rule chooses the word itself. Next, [Lesson 7, Inheritance: pass styles down to what's inside](07-inheritance.md) shows where its colour comes from, and how one rule can style a whole
-group of elements. Like every core lesson, it starts fresh from the starter quest board.
+group of elements. It starts fresh from the starter quest board.

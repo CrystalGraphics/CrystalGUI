@@ -3,23 +3,21 @@
 
 page = "docs/css/core/18-animations.md"
 images = "images/css/core/18-animations"
-examples = ["css/core/starter"]
+examples = ["css/core/18-animations"]
 scene = "default"
 
 [defaults]
-app = "wolfquest:quest"
-sheet = "wolfquest:quest"
-window = [280, 140, 800, 480]
-# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
-scale = 1.5
-crop = "window"
-around = 24
+app = "wolfquest:reward"
+sheet = "wolfquest:reward"
+window = [240, 60, 560, 440]
+scale = 2
+crop = ".stage"
+around = 0
 
 [lesson]
-starter = "examples/css/core/starter"
-sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
-append = { 2 = [".item"], 6 = [".panel"] }
-remove = { 4 = [".item#2"] }
+starter = "examples/css/core/18-animations"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/reward.css"
+
 
 # Where you'd use it: four small game UIs
 
@@ -81,55 +79,74 @@ panel = [
 ''' },
 ]
 
-# At the top: both emeralds breathing
+# At the top: the whole reveal
 
 [[picture]]
 name = "finished"
-step = 6
-crop = "#quests"
-around = 12
-clip = { seconds = 2.4, fps = 25, start = [["away"]] }
+step = 10
+crop = "window"
+around = 20
+scale = 1.5
+lossy = 85
+clip = { seconds = 5.2, fps = 30, start = [["point", ".stage", 470, 330]], later = [[1.2, ["glide", ".present", 0.5]], [1.9, ["click", ".present"]], [2.4, ["glide", ".stage", 470, 330, 0.5]]] }
 
-# Step 2: the hiccup: swelling, then snapping back
+# Steps 1 to 3: the present on its own
+
+[[picture]]
+name = "step-1"
+step = 1
+# A fixed part of the screen: a crop of the present would turn with it
+crop = [410, 190, 220, 220]
+cursor = false
+clip = { seconds = 1.2, fps = 30, start = [["away"]] }
+
 
 [[picture]]
 name = "step-2"
 step = 2
-crop = ".panel .bottom"
-around = 12
-clip = { seconds = 2.4, fps = 25, start = [["away"]] }
+# A fixed part of the screen: a crop of the present would turn with it
+crop = [410, 190, 220, 220]
+cursor = false
+clip = { seconds = 1.2, fps = 30, start = [["away"]] }
 
-# Step 3: breathing smoothly
 
 [[picture]]
 name = "step-3"
 step = 3
-crop = ".panel .bottom"
-around = 12
-clip = { seconds = 2.4, fps = 25, start = [["away"]] }
+# A fixed part of the screen: a crop of the present would turn with it
+crop = [410, 190, 220, 220]
+cursor = false
+clip = { seconds = 2.4, fps = 30, start = [["away"]] }
 
-# Step 4: the accepted quest's emerald goes still, and the other breathes on
+# Steps 4 to 9: the click, and what it sets off
 
 [[picture]]
 name = "step-4"
 step = 4
-crop = "#quests"
-around = 12
-clip = { seconds = 3.6, fps = 25, start = [["point", ".panel .details"]], later = [[0.3, ["glide", ".panel .accept", 0.5]], [1.0, ["click", ".panel .accept"]]] }
+scale = 1.5
+lossy = 85
+clip = { seconds = 2.6, fps = 30, start = [["point", ".stage", 470, 330]], later = [[0.2, ["glide", ".present", 0.5]], [0.9, ["click", ".present"]], [1.4, ["glide", ".stage", 470, 330, 0.5]]] }
 
-# Step 5: a press, and the panel's hop
-
-[[picture]]
-name = "step-5"
-step = 5
-crop = "#quests"
-around = 12
-clip = { seconds = 2.2, fps = 25, start = [["point", ".panel .details"]], later = [[0.3, ["glide", ".panel .accept", 0.5]], [1.0, ["click", ".panel .accept"]]] }
-
-# Step 6: the window opening, both quests fading in
 
 [[picture]]
 name = "step-6"
 step = 6
-opening = true
-clip = { seconds = 1.0, fps = 25, start = [["away"]] }
+scale = 1.5
+lossy = 85
+clip = { seconds = 2.8, fps = 30, start = [["point", ".stage", 470, 330]], later = [[0.2, ["glide", ".present", 0.5]], [0.9, ["click", ".present"]], [1.4, ["glide", ".stage", 470, 330, 0.5]]] }
+
+
+[[picture]]
+name = "step-8"
+step = 8
+scale = 1.5
+lossy = 85
+clip = { seconds = 4.0, fps = 30, start = [["point", ".stage", 470, 330]], later = [[0.2, ["glide", ".present", 0.5]], [0.9, ["click", ".present"]], [1.4, ["glide", ".stage", 470, 330, 0.5]]] }
+
+
+[[picture]]
+name = "step-9"
+step = 9
+scale = 1.5
+lossy = 85
+clip = { seconds = 3.2, fps = 30, start = [["point", ".stage", 470, 330]], later = [[0.2, ["glide", ".present", 0.5]], [0.9, ["click", ".present"]], [1.4, ["glide", ".stage", 470, 330, 0.5]]] }

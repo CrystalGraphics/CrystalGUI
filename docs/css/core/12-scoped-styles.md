@@ -44,11 +44,11 @@ Instead, you can tell CrystalGUI that some rules are **only for the tip**. Then 
 titles inside the tip. The tip is their **scope**: the element they can change, along with everything inside it.
 
 **In this lesson, you'll give the tip rules of its own, and keep them away from the rest of the board.** The tip will
-be dark blue, and the rest of the board will stay the same.
+be blue, and the rest of the board will stay the same.
 
 Here's the board at the end of this lesson, with the tip at the bottom:
 
-<img src="../../../images/css/core/12-scoped-styles/finished.webp" alt="The board at the end of the lesson, with a dark blue tip at the bottom: a small light blue Tip, then New quests arrive every morning in white" width="636">
+<img src="../../../images/css/core/12-scoped-styles/finished.webp" alt="The board at the end of the lesson, with a blue tip with a bright left edge at the bottom: a small light blue Tip, then New quests arrive every morning in white" width="636">
 
 **Get ready to:**
 
@@ -336,8 +336,10 @@ that in the next step. Add them at the end of `quest.css`:
     flex-direction: row;
     align-items: center;
     gap: 8px;
-    padding: 6px 10px;
-    background: midnightblue;
+    padding: 6px 12px;
+    border-left: 5px solid skyblue;
+    border-radius: 8px;
+    background: linear-gradient(to right, #2c4fa3, #16204a);
 }
 
 .title {
@@ -350,18 +352,18 @@ text {
 }
 ```
 
-The first rule puts the tip's contents in a row, on a dark blue background. The other two choose the colours of its
-text, and make its title smaller.
+The first rule puts the tip's contents in a row, on a blue background with a bright edge down its left side. The other
+two choose the colours of its text, and make its title smaller.
 
 **Before you restart the game, look at the last two rules. Which elements on the board will each one choose?** Make
 your guesses, then restart the game and open **Wolf quest**. If you can't see the bottom of the tip, drag the bottom edge
 of the window down until you can. CrystalGUI has remembered its old size.
 
-**You should see:** a dark blue tip at the bottom, with a small light blue *Tip* on the left, and *New quests arrive
-every morning.* in white beside it. The rest of the board has changed too. Both quests' titles are smaller and light
+**You should see:** a blue tip with a bright left edge at the bottom of the board. It has a small light blue *Tip* on the
+left, and *New quests arrive every morning.* in white beside it. The rest of the board has changed too. Both quests' titles are smaller and light
 blue, and their details have turned white. The next step fixes that:
 
-<img src="../../../images/css/core/12-scoped-styles/step-1.webp" alt="The board after step 1. The tip is dark blue, and the quests' titles are small and light blue, with white details" width="636">
+<img src="../../../images/css/core/12-scoped-styles/step-1.webp" alt="The board after step 1. The tip is blue with a bright left edge, and the quests' titles are small and light blue, with white details" width="636">
 
 **If you don't:** if there's no blue tip, check that the last `append(...)` in the constructor has `tip` in it, and that
 `tip.addClass("tip")` is there. Then restart the game, because live reload doesn't work for Java.
@@ -381,8 +383,10 @@ These three rules are only for the tip, so the tip should be their scope. In `qu
         flex-direction: row;
         align-items: center;
         gap: 8px;
-        padding: 6px 10px;
-        background: midnightblue;
+        padding: 6px 12px;
+        border-left: 5px solid skyblue;
+        border-radius: 8px;
+        background: linear-gradient(to right, #2c4fa3, #16204a);
     }
 
     .title {
@@ -404,7 +408,7 @@ would look for another tip inside the tip. `:scope` chooses the tip itself.
 **You should see:** the tip looks the same as before, because all three rules still change it. Everything else is back
 to normal. The quests' titles are gold and the size they were before, and the details are cream again:
 
-<img src="../../../images/css/core/12-scoped-styles/step-2.webp" alt="The board after step 2. The quests look as they usually do, and the tip is still dark blue" width="636">
+<img src="../../../images/css/core/12-scoped-styles/step-2.webp" alt="The board after step 2. The quests look as they usually do, and the tip is still blue" width="636">
 
 **If you don't:**
 
@@ -527,8 +531,10 @@ First, move the tip's rules into a stylesheet of their own. Make a new file,
     flex-direction: row;
     align-items: center;
     gap: 8px;
-    padding: 6px 10px;
-    background: midnightblue;
+    padding: 6px 12px;
+    border-left: 5px solid skyblue;
+    border-radius: 8px;
+    background: linear-gradient(to right, #2c4fa3, #16204a);
 }
 
 .title {
@@ -1035,8 +1041,10 @@ doesn't change.** The starter's `.title` has 10 points, and points come before s
     flex-direction: row;
     align-items: center;
     gap: 8px;
-    padding: 6px 10px;
-    background: midnightblue;
+    padding: 6px 12px;
+    border-left: 5px solid skyblue;
+    border-radius: 8px;
+    background: linear-gradient(to right, #2c4fa3, #16204a);
     font-style: italic;
 }
 ```
@@ -1237,8 +1245,10 @@ textfield {
     flex-direction: row;
     align-items: center;
     gap: 8px;
-    padding: 6px 10px;
-    background: midnightblue;
+    padding: 6px 12px;
+    border-left: 5px solid skyblue;
+    border-radius: 8px;
+    background: linear-gradient(to right, #2c4fa3, #16204a);
 }
 
 .title {
@@ -1493,4 +1503,4 @@ com.example.wolfquest.WolfQuestPlugin
 The starter's stylesheet uses the cream `#f4e9d8` in three rules: for the board's text, the search box's text and the
 outline around an **Accept** button that players reach with **Tab**. To change that cream, you'd have to find all
 three. Next, [Lesson 13, Variables: reuse colours and sizes](13-variables.md) shows you how
-to change it in only one place. Like every core lesson, it starts fresh from the starter quest board.
+to change it in only one place. It starts fresh from the starter quest board.

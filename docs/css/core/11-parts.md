@@ -784,11 +784,12 @@ tables in [::part(): the parts of every element](../reference/selectors/parts.md
 
 ### 6. Make the slider gold
 
-Now you can choose each part, so let's give all three colours that are already on your board:
+Now you can choose each part, let's make the slider look hot: a line that glows from red to gold, up to a golden handle.
 
 ```css
 slider::part(fill) {
-    background: gold;
+    background: linear-gradient(to right, #e0562b, gold);
+    box-shadow: 0 0 12px #ff9d1c;
 }
 
 slider::part(spacer) {
@@ -798,18 +799,20 @@ slider::part(spacer) {
 slider::part(thumb) {
     border-color: #f4e9d8;
     background: #d9a93f;
+    transition: all 0.15s ease-out;
 }
 ```
 
-Can you read all three as sentences? The last one says ***"Find every slider. Give its thumb a border in the board's
+Can you read all three as sentences? The first says ***"Find every slider. Fill its line from red to gold, and put an orange
+glow around it."*** The last one says ***"Find every slider. Give its thumb a border in the board's
 text colour, and a gold background."*** That's the board's cream, and the same gold as the **Accept** buttons.
 
-The built-in styles still set the size, round corners and thickness of each part, because your rules only set colours.
+The built-in styles still set the size, round corners and thickness of each part, because your rules don't mention them.
 
-**You should see:** the line is bright gold on the left of the handle, and very dark brown on the right. The handle is
-gold, with a cream border:
+**You should see:** a glowing line on the left of the handle, hotter and hotter towards the gold, and a very dark brown one on
+the right. The handle is gold, with a cream border:
 
-<img src="../../../images/css/core/11-parts/step-6.webp" alt="The slider row with a bright gold line left of the handle, a very dark brown line right of it, and a gold handle with a cream border" width="880">
+<img src="../../../images/css/core/11-parts/step-6.webp" alt="The slider row. Left of the handle, the line glows and goes from red to gold. Right of it, the line is very dark brown. The handle is gold with a cream border" width="880">
 
 **If you don't:** find the part with the wrong colour, then check its name in the rule. The table in step 5 shows which
 name goes with which part.
@@ -817,12 +820,13 @@ name goes with which part.
 ### 7. Make the handle react to the mouse
 
 The **Accept** buttons get lighter when players point at them, and darker when they press them. Let's make the slider's handle do
-the same. **Where does each state go: after `slider`, or after `::part(thumb)`?** Think about what happens if you point
+the same, and swell up as if it's glad to see you. **Where does each state go: after `slider`, or after `::part(thumb)`?** Think about what happens if you point
 at the line, not the handle. Make your guess, then add these rules:
 
 ```css
 slider:hover::part(thumb) {
     background: #f0c865;
+    transform: scale(1.3);
 }
 
 slider:active::part(thumb) {
@@ -843,11 +847,11 @@ do.
 Both rules have 12 points, so `:active` goes last, as it does for the starter's buttons. Point at the slider, then drag its
 handle.
 
-**You should see:** the handle turns a lighter gold when you point anywhere on the slider, even at the line. It turns
+**You should see:** the handle grows and turns a lighter gold when you point anywhere on the slider, even at the line. It turns
 darker while you drag it. When you let go and move the mouse away, it goes back to the first gold. Here's the slider up
 close: as it is, with the mouse over its line, and while you drag its handle:
 
-<img src="../../../images/css/core/11-parts/step-7.webp" alt="The slider row three times: the handle gold as it is, lighter gold with the mouse over the line, and darker gold while it's dragged" width="880">
+<img src="../../../images/css/core/11-parts/step-7.webp" alt="The slider row three times: the handle gold as it is, bigger and lighter gold with the mouse over the line, and darker gold while it's dragged" width="880">
 
 **If you don't:** check that `:hover` and `:active` come straight after `slider`, and that the `:active` rule is below
 the `:hover` one.
@@ -1389,7 +1393,8 @@ slider {
 }
 
 slider::part(fill) {
-    background: gold;
+    background: linear-gradient(to right, #e0562b, gold);
+    box-shadow: 0 0 12px #ff9d1c;
 }
 
 slider::part(spacer) {
@@ -1399,10 +1404,12 @@ slider::part(spacer) {
 slider::part(thumb) {
     border-color: #f4e9d8;
     background: #d9a93f;
+    transition: all 0.15s ease-out;
 }
 
 slider:hover::part(thumb) {
     background: #f0c865;
+    transform: scale(1.3);
 }
 
 slider:active::part(thumb) {
@@ -1635,5 +1642,5 @@ com.example.wolfquest.WolfQuestPlugin
 ## Next
 
 Your stylesheet works on your whole app, so a rule for `slider` changes every slider in it. Next, [Lesson 12, Scoped styles: change only one part of your app](12-scoped-styles.md) shows how to
-make a whole stylesheet change only one element and everything inside it. Like every core lesson, it starts fresh from
+make a whole stylesheet change only one element and everything inside it. It starts fresh from
 the starter quest board.

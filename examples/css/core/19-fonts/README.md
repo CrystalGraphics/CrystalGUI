@@ -1,13 +1,10 @@
-# Wolf quest: use your own fonts
+# Signs: the mod for the fonts lesson
 
-This is the quest board as it is at the end of
-[Fonts: use your own](../../../../docs/css/core/19-fonts.md): the
-[starter](../starter/), with a medieval font on its heading. `quest.css` is changed, and the font is new. The Java is the
-starter's.
+This is the mod you start from in [Fonts: use your own](../../../../docs/css/core/19-fonts.md). It has one app, *Signs*: four
+signs, all in the same plain letters. The finished stylesheet is at the end of the lesson.
 
-`medieval.ttf` is [MedievalSharp](https://fonts.google.com/specimen/MedievalSharp), by wmk69, renamed. It's under the
-SIL Open Font License, which is `OFL.txt` beside it: you can ship the font in your own mod, as long as that licence goes
-with it.
+`medieval.ttf` is [MedievalSharp](https://fonts.google.com/specimen/MedievalSharp), by wmk69, renamed. It's under the SIL Open
+Font License, which is beside it in `OFL.txt`.
 
 ## Before you run it
 

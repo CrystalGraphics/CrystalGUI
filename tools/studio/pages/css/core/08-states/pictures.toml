@@ -93,7 +93,10 @@ panel = [{ label = "the mouse away", do = [["away"]] }, { label = "the mouse ove
 [[picture]]
 name = "step-1"
 step = 1
-do = [["point", ".panel .details"]]
+crop = "#quests"
+around = 22
+lossy = 85
+clip = { seconds = 3.4, fps = 30, start = [["point", ".status"]], later = [[0.3, ["glide", ".panel .details", 0.5]], [1.4, ["glide", ".panel:last-child .details", 0.5]], [2.6, ["glide", ".status", 0.5]]] }
 
 [[picture]]
 name = "step-2"
@@ -108,7 +111,7 @@ step = 2
 crop = ".panel"
 around = 12
 do = [["click", ".panel .accept"], ["point", ".panel .details"]]
-change = [[".panel:hover {\n    background: #3a2c1f;\n}\n\n.panel.accepted {\n    background: darkolivegreen;\n}\n", ".panel.accepted {\n    background: darkolivegreen;\n}\n\n.panel:hover {\n    background: #3a2c1f;\n}\n"]]
+change = [[".panel:hover {\n    background: #3a2c1f;\n    box-shadow: 0 10px 18px #00000090;\n    transform: translateY(-5px);\n}\n\n.panel.accepted {\n    background: darkolivegreen;\n}\n", ".panel.accepted {\n    background: darkolivegreen;\n}\n\n.panel:hover {\n    background: #3a2c1f;\n    box-shadow: 0 10px 18px #00000090;\n    transform: translateY(-5px);\n}\n"]]
 
 [[picture]]
 name = "step-3"

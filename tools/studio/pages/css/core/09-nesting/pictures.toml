@@ -3,23 +3,21 @@
 
 page = "docs/css/core/09-nesting.md"
 images = "images/css/core/09-nesting"
-examples = ["css/core/starter"]
+examples = ["css/core/09-nesting"]
 scene = "default"
 
 [defaults]
-app = "wolfquest:quest"
-sheet = "wolfquest:quest"
-window = [280, 140, 800, 480]
-# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
-scale = 1.5
-crop = "window"
-around = 24
+app = "wolfquest:abilities"
+sheet = "wolfquest:abilities"
+window = [200, 80, 640, 380]
+scale = 1.6
+crop = ".stage"
+around = 0
 
 [lesson]
-starter = "examples/css/core/starter"
-sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
-remove = { 1 = [".accept:hover"], 2 = [".accept:active", ".accept:focus-visible"] }
-in = { 5 = [".panel"] }
+starter = "examples/css/core/09-nesting"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/abilities.css"
+remove = { 5 = [".slot .icon", ".slot .key"] }
 
 # Where you'd use it: four small game UIs
 
@@ -87,40 +85,62 @@ panel = [
 ''' },
 ]
 
-# At the top: Feed the wolves accepted, its title green, the other sky blue
+# At the top: the bar, pointed at, then in a fight
 
 [[picture]]
 name = "finished"
-step = 6
-do = [["click", ".panel .accept"], ["away"]]
+step = 8
+lossy = 85
+clip = { seconds = 5.6, fps = 30, start = [["point", ".stage", 610, 330]], later = [[0.2, ["glide", ".slot:nth-child(1)", 0.45]], [1.4, ["glide", ".slot:nth-child(2)", 0.45]], [2.4, ["glide", ".slot:nth-child(5)", 0.45]], [3.3, ["glide", ".fight", 0.4]], [3.9, ["click", ".fight"]], [4.8, ["click", ".fight"]], [5.0, ["glide", ".stage", 610, 330, 0.5]]] }
 
-# Step 3: without the &, the pointer lights the line it's on, then the title
+# The mod as it starts
 
 [[picture]]
-name = "step-3"
-step = 3
-crop = "#quests"
-around = 12
-clip = { seconds = 3.8, fps = 25, start = [["point", ".panel", 8, 8]], later = [[0.3, ["glide", ".panel .details", 0.6]], [1.5, ["glide", ".panel .title", 0.5]], [2.7, ["glide", ".panel", 8, 8, 0.6]]] }
+name = "start"
+css_file = "examples/css/core/09-nesting/src/main/resources/assets/wolfquest/ui/styles/abilities.css"
 
-# Step 4: with the &, the whole panel lights up
+# Step 1: slots that jump
+
+[[picture]]
+name = "step-1"
+step = 1
+lossy = 85
+clip = { seconds = 3.4, fps = 30, start = [["point", ".stage", 610, 330]], later = [[0.2, ["glide", ".slot:nth-child(1)", 0.45]], [0.9, ["glide", ".slot:nth-child(5)", 1.4]], [2.6, ["glide", ".stage", 610, 330, 0.5]]] }
+
+# Step 2: without the &, only the picture jumps
+
+[[picture]]
+name = "step-2"
+step = 2
+lossy = 85
+clip = { seconds = 2.8, fps = 30, start = [["point", ".stage", 610, 330]], later = [[0.2, ["glide", ".slot:nth-child(1) .icon", 0.6]], [1.9, ["glide", ".stage", 610, 330, 0.5]]] }
+
+# Step 4: the tips
 
 [[picture]]
 name = "step-4"
 step = 4
-clip = { seconds = 3.0, fps = 25, start = [["point", "#heading"]], later = [[0.3, ["glide", ".panel .details", 0.7]], [1.8, ["glide", "#heading", 0.7]]] }
+lossy = 85
+clip = { seconds = 4.2, fps = 30, start = [["point", ".stage", 610, 330]], later = [[0.2, ["glide", ".slot:nth-child(1)", 0.45]], [1.7, ["glide", ".slot:nth-child(4)", 0.45]], [3.3, ["glide", ".stage", 610, 330, 0.5]]] }
 
-# Step 5: both titles sky blue, Wolf quests still gold
-
-[[picture]]
-name = "step-5"
-step = 5
-
-# Step 6: Accept pressed, and that quest's title turns green
+# Steps 6 and 7: cooling and locked
 
 [[picture]]
 name = "step-6"
 step = 6
-crop = "#quests"
-around = 12
-clip = { seconds = 2.6, fps = 25, start = [["point", ".panel .details"]], later = [[0.3, ["glide", ".panel .accept", 0.5]], [1.0, ["click", ".panel .accept"]]] }
+crop = ".bar"
+around = 30
+
+[[picture]]
+name = "step-7"
+step = 7
+crop = ".bar"
+around = 30
+
+# Step 8: a fight, and the end of it
+
+[[picture]]
+name = "step-8"
+step = 8
+lossy = 85
+clip = { seconds = 4.0, fps = 30, start = [["point", ".stage", 610, 330]], later = [[0.2, ["glide", ".fight", 0.5]], [0.9, ["click", ".fight"]], [2.4, ["click", ".fight"]], [3.0, ["glide", ".stage", 610, 330, 0.5]]] }

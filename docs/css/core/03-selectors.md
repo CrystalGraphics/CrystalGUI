@@ -1630,8 +1630,7 @@ com.example.wolfquest.WolfQuestPlugin
 
 ## Next
 
-So far you've needed a class for almost every element you wanted to change. Sometimes you can't add one, such as to
-*every other quest in a list*. Next,
-[Lesson 4, Select elements by their order, contents and attributes](04-select-by-order-contents-and-attributes.md) chooses
-elements by where they are, what's inside them and the values they hold. It starts from a fresh copy of the starter board,
-so you don't need to keep anything from this lesson.
+So far you've needed a class for almost every element you wanted to change. But what about *whoever's winning*? That's somebody
+different every minute. [Lesson 4, Select elements by their order, contents and
+attributes](04-select-by-order-contents-and-attributes.md) builds a leaderboard whose gold, silver and bronze follow the scores by
+themselves. It leaves the quest board behind, and starts from a small mod of its own.

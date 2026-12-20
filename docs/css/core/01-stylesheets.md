@@ -11,13 +11,14 @@ kind: lesson
 
 The [starter quest board](00-starter-quest-board.md) keeps all its CSS in one file, `quest.css`. That's fine for one board.
 But say you build a shop next, and you want its buttons to be these same gold buttons. You could copy the rules across.
-Then one day you make the gold a little darker, in one of the two files, and your shop and your board no longer match.
+Then one day you make the buttons thick and glossy, in one of the two files, and your shop and your board no longer match.
 
 A **stylesheet** is a text file of CSS rules, and **an app can use as many as you like.** In this lesson, you'll change the
 board while the game is running, then move its buttons into a file of their own that any app can read. Here's the board at
-the end, with its buttons rounder and wider. The round ends come from the shared file, and the width is the board's own:
+the end. Its buttons are thick, glossy and go *down* when you press them. All of that comes from the shared file, and only their
+width is the board's own:
 
-<img src="../../../images/css/core/01-stylesheets/finished.webp" alt="The bottom of both quest panels up close, at the end of the lesson. The gold Accept buttons have completely round ends, like pills, and are wider than before" width="880">
+<img src="../../../images/css/core/01-stylesheets/finished.webp" alt="A clip of both quest panels at the end of the lesson. The Accept buttons are thick golden pills, lighter at the top, with a dark edge under them. The pointer presses one, and it sinks onto its edge and springs back" width="880">
 
 **Get ready to:**
 
@@ -48,7 +49,8 @@ Change the gold in that file, and every button in the game changes:
 ```css
 .btn {
     padding: 6px 18px;
-    border: 2px solid #ffe08a; border-radius: 16px; background: #d9a93f;
+    border: 2px solid #fff0b8; border-radius: 18px;
+    background: linear-gradient(to bottom, #ffe08a, #e0962a); box-shadow: 0 5px 0 #8a5212;
 }
 .btn text {
     color: #2b1d0c;
@@ -108,7 +110,10 @@ Change the gold in that file, and every button in the game changes:
 }
 .name { font-size: 18px; font-weight: bold; }
 .row { flex-direction: row; gap: 12px; }
-.no { background: #b04a4a; border-color: #e88a8a; }
+.no {
+    border-color: #ffb3b3; background: linear-gradient(to bottom, #ff8f8f, #c94a4a);
+    box-shadow: 0 5px 0 #6b1f1f;
+}
 ```
 
 </details>
@@ -267,21 +272,47 @@ itself, not a style for some elements.
 
 ### 4. Change the shared file
 
-Here's what the split is for. Leave `quest.css` alone, and in `buttons.css` make the corners completely round. Change one
-line in `.accept`:
+Here's what the split is for. Leave `quest.css` alone, and make the buttons in `buttons.css` worth sharing. Right now they're
+flat. Let's give them something to press. Change these three rules:
 
 ```css
+.accept {
+    width: 112px;
+    height: 40px;
+    border: 2px solid #fff0b8;
     border-radius: 20px;
+    background: linear-gradient(to bottom, #ffe08a, #e0962a);
+    box-shadow: 0 6px 0 #8a5212;
+    color: #2b1d0c;
+    font-weight: bold;
+    transition: all 0.1s ease-out;
+}
+
+.accept:hover {
+    background: linear-gradient(to bottom, #fff0b8, #f2ae45);
+}
+
+.accept:active {
+    box-shadow: 0 1px 0 #8a5212;
+    transform: translateY(5px);
+}
 ```
+
+| Line | What it does |
+|---|---|
+| `linear-gradient(...)` | light at the top, darker at the bottom, as if a lamp were above it |
+| `box-shadow: 0 6px 0` | a hard dark edge, `6px` deep, so the button looks thick |
+| in `:active`, `translateY(5px)` with a `1px` shadow | while it's pressed, the button goes down `5px` and its edge nearly disappears. That's the push |
 
 Save `buttons.css`.
 
-**You should see:** both buttons turn into pills, straight away. CrystalGUI knows `quest.css` read this file, so saving
-either one updates the board. A shop that imported the same file would have pill buttons too.
+**You should see:** both buttons turn into fat golden pills, straight away. **Press one and hold it: it goes down.** CrystalGUI
+knows `quest.css` read this file, so saving either one updates the board. A shop that imported the same file would have these
+buttons too.
 
-<img src="../../../images/css/core/01-stylesheets/step-4.webp" alt="The bottom row of Feed the wolves up close. The Accept button is gold again, and its ends are completely round, like a pill" width="880">
+<img src="../../../images/css/core/01-stylesheets/step-4.webp" alt="A clip of Feed the wolves up close. The Accept button is a thick golden pill with a dark edge under it. The pointer presses it, and it sinks down onto its edge, then springs back" width="880">
 
-**If you don't:** check you changed the `border-radius` in `.accept`, in `buttons.css`.
+**If you don't:** check that you changed the rules in `buttons.css`. If the button doesn't go down, look at the last one, `:active`.
 
 ### 5. Disagree with it, in your own file
 
@@ -299,7 +330,7 @@ Now two files set the width of the same button: `112px` over there, `150px` here
 **You should see:** wider buttons. **Imported rules count as if they were typed where the `@import` is,** and that's the
 top of the file. So your rule is the lower of the two, and when two rules are otherwise even, the lower one wins.
 
-<img src="../../../images/css/core/01-stylesheets/step-5.webp" alt="The bottom row of Feed the wolves up close. The gold pill button is wider than before" width="880">
+<img src="../../../images/css/core/01-stylesheets/step-5.webp" alt="The bottom row of Feed the wolves up close. The thick golden button is wider than before" width="880">
 
 **If you don't:** check that the rule is in `quest.css` and not in `buttons.css`.
 
@@ -692,20 +723,22 @@ textfield {
 .accept {
     width: 112px;
     height: 40px;
-    border: 1px solid #ffe08a;
+    border: 2px solid #fff0b8;
     border-radius: 20px;
-    background: #d9a93f;
+    background: linear-gradient(to bottom, #ffe08a, #e0962a);
+    box-shadow: 0 6px 0 #8a5212;
     color: #2b1d0c;
     font-weight: bold;
-    transition: background 0.2s ease-out;
+    transition: all 0.1s ease-out;
 }
 
 .accept:hover {
-    background: #f0c865;
+    background: linear-gradient(to bottom, #fff0b8, #f2ae45);
 }
 
 .accept:active {
-    background: #b8862b;
+    box-shadow: 0 1px 0 #8a5212;
+    transform: translateY(5px);
 }
 
 .accept:focus-visible {
@@ -731,4 +764,4 @@ textfield {
 
 Once you save a file and nothing happens, you need to know why. [Lesson 2: Find and fix mistakes in your
 CSS](02-find-and-fix-mistakes.md) breaks a rule on purpose, then finds out from the game's log what CrystalGUI did with it.
-It starts from a fresh copy of the starter, as every core lesson does.
+It starts from a fresh copy of the starter.
