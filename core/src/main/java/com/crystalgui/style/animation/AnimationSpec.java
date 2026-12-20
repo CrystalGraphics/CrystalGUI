@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** One of an element's animations, read from the {@code animation-*} longhands. */
-record AnimationSpec(String name, long duration, CgEasing easing, long delay, double iterations, boolean reverse,
+record AnimationSpec(String name, long duration, CgEasing easing, long delay, long delayEnd, double iterations, boolean reverse,
                      boolean alternate, boolean forwards, boolean backwards, boolean paused,
                      AnimationTimeline timeline, AnimationRange range, Composition.Mode composition,
                      @Nullable AnimationTrigger trigger) {
@@ -27,6 +27,7 @@ record AnimationSpec(String name, long duration, CgEasing easing, long delay, do
             if (name.equalsIgnoreCase("none")) continue;
             Long duration = time(at(style.getComputed(StylePropertyRegistry.ANIMATION_DURATION), i, "0s"));
             Long delay = time(at(style.getComputed(StylePropertyRegistry.ANIMATION_DELAY), i, "0s"));
+            Long delayEnd = time(at(style.getComputed(StylePropertyRegistry.ANIMATION_DELAY_END), i, "0s"));
             CgEasing easing = easing(at(style.getComputed(StylePropertyRegistry.ANIMATION_TIMING_FUNCTION), i, "ease"));
             String count = at(style.getComputed(StylePropertyRegistry.ANIMATION_ITERATION_COUNT), i, "1");
             String direction = at(style.getComputed(StylePropertyRegistry.ANIMATION_DIRECTION), i, "normal")
@@ -39,7 +40,8 @@ record AnimationSpec(String name, long duration, CgEasing easing, long delay, do
                 iterations = 1;
             }
             out.add(new AnimationSpec(name, duration == null ? 0 : Math.max(0, duration),
-                    easing == null ? easing("ease") : easing, delay == null ? 0 : delay, Math.max(0, iterations),
+                    easing == null ? easing("ease") : easing, delay == null ? 0 : delay,
+                    delayEnd == null ? 0 : Math.max(0, delayEnd), Math.max(0, iterations),
                     direction.endsWith("reverse"), direction.startsWith("alternate"),
                     fill.equals("forwards") || fill.equals("both"), fill.equals("backwards") || fill.equals("both"),
                     at(style.getComputed(StylePropertyRegistry.ANIMATION_PLAY_STATE), i, "running")

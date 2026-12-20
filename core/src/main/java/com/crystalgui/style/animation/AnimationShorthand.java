@@ -33,7 +33,8 @@ public final class AnimationShorthand implements Shorthand {
                 StylePropertyRegistry.ANIMATION_FILL_MODE, StylePropertyRegistry.ANIMATION_PLAY_STATE,
                 // Reset, never set here
                 StylePropertyRegistry.ANIMATION_TIMELINE, StylePropertyRegistry.ANIMATION_RANGE_START,
-                StylePropertyRegistry.ANIMATION_RANGE_END, StylePropertyRegistry.ANIMATION_TRIGGER);
+                StylePropertyRegistry.ANIMATION_RANGE_END, StylePropertyRegistry.ANIMATION_TRIGGER,
+                StylePropertyRegistry.ANIMATION_DELAY_END);
     }
 
     @Override
@@ -60,7 +61,7 @@ public final class AnimationShorthand implements Shorthand {
         }
         if (columns.get(0).isEmpty()) return false;
         List<StyleProperty<?>> longhands = longhands();
-        List<StyleRule.Declaration> made = new ArrayList<>(12);
+        List<StyleRule.Declaration> made = new ArrayList<>(13);
         for (int i = 0; i < 8; i++) {
             made.add(Shorthand.declaration(longhands.get(i), String.join(", ", columns.get(i)), important));
         }
@@ -68,6 +69,7 @@ public final class AnimationShorthand implements Shorthand {
         made.add(Shorthand.declaration(longhands.get(9), "normal", important));
         made.add(Shorthand.declaration(longhands.get(10), "normal", important));
         made.add(Shorthand.declaration(longhands.get(11), "none", important));
+        made.add(Shorthand.declaration(longhands.get(12), "0s", important));
         for (StyleRule.Declaration one : made) if (one.value().compute() == null) return false;
         out.addAll(made);
         return true;

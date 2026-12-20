@@ -42,6 +42,7 @@ public final class AnimationEngine {
     private static final Set<StyleProperty<?>> READ = new HashSet<>(Arrays.asList(
             StylePropertyRegistry.ANIMATION_NAME, StylePropertyRegistry.ANIMATION_DURATION,
             StylePropertyRegistry.ANIMATION_TIMING_FUNCTION, StylePropertyRegistry.ANIMATION_DELAY,
+            StylePropertyRegistry.ANIMATION_DELAY_END,
             StylePropertyRegistry.ANIMATION_ITERATION_COUNT, StylePropertyRegistry.ANIMATION_DIRECTION,
             StylePropertyRegistry.ANIMATION_FILL_MODE, StylePropertyRegistry.ANIMATION_PLAY_STATE,
             StylePropertyRegistry.ANIMATION_TIMELINE, StylePropertyRegistry.ANIMATION_RANGE_START,
@@ -252,7 +253,7 @@ public final class AnimationEngine {
         long elapsed = now - one.start - spec.delay();
         if (elapsed < 0) return -1;
         // Past its end it stays there
-        return Math.min(elapsed, spec.duration() * spec.iterations());
+        return Math.min(elapsed, spec.duration() * spec.iterations() + spec.delayEnd());
     }
 
     /** Whether everything shown is still on the element: a transition may have taken a slot. */
@@ -295,7 +296,8 @@ public final class AnimationEngine {
             element.animationEvent(spec.name(), AnimationPhase.START);
         }
         if (position >= iterations) {
-            if (!one.ended) {
+            // The end event, and the animation being over, wait out `animation-delay-end`
+            if (!one.ended && elapsed >= spec.duration() * iterations + spec.delayEnd()) {
                 one.ended = true;
                 element.animationEvent(spec.name(), AnimationPhase.END);
             }
@@ -319,7 +321,7 @@ public final class AnimationEngine {
     private static long triggered(Styleable element, Running one, long now) {
         AnimationSpec spec = one.spec;
         long total = Double.isInfinite(spec.iterations()) ? Long.MAX_VALUE
-                : spec.delay() + (long) (spec.duration() * spec.iterations());
+                : spec.delay() + (long) (spec.duration() * spec.iterations()) + spec.delayEnd();
         if (one.direction != 0 && !spec.paused()) {
             one.held = Math.max(0, Math.min(total, one.held + (now - one.moved) * one.direction));
             if (one.direction > 0 && one.held >= total || one.direction < 0 && one.held <= 0) one.direction = 0;

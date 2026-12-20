@@ -1405,6 +1405,8 @@ public class StylePropertyRegistry {
     public static final StyleProperty<List<String>> ANIMATION_DURATION = animation("animation-duration", "0s", AnimationGrammar.DURATION);
     public static final StyleProperty<List<String>> ANIMATION_TIMING_FUNCTION = animation("animation-timing-function", "ease", AnimationGrammar.TIMING);
     public static final StyleProperty<List<String>> ANIMATION_DELAY = animation("animation-delay", "0s", AnimationGrammar.DELAY);
+    /** CrystalGUI's, from CSS Animations 2's draft: time the animation lasts after its active interval; never negative. */
+    public static final StyleProperty<List<String>> ANIMATION_DELAY_END = animation("animation-delay-end", "0s", AnimationGrammar.DELAY_END);
     public static final StyleProperty<List<String>> ANIMATION_ITERATION_COUNT = animation("animation-iteration-count", "1", AnimationGrammar.COUNT);
     public static final StyleProperty<List<String>> ANIMATION_DIRECTION = animation("animation-direction", "normal", AnimationGrammar.DIRECTION);
     public static final StyleProperty<List<String>> ANIMATION_FILL_MODE = animation("animation-fill-mode", "none", AnimationGrammar.FILL);
