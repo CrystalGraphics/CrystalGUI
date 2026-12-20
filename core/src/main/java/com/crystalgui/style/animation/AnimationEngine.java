@@ -11,7 +11,9 @@ import com.crystalgui.style.variable.DeferredValue;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -34,6 +36,15 @@ import java.util.function.Function;
  * </ul>
  */
 public final class AnimationEngine {
+
+    private static final Set<StyleProperty<?>> READ = new HashSet<>(Arrays.asList(
+            StylePropertyRegistry.ANIMATION_NAME, StylePropertyRegistry.ANIMATION_DURATION,
+            StylePropertyRegistry.ANIMATION_TIMING_FUNCTION, StylePropertyRegistry.ANIMATION_DELAY,
+            StylePropertyRegistry.ANIMATION_ITERATION_COUNT, StylePropertyRegistry.ANIMATION_DIRECTION,
+            StylePropertyRegistry.ANIMATION_FILL_MODE, StylePropertyRegistry.ANIMATION_PLAY_STATE,
+            StylePropertyRegistry.ANIMATION_TIMELINE, StylePropertyRegistry.ANIMATION_RANGE_START,
+            StylePropertyRegistry.ANIMATION_RANGE_END, StylePropertyRegistry.ANIMATION_COMPOSITION,
+            StylePropertyRegistry.ANIMATION_TRIGGER));
 
     private static final class Running {
         AnimationSpec spec;
@@ -58,6 +69,8 @@ public final class AnimationEngine {
         final List<Running> running = new ArrayList<>();
         /** Its styles were read again since it was last sampled. */
         boolean stale = true;
+        /** It names an animation that has no {@code @keyframes}, which a stylesheet may still bring. */
+        boolean waiting;
         /** What is on the element now, by property, so a still frame writes nothing. */
         final Map<StyleProperty<?>, Object> shown = new HashMap<>();
     }
@@ -71,6 +84,16 @@ public final class AnimationEngine {
 
     public AnimationEngine(Function<String, Keyframes> keyframes) {
         this.keyframes = keyframes;
+    }
+
+    /** Whether an animation is made from {@code property}, so a change to it has to reach {@link #changed}. */
+    public static boolean reads(StyleProperty<?> property) {
+        return READ.contains(property);
+    }
+
+    /** The {@code @keyframes} may be other ones now: every animation looks its own up again at the next tick. */
+    public void keyframesChanged() {
+        changed.addAll(active.keySet());
     }
 
     /** {@code element}'s {@code animation-*} values may have changed: read at the next tick. */
@@ -111,7 +134,8 @@ public final class AnimationEngine {
         while (entries.hasNext()) {
             var entry = entries.next();
             apply(entry.getKey(), entry.getValue(), now);
-            if (entry.getValue().running.isEmpty() && entry.getValue().shown.isEmpty()) entries.remove();
+            Animated animated = entry.getValue();
+            if (animated.running.isEmpty() && animated.shown.isEmpty() && !animated.waiting) entries.remove();
         }
     }
 
@@ -123,9 +147,13 @@ public final class AnimationEngine {
         Animated animated = had == null ? new Animated() : had;
         List<Running> before = new ArrayList<>(animated.running);
         animated.running.clear();
+        animated.waiting = false;
         for (AnimationSpec spec : specs) {
             Keyframes frames = keyframes.apply(spec.name());
-            if (frames == null) continue;
+            if (frames == null) {
+                animated.waiting = true;
+                continue;
+            }
             Running one = null;
             for (int i = 0; i < before.size(); i++) {
                 if (before.get(i).spec.name().equals(spec.name())) {
