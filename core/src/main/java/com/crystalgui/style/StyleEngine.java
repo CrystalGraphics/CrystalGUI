@@ -216,6 +216,16 @@ public final class StyleEngine {
         return null;
     }
 
+    /** @see AnimationEngine#animate */
+    public com.crystalgui.style.animation.Animation animate(Styleable element, com.crystalgui.style.animation.KeyframeEffect effect) {
+        return animationEngine.animate(element, effect);
+    }
+
+    /** The animations on {@code element}: its CSS animations, then those made from Java. */
+    public java.util.List<com.crystalgui.style.animation.Animation> animationsOf(Styleable element) {
+        return animationEngine.animationsOf(element);
+    }
+
     /** Where an element says its {@code animation-*} values changed. */
     AnimationEngine animations() {
         return animationEngine;

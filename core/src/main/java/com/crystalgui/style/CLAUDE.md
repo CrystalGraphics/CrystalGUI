@@ -455,6 +455,11 @@ shared stack, `com.crystalgraphics.easing`: `CgEasing`, the library `CgEasings` 
 move. It is told of a change by `ElementStyle.resolveTouched`, and `UIElement.onAnimation` says start, iteration and
 end.
 
+**From Java**: `UIElement.animate(keyframes, timing)` and `getAnimations()` give `Animation` objects (play, pause, seek,
+rate, reverse, finish, cancel, `commitStyles`) over the same `Running` the CSS makes, so a CSS animation is controlled
+the same way. A script animation (`Running.scripted`) survives a re-read of the style; a CSS one you play or pause stays
+so (`userPlayState`) until the CSS stops asking for it. Times are milliseconds at the API, nanoseconds inside.
+
 ### `transform`
 
 `Transform` is an **ordered list of ops**, not translate/scale/rotate fields — because CSS composes

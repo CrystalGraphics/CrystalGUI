@@ -11,7 +11,11 @@ import com.crystalgui.style.HighlightStyle;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.core.signal.Signal;
+import com.crystalgui.style.animation.Animation;
 import com.crystalgui.style.animation.AnimationEvent;
+import com.crystalgui.style.animation.EffectTiming;
+import com.crystalgui.style.animation.Keyframe;
+import com.crystalgui.style.animation.KeyframeEffect;
 import com.crystalgui.style.transition.TransitionEvent;
 import com.crystalgui.style.transition.ViewTransitionScope;
 import com.crystalgui.style.transition.TransitionPhase;
@@ -176,6 +180,46 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     @Override
     public void animationEvent(String name, AnimationPhase phase) {
         onAnimation.emit(new AnimationEvent(name, phase));
+    }
+
+    /**
+     * Animates this element from Java, as the web's {@code element.animate()}: the keyframes over the timing, running at once.
+     *
+     * <pre>{@code
+     * card.animate(List.of(Keyframe.at(0).set("opacity", "0"), Keyframe.at(1).set("opacity", "1")), EffectTiming.of(300));
+     * card.animate(List.of(Keyframe.of().set("transform", "scale(1.1)")), EffectTiming.of(600).iterations(Double.POSITIVE_INFINITY)
+     *         .direction(EffectTiming.Direction.ALTERNATE));
+     * }</pre>
+     *
+     * <p>It plays after the CSS animations, so it wins a property both move. With no fill it leaves nothing behind when it ends.</p>
+     */
+    public Animation animate(List<Keyframe> keyframes, EffectTiming timing) {
+        return animate(new KeyframeEffect(this, keyframes, timing));
+    }
+
+    /** As {@link #animate(List, EffectTiming)}, for an effect already made. */
+    public Animation animate(KeyframeEffect effect) {
+        UIDocument owner = document();
+        if (owner == null) throw new IllegalStateException("<" + name + "> is not in a document");
+        return owner.styles().animate(this, effect);
+    }
+
+    /** Every animation on this element, in the web's order: CSS animations, then those made from Java. */
+    public List<Animation> getAnimations() {
+        return getAnimations(false);
+    }
+
+    /** As {@link #getAnimations()}; {@code subtree} adds those on everything inside, in tree order. */
+    public List<Animation> getAnimations(boolean subtree) {
+        UIDocument owner = document();
+        if (owner == null) return List.of();
+        List<Animation> out = new ArrayList<>(owner.styles().animationsOf(this));
+        if (subtree) {
+            for (Object child : composedChildren()) {
+                if (child instanceof UIElement each) out.addAll(each.getAnimations(true));
+            }
+        }
+        return out;
     }
 
     /**

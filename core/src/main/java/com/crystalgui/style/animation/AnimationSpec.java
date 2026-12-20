@@ -11,7 +11,8 @@ import java.util.List;
 import java.util.Locale;
 
 /** One of an element's animations, read from the {@code animation-*} longhands. */
-record AnimationSpec(String name, long duration, CgEasing easing, long delay, long delayEnd, double iterations, boolean reverse,
+record AnimationSpec(String name, long duration, CgEasing easing, @Nullable CgEasing effectEasing, double iterationStart,
+                     long delay, long delayEnd, double iterations, boolean reverse,
                      boolean alternate, boolean forwards, boolean backwards, boolean paused,
                      AnimationTimeline timeline, AnimationRange range, Composition.Mode composition,
                      @Nullable AnimationTrigger trigger) {
@@ -40,7 +41,7 @@ record AnimationSpec(String name, long duration, CgEasing easing, long delay, lo
                 iterations = 1;
             }
             out.add(new AnimationSpec(name, duration == null ? 0 : Math.max(0, duration),
-                    easing == null ? easing("ease") : easing, delay == null ? 0 : delay,
+                    easing == null ? easing("ease") : easing, null, 0d, delay == null ? 0 : delay,
                     delayEnd == null ? 0 : Math.max(0, delayEnd), Math.max(0, iterations),
                     direction.endsWith("reverse"), direction.startsWith("alternate"),
                     fill.equals("forwards") || fill.equals("both"), fill.equals("backwards") || fill.equals("both"),
