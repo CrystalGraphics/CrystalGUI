@@ -46,6 +46,14 @@ public interface Styleable extends StyleScope {
     default void generatedContentChanged() {
     }
 
+    /**
+     * Whether a {@code ::before} or {@code ::after} here gets an element of its own, which takes every property. Where
+     * it doesn't, the owner draws the content in its own text, so only what can't move that text applies.
+     */
+    default boolean generatesBoxes() {
+        return false;
+    }
+
     /** The element this is the {@code ::before} or {@code ::after} box of, or null. */
     @Nullable
     default Styleable generatedFor() {

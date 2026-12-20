@@ -597,7 +597,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * Whether a {@code ::before} or {@code ::after} here gets an element of its own, laid out before or after the
      * children. Not where an element draws its content itself: text splices the strings into its own.
      */
-    protected boolean generatesBoxes() {
+    @Override
+    public boolean generatesBoxes() {
         return pseudoName == null && !(this instanceof Measurable) && !(this instanceof UISlot);
     }
 
