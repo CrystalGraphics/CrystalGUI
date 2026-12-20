@@ -3,6 +3,7 @@ package com.crystalgui.style.animation;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 import com.crystalgui.style.CssLength;
+import com.crystalgui.style.Styleable;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -18,9 +19,15 @@ import java.util.Locale;
  * }</pre>
  */
 public record AnimationTimeline(Kind kind, String name, Scroller scroller, Axis axis, @Nullable CssLength insetStart,
-                                @Nullable CssLength insetEnd) {
+                                @Nullable CssLength insetEnd, @Nullable Styleable source) {
 
-    /** {@code AUTO} is the document's clock. */
+    /** One a stylesheet reads: no element named, so the animation's own is the reference. */
+    public AnimationTimeline(Kind kind, String name, Scroller scroller, Axis axis, @Nullable CssLength insetStart,
+                             @Nullable CssLength insetEnd) {
+        this(kind, name, scroller, axis, insetStart, insetEnd, null);
+    }
+
+    /** {@code AUTO} is the document's clock. {@code SCROLL} and {@code VIEW} with a {@link #source} follow that element. */
     public enum Kind { AUTO, NONE, NAMED, SCROLL, VIEW }
 
     /** Which scroller {@code scroll()} follows. */

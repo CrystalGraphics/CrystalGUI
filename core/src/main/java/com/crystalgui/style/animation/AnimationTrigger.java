@@ -14,7 +14,12 @@ import java.util.Locale;
  *         animation-trigger: --seen play-forwards play-backwards; }
  * }</pre>
  */
-public record AnimationTrigger(String name, Action in, Action out) {
+public record AnimationTrigger(String name, Action in, Action out, @Nullable TimelineTrigger object) {
+
+    /** One a stylesheet names: the {@code timeline-trigger} it follows is found by its name. */
+    public AnimationTrigger(String name, Action in, Action out) {
+        this(name, in, out, null);
+    }
 
     public enum Action { NONE, PLAY, PLAY_ONCE, PLAY_FORWARDS, PLAY_BACKWARDS, PAUSE, RESET, REPLAY }
 

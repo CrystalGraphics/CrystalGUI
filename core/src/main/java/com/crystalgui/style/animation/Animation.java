@@ -82,6 +82,13 @@ public final class Animation {
 
         AnimationTimeline timeline();
 
+        AnimationRange range();
+
+        void range(AnimationRange range);
+
+        /** Follows {@code trigger}'s activations, or none with null. */
+        void trigger(@Nullable AnimationTrigger trigger);
+
         /** The clock now, in nanoseconds. */
         long now();
     }
@@ -141,6 +148,41 @@ public final class Animation {
     /** The timeline it runs on: the document's clock unless it is driven by a scroll or view timeline. */
     public AnimationTimeline timeline() {
         return backend.timeline();
+    }
+
+    /** Where on its timeline it starts: the range of a scroll or view timeline it runs over. */
+    public AnimationRange.Edge rangeStart() {
+        return backend.range().start();
+    }
+
+    public AnimationRange.Edge rangeEnd() {
+        return backend.range().end();
+    }
+
+    /** Runs it over {@code range} of its timeline: {@code animation.range(AnimationRange.parse("entry"))}. */
+    public void range(AnimationRange range) {
+        backend.range(range);
+    }
+
+    /**
+     * How far through its effect it is, 0 to 1, or null when it has no end: a repeat for ever, or not started. On a scroll
+     * timeline, how far the timeline is through its range.
+     */
+    @Nullable
+    public Double overallProgress() {
+        if (backend.cancelled()) return null;
+        if (backend.timeline().kind() != AnimationTimeline.Kind.AUTO) {
+            double progress = backend.target().timelineProgress(backend.timeline(), backend.range());
+            return Double.isNaN(progress) ? null : Math.max(0, Math.min(1, progress));
+        }
+        long end = backend.endNanos();
+        if (end == Long.MAX_VALUE || end <= 0) return null;
+        return Math.max(0, Math.min(1, backend.timeNanos() / (double) end));
+    }
+
+    /** Hands it to {@code trigger}, or to none: the engine plays it by what the trigger does. */
+    void trigger(@Nullable AnimationTrigger trigger) {
+        backend.trigger(trigger);
     }
 
     /** Milliseconds into it, the effect's delay included. */

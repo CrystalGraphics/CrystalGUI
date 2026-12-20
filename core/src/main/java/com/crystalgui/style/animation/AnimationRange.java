@@ -52,6 +52,34 @@ public record AnimationRange(Edge start, Edge end) {
         }
     }
 
+    /**
+     * {@code entry}, {@code cover 25% cover 75%} or {@code 100px 300px}: a range as {@code animation-range} writes it.
+     *
+     * @throws IllegalArgumentException when it is none
+     */
+    public static AnimationRange parse(String text) {
+        List<String> words = AnimationList.split(text.trim().toLowerCase(Locale.ROOT), ' ');
+        if (words.isEmpty()) throw new IllegalArgumentException("empty range");
+        Edge start = null, end = null;
+        // One edge may be a phase with an offset: split where the second one starts
+        for (int split = 1; split <= words.size() && end == null; split++) {
+            Edge first = Edge.parse(String.join(" ", words.subList(0, split)));
+            if (first == null) continue;
+            if (split == words.size()) {
+                start = first;
+                end = first.phase() != Phase.NORMAL && first.offset() == null ? first : Edge.NORMAL;
+                break;
+            }
+            Edge second = Edge.parse(String.join(" ", words.subList(split, words.size())));
+            if (second != null) {
+                start = first;
+                end = second;
+            }
+        }
+        if (start == null || end == null) throw new IllegalArgumentException("'" + text + "' is no animation range");
+        return new AnimationRange(start, end);
+    }
+
     public static final AnimationRange NORMAL = new AnimationRange(Edge.NORMAL, Edge.NORMAL);
 
     /** A range name that can place a keyframe: {@code normal} cannot. */

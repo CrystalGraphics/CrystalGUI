@@ -2,7 +2,9 @@ package com.crystalgui.style.transition;
 
 import com.crystalgui.style.ElementStyle;
 import com.crystalgui.style.animation.Animation;
+import com.crystalgui.style.animation.AnimationRange;
 import com.crystalgui.style.animation.AnimationTimeline;
+import com.crystalgui.style.animation.AnimationTrigger;
 import com.crystalgui.style.animation.EffectTiming;
 import com.crystalgui.style.animation.KeyframeEffect;
 import javax.annotation.Nullable;
@@ -260,6 +262,21 @@ public final class TransitionEngine {
         @Override
         public AnimationTimeline timeline() {
             return AnimationTimeline.AUTO;
+        }
+
+        @Override
+        public AnimationRange range() {
+            return AnimationRange.NORMAL;
+        }
+
+        @Override
+        public void range(AnimationRange range) {
+            throw new UnsupportedOperationException("a transition runs on the document's clock, which has no range");
+        }
+
+        @Override
+        public void trigger(AnimationTrigger trigger) {
+            throw new UnsupportedOperationException("a transition is started by its style change, not by a trigger");
         }
     }
 
