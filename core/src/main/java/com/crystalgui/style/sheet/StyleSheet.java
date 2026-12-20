@@ -415,7 +415,7 @@ public final class StyleSheet {
             }
         }
         List<Keyframes.Frame> out = new ArrayList<>();
-        frames.forEach((offset, declarations) -> out.add(new Keyframes.Frame(offset, List.copyOf(declarations))));
+        frames.forEach((offset, declarations) -> out.add(Keyframes.Frame.of(offset, declarations)));
         return Optional.of(new Keyframes(name, List.copyOf(out)));
     }
 

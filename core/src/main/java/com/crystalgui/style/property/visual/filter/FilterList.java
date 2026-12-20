@@ -130,6 +130,33 @@ public final class FilterList {
         return new FilterList(out);
     }
 
+    /** {@code under} then {@code over}: what {@code animation-composition: add} makes of two lists. */
+    public static FilterList concat(FilterList under, FilterList over) {
+        FilterFunction[] out = Arrays.copyOf(under.functions, under.functions.length + over.functions.length);
+        System.arraycopy(over.functions, 0, out, under.functions.length, over.functions.length);
+        return out.length == 0 ? NONE : new FilterList(out);
+    }
+
+    /**
+     * Two lists as {@code animation-composition: accumulate} has them: each pair of one kind becomes one function,
+     * and what is left over, or does not pair, follows.
+     */
+    public static FilterList accumulate(FilterList under, FilterList over) {
+        FilterFunction[] out = new FilterFunction[Math.max(under.functions.length, over.functions.length)];
+        for (int i = 0; i < out.length; i++) {
+            if (i >= under.functions.length) {
+                out[i] = over.functions[i];
+            } else if (i >= over.functions.length) {
+                out[i] = under.functions[i];
+            } else if (under.functions[i].accumulatesWith(over.functions[i])) {
+                out[i] = FilterFunction.accumulate(under.functions[i], over.functions[i]);
+            } else {
+                return concat(under, over);
+            }
+        }
+        return out.length == 0 ? NONE : new FilterList(out);
+    }
+
     @Override
     public boolean equals(Object o) {
         return this == o || (o instanceof FilterList other && Arrays.equals(functions, other.functions));
