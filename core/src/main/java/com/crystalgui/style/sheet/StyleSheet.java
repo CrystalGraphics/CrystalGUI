@@ -191,6 +191,104 @@ public final class StyleSheet {
         return keyframes.get(name);
     }
 
+    /** The engines this sheet is installed in, weakly: told when its {@code @keyframes} are edited. */
+    private final java.util.Set<StyleEngine> engines =
+            java.util.Collections.synchronizedSet(java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>()));
+
+    /** {@code engine} holds this sheet from now on. */
+    public void attach(StyleEngine engine) {
+        engines.add(engine);
+    }
+
+    /** Its editable {@code @keyframes} by name, made when first asked for; a file read again puts the rules back. */
+    private final Map<String, KeyframesRule> editable = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Its {@code @keyframes} named {@code name}, to read and edit from Java, or null.
+     *
+     * <pre>{@code
+     * sheet.keyframesRule("pulse").appendRule("50% { opacity: 0.5; }");   // running animations follow
+     * }</pre>
+     */
+    @Nullable
+    public KeyframesRule keyframesRule(String name) {
+        KeyframesRule had = editable.get(name);
+        if (had != null) return had;
+        for (CssSyntax.Rule rule : CssSyntax.rules(source.text())) {
+            if (rule.atRule() == null || !(rule.atRule().equalsIgnoreCase("@keyframes")
+                    || rule.atRule().equalsIgnoreCase("@-webkit-keyframes"))) continue;
+            String text = source.text().substring(rule.start(), rule.end());
+            int head = text.indexOf("keyframes") + "keyframes".length();
+            int open = text.indexOf('{');
+            if (open < 0 || head > open) continue;
+            String written = text.substring(head, open).trim();
+            if (written.length() > 1 && (written.charAt(0) == '"' || written.charAt(0) == '\'')) {
+                written = written.substring(1, written.length() - 1);
+            }
+            if (!written.equals(name)) continue;
+            KeyframesRule parsed = KeyframesRule.parse(this, name, text);
+            if (parsed != null) had = parsed;
+        }
+        if (had == null && keyframes.containsKey(name)) had = new KeyframesRule(this, name);
+        if (had != null) editable.put(name, had);
+        return had;
+    }
+
+    /**
+     * Adds an {@code @keyframes} rule, replacing one of the name, and answers it.
+     *
+     * <pre>{@code
+     * sheet.insertKeyframes("@keyframes pulse { from { opacity: 1 } to { opacity: 0.4 } }");
+     * }</pre>
+     *
+     * @throws IllegalArgumentException when it is no {@code @keyframes} rule with a name and a block
+     */
+    public KeyframesRule insertKeyframes(String css) {
+        Optional<Keyframes> read = keyframesOf(css, source.place(1, "@keyframes"));
+        if (read.isEmpty()) throw new IllegalArgumentException("'" + css + "' is no @keyframes rule with a name and a block");
+        String name = read.get().name();
+        KeyframesRule rule = KeyframesRule.parse(this, name, css);
+        if (rule == null) throw new IllegalArgumentException("'" + css + "' has no block");
+        editable.put(name, rule);
+        Map<String, Keyframes> next = new HashMap<>(keyframes);
+        next.put(name, read.get());
+        keyframes = Map.copyOf(next);
+        revision++;
+        engagedEngines();
+        return rule;
+    }
+
+    /** Takes the {@code @keyframes} named {@code name} out; the animations that named it stop. */
+    public void deleteKeyframes(String name) {
+        editable.remove(name);
+        if (!keyframes.containsKey(name)) return;
+        Map<String, Keyframes> next = new HashMap<>(keyframes);
+        next.remove(name);
+        keyframes = Map.copyOf(next);
+        revision++;
+        engagedEngines();
+    }
+
+    private void engagedEngines() {
+        StyleEngine[] each;
+        synchronized (engines) {
+            each = engines.toArray(new StyleEngine[0]);
+        }
+        for (StyleEngine engine : each) engine.keyframesEdited();
+    }
+
+    /** {@code rule} was edited: its frames are made again, and every document with this sheet matches again. */
+    void keyframesEdited(KeyframesRule rule) {
+        Optional<Keyframes> read = rule.rules().isEmpty() ? Optional.of(new Keyframes(rule.name(), List.of()))
+                : keyframesOf(rule.cssText(), source.place(1, "@keyframes"));
+        if (read.isEmpty()) return;
+        Map<String, Keyframes> next = new HashMap<>(keyframes);
+        next.put(rule.name(), read.get());
+        keyframes = Map.copyOf(next);
+        revision++;
+        engagedEngines();
+    }
+
     /** The {@code @layer}s it names, in the order first named; a nested one as {@code outer.inner}. */
     public List<String> layers() {
         return layers;
@@ -1017,6 +1115,7 @@ public final class StyleSheet {
         imported = imports.files;
         layers = List.copyOf(imports.layers);
         keyframes = Map.copyOf(imports.keyframes);
+        editable.clear();
         properties = Map.copyOf(imports.properties);
         positionTries = Map.copyOf(imports.positionTries);
         replaceRules(imports.waiting ? List.of() : rules);
