@@ -34,8 +34,9 @@ import java.util.List;
  * What is behind the desktop is the harness's world, not Minecraft's: a picture that needs the game's is taken there.</p>
  */
 public final class StudioScene implements InteractiveSceneLifecycle {
-    /** For stages that show attribute selectors: a stage can only set an attribute some Java has declared. */
-    static final Attribute<String> RARITY = Attribute.of("rarity", String.class, "");
+    /** For stages that show attributes: a stage can only set one some Java has declared. */
+    static final Attribute<String> RARITY = Attribute.of("rarity", String.class, ""),
+            ELEMENT = Attribute.of("element", String.class, ""), COUNT = Attribute.of("count", String.class, "");
 
 
     private HarnessContext ctx;
