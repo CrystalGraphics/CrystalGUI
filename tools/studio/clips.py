@@ -16,6 +16,9 @@ from PIL import Image, ImageSequence
 QUALITY = 95
 # libwebp's slowest method (6) takes ten times as long as 4 for a file 2% smaller
 METHOD = 4
+# Only the first frame is stored whole. Pillow stores a lossy clip's whole picture again every 5 frames, which made clips with a
+# still background about five times the size
+FIRST_ONLY = {"kmin": 0, "kmax": 0}
 
 
 # The threads that encode clips' frames, whoever asks: two are plenty, and they leave the computer to whoever uses it
@@ -90,7 +93,7 @@ def save_clip_lossy(frames, fps, path, quality):
     path.parent.mkdir(parents=True, exist_ok=True)
     part = path.with_suffix(".part")
     frames[0].save(part, "WEBP", save_all=True, append_images=frames[1:], duration=round(1000 / fps), loop=0,
-                   lossless=False, quality=quality, method=6)
+                   lossless=False, quality=quality, method=6, **FIRST_ONLY)
     part.replace(path)
 
 
@@ -98,7 +101,7 @@ def save_lossy(frames, fps, path, quality):
     path.parent.mkdir(parents=True, exist_ok=True)
     part = path.with_suffix(".part")
     frames[0].save(part, "WEBP", save_all=True, append_images=frames[1:], duration=round(1000 / fps), loop=0,
-                   lossless=False, quality=quality, method=METHOD)
+                   lossless=False, quality=quality, method=METHOD, **FIRST_ONLY)
     # The encoder merges frames that are the same, so what has to be right is how long it plays
     want, plays = len(frames) * round(1000 / fps), 0
     with Image.open(part) as back:
