@@ -339,6 +339,8 @@ public final class StyleEngine {
         UiTrace.blame("markAllDirty", "com.crystalgui.style");
         CgTrace.add(UiTrace.FRAME, "whole-window-invalidations", 1);
         dirtyMatch.addAll(elements.get());
+        // Re-matching says nothing of an element whose own values stay: edited frames reach it from here
+        animationEngine.keyframesChanged();
     }
 
     /**

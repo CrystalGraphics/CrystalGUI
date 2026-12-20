@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.animation.AnimationEngine;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.CssWide;
 import com.crystalgui.core.CrystalGuiCore;
@@ -497,8 +498,9 @@ public final class ElementStyle {
 
         var oldRealValues = new HashMap<StyleProperty<?>, Object>();
         var wasResolved = new HashSet<StyleProperty<?>>();
-        boolean shownMoved = false;
+        boolean shownMoved = false, animates = false;
         for (var p : touched) {
+            animates |= AnimationEngine.reads(p);
             if (realSlots.containsKey(p)) wasResolved.add(p);
             var oldRealSlot = realSlots.get(p);
             oldRealValues.put(p, oldRealSlot == null ? null : oldRealSlot.value());
@@ -515,11 +517,7 @@ public final class ElementStyle {
             resolveOne(p, oldRealValues.get(p), wasResolved.contains(p));
         }
         var styling = host.styleEngine();
-        if (styling != null && (touched.contains(StylePropertyRegistry.ANIMATION_NAME)
-                || touched.contains(StylePropertyRegistry.ANIMATION_PLAY_STATE)
-                || touched.contains(StylePropertyRegistry.ANIMATION_DURATION))) {
-            styling.animations().changed(host);
-        }
+        if (styling != null && animates) styling.animations().changed(host);
         // KEPT when no displayed value moved: a re-match landing on the same values (a live label's class
         // toggled back, :blank re-asked) must not hand the box tree a new style to apply and relayout.
         if (shownMoved) dropComputed();

@@ -10926,8 +10926,10 @@ com/crystalgui/style/animation/AnimationEngine
   method public <init> (Ljava/util/function/Function;)V
   method public changed (Lcom/crystalgui/style/Styleable;)V
   method public isAnimating ()Z
+  method public keyframesChanged ()V
   method public onElementDetached (Lcom/crystalgui/style/Styleable;)V
   method public tick ()V
+  method public,static reads (Lcom/crystalgui/style/property/StyleProperty;)Z
 com/crystalgui/style/animation/AnimationEvent
   access public,final,record
   extends java/lang/Record
@@ -13386,7 +13388,7 @@ com/crystalgui/style/property/visual/image/ImageRendering
   field public,static,final HIGH_QUALITY Lcom/crystalgui/style/property/visual/image/ImageRendering;
   field public,static,final PIXELATED Lcom/crystalgui/style/property/visual/image/ImageRendering;
   field public,static,final SMOOTH Lcom/crystalgui/style/property/visual/image/ImageRendering;
-  method public smooth (Z)Z
+  method public filter ()Lcom/crystalgraphics/api/texture/CgSampler$Filter;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/image/ImageRendering;
   method public,static values ()[Lcom/crystalgui/style/property/visual/image/ImageRendering;
 com/crystalgui/style/property/visual/image/ImageValue

@@ -77,6 +77,32 @@ public class KeyframeAnimationTest {
         assertEquals(List.of("grow START", "grow ITERATION"), events.subList(0, 2));
     }
 
+    /** Saving a stylesheet while it plays: each edit shows on the animation that is already running. */
+    @Test
+    public void anEditedStylesheetReachesARunningAnimation() {
+        String frames = "@keyframes slide { from { width: 0px; } to { width: 100px; } }";
+        StyleSheet sheet = StyleSheet.parse(frames + " .card { animation: slide 4s infinite; }");
+        play("");
+        document.styles().addStylesheet(sheet);
+        at(0);
+        assertEquals("ease", 80.2f, at(2), 0.5f);
+        StyleSheet linear = StyleSheet.parse(frames + " .card { animation: slide 4s linear infinite; }");
+        document.styles().replaceStylesheet(sheet, linear);
+        at(2);
+        assertEquals("its timing function alone", 50f, at(2), 0.5f);
+        StyleSheet further = StyleSheet.parse(frames.replace("100px", "60px") + " .card { animation: slide 4s linear infinite; }");
+        document.styles().replaceStylesheet(linear, further);
+        at(2);
+        assertEquals("its keyframes alone", 30f, at(2), 0.5f);
+        StyleSheet misspelled = StyleSheet.parse(frames.replace("slide", "glide") + " .card { animation: slide 4s linear infinite; }");
+        document.styles().replaceStylesheet(further, misspelled);
+        at(2);
+        assertEquals("no keyframes of that name", 20f, at(2), 0.5f);
+        document.styles().replaceStylesheet(misspelled, linear);
+        at(2);
+        assertEquals("the name put right", 50f, at(4), 0.5f);
+    }
+
     @Test
     public void aFrameLeftOutIsTheCascadesAndRemovingTheNameStops() {
         play(".card.on { animation: mid 2s linear; }");
