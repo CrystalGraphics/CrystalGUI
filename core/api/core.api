@@ -10951,6 +10951,7 @@ com/crystalgui/style/animation/Animation
   method public <init> (Lcom/crystalgui/style/animation/Animation$Backend;)V
   method public animationName ()Ljava/lang/String;
   method public cancel ()V
+  method public cancelledByEngine ()V
   method public commitStyles ()V
   method public currentTime ()D
   method public currentTime (D)V
@@ -16087,6 +16088,7 @@ com/crystalgui/style/transition/TransitionEngine
   access public,final
   extends java/lang/Object
   method public <init> ()V
+  method public animationsOf (Lcom/crystalgui/style/Styleable;)Ljava/util/List;
   method public hasRequests ()Z
   method public isAnimating ()Z
   method public isAnimating (Lcom/crystalgui/style/Styleable;)Z

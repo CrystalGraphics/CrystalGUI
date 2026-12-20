@@ -223,7 +223,10 @@ public final class StyleEngine {
 
     /** The animations on {@code element}: its CSS animations, then those made from Java. */
     public java.util.List<com.crystalgui.style.animation.Animation> animationsOf(Styleable element) {
-        return animationEngine.animationsOf(element);
+        java.util.List<com.crystalgui.style.animation.Animation> out = new java.util.ArrayList<>(
+                transitionEngine.animationsOf(element));
+        out.addAll(animationEngine.animationsOf(element));
+        return out;
     }
 
     /** Where an element says its {@code animation-*} values changed. */

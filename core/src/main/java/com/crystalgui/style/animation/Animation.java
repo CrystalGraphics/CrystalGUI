@@ -89,7 +89,7 @@ public final class Animation {
     private final Backend backend;
     private String id = "";
     private boolean persisted;
-    private boolean finishSent;
+    private boolean finishSent, cancelSent;
     private boolean removeSent;
     private CompletableFuture<Animation> finished = new CompletableFuture<>();
 
@@ -203,6 +203,7 @@ public final class Animation {
     public void play() {
         if (backend.cancelled()) {
             backend.restart();
+            cancelSent = false;
             return;
         }
         if (reachedEnd()) backend.seekNanos(backend.rate() > 0 ? 0 : backend.endNanos());
@@ -212,7 +213,10 @@ public final class Animation {
     }
 
     public void pause() {
-        if (backend.cancelled()) backend.restart();
+        if (backend.cancelled()) {
+            backend.restart();
+            cancelSent = false;
+        }
         backend.pause();
     }
 
@@ -220,6 +224,13 @@ public final class Animation {
     public void cancel() {
         if (backend.cancelled()) return;
         backend.cancel();
+        cancelledByEngine();
+    }
+
+    /** The engine took it off, or {@link #cancel} did: tells the listeners, once until it plays again. */
+    public void cancelledByEngine() {
+        if (cancelSent) return;
+        cancelSent = true;
         finishSent = false;
         finished.completeExceptionally(new java.util.concurrent.CancellationException("animation cancelled"));
         finished = new CompletableFuture<>();
@@ -231,7 +242,10 @@ public final class Animation {
         if (backend.rate() > 0 && backend.endNanos() == Long.MAX_VALUE) {
             throw new IllegalStateException("an animation that repeats for ever has no end to finish at");
         }
-        if (backend.cancelled()) backend.restart();
+        if (backend.cancelled()) {
+            backend.restart();
+            cancelSent = false;
+        }
         backend.seekNanos(backend.rate() > 0 ? backend.endNanos() : 0);
         backend.resume();
     }
