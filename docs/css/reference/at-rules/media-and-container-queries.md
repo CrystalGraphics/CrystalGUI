@@ -132,9 +132,9 @@ one answer and never changes. They're here so that CSS from the web takes the ri
 - **A condition CrystalGUI doesn't know is never true,** not even with `not` in front.
 - **It goes at the top of a stylesheet, or inside a rule.** See [Nesting](nesting.md).
 - **`prefers-color-scheme` asks about the player's theme,** not one your app sets on an element. For that, use
-  [light-dark()](../../core/10-make-and-use-themes-with-global-variables.md).
+  [light-dark()](../../core/15-themes.md).
 
-**Used in:** [Lesson 14: Change the look with the size of the window or a panel, with @media and @container](../../core/14-change-the-look-by-size-with-media-and-container.md)
+**Used in:** [Lesson 17, Media and container queries: change styles to fit the space](../../core/17-media-and-container-queries.md)
 
 ---
 
@@ -220,7 +220,7 @@ more to see. It has to be inside the list, because `@container` asks about a pan
   size. At the moment, CrystalGUI doesn't.
 - **To use the panel's size in a value,** there are the [cqw and cqh](../values/units.md#sizes-from-a-panel) units.
 
-**Used in:** [Lesson 14: Change the look with the size of the window or a panel, with @media and @container](../../core/14-change-the-look-by-size-with-media-and-container.md)
+**Used in:** [Lesson 17, Media and container queries: change styles to fit the space](../../core/17-media-and-container-queries.md)
 
 ---
 
@@ -255,7 +255,7 @@ That's the same as `container-name: sidebar` and `container-type: inline-size`.
 
 **Default:** `none` and `normal` · **Inherited:** no · **Animates:** no
 
-**Used in:** [Lesson 14: Change the look with the size of the window or a panel, with @media and @container](../../core/14-change-the-look-by-size-with-media-and-container.md)
+**Used in:** [Lesson 17, Media and container queries: change styles to fit the space](../../core/17-media-and-container-queries.md)
 
 ---
 

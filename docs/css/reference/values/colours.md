@@ -57,7 +57,7 @@ examples, `.panel` is an element that holds other elements, and `.title` is some
   [Units](units.md) shows the message the game's log has then.
 
 To give a colour a name of your own and use it in several places, see
-[Use CSS variables to reuse colours and sizes](../../core/09-reuse-colours-and-sizes-with-variables.md).
+[Variables: reuse colours and sizes](../../core/13-variables.md).
 
 ---
 
@@ -90,7 +90,7 @@ To give a colour a name of your own and use it in several places, see
 | `lab(lightness a b)`, `lch(lightness chroma hue)` | older versions of `oklab()` and `oklch()`, called CIE Lab and LCh, which other design tools often use. **Lightness** goes from `0`, black, to `100`, white, or from `0%` to `100%`. `a` and `b` go up to about `125` either way, and chroma from `0` to about `150`. Colours with the same lightness don't look as evenly bright as they do in `oklch()` | `lab(72 10 50)` is a gold, `#d5a952`. `lch(72% 50 80)` is almost the same gold, `#d3a954` |
 | `color(space amount amount amount)` | three amounts, each usually from `0` to `1`. See [Amounts from 0 to 1](#write-amounts-from-0-to-1-with-color) | `color(srgb 0.64 0.28 0.82)` is a purple, `#a347d1` |
 | `contrast-color(colour)` | black or white, whichever is easier to read on that colour | `color: contrast-color(#1f3a5f)` makes white text, and `color: contrast-color(pink)` makes black |
-| `light-dark(light, dark)` | two colours: the first for an element in a light [theme](../../core/10-make-and-use-themes-with-global-variables.md), such as Crystal Light, and the second for an element in any other theme | `color: light-dark(#2b2118, #f4ead8)` makes dark brown text in a light theme, and cream text in a dark one |
+| `light-dark(light, dark)` | two colours: the first for an element in a light [theme](../../core/15-themes.md), such as Crystal Light, and the second for an element in any other theme | `color: light-dark(#2b2118, #f4ead8)` makes dark brown text in a light theme, and cream text in a dark one |
 | `color-mix(in space, colour, colour)` | two colours mixed together. See [Mix two colours](#mix-two-colours) | `color-mix(in srgb, red, blue)` is purple, `#800080` |
 | `transparent` | a colour that's completely invisible | `transparent` |
 | `currentcolor` | the element's own [color](../text/effects.md#color). [Only some properties accept it](#where-currentcolor-works) | `currentcolor` |

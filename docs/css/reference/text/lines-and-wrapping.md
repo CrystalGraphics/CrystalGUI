@@ -21,7 +21,7 @@ its letters, such as underlines.
 
 **They're inherited, except [text-overflow](#text-overflow), [line-clamp](#line-clamp), [max-lines](#max-lines) and
 [text-decoration-inset](#text-decoration-inset).** So you can put the others on a container, and all the text inside it uses them.
-[Use inheritance to pass styles from a container to its contents](../../core/05-pass-styles-down-with-inheritance.md)
+[Inheritance: pass styles down to what's inside](../../core/07-inheritance.md)
 explains how that works.
 
 **At the moment, text boxes and the code editor don't use all of them.** A *no* in this table means the property

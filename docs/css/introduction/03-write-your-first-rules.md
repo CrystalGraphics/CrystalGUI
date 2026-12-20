@@ -63,8 +63,7 @@ values. Check your spelling too: in CSS, it's always `color`, without a *u*. `co
 Here, the selector is the type `text`, so this rule changes every piece of text you made with `UIText`.
 
 **You should see:** *Feed the wolves*, *Bring 5 bones to the pack.*, *Reward* and *Emeralds* turn gold, without
-restarting the game. The word *Accept* doesn't turn gold, because the button made that text, not your Java. [Use
-::part() to style the parts of an element, such as a slider's handle](../core/07-style-element-parts-with-part.md) shows
+restarting the game. The word *Accept* doesn't turn gold, because the button made that text, not your Java. [Parts: style the pieces inside an element](../core/11-parts.md) shows
 how to change text like that.
 
 | Without your rule | `color: gold` |
@@ -139,8 +138,7 @@ to say **what** you want to change:
 | `#accept` | the one element with that **id** | one wolf with its own name |
 
 Remember these wolves, because they'll help in [Lesson 7: Make your rules work together](07-make-your-rules-work-together.md), when
-two rules disagree. These three kinds of selector are all we need for now. [Use selectors to choose which elements your
-CSS changes](../core/02-choose-elements-with-selectors.md) has more kinds, and shows how to combine them.
+two rules disagree. These three kinds of selector are all we need for now. [Selectors: choose which elements to style](../core/03-selectors.md) has more kinds, and shows how to combine them.
 
 **You should see:** a deep yellow **Accept** button. The word *Accept* is hard to read on that yellow, so we'll make it
 clearer in the next lesson. For now, the button stays the same yellow when you point at it.

@@ -24,7 +24,7 @@ The word *Wolves* in white, then gold, then in JetBrains Mono, then bold and lea
 - **The text in the code editor** (`TextEditor`, type `texteditor`).
 
 **They're inherited.** So you can put them on a container, and all the text inside it uses them.
-[Use inheritance to pass styles from a container to its contents](../../core/05-pass-styles-down-with-inheritance.md)
+[Inheritance: pass styles down to what's inside](../../core/07-inheritance.md)
 explains how that works.
 
 **[font-size](#font-size) is different:** CrystalGUI's default CSS rules, called built-in styles, give
@@ -125,8 +125,7 @@ doesn't change the text inside it: that text already has its own size. **Put the
 **Default:** `20px`, from the built-in styles. Without them, it's `16px` · **Inherited:** yes, but the built-in styles
 set it on every element · **Animates:** yes
 
-**Used in:** [Choose colours and sizes](../../introduction/04-choose-colours-and-sizes.md) · [Use inheritance to pass
-styles from a container to its contents](../../core/05-pass-styles-down-with-inheritance.md)
+**Used in:** [Choose colours and sizes](../../introduction/04-choose-colours-and-sizes.md) · [Inheritance: pass styles down to what's inside](../../core/07-inheritance.md)
 
 ---
 
@@ -449,8 +448,7 @@ A change to or from `italic` doesn't blend: it happens halfway through.
 
 **Default:** `normal` · **Inherited:** yes · **Animates:** yes
 
-**Used in:** [Use inheritance to pass styles from a container to its
-contents](../../core/05-pass-styles-down-with-inheritance.md)
+**Used in:** [Inheritance: pass styles down to what's inside](../../core/07-inheritance.md)
 
 ---
 

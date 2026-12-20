@@ -179,7 +179,7 @@ Every photo comes from this rule, and each panel's label is the CSS that's diffe
 ## An item, a picture Minecraft draws
 
 An item's icon is a picture too, but one that Minecraft draws for you. An [itemview](../element-types.md) shows an
-item, and its picture is the part `icon`, which [Style the parts of an element](../../core/07-style-element-parts-with-part.md)
+item, and its picture is the part `icon`, which [Style the parts of an element](../../core/11-parts.md)
 explains. These pictures use `itemview::part(icon)` to reach it. The first is a diamond sword with no effect:
 
 <p><img src="../../../../images/css/reference/images/effects/sword-source.webp" alt="A diamond sword, with no effects" width="286"></p>
@@ -261,7 +261,7 @@ this page uses from files: a flying cat, a spinning star and a photo, each see-t
 <p><img src="../../../../images/css/reference/images/effects/files.webp" alt="A clip of three pictures, each named: nyan-cat.webp is a flying nyan cat with its rainbow, star.webp is a white star that turns, and mario.png is a photo of a smiling man in a red Mario cap" width="880"></p>
 
 An item's icon works too. Its picture is the part `icon`, which [Style the parts of an
-element](../../core/07-style-element-parts-with-part.md) explains, so the diamond sword's cards use `itemview::part(icon)`.
+element](../../core/11-parts.md) explains, so the diamond sword's cards use `itemview::part(icon)`.
 The player is an `entityview`, which is a picture itself, so its cards use the view. Their sections are above.
 
 **Some pictures can't have an effect,** because they have no single silhouette:

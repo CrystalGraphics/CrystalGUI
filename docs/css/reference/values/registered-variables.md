@@ -9,7 +9,7 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/values/registered-variables -->
 
-A [CSS variable](../../core/09-reuse-colours-and-sizes-with-variables.md) is a name for a value, such as `--edge`. On its
+A [CSS variable](../../core/13-variables.md) is a name for a value, such as `--edge`. On its
 own, it has no value until a rule sets one, and everything inside that element gets the same value. `@property` is a
 rule about the variable itself: it gives it a value to start with, and says whether elements inside get what their
 container was given.
@@ -82,4 +82,4 @@ leaves out `inherits`, so CrystalGUI skips all of it, `initial-value` too.
   property that uses it.
 - **At the moment, a registered variable can't be animated.** It changes at once, as any variable does.
 
-**Used in:** [Lesson 19: Give a variable a default, and choose whether it's inherited, with @property](../../core/19-give-a-variable-a-default-with-property.md)
+**Used in:** [Lesson 13, Variables: reuse colours and sizes](../../core/13-variables.md)

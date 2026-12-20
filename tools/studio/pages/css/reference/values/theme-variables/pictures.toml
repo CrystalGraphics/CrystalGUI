@@ -1,0 +1,29 @@
+# The pictures in docs/css/reference/values/theme-variables.md
+#   python tools/studio/studio.py take css/reference/values/theme-variables
+
+page = "docs/css/reference/values/theme-variables.md"
+images = "images/css/reference/values/theme-variables"
+examples = []
+
+[[picture]]
+name = "general-map"
+stage = { class = "page", style = { "padding-left" = "16px", "padding-top" = "16px", "padding-right" = "16px", "padding-bottom" = "16px", gap = "12px", width = "100%", height = "100%" }, children = [
+    { kind = "textfield", state = { placeholder = "Name your wolf" } },
+    { kind = "button", text = "Accept" },
+    { kind = "progressbar", style = { width = "240px" }, state = { fraction = 0.5 } },
+] }
+css = ".page { background: var(--surface-panel); }"
+window = [280, 140, 340, 240]
+theme = "crystalgui:crystal-dark"
+crop = "window"
+around = 0
+cursor = false
+numbered = true
+outline = [
+    { element = "desktop .__title-bar__", text = "--window-glass-tint", note = "the title bar's glass", badge = [1, 0.5] },
+    { element = "desktop .__title-bar__ text", text = "--fg", note = "the window's title", badge = [1, 0.5] },
+    { element = ".page", text = "--surface-panel", note = "the page's background, from its own rule", badge = [1, 1] },
+    { element = "textfield", text = "--surface-recessed", note = "the text box's background", badge = [1, 0.5] },
+    { element = "button", text = "--surface-raised", note = "the button's background", badge = [1, 0.5] },
+    { element = "progressbar::part(fill)", text = "--accent", note = "the filled part of the progress bar", badge = [1, 0.5] },
+]

@@ -27,8 +27,7 @@ You make elements with Java classes, such as `Button`. CSS doesn't use the names
 | `new Button("Accept")` | `button` | `button { color: gold; }` | makes the words on every button gold |
 | `new Slider()` | `slider` | `slider { width: 200px; }` | makes every slider `200px` wide |
 
-A rule for a type changes **every** element of that type, in every page that uses your stylesheet. [Use selectors to
-choose which elements your CSS changes](../core/02-choose-elements-with-selectors.md) shows how to change only some of
+A rule for a type changes **every** element of that type, in every page that uses your stylesheet. [Selectors: choose which elements to style](../core/03-selectors.md) shows how to change only some of
 them.
 
 ---
@@ -75,7 +74,7 @@ click the name of the Java class, such as `Slider`. The type is the word in quot
   `button, dropdown`.
 
 You can give your own Java class a `NAME` too. [Make your own kind of
-panel](../core/02-choose-elements-with-selectors.md#18-make-your-own-kind-of-panel) shows how, and when a class is
+panel](../core/03-selectors.md#12-make-your-own-kind-of-panel) shows how, and when a class is
 better.
 
 **A type from a mod has two names**: the mod's id, then the type's own name. In CSS, put `|` between them:
@@ -110,16 +109,15 @@ panel.append(new ColorSelector());
 ```
 
 **Size and layout** shows the main sizes, spacing and layout that CrystalGUI's default CSS rules set for that type.
-They're called [built-in styles](../core/03-change-the-built-in-styles.md#what-built-in-styles-are). A dash, –, means
+They're called [built-in styles](../core/05-built-in-styles.md#what-built-in-styles-are). A dash, –, means
 they don't set any for that type. Your own rules can change all of them.
 
 - **Some built-in styles are for every element,** whatever its type. [Every
-  element](../core/03-change-the-built-in-styles.md#every-element) lists them.
+  element](../core/05-built-in-styles.md#every-element) lists them.
 - **Three of these Java classes have no `NAME` of their own.** `ActionButton` and `SceneToolButton` use the one in
   `Button`, and `ItemTooltip` uses the one in `Tooltip`.
 - **CrystalGUI makes some elements from smaller ones, called parts,** such as a slider's handle. To change those, see
-  [Use ::part() to style the parts of an element, such as a slider's
-  handle](../core/07-style-element-parts-with-part.md).
+  [Parts: style the pieces inside an element](../core/11-parts.md).
 - **These tables leave out elements that CrystalGUI only uses for its desktop, its own apps, or inside other elements.**
   [Where a type comes from](#where-a-type-comes-from) shows how to find their types.
 

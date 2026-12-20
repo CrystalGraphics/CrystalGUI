@@ -458,8 +458,7 @@ The [outline](../reference/borders/outlines.md#outline) entry explains each part
   element, including its round corners.
 - [Use transitions to make style changes smooth](smooth-style-changes-with-transitions.md) shows how to make other
   changes gradual.
-- [Use states to style elements when they're hovered, pressed or
-  disabled](../core/06-style-hovered-pressed-and-disabled-states.md) explains `:hover`, `:focus-visible` and all the
+- [States: style elements when they're hovered, pressed or disabled](../core/08-states.md) explains `:hover`, `:focus-visible` and all the
   other states.
 - [Use padding, margins and gaps to add space](../layout/add-space-with-padding-margins-and-gaps.md) shows how to add
   space on both sides of a border.

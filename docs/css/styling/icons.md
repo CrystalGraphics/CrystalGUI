@@ -374,8 +374,7 @@ for `stop`. Then change the CSS:
 
 `overlay: none` removes the big icon from the middle of the button. `::part(label)` chooses the button's word, and its
 `padding-left` makes space for the icon. `overlay-size: contain` makes the icon as tall as the word, and
-`overlay-position: left` puts it on the left. The icon and the word stay in the middle of the button together. [Use
-::part() to style the parts of an element, such as a slider's handle](../core/07-style-element-parts-with-part.md)
+`overlay-position: left` puts it on the left. The icon and the word stay in the middle of the button together. [Parts: style the pieces inside an element](../core/11-parts.md)
 explains `::part()`.
 
 ### Use a ready-made shape
@@ -441,7 +440,6 @@ use it in your mod. Then open the file in a text editor, and check these:
   shapes](draw-and-cut-shapes-with-overlays-masks-and-clip-path.md) shows other ways to use overlays.
 - [Use images and Minecraft's sprites](images-and-sprites.md) shows how to use pictures instead, such as Minecraft's
   own.
-- [Use states to style elements when they're hovered, pressed or
-  disabled](../core/06-style-hovered-pressed-and-disabled-states.md) has more states that can change an icon.
+- [States: style elements when they're hovered, pressed or disabled](../core/08-states.md) has more states that can change an icon.
 - [Use transitions to make style changes smooth](smooth-style-changes-with-transitions.md) shows how to make other
   changes smooth.

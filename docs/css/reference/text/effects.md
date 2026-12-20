@@ -329,7 +329,7 @@ kind of text:
 | Every other property on this page | yes | yes | no |
 
 **They're inherited.** So you can put them on a container, and all the text inside it uses them.
-[Use inheritance to pass styles from a container to its contents](../../core/05-pass-styles-down-with-inheritance.md)
+[Inheritance: pass styles down to what's inside](../../core/07-inheritance.md)
 explains how that works.
 
 **Emoji in their own colours get no outline.** Each is made of coloured shapes, and outlining every shape would draw
@@ -415,13 +415,12 @@ use `currentcolor`.
 - **Buttons, dropdowns, tabs, text boxes, the code editor, dialogs, popovers and menus** have a `color` from the built-in
   styles, so they don't inherit one. Put the colour on them, or on the text inside them.
 - **In a theme**, use `color: var(--fg)` to get the theme's text colour. [The general theme
-  variables](../../core/10-make-and-use-themes-with-global-variables.md#the-general-theme-variables) lists the others.
+  variables](../values/theme-variables.md) lists the others.
 
 **Default:** `#FFFFFF`, which is white, even in a light theme · **Inherited:** yes · **Animates:** yes
 
 **Used in:** [Write your first rules](../../introduction/03-write-your-first-rules.md) · [Choose colours and
-sizes](../../introduction/04-choose-colours-and-sizes.md) · [Use inheritance to pass styles from a container to its
-contents](../../core/05-pass-styles-down-with-inheritance.md)
+sizes](../../introduction/04-choose-colours-and-sizes.md) · [Inheritance: pass styles down to what's inside](../../core/07-inheritance.md)
 
 ---
 
@@ -1350,8 +1349,7 @@ The same blur length is twice as soft in `drop-shadow()`.
 
 **Default:** `none` · **Inherited:** yes · **Animates:** yes
 
-**Used in:** [Use inheritance to pass styles from a container to its
-contents](../../core/05-pass-styles-down-with-inheritance.md)
+**Used in:** [Inheritance: pass styles down to what's inside](../../core/07-inheritance.md)
 
 ---
 

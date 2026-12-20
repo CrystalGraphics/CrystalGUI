@@ -28,7 +28,7 @@ button:hover {
 The button is dark gold, and lighter while the mouse is over it. You never add or remove `:hover` yourself: CrystalGUI
 does.
 
-[Lesson 6: Use states to style elements when they're hovered, pressed or disabled](../../core/06-style-hovered-pressed-and-disabled-states.md) teaches states from
+[Lesson 8, States: style elements when they're hovered, pressed or disabled](../../core/08-states.md) teaches states from
 the start, with something to try on each step. This page is for looking one up. Each table says **what sets the state**,
 because that's usually the question.
 
@@ -84,6 +84,26 @@ A focused text box already has a focus ring from the built-in styles, so the fir
 panel turns brown whenever anything inside it has focus. The button's outline only comes with Tab: a player who
 clicked it knows where they are, so a click gives it `:focus` but not `:focus-visible`.
 
+**Which elements can have focus?** Most elements that players use, such as buttons, checkboxes, switches, sliders and text boxes, can have focus. An
+`ActionButton` can't, and neither can a plain `UIElement` or a `UIText`. You can change that for any element in Java.
+For example, this lets a panel have focus:
+
+```java
+panel.setFocusPolicy(FocusPolicy.CLICK);        // import com.crystalgui.ui.input.FocusPolicy
+```
+
+Replace `CLICK` with one of these to choose how players can give it focus:
+
+| Value | By clicking it | With **Tab** |
+|---|---|---|
+| `FocusPolicy.CLICK` | yes | yes |
+| `FocusPolicy.FOCUSABLE` | no | yes |
+| `FocusPolicy.CLICK_NOT_TABBABLE` | yes | no |
+| `FocusPolicy.NONE` | no | no |
+
+Your Java can give focus to an element too, unless its value is `NONE`. For example, once the board is in its window,
+`document().focus().requestFocus(name)` gives it to the text box.
+
 ---
 
 ## What the element holds
@@ -111,6 +131,12 @@ checkbox:checked {
 ```
 
 <p><img src="../../../../images/css/reference/selectors/states/holds.webp" alt="Five slate cards, each with two of an element. A checkbox unticked, then ticked and outlined. A switch off, then on and outlined. A progress bar at 60 percent, then one with no fraction, outlined. A text box with the word Fang, then an empty one with a hint, outlined: the hint itself only shows while it has focus. A text box with the hint Nickname, then one with the hint Name and the required attribute, outlined" width="880"></p>
+
+**To find out if another element uses one of these,** open its Java class, as you do to find its type. If it has
+`isChecked()`, it uses `:checked`. `isBlank()` is for `:blank`, `isInvalid()` is for `:invalid`, `checksInput()` is for
+`:valid`, `isPlaceholderShown()` is for `:placeholder-shown`, and `isIndeterminate()` is for `:indeterminate`. If you
+can't find the method, look in the class it extends. `UIElement` has all six too, but only its `isInvalid()` can answer
+`true`.
 
 ---
 
@@ -141,7 +167,7 @@ checkbox:checked {
 
 | State | An element has it while | Set by | Try |
 |---|---|---|---|
-| `:state(name)` | its own Java class says so. The name is yours | `setState("accepted", true)`, from inside that class. [Lesson 6](../../core/06-style-hovered-pressed-and-disabled-states.md#give-your-own-element-a-state) shows how | `.quest:state(accepted) { background: darkolivegreen; }` |
+| `:state(name)` | its own Java class says so. The name is yours | `setState("accepted", true)`, from inside that class. [Lesson 8](../../core/08-states.md#give-your-own-element-a-state) shows how | `.quest:state(accepted) { background: darkolivegreen; }` |
 | `:link` | it has a link address | `set(Attribute.HREF, "https://...")` | `text:link { color: #7bb3ff; }` |
 | `:any-link` | the same. Stylesheets from the web also write it `:-webkit-any-link` | the same | `text:any-link { color: #7bb3ff; }` |
 | `:target` | it's the one your app is pointing the player at | `set(Attribute.TARGET, true)` | `.quest:target { outline: 2px solid gold; }` |

@@ -1,0 +1,153 @@
+# The pictures in docs/css/core/06-cascade.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/06-cascade
+#
+# The page starts from the starter board (examples/css/core/starter). The game runs examples/css/core/starter, which has
+# the page's finished files. Step 2 renames the starter's .title rule to .panel .title, where it was.
+
+page = "docs/css/core/06-cascade.md"
+images = "images/css/core/06-cascade"
+examples = ["css/core/starter"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [280, 140, 800, 480]
+# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+
+[lesson]
+starter = "examples/css/core/starter"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+place = { ".panel .title" = ".title" }
+# Step 2's selector replaces .title, and step 6's test rule is deleted at the end of its step
+remove = { 2 = [".title"], 6 = [".board .bar .progress"] }
+# Step 9 undoes its layers before it ends
+not_sheet = { 9 = [0, 1] }
+# Try it yourself's third part adds this rule before its answer
+tried = [".bottom button"]
+
+# ── At the top: the finished board, with Feed the wolves accepted and the bar half full ──────────────────────────────
+
+[[picture]]
+name = "finished"
+step = 8
+do = [["click", ".panel .accept"], ["away"], ["wait", 2.5]]
+
+# ── Step 1: .panel text makes the titles cream too ───────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-1"
+step = 1
+
+# ── Step 2: .panel .title makes them gold again ──────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-2"
+step = 2
+
+# ── Step 3: green frames, and the one in Feed the wolves light gold while its bottom row is pointed at ──────────────
+
+[[picture]]
+name = "step-3"
+step = 3
+crop = ".bottom"
+# Less than the panel's 10px gap, so the details above stay out
+around = 6
+cursor = false
+panel = [{ label = "as it is", do = [["away"]] }, { label = "pointed at", do = [["point", ".bottom"]] }]
+
+# ── Step 4: Feed the wolves accepted and pointed at: its border stays yellow-green ───────────────────────────────────
+
+[[picture]]
+name = "step-4"
+step = 4
+do = [["click", ".panel .accept"], ["point", ".panel .details"], ["wait", 1]]
+
+# ── Step 4: the accepted panel pointed at, with .panel.accepted last, then first ────────────────────────────────────
+
+[[picture]]
+name = "step-4-order"
+step = 4
+crop = ".panel"
+around = 12
+do = [["click", ".panel .accept"], ["point", ".panel .details"], ["wait", 1]]
+panel = [
+    { label = ".panel.accepted last" },
+    { label = ".panel.accepted first", change = [[".panel:hover {\n    border-color: #ffe08a;\n}\n\n.panel.accepted {\n    background: darkolivegreen;\n    border-color: yellowgreen;\n}\n", ".panel.accepted {\n    background: darkolivegreen;\n    border-color: yellowgreen;\n}\n\n.panel:hover {\n    border-color: #ffe08a;\n}\n"]] },
+]
+
+# ── Step 5: the accepted panel's thick left strip, up close ────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-5"
+step = 5
+do = [["click", ".panel .accept"], ["away"], ["wait", 1]]
+# The whole board would look the same as the finished one, so this is the accepted panel up close
+crop = ".panel"
+around = 12
+
+# ── Step 6: Java's width wins: half the bar after one quest is accepted, up close ──────────────────────────────────────────────
+
+[[picture]]
+name = "step-6"
+step = 6
+do = [["click", ".panel .accept"], ["away"], ["wait", 1]]
+# The whole board would look the same as the finished one, so this is the status strip up close
+crop = ".status"
+around = 12
+
+# ── Step 5: border-left-width below border (8px), then above it (2px) ─────────────────────────────────────────────
+
+[[picture]]
+name = "step-5-order"
+step = 5
+do = [["click", ".panel .accept"], ["away"], ["wait", 1]]
+# Both quests, because a thinner border changes how the row shares its width, so one panel isn't the same size twice
+crop = "#quests"
+around = 12
+panel = [
+    { label = "border-left-width below border" },
+    { label = "border-left-width above border", change = [["    border: 2px solid yellowgreen;\n    border-left-width: 8px;\n", "    border-left-width: 8px;\n    border: 2px solid yellowgreen;\n"]] },
+]
+
+# ── Step 7: !important beats Java's 50%: the whole bar gold after one quest ───────────────────────────────────────────
+
+[[picture]]
+name = "step-7"
+step = 7
+do = [["click", ".panel .accept"], ["away"], ["wait", 1]]
+crop = ".status"
+around = 12
+
+# ── Step 8: the 2s transition, straight away, after one second and after two ─────────────────────────────────────────
+
+[[picture]]
+name = "step-8"
+step = 8
+start = [["click", ".panel .accept"], ["away"]]
+crop = ".status"
+around = 12
+moments = [[0, "straight away"], [1, "after 1 second"], [2, "after 2 seconds"]]
+
+# ── Try it yourself: an accepted quest's light green title, and red buttons, one of them pointed at ─────────────────
+
+[[picture]]
+name = "try-it-answer"
+answer = true
+do = [["click", ".panel .accept"], ["point", "#quests > .panel:last-child .accept"], ["wait", 2.5]]
+
+# ── Step 9: both rules in layers, then the starter's colour commented out ───────────────────────────────────────────
+# Step 9 undoes its layers before it ends, so they're put into step 8's stylesheet here
+
+[[picture]]
+name = "step-9"
+step = 8
+crop = "#heading"
+around = 16
+panel = [
+    { label = "both rules in layers", change = [["/* The quest board's styles */", "/* The quest board's styles */\n\n@layer basics, mine;\n\n@layer basics {\n    #heading {\n        color: tomato;\n    }\n}\n\n@layer mine {\n    text {\n        color: skyblue;\n    }\n}"]] },
+    { label = "the starter's color line commented out", change = [["/* The quest board's styles */", "/* The quest board's styles */\n\n@layer basics, mine;\n\n@layer basics {\n    #heading {\n        color: tomato;\n    }\n}\n\n@layer mine {\n    text {\n        color: skyblue;\n    }\n}"], ["#heading {\n    color: #ffd257;", "#heading {\n    /* color: #ffd257; */"]] },
+]

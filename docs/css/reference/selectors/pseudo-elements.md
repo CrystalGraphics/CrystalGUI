@@ -23,7 +23,7 @@ Each of these cards holds one piece of text. The dollar sign, the star, the arro
 | [::selection](#selection) | the part of a text box's text that's selected |
 | [::backdrop](#backdrop) | the sheet that dims everything behind a modal dialog |
 
-Two others have their own pages: [::part() styles the parts an element is made from](../../core/07-style-element-parts-with-part.md),
+Two others have their own pages: [::part() styles the parts an element is made from](../../core/11-parts.md),
 and `::highlight()` styles ranges of text that Java marks. After `::part()`, you can go on to `::before`, `::after`,
 `::placeholder` or `::selection`, such as `.search::part(field)::placeholder`.
 
@@ -64,7 +64,7 @@ Java that changes the number doesn't need to know about the sign.
 
 - **A panel or another container takes every property,** as the next section shows.
 - **An element that draws its own content adds nothing,** such as an image or a text box.
-- **A button's words are a part,** so reach them through [::part()](../../core/07-style-element-parts-with-part.md):
+- **A button's words are a part,** so reach them through [::part()](../../core/11-parts.md):
   `button.next::part(label)::after`.
 - **The added text is the element's size too:** the element gets wider, and wraps with the rest of its text.
 - **It's the same size and font as the element's text.** [font-size](../text/fonts.md#font-size) and
@@ -300,4 +300,4 @@ A few belong with one feature, and are explained on that feature's page.
 | `::marker` | the bullet or number of a list item. [Lists](../layout/flow/lists.md#marker-pseudo-element) |
 | `::view-transition()` and its relatives, such as `::view-transition-group()` | the pictures that move while one view changes into another. [View transitions](../motion/view-transitions.md) |
 | `::scroll-marker` | the dot for one slide of a carousel. [Carousels and scroll markers](../layout/scrolling/carousels.md) |
-| `::part()` | a piece of a widget, such as a slider's handle. [Lesson 7](../../core/07-style-element-parts-with-part.md) |
+| `::part()` | a piece of a widget, such as a slider's handle. [Lesson 7](../../core/11-parts.md) |

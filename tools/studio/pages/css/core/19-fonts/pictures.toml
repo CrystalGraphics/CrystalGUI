@@ -1,0 +1,56 @@
+# The pictures in docs/css/core/19-fonts.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/19-fonts
+
+page = "docs/css/core/19-fonts.md"
+images = "images/css/core/19-fonts"
+examples = ["css/core/19-fonts"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [280, 140, 800, 480]
+# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+
+[lesson]
+starter = "examples/css/core/starter"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+fetched = ["src/main/resources/assets/wolfquest/ui/fonts/medieval.ttf", "src/main/resources/assets/wolfquest/ui/fonts/OFL.txt"]
+
+# At the top: Wolf quests in MedievalSharp
+
+[[picture]]
+name = "finished"
+step = 5
+
+# Step 1: the heading in JetBrains Mono
+
+[[picture]]
+name = "step-1"
+step = 1
+crop = [292, 196, 300, 56]
+around = 0
+scale = 3
+
+# Step 3: the heading in MedievalSharp
+
+[[picture]]
+name = "step-3"
+step = 3
+crop = [292, 196, 300, 56]
+around = 0
+scale = 3
+
+# Step 5: Bring 5 bones to the pack., before and after round-a, big enough to see the a change
+
+[[picture]]
+name = "step-5"
+crop = ".panel .details"
+around = 8
+scale = 3
+columns = 1
+step = 5
+panel = [{ label = "before", change = [["font-variant-alternates: styleset(round-a);", "font-variant-alternates: normal;"]] }, { label = "with round-a", change = [["font-variant-alternates: styleset(round-a);", "font-variant-alternates: styleset(round-a);"]] }]

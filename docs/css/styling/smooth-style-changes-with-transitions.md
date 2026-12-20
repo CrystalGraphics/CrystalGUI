@@ -420,9 +420,8 @@ given an element a transition, such as one of CrystalGUI's own.
   compare them.
 - [Use opacity and transforms to fade, move, turn and scale
   elements](fade-move-and-turn-with-opacity-and-transforms.md) shows changes that don't move other elements.
-- [Use states to style elements when they're hovered, pressed or
-  disabled](../core/06-style-hovered-pressed-and-disabled-states.md) has every state that can start a change.
+- [States: style elements when they're hovered, pressed or disabled](../core/08-states.md) has every state that can start a change.
 - [Use overlays, masks and clip-path to draw over elements or cut them into
   shapes](draw-and-cut-shapes-with-overlays-masks-and-clip-path.md) shows how to uncover an element smoothly.
-- [Use the cascade to fix CSS rules that disagree](../core/04-fix-conflicting-rules-with-the-cascade.md) explains why a
+- [The cascade: decide which rule wins](../core/06-cascade.md) explains why a
   running transition beats every other style.

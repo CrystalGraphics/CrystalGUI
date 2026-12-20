@@ -155,4 +155,4 @@ mod would use, such as `mymod-medal`.
 The web's `speak-as`, which says how a screen reader should say the number, is read and does nothing. `symbols()`, the
 web's way of writing a style inside a value, numbers things in ordinary digits at the moment.
 
-**Used in:** [Lesson 15: Add text and numbers with ::before, ::after and counters](../../core/15-add-text-and-numbers-with-before-after-and-counters.md)
+**Used in:** [Lesson 10, ::before and ::after: add text and numbers](../../core/10-before-and-after.md)

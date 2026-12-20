@@ -42,7 +42,7 @@ around the element can cut it off. That changes how you choose it:
 
 ## The parts of a tooltip
 
-A tooltip makes its own text, so choose each piece with [::part()](../../core/07-style-element-parts-with-part.md):
+A tooltip makes its own text, so choose each piece with [::part()](../../core/11-parts.md):
 
 <p><img src="../../../../images/css/reference/motion/tooltips/parts.webp" alt="A tooltip with the words Open the map, then M, and a line under them saying Shows the places you've found. Each part has its own coloured outline. heading goes around the first row, which holds label and shortcut, and description goes around the line below" width="560"></p>
 

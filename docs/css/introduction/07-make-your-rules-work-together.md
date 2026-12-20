@@ -103,7 +103,7 @@ other properties still work, and you'll see an example in
 [Lesson 8: Bring the quest panel to life](08-bring-the-quest-panel-to-life.md#1-make-the-button-react-to-the-mouse).
 
 These three questions settle every disagreement in this quest panel. Some stylesheets need more questions than these.
-[Use the cascade to fix CSS rules that disagree](../core/04-fix-conflicting-rules-with-the-cascade.md) explains all of
+[The cascade: decide which rule wins](../core/06-cascade.md) explains all of
 them.
 
 ---
@@ -154,8 +154,7 @@ inherited, every element in your panel would have a gold line around it.
 
 `font-size` might surprise you. Elements can inherit it, but the built-in styles already give every element its own
 `font-size`. That means no element inherits the panel's. To change the size of some text, set `font-size` on the text
-itself, as you did in the `.title` rule. That's enough about inheriting for now. [Use inheritance to pass styles from
-a container to its contents](../core/05-pass-styles-down-with-inheritance.md) explains it in more detail.
+itself, as you did in the `.title` rule. That's enough about inheriting for now. [Inheritance: pass styles down to what's inside](../core/07-inheritance.md) explains it in more detail.
 
 ---
 
