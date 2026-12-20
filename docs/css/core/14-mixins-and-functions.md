@@ -14,10 +14,9 @@ at the bottom of each quest, and `.status`, the dark strip under them both. They
 corners and the same background. That's three lines, typed twice, that have to be changed together forever.
 
 A CSS variable can't help much, because this isn't one value. It's a little set of styles. **CSS can give a whole set a
-name, and it can give a sum a name too.** In this lesson you'll do both, and finish with a line that picks between two
-colours by itself.
+name, and it can give a sum a name too.** In this lesson you'll do both.
 
-Here's the board at the end, with all three in it:
+Here's the board at the end, with both in it:
 
 <img src="../../../images/css/core/14-mixins-and-functions/finished.webp" alt="The Wolf quest window at the end of the lesson. The quests have more room inside them than before, the rows inside them are dark with gold borders, and the strip with the progress bar is dark green with a gold border" width="636">
 
@@ -26,20 +25,17 @@ Here's the board at the end, with all three in it:
 - name a set of styles with `@mixin`, and use it with `@apply`
 - give a mixin a part that can be different each time
 - name a sum with `@function`
-- choose between two values in one line, with `if()`
 
 ---
 
-## Three things you might repeat
+## Two things you might repeat
 
 Picture ordering at a café:
 
 - *"The usual."* That's a **set**: a flat white, oat milk, no sugar. You agreed what it means once, and now it's one word.
 - *"Coffee for however many of us turn up."* That's a **sum**: the answer depends on a number you hand over.
-- *"Tea if it's after six."* That's a **choice**: one of two things, depending on something true or not.
 
-CSS has one tool for each: **`@mixin` for the set, `@function` for the sum and `if()` for the choice.** We'll take them
-in that order.
+CSS has one tool for each: **`@mixin` for the set, and `@function` for the sum.** We'll take them in that order.
 
 ---
 
@@ -211,36 +207,6 @@ change every place that uses it, which is its job on another day.
 
 ---
 
-## Choose between two values
-
-### 6. Pick a colour by the window
-
-Last one. Suppose the heading should be gold when the window is roomy, and green when it's been dragged narrow. You could
-write a whole `@media` block for that. For one value, `if()` fits on the line. In `#heading`, change the colour:
-
-```css
-#heading {
-    color: if(media(width >= 760px): #ffd257; else: #7be08a);
-    font-size: 32px;
-    font-weight: bold;
-}
-```
-
-It reads left to right: *if the window is 760 pixels wide or more, gold; otherwise, green.* A colon comes between a
-condition and its value, and a semicolon between one choice and the next.
-
-Save, then drag the window's right edge in a little, until it's about 740 pixels wide, and back out.
-
-**You should see:** *Wolf quests* turns green as the window gets narrower than 760 pixels, and gold again on the way out.
-
-<img src="../../../images/css/core/14-mixins-and-functions/step-6.webp" alt="A clip of the Wolf quest window. Its right edge is dragged in a little and back out. While it's narrower than 760 pixels, the heading, Wolf quests, is green, and it's gold again once the window is wide" width="636">
-
-**If you don't:** check both kinds of punctuation: `:` after the condition and after `else`, and `;` before `else`.
-
-That's all three: a set, a sum and a choice, each written once.
-
----
-
 ## Which one to reach for
 
 For looking up later:
@@ -250,7 +216,7 @@ For looking up later:
 | the same colour or size | a variable, from [Lesson 13, Variables: reuse colours and sizes](13-variables.md) |
 | the same few lines together | `@mixin` and `@apply` |
 | the same sum, with a different number in it | `@function` |
-| one value or another, depending on the window or a variable | `if()` |
+| one value or another, depending on the window | `if()`, from [Lesson 17](17-media-and-container-queries.md#6-choose-one-value-with-if) |
 | many rules that change together when the window does | [@media](../reference/at-rules/media-and-container-queries.md#media) |
 
 [@function, @mixin and if()](../reference/at-rules/functions-and-mixins.md) has the rest, including arguments that only
@@ -318,7 +284,7 @@ The starter with every step of this lesson in it. Only `quest.css` changed.
 }
 
 #heading {
-    color: if(media(width >= 760px): #ffd257; else: #7be08a);
+    color: #ffd257;
     font-size: 32px;
     font-weight: bold;
 }
@@ -473,12 +439,11 @@ textfield {
 - name a set of styles and put it into any rule, with `@mixin` and `@apply`
 - leave a blank in a mixin, with a default, and fill it in where you need to
 - name a calculation with `@function` and use it as a value
-- choose between two values in one line with `if()`
 
 ---
 
 ## Next
 
-Every feature so far works in the CrystalGUI on your screen. [Lesson 17, Media and container queries: change styles to fit the space](17-media-and-container-queries.md) is for the ones that might not work everywhere your
-stylesheet goes: it gives the quests scooped corners where they can be drawn, and a plan for where they can't. Start it
-from a fresh copy of the starter, as before.
+The board's colours are in variables and mixins now, but the window around it still has CrystalGUI's. No stylesheet of yours
+can reach the title bar. A theme can: [Lesson 15, Themes: recolour your whole app at once](15-themes.md) makes one for the
+board, then lets players switch to a second. Like every core lesson, it starts fresh from the starter.

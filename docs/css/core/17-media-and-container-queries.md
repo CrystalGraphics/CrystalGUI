@@ -9,9 +9,10 @@ kind: lesson
 
 <!-- remake: python tools/studio/studio.py take css/core/17-media-and-container-queries -->
 
-Open the [starter quest board](00-starter-quest-board.md) and drag its window narrower. The two quests stay side
-by side whatever you do, getting thinner and thinner, until each dark row at the bottom is an emerald, a button and two
-words crushed between them. Nobody would design it like that. At that width you'd put one quest above the other.
+Open the [starter quest board](00-starter-quest-board.md) and drag its window narrower. The two quests stay side by side
+whatever you do. First the emerald, the words and the button in each one are squeezed together. Then the second quest runs
+off the edge, and you have to scroll sideways to accept it. Nobody would design it like that. At that width you'd put one
+quest above the other.
 
 **CSS can hold rules back until a size is right.** In this lesson you'll make the quests stack when the window gets
 narrow. Then you'll hit the case where the window's width is the wrong thing to ask about, and fix that by asking the
@@ -26,6 +27,7 @@ Here's the same board at the end of the lesson, in a wide window and a narrow on
 - use rules only while the window is narrow, with `@media`
 - use rules only while the window is short
 - mark a panel to be measured, and use rules only while it's narrow, with `@container`
+- ask other questions in the same way, such as whether a feature works or which page is showing
 
 ---
 
@@ -192,9 +194,87 @@ wherever it ends up.**
 
 ---
 
-## More things to ask
+## Ask other questions
 
-For looking up later:
+Size is the question you'll ask most. The same shape, a condition and then what to use while it's true, asks three more.
+
+### 6. Choose one value with `if()`
+
+In a narrow window the heading could be smaller too. You could write another `@media` block with one line in it. **For one
+value, `if()` puts the question on the line itself.** In `#heading`, change the size:
+
+```css
+#heading {
+    color: #ffd257;
+    font-size: if(media(width >= 700px): 32px; else: 24px);
+    font-weight: bold;
+}
+```
+
+It reads left to right: *if the window is 700 pixels wide or more, 32 pixels; otherwise, 24*. A colon comes between a
+condition and its value, and a semicolon between one choice and the next. Save, then drag the window's right edge in past
+700, and back out.
+
+**You should see:** *Wolf quests* gets smaller at the same moment the quests stack, and bigger again on the way out.
+
+<img src="../../../images/css/core/17-media-and-container-queries/step-6.webp" alt="A clip of the Wolf quest window as its right edge is dragged in and back out. Narrower than 700 pixels, the quests stack and the heading gets smaller at the same moment. Wider again, they're side by side and the heading is big" width="636">
+
+**If you don't:** check both kinds of punctuation: `:` after the condition and after `else`, and `;` before `else`.
+
+### 7. Ask whether a feature works
+
+Say you read about corners that curve inwards, like an old scroll's, and want them on the quests. You share your stylesheet
+with friends, and you don't know if their CrystalGUI can draw that yet. **`@supports` asks.** The question is the line of CSS
+you're unsure about, in brackets. Add this to the end of the file:
+
+```css
+@supports (corner-shape: scoop) {
+    .panel {
+        corner-shape: scoop;
+    }
+}
+```
+
+**You should see:** the corners of both quests curve inwards. CrystalGUI can read that line, so the answer was yes.
+
+<img src="../../../images/css/core/17-media-and-container-queries/step-7.webp" alt="The two quest panels. Their corners curve inwards, scooped out like the corners of an old scroll" width="880">
+
+**If you don't:** check both pairs of braces. There's one for the `@supports` and one for the rule inside it.
+
+To see a *no*, ask for something nobody has built. Change the question to `(paw-corners: yes)`, save, and the corners go
+back to round: nothing inside the braces is used, however good it is. `@supports not (paw-corners: yes)` would be your plan
+B, for when the answer is no. Then change the question back.
+
+**If your mod ships with the CrystalGUI it uses, you'll rarely need this.** You already know what it can do. It earns its
+place in CSS that other people will run. [@supports](../reference/at-rules/supports.md) has the rest, and shows how to ask
+about a selector.
+
+### Ask which page is showing
+
+This one has nothing to add to your board, because the board has one page. Apps often have several, such as a shop with a
+page for each offer, and **`@navigation` asks which page the app is on**:
+
+```css
+@navigation (at: url("/rules")) {
+    .board {
+        background: #142012;
+    }
+}
+```
+
+Here it is in a quest board with a second page, for the pack's rules. Both pages have the class `board`, and only one of
+them is green:
+
+<img src="../../../images/css/reference/at-rules/navigation-queries/at.webp" alt="The quest board app twice. On its main page, the board's background is dark brown and the heading Wolf quests is gold. On the rules page, the background is dark green and the heading Pack rules is green" width="880">
+
+A class on that page in Java would give you the same colour. `@navigation` is for what a class can't reach: an element that
+stays on the screen while the pages change, such as a menu down the side, or the moment a player is on their way from one page
+to another. [@navigation and @location](../reference/at-rules/navigation-queries.md) has the whole app, with the Java for its
+second page.
+
+---
+
+## Which question to ask
 
 | You want rules only while | Write |
 |---|---|
@@ -204,9 +284,12 @@ For looking up later:
 | two things are true | `@media (max-width: 600px) and (max-height: 420px)` |
 | the player's theme is a light one | `@media (prefers-color-scheme: light)` |
 | the panel around it is at least 400 pixels wide | `@container (min-width: 400px)` |
+| CrystalGUI can read a line of CSS | `@supports (corner-shape: scoop)` |
+| the app is showing one of its pages | `@navigation (at: url("/rules"))` |
+| and it's only one value that changes | `if(media(width >= 900px): 32px; else: 24px)` |
 
-[@media and @container](../reference/at-rules/media-and-container-queries.md) has all of them, including how to give a
-condition you use a lot a name of its own.
+[@media and @container](../reference/at-rules/media-and-container-queries.md) has all of their questions, including how to
+give a condition you use a lot a name of its own.
 
 ---
 
@@ -253,7 +336,7 @@ The starter with every step of this lesson in it. Only `quest.css` changed.
 
 #heading {
     color: #ffd257;
-    font-size: 32px;
+    font-size: if(media(width >= 700px): 32px; else: 24px);
     font-weight: bold;
 }
 
@@ -419,6 +502,12 @@ textfield {
         flex-direction: column;
     }
 }
+
+@supports (corner-shape: scoop) {
+    .panel {
+        corner-shape: scoop;
+    }
+}
 ```
 
 </details>
@@ -431,10 +520,12 @@ textfield {
 - make an element measurable with `container-type`
 - rearrange part of a page by the size of the panel it's in, with `@container`
 - tell which of the two a problem needs
+- choose one value with `if()`, and use a feature only where it works with `@supports`
 
 ---
 
 ## Next
 
-So far, every word on the board has come from Java. [Lesson 10, ::before and ::after: add text and numbers](10-before-and-after.md) adds words and numbers from CSS: it numbers the
-board's quests and marks the ones that are done. Like the others, it begins with a fresh starter.
+Your board fits wherever it's put now, but nothing on it moves until a player does something.
+[Lesson 18, Animations: make elements move on their own](18-animations.md) makes the emeralds breathe by themselves, and
+fades the quests in when the board opens. Begin it with a fresh copy of the starter.

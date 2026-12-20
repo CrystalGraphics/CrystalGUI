@@ -137,7 +137,6 @@ sheet = "wolfquest:quest"
 css_file = "examples/css/core/13-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 change = [
     ["    --quest-space: 12px;\n}", "    --quest-space: 12px;\n    --quest-edge: goldenrod;\n}"],
-    ["    gap: var(--quest-space);\n    padding: 10px;\n    border: 1px solid #5c4526;", "    gap: var(--quest-space);\n    padding: 10px;\n    border: 1px solid var(--quest-edge);"],
     ["    padding: 6px;\n    border: 1px solid #5c4526;", "    padding: 6px;\n    border: 1px solid var(--quest-edge);"],
     ["    padding: 12px;\n    border: 1px solid #5c4526;", "    padding: 12px;\n    border: 1px solid var(--quest-edge);"],
     ["    height: 10px;\n    border: 1px solid #5c4526;", "    height: 10px;\n    border: 1px solid var(--quest-edge);"],
@@ -163,4 +162,18 @@ sheet = "wolfquest:quest"
 css_file = "examples/css/core/13-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 change = [[".panel.accepted {", "#heading {\n    color: var(--quest-title, tomato);\n}\n\n.panel.accepted {"]]
 crop = "#heading"
+around = 12
+
+# ── Steps 11 and 12: --quest-frame passed down to the row, then not ─────────────────────────────────────────────────
+
+[[picture]]
+name = "step-11"
+step = 11
+crop = "#quests"
+around = 12
+
+[[picture]]
+name = "step-12"
+step = 12
+crop = "#quests"
 around = 12

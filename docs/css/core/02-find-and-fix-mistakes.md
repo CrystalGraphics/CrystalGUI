@@ -479,6 +479,6 @@ textfield {
 
 ## Next
 
-Now that a mistake is cheap, you can try things, and your stylesheet will grow as you do. [Lesson 9, Nesting: keep an element's rules together](09-nesting.md) keeps it tidy: an element's hover
-and pressed styles go inside that element's own rule. It starts from a fresh copy of the starter, as every core page
-does.
+Now that a mistake is cheap, you can try things. The first thing to try is saying exactly which elements you mean.
+[Lesson 3, Selectors: choose which elements to style](03-selectors.md) starts with the four basic ways to choose an element,
+and ends with the one new quest on the board picked out from everything else. It starts from a fresh copy of the starter.

@@ -34,7 +34,7 @@
     --quest-title: var(--quest-highlight);
     flex-grow: 1;
     padding: 16px;
-    border: 2px solid #c9a15a;
+    border: 2px solid var(--quest-frame);
     border-radius: 14px;
     gap: 10px;
     background: #2b2118;
@@ -45,7 +45,7 @@
     align-items: center;
     gap: var(--quest-space);
     padding: 10px;
-    border: 1px solid #5c4526;
+    border: 1px solid var(--quest-frame);
     border-radius: 10px;
     background: #1b140e;
 }
@@ -171,4 +171,14 @@ textfield {
 .panel.accepted {
     --quest-highlight: yellowgreen;
     background: darkolivegreen;
+}
+
+@property --quest-frame {
+    syntax: "<color>";
+    inherits: false;
+    initial-value: #c9a15a;
+}
+
+.panel:first-child {
+    --quest-frame: #7be08a;
 }

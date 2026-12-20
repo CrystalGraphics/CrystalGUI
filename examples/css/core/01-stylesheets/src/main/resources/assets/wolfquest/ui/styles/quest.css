@@ -138,11 +138,3 @@ textfield {
 .accept {
     width: 150px;
 }
-
-.panel:first-child {
-    background-image: url("minecraft:textures/item/bone.png");
-    background-repeat: no-repeat;
-    background-position: right 12px top 12px;
-    background-size: 32px 32px;
-    image-rendering: pixelated;
-}

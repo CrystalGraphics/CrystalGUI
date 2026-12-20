@@ -23,9 +23,7 @@ starter = "examples/css/core/starter"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 place = { ".panel .title" = ".title" }
 # Step 2's selector replaces .title, and step 6's test rule is deleted at the end of its step
-remove = { 2 = [".title"], 6 = [".board .bar .progress"] }
-# Step 9 undoes its layers before it ends
-not_sheet = { 9 = [0, 1] }
+remove = { 2 = [".title"], 6 = [".board .bar .progress"], 10 = ["#quests .panel .accept"] }
 # Try it yourself's third part adds this rule before its answer
 tried = [".bottom button"]
 
@@ -33,7 +31,7 @@ tried = [".bottom button"]
 
 [[picture]]
 name = "finished"
-step = 8
+step = 10
 do = [["click", ".panel .accept"], ["away"], ["wait", 2.5]]
 
 # ── Step 1: .panel text makes the titles cream too ───────────────────────────────────────────────────────────────────
@@ -144,10 +142,14 @@ do = [["click", ".panel .accept"], ["point", "#quests > .panel:last-child .accep
 
 [[picture]]
 name = "step-9"
-step = 8
-crop = "#heading"
-around = 16
-panel = [
-    { label = "both rules in layers", change = [["/* The quest board's styles */", "/* The quest board's styles */\n\n@layer basics, mine;\n\n@layer basics {\n    #heading {\n        color: tomato;\n    }\n}\n\n@layer mine {\n    text {\n        color: skyblue;\n    }\n}"]] },
-    { label = "the starter's color line commented out", change = [["/* The quest board's styles */", "/* The quest board's styles */\n\n@layer basics, mine;\n\n@layer basics {\n    #heading {\n        color: tomato;\n    }\n}\n\n@layer mine {\n    text {\n        color: skyblue;\n    }\n}"], ["#heading {\n    color: #ffd257;", "#heading {\n    /* color: #ffd257; */"]] },
-]
+step = 9
+scale = 2
+crop = ".panel"
+around = 12
+
+[[picture]]
+name = "step-10"
+step = 10
+scale = 2
+crop = ".panel"
+around = 12

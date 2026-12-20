@@ -30,6 +30,7 @@ from your CSS. Here's the board at the end of the lesson, after a player has acc
 - count a selector's points, so you know which rule will win before you save
 - use the order of your rules to choose a winner when the points are the same
 - find out when Java, `!important` or a transition beats your rules
+- make a stylesheet you didn't write give way to yours, with `@layer`
 - work out why the wrong rule won, and fix it
 
 ---
@@ -72,12 +73,13 @@ isn't used. Its other properties still work, unless another rule beats them too.
 because `.panel text` doesn't set `font-size` or `font-weight`.
 
 That's enough for a small stylesheet. But *more specific* can be hard to judge in a long selector, and styles don't only
-come from rules. You'll deal with both in three sections. Each section ends with something that works, so you can stop
+come from rules. You'll deal with both in four sections. Each section ends with something that works, so you can stop
 there and come back later:
 
 1. [Count a selector's points](#count-a-selectors-points)
 2. [Choose a winner when the points are the same](#choose-a-winner-when-the-points-are-the-same)
 3. [Use styles that don't come from your rules](#use-styles-that-dont-come-from-your-rules)
+4. [Beat rules you didn't write](#beat-rules-you-didnt-write)
 
 When you need to look something up later, go to [The whole cascade](#the-whole-cascade), [Points for any
 selector](#points-for-any-selector) or [When the wrong rule wins](#when-the-wrong-rule-wins). They're near the end of
@@ -329,7 +331,7 @@ rule in the last stylesheet wins, and here that's `quest.css`:
 | `.panel { gap: 20px; }`, with 10 points | `.panel { gap: 10px; }`, with 10 points | the one in `quest.css`. The points are the same, and it's in the last stylesheet |
 | `.panel.accepted { gap: 20px; }`, with 20 points | `.panel { gap: 10px; }`, with 10 points | on an accepted quest's panel, the one in `shared.css`, because it has more points. The other panel only has the one in `quest.css` |
 
-[Lesson 1, Stylesheets: add them to your app and split them up](01-stylesheets.md#use-more-than-one-stylesheet) shows how to add more than
+[Lesson 1, Stylesheets: add them to your app and split them up](01-stylesheets.md#list-several-in-sheet) shows how to add more than
 one.
 
 If you can count the points and check the order, you can work out which of your own rules will win.
@@ -482,69 +484,73 @@ styles wins!
 
 ---
 
-## Put your rules in groups
+## Beat rules you didn't write
 
-One last thing decides a winner, and it's the one you reach for when a stylesheet gets big.
+Counting works while all the rules are yours. It stops working when they aren't.
 
-### 9. See a group beat the points
+### 9. Lose to somebody else's rule
 
-In step 2 you counted points, and more points won. That works until you want a whole set of rules to give way. Say your
-board gets a stylesheet of basics from a friend, and one of their rules styles the heading through its id, with 100
-points. Every time you want a different colour, you have to write a selector with an id in it too.
-
-Add these two rules to the **end** of `quest.css`, and guess the heading's colour before you save:
+A friend has made a kit of nice buttons, and you'd like its chunky shadow on yours. Whoever wrote the kit wanted to be sure
+its buttons always won, so its selector starts with an id. Add its rule to the **end** of `quest.css`:
 
 ```css
-#heading {
-    color: tomato;
-}
-
-text {
-    color: skyblue;
+#quests .panel .accept {
+    border-radius: 0;
+    background: slategray;
+    box-shadow: 0 4px 0 #1b140e;
 }
 ```
 
-It's orange-red. `#heading` has 100 points and `text` has 1, so it isn't close. Now put each rule in a **layer**, which
-is a named group. Change the two rules to this:
+You want the shadow, but your own gold and round corners. The starter's `.accept` rule already says both. **How many points
+does each selector have, and what will the buttons look like?** Make your guess, then save.
+
+**You should see:** grey buttons with square corners. The kit's selector has 120 points, and `.accept` has 10:
+
+<img src="../../../images/css/core/06-cascade/step-9.webp" alt="The bottom row of Feed the wolves up close. The Accept button is slate grey with square corners and a dark shadow under it" width="880">
+
+**If you don't:** check the spaces in the selector. `#quests`, `.panel` and `.accept` are three different elements, one inside
+another.
+
+To win by counting, you'd need a longer selector than the kit's, for every button, for ever. With a real kit of two hundred
+rules, you'd be fighting all of them.
+
+### 10. Put it in a layer
+
+**A layer is a named group of rules that gives way to your own.** It's like two sheets of glass over the board. The kit is
+painted on the lower one, and your rules on the upper one. Wherever you've painted, yours is what you see, however thick the
+paint underneath. Put the kit's rule inside `@layer`, and leave the rest of your stylesheet alone:
 
 ```css
-@layer basics, mine;
-
-@layer basics {
-    #heading {
-        color: tomato;
-    }
-}
-
-@layer mine {
-    text {
-        color: skyblue;
+@layer kit {
+    #quests .panel .accept {
+        border-radius: 0;
+        background: slategray;
+        box-shadow: 0 4px 0 #1b140e;
     }
 }
 ```
 
-The first line says there are two layers, `basics` and then `mine`. **A later layer beats an earlier one, before any
-points are counted.** It's like two sheets of glass over the board: whatever is painted on the top sheet is what you
-see, however thick the paint is on the bottom one.
+Its selector still has 120 points, and yours still has 10. Guess again, then save.
 
-Guess again, then save.
+**You should see:** gold buttons with round corners, **and the kit's shadow under them**:
 
-**You should see:** the heading is still gold. Neither of your rules won, because **a rule that isn't in any layer beats
-every rule that is**, and the starter's own `#heading` rule isn't in one. Comment that rule's `color` line out, by
-putting `/*` before it and `*/` after it, and save again. Now the heading is sky blue: `mine` is the later layer, so its
-`text` rule beat the id in `basics`.
+<img src="../../../images/css/core/06-cascade/step-10.webp" alt="The bottom row of Feed the wolves up close. The Accept button is gold with round corners again, and has the kit's dark shadow under it" width="880">
 
-<img src="../../../images/css/core/06-cascade/step-9.webp" alt="The heading Wolf quests twice. With both rules in layers, it's still gold. With the starter's color line commented out, it's sky blue" width="588">
+**If you don't:** if the buttons are still grey, the rule is outside the `@layer kit { }` braces, or there's a second copy of
+it.
 
-**If you don't:** if the heading turns orange-red once the starter's line is commented out, your `#heading` rule is
-outside the `@layer basics { }` block, and a rule in no layer beats every layer. Check that each rule is inside its
-block's braces.
+**CrystalGUI looks at layers before it counts any points.** A rule that isn't in a layer beats every rule that is, so your
+`.accept` wins wherever the two disagree. `.accept` says nothing about a shadow, so there's no disagreement, and the kit's is
+used. That's what you wanted from it all along.
 
-That's what layers are for. Put rules you didn't write, or don't want to fight, in an early layer, and your own rules win
-with the simplest selector that chooses the element. [@layer](../reference/at-rules/layers.md) has the rest, including
-what `!important` does to the order.
+You don't have to paste a kit into your own file. Keep it in its own, and name its layer where you read it in:
 
-Undo both changes before you go on: delete the lines you added at the end, and take the `/*` and `*/` back out.
+```text
+@import "wolfquest:ui/styles/kit.css" layer(kit);
+```
+
+With several layers, a later one beats an earlier one, and one line at the top says the order: `@layer basics, kit;`.
+[@layer](../reference/at-rules/layers.md#layer) has the rest, including what `!important` does to it.
 
 ---
 
@@ -557,7 +563,7 @@ on the same element. **It asks these questions in order, and stops at the first 
 |---|---|---|
 | **1** | Where does the style come from? | the one that's highest in the next table |
 | **2** | Does one rule reach the element from another tree, with [::part()](11-parts.md), or with [::slotted() or :host](12-scoped-styles.md)? | the rule from further out, such as an app's `::part()` rule. If both use `!important`, the one from further in wins instead |
-| **3** | Are the rules in [layers](#9-see-a-group-beat-the-points)? | a rule in no layer, then the rule in the latest layer. With `!important`, the order is reversed |
+| **3** | Are the rules in [layers](#10-put-it-in-a-layer)? | a rule in no layer, then the rule in the latest layer. With `!important`, the order is reversed |
 | **4** | How many points does its selector have? | the one with the most |
 | **5** | Are the rules in [scoped styles](12-scoped-styles.md), which only change part of an app? | the rule whose scope starts closest to the element. A rule in a scope beats one that isn't in a scope |
 | **6** | Are the rules in different stylesheets? | the one in the last stylesheet |
@@ -571,7 +577,7 @@ For the first question, a style can come from any of these places. **Each one be
 | a transition, while it's running | the bar's width, while the bar grows |
 | a rule with `!important` | `width: 100% !important;` |
 | your Java | `progress.layout(l -> l.widthPercent(50));` |
-| your stylesheets, any [optional stylesheets](05-built-in-styles.md#optional-stylesheets) you add, such as Ore, and any rules in the [theme](15-themes.md) | `.progress { width: 0%; }` |
+| your stylesheets, any [optional stylesheets](01-stylesheets.md#optional-stylesheets) you add, such as Ore, and any rules in the [theme](15-themes.md) | `.progress { width: 0%; }` |
 | the [built-in styles](05-built-in-styles.md) | `button { min-height: 28px; }` |
 | the default styles that some of CrystalGUI's elements set in their own Java | a `Slider` sets some of its own layout in its constructor |
 
@@ -640,7 +646,7 @@ If a change doesn't show up, check these in order. Stop when you find the proble
 | **2. Does your selector choose the element?** | Put your selector in [the test rule](03-selectors.md#1-test-any-selector), and look for the red lines | change the selector until it chooses the right element |
 | **3. Does Java set the property?** | Look for `layout(...)`, `generalStyle(...)` or `style(...)` in your Java | remove it from the Java. If you can't, use `!important` |
 | **4. Does another line use `!important`?** | Search your stylesheets for `!important` | remove it. If you can't, use `!important` in your own line, then do checks 5 to 7 |
-| **5. Is either rule in a layer?** | Look for `@layer` around the two rules, in your stylesheets and in any they import | a rule in no layer beats every layer, and a later layer beats an earlier one, as [step 9](#9-see-a-group-beat-the-points) shows. Move your rule out of its layer, or the other into an earlier one |
+| **5. Is either rule in a layer?** | Look for `@layer` around the two rules, in your stylesheets and in any they import | a rule in no layer beats every layer, and a later layer beats an earlier one, as [step 10](#10-put-it-in-a-layer) shows. Move your rule out of its layer, or the other into an earlier one |
 | **6. Does another rule have more points?** | Find every rule that chooses this element and sets this property. Remember shorthands, such as `border`. Count the points for each one | give your rule at least as many points, as shown below |
 | **7. Do the rules have the same points?** | Check their order | move your rule below the other one, or put its stylesheet last |
 | **8. Does another line in your rule set the property?** | Look for the same property or a shorthand further down the rule | move your line below it |
@@ -918,6 +924,14 @@ textfield {
     border: 2px solid yellowgreen;
     border-left-width: 8px;
 }
+
+@layer kit {
+    #quests .panel .accept {
+        border-radius: 0;
+        background: slategray;
+        box-shadow: 0 4px 0 #1b140e;
+    }
+}
 ```
 
 </details>
@@ -1118,6 +1132,7 @@ com.example.wolfquest.WolfQuestPlugin
 - count the points in any selector, and work out which of your rules will win
 - choose the winner of a tie by changing the order of your rules, lines or stylesheets
 - say when Java, `!important` or a transition beats your rules
+- use somebody else's styles without fighting them, with `@layer`
 - find out why the wrong rule won, and fix it
 
 ---

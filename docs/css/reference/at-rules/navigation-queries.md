@@ -27,9 +27,61 @@ name you give the page in Java:
 | the page named `rules` | `/rules` |
 | a record page `Offer`, for offer number 3 | `/offer/3` |
 
-Every example on this page uses that quest board, from
-[Lesson 17, Media and container queries: change styles to fit the space](../../core/17-media-and-container-queries.md). Its
-**Pack rules** button goes to the rules page, and **Back** comes back.
+Every example on this page uses a quest board with two pages. Its **Pack rules** button goes to the rules page, and **Back**
+comes back. It's the [starter quest board](../../core/00-starter-quest-board.md) from the core lessons, with one new page. The
+whole mod is in [navigation-queries](../../../../examples/css/reference/at-rules/navigation-queries/).
+
+<details>
+<summary>The Java for the second page</summary>
+
+The page itself, `RulesPage.java`:
+
+```java
+package com.example.wolfquest;
+
+import com.crystalgui.application.nav.Navigator;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.text.UIText;
+
+public final class RulesPage extends UIElement {
+
+    public RulesPage() {
+        addClass("board");
+
+        UIText heading = new UIText("Pack rules");
+        heading.setId("heading");
+
+        UIText first = new UIText("Never howl before sunrise.");
+        UIText second = new UIText("Share every bone.");
+
+        Button back = new Button("Back");
+        back.addClass("back");
+        back.onPressed.connect(() -> Navigator.of(this).back());
+
+        append(heading, first, second, back);
+    }
+}
+```
+
+`WolfQuest.java` lists the app's pages. The name in quotes is what makes each page's address:
+
+```java
+            .routes(r -> r.page("main", app -> new QuestPage())
+                    .page("rules", app -> new RulesPage()))
+```
+
+And a button in `QuestPage.java` goes there. `push` goes to a page and remembers where you were, which gives **Back**
+somewhere to go back to:
+
+```java
+        Button rules = new Button("Pack rules");
+        rules.addClass("rules");
+        rules.onPressed.connect(() -> Navigator.of(this).push(Route.named("rules")));
+        append(heading, options, quests, status, note, rules);
+```
+
+</details>
 
 ---
 

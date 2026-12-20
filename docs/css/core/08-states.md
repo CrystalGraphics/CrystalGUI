@@ -109,8 +109,9 @@ class in a selector, but it isn't a real one, because your Java never adds it. I
 pseudo-classes, look for the same names here. In these pages, we always call them **states**.
 
 Some pseudo-classes choose an element by its order or by what's around it, such as [:first-child](../reference/selectors/selectors.md#first-child-last-child-and-only-child) and [:has()](../reference/selectors/selectors.md#has). They
-aren't states, so [Lesson 3, Selectors: choose which elements to style](03-selectors.md)
-teaches them. [States that never match](../reference/web-compatibility.md#states-that-never-match) lists the few that don't exist here.
+aren't states, so
+[Lesson 4, Select elements by their order, contents and attributes](04-select-by-order-contents-and-attributes.md) teaches
+them. [States that never match](../reference/web-compatibility.md#states-that-never-match) lists the few that don't exist here.
 
 ---
 
@@ -1357,6 +1358,7 @@ com.example.wolfquest.WolfQuestPlugin
 
 ## Next
 
-The checkbox's words now change colour when players point at it or tick it, but its square is still CrystalGUI's dark
-grey. No rule you know can choose that square, because you didn't make it. The checkbox did. Next, [Lesson 11, Parts: style the pieces inside an element](11-parts.md) shows you how. Like every
-core page, it starts fresh from the starter quest board.
+The **Accept** button alone has four rules now: one for how it usually looks, and one for each state. They're scattered down
+the file, and each starts by saying `.accept` again.
+[Lesson 9, Nesting: keep an element's rules together](09-nesting.md) tucks them all into one. Like every core lesson, it starts
+fresh from the starter quest board.

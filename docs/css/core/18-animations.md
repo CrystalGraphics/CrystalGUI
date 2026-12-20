@@ -495,5 +495,6 @@ textfield {
 
 ## Next
 
-Your stylesheet is getting longer, and some of it, such as how a button looks, would suit every app in your mod. [Lesson 1, Stylesheets: add them to your app and split them up](01-stylesheets.md) moves those styles into a file of their own,
-and shows a picture from Minecraft on a quest panel. It starts from a fresh copy of the starter.
+There's one thing on the board you haven't touched: the shapes of its letters.
+[Lesson 19, Fonts: use your own](19-fonts.md) puts a medieval font on the heading, with a fallback in case it's missing. As
+always, copy a fresh starter first.
