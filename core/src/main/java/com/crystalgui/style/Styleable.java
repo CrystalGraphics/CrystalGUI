@@ -128,6 +128,11 @@ public interface Styleable extends StyleScope {
      * How far along {@code range} of a scroll or view timeline this element is: 0 at its start, 1 at its end, outside
      * that before or after it; NaN where there is no such timeline.
      */
+    /** The laid-out width or height, in CSS pixels; NaN where there is no box. */
+    default float measuredSize(boolean horizontal) {
+        return Float.NaN;
+    }
+
     default double edgeProgress(AnimationTimeline timeline, AnimationRange range, AnimationRange.Edge edge) {
         return Double.NaN;
     }

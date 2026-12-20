@@ -10652,9 +10652,11 @@ com/crystalgui/style/StyleEngine
   method public getSheets ()Ljava/util/List;
   method public getSheets (Lcom/crystalgui/style/StyleScope;)Ljava/util/List;
   method public getTransitionEngine ()Lcom/crystalgui/style/transition/TransitionEngine;
+  method public hasIntrinsicRequests ()Z
   method public hasPendingMatches ()Z
   method public hasStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/StyleScope;)Z
   method public highlightStyle (Lcom/crystalgui/style/Styleable;Ljava/lang/String;)Lcom/crystalgui/style/HighlightStyle;
+  method public intrinsicRequests ()Ljava/util/List;
   method public invalidateAllMatches ()V
   method public isTransitioning ()Z
   method public keyframes (Ljava/lang/String;)Lcom/crystalgui/style/animation/Keyframes;
@@ -10690,6 +10692,7 @@ com/crystalgui/style/StyleEngine
   method public removeStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/StyleScope;)V
   method public replaceStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/sheet/StyleSheet;)Z
   method public resetRematchCountForTesting ()V
+  method public resolveIntrinsic (Lcom/crystalgui/style/transition/TransitionEngine$Request;F)V
   method public setZoom (FF)V
   method public sheetsRevision ()I
   method public siblingsReached (Lcom/crystalgui/style/invalidation/SiblingGroup;ILcom/crystalgui/style/invalidation/InvalidationReach;)V
@@ -10804,6 +10807,7 @@ com/crystalgui/style/Styleable
   method public markContents (Lcom/crystalgui/style/StyleEngine;)Z
   method public matchesOpen ()Z
   method public matchesType (Ljava/lang/String;)Z
+  method public measuredSize (Z)F
   method public onThemeLightChanged ()V
   method public scrollControlsChanged ()V
   method public scrollStateContainerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
@@ -11481,6 +11485,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final INTERACTIVITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final INTEREST_DELAY_END Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final INTEREST_DELAY_START Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final INTERPOLATE_SIZE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ISOLATION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LETTER_SPACING Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LIGHT_ALTITUDE Lcom/crystalgui/style/property/StyleProperty;
@@ -13232,7 +13237,6 @@ com/crystalgui/style/property/visual/compat/WebCompat
   field public,static,final FRAME_SIZING Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final IMAGE_ORIENTATION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final INITIAL_LETTER Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final INTERPOLATE_SIZE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LINK_PARAMETERS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LIST_STYLE_IMAGE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LIST_STYLE_POSITION Lcom/crystalgui/style/property/StyleProperty;
@@ -15868,17 +15872,37 @@ com/crystalgui/style/transition/CssTimingFunction
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/transition/InterpolateSize
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ALLOW_KEYWORDS Lcom/crystalgui/style/transition/InterpolateSize;
+  field public,static,final NUMERIC_ONLY Lcom/crystalgui/style/transition/InterpolateSize;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/transition/InterpolateSize;
+  method public,static values ()[Lcom/crystalgui/style/transition/InterpolateSize;
 com/crystalgui/style/transition/TransitionEngine
   access public,final
   extends java/lang/Object
   method public <init> ()V
+  method public hasRequests ()Z
   method public isAnimating ()Z
   method public isAnimating (Lcom/crystalgui/style/Styleable;)Z
   method public onElementDetached (Lcom/crystalgui/style/Styleable;)V
+  method public requests ()Ljava/util/List;
+  method public resolve (Lcom/crystalgui/style/transition/TransitionEngine$Request;F)V
   method public tick (F)V
   method public tryStart (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)Z
   method public,static now ()J
   method public,static timeSource (Ljava/util/function/LongSupplier;)V
+com/crystalgui/style/transition/TransitionEngine$Request
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleProperty;Ldev/vfyjxf/taffy/style/TaffyDimension;)V
+  method public element ()Lcom/crystalgui/style/Styleable;
+  method public keyword ()Ldev/vfyjxf/taffy/style/TaffyDimension;
+  method public property ()Lcom/crystalgui/style/property/StyleProperty;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/transition/TransitionEvent
   access public,final,record
   extends java/lang/Record
@@ -18809,6 +18833,7 @@ com/crystalgui/ui/dom/UIElement
   method public markContents (Lcom/crystalgui/style/StyleEngine;)Z
   method public markTreeDirty ()V
   method public markUserSized (ZZ)V
+  method public measuredSize (Z)F
   method public moveTo (Lcom/crystalgui/ui/dom/UINode;I)Lcom/crystalgui/ui/dom/UIElement;
   method public onStyleChanged ()V
   method public onUserResize (IIFF)V

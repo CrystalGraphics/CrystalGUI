@@ -93,7 +93,7 @@ entry is visible rather than merely absent: `anchor-name`, `anchor-scope`, `bord
 `selection-color`, `stroke-align`, `stroke-blend-mode`, `stroke-break`, `stroke-color`, `stroke-image`,
 `stroke-linejoin`, `stroke-opacity`, `stroke-width`, `text-align`, `text-decoration-color`, `text-decoration-line`, `text-decoration-style`, `text-decoration-thickness`, `text-underline-offset`,
 `hanging-punctuation`, `hyphenate-character`, `hyphenate-limit-chars`, `hyphens`, `line-break`, `max-lines`, `tab-size`, `text-align-last`, `text-autospace`, `text-decoration-inset`, `text-decoration-skip-ink`, `text-emphasis-{color,position,style}`, `text-indent`, `text-justify`, `text-spacing-trim`, `text-underline-position`, `text-offset-x`, `text-offset-y`, `text-overflow`, `text-raster`, `text-shadow`, `text-transform`, `text-wrap-style`, `tooltip-delay`,
-`user-select`, `transform`, `translate`, `transform-origin-x`, `transform-origin-y`, `transition`, `transition-{property,duration,timing-function,delay}`, `visibility`, `white-space`, `will-change`, `word-break`, `word-spacing`, `z-index`, `zoom` — plus the
+`user-select`, `transform`, `translate`, `transform-origin-x`, `transform-origin-y`, `transition`, `transition-{property,duration,timing-function,delay,behavior}`, `interpolate-size`, `visibility`, `white-space`, `will-change`, `word-break`, `word-spacing`, `z-index`, `zoom` — plus the
 whole layout set from `LayoutProperties`.
 
 > **Shorthands are NOT in that list**, because they are not registered: each is a `Shorthand` in `Shorthands`, which
