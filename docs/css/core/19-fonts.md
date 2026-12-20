@@ -598,7 +598,7 @@ This lesson's mod with every step in it. Only `signs.css` changed. The font and 
 ## Next
 
 That's the last of the core ideas. You've built a leaderboard, an ability bar, a shop, a chest of loot, a title screen, a party and
-a legendary reward, and you could put all of them in the same mod tonight.
+a glowing card, and you could put all of them in the same mod tonight.
 
 From here, go by what you want to make. [The core ideas of CSS](README.md) lists every lesson for when you want one again, the
 [layout pages](../reference/layout/README.md) put elements where you want them, and

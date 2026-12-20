@@ -1,6 +1,6 @@
 ---
 title: "Animations: make elements move on their own"
-description: Make a present shake, burst and reveal a legendary sword, with spinning light and flying stars.
+description: Give a card a travelling neon edge, a slow zoom and an entrance, then take seven finished examples, from notifications to a rainbow sheep.
 sidebar_position: 19
 kind: lesson
 ---
@@ -9,105 +9,40 @@ kind: lesson
 
 <!-- remake: python tools/studio/studio.py take css/core/18-animations -->
 
-A player beats your hardest boss. A present lands on their screen. They click it, and the present disappears and a sword is
-there instead. It's the best sword in your game, and it turned up like an email.
+Here's a card for a game your friends can join. It has everything it needs: a picture, a name and a button. And nobody will look
+at it twice, because nothing on it moves.
 
-Now picture it the other way. The present **shakes**, as if something inside wants to get out. They click, and it **bursts**.
-The sword springs out of it, too big, then settles. Light spins behind it, and stars fly off in every direction. It's the same
-sword. Nobody will forget getting it.
+<img src="../../../images/css/core/18-animations/start.webp" alt="A wide card with a picture of a round stone gate and pink blossom. It says Live, 7 of 10 players, Moon Gate, Hide and seek, on until 9 pm, and has a white Join button. Cyan, violet and pink light stands still on parts of its edge" width="560">
 
-**The only difference is animation, and you're about to make all of it:**
+Now here's the same card, with the same Java and the same picture:
 
-<img src="../../../images/css/core/18-animations/finished.webp" alt="A clip of a purple window with a wrapped present in the middle. The present shakes. The pointer clicks it, and it swells up and vanishes. A sword springs out of where it was, with LEGENDARY in gold under it and Moonfang under that. Golden rays of light turn slowly behind it, six stars fly out, and a Claim button slides up from below" width="636">
+<img src="../../../images/css/core/18-animations/finished.webp" alt="A clip of the same card. Cyan, violet and pink light travels round its edge and glows behind it. The picture slowly moves closer, the red dot beside Live sends out rings, and every few seconds a streak of light sweeps across" width="720">
+
+**The only difference is animation.** You're going to add all of it, one layer at a time. Each layer looks good on its own, so you
+can stop at any of them and use what you have.
 
 **Get ready to:**
 
 - draw a movement with `@keyframes`, and play it with `animation`
-- play things forever, or once, and choose when they start
-- make something spring out as if it were alive
-- run several animations together, so they feel like one
+- keep something moving forever, at one speed or like a breath
+- make something wait, then move
+- bring things onto the screen one after another
 
 ---
 
 ## Where you'd use it
 
-Where you want players to look without being asked. Nobody is touching any of these:
+Wherever you want players to look, or to know that something has happened:
 
-<p><img src="../../../images/css/core/18-animations/make.webp" alt="Four looping clips. A gold coin with a wolf on it turns over and over. Three dots bounce one after another while something loads. A message slides in from the side, waits, and slides out. A red exclamation mark bounces above a wizard" width="880"></p>
+<img src="../../../images/css/core/18-animations/make.webp" alt="Four clips. A card with light travelling round its edge. Notifications that slide in over a garden, wait and leave. A level bar that fills up while its number rolls from 12 to 13. A menu whose five lines slide in one after another" width="880">
 
-- **A coin to pick up:** it looks like it's turning, because it gets narrow and wide again.
-- **Loading:** three dots share one animation. A negative delay starts each one at a different point in it.
-- **A message:** it slides in, waits to be read, and leaves.
-- **Someone with a quest:** a marker that bounces like a ball.
+You'll make the first one yourself. **The others are further down, finished,** with four more in Minecraft style. All of them are in
+this lesson's mod, so you can play with them and take what you like:
 
-<details>
-<summary>The CSS for these</summary>
-
-**A coin to pick up**
-
-```css
-.coin {
-    width: 120px; height: 120px;
-    align-items: center; justify-content: center;
-    border: 8px solid #ffe08a; border-radius: 60px; background: #d9a93f;
-    animation: turn 0.6s ease-in infinite alternate;
-}
-.coin text { font-size: 62px; }
-@keyframes turn {
-from { transform: scale(1, 1); }
-to { transform: scale(0.08, 1); }
-}
-```
-
-**Loading**
-
-```css
-.dots { flex-direction: row; gap: 18px; }
-.d {
-    width: 34px; height: 34px;
-    border-radius: 17px; background: #5fb4ff;
-    animation: hop 1.2s ease-in-out infinite;
-}
-.d2 { animation-delay: -1s; }
-.d3 { animation-delay: -0.8s; }
-@keyframes hop {
-from, 50%, to { transform: translateY(0); opacity: 0.4; }
-25% { transform: translateY(-34px); opacity: 1; }
-}
-```
-
-**A message**
-
-```css
-.toast {
-    width: 230px;
-    flex-direction: row; align-items: center; gap: 14px;
-    padding: 14px;
-    border: 2px solid #ffd257; border-radius: 16px; background: #1d2431;
-    animation: visit 2.4s ease-in-out infinite;
-}
-.i { font-size: 40px; }
-.n { color: #ffd257; font-weight: bold; }
-@keyframes visit {
-from, to { transform: translateX(280px); }
-25%, 75% { transform: translateX(0); }
-}
-```
-
-**Someone with a quest**
-
-```css
-.col { align-items: center; gap: 10px; }
-.man { font-size: 86px; }
-.mark { animation: ball 0.6s ease-out infinite alternate; }
-.mark text { font-size: 46px; }
-@keyframes ball {
-from { transform: translateY(6px); }
-to { transform: translateY(-16px); }
-}
-```
-
-</details>
+- **[Notifications](#notifications)** that slide in, wait to be read, and leave
+- **[A level bar](#a-level-bar)** that fills up and celebrates
+- **[A menu](#a-menu)** whose lines arrive one after another
+- **[Four more, in Minecraft style](#four-more-in-minecraft-style),** one of them with a sheep you may know
 
 ---
 
@@ -119,8 +54,8 @@ air, and anyone can fill in the pages between.
 A CSS animation comes in the same two halves:
 
 - **`@keyframes`** is the drawings. You draw the moments that matter, and give the set a name.
-- **[animation](../reference/motion/animations.md#animation)** is somebody flipping the book. It goes in a rule, and says *play that set on this element, and take this
-  long about it.*
+- **[animation](../reference/motion/animations.md#animation)** is somebody flipping the book. It goes in a rule, and says *play
+  that set on this element, and take this long about it.*
 
 CrystalGUI fills in every page between.
 
@@ -128,33 +63,30 @@ CrystalGUI fills in every page between.
 
 ## What you need
 
-- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.** You'll use [transform](../reference/motion/transforms.md#transform), which it teaches.
-- **A fresh copy of [this lesson's mod](../../../examples/css/core/18-animations/),** open in the game. This lesson leaves the quest
-  board behind: its mod has an app of its own, called *Reward*. Copy the whole folder to a new place, such as
-  `wolfquest-animations`, start the game from there, and open *Reward* from the launcher.
-- **`src/main/resources/assets/wolfquest/ui/styles/reward.css`,** open in your editor. You won't touch the Java.
+- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.** You'll use
+  [transform](../reference/motion/transforms.md#transform), which it teaches.
+- **A fresh copy of [this lesson's mod](../../../examples/css/core/18-animations/),** open in the game. This lesson leaves the
+  quest board behind: its mod has an app of its own, called *Card*. Copy the whole folder to a new place, such as
+  `wolfquest-animations`, start the game from there, and open *Card* from the launcher.
+- **`src/main/resources/assets/wolfquest/ui/styles/card.css`,** open in your editor. You won't touch the Java.
 
 ### What's in the mod
 
-Open *Reward* now. There's a present in the middle of a purple window. Click it, and **nothing seems to happen**, apart from a
-**Claim** button popping up. Here's why. The Java puts everything on the page at once, like actors waiting on a stage:
+The card is a pile of layers, like sheets of paper. Here they are from the back to the front, with their classes:
 
-```java
-append(rays, stars, reward, present);
-```
+| Class | What it is |
+|---|---|
+| `glow` | a blurred copy of the light, a little bigger than the card, so it spills out behind |
+| `edge` | the light again, not blurred, as big as the card |
+| `face` | the card itself, `3px` smaller on every side. **That `3px` is the only place you can see the edge** |
+| `photo` | the picture, inside `face` |
+| `dot` and `ping` | the red dot beside *Live*, and a second dot hiding exactly under it |
+| `shine` | a streak of light, waiting out of sight on the left |
 
-The rays, the stars and the reward are all there already. The stylesheet hides them with `opacity: 0`, which makes an element
-completely see-through. When you click the present, Java does only two things:
+**The light is a big wheel of colour,** with the class `light`. There's one inside `edge` and one inside `glow`. Both are much bigger
+than the card, so you only ever see a little of them:
 
-```java
-present.onPressed.connect(() -> {
-    addClass("open");
-    append(claim);
-});
-```
-
-**It gives the page the class `open`, and it adds the Claim button.** That's all the Java in this lesson. Everything else is
-up to you and CSS.
+<img src="../../../images/css/core/18-animations/wheel.webp" alt="The card's edge and glow with the card itself taken away, then the whole wheel of colour. Cyan, violet and pink run round the wheel twice. The edge only shows the part of it behind the card" width="720">
 
 <details>
 <summary>The whole page, if you'd like to read it</summary>
@@ -166,48 +98,38 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.text.UIText;
 
-public final class RewardPage extends UIElement {
+public final class CardPage extends UIElement {
 
-    public RewardPage() {
+    public CardPage() {
         addClass("stage");
 
-        UIElement rays = new UIElement();
-        rays.addClass("rays");                        // the light behind everything
+        // The light is there twice: once for the glow behind the card, and once for its edge
+        UIElement glow = box("glow", box("light"));
+        UIElement edge = box("edge", box("light"));
 
-        UIElement stars = new UIElement();
-        stars.addClass("stars");
-        for (int i = 0; i < 6; i++) {
-            stars.append(text("star", "⭐"));
+        UIElement live = box("live", box("dot", box("ping")), text("", "Live"), text("players", "7 of 10 players"));
+        UIElement words = box("text", text("name", "Moon Gate"), text("about", "Hide and seek, on until 9 pm"));
+        Button join = new Button("Join");
+        join.addClass("join");
+
+        UIElement face = box("face", box("photo"), box("dim"), live, words, join, box("shine"));
+        append(box("card", glow, edge, face));
+    }
+
+    private static UIElement box(String name, UIElement... inside) {
+        UIElement box = new UIElement();
+        box.addClass(name);
+        for (UIElement each : inside) {
+            box.append(each);
         }
-
-        UIElement reward = new UIElement();
-        reward.addClass("reward");
-        reward.append(text("sword", "🗡️"), text("rank", "LEGENDARY"), text("name", "Moonfang"));
-
-        Button present = new Button("🎁");
-        present.addClass("present");
-
-        Button claim = new Button("Claim");
-        claim.addClass("claim");
-
-        append(rays, stars, reward, present);
-
-        // Open the present: the whole page gets the class "open", and the Claim button is added to it
-        present.onPressed.connect(() -> {
-            addClass("open");
-            append(claim);
-        });
-
-        // Wrap it up again, so you can watch it as often as you like
-        claim.onPressed.connect(() -> {
-            removeClass("open");
-            remove(claim);
-        });
+        return box;
     }
 
     private static UIText text(String name, String words) {
         UIText text = new UIText(words);
-        text.addClass(name);
+        if (!name.isEmpty()) {
+            text.addClass(name);
+        }
         return text;
     }
 }
@@ -215,432 +137,1136 @@ public final class RewardPage extends UIElement {
 
 </details>
 
-**To watch it again**, click **Claim**. It wraps the present back up.
+**Put each new rule at the end of `card.css`.** When a step shows a rule that's already there, change that one instead of adding
+another.
 
 ---
 
-## Make the present shake
+## Light up the edge
 
-### 1. Draw two ends and play them
+### 1. Send the light round
 
-A shake is a lean to the left, then a lean to the right. Those are our two drawings. Add this to the end of `reward.css`:
-
-```css
-@keyframes shake {
-    from {
-        transform: rotate(-12deg);
-    }
-
-    to {
-        transform: rotate(12deg);
-    }
-}
-```
-
-`shake` is a name you've made up. `from` is the first drawing and `to` is the last. Inside each one is ordinary CSS:
-`rotate(-12deg)` turns the present 12 degrees to the left, and `rotate(12deg)` turns it to the right.
-
-That's a flipbook lying on the table. Somebody has to pick it up, so add one line to `.present`:
+The wheel is already there. If it turns, the light travels round the edge. So we need a drawing of the end of the turn, and
+somebody to play it. Add the drawing at the end of the file:
 
 ```css
-.present {
-    position: absolute;
-    padding: 0;
-    background: none;
-    font-size: 120px;
-    animation: shake 0.3s infinite;
-}
-```
-
-Read it as three answers. **Which drawings?** `shake`. **How long does one go take?** `0.3s`. **How many times?** `infinite`,
-so it never stops.
-
-**You should see:** the present swings to the right, jumps straight back to the left, and swings again. It's more of a twitch
-than a shake. We'll fix that next.
-
-<img src="../../../images/css/core/18-animations/step-1.webp" alt="A clip of the present up close. It turns from the left to the right, then jumps back to the left, over and over" width="320">
-
-**If you don't:** compare the name in `animation` with the name after `@keyframes`. They have to be spelled the same. If no
-drawings have that name, nothing plays, and CSS doesn't complain.
-
-### 2. Swing back again
-
-We drew the way there, but not the way back. So at the end of each go, the present has to jump to where it started. You could
-draw the way back. Or you could ask for **every second go to play backwards**, with one word:
-
-```css
-.present {
-    position: absolute;
-    padding: 0;
-    background: none;
-    font-size: 120px;
-    animation: shake 0.3s infinite alternate;
-}
-```
-
-**You should see:** the present rocks smoothly from side to side, and never jumps.
-
-<img src="../../../images/css/core/18-animations/step-2.webp" alt="A clip of the present up close, rocking smoothly from side to side" width="320">
-
-**If you don't:** check that `alternate` is before the `;`.
-
-**That's a real animation**, and you can use those two blocks on anything. But this present looks like it's bobbing on a boat.
-We want it to look like there's something *in* it.
-
-### 3. Draw more than two moments
-
-What makes a present exciting is that it **stops**. It sits there. Then it shakes. Then it sits there again, and you lean in.
-
-So this time we need more than a start and an end. **A percentage is a moment on the way through**: `0%` is the start, `50%`
-is halfway and `100%` is the end. Change your keyframes to these, and the `animation` line to match:
-
-```css
-@keyframes shake {
-    from, 60%, to {
-        transform: rotate(0deg);
-    }
-
-    70% {
-        transform: rotate(-14deg);
-    }
-
-    80% {
-        transform: rotate(14deg);
-    }
-
-    90% {
-        transform: rotate(-14deg);
-    }
-}
-
-.present {
-    position: absolute;
-    padding: 0;
-    background: none;
-    font-size: 120px;
-    animation: shake 1.2s infinite;
-}
-```
-
-One go takes `1.2s` now, and here's what happens in it:
-
-| When | The present |
-|---|---|
-| from the start to `60%` | stands still, because both of those drawings are the same |
-| `70%` | leans left |
-| `80%` | leans right |
-| `90%` | leans left again |
-| the end | is straight, ready to start again |
-
-`alternate` is gone. These drawings end where they began, so there's nothing to jump back to.
-
-**You should see:** the present sits still, rattles, and sits still again. Go on, try not to click it.
-
-<img src="../../../images/css/core/18-animations/step-3.webp" alt="A clip of the present up close. It stands still for a moment, rattles quickly left and right, and stands still again" width="320">
-
-**If you don't:** if it still rocks without stopping, check that `60%` is on the same line as `from` and `to`.
-
----
-
-## Burst it open
-
-### 4. Play something once
-
-When a player clicks the present, the whole page gets the class `open`. So **a rule that starts with `.open` switches on at
-exactly that moment**, and its animation starts right then.
-
-A burst has two parts. First the present squeezes in, like someone taking a deep breath. Then it swells and vanishes. Add
-both blocks to the end of the file:
-
-```css
-@keyframes burst {
-    30% {
-        transform: scale(0.7);
-    }
-
-    to {
-        transform: scale(2.2);
-        opacity: 0;
-    }
-}
-
-.open .present {
-    animation: burst 0.4s ease-in;
-}
-```
-
-There's no `from`. **If you leave an end out, the animation uses however the element looks anyway**, which here is an ordinary
-present. There's no `infinite` either, so it plays once. `ease-in` starts slowly and speeds up, which is how things explode.
-
-Before you click, guess: where is the present after it has burst?
-
-**You should see:** the present sucks itself in and bursts. **Then it's back**, as if nothing had happened.
-
-<img src="../../../images/css/core/18-animations/step-4.webp" alt="A clip of the window. The pointer clicks the present. It shrinks, then swells up and fades out. A moment later the present is back, whole" width="560">
-
-**If you don't:** check for the space in `.open .present`. The page is `open`, and the present is inside it.
-
-### 5. Stay how you ended
-
-An animation is only a visitor. When it's over, it goes home and takes its drawings with it, and the element looks like its
-ordinary rules again. To make it **stay on its last drawing**, add `forwards`:
-
-```css
-.open .present {
-    animation: burst 0.4s ease-in forwards;
-}
-```
-
-Click **Claim** to wrap it up, then open it again.
-
-**You should see:** the present bursts, and it's gone for good. You have an empty room, which is exactly where a reward should
-go.
-
-**If you don't:** check that `forwards` is before the `;`, and that you clicked **Claim** first.
-
----
-
-## Make the reward appear
-
-### 6. Spring out
-
-Here's a secret of every good game: **nothing important just gets bigger and stops.** It goes a bit too far, then comes back.
-Our eyes read that as *springy* and *alive*. Watch for it and you'll see it everywhere.
-
-So the reward grows to `1.3` times its size, shrinks to a little *under* its size, then settles:
-
-```css
-@keyframes pop {
-    from {
-        transform: scale(0);
-        opacity: 0;
-    }
-
-    60% {
-        transform: scale(1.3);
-        opacity: 1;
-    }
-
-    80% {
-        transform: scale(0.9);
-    }
-
-    to {
-        transform: scale(1);
-        opacity: 1;
-    }
-}
-
-.open .reward {
-    animation: pop 0.6s 0.3s both;
-}
-```
-
-There are **two times** in that line. The first is always how long it takes. **The second is how long to wait before it
-starts.** The present needs `0.4s` to burst, so the reward waits `0.3s` and springs out of the middle of the bang.
-
-`both` does two jobs. The reward keeps its *last* drawing at the end, as `forwards` does. And it wears its *first* drawing
-while it waits, so it can't be seen early.
-
-**You should see:** the sword and its golden letters spring out of the burst, too big, and settle.
-
-<img src="../../../images/css/core/18-animations/step-6.webp" alt="A clip of the window. The pointer clicks the present, which bursts. The sword, LEGENDARY and Moonfang spring out of it, a little too big, then settle" width="560">
-
-**If you don't:** if the reward pops up and disappears again, the word `both` is missing.
-
-**You've just made a loot reveal.** The next three steps make it a legendary one.
-
-### 7. Let the sword float
-
-A legendary sword doesn't stand on the floor. Lift it up and down, with the two-drawings-and-`alternate` trick from step 2:
-
-```css
-@keyframes float {
-    from {
-        transform: translateY(6px);
-    }
-
-    to {
-        transform: translateY(-8px);
-    }
-}
-
-.sword {
-    font-size: 130px;
-    animation: float 1s ease-in-out infinite alternate;
-}
-```
-
-`ease-in-out` slows it down at the top and at the bottom, the way a swing does.
-
-**You should see:** the sword hovers, while the words under it stay put.
-
-**If you don't:** check that the `animation` line is in `.sword`, and not in `.reward`. On `.reward` it would replace the pop.
-
-The sword is inside the reward, and each has an animation of its own. So when the reward springs out, **the sword springs and
-floats at the same time**. Putting one moving element inside another is how you get movements that look much harder than they
-are.
-
-### 8. Run two animations on one element
-
-Now the light. The rays have to do two things: fade in once, and turn forever. There's only one element, so this time **we
-give one element two animations, with a comma between them**:
-
-```css
-@keyframes appear {
-    to {
-        opacity: 1;
-    }
-}
-
-@keyframes spin {
+@keyframes turn {
     to {
         transform: rotate(360deg);
     }
 }
+```
 
-.open .rays {
-    animation: appear 0.5s 0.3s both, spin 16s linear infinite;
+`turn` is a name you've made up. `to` is the last drawing, and inside it is ordinary CSS: all the way round. **There's no first
+drawing, because you don't need one.** If you leave an end out, the animation uses however the element looks anyway.
+
+That's a flipbook lying on the table. Now pick it up. Find `.light`, and add its last line:
+
+```css
+.light {
+    position: absolute; left: -120px; top: -260px;
+    width: 800px; height: 800px;
+    background: conic-gradient(#22e6ff00 0deg, #22e6ff 70deg, #8a5bff 115deg, #ff3fb4 160deg, #ff3fb400 180deg,
+        #22e6ff00 180deg, #22e6ff 250deg, #8a5bff 295deg, #ff3fb4 340deg, #ff3fb400 360deg);
+    animation: turn 4s infinite;
 }
 ```
 
-Each one has its own times. They can run together because they change different properties: `appear` has `opacity`, and `spin`
-has `transform`. `linear` means one steady speed. Without it, the light would slow down and speed up on every turn, like a
-tired ceiling fan.
+Read it as three answers. **Which drawings?** `turn`. **How long does one go take?** `4s`. **How many times?** `infinite`, so it
+never stops.
 
-**You should see:** golden rays fade in behind the sword and turn slowly, forever.
+**You should see:** the light runs round the card. The glow goes with it, because both wheels have the class `light`. **But it keeps
+slowing down and speeding up,** as if it got tired at the end of every lap.
 
-<img src="../../../images/css/core/18-animations/step-8.webp" alt="A clip of the window. After the present bursts, golden rays of light fade in behind the sword and turn slowly, while the sword floats up and down" width="560">
+<img src="../../../images/css/core/18-animations/step-1.webp" alt="A clip of the card. The light travels round its edge, slows almost to a stop, then speeds up again, once every four seconds" width="560">
 
-**If you don't:** if the rays turn but can't be seen, the comma is missing or `appear` is spelled differently in the two places.
+**If you don't:** compare the name in `animation` with the name after `@keyframes`. They have to be spelled the same. If no
+drawings have that name, nothing plays, and CSS doesn't complain.
 
----
+### 2. Keep it steady
 
-## Throw some stars
-
-### 9. Send each one its own way
-
-There are six stars, all in the same spot in the middle. We want them to fly out in six directions. Six sets of keyframes
-would do it, but you'd never want to change them. There's a better way. The stylesheet already gives each star a
-[variable](13-variables.md) that says which way it faces:
-
-```text
-.star:nth-child(1) { --turn: 25deg; }
-.star:nth-child(2) { --turn: 85deg; }
-```
-
-So one set of drawings can do for all of them: *face your own way, then fly forwards.*
+An animation starts gently and stops gently, unless you say otherwise. That's right for a door, and wrong for a light that should
+never seem to stop. **`linear` means one speed all the way:**
 
 ```css
-@keyframes fly {
-    from {
-        transform: rotate(var(--turn)) translateY(0px) scale(0);
-        opacity: 1;
-    }
+.light {
+    position: absolute; left: -120px; top: -260px;
+    width: 800px; height: 800px;
+    background: conic-gradient(#22e6ff00 0deg, #22e6ff 70deg, #8a5bff 115deg, #ff3fb4 160deg, #ff3fb400 180deg,
+        #22e6ff00 180deg, #22e6ff 250deg, #8a5bff 295deg, #ff3fb4 340deg, #ff3fb400 360deg);
+    animation: turn 4s linear infinite;
+}
+```
 
-    60% {
-        transform: rotate(var(--turn)) translateY(-165px) scale(1.2);
-        opacity: 1;
+**You should see:** the light glides round and round, and you can't tell where a lap begins.
+
+<img src="../../../images/css/core/18-animations/step-2.webp" alt="A clip of the card. The light travels round its edge at one steady speed" width="560">
+
+**If you don't:** if it still slows down, check that `linear` is before the `;`.
+
+**That's the neon edge, and it's yours.** It works on anything: a shop item, a *Play* button, the ability you've picked.
+
+### 3. Let the glow breathe
+
+Real neon is never perfectly even. Let's have the glow swell and fade. That's two drawings, dim and bright:
+
+```css
+@keyframes breathe {
+    from {
+        opacity: 0.5;
     }
 
     to {
-        transform: rotate(var(--turn)) translateY(-185px) scale(0);
-        opacity: 0;
+        opacity: 1;
     }
-}
-
-.open .star {
-    animation: fly 0.9s ease-out 0.3s both;
-}
-
-.open .star:nth-child(even) {
-    animation-delay: 0.45s;
 }
 ```
 
-Read the long line as three instructions: turn to face your way, go that far forwards, and grow to this size. Every star reads
-its own `--turn`, so every star goes somewhere else. `ease-out` starts fast and slows down, like anything that's been thrown.
+After the bright one, it has to get back to the dim one. You could draw the way back. Or you could ask for **every second go to
+play backwards**, with `alternate`. Add the last line to `.glow`:
 
-The last rule makes the second, fourth and sixth stars wait a little longer. **When everything moves at once it looks like a
-machine. When some are late, it looks like a burst.** [animation-delay](../reference/motion/animations.md#animation-delay) changes only the wait, and leaves the rest of the
-animation alone.
+```css
+.glow {
+    position: absolute; left: -6px; top: -6px;
+    width: 572px; height: 292px;
+    overflow: hidden;
+    border-radius: 30px;
+    opacity: 0.75;
+    filter: blur(20px);
+    animation: breathe 2s ease-in-out infinite alternate;
+}
+```
 
-**You should see:** six stars shoot out from behind the sword, three and then three more, and shrink away.
+`ease-in-out` is slow at both ends and quicker in the middle, like a breath.
 
-<img src="../../../images/css/core/18-animations/step-9.webp" alt="A clip of the window. As the sword springs out, six stars shoot out from behind it in six directions, three slightly after the others, and shrink away to nothing" width="560">
+**You should see:** the light behind the card swells for two seconds, then fades for two.
 
-**If you don't:** if all the stars go straight up, `rotate(var(--turn))` is missing from the keyframes.
+<img src="../../../images/css/core/18-animations/step-3.webp" alt="A clip of the card. The light behind it gets brighter and dimmer, like slow breathing, while the edge keeps turning" width="560">
+
+**If you don't:** if it swells, then snaps back to dim, `alternate` is missing.
+
+**Now you've met both kinds.** Something that goes *round* wants `linear`. Something that goes *there and back* wants `ease-in-out`
+and `alternate`.
 
 ---
 
-## Bring in something new
+## Bring the card to life
 
-### 10. Give the button somewhere to come from
+### 4. Move closer, very slowly
 
-One thing still spoils it. The **Claim** button is simply *there* the moment you click, before the sword has even landed.
-
-It's different from everything else on the page. The others were there all along, waiting. Java **adds** this button when you
-open the present. And there's a special tool for an element that has only just arrived, **`@starting-style`: how it looks the
-moment before it appears.**
+Films do this with old photographs: they drift towards them, so slowly that you hardly notice, and the picture feels alive. You know
+everything you need for it already:
 
 ```css
-.claim {
-    position: absolute; bottom: 22px;
-    width: 130px; height: 42px;
-    border-radius: 21px;
-    background: #ffb938;
-    color: #3b2300;
-    font-size: 20px; font-weight: bold;
-    transition: transform 0.4s ease-out 1s, opacity 0.4s 1s;
+@keyframes drift {
+    to {
+        transform: scale(1.08);
+    }
 }
 
-@starting-style {
-    .claim {
-        opacity: 0;
-        transform: translateY(40px);
-    }
+.photo {
+    position: absolute; left: 0; top: 0; z-index: -2;
+    width: 554px; height: 274px;
+    background: image("wolfquest:textures/ui/moon-gate.webp"); background-size: cover; background-position: center;
+    animation: drift 4s ease-in-out infinite alternate;
 }
 ```
 
-This is a [transition](../reference/motion/transitions.md#transition), not an animation. A transition goes from how an element *was* to how it *is*. A brand new element has
-no *was*, so `@starting-style` gives it one: see-through, and `40px` too low. Each time in the list ends with `1s`, the wait,
-so the player gets a whole second to look at their sword.
+The first block is new. The second is your `.photo`, with one more line.
 
-**You should see:** the sword lands, the stars fly, and then the button glides up from below.
+**You should see:** hardly anything, at first. Then look at the stone gate, and wait. It's coming towards you.
 
-**If you don't:** check that the `transition` line is in the first block, the ordinary `.claim`. Without it the button has
-somewhere to come from, and no way of getting here.
+**If you don't:** give it the whole four seconds. If the picture spills over the card's edge, check that `.face` still has
+`overflow: hidden`.
 
-**Now open the present one more time and watch the whole thing.** The shake, the breath, the bang, the sword, the light, the
-stars and the button. That's seven animations and a transition, and every one of them is something you've seen inside a game you
-like.
+**Small and slow is allowed.** Players won't say *the picture moves*. They'll say the card looks good.
+
+### 5. Send out a ring
+
+The red dot means *this is happening now*. Let's have it send out a ring, like a radar. That's what the second dot is for: it grows
+out from under the first one, and fades away.
+
+But a ring that starts again the moment it's gone looks nervous. It should send one, **rest**, and send another. So we need a
+drawing that isn't at the end. **A percentage is a moment on the way through:** `0%` is the start, `50%` is halfway and `100%` is
+the end.
+
+```css
+@keyframes ping {
+    from {
+        transform: scale(1);
+        opacity: 0.8;
+    }
+
+    75%, to {
+        transform: scale(3.2);
+        opacity: 0;
+    }
+}
+
+.ping {
+    position: absolute; left: 0; top: 0;
+    width: 8px; height: 8px;
+    border-radius: 4px; background: #ff4b4b;
+    animation: ping 1.6s ease-out infinite;
+}
+```
+
+**The last drawing is for two moments, `75%` and `to`.** So everything happens in the first three quarters. From there to the end
+nothing changes, and that's the rest. `ease-out` starts fast and slows down, like a ripple.
+
+**You should see:** a red ring leaves the dot and fades. After a short wait, there's another.
+
+<img src="../../../images/css/core/18-animations/step-5.webp" alt="A clip of the Live label up close. A red ring grows out from behind the dot and fades away, then after a short wait another one does" width="480">
+
+**If you don't:** if nothing comes out, check that you changed `.ping`, and not `.dot`.
+
+### 6. Sweep a light across
+
+One layer is still waiting: the streak, out of sight on the left. It should cross the card now and then, like the sun on a passing
+car. *Now and then* is the rest from step 5 again, only longer:
+
+```css
+@keyframes sweep {
+    from, 30% {
+        transform: translateX(0px) rotate(20deg);
+    }
+
+    65%, to {
+        transform: translateX(950px) rotate(20deg);
+    }
+}
+
+.shine {
+    position: absolute; left: -190px; top: -220px;
+    width: 90px; height: 720px;
+    background: linear-gradient(to right, #ffffff00, #ffffff4d, #ffffff00);
+    transform: rotate(20deg);
+    pointer-events: none;
+    animation: sweep 4s ease-in-out infinite;
+}
+```
+
+| When | The streak |
+|---|---|
+| from the start to `30%` | waits on the left |
+| from `30%` to `65%` | crosses the card |
+| from `65%` to the end | waits on the right, out of sight. Then it starts again on the left, and nobody sees it jump |
+
+The `rotate(20deg)` is in both drawings because **an animation replaces the whole `transform`.** Without it, the streak would stand
+up straight.
+
+**You should see:** every four seconds, a slanting streak of light slides across the card and is gone.
+
+<img src="../../../images/css/core/18-animations/finished.webp" alt="A clip of the card. A slanting streak of white light slides across it from left to right, then nothing for a while, then another" width="720">
+
+**If you don't:** if it crosses and then comes back, there's an `alternate` in the line. This one only goes one way.
+
+**Sit back and watch it for a moment.** The light turns, the glow breathes, the picture drifts, the dot pings and the streak sweeps.
+Each has a rhythm of its own, and that's why the card feels alive and not like a machine.
+
+---
+
+## Make an entrance
+
+### 7. Arrive one after another
+
+Everything so far goes on forever. An entrance happens **once**. When the card opens it should rise into place, and its words and
+its button should follow:
+
+```css
+@keyframes arrive {
+    from {
+        transform: translateY(40px);
+        opacity: 0;
+    }
+}
+
+.card {
+    position: relative;
+    width: 560px; height: 280px;
+    animation: arrive 0.6s ease-out both;
+}
+
+.text {
+    position: absolute; left: 26px; bottom: 22px;
+    gap: 4px;
+    animation: arrive 0.5s ease-out 0.3s both;
+}
+
+.join {
+    position: absolute; right: 24px; bottom: 24px;
+    width: 184px; height: 50px;
+    border-radius: 13px; background: white; color: #101012;
+    font-size: 18px; font-weight: bold;
+    animation: arrive 0.5s ease-out 0.45s both;
+}
+```
+
+This time only the **first** drawing is there: `40px` too low, and see-through. The end is the element as it usually is.
+
+**Two of the lines have a second time.** The first is always how long it takes. **The second is how long to wait before it starts.**
+So the card goes first, the words `0.3s` later, and the button close behind them. All three play the same drawings.
+
+There's no `infinite`, so each plays once. **`both` keeps an element on its first drawing while it waits, and on its last one when
+it's done.** Without it, the words would be there, vanish, and then arrive.
+
+Save, then **close the window and open *Card* again**, because an entrance only happens when something comes in.
+
+**You should see:** the card rises, then its name, then **Join**. It's over in a second.
+
+<img src="../../../images/css/core/18-animations/step-7.webp" alt="A clip of the card opening. It rises into place as it fades in, then the name and the line under it rise, then the Join button" width="560">
+
+**If you don't:** if the words show for a moment before they arrive, `both` is missing from their line.
+
+**That's the finished card.** You drew six movements, `turn`, `breathe`, `drift`, `ping`, `sweep` and `arrive`, and you didn't touch
+the Java.
+
+---
+
+## Three more to take
+
+These are finished, and they're in your mod. Open *Examples* from the launcher, and press a name to play one as often as you like.
+Their CSS is in `examples.css`, and their Java is in
+[ExamplesPage.java](../../../examples/css/core/18-animations/src/main/java/com/example/wolfquest/ExamplesPage.java).
+
+The clips here repeat so that you can watch them. In the mod, most of these play once, when something happens.
+
+### Notifications
+
+Most mods have to tell players something, and many of them just make the words appear. These slide in, wait to be read, and leave:
+
+<img src="../../../images/css/core/18-animations/notifications.webp" alt="A clip of three white notifications sliding in over a garden. Riverside saved has a picture and a green tick that pops onto it. Mia joined your world has a yellow circle. Couldn't upload Riverside has a red cross, and gives a short shake as it arrives. A thin black line runs down along the bottom of the first two, then they slide away" width="720">
+
+**The new idea: one animation can hold a whole visit.** Coming in, staying and leaving are one set of drawings, and most of it is
+staying:
+
+```css
+@keyframes visit {
+    from { transform: translateX(490px); animation-timing-function: ease-out; }
+    6%, 74% { transform: translateX(0px); }
+    79%, to { transform: translateX(490px); }
+}
+
+.note {
+    animation: visit 7s both;
+}
+```
+
+It comes in during the first 6% of seven seconds, and stays still until 74%. The line along the bottom is a second animation with
+the same `7s`, so it runs out exactly when the note leaves.
+
+**The red one shakes,** because its set has four more drawings after it lands: `-9px`, `8px`, `-5px` and `0px`. Each is smaller than
+the one before, like a spring settling.
+
+**When a note has gone, Java should take it away.** An element can tell you that its animation has ended:
+
+```java
+note.onAnimation.connect(event -> {
+    if (event.name().equals("visit") && event.phase() == AnimationPhase.END) {
+        note.removeSelf();
+    }
+});
+```
+
+<details>
+<summary>All the CSS for the notifications</summary>
+
+```css
+.notes {
+    position: absolute; right: 22px; top: 22px;
+    gap: 12px;
+}
+
+.note {
+    position: relative;
+    width: 440px; height: 84px;
+    overflow: hidden; flex-direction: row; align-items: center; gap: 14px;
+    padding: 0 16px;
+    border-radius: 18px; background: white; box-shadow: 0 10px 28px #00000040;
+    animation: visit 7s both;
+}
+
+.friend { animation-delay: 0.3s; }
+
+.failed { animation: refuse 7s 0.6s both; }
+
+.time {
+    position: absolute; left: 0; bottom: 0;
+    width: 440px; height: 4px;
+    background: #17171a;
+    transform-origin: left center; animation: run-out 7s linear both;
+}
+
+.friend .time { animation-delay: 0.3s; }
+
+.world {
+    position: relative;
+    width: 54px; height: 54px;
+    border-radius: 12px; background: image("wolfquest:textures/ui/thumb.webp");
+    background-size: 100% 100%;
+}
+
+.tick {
+    position: absolute; right: -7px; bottom: -7px;
+    width: 24px; height: 24px;
+    border: 2px solid white; border-radius: 12px;
+    background: url("wolfquest:textures/ui/tick.svg") #1f9d55; background-size: 100% 100%;
+    animation: land 7s both;
+}
+
+.face {
+    width: 54px; height: 54px;
+    align-items: center; justify-content: center;
+    border-radius: 27px; background: #ffd60a;
+}
+
+.face text {
+    color: #1a1a1c;
+    font-size: 25px; font-weight: bold;
+}
+
+.cross {
+    width: 54px; height: 54px;
+    border-radius: 12px; background: url("wolfquest:textures/ui/cross.svg") #d92d20;
+    background-size: 60% 60%; background-position: center; background-repeat: no-repeat;
+}
+
+.words { flex-grow: 1; gap: 3px; }
+
+.what {
+    color: #17171a;
+    font-size: 17px; font-weight: bold;
+}
+
+.more { color: #6a6a73; font-size: 15px; }
+
+.fix {
+    height: 36px;
+    align-items: center; justify-content: center;
+    padding: 0 14px;
+    border-radius: 10px; background: #17171a;
+}
+
+.fix text {
+    color: white;
+    font-size: 14px; font-weight: bold;
+}
+
+@keyframes visit {
+    from { transform: translateX(490px); animation-timing-function: ease-out; }
+    6%, 74% { transform: translateX(0px); }
+    79%, to { transform: translateX(490px); }
+}
+
+@keyframes refuse {
+    from { transform: translateX(490px); animation-timing-function: ease-out; }
+    6% { transform: translateX(0px); }
+    8% { transform: translateX(-9px); }
+    10% { transform: translateX(8px); }
+    12% { transform: translateX(-5px); }
+    14%, 84% { transform: translateX(0px); }
+    89%, to { transform: translateX(490px); }
+}
+
+@keyframes run-out {
+    from, 6% { transform: scaleX(1); }
+    74%, to { transform: scaleX(0); }
+}
+
+@keyframes land {
+    from, 8% { transform: scale(0); }
+    13% { transform: scale(1.25); }
+    16%, to { transform: scale(1); }
+}
+```
+
+</details>
+
+### A level bar
+
+A bar that jumps to its new length shows players a number. This one shows them what they've done:
+
+<img src="../../../images/css/core/18-animations/level.webp" alt="A clip of a white panel with a big 12, the word Builder and an orange bar a little over half full. A black label pops up saying +360 XP. The rest of the bar turns pale orange, then solid orange catches up with it. The 12 rolls up and away and a 13 rolls in, with You can now build above the clouds" width="720">
+
+**The new idea: several elements on one clock.** Every animation here takes `6s`, so `48%` is the same moment for all of them. You can
+plan it like a film:
+
+| When | What happens | Which element |
+|---|---|---|
+| `8%` | the label pops up: *+360 XP* | `gain` |
+| `14%` | a pale stretch shows what you've won | `earned` |
+| `26%` | the solid bar sets off after it | `fill` |
+| `48%` | it's full: the old number rolls away, and the new one rolls in | `old` and `new` |
+| `50%` | a streak of light runs along the bar | `wave` |
+
+```css
+@keyframes earned {
+    from, 14% { width: 290px; }
+    22%, to { width: 480px; }
+}
+
+@keyframes fill {
+    from, 26% { width: 290px; }
+    48%, to { width: 480px; }
+}
+```
+
+**Take the pale stretch for your health bars, too.** There it works the other way round: the bar drops at once, and the pale part
+follows it down, so players can see how hard they were hit.
+
+<details>
+<summary>All the CSS for the level bar</summary>
+
+```css
+.level {
+    width: 540px;
+    gap: 22px;
+    padding: 28px 30px 30px 30px;
+    border-radius: 24px; background: white; box-shadow: 0 12px 34px #0000001c;
+}
+
+.level text { color: #17171a; }
+
+.top {
+    flex-direction: row; align-items: center; gap: 20px;
+}
+
+.num {
+    position: relative;
+    width: 76px; height: 66px;
+    overflow: hidden;
+}
+
+.digits {
+    position: absolute; left: 0; top: -2px;
+    font-size: 62px; font-weight: bold;
+}
+
+.lines { flex-grow: 1; }
+
+.line { position: relative; height: 27px; }
+
+.big {
+    position: absolute; left: 0; top: 0;
+    font-size: 20px; font-weight: bold;
+}
+
+.level .little {
+    position: absolute; left: 0; top: 2px;
+    color: #6a6a73;
+    font-size: 16px;
+}
+
+.gain {
+    height: 34px;
+    align-items: center; justify-content: center;
+    padding: 0 14px;
+    border-radius: 17px; background: #17171a;
+    animation: gain 6s both;
+}
+
+.level .gain text {
+    color: white;
+    font-size: 15px; font-weight: bold;
+}
+
+.bar {
+    position: relative;
+    width: 480px; height: 18px;
+    overflow: hidden;
+    border-radius: 9px; background: #e6e6ea;
+}
+
+.earned {
+    position: absolute; left: 0; top: 0;
+    height: 18px;
+    border-radius: 9px; background: #ffc9ae;
+    animation: earned 6s both;
+}
+
+.fill {
+    position: absolute; left: 0; top: 0;
+    height: 18px;
+    overflow: hidden;
+    border-radius: 9px; background: #ff5a1f;
+    animation: fill 6s ease-in-out both;
+}
+
+.wave {
+    position: absolute; left: -120px; top: 0;
+    width: 120px; height: 18px;
+    background: linear-gradient(to right, #ffffff00, #ffffffb0, #ffffff00);
+    animation: wave 6s both;
+}
+
+.old { animation: go 6s both; }
+
+.new { animation: come 6s both; }
+
+@keyframes gain {
+    from, 8% { transform: translateY(14px); opacity: 0; }
+    13% { transform: translateY(-3px); opacity: 1; }
+    16%, 48% { transform: translateY(0px); opacity: 1; }
+    54%, to { opacity: 0; }
+}
+
+@keyframes earned {
+    from, 14% { width: 290px; }
+    22%, to { width: 480px; }
+}
+
+@keyframes fill {
+    from, 26% { width: 290px; }
+    48%, to { width: 480px; }
+}
+
+@keyframes wave {
+    from, 50% { transform: translateX(0px); }
+    70%, to { transform: translateX(620px); }
+}
+
+@keyframes go {
+    from, 48% { transform: translateY(0px); opacity: 1; }
+    53%, to { transform: translateY(-40px); opacity: 0; }
+}
+
+@keyframes come {
+    from, 48% { transform: translateY(40px); opacity: 0; }
+    54%, to { transform: translateY(0px); opacity: 1; }
+}
+```
+
+</details>
+
+### A menu
+
+Big words, and one clear choice. All of its style is in how it arrives:
+
+<img src="../../../images/css/core/18-animations/menu.webp" alt="A clip of a game menu over a picture of a fountain. Continue, New world, Friends, Settings and Quit slide in from the left one after another. Continue is on a white bar, with Riverside, day 214 beside it" width="720">
+
+**The new idea: the same animation, a little later each time.** You did it for three elements in step 7. For a list, choose each one
+by its number:
+
+```css
+@keyframes enter {
+    from { transform: translateX(-60px); opacity: 0; }
+}
+
+.choice {
+    animation: enter 0.5s ease-out both;
+}
+
+.choice:nth-child(2) {
+    animation-delay: 0.07s;
+}
+
+.choice:nth-child(3) {
+    animation-delay: 0.14s;
+}
+```
+
+[animation-delay](../reference/motion/animations.md#animation-delay) changes only the wait, and leaves the rest of the line alone.
+**Keep the steps between them small.** With `0.07s`, the whole menu is there in under a second. With `0.5s`, players would be
+waiting for *Quit*.
+
+<details>
+<summary>All the CSS for the menu</summary>
+
+```css
+.choices {
+    position: absolute; left: 34px; bottom: 34px;
+    gap: 4px;
+}
+
+.choice {
+    width: 330px; height: 58px;
+    flex-direction: row; align-items: center; gap: 14px;
+    padding: 0 20px;
+    border-radius: 14px;
+    animation: enter 0.5s ease-out both;
+}
+
+.word {
+    color: white;
+    font-size: 28px; font-weight: bold;
+}
+
+.note-text { color: #c9c9d0; font-size: 16px; }
+
+.choice:first-child { background: white; }
+
+.choice:first-child .word { color: #101012; }
+
+.choice:first-child .note-text { color: #5d5d66; }
+
+.choice:nth-child(2) { animation-delay: 0.07s; }
+
+.choice:nth-child(3) { animation-delay: 0.14s; }
+
+.choice:nth-child(4) { animation-delay: 0.21s; }
+
+.choice:nth-child(5) { animation-delay: 0.28s; }
+
+@keyframes enter {
+    from { transform: translateX(-60px); opacity: 0; }
+}
+```
+
+</details>
+
+---
+
+## Four more, in Minecraft style
+
+An animation doesn't care what it's dressed in. Here are the same ideas with Minecraft's own letters, items and colours, for a mod
+that should look like part of the game. They're in *Examples* as well.
+
+### jeb_
+
+Name a sheep *jeb_* in Minecraft, and its wool goes through every colour. So its card does too:
+
+<img src="../../../images/css/core/18-animations/jeb.webp" alt="A clip of a card in a garden at dusk with a sheep called jeb_. Its wool changes from one colour to the next, and now and then it hops. The card's edge is made of blocks in the colours of wool, which turn slowly round it and glow. Under the sheep is a white Shear button" width="600">
+
+**It's your neon edge again.** Only the wheel is different: it has blocks of colour where yours has a fade. The sheep is an
+`EntityView`, and Minecraft changes its wool for you.
+
+**The new idea: squash and stretch.** Something that only goes up and down looks like a lift. Press the sheep flatter before it
+jumps and again as it lands, and it has weight:
+
+```css
+@keyframes hop {
+    from, 60%, to { transform: translateY(0px) scale(1, 1); }
+    66% { transform: translateY(6px) scale(1.05, 0.93); }
+    78% { transform: translateY(-17px) scale(0.98, 1.03); }
+    90% { transform: translateY(4px) scale(1.04, 0.95); }
+}
+```
+
+The two numbers in `scale()` are the width, then the height. At `66%` the sheep is wider and lower, crouching. At `78%` it's in the
+air, and a little taller. Its shadow has a set of its own, which is smallest at the same `78%`.
+
+<details>
+<summary>All the CSS for jeb_</summary>
+
+```css
+.pen {
+    position: relative;
+    width: 420px; height: 452px;
+}
+
+.pen text { color: white; font-family: "Minecraft"; }
+
+.pen-glow {
+    position: absolute; left: -8px; top: -8px;
+    width: 436px; height: 468px;
+    overflow: hidden;
+    border-radius: 14px;
+    filter: blur(20px) saturate(1.5);
+}
+
+.pen-edge {
+    position: absolute; left: 0; top: 0;
+    width: 420px; height: 452px;
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+.wool {
+    position: absolute; left: -190px; top: -174px;
+    width: 800px; height: 800px;
+    background: conic-gradient(#b02e26 0deg 33deg, #f9801d 33deg 65deg, #fed83d 65deg 98deg,
+        #80c71f 98deg 131deg, #5e7c16 131deg 164deg, #169c9c 164deg 196deg,
+        #3ab3da 196deg 229deg, #3c44aa 229deg 262deg, #8932b8 262deg 295deg,
+        #c74ebd 295deg 327deg, #f38baa 327deg 360deg);
+    animation: round 10s linear infinite;
+}
+
+.field {
+    position: absolute; left: 6px; top: 6px; z-index: 0;
+    width: 408px; height: 440px;
+    overflow: hidden;
+    border-radius: 4px; background: #14161c;
+}
+
+.garden {
+    position: absolute; left: -12px; top: -12px; z-index: -3;
+    width: 432px; height: 464px;
+    background: image("wolfquest:textures/ui/garden.webp"); background-size: cover;
+    background-position: center;
+    filter: blur(3px);
+}
+
+.dusk {
+    position: absolute; left: 0; top: 0; z-index: -2;
+    width: 408px; height: 440px;
+    background: linear-gradient(to bottom, #10122ab8, #10122a40 35%, #10122a4d 60%, #0c0d18f2 92%);
+}
+
+.shade {
+    position: absolute; left: 122px; top: 314px; z-index: -1;
+    width: 210px; height: 30px;
+    border-radius: 15px; background: #000000aa;
+    animation: shade 2.5s infinite;
+    filter: blur(8px);
+}
+
+.sheep {
+    position: absolute; left: 22px; top: 88px;
+    width: 408px; height: 250px;
+    animation: hop 2.5s infinite;
+    filter: brightness(1.4) saturate(1.25);
+}
+
+.name-tag {
+    position: absolute; left: 22px; top: 18px;
+    font-size: 40px; text-shadow: 4px 4px 0 #00000099;
+}
+
+.fact {
+    position: absolute; left: 22px; bottom: 82px;
+    font-size: 16px; text-shadow: 2px 2px 0 #000000b0;
+}
+
+.shear {
+    position: absolute; left: 20px; bottom: 20px;
+    width: 368px; height: 48px;
+    flex-direction: row; align-items: center; justify-content: center; gap: 10px;
+    border-radius: 4px; background: white; box-shadow: inset 0 -5px 0 #c4c8d2;
+}
+
+.pen .shear text { color: #16181f; font-size: 24px; }
+
+.tool { width: 32px; height: 32px; }
+
+@keyframes round {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes hop {
+    from, 60%, to { transform: translateY(0px) scale(1, 1); }
+    66% { transform: translateY(6px) scale(1.05, 0.93); }
+    78% { transform: translateY(-17px) scale(0.98, 1.03); }
+    90% { transform: translateY(4px) scale(1.04, 0.95); }
+}
+
+@keyframes shade {
+    from, 66%, 90%, to { transform: scale(1); opacity: 1; }
+    78% { transform: scale(0.72); opacity: 0.55; }
+}
+```
+
+</details>
+
+### Notifications with items
+
+<img src="../../../images/css/core/18-animations/toasts.webp" alt="A clip of three dark notifications in Minecraft's letters sliding in over a garden. A red bed says Home set. A bone says Fang joined your party. An emerald, on dark red, says You need 38 more emeralds, and gives a short shake" width="640">
+
+**These play the same drawings as the white ones:** `visit`, `refuse` and `run-out`. Only the clothes are different. Once you've
+drawn a movement you like, use it everywhere.
+
+<details>
+<summary>All the CSS for these. The three sets of drawings are with the white notifications</summary>
+
+```css
+.toasts {
+    position: absolute; right: 18px; top: 34px;
+    gap: 12px;
+}
+
+.toast {
+    position: relative;
+    width: 396px; height: 92px;
+    overflow: hidden; flex-direction: row; align-items: center; gap: 16px;
+    padding: 0 18px 4px 16px;
+    border-radius: 6px; background: #1d1a17f2;
+    animation: visit 6s both;
+}
+
+.toast text {
+    color: white;
+    font-family: "Minecraft"; font-size: 16px;
+}
+
+.pal { animation-delay: 0.35s; }
+
+.short { background: #3a1512f5; animation: refuse 6s 0.7s both; }
+
+.icon { width: 48px; height: 48px; }
+
+.says { gap: 8px; }
+
+.toast .detail { color: #b8aa9c; }
+
+.left {
+    position: absolute; left: 0; bottom: 0;
+    width: 396px; height: 5px;
+    background: #f0c24b;
+    transform-origin: left center; animation: run-out 6s linear both;
+}
+
+.pal .left { animation-delay: 0.35s; }
+
+.short .left { background: #ff6b5a; animation-delay: 0.7s; }
+```
+
+</details>
+
+### An XP bar
+
+<img src="../../../images/css/core/18-animations/xp.webp" alt="A clip of a green experience bar with notches over a picture of a red bridge, with the number 29 above it. It fills in three gulps. When it's full it flashes white, the number jumps and becomes 30, and a label with an enchanted book says Level 30. The best enchantments are open" width="640">
+
+**The new idea: fill in gulps.** Picking up three orbs should feel like three things happening. So the bar grows, rests, grows, rests
+and grows:
+
+```css
+@keyframes gulp {
+    from, 5% { width: 331px; }
+    14%, 20% { width: 388px; }
+    28%, 34% { width: 452px; }
+    44%, to { width: 552px; }
+}
+```
+
+<details>
+<summary>All the CSS for the XP bar</summary>
+
+```css
+.hud { width: 560px; align-items: center; }
+
+.hud text { font-family: "Minecraft"; }
+
+.count {
+    position: relative;
+    width: 120px; height: 50px;
+    animation: jump 6s both;
+}
+
+.lv {
+    position: absolute; left: 0; right: 0; top: 0;
+    color: #a6ff3d;
+    font-size: 40px; text-align: center;
+    text-shadow: 4px 0 0 #101a0a, -4px 0 0 #101a0a, 0 4px 0 #101a0a, 0 -4px 0 #101a0a;
+}
+
+.track {
+    position: relative;
+    width: 560px; height: 26px;
+    overflow: hidden;
+    border: 4px solid #101a0a; border-radius: 4px; background: #2b3a20;
+}
+
+.green {
+    position: absolute; left: 0; top: 0;
+    height: 18px;
+    overflow: hidden;
+    background: linear-gradient(to bottom, #c6ff5e 35%, #6fd424 35%);
+    animation: gulp 6s both;
+}
+
+.shine-through {
+    position: absolute; left: -140px; top: 0;
+    width: 140px; height: 18px;
+    background: linear-gradient(to right, #ffffff00, #ffffffcc);
+    animation: shine-through 1.5s linear infinite;
+}
+
+.notch {
+    position: absolute; top: 0;
+    width: 3px; height: 18px;
+    background: #101a0aaa;
+}
+
+.notch:nth-child(2) { left: 54px; }
+
+.notch:nth-child(3) { left: 109px; }
+
+.notch:nth-child(4) { left: 164px; }
+
+.notch:nth-child(5) { left: 219px; }
+
+.notch:nth-child(6) { left: 275px; }
+
+.notch:nth-child(7) { left: 330px; }
+
+.notch:nth-child(8) { left: 385px; }
+
+.notch:nth-child(9) { left: 440px; }
+
+.notch:nth-child(10) { left: 495px; }
+
+.notes-flash {
+    position: absolute; left: 0; top: 0;
+    width: 552px; height: 18px;
+    background: #f4ffd9;
+    animation: flash 6s both;
+}
+
+.said {
+    height: 44px;
+    flex-direction: row; align-items: center; gap: 10px;
+    margin-top: 14px; padding: 0 16px 0 8px;
+    border-radius: 4px; background: #11170ce6;
+    animation: tell 6s both;
+}
+
+.said text { color: white; font-size: 16px; }
+
+.book { width: 32px; height: 32px; }
+
+.was { animation: was 6s both; }
+
+.now { animation: tell 6s both; }
+
+@keyframes gulp {
+    from, 5% { width: 331px; }
+    14%, 20% { width: 388px; }
+    28%, 34% { width: 452px; }
+    44%, to { width: 552px; }
+}
+
+@keyframes shine-through {
+    to { transform: translateX(700px); }
+}
+
+@keyframes flash {
+    from, 44% { opacity: 0; }
+    46% { opacity: 1; }
+    56%, to { opacity: 0; }
+}
+
+@keyframes jump {
+    from, 44% { transform: scale(1); }
+    48% { transform: scale(1.5); }
+    53% { transform: scale(0.92); }
+    57%, to { transform: scale(1); }
+}
+
+@keyframes was {
+    from, 45% { opacity: 1; }
+    45.5%, to { opacity: 0; }
+}
+
+@keyframes tell {
+    from, 45% { transform: translateY(10px); opacity: 0; }
+    49%, to { transform: translateY(0px); opacity: 1; }
+}
+```
+
+</details>
+
+### A menu with items
+
+<img src="../../../images/css/core/18-animations/shortcuts.webp" alt="A clip of a menu over a picture of a garden gate. Five dark rows march in from the left one after another, each with a Minecraft item and a key: Map, Backpack, Quests, Abilities and Settings. Quests is gold and longer than the rest, and its book rocks from side to side" width="640">
+
+**The new idea: go a little too far.** Each row slides `10px` past its place, then settles back, which makes it feel solid:
+
+```css
+@keyframes march {
+    from { transform: translateX(-420px); }
+    75% { transform: translateX(10px); }
+}
+```
+
+Only *Quests* keeps moving afterwards, because it has something to collect. **If everything moves, nothing stands out.**
+
+<details>
+<summary>All the CSS for this menu</summary>
+
+```css
+.rows {
+    position: absolute; left: 40px; top: 30px;
+    gap: 6px;
+}
+
+.rows text {
+    color: white;
+    font-family: "Minecraft"; font-size: 16px;
+}
+
+.rows .place {
+    margin-bottom: 8px;
+    font-size: 32px; text-shadow: 3px 3px 0 #000000aa;
+}
+
+.row {
+    width: 340px; height: 62px;
+    flex-direction: row; align-items: center; gap: 14px;
+    padding: 0 14px;
+    border-radius: 5px; background: #1b1814f0;
+    animation: march 0.6s ease-out both;
+}
+
+.called { flex-grow: 1; }
+
+.rows .amount { color: #b8aa9c; }
+
+.thing { width: 32px; height: 32px; }
+
+.key {
+    width: 28px; height: 28px;
+    align-items: center; justify-content: center;
+    border-radius: 4px; background: #ffffff1f;
+}
+
+.ready { width: 366px; background: #f0b429; }
+
+.ready text { color: #2b1c02; }
+
+.rows .ready .amount { color: #2b1c02; }
+
+.ready .key { background: #2b1c0226; }
+
+.ready .thing { animation: nod 1s ease-in-out infinite alternate; }
+
+.row:nth-child(3) { animation-delay: 0.08s; }
+
+.row:nth-child(4) { animation-delay: 0.16s; }
+
+.row:nth-child(5) { animation-delay: 0.24s; }
+
+.row:nth-child(6) { animation-delay: 0.32s; }
+
+@keyframes march {
+    from { transform: translateX(-420px); }
+    75% { transform: translateX(10px); }
+}
+
+@keyframes nod {
+    from { transform: rotate(-9deg); }
+    to { transform: rotate(9deg) scale(1.12); }
+}
+```
+
+</details>
 
 ---
 
 ## When to animate, and when not to
 
-You can now move anything, so here's the other half of the skill:
+You can move anything now, so here's the other half of the skill:
 
-- **Save the big ones for big moments.** A present like this is exciting because it's rare. If every button burst, players
-  would be tired in a minute.
-- **Keep small things short.** When a player clicks something they click all day, finish in under `0.3s`.
-- **Let things wait for each other.** The waits did as much for your present as the movements did.
-- **Move things with [transform](../reference/motion/transforms.md#transform) and fade them with [opacity](../reference/images/filters.md#opacity).** They don't push anything else on the page around.
+- **Have one thing on a screen that never stops.** One glowing card says *look here*. Ten of them say nothing.
+- **Keep small things short.** If players do it all day, such as opening a menu, finish in under a second.
+- **Let things wait for each other.** The waits did as much for your card as the movements did.
+- **Move things with [transform](../reference/motion/transforms.md#transform), and fade them with
+  [opacity](../reference/images/filters.md#opacity).** They don't push anything else on the page around.
+
+---
 
 ## The words you can add
 
-For looking up later. They all go in the same `animation` line, in any order, except that the first time is how long and the
-second is how long to wait:
+For looking up later. They all go in the same `animation` line, in any order, except that the first time is how long it takes and
+the second is how long it waits:
 
 | You want | Add | For example |
 |---|---|---|
-| it to wait first | a second time | `animation: pop 0.6s 0.3s` |
-| three goes | a number | `animation: shake 0.5s 3` |
-| every second go backwards | `alternate` | `animation: float 1s infinite alternate` |
-| one steady speed | `linear` | `animation: spin 16s linear infinite` |
-| to stay how it ended | `forwards` | `animation: burst 0.4s forwards` |
-| to wear its first drawing while it waits, too | `both` | `animation: pop 0.6s 0.3s both` |
-| it frozen for now | `paused` | `animation: spin 16s infinite paused` |
+| it to wait first | a second time | `animation: arrive 0.5s 0.3s` |
+| three goes | a number | `animation: ping 1.6s 3` |
+| every second go backwards | `alternate` | `animation: breathe 2s infinite alternate` |
+| one steady speed | `linear` | `animation: turn 4s linear infinite` |
+| to stay how it ended | `forwards` | `animation: fill 6s forwards` |
+| to wear its first drawing while it waits, too | `both` | `animation: arrive 0.5s 0.3s both` |
+| it frozen for now | `paused` | `animation: turn 4s linear infinite paused` |
 
 [Animations](../reference/motion/animations.md) has each of them, with a clip, and [Scroll-driven
 animations](../reference/motion/scroll-driven-animations.md) plays the same keyframes as a player scrolls.
@@ -649,43 +1275,41 @@ animations](../reference/motion/scroll-driven-animations.md) plays the same keyf
 
 ## Try it yourself
 
-1. Make *LEGENDARY* **pulse**: grow a little and shrink back, forever, once it has landed. It has the class `rank`.
-2. Turn your reward into an **epic** one. Make the rays purple, and make the present shake twice as fast.
+1. Make the light **stop** while the mouse is over the card, and carry on from the same place when it leaves. The word you need is
+   in the last row of the table above. On its own, it goes in a property called `animation-play-state`.
+2. Give your card a **fire** edge: deep red, orange and pale yellow. How many animations do you have to change?
 
 <details>
-<summary>Answer: LEGENDARY pulses</summary>
+<summary>Answer: stop the light</summary>
 
 ```css
-@keyframes pulse {
-    to {
-        transform: scale(1.1);
-    }
-}
-
-.rank {
-    font-size: 46px; font-weight: bold;
-    fill: linear-gradient(to bottom, #fff6c0, #ff9d1c);
-    text-shadow: 0 4px 0 #5c2a00;
-    animation: pulse 0.6s ease-in-out infinite alternate;
+.card:hover .light {
+    animation-play-state: paused;
 }
 ```
 
-**You should see:** the golden letters swell and shrink under the floating sword.
-
-It's the float from step 7 with a different drawing in it. You don't need a `from`, because the letters start at their own
-size.
+**You should see:** the light stops wherever it is. Move the mouse away, and it carries on from there.
 
 </details>
 
 <details>
-<summary>Answer: an epic reward</summary>
+<summary>Answer: a fire edge</summary>
 
-In `.rays`, change `#ffd25755` to `#c07bff66` and `#ffd25700` to `#c07bff00`. In `.present`, change `1.2s` to `0.6s`.
+```css
+.light {
+    position: absolute; left: -120px; top: -260px;
+    width: 800px; height: 800px;
+    background: conic-gradient(#c2200000 0deg, #c22000 70deg, #ff7a1f 115deg, #ffe9a8 160deg, #ffe9a800 180deg,
+        #c2200000 180deg, #c22000 250deg, #ff7a1f 295deg, #ffe9a8 340deg, #ffe9a800 360deg);
+    animation: turn 4s linear infinite;
+}
+```
 
-**You should see:** purple light behind the sword, and a present that rattles twice as often.
+**You should see:** the same light, burning.
 
-You didn't touch the keyframes. **How long a movement takes isn't part of the drawing,** so you can play the same one at any
-speed.
+<img src="../../../images/css/core/18-animations/fire.webp" alt="A clip of the card with a fire edge. Deep red, orange and pale yellow light travels round it and glows behind it" width="560">
+
+You didn't have to change any. The drawings say *turn*, and they don't mind what they're turning.
 
 </details>
 
@@ -693,10 +1317,10 @@ speed.
 
 ## The finished files
 
-This lesson's mod with every step in it. Only `reward.css` changed.
+The card's stylesheet with every step in it. The other files are the same as in this lesson's mod.
 
 <details>
-<summary><code>src/main/resources/assets/wolfquest/ui/styles/reward.css</code></summary>
+<summary><code>src/main/resources/assets/wolfquest/ui/styles/card.css</code></summary>
 
 ```css
 /* Everything is in its place, and nothing moves yet */
@@ -704,206 +1328,172 @@ This lesson's mod with every step in it. Only `reward.css` changed.
 .stage {
     width: 100%; height: 100%;
     align-items: center; justify-content: center;
+    background: #0b0b0d;
+}
+
+.card {
+    position: relative;
+    width: 560px; height: 280px;
+    animation: arrive 0.6s ease-out both;
+}
+
+.light {
+    position: absolute; left: -120px; top: -260px;
+    width: 800px; height: 800px;
+    background: conic-gradient(#22e6ff00 0deg, #22e6ff 70deg, #8a5bff 115deg, #ff3fb4 160deg, #ff3fb400 180deg,
+        #22e6ff00 180deg, #22e6ff 250deg, #8a5bff 295deg, #ff3fb4 340deg, #ff3fb400 360deg);
+    animation: turn 4s linear infinite;
+}
+
+.glow {
+    position: absolute; left: -6px; top: -6px;
+    width: 572px; height: 292px;
     overflow: hidden;
-    background: radial-gradient(circle, #4a3580, #140d26);
+    border-radius: 30px;
+    opacity: 0.75;
+    filter: blur(20px);
+    animation: breathe 2s ease-in-out infinite alternate;
 }
 
-.rays {
-    position: absolute;
-    width: 900px; height: 900px;
-    border-radius: 450px;
-    background: repeating-conic-gradient(#ffd25755 0deg 12deg, #ffd25700 12deg 30deg);
-    opacity: 0;
+.edge {
+    position: absolute; left: 0; top: 0;
+    width: 560px; height: 280px;
+    overflow: hidden;
+    border-radius: 26px; background: #34343a;
 }
 
-.present {
-    position: absolute;
-    padding: 0;
-    background: none;
-    font-size: 120px;
-    animation: shake 1.2s infinite;
+.face {
+    position: absolute; left: 3px; top: 3px; z-index: 0;
+    width: 554px; height: 274px;
+    overflow: hidden;
+    border-radius: 23px; background: #101012;
 }
 
-.reward {
-    position: absolute; top: 40px;
-    align-items: center;
-    opacity: 0;
+.photo {
+    position: absolute; left: 0; top: 0; z-index: -2;
+    width: 554px; height: 274px;
+    background: image("wolfquest:textures/ui/moon-gate.webp"); background-size: cover; background-position: center;
+    animation: drift 4s ease-in-out infinite alternate;
 }
 
-.sword {
-    font-size: 130px;
-    animation: float 1s ease-in-out infinite alternate;
+.dim {
+    position: absolute; left: 0; top: 0; z-index: -1;
+    width: 554px; height: 274px;
+    background: linear-gradient(to bottom, #10101200 35%, #101012e0 88%);
 }
 
-.rank {
-    font-size: 46px; font-weight: bold;
-    fill: linear-gradient(to bottom, #fff6c0, #ff9d1c);
-    text-shadow: 0 4px 0 #5c2a00;
+.shine {
+    position: absolute; left: -190px; top: -220px;
+    width: 90px; height: 720px;
+    background: linear-gradient(to right, #ffffff00, #ffffff4d, #ffffff00);
+    transform: rotate(20deg);
+    pointer-events: none;
+    animation: sweep 4s ease-in-out infinite;
+}
+
+.live {
+    position: absolute; left: 22px; top: 22px;
+    height: 32px;
+    flex-direction: row; align-items: center; gap: 8px;
+    padding: 0 13px 0 11px;
+    border-radius: 16px; background: #000000a8;
+}
+
+.live text {
+    color: white;
+    font-size: 14px; font-weight: bold;
+}
+
+.live .players {
+    color: #d6d6dc;
+    font-weight: normal;
+}
+
+.dot {
+    position: relative;
+    width: 8px; height: 8px;
+    border-radius: 4px; background: #ff4b4b;
+}
+
+.ping {
+    position: absolute; left: 0; top: 0;
+    width: 8px; height: 8px;
+    border-radius: 4px; background: #ff4b4b;
+    animation: ping 1.6s ease-out infinite;
+}
+
+.text {
+    position: absolute; left: 26px; bottom: 22px;
+    gap: 4px;
+    animation: arrive 0.5s ease-out 0.3s both;
 }
 
 .name {
-    color: #e7dcff;
-    font-size: 24px;
+    color: white;
+    font-size: 34px; font-weight: bold;
 }
 
-.stars {
-    position: absolute;
-    align-items: center; justify-content: center;
+.about {
+    color: #dcdce2;
+    font-size: 16px;
 }
 
-.star {
-    position: absolute;
-    font-size: 36px;
-    opacity: 0;
+.join {
+    position: absolute; right: 24px; bottom: 24px;
+    width: 184px; height: 50px;
+    border-radius: 13px; background: white; color: #101012;
+    font-size: 18px; font-weight: bold;
+    animation: arrive 0.5s ease-out 0.45s both;
 }
 
-.star:nth-child(1) {
-    --turn: 25deg;
-}
-
-.star:nth-child(2) {
-    --turn: 85deg;
-}
-
-.star:nth-child(3) {
-    --turn: 145deg;
-}
-
-.star:nth-child(4) {
-    --turn: 215deg;
-}
-
-.star:nth-child(5) {
-    --turn: 275deg;
-}
-
-.star:nth-child(6) {
-    --turn: 335deg;
-}
-
-.claim {
-    position: absolute; bottom: 22px;
-    width: 130px; height: 42px;
-    border-radius: 21px;
-    background: #ffb938;
-    color: #3b2300;
-    font-size: 20px; font-weight: bold;
-    transition: transform 0.4s ease-out 1s, opacity 0.4s 1s;
-}
-
-@keyframes shake {
-    from, 60%, to {
-        transform: rotate(0deg);
-    }
-
-    70% {
-        transform: rotate(-14deg);
-    }
-
-    80% {
-        transform: rotate(14deg);
-    }
-
-    90% {
-        transform: rotate(-14deg);
-    }
-}
-
-@keyframes burst {
-    30% {
-        transform: scale(0.7);
-    }
-
-    to {
-        transform: scale(2.2);
-        opacity: 0;
-    }
-}
-
-.open .present {
-    animation: burst 0.4s ease-in forwards;
-}
-
-@keyframes pop {
-    from {
-        transform: scale(0);
-        opacity: 0;
-    }
-
-    60% {
-        transform: scale(1.3);
-        opacity: 1;
-    }
-
-    80% {
-        transform: scale(0.9);
-    }
-
-    to {
-        transform: scale(1);
-        opacity: 1;
-    }
-}
-
-.open .reward {
-    animation: pop 0.6s 0.3s both;
-}
-
-@keyframes float {
-    from {
-        transform: translateY(6px);
-    }
-
-    to {
-        transform: translateY(-8px);
-    }
-}
-
-@keyframes appear {
-    to {
-        opacity: 1;
-    }
-}
-
-@keyframes spin {
+@keyframes turn {
     to {
         transform: rotate(360deg);
     }
 }
 
-.open .rays {
-    animation: appear 0.5s 0.3s both, spin 16s linear infinite;
-}
-
-@keyframes fly {
+@keyframes breathe {
     from {
-        transform: rotate(var(--turn)) translateY(0px) scale(0);
-        opacity: 1;
-    }
-
-    60% {
-        transform: rotate(var(--turn)) translateY(-165px) scale(1.2);
-        opacity: 1;
+        opacity: 0.5;
     }
 
     to {
-        transform: rotate(var(--turn)) translateY(-185px) scale(0);
+        opacity: 1;
+    }
+}
+
+@keyframes drift {
+    to {
+        transform: scale(1.08);
+    }
+}
+
+@keyframes ping {
+    from {
+        transform: scale(1);
+        opacity: 0.8;
+    }
+
+    75%, to {
+        transform: scale(3.2);
         opacity: 0;
     }
 }
 
-.open .star {
-    animation: fly 0.9s ease-out 0.3s both;
+@keyframes sweep {
+    from, 30% {
+        transform: translateX(0px) rotate(20deg);
+    }
+
+    65%, to {
+        transform: translateX(950px) rotate(20deg);
+    }
 }
 
-.open .star:nth-child(even) {
-    animation-delay: 0.45s;
-}
-
-@starting-style {
-    .claim {
-        opacity: 0;
+@keyframes arrive {
+    from {
         transform: translateY(40px);
+        opacity: 0;
     }
 }
 ```
@@ -914,15 +1504,15 @@ This lesson's mod with every step in it. Only `reward.css` changed.
 
 ## You can now
 
-- draw a movement with `@keyframes`, with as many moments in it as you like
-- loop it, or play it once and have it stay
-- make something spring, float, spin or fly
-- build one big moment out of small animations that wait for each other
-- bring in a new element with `@starting-style`
+- draw a movement with `@keyframes`, and play it forever, there and back, or once
+- make something wait, then move, with percentages
+- bring a screen in one piece at a time
+- put several elements on one clock, like a film
+- take any of seven finished examples for your own mod
 
 ---
 
 ## Next
 
-Your reward moves like a game. Its letters still look like a website's. [Lesson 19, Fonts: use your own](19-fonts.md) gives your
-words a look of their own, from carved wood to glowing neon.
+Your card moves like it's alive. Its letters still look like everybody else's. [Lesson 19, Fonts: use your own](19-fonts.md) gives
+your words a look of their own, from carved wood to glowing neon.

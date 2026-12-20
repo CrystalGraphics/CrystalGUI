@@ -1,9 +1,13 @@
-# Reward: the mod for the animations lesson
+# Card: the mod for the animations lesson
 
 This is the mod you start from in
-[Animations: make elements move on their own](../../../../docs/css/core/18-animations.md). It has one app, *Reward*: a present
-with a sword inside it. Everything is in its place, and **nothing moves yet**, because that's what the lesson is for. The
-finished stylesheet is at the end of the lesson.
+[Animations: make elements move on their own](../../../../docs/css/core/18-animations.md). It has two apps:
+
+- ***Card*** is the one you animate in the lesson. Everything is in its place, and **nothing moves yet**. The finished
+  stylesheet is at the end of the lesson.
+- ***Examples*** has the lesson's seven other examples, finished. Press a name to play one again.
+
+The scenery in `textures/ui` is from CrystalGUI's own documentation, and you can use it in your mod.
 
 ## Before you run it
 
