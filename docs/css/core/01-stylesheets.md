@@ -26,7 +26,92 @@ the end, with its buttons rounder and wider. The round ends come from the shared
 - change a shared style in one place, and override it in another
 - give a whole app a new look with one line
 
-<!-- use -->
+---
+
+## Where you'd use it
+
+Any app that should look like your other ones. These four are different apps, and all of them read the same `buttons.css`.
+Change the gold in that file, and every button in the game changes:
+
+<p><img src="../../../images/css/core/01-stylesheets/make.webp" alt="Four small game windows: a shop selling a potion, a party invite, a daily reward and a question about leaving a dungeon. They look different, but every button in them has the same round shape, and all but one are the same gold" width="880"></p>
+
+- **A shop:** its own stylesheet puts the potion beside its price.
+- **A party invite:** a purple card, with the same button.
+- **A daily reward:** a wide banner.
+- **A question:** two buttons, and only the second one changes the shared colours.
+
+<details>
+<summary>The CSS for these</summary>
+
+**`buttons.css`, the same for all four**
+
+```css
+.btn {
+    padding: 6px 18px;
+    border: 2px solid #ffe08a; border-radius: 16px; background: #d9a93f;
+}
+.btn text {
+    color: #2b1d0c;
+    font-size: 16px; font-weight: bold;
+}
+```
+
+**A shop**
+
+```css
+.card {
+    width: 240px;
+    flex-direction: row; align-items: center; gap: 14px;
+    padding: 14px;
+    border-radius: 16px; background: #1d2431;
+}
+.side { gap: 6px; align-items: flex-start; }
+.icon { font-size: 58px; }
+.name { font-weight: bold; }
+.cost { color: #7be08a; }
+```
+
+**A party invite**
+
+```css
+.card {
+    width: 220px;
+    align-items: center; gap: 10px;
+    padding: 14px;
+    border-radius: 16px; background: #4b3a73;
+}
+.icon { font-size: 50px; }
+.name { font-size: 16px; }
+```
+
+**A daily reward**
+
+```css
+.card {
+    width: 250px;
+    flex-direction: row; align-items: center; justify-content: space-between;
+    padding: 22px 14px;
+    border-radius: 16px; background: #2f6f5d;
+}
+.name { font-size: 22px; font-weight: bold; }
+.icon { font-size: 44px; }
+```
+
+**A question**
+
+```css
+.card {
+    width: 230px;
+    align-items: center; gap: 16px;
+    padding: 20px 14px;
+    border-radius: 16px; background: #1d2431;
+}
+.name { font-size: 18px; font-weight: bold; }
+.row { flex-direction: row; gap: 12px; }
+.no { background: #b04a4a; border-color: #e88a8a; }
+```
+
+</details>
 
 ---
 

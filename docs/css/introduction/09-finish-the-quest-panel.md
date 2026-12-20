@@ -753,6 +753,7 @@ You've finished *Introduction to CSS*. Here's what you can do now:
 
 ## Next
 
-Next, try a new design in [Style a card](../styling/first-steps.md), where you'll add a gradient, which is a background
-that blends from one colour into another. Then use rows and columns to build a bigger panel in [Lay out a settings
-panel](../layout/first-steps.md). Both lessons start from what you learned here, so they don't repeat the basics.
+One panel is finished. Next comes the part where you can make anything: **[The core ideas of CSS](../core/README.md)**. It has a
+lesson for each idea, such as lighting up whatever players point at, pinning a badge on a corner, or recolouring a whole app
+from one line. They all start from your quest panel, grown into a board with two quests, and the page says which lesson to open
+for what you want to do.

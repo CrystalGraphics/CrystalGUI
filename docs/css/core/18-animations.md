@@ -30,6 +30,88 @@ Here are the quests at the end of the lesson. Nobody is touching anything:
 
 ---
 
+## Where you'd use it
+
+Where you want players to look without being asked. Nobody is touching any of these:
+
+<p><img src="../../../images/css/core/18-animations/make.webp" alt="Four looping clips. A gold coin with a wolf on it turns over and over. Three dots bounce one after another while something loads. A message slides in from the side, waits, and slides out. A red exclamation mark bounces above a wizard" width="880"></p>
+
+- **A coin to pick up:** it looks like it's turning, because it gets narrow and wide again.
+- **Loading:** three dots share one animation. A negative delay starts each one at a different point in it.
+- **A message:** it slides in, waits to be read, and leaves.
+- **Someone with a quest:** a marker that bounces like a ball.
+
+<details>
+<summary>The CSS for these</summary>
+
+**A coin to pick up**
+
+```css
+.coin {
+    width: 120px; height: 120px;
+    align-items: center; justify-content: center;
+    border: 8px solid #ffe08a; border-radius: 60px; background: #d9a93f;
+    animation: turn 0.6s ease-in infinite alternate;
+}
+.coin text { font-size: 62px; }
+@keyframes turn {
+from { transform: scale(1, 1); }
+to { transform: scale(0.08, 1); }
+}
+```
+
+**Loading**
+
+```css
+.dots { flex-direction: row; gap: 18px; }
+.d {
+    width: 34px; height: 34px;
+    border-radius: 17px; background: #5fb4ff;
+    animation: hop 1.2s ease-in-out infinite;
+}
+.d2 { animation-delay: -1s; }
+.d3 { animation-delay: -0.8s; }
+@keyframes hop {
+from, 50%, to { transform: translateY(0); opacity: 0.4; }
+25% { transform: translateY(-34px); opacity: 1; }
+}
+```
+
+**A message**
+
+```css
+.toast {
+    width: 230px;
+    flex-direction: row; align-items: center; gap: 14px;
+    padding: 14px;
+    border: 2px solid #ffd257; border-radius: 16px; background: #1d2431;
+    animation: visit 2.4s ease-in-out infinite;
+}
+.i { font-size: 40px; }
+.n { color: #ffd257; font-weight: bold; }
+@keyframes visit {
+from, to { transform: translateX(280px); }
+25%, 75% { transform: translateX(0); }
+}
+```
+
+**Someone with a quest**
+
+```css
+.col { align-items: center; gap: 10px; }
+.man { font-size: 86px; }
+.mark { animation: ball 0.6s ease-out infinite alternate; }
+.mark text { font-size: 46px; }
+@keyframes ball {
+from { transform: translateY(6px); }
+to { transform: translateY(-16px); }
+}
+```
+
+</details>
+
+---
+
 ## What an animation is
 
 Think of a flipbook. You don't draw every page. You draw the man standing and the man at the top of his jump, and the

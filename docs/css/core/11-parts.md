@@ -64,6 +64,79 @@ board.
 
 ---
 
+## Where you'd use it
+
+On every control CrystalGUI gives you. A slider, a checkbox, a progress bar and a dropdown all come with pieces inside them that
+you didn't make. Here, each of those pieces has a look of its own:
+
+<p><img src="../../../images/css/core/11-parts/make.webp" alt="Four small game UIs whose controls have had their parts styled: a volume slider with a thick orange line and a round white handle, a settings list with green round ticks, a boss's health bar that fades from red to orange, and an open dropdown with a purple list" width="880"></p>
+
+- **`slider::part(thumb)`:** the handle, and the line on each side of it.
+- **`checkbox::part(mark)`:** the square that gets ticked.
+- **`progressbar::part(fill)`:** how much of a boss's health is left.
+- **`dropdown::part(menu)`:** the list that opens.
+
+<details>
+<summary>The CSS for these</summary>
+
+**`slider::part(thumb)`**
+
+```css
+.col { width: 220px; gap: 18px; }
+.col text { font-size: 22px; font-weight: bold; }
+.v { width: 220px; height: 34px; }
+.v::part(fill) { height: 12px; background: #ff9f43; }
+.v::part(spacer) { height: 12px; background: #141a26; }
+.v::part(thumb) { border: 4px solid #ff9f43; background: white; }
+```
+
+**`checkbox::part(mark)`**
+
+```css
+.col { width: 200px; gap: 16px; }
+checkbox { color: #f8fafc; font-size: 20px; }
+checkbox::part(mark) {
+    border: 2px solid #56657f; border-radius: 50%; background: #1d2431;
+}
+checkbox:checked::part(mark) { border-color: #54d98c; background: #2f8f5d; }
+checkbox:checked::part(label) { color: #54d98c; }
+```
+
+**`progressbar::part(fill)`**
+
+```css
+.col {
+    width: 230px;
+    gap: 12px; align-items: center;
+}
+.col text { font-size: 22px; font-weight: bold; }
+.hp {
+    width: 230px; height: 26px;
+    border: 3px solid #141a26; border-radius: 13px; background: #141a26;
+}
+.hp::part(fill) { border-radius: 10px; background: linear-gradient(to right, #b01e1e, #ff9f43); }
+```
+
+**`dropdown::part(menu)`**
+
+```css
+.col { height: 170px; }
+.d {
+    height: 40px;
+    padding-left: 14px;
+    border-radius: 12px; background: #4b3a73; color: white;
+    font-size: 19px;
+}
+.d::part(menu) {
+    border-radius: 12px; background: #2a2140; color: #cbb0ff;
+}
+menuitem::part(label) { padding: 6px 14px; }
+```
+
+</details>
+
+---
+
 ## Parts: the elements you didn't make
 
 Suppose the builder brings a wardrobe into the house. It's one piece of furniture, but it has doors and handles. **The
@@ -1562,5 +1635,5 @@ com.example.wolfquest.WolfQuestPlugin
 ## Next
 
 Your stylesheet works on your whole app, so a rule for `slider` changes every slider in it. Next, [Lesson 12, Scoped styles: change only one part of your app](12-scoped-styles.md) shows how to
-make a whole stylesheet change only one element and everything inside it. Like every core page, it starts fresh from
+make a whole stylesheet change only one element and everything inside it. Like every core lesson, it starts fresh from
 the starter quest board.

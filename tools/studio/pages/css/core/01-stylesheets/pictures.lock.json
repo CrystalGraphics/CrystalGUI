@@ -1,10 +1,30 @@
 {
+ "finished": {
+  "inputs": "55cde1f924304b38",
+  "file": "6d1413b6d725c5a4"
+ },
  "live-reload": {
-  "inputs": "cf20fd68a1ad0db4",
+  "inputs": "13e4723e601244e5",
   "file": "cd51b9df7adafada"
  },
- "two-stylesheets": {
-  "inputs": "cfd668f336eea14e",
-  "file": "b7bd505e6209c7cf"
+ "make": {
+  "inputs": "7b741b15191fa852",
+  "file": "f34139507505d922"
+ },
+ "ore": {
+  "inputs": "18b0ce1bf45a8c95",
+  "file": "4f27f08c0d9213e1"
+ },
+ "step-2": {
+  "inputs": "e5f8e877764882ab",
+  "file": "75f06fc245c5e37d"
+ },
+ "step-4": {
+  "inputs": "681b8b2f61012f89",
+  "file": "66447fd4ef8aefc1"
+ },
+ "step-5": {
+  "inputs": "4e0d95ff42e1d3a4",
+  "file": "aef45d13d439e2e3"
  }
 }

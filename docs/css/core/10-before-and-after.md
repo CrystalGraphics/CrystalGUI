@@ -26,7 +26,108 @@ Here's the board at the end, after *Feed the wolves* has been accepted:
 - put text in front of a title with `::before`
 - number the quests with a counter
 - put text after a title, only once its quest is accepted, with `::after`
+- pin a badge on the corner of a panel
 - style two pieces of the search box that aren't elements either: its hint and its selected text
+
+---
+
+## Where you'd use it
+
+For the little extras that aren't worth an element of their own. The badge, the ticks, the numbers and the counts here are all
+from CSS. None of them is in the Java:
+
+<p><img src="../../../images/css/core/10-before-and-after/make.webp" alt="Four small game UIs. A shop card with a red SALE badge on its corner. A list of objectives with green ticks in front of the finished ones. A recipe whose three steps are numbered in gold circles. Three items with counts in their corners" width="880"></p>
+
+- **`.card::after`:** a badge on a corner.
+- **`.task::before`:** a tick on what's done, and a dot on what isn't.
+- **`counter(step)`:** steps that number themselves.
+- **`attr(count)`:** a number the Java gave the element, shown in its corner.
+
+<details>
+<summary>The CSS for these</summary>
+
+**`.card::after`**
+
+```css
+.card {
+    width: 150px; height: 150px;
+    align-items: center; justify-content: center; gap: 6px;
+    border-radius: 20px; background: #1d2431;
+}
+.icon { font-size: 66px; }
+.name { font-size: 18px; }
+.card::after {
+    position: absolute; top: -12px; right: -18px;
+    padding: 4px 12px;
+    border-radius: 14px; background: #e05252; color: white;
+    font-size: 17px; font-weight: bold;
+    content: "SALE";
+}
+```
+
+**`.task::before`**
+
+```css
+.col { width: 220px; gap: 14px; }
+.task {
+    flex-direction: row; align-items: center; gap: 12px;
+}
+.task text { font-size: 19px; }
+.task::before {
+    width: 26px;
+    color: #7c8798;
+    font-size: 24px; text-align: center;
+    content: "•";
+}
+.task.done::before {
+    color: #54d98c;
+    font-weight: bold;
+    content: "✓";
+}
+.task.done text { color: #94a3b8; }
+```
+
+**`counter(step)`**
+
+```css
+.col {
+    width: 220px;
+    gap: 12px;
+    counter-reset: step;
+}
+.step {
+    flex-direction: row; align-items: center; gap: 12px;
+    counter-increment: step;
+}
+.step text { font-size: 20px; }
+.step::before {
+    width: 34px; height: 34px;
+    border-radius: 17px; background: #d9a93f; color: #2b1d0c;
+    line-height: 34px; text-align: center; font-size: 20px; font-weight: bold;
+    content: counter(step);
+}
+```
+
+**`attr(count)`**
+
+```css
+.row { flex-direction: row; gap: 12px; }
+.s {
+    width: 74px; height: 74px;
+    align-items: center; justify-content: center;
+    border: 3px solid #3b475c; border-radius: 16px; background: #1d2431;
+}
+.s text { font-size: 40px; }
+.s::after {
+    position: absolute; right: -6px; bottom: -8px;
+    padding: 1px 7px;
+    border-radius: 10px; background: #f8fafc; color: #1d2431;
+    font-size: 16px; font-weight: bold;
+    content: attr(count);
+}
+```
+
+</details>
 
 ---
 
@@ -189,6 +290,40 @@ Save, and press **Accept** on *Feed the wolves*.
 **If you don't:** check the space between `.accepted` and `.title`. The class is on the panel, and the title is inside
 the panel.
 
+### 6. Pin a badge on a panel
+
+So far each piece has been some words in a line of text. **A piece can be a shape too, and it can go anywhere on its
+element.** Let's pin a red **NEW** badge on the corner of the first quest. Add this to the end of the file:
+
+```css
+.panel:first-child::after {
+    content: "NEW";
+    position: absolute; top: -12px; right: 16px;
+    padding: 2px 10px;
+    border-radius: 12px;
+    background: tomato;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+}
+```
+
+The piece belongs to the **panel** this time, not to a title. Two lines matter most:
+
+| Line | What it says |
+|---|---|
+| `content: "NEW";` | what's in it. **Without `content`, there's no piece at all.** For a plain shape, write `content: "";` |
+| `position: absolute; top: -12px; right: 16px;` | lift it out of the panel's layout and put it `12px` above the top edge and `16px` in from the right |
+
+**You should see:** a red badge that sits across the top edge of *Feed the wolves*. Nothing inside the panel has moved to
+make room for it.
+
+<img src="../../../images/css/core/10-before-and-after/step-6.webp" alt="The two quest panels. A red badge that says NEW, with round ends, sits across the top right edge of Feed the wolves" width="880">
+
+**If you don't:** if the badge is at the bottom of the panel, like another row, the `position` line is missing.
+
+That's a badge on any element you like, with no element of its own in your Java.
+
 ---
 
 ## Style the pieces CrystalGUI draws
@@ -196,7 +331,7 @@ the panel.
 `::before` and `::after` are pieces that exist because you ask for them. A few others exist already, because an element
 draws them itself. They're written the same way, without any `content`. The search box has two.
 
-### 6. Colour the hint
+### 7. Colour the hint
 
 *Search quests*, in the empty search box, isn't text anybody typed. It's the box's hint, and its pseudo-element is
 `::placeholder`. Add:
@@ -211,11 +346,11 @@ textfield::placeholder {
 
 **You should see:** *Search quests* turns gold.
 
-<img src="../../../images/css/core/10-before-and-after/step-6.webp" alt="The empty search box up close. Its hint, Search quests, is gold" width="400">
+<img src="../../../images/css/core/10-before-and-after/step-7.webp" alt="The empty search box up close. Its hint, Search quests, is gold" width="400">
 
 **If you don't:** if the box has text in it, there's no hint to see. Delete the text.
 
-### 7. Colour the selection
+### 8. Colour the selection
 
 The other one only exists while a player has selected some text, and it's called `::selection`. Add:
 
@@ -232,7 +367,7 @@ Save, type a word in the search box, and drag across it with the mouse.
 
 **You should see:** dark letters on a gold band.
 
-<img src="../../../images/css/core/10-before-and-after/step-7.webp" alt="The search box up close, with the word wolves typed in it and selected. The letters are dark, on a gold band" width="400">
+<img src="../../../images/css/core/10-before-and-after/step-8.webp" alt="The search box up close, with the word wolves typed in it and selected. The letters are dark, on a gold band" width="400">
 
 **If you don't:** check that the letters are selected. Clicking in the box without dragging selects nothing.
 
@@ -463,6 +598,17 @@ textfield {
     color: #7be08a;
 }
 
+.panel:first-child::after {
+    content: "NEW";
+    position: absolute; top: -12px; right: 16px;
+    padding: 2px 10px;
+    border-radius: 12px;
+    background: tomato;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+}
+
 textfield::placeholder {
     color: #d9a93f;
 }
@@ -482,6 +628,7 @@ textfield::selection {
 - add text in front of or after an element's text, from CSS
 - number elements with a counter, and have the numbers stay right
 - show a piece only in some situations, by choosing when its rule applies
+- pin a badge or a shape anywhere on an element
 - style a text box's hint and its selected text
 
 ---

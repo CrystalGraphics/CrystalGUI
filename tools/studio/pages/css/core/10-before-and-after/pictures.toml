@@ -22,11 +22,57 @@ append = { 3 = ["#quests"] }
 place = { "#quests" = ".title::before" }
 remove = { 4 = [".panel:first-child"] }
 
+# Where you'd use it: four small game UIs
+
+[[picture]]
+name = "make"
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+
+'''
+panel = [
+    { label = ".card::after", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "icon", text = "🛡️" }, { kind = "text", class = "name", text = "Iron shield" }] }] }] }, rules = '''
+.card { width: 150px; height: 150px; align-items: center; justify-content: center; gap: 6px; border-radius: 20px; background: #1d2431; }
+.icon { font-size: 66px; }
+.name { font-size: 18px; }
+.card::after { content: "SALE"; position: absolute; top: -12px; right: -18px; padding: 4px 12px; border-radius: 14px; background: #e05252; color: white; font-size: 17px; font-weight: bold; }
+''' },
+    { label = ".task::before", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "task done", children = [{ kind = "text", text = "Find 5 bones" }] }, { class = "task done", children = [{ kind = "text", text = "Feed the pups" }] }, { class = "task", children = [{ kind = "text", text = "Howl at the moon" }] }] }] }] }, rules = '''
+.col { width: 220px; gap: 14px; }
+.task { flex-direction: row; align-items: center; gap: 12px; }
+.task text { font-size: 19px; }
+.task::before { content: "•"; width: 26px; color: #7c8798; font-size: 24px; text-align: center; }
+.task.done::before { content: "✓"; color: #54d98c; font-weight: bold; }
+.task.done text { color: #94a3b8; }
+''' },
+    { label = "counter(step)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "step", children = [{ kind = "text", text = "Heat the pan" }] }, { class = "step", children = [{ kind = "text", text = "Crack an egg" }] }, { class = "step", children = [{ kind = "text", text = "Wait for it" }] }] }] }] }, rules = '''
+.col { width: 220px; gap: 12px; counter-reset: step; }
+.step { flex-direction: row; align-items: center; gap: 12px; counter-increment: step; }
+.step text { font-size: 20px; }
+.step::before { content: counter(step); width: 34px; height: 34px; line-height: 34px; text-align: center; border-radius: 17px; background: #d9a93f; color: #2b1d0c; font-size: 20px; font-weight: bold; }
+''' },
+    { label = "attr(count)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row", children = [{ class = "s", attrs = { count = "12" }, children = [{ kind = "text", text = "🍎" }] }, { class = "s", attrs = { count = "64" }, children = [{ kind = "text", text = "🪵" }] }, { class = "s", attrs = { count = "3" }, children = [{ kind = "text", text = "💎" }] }] }] }] }, rules = '''
+.row { flex-direction: row; gap: 12px; }
+.s { width: 74px; height: 74px; align-items: center; justify-content: center; border: 3px solid #3b475c; border-radius: 16px; background: #1d2431; }
+.s text { font-size: 40px; }
+.s::after { content: attr(count); position: absolute; right: -6px; bottom: -8px; padding: 1px 7px; border-radius: 10px; background: #f8fafc; color: #1d2431; font-size: 16px; font-weight: bold; }
+''' },
+]
+
 # At the top: the quests numbered, the first one accepted and done
 
 [[picture]]
 name = "finished"
-step = 7
+step = 8
 do = [["click", ".panel .accept"], ["away"]]
 
 # Step 1: Quest: in front of both titles
@@ -71,19 +117,28 @@ crop = "#quests"
 around = 12
 do = [["click", ".panel .accept"], ["away"]]
 
-# Step 6: the empty search box's hint in gold
+# Step 6: a badge on the first quest
 
 [[picture]]
 name = "step-6"
 step = 6
-crop = ".search"
+crop = "#quests"
 around = 12
 
-# Step 7: selected letters dark on a gold band
+# Step 7: the empty search box's hint in gold
 
 [[picture]]
 name = "step-7"
 step = 7
+crop = ".search"
+# Any more, and the badge on the panel below pokes in
+around = 2
+
+# Step 8: selected letters dark on a gold band
+
+[[picture]]
+name = "step-8"
+step = 8
 crop = ".search"
 around = 12
 do = [["click", ".search"], ["type", "wolves"], ["press", ".search", 120, 12], ["point", ".search", 2, 12], ["release", ".search"], ["away"]]

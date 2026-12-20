@@ -21,12 +21,107 @@ Here it is at the end, as the window is dragged narrow and then wide:
 
 <img src="../../../images/css/core/16-sizes-that-adapt/finished.webp" alt="A clip of the Wolf quest window as its right edge is dragged in until the window is narrow, then out until it's wide, then back. The heading, Wolf quests, shrinks and grows with it, and stops at a smallest and a largest size. While the window is narrow, the quests don't fit and are cut off at the right" width="825">
 
+The quests don't stack when it's narrow, so the second one is cut off. That's a different idea, *change the layout when there's
+less room*, and it's all of [Lesson 17](17-media-and-container-queries.md). Here, watch the words.
+
 **Get ready to:**
 
 - size a button by its text, with `em`
 - size a heading by the window, with `vw`
 - give that size a smallest and a largest, with `clamp()`
 - mix the two kinds of size in one sum, with `calc()`
+
+---
+
+## Where you'd use it
+
+Wherever you don't know how big something will be: a name that might be long, text a player has made bigger, a window they can
+drag. Each of these is one rule, and it's right at every size:
+
+<p><img src="../../../images/css/core/16-sizes-that-adapt/make.webp" alt="Four small game UIs. The same Buy button at three text sizes, each fitting its word. Three rows of hearts at three sizes. Two search bars of different widths, each filling what its button leaves. A tooltip in a wide panel and in a narrow one" width="880"></p>
+
+- **`padding: 0.4em 1em`:** one button rule, at three text sizes.
+- **`width: 1.1em`:** a space for a heart that's always as big as the heart.
+- **`width: calc(100% - 70px)`:** all the room the button leaves, however wide the bar is.
+- **`width: min(100%, 170px)`:** as wide as its panel, but never wider than looks good.
+
+<details>
+<summary>The CSS for these</summary>
+
+**`padding: 0.4em 1em`**
+
+```css
+.col { gap: 12px; align-items: center; }
+.s1 { font-size: 14px; }
+.s2 { font-size: 22px; }
+.s3 { font-size: 36px; }
+.b {
+    padding: 0.4em 1em;
+    border-radius: 0.6em; background: #d9a93f;
+}
+.b text {
+    color: #2b1d0c;
+    font-size: inherit; font-weight: bold;
+}
+```
+
+**`width: 1.1em`**
+
+```css
+.col { gap: 14px; align-items: center; }
+.s1 .h { font-size: 18px; }
+.s2 .h { font-size: 32px; }
+.s3 .h { font-size: 50px; }
+.hp { flex-direction: row; gap: 6px; }
+.h {
+    width: 1.1em; height: 1.1em;
+    align-items: center; justify-content: center;
+}
+.h text { font-size: inherit; }
+```
+
+**`width: calc(100% - 70px)`**
+
+```css
+.col { gap: 18px; align-items: center; }
+.bar {
+    width: 250px;
+    flex-direction: row; gap: 10px;
+}
+.small { width: 170px; }
+.find {
+    width: calc(100% - 70px); height: 46px;
+    justify-content: center;
+    padding: 0 14px;
+    border-radius: 12px; background: #141a26;
+}
+.go {
+    width: 60px; height: 46px;
+    align-items: center; justify-content: center;
+    border-radius: 12px; background: #3f6f8f;
+}
+.go text { font-size: 22px; }
+```
+
+**`width: min(100%, 170px)`**
+
+```css
+.col { gap: 16px; align-items: center; }
+.panel {
+    width: 250px;
+    align-items: center;
+    padding: 12px;
+    border-radius: 14px; background: #1d2431;
+}
+.small { width: 120px; }
+.tip {
+    width: min(100%, 170px); height: 46px;
+    align-items: center; justify-content: center;
+    border-radius: 10px; background: #4b3a73;
+}
+```
+
+</details>
 
 ---
 

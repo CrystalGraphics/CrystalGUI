@@ -28,6 +28,119 @@ Here's the notice you'll end up with, at the bottom of the board:
 
 ---
 
+## Where you'd use it
+
+Every time something you wrote doesn't show up. These are four mistakes that everybody makes. Each one is on the left, with
+what it was meant to look like on the right:
+
+<p><img src="../../../images/css/core/02-find-and-fix-mistakes/make.webp" alt="Four pairs of small game UIs, each as written and then fixed. A price that should be gold is white. A health bar that should be red is empty. A dragon card has lost its red background. A grid of slots has no gold first slot" width="880"></p>
+
+- **`colour: gold;`:** the price stays white. CSS spells it `color`, so it skipped the line. <!-- wrong -->
+- **`width: 80 px;`:** the health bar is empty. With a space in it, `80 px` isn't a size. <!-- wrong -->
+- **`padding: 12px`:** the card has no colour. There's no `;` after the padding, so the background was read as part of it. <!-- wrong -->
+- **`.slot:frist-child`:** no slot is lit up. CSS can't tell who the rule is for, so the whole rule is skipped. <!-- wrong -->
+
+<details>
+<summary>The CSS for these</summary>
+
+**`colour: gold;`** <!-- wrong -->
+
+```css
+/* Wrong on purpose, in the rule for .old */
+.two { flex-direction: row; gap: 16px; }
+.col {
+    width: 116px;
+    align-items: center; gap: 10px;
+}
+.cap { color: #94a3b8; font-size: 13px; }
+.card {
+    width: 108px; height: 120px;
+    align-items: center; justify-content: center; gap: 4px;
+    border-radius: 16px; background: #1d2431;
+}
+.icon { font-size: 50px; }
+.price { font-size: 24px; font-weight: bold; }
+.old .price { colour: gold; }
+.new .price { color: gold; }
+```
+
+**`width: 80 px;`** <!-- wrong -->
+
+```css
+/* Wrong on purpose, in the rule for .old */
+.two { flex-direction: row; gap: 16px; }
+.col {
+    width: 116px;
+    align-items: center; gap: 10px;
+}
+.cap { color: #94a3b8; font-size: 13px; }
+.bar {
+    width: 112px; height: 30px;
+    padding: 4px;
+    border-radius: 15px; background: #141a26;
+}
+.fill {
+    width: 0px; height: 22px;
+    border-radius: 11px; background: #e05252;
+}
+.old .fill { width: 80 px; }
+.new .fill { width: 80px; }
+```
+
+**`padding: 12px`** <!-- wrong -->
+
+```css
+/* Wrong on purpose, in the rule for .old */
+.two { flex-direction: row; gap: 16px; }
+.col {
+    width: 116px;
+    align-items: center; gap: 10px;
+}
+.cap { color: #94a3b8; font-size: 13px; }
+.card {
+    width: 108px;
+    align-items: center; gap: 4px;
+    border: 2px solid #e88a8a; border-radius: 16px;
+}
+.icon { font-size: 50px; }
+.old {
+    padding: 12px
+    background: #8c3b46;
+}
+.new {
+    padding: 12px;
+    background: #8c3b46;
+}
+```
+
+**`.slot:frist-child`** <!-- wrong -->
+
+```css
+/* Wrong on purpose, in the rule for .old */
+.two { flex-direction: row; gap: 16px; }
+.col {
+    width: 116px;
+    align-items: center; gap: 10px;
+}
+.cap { color: #94a3b8; font-size: 13px; }
+.row {
+    width: 112px;
+    flex-direction: row; flex-wrap: wrap; gap: 8px;
+}
+.slot {
+    width: 52px; height: 52px;
+    align-items: center; justify-content: center;
+    border: 3px solid #3b475c; border-radius: 12px; background: #1d2431;
+}
+.slot text { font-size: 28px; }
+.old .slot:frist-child { border-color: gold; background: #5a4430; }
+.new .slot:first-child { border-color: gold; background: #5a4430; }
+```
+
+</details>
+
+---
+
 ## Where CSS writes it down
 
 Think of handing a shopping list to a friend. One line says *milk*, one says *eggs*, and one says *flurb*. They don't

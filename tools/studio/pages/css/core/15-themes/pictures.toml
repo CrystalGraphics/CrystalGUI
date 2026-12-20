@@ -27,15 +27,50 @@ sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 # Step 9's second .item-name block is light-dark()'s example, which the page doesn't keep
 not_sheet = { 9 = [3] }
 
+# Where you'd use it: four small game UIs
+
+[[picture]]
+name = "make"
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+.scene { background: var(--surface-panel); }
+.box { width: 220px; gap: 10px; }
+.box text { color: var(--fg); font-size: 18px; }
+.box .title { color: var(--accent); font-size: 28px; font-weight: bold; }
+.row { padding: 8px 12px; flex-direction: row; justify-content: space-between; border: 1px solid var(--border-base); border-radius: 10px; background: var(--surface-raised); }
+.box .cost { color: var(--accent); }
+'''
+panel = [
+    { label = "Crystal Dark", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "box", children = [{ kind = "text", class = "title", text = "Shop" }, { class = "row", children = [{ kind = "text", text = "🍎 Apple" }, { kind = "text", class = "cost", text = "2" }] }, { class = "row", children = [{ kind = "text", text = "🗡️ Sword" }, { kind = "text", class = "cost", text = "50" }] }, { kind = "button", text = "Buy" }] }] }] }, theme = "crystalgui:crystal-dark", rules = '''
+.box { opacity: 1; }
+''' },
+    { label = "Crystal Light", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "box", children = [{ kind = "text", class = "title", text = "Shop" }, { class = "row", children = [{ kind = "text", text = "🍎 Apple" }, { kind = "text", class = "cost", text = "2" }] }, { class = "row", children = [{ kind = "text", text = "🗡️ Sword" }, { kind = "text", class = "cost", text = "50" }] }, { kind = "button", text = "Buy" }] }] }] }, theme = "crystalgui:crystal-light", rules = '''
+.box { opacity: 1; }
+''' },
+    { label = "Wolf den", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "box", children = [{ kind = "text", class = "title", text = "Shop" }, { class = "row", children = [{ kind = "text", text = "🍎 Apple" }, { kind = "text", class = "cost", text = "2" }] }, { class = "row", children = [{ kind = "text", text = "🗡️ Sword" }, { kind = "text", class = "cost", text = "50" }] }, { kind = "button", text = "Buy" }] }] }] }, theme = "wolfquest:wolf-den", rules = '''
+.box { opacity: 1; }
+''' },
+    { label = "Winter den", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "box", children = [{ kind = "text", class = "title", text = "Shop" }, { class = "row", children = [{ kind = "text", text = "🍎 Apple" }, { kind = "text", class = "cost", text = "2" }] }, { class = "row", children = [{ kind = "text", text = "🗡️ Sword" }, { kind = "text", class = "cost", text = "50" }] }, { kind = "button", text = "Buy" }] }] }] }, theme = "wolfquest:winter-den", rules = '''
+.box { opacity: 1; }
+''' },
+]
+
 # ── At the top: the finished board in Wolf den, then with the switch on, in Winter den ─────────────────────────────
 
 [[picture]]
 name = "finished"
 css_file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/styles/quest.css"
-columns = 2
 crop = "window"
-label_size = 26
-panel = [{ label = "Wolf den", do = [["away"]] }, { label = "Winter den", do = [["click", "switch"], ["away"]] }]
+clip = { seconds = 4.0, fps = 25, start = [["point", "#heading"]], later = [[0.4, ["glide", "switch", 0.6]], [1.2, ["click", "switch"]], [2.8, ["click", "switch"]], [3.1, ["glide", "#heading", 0.6]]] }
 
 # ── Step 1: the window's title bar, before Wolf den and with it ─────────────────────────────────────────────────────
 
@@ -48,7 +83,7 @@ also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/15-t
 crop = "desktop .__title-bar__"
 around = 0
 cursor = false
-panel = [{ label = "before Wolf den", theme = "crystalgui:crystal-dark", expects = "reaches past its window's content" }, { label = "with Wolf den" }]
+panel = [{ label = "before Wolf den", theme = "crystalgui:crystal-dark", allows = "reaches past its window's content" }, { label = "with Wolf den" }]
 
 # ── Step 2: the switch beside the heading, then the switch up close, off and on ───────────────────────────────────
 

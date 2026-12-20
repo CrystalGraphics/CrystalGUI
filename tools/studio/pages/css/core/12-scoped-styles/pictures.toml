@@ -30,6 +30,56 @@ not_sheet = { 3 = [0], 5 = [0] }
 # Step 2 puts step 1's rules inside @scope (.tip); the test rules and the scopes that tip.css replaces are deleted
 remove = { 2 = [".tip", ".title#2", "text"], 4 = [".board text"], 5 = ["@scope (.tip)"], 6 = ["@scope (.board) to (.tip)"], 7 = [".board text"] }
 
+# Where you'd use it: four small game UIs
+
+[[picture]]
+name = "make"
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+
+'''
+panel = [
+    { label = "@scope (.shop)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "box shop", children = [{ kind = "text", class = "title", text = "Shop" }, { class = "row", children = [{ kind = "text", text = "🍎 Apple" }, { kind = "text", text = "2" }] }, { class = "row", children = [{ kind = "text", text = "🗡️ Sword" }, { kind = "text", text = "50" }] }] }] }] }, rules = '''
+.box { width: 210px; padding: 14px; gap: 8px; border-radius: 16px; background: #1d3a2d; }
+@scope (.shop) {
+    .title { color: #7be08a; font-size: 26px; font-weight: bold; }
+    .row { flex-direction: row; justify-content: space-between; padding: 6px 10px; border-radius: 10px; background: #14291f; }
+}
+''' },
+    { label = "@scope (.party)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "box party", children = [{ kind = "text", class = "title", text = "Party" }, { class = "row", children = [{ kind = "text", text = "🐺 Fang" }, { kind = "text", text = "Lv 9" }] }, { class = "row", children = [{ kind = "text", text = "🐺 Luna" }, { kind = "text", text = "Lv 4" }] }] }] }] }, rules = '''
+.box { width: 210px; padding: 14px; gap: 10px; border-radius: 16px; background: #22406b; }
+@scope (.party) {
+    .title { color: white; font-size: 18px; text-align: center; }
+    .row { flex-direction: row; justify-content: space-between; border-bottom: 2px solid #4f7fc0; padding-bottom: 6px; }
+}
+''' },
+    { label = "@scope (.notice)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "box notice", children = [{ kind = "text", class = "title", text = "Wanted" }, { class = "row", children = [{ kind = "text", text = "One dragon" }, { kind = "text", text = "alive" }] }, { class = "row", children = [{ kind = "text", text = "Reward" }, { kind = "text", text = "900" }] }] }] }] }, rules = '''
+.box { width: 200px; padding: 16px; gap: 8px; border-radius: 4px; background: #e8d5a8; }
+@scope (.notice) {
+    text { color: #4a2f16; }
+    .title { font-size: 30px; font-weight: bold; text-align: center; }
+    .row { flex-direction: row; justify-content: space-between; }
+}
+''' },
+    { label = "@scope (.debug)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "box debug", children = [{ kind = "text", class = "title", text = "DEBUG" }, { class = "row", children = [{ kind = "text", text = "fps" }, { kind = "text", text = "144" }] }, { class = "row", children = [{ kind = "text", text = "mobs" }, { kind = "text", text = "37" }] }] }] }] }, rules = '''
+.box { width: 200px; padding: 12px; gap: 4px; border: 2px solid #ffd257; background: black; }
+@scope (.debug) {
+    text { color: #ffd257; font-family: "JetBrains Mono"; }
+    .title { font-size: 14px; }
+    .row { flex-direction: row; justify-content: space-between; }
+}
+''' },
+]
+
 # ── At the top: the finished board with its blue tip ──────────────────────────────────────────────────────────────
 
 [[picture]]

@@ -33,6 +33,83 @@ First, let's look at what built-in styles are. Then you'll use your own rules to
 
 ---
 
+## Where you'd use it
+
+Whenever CrystalGUI's own look isn't yours. All four of these are the same three lines of Java: a button, a checkbox and a
+slider. The first has no CSS for them at all:
+
+<p><img src="../../../images/css/core/05-built-in-styles/make.webp" alt="The same button, checkbox and slider four times. First dark and plain, with no CSS. Then a pirate look in brown and gold, a neon look in black, pink and cyan, and a candy look in white and pink with everything rounded" width="880"></p>
+
+- **No CSS of yours:** the built-in styles on their own. Everything already works, and it looks like CrystalGUI.
+- **A pirate game:** wood and gold.
+- **A space game:** neon lines on black.
+- **A farming game:** soft and round.
+
+<details>
+<summary>The CSS for these</summary>
+
+**No CSS of yours**
+
+```css
+.f { gap: 18px; align-items: center; }
+```
+
+**A pirate game**
+
+```css
+.scene { background: #3a2615; }
+.f { gap: 18px; align-items: center; }
+button {
+    width: 150px; height: 46px;
+    border: 3px solid #e0b050; border-radius: 6px; background: #7a4a22; color: #ffe9b8;
+    font-size: 22px;
+}
+checkbox { color: #ffe9b8; }
+checkbox::part(mark) { border: 2px solid #e0b050; background: #7a4a22; }
+slider::part(fill) { background: #e0b050; }
+slider::part(thumb) { border-color: #7a4a22; background: #ffe9b8; }
+```
+
+**A space game**
+
+```css
+.scene { background: #0b0714; }
+.f { gap: 18px; align-items: center; }
+button {
+    width: 150px; height: 46px;
+    border: 2px solid #ff4fd8; border-radius: 0; background: #1c0b2b; color: #ff9be9;
+    box-shadow: 0 0 14px #ff4fd8;
+    font-size: 22px;
+}
+checkbox { color: #5ff0ff; }
+checkbox::part(mark) {
+    border: 2px solid #5ff0ff; border-radius: 0; background: #0b2430;
+}
+slider::part(fill) { background: #5ff0ff; }
+slider::part(thumb) { border-color: #5ff0ff; background: #0b0714; }
+```
+
+**A farming game**
+
+```css
+.scene { background: #fbe6ea; }
+.f { gap: 18px; align-items: center; }
+button {
+    width: 150px; height: 48px;
+    border-radius: 24px; background: #ff8fab; color: white;
+    font-size: 22px; font-weight: bold;
+}
+checkbox { color: #8a4b5e; }
+checkbox::part(mark) { border-radius: 50%; background: #ff8fab; }
+slider::part(fill) { background: #ff8fab; }
+slider::part(spacer) { background: #f3c4cf; }
+slider::part(thumb) { border-color: #ff8fab; background: white; }
+```
+
+</details>
+
+---
+
 ## What built-in styles are
 
 Here's how the starter's `QuestPage.java` makes each **Accept** button:
@@ -941,4 +1018,4 @@ com.example.wolfquest.WolfQuestPlugin
 
 Your rules always beat the built-in ones. But what happens when **your own** rules disagree, and the wrong one wins?
 Next, [Lesson 6, The cascade: decide which rule wins](06-cascade.md) shows you how to
-find out why, and how to fix it. Like every core page, it starts fresh from the starter quest board.
+find out why, and how to fix it. Like every core lesson, it starts fresh from the starter quest board.

@@ -33,6 +33,77 @@ take its colour. Here's the board at the end of the lesson, after a player has a
 
 ---
 
+## Where you'd use it
+
+Whenever a whole panel of text should change at once. In each of these, the look is set on the panel, and every word inside it
+picks it up:
+
+<p><img src="../../../images/css/core/07-inheritance/make.webp" alt="Four small panels of text. A whispered chat in purple italics. A tooltip in the Minecraft font. A finished quest with every line crossed out in grey. A villain speaking in red bold letters with a glow" width="880"></p>
+
+- **A whisper:** `color` and `font-style`, on the message.
+- **An item's description:** `font-family`, on the tooltip.
+- **A finished quest:** `text-decoration-line` and `color`, on the quest.
+- **A villain:** `color`, `font-weight` and `text-shadow`, on the speech.
+
+<details>
+<summary>The CSS for these</summary>
+
+**A whisper**
+
+```css
+.box {
+    width: 220px;
+    gap: 6px;
+    padding: 14px;
+    border-radius: 14px; background: #2a2140; color: #cbb0ff;
+    font-style: italic;
+}
+text { color: inherit; font-size: 17px; }
+```
+
+**An item's description**
+
+```css
+.box {
+    width: 230px;
+    gap: 8px;
+    padding: 14px;
+    border: 2px solid #5b2fb0; background: #14081f;
+    font-family: "Minecraft";
+}
+text { font-size: 18px; }
+```
+
+**A finished quest**
+
+```css
+.box {
+    width: 220px;
+    gap: 8px;
+    padding: 14px;
+    border-radius: 14px; background: #1d2431; color: #7c8798;
+    text-decoration-line: line-through;
+}
+text { color: inherit; font-size: 19px; }
+```
+
+**A villain**
+
+```css
+.box {
+    width: 220px;
+    gap: 4px;
+    padding: 16px;
+    border-radius: 14px; background: #1c0c0c; color: #ff6b5e;
+    font-weight: bold; text-shadow: 0 0 10px #a01818;
+}
+text { color: inherit; font-size: 23px; }
+```
+
+</details>
+
+---
+
 ## What inheritance is
 
 Look at the details in each panel, such as *Bring 5 bones to the pack.* They're cream, but the starter has no rule for
@@ -1012,4 +1083,4 @@ com.example.wolfquest.WolfQuestPlugin
 
 The board only changes when players point at its buttons, press them or accept a quest. There are many more states,
 such as one for when players type something a text box doesn't allow. Next, [Lesson 8, States: style elements when they're hovered, pressed or disabled](08-states.md) covers every state, and shows how to make
-your own. Like every core page, it starts fresh from the starter quest board.
+your own. Like every core lesson, it starts fresh from the starter quest board.

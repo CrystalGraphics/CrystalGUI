@@ -11,41 +11,11 @@ kind: task
 
 <img src="../../../images/css/core/00-starter-quest-board/starter-board.webp" alt="The Wolf quest window. At the top is Wolf quests in large gold letters. Under it, a text box that says Search quests, and a checkbox that says Hide accepted quests. Below them are two quest panels side by side, with gold borders and round corners: Feed the wolves and Find the lost wolf. Each has its details, then a dark row with emeralds, the words Reward and Emeralds, and a gold Accept button. Under the panels, a dark strip says Quests accepted, 0 of 2, above an empty bar. At the bottom, in small letters: New quests arrive every morning." width="636">
 
-The **starter quest board** is a small Minecraft mod with one app in it: a board of quests for a wolf pack. It's the
-quest panel you made in [Introduction to CSS](../introduction/01-introduction-to-css.md), grown into a whole board. Every
-page in this part of the guide starts from a fresh copy of it.
+The **starter quest board** is a small Minecraft mod with one app in it: a board of quests for a wolf pack. It's the quest
+panel you made in [Introduction to CSS](../introduction/01-introduction-to-css.md), grown into a whole board.
 
-These pages are the **core ideas of CSS**: selectors, built-in styles, the cascade, inheritance, states, parts, scopes,
-variables and themes, then finding mistakes, nesting, sizes that adapt, animations, fonts and the other rules that
-start with `@`. **Each page teaches one idea on its own.** It starts from the starter board, changes it, and
-leaves nothing that another page needs. If a page uses an idea from another page, it links to that page, but it never
-needs that page's code. So once you've finished the Introduction, you can open the pages in any order. This order is
-the one we suggest, because the earlier ideas come up most often:
-
-| Page | What it teaches |
-|---|---|
-| [Lesson 1, Stylesheets: add them to your app and split them up](01-stylesheets.md) | how a stylesheet gets onto your app, and how to see your changes without restarting |
-| [Lesson 3, Selectors: choose which elements to style](03-selectors.md) | every way a rule can choose elements |
-| [Lesson 5, Built-in styles: change how elements look by default](05-built-in-styles.md) | the rules CrystalGUI gives every element, and how to change them |
-| [Lesson 6, The cascade: decide which rule wins](06-cascade.md) | which rule wins when two set the same property |
-| [Lesson 7, Inheritance: pass styles down to what's inside](07-inheritance.md) | which styles pass from an element to the elements inside it |
-| [Lesson 8, States: style elements when they're hovered, pressed or disabled](08-states.md) | how an element changes while something is happening to it |
-| [Lesson 11, Parts: style the pieces inside an element](11-parts.md) | how to style the smaller elements an element is made from |
-| [Lesson 12, Scoped styles: change only one part of your app](12-scoped-styles.md) | how to make rules change only one part of your page |
-| [Lesson 13, Variables: reuse colours and sizes](13-variables.md) | how to keep a colour or size in one place |
-| [Lesson 15, Themes: recolour your whole app at once](15-themes.md) | how to change your app's colours, its window's and CrystalGUI's own elements' together |
-| [Lesson 2: Find and fix mistakes in your CSS](02-find-and-fix-mistakes.md) | how to find out from the game's log what CrystalGUI did with a rule it couldn't read |
-| [Lesson 9, Nesting: keep an element's rules together](09-nesting.md) | how to write an element's rules inside each other, and what `&` stands for |
-| [Lesson 16: Sizes that adapt to the text and the window](16-sizes-that-adapt.md) | how to choose sizes that grow with the text or the window, and keep them between limits |
-| [Lesson 17, Media and container queries: change styles to fit the space](17-media-and-container-queries.md) | how to change the look when the window or a panel is narrow |
-| [Lesson 10, ::before and ::after: add text and numbers](10-before-and-after.md) | how to add words, numbers and marks to elements from CSS |
-| [Lesson 18, Animations: make elements move on their own](18-animations.md) | how to make an element move on its own, once or over and over |
-| [Lesson 1, Stylesheets: add them to your app and split them up](01-stylesheets.md) | how to use rules and pictures from other files |
-| [Lesson 19, Fonts: use your own](19-fonts.md) | how to draw your text in a font you bring |
-| [Lesson 13, Variables: reuse colours and sizes](13-variables.md) | how to give a variable a default value, and stop it passing to the contents |
-| [Lesson 14, Mixins and functions: reuse whole sets of styles](14-mixins-and-functions.md) | how to name a set of styles or a sum and use it again, and choose a value with a condition |
-| [Lesson 17, Media and container queries: change styles to fit the space](17-media-and-container-queries.md) | how to use a feature only where CrystalGUI can draw it |
-| [Lesson 17, Media and container queries: change styles to fit the space](17-media-and-container-queries.md) | how to give each page of an app its own look |
+Every lesson in [the core ideas of CSS](README.md) starts from a fresh copy of it, changes it, and leaves nothing that
+another lesson needs. So you only have to get to know one board, and you can open the lessons in any order.
 
 This page shows what's on the board, how it's different from your quest panel, and how to get a copy.
 
