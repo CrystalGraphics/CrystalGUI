@@ -10,23 +10,24 @@ kind: lesson
 <!-- remake: python tools/studio/studio.py take css/core/18-animations -->
 
 Here's a card for a game your friends can join. It has everything it needs: a picture, a name and a button. And nobody will look
-at it twice, because nothing on it moves.
+at it twice.
 
-<img src="../../../images/css/core/18-animations/start.webp" alt="A wide card with a picture of a round stone gate and pink blossom. It says Live, 7 of 10 players, Moon Gate, Hide and seek, on until 9 pm, and has a white Join button. Cyan, violet and pink light stands still on parts of its edge" width="560">
+<img src="../../../images/css/core/18-animations/start.webp" alt="A wide card with a picture of a round stone gate and pink blossom. It says Live, 7 of 10 players, Moon Gate, Hide and seek, on until 9 pm, and has a white Join button" width="560">
 
-Now here's the same card, with the same Java and the same picture:
+Now here's the same card, with the same Java and the same picture, after this lesson:
 
 <img src="../../../images/css/core/18-animations/finished.webp" alt="A clip of the same card. Cyan, violet and pink light travels round its edge and glows behind it. The picture slowly moves closer, the red dot beside Live sends out rings, and every few seconds a streak of light sweeps across" width="720">
 
-**The only difference is animation.** You're going to add all of it, one layer at a time. Each layer looks good on its own, so you
-can stop at any of them and use what you have.
+**It's still only CSS.** You'll build all of it yourself, one layer at a time: the line of light, its glow, the moving picture, the ring
+and the streak. Each one works on its own, so you can use any of them in your own mod.
 
 **Get ready to:**
 
 - draw a movement with `@keyframes`, and play it with `animation`
+- turn a wheel of colour into a neon edge that travels
 - keep something moving forever, at one speed or like a breath
 - make something wait, then move
-- bring things onto the screen one after another
+- bring elements onto the screen one after another
 
 ---
 
@@ -36,7 +37,7 @@ Wherever you want players to look, or to know that something has happened:
 
 <table>
 <tr>
-<td width="50%" valign="top"><b><a href="#light-up-the-edge">A card</a></b><br>Light travels round its edge, and its picture slowly moves closer.<br><br><a href="#light-up-the-edge"><img src="../../../images/css/core/18-animations/finished.webp" alt="A card for a game called Moon Gate, with neon light travelling round its edge"></a></td>
+<td width="50%" valign="top"><b><a href="#build-the-neon-edge">A card</a></b><br>Light travels round its edge, and its picture slowly moves closer.<br><br><a href="#build-the-neon-edge"><img src="../../../images/css/core/18-animations/finished.webp" alt="A card for a game called Moon Gate, with neon light travelling round its edge"></a></td>
 <td width="50%" valign="top"><b><a href="#notifications">Notifications</a></b><br>They slide in, wait to be read, and leave.<br><br><a href="#notifications"><img src="../../../images/css/core/18-animations/notifications.webp" alt="Three white notifications sliding in over a garden"></a></td>
 </tr>
 <tr>
@@ -89,21 +90,18 @@ CrystalGUI fills in every page between.
 
 ### What's in the mod
 
-The card is a pile of layers, like sheets of paper. Here they are from the back to the front, with their classes:
+*Card* opens on the plain card at the top of this page. Some of its elements are there already, but **have no CSS yet, so you can't
+see them.** They're the layers you'll build, from the back to the front:
 
-| Class | What it is |
-|---|---|
-| `glow` | a blurred copy of the light, a little bigger than the card, so it spills out behind |
-| `edge` | the light again, not blurred, as big as the card |
-| `face` | the card itself, `3px` smaller on every side. **That `3px` is the only place you can see the edge** |
-| `photo` | the picture, inside `face` |
-| `dot` and `ping` | the red dot beside *Live*, and a second dot hiding exactly under it |
-| `shine` | a streak of light, waiting out of sight on the left |
+| Class | What you'll turn it into | Step |
+|---|---|---|
+| `glow` | a blurred light that spills out behind the card | 4 |
+| `edge` | a thin line of light round the card | 1 to 3 |
+| `face` | the card itself, with the picture and the words. It's finished | |
+| `ping` | a ring that comes out of the red dot | 7 |
+| `shine` | a streak of light that sweeps across | 8 and 9 |
 
-**The light is a big wheel of colour,** with the class `light`. There's one inside `edge` and one inside `glow`. Both are much bigger
-than the card, so you only ever see a little of them:
-
-<img src="../../../images/css/core/18-animations/wheel.webp" alt="The card's edge and glow with the card itself taken away, then the whole wheel of colour. Cyan, violet and pink run round the wheel twice. The edge only shows the part of it behind the card" width="720">
+There's an element with the class `light` inside `edge`, and another inside `glow`. That's the neon.
 
 <details>
 <summary>The whole page, if you'd like to read it</summary>
@@ -159,12 +157,44 @@ another.
 
 ---
 
-## Light up the edge
+## Build the neon edge
 
-### 1. Send the light round
+### 1. Put a wheel of colour behind the card
 
-The wheel is already there. If it turns, the light travels round the edge. So we need a drawing of the end of the turn, and
-somebody to play it. Add the drawing at the end of the file:
+Neon that travels round a card sounds hard to draw. Here's the trick: **don't draw a line at all. Hide a big wheel of colour behind
+the card, turn it, and cover up everything but the rim.** First, the wheel:
+
+```css
+.edge {
+    position: absolute; left: 0; top: 0;
+    width: 560px; height: 280px;
+}
+
+.light {
+    position: absolute; left: -120px; top: -260px;
+    width: 800px; height: 800px;
+    border-radius: 400px;
+    background: conic-gradient(#22e6ff00 0deg, #22e6ff 70deg, #8a5bff 115deg, #ff3fb4 160deg, #ff3fb400 180deg,
+        #22e6ff00 180deg, #22e6ff 250deg, #8a5bff 295deg, #ff3fb4 340deg, #ff3fb400 360deg);
+}
+```
+
+`edge` is exactly as big as the card. The wheel inside it is `800px` across, so it has to start above and to the left of the card to
+have the same middle.
+
+A **`conic-gradient`** paints its colours round in a circle, like the hand of a clock: `0deg` is at the top, and `180deg` is at the
+bottom. Read the first line that way. It starts see-through, because `#22e6ff00` ends in `00`. Then it goes through cyan, violet and
+pink, and fades out again at the bottom. The second line does the same for the other half, so there are two lights, not one.
+
+**You should see:** a wheel of colour behind the card. Make the window bigger to see all of it.
+
+<img src="../../../images/css/core/18-animations/step-1.webp" alt="The card in front of a big round wheel of colour. Going clockwise from the top, each half of the wheel starts dark, then turns cyan, violet and pink" width="480">
+
+**If you don't:** if the wheel is off to one side, check the two minus signs, in `left: -120px` and `top: -260px`.
+
+### 2. Turn it
+
+Now make it move. This is the flipbook: the drawings first, then somebody to play them.
 
 ```css
 @keyframes turn {
@@ -172,75 +202,71 @@ somebody to play it. Add the drawing at the end of the file:
         transform: rotate(360deg);
     }
 }
-```
 
-`turn` is a name you've made up. `to` is the last drawing, and inside it is ordinary CSS: all the way round. **There's no first
-drawing, because you don't need one.** If you leave an end out, the animation uses however the element looks anyway.
-
-That's a flipbook lying on the table. Now pick it up. Find `.light`, and add its last line:
-
-```css
 .light {
     position: absolute; left: -120px; top: -260px;
     width: 800px; height: 800px;
-    background: conic-gradient(#22e6ff00 0deg, #22e6ff 70deg, #8a5bff 115deg, #ff3fb4 160deg, #ff3fb400 180deg,
-        #22e6ff00 180deg, #22e6ff 250deg, #8a5bff 295deg, #ff3fb4 340deg, #ff3fb400 360deg);
-    animation: turn 4s infinite;
-}
-```
-
-Read it as three answers. **Which drawings?** `turn`. **How long does one go take?** `4s`. **How many times?** `infinite`, so it
-never stops.
-
-**You should see:** the light runs round the card. The glow goes with it, because both wheels have the class `light`. **But it keeps
-slowing down and speeding up,** as if it got tired at the end of every lap.
-
-<img src="../../../images/css/core/18-animations/step-1.webp" alt="A clip of the card. The light travels round its edge, slows almost to a stop, then speeds up again, once every four seconds" width="560">
-
-**If you don't:** compare the name in `animation` with the name after `@keyframes`. They have to be spelled the same. If no
-drawings have that name, nothing plays, and CSS doesn't complain.
-
-### 2. Keep it steady
-
-An animation starts gently and stops gently, unless you say otherwise. That's right for a door, and wrong for a light that should
-never seem to stop. **`linear` means one speed all the way:**
-
-```css
-.light {
-    position: absolute; left: -120px; top: -260px;
-    width: 800px; height: 800px;
+    border-radius: 400px;
     background: conic-gradient(#22e6ff00 0deg, #22e6ff 70deg, #8a5bff 115deg, #ff3fb4 160deg, #ff3fb400 180deg,
         #22e6ff00 180deg, #22e6ff 250deg, #8a5bff 295deg, #ff3fb4 340deg, #ff3fb400 360deg);
     animation: turn 4s linear infinite;
 }
 ```
 
-**You should see:** the light glides round and round, and you can't tell where a lap begins.
+`turn` is a name you've made up. `to` is the last drawing: all the way round. **There's no first drawing, because you don't need
+one.** If you leave an end out, the animation uses however the element looks anyway.
 
-<img src="../../../images/css/core/18-animations/step-2.webp" alt="A clip of the card. The light travels round its edge at one steady speed" width="560">
+The last line in `.light` plays it, and it's the only new one there. Read it as four answers:
 
-**If you don't:** if it still slows down, check that `linear` is before the `;`.
+| The question | The answer |
+|---|---|
+| Which drawings? | `turn` |
+| How long does it take? | `4s` |
+| At what speed? | `linear`, which means the same speed all the way. Without it, the wheel would slow down at the end of every turn |
+| How many times? | `infinite`, so it never stops |
 
-**That's the neon edge, and it's yours.** It works on anything: a shop item, a *Play* button, the ability you've picked.
+**You should see:** the whole wheel turns behind the card, and never stops.
 
-### 3. Let the glow breathe
+<img src="../../../images/css/core/18-animations/step-2.webp" alt="A clip of the big wheel of colour turning steadily behind the card" width="480">
 
-Real neon is never perfectly even. Let's have the glow swell and fade. That's two drawings, dim and bright:
+**If you don't:** compare the name in `animation` with the name after `@keyframes`. They have to be spelled the same. If no
+drawings have that name, nothing plays, and CSS doesn't complain.
+
+### 3. Cut it down to a thin line
+
+That's a lot of wheel. `edge` is as big as the card, so let it cut off everything that sticks out:
 
 ```css
-@keyframes breathe {
-    from {
-        opacity: 0.5;
-    }
-
-    to {
-        opacity: 1;
-    }
+.edge {
+    position: absolute; left: 0; top: 0;
+    width: 560px; height: 280px;
+    overflow: hidden;
+    border-radius: 26px; background: #34343a;
 }
 ```
 
-After the bright one, it has to get back to the dim one. You could draw the way back. Or you could ask for **every second go to
-play backwards**, with `alternate`. Add the last line to `.glow`:
+**`overflow: hidden` hides whatever is outside the element.** The round corners match the card's, and the dark grey is what you see
+where the wheel is see-through.
+
+So why is there anything left to see? Because `face`, the card itself, is `3px` smaller on every side. Here are the three layers, one
+after another:
+
+<img src="../../../images/css/core/18-animations/cut.webp" alt="Three pictures. The whole wheel, with no card. The wheel cut down to a wide shape with round corners. The card on top of that, covering everything but a thin line of colour round its edge" width="880">
+
+**You should see:** a thin line of neon running round the card. The wheel is still turning back there, but nobody will ever guess.
+
+<img src="../../../images/css/core/18-animations/step-3.webp" alt="A clip of the card with a thin, sharp line of light round its edge. The cyan, violet and pink travel round it" width="560">
+
+**If you don't:** if the whole wheel still shows, `overflow: hidden` is missing from `.edge`.
+
+**That's a neon edge, and it's yours.** It works on anything: a shop item, a *Play* button, the ability you've picked.
+
+### 4. Make it glow
+
+Real neon lights up whatever is behind it. You already have the light, so use it twice: once sharp, and once blurred.
+
+That's what `glow` is for. It has a wheel of its own inside, and it has been switched off until now. Find `.glow` in `card.css`, and
+change the whole rule to this:
 
 ```css
 .glow {
@@ -248,17 +274,52 @@ play backwards**, with `alternate`. Add the last line to `.glow`:
     width: 572px; height: 292px;
     overflow: hidden;
     border-radius: 30px;
-    opacity: 0.75;
+    filter: blur(20px);
+}
+```
+
+It's cut to a shape, just like `edge`, but `6px` bigger than the card on every side. Then
+[filter](../reference/images/filters.md#filter): `blur(20px)` smears it out into the dark.
+
+You didn't have to animate it. Its wheel has the class `light` too, so it was already turning, at the same speed.
+
+**You should see:** soft light round the card, always the same colour as the line beside it.
+
+<img src="../../../images/css/core/18-animations/step-4.webp" alt="A clip of the card with the thin line of light round its edge, and a soft glow of the same colours spreading out behind it" width="560">
+
+**If you don't:** if there's no glow at all, check that you changed the old `.glow` rule, and that `display: none` is gone.
+
+### 5. Let the glow breathe
+
+Real neon is never perfectly even, either. Let's have the glow fade and swell. That's two drawings, dim and bright:
+
+```css
+@keyframes breathe {
+    from {
+        opacity: 0.35;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.glow {
+    position: absolute; left: -6px; top: -6px;
+    width: 572px; height: 292px;
+    overflow: hidden;
+    border-radius: 30px;
     filter: blur(20px);
     animation: breathe 2s ease-in-out infinite alternate;
 }
 ```
 
-`ease-in-out` is slow at both ends and quicker in the middle, like a breath.
+After the bright one, it has to get back to the dim one. You could draw the way back. Or you could ask for **every second go to
+play backwards**, with `alternate`. `ease-in-out` is slow at both ends and quicker in the middle, like a breath.
 
-**You should see:** the light behind the card swells for two seconds, then fades for two.
+**You should see:** the glow swells for two seconds, then fades for two. The thin line stays as bright as ever.
 
-<img src="../../../images/css/core/18-animations/step-3.webp" alt="A clip of the card. The light behind it gets brighter and dimmer, like slow breathing, while the edge keeps turning" width="560">
+<img src="../../../images/css/core/18-animations/step-5.webp" alt="The card twice. On the left its glow is faint. On the right it's bright and reaches further out. The thin line round the edge is the same in both" width="880">
 
 **If you don't:** if it swells, then snaps back to dim, `alternate` is missing.
 
@@ -269,7 +330,7 @@ and `alternate`.
 
 ## Bring the card to life
 
-### 4. Move closer, very slowly
+### 6. Move closer, very slowly
 
 Films do this with old photographs: they drift towards them, so slowly that you hardly notice, and the picture feels alive. You know
 everything you need for it already:
@@ -277,7 +338,7 @@ everything you need for it already:
 ```css
 @keyframes drift {
     to {
-        transform: scale(1.08);
+        transform: scale(1.12);
     }
 }
 
@@ -291,17 +352,18 @@ everything you need for it already:
 
 The first block is new. The second is your `.photo`, with one more line.
 
-**You should see:** hardly anything, at first. Then look at the stone gate, and wait. It's coming towards you.
+**You should see:** hardly anything, at first. Then look at the stone gate, and wait. Four seconds later, it's closer:
 
-**If you don't:** give it the whole four seconds. If the picture spills over the card's edge, check that `.face` still has
-`overflow: hidden`.
+<img src="../../../images/css/core/18-animations/step-6.webp" alt="The card twice. On the right, the stone gate and the blossom are bigger and closer than on the left, but the words and the button haven't moved" width="880">
+
+**If you don't:** if the picture spills over the card's edge, check that `.face` still has `overflow: hidden`.
 
 **Small and slow is allowed.** Players won't say *the picture moves*. They'll say the card looks good.
 
-### 5. Send out a ring
+### 7. Send out a ring
 
-The red dot means *this is happening now*. Let's have it send out a ring, like a radar. That's what the second dot is for: it grows
-out from under the first one, and fades away.
+The red dot means *this is happening now*. Let's have it send out a ring, like a radar. Inside the dot there's a second element,
+`ping`. Make it a copy of the dot, exactly on top of it, then let it grow and fade away.
 
 But a ring that starts again the moment it's gone looks nervous. It should send one, **rest**, and send another. So we need a
 drawing that isn't at the end. **A percentage is a moment on the way through:** `0%` is the start, `50%` is halfway and `100%` is
@@ -333,14 +395,45 @@ nothing changes, and that's the rest. `ease-out` starts fast and slows down, lik
 
 **You should see:** a red ring leaves the dot and fades. After a short wait, there's another.
 
-<img src="../../../images/css/core/18-animations/step-5.webp" alt="A clip of the Live label up close. A red ring grows out from behind the dot and fades away, then after a short wait another one does" width="480">
+<img src="../../../images/css/core/18-animations/step-7.webp" alt="A clip of the Live label up close. A red ring grows out from behind the dot and fades away, then after a short wait another one does" width="480">
 
-**If you don't:** if nothing comes out, check that you changed `.ping`, and not `.dot`.
+**If you don't:** if nothing comes out, check that the new rule is for `.ping`, and not `.dot`.
 
-### 6. Sweep a light across
+### 8. Make a streak of light
 
-One layer is still waiting: the streak, out of sight on the left. It should cross the card now and then, like the sun on a passing
-car. *Now and then* is the rest from step 5 again, only longer:
+Tilt a trading card under a lamp, and a streak of light slides across it. Before ours can slide, we have to make it. Put it in the
+middle of the card for now, where you can see it:
+
+```css
+.shine {
+    position: absolute; left: 232px; top: -220px;
+    width: 90px; height: 720px;
+    background: linear-gradient(to right, #ffffff00, #ffffff66, #ffffff00);
+    transform: rotate(20deg);
+    pointer-events: none;
+}
+```
+
+It's only a white strip, and three lines turn it into light. Here they are, one at a time:
+
+<img src="../../../images/css/core/18-animations/shine.webp" alt="The card three times. First with a plain white strip standing in the middle of it. Then the strip's two sides fade away, so only its middle is bright. Then it leans to the right, like a streak of light" width="880">
+
+1. **A strip:** `90px` wide and `720px` tall. The card is only `274px` tall, but the strip is about to lean, and its ends mustn't
+   show. `face` cuts off whatever sticks out.
+2. **Soft sides:** the `linear-gradient` goes from see-through, to white you can partly see through, and back to see-through. Real light
+   has no hard edges.
+3. **A lean:** `rotate(20deg)`. An upright strip looks like a post. A leaning one looks like a reflection.
+
+`pointer-events: none` is for the mouse. The streak is in front of everything, so without that line it could catch a click meant for
+**Join**.
+
+**You should see:** the last of the three pictures, a soft, leaning streak across the middle of the card.
+
+**If you don't:** if the strip has hard sides, check the first and last colours. They have to end in `00`.
+
+### 9. Sweep it across
+
+Now move it off the card, and send it over. Change `left` so that it waits out of sight, then add the animation:
 
 ```css
 @keyframes sweep {
@@ -356,12 +449,14 @@ car. *Now and then* is the rest from step 5 again, only longer:
 .shine {
     position: absolute; left: -190px; top: -220px;
     width: 90px; height: 720px;
-    background: linear-gradient(to right, #ffffff00, #ffffff4d, #ffffff00);
+    background: linear-gradient(to right, #ffffff00, #ffffff66, #ffffff00);
     transform: rotate(20deg);
     pointer-events: none;
     animation: sweep 4s ease-in-out infinite;
 }
 ```
+
+It shouldn't cross all the time. It should wait, cross, and wait again. That's the rest from step 7, at both ends:
 
 | When | The streak |
 |---|---|
@@ -370,11 +465,11 @@ car. *Now and then* is the rest from step 5 again, only longer:
 | from `65%` to the end | waits on the right, out of sight. Then it starts again on the left, and nobody sees it jump |
 
 The `rotate(20deg)` is in both drawings because **an animation replaces the whole `transform`.** Without it, the streak would stand
-up straight.
+up straight again.
 
-**You should see:** every four seconds, a slanting streak of light slides across the card and is gone.
+**You should see:** every four seconds, the streak slides across the card and is gone.
 
-<img src="../../../images/css/core/18-animations/finished.webp" alt="A clip of the card. A slanting streak of white light slides across it from left to right, then nothing for a while, then another" width="720">
+<img src="../../../images/css/core/18-animations/step-9.webp" alt="A clip of the card up close. A soft, leaning streak of white light slides across it from left to right, then nothing for a while, then another" width="640">
 
 **If you don't:** if it crosses and then comes back, there's an `alternate` in the line. This one only goes one way.
 
@@ -385,7 +480,7 @@ Each has a rhythm of its own, and that's why the card feels alive and not like a
 
 ## Make an entrance
 
-### 7. Arrive one after another
+### 10. Arrive one after another
 
 Everything so far goes on forever. An entrance happens **once**. When the card opens it should rise into place, and its words and
 its button should follow:
@@ -431,7 +526,7 @@ Save, then **close the window and open *Card* again**, because an entrance only 
 
 **You should see:** the card rises, then its name, then **Join**. It's over in a second.
 
-<img src="../../../images/css/core/18-animations/step-7.webp" alt="A clip of the card opening. It rises into place as it fades in, then the name and the line under it rise, then the Join button" width="560">
+<img src="../../../images/css/core/18-animations/step-10.webp" alt="A clip of the card opening. It rises into place as it fades in, then the name and the line under it rise, then the Join button" width="560">
 
 **If you don't:** if the words show for a moment before they arrive, `both` is missing from their line.
 
@@ -761,7 +856,7 @@ Big words, and one clear choice. All of its style is in how it arrives:
 
 <img src="../../../images/css/core/18-animations/menu.webp" alt="A clip of a game menu over a picture of a fountain. Continue, New world, Friends, Settings and Quit slide in from the left one after another. Continue is on a white bar, with Riverside, day 214 beside it" width="720">
 
-**The new idea: the same animation, a little later each time.** You did it for three elements in step 7. For a list, choose each one
+**The new idea: the same animation, a little later each time.** You did it for three elements in step 10. For a list, choose each one
 by its number:
 
 ```css
@@ -1316,6 +1411,7 @@ animations](../reference/motion/scroll-driven-animations.md) plays the same keyf
 .light {
     position: absolute; left: -120px; top: -260px;
     width: 800px; height: 800px;
+    border-radius: 400px;
     background: conic-gradient(#c2200000 0deg, #c22000 70deg, #ff7a1f 115deg, #ffe9a8 160deg, #ffe9a800 180deg,
         #c2200000 180deg, #c22000 250deg, #ff7a1f 295deg, #ffe9a8 340deg, #ffe9a800 360deg);
     animation: turn 4s linear infinite;
@@ -1340,7 +1436,7 @@ The card's stylesheet with every step in it. The other files are the same as in 
 <summary><code>src/main/resources/assets/wolfquest/ui/styles/card.css</code></summary>
 
 ```css
-/* Everything is in its place, and nothing moves yet */
+/* A plain card: nothing on it glows or moves yet */
 
 .stage {
     width: 100%; height: 100%;
@@ -1354,29 +1450,13 @@ The card's stylesheet with every step in it. The other files are the same as in 
     animation: arrive 0.6s ease-out both;
 }
 
-.light {
-    position: absolute; left: -120px; top: -260px;
-    width: 800px; height: 800px;
-    background: conic-gradient(#22e6ff00 0deg, #22e6ff 70deg, #8a5bff 115deg, #ff3fb4 160deg, #ff3fb400 180deg,
-        #22e6ff00 180deg, #22e6ff 250deg, #8a5bff 295deg, #ff3fb4 340deg, #ff3fb400 360deg);
-    animation: turn 4s linear infinite;
-}
-
 .glow {
     position: absolute; left: -6px; top: -6px;
     width: 572px; height: 292px;
     overflow: hidden;
     border-radius: 30px;
-    opacity: 0.75;
     filter: blur(20px);
     animation: breathe 2s ease-in-out infinite alternate;
-}
-
-.edge {
-    position: absolute; left: 0; top: 0;
-    width: 560px; height: 280px;
-    overflow: hidden;
-    border-radius: 26px; background: #34343a;
 }
 
 .face {
@@ -1397,15 +1477,6 @@ The card's stylesheet with every step in it. The other files are the same as in 
     position: absolute; left: 0; top: 0; z-index: -1;
     width: 554px; height: 274px;
     background: linear-gradient(to bottom, #10101200 35%, #101012e0 88%);
-}
-
-.shine {
-    position: absolute; left: -190px; top: -220px;
-    width: 90px; height: 720px;
-    background: linear-gradient(to right, #ffffff00, #ffffff4d, #ffffff00);
-    transform: rotate(20deg);
-    pointer-events: none;
-    animation: sweep 4s ease-in-out infinite;
 }
 
 .live {
@@ -1432,13 +1503,6 @@ The card's stylesheet with every step in it. The other files are the same as in 
     border-radius: 4px; background: #ff4b4b;
 }
 
-.ping {
-    position: absolute; left: 0; top: 0;
-    width: 8px; height: 8px;
-    border-radius: 4px; background: #ff4b4b;
-    animation: ping 1.6s ease-out infinite;
-}
-
 .text {
     position: absolute; left: 26px; bottom: 22px;
     gap: 4px;
@@ -1463,6 +1527,22 @@ The card's stylesheet with every step in it. The other files are the same as in 
     animation: arrive 0.5s ease-out 0.45s both;
 }
 
+.edge {
+    position: absolute; left: 0; top: 0;
+    width: 560px; height: 280px;
+    overflow: hidden;
+    border-radius: 26px; background: #34343a;
+}
+
+.light {
+    position: absolute; left: -120px; top: -260px;
+    width: 800px; height: 800px;
+    border-radius: 400px;
+    background: conic-gradient(#22e6ff00 0deg, #22e6ff 70deg, #8a5bff 115deg, #ff3fb4 160deg, #ff3fb400 180deg,
+        #22e6ff00 180deg, #22e6ff 250deg, #8a5bff 295deg, #ff3fb4 340deg, #ff3fb400 360deg);
+    animation: turn 4s linear infinite;
+}
+
 @keyframes turn {
     to {
         transform: rotate(360deg);
@@ -1471,7 +1551,7 @@ The card's stylesheet with every step in it. The other files are the same as in 
 
 @keyframes breathe {
     from {
-        opacity: 0.5;
+        opacity: 0.35;
     }
 
     to {
@@ -1481,7 +1561,7 @@ The card's stylesheet with every step in it. The other files are the same as in 
 
 @keyframes drift {
     to {
-        transform: scale(1.08);
+        transform: scale(1.12);
     }
 }
 
@@ -1495,6 +1575,22 @@ The card's stylesheet with every step in it. The other files are the same as in 
         transform: scale(3.2);
         opacity: 0;
     }
+}
+
+.ping {
+    position: absolute; left: 0; top: 0;
+    width: 8px; height: 8px;
+    border-radius: 4px; background: #ff4b4b;
+    animation: ping 1.6s ease-out infinite;
+}
+
+.shine {
+    position: absolute; left: -190px; top: -220px;
+    width: 90px; height: 720px;
+    background: linear-gradient(to right, #ffffff00, #ffffff66, #ffffff00);
+    transform: rotate(20deg);
+    pointer-events: none;
+    animation: sweep 4s ease-in-out infinite;
 }
 
 @keyframes sweep {
@@ -1522,6 +1618,7 @@ The card's stylesheet with every step in it. The other files are the same as in 
 ## You can now
 
 - draw a movement with `@keyframes`, and play it forever, there and back, or once
+- build a neon edge, and a streak of light, out of a few simple shapes
 - make something wait, then move, with percentages
 - bring a screen in one piece at a time
 - put several elements on one clock, like a film

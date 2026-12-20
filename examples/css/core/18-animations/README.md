@@ -3,7 +3,7 @@
 This is the mod you start from in
 [Animations: make elements move on their own](../../../../docs/css/core/18-animations.md). It has two apps:
 
-- ***Card*** is the one you animate in the lesson. Everything is in its place, and **nothing moves yet**. The finished
+- ***Card*** is the one you animate in the lesson. It's a plain card, and **nothing on it glows or moves yet**. The finished
   stylesheet is at the end of the lesson.
 - ***Examples*** has the lesson's seven other examples, finished. Press a name to play one again.
 
