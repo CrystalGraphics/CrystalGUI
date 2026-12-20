@@ -383,7 +383,7 @@ public final class AnimationEngine {
         for (Running one : gone.running) {
             cancelled(element, one);
             one.cancelled = true;
-            if (one.handle != null) one.handle.onCancel.emit(one.handle);
+            if (one.handle != null) one.handle.cancelledByEngine();
         }
         for (StyleProperty<?> property : gone.shown.keySet()) element.getStyle().endAnimationSlot(property);
     }
@@ -454,7 +454,7 @@ public final class AnimationEngine {
             if (gone.cancelled) continue;
             cancelled(element, gone);
             gone.cancelled = true;
-            if (gone.handle != null) gone.handle.onCancel.emit(gone.handle);
+            if (gone.handle != null) gone.handle.cancelledByEngine();
         }
         animated.running.addAll(scripted);
         animated.stale = true;

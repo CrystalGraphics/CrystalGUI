@@ -166,4 +166,48 @@ public class AnimationObjectsTest {
         at(0.5);
         assertTrue(done[0]);
     }
+
+    @Test
+    public void aTransitionIsAnAnimationThatCanBeHeldSeekedAndCancelled() {
+        play(".card { transition: width 1s linear; } .card.on { width: 40px; }");
+        card.addClass("on");
+        at(0);
+        Animation transition = card.getAnimations().get(0);
+        assertEquals(Animation.Origin.CSS_TRANSITION, transition.origin());
+        assertEquals("width", transition.transitionProperty());
+        assertNull(transition.animationName());
+        assertEquals(30f, at(0.5), 0.5f);
+        transition.pause();
+        assertEquals("held", 30f, at(0.9), 0.5f);
+        transition.currentTime(250);
+        assertEquals("seeked, still held", 25f, at(1.0), 0.5f);
+        transition.play();
+        assertEquals(40f, at(2.0), 0.5f);
+        assertEquals("over: it is gone", List.of(), card.getAnimations());
+    }
+
+    @Test
+    public void cancellingATransitionLeavesTheEndValueAndSendsOnCancel() {
+        play(".card { transition: width 1s linear; } .card.on { width: 40px; }");
+        card.addClass("on");
+        at(0);
+        Animation transition = card.getAnimations().get(0);
+        List<String> told = new ArrayList<>();
+        transition.onCancel.connect(a -> told.add("cancel"));
+        assertEquals(30f, at(0.5), 0.5f);
+        transition.cancel();
+        assertEquals("the cascade's value", 40f, at(0.6), 0.5f);
+        assertEquals(List.of("cancel"), told);
+        assertEquals(Animation.PlayState.IDLE, transition.playState());
+    }
+
+    @Test
+    public void aTransitionPlayedFasterFinishesSooner() {
+        play(".card { transition: width 1s linear; } .card.on { width: 40px; }");
+        card.addClass("on");
+        at(0);
+        Animation transition = card.getAnimations().get(0);
+        transition.playbackRate(4);
+        assertEquals(40f, at(0.3), 0.5f);
+    }
 }

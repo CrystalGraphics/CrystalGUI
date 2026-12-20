@@ -1,6 +1,10 @@
 package com.crystalgui.style.transition;
 
 import com.crystalgui.style.ElementStyle;
+import com.crystalgui.style.animation.Animation;
+import com.crystalgui.style.animation.AnimationTimeline;
+import com.crystalgui.style.animation.EffectTiming;
+import com.crystalgui.style.animation.KeyframeEffect;
 import javax.annotation.Nullable;
 import com.crystalgui.style.property.IValueInterpolator;
 import com.crystalgui.style.property.layout.LayoutProperties;
@@ -51,6 +55,213 @@ public final class TransitionEngine {
     private final Set<ActiveTransition<?>> begun = Collections.newSetFromMap(new IdentityHashMap<>());
     /** Events a tick reached, sent once it is over: a listener may remove the element it is told of. */
     private final List<Pending> pending = new ArrayList<>();
+
+    /** What Java did to one transition's clock: where it is, whether it is held, and how fast it runs. */
+    private static final class Control {
+        /** The transition's own clock reading at the real time {@code since}. */
+        long base, since;
+        long pausedAt = -1;
+        double rate = 1;
+    }
+
+    private final Map<ActiveTransition<?>, Control> controls = new IdentityHashMap<>();
+    private final Map<ActiveTransition<?>, Animation> handles = new IdentityHashMap<>();
+    private final List<Animation> polled = new ArrayList<>();
+
+    /** The clock {@code t} is on: the real one, unless Java paused, seeked or sped it. */
+    private long clock(ActiveTransition<?> t, long now) {
+        if (controls.isEmpty()) return now;
+        Control c = controls.get(t);
+        if (c == null) return now;
+        long ref = c.pausedAt >= 0 ? c.pausedAt : now;
+        return c.base + (long) ((ref - c.since) * c.rate);
+    }
+
+    private Control control(ActiveTransition<?> t, long now) {
+        Control c = controls.get(t);
+        if (c == null) {
+            c = new Control();
+            c.since = now;
+            c.base = now;
+            controls.put(t, c);
+        }
+        return c;
+    }
+
+    /** The transitions running on {@code element}, as {@link Animation}s, by property name: the web's order. */
+    public List<Animation> animationsOf(Styleable element) {
+        var byProperty = active.get(element);
+        if (byProperty == null || byProperty.isEmpty()) return List.of();
+        List<StyleProperty<?>> properties = new ArrayList<>(byProperty.keySet());
+        properties.sort(java.util.Comparator.comparing(property -> property.name));
+        List<Animation> out = new ArrayList<>(properties.size());
+        for (StyleProperty<?> property : properties) {
+            ActiveTransition<?> one = byProperty.get(property);
+            Animation handle = handles.get(one);
+            if (handle == null) {
+                Backend backend = new Backend(element, property, one);
+                handle = new Animation(backend);
+                backend.owner = handle;
+                handles.put(one, handle);
+            }
+            out.add(handle);
+        }
+        return out;
+    }
+
+    /** What an {@link Animation} asks of one transition. */
+    private final class Backend implements Animation.Backend {
+        private final Styleable element;
+        private final StyleProperty<?> property;
+        private ActiveTransition<?> one;
+        private boolean cancelled;
+        private KeyframeEffect effect;
+        /** The {@link Animation} this is the backend of. */
+        Animation owner;
+
+        Backend(Styleable element, StyleProperty<?> property, ActiveTransition<?> one) {
+            this.element = element;
+            this.property = property;
+            this.one = one;
+        }
+
+        @Override
+        public Styleable target() {
+            return element;
+        }
+
+        @Override
+        public Animation.Origin origin() {
+            return Animation.Origin.CSS_TRANSITION;
+        }
+
+        @Override
+        public String name() {
+            return property.name;
+        }
+
+        @Override
+        public long now() {
+            return time.getAsLong();
+        }
+
+        /** The real time the clock is read at: where it was held, or now. */
+        private long ref(Control c) {
+            return c != null && c.pausedAt >= 0 ? c.pausedAt : now();
+        }
+
+        @Override
+        public long timeNanos() {
+            return clock(one, now()) - one.startNanos();
+        }
+
+        @Override
+        public void seekNanos(long nanos) {
+            Control c = control(one, now());
+            c.base = one.startNanos() + nanos;
+            c.since = ref(c);
+        }
+
+        @Override
+        public boolean paused() {
+            Control c = controls.get(one);
+            return c != null && c.pausedAt >= 0;
+        }
+
+        @Override
+        public void pause() {
+            Control c = control(one, now());
+            if (c.pausedAt < 0) c.pausedAt = now();
+        }
+
+        @Override
+        public void resume() {
+            Control c = controls.get(one);
+            if (c == null || c.pausedAt < 0) return;
+            c.base = clock(one, now());
+            c.since = now();
+            c.pausedAt = -1;
+        }
+
+        @Override
+        public double rate() {
+            Control c = controls.get(one);
+            return c == null ? 1 : c.rate;
+        }
+
+        @Override
+        public void rate(double rate) {
+            Control c = control(one, now());
+            c.base = clock(one, now());
+            c.since = ref(c);
+            c.rate = rate;
+        }
+
+        @Override
+        public long endNanos() {
+            return one.delayNanos() + one.durationNanos();
+        }
+
+        @Override
+        public boolean cancelled() {
+            return cancelled;
+        }
+
+        @Override
+        public void cancel() {
+            cancelled = true;
+            var byProperty = active.get(element);
+            if (byProperty == null || byProperty.get(property) != one) return;
+            byProperty.remove(property);
+            TransitionEngine.this.cancelled(element, property, one);
+            element.getStyle().endAnimationSlot(property);
+            if (byProperty.isEmpty()) active.remove(element);
+        }
+
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        @Override
+        public void restart() {
+            cancelled = false;
+            ActiveTransition made = new ActiveTransition(property, one.fromValue(), one.toValue(), now(), one.delayNanos(),
+                    one.durationNanos(), one.easing(), one.material());
+            handles.remove(one);
+            one = made;
+            handles.put(made, owner);
+            active.computeIfAbsent(element, e -> new HashMap<>()).put(property, made);
+            element.getStyle().startAnimationSlot((StyleProperty) property, made.fromValue(), 0);
+            element.transitionEvent(property.name, TransitionPhase.RUN);
+        }
+
+        @Override
+        public boolean replaced() {
+            return false;
+        }
+
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        @Override
+        public void commit() {
+            Object value = one.currentValue(clock(one, now()));
+            element.getStyle().getGeneralGroup().setInline((StyleProperty) property, value);
+        }
+
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        @Override
+        public KeyframeEffect effect() {
+            if (effect == null) {
+                List<com.crystalgui.style.animation.Keyframe> frames = new ArrayList<>();
+                frames.add(com.crystalgui.style.animation.Keyframe.at(0).set((StyleProperty) property, one.fromValue()));
+                frames.add(com.crystalgui.style.animation.Keyframe.at(1).set((StyleProperty) property, one.toValue()));
+                effect = new KeyframeEffect(element, frames, new EffectTiming(one.delayNanos() / 1e6, 0,
+                        EffectTiming.Fill.BACKWARDS, 0, 1, one.durationNanos() / 1e6, EffectTiming.Direction.NORMAL, one.easing()));
+            }
+            return effect;
+        }
+
+        @Override
+        public AnimationTimeline timeline() {
+            return AnimationTimeline.AUTO;
+        }
+    }
 
     /** Size transitions to a keyword, waiting for a layout to say how big the keyword is. */
     private final Map<ActiveTransition<?>, Request> awaiting = new IdentityHashMap<>();
@@ -200,6 +411,9 @@ public final class TransitionEngine {
     private void cancelled(Styleable element, StyleProperty<?> property, ActiveTransition<?> one) {
         begun.remove(one);
         awaiting.remove(one);
+        controls.remove(one);
+        Animation handle = handles.remove(one);
+        if (handle != null) handle.cancelledByEngine();
         element.transitionEvent(property.name, TransitionPhase.CANCEL);
     }
 
@@ -262,6 +476,7 @@ public final class TransitionEngine {
         pending.clear();
         long now = time.getAsLong();
 
+        polled.clear();
         var elementIterator = active.entrySet().iterator();
         while (elementIterator.hasNext()) {
             var elementEntry = elementIterator.next();
@@ -271,9 +486,17 @@ public final class TransitionEngine {
             var propertyIterator = byProperty.entrySet().iterator();
             while (propertyIterator.hasNext()) {
                 var entry = propertyIterator.next();
-                tickOne(element, entry.getKey(), entry.getValue(), now);
-                if (entry.getValue().isFinished(now)) {
+                ActiveTransition<?> one = entry.getValue();
+                long at = clock(one, now);
+                tickOne(element, entry.getKey(), one, at);
+                Animation handle = handles.isEmpty() ? null : handles.get(one);
+                if (handle != null) polled.add(handle);
+                // Played back to its start, it shows where it began and stays; only running forward ends it
+                Control held = controls.isEmpty() ? null : controls.get(one);
+                if (one.isFinished(at) && (held == null || held.rate > 0)) {
                     propertyIterator.remove();
+                    controls.remove(one);
+                    handles.remove(one);
                 }
             }
             if (byProperty.isEmpty()) elementIterator.remove();
@@ -283,6 +506,8 @@ public final class TransitionEngine {
             one.element.transitionEvent(one.property, one.phase);
         }
         pending.clear();
+        for (int i = 0; i < polled.size(); i++) polled.get(i).poll();
+        polled.clear();
     }
 
     @SuppressWarnings("unchecked")
