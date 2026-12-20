@@ -50,4 +50,24 @@ public class ZoomedTextTest extends UiDocumentTestBase {
             document.removeAll();
         }
     }
+
+    /** A label centred in a padded pill, as a button made by hand: the pill fits it, so it stays on one line. */
+    @Test
+    public void aLabelCentredInABoxThatFitsItKeepsToOneLine() {
+        document.styles().addStylesheet(StyleSheet.parse(".pill { align-self: flex-start; height: 36px; padding: 0 14px;"
+                + " align-items: center; justify-content: center; } .pill text { font-size: 14px; font-weight: bold; }"));
+        for (int i = 0; i < 40; i++) {
+            float zoom = 1f + i * 0.05f;
+            document.styles().addStylesheet(StyleSheet.parse(".at" + i + " { zoom: " + zoom + "; }"));
+            UIElement zoomed = new UIElement().addClass("at" + i);
+            UIElement pill = new UIElement().addClass("pill");
+            UIText text = new UIText("+360 XP");
+            pill.append(text);
+            zoomed.append(pill);
+            document.append(zoomed);
+            frame();
+            assertEquals("at zoom " + zoom, text.widestLine(10_000f), text.box().contentBoxWidth(), 1f);
+            document.removeAll();
+        }
+    }
 }

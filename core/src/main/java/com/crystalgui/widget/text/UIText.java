@@ -355,7 +355,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         while (measuredAt.size() > MEASURE_HISTORY) measuredAt.removeFirst();
 
         if (content().isEmpty()) return Size.ZERO;
-        CgTextLayout laid = ensureShaped().layout(width, 0f);
+        // The room offered can be its own width back, a hair less for the sums done on the way
+        CgTextLayout laid = ensureShaped().layout(width > 0f ? unrounded(width) : 0f, 0f);
         // a space hanging past the wrap width takes no room
         float inked = width > 0f ? Math.min(laid.totalWidth(), width) : laid.totalWidth();
         CgFontMetrics metrics = laid.metrics();
