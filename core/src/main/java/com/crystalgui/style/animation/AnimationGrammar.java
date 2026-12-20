@@ -21,6 +21,8 @@ public final class AnimationGrammar {
 
     public static final Predicate<String> DELAY = AnimationGrammar::time;
 
+    public static final Predicate<String> DELAY_END = item -> time(item) && !item.startsWith("-");
+
     public static final Predicate<String> TIMING = item -> !item.contains("()") && AnimationSpec.easing(item) != null;
 
     public static final Predicate<String> COUNT = item -> item.equalsIgnoreCase("infinite") || item.matches("\\+?\\d*\\.?\\d+(?:e\\d+)?");

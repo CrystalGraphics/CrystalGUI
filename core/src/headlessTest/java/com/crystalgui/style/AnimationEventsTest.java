@@ -88,4 +88,22 @@ public class AnimationEventsTest {
         assertEquals(List.of("transition width RUN", "transition width START", "transition width CANCEL",
                 "transition width RUN", "transition width START"), events);
     }
+
+    @Test
+    public void theEndWaitsOutAnimationDelayEnd() {
+        play(".card { animation: grow 1s linear forwards; animation-delay-end: 1s; }");
+        at(0);
+        at(1.5);
+        assertEquals("the last frame is held through it", 30f, card.box().width(), 0.5f);
+        assertEquals(List.of("animation grow START"), events);
+        at(2.1);
+        assertEquals(List.of("animation grow START", "animation grow END"), events);
+    }
+
+    @Test
+    public void theAnimationShorthandResetsDelayEnd() {
+        play(".card { animation-delay-end: 1s; } .card { animation: grow 1s; }");
+        assertEquals(List.of("0s"), card.getStyle().getComputed(
+                com.crystalgui.style.property.StylePropertyRegistry.ANIMATION_DELAY_END));
+    }
 }

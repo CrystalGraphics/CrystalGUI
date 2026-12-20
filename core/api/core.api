@@ -10949,6 +10949,7 @@ com/crystalgui/style/animation/AnimationGrammar
   field public,static,final COMPOSITION Ljava/util/function/Predicate;
   field public,static,final COUNT Ljava/util/function/Predicate;
   field public,static,final DELAY Ljava/util/function/Predicate;
+  field public,static,final DELAY_END Ljava/util/function/Predicate;
   field public,static,final DIRECTION Ljava/util/function/Predicate;
   field public,static,final DURATION Ljava/util/function/Predicate;
   field public,static,final FILL Ljava/util/function/Predicate;
@@ -11371,6 +11372,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final ANCHOR_SCOPE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ANIMATION_COMPOSITION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ANIMATION_DELAY Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final ANIMATION_DELAY_END Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ANIMATION_DIRECTION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ANIMATION_DURATION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ANIMATION_FILL_MODE Lcom/crystalgui/style/property/StyleProperty;

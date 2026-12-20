@@ -61,6 +61,8 @@ public record Keyframes(String name, List<Frame> frames) {
             String composition = null;
             for (StyleRule.Declaration declaration : written) {
                 StyleProperty<?> property = declaration.property();
+                // Not valid in a keyframe, as every animation timing longhand but these two
+                if (property == StylePropertyRegistry.ANIMATION_DELAY_END) continue;
                 if (property != StylePropertyRegistry.ANIMATION_TIMING_FUNCTION
                         && property != StylePropertyRegistry.ANIMATION_COMPOSITION) {
                     values.add(declaration);
