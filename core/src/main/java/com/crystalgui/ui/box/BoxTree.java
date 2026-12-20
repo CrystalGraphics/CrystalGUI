@@ -17,6 +17,7 @@ import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.WebkitAxisProperties;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.ZoomedLengths;
+import com.crystalgui.style.property.layout.dimension.CalcSize;
 import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.border.LengthPercent;
@@ -307,6 +308,7 @@ public final class BoxTree {
             long computed = CgTrace.stamp(UiTrace.FRAME);
             if (!tables.isEmpty()) tables.unpin(taffy);
             if (!shrinking.isEmpty()) shrinking.unpin(taffy);
+            if (!calcSizes.isEmpty()) calcSizes.unpin(taffy);
             taffy.computeLayout(root.taffyId,
                     TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
             CgTrace.zoneDone(UiTrace.FRAME, "layout:compute", computed);
@@ -319,8 +321,9 @@ public final class BoxTree {
             // Columns and tables learn their sizes from a layout and write them back: bounded, as each pass settles
             // one thing
             for (int pass = 0; !(columns.isEmpty() && tables.isEmpty() && lanes.isEmpty() && shrinking.isEmpty()
-                    && inline.isEmpty()) && pass < 3 && (columns.apply(taffy) | tables.apply(taffy) | lanes.apply(taffy)
-                    | shrinking.apply(taffy) | inline.apply(taffy, this::read)); pass++) {
+                    && calcSizes.isEmpty() && inline.isEmpty()) && pass < 3 && (columns.apply(taffy) | tables.apply(taffy)
+                    | lanes.apply(taffy) | shrinking.apply(taffy) | calcSizes.apply(taffy)
+                    | inline.apply(taffy, this::read)); pass++) {
                 taffy.computeLayout(root.taffyId,
                         TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
                 layoutPasses++;
@@ -357,6 +360,8 @@ public final class BoxTree {
             layoutPasses++;
             Layout layout = taffy.getLayout(box.taffyId);
             float pixels = (horizontal ? layout.size().width : layout.size().height) / zoom;
+            // A calc-size(): what the measured size comes to
+            if (CalcSize.is(request.keyword())) pixels = ((CalcSize) request.keyword().getCalcExpression()).resolve(pixels);
             // As it was: what the slot shows now
             if (horizontal) box.bridge.setWidth(ZoomedLengths.of(node.computedStyle().get(LayoutProperties.WIDTH), zoom));
             else box.bridge.setHeight(ZoomedLengths.of(node.computedStyle().get(LayoutProperties.HEIGHT), zoom));
@@ -453,6 +458,8 @@ public final class BoxTree {
     private final LanesLayout lanes = new LanesLayout();
     /** The boxes that shrink to the widest line of their text. */
     private final ShrinkToFit shrinking = new ShrinkToFit();
+    /** The boxes sized by a {@code calc-size()}, measured by their keyword and pinned. */
+    private final CalcSizes calcSizes = new CalcSizes();
     /** Grids drawing gap rules, whose tracks are read after each layout. */
     private final java.util.Set<Box> ruled = new java.util.LinkedHashSet<>();
 
@@ -839,6 +846,7 @@ public final class BoxTree {
         columns.removed(box);
         lanes.removed(box);
         shrinking.removed(box);
+        calcSizes.removed(box);
         ruled.remove(box);
         tables.removed(box);
         inline.removed(taffy, box);
@@ -982,6 +990,7 @@ public final class BoxTree {
             columns.styled(box, computed);
             lanes.styled(box, computed);
             shrinking.styled(box, computed);
+            calcSizes.styled(box, computed);
             GapRules.watch(taffy, box, computed);
             if (taffy.watchingGridTracks(box.taffyId)) {
                 ruled.add(box);

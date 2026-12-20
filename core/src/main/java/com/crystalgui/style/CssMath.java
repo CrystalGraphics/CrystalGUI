@@ -195,6 +195,18 @@ public final class CssMath {
         return result == null || result.type != Type.MIXED ? null : new Mixed(lower, result);
     }
 
+    /**
+     * {@code text}, a math function over a length, a percentage or both, as an expression of what a percentage is of:
+     * {@code calc(100% * 2 + 10px)} answers {@code 2 * basis + 10}. Null for anything else. For {@code calc-size()}.
+     */
+    @Nullable
+    public static CalcExpression ofBasis(String text) {
+        String lower = text.trim().toLowerCase(Locale.ROOT);
+        if (!is(lower)) return null;
+        Term result = whole(lower);
+        return result == null || !result.lengthLike() ? null : new Mixed(lower, result);
+    }
+
     private boolean blank() {
         boolean any = false;
         while (at < text.length() && Character.isWhitespace(text.charAt(at))) {

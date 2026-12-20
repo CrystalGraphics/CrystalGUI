@@ -59,6 +59,7 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
         }
 
         String trimmed = rawValue.trim().toLowerCase();
+        if (trimmed.startsWith("calc-size(") && trimmed.endsWith(")")) return calcSize(trimmed);
 
         try {
             // Check for auto keyword
@@ -94,6 +95,36 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+
+    /** {@code calc-size(<basis>, <calc>)}; null for anything else. {@code size} stands for the basis. */
+    @Nullable
+    private static TaffyDimension calcSize(String text) {
+        String inner = text.substring("calc-size(".length(), text.length() - 1);
+        int comma = -1, depth = 0;
+        for (int i = 0; i < inner.length() && comma < 0; i++) {
+            char c = inner.charAt(i);
+            if (c == '(') depth++;
+            else if (c == ')') depth--;
+            else if (c == ',' && depth == 0) comma = i;
+        }
+        if (comma < 0) return null;
+        String basisText = inner.substring(0, comma).trim(), written = inner.substring(comma + 1).trim();
+        if (basisText.isEmpty() || written.isEmpty()) return null;
+        // `size` is the basis: a percentage of it, whose basis is the size
+        String sized = written.replaceAll("\\bsize\\b", "100%");
+        String wrapped = sized.startsWith("calc(") || CssMath.is(sized) ? sized : "calc(" + sized + ")";
+        CalcExpression expression = CssMath.ofBasis(wrapped);
+        if (expression == null) return null;
+        TaffyDimension basis = parse(basisText);
+        if (basis == null) return null;
+        if (basis.isLength()) return TaffyDimension.length(expression.resolve(basis.getValue()));
+        if (basis.isPercent()) {
+            float share = basis.getValue();
+            return TaffyDimension.calc(container -> expression.resolve(share * container));
+        }
+        if (basis.isCalc()) return null;
+        return TaffyDimension.calc(new CalcSize(text, basis, expression));
     }
 
     // ==================== Serialization to CSS String ====================

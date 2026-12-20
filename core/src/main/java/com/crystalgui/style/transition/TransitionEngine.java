@@ -10,6 +10,7 @@ import com.crystalgui.style.animation.KeyframeEffect;
 import javax.annotation.Nullable;
 import com.crystalgui.style.property.IValueInterpolator;
 import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.property.layout.dimension.CalcSize;
 import dev.vfyjxf.taffy.style.TaffyDimension;
 import com.crystalgui.style.property.Shorthands;
 import com.crystalgui.style.property.StyleProperty;
@@ -311,6 +312,7 @@ public final class TransitionEngine {
     }
 
     private static boolean keyword(TaffyDimension size) {
+        if (CalcSize.is(size)) return true;
         TaffyDimension.Type type = size.getType();
         return type == TaffyDimension.Type.AUTO || type == TaffyDimension.Type.MIN_CONTENT
                 || type == TaffyDimension.Type.MAX_CONTENT || type == TaffyDimension.Type.FIT_CONTENT;
@@ -323,7 +325,11 @@ public final class TransitionEngine {
         if (!(from instanceof TaffyDimension f) || !(to instanceof TaffyDimension t)) return null;
         boolean fromKeyword = keyword(f), toKeyword = keyword(t);
         if (!fromKeyword && !toKeyword) return null;
-        if (element.getStyle().getComputed(StylePropertyRegistry.INTERPOLATE_SIZE) != InterpolateSize.ALLOW_KEYWORDS) return null;
+        // A calc-size() interpolates by itself; the words need `interpolate-size`
+        boolean words = fromKeyword && !CalcSize.is(f) || toKeyword && !CalcSize.is(t);
+        if (words && element.getStyle().getComputed(StylePropertyRegistry.INTERPOLATE_SIZE) != InterpolateSize.ALLOW_KEYWORDS) {
+            return null;
+        }
         if (!(fromKeyword || f.isLength()) || !(toKeyword || t.isLength())) return null;
         float pixels = fromKeyword ? element.measuredSize(property == LayoutProperties.WIDTH) : f.getValue();
         return Float.isNaN(pixels) ? null : new Ends(TaffyDimension.length(pixels), toKeyword);
@@ -335,6 +341,7 @@ public final class TransitionEngine {
     }
 
     private static boolean numeric(TaffyDimension size) {
+        if (CalcSize.is(size)) return false;
         return size.getType() == TaffyDimension.Type.LENGTH || size.getType() == TaffyDimension.Type.PERCENT
                 || size.getType().name().equals("CALC");
     }

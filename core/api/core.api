@@ -10194,6 +10194,7 @@ com/crystalgui/style/CssMath
   method public,static fold (Ljava/lang/String;)Ljava/lang/String;
   method public,static is (Ljava/lang/String;)Z
   method public,static mixed (Ljava/lang/String;)Ldev/vfyjxf/taffy/style/CalcExpression;
+  method public,static ofBasis (Ljava/lang/String;)Ldev/vfyjxf/taffy/style/CalcExpression;
 com/crystalgui/style/CssParsingUtil
   access public,final
   extends java/lang/Object
@@ -12179,6 +12180,19 @@ com/crystalgui/style/property/layout/LegacyBoxProperties$Orient
   field public,static,final VERTICAL Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Orient;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Orient;
   method public,static values ()[Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Orient;
+com/crystalgui/style/property/layout/dimension/CalcSize
+  access public,final,record
+  extends java/lang/Record
+  implements dev/vfyjxf/taffy/style/CalcExpression
+  method public <init> (Ljava/lang/String;Ldev/vfyjxf/taffy/style/TaffyDimension;Ldev/vfyjxf/taffy/style/CalcExpression;)V
+  method public basis ()Ldev/vfyjxf/taffy/style/TaffyDimension;
+  method public equals (Ljava/lang/Object;)Z
+  method public expression ()Ldev/vfyjxf/taffy/style/CalcExpression;
+  method public hashCode ()I
+  method public resolve (F)F
+  method public text ()Ljava/lang/String;
+  method public toString ()Ljava/lang/String;
+  method public,static is (Ldev/vfyjxf/taffy/style/TaffyDimension;)Z
 com/crystalgui/style/property/layout/dimension/DimensionProperty
   access public
   extends com/crystalgui/style/property/StyleProperty
