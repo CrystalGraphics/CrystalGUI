@@ -40,8 +40,8 @@ Here are six of them at work, each on the page it has below:
 
 ## Where to start
 
-The at-rules are taught one at a time in the [core lessons](../../core/00-get-the-starter-quest-board.md), from
-[Lesson 12: Nest rules inside rules, so everything about an element is in one place](../../core/12-nest-rules-inside-rules.md)
+The at-rules are taught one at a time in the [core lessons](../../core/00-starter-quest-board.md), from
+[Lesson 9, Nesting: keep an element's rules together](../../core/09-nesting.md)
 on, each with something to build. This
 page lists them all, with the page that has each one's whole entry.
 

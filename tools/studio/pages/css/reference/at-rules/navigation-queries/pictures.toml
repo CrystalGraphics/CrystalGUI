@@ -6,12 +6,12 @@
 
 page = "docs/css/reference/at-rules/navigation-queries.md"
 images = "images/css/reference/at-rules/navigation-queries"
-examples = ["css/core/22-style-each-page-of-an-app-with-navigation"]
+examples = ["css/core/17-media-and-container-queries"]
 
 [defaults]
 app = "wolfquest:quest"
 sheet = "wolfquest:quest"
-css_file = "examples/css/core/22-style-each-page-of-an-app-with-navigation/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+css_file = "examples/css/core/17-media-and-container-queries/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 window = [40, 40, 800, 530]
 crop = "window"
 

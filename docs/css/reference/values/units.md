@@ -79,7 +79,7 @@ In the examples, `.panel` is an element that holds other elements, and `.title` 
 
 To set several properties in one line, such as the padding on all four sides, see
 [Shorthands: set several properties at once](../shorthands.md). To give a value a name and use it in several places, see
-[Use CSS variables to reuse colours and sizes](../../core/09-reuse-colours-and-sizes-with-variables.md).
+[Variables: reuse colours and sizes](../../core/13-variables.md).
 
 ---
 
@@ -146,7 +146,7 @@ screen**, which opens like Minecraft's inventory:
 | **An app whose Java has `.screen(s -> s.gameScale())`**, in a window or as a game screen | Minecraft's *GUI Scale* setting. One CSS pixel is the same size as one of the pixels in Minecraft's own menus. The app's zoom doesn't change it |
 
 - **`.screen(s -> s.gameScale())` goes in the Java that sets up the app,** between `ApplicationKind.define(...)` and
-  `.build()`, like `.sheet(...)`. [Add a stylesheet and see changes live](../../core/01-add-a-stylesheet.md) shows that
+  `.build()`, like `.sheet(...)`. [Stylesheets: add them to your app and split them up](../../core/01-stylesheets.md) shows that
   whole file. If your app doesn't have this line, it uses the first row of the table.
 - **Players can change an app's zoom** by holding **Ctrl** (**⌘** on a Mac) and turning the mouse wheel.
 - **On Minecraft 1.12.2 and older,** CrystalGUI doesn't know the computer's display scale, so it counts as 100%.
@@ -191,7 +191,7 @@ The same card with `width: 50vw` in a wide window, then in a narrow one. It's ha
 - **The card follows the window** when players resize it.
 - **They work in `calc()` with `px`,** such as `height: calc(100vh - 40px)`.
 - **At the moment, they only work in a stylesheet's own rules:** not in an element's inline style, in a
-  [CSS variable](../../core/09-reuse-colours-and-sizes-with-variables.md) or in `@keyframes`.
+  [CSS variable](../../core/13-variables.md) or in `@keyframes`.
 - **`rem` has the same limits as these.**
 - **Other ways to write them:** `vi` is `vw`, and `vb` is `vh`.
 - **The web also has each one with `s`, `l` or `d` in front,** for the smallest, largest and current size of a phone's
@@ -237,7 +237,7 @@ In a card `200px` wide the bar is `100px`, and in one `300px` wide it's `150px`.
 
 `em` uses the **element's own** [font-size](../text/fonts.md#font-size), not its container's. Elements start with a `font-size` of `20px`, so
 `1em` is `20px` unless a style changes that element's `font-size`. For some of CrystalGUI's own elements, its default
-CSS rules do that. They're called [**built-in styles**](../../core/03-change-the-built-in-styles.md#what-built-in-styles-are).
+CSS rules do that. They're called [**built-in styles**](../../core/05-built-in-styles.md#what-built-in-styles-are).
 
 **In `font-size` itself, `em` uses the container's size,** because the element's own size is what you're working out.
 Inside a panel with `font-size: 20px`, `font-size: 1.5em` makes the text `30px`.
@@ -268,7 +268,7 @@ property's entry says if it has this limit.
 
 A recipe can say *twice as much flour as sugar* instead of giving the grams. **CSS can do the same with a length: you
 write how to work it out, and CrystalGUI does the sum.** That's most use with a [CSS
-variable](../../core/09-reuse-colours-and-sizes-with-variables.md), where one number decides several sizes:
+variable](../../core/13-variables.md), where one number decides several sizes:
 
 ```css
 .panel {

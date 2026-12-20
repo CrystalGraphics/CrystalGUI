@@ -241,7 +241,7 @@ a lighter brown background."***
 
 Check the spaces carefully. There's no space before `:hover`, because the strip is the element with the state. There's a
 space before `.item`, because the emerald is inside the strip. In `QuestPage.java`, `bottom.append(item, words, accept)`
-put it there. [Use selectors to choose which elements your CSS changes](../core/02-choose-elements-with-selectors.md)
+put it there. [Selectors: choose which elements to style](../core/03-selectors.md)
 shows more ways to combine selectors.
 
 When the mouse is over an element, it's also over every container that the element is inside. So the frame lights up
@@ -277,8 +277,7 @@ that, in the same way that `#accept:hover` changed the button:
 | `button:disabled` | ![A dark grey button that says Accept](../../../images/css/introduction/02-put-the-quest-panel-on-the-screen/button.webp) | ![The same button while players can't use it](../../../images/css/introduction/08-bring-the-quest-panel-to-life/button-disabled.webp) |
 
 It's the same as the house. **Java decides when a button is disabled**, with a line such as `accept.setEnabled(false)`.
-**CSS decides how a disabled button looks.** [Use states to style elements when they're hovered, pressed or
-disabled](../core/06-style-hovered-pressed-and-disabled-states.md) covers all the states.
+**CSS decides how a disabled button looks.** [States: style elements when they're hovered, pressed or disabled](../core/08-states.md) covers all the states.
 
 Point at your panel, press its button, and try it with the keyboard. It reacts every time, and you didn't change any
 Java.

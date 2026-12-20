@@ -410,7 +410,6 @@ memory. The [will-change](../reference/motion/transforms.md#will-change) entry s
 - [The opacity entry](../reference/images/filters.md#opacity) explains how it works with other effects.
 - [Use transitions to make style changes smooth](smooth-style-changes-with-transitions.md) shows how to choose how
   quickly a change happens, and when it starts.
-- [Use states to style elements when they're hovered, pressed or
-  disabled](../core/06-style-hovered-pressed-and-disabled-states.md) has every state you can use instead of `:hover`.
+- [States: style elements when they're hovered, pressed or disabled](../core/08-states.md) has every state you can use instead of `:hover`.
 - [Use position and z-index to place elements exactly, or on top of
   others](../layout/place-elements-with-position-and-z-index.md) has more about which element goes in front.

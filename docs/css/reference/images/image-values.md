@@ -1508,7 +1508,7 @@ The first card here has the shader's own colours, and the second has the three n
 | a `vec4` | four numbers, or a colour | `_Area 0 0 16 16` sets its four numbers |
 | a `sampler2D`, which is a picture | [url()](#url) | `_Noise url(textures/noise.png)` gives the shader that picture |
 
-**A value can come from a [CSS variable](../../core/09-reuse-colours-and-sizes-with-variables.md),** so one line
+**A value can come from a [CSS variable](../../core/13-variables.md),** so one line
 changes many cards. From Java, `card.setVariable("--accent", "#ffd166");` changes this one:
 
 ```css

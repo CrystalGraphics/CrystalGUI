@@ -28,7 +28,7 @@ name you give the page in Java:
 | a record page `Offer`, for offer number 3 | `/offer/3` |
 
 Every example on this page uses that quest board, from
-[Lesson 22: Style each page of an app, with @navigation and @location](../../core/22-style-each-page-of-an-app-with-navigation.md). Its
+[Lesson 17, Media and container queries: change styles to fit the space](../../core/17-media-and-container-queries.md). Its
 **Pack rules** button goes to the rules page, and **Back** comes back.
 
 ---
@@ -119,7 +119,7 @@ transition and any [@starting-style](../motion/transitions.md#starting-style) pl
 Conditions join with `and` and `or`, and `not` reverses one: `@navigation not (at: --rules)` is every page but the
 rules.
 
-**Used in:** [Lesson 22: Style each page of an app, with @navigation and @location](../../core/22-style-each-page-of-an-app-with-navigation.md)
+**Used in:** [Lesson 17, Media and container queries: change styles to fit the space](../../core/17-media-and-container-queries.md)
 
 ---
 
@@ -159,4 +159,4 @@ app's stylesheet that know there are two pages:
 
 `pathname` is the only line a `@location` reads.
 
-**Used in:** [Lesson 22: Style each page of an app, with @navigation and @location](../../core/22-style-each-page-of-an-app-with-navigation.md)
+**Used in:** [Lesson 17, Media and container queries: change styles to fit the space](../../core/17-media-and-container-queries.md)

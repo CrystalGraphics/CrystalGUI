@@ -33,7 +33,7 @@ Put the rule inside `@scope (.quest)`, and only the titles inside a quest card c
 
 <p><img src="../../../../images/css/reference/at-rules/scope/overview.webp" alt="A quest board twice: the heading Quest board above a slate quest card titled Feed the wolves, with a dark tip inside it titled Wolves like bones. With .title on its own, all three are gold. Inside @scope (.quest), only the card's two titles are gold, and the heading stays white" width="880"></p>
 
-[Lesson 8: Use scoped styles to change only one element and its contents](../../core/08-style-one-element-and-its-contents-with-scoped-styles.md)
+[Lesson 12, Scoped styles: change only one part of your app](../../core/12-scoped-styles.md)
 teaches this from the start, with something to try, including scopes your Java gives a whole stylesheet. This page is for
 looking things up.
 
@@ -130,7 +130,7 @@ also start with `>`, as in `> .title`, for the elements directly inside the star
 `@scope` with no brackets starts at whatever Java gave its stylesheet as its scope, such as a tip that brings its own
 stylesheet. In a stylesheet with no scope, it reaches the whole app, so its rules work as they would with no `@scope`. Lesson 8 builds that tip
 and pictures it, in
-[step 5](../../core/08-style-one-element-and-its-contents-with-scoped-styles.md#5-make-a-tip-class-with-its-own-stylesheet).
+[step 5](../../core/12-scoped-styles.md#5-make-a-tip-class-with-its-own-stylesheet).
 
 ---
 
@@ -197,4 +197,4 @@ scope, so it's light blue.
 scope, while the condition holds. An `@scope` inside another one starts inside the outer one's element. **[@layer](layers.md)
 can't go inside it,** and is skipped with everything inside it, with a message in the log.
 
-**Used in:** [Lesson 8: Use scoped styles to change only one element and its contents](../../core/08-style-one-element-and-its-contents-with-scoped-styles.md)
+**Used in:** [Lesson 12, Scoped styles: change only one part of your app](../../core/12-scoped-styles.md)

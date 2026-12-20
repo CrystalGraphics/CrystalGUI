@@ -1,0 +1,204 @@
+# The pictures in docs/css/core/15-themes.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/15-themes
+#
+# The game runs the page's finished mod. A step's quest.css and themes are its own versions, built from the page's
+# changes: wolf-den-N.css and winter-den-6.css. The last of each equals the finished file.
+# [defaults] puts the finished themes back for every shot.
+
+page = "docs/css/core/15-themes.md"
+images = "images/css/core/15-themes"
+examples = ["css/core/15-themes"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [280, 140, 800, 480]
+# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+also = { "theme/wolfquest:wolf-den" = { file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css" }, "theme/wolfquest:winter-den" = { file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/winter-den.css" } }
+
+
+[lesson]
+starter = "examples/css/core/starter"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+# Step 9's second .item-name block is light-dark()'s example, which the page doesn't keep
+not_sheet = { 9 = [3] }
+
+# ── At the top: the finished board in Wolf den, then with the switch on, in Winter den ─────────────────────────────
+
+[[picture]]
+name = "finished"
+css_file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+columns = 2
+crop = "window"
+label_size = 26
+panel = [{ label = "Wolf den", do = [["away"]] }, { label = "Winter den", do = [["click", "switch"], ["away"]] }]
+
+# ── Step 1: the window's title bar, before Wolf den and with it ─────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-1"
+# The finished mod's switch row has no .top rule yet at this step, so the board is taller than its window while the
+# first panel opens. Readers don't have the switch yet, and the picture is only the title bar
+css_file = "examples/css/core/starter/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/15-themes/wolf-den-1.css" } }
+crop = "desktop .__title-bar__"
+around = 0
+cursor = false
+panel = [{ label = "before Wolf den", theme = "crystalgui:crystal-dark", expects = "reaches past its window's content" }, { label = "with Wolf den" }]
+
+# ── Step 2: the switch beside the heading, then the switch up close, off and on ───────────────────────────────────
+
+[[picture]]
+name = "step-2"
+step = 2
+also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/15-themes/wolf-den-1.css" } }
+
+[[picture]]
+name = "step-2-switch"
+step = 2
+also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/15-themes/wolf-den-1.css" } }
+crop = "switch"
+around = 10
+cursor = false
+# The finished Java's switch changes the theme, which step 2's doesn't yet: the row is put back in Wolf den
+panel = [{ label = "off", do = [["away"]] }, { label = "on", do = [["click", "switch"], ["theme", ".top", "wolfquest:wolf-den"], ["away"]] }]
+
+# ── Step 3: the switch and the checkbox's square, in Crystal Dark's grey, then with --surface-raised ────────────────
+
+[[picture]]
+name = "step-3"
+step = 2
+crop = ".top"
+around = 8
+cursor = false
+panel = [
+    { label = "Wolf den, step 1", also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/15-themes/wolf-den-1.css" } } },
+    { label = "with --surface-raised", also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/15-themes/wolf-den-3.css" } } },
+]
+
+[[picture]]
+name = "step-3-square"
+step = 2
+crop = ".options"
+around = 8
+cursor = false
+panel = [
+    { label = "Wolf den, step 1", also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/15-themes/wolf-den-1.css" } } },
+    { label = "with --surface-raised", also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/15-themes/wolf-den-3.css" } } },
+]
+
+# ── Steps 4 and 5: changing one of the theme's values ─────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-4"
+step = 4
+also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/15-themes/wolf-den-4.css", change = [["    --accent: #ffd257;", "    --accent: tomato;"]] } }
+
+[[picture]]
+name = "step-5"
+step = 5
+also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/15-themes/wolf-den-5.css", change = [["    --surface-panel: #140f0a;", "    --surface-panel: midnightblue;"]] } }
+
+# ── Step 6: the board in Winter den ───────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-6"
+step = 5
+theme = "wolfquest:winter-den"
+also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/15-themes/wolf-den-5.css" }, "theme/wolfquest:winter-den" = { file = "tools/studio/pages/css/core/15-themes/winter-den-6.css" } }
+
+# ── Steps 7 and 8: the switch's tooltip ───────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-7"
+step = 5
+also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/15-themes/wolf-den-5.css" }, "theme/wolfquest:winter-den" = { file = "tools/studio/pages/css/core/15-themes/winter-den-6.css" } }
+do = [["point", "switch"], ["wait", 2]]
+crop = "tooltip"
+around = 0
+
+[[picture]]
+name = "step-8"
+step = 5
+also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/15-themes/wolf-den-8.css" }, "theme/wolfquest:winter-den" = { file = "tools/studio/pages/css/core/15-themes/winter-den-6.css" } }
+crop = "tooltip"
+around = 0
+panel = [
+    { label = "Wolf den", do = [["point", "switch"], ["wait", 2]] },
+    { label = "Winter den", theme = "wolfquest:winter-den", do = [["point", "switch"], ["wait", 2]] },
+]
+
+# ── Step 9: one bottom row in each theme, then light-dark() in CrystalGUI's two ────────────────────────────────────
+
+[[picture]]
+name = "step-9"
+step = 9
+crop = ".panel .bottom"
+around = 6
+cursor = false
+panel = [{ label = "Wolf den" }, { label = "Winter den", theme = "wolfquest:winter-den" }]
+
+[[picture]]
+name = "light-dark"
+step = 9
+change = [["    color: var(--den-reward, #7be08a);", "    color: light-dark(seagreen, #7be08a);"]]
+crop = ".panel .bottom"
+around = 6
+cursor = false
+panel = [{ label = "Crystal Light", theme = "crystalgui:crystal-light" }, { label = "Crystal Dark", theme = "crystalgui:crystal-dark" }]
+
+# ── Steps 10 and 11: Feed the wolves in Winter den, as feedPanel.setTheme(...) puts it ────────────────────────────
+
+[[picture]]
+name = "step-10"
+step = 9
+do = [["theme", ".panel", "wolfquest:winter-den"], ["away"]]
+
+[[picture]]
+name = "step-11"
+css_file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+do = [["theme", ".panel", "wolfquest:winter-den"], ["away"]]
+crop = ".panel"
+around = 8
+
+# ── Try it yourself ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "try-it-1"
+css_file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+also = { "theme/wolfquest:wolf-den" = { file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --den-reward: #7be08a;\n", "    --den-reward: #7be08a;\n    --success: yellowgreen;\n"]] } }
+do = [["click", "checkbox"], ["click", "switch"], ["away"]]
+
+[[picture]]
+name = "try-it-2"
+css_file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+# Spring den starts from Wolf den and sets two values; the studio can't register a new theme, so Wolf den takes them
+also = { "theme/wolfquest:wolf-den" = { file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --accent: #ffd257;", "    --accent: pink;"], ["    --den-reward: #7be08a;", "    --den-reward: palegreen;"]] } }
+
+[[picture]]
+name = "try-it-3"
+css_file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+change = [[".top {", ":root {\n    --accent: tomato;\n}\n\n.top {"]]
+# With the switch on: still red, in Winter den, and the title bar isn't
+do = [["click", "switch"], ["away"]]
+
+# ── Stage pictures last, so the app isn't closed and opened again between its own pictures ──────────────────────
+
+# ── What a theme is: CrystalGUI's own controls, with no stylesheet of the app's, in each theme ──────────────────────
+
+[[picture]]
+name = "crystal-themes"
+stage = { class = "controls", style = { "margin-left" = "16px", "margin-top" = "16px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "12px" }, children = [
+    { kind = "button", text = "Accept" },
+    { kind = "checkbox", state = { checked = true } },
+    { kind = "switch" },
+] }
+window = [280, 140, 300, 200]
+crop = "window"
+around = 0
+cursor = false
+panel = [{ label = "Crystal Dark", theme = "crystalgui:crystal-dark" }, { label = "Crystal Light", theme = "crystalgui:crystal-light" }]

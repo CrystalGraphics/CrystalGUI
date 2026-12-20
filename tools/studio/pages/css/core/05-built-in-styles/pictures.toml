@@ -1,0 +1,141 @@
+# The pictures in docs/css/core/05-built-in-styles.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/05-built-in-styles
+#
+# The page starts from the starter board (examples/css/core/starter). The game runs examples/css/core/starter, which has
+# the page's finished files. Step 1 quotes widgets.css's rules for buttons; they aren't the reader's, so they're removed.
+
+page = "docs/css/core/05-built-in-styles.md"
+images = "images/css/core/05-built-in-styles"
+examples = ["css/core/starter"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [280, 140, 800, 480]
+# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+
+[lesson]
+starter = "examples/css/core/starter"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+remove = { 1 = ["button, dropdown", "button:hover, dropdown:hover", "button:active, dropdown:active", "button:disabled, dropdown:disabled"] }
+
+# ── At the top: the finished board, with Feed the wolves accepted and its button disabled ─────────────────────────────
+
+[[picture]]
+name = "finished"
+step = 4
+do = [["click", ".panel .accept"], ["away"]]
+
+# ── Step 1: the starter's .accept rules cut, so the buttons have only the built-in styles, one of them pointed at ─────
+
+[[picture]]
+name = "step-1"
+css_file = "tools/studio/pages/css/core/05-built-in-styles/without-accept-rules.css"
+do = [["point", ".panel .accept"]]
+
+# ── Step 1: one built-in button up close, not pointed at and pointed at, in each of CrystalGUI's themes ───────────────
+
+[[picture]]
+name = "step-1-themes"
+css_file = "tools/studio/pages/css/core/05-built-in-styles/without-accept-rules.css"
+columns = 2
+crop = ".panel .accept"
+around = 12
+panel = [
+    { label = "Crystal Dark", theme = "crystalgui:crystal-dark" },
+    { label = "Crystal Dark, pointed at", theme = "crystalgui:crystal-dark", do = [["point", ".panel .accept"]] },
+    { label = "Crystal Light", theme = "crystalgui:crystal-light" },
+    { label = "Crystal Light, pointed at", theme = "crystalgui:crystal-light", do = [["point", ".panel .accept"]] },
+]
+
+# ── Step 2: .accept without its color line, so the word has the built-in colour ──────────────────────────────────────
+
+[[picture]]
+name = "step-2"
+step = 2
+change = [["    color: #2b1d0c;\n", ""]]
+crop = ".panel .accept"
+around = 12
+panel = [
+    { label = "Crystal Dark", theme = "crystalgui:crystal-dark" },
+    { label = "Crystal Light", theme = "crystalgui:crystal-light" },
+]
+
+# ── Step 3: Feed the wolves accepted, its disabled button still gold, and lighter while pointed at ───────────────────
+
+[[picture]]
+name = "step-3"
+step = 3
+do = [["click", ".panel .accept"], ["point", ".panel .accept"]]
+
+# ── Step 4: the same, with .accept:disabled at the end ───────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-4"
+step = 4
+do = [["click", ".panel .accept"], ["point", ".panel .accept"]]
+
+# ── Step 4: the disabled button up close, as it is and pointed at: the same dark brown. Pressed looks the same too ───
+
+[[picture]]
+name = "step-4-states"
+step = 4
+crop = ".panel .accept"
+around = 12
+panel = [
+    { label = "as it is", do = [["click", ".panel .accept"], ["away"]] },
+    { label = "pointed at", do = [["click", ".panel .accept"], ["point", ".panel .accept"]] },
+]
+
+# ── Turn off a built-in style: each row of the table. padding and min-height need a button with no size of its own ─
+
+[[picture]]
+name = "turn-off"
+label_rule = true
+step = 4
+columns = 2
+around = 12
+cursor = false
+panel = [
+    { on = ".accept", css = "border-radius: 0;", crop = ".panel .accept" },
+    { on = ".accept", css = "background: none;", crop = ".panel .accept" },
+    # A plain button in a frame as big as an Accept button, so every panel is the same size
+    { label = "a plain button, as it is", crop = ".frame", stage = { class = "frame", style = { "margin-left" = "24px", "margin-top" = "24px", width = "112px", height = "40px", "align-items" = "center", "justify-content" = "center" }, children = [{ kind = "button", text = "Accept" }] } },
+    { on = "button", css = "padding: 0;", crop = ".frame", stage = { class = "frame", style = { "margin-left" = "24px", "margin-top" = "24px", width = "112px", height = "40px", "align-items" = "center", "justify-content" = "center" }, children = [{ kind = "button", text = "Accept" }] } },
+    { on = ".accept:focus-visible", css = "outline: none;", crop = ".panel .accept", do = [["click", "window", 400, 460], ["key", "tab"], ["key", "tab"], ["key", "tab"]] },
+]
+
+# ── Every element: the built-in focus line on the checkbox, inside its edges ─────────────────────────────────────────
+
+[[picture]]
+name = "focus-line"
+step = 4
+crop = "checkbox"
+around = 12
+cursor = false
+do = [["click", "window", 400, 460], ["key", "tab"], ["key", "tab"]]
+
+# ── Classes that already have styles: two buttons in a .row, with the built-in gap, then 8px ────────────────────────
+
+[[picture]]
+name = "row-gap"
+label_rule = true
+# A frame of a fixed size, so both panels are the same size whatever the gap
+stage = { class = "frame", style = { "margin-left" = "24px", "margin-top" = "24px", width = "200px", height = "48px", "justify-content" = "center" }, children = [{ class = "row", children = [{ kind = "button", text = "Accept" }, { kind = "button", text = "Decline" }] }] }
+crop = ".frame"
+around = 12
+cursor = false
+panel = [{ label = "the built-in gap: 16px" }, { on = ".row", css = "gap: 8px;" }]
+
+# ── Try it yourself: the checkbox reached with Tab, with its own cream line outside it ──────────────────────────────
+
+[[picture]]
+name = "try-it-answer"
+step = 4
+panel = [{ on = "checkbox:focus-visible", css = "outline: 2px solid #f4e9d8;\noutline-offset: 2px;" }]
+do = [["click", "window", 400, 460], ["key", "tab"], ["key", "tab"]]
+cursor = false

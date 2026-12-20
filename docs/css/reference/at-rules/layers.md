@@ -51,7 +51,7 @@ layer:
 
 <p><img src="../../../../images/css/reference/at-rules/layers/overview.webp" alt="A slate shop card with a Buy button, twice. With both rules as they are, the button is a gray square with white letters: the shared stylesheet's id wins. With the shared rule in a layer, it's gold and round with dark letters: your button rule wins" width="880"></p>
 
-[Lesson 4: Use the cascade to fix CSS rules that disagree](../../core/04-fix-conflicting-rules-with-the-cascade.md#9-see-a-group-beat-the-points)
+[Lesson 6, The cascade: decide which rule wins](../../core/06-cascade.md#9-see-a-group-beat-the-points)
 shows where layers come in among everything else that decides a winner. This page is for looking things up.
 
 ---
@@ -263,7 +263,7 @@ every layer can't override it, with `!important` or without.
 
 ### Built-in styles are below every layer
 
-CrystalGUI's [built-in styles](../../core/03-change-the-built-in-styles.md), its default CSS rules, are below every
+CrystalGUI's [built-in styles](../../core/05-built-in-styles.md), its default CSS rules, are below every
 layer you make. A layer's rule beats them, however few points its selector has. Here `*`, which chooses every element, beats the
 built-in rule for buttons:
 
@@ -284,7 +284,7 @@ The card chooses `*` too, but it keeps its slate background: that comes from an 
 
 ### A theme's rules are above your layers
 
-A [theme](../../core/10-make-and-use-themes-with-global-variables.md) can bring rules as well as variables. Those rules
+A [theme](../../core/15-themes.md) can bring rules as well as variables. Those rules
 are in no layer, so, like your own ordinary rules, they beat everything in your layers. Here the theme `mymod:shop` has
 this rule, and the card is in the theme, from `card.setTheme("mymod:shop")` in Java:
 
@@ -337,4 +337,4 @@ button {
 The web's `revert-layer` value, which takes a property back to what the layers below would give it, doesn't work in
 CrystalGUI at the moment. A line that uses it is skipped, as if it weren't there.
 
-**Used in:** [Lesson 4: Use the cascade to fix CSS rules that disagree](../../core/04-fix-conflicting-rules-with-the-cascade.md#9-see-a-group-beat-the-points)
+**Used in:** [Lesson 6, The cascade: decide which rule wins](../../core/06-cascade.md#9-see-a-group-beat-the-points)

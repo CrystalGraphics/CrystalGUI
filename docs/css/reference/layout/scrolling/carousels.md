@@ -458,7 +458,7 @@ back, each greyed out when there's nowhere further to go.
 ```
 
 **Like a marker, it needs `content`.** A press scrolls by a little less than one view, then snaps if the track snaps.
-At the end of its way, the button is [:disabled](../../../core/06-style-hovered-pressed-and-disabled-states.md).
+At the end of its way, the button is [:disabled](../../../core/08-states.md).
 
 **Values**
 

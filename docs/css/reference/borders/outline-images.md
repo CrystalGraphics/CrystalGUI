@@ -298,7 +298,7 @@ leave out go back to the values in the table. It doesn't set [outline-width](out
 - **It's drawn last,** in front of the element's background, contents and [overlay](../images/overlays.md#overlay).
 - **An element has one outline.** CrystalGUI's built-in styles draw one round an element that players reach with Tab. Your
   outline image replaces it, so show players where they are in another way, such as a different image while
-  it has [keyboard focus](../../core/06-style-hovered-pressed-and-disabled-states.md).
+  it has [keyboard focus](../../core/08-states.md).
 - **It takes up no space,** and players can't click the part outside the element.
 - **A container's [overflow](../layout/scrolling/scrolling.md#overflow) can cut it off.**
 - **It follows [border-radius](borders-and-corners.md#border-radius),** with each curve grown or shrunk by the offset and

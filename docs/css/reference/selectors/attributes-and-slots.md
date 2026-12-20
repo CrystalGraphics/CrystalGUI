@@ -89,16 +89,16 @@ look at the letters alone: `[rarity*="ar"]` takes *Crown* too, because *legendar
 - **For a class or an id, write `.name` or `#name`.** `[class]` and `[id]` aren't accepted.
 - **An attribute your Java never declared** is chosen by no selector.
 - **It counts as much as a class** when two rules disagree: see
-  [the cascade](../../core/04-fix-conflicting-rules-with-the-cascade.md).
+  [the cascade](../../core/06-cascade.md).
 
-**Used in:** [Lesson 2: Use selectors to choose which elements your CSS changes](../../core/02-choose-elements-with-selectors.md)
+**Used in:** [Lesson 3, Selectors: choose which elements to style](../../core/03-selectors.md)
 
 ---
 
 ## :has-slotted
 
 A **slot** is the position in a widget's shadow tree where the elements you add to the widget appear.
-[Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle](../../core/07-style-element-parts-with-part.md)
+[Lesson 11, Parts: style the pieces inside an element](../../core/11-parts.md)
 explains both. `:has-slotted` chooses a slot that has at least one of your elements in it, so a widget can show
 something only while it's empty.
 

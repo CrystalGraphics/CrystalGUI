@@ -477,5 +477,4 @@ slightly different position. To copy that, add `object-fit: none`, and change th
   shapes](draw-and-cut-shapes-with-overlays-masks-and-clip-path.md) shows how to keep a picture's shape.
 - [Add borders, round corners and outlines](add-borders-corners-and-outlines.md) shows how to use a picture as an
   outline.
-- [Use your own rules to change CrystalGUI's built-in
-  styles](../core/03-change-the-built-in-styles.md#ore) shows how to give your whole app Ore's Minecraft look.
+- [Built-in styles: change how elements look by default](../core/05-built-in-styles.md#ore) shows how to give your whole app Ore's Minecraft look.

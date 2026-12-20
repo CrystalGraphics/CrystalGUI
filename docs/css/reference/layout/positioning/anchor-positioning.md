@@ -216,7 +216,7 @@ single edge or copy the anchor's size, don't work here.
 ## anchor-name
 
 Gives an element a name that other elements can follow. A name starts with two hyphens, like a
-[CSS variable](../../../core/09-reuse-colours-and-sizes-with-variables.md)'s, so it can never be mistaken for one of CSS's
+[CSS variable](../../../core/13-variables.md)'s, so it can never be mistaken for one of CSS's
 own words.
 
 ```css

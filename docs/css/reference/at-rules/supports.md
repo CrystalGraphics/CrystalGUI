@@ -96,4 +96,4 @@ changes, such as the window's size, use [@media](media-and-container-queries.md#
 `@supports` works inside a rule too, as [Nesting](nesting.md#media-container-and-supports-inside-a-rule) shows. To ask
 inside one value instead of around whole rules, there's [if()](functions-and-mixins.md#if) with `supports()`.
 
-**Used in:** [Lesson 21: Use a feature only where it works, with @supports](../../core/21-use-a-feature-only-where-it-works-with-supports.md)
+**Used in:** [Lesson 17, Media and container queries: change styles to fit the space](../../core/17-media-and-container-queries.md)

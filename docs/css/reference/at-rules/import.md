@@ -140,7 +140,7 @@ without it. Three ways to write the same line:
 ### Importing, or listing stylesheets in Java
 
 You don't have to import a file to use it. An app can list several stylesheets in Java, as
-[Lesson 1: Add a stylesheet](../../core/01-add-a-stylesheet.md) shows. List them in Java when the app needs all of them;
+[Lesson 1, Stylesheets: add them to your app and split them up](../../core/01-stylesheets.md) shows. List them in Java when the app needs all of them;
 import when one file needs another to make sense, such as a shop that's only right with its buttons.
 
 ---
@@ -150,4 +150,4 @@ import when one file needs another to make sense, such as a shop that's only rig
 Web stylesheets sometimes have `@namespace` beside their imports. CrystalGUI skips it, with a message in the game's log.
 The rest of the file isn't affected.
 
-**Used in:** [Lesson 17: Bring other stylesheets and pictures into your CSS, with @import and url()](../../core/17-bring-in-other-stylesheets-and-pictures-with-import-and-url.md)
+**Used in:** [Lesson 1, Stylesheets: add them to your app and split them up](../../core/01-stylesheets.md)

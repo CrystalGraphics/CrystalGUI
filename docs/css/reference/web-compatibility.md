@@ -122,7 +122,7 @@ does nothing.
 ### States that never match
 
 Every state CrystalGUI does have is in
-[Lesson 6: Use states to style elements when they're hovered, pressed or disabled](../core/06-style-hovered-pressed-and-disabled-states.md).
+[Lesson 8, States: style elements when they're hovered, pressed or disabled](../core/08-states.md).
 
 | State | Why it never matches |
 |---|---|
@@ -193,7 +193,7 @@ The ones that do work are in [Pseudo-elements](selectors/pseudo-elements.md).
 | `::-webkit-scrollbar-thumb` | [scrollbar-color](layout/scrolling/scrolling.md#scrollbar-color)'s first colour is the thumb's |
 | `::-webkit-scrollbar-track` | [scrollbar-color](layout/scrolling/scrolling.md#scrollbar-color)'s second colour is the track's |
 | `::-webkit-scrollbar-track-piece` | it's for the parts of a browser's own scrollbar |
-| `::checkmark` | `checkbox::part(mark)` is a checkbox's tick, as [::part()](../core/07-style-element-parts-with-part.md) explains |
+| `::checkmark` | `checkbox::part(mark)` is a checkbox's tick, as [::part()](../core/11-parts.md) explains |
 | `::column` | a column of [columns](layout/flow/columns.md) isn't something you can style on its own |
 | `::cue` | it's a video's subtitles |
 | `::details-content` | it's part of a web element that opens and closes |
@@ -204,11 +204,11 @@ The ones that do work are in [Pseudo-elements](selectors/pseudo-elements.md).
 | `::grammar-error` | nothing checks grammar as players type |
 | `::interest-button` | it's an experiment in browsers |
 | `::permission-icon` | it's part of a browser's permission button |
-| `::picker-icon` | `dropdown::part(dropdown-gutter)` is a dropdown's arrow, as [::part()](../core/07-style-element-parts-with-part.md) explains |
+| `::picker-icon` | `dropdown::part(dropdown-gutter)` is a dropdown's arrow, as [::part()](../core/11-parts.md) explains |
 | `::search-text` | it's what a browser's Find in page found |
 | `::spelling-error` | nothing checks spelling as players type |
 | `::target-text` | it's the words a web address points at |
-| `::select-listbox` | `dropdown::part(menu)` is a dropdown's list, as [::part()](../core/07-style-element-parts-with-part.md) explains |
+| `::select-listbox` | `dropdown::part(menu)` is a dropdown's list, as [::part()](../core/11-parts.md) explains |
 | `::picker()` | it's the popup of a browser's own dropdown |
 | `::view-transition-group-children()` | [view transitions](motion/view-transitions.md) don't nest their groups |
 | `::view-transition-image-pair()` | a [view transition](motion/view-transitions.md) doesn't make this wrapper |
@@ -405,12 +405,12 @@ couldn't use. They're listed here so you know it isn't a typing mistake of yours
 | `anchor()` | places an edge against another element's edge | [position-area](layout/positioning/anchor-positioning.md#position-area) |
 | `anchor-size()` | sizes an element from another element's size | a size of its own |
 | `env()` | reads a value from the device, such as the space a phone's camera takes | the value itself |
-| `random()` | picks a random number | pick it in Java, and set it as a [CSS variable](../core/09-reuse-colours-and-sizes-with-variables.md) |
+| `random()` | picks a random number | pick it in Java, and set it as a [CSS variable](../core/13-variables.md) |
 | `progress()` | says how far a value is between two others | work it out with [calc()](values/units.md#sums-calc-min-max-and-clamp) |
 | `calc-size()` | does sums with a size such as `auto` | `auto`, or a length |
 | `element()` | uses another element as a picture | a picture file, with [url()](values/url.md) |
 | `device-cmyk()` | writes a colour as printer inks | the colour in [any other way](values/colours.md) |
-| `attr()` with a type | uses an element's attribute as a length or a colour | a [CSS variable](../core/09-reuse-colours-and-sizes-with-variables.md) set from Java. `attr()` on its own works in [content](selectors/pseudo-elements.md#content) |
+| `attr()` with a type | uses an element's attribute as a length or a colour | a [CSS variable](../core/13-variables.md) set from Java. `attr()` on its own works in [content](selectors/pseudo-elements.md#content) |
 | `display: contents` | takes an element away but keeps what's inside it | put those elements in the container itself, in Java | <!-- wrong -->
 | `white-space: pre-line` | keeps line breaks and joins spaces | [white-space](text/lines-and-wrapping.md#white-space): `pre-wrap`, which keeps both | <!-- wrong -->
 | `@supports font-tech()` | asks whether a kind of font file works | nothing. The condition is false, so the rules inside aren't used |

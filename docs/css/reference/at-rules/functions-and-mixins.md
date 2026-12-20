@@ -9,7 +9,7 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/at-rules/functions-and-mixins -->
 
-A [CSS variable](../../core/09-reuse-colours-and-sizes-with-variables.md) lets you name one value and use it in twenty
+A [CSS variable](../../core/13-variables.md) lets you name one value and use it in twenty
 places. Sometimes what you're repeating is bigger than a value, or isn't the same each time. There are three tools for
 that, and which one you want depends on what's being repeated:
 
@@ -252,4 +252,4 @@ somewhere else. Here the card sets `--compact`, and every tag inside it reads it
 - **It chooses one value. For several properties at once,** a [@media](media-and-container-queries.md#media) block or a
   class reads better.
 
-**Used in:** [Lesson 20: Reuse whole sets of styles and sums, with @mixin, @function and if()](../../core/20-reuse-whole-sets-of-styles-and-sums-with-mixin-and-function.md)
+**Used in:** [Lesson 14, Mixins and functions: reuse whole sets of styles](../../core/14-mixins-and-functions.md)

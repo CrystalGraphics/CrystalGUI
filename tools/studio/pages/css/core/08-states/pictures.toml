@@ -1,0 +1,142 @@
+# The pictures in docs/css/core/08-states.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/08-states
+#
+# The page starts from the starter board (examples/css/core/starter). The game runs examples/css/core/08-states, which has
+# the page's finished files, including step 5's setPattern line.
+
+page = "docs/css/core/08-states.md"
+images = "images/css/core/08-states"
+examples = ["css/core/08-states"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [280, 140, 800, 480]
+# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+
+[lesson]
+starter = "examples/css/core/starter"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+place = { "textfield:focus" = "textfield:invalid" }
+# Step 8 shows a selector that doesn't work before the right one, and step 9 deletes the starter's .accept:focus-visible
+remove = { 8 = [".search:not(:blank) .panel.accepted"], 9 = [".accept:focus-visible"] }
+
+# ── At the top: the finished board, Feed the wolves accepted, the mouse over Find the lost wolf ──────────────────────
+
+[[picture]]
+name = "finished"
+step = 11
+do = [["click", ".panel .accept"], ["point", "#quests > .panel:last-child .details"]]
+
+# ── What a state is: an Accept button, not pointed at and pointed at ───────────────────────────────────────────────
+
+[[picture]]
+name = "hover"
+step = 1
+crop = ".panel .accept"
+around = 12
+panel = [{ label = "the mouse away", do = [["away"]] }, { label = "the mouse over it", do = [["point", ".panel .accept"]] }]
+
+# ── React to the mouse ───────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-1"
+step = 1
+do = [["point", ".panel .details"]]
+
+[[picture]]
+name = "step-2"
+step = 2
+do = [["click", ".panel .accept"], ["point", ".panel .details"]]
+
+# The same with .panel.accepted above .panel:hover: lighter brown while pointed at
+
+[[picture]]
+name = "step-2-order"
+step = 2
+crop = ".panel"
+around = 12
+do = [["click", ".panel .accept"], ["point", ".panel .details"]]
+change = [[".panel:hover {\n    background: #3a2c1f;\n}\n\n.panel.accepted {\n    background: darkolivegreen;\n}\n", ".panel.accepted {\n    background: darkolivegreen;\n}\n\n.panel:hover {\n    background: #3a2c1f;\n}\n"]]
+
+[[picture]]
+name = "step-3"
+step = 3
+do = [["point", "#quests > .panel:last-child .details"]]
+
+# ── React to what players type and tick ──────────────────────────────────────────────────────────────────────────────
+
+# Close-ups of the row with the search box and the checkbox, so the change sits where readers know it
+
+[[picture]]
+name = "step-4"
+step = 4
+crop = ".options"
+around = 12
+panel = [{ label = "empty", do = [["away"]] }, { label = "the typed", do = [["click", ".search"], ["type", "the"], ["away"]] }]
+
+[[picture]]
+name = "step-5"
+step = 5
+crop = ".options"
+around = 12
+do = [["click", ".search"], ["type", "the 7"], ["away"]]
+
+[[picture]]
+name = "step-6"
+step = 6
+crop = ".options"
+around = 12
+panel = [{ label = "not ticked", do = [["away"]] }, { label = "ticked", do = [["click", "checkbox"], ["away"]] }]
+
+[[picture]]
+name = "step-7"
+step = 7
+columns = 2
+crop = ".options"
+around = 12
+panel = [
+    { label = "not ticked", do = [["away"]] },
+    { label = "not ticked, pointed at", do = [["point", "checkbox"]] },
+    { label = "ticked", do = [["click", "checkbox"], ["away"]] },
+    { label = "ticked, pointed at", do = [["click", "checkbox"], ["point", "checkbox"]] },
+]
+
+[[picture]]
+name = "step-8"
+step = 8
+do = [["click", ".panel .accept"], ["click", ".search"], ["type", "the"], ["away"]]
+
+# ── Show what the keyboard is using ──────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-9"
+step = 9
+do = [["click", "window", 400, 470], ["key", "tab"], ["key", "tab"]]
+cursor = false
+
+[[picture]]
+name = "step-10"
+step = 10
+crop = ".options"
+around = 12
+panel = [
+    { label = "just clicked", do = [["click", ".search"], ["away"]] },
+    { label = "the 7 typed", do = [["click", ".search"], ["type", "the 7"], ["away"]] },
+]
+
+[[picture]]
+name = "step-11"
+step = 11
+do = [["click", ".search"], ["away"]]
+
+# ── Try it yourself: an accepted panel's pale green border while it's pointed at ────────────────────────────────────
+
+[[picture]]
+name = "try-it-answer"
+answer = true
+do = [["click", ".panel .accept"], ["point", ".panel .details"]]

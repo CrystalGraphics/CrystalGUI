@@ -161,4 +161,4 @@ a shop holds both cards. It lines them up in a row, and in a window 400 pixels w
 
 [@layer](layers.md) can't go inside a rule, and is skipped with everything inside it.
 
-**Used in:** [Lesson 12: Nest rules inside rules](../../core/12-nest-rules-inside-rules.md)
+**Used in:** [Lesson 9, Nesting: keep an element's rules together](../../core/09-nesting.md)

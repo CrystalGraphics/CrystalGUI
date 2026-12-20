@@ -150,7 +150,7 @@ change [outline-offset](#outline-offset).
   draw the whole outline outside the element, set `outline-offset` to `0` or more.
 - **The built-in styles draw an outline when players reach most elements with Tab.** If you remove it, show players
   which element they've reached in another way. [Every
-  element](../../core/03-change-the-built-in-styles.md#every-element) says which elements don't have it.
+  element](../../core/05-built-in-styles.md#every-element) says which elements don't have it.
 - **CrystalGUI draws the outline last,** in front of the element's background, contents and
   [overlay](../images/overlays.md#overlay). An element that's drawn later, such as the next one in a row, can
   still cover it.
