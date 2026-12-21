@@ -1,9 +1,11 @@
 package com.crystalgui.harness.scene;
 
+import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.app.gamegallery.GameGallery;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.window.SnapZones;
 import com.crystalgui.desktop.window.WindowFrame;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.viewport.CgUiViewport;
 import com.crystalgui.widget.text.UIText;
 import org.jetbrains.annotations.Nullable;
@@ -13,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
  * as {@code <motion>-<nnn>}, in one run. Run with {@code fixedDelta} so a clip is the same every time.
  *
  * <p>In order: a window opening (its taskbar entry with it), minimising, restoring, maximising, restoring, the snap
- * preview showing and hiding, the window closing (its entry leaving), the loading mark rising, then
+ * preview showing and hiding, its taskbar preview rising on a hover and going, the window closing (its entry leaving), the loading mark rising, then
  * handing over to a window, then the taskbar leaving and entering with the desktop. Then the run ends.</p>
  */
 final class MotionClipsProbe {
@@ -23,8 +25,8 @@ final class MotionClipsProbe {
     /** Frames between one clip's end and the next motion, so each starts from rest. */
     private static final int REST = 15;
 
-    private enum Motion { OPEN, MINIMISE, RESTORE, MAXIMISE, UNMAXIMISE, SNAP_SHOW, SNAP_HIDE, CLOSE, LOADING, LOADING_LEAVE,
-        TASKBAR_LEAVE, TASKBAR_ENTER }
+    private enum Motion { OPEN, MINIMISE, RESTORE, MAXIMISE, UNMAXIMISE, SNAP_SHOW, SNAP_HIDE, PREVIEW_HOVER, PREVIEW_HIDE,
+        CLOSE, LOADING, LOADING_LEAVE, TASKBAR_LEAVE, TASKBAR_ENTER }
 
     private final Desktop desktop;
     private final CgUiViewport viewport;
@@ -64,6 +66,13 @@ final class MotionClipsProbe {
         }
     }
 
+    /** The pointer to {@code (x, y)} in the document's space, in the pixels the input layer speaks. */
+    private void point(float x, float y) {
+        float zoom = desktop.document().styles().layoutZoom();
+        desktop.document().input().consumeMouseEvent(new CgSystemInput.Mouse.Event(Math.round(x * zoom), Math.round(y * zoom),
+                0, 0, -1, false, 0f, -1L));
+    }
+
     private void startInDocument(Motion motion) {
         switch (motion) {
             case OPEN -> {
@@ -85,6 +94,13 @@ final class MotionClipsProbe {
             case UNMAXIMISE -> window.restore();
             case SNAP_SHOW -> desktop.snapPreview().show(SnapZones.Zone.LEFT, window);
             case SNAP_HIDE -> desktop.snapPreview().hide();
+            // The pointer rests on the window's taskbar button: its preview rises after the hover's wait
+            case PREVIEW_HOVER -> {
+                Box entry = desktop.taskbar() == null ? null : desktop.taskbar().entryFor(window).box();
+                if (entry != null) point(entry.worldX() + entry.width() / 2f, entry.worldY() + entry.height() / 2f);
+            }
+            // And leaves it for the corner: the preview goes after its grace
+            case PREVIEW_HIDE -> point(4f, 4f);
             case CLOSE -> window.requestClose();
             case LOADING -> desktop.openLoadingWindow(GameGallery.KIND);
             default -> { }

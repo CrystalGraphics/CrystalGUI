@@ -6764,7 +6764,7 @@ com/crystalgui/desktop/taskbar/TaskbarPins
 com/crystalgui/desktop/taskbar/TaskbarPreviews
   access public,final
   extends java/lang/Object
-  field public,static,final CLOSING_CLASS Ljava/lang/String;
+  field public,static,final CLOSING_STATE Ljava/lang/String;
   field public,static,final PLACING_CLASS Ljava/lang/String;
 com/crystalgui/desktop/taskbar/WindowPreview
   access public

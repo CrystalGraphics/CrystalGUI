@@ -2310,7 +2310,13 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * {@code IMPORTANT} from 74 sites. @see Attribute#HIDDEN
      */
     public UIElement setDisplayed(boolean displayed) {
-        return set(Attribute.HIDDEN, !displayed);
+        boolean was = isDisplayed();
+        set(Attribute.HIDDEN, !displayed);
+        // Shown again, as after display: none: its next style is a first one, so nothing transitions from what it held
+        // while hidden, and @starting-style applies
+        UIDocument at = document();
+        if (displayed && !was && at != null) at.styles().arriving(this);
+        return this;
     }
 
     public final boolean isDisplayed() {
