@@ -96,6 +96,15 @@ public final class AppWindow {
         return shell == null ? null : shell.document();
     }
 
+    /**
+     * The document the application's content runs in, or null when it runs in the shell's: what a tool that inspects
+     * an application, such as the profiler's Animations tab, reaches it through.
+     */
+    @Nullable
+    public UIDocument applicationDocument() {
+        return document == null ? null : document.document();
+    }
+
     /** The frame that draws this window. The engine's: an application never names it. */
     public WindowFrame frame() {
         return frame;

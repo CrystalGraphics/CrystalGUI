@@ -129,6 +129,7 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
     private final ChainsTab chains = new ChainsTab();
     private final CompareTab compare = new CompareTab(model);
     private final ScreenTab screen = new ScreenTab();
+    private final AnimationsTab animations = new AnimationsTab();
     private final BuffersTab buffers;
 
     /** What the strip's hovered frame looked like, floating under the pointer. @see #showPreview */
@@ -563,6 +564,8 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
         screenTab = tabs.addTab("Screen");
         screenTab.content().append(screen);
         tabs.addTab("Buffers").content().append(buffers);
+        animationsTab = tabs.addTab("Animations");
+        animationsTab.content().append(animations);
         // The counter series are built only while their tab shows, so selecting it builds them now.
         tabs.onTabSelected.connect(tab -> {
             if (tab == countersTab) render();
@@ -574,6 +577,11 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
     private Tab chainsTab;
     private Tab compareTab;
     private Tab screenTab;
+    private Tab animationsTab;
+
+    public Tab animationsTab() {
+        return animationsTab;
+    }
 
     public Tab screenTab() {
         return screenTab;
@@ -585,6 +593,10 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
 
     public BuffersTab buffers() {
         return buffers;
+    }
+
+    public AnimationsTab animations() {
+        return animations;
     }
 
     public UIElement preview() {

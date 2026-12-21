@@ -2,6 +2,9 @@ package com.crystalgui.harness.scene;
 
 import com.crystalgui.app.bank.BankExample;
 import com.crystalgui.core.settings.PreferencesStore;
+import com.crystalgui.desktop.app.AppWindow;
+import com.crystalgui.style.animation.Animation;
+import com.crystalgui.widget.control.Slider;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 
 import com.crystalgui.screen.CgUiScreen;
@@ -37,6 +40,8 @@ import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.app.frameprofiler.FrameProfiler;
 import com.crystalgui.app.frameprofiler.ChainsTab;
 import com.crystalgui.app.frameprofiler.FrameImageView;
+import com.crystalgui.app.frameprofiler.AnimationsTab;
+import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.app.frameprofiler.FrameProfilerPanel;
 import com.crystalgui.app.frameprofiler.HintsTab;
 import com.crystalgui.app.frameprofiler.ProfilerModel;
@@ -609,7 +614,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     private boolean probing() {
         return traceCost != null || hoverSweep != null || emojiScroll != null || closeWhenClean || graphCost != null || PROFILER_SHOT
-                || MINIMISE_SHOT || THEMED || bankCanvas != null;
+                || MINIMISE_SHOT || THEMED || bankCanvas != null || PROFILER_ANIMATIONS;
     }
 
     private void afterFrame(HarnessContext ctx, FrameInfo frame, long workStart) {
@@ -626,7 +631,8 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         String graphShot = graphCost == null ? null : graphCost.captureNow();
         if (graphShot != null) ctx.getArtifactService().requestCapture(graphShot);
         if (graphCost != null && graphCost.frame()) graphCostDone = true;
-        if (PROFILER_SHOT) driveProfilerShot(ctx, frame.getFrameNumber());
+        if (PROFILER_SHOT && !PROFILER_ANIMATIONS) driveProfilerShot(ctx, frame.getFrameNumber());
+        if (PROFILER_ANIMATIONS) driveAnimationsTab(ctx, frame.getFrameNumber());
         if (MINIMISE_SHOT) driveMinimiseShot(ctx);
         if (bankCanvas != null && bankCanvas.frame()) bankCanvas = null;
         // Once the desktop has settled, as the startup capture waits for
@@ -1969,6 +1975,139 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
             profilerShotDone = true;
         }
     }
+    // ── -Dcrystalgui.harness.desktop.profiler.animations=true: the profiler's Animations tab ──
+
+    private static final boolean PROFILER_ANIMATIONS = Boolean.getBoolean("crystalgui.harness.desktop.profiler.animations");
+    private UIElement beacon;
+    /** The profiler's own document, and the tab in it: touched only through that document's execute. */
+    private UIDocument profilerDocument;
+    private AnimationsTab animationsTab;
+    private boolean animationsDone;
+
+    /**
+     * A CSS animation and an interrupted spring transition on the desktop's own document, listed in the profiler's
+     * Animations tab, one scrubbed, the document slowed to 25% and paused. The profiler runs in a document of its own,
+     * so the tab is driven on that document's thread, by its buttons' own signals.
+     */
+    private void driveAnimationsTab(HarnessContext ctx, long frameNumber) {
+        shotContext = ctx;
+        int step = (int) (frameNumber - PROFILER_SHOT_AT);
+        if (frameNumber == 50) {
+            FrameStatsOverlay readout = FrameStatsOverlay.of(document);
+            if (readout != null && readout.isShowing()) FrameStatsOverlay.toggleOn(document);
+            profilerWindow = FrameProfiler.openOn(desktop).frame();
+            profilerWindow.maximize();
+            return;
+        }
+        if (step < 0) {
+            if (profilerDocument == null && frameNumber > 50) {
+                for (Application app : desktop.applications().running(FrameProfiler.KIND)) {
+                    AppWindow main = DesktopApplicationHost.mainOf(app);
+                    if (main != null) profilerDocument = main.applicationDocument();
+                }
+            }
+            return;
+        }
+        if (profilerDocument == null) {
+            log("animations: the profiler has no document of its own");
+            animationsDone = true;
+            return;
+        }
+        UIDocument shell = document;
+        switch (step) {
+            case 0 -> {
+                shell.styles().addStylesheet(StyleSheet.parse(
+                        "@keyframes harness-beacon { to { opacity: 0.3; } }"
+                                + " .harness-beacon { position: absolute; left: 40px; top: 40px; width: 60px; height: 60px;"
+                                + " margin-left: 0px; background-color: #4a90d9; animation: harness-beacon 8s linear;"
+                                + " transition: margin-left 3s linear; }"
+                                + " .harness-beacon.go { margin-left: 300px; }"
+                                + " .harness-beacon.back { margin-left: 80px; transition: margin-left 3s spring(0.3); }",
+                        "the animations tab probe"));
+                beacon = new UIElement().addClass("harness-beacon");
+                shell.append(beacon);
+                onProfiler(() -> {
+                    FrameProfilerPanel panel = null;
+                    for (UIElement each : profilerDocument.composedSubtree()) {
+                        if (each instanceof FrameProfilerPanel found) panel = found;
+                    }
+                    if (panel == null) return;
+                    panel.tabs().selectTab(panel.animationsTab());
+                    animationsTab = panel.animations();
+                });
+            }
+            case 10 -> beacon.addClass("go");
+            case 40 -> beacon.addClass("back");
+            case 44 -> onProfiler(() -> {
+                if (animationsTab == null) return;
+                StringBuilder names = new StringBuilder();
+                for (AnimationsTab.Target target : animationsTab.targets()) names.append(" [").append(target.label()).append(']');
+                log("animations: targets" + names);
+                animationsTab.choose(shell);
+            });
+            case 50 -> {
+                onProfiler(() -> {
+                    if (animationsTab == null) return;
+                    for (AnimationsTab.Row row : animationsTab.rows()) {
+                        log("animations: " + row.title() + " | " + row.details() + " | " + row.carries());
+                    }
+                });
+                shot("animations-list");
+            }
+            case 52 -> onProfiler(() -> {
+                AnimationsTab.Row row = beaconRow();
+                if (row == null) return;
+                row.slider().setValue(0.25f);
+                log("scrub: " + row.title() + " to a quarter");
+            });
+            case 58 -> {
+                for (Animation each : beacon.getAnimations()) {
+                    log("on the desktop: " + each.origin() + " " + each.playState() + " at " + Math.round(each.currentTime()));
+                }
+                onProfiler(() -> {
+                    AnimationsTab.Row row = beaconRow();
+                    if (row != null) log("scrubbed: " + row.title() + " | " + row.details());
+                });
+                shot("animations-scrubbed");
+            }
+            case 60 -> onProfiler(() -> {
+                if (animationsTab != null) animationsTab.speedButtons().get(1).onPressed.emit();
+            });
+            case 64 -> log("speed: document playback rate " + shell.timeline().playbackRate());
+            case 66 -> onProfiler(() -> {
+                if (animationsTab != null) animationsTab.pauseButton().onPressed.emit();
+            });
+            case 70 -> {
+                log("pause: document paused " + shell.timeline().paused());
+                shot("animations-paused");
+            }
+            case 72 -> onProfiler(() -> {
+                if (animationsTab == null) return;
+                animationsTab.pauseButton().onPressed.emit();
+                animationsTab.speedButtons().get(0).onPressed.emit();
+            });
+            case 78 -> {
+                log("restored: paused " + shell.timeline().paused() + ", rate " + shell.timeline().playbackRate());
+                animationsDone = true;
+            }
+            default -> { }
+        }
+    }
+
+    /** The beacon's transition's row: the one the probe scrubs, whatever else is animating. */
+    @Nullable
+    private AnimationsTab.Row beaconRow() {
+        if (animationsTab == null) return null;
+        for (AnimationsTab.Row row : animationsTab.rows()) {
+            if (row.title().contains("margin-left") && row.title().contains("harness-beacon")) return row;
+        }
+        return null;
+    }
+
+    private void onProfiler(Runnable work) {
+        profilerDocument.execute(work);
+    }
+
     private int labelBefore;
     private long imagesFrom;
     private long pausedOn;
@@ -2284,7 +2423,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
     @Override
     public boolean isRunning() {
         return !profilerShotDone && !traceCostDone && !graphCostDone && !hoverSweepDone && !emojiScrollDone && !baselineDone && !themedDone
-                && !motionClipsDone;
+                && !motionClipsDone && !animationsDone;
     }
 
     @Override

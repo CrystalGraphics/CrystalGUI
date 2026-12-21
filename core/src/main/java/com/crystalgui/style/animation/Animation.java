@@ -1,10 +1,13 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgraphics.easing.CgEasing;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.Styleable;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
@@ -118,6 +121,39 @@ public final class Animation {
     @Nullable
     public String transitionProperty() {
         return one.transitioned != null ? one.transitioned.name : null;
+    }
+
+    /**
+     * The curve it plays its effect by, as written: a transition's or an animation's {@code *-timing-function}, or
+     * an {@code animate()}'s {@code easing}. Null for none, the effect running linearly.
+     */
+    @Nullable
+    public CgEasing easing() {
+        return one.spec.effectEasing();
+    }
+
+    /**
+     * The speeds this transition carried from the one it interrupted, largest first: each a straight line the value
+     * keeps moving along at the start, fading out by the end. Empty for anything else, or an interruption that kept
+     * nothing.
+     *
+     * <pre>{@code
+     * for (Animation.Carried carried : animation.carried()) log(carried.from() + " -> " + carried.to() + " at " + carried.velocity());
+     * }</pre>
+     */
+    public List<Carried> carried() {
+        AnimationEngine.Carry[] carries = one.carries;
+        if (carries == null) return List.of();
+        List<Carried> out = new ArrayList<>(carries.length);
+        for (AnimationEngine.Carry carry : carries) out.add(new Carried(carry.from(), carry.to(), carry.velocity()));
+        return out;
+    }
+
+    /**
+     * One speed a transition kept: the line from {@code from} to {@code to}, along which it starts at {@code velocity}
+     * lengths of that line for each length of its own duration.
+     */
+    public record Carried(Object from, Object to, double velocity) {
     }
 
     public String id() {

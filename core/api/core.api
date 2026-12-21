@@ -117,6 +117,48 @@ com/crystalgui/app/cues/CueSelector
   extends java/lang/Object
   field public,static,final ID Ljava/lang/String;
   field public,static,final KIND Lcom/crystalgui/application/ApplicationKind;
+com/crystalgui/app/frameprofiler/AnimationsTab
+  access public
+  extends com/crystalgui/ui/dom/UIElement
+  field public,static,final CARRY_CLASS Ljava/lang/String;
+  field public,static,final CHOSEN_CLASS Ljava/lang/String;
+  field public,static,final COUNT_CLASS Ljava/lang/String;
+  field public,static,final EMPTY_CLASS Ljava/lang/String;
+  field public,static,final HEAD_CLASS Ljava/lang/String;
+  field public,static,final META_CLASS Ljava/lang/String;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final NAME_CLASS Ljava/lang/String;
+  field public,static,final ROW_CLASS Ljava/lang/String;
+  field public,static,final SPEED_CLASS Ljava/lang/String;
+  field public,static,final TARGETS_CLASS Ljava/lang/String;
+  field public,static,final TOOLBAR_CLASS Ljava/lang/String;
+  method public <init> ()V
+  method public choose (Lcom/crystalgui/ui/dom/UIDocument;)V
+  method public chosen ()Lcom/crystalgui/ui/dom/UIDocument;
+  method public pauseButton ()Lcom/crystalgui/widget/control/Button;
+  method public refresh ()V
+  method public rows ()Ljava/util/List;
+  method public speedButtons ()Ljava/util/List;
+  method public targetButtons ()Ljava/util/List;
+  method public targets ()Ljava/util/List;
+com/crystalgui/app/frameprofiler/AnimationsTab$Row
+  access public,final
+  extends java/lang/Object
+  method public animation ()Lcom/crystalgui/style/animation/Animation;
+  method public carries ()Ljava/lang/String;
+  method public details ()Ljava/lang/String;
+  method public element ()Lcom/crystalgui/ui/dom/UIElement;
+  method public slider ()Lcom/crystalgui/widget/control/Slider;
+  method public title ()Ljava/lang/String;
+com/crystalgui/app/frameprofiler/AnimationsTab$Target
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Lcom/crystalgui/ui/dom/UIDocument;)V
+  method public document ()Lcom/crystalgui/ui/dom/UIDocument;
+  method public label ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/app/frameprofiler/BuffersTab
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -305,6 +347,8 @@ com/crystalgui/app/frameprofiler/FrameProfilerPanel
   field public,static,final TOOLBAR_CLASS Ljava/lang/String;
   implements com/crystalgui/desktop/window/WindowChrome
   method public <init> (Lcom/crystalgui/app/frameprofiler/ProfilerSettings;)V
+  method public animations ()Lcom/crystalgui/app/frameprofiler/AnimationsTab;
+  method public animationsTab ()Lcom/crystalgui/widget/layout/Tab;
   method public buffers ()Lcom/crystalgui/app/frameprofiler/BuffersTab;
   method public callTree ()Lcom/crystalgui/app/frameprofiler/CallTreeTab;
   method public callTreeTab ()Lcom/crystalgui/widget/layout/Tab;
@@ -6188,6 +6232,7 @@ com/crystalgui/desktop/app/AppWindow
   extends java/lang/Object
   method public activate ()V
   method public addCaptionAction (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Runnable;)V
+  method public applicationDocument ()Lcom/crystalgui/ui/dom/UIDocument;
   method public bounds (FF)Lcom/crystalgui/desktop/window/WindowBounds;
   method public clientBounds (FF)Lcom/crystalgui/desktop/window/WindowBounds;
   method public close ()Z
@@ -10983,9 +11028,11 @@ com/crystalgui/style/animation/Animation
   method public commitStyles ()V
   method public currentTime ()D
   method public currentTime (D)V
+  method public carried ()Ljava/util/List;
   method public effect ()Lcom/crystalgui/style/animation/KeyframeEffect;
   method public effect (Lcom/crystalgui/style/animation/KeyframeEffect;)V
   method public finish ()V
+  method public easing ()Lcom/crystalgraphics/easing/CgEasing;
   method public finished ()Ljava/util/concurrent/CompletionStage;
   method public id ()Ljava/lang/String;
   method public id (Ljava/lang/String;)Lcom/crystalgui/style/animation/Animation;
@@ -11014,6 +11061,16 @@ com/crystalgui/style/animation/Animation
 com/crystalgui/style/animation/Animation$Origin
   access public,final,enum
   extends java/lang/Enum
+com/crystalgui/style/animation/Animation$Carried
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/Object;Ljava/lang/Object;D)V
+  method public from ()Ljava/lang/Object;
+  method public to ()Ljava/lang/Object;
+  method public velocity ()D
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
   field public,static,final CSS_ANIMATION Lcom/crystalgui/style/animation/Animation$Origin;
   field public,static,final CSS_TRANSITION Lcom/crystalgui/style/animation/Animation$Origin;
   field public,static,final SCRIPT Lcom/crystalgui/style/animation/Animation$Origin;
