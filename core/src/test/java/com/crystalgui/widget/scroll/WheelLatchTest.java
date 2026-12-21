@@ -29,7 +29,7 @@ public class WheelLatchTest extends UiDocumentTestBase {
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
         document.styleEngine().addStylesheet(StyleSheet.parse(
                 ".contain { overscroll-behavior: contain; } scrollerview { scroll-behavior: auto; }"));
-        document.input().useWheelClock(() -> now[0]);
+        document.input().useClock(() -> now[0]);
 
         outer = new ScrollerView();
         outer.layout(l -> l.width(120).height(100).flexDirection(FlexDirection.COLUMN));

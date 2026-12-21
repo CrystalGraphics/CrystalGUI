@@ -29,6 +29,14 @@ public final class LobbyVariations {
             .start("main")
             .build();
 
+    public static final ApplicationKind DRAG = ApplicationKind.define("lobbyvariations:drag")
+            .title("Lobby")
+            .window(w -> w.size(480, 400))
+            .sheet("lobby:lobby")        // assets/lobby/ui/styles/lobby.css
+            .routes(r -> r.page("main", app -> new DragPage()))
+            .start("main")
+            .build();
+
     public static final ApplicationKind TRIGGER = ApplicationKind.define("lobbyvariations:trigger")
             .title("Lobby")
             .window(w -> w.size(480, 400))

@@ -1,6 +1,5 @@
 package com.crystalgui.screen;
 
-import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.core.settings.Preferences;
 import com.crystalgui.desktop.app.ClientRoot;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -127,7 +126,7 @@ final class ZoomIndicator {
     private void hold() {
         int mine = ++shows;
         if (hovered) return;
-        document.scheduler().start(HOLD_SECONDS, CgEasings.LINEAR, progress -> { }, () -> {
+        document.scheduler().after(panel, HOLD_SECONDS, () -> {
             if (mine != shows || hovered) return;   // shown or hovered since: that decides
             panel.removeClass(SHOWN);
             panel.setHitTest(false);

@@ -1,12 +1,12 @@
 package com.crystalgui.ui.box;
 
 import com.crystalgraphics.easing.CgEasings;
+import com.crystalgui.style.animation.AnimatedValue;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.ScrollBehavior;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.service.FrameScheduler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -14,15 +14,15 @@ import java.util.List;
 
 /**
  * What one element's scrolling remembers between frames: where a smooth scroll is heading, and the snap areas it rests
- * on. An element makes one the first time it scrolls; callers use {@link UIElement#scrollTo} and
+ * on. A smooth scroll eases in and out, and one sent on before it arrives keeps its speed, as Chromium's does across
+ * wheel notches. An element makes one the first time it scrolls; callers use {@link UIElement#scrollTo} and
  * {@link UIElement#scrollBy}.
  */
 public final class ScrollState {
 
     private final UIElement of;
 
-    private @Nullable FrameScheduler.Timeline motion;
-    private float fromLeft, fromTop, aimLeft, aimTop;
+    private @Nullable AnimatedValue motion;
     /** What the running scroll last wrote: a different offset means something else has taken over. */
     private float wroteLeft, wroteTop;
 
@@ -63,12 +63,12 @@ public final class ScrollState {
 
     /** Where the scroll is heading, which is where it is when nothing is easing. */
     public float aimLeft() {
-        return moving() ? aimLeft : of.scrollLeft();
+        return moving() ? motion.target(0) : of.scrollLeft();
     }
 
     /** @see #aimLeft */
     public float aimTop() {
-        return moving() ? aimTop : of.scrollTop();
+        return moving() ? motion.target(1) : of.scrollTop();
     }
 
     /**
@@ -88,49 +88,45 @@ public final class ScrollState {
     void move(Box box, float left, float top) {
         left = Math.max(0f, Math.min(box.maxScrollLeft(), left));
         top = Math.max(0f, Math.min(box.maxScrollTop(), top));
-        if (moving() && left == aimLeft && top == aimTop) return;
-        stop();
+        if (moving() && left == aimLeft() && top == aimTop()) return;
         UIDocument document = of.document();
         if (document == null || of.computedStyle().get(StylePropertyRegistry.SCROLL_BEHAVIOR) != ScrollBehavior.SMOOTH) {
+            stop();
             box.setScroll(left, top);
             return;
         }
-        fromLeft = of.scrollLeft();
-        fromTop = of.scrollTop();
-        if (left == fromLeft && top == fromTop) return;
-        aimLeft = left;
-        aimTop = top;
-        wroteLeft = fromLeft;
-        wroteTop = fromTop;
+        if (!moving()) {
+            if (left == of.scrollLeft() && top == of.scrollTop()) return;
+            wroteLeft = of.scrollLeft();
+            wroteTop = of.scrollTop();
+            motion = new AnimatedValue(of, this::step, wroteLeft, wroteTop).threshold(0.5f);
+        }
         float duration = Math.max(0.01f, of.computedStyle().get(StylePropertyRegistry.SCROLL_DURATION));
-        motion = document.scheduler().start(duration, CgEasings.LINEAR, this::step, null);
+        motion.animateTo(duration, CgEasings.EASE_IN_OUT, left, top);
     }
 
     /** The content moved under a running scroll, which carries on over the same distance. */
     void shift(float left, float top) {
-        fromLeft += left;
-        fromTop += top;
-        aimLeft += left;
-        aimTop += top;
+        if (motion != null) motion.shift(left, top);
         wroteLeft += left;
         wroteTop += top;
     }
 
-    private void step(float t) {
+    private void step(AnimatedValue at) {
         Box box = of.box();
         if (box == null) return;
+        // Something else moved it: that takes over
         if (of.scrollLeft() != wroteLeft || of.scrollTop() != wroteTop) {
-            stop();
+            at.stop();
             return;
         }
-        box.setScroll(fromLeft + (aimLeft - fromLeft) * t, fromTop + (aimTop - fromTop) * t);
+        box.setScroll(at.value(0), at.value(1));
         wroteLeft = of.scrollLeft();
         wroteTop = of.scrollTop();
     }
 
     private void stop() {
-        if (motion != null) motion.cancel();
-        motion = null;
+        if (motion != null) motion.stop();
     }
 
     /** A scrollbar's thumb was taken or let go; letting go snaps from where it was left. */

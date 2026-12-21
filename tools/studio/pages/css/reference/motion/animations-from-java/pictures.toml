@@ -84,6 +84,21 @@ clip = { seconds = 5.0, fps = 25, start = [["point", ".rows", 150, 55]], later =
 ] }
 
 [[picture]]
+name = "drag"
+app = "lobbyvariations:drag"
+section = "Follow a drag"
+clip = { seconds = 4.0, fps = 30, start = [["point", ".knob"]], later = [
+    [0.3, ["press", ".knob"]],
+    [0.4, ["glide", ".swipe", 130, 22, 0.4]],
+    [0.85, ["glide", ".swipe", 70, 22, 0.25]],
+    [1.1, ["release", ".swipe", 70, 22]],
+    [1.8, ["glide", ".knob", 0.3]],
+    [2.2, ["press", ".knob"]],
+    [2.3, ["glide", ".swipe", 150, 22, 0.15]],
+    [2.45, ["release", ".swipe", 150, 22]],
+] }
+
+[[picture]]
 name = "trigger"
 app = "lobbyvariations:trigger"
 section = "Start it when it scrolls into place"

@@ -1,6 +1,5 @@
 package com.crystalgui.ui.service;
 
-import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.job.CgJob;
 import com.crystalgraphics.job.CgJobLoop;
 import com.crystalgui.core.signal.Connection;
@@ -48,17 +47,6 @@ import javax.annotation.Nullable;
  */
 public final class FrameScheduler {
 
-    /** A frame gap longer than this is a stall nobody rendered, and advances the timeline by nothing. */
-    public static final float MAX_STEP = 0.1f;
-
-    /** ...but only this many in a row, so a host that never settles still finishes. */
-    public static final int MAX_HELD_FRAMES = 10;
-
-    /** What a timeline writes, given its eased progress. Transform, opacity, scroll, a layout value. */
-    public interface Body {
-        void apply(float easedProgress);
-    }
-
     /** Work for each frame, given the frame's delta in seconds. */
     public interface Hook {
         void frame(float deltaSeconds);
@@ -67,80 +55,6 @@ public final class FrameScheduler {
     /** As {@link Hook}, given its own connection, which it disconnects to stop. */
     public interface StoppingHook {
         void frame(float deltaSeconds, Connection self);
-    }
-
-    /** One running animation. */
-    public final class Timeline {
-        private final float duration;
-        private final CgEasing easing;
-        private final Body body;
-        private final @Nullable Runnable onDone;
-        private float elapsed;
-        private int held;
-        private boolean running = true;
-
-        private Timeline(float duration, CgEasing easing, Body body, @Nullable Runnable onDone) {
-            this.duration = Math.max(0f, duration);
-            this.easing = easing;
-            this.body = body;
-            this.onDone = onDone;
-            // THROUGH THE EASING, like every other write. A raw `0f` is the same number for every
-            // easing that passes through the origin and a different one for any that does not, so the
-            // start value and the first re-assert of it would disagree — a jump on the first held
-            // frame, under exactly the easing chosen to hold a value constant.
-            body.apply(easedProgress());
-        }
-
-        public boolean isRunning() {
-            return running;
-        }
-
-        public float progress() {
-            return duration <= 0f ? 1f : Math.min(1f, elapsed / duration);
-        }
-
-        /** Runs to the end value and reports completion — what a caller waiting on it must go through. */
-        public void finish() {
-            if (!running) return;
-            running = false;
-            elapsed = duration;
-            body.apply((float) easing.ease(1.0));
-            timelines.remove(this);
-            if (onDone != null) onDone.run();
-        }
-
-        /** Stops where it is: no end value, no completion callback. */
-        public void cancel() {
-            if (!running) return;
-            running = false;
-            timelines.remove(this);
-        }
-
-        private void advance(float delta) {
-            if (delta > MAX_STEP && held < MAX_HELD_FRAMES) {
-                held++;
-                // RE-ASSERTED, NOT ASSUMED. A held frame advances the timeline by nothing, which is
-                // not the same as writing nothing: what a body writes is a COMPOSITOR OVERRIDE, and
-                // an override lives on the BOX rather than on the node -- so it does not survive the
-                // box being destroyed and rebuilt, which is what a node leaving and rejoining the
-                // tree does. The constructor's `body.apply(0f)` is therefore not a value that can be
-                // relied on to still be there by the first advancing tick.
-                body.apply(easedProgress());
-                return;
-            }
-            held = 0;
-            elapsed += Math.min(delta, MAX_STEP);
-            if (elapsed >= duration) {
-                finish();
-                return;
-            }
-            body.apply(easedProgress());
-        }
-
-        /** The value this timeline stands at — written on an advancing frame AND re-asserted on a held one. */
-        private float easedProgress() {
-            return (float) easing.ease(progress());
-        }
     }
 
     /** One registration: its owner, its hook, and whether it still runs. */
@@ -231,7 +145,6 @@ public final class FrameScheduler {
         }
     }
 
-    private final List<Timeline> timelines = new ArrayList<>();
     private final List<Registration> hooks = new ArrayList<>();
     private final List<Registration> afterLayout = new ArrayList<>();
     private final List<OwnedTimer> timers = new ArrayList<>();
@@ -282,18 +195,6 @@ public final class FrameScheduler {
             if (onCompositor.get(i).target() == node) return onCompositor.get(i);
         }
         return null;
-    }
-
-    /** Starts a timeline, writing its start value now. */
-    public Timeline start(float durationSeconds, CgEasing easing, Body body, @Nullable Runnable onDone) {
-        Timeline timeline = new Timeline(durationSeconds, easing, body, onDone);
-        if (timeline.running) timelines.add(timeline);
-        return timeline;
-    }
-
-    /** How many timelines are running. */
-    public int timelinesRunning() {
-        return timelines.size();
     }
 
     /**
@@ -410,7 +311,7 @@ public final class FrameScheduler {
         return afterLayout.size();
     }
 
-    /** Runs the timers due, advances every timeline and runs every live hook. Called once per frame by the document. */
+    /** Runs the timers due, then every live hook. Called once per frame by the document. */
     public void tick(float deltaSeconds) {
         if (loop != null) {
             loop.drain();
@@ -423,11 +324,6 @@ public final class FrameScheduler {
                 }
             }
         }
-        // Walked over a copy, since a hook may add or drop hooks; the copy is a held list, not a new one a frame.
-        timelineWalk.clear();
-        timelineWalk.addAll(timelines);
-        for (int i = 0; i < timelineWalk.size(); i++) timelineWalk.get(i).advance(deltaSeconds);
-        timelineWalk.clear();
         run(hooks, hookWalk, deltaSeconds);
     }
 
@@ -459,7 +355,6 @@ public final class FrameScheduler {
     }
 
     /** The copies {@link #tick} and {@link #tickAfterLayout} walk; empty between walks. */
-    private final List<Timeline> timelineWalk = new ArrayList<>();
     private final List<Registration> hookWalk = new ArrayList<>();
     private final List<Registration> afterLayoutWalk = new ArrayList<>();
 

@@ -3,6 +3,7 @@ package com.crystalgui.ui.box;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.animation.AnimationRange;
 import com.crystalgui.style.animation.AnimationTimeline;
+import com.crystalgui.style.animation.DrivenTimeline;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.ui.dom.UIDocument;
@@ -65,6 +66,9 @@ public final class ScrollTimelines {
                                   @Nullable AnimationRange.Edge probe, @Nullable double[] offsets) {
         // A timeline made from Java names the element it follows
         if (timeline.source() instanceof UIElement named) element = named;
+        if (timeline.kind() == AnimationTimeline.Kind.DRIVEN) {
+            return probe != null ? Double.NaN : driven(DrivenTimeline.published(element, timeline.name()), range);
+        }
         UIElement source = element;
         boolean view = timeline.kind() == AnimationTimeline.Kind.VIEW;
         boolean horizontal = timeline.axis().horizontal();
@@ -72,6 +76,8 @@ public final class ScrollTimelines {
         if (timeline.kind() == AnimationTimeline.Kind.NAMED) {
             source = declarer(element, timeline.name(), StylePropertyRegistry.TIMELINE_SCOPE, TIMELINES);
             if (source == null) return Double.NaN;
+            DrivenTimeline driven = DrivenTimeline.published(source, timeline.name());
+            if (driven != null) return probe != null ? Double.NaN : driven(driven, range);
             int at = source.computedStyle().get(StylePropertyRegistry.SCROLL_TIMELINE_NAME).indexOf(timeline.name());
             view = at < 0;
             List<String> axes = source.computedStyle().get(view
@@ -178,6 +184,14 @@ public final class ScrollTimelines {
     }
 
     /** Where one end of a range falls, in scroll offsets. */
+    /** A driven timeline's progress through {@code range}, which cuts it as it cuts a scroll of length 1. */
+    private static double driven(@Nullable DrivenTimeline timeline, AnimationRange range) {
+        if (timeline == null) return Double.NaN;
+        double at = timeline.at();
+        double start = edge(range.start(), 0, 0, 1, null), end = edge(range.end(), 1, 0, 1, null);
+        return end > start ? (at - start) / (end - start) : at >= end ? 2 : -1;
+    }
+
     private static double edge(AnimationRange.Edge edge, double normal, int which, double max, @Nullable View view) {
         if (view == null) {
             // A scroll timeline has no phases: a length or a share of the whole scroll
@@ -235,6 +249,8 @@ public final class ScrollTimelines {
     }
 
     private static boolean declares(UIElement element, String name, StyleProperty<List<String>>[] names) {
+        // A timeline Java drives is published by name, as a stylesheet names a scroll timeline
+        if (names == TIMELINES && DrivenTimeline.published(element, name) != null) return true;
         for (StyleProperty<List<String>> property : names) {
             if (element.computedStyle().get(property).contains(name)) return true;
         }

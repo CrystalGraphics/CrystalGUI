@@ -65,7 +65,8 @@ focus.requestPointerFocus(node);  // a click: no ring, no scroll
 document.scheduler().every(this, this::tickFrame);        // void tickFrame(float delta), or (float delta, Connection self)
 document.scheduler().afterLayout(this, this::place);      // a hook that reads geometry
 document.scheduler().after(this, 0.5, this::hide);        // a timer on the document's time
-document.scheduler().start(0.4f, CgEasings.OUT_QUAD, p -> box.setOpacity(p), this::onDone);
+new AnimatedValue(this, v -> place(v.value()), 0f)    // a number moved on the document's time, not style
+        .animateTo(0.4, CgEasings.EASE_OUT, 120f);        // sent on before it lands, it keeps its speed
 ```
 
 A hook is owned by a node: dropped when it leaves the tree, dormant while it is frozen.

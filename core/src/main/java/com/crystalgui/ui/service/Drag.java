@@ -1,6 +1,7 @@
 package com.crystalgui.ui.service;
 
 import com.crystalgui.core.data.Transform2D;
+import com.crystalgraphics.easing.CgVelocityTracker;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.ui.box.Box;
@@ -72,6 +73,22 @@ public final class Drag implements InputMode {
         default void onDragEnd(float x, float y) {
         }
 
+        /**
+         * As {@link #onDragEnd(float, float)}, with how fast the pointer was moving as it let go, in the source's own
+         * units a second: what a drawer or a list flings with. The pointer's last moves are fitted, as Flutter's
+         * {@code VelocityTracker} does, so one late move does not decide it; a pointer held still before letting go
+         * is 0.
+         *
+         * <pre>{@code
+         * public void onDragEnd(float x, float y, float velocityX, float velocityY) {
+         *     open.release(x > 120 ? 1 : 0, velocityX / 240f);
+         * }
+         * }</pre>
+         */
+        default void onDragEnd(float x, float y, float velocityX, float velocityY) {
+            onDragEnd(x, y);
+        }
+
         default void onDragCancel() {
         }
     }
@@ -94,6 +111,8 @@ public final class Drag implements InputMode {
     private @Nullable UIElement dropTarget;
     private boolean dropAccepted;
     private boolean live = true;
+    /** The pointer's recent moves on the surface, for its speed as it lets go. */
+    private final CgVelocityTracker tracker = new CgVelocityTracker();
 
     private Drag(Input input, UIElement source, float surfaceX, float surfaceY, int button,
                  @Nullable Object payload, float threshold, Listener listener) {
@@ -347,6 +366,7 @@ public final class Drag implements InputMode {
             input.dragPreview(preview);
         }
         if (preview != null) showPreview(x, y);
+        tracker.add(input.millis(), x, y);
         float[] local = toLocal(source, x, y);
         // THE DELTA IS A VECTOR, NOT A DIFFERENCE OF TWO POINTS, and it has to be: `toLocal` puts the
         // box's own origin at zero (M6.1), so a source that MOVES WITH THE DRAG changes the frame its
@@ -387,7 +407,12 @@ public final class Drag implements InputMode {
             input.send(dropOn, new DragEvent.Drop(dropOn, input.pointer(), source, payload));
         }
         float[] local = toLocal(source, x, y);
-        listener.onDragEnd(local[0], local[1]);
+        long now = input.millis();
+        tracker.add(now, x, y);
+        tracker.estimate(now);
+        // A speed is a vector: its frame drops the source's place and keeps its scale and turn
+        float[] speed = toLocalVector(source, (float) tracker.velocityX(), (float) tracker.velocityY());
+        listener.onDragEnd(local[0], local[1], speed[0], speed[1]);
     }
 
     /** Abandons the drag: the target hears a Leave, the source hears a Cancel, capture is released. */

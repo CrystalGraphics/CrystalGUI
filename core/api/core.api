@@ -10947,6 +10947,29 @@ com/crystalgui/style/ZoomedLengths
   method public,static of (Ldev/vfyjxf/taffy/style/TaffyDimension;F)Ldev/vfyjxf/taffy/style/TaffyDimension;
   method public,static of (Ldev/vfyjxf/taffy/style/TrackSizingFunction;F)Ldev/vfyjxf/taffy/style/TrackSizingFunction;
   method public,static offset (FF)F
+com/crystalgui/style/animation/AnimatedValue
+  access public,final
+  extends java/lang/Object
+  field public,static,final SPRING Lcom/crystalgraphics/easing/CgSpringEasing;
+  method public <init> (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/style/animation/AnimatedValue$Listener;[F)V
+  method public animateTo (DLcom/crystalgraphics/easing/CgEasing;[F)Lcom/crystalgui/style/animation/AnimatedValue;
+  method public animateTo (Lcom/crystalgraphics/easing/CgSpringEasing;[F)Lcom/crystalgui/style/animation/AnimatedValue;
+  method public isRunning ()Z
+  method public shift ([F)V
+  method public size ()I
+  method public snapTo ([F)Lcom/crystalgui/style/animation/AnimatedValue;
+  method public stop ()V
+  method public target (I)F
+  method public threshold (F)Lcom/crystalgui/style/animation/AnimatedValue;
+  method public value ()F
+  method public value (I)F
+  method public velocity (I)F
+  method public withVelocity ([F)Lcom/crystalgui/style/animation/AnimatedValue;
+com/crystalgui/style/animation/AnimatedValue$Listener
+  access public,abstract,interface
+  extends java/lang/Object
+  method public ended (Lcom/crystalgui/style/animation/AnimatedValue;Z)V
+  method public,abstract changed (Lcom/crystalgui/style/animation/AnimatedValue;)V
 com/crystalgui/style/animation/Animation
   access public,final
   extends java/lang/Object
@@ -11164,6 +11187,7 @@ com/crystalgui/style/animation/AnimationTimeline$Kind
   access public,final,enum
   extends java/lang/Enum
   field public,static,final AUTO Lcom/crystalgui/style/animation/AnimationTimeline$Kind;
+  field public,static,final DRIVEN Lcom/crystalgui/style/animation/AnimationTimeline$Kind;
   field public,static,final NAMED Lcom/crystalgui/style/animation/AnimationTimeline$Kind;
   field public,static,final NONE Lcom/crystalgui/style/animation/AnimationTimeline$Kind;
   field public,static,final SCROLL Lcom/crystalgui/style/animation/AnimationTimeline$Kind;
@@ -11231,6 +11255,22 @@ com/crystalgui/style/animation/DocumentTimeline
   method public virtualClock (Ljava/util/function/LongSupplier;)V
   method public,static forDocument ()Lcom/crystalgui/style/animation/DocumentTimeline;
   method public,static hostNanos ()J
+com/crystalgui/style/animation/DrivenTimeline
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/animation/Timeline
+  method public <init> (Lcom/crystalgui/ui/dom/UIElement;)V
+  method public animateTo (FDLcom/crystalgraphics/easing/CgEasing;)V
+  method public animateTo (FLcom/crystalgraphics/easing/CgSpringEasing;)V
+  method public at ()F
+  method public currentTime ()Ljava/lang/Double;
+  method public duration ()Ljava/lang/Double;
+  method public follow (F)V
+  method public progress ()Lcom/crystalgui/style/animation/AnimatedValue;
+  method public release (FF)V
+  method public spec ()Lcom/crystalgui/style/animation/AnimationTimeline;
+  method public,static publish (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Lcom/crystalgui/style/animation/DrivenTimeline;)V
+  method public,static published (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)Lcom/crystalgui/style/animation/DrivenTimeline;
 com/crystalgui/style/animation/EffectTiming
   access public,final,record
   extends java/lang/Record
@@ -19932,6 +19972,7 @@ com/crystalgui/ui/service/Drag$Listener
   method public onDragEnd (FF)V
   method public,abstract onDragUpdate (FFFFFF)V
 com/crystalgui/ui/service/DragPresenter
+  method public onDragEnd (FFFF)V
   access public,abstract,interface
   extends java/lang/Object
   method public,abstract element ()Lcom/crystalgui/ui/dom/UIElement;
@@ -19997,8 +20038,6 @@ com/crystalgui/ui/service/ForeignDrag
 com/crystalgui/ui/service/FrameScheduler
   access public,final
   extends java/lang/Object
-  field public,static,final MAX_HELD_FRAMES I
-  field public,static,final MAX_STEP F
   method public <init> ()V
   method public <init> (Ljava/util/function/BooleanSupplier;Ljava/util/function/LongSupplier;)V
   method public after (Lcom/crystalgui/ui/dom/UIElement;DLjava/lang/Runnable;)Lcom/crystalgui/core/signal/Connection;
@@ -20018,15 +20057,9 @@ com/crystalgui/ui/service/FrameScheduler
   method public onCompositor (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/service/CompositorAnimation;
   method public playOnCompositor (Lcom/crystalgui/ui/service/CompositorAnimation;)Z
   method public repeat (Lcom/crystalgui/ui/dom/UIElement;DLjava/lang/Runnable;)Lcom/crystalgui/core/signal/Connection;
-  method public start (FLcom/crystalgraphics/easing/CgEasing;Lcom/crystalgui/ui/service/FrameScheduler$Body;Ljava/lang/Runnable;)Lcom/crystalgui/ui/service/FrameScheduler$Timeline;
   method public stopOnCompositor (Lcom/crystalgui/ui/service/CompositorAnimation;)V
   method public tick (F)V
   method public tickAfterLayout (F)Z
-  method public timelinesRunning ()I
-com/crystalgui/ui/service/FrameScheduler$Body
-  access public,abstract,interface
-  extends java/lang/Object
-  method public,abstract apply (F)V
 com/crystalgui/ui/service/FrameScheduler$Hook
   access public,abstract,interface
   extends java/lang/Object
@@ -20035,13 +20068,6 @@ com/crystalgui/ui/service/FrameScheduler$StoppingHook
   access public,abstract,interface
   extends java/lang/Object
   method public,abstract frame (FLcom/crystalgui/core/signal/Connection;)V
-com/crystalgui/ui/service/FrameScheduler$Timeline
-  access public,final
-  extends java/lang/Object
-  method public cancel ()V
-  method public finish ()V
-  method public isRunning ()Z
-  method public progress ()F
 com/crystalgui/ui/service/Input
   access public,final
   extends java/lang/Object
@@ -20078,6 +20104,7 @@ com/crystalgui/ui/service/Input
   method public markReleaseEndedDrag ()V
   method public mode (Ljava/lang/Class;)Lcom/crystalgui/ui/service/InputMode;
   method public modes ()Ljava/util/List;
+  method public millis ()J
   method public modifiers ()I
   method public onWheelLeft (Ljava/util/function/DoubleConsumer;)V
   method public paintCursorDecoration (Lcom/crystalgui/render/CgUiPaintContext;)V
@@ -20102,7 +20129,7 @@ com/crystalgui/ui/service/Input
   method public setPointerCapture (Lcom/crystalgui/ui/dom/UIElement;)V
   method public stopFollowingPointer (Lcom/crystalgui/ui/dom/UIElement;)V
   method public textInputArea ()[F
-  method public useWheelClock (Ljava/util/function/LongSupplier;)V
+  method public useClock (Ljava/util/function/LongSupplier;)V
   method public wheelLatch ()Lcom/crystalgui/ui/dom/UIElement;
   method public,static isButtonDownNow (I)Z
   method public,static isKeyDownNow (I)Z
