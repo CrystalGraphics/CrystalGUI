@@ -11125,6 +11125,7 @@ com/crystalgui/style/animation/AnimationEngine
   method public isAnimating ()Z
   method public keyframesChanged ()V
   method public now ()J
+  method public promotedFades (Lcom/crystalgui/style/Styleable;)Z
   method public onElementDetached (Lcom/crystalgui/style/Styleable;)V
   method public promoted ()Ljava/util/List;
   method public promoted (Lcom/crystalgui/style/Styleable;)Lcom/crystalgui/style/animation/CompositorAnimation;
@@ -18514,6 +18515,7 @@ com/crystalgui/ui/box/Box
   method public host ()Lcom/crystalgui/ui/box/Box;
   method public inkX0 ()F
   method public inkX1 ()F
+  method public insideKeptSurface ()Z
   method public inkY0 ()F
   method public inkY1 ()F
   method public innerRevision ()J
@@ -18522,6 +18524,7 @@ com/crystalgui/ui/box/Box
   method public isPositioned ()Z
   method public isScrollContainer ()Z
   method public isStackingContext ()Z
+  method public keepsSurface ()Z
   method public isStackingOnly ()Z
   method public isTransformed ()Z
   method public keepsPicture ()Z

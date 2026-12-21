@@ -308,7 +308,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     @Override
     public boolean canPlayOnCompositor() {
         Box box = box();
-        if (box == null || box.hasBackdrop()) return false;
+        // Inside a kept picture it lands in that picture, which the compositor moves whole or not at all
+        if (box == null || box.insideKeptSurface()) return false;
         // What the compositor's matrix, about the border box's origin, cannot say: Chromium's
         // kTransformRelatedPropertyCannotBeAcceleratedOnTarget
         ComputedStyle style = computedStyle();

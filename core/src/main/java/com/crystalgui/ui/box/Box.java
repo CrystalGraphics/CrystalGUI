@@ -16,6 +16,7 @@ import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.PointerEvents;
 import com.crystalgui.style.property.visual.Visibility;
 import com.crystalgui.style.property.visual.paint.PaintBlend;
+import com.crystalgui.render.Surface;
 import com.crystalgui.render.image.MaterialArguments;
 import com.crystalgraphics.api.material.CgMaterialInstance;
 import java.util.Arrays;
@@ -44,7 +45,6 @@ import com.crystalgui.style.property.visual.stacking.WillChange;
 import com.crystalgui.style.property.visual.stacking.ZIndex;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.animation.CompositorAnimation;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import dev.vfyjxf.taffy.geometry.FloatRect;
@@ -734,11 +734,27 @@ public final class Box {
         return willChange(node.computedStyle(), WillChange.TRANSFORM) || followsPointer();
     }
 
-    /** Whether the compositor plays an opacity animation on this box. */
+    /** Whether the compositor plays an opacity animation on this box, any of those it plays here. */
     public boolean fadesOnCompositor() {
         UIDocument document = node.document();
-        CompositorAnimation promoted = document == null ? null : document.styles().animations().promoted(node);
-        return promoted != null && promoted.movesOpacity();
+        return document != null && document.styles().animations().promotedFades(node);
+    }
+
+    /**
+     * Whether its picture is kept in a surface of its own as it moves: a moving surface owner (a window), or a box that
+     * asked for one ({@link #keepsPicture}). What is drawn inside it lands in that picture.
+     */
+    public boolean keepsSurface() {
+        return willChangeTransform() && (node instanceof Surface.Owner || keepsPicture());
+    }
+
+    /**
+     * Whether a box above it keeps its picture: then what this box draws lands in that picture, which a compositor
+     * cannot move a part of, so its animations stay on the document and repaint the picture.
+     */
+    public boolean insideKeptSurface() {
+        for (Box above = host(); above != null; above = above.host()) if (above.keepsSurface()) return true;
+        return false;
     }
 
     /** Whether the compositor plays an animation the engine promoted on this box: moved and faded. */

@@ -484,8 +484,9 @@ gives its document a clock of its own, `document.timeline().virtualClock(() -> n
 
 **The compositor plays what the engine promotes**, by Chromium's rule: a transform or opacity animation on a box, at a
 document rate of 1, where a compositor presents the document (`AnimationEngine.promoted()`). It starts pending, at the
-present of the frame carrying it; what started in that frame waits with it. Glass, a motion path, `transform-box:
-content`, a z origin, or two animations moving one property keep it on the document. A promoted box's restyle in its
+present of the frame carrying it; what started in that frame waits with it. A box inside a kept picture (a moving
+window's, `Box.insideKeptSurface`), a motion path, `transform-box: content`, a z origin, or two animations moving one
+property keep it on the document; glass is promoted, its backdrop read where it is moved. A promoted box's restyle in its
 transform and opacity alone repaints nothing (`BoxTree.restyled`). It is drawn in place under its movable node, its fade an effect
 node where its opacity folds (Chromium's layer with no render surface), and keeps a surface of its own only when asked
 (`will-change: transform`, following the pointer, a `Surface.Owner`); faded in from 0, it is painted all the same. `-Dcrystalgui.animation.compositor=false` turns

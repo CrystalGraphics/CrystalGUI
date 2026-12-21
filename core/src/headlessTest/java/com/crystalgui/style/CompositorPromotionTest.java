@@ -41,7 +41,7 @@ public class CompositorPromotionTest {
         document.timeline().virtualClock(() -> now);
         document.styles().animations().compositor(() -> presented, () -> 1);
         document.styles().addStylesheet(StyleSheet.parse(".card { width: 40px; height: 40px; transition: transform 1s linear; } "
-                + ".glass { backdrop-filter: blur(4px); } "
+                + ".glass { backdrop-filter: blur(4px); } .kept { width: 80px; height: 80px; will-change: transform; } "
                 + ".moved { transform: translate(100px, 0px); }"));
         document.append(card);
         frame(0);
@@ -137,9 +137,48 @@ public class CompositorPromotionTest {
         assertNull(engine().promoted(card));
     }
 
+    /**
+     * A compositor's start that reads as the next tick's own time is still a start given, not a fresh play: the picture
+     * made again in that tick stays started rather than waiting again, which would replay the flight from its beginning.
+     */
     @Test
-    public void glassIsDrawnInPlaceSoItIsNotPromoted() {
+    public void aStartTheCompositorGaveIsKeptWhenItEqualsTheTick() {
+        Animation sliding = slide();
+        frame(0);
+        CompositorAnimation picture = engine().promoted(card);
+        assertTrue(picture.pending());
+        picture.startAt(now);
+        // Its keyframes set again in that tick: the picture is made again, as a window's is when its classes change
+        KeyframeEffect effect = (KeyframeEffect) sliding.effect();
+        effect.keyframes(effect.keyframes());
+        frame(0);
+        CompositorAnimation after = engine().promoted(card);
+        assertFalse("started, not pending again", after.pending());
+        assertEquals("from the start it was given", now, after.startNanos());
+        frame(0.1);
+        assertFalse(engine().promoted(card).pending());
+    }
+
+    /** Glass is promoted as Chromium promotes a backdrop-filter element's animation: its backdrop is read where it is moved. */
+    @Test
+    public void glassIsPromoted() {
         card.addClass("glass");
+        frame(0);
+        slide();
+        frame(0);
+        assertNotNull(engine().promoted(card));
+    }
+
+    /**
+     * Inside a box that keeps its picture it stays on the document: it lands in that picture, which the compositor moves
+     * whole or not at all, so only repainting the picture shows it.
+     */
+    @Test
+    public void insideAKeptPictureItIsNotPromoted() {
+        UIElement kept = new UIElement().addClass("kept");
+        document.remove(card);
+        kept.append(card);
+        document.append(kept);
         frame(0);
         slide();
         frame(0);
