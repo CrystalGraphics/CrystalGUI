@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.motion;
 
+import com.crystalgui.style.animation.Animation;
+
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.core.window.WindowPolicy;
@@ -270,5 +272,28 @@ public class WindowAnimationTest extends UiDocumentTestBase {
         } finally {
             disableAnimations();
         }
+    }
+
+    /**
+     * Brought back before its minimise landed, the window's flight turns back from where it is and lands at rest, still
+     * on screen: the hide its minimise would have ended in never runs.
+     */
+    @Test
+    public void activatedMidMinimiseTheFlightTurnsBack() {
+        WindowFrame frame = open(WindowPolicy.HIDE_ON_CLOSE);
+        frame.minimize();
+        frame();
+        frame();
+        frame();
+        assertTrue("its minimise is flying", frame.hasState(WindowAnimator.MINIMISING));
+        Desktop.of(document).windowManager().activate(frame);
+        boolean turned = false;
+        for (Animation each : frame.getAnimations()) turned |= each.playbackRate() < 0;
+        assertTrue("its flight plays backwards from where it is", turned);
+        for (int i = 0; i < 60 && frame.isAnimating(); i++) frame();
+        frame();
+        assertEquals("still on screen", WindowState.VISIBLE, frame.state());
+        assertFalse("its flight is over", frame.hasState(WindowAnimator.MINIMISING));
+        assertTrue("at rest", frame.getAnimations().isEmpty());
     }
 }

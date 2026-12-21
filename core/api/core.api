@@ -6603,22 +6603,21 @@ com/crystalgui/desktop/manager/WindowRecord
   method public wantedLeft (F)Lcom/crystalgui/desktop/manager/WindowRecord;
   method public wantedTop ()F
   method public wantedTop (F)Lcom/crystalgui/desktop/manager/WindowRecord;
-com/crystalgui/desktop/motion/WindowAnimation
-  access public,final
-  extends java/lang/Object
-  implements com/crystalgui/desktop/motion/WindowMotion
-  method public cancel ()V
-  method public frame (FLcom/crystalgui/core/signal/Connection;)V
 com/crystalgui/desktop/motion/WindowAnimator
   access public,final
   extends java/lang/Object
+  field public,static,final CLOSING Ljava/lang/String;
+  field public,static,final FADING_IN Ljava/lang/String;
+  field public,static,final FADING_OUT Ljava/lang/String;
+  field public,static,final LEAVING Ljava/lang/String;
+  field public,static,final MINIMISING Ljava/lang/String;
+  field public,static,final OPENING Ljava/lang/String;
+  field public,static,final RESTORING Ljava/lang/String;
   method public <init> (Lcom/crystalgui/desktop/window/WindowFrame;)V
   method public cancel ()V
-  method public currentStart ()Lcom/crystalgui/style/property/visual/transform/Transform;
-  method public currentTarget ()Lcom/crystalgui/style/property/visual/transform/Transform;
   method public isPlaying ()Z
   method public playClose (Ljava/lang/Runnable;)V
-  method public playFadeIn ()V
+  method public playFadeIn (Ljava/lang/Runnable;)V
   method public playFadeOut (Ljava/lang/Runnable;)V
   method public playLeave (Ljava/lang/Runnable;)V
   method public playMinimize (Ljava/lang/Runnable;)V
@@ -6627,7 +6626,6 @@ com/crystalgui/desktop/motion/WindowAnimator
   method public playRestore ()V
   method public playShrink (FFFFLjava/lang/Runnable;)Z
   method public releaseLeave ()V
-  method public,static fly (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/style/property/visual/transform/Transform;Lcom/crystalgui/style/property/visual/transform/Transform;FFJLcom/crystalgraphics/easing/CgEasing;JLcom/crystalgraphics/easing/CgEasing;JZLjava/lang/Runnable;)Lcom/crystalgui/core/signal/Connection;
   method public,static isEnabled ()Z
   method public,static setEnabled (Z)V
 com/crystalgui/desktop/motion/WindowGeometryTransition
@@ -6640,11 +6638,6 @@ com/crystalgui/desktop/motion/WindowGeometryTransition$Handle
   extends java/lang/Object
   method public cancel ()V
   method public isOver ()Z
-com/crystalgui/desktop/motion/WindowMotion
-  access public,abstract,interface
-  extends java/lang/Object
-  implements com/crystalgui/ui/service/FrameScheduler$StoppingHook
-  method public,abstract cancel ()V
 com/crystalgui/desktop/notification/NotificationBalloons
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -6825,7 +6818,8 @@ com/crystalgui/desktop/window/LoadingMark
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final COVER_CLASS Ljava/lang/String;
-  field public,static,final LEAVE_NANOS J
+  field public,static,final GROWING_IN_CLASS Ljava/lang/String;
+  field public,static,final LEAVING_STATE Ljava/lang/String;
   field public,static,final MARK_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final VIEW_CLASS Ljava/lang/String;
@@ -7022,7 +7016,7 @@ com/crystalgui/desktop/window/WindowFrame
   method public onUserResize (IIFF)V
   method public overlaySlot ()Lcom/crystalgui/ui/dom/UIElement;
   method public ownerWindow ()Lcom/crystalgui/desktop/window/WindowFrame;
-  method public playFadeIn ()V
+  method public playFadeIn (Ljava/lang/Runnable;)V
   method public playOpenAnimation ()V
   method public playTakeoverFade (Ljava/lang/Runnable;)V
   method public policy ()Lcom/crystalgui/core/window/WindowPolicy;
@@ -19327,6 +19321,7 @@ com/crystalgui/ui/dom/UIElement
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public paintDecoration (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public paintsDynamically ()Z
+  method public playState (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/core/signal/Connection;
   method public pressBlocked (Lcom/crystalgui/ui/dom/UIElement;)V
   method public refineHit (FF)Lcom/crystalgui/ui/dom/UIElement;
   method public removeClass (Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;

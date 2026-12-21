@@ -221,7 +221,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
         // the taskbar is laid out BELOW it -- so at depth one the two readings agree and this test
         // could not fail. A taskbar entry is three levels down and its own x is an offset inside the
         // strip's centred row, which is nowhere near its position on screen: that difference is exactly
-        // what `WindowAnimator.toward` gets wrong if it subtracts two boxes' offsets, and it is what
+        // what `WindowAnimator.aimAtTaskbar` gets wrong if it subtracts two boxes' offsets, and it is what
         // sent every wire in the graph to one short segment at 6.4.
         UIElement entry = d.taskbar().entryFor(frame);
         assertNotNull("no taskbar entry to measure against", entry);
@@ -822,8 +822,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
                 Transform.IDENTITY, box.transform());
         assertTrue("the box carries no compositor opacity mid-animation", box.opacity() < 1f);
 
-        // CANCEL, never a wait: a timeline advances on wall time a test loop cannot step, and every
-        // ending here runs through the same teardown. @see WindowAnimation#cancel
+        // CANCEL: every ending here runs through the same teardown. @see WindowAnimator#cancel
         frame.cancelAnimation();
         frame();
         Box settled = frame.box();

@@ -80,9 +80,9 @@ com.crystalgui.desktop         CrystalOS: Desktop (found with Desktop.of(documen
                                WindowRecord, SessionRecord
   .window                      WindowFrame (a WindowCaption and the content slot), WindowChrome, WindowCommands,
                                WindowRegistry, WindowIcon, WindowMove, WindowKeyboardMove, SnapZones, SystemMenu
-  .motion                      WindowAnimator over WindowAnimation (transform + opacity, behind WindowMotion) and
-                               WindowGeometryTransition (maximise, restore, snaps: a view transition on the layer).
-                               Under an async driver a WindowAnimation is a CompositorAnimation
+  .motion                      WindowAnimator: a window's open, close, minimise and restore as states the sheet
+                               animates (UIElement.playState, ua/desktop.css), and WindowGeometryTransition
+                               (maximise, restore, snaps: a view transition on the layer)
   .taskbar                     Taskbar, TaskbarEntryMotion, TaskbarPreviews, TaskbarDesigner, WindowPreview,
                                WindowThumbnail
   .switcher                    WindowSwitcher: Mod+Tab, MRU order, live thumbnails

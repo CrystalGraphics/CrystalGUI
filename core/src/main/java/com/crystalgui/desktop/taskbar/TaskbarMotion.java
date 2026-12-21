@@ -1,11 +1,7 @@
 package com.crystalgui.desktop.taskbar;
 
-import com.crystalgraphics.easing.CgEasing;
-import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.desktop.motion.WindowAnimator;
-import com.crystalgui.style.property.visual.border.LengthPercent;
-import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.dom.UIElement;
 
 import java.util.ArrayList;
@@ -15,123 +11,74 @@ import java.util.List;
  * The bar coming on screen and leaving it. In: it slides up out of the screen's edge, the light along its top draws out
  * from the middle, and its buttons rise into it one after another, each popping a little past its size. Out: it slides
  * back down, fading, its buttons sinking out one after another, last first, and its top light pulling into the middle.
+ * What each looks like is the sheet's ({@code taskbar:state(entering)} and {@code :state(leaving-screen)} in
+ * {@code ua/desktop.css}); this marks the buttons and their order.
  *
  * <pre>{@code
- * TaskbarMotion in = TaskbarMotion.enter(bar, edge, buttons);            // the start button first, then the entries
- * TaskbarMotion out = TaskbarMotion.leave(bar, edge, buttons, false, () -> hide(bar));  // hide once off screen
- * in.stop();                                                       // everything back at rest, at once
+ * TaskbarMotion in = TaskbarMotion.enter(bar, buttons);                    // the start button first, then the entries
+ * TaskbarMotion out = TaskbarMotion.leave(bar, buttons, false, () -> hide(bar));  // hide once off screen
+ * in.stop();                                                               // everything back at rest, at once
  * }</pre>
  *
  * <ul>
  *   <li>Plays nothing with window animations off; {@code leave}'s {@code done} then runs at once.</li>
  *   <li>A stopped leave never runs its {@code done}: whoever stops it decides where the bar ends up.</li>
+ *   <li>A leave that {@code holds} stays off screen once over, until stopped.</li>
  * </ul>
  */
 final class TaskbarMotion {
 
-    /** The bar's slide, and its fade over the first part of it. */
-    private static final long SLIDE_NANOS = 380_000_000L, SLIDE_FADE_NANOS = 120_000_000L;
-    private static final CgEasing SLIDE = CgEasings.OUT_QUINT;
-    /** The first button starts {@code LEAD} into the slide, each next one {@code STAGGER} after it. */
-    private static final long LEAD = 110_000_000L, STAGGER = 35_000_000L;
-    /** Each button's rise and pop; it fades in over the first part of it. */
-    private static final long RISE_NANOS = 320_000_000L, RISE_FADE_NANOS = 120_000_000L;
-    /** Out-back's overshoot: 2.6 peaks a grow from {@code RISE_SCALE} at about 1.08. */
-    private static final CgEasing RISE = CgEasings.outBack(2.6);
-    private static final float RISE_SCALE = 0.6f, RISE_DROP = 12f;
-    /** The bar's leave, quicker than the arrival, as anything leaving is. */
-    private static final long LEAVE_NANOS = 220_000_000L;
-    private static final CgEasing LEAVE = CgEasings.OUT_CUBIC;
-    /**
-     * Leaving, the buttons sink out last first, {@code SINK_STAGGER} apart, but all started within {@code SINK_SPREAD}
-     * however many there are: all out inside the bar's slide, which the leave lasts no longer than.
-     */
-    private static final long SINK_NANOS = 120_000_000L, SINK_STAGGER = 20_000_000L, SINK_SPREAD = 60_000_000L;
-    /** The bar fades over its whole slide, slowly at first, or its fade takes the row with it and the one-by-one is lost. */
-    private static final CgEasing LEAVE_FADE = CgEasings.IN_QUAD;
-    /** In-back: a small lift before the drop, the rise's pop played backwards. */
-    private static final CgEasing SINK = CgEasings.IN_BACK;
+    /** The bar's states while it plays. */
+    static final String ENTERING = "entering", LEAVING = "leaving-screen";
 
-    /** The top edge's light drawing out from the middle as the buttons rise, from {@code LEAD}, and its fade over the first part of it. */
-    private static final long EDGE_DRAW_NANOS = 800_000_000L, EDGE_FADE_NANOS = 200_000_000L;
-    /** Out-cubic rather than the slide's out-quint, so the sweep is spread over its time instead of spent at its start. */
-    private static final CgEasing EDGE_DRAW = CgEasings.OUT_CUBIC;
-    /** Leaving, it pulls back into the middle, accelerating, over the bar's whole slide. */
-    private static final CgEasing EDGE_RETRACT = CgEasings.IN_CUBIC;
-    /** Not zero: a box scaled to nothing has no picture to grow back from. */
-    private static final Transform EDGE_DRAWN = Transform.scale(1f, 1f), EDGE_GATHERED = Transform.scale(0.02f, 1f);
+    private final List<UIElement> buttons;
+    private Connection playing = Connection.DISCONNECTED;
 
-    private static final LengthPercent NONE = LengthPercent.percent(0f),
-            BELOW = LengthPercent.percent(1f);
-    /** Translates in percent at both ends: a px against a % does not interpolate. */
-    private static final Transform UP = Transform.of(Transform.Op.translate(NONE, NONE)),
-            DOWN = Transform.of(Transform.Op.translate(NONE, BELOW));
-    private static final Transform RISEN = Transform.translate(0f, 0f).withScale(1f, 1f),
-            SUNK = Transform.translate(0f, RISE_DROP).withScale(RISE_SCALE, RISE_SCALE);
-
-    private final List<Connection> playing = new ArrayList<>();
-
-    private TaskbarMotion() {
+    private TaskbarMotion(List<? extends UIElement> buttons) {
+        this.buttons = new ArrayList<>(buttons);
     }
 
-    /** {@code bar} slides in, its {@code edge} draws out from the middle, and {@code buttons} rise into it in their order. */
-    static TaskbarMotion enter(UIElement bar, UIElement edge, List<? extends UIElement> buttons) {
-        TaskbarMotion motion = new TaskbarMotion();
-        motion.playing.add(WindowAnimator.fly(bar, DOWN, UP, 0f, 1f, SLIDE_NANOS, SLIDE, SLIDE_FADE_NANOS,
-                CgEasings.LINEAR, 0L, false, null));
-        motion.playing.add(WindowAnimator.fly(edge, EDGE_GATHERED, EDGE_DRAWN, 0f, 1f, EDGE_DRAW_NANOS, EDGE_DRAW,
-                EDGE_FADE_NANOS, CgEasings.LINEAR, LEAD, false, null));
-        for (int i = 0; i < buttons.size(); i++) {
-            UIElement button = buttons.get(i);
-            // A PICTURE OF ITS OWN WHILE IT RISES: drawn at rest and moved whole, so its icon is drawn as it is at rest
-            button.addClass(Taskbar.RISING_CLASS);
-            Connection rise = WindowAnimator.fly(button, SUNK, RISEN, 0f, 1f, RISE_NANOS, RISE, RISE_FADE_NANOS,
-                    CgEasings.LINEAR, LEAD + i * STAGGER, false, () -> button.removeClass(Taskbar.RISING_CLASS));
-            if (rise == Connection.DISCONNECTED) button.removeClass(Taskbar.RISING_CLASS);
-            else motion.playing.add(rise);
-            motion.rising.add(button);
-        }
+    /** {@code bar} slides in, its top light draws out from the middle, and {@code buttons} rise into it in their order. */
+    static TaskbarMotion enter(UIElement bar, List<? extends UIElement> buttons) {
+        TaskbarMotion motion = new TaskbarMotion(buttons);
+        if (!WindowAnimator.isEnabled()) return motion;
+        for (int i = 0; i < motion.buttons.size(); i++) motion.mark(motion.buttons.get(i), "--taskbar-rise-index", i);
+        // At rest once in: nothing to hold
+        motion.playing = bar.playState(ENTERING, motion::stop);
         return motion;
     }
 
-    /** The buttons it moves, which a stop takes their own pictures back from. */
-    private final List<UIElement> rising = new ArrayList<>();
-
     /**
-     * {@code bar} slides down out of sight, fading, its {@code buttons} sinking out last first and its {@code edge}
-     * pulling back into the middle as it goes, then {@code done}; with {@code holds}, all of it stays out of sight until stopped.
+     * {@code bar} slides down out of sight, fading, its {@code buttons} sinking out last first and its top light pulling
+     * back into the middle as it goes, then {@code done}; with {@code holds}, all of it stays out of sight until stopped.
      */
-    static TaskbarMotion leave(UIElement bar, UIElement edge, List<? extends UIElement> buttons, boolean holds,
-                               Runnable done) {
-        TaskbarMotion motion = new TaskbarMotion();
-        int count = buttons.size();
-        long stagger = count < 2 ? 0L : Math.min(SINK_STAGGER, SINK_SPREAD / (count - 1));
-        for (int i = 0; i < count; i++) {
-            UIElement button = buttons.get(count - 1 - i);
-            button.addClass(Taskbar.RISING_CLASS);
-            // HELD SUNK, whether or not the bar holds: one back at rest would show on the bar still sliding.
-            Connection sink = WindowAnimator.fly(button, RISEN, SUNK, 1f, 0f, SINK_NANOS, SINK, SINK_NANOS,
-                    CgEasings.LINEAR, i * stagger, true, null);
-            if (sink == Connection.DISCONNECTED) button.removeClass(Taskbar.RISING_CLASS);
-            else motion.playing.add(sink);
-            motion.rising.add(button);
+    static TaskbarMotion leave(UIElement bar, List<? extends UIElement> buttons, boolean holds, Runnable done) {
+        TaskbarMotion motion = new TaskbarMotion(buttons);
+        if (!WindowAnimator.isEnabled()) {
+            done.run();
+            return motion;
         }
-        // Ends with the slide, so neither is seen at rest while the other still plays.
-        Connection gather = WindowAnimator.fly(edge, EDGE_DRAWN, EDGE_GATHERED, 1f, 0f, LEAVE_NANOS, EDGE_RETRACT,
-                LEAVE_NANOS, EDGE_RETRACT, 0L, holds, null);
-        if (gather != Connection.DISCONNECTED) motion.playing.add(gather);
-        Connection out = WindowAnimator.fly(bar, UP, DOWN, 1f, 0f, LEAVE_NANOS, LEAVE, LEAVE_NANOS, LEAVE_FADE, 0L,
-                holds, done);
-        if (out == Connection.DISCONNECTED) done.run();
-        else motion.playing.add(out);
+        int count = motion.buttons.size();
+        for (int i = 0; i < count; i++) motion.mark(motion.buttons.get(count - 1 - i), "--taskbar-sink-index", i);
+        bar.setVariable("--taskbar-sink-gaps", String.valueOf(Math.max(1, count - 1)));
+        motion.playing = bar.playState(LEAVING, () -> {
+            done.run();
+            if (!holds) motion.stop();
+        });
         return motion;
+    }
+
+    /** A button that moves with the bar: a picture of its own while it does, and its place in the order. */
+    private void mark(UIElement button, String index, int at) {
+        button.addClass(Taskbar.RISING_CLASS);
+        button.setVariable(index, String.valueOf(at));
     }
 
     /** Ends it now, everything at rest. */
     void stop() {
-        for (Connection connection : playing) connection.disconnect();
-        playing.clear();
-        for (UIElement button : rising) button.removeClass(Taskbar.RISING_CLASS);
-        rising.clear();
+        playing.disconnect();
+        playing = Connection.DISCONNECTED;
+        for (UIElement button : buttons) button.removeClass(Taskbar.RISING_CLASS);
+        buttons.clear();
     }
 }
