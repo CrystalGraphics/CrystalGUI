@@ -136,6 +136,30 @@ panel = [
 ]
 clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }
 
+# A spring, with and without a bounce
+[[picture]]
+name = "transition-spring"
+like = "transition"
+panel = [
+    { css = "transition: transform 1s\n  spring(0);" },
+    { css = "transition: transform 1s\n  spring(0.3);" },
+    { css = "transition: transform 1s\n  spring(0.6);" },
+    { css = "transition: transform 1s\n  spring(-0.5);" },
+]
+clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }
+
+# Sent back partway along: a timed curve starts again, a spring keeps its speed
+[[picture]]
+name = "transition-spring-interrupted"
+like = "transition"
+panel = [
+    { css = "transition: transform 1s\n  ease;" },
+    { css = "transition: transform 1s\n  spring(0.2);" },
+]
+clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]], later = [
+    [0.35, ["glide", ".stage", 10, 10, 0.1]],
+] }
+
 # A material drives the change from one picture to another
 [[picture]]
 name = "transition-material"

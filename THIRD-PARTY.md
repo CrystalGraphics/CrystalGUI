@@ -296,6 +296,13 @@ BSD-3-Clause.
 
 **Modified**: no `url()` and no `calc()`; amounts are limited where the value is made rather than where it is parsed.
 
+## Chromium — reversing an interrupted transition (BSD-3-Clause)
+
+`AnimationEngine.transition()` (`core/src/main/java/com/crystalgui/style/animation/AnimationEngine.java`) ports the
+reversing rule of Blink's `CSSAnimations::CalculateTransitionUpdateForPropertyHandle`
+(`third_party/blink/renderer/core/animation/css/css_animations.cc`): a transition sent back to where it started is
+shortened by how far it had gone — Copyright 2013 Google Inc., licensed BSD-3-Clause.
+
 ## Chromium — CSS tokenizer and variables (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/style/sheet/syntax/CssTokenizer.java` ports Blink's `CSSTokenizer`

@@ -158,6 +158,29 @@ And these have a different **delay**:
 
 <img src="../../../../images/css/reference/motion/transitions/transition-steps.webp" alt="A clip of four cards moving to the right over one second. With steps(4) the card moves in four jumps. With steps(4, jump-start) the first jump is at once. With step-end it stays still, then jumps to the end. With linear(0, 0.8 20%, 1) it races most of the way, then creeps" width="300">
 
+**A change can also move like a spring.** `spring()` is CrystalGUI's own easing, and no web browser has it. The
+element moves as if a spring pulls it to its final value. With a bounce, it goes past that value and swings back a
+few times, each swing smaller than the last. It always comes to rest by the end of the transition's time.
+
+| Easing | How the change happens |
+|---|---|
+| `spring()` or `spring(0)` | moves quickly, then slows down and stops exactly on its final value, with no bounce |
+| `spring(0.3)` | goes past its final value once or twice, then settles. The bounce can be from `0` to `1`: `1` swings the most |
+| `spring(-0.5)` | a bounce below `0` rushes most of the way, then creeps the last part, and never goes past its final value. It can be down to `-1` |
+
+<img src="../../../../images/css/reference/motion/transitions/transition-spring.webp" alt="A clip of four cards moving to the right over one second. With spring(0) the card stops smoothly on its place. With spring(0.3) it goes a little past its place and swings back. With spring(0.6) it swings further past and back. With spring(-0.5) it rushes most of the way, then creeps the last part without going past it" width="300">
+
+**A spring keeps its speed when you change its target.** If a transition is still moving when its value changes
+again, the new transition starts from where the element is, as every transition does. A timed one, such as `ease`,
+then follows its own curve. If either the old or the new transition is a `spring()`, the element also keeps the speed
+it was moving at, and turns smoothly towards its new target instead of starting again from a stop. In the clip, the mouse leaves
+the card partway along, which sends it back:
+
+<img src="../../../../images/css/reference/motion/transitions/transition-spring-interrupted.webp" alt="A clip of two cards. The mouse moves onto them and they set off to the right, then it leaves partway along, which sends them back. With ease, the card stops and starts again from a standstill. With spring(0.2), it carries on to the right, then turns and swings back to its start" width="300">
+
+A `spring()` transition with a time of `0s` changes at once, and CrystalGUI writes a warning in the log the first time
+that happens for each property.
+
 A **material** can draw a change from one picture to another itself, instead of the fade. Here a line sweeps across
 the card, and the new picture follows it:
 

@@ -11,13 +11,14 @@ import com.crystalgraphics.easing.CgStepsEasing;
 import com.crystalgui.style.CssParsingUtil;
 
 /**
- * {@code step-start}, {@code step-end}, {@code steps()} and {@code linear()}: an easing that keeps the CSS it was read
- * from, so a transition writes it back.
+ * {@code step-start}, {@code step-end}, {@code steps()}, {@code linear()} and {@code spring()}: an easing that keeps the
+ * CSS it was read from, so a transition writes it back. {@code spring()} is CrystalGUI's own.
  *
  * <pre>{@code
  * transition: left 1s steps(4);                       // four jumps, the last one at the end
  * transition: left 1s steps(4, jump-both);            // jumps at both ends too
  * transition: left 1s linear(0, 0.8 20%, 0.6, 1);     // straight lines through these points
+ * transition: left 400ms spring(0.3);                  // a spring that settles by the end, bouncing a little
  * }</pre>
  *
  * @param css   what was read
@@ -57,11 +58,31 @@ public record CssTimingFunction(String css, CgEasing curve) implements CgEasing 
             if (jump == null || count < (jump == CgStepsEasing.Jump.NONE ? 2 : 1)) return null;
             return new CssTimingFunction(text, CgEasings.steps(count, jump));
         }
+        if (text.startsWith("spring(")) {
+            CgEasing spring = spring(text.substring(7, text.length() - 1).trim());
+            return spring == null ? null : new CssTimingFunction(text, spring);
+        }
         if (text.startsWith("linear(")) {
             CgEasing line = linear(text.substring(7, text.length() - 1));
             return line == null ? null : new CssTimingFunction(text, line);
         }
         return null;
+    }
+
+    /**
+     * {@code spring(<bounce>?)}: a bounce from -1 (creeping in) through 0 (the default: no overshoot) to 1 (bouncing
+     * most), or null for anything else.
+     */
+    @Nullable
+    private static CgEasing spring(String body) {
+        if (body.isEmpty()) return CgEasings.spring(0);
+        double bounce;
+        try {
+            bounce = Double.parseDouble(body);
+        } catch (NumberFormatException malformed) {
+            return null;
+        }
+        return bounce >= -1 && bounce <= 1 ? CgEasings.spring(bounce) : null;
     }
 
     /** {@code <number> && <percentage>{0,2}} stops, placed as CSS Easing 2 places them. */

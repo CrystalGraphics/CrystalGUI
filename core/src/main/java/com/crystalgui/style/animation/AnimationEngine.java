@@ -2,15 +2,22 @@ package com.crystalgui.style.animation;
 
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgEasings;
+import com.crystalgraphics.easing.CgSpringEasing;
+import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.ElementStyle;
 import com.crystalgui.style.property.IValueInterpolator;
 import com.crystalgui.style.property.Shorthands;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.layout.dimension.CalcSize;
+import com.crystalgui.style.property.visual.border.LengthPercent;
+import com.crystalgui.style.property.visual.color.ColorProperty;
+import com.crystalgui.style.property.visual.transform.Transform;
+import com.crystalgui.style.transition.CssTimingFunction;
 import com.crystalgui.style.transition.InterpolateSize;
 import com.crystalgui.style.transition.TransitionPhase;
 import com.crystalgui.style.transition.TransitionSpec;
+import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import dev.vfyjxf.taffy.style.TaffyDimension;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.Styleable;
@@ -103,6 +110,23 @@ public final class AnimationEngine {
         CgUiImage.Material material;
         /** It has sent {@code transitionstart}. */
         boolean begun;
+        /**
+         * The velocity it carries from the motion it interrupted, as terms each added on top of it; null for none. A
+         * spring's response to each, or a timed curve's {@link #hermite}, so it leaves at the speed the other had.
+         */
+        @Nullable
+        Carry[] carries;
+        /** CSS Transitions' reversing-adjusted start value and shortening factor, as Blink keeps them. */
+        Object reversingStart;
+        double shortening = 1;
+    }
+
+    /**
+     * A velocity carried into a transition: along the line {@code from} to {@code to} of the motion it came from, in
+     * fractions of that line per whole duration of the transition carrying it. What the Animations tab shows of an
+     * interruption.
+     */
+    record Carry(Object from, Object to, double velocity) {
     }
 
     private static final class Animated {
@@ -456,6 +480,7 @@ public final class AnimationEngine {
         // A property that cannot be blended changes at once unless the transition says `allow-discrete`
         boolean discrete = property.isDiscrete() || property.getInterpolator() == IValueInterpolator.BINARY;
         if (spec == null || spec.durationNanos() <= 0 || discrete && !spec.allowDiscrete()) {
+            if (spec != null && spec.durationNanos() <= 0 && springOf(spec.easing()) != null) zeroSpring(property, spec);
             cancelTransition(element, property);
             return false;
         }
@@ -468,9 +493,29 @@ public final class AnimationEngine {
         Object animateFrom = from;
         Animated animated = active.get(element);
         Running inFlight = animated == null ? null : transitionOf(animated, property);
+        CgEasing easing = spec.easing();
+        long duration = spec.durationNanos(), delay = spec.delayNanos();
+        Object reversingStart = null;
+        double shortening = 1;
+        Carry[] carries = null;
         if (inFlight != null) {
-            animateFrom = awaiting.containsKey(inFlight) ? inFlight.from
-                    : transitionValue(inFlight, transitionProgress(inFlight, now));
+            boolean waits = awaiting.containsKey(inFlight);
+            double progress = waits ? 0 : transitionProgress(inFlight, now);
+            animateFrom = waits ? inFlight.from : transitionValue(inFlight, progress);
+            CgSpringEasing spring = springOf(easing);
+            // A timed transition back to where the last one started runs for as long as that one had run, as the web's
+            // reversing rule (Blink's CalculateTransitionUpdateForPropertyHandle)
+            if (spring == null && !waits && Objects.equals(to, inFlight.reversingStart)) {
+                reversingStart = inFlight.to;
+                shortening = Math.max(0, Math.min(1, progress * inFlight.shortening + (1 - inFlight.shortening)));
+                duration = (long) (duration * shortening);
+                if (delay < 0) delay = (long) (delay * shortening);
+            }
+            // A spring, or anything interrupting one, keeps the speed it had: the web drops it
+            if (!waits && duration > 0 && (spring != null || springOf(inFlight.spec.effectEasing()) != null)) {
+                carries = carried(property, inFlight, progress, animateFrom, to, easing, duration);
+                if (carries != null && spring != null) easing = withCarry(easing, spring, carries);
+            }
             animated.transitions.remove(inFlight);
             transitionCancelled(element, inFlight);
         }
@@ -482,8 +527,11 @@ public final class AnimationEngine {
         one.to = to;
         one.material = drivenByMaterial(property) ? spec.material() : null;
         one.start = now;
-        one.spec = new AnimationSpec(property.name, spec.durationNanos(), CgEasings.LINEAR, spec.easing(), 0,
-                spec.delayNanos(), 0, 1, false, false, false, true, false, AnimationTimeline.AUTO, AnimationRange.NORMAL,
+        one.carries = carries;
+        one.reversingStart = reversingStart != null ? reversingStart : animateFrom;
+        one.shortening = shortening;
+        one.spec = new AnimationSpec(property.name, duration, CgEasings.LINEAR, easing, 0,
+                delay, 0, 1, false, false, false, true, false, AnimationTimeline.AUTO, AnimationRange.NORMAL,
                 Composition.Mode.REPLACE, null);
         one.named = new StyleProperty<?>[] {property};
         if (ends != null && ends.pending()) awaiting.put(one, new Request(element, property, (TaffyDimension) to));
@@ -595,7 +643,127 @@ public final class AnimationEngine {
             if (progress >= 1) return one.to;
             return new CgUiImage.Change((CgUiImage) one.from, (CgUiImage) one.to, eased, one.material);
         }
-        return ((StyleProperty) one.transitioned).getInterpolator().interpolate(one.from, one.to, eased);
+        IValueInterpolator lerp = ((StyleProperty) one.transitioned).getInterpolator();
+        Object value = lerp.interpolate(one.from, one.to, eased);
+        if (one.carries == null || progress >= 1) return value;
+        CgSpringEasing spring = springOf(easing);
+        for (Carry carry : one.carries) {
+            double along = spring != null ? spring.response(progress, carry.velocity()) : hermite(progress, carry.velocity());
+            if (along == 0) continue;
+            // value + (to - from)·along, by interpolation alone: from + 2·((value + from + (to - from)·along) / 2 - from)
+            Object onLine = lerp.interpolate(carry.from(), carry.to(), (float) along);
+            Object midway = lerp.interpolate(value, onLine, 0.5f);
+            value = lerp.interpolate(carry.from(), midway, 2f);
+        }
+        return value;
+    }
+
+    /**
+     * The cubic Hermite term {@code h10}: 0 with slope {@code velocity} at the start, 0 with no slope at the end. What
+     * carries a spring's speed into a timed transition and lets it go by the end.
+     */
+    static double hermite(double progress, double velocity) {
+        if (progress <= 0 || progress >= 1) return 0;
+        double rest = 1 - progress;
+        return velocity * progress * rest * rest;
+    }
+
+    /** {@link #hermite}'s slope, per whole duration. */
+    private static double hermiteVelocity(double progress, double velocity) {
+        if (progress < 0 || progress >= 1) return 0;
+        return velocity * (1 - progress) * (1 - 3 * progress);
+    }
+
+    /** The spring a transition's easing is, through its CSS, or null for any other curve. */
+    @Nullable
+    static CgSpringEasing springOf(@Nullable CgEasing easing) {
+        if (easing instanceof CssTimingFunction css) easing = css.curve();
+        return easing instanceof CgSpringEasing spring ? spring : null;
+    }
+
+    /** {@code easing}'s spring widened so the largest carried speed settles by the end too, keeping its CSS. */
+    private static CgEasing withCarry(CgEasing easing, CgSpringEasing spring, Carry[] carries) {
+        double most = 0;
+        for (Carry carry : carries) most = Math.max(most, Math.abs(carry.velocity()));
+        CgSpringEasing wider = spring.withCarry(most);
+        return easing instanceof CssTimingFunction css ? new CssTimingFunction(css.css(), wider) : wider;
+    }
+
+    /** At most this many carried terms: the smallest are let go. */
+    private static final int CARRIES = 4;
+
+    /**
+     * What a transition interrupting {@code old} at {@code progress} carries of its speed, per component: each line
+     * {@code old} moves along, at its speed now, in fractions of that line per new duration. A timed new motion also
+     * takes away its own starting speed, so the two together leave at exactly {@code old}'s. Null where the values do
+     * not add (a keyword, transform lists that do not match): there the web's rule holds, and no speed is kept.
+     */
+    @Nullable
+    private static Carry[] carried(StyleProperty<?> property, Running old, double progress, Object from, Object to,
+                                   CgEasing easing, long duration) {
+        // Paused, still in its delay, or over: it is not moving
+        if (old.spec.duration() <= 0 || old.pausedAt >= 0 || progress <= 0 || progress >= 1) return null;
+        double perNew = old.rate * duration / (double) old.spec.duration();
+        List<Carry> terms = new ArrayList<>(2 + (old.carries == null ? 0 : old.carries.length));
+        CgEasing oldEasing = old.spec.effectEasing();
+        terms.add(new Carry(old.from, old.to, (oldEasing == null ? 1 : oldEasing.velocity(progress)) * perNew));
+        if (old.carries != null) {
+            CgSpringEasing oldSpring = springOf(oldEasing);
+            for (Carry carry : old.carries) {
+                double slope = oldSpring != null ? oldSpring.responseVelocity(progress, carry.velocity())
+                        : hermiteVelocity(progress, carry.velocity());
+                terms.add(new Carry(carry.from(), carry.to(), slope * perNew));
+            }
+        }
+        if (springOf(easing) == null) terms.add(new Carry(from, to, -easing.velocity(0)));
+        for (Carry term : terms) {
+            if (!adds(property, to, term.from()) || !adds(property, to, term.to())) return null;
+        }
+        if (!adds(property, to, from)) return null;
+        terms.removeIf(term -> Math.abs(term.velocity()) < 1e-6);
+        if (terms.isEmpty()) return null;
+        terms.sort(Comparator.comparingDouble(term -> -Math.abs(term.velocity())));
+        return terms.subList(0, Math.min(CARRIES, terms.size())).toArray(new Carry[0]);
+    }
+
+    /**
+     * Whether {@code a} and {@code b} interpolate as numbers do, one component at a time, so a speed added to one adds to
+     * the other: numbers, lengths of one kind, colours, and transform lists of the same functions.
+     */
+    static boolean adds(StyleProperty<?> property, Object a, Object b) {
+        if (a instanceof Float && b instanceof Float) return true;
+        if (property instanceof ColorProperty && a instanceof Integer && b instanceof Integer) return true;
+        if (a instanceof TaffyDimension x && b instanceof TaffyDimension y) {
+            return x.isLength() && y.isLength() || x.isPercent() && y.isPercent();
+        }
+        if (a instanceof LengthPercentageAuto x && b instanceof LengthPercentageAuto y) {
+            return x.getType() == y.getType() && (x.isLength() || x.isPercent());
+        }
+        if (a instanceof LengthPercent x && b instanceof LengthPercent y) return x.percent == y.percent;
+        if (a instanceof Transform x && b instanceof Transform y) {
+            List<Transform.Op> p = x.ops(), q = y.ops();
+            if (p.size() != q.size()) return false;
+            for (int i = 0; i < p.size(); i++) {
+                Transform.Kind kind = p.get(i).kind();
+                if (kind != q.get(i).kind() || kind == Transform.Kind.MATRIX_3D || kind == Transform.Kind.PERSPECTIVE
+                        || kind == Transform.Kind.ROTATE_AXIS) return false;
+                if (p.get(i).lx().percent != q.get(i).lx().percent || p.get(i).ly().percent != q.get(i).ly().percent) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /** Names, once each, a spring transition with no time to settle in: it changes at once. */
+    private static final Set<String> ZERO_SPRINGS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private static void zeroSpring(StyleProperty<?> property, TransitionSpec spec) {
+        String what = property.name + " " + spec.easing();
+        if (ZERO_SPRINGS.size() < 256 && ZERO_SPRINGS.add(what)) {
+            CrystalGuiCore.LOGGER.warn("transition of {} with spring() has no duration: it changes at once", what);
+        }
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

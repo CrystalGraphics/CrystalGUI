@@ -11257,6 +11257,7 @@ com/crystalgui/style/animation/EffectTiming
   method public,final toString ()Ljava/lang/String;
   method public,static auto ()Lcom/crystalgui/style/animation/EffectTiming;
   method public,static of (D)Lcom/crystalgui/style/animation/EffectTiming;
+  method public,static spring (Lcom/crystalgraphics/easing/CgSpringEasing;)Lcom/crystalgui/style/animation/EffectTiming;
 com/crystalgui/style/animation/EffectTiming$Direction
   access public,final,enum
   extends java/lang/Enum
