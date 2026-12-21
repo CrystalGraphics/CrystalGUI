@@ -253,6 +253,25 @@ public class ViewTransitionTest {
         assertNull(panel.activeViewTransition());
     }
 
+    /** Once its state has changed, a named element is shown only by its pictures until the transition ends: never live. */
+    @Test
+    public void theNewStateIsNeverShownLiveBeforeTheTransitionEnds() {
+        lay("::view-transition-group(card) { animation-duration: 200ms; }");
+        boolean[] updated = {false};
+        ViewTransition transition = document.startViewTransition(() -> {
+            card.getStyle().getLayoutGroup().marginLeft(100f);
+            updated[0] = true;
+        });
+        for (int i = 0; i < 40 && !transition.isFinished(); i++) {
+            frame(16);
+            if (!updated[0] || transition.isFinished()) continue;
+            java.util.Set<com.crystalgui.ui.box.Box> hidden = transition.hiddenBoxes();
+            assertEquals("frame " + i + ": updated, so the card is shown by its pictures", true,
+                    hidden != null && hidden.contains(card.box()));
+        }
+        assertEquals(true, transition.isFinished());
+    }
+
     /** The pictures are over everything in the scope, as the web's top layer is, whatever z-index its children carry. */
     @Test
     public void theOverlayStacksAboveTheScopesChildren() {
