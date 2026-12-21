@@ -169,10 +169,14 @@ public final class Transform {
      * }</pre>
      */
     public static Transform composed(com.crystalgui.style.ComputedStyle style) {
-        Transform all = style.get(com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM);
-        Transform translate = style.get(com.crystalgui.style.property.StylePropertyRegistry.TRANSLATE);
-        Transform rotate = style.get(com.crystalgui.style.property.StylePropertyRegistry.ROTATE);
-        Transform scale = style.get(com.crystalgui.style.property.StylePropertyRegistry.SCALE);
+        return composed(style.get(com.crystalgui.style.property.StylePropertyRegistry.TRANSFORM),
+                style.get(com.crystalgui.style.property.StylePropertyRegistry.TRANSLATE),
+                style.get(com.crystalgui.style.property.StylePropertyRegistry.ROTATE),
+                style.get(com.crystalgui.style.property.StylePropertyRegistry.SCALE));
+    }
+
+    /** {@code translate}, {@code rotate} and {@code scale}, then {@code all}: CSS's order for the four properties. */
+    public static Transform composed(Transform all, Transform translate, Transform rotate, Transform scale) {
         if (translate.isIdentity() && rotate.isIdentity() && scale.isIdentity()) return all;
         List<Op> ops = new ArrayList<>(translate.ops());
         ops.addAll(rotate.ops());

@@ -135,6 +135,31 @@ public final class DocumentTimeline implements Timeline {
         return AnimationTimeline.AUTO;
     }
 
+    /**
+     * How the document's time follows the host's, as of this frame: what the compositor reads on the render thread to
+     * sample at the moment a frame is presented, in the document's time. Immutable.
+     *
+     * <pre>{@code
+     * DocumentTimeline.Mapping mapping = document.timeline().mapping();   // on the document's thread
+     * long at = mapping.at(DocumentTimeline.hostNanos());                 // on the render thread, at present
+     * }</pre>
+     *
+     * Under a virtual clock it stands still at the document's time: nothing moves between the document's frames.
+     */
+    public record Mapping(long base, long hostAt, double rate) {
+
+        /** The document's time at the host's {@code hostNanos}. */
+        public long at(long hostNanos) {
+            return base + (long) ((hostNanos - hostAt) * rate);
+        }
+    }
+
+    /** How the document's time follows the host's as of this frame. @see Mapping */
+    public Mapping mapping() {
+        if (clock == null) return new Mapping(0, 0, 1);
+        return clock.mapping();
+    }
+
     /** A document's time: its source's, read once a frame, through its pause and rate. The document's thread. */
     private static final class Clock {
         private LongSupplier source = HOST_TIME;
@@ -166,6 +191,11 @@ public final class DocumentTimeline implements Timeline {
             }
             lastRead = read;
             now = base + (long) ((read - sourceAt) * rate);
+        }
+
+        Mapping mapping() {
+            long at = now();
+            return source == HOST_TIME ? new Mapping(base, sourceAt, rate) : new Mapping(at, 0, 0);
         }
 
         /** From the time it has now, at {@code rate}. */

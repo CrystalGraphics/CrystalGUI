@@ -152,6 +152,32 @@ public final class ComputedStyle {
 
     private boolean inheritsExplicitly;
 
+    /**
+     * Whether {@code a} and {@code b} hold the same values but for {@code except}: Blink's compositing-only style
+     * difference, for a box whose transform and opacity only move its composite. Walks every value: ask only where the
+     * answer saves a repaint.
+     */
+    public static boolean sameExcept(ComputedStyle a, ComputedStyle b, StyleProperty<?>[] except) {
+        if (a.effectiveZoom != b.effectiveZoom || !Arrays.equals(a.inherited, b.inherited)) return false;
+        int skippedA = 0, skippedB = 0;
+        for (StyleProperty<?> each : except) {
+            if (a.values.containsKey(each)) skippedA++;
+            if (b.values.containsKey(each)) skippedB++;
+        }
+        if (a.values.size() - skippedA != b.values.size() - skippedB) return false;
+        for (Map.Entry<StyleProperty<?>, Object> entry : a.values.entrySet()) {
+            StyleProperty<?> property = entry.getKey();
+            if (excepted(property, except)) continue;
+            if (!Objects.equals(entry.getValue(), b.values.get(property))) return false;
+        }
+        return true;
+    }
+
+    private static boolean excepted(StyleProperty<?> property, StyleProperty<?>[] except) {
+        for (StyleProperty<?> each : except) if (each == property) return true;
+        return false;
+    }
+
     /** Whether a property that does not inherit was written {@code inherit}, so any new parent style rebuilds this one. */
     boolean inheritsExplicitly() {
         return inheritsExplicitly;

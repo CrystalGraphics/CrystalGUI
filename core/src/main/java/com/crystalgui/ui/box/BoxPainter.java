@@ -417,6 +417,9 @@ public final class BoxPainter {
         }
     }
 
+    /** How far past a whole pixel a surface's region may land and still round to it. */
+    private static final float REGION_SLACK = 1e-3f;
+
     /** The kept-layer walk drawing lands in now, while a surface is being drawn; null otherwise. */
     @Nullable
     private CgKeptLayer.Walk walking;
@@ -438,7 +441,10 @@ public final class BoxPainter {
             base = new Matrix4f(base).mul(world.invert());
         }
         inkThrough(box, base);
-        float x0 = ink[0], y0 = ink[1], x1 = ink[2], y1 = ink[3];
+        // Whole pixels, out: a turning box's rest is base x (rest^-1 x local)^-1, exact only to the float, and a region
+        // that moves in its last bits never holds its picture
+        float x0 = (float) Math.floor(ink[0] + REGION_SLACK), y0 = (float) Math.floor(ink[1] + REGION_SLACK);
+        float x1 = (float) Math.ceil(ink[2] - REGION_SLACK), y1 = (float) Math.ceil(ink[3] - REGION_SLACK);
         // KEYED BY ITS NODE, so a window shown again finds its picture; a mirror's box is not its node's.
         Object key = box.node().box() == box ? box.node() : box;
         Surface surface = ctx.surface(key, x0, y0, x1, y1);

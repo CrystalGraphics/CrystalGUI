@@ -6,7 +6,11 @@ import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.service.CompositorAnimation;
+import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.animation.CompositorAnimation;
+import com.crystalgui.style.animation.DocumentTimeline;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.border.LengthPercent;
 import org.joml.Matrix4f;
 
 import javax.annotation.Nullable;
@@ -15,14 +19,16 @@ import java.util.List;
 
 /**
  * What moves between a sequenced document's frames, on the render thread: an element following the pointer, and the
- * compositor's animations (a window opening, minimising), each written into the presented frame's property values.
+ * animations the engine promoted (a window opening, a card fading in), each written into the presented frame's
+ * property values at the present's document time.
  * Chromium's compositor-thread animations and scroll: the document records slowly, the picture still moves.
  *
  * <ul>
  *   <li>{@link #follow} and {@link #motions} run on the document as a frame is committed; everything else on the render
  *       thread.</li>
- *   <li>A flight that reveals a window waits for the frame carrying it to present and settle (Chrome's paint holding),
- *       so the window's first execution's stall never lands inside the flight.</li>
+ *   <li>A promoted animation starts at the present of the frame carrying it, as Chromium's composited animations do;
+ *       one that reveals something (from opacity 0) waits for that frame to present and settle (Chrome's paint
+ *       holding), so a window's first execution's stall never lands inside it.</li>
  * </ul>
  */
 final class CompositorMotion {
@@ -96,20 +102,25 @@ final class CompositorMotion {
                 minX, Math.max(minX, bx1 - x1), minY, Math.max(minY, by1 - y1));
     }
 
-    /** What the compositor plays in {@code frame}: every animation handed to it, with its box's node if it has one. */
+    /** What the compositor plays in {@code frame}: every animation the engine promoted, with its box's node if it has one. */
     static List<UiCommit.Motion> motions(UIDocument document, @Nullable CgCanvasFrame frame) {
-        List<CompositorAnimation> playing = document.scheduler().onCompositor();
+        List<CompositorAnimation> playing = document.styles().animations().promoted();
         if (frame == null || playing.isEmpty()) return List.of();
         List<UiCommit.Motion> motions = new ArrayList<>(playing.size());
         for (CompositorAnimation animation : playing) {
-            Box box = animation.target().box();
+            Box box = animation.target() instanceof UIElement element ? element.box() : null;
             int moved = box == null ? 0 : box.movedNode(frame.frameId());
             if (moved == 0) {
                 motions.add(new UiCommit.Motion(animation, 0, 0, null, null, null, 0f, 0f, 0f, 0f, 0f, 0f));
                 continue;
             }
             float width = box.width(), height = box.height();
-            float originX = animation.originX(width), originY = animation.originY(height);
+            ComputedStyle style = box.node().computedStyle();
+            // A pinned origin outranks the cascade's, as BoxTree draws it
+            float originX = box.transformOriginX() != null ? box.transformOriginX()
+                    : origin(style.get(StylePropertyRegistry.TRANSFORM_ORIGIN_X), width);
+            float originY = box.transformOriginY() != null ? box.transformOriginY()
+                    : origin(style.get(StylePropertyRegistry.TRANSFORM_ORIGIN_Y), height);
             Matrix4f recorded = box.transform().applyTo(new Matrix4f(), 0f, 0f, width, height,
                     box.transformOriginX() != null ? box.transformOriginX() : originX,
                     box.transformOriginY() != null ? box.transformOriginY() : originY);
@@ -122,6 +133,10 @@ final class CompositorMotion {
                     Math.round(place.m30()), Math.round(place.m31())));
         }
         return motions;
+    }
+
+    private static float origin(@Nullable LengthPercent origin, float size) {
+        return origin == null ? 0f : origin.resolve(size);
     }
 
     // ── On the render thread ────────────────────────────────────────────────────────────────────
@@ -156,8 +171,9 @@ final class CompositorMotion {
     private boolean animate(UiCommit commit) {
         List<UiCommit.Motion> motions = commit.motions();
         if (motions.isEmpty() || commit.frame() == null || commit == settled) return false;
-        long now = System.nanoTime();
-        boolean start = readyToStart(motions, now);
+        long host = System.nanoTime();
+        long now = commit.time().at(DocumentTimeline.hostNanos());
+        boolean start = readyToStart(motions, host, now);
         boolean finished = true;
         for (int i = 0; i < motions.size(); i++) {
             UiCommit.Motion motion = motions.get(i);
@@ -165,27 +181,33 @@ final class CompositorMotion {
             if (start || !reveals(animation, now)) animation.startAt(now);
             finished &= animation.isFinished(now);
             if (motion.moved() == 0) continue;
-            Transform at = animation.transformAt(now);
-            at.applyTo(motionAt.identity(), 0f, 0f, motion.width(), motion.height(), motion.originX(), motion.originY());
-            motionNode.set(motion.place()).mul(motionAt).mul(motion.recordedInverse()).mul(motion.placeInverse())
-                    .translate(motion.cornerX(), motion.cornerY(), 0f);
-            commit.frame().values().transform(motion.moved(), motionNode.m00(), motionNode.m01(), motionNode.m10(),
-                    motionNode.m11(), motionNode.m30(), motionNode.m31());
-            if (motion.faded() != 0) commit.frame().values().opacity(motion.faded(), animation.opacityAt(now));
+            // Only what it moves: another promoted animation may move the rest of the same box
+            if (animation.movesTransform()) {
+                Transform at = animation.transformAt(now);
+                at.applyTo(motionAt.identity(), 0f, 0f, motion.width(), motion.height(), motion.originX(), motion.originY());
+                motionNode.set(motion.place()).mul(motionAt).mul(motion.recordedInverse()).mul(motion.placeInverse())
+                        .translate(motion.cornerX(), motion.cornerY(), 0f);
+                commit.frame().values().transform(motion.moved(), motionNode.m00(), motionNode.m01(), motionNode.m10(),
+                        motionNode.m11(), motionNode.m30(), motionNode.m31());
+            }
+            if (motion.faded() != 0 && animation.movesOpacity()) {
+                commit.frame().values().opacity(motion.faded(), animation.opacityAt(now));
+            }
         }
         if (finished) settled = commit;
         return true;
     }
 
-    /** A flight that has not started and starts unseen: an open or a restore, which a window already shown never waits for. */
+    /** A promoted animation that has not started and starts unseen: an open or a restore, which waits to settle. */
     private static boolean reveals(CompositorAnimation animation, long now) {
-        return animation.startNanos() == 0L && animation.opacityAt(now) == 0f;
+        return animation.pending() && animation.opacityAt(now) == 0f;
     }
 
     /** Whether the revealing flights in {@code motions} start now; see {@link #animate}. */
-    private boolean readyToStart(List<UiCommit.Motion> motions, long now) {
+    private boolean readyToStart(List<UiCommit.Motion> motions, long host, long now) {
         boolean waiting = false;
         for (int i = 0; i < motions.size() && !waiting; i++) waiting = reveals(motions.get(i).animation(), now);
+        now = host;
         if (!waiting) {
             waitingSince = 0L;
             return false;

@@ -273,7 +273,9 @@ public class AnimationsTab extends UIElement {
         String timing = end > 0 ? String.format(Locale.ROOT, "%.0f / %.0f ms", time, end)
                 : String.format(Locale.ROOT, "%.0f ms, no end", time);
         String title = kind(animation) + "  " + label(animation) + "  on " + describe(animation.target());
-        String details = state + "  ·  " + timing + "  ·  " + curve(animation.easing());
+        String details = state + "  ·  " + timing + "  ·  " + curve(animation.easing())
+                + (animation.waitingForPresent() ? "  ·  compositor, waiting for its present"
+                : animation.onCompositor() ? "  ·  compositor" : "");
         StringBuilder carries = new StringBuilder();
         List<Animation.Carried> carried = animation.carried();
         for (int i = 0; i < carried.size(); i++) {

@@ -725,10 +725,10 @@ public final class Box {
         return willChange(node.computedStyle(), WillChange.TRANSFORM) || followsPointer() || animatesOnCompositor();
     }
 
-    /** Whether a compositor plays an animation on this box ({@code Animation.playOnCompositor}): moved and faded. */
+    /** Whether the compositor plays an animation the engine promoted on this box: moved and faded. */
     public boolean animatesOnCompositor() {
         UIDocument document = node.document();
-        return document != null && document.scheduler().onCompositor(node) != null;
+        return document != null && document.styles().animations().promoted(node) != null;
     }
 
     private boolean followsPointer() {

@@ -143,6 +143,20 @@ public interface Styleable extends StyleScope {
         return Double.NaN;
     }
 
+    /** Whether a compositor can move this element's own picture: it has a box, and no backdrop drawn in place. */
+    default boolean canPlayOnCompositor() {
+        return false;
+    }
+
+    /** Whether it has been laid out: a box to play on, or none yet because it joined since the last layout. */
+    default boolean laidOut() {
+        return true;
+    }
+
+    /** A compositor started or stopped playing an animation on it: its picture is recorded again, once. */
+    default void compositorChanged() {
+    }
+
     default double timelineProgress(AnimationTimeline timeline, AnimationRange range) {
         return Double.NaN;
     }

@@ -473,7 +473,13 @@ so (`userPlayState`) until the CSS stops asking for it. Times are milliseconds a
 once at the start of each frame and style pass, through the document's own pause and playback rate. Both engines, view
 transitions and every motion written in Java (`UIDocument.timeOf(element)`) read it, never `System.nanoTime`. A test
 gives its document a clock of its own, `document.timeline().virtualClock(() -> now)`; nothing swaps the process's.
-The compositor's flights still keep the wall's until they move onto the engine.
+
+**The compositor plays what the engine promotes**, by Chromium's rule: a transform or opacity animation on a box, at a
+document rate of 1, where a compositor presents the document (`AnimationEngine.promoted()`). It starts pending, at the
+present of the frame carrying it; what started in that frame waits with it. Glass, a motion path, `transform-box:
+content`, a z origin, or two animations moving one property keep it on the document. A promoted box's restyle in its
+transform and opacity alone repaints nothing (`BoxTree.restyled`). `-Dcrystalgui.animation.compositor=false` turns
+promotion off, for an A/B.
 
 ### `transform`
 

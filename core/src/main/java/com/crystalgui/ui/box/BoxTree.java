@@ -13,6 +13,7 @@ import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.animation.CompositorAnimation;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.WebkitAxisProperties;
 import com.crystalgui.style.property.layout.LayoutProperties;
@@ -1309,6 +1310,17 @@ public final class BoxTree {
      * kept at all — are recomputed here and only here, since {@code ComputedStyle} is immutable and is
      * compared by identity.</p>
      */
+    /**
+     * Whether its style changed what it paints. A box the compositor animates is restyled every frame its animation
+     * ticks, in its transform and opacity alone, and those only move its composite: Blink's compositing-only difference,
+     * so its kept picture holds.
+     */
+    private static boolean restyled(Box box, ComputedStyle style) {
+        if (box.wasStyle == style) return false;
+        return box.wasStyle == null || !box.animatesOnCompositor()
+                || !ComputedStyle.sameExcept(box.wasStyle, style, CompositorAnimation.COMPOSITABLE);
+    }
+
     private boolean damageCheck(Box box) {
         Matrix4f m = box.localToWorld;
         ComputedStyle style = box.node.computedStyle();
@@ -1332,7 +1344,7 @@ public final class BoxTree {
                 && box.wasM30 == m.m30() && box.wasM31 == m.m31()) {
             return false;
         }
-        if (box.repaintRequested || box.wasStyle != style || box.wasWidth != box.width || box.wasHeight != box.height) {
+        if (box.repaintRequested || restyled(box, style) || box.wasWidth != box.width || box.wasHeight != box.height) {
             box.contentRevision = paintEpoch;
         }
         box.repaintRequested = false;

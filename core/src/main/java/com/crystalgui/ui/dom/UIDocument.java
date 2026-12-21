@@ -126,6 +126,15 @@ public final class UIDocument extends UIElement {
         // Before any node is styled: services register more than names (a resize handle), and a tree built in
         // process decodes nothing that would bootstrap them. Idempotent.
         UIElementRegistry.bootstrap();
+        // The engine hands what Chromium's rule allows to the compositor that presents this document, if one does
+        styles.animations().compositor(this::compositesMotion,
+                () -> timeline().paused() ? 0 : timeline().playbackRate());
+    }
+
+    /** Whether a compositor presents this document's frames and plays its promoted animations. */
+    private boolean compositesMotion() {
+        Owner by = owner;
+        return by != null && by.compositesMotion();
     }
 
     // ── The frame thread ─────────────────────────────────────────────────────
@@ -473,10 +482,7 @@ public final class UIDocument extends UIElement {
 
     /** The document's frame callbacks: work each frame, after layout, on the next frame, and timers on its time. */
     public FrameScheduler scheduler() {
-        if (scheduler == null) scheduler = new FrameScheduler(() -> {
-            Owner by = owner;
-            return by != null && by.compositesMotion();
-        }, () -> timeline().nanos());
+        if (scheduler == null) scheduler = new FrameScheduler(() -> timeline().nanos());
         return scheduler;
     }
 

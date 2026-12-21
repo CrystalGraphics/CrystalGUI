@@ -203,11 +203,14 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return animate(new KeyframeEffect(this, keyframes, timing));
     }
 
-    /** As {@link #animate(List, EffectTiming)}, for an effect already made. Throws if the element is in no document. */
+    /**
+     * As {@link #animate(List, EffectTiming)}, for an effect already made: on its target, or the pseudo-element it
+     * names ({@link KeyframeEffect#pseudoElement()}). Throws if the element is in no document.
+     */
     public Animation animate(KeyframeEffect effect) {
         UIDocument owner = document();
         if (owner == null) throw new IllegalStateException("<" + name + "> is not in a document");
-        return owner.styles().animate(this, effect);
+        return owner.styles().animate(effect.effectTarget(), effect);
     }
 
     /**
@@ -221,7 +224,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     public Animation animate(KeyframeEffect effect, Timeline timeline) {
         UIDocument owner = document();
         if (owner == null) throw new IllegalStateException("<" + name + "> is not in a document");
-        return owner.styles().animate(this, effect, timeline.spec());
+        return owner.styles().animate(effect.effectTarget(), effect, timeline.spec());
     }
 
     /** Every animation on this element, in the web's order: CSS animations, then those made from Java. */
@@ -300,6 +303,32 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     @Override
     public double edgeProgress(AnimationTimeline timeline, AnimationRange range, AnimationRange.Edge edge) {
         return ScrollTimelines.edgeProgress(this, timeline, range, edge);
+    }
+
+    @Override
+    public boolean canPlayOnCompositor() {
+        Box box = box();
+        if (box == null || box.hasBackdrop()) return false;
+        // What the compositor's matrix, about the border box's origin, cannot say: Chromium's
+        // kTransformRelatedPropertyCannotBeAcceleratedOnTarget
+        ComputedStyle style = computedStyle();
+        return style.get(StylePropertyRegistry.OFFSET_PATH).isNone() && !style.get(StylePropertyRegistry.TRANSFORM_BOX).isContent()
+                && style.get(StylePropertyRegistry.TRANSFORM_ORIGIN_Z) == 0f;
+    }
+
+    @Override
+    public boolean laidOut() {
+        return box() != null;
+    }
+
+    @Override
+    public void compositorChanged() {
+        Box box = box();
+        if (box == null) return;
+        // Under a movable node for the animation's life, or back out of it: one recording each way
+        box.reclassify();
+        Box host = box.host();
+        (host != null ? host : box).requestRepaint();
     }
 
     @Override
