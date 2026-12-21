@@ -30,18 +30,18 @@ public class CompositorAnimationTest {
         try {
             UIElement window = new UIElement();
             CompositorAnimation played = flight(window);
-            assertTrue(viewport.ask(() -> async.animation().playOnCompositor(played)));
-            assertSame(played, viewport.ask(() -> async.animation().onCompositor(window)));
-            viewport.run(() -> async.animation().stopOnCompositor(played));
-            assertNull(viewport.ask(() -> async.animation().onCompositor(window)));
+            assertTrue(viewport.ask(() -> async.scheduler().playOnCompositor(played)));
+            assertSame(played, viewport.ask(() -> async.scheduler().onCompositor(window)));
+            viewport.run(() -> async.scheduler().stopOnCompositor(played));
+            assertNull(viewport.ask(() -> async.scheduler().onCompositor(window)));
         } finally {
             viewport.close();
         }
 
         UIDocument inline = new UIDocument();
         CgUiViewport.open(inline, CgUiViewport.Threading.INLINE, "inline");
-        assertFalse(inline.animation().playOnCompositor(flight(new UIElement())));
-        assertTrue(inline.animation().onCompositor().isEmpty());
+        assertFalse(inline.scheduler().playOnCompositor(flight(new UIElement())));
+        assertTrue(inline.scheduler().onCompositor().isEmpty());
     }
 
     @Test
@@ -62,7 +62,7 @@ public class CompositorAnimationTest {
 
     @Test
     public void forgettingASubtreeDropsWhatItsBoxesPlay() {
-        Animation animation = new Animation(() -> true);
+        FrameScheduler animation = new FrameScheduler(() -> true, System::nanoTime);
         UIElement window = new UIElement();
         UIElement content = new UIElement();
         window.append(content);

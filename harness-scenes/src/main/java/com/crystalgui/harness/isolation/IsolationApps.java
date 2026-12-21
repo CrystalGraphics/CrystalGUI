@@ -79,9 +79,9 @@ public final class IsolationApps implements CrystalGuiPlugin {
 
         /** Runs {@code work} on the document's thread in its next frame, and once. */
         void nextFrame(Runnable work) {
-            document().animation().every(this, delta -> {
+            document().scheduler().every(this, (delta, self) -> {
                 work.run();
-                return false;
+                { self.disconnect(); return; }
             });
         }
     }

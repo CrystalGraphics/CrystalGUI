@@ -138,7 +138,7 @@ public final class SnapPreview {
                 });
         motion = next;
         // Owned by the element it moves: detaching it drops the hook.
-        document.animation().every(preview, next);
+        document.scheduler().every(preview, next);
     }
 
     private void cancel() {

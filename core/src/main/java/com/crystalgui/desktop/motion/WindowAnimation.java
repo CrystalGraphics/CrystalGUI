@@ -1,13 +1,14 @@
 package com.crystalgui.desktop.motion;
 
 import com.crystalgraphics.easing.CgEasing;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.transition.ActiveTransition;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.service.CompositorAnimation;
 import com.crystalgui.style.property.visual.transform.Transform;
 
@@ -41,7 +42,7 @@ import java.util.function.BooleanSupplier;
  *
  * <p>None of that is the cascade being bad at its job. It is the wrong instrument: declarative state is
  * for what a thing looks like at rest, and this is a timeline. Every real compositor separates the two —
- * Core Animation's {@code CABasicAnimation}, Android's {@code ValueAnimator}, Flutter's
+ * Core FrameScheduler's {@code CABasicAnimation}, Android's {@code ValueAnimator}, Flutter's
  * {@code AnimationController} — and each is the same object: from, to, duration, curve, a per-frame tick
  * and a completion callback. This is that, and nothing more.</p>
  *
@@ -127,7 +128,7 @@ public final class WindowAnimation implements WindowMotion {
     @Nullable
     private final CompositorAnimation compositor;
     @Nullable
-    private final Animation playedBy;
+    private final FrameScheduler playedBy;
 
     /**
      * Starts immediately — the first values are written here, not on the first tick.
@@ -197,9 +198,9 @@ public final class WindowAnimation implements WindowMotion {
                 originX, originY, durationNanos, easing, opacityNanos, opacityEasing);
         // GLASS IS DRAWN IN PLACE, in no surface a compositor could fade: its flight is written to the box instead
         boolean glass = target.box() != null && target.box().hasBackdrop();
-        boolean played = document != null && !glass && document.animation().playOnCompositor(flight);
+        boolean played = document != null && !glass && document.scheduler().playOnCompositor(flight);
         this.compositor = played ? flight : null;
-        this.playedBy = played ? document.animation() : null;
+        this.playedBy = played ? document.scheduler() : null;
         // PLAYED BY THE COMPOSITOR, the window is recorded at rest: the compositor applies the whole curve to one
         // picture of it, which it keeps for the flight. Overrides written here would change that picture every frame.
         if (played) clearSlots();
@@ -217,14 +218,14 @@ public final class WindowAnimation implements WindowMotion {
     }
 
     @Override
-    public boolean frame(float deltaSeconds) {
-        if (over) return false;
+    public void frame(float deltaSeconds, Connection self) {
+        if (over) { self.disconnect(); return; }
         // A TICKER WHOSE ELEMENT HAS LEFT THE TREE MUST STOP, and a destroyed window has no style to
         // write to. Registration is one-way by design, so nothing else will stop it.
         if (!alive.getAsBoolean()) {
             over = true;
             stopCompositor();
-            return false;
+            { self.disconnect(); return; }
         }
         // A VIRTUAL CLOCK, ADVANCED BY CAPPED STEPS -- not wall time.
         //
@@ -239,7 +240,7 @@ public final class WindowAnimation implements WindowMotion {
         // during it, so charging the animation for it animates against time the user never observed.
         // A stall now costs the animation one capped step and it plays out over the frames that follow.
         long real = System.nanoTime();
-        if (compositor != null) return followCompositor(real);
+        if (compositor != null) { if (!(followCompositor(real))) self.disconnect(); return; }
         long delta = lastRealNow == 0L ? 0L : real - lastRealNow;
         lastRealNow = real;
 
@@ -270,7 +271,7 @@ public final class WindowAnimation implements WindowMotion {
                 // Re-asserting costs one comparison per held tick, and there is at most one hold in
                 // an ordinary gesture.
                 write(from, fromOpacity);
-                return true;
+                return;
             }
             clockStarted = true;
             virtualNow = real;
@@ -285,7 +286,7 @@ public final class WindowAnimation implements WindowMotion {
             // step instead still charged a 154ms gap 50ms of a 150ms gesture: a third of the animation
             // spent on a frame nobody saw, which on screen is one of the jumps this whole exercise is
             // about. Bounded by the same counter, so a host that never settles still finishes.
-            return true;
+            return;
         } else {
             virtualNow += Math.min(delta, MAX_STEP_NANOS);
         }
@@ -293,9 +294,9 @@ public final class WindowAnimation implements WindowMotion {
         Transform value = transform.currentValue(now);
         write(value, opacity.currentValue(now));
 
-        if (!transform.isFinished(now) || !opacity.isFinished(now)) return true;
+        if (!transform.isFinished(now) || !opacity.isFinished(now)) return;
         finish();
-        return false;
+        { self.disconnect(); return; }
     }
 
     /**

@@ -20,7 +20,7 @@ import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.input.FocusPolicy;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.service.CursorSource;
 
 import dev.vfyjxf.taffy.style.TaffyPosition;
@@ -69,7 +69,7 @@ final class PopupPortal extends UIElement {
             UIDocument shell = document();
             if (shell != null) shell.execute(this::repaint);
         });
-        onConnected(() -> document().animation().everyIfAbsent(this, place));
+        onConnected(() -> document().scheduler().everyIfAbsent(this, place));
         whileConnected(() -> document().onMouseDown.subscribe((element, event) -> {
             if (layer.rectangles().length > 0 && !within(event.getTarget() instanceof UIElement hit ? hit : null)) appDocument.dismissPopups();
         }, true, false));
@@ -131,9 +131,8 @@ final class PopupPortal extends UIElement {
         return false;
     }
 
-    private final Animation.Hook place = delta -> {
+    private final FrameScheduler.Hook place =   delta -> {
         placeNow();
-        return true;
     };
 
     /** Puts the portal over the popups: at their place relative to the active window. */

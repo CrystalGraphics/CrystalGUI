@@ -2793,9 +2793,8 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         super.connected();
         UIDocument document = document();
         if (document == null) return;
-        document.animation().afterLayout(this, delta -> {
+        document.scheduler().afterLayout(this, delta -> {
             placeAfterLayout();
-            return true;
         });
     }
 

@@ -1,6 +1,7 @@
 package com.crystalgui.widget.scene;
 
 import java.util.ArrayDeque;
+import com.crystalgui.core.signal.Connection;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -348,8 +349,8 @@ public class SceneView extends UIElement {
         onConnected(() -> {
             UIDocument document = document();
             if (document != null) {
-                document.animation().every(this, this::frame);
-                document.animation().afterLayout(this, this::placeMarkers);
+                document.scheduler().every(this, this::frame);
+                document.scheduler().afterLayout(this, this::placeMarkers);
             }
             CgHostThread.RENDER.run(this::spawnOwn);
             // Its level again, from what it kept when it was detached
@@ -645,11 +646,11 @@ public class SceneView extends UIElement {
     // ── Each frame ──────────────────────────────────────────────────────────────────────────
 
     // Zoned for the performance pass: its cost and its allocation, per frame
-    private boolean frame(float delta) {
+    private void frame(float delta, Connection self) {
         long zone = CgTrace.begin(UiTrace.FRAME, "scene:frame");
         long mark = CgTrace.allocationBegin(UiTrace.FRAME);
         try {
-            return frameInside(delta);
+            { if (!(frameInside(delta))) self.disconnect(); return; }
         } finally {
             CgTrace.allocationEnd(UiTrace.FRAME, "scene:frame", mark);
             CgTrace.end(zone);
@@ -1153,11 +1154,11 @@ public class SceneView extends UIElement {
     }
 
     // Zoned for the performance pass: its cost and its allocation, per frame
-    private boolean placeMarkers(float delta) {
+    private void placeMarkers(float delta, Connection self) {
         long zone = CgTrace.begin(UiTrace.FRAME, "scene:markers");
         long mark = CgTrace.allocationBegin(UiTrace.FRAME);
         try {
-            return placeMarkersInside(delta);
+            { if (!(placeMarkersInside(delta))) self.disconnect(); return; }
         } finally {
             CgTrace.allocationEnd(UiTrace.FRAME, "scene:markers", mark);
             CgTrace.end(zone);

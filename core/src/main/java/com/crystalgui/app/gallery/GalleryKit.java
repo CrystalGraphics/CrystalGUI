@@ -111,9 +111,8 @@ public final class GalleryKit {
             else addClass("gg-summary-compact");
             onConnected(() -> {
                 UIDocument d = document();
-                if (d != null) d.animation().every(this, dt -> {
+                if (d != null) d.scheduler().every(this, dt -> {
                     if (shown != GalleryChecks.revision()) refresh();
-                    return true;
                 });
             });
             refresh();

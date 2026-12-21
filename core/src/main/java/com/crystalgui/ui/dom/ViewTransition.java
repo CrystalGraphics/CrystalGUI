@@ -202,8 +202,8 @@ public final class ViewTransition {
                         element == scope));
             }
         }
-        document.animation().every(document, delta -> beforeStyle());
-        document.animation().afterLayout(document, delta -> afterLayout());
+        document.scheduler().every(document, (delta, self) -> { if (!beforeStyle()) self.disconnect(); });
+        document.scheduler().afterLayout(document, (delta, self) -> { if (!afterLayout()) self.disconnect(); });
     }
 
     /** Stops animating: the update still runs. */

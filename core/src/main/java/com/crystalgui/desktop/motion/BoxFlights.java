@@ -66,19 +66,19 @@ public final class BoxFlights {
         if (document == null || !WindowAnimator.isEnabled()) return Connection.DISCONNECTED;
         // Ended, and released: held at the end between the two.
         boolean[] ended = {false}, released = {false};
-        document.animation().afterLayout(on, delta -> {
-            if (ended[0]) return false;
+        document.scheduler().afterLayout(on, (delta, self) -> {
+            if (ended[0]) { self.disconnect(); return; }
             long now = System.nanoTime();
             flight.startAt(now + delayNanos);
             write(on, flight.transformAt(now), flight.opacityAt(now), flight);
-            if (!flight.isFinished(now)) return true;
+            if (!flight.isFinished(now)) return;
             ended[0] = true;
             if (!holds) {
                 released[0] = true;
                 write(on, null, null, flight);
             }
             if (done != null) done.run();
-            return false;
+            { self.disconnect(); return; }
         });
         return () -> {
             if (released[0]) return;

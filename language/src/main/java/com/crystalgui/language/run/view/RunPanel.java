@@ -966,7 +966,7 @@ public final class RunPanel extends UIElement {
     protected void connected() {
         super.connected();
         if (!ticking) {
-            document().animation().every(this, this::tickFrame);
+            document().scheduler().every(this, this::tickFrame);
             ticking = true;
         }
     }
@@ -1001,11 +1001,11 @@ public final class RunPanel extends UIElement {
      * one-way and made "return false when your element has left" a rule each ticker had to remember.
      * The false return below is now an early stop rather than the only one.</p>
      */
-    public boolean tickFrame(float deltaSeconds) {
+    public void tickFrame(float deltaSeconds, Connection self) {
         UIDocument window = document();
         if (window == null) {
             ticking = false;
-            return false;
+            { self.disconnect(); return; }
         }
         view.drain();
         RunConsole showing = console;
@@ -1023,6 +1023,6 @@ public final class RunPanel extends UIElement {
             if (wanted && notice.parent() == null) append(notice);
             else if (!wanted && notice.parent() != null) remove(notice);
         }
-        return true;
+        return;
     }
 }

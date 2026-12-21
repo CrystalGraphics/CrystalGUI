@@ -15,7 +15,7 @@
  *   <li>{@link com.crystalgui.ui.service.Focus} — one owner, one traversal, and ONE inertness
  *   predicate over navigation scopes (document, shadow tree, dialog, window), with
  *   {@code delegatesFocus} and modality as scope properties.</li>
- *   <li>{@link com.crystalgui.ui.service.Animation} — timelines whose clock is the host's DELTA, so
+ *   <li>{@link com.crystalgui.ui.service.FrameScheduler} — timelines whose clock is the host's DELTA, so
  *   "the clock starts on the first tick" is structural rather than remembered. Per-frame hooks are
  *   OWNED by a node and stop when it leaves the tree; {@code afterLayout} is for anything positioned
  *   from measured geometry, because an ordinary hook runs BEFORE this frame's layout.</li>

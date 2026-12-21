@@ -50,12 +50,12 @@ public class ProgressBarSweepTest extends UiDocumentTestBase {
         bar.layout(l -> l.width(100).height(4));
         document.append(bar);
         step();
-        int hooks = document.animation().afterLayoutCount();
+        int hooks = document.scheduler().afterLayoutCount();
 
         document.remove(bar);
         document.append(bar);
         step();
-        assertEquals(hooks, document.animation().afterLayoutCount());
+        assertEquals(hooks, document.scheduler().afterLayoutCount());
     }
 
     private void step() {

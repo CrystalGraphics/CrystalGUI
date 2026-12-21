@@ -264,15 +264,14 @@ final class TreeDragAndDrop<T> {
         if (window == null) return;
         hovering = true;
         int mine = ++generation;
-        window.animation().every(editing.tree(), delta -> {
-            if (mine != generation) return false;
+        window.scheduler().every(editing.tree(), (delta, self) -> {
+            if (mine != generation) { self.disconnect(); return; }
             if (window.input().mode(Drag.class) == null) {
                 stopHovering();
                 mark(null);
-                return false;
+                { self.disconnect(); return; }
             }
             tickHover(delta);
-            return true;
         });
     }
 

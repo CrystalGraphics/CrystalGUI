@@ -300,14 +300,13 @@ public class CgUiGalleryScene extends UiDocumentScene {
         // A COMPOSITOR OVERRIDE, not the cascade: the drift is not a transition and must not become an
         // animation slot somebody then has to end. Written every frame, so a rebuilt box heals itself
         // on the next one. The hook is OWNED by the blobs and stops when they leave the tree.
-        document().animation().every(blobs, delta -> {
+        document().scheduler().every(blobs, delta -> {
             glassPhase += delta;
             Box box = blobs.box();
             if (box != null) {
                 box.setTransform(Transform.translate((float) Math.sin(glassPhase * 0.23) * 52f,
                         (float) Math.cos(glassPhase * 0.17) * 36f));
             }
-            return true;
         });
 
         UIElement controls = new UIElement();
@@ -1784,12 +1783,11 @@ public class CgUiGalleryScene extends UiDocumentScene {
     /** Live counters. A ticker rather than a per-frame poll in render(), because the numbers are UI state
      * and the engine already has a place for that. */
     private void installListStats(UIDocument window) {
-        document().animation().every(window, delta -> {
-            if (listView == null || listStats == null) return false;
+        document().scheduler().every(window, (delta, self) -> {
+            if (listView == null || listStats == null) { self.disconnect(); return; }
             listStats.setText("realised " + listView.realisedCount()
                     + "   pooled " + listView.pooledCount()
                     + "   of " + listView.getModel().size());
-            return true;
         });
     }
 
@@ -1893,12 +1891,11 @@ public class CgUiGalleryScene extends UiDocumentScene {
     /** Live tree state. The focused index is the one the arrows act on, and seeing it is the difference
      * between "Right is broken" and "nothing was focused". */
     private void installTreeStats(UIDocument window) {
-        document().animation().every(window, delta -> {
-            if (treeView == null || treeStatus == null) return false;
+        document().scheduler().every(window, (delta, self) -> {
+            if (treeView == null || treeStatus == null) { self.disconnect(); return; }
             treeStatus.setText("focus " + treeView.getFocusedIndex()
                     + "   rows " + treeView.visibleRows().size()
                     + "   realised " + treeView.realisedCount());
-            return true;
         });
     }
 
@@ -2129,9 +2126,8 @@ public class CgUiGalleryScene extends UiDocumentScene {
         CgUiImage gone = CgUiImage.Picture.of(base + "/gone.png");
         UIText state = new UIText("");
         pane.append(row(slot("loadState"), state));
-        document().animation().every(state, delta -> {
+        document().scheduler().every(state, delta -> {
             state.setText("gif " + CgUiImagePainter.loadState(there) + ", missing " + CgUiImagePainter.loadState(gone));
-            return true;
         });
     }
 

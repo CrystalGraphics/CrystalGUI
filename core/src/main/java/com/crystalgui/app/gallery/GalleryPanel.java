@@ -72,7 +72,7 @@ public final class GalleryPanel extends UIElement {
         show(gallery.first());
 
         onConnected(() -> {
-            if (document() != null) document().animation().every(this, this::step);
+            if (document() != null) document().scheduler().every(this, this::step);
         });
     }
 
@@ -188,12 +188,12 @@ public final class GalleryPanel extends UIElement {
     }
 
     // Each frame: the run steps its check
-    private boolean step(float deltaSeconds) {
+    private void step(float deltaSeconds) {
         GalleryChecks.Runner r = run;
         runButton.setEnabled(r == null);
         if (r == null) {
             running.setText("");
-            return true;
+            return;
         }
         stepRun(r);
         GalleryChecks.Check current = r.current();
@@ -202,6 +202,5 @@ public final class GalleryPanel extends UIElement {
             run = null;
             checksFinished = true;
         }
-        return true;
     }
 }

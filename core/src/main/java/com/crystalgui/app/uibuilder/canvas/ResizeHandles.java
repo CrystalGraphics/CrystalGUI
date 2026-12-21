@@ -696,11 +696,10 @@ public final class ResizeHandles extends UIElement {
     protected void connected() {
         super.connected();
         if (DIAGNOSE) CrystalGuiCore.LOGGER.info("[handles] connected, registering afterLayout");
-        document().animation().afterLayout(this, delta -> {
+        document().scheduler().afterLayout(this, delta -> {
             applyVisibility();
             markOverruledHandles();
             place();
-            return true;
         });
     }
 

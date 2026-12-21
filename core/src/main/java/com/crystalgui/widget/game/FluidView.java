@@ -112,7 +112,7 @@ public class FluidView extends UIElement {
         fillFrom.changed.connect((was, now) -> changed());
         onConnected(() -> {
             UIDocument document = document();
-            if (document != null) document.animation().every(this, dt -> animate());
+            if (document != null) document.scheduler().every(this, (dt, self) -> { if (!animate()) self.disconnect(); });
             resolve();
         });
     }

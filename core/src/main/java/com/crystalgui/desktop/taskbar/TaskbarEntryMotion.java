@@ -1,5 +1,6 @@
 package com.crystalgui.desktop.taskbar;
 
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.desktop.motion.WindowAnimation;
 import com.crystalgui.desktop.motion.WindowGeometryAnimation;
 import com.crystalgui.desktop.motion.WindowMotion;
@@ -182,18 +183,18 @@ final class TaskbarEntryMotion implements WindowMotion {
     boolean start() {
         UIDocument window = entry.document();
         if (window == null) return false;
-        window.animation().every(entry, this::frame);
+        window.scheduler().every(entry, this::frame);
         return true;
     }
 
     @Override
-    public boolean frame(float deltaSeconds) {
-        if (over) return false;
+    public void frame(float deltaSeconds, Connection self) {
+        if (over) { self.disconnect(); return; }
         // A TICKER WHOSE ELEMENT HAS LEFT THE TREE MUST STOP -- registration is one-way by design, and
         // the strip is rebuilt from under this by anything that opens or closes another window.
         if (entry.parent() == null) {
             over = true;
-            return false;
+            { self.disconnect(); return; }
         }
         if (span < 0f) {
             // ONE LAYOUT FIRST. advanceFrame runs style, then tickers, then LAYOUT -- so on the tick of
@@ -201,7 +202,7 @@ final class TaskbarEntryMotion implements WindowMotion {
             // one tick is what lets the measure configuration above actually be laid out; without it the
             // span came back 0, the guard below fired, and every arrival settled instantly at full size,
             // which looks exactly like the animation not being wired up at all.
-            if (measureTicks++ == 0) return true;
+            if (measureTicks++ == 0) return;
             // The measure frame has been laid out: take the content width and drop into the row at zero.
             Box measured = entry.box();
             span = measured == null ? 0f : Math.max(0f, measured.width());
@@ -213,18 +214,18 @@ final class TaskbarEntryMotion implements WindowMotion {
             // full size rather than ramping from zero to zero and leaving the entry invisible.
             if (span <= 0f) {
                 finish();
-                return false;
+                { self.disconnect(); return; }
             }
             startNanos = UIDocument.timeOf(entry);
             apply(0f);
-            return true;
+            return;
         }
         long elapsed = UIDocument.timeOf(entry) - startNanos;
         double progress = Math.min(1.0, elapsed / (double) (opening ? OPEN_NANOS : CLOSE_NANOS));
         apply((opening ? OPEN_CURVE : CLOSE_CURVE).ease(progress));
-        if (progress < 1.0) return true;
+        if (progress < 1.0) return;
         finish();
-        return false;
+        { self.disconnect(); return; }
     }
 
     /**

@@ -299,9 +299,8 @@ public final class AppScreenTest extends CgGauntletController {
         GameGallery.KIND.open().as(Presentation.SCREEN).at(GalleryPage.CHECKS).show().then(view -> {
             kept = view.application();
             UIElement root = view.view();
-            if (root != null) root.document().animation().every(root, delta -> {
+            if (root != null) root.document().scheduler().every(root, delta -> {
                 galleryFrames.incrementAndGet();
-                return true;
             });
         }).onError(error -> fail("app-screen.kept", "the Gallery did not open as a screen: " + error));
     }

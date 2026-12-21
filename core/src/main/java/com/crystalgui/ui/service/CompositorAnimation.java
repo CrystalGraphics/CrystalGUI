@@ -15,12 +15,12 @@ import java.util.concurrent.atomic.AtomicLong;
  *
  * <pre>{@code
  * CompositorAnimation flight = new CompositorAnimation(window, from, to, 1f, 0f, originX, originY, nanos, easing);
- * boolean played = document.animation().playOnCompositor(flight);  // false unless an async driver presents it
+ * boolean played = document.scheduler().playOnCompositor(flight);  // false unless an async driver presents it
  *
  * // each document frame, while played:
  * long now = System.nanoTime();
  * if (flight.startNanos() != 0L) box.setTransform(flight.transformAt(now));
- * if (flight.isFinished(now)) document.animation().stopOnCompositor(flight);
+ * if (flight.isFinished(now)) document.scheduler().stopOnCompositor(flight);
  * }</pre>
  *
  * <ul>

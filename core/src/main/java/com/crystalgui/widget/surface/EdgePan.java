@@ -58,10 +58,9 @@ public final class EdgePan {
         UIDocument window = viewport == null ? null : viewport.document();
         if (window == null) return;
         int mine = ++generation;
-        window.animation().every(viewport, delta -> {
-            if (mine != generation) return false;
+        window.scheduler().every(viewport, (delta, self) -> {
+            if (mine != generation) { self.disconnect(); return; }
             tick(delta);
-            return true;
         });
     }
 

@@ -110,10 +110,9 @@ public class DesktopLifecycleTest extends UiDocumentTestBase {
         build();
         WindowFrame frame = open("One");
         AtomicInteger ticks = new AtomicInteger();
-        document.animation().every(document, delta -> {
-            if (frame.document() == null) return false;   // the Animation.Hook contract
+        document.scheduler().every(document, (delta, self) -> {
+            if (frame.document() == null) { self.disconnect(); return; }   // the Animation.Hook contract
             ticks.incrementAndGet();
-            return true;
         });
 
         advance();

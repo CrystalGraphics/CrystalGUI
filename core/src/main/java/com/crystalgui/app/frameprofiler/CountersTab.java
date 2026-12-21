@@ -90,11 +90,11 @@ public class CountersTab extends UIElement {
         UIDocument document = document();
         if (target == null || document == null) return;
         CounterTrack row = target;
-        document.animation().afterLayout(this, delta -> {
+        document.scheduler().afterLayout(this, (delta, self) -> {
             Box box = row.box();
-            if (box == null) return document() != null;
+            if (box == null) { if (!(document() != null)) self.disconnect(); return; }
             box.scrollIntoView();
-            return false;
+            { self.disconnect(); return; }
         });
     }
 

@@ -78,13 +78,12 @@ final class EntitiesPage extends UIElement {
         append(GalleryKit.header(GalleryPage.ENTITIES), live, mobs);
         onConnected(() -> {
             shown = this;
-            if (document() != null) document().animation().every(this, dt -> {
+            if (document() != null) document().scheduler().every(this, dt -> {
                 follow(me);
                 spin = (spin + SPIN * dt) % 360;
                 turntable.pose(CgEntityPose.facing(spin - 180, 0));
                 swingClock = (swingClock + dt) % SWING_EVERY;
                 swinger.pose(SWINGER.swinging(Math.min(1f, swingClock / SWING_SECONDS) % 1f));
-                return true;
             });
         });
     }

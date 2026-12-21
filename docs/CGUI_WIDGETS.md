@@ -148,7 +148,7 @@ assigned before dispatch, so `preventDefault()` cannot do this. Hand focus back 
 ### Listeners, hooks, tags
 
 - **`attachListener(l, capture, bubble)` always subscribes the target phase**; the booleans are additive.
-- **Per-frame work is an `Animation` hook owned by the node** (`document.animation()`), stopping when it leaves the
+- **Per-frame work is a `FrameScheduler` hook owned by the node** (`document.scheduler()`), stopping when it leaves the
   tree (`Scroller`'s press-and-hold, `ScrollerView`, `TextField`'s caret blink).
 - **Anything reading geometry uses `afterLayout`**: an ordinary hook runs before this frame's layout.
 - **Declare the tag** as a `NAME` constant and register it from a `NodeKinds` service (`UIElementRegistry.bootstrap()`

@@ -1,7 +1,7 @@
 package com.crystalgui.workbench;
 
 
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.workbench.explorer.ExplorerCommands;
 import com.crystalgui.workbench.chrome.menu.ChromeCommands;
 import com.crystalgui.workbench.extension.ProjectExtension;
@@ -571,7 +571,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     @Override
     protected void connected() {
         super.connected();
-        if (document() != null) document().animation().everyIfAbsent(this, tickHook);
+        if (document() != null) document().scheduler().everyIfAbsent(this, tickHook);
         UIDocument current = document();
         // JOINING A WINDOW IS WHAT LETS A WINDOWED TOOL WINDOW FINALLY OPEN. A session restore can run
         // before the tree is attached -- a host that restores on its first frame does so before anything
@@ -584,13 +584,13 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // ProjectFileTree's deferred refresh follows, and for the same reason: an attach is not a moment
         // to build things in.
         if (current != null) {
-            current.animation().every(this, deltaSeconds -> {
+            current.scheduler().every(this, (deltaSeconds, self) -> {
                 if (toolWindowManager != null) toolWindowManager.retryPendingShows();
                 // ...AND ANYTHING ELSE THAT NEEDED A WINDOW. A session restore of torn-out editor
                 // windows has the identical problem and the identical deadline, so it rides the same
                 // deferral rather than growing a second one that could drift from it.
                 onDidJoinWindow.emit();
-                return false;
+                { self.disconnect(); return; }
             });
         }
         // THE WORKSPACE'S PROBLEM COUNT IS A CLAIM ON A SCREEN, so it belongs to an ATTACHED workbench.
@@ -2100,8 +2100,8 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         super.disconnected();
     }
 
-    /** Held, so the service can tell it is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook tickHook = this::tick;
+    /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.StoppingHook tickHook = this::tick;
 
     @Nullable
     private DiagnosticSet boundTo;
@@ -2112,8 +2112,8 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     // to registerCommands (once per class), the tree binds its own bare keys in bindKeys (once per
     // instance), and the context menu is wired at construction. Nothing is left to do per frame.
 
-    private boolean tick(float deltaSeconds) {
-        if (document() == null) return false;
+    private void tick(float deltaSeconds, Connection self) {
+        if (document() == null) { self.disconnect(); return; }
         // A VIEW BUILT THIS FRAME SAYS SO ON THE NEXT ONE, once the dock has it in the tree.
         editors.flushPendingActivation();
         // A few directories a frame, until the workspace is walked. Go to File searches what this has
@@ -2139,7 +2139,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // with no error at all. Moving it off the frame needs a session-opened announcement, which is
         // W3b's territory rather than this one's.
         projectListing.loadProjects(() -> { }, () -> { });
-        return true;
+        return;
     }
 
     /**

@@ -35,7 +35,7 @@ import com.crystalgui.core.notify.NotificationService;
 import com.crystalgui.desktop.notification.NotificationBalloons;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.ui.box.Box;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.input.keymap.KeyChord;
 import com.crystalgui.ui.input.keymap.Keymap;
@@ -466,19 +466,17 @@ public class Desktop extends UIElement implements DataProvider {
     }
 
     /**
-     * Runs {@code hook} every frame of the desktop's document, for as long as the desktop is on it; a hook that answers
-     * false ends.
+     * Runs {@code hook} every frame of the desktop's document, for as long as the desktop is on it, until its connection
+     * is disconnected; {@link Connection#DISCONNECTED} when the desktop is on no document.
      *
      * <pre>{@code
-     * desktop.everyFrame(delta -> {
-     *     poll();
-     *     return true;
-     * });
+     * Connection watch = desktop.everyFrame(delta -> poll());
+     * watch.disconnect();                                   // stops it
      * }</pre>
      */
-    public void everyFrame(Animation.Hook hook) {
+    public Connection everyFrame(FrameScheduler.Hook hook) {
         UIDocument shell = document();
-        if (shell != null) shell.animation().every(windows, hook);
+        return shell != null ? shell.scheduler().every(windows, hook) : Connection.DISCONNECTED;
     }
 
     /** Puts a hidden window back on the layer. Driven by {@link WindowFrame#show}, which owns the state. */
@@ -787,14 +785,14 @@ public class Desktop extends UIElement implements DataProvider {
             // FLYING TO THE TASKBAR: replaced mid-flight the flight is cut, so the application waits hidden for it to land.
             // The starter's hook: an application gone meanwhile (closed, shown as a screen) takes the starter with it
             successor.hide();
-            flying.animation().every(starter, delta -> {
+            flying.scheduler().every(starter, (delta, self) -> {
                 if (successor.state() == WindowState.DESTROYED) {
                     starter.destroy();
-                    return false;
+                    { self.disconnect(); return; }
                 }
-                if (starter.isMinimizing() && starter.state() != WindowState.HIDDEN) return true;
+                if (starter.isMinimizing() && starter.state() != WindowState.HIDDEN) return;
                 replaceLoading(starter, successor);
-                return false;
+                { self.disconnect(); return; }
             });
             return;
         }
@@ -846,26 +844,26 @@ public class Desktop extends UIElement implements DataProvider {
             UIDocument at = starter.document();
             if (at == null || over[0]) return Connection.DISCONNECTED;
             boolean[] stopped = { false };
-            at.animation().every(starter, delta -> {
-                if (stopped[0] || over[0]) return false;
+            at.scheduler().every(starter, (delta, self) -> {
+                if (stopped[0] || over[0]) { self.disconnect(); return; }
                 if (fading[0] || starter.isClosing()) {
                     // A FADE THE PUT-AWAY CUT ends here; a starter closed by hand takes its unseen application with it
                     if (!fading[0] && successor.state() != WindowState.DESTROYED) successor.destroy();
                     over[0] = true;
                     starter.destroy();
-                    return false;
+                    { self.disconnect(); return; }
                 }
                 if (leaving[0] == 0L) {
                     // AND NOTHING STILL LOADING: the application's restore lands in replies over many frames, and one
                     // landing after the mark began to leave stopped it mid-growth
                     state[0] = delta <= STEADY_FRAME_SECONDS && !filesInFlight() ? state[0] + 1 : 0;
-                    if (state[0] < STEADY_FRAMES && ++state[1] < MAX_STEADY_WAIT_FRAMES) return true;
+                    if (state[0] < STEADY_FRAMES && ++state[1] < MAX_STEADY_WAIT_FRAMES) return;
                     LoadingMark.leaveInPlace(starter);
                     leaving[0] = UIDocument.timeOf(starter);
                 }
                 // THE VIEW COMES UP 100 ms INTO THE MARK'S GROWTH, not as it begins: begun with it, the view was settled
                 // before the mark had gone
-                if (UIDocument.timeOf(starter) - leaving[0] < CROSSFADE_DELAY_NANOS) return true;
+                if (UIDocument.timeOf(starter) - leaving[0] < CROSSFADE_DELAY_NANOS) return;
                 successor.removeClass(WindowFrame.HANDOVER_CLASS);
                 successor.playFadeIn();
                 fading[0] = true;
@@ -873,7 +871,7 @@ public class Desktop extends UIElement implements DataProvider {
                     over[0] = true;
                     starter.destroy();
                 });
-                return false;
+                { self.disconnect(); return; }
             });
             return () -> stopped[0] = true;
         });
@@ -935,10 +933,10 @@ public class Desktop extends UIElement implements DataProvider {
         UIDocument window = document();
         if (window == null) return;
         restorePassArmed = true;
-        window.animation().every(this, deltaSeconds -> {
+        window.scheduler().every(this, (deltaSeconds, self) -> {
             restorePassArmed = false;
             runRestorePass();
-            return false;
+            { self.disconnect(); return; }
         });
     }
 
@@ -1261,9 +1259,8 @@ public class Desktop extends UIElement implements DataProvider {
         protected void connected() {
             super.connected();
             UIDocument document = document();
-            if (document != null) document.animation().afterLayout(this, delta -> {
+            if (document != null) document.scheduler().afterLayout(this, delta -> {
                 placeAndClamp();
-                return true;
             });
         }
 

@@ -1,6 +1,7 @@
 package com.crystalgui.widget.overlay;
 
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.contract.WidgetContract;
@@ -738,7 +739,7 @@ public class Tooltip extends UIElement {
             placementTickerRunning = true;
             UIDocument window = document();
             // AFTER LAYOUT: placement reads this tooltip's own measured box -- see Popover.
-            if (window != null) window.animation().afterLayout(this, this::tickPlacement);
+            if (window != null) window.scheduler().afterLayout(this, this::tickPlacement);
         }
         return this;
     }
@@ -796,7 +797,7 @@ public class Tooltip extends UIElement {
         if (!delayTickerRunning) {
             delayTickerRunning = true;
             UIDocument window = document();
-            if (window != null) window.animation().every(this, this::tickDelay);
+            if (window != null) window.scheduler().every(this, this::tickDelay);
             else delayTickerRunning = false;
         }
         return this;
@@ -1014,7 +1015,7 @@ public class Tooltip extends UIElement {
      * visible tooltip asking about a wait that ended, and every frame of a wait re-placing a box that is
      * not on screen.</p>
      */
-    private boolean tickDelay(float deltaSeconds) {
+    private void tickDelay(float deltaSeconds, Connection self) {
         {
             UIElement target = pendingAnchor;
             // Same rule as the placement ticker: an anchor that has gone sends no leave, and a wait
@@ -1022,30 +1023,30 @@ public class Tooltip extends UIElement {
             if (target == null || !target.isConnected()) {
                 cancelPendingShow();
                 delayTickerRunning = false;
-                return false;
+                { self.disconnect(); return; }
             }
             if (!pointerOver(target)) {
                 cancelPendingShow();
                 delayTickerRunning = false;
-                return false;
+                { self.disconnect(); return; }
             }
             pendingDelay -= deltaSeconds;
-            if (pendingDelay > 0f) return true;
+            if (pendingDelay > 0f) return;
 
             delayTickerRunning = false;
             // showFor clears the pending state itself, so this cannot re-enter or fire twice.
             showFor(target);
-            return false;
+            { self.disconnect(); return; }
         }
     }
 
     /** Keeps placement current while shown, then drops itself. Registration is idempotent
      * ({@code HashSet}-backed) but the flag avoids re-registering on every {@code showFor}. */
-    private boolean tickPlacement(float deltaSeconds) {
+    private void tickPlacement(float deltaSeconds, Connection self) {
         {
             if (!isShown()) {
                 placementTickerRunning = false;
-                return false;
+                { self.disconnect(); return; }
             }
             // AN ANCHOR THAT HAS GONE CANNOT SEND A LEAVE. `hide()` hangs off the anchor's
             // onMouseLeave, and a node that leaves the tree emits nothing — so a tooltip whose anchor
@@ -1054,14 +1055,14 @@ public class Tooltip extends UIElement {
             if (anchor == null || !anchor.isConnected() || anchor.box() == null) {
                 hide();
                 placementTickerRunning = false;
-                return false;
+                { self.disconnect(); return; }
             }
             if (lingering > 0f) {
                 lingering -= deltaSeconds;
                 if (!(lingering > 0f)) {
                     hide();
                     placementTickerRunning = false;
-                    return false;
+                    { self.disconnect(); return; }
                 }
             }
             // A DRAG CAN START UNDER A TIP THAT IS ALREADY UP, which neither show path would be called
@@ -1069,14 +1070,14 @@ public class Tooltip extends UIElement {
             if (dragIsLive(anchor)) {
                 hide();
                 placementTickerRunning = false;
-                return false;
+                { self.disconnect(); return; }
             }
             resolveRegion();
             // EVERY FRAME, because the pointer moves between regions without leaving the anchor: a row
             // whose icon speaks and whose label does not has to fall silent halfway across itself.
             applyEmptiness();
             reposition();
-            return true;
+            return;
         }
     }
 }

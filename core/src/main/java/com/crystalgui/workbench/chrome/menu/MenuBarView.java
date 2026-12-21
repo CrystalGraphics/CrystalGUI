@@ -462,9 +462,9 @@ public class MenuBarView extends UIElement {
         applyVisibility();
         UIDocument window = document();
         if (window == null) return;
-        window.animation().afterLayout(this, delta -> {
+        window.scheduler().afterLayout(this, (delta, self) -> {
             then.run();
-            return false;
+            { self.disconnect(); return; }
         });
     }
 
@@ -666,7 +666,7 @@ public class MenuBarView extends UIElement {
         // unregisterTicker -- a ticker leaves only by returning false -- so a shared `this` registration
         // could never say which window it was done with. Same idiom as NotificationBalloons, and for the
         // same reason.
-        current.animation().every(this, delta -> document() == current && tickFrame(delta));
+        current.scheduler().every(this, (delta, self) -> { if (document() != current || !tickFrame(delta)) self.disconnect(); });
     }
 
     private void onKeyDown(KeyboardEvent.Down event) {

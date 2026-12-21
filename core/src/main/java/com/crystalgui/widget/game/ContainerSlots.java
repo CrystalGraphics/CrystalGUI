@@ -115,7 +115,7 @@ public final class ContainerSlots {
             UIDocument document = carried.document();
             if (document == null) return;
             document.promote(carried);
-            document.animation().every(carried, delta -> followPointer());
+            document.scheduler().every(carried, (delta, self) -> { if (!followPointer()) self.disconnect(); });
         });
         view.onUpdate.connect(this::update);
         // A view that already holds a menu (a preview, or one made late) shows it at once
@@ -148,9 +148,8 @@ public final class ContainerSlots {
         while (root.parentElement() != null) root = root.parentElement();
         ContainerSlots made = of(ContainerView.of(root, app.kind().menuType())).panel(root);
         BY_DOCUMENT.put(document, made);
-        document.animation().afterLayout(root, delta -> {
+        document.scheduler().afterLayout(root, delta -> {
             made.publish();
-            return true;
         });
         return made;
     }

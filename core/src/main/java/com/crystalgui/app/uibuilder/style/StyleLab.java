@@ -351,14 +351,13 @@ public final class StyleLab {
         shapes.onConnected(() -> {
             UIDocument window = shapes.document();
             if (window == null) return;
-            window.animation().every(shapes, delta -> {
+            window.scheduler().every(shapes, delta -> {
                 phase[0] += delta;
                 Box box = shapes.box();
                 if (box != null) {
                     box.setTransform(Transform.translate((float) Math.sin(phase[0] * 0.23) * 12f,
                             (float) Math.cos(phase[0] * 0.17) * 8f));
                 }
-                return true;
             });
         });
 
@@ -547,7 +546,7 @@ public final class StyleLab {
         dialog.placeBeside(anchor, AnchoredPlacement.Side.RIGHT, LAB_GAP);
         // CENTRED ONCE MEASURED: the specimen was placed at the stage's corner, leaving most of the plate empty
         // under a line of text in its top-left.
-        window.animation().afterLayout(stage, delta -> !home());
+        window.scheduler().afterLayout(stage, (delta, self) -> { if (home()) self.disconnect(); });
         return this;
     }
 

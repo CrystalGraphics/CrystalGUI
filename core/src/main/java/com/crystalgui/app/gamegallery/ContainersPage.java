@@ -140,10 +140,9 @@ final class ContainersPage extends UIElement {
         onConnected(() -> {
             shown = this;
             if (tabShown == null) CgHostThread.CLIENT.call(CgCreativeTabs::tabs).then(this::listTabs);
-            if (document() != null) document().animation().every(this, dt -> {
+            if (document() != null) document().scheduler().every(this, dt -> {
                 CgItemStack now = cycling.shown();
                 if (!now.isEmpty()) cycled.add(now);
-                return true;
             });
         });
     }

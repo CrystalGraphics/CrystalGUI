@@ -92,9 +92,8 @@ public class ConfiguratorPanel extends ScrollerView {
     @Override
     protected void connected() {
         super.connected();
-        document().animation().afterLayout(this, delta -> {
+        document().scheduler().afterLayout(this, delta -> {
             stretchSectionBands();
-            return true;
         });
     }
 

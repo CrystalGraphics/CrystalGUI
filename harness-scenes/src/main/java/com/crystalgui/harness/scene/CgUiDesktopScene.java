@@ -9,7 +9,7 @@ import com.crystalgraphics.harness.ui.HarnessServer;
 import com.crystalgraphics.harness.ui.HarnessUi;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.app.crystaleditor.CrystalEditor;
 import com.crystalgui.workbench.app.WorkbenchApplication;
 import com.crystalgui.core.window.WindowPolicy;
@@ -221,7 +221,7 @@ import org.joml.Vector2f;
  *   <li><b>The tick counter is an OWNED hook.</b> The old one was a {@code UIFrameTicker} that had to
  *       return false once its element left the tree, and re-register itself from {@code onShown}
  *       because registration was one-way — the widget's half of the freeze, and the half that is
- *       invisible when it is missing. {@code Animation.every(owner, hook)} is dropped when the owner
+ *       invisible when it is missing. {@code FrameScheduler.every(owner, hook)} is dropped when the owner
  *       is frozen, so the counter is only a counter now. The demonstration is unchanged; the contract
  *       it was demonstrating is gone.</li>
  *   <li><b>The modal is {@code attachOwned}</b> where the old scene called
@@ -319,14 +319,12 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         readout = new UIText("");
         inspector.content().append(readout);
         // After layout, so the numbers are this frame's boxes
-        document.animation().afterLayout(inspector, delta -> {
+        document.scheduler().afterLayout(inspector, delta -> {
             refreshReadout();
-            return true;
         });
         // -Dcrystalgui.harness.desktop.follow=true: the document takes FOLLOW_BUSY_MS a frame while the drag runs
-        if (FOLLOW_SHOT) document.animation().every(inspector, delta -> {
+        if (FOLLOW_SHOT) document.scheduler().every(inspector, delta -> {
             if (followBusy) sleepQuietly(FOLLOW_BUSY_MS);
-            return true;
         });
         inspector.content().append(focusRow("Gamma", "Delta"));
         inspector.content().append(modalButton(inspector));
@@ -405,7 +403,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
      * <p><b>An OWNED hook, where the old scene needed the widget's own half of the contract.</b> That
      * version was a {@code UIFrameTicker} which had to return false once its element left the tree, and
      * re-register itself from {@code onShown} because registration was one-way. Both are gone:
-     * {@code Animation.every} is dropped when its owner is frozen or disconnected, and the
+     * {@code FrameScheduler.every} is dropped when its owner is frozen or disconnected, and the
      * {@code onShown} line below asks for it back. Restoring resumes the count rather than resetting
      * it, which is the difference between retention and a window that was rebuilt.</p>
      */
@@ -413,13 +411,12 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         UIText label = new UIText("ticks 0");
         frame.content().append(label);
         int[] ticks = {0};
-        Animation.Hook tick = delta -> {
+        FrameScheduler.Hook tick =   delta -> {
             label.setText("ticks " + (++ticks[0]));
-            return true;
         };
         // IF ABSENT: a hidden window's hook is frozen, not dropped, so a show would otherwise add a second.
-        frame.onShown.connect(persisted -> document.animation().everyIfAbsent(frame, tick));
-        document.animation().everyIfAbsent(frame, tick);
+        frame.onShown.connect(persisted -> document.scheduler().everyIfAbsent(frame, tick));
+        document.scheduler().everyIfAbsent(frame, tick);
     }
 
     /**
@@ -1168,12 +1165,12 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
             @Override
             public int hooks() {
-                return document.animation().hookCount();
+                return document.scheduler().hookCount();
             }
 
             @Override
             public int afterLayoutHooks() {
-                return document.animation().afterLayoutCount();
+                return document.scheduler().afterLayoutCount();
             }
 
             /** An unwired input's constant, the way a port editor writes it, and the recompile its binder asks for. */
@@ -2221,16 +2218,16 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         // A REAL DURATION, ticked rather than set once: progress that is only ever written at the moment
         // the window opens draws a bar nobody sees move, which demonstrates the slot and not the feature.
         frame.setProgress(0f);
-        document.animation().every(frame, delta -> {
-            if (frame.state() == WindowState.DESTROYED) return false;
+        document.scheduler().every(frame, (delta, self) -> {
+            if (frame.state() == WindowState.DESTROYED) { self.disconnect(); return; }
             float next = frame.progress() + delta * 0.25f;
             frame.setProgress(next);
-            if (next < 1f) return true;
+            if (next < 1f) return;
             // Done: the fill goes away and the badge with it, which is the half that rots when nobody
             // writes it -- a badge only ever added says "3 errors" for the rest of the session.
             frame.setProgress(-1f);
             frame.setBadge(null);
-            return false;
+            { self.disconnect(); return; }
         });
     }
 

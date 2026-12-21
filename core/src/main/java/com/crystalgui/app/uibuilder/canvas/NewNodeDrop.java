@@ -79,13 +79,12 @@ final class NewNodeDrop {
         hovering = true;
         int mine = ++generation;
         pan.start(() -> ctx.dropIndicator().show(resolve(lastX, lastY)));
-        window.animation().every(ctx, delta -> {
-            if (mine != generation) return false;
+        window.scheduler().every(ctx, (delta, self) -> {
+            if (mine != generation) { self.disconnect(); return; }
             if (window.input().mode(Drag.class) == null) {
                 stopHovering();
-                return false;
+                { self.disconnect(); return; }
             }
-            return true;
         });
     }
 

@@ -1,7 +1,7 @@
 package com.crystalgui.widget.composite;
 
 import com.crystalgui.render.image.CgUiImage;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -89,8 +89,8 @@ public class ActionButton extends Button {
     /** The open menu and its submenus, while one is open. */
     private final List<Menu> live = new ArrayList<>();
 
-    /** Held, so the service can tell it is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook tickHook = this::tick;
+    /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.Hook tickHook = this::tick;
 
     private float sinceRefresh;
 
@@ -319,7 +319,7 @@ public class ActionButton extends Button {
         refreshFace();
         UIDocument window = document();
         if (commandId == null || window == null) return;
-        window.animation().everyIfAbsent(this, tickHook);
+        window.scheduler().everyIfAbsent(this, tickHook);
     }
 
     @Override
@@ -328,12 +328,11 @@ public class ActionButton extends Button {
         MenuBuilder.discard(live);
     }
 
-    private boolean tick(float deltaSeconds) {
+    private void tick(float deltaSeconds) {
         sinceRefresh += deltaSeconds;
-        if (sinceRefresh < REFRESH_SECONDS) return true;
+        if (sinceRefresh < REFRESH_SECONDS) return;
         sinceRefresh = 0f;
         refreshEnabled();
         refreshFace();
-        return true;
     }
 }

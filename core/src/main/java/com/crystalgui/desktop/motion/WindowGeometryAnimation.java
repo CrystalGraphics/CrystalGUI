@@ -1,5 +1,6 @@
 package com.crystalgui.desktop.motion;
 
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgraphics.easing.CgEasing;
@@ -128,20 +129,20 @@ public final class WindowGeometryAnimation implements WindowMotion {
     }
 
     @Override
-    public boolean frame(float deltaSeconds) {
-        if (over) return false;
+    public void frame(float deltaSeconds, Connection self) {
+        if (over) { self.disconnect(); return; }
         // A ticker whose element has left the tree must stop; registration is one-way by design.
         if (!alive.getAsBoolean()) {
             over = true;
-            return false;
+            { self.disconnect(); return; }
         }
         long elapsed = UIDocument.timeOf(target) - startNanos;
         double progress = durationNanos <= 0 ? 1.0 : Math.min(1.0, elapsed / (double) durationNanos);
         apply(easing.ease(progress));
-        if (progress < 1.0) return true;
+        if (progress < 1.0) return;
         over = true;
         onDone.run();
-        return false;
+        { self.disconnect(); return; }
     }
 
     /**

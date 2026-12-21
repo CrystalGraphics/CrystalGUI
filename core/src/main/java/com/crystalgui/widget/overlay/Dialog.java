@@ -143,10 +143,10 @@ public class Dialog extends UIElement {
         pulsing = true;
         addClass(PULSE_CLASS);
         CgSounds.play2D("dialog_blocked");
-        window.animation().every(this, delta -> {
+        window.scheduler().every(this, (delta, self) -> {
             removeClass(PULSE_CLASS);
             pulsing = false;
-            return false;
+            { self.disconnect(); return; }
         });
     }
 
@@ -681,10 +681,10 @@ public class Dialog extends UIElement {
             return;
         }
         revealPending = true;
-        window.animation().afterLayout(this, delta -> {
+        window.scheduler().afterLayout(this, (delta, self) -> {
             revealPending = false;
             if (open && presented) addClass(OPEN_CLASS);
-            return false;
+            { self.disconnect(); return; }
         });
     }
 
@@ -726,11 +726,11 @@ public class Dialog extends UIElement {
             removeSelf();
             return;
         }
-        window.animation().afterLayout(this, delta -> {
-            if (open) return false;          // shown again while it was fading -- it stays
-            if (box() != null) return true;  // still laid out, so still on its way out
+        window.scheduler().afterLayout(this, (delta, self) -> {
+            if (open) { self.disconnect(); return; }          // shown again while it was fading -- it stays
+            if (box() != null) return;  // still laid out, so still on its way out
             removeSelf();
-            return false;
+            { self.disconnect(); return; }
         });
     }
 
@@ -1054,15 +1054,14 @@ public class Dialog extends UIElement {
         // the whole of why an owned modal appeared in its window's corner for one frame before
         // centring; `UIDocument.settleAfterLayout` is what carries what this writes into the same
         // frame's picture rather than the next one's.
-        window.animation().afterLayout(this, delta -> {
+        window.scheduler().afterLayout(this, (delta, self) -> {
             if (!open) {
                 clampTickerRunning = false;
-                return false;
+                { self.disconnect(); return; }
             }
             fitIfPending();
             centreIfUnplaced();
             applyPosition(posLeft, posTop);
-            return true;
         });
     }
 

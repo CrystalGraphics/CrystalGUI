@@ -172,7 +172,7 @@ public class EntityView extends PictureView {
         showName.changed.connect((was, now) -> notifyStateChanged());
         onConnected(() -> {
             UIDocument document = document();
-            if (document != null) document.animation().every(this, dt -> drive());
+            if (document != null) document.scheduler().every(this, (dt, self) -> { if (!drive()) self.disconnect(); });
         });
     }
 

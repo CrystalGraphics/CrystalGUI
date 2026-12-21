@@ -32,7 +32,7 @@ animation, style, layout, paint, input.
 | `UIInputHandler` | `Input` + `Focus` + `Drag` + `Lifecycle` | `ui/service`, on the document |
 | `UIDragController` | `Drag` | an `InputMode` on a stack |
 | `UITreeTraversal` | `Focus` | `firstFocusableIn`, `nextTabbable` and the rest |
-| `UIFrameTicker` + `registerTicker` | `document.animation().every(owner, hook)` | owned by a node |
+| `UIFrameTicker` + `registerTicker` | `document.scheduler().every(owner, hook)` | owned by a node, stopped by its `Connection` |
 | `TopLayer` | `document.promote(node)` / `demote(node)` | implies out-of-flow |
 | `element.markAsInternal()` | `node.attachShadow()` | parts addressed by `::part()` |
 | `ElementRegistry` | `UIElementRegistry` | and a `NAME` on the class |
@@ -62,9 +62,10 @@ focus.requestPointerFocus(node);  // a click: no ring, no scroll
 ## The frame and per-frame work
 
 ```java
-document.animation().every(this, this::tickFrame);        // boolean frame(float delta)
-document.animation().afterLayout(this, this::place);      // a hook that reads geometry
-document.animation().start(0.4f, CgEasings.OUT_QUAD, p -> box.setOpacity(p), this::onDone);
+document.scheduler().every(this, this::tickFrame);        // void tickFrame(float delta), or (float delta, Connection self)
+document.scheduler().afterLayout(this, this::place);      // a hook that reads geometry
+document.scheduler().after(this, 0.5, this::hide);        // a timer on the document's time
+document.scheduler().start(0.4f, CgEasings.OUT_QUAD, p -> box.setOpacity(p), this::onDone);
 ```
 
 A hook is owned by a node: dropped when it leaves the tree, dormant while it is frozen.

@@ -85,7 +85,7 @@ public final class ItemTooltip extends Tooltip {
         shadowRoot().append(picture, lines);
         onConnected(() -> {
             UIDocument document = document();
-            if (document != null) document.animation().every(this, this::follow);
+            if (document != null) document.scheduler().every(this, this::follow);
         });
     }
 
@@ -95,20 +95,20 @@ public final class ItemTooltip extends Tooltip {
     }
 
     // Each frame it shows: rebuilt when its stack, its style, the item's lines or the added lines moved
-    private boolean follow(float deltaSeconds) {
-        if (!isShown()) return true;
+    private void follow(float deltaSeconds) {
+        if (!isShown()) return;
         CgItemStack now = stack.get();
         ItemView.TooltipStyle drawn = style.get();
         if (now == null || now.isEmpty() || drawn == ItemView.TooltipStyle.NONE) {
             hide();
-            return true;
+            return;
         }
         List<String> added = new ArrayList<>();
         if (extras != null) extras.accept(added);
         CgItemTooltip data = drawn == ItemView.TooltipStyle.THEMED ? CgItemTooltip.of(now) : null;
         long version = data == null ? 0L : data.version();
         if (now.equals(builtStack) && drawn == builtStyle && version == builtVersion && added.equals(builtExtras)) {
-            return true;
+            return;
         }
         builtStack = now;
         builtStyle = drawn;
@@ -123,7 +123,6 @@ public final class ItemTooltip extends Tooltip {
             for (CgPicture image : data.images()) lines.append(new PictureView(image));
         }
         for (String line : added) lines.append(new UIText(line));
-        return true;
     }
 
     /** A line as text, its legacy colours as {@code mc-} highlights. */

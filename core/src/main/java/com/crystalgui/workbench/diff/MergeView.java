@@ -1,6 +1,6 @@
 package com.crystalgui.workbench.diff;
 
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.text.TextPoint;
 import com.crystalgui.text.diff.LineDiff;
@@ -177,11 +177,11 @@ public final class MergeView extends UIElement {
         super.connected();
         UIDocument window = document();
         if (window == null) return;
-        window.animation().everyIfAbsent(this, tickHook);
+        window.scheduler().everyIfAbsent(this, tickHook);
     }
 
-    /** Held, so the service can tell it is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook tickHook = this::tickFrame;
+    /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.Hook tickHook = this::tickFrame;
 
     private UIElement pane(String title, TextEditor editor) {
         UIElement pane = new UIElement();
@@ -370,13 +370,12 @@ public final class MergeView extends UIElement {
      * same guard as this and harder to see. The last-known values are the whole state.</p>
      */
     /** The per-frame hook, registered from {@link #connected()}. */
-    public boolean tickFrame(float delta) {
+    public void tickFrame(float delta) {
         // FONT FIRST, THEN SCROLL, and the order is load-bearing: setFontSize re-anchors the viewport it
         // is called on, so a zoom moves scrollTop as a side effect. Syncing scroll first would align the
         // panes and then have two of them jump underneath the alignment.
         TextEditor zoomed = syncFont();
         syncScroll(zoomed);
-        return true;
     }
 
     private static float fontOf(TextEditor editor) {

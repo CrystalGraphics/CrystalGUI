@@ -1,6 +1,7 @@
 package com.crystalgui.widget.overlay;
 
 import java.util.function.Supplier;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.StyleOrigin;
@@ -631,11 +632,11 @@ public class Popover extends UIElement {
             hitTestOffForClose = true;
             setHitTest(false);
         }
-        window.animation().afterLayout(this, delta -> {
-            if (open) return false;
-            if (box() != null) return true;
+        window.scheduler().afterLayout(this, (delta, self) -> {
+            if (open) { self.disconnect(); return; }
+            if (box() != null) return;
             window.demote(this);
-            return false;
+            { self.disconnect(); return; }
         });
     }
 
@@ -646,11 +647,11 @@ public class Popover extends UIElement {
             removeSelf();
             return;
         }
-        window.animation().afterLayout(this, delta -> {
-            if (open) return false;
-            if (box() != null) return true;
+        window.scheduler().afterLayout(this, (delta, self) -> {
+            if (open) { self.disconnect(); return; }
+            if (box() != null) return;
             removeSelf();
-            return false;
+            { self.disconnect(); return; }
         });
     }
 
@@ -803,11 +804,11 @@ public class Popover extends UIElement {
             reveal();
             return;
         }
-        window.animation().afterLayout(this, delta -> {
-            if (!open) return false;
-            if (box() == null) return true;
+        window.scheduler().afterLayout(this, (delta, self) -> {
+            if (!open) { self.disconnect(); return; }
+            if (box() == null) return;
             reveal();
-            return false;
+            { self.disconnect(); return; }
         });
     }
 
@@ -923,16 +924,16 @@ public class Popover extends UIElement {
         // flips and clamps against this popover's OWN width and height, and an ordinary hook runs
         // before layout -- so on the opening frame it would place the popover as if it were a point
         // and correct on the next: a visible one-frame jump.
-        window.animation().afterLayout(this, this::tickPlacement);
+        window.scheduler().afterLayout(this, this::tickPlacement);
     }
 
     /** Keeps placement current while open, then drops itself. */
-    private boolean tickPlacement(float deltaSeconds) {
+    private void tickPlacement(float deltaSeconds, Connection self) {
         if (!open) {
             placementTickerRunning = false;
-            return false;
+            { self.disconnect(); return; }
         }
         reposition();
-        return true;
+        return;
     }
 }

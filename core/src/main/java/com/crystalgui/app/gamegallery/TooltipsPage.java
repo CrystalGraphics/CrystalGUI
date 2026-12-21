@@ -52,9 +52,8 @@ final class TooltipsPage extends UIElement {
         append(GalleryKit.header(GalleryPage.TOOLTIPS), card);
         onConnected(() -> {
             shown = this;
-            if (document() != null) document().animation().every(this, dt -> {
+            if (document() != null) document().scheduler().every(this, dt -> {
                 restyle();
-                return true;
             });
         });
     }

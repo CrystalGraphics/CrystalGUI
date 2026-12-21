@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.app;
 
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.desktop.app.AppWindows;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 
@@ -352,11 +353,11 @@ public class WorkbenchApplication extends UIElement
         // FOCUS ONCE THERE IS SOMETHING TO GIVE IT TO. An application decides where focus starts, and
         // with none the palette opens almost entirely dimmed -- every `enabledWhen` walks up from the
         // focused element and reports unavailable. Owned by this element, so it stops when it leaves.
-        document.animation().every(this, delta -> {
+        document.scheduler().every(this, (delta, self) -> {
             giveInitialFocus();
-            return !focusGiven;
+            if (focusGiven) self.disconnect();
         });
-        document.animation().every(this, this::autosave);
+        document.scheduler().every(this, this::autosave);
     }
 
     /**
@@ -562,20 +563,19 @@ public class WorkbenchApplication extends UIElement
     }
 
     /** Once a frame while attached: writes the session when the arrangement has been still for the delay. */
-    private boolean autosave(float delta) {
-        if (!arrangementChanged || disposed || sessionKey == null) return true;
+    private void autosave(float delta) {
+        if (!arrangementChanged || disposed || sessionKey == null) return;
         changedFor += delta;
-        if (changedFor < AUTOSAVE_DELAY) return true;
+        if (changedFor < AUTOSAVE_DELAY) return;
         arrangementChanged = false;
         UIDocument surface = document();
         Box box = surface == null ? null : surface.box();
-        if (box == null) return true;
+        if (box == null) return;
         try {
             session.save(sessionKey, (int) box.width(), (int) box.height());
         } catch (RuntimeException failed) {
             CrystalGuiCore.LOGGER.error("[session] {} not saved: writing it failed", kind.id(), failed);
         }
-        return true;
     }
 
     /**

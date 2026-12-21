@@ -1,6 +1,7 @@
 package com.crystalgui.widget.display;
 
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.contract.WidgetContracts;
@@ -37,7 +38,7 @@ import dev.vfyjxf.taffy.style.FlexDirection;
  * <h3>The indeterminate sweep is a ticker, and it is off unless it is needed</h3>
  *
  * <p>A determinate bar animates by having its width written; an indeterminate one has nothing to write, so
- * it needs a clock. {@link Animation.Hook} is that clock, and the ticker returns {@code false} — dropping
+ * it needs a clock. {@link FrameScheduler.Hook} is that clock, and the ticker returns {@code false} — dropping
  * itself — the moment the bar becomes determinate or leaves the tree. A permanently-registered ticker on
  * a widget that is usually determinate is a frame cost paid by every screen that shows one.</p>
  *
@@ -85,8 +86,8 @@ public class ProgressBar extends UIElement {
 
     private float sweep;
 
-    /** Held, so the service can tell it is already live. @see Animation#afterLayoutIfAbsent */
-    private final Animation.Hook sweepHook = this::tickFrame;
+    /** Held, so the service can tell it is already live. @see FrameScheduler#afterLayoutIfAbsent */
+    private final FrameScheduler.StoppingHook sweepHook = this::tickFrame;
 
     public ProgressBar() {
         super(NAME);
@@ -196,7 +197,7 @@ public class ProgressBar extends UIElement {
     private void startTicking() {
         if (!isIndeterminate() || document() == null) return;
         // After layout: the stripe is placed from the track's measured width.
-        document().animation().afterLayoutIfAbsent(this, sweepHook);
+        document().scheduler().afterLayoutIfAbsent(this, sweepHook);
     }
 
     /**
@@ -207,12 +208,12 @@ public class ProgressBar extends UIElement {
      * ticking. A hook is OWNED by a node here, so leaving the tree and being frozen both drop it, and
      * the one condition left is the one only this widget knows.</p>
      */
-    private boolean tickFrame(float deltaSeconds) {
-        if (!isIndeterminate()) return false;
+    private void tickFrame(float deltaSeconds, Connection self) {
+        if (!isIndeterminate()) { self.disconnect(); return; }
         sweep += deltaSeconds * SWEEP_RATE;
         if (sweep > 1f) sweep -= 1f;
         applySweep();
-        return true;
+        return;
     }
 
     /**

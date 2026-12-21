@@ -61,7 +61,7 @@ final class SvgPictureCascade implements SvgPictureEngine {
             started = true;
             // The frame's passes without its input or its jobs: this runs inside another document's paint
             if (sized || delta == 0f) ui.styles().viewport(width, height);
-            ui.animation().tick(delta);
+            ui.scheduler().tick(delta);
             ui.calculateStyle(delta);
             ui.layout(width, height);
             return svg.svgDocument();

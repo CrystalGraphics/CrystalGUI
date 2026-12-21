@@ -1,7 +1,7 @@
 package com.crystalgui.workbench.stripe;
 
 import com.crystalgui.render.image.CgUiImage;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.core.command.Command;
@@ -1109,18 +1109,18 @@ public class StripeView extends UIElement {
         pendingSync = true;
         UIDocument window = document();
         if (window == null) return;
-        window.animation().everyIfAbsent(this, syncHook);
+        window.scheduler().everyIfAbsent(this, syncHook);
     }
 
-    /** Held, so the service can tell it is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook syncHook = this::tickSync;
+    /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.StoppingHook syncHook = this::tickSync;
 
-    private boolean tickSync(float deltaSeconds) {
+    private void tickSync(float deltaSeconds, Connection self) {
         if (pendingSync && commands != null) {
             pendingSync = false;
             sync(commands);
         }
-        return false;
+        { self.disconnect(); return; }
     }
 
     // ── Dragging a container between rails ──────────────────────────────────────────────────────

@@ -158,9 +158,8 @@ public final class CgUiImagePainter {
      * <pre>{@code
      * CgUiImage avatar = CgUiImage.Picture.of("https://example.com/avatar.webp");
      * card.generalStyle(g -> g.background(avatar));
-     * document.animation().every(card, seconds -> {
+     * document.scheduler().every(card, seconds -> {
      *     spinner.setVisible(CgUiImagePainter.loadState(avatar) == CgUiImagePainter.LoadState.LOADING);
-     *     return true;
      * });
      * }</pre>
      *

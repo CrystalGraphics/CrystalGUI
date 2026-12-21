@@ -124,7 +124,7 @@ public class NotificationBalloons extends UIElement {
         whileConnected(() -> NotificationService.current().onDidChange.subscribe(this::apply));
         // The hook is dropped with the detach, so it needs no "am I still in that window" guard of its
         // own -- which is what the flag this used to keep got wrong. @see UINode#onConnected
-        onConnected(() -> document().animation().every(this, this::tickFrame));
+        onConnected(() -> document().scheduler().every(this, this::tickFrame));
         // NOT setHitTest(false): that applies to the whole subtree, so the balloons' own close buttons and
         // action links would stop taking the pointer too. The layer is sized to its content instead, so
         // there is nothing of it to click beside them.
@@ -289,7 +289,7 @@ public class NotificationBalloons extends UIElement {
         entry.card.addClass(HIDDEN_CLASS);
     }
 
-    private boolean tickFrame(float deltaSeconds) {
+    private void tickFrame(float deltaSeconds) {
         float deltaMs = deltaSeconds * 1000f;
         for (int i = live.size() - 1; i >= 0; i--) {
             Live entry = live.get(i);
@@ -336,7 +336,6 @@ public class NotificationBalloons extends UIElement {
         }
         // NEVER DROPPED WHILE ATTACHED. The layer has to be listening on the frame a notification arrives,
         // and there is no signal that says one is about to.
-        return true;
     }
 
     /** How many are on screen, leaving ones included. For tests and diagnostics. */

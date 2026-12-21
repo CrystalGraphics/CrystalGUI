@@ -34,9 +34,8 @@ public final class PreviewBuilds {
 
     private PreviewBuilds(UIDocument window) {
         // OWNED BY THE WINDOW, which never leaves itself: the queue outlives any one card or panel.
-        window.animation().every(window, delta -> {
+        window.scheduler().every(window, delta -> {
             drain();
-            return true;
         });
     }
 

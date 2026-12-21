@@ -170,7 +170,7 @@ com.crystalgui.viewport        One document on screen: CgUiViewport (the documen
 com.crystalgui.ui              a namespace, nothing at its root
   .dom                         the node tree
   .box                         the box tree
-  .service                     Input, Focus, Animation, Lifecycle, Dismiss
+  .service                     Input, Focus, FrameScheduler, Lifecycle, Dismiss
   .contract                    above
   .event                       UIEvent, PropagationPhase, Close/DOM/Drag/Focus/Keyboard/Mouse events
   .input                       FocusPolicy, ButtonState, the keymap (.keymap)

@@ -1,6 +1,6 @@
 package com.crystalgui.widget.display;
 
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -114,8 +114,8 @@ public class FrameStatsOverlay extends UIElement {
     private FrameStats.Detail detail = FrameStats.Detail.SUMMARY;
 
     private float sinceRefresh;
-    /** Held, so the service can tell it is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook tickHook = this::tickFrame;
+    /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.Hook tickHook = this::tickFrame;
     private boolean holding;
     private boolean showing = true;
 
@@ -265,7 +265,7 @@ public class FrameStatsOverlay extends UIElement {
         applyCollection();
         UIDocument window = document();
         if (window == null) return;
-        window.animation().everyIfAbsent(this, tickHook);
+        window.scheduler().everyIfAbsent(this, tickHook);
     }
 
     @Override
@@ -283,13 +283,12 @@ public class FrameStatsOverlay extends UIElement {
         else stats.release();
     }
 
-    private boolean tickFrame(float deltaSeconds) {
+    private void tickFrame(float deltaSeconds) {
         ticks++;
         sinceRefresh += deltaSeconds;
-        if (sinceRefresh < REFRESH_SECONDS) return true;
+        if (sinceRefresh < REFRESH_SECONDS) return;
         sinceRefresh = 0f;
         write(stats.rows(detail));
-        return true;
     }
 
     /**

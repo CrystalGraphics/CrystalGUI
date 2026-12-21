@@ -1,6 +1,7 @@
 package com.crystalgui.widget.canvas;
 
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.ui.dom.Name;
@@ -830,26 +831,25 @@ public class CanvasView extends UIElement {
         if (!cullingEnabled) return;
         UIDocument window = document();
         if (window == null) return;
-        window.animation().everyIfAbsent(this, cullHook);
+        window.scheduler().everyIfAbsent(this, cullHook);
     }
 
-    public boolean tickFrame(float deltaSeconds) {
-        if (!cullingEnabled) return false;
+    public void tickFrame(float deltaSeconds, Connection self) {
+        if (!cullingEnabled) { self.disconnect(); return; }
         updateCulling();
-        return true;
+        return;
     }
 
-    /** Held, so the service can tell each is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook cullHook = this::tickFrame;
-    private final Animation.Hook settledHook = delta -> {
+    /** Held, so the service can tell each is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.StoppingHook cullHook = this::tickFrame;
+    private final FrameScheduler.Hook settledHook =   delta -> {
         onLayoutSettled();
-        return true;
     };
 
     @Override
     protected void connected() {
         super.connected();
-        document().animation().afterLayoutIfAbsent(this, settledHook);
+        document().scheduler().afterLayoutIfAbsent(this, settledHook);
     }
 
 }

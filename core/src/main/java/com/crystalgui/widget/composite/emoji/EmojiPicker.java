@@ -342,9 +342,8 @@ public final class EmojiPicker extends Popover implements DataProvider {
     protected void connected() {
         super.connected();
         UIDocument document = document();
-        if (document != null) document.animation().afterLayout(this, delta -> {
+        if (document != null) document.scheduler().afterLayout(this, delta -> {
             if (isOpen()) follow();
-            return true;
         });
     }
 

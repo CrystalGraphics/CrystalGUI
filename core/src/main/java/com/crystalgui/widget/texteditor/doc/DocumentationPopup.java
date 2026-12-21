@@ -27,7 +27,7 @@ import com.crystalgui.widget.dnd.Resizer;
 import com.crystalgui.ui.input.keymap.KeyChord;
 import com.crystalgui.ui.input.keymap.Keymap;
 import com.crystalgui.widget.overlay.Tooltip;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.widget.text.MarkupView;
 import com.crystalgui.widget.scroll.Scroller;
@@ -814,23 +814,8 @@ public final class DocumentationPopup extends Popover {
         pendingNavigation = symbol;
         UIDocument window = document();
         if (window == null) return;
-        // ONE SHOT, AND IT DROPS ITSELF BEFORE IT WORKS. Written as a lambda ending in `return false`,
-        // a throw from the body skips that return -- so the ticker stays registered and throws again on
-        // every frame after, out of `tickAnimations`, out of `advanceFrame`, out of `paintFrame`. One
-        // failed navigation would take the whole window with it, permanently, which reads as the popup
-        // having broken rather than as a single answer having been bad. The flag is set first so the
-        // repeat cannot happen whatever the body does.
-        window.animation().every(this, new Animation.Hook() {
-            private boolean spent;
-
-            @Override
-            public boolean frame(float deltaSeconds) {
-                if (spent) return false;
-                spent = true;
-                applyPendingNavigation();
-                return false;
-            }
-        });
+        // Once: nextFrame drops itself before it runs, so a throw cannot repeat it every frame
+        window.scheduler().nextFrame(this, this::applyPendingNavigation);
     }
 
     /** Swaps in the page {@link #navigateTo} asked for, a frame after the press that asked. */

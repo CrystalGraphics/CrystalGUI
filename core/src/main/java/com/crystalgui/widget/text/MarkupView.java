@@ -264,13 +264,12 @@ public class MarkupView extends UIElement {
      */
     @Override
     protected void connected() {
-        document().animation().afterLayout(this, this::alignAfterLayout);
+        document().scheduler().afterLayout(this, this::alignAfterLayout);
     }
 
-    private boolean alignAfterLayout(float deltaSeconds) {
+    private void alignAfterLayout(float deltaSeconds) {
         alignTerms();
         alignTables();
-        return true;
     }
 
     /** What is currently drawn. */

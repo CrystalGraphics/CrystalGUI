@@ -1,6 +1,7 @@
 package com.crystalgui.workbench.explorer;
 
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuId;
@@ -194,8 +195,8 @@ public class ProjectFileTree extends UIElement
      */
     private final Map<UIElement, CgPath> rowItems = new HashMap<>();
 
-    /** Held, so the service can tell it is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook tickHook = this::drain;
+    /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.StoppingHook tickHook = this::drain;
     private boolean projectsRequested;
 
     /**
@@ -362,13 +363,13 @@ public class ProjectFileTree extends UIElement
         // answers null inside disconnected() anyway. @see #PROJECT_TREE
         UIDocument surface = document();
         if (surface != null) surface.addDataProvider(this);
-        if (document() != null) document().animation().everyIfAbsent(this, tickHook);
+        if (document() != null) document().scheduler().everyIfAbsent(this, tickHook);
         if (document() != null) pendingRefresh = true;
     }
 
-    private boolean drain(float deltaSeconds) {
+    private void drain(float deltaSeconds, Connection self) {
         UIDocument window = document();
-        if (window == null) return false;
+        if (window == null) { self.disconnect(); return; }
         // FIRST, and only while attached, which is the whole point of doing it here — CrystalOS W11.
         //
         // A reconnect leaves every listing describing a server this client is no longer talking to. The
@@ -391,7 +392,7 @@ public class ProjectFileTree extends UIElement
         // Re-driven every frame while a reveal is outstanding: each step needs one more listing, and the
         // listing arrives on some later frame.
         if (revealTarget != null) stepReveal();
-        return true;
+        return;
     }
 
     /**

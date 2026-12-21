@@ -48,9 +48,9 @@ public class NavigatorTest extends UiDocumentTestBase {
 
         Counted() {
             append(field);
-            onConnected(() -> document().animation().every(this, delta -> {
+            onConnected(() -> document().scheduler().every(this, delta -> {
                 frames++;
-                return true;
+                return;
             }));
         }
 

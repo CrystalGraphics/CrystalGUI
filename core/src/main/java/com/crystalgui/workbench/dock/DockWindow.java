@@ -142,12 +142,12 @@ public final class DockWindow {
         UIDocument document = area.document();
         if (document == null) return;
         closePending = true;
-        document.animation().every(area, delta -> {
-            if (window.state() == WindowState.DESTROYED) return false;
-            if (document.input().mode(Drag.class) != null) return true;
+        document.scheduler().every(area, (delta, self) -> {
+            if (window.state() == WindowState.DESTROYED) { self.disconnect(); return; }
+            if (document.input().mode(Drag.class) != null) return;
             closePending = false;
             closeIfEmpty();
-            return false;
+            { self.disconnect(); return; }
         });
     }
 }

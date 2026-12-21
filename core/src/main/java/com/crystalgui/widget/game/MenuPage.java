@@ -61,9 +61,8 @@ public final class MenuPage {
             template.installSheets(document);
             // Where vanilla puts its image: whole GUI units ((width - imageWidth) / 2, truncated), where centring leaves a
             // half unit on an odd width, one device pixel off at scale 2
-            document.animation().afterLayout(panel, delta -> {
+            document.scheduler().afterLayout(panel, delta -> {
                 snapToUnits(panel.box());
-                return true;
             });
             slots.panel(panel).bind(panel);
             document.append(slots.carried());

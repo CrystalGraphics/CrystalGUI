@@ -28,9 +28,8 @@ public final class ChecksPage extends UIElement {
                         stat(notRun, "Not run")),
                 groups);
         onConnected(() -> {
-            if (document() != null) document().animation().every(this, d -> {
+            if (document() != null) document().scheduler().every(this, d -> {
                 if (shown != GalleryChecks.revision()) rebuild();
-                return true;
             });
         });
     }

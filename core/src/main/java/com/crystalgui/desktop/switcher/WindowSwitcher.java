@@ -13,7 +13,7 @@ import com.crystalgui.desktop.window.WindowIcon;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.text.UIText;
@@ -441,11 +441,11 @@ public class WindowSwitcher extends UIElement {
         }
         // OWNED BY THE SWITCHER, which is `display: none` rather than detached while it is not up --
         // so the hook survives between gestures. It is what makes the modifier-release poll reachable at all.
-        window.animation().everyIfAbsent(this, poll);
+        window.scheduler().everyIfAbsent(this, poll);
     }
 
-    /** Held, so the service can tell it is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook poll = delta -> tick();
+    /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.StoppingHook poll = (delta, self) -> { if (!tick()) self.disconnect(); };
 
     /** One tile per window, rebuilt per gesture — the window set changes between one press and the next. */
     private void buildEntries() {

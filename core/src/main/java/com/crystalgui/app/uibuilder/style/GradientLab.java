@@ -165,9 +165,8 @@ public final class GradientLab {
             setDisplayed(false);
             onConnected(() -> {
                 UIDocument window = document();
-                if (window != null) window.animation().afterLayout(this, delta -> {
+                if (window != null) window.scheduler().afterLayout(this, delta -> {
                     follow.run();
-                    return true;
                 });
             });
         }

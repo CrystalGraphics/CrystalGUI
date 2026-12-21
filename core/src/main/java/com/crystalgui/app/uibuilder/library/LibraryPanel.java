@@ -272,7 +272,7 @@ public final class LibraryPanel extends UIElement implements DataProvider {
                 search.refresh();
                 if (!foldsRestored) openCommon();
             }
-            window.animation().every(this, delta -> {
+            window.scheduler().every(this, delta -> {
                 PreviewStyles.of(window).sync();
                 if (reflowPending) {
                     reflowPending = false;
@@ -283,11 +283,9 @@ public final class LibraryPanel extends UIElement implements DataProvider {
                     heights.invalidate();
                     tree().setSizeStrategy(heights);
                 }
-                return true;
             });
-            window.animation().afterLayout(this, delta -> {
+            window.scheduler().afterLayout(this, delta -> {
                 measure();
-                return true;
             });
         });
     }

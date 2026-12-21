@@ -222,14 +222,14 @@ public class TextEditorBatchPortTest extends UiDocumentTestBase {
     @Test
     public void theEditorsHooksStopWhenItLeavesTheTree() {
         TextEditor e = editor("hello");
-        int before = document.animation().hookCount();
+        int before = document.scheduler().hookCount();
         assertTrue("the editor registered no per-frame hook", before > 0);
 
         e.removeSelf();
         frame();
         frame();
         assertTrue("a detached editor is still holding hooks",
-                document.animation().hookCount() < before);
+                document.scheduler().hookCount() < before);
     }
 
     /**

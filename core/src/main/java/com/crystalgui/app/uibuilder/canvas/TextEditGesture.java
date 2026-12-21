@@ -225,9 +225,8 @@ public final class TextEditGesture extends UIElement {
     protected void connected() {
         super.connected();
         if (document() == null) return;
-        document().animation().afterLayout(this, delta -> {
+        document().scheduler().afterLayout(this, delta -> {
             if (target != null) place();
-            return true;
         });
     }
 }

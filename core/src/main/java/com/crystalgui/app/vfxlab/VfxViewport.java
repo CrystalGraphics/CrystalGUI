@@ -52,10 +52,9 @@ final class VfxViewport extends SceneView {
         resetCamera();
         onConnected(() -> {
             UIDocument document = document();
-            if (document != null) document.animation().every(this, delta -> {
+            if (document != null) document.scheduler().every(this, delta -> {
                 count();
                 stats.setText(String.format(Locale.ROOT, "%d fps  ·  %,d particles", fps, particles));
-                return true;
             });
         });
     }

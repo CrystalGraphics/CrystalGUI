@@ -212,9 +212,9 @@ public class TextControl extends ValueControl<String> {
                 event.preventDefault();
             } else if (event instanceof KeyboardEvent.Down down && isTyping(down.getKeyCode())) {
                 // Filtered AFTER the keystroke lands, which the field's own listener does this same frame.
-                field.document().animation().afterLayout(this, delta -> {
+                field.document().scheduler().afterLayout(this, (delta, self) -> {
                     if (field.isFocused()) refreshSuggestions(field.getText());
-                    return false;
+                    { self.disconnect(); return; }
                 });
             }
         }, false, true);
