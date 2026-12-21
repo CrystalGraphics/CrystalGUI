@@ -1,5 +1,6 @@
 package com.crystalgui.desktop.motion;
 
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.transition.ViewTransitionScope;
@@ -36,6 +37,7 @@ import java.util.WeakHashMap;
  *   <li>The rect is written a frame or two after {@code play}, when the old picture has been taken.</li>
  *   <li>A cancelled one whose transition already started ends that whole transition, its other windows landing at
  *       once.</li>
+ *   <li>A layer leaving its document before the transition starts lands every waiting window at once.</li>
  * </ul>
  */
 public final class WindowGeometryTransition {
@@ -43,10 +45,16 @@ public final class WindowGeometryTransition {
     /** The {@code view-transition-class} a moving window carries. */
     public static final String CLASS = "window";
 
-    private static final Map<UIElement, List<Handle>> WAITING = new WeakHashMap<>();
+    private static final Map<UIElement, Batch> WAITING = new WeakHashMap<>();
     private static int named;
 
     private WindowGeometryTransition() {
+    }
+
+    /** The windows waiting on a layer for the next frame's transition, and what lands them if the layer leaves first. */
+    private static final class Batch {
+        final List<Handle> handles = new ArrayList<>();
+        Connection teardown = Connection.DISCONNECTED;
     }
 
     /** One window's move: cancel it before it lands. */
@@ -97,17 +105,37 @@ public final class WindowGeometryTransition {
             g.set(StylePropertyRegistry.VIEW_TRANSITION_NAME, handle.name);
             g.set(StylePropertyRegistry.VIEW_TRANSITION_CLASS, List.of(CLASS));
         });
-        List<Handle> waiting = WAITING.computeIfAbsent(layer, key -> new ArrayList<>());
-        waiting.add(handle);
-        if (waiting.size() == 1) document.scheduler().nextFrame(layer, () -> start(layer));
+        Batch batch = WAITING.get(layer);
+        if (batch == null) {
+            Batch fresh = new Batch();
+            WAITING.put(layer, fresh);
+            document.scheduler().nextFrame(layer, () -> start(layer));
+            // A layer leaving before that frame drops the start with it: the windows land where they were asked to
+            fresh.teardown = layer.whileConnected(() -> () -> land(layer, fresh));
+            batch = fresh;
+        }
+        batch.handles.add(handle);
         return handle;
     }
 
+    /** Writes the rects of {@code batch}'s windows at once, with no transition, if it is still waiting. */
+    private static void land(UIElement layer, Batch batch) {
+        if (WAITING.get(layer) != batch) return;
+        WAITING.remove(layer);
+        for (Handle each : batch.handles) {
+            if (each.over) continue;
+            each.over = true;
+            unname(each.window);
+            each.settle.run();
+        }
+    }
+
     private static void start(UIElement layer) {
-        List<Handle> waiting = WAITING.remove(layer);
-        if (waiting == null) return;
+        Batch batch = WAITING.remove(layer);
+        if (batch == null) return;
+        batch.teardown.disconnect();
         List<Handle> moving = new ArrayList<>();
-        for (Handle each : waiting) if (!each.over) moving.add(each);
+        for (Handle each : batch.handles) if (!each.over) moving.add(each);
         if (moving.isEmpty() || layer.document() == null) return;
         ViewTransition transition = layer.startViewTransition(() -> {
             for (Handle each : moving) if (!each.over) each.settle.run();
