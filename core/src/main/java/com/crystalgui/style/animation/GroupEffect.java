@@ -31,8 +31,8 @@ import java.util.List;
  *   <li>Each child's time is the group's, eased by the group: an easing that overshoots, such as a {@code spring()},
  *       runs its children's time past their ends and back, so one ending with the group shows its after phase for
  *       that while, nothing with {@code fill: none}.</li>
- *   <li>A child plays on the compositor only while every group above it moves time evenly: no easing, one iteration,
- *       forwards. Otherwise its own thread plays it.</li>
+ *   <li>A child plays on the compositor only while every group above it moves time evenly (no easing, one iteration,
+ *       forwards) and fills each side the child fills. Otherwise its own thread plays it.</li>
  *   <li>Its children are fixed once it plays: a child added after that plays from the next {@code play()}.</li>
  * </ul>
  */
