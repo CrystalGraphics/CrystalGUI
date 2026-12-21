@@ -93,21 +93,28 @@ public class EditorRevealTest extends EditorTestBase {
     public void centringGoesFurtherThanTheSmallestScrollThatWouldDo() {
         TextEditor centred = build(lines());
         centred.revealAt(DEEP);
-        settle();
+        arrive();
         float middle = centred.scrollTop();
 
         TextEditor minimal = build(lines());
         minimal.revealAt(DEEP);
-        settle();
+        arrive();
         // Back to the top, then the SMALLEST scroll that brings the caret's line into view again.
         minimal.scrollTo(minimal.scrollLeft(), 0f);
-        settle();
+        arrive();
         minimal.revealCaret();
-        settle();
+        arrive();
 
         assertTrue("centring scrolled no further than the minimum that shows the line, so the "
                         + "destination sits against an edge: centred=" + middle
                         + " minimal=" + minimal.scrollTop(),
                 middle > minimal.scrollTop());
+    }
+
+    /** Settles, and lets a smooth scroll arrive: a second of the document's time. */
+    private void arrive() {
+        settle();
+        frame(1f);
+        settle();
     }
 }

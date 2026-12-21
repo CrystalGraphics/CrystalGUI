@@ -93,6 +93,12 @@ public final class ViewTransition {
             return element;
         }
 
+        /** Its {@code ::view-transition-group()} element, whose box is where it is drawn while the transition runs. */
+        @Nullable
+        public UIElement group() {
+            return group;
+        }
+
         /** Where its old picture is drawn. */
         @Nullable
         public CgKeptLayer picture() {
@@ -154,6 +160,18 @@ public final class ViewTransition {
 
     private static final AtomicLong SERIAL = new AtomicLong();
     private static final Name OVERLAY = Name.of("view-transition");
+
+    /**
+     * Whether {@code node} is a transition's {@code ::view-transition} element, which a scoped transition puts in its
+     * scope while it runs: for a container that refuses other children.
+     *
+     * <pre>{@code
+     * if (!(child instanceof WindowFrame) && !ViewTransition.isOverlay(child)) throw ...;
+     * }</pre>
+     */
+    public static boolean isOverlay(UINode node) {
+        return node instanceof UIElement element && element.hasClass("_vt-overlay");
+    }
     private static final Name GROUP = Name.of("view-transition-group");
     private static final Name PAIR = Name.of("view-transition-image-pair");
     private static final Name CHILDREN = Name.of("view-transition-group-children");

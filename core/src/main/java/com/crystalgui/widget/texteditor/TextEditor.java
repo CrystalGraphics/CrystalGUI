@@ -3182,14 +3182,14 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * things that both mean "still typing" disagreeing is worse than either being wrong.</p>
      */
     public boolean isTyping() {
-        return editing && System.nanoTime() - lastEditNanos < TYPING_SETTLE_NANOS;
+        return editing && UIDocument.timeOf(this) - lastEditNanos < TYPING_SETTLE_NANOS;
     }
 
     private void settleSyntaxIfIdle() {
         if (!editing) return;
         // Guarded on `editing` rather than on a "long ago" sentinel: nanoTime has an arbitrary origin and
         // may be negative, so a sentinel subtraction can overflow into a SMALL elapsed time.
-        if (System.nanoTime() - lastEditNanos < TYPING_SETTLE_NANOS) return;
+        if (UIDocument.timeOf(this) - lastEditNanos < TYPING_SETTLE_NANOS) return;
         editing = false;
         if (!staleRows.isEmpty()) markHighlightsDirty();
     }
@@ -3476,7 +3476,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      */
     private void mapRowSyntaxThroughEdit(ChangeSet change) {
         editing = true;
-        lastEditNanos = System.nanoTime();
+        lastEditNanos = UIDocument.timeOf(this);
 
         List<Change> changes = change.changes();
         // More than one change is a multi-cursor edit or a replace-all: cheap to reason about only by

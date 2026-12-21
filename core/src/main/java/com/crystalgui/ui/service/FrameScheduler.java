@@ -245,6 +245,7 @@ public final class FrameScheduler {
     private Connection timer(UIElement owner, double seconds, Runnable run, boolean repeats) {
         if (loop == null) loop = CgJobLoop.create("frame-scheduler", () -> nanos.getAsLong() / 1_000_000L);
         OwnedTimer timer = new OwnedTimer(owner, run, repeats);
+        timer.joined = owner.isConnected();
         long millis = Math.max(0, Math.round(seconds * 1000));
         timer.timer = repeats ? CgJob.on(loop).every(millis, timer::due) : CgJob.on(loop).after(millis, timer::due);
         timers.add(timer);
@@ -278,6 +279,13 @@ public final class FrameScheduler {
     /** Runs the timers due, then every live hook. Called once per frame by the document. */
     public void tick(float deltaSeconds) {
         if (loop != null) {
+            // GONE is gone, as for a hook: a timer whose owner has left is dropped before anything runs, so it neither
+            // fires when the owner comes back later nor holds it meanwhile
+            for (int i = timers.size() - 1; i >= 0; i--) {
+                OwnedTimer timer = timers.get(i);
+                if (timer.owner.isConnected()) timer.joined = true;
+                else if (timer.joined) timer.disconnect();
+            }
             loop.drain();
             // What came due while its owner was frozen runs once it is thawed
             for (int i = timers.size() - 1; i >= 0 && i < timers.size(); i--) {
