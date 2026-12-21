@@ -895,6 +895,139 @@ its own `opacity: 0`.
   `IllegalStateException`, naming it.
 - **A text element has no `::before` or `::after`.** That's why the **+1** is on the row around the count, not on the count.
 
+
+### Play several as one
+
+When a game is found, three things move one after another: the **Finding a game** row fades out, then a title drops in while
+the count turns yellow. Made as three animations, each needs its own delay worked out by hand, and running them backwards means reversing
+each one at the right moment. A **group** makes them one animation, so one `play()` starts all three and one `reverse()`
+takes them all back:
+
+```css
+.found {
+    color: #ffd60a;
+    font-size: 22px; font-weight: bold;
+    opacity: 0;
+}
+```
+
+The title rests with `opacity: 0`, so it's there but can't be seen until the group plays.
+
+```java
+        UIText ready = new UIText("Game found!");
+        ready.addClass("found");
+
+        Button show = new Button("Game found");
+        UIElement buttons = new UIElement();
+        buttons.addClass("buttons");
+        buttons.append(show);
+
+        append(ready, searching, count, buttons);
+
+        // The search fades out, then the title drops in while the count turns yellow
+        SequenceEffect steps = new SequenceEffect(Arrays.asList(
+                new KeyframeEffect(searching, Arrays.asList(
+                        Keyframe.at(0).set("opacity", "1"),
+                        Keyframe.at(1).set("opacity", "0")),
+                        EffectTiming.of(300).fill(EffectTiming.Fill.FORWARDS)),
+                new GroupEffect(Arrays.asList(
+                        new KeyframeEffect(ready, Arrays.asList(
+                                Keyframe.at(0).set("opacity", "0").set("transform", "translateY(-16px)"),
+                                Keyframe.at(1).set("opacity", "1").set("transform", "translateY(0px)")),
+                                EffectTiming.of(400).fill(EffectTiming.Fill.FORWARDS)),
+                        new KeyframeEffect(count, Arrays.asList(
+                                Keyframe.at(0).set("color", "#d6d6dc"),
+                                Keyframe.at(1).set("color", "#ffd60a")),
+                                EffectTiming.of(400).fill(EffectTiming.Fill.FORWARDS))),
+                        EffectTiming.auto().fill(EffectTiming.Fill.FORWARDS))),
+                EffectTiming.auto().fill(EffectTiming.Fill.FORWARDS));
+
+        // The first press plays the three as one, the next plays them all backwards
+        show.onPressed.connect(() -> {
+            if (found == null) {
+                found = new Animation(steps, AnimationTimeline.AUTO);
+                found.play();
+                show.setText("Back to searching");
+            } else {
+                found.reverse();
+                show.setText(found.playbackRate() > 0 ? "Back to searching" : "Game found");
+            }
+        });
+```
+
+`found` is a field of the page, `private Animation found;`, so the second press reaches the animation the first one made.
+Add these with the other `import` lines:
+
+```java
+import com.crystalgui.style.animation.AnimationTimeline;
+import com.crystalgui.style.animation.GroupEffect;
+import com.crystalgui.style.animation.KeyframeEffect;
+import com.crystalgui.style.animation.SequenceEffect;
+```
+
+<img src="../../../../images/css/reference/motion/animations-from-java/found.webp" alt="A clip of the Lobby window, its count reading 10 of 10 players. The pointer presses Game found: the spinning ring and Finding a game fade out, then Game found! in yellow drops in above where they were while the count turns yellow. The button now says Back to searching. The pointer presses it, and the same moves play backwards: the title rises and fades, the count turns grey, and the search fades back in" width="520">
+
+There are two kinds of group, and either can hold the other:
+
+| Kind | What its effects do |
+|---|---|
+| `SequenceEffect` | play one after another: each starts where the one before it ends |
+| `GroupEffect` | start together, each from its own `delay` |
+
+So `steps` is a sequence of two: the fade, then a group of the title and the count, which start together when the fade ends.
+`new Animation(steps, AnimationTimeline.AUTO)` makes one animation of it, on the document's clock, and `play()`,
+`pause()`, `reverse()` and `currentTime(ms)` work on the whole of it.
+
+`EffectTiming.auto()` is a group's own timing with no duration: it lasts as long as its effects. A sequence's is the sum of
+theirs, 700 milliseconds here, and a group's is its longest. Its `fill` decides whether it holds its end, as for one
+effect.
+
+- **Every effect and group that should keep its end needs a `fill` of its own.** A group's `fill` only holds the effects
+  still playing when it ends. Here the fade ends at 300 milliseconds and the inner group ends with the sequence, so each
+  has `FORWARDS` too. Without it on the fade, **Finding a game** would come back as soon as it had faded out.
+- **A group's own timing moves every effect in it**: a `delay` starts all of them later, `iterations(2)` plays them all
+  twice, and an `easing` eases their time. A `spring()` on a group carries their time past the group's end and back, so an
+  effect ending with the group shows its own end there only if its `fill` holds it.
+- **`getAnimations()` on any of the three elements** lists this one animation, so pausing it there pauses them all.
+
+### Keep time with a sequence
+
+A CrystalGraphics sequence plays a cutscene or a skill: its effects, sounds and camera, on its own clock, which can pause,
+slow down or jump. A `SequenceTimeline` makes your UI's animations follow that clock, so a subtitle or an objective banner
+shows at the moment of the sequence it belongs to, however the sequence moves:
+
+```java
+        SequenceTimeline cue = new SequenceTimeline(hud, player);
+        cue.follow(new Animation(lines, AnimationTimeline.AUTO));
+```
+
+`player` is the `CgSequencePlayer` your mod got when it played the sequence, as
+[Playing a sequence](../../../../CrystalGraphics/docs/vfx/sequences.md#playing-a-sequence) shows. `hud` is any element of your
+UI: the timeline reads the sequence's time each frame while `hud` is in a document. `lines` is a group, as in the section
+above, here of two subtitles that each fade in, hold and fade out. `first` and `second` are the subtitles' elements:
+
+```java
+        SequenceEffect lines = new SequenceEffect(Arrays.asList(subtitle(first), subtitle(second)),
+                EffectTiming.auto().delay(1200));
+```
+
+`subtitle(line)` makes each line's `KeyframeEffect`, 1.6 seconds long. Add
+`import com.crystalgui.style.animation.SequenceTimeline;` and `import com.crystalgraphics.sequence.CgSequencePlayer;` with the
+other `import` lines.
+
+<!-- remake: ./gradlew :gl-debug-harness:runHarness --args="--mode=cgui-sequence-hud --seconds=8 --width=960 --height=540" -Dcrystalgraphics.harness.fixedDelta=0.0166667 -Dcrystalgui.harness.sequenceHud.capture=true -->
+
+<img src="../../../../images/css/reference/motion/sequence-hud/sequence-hud.webp" alt="A clip of a dark game screen with the sequence's time in the top right corner. As the time runs, a banner reading Objective: reach the north gate drops in at the top, a red marker pulses under it, and two subtitles appear at the bottom one after the other: Captain: The gate opens at dawn, then Captain: Stay close, and keep low. At 3.5 seconds the sequence jumps back to 1 second, and the screen goes back with it: the second subtitle disappears, and the first comes back when the time reaches it again" width="520">
+
+The animation's time is the sequence's, in milliseconds from its start, so the `delay(1200)` above means "1.2 seconds into
+the sequence". When the sequence jumps back from 3.5 seconds to 1, the subtitles go back with it, with no code of your own.
+
+- **An animation it follows is held, and moved to the sequence's moment every frame**, so its own `play()` and
+  `playbackRate` change nothing you'd see: the sequence decides. `cue.unfollow(animation)` lets it go, held where it was.
+- **`element.animate(effect, cue)`** follows too: the animation is made on the timeline and follows it from the start.
+- **Any clock you keep** works the same with `new SequenceTimeline(hud, () -> seconds)`, such as a replay's or a video's,
+  where `seconds` is where it is now.
+
 ---
 
 ## Related guides

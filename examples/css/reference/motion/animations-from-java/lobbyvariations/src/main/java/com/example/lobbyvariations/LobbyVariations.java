@@ -61,6 +61,14 @@ public final class LobbyVariations {
             .start("main")
             .build();
 
+    public static final ApplicationKind FOUND = ApplicationKind.define("lobbyvariations:found")
+            .title("Lobby")
+            .window(w -> w.size(480, 400))
+            .sheet("lobby:lobby")        // assets/lobby/ui/styles/lobby.css
+            .routes(r -> r.page("main", app -> new FoundPage()))
+            .start("main")
+            .build();
+
     private LobbyVariations() {
     }
 }
