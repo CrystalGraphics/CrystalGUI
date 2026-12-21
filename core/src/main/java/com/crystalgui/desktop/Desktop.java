@@ -31,6 +31,7 @@ import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.dom.ViewTransition;
 import com.crystalgui.core.notify.NotificationService;
 import com.crystalgui.desktop.notification.NotificationBalloons;
 import com.crystalgui.widget.overlay.ContextMenu;
@@ -1206,7 +1207,9 @@ public class Desktop extends UIElement implements DataProvider {
 
         @Override
         public UIElement insertAt(int index, UIElement child) {
-            if (!(child instanceof WindowFrame) && child != hosted && child != overlays && child != screen) {
+            // The fourth: a maximise's or a snap's view transition, whose overlay the layer holds while it plays
+            if (!(child instanceof WindowFrame) && child != hosted && child != overlays && child != screen
+                    && !ViewTransition.isOverlay(child)) {
                 throw new UnsupportedOperationException(
                         "The desktop's window layer holds WindowFrames — use Desktop.addWindow(frame)");
             }

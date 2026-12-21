@@ -15,7 +15,7 @@ import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.manager.SessionRecord;
 import com.crystalgui.desktop.motion.WindowAnimator;
-import com.crystalgui.desktop.motion.WindowGeometryAnimation;
+import com.crystalgui.desktop.motion.WindowGeometryTransition;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
@@ -2127,31 +2127,36 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         // REMEMBERED BEFORE maximising, or the answer is always "it was maximised".
         record.maximizedBeforeFullscreen(record.maximized());
         record.fullscreen(true);
-        addClass(FULLSCREEN_CLASS);
-        maximize();
-        if (owner != null) owner.windowManager().fullscreenChanged();
+        // How it looks changes with the rect, in the transition's update: the taskbar's row going with it
+        maximize(() -> {
+            addClass(FULLSCREEN_CLASS);
+            if (owner != null) owner.windowManager().fullscreenChanged();
+        });
     }
 
     public void exitFullscreen() {
         if (!record.fullscreen()) return;
         record.fullscreen(false);
-        removeClass(FULLSCREEN_CLASS);
-        if (!record.maximizedBeforeFullscreen()) restore();
-        else shrinkIntoWorkArea();
-        if (owner != null) owner.windowManager().fullscreenChanged();
+        // The taskbar takes its row back in the transition's update, after the fullscreen picture is taken: before it,
+        // the window was cut to the work area a frame ahead of its move
+        Runnable back = () -> {
+            removeClass(FULLSCREEN_CLASS);
+            if (owner != null) owner.windowManager().fullscreenChanged();
+        };
+        if (!record.maximizedBeforeFullscreen()) restore(back);
+        else shrinkIntoWorkArea(back);
     }
 
     /**
      * Back to maximised from fullscreen: the taskbar takes its row back at once, so the size eases into the work area as
      * it shrinks rather than cutting to it, then rests at the maximised rule again.
      */
-    private void shrinkIntoWorkArea() {
-        UIElement area = resizeContainingBlock();
-        Box areaBox = area == null ? null : area.box();
-        Box self = box();
-        if (areaBox == null || self == null) return;
-        animateGeometry(0f, 0f, self.width(), self.height(), 0f, 0f, areaBox.width(), areaBox.height(), area,
-                this::applyMaximizedRect);
+    private void shrinkIntoWorkArea(Runnable also) {
+        Runnable land = () -> {
+            also.run();
+            applyMaximizedRect();
+        };
+        if (!animateGeometry(land)) land.run();
     }
 
     /** @see #isFullscreen() */
@@ -2177,7 +2182,15 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      * which is the rule {@code UIResizer} already states for the size it writes.</p>
      */
     public void maximize() {
-        if (record.maximized() || !maximizable) return;
+        maximize(null);
+    }
+
+    /** As {@link #maximize()}, {@code also} changing with the rect; run at once where nothing is maximised. */
+    private void maximize(@Nullable Runnable also) {
+        if (record.maximized() || !maximizable) {
+            if (also != null) also.run();
+            return;
+        }
         // A MAXIMISED WINDOW IS IN NO TILE. It covers the whole work area, so it shares an edge with
         // nothing and has no divider to move -- and leaving the cell recorded would let a joint resize
         // elsewhere re-tile it back down to a half. Restoring does not put it back in the group either:
@@ -2189,19 +2202,15 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         record.restoreWidth(current == null ? 0f : current.width());
         record.restoreHeight(current == null ? 0f : current.height());
         record.maximized(true);
-        addClass(MAXIMIZED_CLASS);
         maximizeTooltip.setText(RESTORE_TOOLTIP);
-        UIElement area = resizeContainingBlock();
-        Box areaBox = area == null ? null : area.box();
-        // TO THE WORK AREA AS IT IS EACH FRAME, not as it was measured now: fullscreen takes the taskbar's row away
-        // while this plays, and a size fixed here stopped at the bar's edge and jumped the rest at the end.
-        if (areaBox != null && animateGeometry(record.restoreLeft(), record.restoreTop(), record.restoreWidth(), record.restoreHeight(),
-                0f, 0f, areaBox.width(), areaBox.height(), area, this::applyMaximizedRect)) {
-            // The animation writes px rects on the way and finishes by applying the rule below, which is
-            // what makes a maximised window follow the work area afterwards.
-            return;
-        }
-        applyMaximizedRect();
+        // The rule below, which a maximised window rests at so it follows the work area; its look changes with it, in
+        // the transition's update, so the old picture is the window as it was
+        Runnable land = () -> {
+            if (also != null) also.run();
+            addClass(MAXIMIZED_CLASS);
+            applyMaximizedRect();
+        };
+        if (!animateGeometry(land)) land.run();
     }
 
     /** The rect a maximised window actually rests at — a rule, so it tracks the work area. */
@@ -2212,24 +2221,23 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
 
     /** Puts the window back exactly where it was. */
     public void restore() {
-        if (!record.maximized()) return;
-        record.maximized(false);
-        removeClass(MAXIMIZED_CLASS);
-        maximizeTooltip.setText(MAXIMIZE_TOOLTIP);
-        // MEASURED, not read from the fields: while maximised those still hold the PRE-maximise
-        // position, because applyPosition declines to clamp a maximised window at all.
-        UIElement area = resizeContainingBlock();
-        Box areaBox = area == null ? null : area.box();
-        Box self = box();
-        // NO SUBTRACTION. A frame IS a child of its containing block, so `Box.x()` -- the offset from
-        // the host's border-box origin -- already is the work-area inset the old absolute accessor had
-        // to have the area's origin taken back off. @see plan/engine-port.md 6.4
-        if (areaBox != null && self != null && animateGeometry(self.x(), self.y(),
-                self.width(), self.height(),
-                record.restoreLeft(), record.restoreTop(), record.restoreWidth(), record.restoreHeight(), null, this::applyRestoredRect)) {
+        restore(null);
+    }
+
+    /** As {@link #restore()}, {@code also} changing with the rect; run at once where nothing is maximised. */
+    private void restore(@Nullable Runnable also) {
+        if (!record.maximized()) {
+            if (also != null) also.run();
             return;
         }
-        applyRestoredRect();
+        record.maximized(false);
+        maximizeTooltip.setText(MAXIMIZE_TOOLTIP);
+        Runnable land = () -> {
+            if (also != null) also.run();
+            removeClass(MAXIMIZED_CLASS);
+            applyRestoredRect();
+        };
+        if (!animateGeometry(land)) land.run();
     }
 
     /**
@@ -2290,30 +2298,23 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     }
 
     /**
-     * Plays the window travelling between two rects, and settles on the second when it lands.
-     *
-     * <p>Guards {@link #applyPosition} for the animation's duration. The clamp runs from a layout
-     * callback and writes {@code left}/{@code top} at the same origin the animation does, so without
-     * this the two fight every pass — and it only ever mattered here, because a maximised window is
-     * already exempt and a restore clears that flag before it animates.</p>
+     * Plays the window taking a new rect, which {@code settle} writes once the old picture is taken. Guards
+     * {@link #applyPosition} until then, so the clamp does not move the window it is about to photograph.
      *
      * @return whether it animated. {@code false} means the caller applies the final rect itself, which
      *         is what keeps the animations-off path synchronous for every existing caller.
      */
-    private boolean animateGeometry(float fromLeft, float fromTop, float fromWidth, float fromHeight,
-                                    float toLeft, float toTop, float toWidth, float toHeight,
-                                    @Nullable UIElement toSizeOf, Runnable settle) {
+    private boolean animateGeometry(Runnable settle) {
         setGeometryAnimating(true);
-        boolean started = animator.playResize(fromLeft, fromTop, fromWidth, fromHeight,
-                toLeft, toTop, toWidth, toHeight, toSizeOf, () -> {
-                    setGeometryAnimating(false);
-                    settle.run();
-                });
+        boolean started = animator.playResize(() -> {
+            setGeometryAnimating(false);
+            settle.run();
+        });
         if (!started) setGeometryAnimating(false);
         return started;
     }
 
-    /** True while a maximise or restore-down is playing. @see #animateGeometry */
+    /** True from a maximise, restore or snap asking until its rect is written. @see #animateGeometry */
     private boolean geometryAnimating;
 
     /**
@@ -2412,12 +2413,8 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      * the drag-to-edge preview morphing into place and then handing over to a window that simply
      * appeared made it unmissable.</p>
      *
-     * <p>Through the same {@link WindowGeometryAnimation} a maximise uses, so it animates <b>layout</b>
-     * rather than a transform: this changes the window's size, so its content reflows, and a transform
-     * would draw the destination's layout at the source's geometry. And it starts from
-     * {@link #left()}/{@link #top()} — where the window <em>is</em> — rather than the wanted position,
-     * for the same reason a drag does: a window held at the edge by the clamp would otherwise open its
-     * animation somewhere it has never been.</p>
+     * <p>Through the same view transition a maximise uses ({@link WindowGeometryTransition}): the window's picture
+     * moves from where it is drawn to its new rect.</p>
      *
      * <p>Returns having already applied the rect when animations are off, so the disabled path stays
      * synchronous for every caller.</p>
@@ -2428,12 +2425,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         // is nothing to say which windows share a divider, and geometry cannot answer that -- a window
         // dragged to exactly the left half by hand is not snapped, and Windows will not tile it either.
         record.snappedZone(zone);
-        Box box = box();
-        if (box != null && animateGeometry(record.placedLeft(), record.placedTop(), box.width(), box.height(),
-                left, top, width, height, null, () -> applySnappedRect(left, top, width, height))) {
-            return this;
-        }
-        applySnappedRect(left, top, width, height);
+        if (!animateGeometry(() -> applySnappedRect(left, top, width, height))) applySnappedRect(left, top, width, height);
         return this;
     }
 

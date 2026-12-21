@@ -15,8 +15,6 @@ import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.core.property.Property;
 import com.crystalgui.style.property.StyleProperty;
-import com.crystalgui.style.property.visual.transform.Transform;
-import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.ui.dom.UIElement;
@@ -346,20 +344,7 @@ public final class StyleLab {
         line.addClass(BACKDROP_SUB_CLASS);
         stage.content().append(line);
 
-        // A COMPOSITOR OVERRIDE, as the gallery's: layout-free, owned by the shapes, gone with the lab.
-        float[] phase = new float[1];
-        shapes.onConnected(() -> {
-            UIDocument window = shapes.document();
-            if (window == null) return;
-            window.scheduler().every(shapes, delta -> {
-                phase[0] += delta;
-                Box box = shapes.box();
-                if (box != null) {
-                    box.setTransform(Transform.translate((float) Math.sin(phase[0] * 0.23) * 12f,
-                            (float) Math.cos(phase[0] * 0.17) * 8f));
-                }
-            });
-        });
+        // The drift is the sheet's (`.__lab-shapes__`'s two animations)
 
         // THE GLASS MOVES, the backdrop does not: dragging it over an edge is how a bezel's bend is seen.
         float[] at = {SPECIMEN_AT, SPECIMEN_AT};

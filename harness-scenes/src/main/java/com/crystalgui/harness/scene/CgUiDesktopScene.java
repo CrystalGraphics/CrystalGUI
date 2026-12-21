@@ -3,6 +3,8 @@ package com.crystalgui.harness.scene;
 import com.crystalgui.app.bank.BankExample;
 import com.crystalgui.core.settings.PreferencesStore;
 import com.crystalgui.desktop.app.AppWindow;
+import com.crystalgraphics.easing.CgEasings;
+import com.crystalgui.style.animation.AnimatedValue;
 import com.crystalgui.style.animation.Animation;
 import com.crystalgui.widget.control.Slider;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
@@ -2357,17 +2359,21 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         // A REAL DURATION, ticked rather than set once: progress that is only ever written at the moment
         // the window opens draws a bar nobody sees move, which demonstrates the slot and not the feature.
         frame.setProgress(0f);
-        document.scheduler().every(frame, (delta, self) -> {
-            if (frame.state() == WindowState.DESTROYED) { self.disconnect(); return; }
-            float next = frame.progress() + delta * 0.25f;
-            frame.setProgress(next);
-            if (next < 1f) return;
-            // Done: the fill goes away and the badge with it, which is the half that rots when nobody
-            // writes it -- a badge only ever added says "3 errors" for the rest of the session.
-            frame.setProgress(-1f);
-            frame.setBadge(null);
-            { self.disconnect(); return; }
-        });
+        new AnimatedValue(frame, new AnimatedValue.Listener() {
+            @Override
+            public void changed(AnimatedValue value) {
+                frame.setProgress(value.value());
+            }
+
+            @Override
+            public void ended(AnimatedValue value, boolean arrived) {
+                if (!arrived) return;
+                // Done: the fill goes away and the badge with it, which is the half that rots when nobody
+                // writes it -- a badge only ever added says "3 errors" for the rest of the session.
+                frame.setProgress(-1f);
+                frame.setBadge(null);
+            }
+        }, 0f).animateTo(4.0, CgEasings.LINEAR, 1f);
     }
 
     /**

@@ -409,7 +409,24 @@
 .gl-stage      { width: 100%; height: 600px; overflow: hidden; border-radius: 28px;
                  background: #140B26; }
 
-.gl-blobs      { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.gl-blobs {
+    position: absolute; left: 0; top: 0;
+    width: 100%; height: 100%;
+    /* Drifting behind the glass: 52px across and 36px down on two sines that never line up, as the Style Lab's */
+    animation: gl-drift-x 13.66s cubic-bezier(0.37, 0, 0.63, 1) -6.83s infinite alternate,
+               gl-drift-y 18.48s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+    animation-composition: replace, add;
+}
+
+@keyframes gl-drift-x {
+    from { translate: -52px 0px; }
+    to { translate: 52px 0px; }
+}
+
+@keyframes gl-drift-y {
+    from { translate: 0px 36px; }
+    to { translate: 0px -36px; }
+}
 .gl-blob       { position: absolute; border-radius: 1998px; }
 .gl-b1         { left: -80px;  top: -100px;  width: 480px; height: 480px; background: #E0409B; }
 .gl-b2         { left: 300px;  top: 120px;   width: 600px; height: 600px; background: #3C5BF0; }

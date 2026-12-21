@@ -37,6 +37,21 @@ desktop .__windows__ > window {
     will-change: transform;
 }
 
+/* Maximise, restore and snaps are view transitions on the layer (WindowGeometryTransition): only the named window is
+   photographed, never the layer as root, and its picture moves on GNOME's 250 ms ease-out-quad. */
+desktop .__windows__ {
+    view-transition-scope: all;
+}
+
+desktop .__windows__:active-view-transition {
+    view-transition-name: none;
+}
+
+::view-transition-group(*.window) {
+    animation-duration: 250ms;
+    animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
 desktop .__overlays__ {
     position: absolute;
     left: 0;
@@ -286,10 +301,6 @@ taskbar .__entry__.__animating__ {
     overflow: clip;
 }
 
-taskbar .__entry__.__measuring__ {
-    opacity: 0;
-}
-
 taskbar .__entry__:hover {
     color: var(--taskbar-entry-hover-fg, #DFE1E5);
     background: none;
@@ -361,11 +372,39 @@ taskbar .__entry__::part(label) {
     display: none;
 }
 
+/* Windows' FlashWindowEx, measured: ten pulses one every 1.41 s, each lit over 467 ms, held to 500 ms and put out over
+   567 ms; an eleventh lit and settled to the held tint at four fifths. */
 taskbar .__entry__.__attention__ {
     color: var(--taskbar-entry-attention-fg, #FFFFFF);
     background: none;
-    background-color: var(--taskbar-entry-attention-bg, #C4621A);
-    transition: background-color 467ms cubic-bezier(0, 0, 0.2, 1);
+    background-color: var(--taskbar-entry-attention-held-bg, #C4621ACC);
+    animation: taskbar-attention-pulse 1413ms linear 10, taskbar-attention-settle 1067ms linear 14130ms;
+}
+
+@keyframes taskbar-attention-pulse {
+    0% {
+        background-color: var(--taskbar-entry-attention-off-bg, #C4621A00);
+        animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    }
+    33.05% { background-color: var(--taskbar-entry-attention-bg, #C4621A); }
+    35.39% {
+        background-color: var(--taskbar-entry-attention-bg, #C4621A);
+        animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+    }
+    75.51%, 100% { background-color: var(--taskbar-entry-attention-off-bg, #C4621A00); }
+}
+
+@keyframes taskbar-attention-settle {
+    0% {
+        background-color: var(--taskbar-entry-attention-off-bg, #C4621A00);
+        animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    }
+    43.77% { background-color: var(--taskbar-entry-attention-bg, #C4621A); }
+    62.51% {
+        background-color: var(--taskbar-entry-attention-bg, #C4621A);
+        animation-timing-function: ease-in-out;
+    }
+    100% { background-color: var(--taskbar-entry-attention-held-bg, #C4621ACC); }
 }
 
 taskbar .__entry__.__attention__ .__indicator__ {
@@ -374,14 +413,9 @@ taskbar .__entry__.__attention__ .__indicator__ {
     background-color: var(--taskbar-indicator-attention, #F7A04A);
 }
 
-taskbar .__entry__.__attention__.__flash-off__ {
-    background-color: var(--taskbar-entry-attention-off-bg, #C4621A00);
-    transition: background-color 567ms cubic-bezier(0.4, 0, 1, 1);
-}
-
+/* With animations off it holds the tint at once */
 taskbar .__entry__.__attention__.__flash-held__ {
-    background-color: var(--taskbar-entry-attention-held-bg, #C4621ACC);
-    transition: background-color 400ms ease-in-out;
+    animation: none;
 }
 
 taskbar .__entry__.__flash-ending__ {

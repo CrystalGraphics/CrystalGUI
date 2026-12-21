@@ -1288,6 +1288,7 @@ public final class AnimationEngine {
         if (!groups.isEmpty()) tickGroups(now);
         if (active.isEmpty()) {
             announcePromotion();
+            settlePromises();
             return;
         }
         var entries = active.entrySet().iterator();
@@ -1328,6 +1329,16 @@ public final class AnimationEngine {
             event.element().transitionEvent(event.property(), event.phase());
         }
         transitionEvents.clear();
+        settlePromises();
+    }
+
+    /**
+     * Finished and removed last, as the web settles its promises after the update: a callback may animate or remove
+     * elements, which the tick walks.
+     */
+    private void settlePromises() {
+        for (int i = 0; i < polling.size(); i++) polling.get(i).poll();
+        polling.clear();
     }
 
     /** Each root's pending tasks, its leaves' clocks, and a root that is over taken off with its leaves. */
@@ -1346,7 +1357,7 @@ public final class AnimationEngine {
                     Animated animated = active.get(leaf.home);
                     if (animated != null && animated.running.remove(leaf)) animated.stale = true;
                 }
-                if (root.handle != null) root.handle.poll();
+                if (root.handle != null) polling.add(root.handle);
             }
         }
     }
@@ -1528,18 +1539,29 @@ public final class AnimationEngine {
         }
     }
 
-    private static void pollHandles(Animated animated) {
+    /** The handles to poll once this tick's loop is done, so what their promises run cannot change what it walks. */
+    private final List<Animation> polling = new ArrayList<>();
+
+    private void pollHandles(Animated animated) {
+        int from = polling.size();
+        collectHandles(animated);
+        if (ticking) return;
+        for (int i = from; i < polling.size(); i++) polling.get(i).poll();
+        while (polling.size() > from) polling.remove(polling.size() - 1);
+    }
+
+    private void collectHandles(Animated animated) {
         for (int i = 0; i < animated.transitions.size(); i++) {
             Animation handle = animated.transitions.get(i).handle;
-            if (handle != null) handle.poll();
+            if (handle != null) polling.add(handle);
         }
         for (int i = 0; i < animated.running.size(); i++) {
             Animation handle = animated.running.get(i).handle;
-            if (handle != null) handle.poll();
+            if (handle != null) polling.add(handle);
         }
         for (int i = 0; i < animated.parked.size(); i++) {
             Animation handle = animated.parked.get(i).handle;
-            if (handle != null) handle.poll();
+            if (handle != null) polling.add(handle);
         }
     }
 

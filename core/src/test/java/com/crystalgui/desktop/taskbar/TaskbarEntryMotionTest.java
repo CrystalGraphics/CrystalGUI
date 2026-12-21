@@ -2,9 +2,7 @@ package com.crystalgui.desktop.taskbar;
 
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.desktop.Desktop;
-import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.property.StylePropertyRegistry;
-import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
@@ -22,10 +20,9 @@ import static org.junit.Assert.assertTrue;
 /**
  * The row opens for an arriving entry and closes up behind a leaving one.
  *
- * <p>The intermediate frames are not reachable — {@link TaskbarEntryMotion} advances on
- * {@code System.nanoTime()}, which a test loop cannot step — so this asserts the states that are: that a
- * closing entry is still in the row once the registry has dropped its document (the removal WAITED), that
- * an arriving one is under a cap and not yet a target, and that with animations off neither happens.</p>
+ * <p>That a closing entry is still in the row once the registry has dropped its document (the removal waited), that
+ * an arriving one opens to its natural width on the document's time and is no target until it has, and that with
+ * animations off neither happens.</p>
  *
  * <p>That last pair is not a formality. Every other desktop test assumes an entry appears and disappears
  * the moment its document does, so a motion that ran regardless of the switch would make the strip
@@ -94,10 +91,6 @@ public class TaskbarEntryMotionTest extends UiDocumentTestBase {
                 .count();
     }
 
-    /** The cap the ramp writes; null is the sheet's own sizing, i.e. no motion has touched it. */
-    private Object capOf(UIElement entry) {
-        return entry.getStyle().getComputed(LayoutProperties.MAX_WIDTH);
-    }
 
     // ── leaving ──────────────────────────────────────────────────────────────────────────────────
 
@@ -142,7 +135,8 @@ public class TaskbarEntryMotionTest extends UiDocumentTestBase {
     // ── arriving ─────────────────────────────────────────────────────────────────────────────────
 
     @Test
-    public void anArrivingEntryRampsUnderACapAndIsNotYetATarget() {
+    public void anArrivingEntryOpensToItsNaturalWidthAndOnlyThenIsATarget() {
+        float natural = widthOf(taskbar().entryFor(first));
         Desktop.setAnimationsEnabled(true);
 
         WindowFrame third = new WindowFrame("Third");
@@ -151,25 +145,16 @@ public class TaskbarEntryMotionTest extends UiDocumentTestBase {
 
         UIElement entry = taskbar().entryFor(third);
         assertNotNull("the entry is built immediately; only its width is animated", entry);
-        assertNotNull("an arriving entry ramps a max-width cap", capOf(entry));
-        // A sliver of a button is not something anyone can aim at. Handed back by finish().
+        assertFalse("it is animating", entry.getAnimations().isEmpty());
+        assertTrue("narrower than it will be", widthOf(entry) < natural - 1f);
+        // A sliver of a button is not something anyone can aim at
         assertFalse("an arriving entry must not be a target while it is a sliver", entry.isHitTest());
-    }
 
-    /**
-     * <b>A cap alone cannot close the row</b> — {@code border-box} will not compress an element's own
-     * padding, so an entry capped at zero still occupies 6 + 9 px and the detach takes those 15 away in
-     * one frame. Reported exactly that way: <em>"the closing one chokes at the very end, as if it
-     * snaps"</em>. The padding has to ramp with the cap.
-     */
-    @Test
-    public void aCapAloneLeavesThePaddingBehind() {
-        UIElement entry = taskbar().entryFor(second);
-        StyleGroup.inlinePipeline(entry.getStyle().getLayoutGroup(), l -> l.maxWidth(0f));
+        passTime(0.5f);
         settle();
-
-        assertTrue("a capped entry still occupies its padding — this is what the motion must also ramp",
-                widthOf(entry) > 0f);
+        assertEquals("open to what its contents come to", natural, widthOf(entry), 1f);
+        assertTrue("and clickable", entry.isHitTest());
+        assertTrue("with nothing left animating it", entry.getAnimations().isEmpty());
     }
 
     /**
@@ -203,11 +188,7 @@ public class TaskbarEntryMotionTest extends UiDocumentTestBase {
                 1, collapsing());
     }
 
-    /**
-     * The positive control for {@link #anArrivingEntryRampsUnderACapAndIsNotYetATarget}: with the switch
-     * off there is no cap and no dead button, so a cap seen there is the ramp running rather than
-     * something the sheet does to every entry.
-     */
+    /** The positive control for the arrival: with the switch off nothing animates it and it is clickable at once. */
     @Test
     public void withAnimationsOffAnArrivingEntryIsFullSizeAtOnce() {
         WindowFrame third = new WindowFrame("Third");
@@ -216,7 +197,7 @@ public class TaskbarEntryMotionTest extends UiDocumentTestBase {
 
         UIElement entry = taskbar().entryFor(third);
         assertNotNull(entry);
-        assertNull("nothing may cap an entry when animations are off", capOf(entry));
+        assertTrue("nothing animates an entry when animations are off", entry.getAnimations().isEmpty());
         assertTrue("an entry that never animated must be clickable immediately", entry.isHitTest());
     }
 }

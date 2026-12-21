@@ -1,5 +1,6 @@
 package com.crystalgui.widget.scene;
 
+import com.crystalgraphics.render.CgFrameClock;
 import java.util.ArrayDeque;
 import com.crystalgui.core.signal.Connection;
 import java.util.ArrayList;
@@ -284,10 +285,11 @@ public class SceneView extends UIElement {
         // Contracted state: a peer sees a change only once it is announced
         for (Property<?> p : new Property<?>[] {navigation, layers, turn}) p.changed.connect((was, now) -> notifyStateChanged());
         if (ownsScene) {
-            long[] last = {System.nanoTime()};
+            // On the frame's time, as the item and fluid views are: a capture holds the scene still
+            double[] last = {CgFrameClock.seconds()};
             viewPicture.beforeDraw(() -> {
-                long now = System.nanoTime();
-                scene.tick(Math.min(0.25, (now - last[0]) / 1e9));
+                double now = CgFrameClock.seconds();
+                scene.tick(Math.min(0.25, Math.max(0.0, now - last[0])));
                 last[0] = now;
             });
         }
@@ -303,6 +305,7 @@ public class SceneView extends UIElement {
         tool.changed.connect((was, now) -> switchTool(was, now));
         selection.changed.connect(this::outline);
         hovered.changed.connect((was, now) -> outline());
+        camera.owner(this);
         camera.target().changed.connect((was, now) -> cameraMoved = true);
         camera.distance().changed.connect((was, now) -> cameraMoved = true);
         camera.yaw().changed.connect((was, now) -> cameraMoved = true);

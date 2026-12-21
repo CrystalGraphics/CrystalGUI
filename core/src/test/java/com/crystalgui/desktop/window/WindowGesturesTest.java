@@ -321,13 +321,7 @@ public class WindowGesturesTest extends UiDocumentTestBase {
      *
      * <p>The only assertion that separates "animating" from "applied instantly" is whether the first
      * frame shows the <em>start</em> value: a timeline that jumped to its destination would satisfy any
-     * test written against the end state, which is what every one of the tests around this does.
-     * {@code WindowGeometryAnimation} writes its start rect in its constructor for exactly that reason —
-     * a frame's gap between "asked for" and "showing its first value" is a visible flash of the end
-     * state at the beginning of every gesture.</p>
-     *
-     * <p>Intermediate frames stay untestable, since the driver advances on {@code System.nanoTime()}.
-     * "Did it start where it should" is reachable, and it is the half that breaks.</p>
+     * test written against the end state, which is what every one of the tests around this does.</p>
      */
     @Test
     public void theSnapPreviewMorphsOutOfTheWindow() {

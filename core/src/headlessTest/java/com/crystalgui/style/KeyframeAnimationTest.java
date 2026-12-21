@@ -38,6 +38,14 @@ public class KeyframeAnimationTest {
         return card.box().width();
     }
 
+    /** A keyframe's value names a variable: it resolves on the element it plays on, as any declaration's does. */
+    @Test
+    public void aKeyframeReadsTheElementsVariables() {
+        play(".card { --wide: 50px; animation: wide 2s linear; } @keyframes wide { from { width: 10px; } to { width: var(--wide); } }");
+        assertEquals(10f, at(0), 0.5f);
+        assertEquals("halfway to the variable's 50px", 30f, at(1), 0.5f);
+    }
+
     @Test
     public void itPlaysThenReturnsToTheCascade() {
         play(".card { animation: grow 2s linear; }");
