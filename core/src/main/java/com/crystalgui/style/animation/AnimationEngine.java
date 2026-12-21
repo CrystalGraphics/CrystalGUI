@@ -93,7 +93,12 @@ public final class AnimationEngine {
         boolean waiting;
         /** What is on the element now, by property, so a still frame writes nothing. */
         final Map<StyleProperty<?>, Object> shown = new HashMap<>();
+        /** Its element was detached by a listener during this apply: nothing more is written to it. */
+        boolean gone;
     }
+
+    /** In {@link #tick()}'s loop over {@link #active}, which a listener may detach an element from. */
+    private boolean ticking;
 
     private final Map<Styleable, Animated> active = new IdentityHashMap<>();
     private final Set<Styleable> changed = new LinkedHashSet<>();
@@ -407,14 +412,21 @@ public final class AnimationEngine {
 
     public void onElementDetached(Styleable element) {
         changed.remove(element);
-        Animated gone = active.remove(element);
+        // Mid-tick (an END listener removing its element) the loop's iterator drops the emptied entry instead
+        Animated gone = ticking ? active.get(element) : active.remove(element);
         if (gone == null) return;
-        for (Running one : gone.running) {
+        gone.gone = true;
+        gone.waiting = false;
+        for (int i = 0; i < gone.running.size(); i++) {
+            Running one = gone.running.get(i);
             cancelled(element, one);
             one.cancelled = true;
             if (one.handle != null) one.handle.cancelledByEngine();
         }
+        gone.running.clear();
+        gone.parked.clear();
         for (StyleProperty<?> property : gone.shown.keySet()) element.getStyle().endAnimationSlot(property);
+        gone.shown.clear();
     }
 
     public void tick() {
@@ -425,11 +437,16 @@ public final class AnimationEngine {
         }
         if (active.isEmpty()) return;
         var entries = active.entrySet().iterator();
-        while (entries.hasNext()) {
-            var entry = entries.next();
-            apply(entry.getKey(), entry.getValue(), now);
-            Animated animated = entry.getValue();
-            if (animated.running.isEmpty() && animated.parked.isEmpty() && animated.shown.isEmpty() && !animated.waiting) entries.remove();
+        ticking = true;
+        try {
+            while (entries.hasNext()) {
+                var entry = entries.next();
+                Animated animated = entry.getValue();
+                apply(entry.getKey(), animated, now);
+                if (animated.running.isEmpty() && animated.parked.isEmpty() && animated.shown.isEmpty() && !animated.waiting) entries.remove();
+            }
+        } finally {
+            ticking = false;
         }
     }
 
@@ -505,12 +522,14 @@ public final class AnimationEngine {
     private void apply(Styleable element, Animated animated, long now) {
         // Nothing moved since the last frame: nothing is worked out again
         boolean still = !animated.stale;
+        animated.gone = false;
         for (int i = 0; i < animated.running.size(); i++) {
             Running one = animated.running.get(i);
             double position = position(element, one, one.pausedAt >= 0 ? one.pausedAt : now);
             still &= position == one.position;
             one.position = position;
         }
+        if (animated.gone) return;
         // What is over and shows nothing, or that a later animation replaces, is taken off
         for (int i = animated.running.size() - 1; i >= 0; i--) {
             Running one = animated.running.get(i);
@@ -534,6 +553,7 @@ public final class AnimationEngine {
             sample(element, one, one.pausedAt >= 0 ? one.pausedAt : now);
         }
         pollHandles(animated);
+        if (animated.gone) return;
         // What no animation shows any more goes back to the cascade
         if (!animated.shown.isEmpty()) {
             var shown = animated.shown.entrySet().iterator();

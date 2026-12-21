@@ -22,8 +22,12 @@ import com.crystalgui.style.sheet.NavigationState;
 import com.crystalgui.style.sheet.PositionTryRule;
 import com.crystalgui.style.sheet.PropertyRule;
 import java.util.concurrent.ConcurrentHashMap;
+import com.crystalgui.style.animation.Animation;
 import com.crystalgui.style.animation.AnimationEngine;
+import com.crystalgui.style.animation.AnimationTimeline;
+import com.crystalgui.style.animation.KeyframeEffect;
 import com.crystalgui.style.animation.Keyframes;
+import com.crystalgui.style.sheet.ViewTransitionRule;
 import com.crystalgui.style.property.CssWideValue;
 import com.crystalgui.style.property.CssWide;
 import com.crystalgui.core.async.Published;
@@ -183,13 +187,13 @@ public final class StyleEngine {
     private final TransitionEngine transitionEngine = new TransitionEngine();
 
     /** What the sheets' {@code @view-transition} says: the last that has one decides. */
-    public com.crystalgui.style.sheet.ViewTransitionRule navigationViewTransition() {
-        java.util.List<StyleSheet> all = getSheets();
+    public ViewTransitionRule navigationViewTransition() {
+        List<StyleSheet> all = getSheets();
         for (int i = all.size() - 1; i >= 0; i--) {
-            com.crystalgui.style.sheet.ViewTransitionRule rule = com.crystalgui.style.sheet.ViewTransitionRule.of(all.get(i));
+            ViewTransitionRule rule = ViewTransitionRule.of(all.get(i));
             if (rule.auto() || !rule.types().isEmpty()) return rule;
         }
-        return new com.crystalgui.style.sheet.ViewTransitionRule(false, java.util.List.of());
+        return new ViewTransitionRule(false, List.of());
     }
 
     /** A sheet's {@code @keyframes} were edited from Java: the animations running them look their frames up again. */
@@ -203,7 +207,7 @@ public final class StyleEngine {
         return transitionEngine.hasRequests();
     }
 
-    public java.util.List<TransitionEngine.Request> intrinsicRequests() {
+    public List<TransitionEngine.Request> intrinsicRequests() {
         return transitionEngine.requests();
     }
 
@@ -223,20 +227,18 @@ public final class StyleEngine {
     }
 
     /** @see AnimationEngine#animate */
-    public com.crystalgui.style.animation.Animation animate(Styleable element, com.crystalgui.style.animation.KeyframeEffect effect) {
+    public Animation animate(Styleable element, KeyframeEffect effect) {
         return animationEngine.animate(element, effect);
     }
 
-    /** @see AnimationEngine#animate(Styleable, com.crystalgui.style.animation.KeyframeEffect, com.crystalgui.style.animation.AnimationTimeline) */
-    public com.crystalgui.style.animation.Animation animate(Styleable element, com.crystalgui.style.animation.KeyframeEffect effect,
-                                                            com.crystalgui.style.animation.AnimationTimeline timeline) {
+    /** @see AnimationEngine#animate(Styleable, KeyframeEffect, AnimationTimeline) */
+    public Animation animate(Styleable element, KeyframeEffect effect, AnimationTimeline timeline) {
         return animationEngine.animate(element, effect, timeline);
     }
 
     /** The animations on {@code element}: its CSS animations, then those made from Java. */
-    public java.util.List<com.crystalgui.style.animation.Animation> animationsOf(Styleable element) {
-        java.util.List<com.crystalgui.style.animation.Animation> out = new java.util.ArrayList<>(
-                transitionEngine.animationsOf(element));
+    public List<Animation> animationsOf(Styleable element) {
+        List<Animation> out = new ArrayList<>(transitionEngine.animationsOf(element));
         out.addAll(animationEngine.animationsOf(element));
         return out;
     }

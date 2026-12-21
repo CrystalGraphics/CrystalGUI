@@ -930,7 +930,7 @@ public final class UIDocument extends UIElement {
      * Every animation in the document, element by element in tree order: the web's {@code document.getAnimations()}.
      * {@code getAnimations(false)} is the document element's own.
      */
-    @Override
+    @Override // qualified: Animation here is the frame-hook service's
     public List<com.crystalgui.style.animation.Animation> getAnimations() {
         return super.getAnimations(true);
     }
