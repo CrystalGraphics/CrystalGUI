@@ -1070,10 +1070,15 @@ taskbar > .__window-preview__.__placing__,
     clip-path: inset(0 0 50% 0 round var(--radius-panel, 16px));
 }
 
-taskbar > .__window-preview__.__closing__,
-.__preview-row__.__closing__ {
-    opacity: 0;
-    transition: opacity 83ms linear, display 83ms linear allow-discrete;
+/* Closing: WinUI's flyout close, an 83 ms fade, after which TaskbarPreviews hides it */
+taskbar > .__window-preview__:state(closing),
+.__preview-row__:state(closing) {
+    animation: preview-close 83ms linear both;
+}
+
+@keyframes preview-close {
+    from { opacity: 1; }
+    to { opacity: 0; }
 }
 
 .__preview-row__ {

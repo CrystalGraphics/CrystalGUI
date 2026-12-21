@@ -290,59 +290,35 @@ public final class TaskbarPreviews {
     }
 
     /**
-     * On a panel while it fades out: the sheet's fade, after which it leaves.
-     *
-     * <p>WinUI closes a menu flyout with an 83ms fade. The length is the sheet's alone: closing writes
-     * {@code display: none}, which the sheet's {@code display} transition holds laid out for the fade, and the
-     * panel goes once it has no box. Its computed opacity cannot say when: a compositor runs the fade.</p>
+     * A panel's state while it fades out, which the sheet animates (WinUI's 83 ms flyout close); it leaves when that
+     * ends. @see UIElement#playState
      */
-    public static final String CLOSING_CLASS = "__closing__";
+    public static final String CLOSING_STATE = "closing";
 
     /** One panel's fade out, cancelled by showing it again. */
     private final class Fade {
         private final UIElement panel;
-        /** Bumped by every start and cancel, so a superseded watch drops itself. */
-        private int generation;
+        private Connection playing = Connection.DISCONNECTED;
 
         private Fade(UIElement panel) {
             this.panel = panel;
         }
 
         void start(Runnable gone) {
-            int mine = ++generation;
+            cancel();
             panel.setHitTest(false);
-            panel.addClass(CLOSING_CLASS);
-            setDisplay(false);
-            UIDocument window = taskbar.document();
-            if (window == null) {
-                finish(gone);
-                return;
-            }
-            window.scheduler().afterLayout(panel, (delta, self) -> {
-                if (generation != mine) { self.disconnect(); return; }
-                if (panel.box() != null) return;
-                finish(gone);
-                { self.disconnect(); return; }
+            playing = panel.playState(CLOSING_STATE, () -> {
+                Connection was = playing;
+                playing = Connection.DISCONNECTED;
+                gone.run();
+                was.disconnect();
             });
         }
 
         void cancel() {
-            generation++;
-            panel.removeClass(CLOSING_CLASS);
-            setDisplay(true);
-        }
-
-        private void finish(Runnable gone) {
-            generation++;
-            panel.removeClass(CLOSING_CLASS);
-            gone.run();
-            setDisplay(true);
-        }
-
-        /** Inline, as a popover's: the one value the sheet's {@code display} transition holds for the fade. */
-        private void setDisplay(boolean shown) {
-            StyleGroup.inlinePipeline(panel.getStyle().getLayoutGroup(),
-                    l -> l.display(shown ? TaffyDisplay.FLEX : TaffyDisplay.NONE));
+            Connection was = playing;
+            playing = Connection.DISCONNECTED;
+            was.disconnect();
         }
     }
 
