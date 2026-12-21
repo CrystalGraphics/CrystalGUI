@@ -54,6 +54,16 @@
   "file": "4805be4fade5f554",
   "cursor": "40b74ba2c589d5ac"
  },
+ "transition-spring": {
+  "inputs": "d9770ec3edf2d0a9",
+  "file": "d6b6fff99d3abb46",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "transition-spring-interrupted": {
+  "inputs": "d47ecbb9b926af75",
+  "file": "adbb6d5de1b302db",
+  "cursor": "40b74ba2c589d5ac"
+ },
  "transition-steps": {
   "inputs": "76c0212780b4a636",
   "file": "ce64f23e6959c913",

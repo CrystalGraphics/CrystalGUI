@@ -9,6 +9,7 @@ import com.crystalgui.harness.scene.CgGpuTraceProbeScene;
 import com.crystalgui.harness.scene.CgUiClientSurfaceProbeScene;
 import com.crystalgui.harness.scene.CgUiImageAnimationScene;
 import com.crystalgui.harness.scene.CgUiMotionStressScene;
+import com.crystalgui.harness.scene.CgUiSpringInterruptionScene;
 import com.crystalgui.harness.scene.CgWptCssScene;
 import com.crystalgui.harness.scene.CgWptSvgScene;
 import com.crystalgui.harness.scene.CgUiSvgScene;
@@ -160,6 +161,18 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
                 .build(),
             () -> new CgUiMotionStressScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-spring-interruptions")
+                .description("What an interrupted transition keeps of its speed: a row per case, each sent elsewhere at 0.3 s")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgUiSpringInterruptionScene()
         );
 
         reg.register(

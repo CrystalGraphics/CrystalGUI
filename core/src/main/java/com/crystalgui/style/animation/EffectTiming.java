@@ -2,6 +2,7 @@ package com.crystalgui.style.animation;
 
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgEasings;
+import com.crystalgraphics.easing.CgSpringEasing;
 
 /**
  * The timing of an effect, as the web's {@code EffectTiming} has it. Times are milliseconds.
@@ -32,6 +33,28 @@ public record EffectTiming(double delay, double endDelay, Fill fill, double iter
     /** One iteration of {@code ms}, no delay, no fill, easing {@code linear}: what {@code animate(keyframes, ms)} means. */
     public static EffectTiming of(double ms) {
         return new EffectTiming(0, 0, Fill.AUTO, 0, 1, ms, Direction.NORMAL, CgEasings.LINEAR);
+    }
+
+    /**
+     * One iteration that lasts as long as {@code spring} takes to settle, eased by it: a spring described by its
+     * physics, or by a bounce and how long it seems to take, with no duration to choose.
+     *
+     * <pre>{@code
+     * drawer.animate(frames, EffectTiming.spring(CgSpringEasing.physics(1, 170, 26, 0)));
+     * card.animate(frames, EffectTiming.spring(CgSpringEasing.visual(0.2, 0.35, 0)).fill(EffectTiming.Fill.FORWARDS));
+     * }</pre>
+     *
+     * A spring timed by its item ({@code CgEasings.spring(bounce)}) has no time of its own: give it a duration with
+     * {@link #of} and {@link #easing} instead.
+     *
+     * @throws IllegalArgumentException for a spring with no time of its own
+     */
+    public static EffectTiming spring(CgSpringEasing spring) {
+        double seconds = spring.seconds();
+        if (Double.isNaN(seconds)) {
+            throw new IllegalArgumentException(spring + " is timed by its item: use of(ms).easing(spring)");
+        }
+        return of(seconds * 1000).easing(spring);
     }
 
     /** The web's defaults, with {@code auto} for a duration. */
