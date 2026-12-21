@@ -746,8 +746,9 @@ public final class AnimationEngine {
 
     /**
      * Where a leaf's time starts in its root's, in nanoseconds, while every group above it moves time evenly (no easing,
-     * one iteration, forwards, from its start, ending no sooner than the leaf); {@link #UNRESOLVED} otherwise. What the
-     * compositor's snapshot can say with a start alone.
+     * one iteration, forwards, from its start, ending no sooner than the leaf) and fills each side the leaf fills;
+     * {@link #UNRESOLVED} otherwise. What the compositor's snapshot can say with a start alone: outside a group's
+     * interval the document shows the leaf only where the group's fill covers it, and the snapshot knows only the leaf's.
      */
     private static long linearOffset(Running leaf) {
         long offset = leaf.childStart;
@@ -758,6 +759,7 @@ public final class AnimationEngine {
                     || spec.alternate() || end > spec.duration()) {
                 return UNRESOLVED;
             }
+            if (leaf.spec.backwards() && !spec.backwards() || leaf.spec.forwards() && !spec.forwards()) return UNRESOLVED;
             offset += spec.delay();
             end = spec.delay() + spec.duration();
             if (group.parent != null) {

@@ -242,4 +242,40 @@ public class CompositorPromotionTest {
         frame(0.1);
         assertNull("its time is eased by its group: no start and rate say that", engine().promoted(card));
     }
+
+    private GroupEffect filledGroup(EffectTiming group) {
+        return new GroupEffect(Arrays.asList(new KeyframeEffect(card, Arrays.asList(
+                Keyframe.at(0).set("transform", "translate(10px, 0px)"),
+                Keyframe.at(1).set("transform", "translate(100px, 0px)")),
+                EffectTiming.of(500).fill(EffectTiming.Fill.BOTH))), group);
+    }
+
+    @Test
+    public void aChildFillingWhereItsGroupDoesNotStaysOnTheDocument() {
+        new Animation(filledGroup(EffectTiming.of(500).delay(200)), AnimationTimeline.AUTO).play();
+        frame(0);
+        frame(0.1);
+        assertNull("in the group's delay the document shows nothing, the child's fill something", engine().promoted(card));
+    }
+
+    @Test
+    public void aChildFillingWhereItsGroupDoesIsSampledAsTheDocumentBeforeAndAfter() {
+        new Animation(filledGroup(EffectTiming.of(500).delay(200).fill(EffectTiming.Fill.BOTH)), AnimationTimeline.AUTO)
+                .play();
+        frame(0);
+        CompositorAnimation picture = engine().promoted(card);
+        assertNotNull(picture);
+        picture.startAt(now);
+        int compared = 0;
+        for (int i = 1; i <= 12; i++) {
+            frame(0.1);
+            CompositorAnimation promoted = engine().promoted(card);
+            // Once its animation is over and held, the document keeps it: nothing is left to play
+            if (promoted == null) continue;
+            compared++;
+            assertEquals("transform at " + i, orNone(shownTransform()), orNone(promoted.transformAt(now)));
+        }
+        assertTrue("the delay and the play compared, " + compared, compared >= 6);
+        assertEquals("held at its end by both fills", "translate(100.0px, 0.0px)", String.valueOf(shownTransform()));
+    }
 }
