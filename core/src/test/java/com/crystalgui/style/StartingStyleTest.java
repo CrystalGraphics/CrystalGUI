@@ -3,13 +3,11 @@ package com.crystalgui.style;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -20,12 +18,7 @@ public class StartingStyleTest extends UiDocumentTestBase {
 
     @Before
     public void ownClock() {
-        TransitionEngine.timeSource(() -> now);
-    }
-
-    @After
-    public void wallClock() {
-        TransitionEngine.timeSource(System::nanoTime);
+        document.timeline().virtualClock(() -> now);
     }
 
     /** Past the end of the one-second transition. */

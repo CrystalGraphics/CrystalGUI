@@ -7,14 +7,12 @@ import static org.junit.Assert.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.After;
 import org.junit.Test;
 
 import com.crystalgui.style.animation.Animation;
 import com.crystalgui.style.animation.EffectTiming;
 import com.crystalgui.style.animation.Keyframe;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -26,8 +24,8 @@ public class AnimationObjectsTest {
     private UIElement card;
 
     private void play(String css) {
-        TransitionEngine.timeSource(() -> now);
         document = new UIDocument();
+        document.timeline().virtualClock(() -> now);
         document.styles().addStylesheet(StyleSheet.parse(
                 "@keyframes grow { from { width: 10px; } to { width: 30px; } }"
                         + " .card { height: 5px; width: 20px; align-self: flex-start; } " + css));
@@ -45,11 +43,6 @@ public class AnimationObjectsTest {
     private Animation grow(double ms) {
         return card.animate(List.of(Keyframe.at(0).set("width", "10px"), Keyframe.at(1).set("width", "30px")),
                 EffectTiming.of(ms));
-    }
-
-    @After
-    public void restoreClock() {
-        TransitionEngine.timeSource(System::nanoTime);
     }
 
     @Test

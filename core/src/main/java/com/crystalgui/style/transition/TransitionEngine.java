@@ -34,22 +34,16 @@ import java.util.function.LongSupplier;
  */
 public final class TransitionEngine {
 
-    /** What transitions are timed by. */
-    private static volatile LongSupplier time = System::nanoTime;
+    /** What transitions are timed by: the document's time, in nanoseconds. */
+    private final LongSupplier time;
 
-    /**
-     * Times every transition by {@code nanos} instead of the wall, for the rest of the process: a capture that moves
-     * time itself. Give it before a transition starts, or one under way jumps.
-     *
-     * <pre>{@code
-     * TransitionEngine.timeSource(() -> (long) (CgFrameClock.seconds() * 1e9));   // the frame's own time
-     * }</pre>
-     */
-    public static void timeSource(LongSupplier nanos) {
-        time = nanos;
+    /** Transitions timed by {@code nanos}: its document's timeline ({@code DocumentTimeline::nanos}). */
+    public TransitionEngine(LongSupplier nanos) {
+        this.time = nanos;
     }
-    /** The clock transitions and animations are timed by. */
-    public static long now() {
+
+    /** The document's time, in nanoseconds: what every transition here is timed by. */
+    public long now() {
         return time.getAsLong();
     }
 

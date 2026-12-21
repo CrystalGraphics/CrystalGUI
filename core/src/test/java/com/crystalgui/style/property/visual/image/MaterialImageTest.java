@@ -7,7 +7,6 @@ import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.sheet.DeclarationParser;
 import com.crystalgui.style.sheet.StyleRule;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import org.junit.Test;
@@ -112,17 +111,12 @@ public class MaterialImageTest {
                 + " fill-image: material(mymod:neon, _First var(--accent));"
                 + " transition: background-image 1s linear, fill-image 1s linear; }"
                 + " .card.hot { --accent: gold; }", "mymod:ui/card.css");
-        long[] now = {0};
-        TransitionEngine.timeSource(() -> now[0]);
-        try {
-            fade(sheet, now);
-        } finally {
-            TransitionEngine.timeSource(System::nanoTime);
-        }
+        fade(sheet, new long[] {0});
     }
 
     private static void fade(StyleSheet sheet, long[] now) {
         UIDocument document = new UIDocument();
+        document.timeline().virtualClock(() -> now[0]);
         document.styleEngine().addStylesheet(sheet);
         UIElement card = new UIElement();
         card.addClass("card");

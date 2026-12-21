@@ -5,11 +5,9 @@ import com.crystalgui.style.property.StylePropertyRegistry;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
-import org.junit.After;
 import org.junit.Test;
 
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.ViewTransition;
@@ -22,7 +20,7 @@ public class ViewTransitionTest {
     private UIElement card;
 
     private void lay(String css) {
-        TransitionEngine.timeSource(() -> now);
+        document.timeline().virtualClock(() -> now);
         document.styles().addStylesheet(StyleSheet.DEFAULT);
         document.styles().addStylesheet(StyleSheet.parse(
                 ".card { width: 40px; height: 20px; align-self: flex-start; view-transition-name: card; } " + css));
@@ -40,11 +38,6 @@ public class ViewTransitionTest {
     private float shownX() {
         UIElement group = (UIElement) document.querySelector("view-transition-group:not(._vt-root)");
         return (group != null ? group : card).box().localToWorld().m30();
-    }
-
-    @After
-    public void restoreClock() {
-        TransitionEngine.timeSource(System::nanoTime);
     }
 
     @Test
@@ -227,7 +220,7 @@ public class ViewTransitionTest {
     /** An element with `view-transition-scope: all` has transitions of its own, over what it holds. */
     @Test
     public void aScopedTransitionCoversOnlyItsElement() {
-        TransitionEngine.timeSource(() -> now);
+        document.timeline().virtualClock(() -> now);
         document.styles().addStylesheet(StyleSheet.DEFAULT);
         document.styles().addStylesheet(StyleSheet.parse(
                 ".panel { view-transition-scope: all; width: 200px; height: 100px; margin-left: 20px; }"

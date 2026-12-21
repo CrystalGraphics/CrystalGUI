@@ -8,7 +8,6 @@ import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleRule;
-import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.style.variable.DeferredValue;
 import org.jetbrains.annotations.Nullable;
 
@@ -23,6 +22,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.LongSupplier;
 
 /**
  * Plays CSS {@code animation}s: each frame, every property an element's {@code @keyframes} name is shown at its place
@@ -108,8 +108,13 @@ public final class AnimationEngine {
     private final List<StyleProperty<?>> sampled = new ArrayList<>();
     private final List<Object> sampledValues = new ArrayList<>();
 
-    public AnimationEngine(Function<String, Keyframes> keyframes) {
+    /** The document's time, in nanoseconds. */
+    private final LongSupplier time;
+
+    /** Animations of {@code keyframes} timed by {@code nanos}: its document's timeline ({@code DocumentTimeline::nanos}). */
+    public AnimationEngine(Function<String, Keyframes> keyframes, LongSupplier nanos) {
         this.keyframes = keyframes;
+        this.time = nanos;
     }
 
     // ── Animation objects ───────────────────────────────────────────────────────────────────────────────────────
@@ -130,7 +135,7 @@ public final class AnimationEngine {
         one.frames = effect.compiled();
         one.named = named(one.frames);
         one.spec = specOf(effect.timing(), effect.composite()).withTimeline(timeline);
-        one.start = TransitionEngine.now();
+        one.start = time.getAsLong();
         Animated animated = active.computeIfAbsent(element, e -> new Animated());
         animated.running.add(one);
         animated.stale = true;
@@ -159,7 +164,7 @@ public final class AnimationEngine {
             one.timingFrozen = one.framesFrozen = true;
             Animated animated = active.get(element);
             if (animated != null) animated.stale = true;
-        }, () -> cur(one, one.pausedAt >= 0 ? one.pausedAt : TransitionEngine.now()));
+        }, () -> cur(one, one.pausedAt >= 0 ? one.pausedAt : time.getAsLong()));
     }
 
     private static AnimationSpec specOf(EffectTiming t, Composite composite) {
@@ -238,7 +243,7 @@ public final class AnimationEngine {
 
         @Override
         public long now() {
-            return TransitionEngine.now();
+            return time.getAsLong();
         }
 
         @Override
@@ -431,7 +436,7 @@ public final class AnimationEngine {
     }
 
     public void tick() {
-        long now = TransitionEngine.now();
+        long now = time.getAsLong();
         if (!changed.isEmpty()) {
             for (Styleable element : changed) read(element, now);
             changed.clear();

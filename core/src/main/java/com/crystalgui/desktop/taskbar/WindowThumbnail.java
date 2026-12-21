@@ -1,5 +1,6 @@
 package com.crystalgui.desktop.taskbar;
 
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.desktop.DesktopKinds;
 
 import com.crystalgraphics.api.canvas.CgCanvas;
@@ -141,7 +142,7 @@ public class WindowThumbnail extends UIElement {
             fadeFrom = this.frame;
             fadeFromWidth = fitWidth;
             fadeFromHeight = fitHeight;
-            fadeStart = System.nanoTime();
+            fadeStart = UIDocument.timeOf(this);
             this.fadeNanos = fadeNanos;
             repaint();
         }
@@ -289,7 +290,7 @@ public class WindowThumbnail extends UIElement {
         }
         float in = 1f;
         if (fadeFrom != null) {
-            in = (float) CgEasings.OUT_QUAD.ease(System.nanoTime() - fadeStart, fadeNanos);
+            in = (float) CgEasings.OUT_QUAD.ease(UIDocument.timeOf(this) - fadeStart, fadeNanos);
             Surface old = fadeFrom.surface();
             if (in >= 1f || old == null) {
                 fadeFrom = null;

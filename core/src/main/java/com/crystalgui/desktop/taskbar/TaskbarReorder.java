@@ -147,14 +147,14 @@ final class TaskbarReorder {
             Slide slide = slides.computeIfAbsent(entry, key -> new Slide());
             slide.fromX = offset[0];
             slide.fromY = offset[1];
-            slide.startNanos = System.nanoTime();
+            slide.startNanos = UIDocument.timeOf(row);
         }
         entry = null;
         originalBefore = null;
     }
 
     private boolean afterLayout(float deltaSeconds) {
-        long now = System.nanoTime();
+        long now = UIDocument.timeOf(row);
         for (UIElement each : taskbar.entryRow()) {
             Box box = each.box();
             if (box == null) continue;

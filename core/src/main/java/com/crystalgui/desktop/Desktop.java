@@ -861,11 +861,11 @@ public class Desktop extends UIElement implements DataProvider {
                     state[0] = delta <= STEADY_FRAME_SECONDS && !filesInFlight() ? state[0] + 1 : 0;
                     if (state[0] < STEADY_FRAMES && ++state[1] < MAX_STEADY_WAIT_FRAMES) return true;
                     LoadingMark.leaveInPlace(starter);
-                    leaving[0] = System.nanoTime();
+                    leaving[0] = UIDocument.timeOf(starter);
                 }
                 // THE VIEW COMES UP 100 ms INTO THE MARK'S GROWTH, not as it begins: begun with it, the view was settled
                 // before the mark had gone
-                if (System.nanoTime() - leaving[0] < CROSSFADE_DELAY_NANOS) return true;
+                if (UIDocument.timeOf(starter) - leaving[0] < CROSSFADE_DELAY_NANOS) return true;
                 successor.removeClass(WindowFrame.HANDOVER_CLASS);
                 successor.playFadeIn();
                 fading[0] = true;

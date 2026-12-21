@@ -10668,6 +10668,7 @@ com/crystalgui/style/StyleEngine
   method public deviceScale ()F
   method public getSheets ()Ljava/util/List;
   method public getSheets (Lcom/crystalgui/style/StyleScope;)Ljava/util/List;
+  method public getTimeline ()Lcom/crystalgui/style/animation/DocumentTimeline;
   method public getTransitionEngine ()Lcom/crystalgui/style/transition/TransitionEngine;
   method public hasIntrinsicRequests ()Z
   method public hasPendingMatches ()Z
@@ -11038,7 +11039,7 @@ com/crystalgui/style/animation/Animation$ReplaceState
 com/crystalgui/style/animation/AnimationEngine
   access public,final
   extends java/lang/Object
-  method public <init> (Ljava/util/function/Function;)V
+  method public <init> (Ljava/util/function/Function;Ljava/util/function/LongSupplier;)V
   method public animate (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/animation/KeyframeEffect;)Lcom/crystalgui/style/animation/Animation;
   method public animate (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/animation/KeyframeEffect;Lcom/crystalgui/style/animation/AnimationTimeline;)Lcom/crystalgui/style/animation/Animation;
   method public animationsOf (Lcom/crystalgui/style/Styleable;)Ljava/util/List;
@@ -11227,7 +11228,17 @@ com/crystalgui/style/animation/DocumentTimeline
   method public <init> (D)V
   method public currentTime ()Ljava/lang/Double;
   method public duration ()Ljava/lang/Double;
+  method public nanos ()J
+  method public pause ()V
+  method public paused ()Z
+  method public play ()V
+  method public playbackRate ()D
+  method public playbackRate (D)V
+  method public sample ()V
   method public spec ()Lcom/crystalgui/style/animation/AnimationTimeline;
+  method public virtualClock (Ljava/util/function/LongSupplier;)V
+  method public,static forDocument ()Lcom/crystalgui/style/animation/DocumentTimeline;
+  method public,static hostNanos ()J
 com/crystalgui/style/animation/EffectTiming
   access public,final,record
   extends java/lang/Record
@@ -16196,18 +16207,17 @@ com/crystalgui/style/transition/InterpolateSize
 com/crystalgui/style/transition/TransitionEngine
   access public,final
   extends java/lang/Object
-  method public <init> ()V
+  method public <init> (Ljava/util/function/LongSupplier;)V
   method public animationsOf (Lcom/crystalgui/style/Styleable;)Ljava/util/List;
   method public hasRequests ()Z
   method public isAnimating ()Z
   method public isAnimating (Lcom/crystalgui/style/Styleable;)Z
+  method public now ()J
   method public onElementDetached (Lcom/crystalgui/style/Styleable;)V
   method public requests ()Ljava/util/List;
   method public resolve (Lcom/crystalgui/style/transition/TransitionEngine$Request;F)V
   method public tick (F)V
   method public tryStart (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)Z
-  method public,static now ()J
-  method public,static timeSource (Ljava/util/function/LongSupplier;)V
 com/crystalgui/style/transition/TransitionEngine$Request
   access public,final,record
   extends java/lang/Record
@@ -19036,6 +19046,7 @@ com/crystalgui/ui/dom/UIDocument
   method public startViewTransition (Ljava/lang/Runnable;)Lcom/crystalgui/ui/dom/ViewTransition;
   method public startViewTransition (Ljava/lang/Runnable;[Ljava/lang/String;)Lcom/crystalgui/ui/dom/ViewTransition;
   method public styles ()Lcom/crystalgui/style/StyleEngine;
+  method public timeline ()Lcom/crystalgui/style/animation/DocumentTimeline;
   method public toString ()Ljava/lang/String;
   method public topLayer ()Lcom/crystalgui/ui/box/Box;
   method public topLayerNode ()Lcom/crystalgui/ui/dom/UIElement;
@@ -19046,6 +19057,7 @@ com/crystalgui/ui/dom/UIDocument
   method public viewTransitions ()Ljava/util/List;
   method public workArea ()Lcom/crystalgui/ui/dom/UIElement;
   method public,static current ()Lcom/crystalgui/ui/dom/UIDocument;
+  method public,static timeOf (Lcom/crystalgui/ui/dom/UIElement;)J
 com/crystalgui/ui/dom/UIDocument$Local
   access public,final
   extends java/lang/Object

@@ -25,6 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.crystalgui.style.animation.Animation;
 import com.crystalgui.style.animation.AnimationEngine;
 import com.crystalgui.style.animation.AnimationTimeline;
+import com.crystalgui.style.animation.DocumentTimeline;
 import com.crystalgui.style.animation.KeyframeEffect;
 import com.crystalgui.style.animation.Keyframes;
 import com.crystalgui.style.sheet.ViewTransitionRule;
@@ -183,8 +184,12 @@ public final class StyleEngine {
     /** The rules of the themes elements here were matched in: what a state or a class change also has to ask. */
     private final List<StyleSheet> themeRules = new ArrayList<>();
 
+    /** The document's time: what every transition and animation here is timed by. {@code UIDocument.timeline()}. */
     @Getter
-    private final TransitionEngine transitionEngine = new TransitionEngine();
+    private final DocumentTimeline timeline = DocumentTimeline.forDocument();
+
+    @Getter
+    private final TransitionEngine transitionEngine = new TransitionEngine(timeline::nanos);
 
     /** What the sheets' {@code @view-transition} says: the last that has one decides. */
     public ViewTransitionRule navigationViewTransition() {
@@ -214,7 +219,7 @@ public final class StyleEngine {
     public void resolveIntrinsic(TransitionEngine.Request request, float pixels) {
         transitionEngine.resolve(request, pixels);
     }
-    private final AnimationEngine animationEngine = new AnimationEngine(this::keyframes);
+    private final AnimationEngine animationEngine = new AnimationEngine(this::keyframes, timeline::nanos);
 
     /** The {@code @keyframes} named {@code name}: the last sheet's that defines it, as CSS has it. */
     @Nullable
@@ -515,10 +520,9 @@ public final class StyleEngine {
      */
     public void childrenMoved(SiblingGroup parent, int before, int after) {
         // sibling-index() and sibling-count() move with the children, whatever the selectors read
-        if (!counting.isEmpty()) {
-            for (Styleable element : counting) {
-                if (element.getParent() == parent) markUnresolved(element);
-            }
+        Set<Styleable> counted = countingBelow.get(parent);
+        if (counted != null) {
+            for (Styleable element : counted) markUnresolved(element);
         }
         if (asked().siblings().isEmpty()) return;
         treeChanged = true;
@@ -643,7 +647,7 @@ public final class StyleEngine {
         dirtyResolve.remove(element);
         themeStarts.remove(element);
         measured.remove(element);
-        counting.remove(element);
+        uncounting(element);
         transitionEngine.onElementDetached(element);
         animationEngine.onElementDetached(element);
     }
@@ -1295,7 +1299,7 @@ public final class StyleEngine {
         put(element, match, resolved);
         restyled = true;
         if (resolved.measured()) measured.add(element);
-        if (resolved.siblings() >= 0) counting.add(element);
+        if (resolved.siblings() >= 0) counting(element);
         // A list item counts itself
         if (!counts && element.getStyle().getComputed(StylePropertyRegistry.INLINE_DISPLAY) == InlineDisplay.LIST_ITEM) {
             counts = true;
@@ -2043,8 +2047,33 @@ public final class StyleEngine {
     private float viewportWidth, viewportHeight;
     /** Whose values were resolved against that size or the root's font size: all a change of either resolves again. */
     private final Set<Styleable> measured = Collections.newSetFromMap(new IdentityHashMap<>());
-    /** Elements with a value that counts their siblings: resolved again when their parent's children change. */
-    private final Set<Styleable> counting = Collections.newSetFromMap(new IdentityHashMap<>());
+    /**
+     * Elements with a value that counts their siblings, by the parent whose children they are: resolved again when that
+     * parent's children change, so a move reaches one list, not every counting element.
+     */
+    private final Map<Object, Set<Styleable>> countingBelow = new IdentityHashMap<>();
+    /** The parent each counting element was filed under, which may have moved by the time it is detached. */
+    private final Map<Styleable, Object> countedUnder = new IdentityHashMap<>();
+
+    private void counting(Styleable element) {
+        Object parent = element.getParent();
+        Object was = countedUnder.put(element, parent);
+        if (was == parent) return;
+        if (was != null) unfile(element, was);
+        countingBelow.computeIfAbsent(parent, k -> Collections.newSetFromMap(new IdentityHashMap<>())).add(element);
+    }
+
+    private void uncounting(Styleable element) {
+        Object was = countedUnder.remove(element);
+        if (was != null) unfile(element, was);
+    }
+
+    private void unfile(Styleable element, Object parent) {
+        Set<Styleable> below = countingBelow.get(parent);
+        if (below == null) return;
+        below.remove(element);
+        if (below.isEmpty()) countingBelow.remove(parent);
+    }
     /** The root element's font size, a {@code rem}; and the one in force for what is being resolved. */
     private float rootFontSize = FontRelative.REFERENCE_FONT_SIZE, rem = FontRelative.REFERENCE_FONT_SIZE;
     /** Each {@code @media} condition asked since the size last changed, and its answer. */

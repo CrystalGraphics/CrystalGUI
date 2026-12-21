@@ -2,14 +2,12 @@ package com.crystalgui.style;
 
 import static org.junit.Assert.assertEquals;
 
-import org.junit.After;
 import org.junit.Test;
 
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.filter.FilterList;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -21,8 +19,8 @@ public class KeyframeCompositionTest {
     private UIElement card;
 
     private void play(String css) {
-        TransitionEngine.timeSource(() -> now);
         document = new UIDocument();
+        document.timeline().virtualClock(() -> now);
         document.styles().addStylesheet(StyleSheet.parse(
                 ".card { height: 5px; width: 20px; align-self: flex-start; } " + css));
         card = new UIElement().addClass("card");
@@ -33,11 +31,6 @@ public class KeyframeCompositionTest {
     private void at(double seconds) {
         now = 1_000_000_000L + (long) (seconds * 1e9);
         document.update(200f, 200f);
-    }
-
-    @After
-    public void restoreClock() {
-        TransitionEngine.timeSource(System::nanoTime);
     }
 
     @Test

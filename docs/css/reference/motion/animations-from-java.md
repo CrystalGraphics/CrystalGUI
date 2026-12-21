@@ -543,7 +543,7 @@ There are three timelines:
 
 | Timeline | Its time | Make it with |
 |---|---|---|
-| the clock | milliseconds. Every animation uses it unless you give it another | `new DocumentTimeline()` |
+| the document's clock | milliseconds, read once each frame, so animations started in one frame start together. Every animation uses it unless you give it another | `document.timeline()` |
 | how far something has scrolled | `0` to `100`, or `null` when it can't scroll | `new ScrollTimeline(scroller, axis)` |
 | how far an element is through what's in view | `0` to `100`, from coming in at one edge to leaving at the other | `new ViewTimeline(element, axis, null, null)` |
 

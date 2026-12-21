@@ -4,12 +4,10 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 
-import org.junit.After;
 import org.junit.Test;
 
 import com.crystalgui.style.sheet.KeyframesRule;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -22,8 +20,8 @@ public class KeyframesRuleTest {
     private StyleSheet sheet;
 
     private void play(String css) {
-        TransitionEngine.timeSource(() -> now);
         document = new UIDocument();
+        document.timeline().virtualClock(() -> now);
         sheet = StyleSheet.parse("@keyframes grow { from { width: 10px; } to { width: 30px; } } " + css
                 + " .card { height: 5px; width: 20px; align-self: flex-start; animation: grow 2s linear infinite; }");
         document.styles().addStylesheet(sheet);
@@ -36,11 +34,6 @@ public class KeyframesRuleTest {
         now = 1_000_000_000L + (long) (seconds * 1e9);
         document.update(200f, 200f);
         return card.box().width();
-    }
-
-    @After
-    public void restoreClock() {
-        TransitionEngine.timeSource(System::nanoTime);
     }
 
     @Test

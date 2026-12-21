@@ -1069,9 +1069,9 @@ public class Taskbar extends UIElement {
             if (was && ending != null && WindowAnimator.isEnabled()) {
                 // The orange fades out to the entry's own state instead of cutting
                 entry.addClass(FLASH_ENDING_CLASS);
-                long begun = System.nanoTime();
+                long begun = UIDocument.timeOf(entry);
                 ending.animation().every(entry, delta -> {
-                    if (entry.hasClass(ATTENTION_CLASS) || System.nanoTime() - begun >= FLASH_ENDING_NANOS) {
+                    if (entry.hasClass(ATTENTION_CLASS) || UIDocument.timeOf(entry) - begun >= FLASH_ENDING_NANOS) {
                         entry.removeClass(FLASH_ENDING_CLASS);
                         return false;
                     }
@@ -1089,14 +1089,14 @@ public class Taskbar extends UIElement {
         // nothing to transition from and shows full orange at once.
         entry.addClass(FLASH_OFF_CLASS);
         boolean[] styled = {false};
-        long start = System.nanoTime();
+        long start = UIDocument.timeOf(entry);
         document.animation().every(entry, delta -> {
             if (!entry.hasClass(ATTENTION_CLASS)) return false;
             if (!styled[0]) {
                 styled[0] = true;
                 return true;
             }
-            long since = System.nanoTime() - start;
+            long since = UIDocument.timeOf(entry) - start;
             long pulse = since / FLASH_PERIOD_NANOS, into = since % FLASH_PERIOD_NANOS;
             if (pulse >= PULSES - 1 && into >= FLASH_SETTLE_NANOS || pulse >= PULSES) {
                 entry.removeClass(FLASH_OFF_CLASS);
