@@ -2,13 +2,16 @@ package com.crystalgui.style.sheet;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 
 import org.junit.After;
 import org.junit.Test;
 
+import com.crystalgui.style.animation.Animation;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.theme.ThemeSet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -87,5 +90,58 @@ public class StyleSheetReloadTest extends UiDocumentTestBase {
         StyleSheet.DEFAULT.refill(StyleSheet.Source.of(EDITED, "test:edited"));
         assertTrue(StyleSheetRegistry.reload("crystalgui:ui/styles/ua/desktop.css"));
         assertEquals(rules, StyleSheet.DEFAULT.getRules().size());
+    }
+
+    /** What {@link StyleSheetRegistry#reload} does with a file's new text: the sheet refilled, every document told. */
+    private static void save(StyleSheet sheet, String css) {
+        sheet.refill(StyleSheet.Source.of(css, "test:edited"));
+        ThemeSet.PUBLISHED.update(ThemeSet::renewed);
+    }
+
+    private UIElement animated(StyleSheet sheet, String css) {
+        save(sheet, css);
+        document.styles().addStylesheet(sheet);
+        UIElement probe = new UIElement();
+        probe.addClass("probe");
+        document.append(probe);
+        frame();
+        frame(0.4f);
+        return probe;
+    }
+
+    private static float opacity(UIElement element) {
+        return element.computedStyle().get(StylePropertyRegistry.OPACITY);
+    }
+
+    @Test
+    public void anEditedKeyframesTakesHoldWhereTheAnimationIs() {
+        StyleSheet sheet = StyleSheetRegistry.of("crystalgui:decorations");
+        UIElement probe = animated(sheet, ".probe { animation: pulse 1000ms linear both; }"
+                + " @keyframes pulse { from { opacity: 0; } to { opacity: 1; } }");
+        assertEquals(0.4f, opacity(probe), 0.01f);
+        Animation playing = probe.getAnimations().get(0);
+
+        // Saved: the other way round, and twice as long
+        save(sheet, ".probe { animation: pulse 2000ms linear both; }"
+                + " @keyframes pulse { from { opacity: 1; } to { opacity: 0; } }");
+        frame(0f);
+        assertSame("the same animation, not started again", playing, probe.getAnimations().get(0));
+        assertEquals("0.4 s into 2 s of the new keyframes", 0.8f, opacity(probe), 0.01f);
+        frame(0.4f);
+        assertEquals(0.6f, opacity(probe), 0.01f);
+    }
+
+    @Test
+    public void aRenamedAnimationStartsAgain() {
+        StyleSheet sheet = StyleSheetRegistry.of("crystalgui:decorations");
+        String frames = " @keyframes %s { from { opacity: 0; } to { opacity: 1; } }";
+        UIElement probe = animated(sheet, ".probe { animation: pulse 1000ms linear both; }" + String.format(frames, "pulse"));
+        assertEquals(0.4f, opacity(probe), 0.01f);
+
+        save(sheet, ".probe { animation: glow 1000ms linear both; }" + String.format(frames, "glow"));
+        frame(0f);
+        frame(0.2f);
+        assertEquals("from its start, as a browser does", 0.2f, opacity(probe), 0.01f);
+        assertEquals("glow", probe.getAnimations().get(0).animationName());
     }
 }
