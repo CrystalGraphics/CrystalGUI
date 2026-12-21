@@ -51,9 +51,7 @@ final class MotionClipsProbe {
         if (step >= Motion.values().length) return null;
         Motion motion = Motion.values()[step];
         if (at == 0) start(motion);
-        String kgdbg = at < CLIP ? motion.name().toLowerCase().replace('_', '-') + String.format("-%03d", at) : null;
-        if (kgdbg != null && kgdbg.startsWith("preview-hover")) System.err.println("KGDBG clip " + kgdbg + " " + Thread.currentThread().getName());
-        return kgdbg;
+        return at < CLIP ? motion.name().toLowerCase().replace('_', '-') + String.format("-%03d", at) : null;
     }
 
     boolean done() {
