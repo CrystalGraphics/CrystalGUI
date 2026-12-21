@@ -225,6 +225,9 @@ public final class AnimationEngine {
     private final List<CompositorAnimation> promoted = new ArrayList<>();
     /** The elements with an animation on the compositor, last tick and this one: told when they join or leave. */
     private List<Styleable> promotedElements = new ArrayList<>(), spareElements = new ArrayList<>();
+    /** Each promoted element's first animation, and those any animation fades: what paint asks of every box. */
+    private final IdentityHashMap<Styleable, CompositorAnimation> promotedBy = new IdentityHashMap<>();
+    private final IdentityHashMap<Styleable, Boolean> promotedFading = new IdentityHashMap<>();
     private Set<Styleable> promotedSet = Collections.newSetFromMap(new IdentityHashMap<>()),
             spareSet = Collections.newSetFromMap(new IdentityHashMap<>());
     /** The animations started this tick, which wait with a promoted one started beside them. */
@@ -252,10 +255,12 @@ public final class AnimationEngine {
     /** The compositor's picture of the animation it plays on {@code element}, or null. */
     @Nullable
     public CompositorAnimation promoted(Styleable element) {
-        for (int i = 0; i < promoted.size(); i++) {
-            if (promoted.get(i).target() == element) return promoted.get(i);
-        }
-        return null;
+        return promotedBy.get(element);
+    }
+
+    /** Whether any animation the compositor plays on {@code element} moves its opacity, as of the last tick. */
+    public boolean promotedFades(Styleable element) {
+        return promotedFading.containsKey(element);
     }
 
     // ── Animation objects ───────────────────────────────────────────────────────────────────────────────────────
@@ -1924,7 +1929,9 @@ public final class AnimationEngine {
     private void promoteAll(Styleable element, List<Running> list, long now) {
         for (int i = 0; i < list.size(); i++) {
             Running one = list.get(i);
-            boolean fresh = one.start == now && one.waitsFor == null;
+            // Started this tick: one with a picture already started or waits for its start, whatever its start reads now (a
+            // compositor's start adopted can equal this tick's time)
+            boolean fresh = one.start == now && one.waitsFor == null && one.promoted == null;
             // Two moving one property: neither, as Chromium cancels the compositor's copies of incompatible animations
             boolean eligible = !shares(one) && promotable(element, one, now);
             // Chromium decides compositing after layout: a play whose element has no box yet keeps its start pending a
@@ -1940,6 +1947,13 @@ public final class AnimationEngine {
                 continue;
             }
             if (one.promoted == null || madeFromChanged(one)) {
+                // A start the compositor has already given it is the animation's: a snapshot made again takes it, not a
+                // second pending start, which would replay the flight from its beginning
+                CompositorAnimation was = one.waitsFor;
+                if (was != null && !was.pending()) {
+                    one.start = was.startNanos();
+                    one.waitsFor = null;
+                }
                 boolean pending = fresh || one.waitsFor != null;
                 one.promoted = picture(element, one, pending ? CompositorAnimation.PENDING : one.start);
                 if (pending) {
@@ -1988,9 +2002,14 @@ public final class AnimationEngine {
         Set<Styleable> nowSet = spareSet;
         now.clear();
         nowSet.clear();
+        promotedBy.clear();
+        promotedFading.clear();
         for (int i = 0; i < promoted.size(); i++) {
-            Styleable target = promoted.get(i).target();
+            CompositorAnimation each = promoted.get(i);
+            Styleable target = each.target();
             if (nowSet.add(target)) now.add(target);
+            promotedBy.putIfAbsent(target, each);
+            if (each.movesOpacity()) promotedFading.put(target, Boolean.TRUE);
         }
         for (int i = 0; i < now.size(); i++) if (!promotedSet.contains(now.get(i))) now.get(i).compositorChanged();
         for (int i = 0; i < promotedElements.size(); i++) {

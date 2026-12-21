@@ -173,7 +173,7 @@ A rule stated in `AGENTS.md` or a package guide is not repeated here.
 | A drag ends on the button that started it (`startDrag`'s button) | a middle-button pan never ends |
 | A pan drag's source is the viewport, never the transformed plane | the view accelerates away from the cursor |
 | A drag ghost is registered per drag | a ghost outlives its drag |
-| **A transform-and-opacity animation goes to the compositor by itself**: animate it with `animate()` or CSS, and the engine promotes it by Chromium's rule (`AnimationEngine.promoted()`); it starts at the present of the frame carrying it. Glass, a motion path, `transform-box: content`, a z origin, or two animations on one property keep it on the document | an async document advances it only on commits |
+| **A transform-and-opacity animation goes to the compositor by itself**: animate it with `animate()` or CSS, and the engine promotes it by Chromium's rule (`AnimationEngine.promoted()`); it starts at the present of the frame carrying it. A box inside a kept picture (a moving window's), a motion path, `transform-box: content`, a z origin, or two animations on one property keep it on the document; glass is promoted | an async document advances it only on commits |
 | **A drag that moves an element one for one says so**: `Drag.follows(element[, container])` | the element lags the pointer by the document's frame time |
 | Hit-testing an inert subtree falls through to what is behind it | — |
 | **Arrowing through results moves the selection, never the focus** (ARIA combobox) | the caret leaves the box |
