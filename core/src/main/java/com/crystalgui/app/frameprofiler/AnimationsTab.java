@@ -94,7 +94,9 @@ public class AnimationsTab extends UIElement {
     @Nullable
     private UIDocument chosen;
     private float since = EVERY;
-    private boolean reading;
+    /** The target a read is in flight from; dropped with it if it closes, so a closed app cannot wedge the tab. */
+    @Nullable
+    private UIDocument readingFrom;
 
     public AnimationsTab() {
         super(NAME);
@@ -136,6 +138,7 @@ public class AnimationsTab extends UIElement {
     /** Shows {@code document}'s animations. */
     public void choose(UIDocument document) {
         chosen = document;
+        readingFrom = null;
         clearRows();
         refresh();
     }
@@ -173,16 +176,16 @@ public class AnimationsTab extends UIElement {
      */
     public void refresh() {
         UIDocument own = document();
-        if (own == null || reading) return;
+        if (own == null) return;
         listTargets(own);
         UIDocument target = chosen();
-        if (target == null) return;
+        if (target == null || readingFrom == target) return;
         UIElement exclude = target == own ? ownWindow() : null;
-        reading = true;
+        readingFrom = target;
         target.execute(() -> {
             Snapshot snapshot = read(target, exclude);
             own.execute(() -> {
-                reading = false;
+                if (readingFrom == target) readingFrom = null;
                 show(snapshot);
             });
         });
@@ -234,6 +237,7 @@ public class AnimationsTab extends UIElement {
                 targetBar.append(button);
             }
         }
+        if (readingFrom != null && targets.stream().noneMatch(each -> each.document() == readingFrom)) readingFrom = null;
         if (chosen != null && targets.stream().noneMatch(each -> each.document() == chosen)) {
             chosen = null;
             clearRows();
