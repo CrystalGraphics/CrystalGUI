@@ -368,10 +368,21 @@ public final class ViewTransition {
     /** The real elements a picture of them stands in for while this runs: the page does not paint them. */
     @Nullable
     public Set<Box> hiddenBoxes() {
-        List<Capture> live = liveCaptures();
+        // SWAPPED: updated, its new pictures not drawn until the next frame. The old ones stand in meanwhile, as the web
+        // shows nothing of the new state before the transition is ready: shown, the element flashes at its end
+        List<Capture> live = state == State.SWAPPED ? swapped() : liveCaptures();
         if (live.isEmpty()) return null;
         Set<Box> out = new HashSet<>();
         for (Capture capture : live) out.add(capture.element.box());
+        return out;
+    }
+
+    /** The captures found again after the update, while their new pictures are still to come; the root is drawn live. */
+    private List<Capture> swapped() {
+        List<Capture> out = new ArrayList<>(captures.size());
+        for (Capture capture : captures.values()) {
+            if (capture.live != null && capture.element != null && capture.element.box() != null) out.add(capture);
+        }
         return out;
     }
 
