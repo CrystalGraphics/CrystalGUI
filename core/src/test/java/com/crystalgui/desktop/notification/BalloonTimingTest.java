@@ -81,4 +81,19 @@ public class BalloonTimingTest extends UiDocumentTestBase {
         frame(NotificationBalloons.LINGER_MS / 1000f + 1f);
         assertTrue("held while hovered", card.isConnected() && !card.isExiting());
     }
+
+    @Test
+    public void movedMidWaitItRunsOnFromWhereItWas() {
+        service.show(Notification.info("Saved"));
+        frame(0.3f);
+        UIElement card = card();
+        frame(NotificationBalloons.LINGER_MS / 1000f - 2f);
+        layer.removeSelf();
+        frame(5f);
+        document.append(layer);
+        frame(1.5f);
+        assertTrue("half a second of its wait left", card.isConnected() && !card.isExiting());
+        frame(1f);
+        assertTrue("then it leaves", card.isExiting() || !card.isConnected());
+    }
 }

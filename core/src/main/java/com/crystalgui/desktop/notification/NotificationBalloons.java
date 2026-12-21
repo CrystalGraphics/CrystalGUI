@@ -86,6 +86,8 @@ public class NotificationBalloons extends UIElement {
         long remaining = (long) (LINGER_MS * 1e6);
         /** When the running wait ends, on the document's clock. */
         long deadline;
+        /** Whether a wait is running: its timer may already be gone with a detach. */
+        boolean waiting;
         Connection timer = Connection.DISCONNECTED;
 
         Live(NotificationCard card) {
@@ -99,9 +101,14 @@ public class NotificationBalloons extends UIElement {
         super(NAME);
         addClass(LAYER_CLASS);
         whileConnected(() -> NotificationService.current().onDidChange.subscribe(this::apply));
-        // A wait is the layer's, so it goes with a detach: moved to another window, each starts again from where it was
-        onConnected(() -> {
+        // A wait is the layer's, so it goes with a detach: what is left of each is kept, read on the clock it was set on,
+        // and moved to another window it runs on from there
+        whileConnected(() -> {
+            UIDocument attached = document();
             for (Live entry : live) wait(entry);
+            return () -> {
+                for (Live entry : live) hold(entry, attached.timeline().nanos());
+            };
         });
         // NOT setHitTest(false): that applies to the whole subtree, so the balloons' own close buttons and
         // action links would stop taking the pointer too. The layer is sized to its content instead, so
@@ -234,16 +241,24 @@ public class NotificationBalloons extends UIElement {
      */
     private void wait(Live entry) {
         entry.timer.disconnect();
+        entry.waiting = false;
         UIDocument document = document();
         if (document == null || entry.card.isHovered() || isSticky(entry.card.notification())) return;
+        entry.waiting = true;
         entry.deadline = UIDocument.timeOf(this) + entry.remaining;
         entry.timer = document.scheduler().after(this, entry.remaining / 1e9, () -> beginLeaving(entry));
     }
 
     /** Pauses its wait while the pointer is on it. */
     private void hold(Live entry) {
-        if (!entry.timer.isConnected()) return;
-        entry.remaining = Math.max(0L, entry.deadline - UIDocument.timeOf(this));
+        hold(entry, UIDocument.timeOf(this));
+    }
+
+    /** Keeps what is left of its wait at {@code now}, on its document's clock, and stops it. */
+    private void hold(Live entry, long now) {
+        if (!entry.waiting) return;
+        entry.waiting = false;
+        entry.remaining = Math.max(0L, entry.deadline - now);
         entry.timer.disconnect();
     }
 
