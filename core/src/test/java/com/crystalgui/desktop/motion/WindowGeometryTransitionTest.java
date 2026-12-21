@@ -41,4 +41,49 @@ public class WindowGeometryTransitionTest extends UiDocumentTestBase {
         assertEquals("and named for no transition", "none",
                 frame.computedStyle().get(StylePropertyRegistry.VIEW_TRANSITION_NAME));
     }
+
+    /**
+     * A move started while another plays keeps its name: the one it skips ends, and ending takes off only its own name,
+     * so the new transition still finds the window to capture after its update.
+     */
+    @Test
+    public void aMoveStartedWhileAnotherPlaysKeepsItsName() {
+        Desktop.setAnimationsEnabled(false);
+        withDefaultStyles();
+        Desktop desktop = Desktop.of(document);
+        WindowFrame frame = desktop.addWindow(new WindowFrame("Window"));
+        frame.resizeTo(300f, 200f).moveTo(40f, 40f);
+        for (int i = 0; i < 4; i++) frame();
+        Desktop.setAnimationsEnabled(true);
+
+        frame.maximize();
+        for (int i = 0; i < 3; i++) frame();
+        assertTrue("the maximise is playing", desktop.windowLayer().activeViewTransition() != null);
+        frame.restore();
+        String asked = frame.computedStyle().get(StylePropertyRegistry.VIEW_TRANSITION_NAME);
+        for (int i = 0; i < 3; i++) frame();
+        assertEquals("the restore's name survived the maximise ending", asked,
+                frame.computedStyle().get(StylePropertyRegistry.VIEW_TRANSITION_NAME));
+        for (int i = 0; i < 40; i++) frame();
+        assertEquals("and it landed restored", 200f, frame.box().height(), 0.5f);
+    }
+
+    /**
+     * A window maximised in the frame it is added (a remembered placement, its loading window's) opens maximised, playing
+     * its open: there is no picture yet for a move to start from.
+     */
+    @Test
+    public void aWindowMaximisedAsItOpensOpensMaximised() {
+        withDefaultStyles();
+        Desktop desktop = Desktop.of(document);
+        for (int i = 0; i < 2; i++) frame();
+        Desktop.setAnimationsEnabled(true);
+        WindowFrame frame = desktop.addWindow(new WindowFrame("Window"));
+        frame.maximize();
+        assertTrue("maximised at once", frame.hasClass(WindowFrame.MAXIMIZED_CLASS));
+        frame();
+        frame();
+        assertTrue("and opening", frame.hasState(WindowAnimator.OPENING));
+        assertEquals("filling the work area", desktop.windowLayer().box().height(), frame.box().height(), 0.5f);
+    }
 }

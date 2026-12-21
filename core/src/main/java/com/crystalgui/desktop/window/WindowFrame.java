@@ -2306,6 +2306,10 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      *         is what keeps the animations-off path synchronous for every existing caller.
      */
     private boolean animateGeometry(Runnable settle) {
+        // NEVER LAID OUT, NOTHING TO MOVE FROM: a window opening maximised (a remembered placement, its loading window's)
+        // takes its rect at once and plays its open there. Animated, the move cancelled the open and started from a
+        // picture never drawn, and the open that follows cancelled the move before it wrote the rect
+        if (box() == null) return false;
         setGeometryAnimating(true);
         boolean started = animator.playResize(() -> {
             setGeometryAnimating(false);
