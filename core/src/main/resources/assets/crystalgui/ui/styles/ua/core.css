@@ -83,7 +83,8 @@ tableview:focus-visible {
 :root { view-transition-name: root; }
 :active-view-transition { view-transition-name: root; }
 :active-view-transition:not(:root) { view-transition-group: contain; }
-view-transition { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+/* Over everything in its scope, as the web's top layer is: a scope's children may carry z-indexes of their own */
+view-transition { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2147483647; }
 view-transition-group { position: absolute; animation-duration: 0.25s; animation-timing-function: ease; animation-fill-mode: both; }
 view-transition-image-pair {
     position: absolute; left: 0; top: 0; width: 100%; height: 100%; isolation: isolate;
