@@ -1,6 +1,7 @@
 package com.crystalgui.desktop.taskbar;
 
 import com.crystalgraphics.easing.CgEasing;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgraphics.easing.CgEasings;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.desktop.window.WindowRegistry;
@@ -8,7 +9,7 @@ import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import org.joml.Vector2f;
@@ -66,11 +67,11 @@ final class TaskbarReorder {
     private final Map<UIElement, Slide> slides = new IdentityHashMap<>();
     /** The compositor offset this class wrote on each entry, so it is never read back from the box. */
     private final Map<UIElement, float[]> offsets = new IdentityHashMap<>();
-    private final Animation.Hook frameHook = this::afterLayout;
+    private final FrameScheduler.StoppingHook frameHook = this::afterLayout;
     /** Before layout, since a reorder rearranges the row and an after-layout hook may not change the tree. */
-    private final Animation.Hook reorderHook = delta -> {
+    private final FrameScheduler.StoppingHook reorderHook = (delta, self) -> {
         if (live && entry != null) reorderUnderPointer();
-        return live;
+        { if (!(live)) self.disconnect(); return; }
     };
 
     /** One entry easing from an offset back to its slot. */
@@ -132,8 +133,8 @@ final class TaskbarReorder {
         row.addClass(Taskbar.REORDERING_CLASS);
         UIDocument document = row.document();
         if (document != null) {
-            document.animation().everyIfAbsent(row, reorderHook);
-            document.animation().afterLayoutIfAbsent(row, frameHook);
+            document.scheduler().everyIfAbsent(row, reorderHook);
+            document.scheduler().afterLayoutIfAbsent(row, frameHook);
         }
     }
 
@@ -153,7 +154,7 @@ final class TaskbarReorder {
         originalBefore = null;
     }
 
-    private boolean afterLayout(float deltaSeconds) {
+    private void afterLayout(float deltaSeconds, Connection self) {
         long now = UIDocument.timeOf(row);
         for (UIElement each : taskbar.entryRow()) {
             Box box = each.box();
@@ -190,7 +191,7 @@ final class TaskbarReorder {
             last.clear();
             row.removeClass(Taskbar.REORDERING_CLASS);
         }
-        return busy;
+        { if (!(busy)) self.disconnect(); return; }
     }
 
     /**

@@ -1035,7 +1035,7 @@ com/crystalgui/app/shadergraph/blackboard/BlackboardPanel
   method public setCategoryCollapsed (Ljava/lang/String;Z)V
   method public setDocumentName (Ljava/lang/String;)Lcom/crystalgui/app/shadergraph/blackboard/BlackboardPanel;
   method public setSubtitle (Ljava/lang/String;)Lcom/crystalgui/app/shadergraph/blackboard/BlackboardPanel;
-  method public tickFrame (F)Z
+  method public tickFrame (FLcom/crystalgui/core/signal/Connection;)V
   method public,static defaultValueFor (Ljava/lang/String;)Ljava/lang/String;
   method public,static displayTypeOf (Lcom/crystalgui/graph/GraphProperty;)Ljava/lang/String;
   method public,static labelFor (Ljava/lang/String;)Ljava/lang/String;
@@ -1204,7 +1204,7 @@ com/crystalgui/app/shadergraph/preview/MainPreviewPanel
   method public resetView ()Lcom/crystalgui/app/shadergraph/preview/MainPreviewPanel;
   method public setLit (Z)Lcom/crystalgui/app/shadergraph/preview/MainPreviewPanel;
   method public setMesh (Lcom/crystalgraphics/shadergraph/CgPreviewMesh;)Lcom/crystalgui/app/shadergraph/preview/MainPreviewPanel;
-  method public tickFrame (F)Z
+  method public tickFrame (FLcom/crystalgui/core/signal/Connection;)V
   method public yaw ()F
   method public zoom ()F
 com/crystalgui/app/shadergraph/preview/ShaderGraphPreviews
@@ -6038,7 +6038,7 @@ com/crystalgui/desktop/Desktop
   method public arrive ()V
   method public desktopSettings ()Lcom/crystalgui/desktop/DesktopSettings;
   method public endLoadingWindow (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/desktop/window/WindowFrame;)V
-  method public everyFrame (Lcom/crystalgui/ui/service/Animation$Hook;)V
+  method public everyFrame (Lcom/crystalgui/ui/service/FrameScheduler$Hook;)Lcom/crystalgui/core/signal/Connection;
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public hideScreen (Lcom/crystalgui/ui/dom/UIElement;)V
   method public home ()Lcom/crystalgui/ui/dom/UIDocument;
@@ -6571,7 +6571,7 @@ com/crystalgui/desktop/motion/WindowAnimation
   extends java/lang/Object
   implements com/crystalgui/desktop/motion/WindowMotion
   method public cancel ()V
-  method public frame (F)Z
+  method public frame (FLcom/crystalgui/core/signal/Connection;)V
 com/crystalgui/desktop/motion/WindowAnimator
   access public,final
   extends java/lang/Object
@@ -6600,11 +6600,11 @@ com/crystalgui/desktop/motion/WindowGeometryAnimation
   method public <init> (Lcom/crystalgui/ui/dom/UIElement;Ljava/util/function/BooleanSupplier;FFFFFFFFZZJLcom/crystalgraphics/easing/CgEasing;Ljava/lang/Runnable;)V
   method public cancel ()V
   method public followSizeOf (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/desktop/motion/WindowGeometryAnimation;
-  method public frame (F)Z
+  method public frame (FLcom/crystalgui/core/signal/Connection;)V
 com/crystalgui/desktop/motion/WindowMotion
   access public,abstract,interface
   extends java/lang/Object
-  implements com/crystalgui/ui/service/Animation$Hook
+  implements com/crystalgui/ui/service/FrameScheduler$StoppingHook
   method public,abstract cancel ()V
 com/crystalgui/desktop/notification/NotificationBalloons
   access public
@@ -18970,7 +18970,6 @@ com/crystalgui/ui/dom/UIDocument
   method public addOverlay (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method public addStructureListener (Lcom/crystalgui/ui/dom/UIDocument$StructureListener;)V
   method public allNodes ()Ljava/util/List;
-  method public animation ()Lcom/crystalgui/ui/service/Animation;
   method public boxes ()Lcom/crystalgui/ui/box/BoxTree;
   method public calculateStyle (F)V
   method public demote (Lcom/crystalgui/ui/dom/UIElement;)V
@@ -19005,6 +19004,7 @@ com/crystalgui/ui/dom/UIDocument
   method public promotionHost (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method public removeDataProvider (Lcom/crystalgui/core/data/DataProvider;)V
   method public require (Ljava/lang/String;)V
+  method public scheduler ()Lcom/crystalgui/ui/service/FrameScheduler;
   method public scopeProviders ()Ljava/util/List;
   method public selection ()Lcom/crystalgui/ui/service/TextSelection;
   method public sessionState ()Lcom/crystalgui/ui/dom/SessionState;
@@ -19851,44 +19851,6 @@ com/crystalgui/ui/service/AnchoredPlacement$Side
   method public isVertical ()Z
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/ui/service/AnchoredPlacement$Side;
   method public,static values ()[Lcom/crystalgui/ui/service/AnchoredPlacement$Side;
-com/crystalgui/ui/service/Animation
-  access public,final
-  extends java/lang/Object
-  field public,static,final MAX_HELD_FRAMES I
-  field public,static,final MAX_STEP F
-  method public <init> ()V
-  method public <init> (Ljava/util/function/BooleanSupplier;)V
-  method public afterLayout (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/Animation$Hook;)V
-  method public afterLayoutCount ()I
-  method public afterLayoutIfAbsent (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/Animation$Hook;)V
-  method public every (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/Animation$Hook;)V
-  method public everyIfAbsent (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/Animation$Hook;)V
-  method public forget (Lcom/crystalgui/ui/dom/UIElement;)V
-  method public hookCount ()I
-  method public isAnimating ()Z
-  method public onCompositor ()Ljava/util/List;
-  method public onCompositor (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/service/CompositorAnimation;
-  method public playOnCompositor (Lcom/crystalgui/ui/service/CompositorAnimation;)Z
-  method public running ()I
-  method public start (FLcom/crystalgraphics/easing/CgEasing;Lcom/crystalgui/ui/service/Animation$Body;Ljava/lang/Runnable;)Lcom/crystalgui/ui/service/Animation$Timeline;
-  method public stopOnCompositor (Lcom/crystalgui/ui/service/CompositorAnimation;)V
-  method public tick (F)V
-  method public tickAfterLayout (F)Z
-com/crystalgui/ui/service/Animation$Body
-  access public,abstract,interface
-  extends java/lang/Object
-  method public,abstract apply (F)V
-com/crystalgui/ui/service/Animation$Hook
-  access public,abstract,interface
-  extends java/lang/Object
-  method public,abstract frame (F)Z
-com/crystalgui/ui/service/Animation$Timeline
-  access public,final
-  extends java/lang/Object
-  method public cancel ()V
-  method public finish ()V
-  method public isRunning ()Z
-  method public progress ()F
 com/crystalgui/ui/service/CompositorAnimation
   access public,final
   extends java/lang/Object
@@ -20030,6 +19992,54 @@ com/crystalgui/ui/service/ForeignDrag
   method public drop (FF)Z
   method public leave ()V
   method public move (Ljava/lang/Object;FF)V
+com/crystalgui/ui/service/FrameScheduler
+  access public,final
+  extends java/lang/Object
+  field public,static,final MAX_HELD_FRAMES I
+  field public,static,final MAX_STEP F
+  method public <init> ()V
+  method public <init> (Ljava/util/function/BooleanSupplier;Ljava/util/function/LongSupplier;)V
+  method public after (Lcom/crystalgui/ui/dom/UIElement;DLjava/lang/Runnable;)Lcom/crystalgui/core/signal/Connection;
+  method public afterLayout (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/FrameScheduler$Hook;)Lcom/crystalgui/core/signal/Connection;
+  method public afterLayout (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/FrameScheduler$StoppingHook;)Lcom/crystalgui/core/signal/Connection;
+  method public afterLayoutCount ()I
+  method public afterLayoutIfAbsent (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/FrameScheduler$Hook;)Lcom/crystalgui/core/signal/Connection;
+  method public afterLayoutIfAbsent (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/FrameScheduler$StoppingHook;)Lcom/crystalgui/core/signal/Connection;
+  method public every (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/FrameScheduler$Hook;)Lcom/crystalgui/core/signal/Connection;
+  method public every (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/FrameScheduler$StoppingHook;)Lcom/crystalgui/core/signal/Connection;
+  method public everyIfAbsent (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/FrameScheduler$Hook;)Lcom/crystalgui/core/signal/Connection;
+  method public everyIfAbsent (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/FrameScheduler$StoppingHook;)Lcom/crystalgui/core/signal/Connection;
+  method public forget (Lcom/crystalgui/ui/dom/UIElement;)V
+  method public hookCount ()I
+  method public nextFrame (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/Runnable;)Lcom/crystalgui/core/signal/Connection;
+  method public onCompositor ()Ljava/util/List;
+  method public onCompositor (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/service/CompositorAnimation;
+  method public playOnCompositor (Lcom/crystalgui/ui/service/CompositorAnimation;)Z
+  method public repeat (Lcom/crystalgui/ui/dom/UIElement;DLjava/lang/Runnable;)Lcom/crystalgui/core/signal/Connection;
+  method public start (FLcom/crystalgraphics/easing/CgEasing;Lcom/crystalgui/ui/service/FrameScheduler$Body;Ljava/lang/Runnable;)Lcom/crystalgui/ui/service/FrameScheduler$Timeline;
+  method public stopOnCompositor (Lcom/crystalgui/ui/service/CompositorAnimation;)V
+  method public tick (F)V
+  method public tickAfterLayout (F)Z
+  method public timelinesRunning ()I
+com/crystalgui/ui/service/FrameScheduler$Body
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract apply (F)V
+com/crystalgui/ui/service/FrameScheduler$Hook
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract frame (F)V
+com/crystalgui/ui/service/FrameScheduler$StoppingHook
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract frame (FLcom/crystalgui/core/signal/Connection;)V
+com/crystalgui/ui/service/FrameScheduler$Timeline
+  access public,final
+  extends java/lang/Object
+  method public cancel ()V
+  method public finish ()V
+  method public isRunning ()Z
+  method public progress ()F
 com/crystalgui/ui/service/Input
   access public,final
   extends java/lang/Object
@@ -20402,7 +20412,7 @@ com/crystalgui/widget/canvas/CanvasView
   method public setZoomEnabled (Z)Lcom/crystalgui/widget/canvas/CanvasView;
   method public setZoomRange (FF)Lcom/crystalgui/widget/canvas/CanvasView;
   method public setZoomStep (F)Lcom/crystalgui/widget/canvas/CanvasView;
-  method public tickFrame (F)Z
+  method public tickFrame (FLcom/crystalgui/core/signal/Connection;)V
   method public updateCulling ()V
   method public viewportToWorld (FF)Lorg/joml/Vector2f;
   method public visibleWorldRect ()Lcom/crystalgui/widget/canvas/WorldRect;
@@ -20517,7 +20527,7 @@ com/crystalgui/widget/collection/list/ListView
   method public setSizeStrategy (Lcom/crystalgui/core/collection/list/ItemSizeStrategy;)Lcom/crystalgui/widget/collection/list/ListView;
   method public shownRowCount ()I
   method public suppressDefaultContextMenu ()Lcom/crystalgui/widget/collection/list/ListView;
-  method public tickFrame (F)Z
+  method public tickFrame (FLcom/crystalgui/core/signal/Connection;)V
   method public toggle (I)Lcom/crystalgui/widget/collection/list/ListView;
   method public updateWindow ()V
   method public,static setDefaultContextMenuInstaller (Ljava/util/function/Consumer;)V
@@ -20827,7 +20837,7 @@ com/crystalgui/widget/collection/tree/TreeView
   method public setFoldsOnActivate (Z)Lcom/crystalgui/widget/collection/tree/TreeView;
   method public setIndentPerDepth (F)Lcom/crystalgui/widget/collection/tree/TreeView;
   method public setRenderer (Lcom/crystalgui/widget/collection/tree/TreeRenderer;)Lcom/crystalgui/widget/collection/tree/TreeView;
-  method public tickFrame (F)Z
+  method public tickFrame (FLcom/crystalgui/core/signal/Connection;)V
   method public toggleExpanded (Ljava/lang/Object;)Lcom/crystalgui/widget/collection/tree/TreeView;
   method public toggleExpandedAt (I)Lcom/crystalgui/widget/collection/tree/TreeView;
   method public visibleRows ()Ljava/util/List;
@@ -22599,7 +22609,7 @@ com/crystalgui/widget/graph/GraphContext
   implements com/crystalgui/widget/surface/SurfaceContext
   method public,abstract connectionsChanged ()Lcom/crystalgui/core/signal/Signal$Action;
   method public,abstract cullRevision ()I
-  method public,abstract everyFrame (Lcom/crystalgui/ui/service/Animation$Hook;)V
+  method public,abstract everyFrame (Lcom/crystalgui/ui/service/FrameScheduler$Hook;)V
   method public,abstract getDocument ()Lcom/crystalgui/graph/GraphDocument;
   method public,abstract getNodeFactory ()Lcom/crystalgui/widget/graph/NodeWidgetFactory;
   method public,abstract getNodeLibrary ()Lcom/crystalgui/graph/NodeTypeRegistry;
@@ -22700,7 +22710,7 @@ com/crystalgui/widget/graph/GraphView
   method public disconnectSelection ()I
   method public dispose ()V
   method public duplicateSelection (FF)Ljava/util/List;
-  method public everyFrame (Lcom/crystalgui/ui/service/Animation$Hook;)V
+  method public everyFrame (Lcom/crystalgui/ui/service/FrameScheduler$Hook;)V
   method public frameRect (Lcom/crystalgui/widget/canvas/WorldRect;F)Lcom/crystalgui/widget/graph/GraphView;
   method public frameSelection (F)Lcom/crystalgui/widget/graph/GraphView;
   method public getConnections ()Ljava/util/List;
@@ -24909,7 +24919,7 @@ com/crystalgui/widget/texteditor/TextEditor
   method public textViewport ()Lcom/crystalgui/ui/dom/UIElement;
   method public textViewportLeft ()F
   method public textViewportWidth ()F
-  method public tickFrame (F)Z
+  method public tickFrame (F)V
   method public toggleBlockComment ()V
   method public toggleExcludeCurrentMatch ()Z
   method public toggleFoldAt (I)V
@@ -26062,7 +26072,7 @@ com/crystalgui/workbench/diff/DiffView
   method public modifiedEditor ()Lcom/crystalgui/widget/texteditor/TextEditor;
   method public modifiedText ()Ljava/lang/String;
   method public revertDifference (I)V
-  method public tickFrame (F)Z
+  method public tickFrame (F)V
 com/crystalgui/workbench/diff/MergeView
   access public,final
   extends com/crystalgui/ui/dom/UIElement
@@ -26084,7 +26094,7 @@ com/crystalgui/workbench/diff/MergeView
   method public mergedText ()Ljava/lang/String;
   method public resolveCurrent (Lcom/crystalgui/text/diff/RegionState;)V
   method public resultEditor ()Lcom/crystalgui/widget/texteditor/TextEditor;
-  method public tickFrame (F)Z
+  method public tickFrame (F)V
 com/crystalgui/workbench/dock/DockArea
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -26147,7 +26157,7 @@ com/crystalgui/workbench/dock/DockArea
   method public shownPanels ()Ljava/util/List;
   method public syncGroups ()V
   method public tabOverflow ()Lcom/crystalgui/widget/layout/TabView$TabOverflow;
-  method public tickFrame (F)Z
+  method public tickFrame (F)V
   method public toggleMaximize (Lcom/crystalgui/workbench/dock/layout/DockLeaf;)V
   method public tornWindowApplication ()Lcom/crystalgui/application/ApplicationKind;
   method public tornWindowIcon ()Ljava/lang/String;

@@ -534,9 +534,8 @@ public class TableView<T> extends ListView<T> {
     @Override
     protected void connected() {
         super.connected();
-        document().animation().afterLayout(this, delta -> {
+        document().scheduler().afterLayout(this, delta -> {
             rebuildHeaderIfResized();
-            return true;
         });
     }
 

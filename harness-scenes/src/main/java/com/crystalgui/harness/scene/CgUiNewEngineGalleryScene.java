@@ -591,12 +591,11 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
                 l -> l.widthPercent(100f).height(360f));
 
         UIText counter = hint("");
-        document().animation().every(list, delta -> {
+        document().scheduler().every(list, delta -> {
             long realised = list.children().stream()
                     .filter(c -> c.hasClass(ListView.ROW_CLASS)).count();
             counter.setText(realised + " of 10,000 rows realised · "
                     + list.getSelectedIndices().size() + " selected");
-            return true;
         });
 
         UIElement box = new UIElement();
@@ -807,12 +806,11 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
         graph.connect(bOut, cIn);
 
         UIText status = hint("");
-        document().animation().every(graph, delta -> {
+        document().scheduler().every(graph, delta -> {
             status.setText(String.format("pan %.0f, %.0f · zoom %.2f · %d wires — "
                             + "middle-drag to pan, wheel to zoom, drag a port to rewire",
                     graph.getPanX(), graph.getPanY(), graph.getZoom(),
                     graph.getConnections().size()));
-            return true;
         });
 
         UIElement box = new UIElement();
@@ -851,7 +849,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
         }
 
         UIText status = hint("");
-        document().animation().every(canvas, delta -> {
+        document().scheduler().every(canvas, delta -> {
             int visible = 0;
             for (UIElement tile : tiles) {
                 Box box = tile.box();
@@ -860,7 +858,6 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
             status.setText(String.format("zoom %.2f · %d of %d tiles laid out — "
                             + "culled tiles keep their box and lose their opacity, never the reverse",
                     canvas.getZoom(), visible, tiles.size()));
-            return true;
         });
 
         UIElement box = new UIElement();

@@ -11,7 +11,7 @@ import com.crystalgraphics.shadergraph.CgPreviewRenderer;
 import com.crystalgraphics.shadergraph.CgShaderGraph;
 import com.crystalgraphics.shadergraph.CgShaderNodeRegistry;
 import com.crystalgui.render.CgUiPaintContext;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.widget.graph.GraphNode;
 import com.crystalgui.widget.graph.GraphContext;
 

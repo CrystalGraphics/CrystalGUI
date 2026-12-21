@@ -83,9 +83,8 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
         // Each frame, after a zoom is applied and before layout: the slot in the units of the scale it lays out at
         onConnected(() -> {
             UIDocument document = document();
-            if (document != null) document.animation().every(this, delta -> {
+            if (document != null) document.scheduler().every(this, delta -> {
                 fit();
-                return true;
             });
         });
     }
@@ -164,7 +163,7 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
             // AFTER STYLE, BEFORE PAINT: a change to the content's background is this box's to draw
             onConnected(() -> {
                 UIDocument document = document();
-                if (document != null) document.animation().afterLayout(this, delta -> {
+                if (document != null) document.scheduler().afterLayout(this, delta -> {
                     Object style = content == null ? null : content.computedStyle();
                     if (style != seenStyle) {
                         seenStyle = style;
@@ -172,7 +171,6 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
                     }
                     findSpill();
                     findGlass();
-                    return true;
                 });
             });
         }

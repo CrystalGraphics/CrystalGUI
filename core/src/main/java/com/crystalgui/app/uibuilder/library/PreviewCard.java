@@ -115,9 +115,8 @@ public final class PreviewCard extends UIElement implements DataProvider {
             UIDocument window = document();
             if (window == null) return;
             if (pending) PreviewBuilds.of(window).request(this);
-            window.animation().afterLayout(this, delta -> {
+            window.scheduler().afterLayout(this, delta -> {
                 fit();
-                return true;
             });
         });
     }

@@ -1,6 +1,7 @@
 package com.crystalgui.widget.collection.tree;
 
 import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 import com.crystalgui.core.collection.tree.TreeRow;
 import com.crystalgui.core.command.Commands;
@@ -311,9 +312,9 @@ public class TreeView<T> extends ListView<TreeRow<T>> {
     private final List<T> pendingToggles = new ArrayList<>();
 
     @Override
-    public boolean tickFrame(float deltaSeconds) {
+    public void tickFrame(float deltaSeconds, Connection self) {
         drainPendingToggles();
-        return super.tickFrame(deltaSeconds);
+        super.tickFrame(deltaSeconds, self);
     }
 
     /** @see #requestToggle */

@@ -383,10 +383,10 @@ public final class CornerBox extends ValueControl<double[]> {
     private void placeWhenLaidOut() {
         UIDocument window = document();
         if (window == null) return;
-        window.animation().afterLayout(this, delta -> {
-            if (box() == null) return true;
+        window.scheduler().afterLayout(this, (delta, self) -> {
+            if (box() == null) return;
             placePucks(radii());
-            return false;
+            { self.disconnect(); return; }
         });
     }
 

@@ -127,7 +127,7 @@ final class ZoomIndicator {
     private void hold() {
         int mine = ++shows;
         if (hovered) return;
-        document.animation().start(HOLD_SECONDS, CgEasings.LINEAR, progress -> { }, () -> {
+        document.scheduler().start(HOLD_SECONDS, CgEasings.LINEAR, progress -> { }, () -> {
             if (mine != shows || hovered) return;   // shown or hovered since: that decides
             panel.removeClass(SHOWN);
             panel.setHitTest(false);

@@ -2,7 +2,7 @@ package com.crystalgui.widget.collection.list;
 
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.platform.input.CgClipboard;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgMouseCodes;
@@ -554,10 +554,9 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
 
     protected void connected() {
         super.connected();
-        document().animation().afterLayout(this, delta -> {
+        document().scheduler().afterLayout(this, delta -> {
             ensureTicking();
             updateWindow();
-            return true;
         });
     }
 
@@ -573,7 +572,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
      * <p>Cost when nothing has moved is one comparison — {@link #updateWindow()} early-returns on an
      * unchanged range — which is the same bargain {@code Dialog}'s clamp ticker already makes.</p>
      */
-    public boolean tickFrame(float deltaSeconds) {
+    public void tickFrame(float deltaSeconds, Connection self) {
         // ScrollerView's own tick refreshes the bars and then asks to be DROPPED once nothing is
         // animating. This one must never be dropped — the window has to be re-derived on every frame a
         // scroll offset might have moved — so its result is deliberately discarded and true returned.
@@ -587,7 +586,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
             // being detached: a dock panel closed and reopened came back on screen and ticking with no
             // model subscription at all. @see #modelConnection
             unsubscribeFromModel();
-            return false;
+            { self.disconnect(); return; }
         }
         // BEFORE updateWindow, so it acts on the layout that settled last frame. A ticker runs ahead of
         // layout, so this is the earliest point at which a row realised on the previous frame is sitting
@@ -601,7 +600,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
         // getScrollWidth on why the scan may not sit behind the query.
         measureWidestRealisedRow();
         syncFocusedClass();
-        return true;
+        return;
     }
 
     /**
@@ -621,8 +620,8 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
     /** Whether the model subscription is live: released on detach, taken again on the next {@link #ensureTicking}. */
     private boolean listening;
 
-    /** Held, so the service can tell it is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook tickHook = this::tickFrame;
+    /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.StoppingHook tickHook = this::tickFrame;
 
     /** Starts the per-frame tick if it is not already running. Protected so a subclass with deferred
      * work of its own can drive it from the ticker this class already owns, rather than registering a
@@ -639,7 +638,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
             installDefaultContextMenu();
             listening = true;
         }
-        window.animation().everyIfAbsent(this, tickHook);
+        window.scheduler().everyIfAbsent(this, tickHook);
     }
 
     /**

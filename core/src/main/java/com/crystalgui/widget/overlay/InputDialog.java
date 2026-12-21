@@ -328,18 +328,18 @@ public final class InputDialog {
         // AFTER LAYOUT: this reads the popup's own measured box to centre it, and an ordinary per-frame
         // hook runs BEFORE layout -- so on the opening frame it would centre a box of zero and correct
         // on the next, which is a visible jump. Same reason Popover and Tooltip place themselves here.
-        window.animation().afterLayout(popup, delta -> {
-            if (!popup.isOpen()) return false;
+        window.scheduler().afterLayout(popup, (delta, self) -> {
+            if (!popup.isOpen()) { self.disconnect(); return; }
             Box box = popup.box();
             Box viewport = window.box();
-            if (box == null || viewport == null) return true;
+            if (box == null || viewport == null) return;
             float width = box.width();
             float height = box.height();
-            if (width <= 0f || height <= 0f) return true;   // not laid out yet; look again next frame
+            if (width <= 0f || height <= 0f) return;   // not laid out yet; look again next frame
             popup.moveTo(Math.max(0f, (viewport.width() - width) / 2f),
                     Math.max(0f, (viewport.height() - height) / 2f));
             popup.removeClass(PLACING_CLASS);
-            return false;
+            { self.disconnect(); return; }
         });
     }
 }

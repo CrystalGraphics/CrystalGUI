@@ -88,7 +88,7 @@ public final class ScrollControls {
     }
 
     private void watch() {
-        if (running) owner.document().animation().every(owner, delta -> frame());
+        if (running) owner.document().scheduler().every(owner, (delta, self) -> { if (!frame()) self.disconnect(); });
     }
 
     private boolean frame() {

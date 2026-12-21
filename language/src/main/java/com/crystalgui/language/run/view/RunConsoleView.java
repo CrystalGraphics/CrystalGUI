@@ -43,7 +43,7 @@ import java.util.Objects;
  *
  * <p>Holding a plain {@code TextEditor} makes the tag {@code texteditor} and every rule apply for free.
  * It also removes a second fault that had no symptom of its own: {@code TextEditor} already implements
- * {@link com.crystalgui.ui.service.Animation.Hook} and registers itself, so an override that forgot to call
+ * {@link com.crystalgui.ui.service.FrameScheduler.Hook} and registers itself, so an override that forgot to call
  * {@code super.tickFrame} silently replaced the editor's own per-frame work.</p>
  *
  * <h3>Colour goes through the tokenizer seam</h3>

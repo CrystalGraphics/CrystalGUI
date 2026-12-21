@@ -1,6 +1,7 @@
 package com.crystalgui.desktop.taskbar;
 
 import com.crystalgui.core.window.WindowState;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.motion.WindowGeometryAnimation;
 import com.crystalgui.desktop.motion.WindowMotion;
@@ -8,7 +9,7 @@ import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.style.StyleGroup;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
@@ -309,11 +310,11 @@ public final class TaskbarPreviews {
                 finish(gone);
                 return;
             }
-            window.animation().afterLayout(panel, delta -> {
-                if (generation != mine) return false;
-                if (panel.box() != null) return true;
+            window.scheduler().afterLayout(panel, (delta, self) -> {
+                if (generation != mine) { self.disconnect(); return; }
+                if (panel.box() != null) return;
                 finish(gone);
-                return false;
+                { self.disconnect(); return; }
             });
         }
 
@@ -350,14 +351,14 @@ public final class TaskbarPreviews {
     private void wake() {
         UIDocument window = taskbar.document();
         if (window == null) return;
-        window.animation().everyIfAbsent(taskbar, watch);
+        window.scheduler().everyIfAbsent(taskbar, watch);
     }
 
-    /** Held, so the service can tell it is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook watch = this::watchFrame;
+    /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.StoppingHook watch = this::watchFrame;
 
-    private boolean watchFrame(float deltaSeconds) {
-        return taskbar.document() != null && update();
+    private void watchFrame(float deltaSeconds, Connection self) {
+        { if (!(taskbar.document() != null && update())) self.disconnect(); return; }
     }
 
     /** Asks for a placement on a later frame, once whatever it is waiting on has been measured. */
@@ -518,7 +519,7 @@ public final class TaskbarPreviews {
                     rowMotion = null;
                     row.setHitTest(true);
                 });
-        window.animation().every(row, rowMotion);
+        window.scheduler().every(row, rowMotion);
     }
 
     /** The row's height when it was last placed: a different one means it has to be placed again. */
@@ -665,7 +666,7 @@ public final class TaskbarPreviews {
         // button is out of reach for the 150ms; a control you cannot aim at yet is not a control.
         preview.setHitTest(false);
         UIDocument window = taskbar.document();
-        if (window != null) window.animation().every(preview, started);
+        if (window != null) window.scheduler().every(preview, started);
     }
 
     /** Settled: the panel stops moving, so it can be aimed at again. @see #play */

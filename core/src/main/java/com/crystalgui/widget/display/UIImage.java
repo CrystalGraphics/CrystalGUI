@@ -102,7 +102,7 @@ public class UIImage extends UIElement implements Measurable, GeneratedBox {
         });
         onConnected(() -> {
             UIDocument document = document();
-            if (document != null) document.animation().every(this, this::follow);
+            if (document != null) document.scheduler().every(this, this::follow);
         });
     }
 
@@ -203,13 +203,12 @@ public class UIImage extends UIElement implements Measurable, GeneratedBox {
     }
 
     // Each frame it is laid out: a picture that landed or changed size is measured and painted again
-    private boolean follow(float deltaSeconds) {
+    private void follow(float deltaSeconds) {
         Box box = box();
         if (box != null && readNaturalSize()) {
             box.markLayoutDirty();
             repaint();
         }
-        return true;
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.crystalgui.widget.scroll;
 
 import com.crystalgui.ui.service.Input;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
@@ -314,7 +315,7 @@ public class Scroller extends UIElement {
         this.heldDirection = direction;
         this.heldElapsed = 0f;
         this.repeatTimer = 0f;
-        if (document() != null) document().animation().every(this, this::tickFrame);
+        if (document() != null) document().scheduler().every(this, this::tickFrame);
     }
 
     /**
@@ -324,21 +325,21 @@ public class Scroller extends UIElement {
      * so leaving the tree and being frozen both drop it. The old contract made that every ticker's own
      * business and named the hidden window that keeps ticking as a standing hazard.</p>
      */
-    private boolean tickFrame(float deltaSeconds) {
-        if (heldDirection == 0f) return false;
+    private void tickFrame(float deltaSeconds, Connection self) {
+        if (heldDirection == 0f) { self.disconnect(); return; }
         // Poll the document's held button rather than wait for a mouse-up here: a release off the button
         // (or outside the window) reaches Input but never this listener, and the repeat would run forever.
         if (!Input.isButtonDownNow(CgMouseCodes.LEFT_BUTTON)) {
             heldDirection = 0f;
-            return false;
+            { self.disconnect(); return; }
         }
 
         heldElapsed += deltaSeconds;
-        if (heldElapsed < REPEAT_DELAY_SECONDS) return true;
+        if (heldElapsed < REPEAT_DELAY_SECONDS) return;
 
         // A fraction of a line per frame, not a whole line per tick — small steps at full frame rate.
         requestScroll(heldDirection * stepFraction * HOLD_LINES_PER_SECOND * deltaSeconds);
-        return true;
+        return;
     }
 
     /**

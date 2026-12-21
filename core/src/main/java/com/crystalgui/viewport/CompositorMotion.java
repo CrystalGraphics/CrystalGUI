@@ -98,7 +98,7 @@ final class CompositorMotion {
 
     /** What the compositor plays in {@code frame}: every animation handed to it, with its box's node if it has one. */
     static List<UiCommit.Motion> motions(UIDocument document, @Nullable CgCanvasFrame frame) {
-        List<CompositorAnimation> playing = document.animation().onCompositor();
+        List<CompositorAnimation> playing = document.scheduler().onCompositor();
         if (frame == null || playing.isEmpty()) return List.of();
         List<UiCommit.Motion> motions = new ArrayList<>(playing.size());
         for (CompositorAnimation animation : playing) {

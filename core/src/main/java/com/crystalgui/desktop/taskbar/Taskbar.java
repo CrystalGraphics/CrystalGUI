@@ -27,7 +27,7 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.service.AnchoredPlacement;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.service.Input;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
@@ -227,7 +227,7 @@ public class Taskbar extends UIElement {
         // stops when the bar leaves the tree and starts again when it comes back.
         onConnected(() -> {
             UIDocument document = document();
-            if (document != null) document.animation().everyIfAbsent(this, widthWatch);
+            if (document != null) document.scheduler().everyIfAbsent(this, widthWatch);
         });
         // An application installed late gives its pin a button
         whileConnected(() -> desktop().applications().onDidChange.connect(this::refresh));
@@ -763,13 +763,12 @@ public class Taskbar extends UIElement {
     private float refreshedWidth = -1f;
 
     /** Held, so the service can tell it is already live. Cheap: a width read a frame. */
-    private final Animation.Hook widthWatch = delta -> {
+    private final FrameScheduler.StoppingHook widthWatch = (delta, self) -> {
         Desktop desktop = desktop();
         Box bar = box();
-        if (desktop == null || bar == null) return desktop != null;
+        if (desktop == null || bar == null) { if (!(desktop != null)) self.disconnect(); return; }
         if (desktop.desktopSettings().taskbarCombine() == TaskbarCombine.WHEN_FULL
                 && Math.abs(bar.width() - refreshedWidth) > 0.5f) refresh();
-        return true;
     };
 
     /** Whether this refresh combined applications' windows onto one button. */
@@ -1070,12 +1069,11 @@ public class Taskbar extends UIElement {
                 // The orange fades out to the entry's own state instead of cutting
                 entry.addClass(FLASH_ENDING_CLASS);
                 long begun = UIDocument.timeOf(entry);
-                ending.animation().every(entry, delta -> {
+                ending.scheduler().every(entry, (delta, self) -> {
                     if (entry.hasClass(ATTENTION_CLASS) || UIDocument.timeOf(entry) - begun >= FLASH_ENDING_NANOS) {
                         entry.removeClass(FLASH_ENDING_CLASS);
-                        return false;
+                        { self.disconnect(); return; }
                     }
-                    return true;
                 });
             }
         }
@@ -1090,22 +1088,21 @@ public class Taskbar extends UIElement {
         entry.addClass(FLASH_OFF_CLASS);
         boolean[] styled = {false};
         long start = UIDocument.timeOf(entry);
-        document.animation().every(entry, delta -> {
-            if (!entry.hasClass(ATTENTION_CLASS)) return false;
+        document.scheduler().every(entry, (delta, self) -> {
+            if (!entry.hasClass(ATTENTION_CLASS)) { self.disconnect(); return; }
             if (!styled[0]) {
                 styled[0] = true;
-                return true;
+                return;
             }
             long since = UIDocument.timeOf(entry) - start;
             long pulse = since / FLASH_PERIOD_NANOS, into = since % FLASH_PERIOD_NANOS;
             if (pulse >= PULSES - 1 && into >= FLASH_SETTLE_NANOS || pulse >= PULSES) {
                 entry.removeClass(FLASH_OFF_CLASS);
                 entry.addClass(FLASH_HELD_CLASS);
-                return false;
+                { self.disconnect(); return; }
             }
             // The last pulse is not put out: it settles from lit to held
             setClass(entry, FLASH_OFF_CLASS, pulse < PULSES - 1 && into >= FLASH_LIT_NANOS);
-            return true;
         });
     }
 

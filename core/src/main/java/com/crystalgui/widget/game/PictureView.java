@@ -1,6 +1,7 @@
 package com.crystalgui.widget.game;
 
 import javax.annotation.Nullable;
+import com.crystalgui.core.signal.Connection;
 
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgraphics.trace.CgTrace;
@@ -76,7 +77,7 @@ public class PictureView extends UIElement implements Measurable {
         super(name);
         onConnected(() -> {
             UIDocument document = document();
-            if (document != null) document.animation().every(this, this::follow);
+            if (document != null) document.scheduler().every(this, this::follow);
         });
     }
 
@@ -202,11 +203,11 @@ public class PictureView extends UIElement implements Measurable {
     // Each frame it is laid out: the picture asked for at the size last painted, so it stays shown while its paint is
     // kept; and painted again once it was drawn again. Hidden (no box), it lets the picture go
     // Zoned for the performance pass: its cost and its allocation, per frame
-    private boolean follow(float deltaSeconds) {
+    private void follow(float deltaSeconds, Connection self) {
         long zone = CgTrace.begin(UiTrace.FRAME, "picture:follow");
         long mark = CgTrace.allocationBegin(UiTrace.FRAME);
         try {
-            return followInside(deltaSeconds);
+            { if (!(followInside(deltaSeconds))) self.disconnect(); return; }
         } finally {
             CgTrace.allocationEnd(UiTrace.FRAME, "picture:follow", mark);
             CgTrace.end(zone);

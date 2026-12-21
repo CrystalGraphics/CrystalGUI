@@ -75,11 +75,12 @@
   functional geometry, `ore.css` gives appearance. `Switch`'s knob animation is a CSS `transition` on
   `flex-grow`, not a Java tween. **If you are typing a pixel value into a widget, it belongs in
   `default.css`.**
-- **Per-frame work is an `Animation` hook OWNED by a node**, not a ticker a widget registers and can
+- **Per-frame work is a `FrameScheduler` hook OWNED by a node** (`document().scheduler()`), not a ticker a widget registers and can
   never unregister. It stops when the node leaves the tree, which is what the old one-way registration
   could not guarantee — a hidden window's ticker carried on invisibly. Anything that reads GEOMETRY
   uses `afterLayout` instead: an ordinary hook runs BEFORE this frame's layout. A hook started on demand
-  is held in a field and registered with `everyIfAbsent`/`afterLayoutIfAbsent`, never behind a `ticking` flag.
+  is held in a field and registered with `everyIfAbsent`/`afterLayoutIfAbsent`, never behind a `ticking` flag, and
+  stops by disconnecting its `Connection`. A delay or a blink is `after`/`repeat`, never a countdown kept by hand.
 - **New pseudo-class = override a getter**, then call `invalidateStateMatch(state)` when its answer flips, once,
   never per update. A look the widget needs is its own state, never `forceState`, which belongs to the player.
   `docs/CGUI_WIDGETS.md` § *Pseudo-classes come from getters*.

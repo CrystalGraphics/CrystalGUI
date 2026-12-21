@@ -1,5 +1,6 @@
 package com.crystalgui.widget.texteditor;
 
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.widget.composite.emoji.EmojiCommands;
@@ -6085,11 +6086,10 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * ordinary per-frame hook runs BEFORE layout, so on the frame an editor first appears it would
      * realise a window against a viewport of zero.</p>
      */
-    private boolean afterLayout(float deltaSeconds) {
+    private void afterLayout(float deltaSeconds) {
         // NO BOX, NOTHING ON SCREEN: a hidden tab's pane is display: none. The hook stays, and the frame the tab shows
         // lays the editor out before this runs, so the window is realised on that frame.
         if (box() != null) updateWindow();
-        return true;
     }
 
     /**
@@ -6105,8 +6105,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         super.connected();
         UIDocument document = document();
         if (document == null) return;
-        document.animation().afterLayout(this, this::afterLayout);
-        document.animation().every(this, this::tickFrame);
+        document.scheduler().afterLayout(this, this::afterLayout);
+        document.scheduler().every(this, this::tickFrame);
     }
 
     /**
@@ -6122,8 +6122,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * <p>The work per tick is two early-outs when nothing moved: {@code updateWindow} returns immediately
      * on an unchanged range, and the font push no-ops on an unchanged value.</p>
      */
-    public boolean tickFrame(float deltaSeconds) {
-        if (box() == null) return true;
+    public void tickFrame(float deltaSeconds) {
+        if (box() == null) return;
         // THE JUMP THAT CAME IN TOO EARLY, now that there is a viewport to centre in. @see #pendingReveal
         if (pendingReveal && canCentre()) {
             pendingReveal = false;
@@ -6148,7 +6148,6 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         profiled = CgTrace.stamp(UiTrace.FRAME);
         langFeatures.hover().tick(deltaSeconds);
         CgTrace.zoneDone(UiTrace.FRAME, "ed:hoverTick", profiled);
-        return true;
     }
 
     /** Realises exactly the rows on screen, plus {@link #OVERSCAN} either side. */

@@ -763,10 +763,9 @@ public class TabView extends UIElement {
      */
     @Override
     protected void connected() {
-        document().animation().afterLayout(this, delta -> {
+        document().scheduler().afterLayout(this, delta -> {
             refreshStripBar();
             revealPendingTab();
-            return true;
         });
     }
 

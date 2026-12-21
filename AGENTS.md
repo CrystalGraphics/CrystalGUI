@@ -164,7 +164,7 @@ resolved to local source. Each row in full: [`docs/CGUI_ARCHITECTURE.md`](docs/C
 UIDocument.frame(delta, w, h):
   JobScheduler.drain()          // answers from off-thread work land HERE, on the frame thread
   input().beginFrame()          // invalidate the hover cache -- never READ it
-  animation().tick(delta)       // timelines and per-frame hooks, on the DELTA the host passes
+  scheduler().tick(delta)       // timers due, timelines, then every() and nextFrame() hooks: HTML's frame order
   calculateStyle(delta)         // drain dirty-match parents-first, cascade, tick transitions
   layout(w, h)                  // sync the box tree, compute ONCE, read boxes, compose matrices
   settleAfterLayout(...)        // afterLayout hooks -- may move a box, may not add one

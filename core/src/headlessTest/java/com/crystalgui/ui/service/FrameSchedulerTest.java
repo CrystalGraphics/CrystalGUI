@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import com.crystalgraphics.easing.CgEasing;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -20,14 +21,14 @@ import org.junit.Test;
  * advances nothing because it is time nobody rendered, and "is it playing at all" is a question with
  * an answer — which is the only assertion that separates animating from applied instantly.</p>
  */
-public class AnimationTest {
+public class FrameSchedulerTest {
 
     /** The identity curve: this file is about the TIMELINE, not about any particular easing. */
     private static final CgEasing LINEAR = t -> t;
 
     @Test
     public void theStartValueIsWrittenBeforeAnyTick() {
-        Animation animation = new Animation();
+        FrameScheduler animation = new FrameScheduler();
         List<Float> written = new ArrayList<>();
         animation.start(1f, LINEAR, written::add, null);
         assertEquals("one frame between asked-for and showing its first value is one frame of the END "
@@ -37,9 +38,9 @@ public class AnimationTest {
 
     @Test
     public void theClockIsTheHostsDeltaSoItCannotRunOutBeforeTheFirstFrame() {
-        Animation animation = new Animation();
+        FrameScheduler animation = new FrameScheduler();
         List<Float> written = new ArrayList<>();
-        Animation.Timeline timeline = animation.start(0.2f, LINEAR, written::add, null);
+        FrameScheduler.Timeline timeline = animation.start(0.2f, LINEAR, written::add, null);
 
         // A host builds its screen, opens a window, connects a workspace and compiles shaders before
         // a frame is drawn. On a wall clock the whole duration has elapsed by the first tick and the
@@ -53,11 +54,11 @@ public class AnimationTest {
 
     @Test
     public void aStallAdvancesNothingAndIsBounded() {
-        Animation animation = new Animation();
+        FrameScheduler animation = new FrameScheduler();
         List<Float> written = new ArrayList<>();
-        Animation.Timeline timeline = animation.start(0.2f, LINEAR, written::add, null);
+        FrameScheduler.Timeline timeline = animation.start(0.2f, LINEAR, written::add, null);
 
-        for (int i = 0; i < Animation.MAX_HELD_FRAMES; i++) animation.tick(0.4f);
+        for (int i = 0; i < FrameScheduler.MAX_HELD_FRAMES; i++) animation.tick(0.4f);
         // ASSERTED ON THE VALUE, not on how many times it was written. A held frame advances the
         // timeline by nothing -- which is what "the first windows of a session open into the worst
         // stall there is, and wall time would charge a gesture its whole duration for frames nobody
@@ -82,18 +83,18 @@ public class AnimationTest {
 
     @Test
     public void completionRunsOnceAndIsAnnounced() {
-        Animation animation = new Animation();
+        FrameScheduler animation = new FrameScheduler();
         List<String> log = new ArrayList<>();
-        Animation.Timeline timeline = animation.start(0.05f, LINEAR,
+        FrameScheduler.Timeline timeline = animation.start(0.05f, LINEAR,
                 t -> log.add("t=" + t), () -> log.add("done"));
-        assertTrue(animation.isAnimating());
+        assertEquals(1, animation.timelinesRunning());
 
         animation.tick(0.016f);
         animation.tick(0.016f);
         animation.tick(0.016f);
         animation.tick(0.016f);
         assertFalse(timeline.isRunning());
-        assertFalse(animation.isAnimating());
+        assertEquals(0, animation.timelinesRunning());
         assertEquals("the end value is written, once, and then the completion", "t=1.0", log.get(log.size() - 2));
         assertEquals("done", log.get(log.size() - 1));
 
@@ -103,23 +104,23 @@ public class AnimationTest {
 
     @Test
     public void cancelStopsWhereItIsAndReportsNothing() {
-        Animation animation = new Animation();
+        FrameScheduler animation = new FrameScheduler();
         List<String> log = new ArrayList<>();
-        Animation.Timeline timeline = animation.start(1f, LINEAR, t -> { }, () -> log.add("done"));
+        FrameScheduler.Timeline timeline = animation.start(1f, LINEAR, t -> { }, () -> log.add("done"));
         animation.tick(0.016f);
         timeline.cancel();
 
         assertFalse(timeline.isRunning());
         assertTrue("cancel is not completion -- an animation nobody is waiting on must not fire the "
                 + "continuation somebody attached to its END", log.isEmpty());
-        assertEquals(0, animation.running());
+        assertEquals(0, animation.timelinesRunning());
     }
 
     @Test
     public void finishRunsTheContinuationWhichIsWhatWaitingCallersGoThrough() {
-        Animation animation = new Animation();
+        FrameScheduler animation = new FrameScheduler();
         List<String> log = new ArrayList<>();
-        Animation.Timeline timeline = animation.start(10f, LINEAR, t -> log.add("t=" + t), () -> log.add("done"));
+        FrameScheduler.Timeline timeline = animation.start(10f, LINEAR, t -> log.add("t=" + t), () -> log.add("done"));
         timeline.finish();
 
         assertEquals("an animation's completion is unreachable by waiting, since its duration is time "
@@ -133,34 +134,117 @@ public class AnimationTest {
         UIElement node = ServiceFixtures.at("node", 0, 0, 100, 100);
         document.append(node);
         List<String> log = new ArrayList<>();
-        document.animation().every(node, delta -> {
-            log.add("tick");
-            return true;
-        });
+        document.scheduler().every(node, delta -> log.add("tick"));
 
-        document.animation().tick(0.016f);
+        document.scheduler().tick(0.016f);
         assertEquals(1, log.size());
 
         document.remove(node);
-        document.animation().tick(0.016f);
+        document.scheduler().tick(0.016f);
         assertEquals("registration was one-way in the old engine, so the only thing that could stop a "
                 + "ticker was the ticker", 1, log.size());
-        assertEquals(0, document.animation().hookCount());
+        assertEquals(0, document.scheduler().hookCount());
     }
 
     @Test
-    public void aHookThatReturnsFalseStops() {
+    public void aHookStopsByDisconnectingItself() {
         UIDocument document = new UIDocument();
         UIElement node = ServiceFixtures.at("node", 0, 0, 100, 100);
         document.append(node);
         List<String> log = new ArrayList<>();
-        document.animation().every(node, delta -> {
+        document.scheduler().every(node, (delta, self) -> {
             log.add("tick");
-            return false;
+            self.disconnect();
         });
 
-        document.animation().tick(0.016f);
-        document.animation().tick(0.016f);
+        document.scheduler().tick(0.016f);
+        document.scheduler().tick(0.016f);
         assertEquals(1, log.size());
+    }
+
+    @Test
+    public void itsConnectionStopsAHookFromOutside() {
+        UIDocument document = new UIDocument();
+        UIElement node = ServiceFixtures.at("node", 0, 0, 100, 100);
+        document.append(node);
+        List<String> log = new ArrayList<>();
+        Connection hook = document.scheduler().every(node, delta -> log.add("tick"));
+        document.scheduler().tick(0.016f);
+        hook.disconnect();
+        document.scheduler().tick(0.016f);
+        assertEquals(1, log.size());
+        assertFalse(hook.isConnected());
+        assertEquals(0, document.scheduler().hookCount());
+    }
+
+    @Test
+    public void everyIfAbsentAnswersTheLiveHooksConnection() {
+        UIDocument document = new UIDocument();
+        UIElement node = ServiceFixtures.at("node", 0, 0, 100, 100);
+        document.append(node);
+        FrameScheduler.Hook hook = delta -> { };
+        Connection first = document.scheduler().everyIfAbsent(node, hook);
+        assertTrue("the same hook is not registered twice", first == document.scheduler().everyIfAbsent(node, hook));
+        assertEquals(1, document.scheduler().hookCount());
+    }
+
+    @Test
+    public void nextFrameRunsOnce() {
+        UIDocument document = new UIDocument();
+        UIElement node = ServiceFixtures.at("node", 0, 0, 100, 100);
+        document.append(node);
+        List<String> log = new ArrayList<>();
+        document.scheduler().nextFrame(node, () -> log.add("ran"));
+        assertTrue("not before the frame", log.isEmpty());
+        document.scheduler().tick(0.016f);
+        document.scheduler().tick(0.016f);
+        assertEquals(List.of("ran"), log);
+    }
+
+    private long now = 1_000_000_000L;
+
+    private void at(UIDocument document, double seconds) {
+        now = 1_000_000_000L + (long) (seconds * 1e9);
+        document.timeline().sample();
+        document.scheduler().tick(0.016f);
+    }
+
+    @Test
+    public void afterAndRepeatCountTheDocumentsTime() {
+        UIDocument document = new UIDocument();
+        document.timeline().virtualClock(() -> now);
+        UIElement node = ServiceFixtures.at("node", 0, 0, 100, 100);
+        document.append(node);
+        List<String> log = new ArrayList<>();
+        document.scheduler().after(node, 0.5, () -> log.add("after"));
+        Connection blink = document.scheduler().repeat(node, 0.2, () -> log.add("blink"));
+        at(document, 0.1);
+        assertTrue(log.isEmpty());
+        at(document, 0.25);
+        assertEquals(List.of("blink"), log);
+        at(document, 0.5);
+        // Both due by this frame: they run in its drain, in the loop's order
+        assertEquals(2, log.stream().filter("blink"::equals).count());
+        assertTrue(log.contains("after"));
+        blink.disconnect();
+        at(document, 2.0);
+        assertEquals("a timer runs once; a disconnected repeat stops", 3, log.size());
+    }
+
+    @Test
+    public void aTimerWaitsWhileTheDocumentIsPaused() {
+        UIDocument document = new UIDocument();
+        document.timeline().virtualClock(() -> now);
+        UIElement node = ServiceFixtures.at("node", 0, 0, 100, 100);
+        document.append(node);
+        List<String> log = new ArrayList<>();
+        document.scheduler().after(node, 0.5, () -> log.add("after"));
+        at(document, 0.2);
+        document.timeline().pause();
+        at(document, 5.0);
+        assertTrue("paused, the document's time stood at 0.2 s", log.isEmpty());
+        document.timeline().play();
+        at(document, 5.4);
+        assertEquals(List.of("after"), log);
     }
 }

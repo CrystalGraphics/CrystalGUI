@@ -1,6 +1,6 @@
 package com.crystalgui.app.uibuilder.inspect;
 
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -170,10 +170,9 @@ public final class BoxModelEditor extends UIElement implements Refillable<BoxMod
     @Nullable
     private UIElement focusBeforeEdit;
 
-    /** Held, so the service can tell it is already live. @see Animation#afterLayoutIfAbsent */
-    private final Animation.Hook follow = delta -> {
+    /** Held, so the service can tell it is already live. @see FrameScheduler#afterLayoutIfAbsent */
+    private final FrameScheduler.Hook follow =   delta -> {
         refresh();
-        return true;
     };
 
     /** The node's own inline style, recorded in {@code document}; read-only without one. */
@@ -282,7 +281,7 @@ public final class BoxModelEditor extends UIElement implements Refillable<BoxMod
         if (window == null) return;
         refresh();
         // AFTER LAYOUT: every number here is read from a box, and an ordinary hook runs before this frame's.
-        window.animation().afterLayoutIfAbsent(this, follow);
+        window.scheduler().afterLayoutIfAbsent(this, follow);
     }
 
     /** Re-reads every value but the one being typed. */

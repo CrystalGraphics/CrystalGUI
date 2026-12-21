@@ -119,9 +119,8 @@ public final class HoverHighlight extends UIElement {
     @Override
     protected void connected() {
         super.connected();
-        document().animation().afterLayout(this, delta -> {
+        document().scheduler().afterLayout(this, delta -> {
             placeTag();
-            return true;
         });
     }
 

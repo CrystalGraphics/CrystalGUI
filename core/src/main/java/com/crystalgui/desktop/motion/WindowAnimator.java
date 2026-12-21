@@ -540,7 +540,7 @@ public final class WindowAnimator {
         // here begin with it, so there is no route back on screen that skips the cleanup.
         // BEFORE layout, unlike a transform flight: it writes a rect and reads no geometry, so the frame lays
         // out once with it. After layout, every step laid the window out again, and again for the hover it moved.
-        window.animation().every(frame, animation);
+        window.scheduler().every(frame, animation);
         return true;
     }
 
@@ -570,7 +570,7 @@ public final class WindowAnimator {
         current = animation;
         // BEFORE layout, unlike a transform flight: it writes a rect and reads no geometry, so the frame lays
         // out once with it. After layout, every step laid the window out again, and again for the hover it moved.
-        window.animation().every(frame, animation);
+        window.scheduler().every(frame, animation);
         return true;
     }
 
@@ -621,7 +621,7 @@ public final class WindowAnimator {
                     if (then != null) then.run();
                 });
         current = animation;
-        window.animation().afterLayout(frame, animation);
+        window.scheduler().afterLayout(frame, animation);
         return animation;
     }
 

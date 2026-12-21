@@ -1,6 +1,6 @@
 package com.crystalgui.widget.texteditor.find;
 
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.texteditor.TextEditor;
 import java.util.Map;
@@ -642,11 +642,11 @@ public class SearchReplaceBar extends UIElement {
         // the layout pass is the one thing that hook must not do -- and `afterLayout` answers it
         // directly: it runs once layout has settled, so the write lands on the next pass rather than
         // re-entering this one. Owned by the bar, so closing it drops the hook and opening it registers it again.
-        document().animation().afterLayoutIfAbsent(this, layoutHook);
+        document().scheduler().afterLayoutIfAbsent(this, layoutHook);
     }
 
-    /** Held, so the service can tell it is already live. @see Animation#afterLayoutIfAbsent */
-    private final Animation.Hook layoutHook = delta -> {
+    /** Held, so the service can tell it is already live. @see FrameScheduler#afterLayoutIfAbsent */
+    private final FrameScheduler.Hook layoutHook =   delta -> {
         syncEditorInset();
         syncTrailingWidths();
         // FROM HERE TOO, and not from the constructor: `Keymap.acceleratorFor` walks up from this
@@ -654,7 +654,6 @@ public class SearchReplaceBar extends UIElement {
         // keymap. Cheap to re-ask -- `refreshTooltips` compares the text it last wrote and does
         // nothing when it has not moved.
         refreshTooltips();
-        return true;
     };
 
     private void focus(TextField field) {

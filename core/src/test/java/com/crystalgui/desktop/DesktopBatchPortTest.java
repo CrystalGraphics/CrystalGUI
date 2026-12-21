@@ -654,9 +654,8 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
     public void hidingAWindowDropsWhatItsSubtreeOwned() {
         WindowFrame frame = open("One");
         boolean[] ran = {false};
-        document.animation().every(frame, delta -> {
+        document.scheduler().every(frame, delta -> {
             ran[0] = true;
-            return true;
         });
         frame();
         assertTrue("the hook never ran while the window was up", ran[0]);

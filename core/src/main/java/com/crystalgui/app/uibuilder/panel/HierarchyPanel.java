@@ -219,7 +219,7 @@ public final class HierarchyPanel extends UIElement implements DataProvider, Und
         onConnected(this::followSelection);
         // OWNED BY THE PANEL, so it stops with it; and remade on every attach, since a hook dropped on detach
         // never comes back by itself.
-        onConnected(() -> document().animation().every(this, this::refreshGlyphs));
+        onConnected(() -> document().scheduler().every(this, this::refreshGlyphs));
     }
 
     /** The tree, for a test and for whoever wants to expand a branch. */
@@ -574,13 +574,12 @@ public final class HierarchyPanel extends UIElement implements DataProvider, Und
      * sheet or theme switch changes with no document change at all — so re-binding on the edit would read the
      * old layout. Asking per frame over what is on screen covers all three with nothing to subscribe to.</p>
      */
-    private boolean refreshGlyphs(float deltaSeconds) {
+    private void refreshGlyphs(float deltaSeconds) {
         for (Map.Entry<Integer, UIElement> realised : tree.realisedRows().entrySet()) {
             GlyphView glyph = glyphs.get(realised.getValue());
             TreeRow<UIElement> row = tree.rowAt(realised.getKey());
             if (glyph != null && row != null) glyph.show(row.item());
         }
-        return true;
     }
 
     /** Whether {@code node} or an ancestor within the document is hidden. */

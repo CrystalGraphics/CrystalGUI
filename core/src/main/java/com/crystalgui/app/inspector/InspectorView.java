@@ -11,7 +11,7 @@ import com.crystalgui.application.AppContext;
 import com.crystalgui.application.state.Replica;
 import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 import com.crystalgui.widget.collection.tree.TreeRenderer;
 import com.crystalgui.core.collection.tree.TreeRow;
@@ -54,7 +54,7 @@ final class InspectorView extends UIElement {
     private final Set<String> seen = new HashSet<>();
     final TreeView<Node> tree;
     private float waited = PERIOD;
-    private final Animation.Hook refresh = this::tick;
+    private final FrameScheduler.Hook refresh = this::tick;
 
     InspectorView(AppContext app) {
         this.app = app;
@@ -80,18 +80,17 @@ final class InspectorView extends UIElement {
         // RECENT REQUESTS ARE KEPT ONLY WHILE THIS IS UP; the counts are kept always
         whileConnected(() -> {
             Disposable open = Replica.inspecting();
-            if (document() != null) document().animation().everyIfAbsent(this, refresh);
+            if (document() != null) document().scheduler().everyIfAbsent(this, refresh);
             return open::dispose;
         });
     }
 
-    private boolean tick(float delta) {
+    private void tick(float delta) {
         waited += delta;
-        if (waited < PERIOD) return true;
+        if (waited < PERIOD) return;
         float seconds = waited;
         waited = 0f;
         show(AppInspector.snapshot(app.runtime(), bytes, seconds));
-        return true;
     }
 
     /** The tree for {@code apps}; what appears for the first time opens, so a new application shows its state at once. */

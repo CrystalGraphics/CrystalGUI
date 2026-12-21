@@ -1,6 +1,6 @@
 package com.crystalgui.desktop.motion;
 
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 
 /**
  * One running window animation, of either kind.
@@ -11,10 +11,10 @@ import com.crystalgui.ui.service.Animation;
  * {@link WindowGeometryAnimation} changes its size (maximise, restore-down) and so animates the layout,
  * because a transform would show the destination's layout at the source's geometry.</p>
  *
- * <p>What they share is only what {@link WindowAnimator} needs of them: they tick, and they can be
- * cancelled by whatever gesture interrupts them.</p>
+ * <p>What they share is only what {@link WindowAnimator} needs of them: they tick, disconnecting themselves when
+ * they end, and they can be cancelled by whatever gesture interrupts them.</p>
  */
-public interface WindowMotion extends Animation.Hook {
+public interface WindowMotion extends FrameScheduler.StoppingHook {
 
     /** Ends this animation early, without running its completion callback. */
     void cancel();

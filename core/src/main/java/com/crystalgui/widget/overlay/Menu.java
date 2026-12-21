@@ -1,6 +1,7 @@
 package com.crystalgui.widget.overlay;
 
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.contract.WidgetContract;
@@ -479,24 +480,24 @@ public class Menu extends Popover {
         UIDocument window = document();
         if (window == null) return;
         submenuTickerRunning = true;
-        window.animation().every(this, this::tickSubmenu);
+        window.scheduler().every(this, this::tickSubmenu);
     }
 
     /** Counts down the hover delay, then drops itself — the same shape Tooltip's placement ticker uses,
      * since there is deliberately no way to unregister a ticker. */
-    private boolean tickSubmenu(float deltaSeconds) {
+    private void tickSubmenu(float deltaSeconds, Connection self) {
         {
             if (pendingSubmenuItem == null || !isOpen()) {
                 submenuTickerRunning = false;
-                return false;
+                { self.disconnect(); return; }
             }
             pendingSubmenuRemaining -= deltaSeconds;
             if (pendingSubmenuRemaining <= 0f) {
                 openPendingSubmenu();
                 submenuTickerRunning = false;
-                return false;
+                { self.disconnect(); return; }
             }
-            return true;
+            return;
         }
     }
 

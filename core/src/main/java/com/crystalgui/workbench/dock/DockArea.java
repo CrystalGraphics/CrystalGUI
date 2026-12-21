@@ -687,7 +687,7 @@ public class DockArea extends UIElement implements MinimumSize {
      * hook on the old element, so registration went in {@code onLayoutChanged} with an idempotence
      * guard behind it — and the hook it registered was one-way, so a hidden area went on ticking
      * until the hook itself returned false. Both problems are gone: {@code connected()} fires at the
-     * one right moment, and {@link com.crystalgui.ui.service.Animation#every} is OWNED, so the hook
+     * one right moment, and {@link com.crystalgui.ui.service.FrameScheduler#every} is OWNED, so the hook
      * stops when the node leaves the tree rather than by remembering to stop itself.</p>
      */
     @Override
@@ -697,7 +697,7 @@ public class DockArea extends UIElement implements MinimumSize {
         if (home != null) home.announcePanels();
         UIDocument window = document();
         if (window == null) return;
-        window.animation().every(this, this::tickFrame);
+        window.scheduler().every(this, this::tickFrame);
     }
 
     /** A torn-out window minimised or closing: its panels leave the screen, and the home is where the user works. */
@@ -831,7 +831,7 @@ public class DockArea extends UIElement implements MinimumSize {
     }
 
     /** The per-frame hook, registered from {@link #connected()}. */
-    public boolean tickFrame(float deltaSeconds) {
+    public void tickFrame(float deltaSeconds) {
         if (rebuildPending) {
             rebuildPending = false;
             // A rebuild subsumes a sync — it builds every strip from its leaf on the way past.
@@ -845,7 +845,6 @@ public class DockArea extends UIElement implements MinimumSize {
         }
         applyCloseFocus();
         applyPendingFocus();
-        return true;
     }
 
     /**

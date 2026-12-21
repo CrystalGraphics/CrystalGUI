@@ -688,13 +688,12 @@ public class ScrollerView extends UIElement implements ViewState {
         // so it has to be recomputed after every layout rather than after every call that might have
         // changed one. Dropped for free when the view leaves the tree or is frozen -- the hook is
         // owned by this node.
-        document().animation().afterLayout(this, this::refreshAfterLayout);
+        document().scheduler().afterLayout(this, this::refreshAfterLayout);
     }
 
-    private boolean refreshAfterLayout(float deltaSeconds) {
+    private void refreshAfterLayout(float deltaSeconds) {
         if (restoring != null) applyRestore();
         if (!syncing) refreshScrollers();
-        return true;
     }
 
 

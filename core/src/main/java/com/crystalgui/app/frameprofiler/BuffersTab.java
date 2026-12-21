@@ -125,7 +125,7 @@ public class BuffersTab extends UIElement {
         });
         onConnected(() -> {
             UIDocument document = document();
-            if (document != null) document.animation().every(this, this::tick);
+            if (document != null) document.scheduler().every(this, this::tick);
         });
     }
 
@@ -137,9 +137,9 @@ public class BuffersTab extends UIElement {
         return status.getText();
     }
 
-    private boolean tick(float deltaSeconds) {
+    private void tick(float deltaSeconds) {
         // Hidden behind another tab, it has no box: nothing to show, and nothing started on its behalf.
-        if (box() == null) return true;
+        if (box() == null) return;
         if (!shown) {
             shown = true;
             if (!CgBufferInspector.watching()) setWatching(true);
@@ -152,7 +152,6 @@ public class BuffersTab extends UIElement {
             refreshSites();
             if (following) read();
         }
-        return true;
     }
 
     private void toggleWatching() {

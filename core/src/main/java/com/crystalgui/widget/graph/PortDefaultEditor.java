@@ -327,9 +327,8 @@ final class PortDefaultEditor {
         @Override
         protected void connected() {
             super.connected();
-            document().animation().afterLayout(this, delta -> {
+            document().scheduler().afterLayout(this, delta -> {
                 onLayoutSettled();
-                return true;
             });
         }
 

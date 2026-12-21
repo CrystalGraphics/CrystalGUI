@@ -76,7 +76,7 @@ public final class Lifecycle {
     public void destroy(UIElement node) {
         document.input().forget(node);
         document.focus().forget(node);
-        document.animation().forget(node);
+        document.scheduler().forget(node);
         node.removeSelf();
     }
 }

@@ -16,10 +16,11 @@ import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.StyleEngine;
+import com.crystalgui.style.animation.Animation;
 import com.crystalgui.style.animation.DocumentTimeline;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.box.BoxTree;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.service.Dismiss;
 import com.crystalgui.ui.service.Focus;
 import com.crystalgui.ui.service.Input;
@@ -113,7 +114,7 @@ public final class UIDocument extends UIElement {
     @Nullable
     private Focus focus;
     @Nullable
-    private Animation animation;
+    private FrameScheduler scheduler;
     @Nullable
     private Lifecycle lifecycle;
     @Nullable
@@ -470,13 +471,13 @@ public final class UIDocument extends UIElement {
         return focus;
     }
 
-    /** Timelines and the per-frame hooks a tree is allowed to have. */
-    public Animation animation() {
-        if (animation == null) animation = new Animation(() -> {
+    /** The document's frame callbacks: work each frame, after layout, on the next frame, and timers on its time. */
+    public FrameScheduler scheduler() {
+        if (scheduler == null) scheduler = new FrameScheduler(() -> {
             Owner by = owner;
             return by != null && by.compositesMotion();
-        });
-        return animation;
+        }, () -> timeline().nanos());
+        return scheduler;
     }
 
     // ── The top layer ────────────────────────────────────────────────────────
@@ -808,10 +809,10 @@ public final class UIDocument extends UIElement {
         remeasureForFonts();
         input().beginFrame();
         // Readings, not counts: a hook re-registered every frame without its twin dropped shows as growth here.
-        CgTrace.counter(UiTrace.FRAME, "anim-hooks", animation().hookCount());
-        CgTrace.counter(UiTrace.FRAME, "anim-after-layout-hooks", animation().afterLayoutCount());
+        CgTrace.counter(UiTrace.FRAME, "anim-hooks", scheduler().hookCount());
+        CgTrace.counter(UiTrace.FRAME, "anim-after-layout-hooks", scheduler().afterLayoutCount());
         long timed = CgTrace.stamp(UiTrace.FRAME);
-        animation().tick(deltaSeconds);
+        scheduler().tick(deltaSeconds);
         CgTrace.zoneDone(UiTrace.FRAME, "frame:hooks", timed);
         styles.viewport(width, height);
         calculateStyle(deltaSeconds);
@@ -858,7 +859,7 @@ public final class UIDocument extends UIElement {
     private void settleAfterLayout(float width, float height, float deltaSeconds) {
         for (int pass = 0; pass < MAX_SETTLE_PASSES; pass++) {
             // Time passes once a frame, however many passes run.
-            if (!animation().tickAfterLayout(pass == 0 ? deltaSeconds : 0f)) break;
+            if (!scheduler().tickAfterLayout(pass == 0 ? deltaSeconds : 0f)) break;
             int before = boxes().layoutPasses();
             calculateStyle(0f);
             layout(width, height);
@@ -933,8 +934,8 @@ public final class UIDocument extends UIElement {
      * Every animation in the document, element by element in tree order: the web's {@code document.getAnimations()}.
      * {@code getAnimations(false)} is the document element's own.
      */
-    @Override // qualified: Animation here is the frame-hook service's
-    public List<com.crystalgui.style.animation.Animation> getAnimations() {
+    @Override
+    public List<Animation> getAnimations() {
         return super.getAnimations(true);
     }
 

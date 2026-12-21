@@ -302,10 +302,10 @@ public final class LayerStack extends ValueControl<List<String>> {
     private void revealSelection() {
         UIDocument window = document();
         if (window == null) return;
-        window.animation().afterLayout(this, delta -> {
+        window.scheduler().afterLayout(this, (delta, self) -> {
             int at = selected.get() == null ? 0 : selected.get();
             if (at >= 0 && at < rows.size() && rows.get(at).box() != null) rows.get(at).box().scrollIntoView(Box.Reach.NEAREST);
-            return false;
+            { self.disconnect(); return; }
         });
     }
 

@@ -1,11 +1,12 @@
 package com.crystalgui.workbench.chrome.status;
 
 import com.crystalgui.ui.dom.Name;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.async.ActiveJob;
 import com.crystalgui.core.async.JobScheduler;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.widget.display.ProgressBar;
 import com.crystalgui.widget.text.UIText;
@@ -27,7 +28,7 @@ import java.util.List;
  * <h3>It PULLS, every frame, and that is not a detail</h3>
  *
  * <p>Nothing pushes into this widget. It reads {@link JobScheduler#active()} from its own
- * {@link Animation.Hook}, on the UI thread, like any other widget reading its model.</p>
+ * {@link FrameScheduler.Hook}, on the UI thread, like any other widget reading its model.</p>
  *
  * <p>A push would be the documented crash: a signal emitted by a worker carries that thread into every
  * listener, and one {@code setText} here reaches {@code invalidateStyleMatch()} and mutates the style
@@ -56,8 +57,8 @@ public class ProgressStatusItem extends UIElement {
     private float shownFraction = Float.NaN;
     private int shownCount = -1;
 
-    /** Held, so the service can tell it is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook ticker = this::tick;
+    /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.StoppingHook ticker = this::tick;
 
     public ProgressStatusItem() {
         super(NAME);
@@ -128,7 +129,7 @@ public class ProgressStatusItem extends UIElement {
     private void startTicking() {
         UIDocument window = document();
         if (window == null) return;
-        window.animation().everyIfAbsent(this, ticker);
+        window.scheduler().everyIfAbsent(this, ticker);
     }
 
     /**
@@ -138,10 +139,10 @@ public class ProgressStatusItem extends UIElement {
      * interface here, so the class existed only to keep the method off the public surface — which
      * {@code private} already does.</p>
      */
-    private boolean tick(float deltaSeconds) {
-        if (document() == null) return false;
+    private void tick(float deltaSeconds, Connection self) {
+        if (document() == null) { self.disconnect(); return; }
         refresh();
-        return true;
+        return;
     }
 
     /**

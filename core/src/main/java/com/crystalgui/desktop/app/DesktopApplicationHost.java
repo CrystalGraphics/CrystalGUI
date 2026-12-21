@@ -432,12 +432,12 @@ public final class DesktopApplicationHost implements ApplicationHost {
             UIDocument at = desktop.document();
             if (sent[0] || at == null) return Connection.DISCONNECTED;
             boolean[] stopped = {false};
-            at.animation().afterLayout(desktop, delta -> {
-                if (stopped[0] || sent[0]) return false;
+            at.scheduler().afterLayout(desktop, (delta, self) -> {
+                if (stopped[0] || sent[0]) { self.disconnect(); return; }
                 sent[0] = true;
                 waiting[0].disconnect();
                 applications.launchLater(kind, workspace).then(application -> handOver(kind, loading, application));
-                return false;
+                { self.disconnect(); return; }
             });
             return () -> stopped[0] = true;
         });
@@ -536,10 +536,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
     private void watch() {
         if (watching) return;
         watching = true;
-        desktop.everyFrame(delta -> {
-            check(System.nanoTime());
-            return true;
-        });
+        desktop.everyFrame(delta -> check(System.nanoTime()));
     }
 
     /**

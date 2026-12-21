@@ -1,6 +1,7 @@
 package com.crystalgui.app.shadergraph.preview;
 
 import com.crystalgui.core.trace.UiTrace;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.service.Drag;
@@ -175,7 +176,7 @@ public class MainPreviewPanel extends UIElement implements Disposable {
     public boolean attach() {
         UIDocument window = document();
         if (window == null) return false;
-        document().animation().every(this, this::tickFrame);
+        document().scheduler().every(this, this::tickFrame);
         return true;
     }
 
@@ -394,9 +395,9 @@ public class MainPreviewPanel extends UIElement implements Disposable {
         return renderer.lastDriverError();
     }
 
-    public boolean tickFrame(float delta) {
+    public void tickFrame(float delta, Connection self) {
         try (CgTrace.Zone ignored = CgTrace.zone(UiTrace.FRAME, "sg:mainPreview")) {
-            return tickFrameTraced(delta);
+            { if (!(tickFrameTraced(delta))) self.disconnect(); return; }
         }
     }
 

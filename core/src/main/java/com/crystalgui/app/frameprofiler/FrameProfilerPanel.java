@@ -248,7 +248,7 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
             // value change between two rows of the same table, and re-snapshotting sixty times a
             // second would make the window's own cost the loudest thing in the trace it is showing.
             UIDocument document = document();
-            if (document != null) document.animation().every(this, this::tick);
+            if (document != null) document.scheduler().every(this, this::tick);
         });
     }
 
@@ -331,7 +331,7 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
     /** The selection the strip last scrolled to. @see #render */
     private int revealedIndex = -1;
 
-    private boolean tick(float deltaSeconds) {
+    private void tick(float deltaSeconds) {
         // A background refresh's answer lands here, on the frame thread, and redraws through onChanged.
         model.drainJobs();
         boolean following = model.isFollowing() && model.isCapturing();
@@ -340,18 +340,17 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
         // snapshot taken again under somebody reading it.
         // A PICTURE LANDING for a paused frame is drawn at once: it is what the Screen tab is waiting on.
         if (!following && model.landImages()) render();
-        if (!following && !model.selectionAwaitsGpu()) return true;
+        if (!following && !model.selectionAwaitsGpu()) return;
         sinceRefresh += deltaSeconds;
         // A SETTING, and four times a second by default: fast enough that the strip visibly fills, slow
         // enough to read, and cheap enough that the viewer does not become the thing worth profiling.
-        if (sinceRefresh < settings.refreshSeconds()) return true;
+        if (sinceRefresh < settings.refreshSeconds()) return;
         sinceRefresh = 0f;
         if (following) {
             model.refreshInBackground();
         } else {
             render();
         }
-        return true;
     }
 
     /**

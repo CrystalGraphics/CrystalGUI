@@ -52,9 +52,9 @@ final class KindHeader extends HeaderControl implements Refillable<KindHeader> {
         append(tag);
         tag.setText(tagOf(node.name()));
         refresh();
-        onConnected(() -> document().animation().every(this, delta -> {
+        onConnected(() -> document().scheduler().every(this, delta -> {
             refresh();
-            return true;
+            return;
         }));
     }
 

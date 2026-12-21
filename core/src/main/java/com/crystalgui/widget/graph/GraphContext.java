@@ -12,7 +12,7 @@ import com.crystalgui.graph.TypeCompatibility;
 import com.crystalgui.graph.PortRef;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.widget.surface.SurfaceContext;
 
 /**
@@ -122,7 +122,7 @@ public interface GraphContext extends SurfaceContext {
      * on running invisibly after the graph is closed. A feature that schedules work uses this rather
      * than reaching for the window.</p>
      */
-    void everyFrame(Animation.Hook hook);
+    void everyFrame(FrameScheduler.Hook hook);
 
     /**
      * The surface's own box, or <b>null</b> when it has not been laid out yet.

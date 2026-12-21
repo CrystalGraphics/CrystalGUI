@@ -1,6 +1,7 @@
 package com.crystalgui.app.shadergraph.blackboard;
 
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.command.ActionIcons;
@@ -398,10 +399,10 @@ public class BlackboardPanel extends UIElement implements DataProvider {
      * <p>The widget owns this, like its theme and its commands — a host that has to remember to drive
      * another widget's geometry is a host that will forget, and this one did.</p>
      */
-    public boolean tickFrame(float deltaSeconds) {
+    public void tickFrame(float deltaSeconds, Connection self) {
         CgTrace.add(UiTrace.FRAME, "blackboard-tick-calls", 1);
         try (CgTrace.Zone ignored = CgTrace.zone(UiTrace.FRAME, "blackboard:tick")) {
-            return tickFrameTraced(deltaSeconds);
+            { if (!(tickFrameTraced(deltaSeconds))) self.disconnect(); return; }
         }
     }
 
@@ -498,7 +499,7 @@ public class BlackboardPanel extends UIElement implements DataProvider {
     /**
      * Runs the deferred rebuild once the drag is over.
      *
-     * <p>A {@link com.crystalgui.ui.service.Animation.Hook}, because there is no "drag ended" signal to listen to
+     * <p>A {@link com.crystalgui.ui.service.FrameScheduler.Hook}, because there is no "drag ended" signal to listen to
      * and polling one flag per frame for the length of a drag costs nothing. It drops itself the moment
      * it fires — registration is {@code HashSet}-backed, so asking twice during one drag is harmless.</p>
      */
@@ -506,14 +507,14 @@ public class BlackboardPanel extends UIElement implements DataProvider {
         UIDocument window = document();
         if (window == null || deferredRefreshArmed) return;
         deferredRefreshArmed = true;
-        window.animation().every(this, delta -> {
-            if (dragInFlight()) return true;
+        window.scheduler().every(this, (delta, self) -> {
+            if (dragInFlight()) return;
             deferredRefreshArmed = false;
             if (refreshPending) {
                 refreshPending = false;
                 refresh();
             }
-            return false;
+            { self.disconnect(); return; }
         });
     }
 
@@ -1388,10 +1389,10 @@ public class BlackboardPanel extends UIElement implements DataProvider {
     @Override
     protected void connected() {
         super.connected();
-        document().animation().everyIfAbsent(this, tickHook);
+        document().scheduler().everyIfAbsent(this, tickHook);
     }
 
-    /** Held, so the service can tell it is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook tickHook = this::tickFrame;
+    /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.StoppingHook tickHook = this::tickFrame;
 
 }

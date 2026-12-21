@@ -891,9 +891,9 @@ public class RadarChart extends UIElement {
         // the first layout put it and only ever looked right at the size it opened at. Staying costs
         // two float comparisons a frame and the hook dies with the node, which is what an owned hook
         // is for. A label's SIZE does not depend on the radius, so there is no loop to settle.
-        document.animation().afterLayout(this, delta -> {
+        document.scheduler().afterLayout(this, delta -> {
             Box box = box();
-            if (box == null) return true;
+            if (box == null) return;
             if (box.width() != placedWidth || box.height() != placedHeight) {
                 placedWidth = box.width();
                 placedHeight = box.height();
@@ -905,7 +905,6 @@ public class RadarChart extends UIElement {
             // inset writes no candidate (`replaceOrPutCandidate` no-ops), so a still chart costs six
             // comparisons a frame and nothing has to be told a value moved.
             placePoints(placedRadius, box.width() / 2f, box.height() / 2f);
-            return true;
         });
     }
 

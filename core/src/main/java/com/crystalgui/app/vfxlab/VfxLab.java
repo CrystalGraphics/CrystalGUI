@@ -274,10 +274,10 @@ public class VfxLab extends UIElement {
         refreshTree();
         List<CgVfxRegistry.Entry> entries = CgVfxRegistry.entries();
         if (!entries.isEmpty()) select(entries.get(0));
-        onConnected(() -> document().animation().every(this, delta -> {
+        onConnected(() -> document().scheduler().every(this, delta -> {
             showStatus();
             for (int i = 0; i < renderMarks.size(); i++) renderMarks.get(i).setDisplayed(renderChanged.get(i).getAsBoolean());
-            return true;
+            return;
         }));
     }
 

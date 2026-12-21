@@ -918,7 +918,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
      * per-frame hook, a data provider — since those are dropped on detach too.</p>
      *
      * <pre>{@code
-     * onConnected(() -> document().animation().every(this, delta -> { tick(); return true; }));
+     * onConnected(() -> document().scheduler().every(this, delta -> tick()));
      * }</pre>
      */
     public final void onConnected(Runnable action) {
@@ -1208,7 +1208,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
             if (self != null) {
                 doc.input().forget(self);
                 doc.focus().forget(self);
-                doc.animation().forget(self);
+                doc.scheduler().forget(self);
                 doc.dismiss().forget(self);
                 doc.demote(self);
                 // THE CASCADE LAST, and the order is load-bearing rather than arbitrary. Every one of

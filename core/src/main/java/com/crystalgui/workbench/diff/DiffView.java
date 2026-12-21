@@ -1,6 +1,6 @@
 package com.crystalgui.workbench.diff;
 
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.text.TextPoint;
 import com.crystalgui.text.diff.DetailedDiff;
@@ -120,11 +120,11 @@ public final class DiffView extends UIElement {
         super.connected();
         UIDocument window = document();
         if (window == null) return;
-        window.animation().everyIfAbsent(this, tickHook);
+        window.scheduler().everyIfAbsent(this, tickHook);
     }
 
-    /** Held, so the service can tell it is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook tickHook = this::tickFrame;
+    /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.Hook tickHook = this::tickFrame;
 
     private UIElement pane(String title, TextEditor editor) {
         UIElement pane = new UIElement();
@@ -258,7 +258,7 @@ public final class DiffView extends UIElement {
      * insertion. The blocks are the anchors.</p>
      */
     /** The per-frame hook, registered from {@link #connected()}. */
-    public boolean tickFrame(float delta) {
+    public void tickFrame(float delta) {
         float leftTop = leftPane.scrollTop();
         float rightTop = rightPane.scrollTop();
 
@@ -281,7 +281,6 @@ public final class DiffView extends UIElement {
 
         lastLeft = leftPane.scrollTop();
         lastRight = rightPane.scrollTop();
-        return true;
     }
 
     /** Translates a line between the two revisions, using the diff blocks as anchors. */

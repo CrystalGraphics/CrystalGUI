@@ -1,6 +1,7 @@
 package com.crystalgui.widget.svg;
 
 import com.crystalgui.ui.service.SelectableText;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgraphics.svg.anim.SvgAnimation;
@@ -25,7 +26,7 @@ import com.crystalgraphics.api.vector.CgVectorPath;
 import com.crystalgraphics.svg.element.SvgStyleNode;
 import org.joml.Vector3f;
 import com.crystalgui.ui.dom.UIDocument;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -92,8 +93,8 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
 
     private final SvgDocument document;
     private final Hear hear = new Hear();
-    private final Animation.Hook clock = this::tickClock;
-    private final Animation.Hook fit = this::fitForeignObjects;
+    private final FrameScheduler.StoppingHook clock = this::tickClock;
+    private final FrameScheduler.StoppingHook fit = this::fitForeignObjects;
 
     public SvgElement() {
         this(new SvgDocument());
@@ -386,11 +387,11 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
     /** Starts the clock where an animation was added; it stops by itself when the {@code svg} has none. */
     private void wakeClock() {
         UIDocument ui = document();
-        if (ui != null) ui.animation().everyIfAbsent(this, clock);
+        if (ui != null) ui.scheduler().everyIfAbsent(this, clock);
     }
 
-    private boolean tickClock(float delta) {
-        return document.advance(delta) > 0;
+    private void tickClock(float delta, Connection self) {
+        { if (!(document.advance(delta) > 0)) self.disconnect(); return; }
     }
 
     @Override
@@ -398,14 +399,14 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         super.connected();
         wakeClock();
         UIDocument ui = document();
-        if (ui != null && foreign > 0) ui.animation().afterLayoutIfAbsent(this, fit);
+        if (ui != null && foreign > 0) ui.scheduler().afterLayoutIfAbsent(this, fit);
     }
 
     /** After each layout: the foreign objects scaled and moved as the viewBox is fitted. */
-    private boolean fitForeignObjects(float delta) {
+    private void fitForeignObjects(float delta, Connection self) {
         Box box = box();
         if (box != null) fitForeignObjects(document, box.contentBoxWidth(), box.contentBoxHeight());
-        return foreign > 0;
+        { if (!(foreign > 0)) self.disconnect(); return; }
     }
 
     private void fitForeignObjects(SvgNode from, float width, float height) {
@@ -606,7 +607,7 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
             if (node instanceof SvgForeignObject) {
                 foreign++;
                 UIDocument ui = document();
-                if (ui != null) ui.animation().afterLayoutIfAbsent(SvgElement.this, fit);
+                if (ui != null) ui.scheduler().afterLayoutIfAbsent(SvgElement.this, fit);
             }
             if (node instanceof SvgInfo info && "title".equals(info.tag())) {
                 if (titles == null) titles = Tooltip.attach(SvgElement.this, "");

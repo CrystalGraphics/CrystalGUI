@@ -955,9 +955,8 @@ public final class BuilderInspectorSections {
             setDisplayed(false);
             onConnected(() -> {
                 UIDocument window = document();
-                if (window != null) window.animation().afterLayout(this, delta -> {
+                if (window != null) window.scheduler().afterLayout(this, delta -> {
                     this.follow.run();
-                    return true;
                 });
             });
         }

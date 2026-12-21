@@ -409,12 +409,12 @@ public final class WindowManager {
         }
         UIDocument document = shell.document();
         if (document == null) return;
-        document.animation().afterLayout(frame, delta -> {
-            if (frame.isSized() || frame.state() == WindowState.DESTROYED) return false;
+        document.scheduler().afterLayout(frame, (delta, self) -> {
+            if (frame.isSized() || frame.state() == WindowState.DESTROYED) { self.disconnect(); return; }
             Box laidOut = shell.workArea();
-            if (laidOut == null || laidOut.width() <= 0f) return true;
+            if (laidOut == null || laidOut.width() <= 0f) return;
             sizeByDefault(frame);
-            return false;
+            { self.disconnect(); return; }
         });
     }
 

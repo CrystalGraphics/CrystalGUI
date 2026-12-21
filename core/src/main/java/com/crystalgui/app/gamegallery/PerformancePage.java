@@ -67,9 +67,8 @@ final class PerformancePage extends UIElement {
         onConnected(() -> {
             shown = this;
             UIDocument d = document();
-            if (d != null) d.animation().every(this, dt -> {
+            if (d != null) d.scheduler().every(this, dt -> {
                 show(numbers());
-                return true;
             });
         });
     }

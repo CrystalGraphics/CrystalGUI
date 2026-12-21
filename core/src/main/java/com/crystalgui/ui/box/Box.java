@@ -728,7 +728,7 @@ public final class Box {
     /** Whether a compositor plays an animation on this box ({@code Animation.playOnCompositor}): moved and faded. */
     public boolean animatesOnCompositor() {
         UIDocument document = node.document();
-        return document != null && document.animation().onCompositor(node) != null;
+        return document != null && document.scheduler().onCompositor(node) != null;
     }
 
     private boolean followsPointer() {

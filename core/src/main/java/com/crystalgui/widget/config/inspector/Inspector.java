@@ -90,7 +90,7 @@ public class Inspector extends UIElement implements DataProvider {
         whileConnected(() -> InspectorSubject.of(document()).onDidClose.connect(this::forget));
         // AND THE FOCUS OWNER, which is where the subject actually comes from -- see subjectFrom.
         whileConnected(() -> document().focus().onDidChangeFocus.connect(this::onFocusChanged));
-        onConnected(() -> document().animation().every(this, this::tickFrame));
+        onConnected(() -> document().scheduler().every(this, this::tickFrame));
     }
 
     /**
@@ -212,13 +212,12 @@ public class Inspector extends UIElement implements DataProvider {
         pending = true;
     }
 
-    private boolean tickFrame(float deltaSeconds) {
+    private void tickFrame(float deltaSeconds) {
         if (pending) {
             pending = false;
             rebuild(pendingSource);
             forcing = false;
         }
-        return true;
     }
 
     /** The tabs it built, so a caller can select one. */

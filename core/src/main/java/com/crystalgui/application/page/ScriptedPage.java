@@ -331,17 +331,17 @@ public final class ScriptedPage implements Page {
         timers.add(timer);
         float period = ticks / 20f;
         float[] waited = {0};
-        doc.animation().every(root, delta -> {
-            if (timer.done) return false;
+        doc.scheduler().every(root, (delta, self) -> {
+            if (timer.done) { self.disconnect(); return; }
             waited[0] += delta;
-            if (waited[0] < period) return true;
+            if (waited[0] < period) return;
             waited[0] -= period;
             invoke(handler, null);
             if (!repeat) {
                 timer.done = true;
                 timers.remove(timer);
             }
-            return !timer.done;
+            { if (!(!timer.done)) self.disconnect(); return; }
         });
     }
 

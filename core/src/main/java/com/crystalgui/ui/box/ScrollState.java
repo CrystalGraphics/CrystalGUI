@@ -6,7 +6,7 @@ import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.ScrollBehavior;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -21,7 +21,7 @@ public final class ScrollState {
 
     private final UIElement of;
 
-    private @Nullable Animation.Timeline motion;
+    private @Nullable FrameScheduler.Timeline motion;
     private float fromLeft, fromTop, aimLeft, aimTop;
     /** What the running scroll last wrote: a different offset means something else has taken over. */
     private float wroteLeft, wroteTop;
@@ -103,7 +103,7 @@ public final class ScrollState {
         wroteLeft = fromLeft;
         wroteTop = fromTop;
         float duration = Math.max(0.01f, of.computedStyle().get(StylePropertyRegistry.SCROLL_DURATION));
-        motion = document.animation().start(duration, CgEasings.LINEAR, this::step, null);
+        motion = document.scheduler().start(duration, CgEasings.LINEAR, this::step, null);
     }
 
     /** The content moved under a running scroll, which carries on over the same distance. */

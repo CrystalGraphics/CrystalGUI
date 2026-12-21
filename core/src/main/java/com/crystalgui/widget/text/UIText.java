@@ -33,7 +33,7 @@ import com.crystalgraphics.api.text.CgFontPalette;
 import com.crystalgui.style.property.visual.text.TextAlign;
 import com.crystalgui.style.property.visual.text.LineHeightValue;
 import com.crystalgui.style.sheet.FontPalettes;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.render.effect.CssEffects;
 import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.style.property.visual.text.FontStyle;
@@ -208,7 +208,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     private boolean emojiPictures = true;
     /** The packs {@link #paragraph} was shaped against: 0 where its text can hold no token. */
     private int shapedPacks;
-    private final Animation.Hook packWatch = delta -> watchPacks();
+    private final FrameScheduler.StoppingHook packWatch = (delta, self) -> { if (!watchPacks()) self.disconnect(); };
     @Nullable
     private CgFontFamily shapedFamily;
     private Map<String, HighlightStyle> shapedHighlights = Collections.emptyMap();
@@ -779,7 +779,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         // Packs are asked about only for text that can hold a token, which nearly none can
         int packs = !emojiPictures || (!changed && shapedPacks == 0) || !CgEmojiTokens.mayHold(currentText)
                 ? 0 : CgEmojiPacks.generation();
-        if (packs != 0 && document() != null) document().animation().everyIfAbsent(this, packWatch);
+        if (packs != 0 && document() != null) document().scheduler().everyIfAbsent(this, packWatch);
 
         if (paragraph == null
                 || changed

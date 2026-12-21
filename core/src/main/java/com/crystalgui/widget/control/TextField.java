@@ -21,7 +21,7 @@ import com.crystalgraphics.api.text.CgStyleSpan;
 import com.crystalgraphics.api.text.CgStyledText;
 import com.crystalgraphics.api.text.CgFontVariantEmoji;
 import com.crystalgui.style.sheet.FontPalettes;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.render.effect.CssEffects;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.widget.composite.emoji.EmojiShortcodeTyping;
@@ -273,7 +273,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     private float measuredFontSize = -1f;
     /** The packs {@link #prefixWidths} were measured against: 0 where the text can hold no token. */
     private int measuredPacks;
-    private final Animation.Hook packWatch = delta -> watchPacks();
+    private final FrameScheduler.StoppingHook packWatch = (delta, self) -> { if (!watchPacks()) self.disconnect(); };
 
     private UpdateMode updateMode = UpdateMode.ON_COMMIT;
     /** Guards the two-way sync between {@link #value} and {@link #text} from feeding back on itself. */
@@ -447,7 +447,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             // generation drops itself on its next tick.
             if (window != null) {
                 int generation = ++blinkGeneration;
-                window.animation().every(this, delta -> generation == blinkGeneration && tickFrame(delta));
+                window.scheduler().every(this, (delta, self) -> { if (generation != blinkGeneration || !tickFrame(delta)) self.disconnect(); });
             }
         }, false, false);
 
@@ -1484,7 +1484,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
 
         float fontSize = getStyle().getGeneralGroup().fontSize();
         int packs = CgEmojiTokens.mayHold(text) ? CgEmojiPacks.generation() : 0;
-        if (packs != 0) document().animation().everyIfAbsent(this, packWatch);
+        if (packs != 0) document().scheduler().everyIfAbsent(this, packWatch);
         CgFontVariantEmoji variant = getStyle().getGeneralGroup().fontVariantEmoji();
         FontWeight weight = getStyle().getGeneralGroup().fontWeight();
         FontStyle slant = getStyle().getGeneralGroup().fontStyle();
