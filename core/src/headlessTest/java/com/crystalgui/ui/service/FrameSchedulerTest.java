@@ -247,4 +247,18 @@ public class FrameSchedulerTest {
         at(document, 5.4);
         assertEquals(List.of("after"), log);
     }
+
+    @Test
+    public void aTimerSetBeforeItsElementJoinsWaitsForIt() {
+        UIDocument document = new UIDocument();
+        document.timeline().virtualClock(() -> now);
+        UIElement node = ServiceFixtures.at("node", 0, 0, 100, 100);
+        List<String> log = new ArrayList<>();
+        document.scheduler().after(node, 0.1, () -> log.add("after"));
+        at(document, 0.5);
+        assertTrue("not before it joins", log.isEmpty());
+        document.append(node);
+        at(document, 0.6);
+        assertEquals(List.of("after"), log);
+    }
 }

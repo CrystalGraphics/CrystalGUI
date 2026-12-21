@@ -42,7 +42,8 @@ import javax.annotation.Nullable;
  *   <li>An {@code every} hook runs before layout, so on its first frame, and its first after a thaw, its owner may have
  *       no box. Anything positioned from a measured box uses {@code afterLayout}.</li>
  *   <li>An {@code afterLayout} hook may move or read a box, never add one: there is no second layout.</li>
- *   <li>Timers run on the document's time: they pause with it and slow with its playback rate.</li>
+ *   <li>Timers run on the document's time: they pause with it and slow with its playback rate. One set before its
+ *       element joins the document waits for it; once the element leaves, the timer is dropped.</li>
  * </ul>
  */
 public final class FrameScheduler {
@@ -187,8 +188,10 @@ public final class FrameScheduler {
         final Runnable task;
         final boolean repeats;
         CgJob.Timer timer;
-        /** Came due while its owner was frozen: it runs at the first frame the owner is thawed. */
+        /** Came due while its owner was frozen, or before it first joined: it runs at the first frame it can. */
         boolean owed;
+        /** Its owner has been in a document: leaving one then drops the timer. */
+        boolean joined;
         boolean live = true;
 
         OwnedTimer(UIElement owner, Runnable task, boolean repeats) {
@@ -200,9 +203,12 @@ public final class FrameScheduler {
         void due() {
             if (!live) return;
             if (!owner.isConnected()) {
-                disconnect();
+                // Set before its owner joined, it waits for it; once the owner has left, it is gone
+                if (joined) disconnect();
+                else owed = true;
                 return;
             }
+            joined = true;
             if (owner.isFrozen()) {
                 owed = true;
                 return;
@@ -411,7 +417,7 @@ public final class FrameScheduler {
             // What came due while its owner was frozen runs once it is thawed
             for (int i = timers.size() - 1; i >= 0 && i < timers.size(); i--) {
                 OwnedTimer timer = timers.get(i);
-                if (timer.owed && !timer.owner.isFrozen()) {
+                if (timer.owed && timer.owner.isConnected() && !timer.owner.isFrozen()) {
                     timer.owed = false;
                     timer.due();
                 }
