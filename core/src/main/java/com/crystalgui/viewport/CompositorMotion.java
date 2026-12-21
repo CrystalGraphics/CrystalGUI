@@ -128,9 +128,9 @@ final class CompositorMotion {
             Matrix4f world = box.movedWorld();
             Matrix4f place = new Matrix4f(world).mul(recordedInverse);
             motions.add(new UiCommit.Motion(animation, moved, box.fadedNode(frame.frameId()), place,
-                    place.invert(new Matrix4f()), recordedInverse, width, height, originX, originY,
-                    // AT REST: the node is the box's corner without its transform. @see Box#restToWorld
-                    Math.round(place.m30()), Math.round(place.m31())));
+                    place.invert(new Matrix4f()), box.movedBaked().invert(new Matrix4f()), width, height, originX, originY,
+                    // AT REST: the node is the box's corner without its transform. @see Box#movedCornerX
+                    box.movedCornerX(), box.movedCornerY()));
         }
         return motions;
     }
@@ -185,8 +185,10 @@ final class CompositorMotion {
             if (animation.movesTransform()) {
                 Transform at = animation.transformAt(now);
                 at.applyTo(motionAt.identity(), 0f, 0f, motion.width(), motion.height(), motion.originX(), motion.originY());
-                motionNode.set(motion.place()).mul(motionAt).mul(motion.recordedInverse()).mul(motion.placeInverse())
-                        .translate(motion.cornerX(), motion.cornerY(), 0f);
+                // What the node holds is the box from its rest corner under the scale drawn in: the node takes it to
+                // where its transform puts it now
+                motionNode.set(motion.place()).mul(motionAt).mul(motion.placeInverse())
+                        .translate(motion.cornerX(), motion.cornerY(), 0f).mul(motion.bakedInverse());
                 commit.frame().values().transform(motion.moved(), motionNode.m00(), motionNode.m01(), motionNode.m10(),
                         motionNode.m11(), motionNode.m30(), motionNode.m31());
             }

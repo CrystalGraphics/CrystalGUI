@@ -506,11 +506,40 @@ public final class Box {
         return fadedFrame == frame ? fadedNode : 0;
     }
 
-    void noteMovedNode(int node, long frame, Matrix4f world) {
+    void noteMovedNode(int node, long frame, Matrix4f world, float cornerX, float cornerY, float m00, float m01,
+                       float m10, float m11) {
         movedNode = node;
         movedFrame = frame;
         movedWorld.set(world);
+        movedCornerX = cornerX;
+        movedCornerY = cornerY;
+        movedBaked.identity().m00(m00).m01(m01).m10(m10).m11(m11);
     }
+
+    /**
+     * The scale or turn drawn into what the moved node holds, about its corner: none at rest or within half a pixel of
+     * it, where the node carries the whole move. Read with {@link #movedNode}.
+     */
+    public Matrix4f movedBaked() {
+        return movedBaked;
+    }
+
+    private final Matrix4f movedBaked = new Matrix4f();
+
+    /**
+     * The box's corner at rest, rounded to whole pixels, in its moved node's parent space: what the node holds is drawn
+     * from there. Read with {@link #movedNode}.
+     */
+    public float movedCornerX() {
+        return movedCornerX;
+    }
+
+    /** @see #movedCornerX */
+    public float movedCornerY() {
+        return movedCornerY;
+    }
+
+    private float movedCornerX, movedCornerY;
 
     /**
      * Where the last paint put this box, in its moved node's parent space: what the node's recorded corner was
