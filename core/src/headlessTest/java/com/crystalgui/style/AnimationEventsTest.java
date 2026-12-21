@@ -5,13 +5,11 @@ import static org.junit.Assert.assertEquals;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.After;
 import org.junit.Test;
 
 import com.crystalgui.style.animation.AnimationPhase;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -24,8 +22,8 @@ public class AnimationEventsTest {
     private final List<String> events = new ArrayList<>();
 
     private void play(String css) {
-        TransitionEngine.timeSource(() -> now);
         document = new UIDocument();
+        document.timeline().virtualClock(() -> now);
         document.styles().addStylesheet(StyleSheet.parse(
                 "@keyframes grow { from { width: 10px; } to { width: 30px; } }"
                         + " .card { height: 5px; width: 20px; align-self: flex-start; } " + css));
@@ -39,11 +37,6 @@ public class AnimationEventsTest {
     private void at(double seconds) {
         now = 1_000_000_000L + (long) (seconds * 1e9);
         document.update(200f, 200f);
-    }
-
-    @After
-    public void restoreClock() {
-        TransitionEngine.timeSource(System::nanoTime);
     }
 
     @Test

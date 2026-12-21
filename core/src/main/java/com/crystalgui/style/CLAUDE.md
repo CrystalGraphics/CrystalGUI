@@ -463,6 +463,13 @@ so (`userPlayState`) until the CSS stops asking for it. Times are milliseconds a
 `animation-timeline` and `timeline-trigger`: an `AnimationTimeline` with a `source` element is what the engine reads. A
 `KeyframesRule` (`StyleSheet.keyframesRule`) edits `@keyframes` live.
 
+**One clock, the document's**: `UIDocument.timeline()` (`StyleEngine.getTimeline()`) is the host's time
+(`DocumentTimeline.hostNanos()`: `CgFrameClock`, or the wall until a host has advanced it, as in a test) read
+once at the start of each frame and style pass, through the document's own pause and playback rate. Both engines, view
+transitions and every motion written in Java (`UIDocument.timeOf(element)`) read it, never `System.nanoTime`. A test
+gives its document a clock of its own, `document.timeline().virtualClock(() -> now)`; nothing swaps the process's.
+The compositor's flights still keep the wall's until they move onto the engine.
+
 ### `transform`
 
 `Transform` is an **ordered list of ops**, not translate/scale/rotate fields — because CSS composes

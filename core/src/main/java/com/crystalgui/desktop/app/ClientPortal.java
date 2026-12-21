@@ -275,7 +275,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
 
     /** Fades the veil in as the window ghosts and out as it recovers, repainting until it settles. */
     private void paintVeil(CgUiPaintContext ctx, float width, float height) {
-        long now = System.nanoTime();
+        long now = UIDocument.timeOf(this);
         float target = appDocument.ghosted() ? 1f : 0f;
         if (target != veilTarget) {
             veilTarget = target;

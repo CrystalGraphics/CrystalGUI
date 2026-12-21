@@ -9,7 +9,6 @@ import com.crystalgui.style.animation.AnimationEvent;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.transform.Transform;
-import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.style.transition.TransitionSpec;
 import com.crystalgui.style.transition.ViewTransitionScope;
 import com.crystalgui.ui.box.Box;
@@ -468,11 +467,11 @@ public final class ViewTransition {
                 capture.element = element;
                 capture.after = rect;
             }
-            started = TransitionEngine.now();
+            started = document.timeline().nanos();
             // Already where it was, so the frame of the update does not show it where it is going
             place(0L);
         } else if (state == State.RUNNING) {
-            long elapsed = TransitionEngine.now() - started;
+            long elapsed = document.timeline().nanos() - started;
             if (place(elapsed)) {
                 done = true;
                 if (waitingFor == 0) finish();

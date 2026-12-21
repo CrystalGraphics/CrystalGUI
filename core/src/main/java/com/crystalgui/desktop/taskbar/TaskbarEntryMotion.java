@@ -153,7 +153,7 @@ final class TaskbarEntryMotion implements WindowMotion {
             Box box = entry.box();
             span = box == null ? 0f : Math.max(0f, box.width());
             capturePadding();
-            startNanos = System.nanoTime();
+            startNanos = UIDocument.timeOf(entry);
             apply(0f);
         }
     }
@@ -215,11 +215,11 @@ final class TaskbarEntryMotion implements WindowMotion {
                 finish();
                 return false;
             }
-            startNanos = System.nanoTime();
+            startNanos = UIDocument.timeOf(entry);
             apply(0f);
             return true;
         }
-        long elapsed = System.nanoTime() - startNanos;
+        long elapsed = UIDocument.timeOf(entry) - startNanos;
         double progress = Math.min(1.0, elapsed / (double) (opening ? OPEN_NANOS : CLOSE_NANOS));
         apply((opening ? OPEN_CURVE : CLOSE_CURVE).ease(progress));
         if (progress < 1.0) return true;

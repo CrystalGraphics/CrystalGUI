@@ -2,11 +2,9 @@ package com.crystalgui.style;
 
 import static org.junit.Assert.assertEquals;
 
-import org.junit.After;
 import org.junit.Test;
 
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -18,8 +16,8 @@ public class IntrinsicTransitionTest {
     private UIElement card;
 
     private void play(String css) {
-        TransitionEngine.timeSource(() -> now);
         document = new UIDocument();
+        document.timeline().virtualClock(() -> now);
         document.styles().addStylesheet(StyleSheet.parse(
                 ".card { height: 5px; width: 20px; align-self: flex-start; transition: height 1s linear; } "
                         + ".kid { height: 40px; width: 10px; } " + css));
@@ -33,11 +31,6 @@ public class IntrinsicTransitionTest {
         now = 1_000_000_000L + (long) (seconds * 1e9);
         document.update(200f, 200f);
         return card.box().height();
-    }
-
-    @After
-    public void restoreClock() {
-        TransitionEngine.timeSource(System::nanoTime);
     }
 
     @Test

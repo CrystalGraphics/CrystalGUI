@@ -17,7 +17,6 @@ import com.crystalgraphics.api.vector.CgVectorPath;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.svg.SvgProperties;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
@@ -133,26 +132,22 @@ public class SvgElementTest extends UiDocumentTestBase {
     @Test
     public void aDashOffsetAnimatesAShapeThatTheSvgDrawsAgain() {
         long[] now = {0L};
-        TransitionEngine.timeSource(() -> now[0]);
-        try {
-            document.styles().addStylesheet(StyleSheet.parse(
-                    "@keyframes draw { from { stroke-dashoffset: 100px } to { stroke-dashoffset: 0px } }"
-                            + " .line { stroke-dasharray: 100px; stroke-dashoffset: 100px; animation: draw 1s linear forwards; }"));
-            SvgElement svg = svg();
-            SvgShape shape = SvgShape.line(0, 0, 100, 0);
-            shape.addClass("line");
-            svg.append(shape);
-            document.calculateStyle(0f);
-            now[0] = 500_000_000L;
-            document.calculateStyle(0.5f);
-            var offset = SvgProperties.STROKE_DASHOFFSET;
-            assertEquals(50f, el(shape).computedStyle().get(offset).value, 3f);
-            now[0] = 2_000_000_000L;
-            document.calculateStyle(1.5f);
-            assertEquals(0f, el(shape).computedStyle().get(offset).value, 1f);
-        } finally {
-            TransitionEngine.timeSource(System::nanoTime);
-        }
+        document.timeline().virtualClock(() -> now[0]);
+        document.styles().addStylesheet(StyleSheet.parse(
+                "@keyframes draw { from { stroke-dashoffset: 100px } to { stroke-dashoffset: 0px } }"
+                        + " .line { stroke-dasharray: 100px; stroke-dashoffset: 100px; animation: draw 1s linear forwards; }"));
+        SvgElement svg = svg();
+        SvgShape shape = SvgShape.line(0, 0, 100, 0);
+        shape.addClass("line");
+        svg.append(shape);
+        document.calculateStyle(0f);
+        now[0] = 500_000_000L;
+        document.calculateStyle(0.5f);
+        var offset = SvgProperties.STROKE_DASHOFFSET;
+        assertEquals(50f, el(shape).computedStyle().get(offset).value, 3f);
+        now[0] = 2_000_000_000L;
+        document.calculateStyle(1.5f);
+        assertEquals(0f, el(shape).computedStyle().get(offset).value, 1f);
     }
 
     private SvgElement withShapes() {

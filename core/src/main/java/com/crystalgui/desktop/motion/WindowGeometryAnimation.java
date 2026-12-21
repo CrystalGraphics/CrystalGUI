@@ -1,5 +1,6 @@
 package com.crystalgui.desktop.motion;
 
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgui.ui.box.Box;
@@ -106,7 +107,7 @@ public final class WindowGeometryAnimation implements WindowMotion {
         this.durationNanos = durationNanos;
         this.easing = easing;
         this.onDone = onDone;
-        this.startNanos = System.nanoTime();
+        this.startNanos = UIDocument.timeOf(target);
         // THE START RECT NOW, not on the first tick. A frame's gap here is a frame of the DESTINATION
         // rect, which for a maximise is the window snapping to full screen and then animating out of it.
         apply(0.0);
@@ -134,7 +135,7 @@ public final class WindowGeometryAnimation implements WindowMotion {
             over = true;
             return false;
         }
-        long elapsed = System.nanoTime() - startNanos;
+        long elapsed = UIDocument.timeOf(target) - startNanos;
         double progress = durationNanos <= 0 ? 1.0 : Math.min(1.0, elapsed / (double) durationNanos);
         apply(easing.ease(progress));
         if (progress < 1.0) return true;

@@ -53,7 +53,9 @@ final class SvgPictureCascade implements SvgPictureEngine {
 
         @Override
         public SvgDocument frame(float width, float height) {
-            long now = System.nanoTime();
+            // The frame's one time, as every document's: its animations agree with the page drawing it
+            ui.timeline().sample();
+            long now = ui.timeline().nanos();
             float delta = started ? (now - last) / 1e9f : 0f;
             last = now;
             started = true;

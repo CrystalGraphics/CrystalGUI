@@ -16,6 +16,7 @@ import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.StyleEngine;
+import com.crystalgui.style.animation.DocumentTimeline;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.box.BoxTree;
 import com.crystalgui.ui.service.Animation;
@@ -787,6 +788,8 @@ public final class UIDocument extends UIElement {
 
     private void runFrame(float deltaSeconds, float width, float height) {
         claimFrameThread();
+        // One time for the whole frame: every animation, transition and timer of it reads this
+        styles.getTimeline().sample();
         for (Runnable arrived; (arrived = inbox.poll()) != null; ) {
             UiSequence.checkpoint();
             arrived.run();
@@ -935,6 +938,34 @@ public final class UIDocument extends UIElement {
         return super.getAnimations(true);
     }
 
+    /**
+     * The document's time, as the web's {@code document.timeline}: the frame clock read once a frame, with the
+     * document's own pause and playback rate. Every animation, transition and view transition here reads it.
+     *
+     * <pre>{@code
+     * double ms = document.timeline().currentTime();
+     * document.timeline().playbackRate(0.25);                 // slow motion, the whole document
+     * document.timeline().virtualClock(() -> now);            // a test's own time, in nanoseconds
+     * }</pre>
+     */
+    public DocumentTimeline timeline() {
+        return styles.getTimeline();
+    }
+
+    /**
+     * {@code element}'s document's time in nanoseconds, what a motion written in Java times itself by; the host's
+     * for an element in no document.
+     *
+     * <pre>{@code
+     * long started = UIDocument.timeOf(panel);
+     * double progress = (UIDocument.timeOf(panel) - started) / (double) DURATION_NANOS;
+     * }</pre>
+     */
+    public static long timeOf(UIElement element) {
+        UIDocument document = element.document();
+        return document != null ? document.timeline().nanos() : DocumentTimeline.hostNanos();
+    }
+
     /** The scoped transitions running, by the element they cover. */
     private final Map<UIElement, ViewTransition> scopedTransitions = new IdentityHashMap<>();
 
@@ -1008,6 +1039,8 @@ public final class UIDocument extends UIElement {
     /** Runs the style pass: re-matches what is dirty, ticks transitions. */
     public void calculateStyle(float deltaSeconds) {
         require("the style pass");
+        // Read again here for a pass outside a frame; within a frame the clock reads what the frame's start read
+        styles.getTimeline().sample();
         styles.calculateStyle(deltaSeconds);
         boolean moved = styles.takeRestyled() | countersStale;
         countersStale = false;
