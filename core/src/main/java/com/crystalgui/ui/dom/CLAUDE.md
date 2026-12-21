@@ -68,10 +68,16 @@ real element, which the page does not paint while it runs; the root alone is dra
 temporary elements in Chromium's tree: `view-transition-group._vt-<name>` > `view-transition-image-pair` > old and new,
 nested groups in `view-transition-group-children`. While one runs the document holds the states
 `:active-view-transition` and its types read. A name on two elements skips the animation, not the update. **Everything that moves is an
-ordinary CSS animation, as Chromium's**: each group's move is `-ua-view-transition-group-anim-<name>`, from a user-agent
+ordinary CSS animation, as Chromium's**: each group's move is `-ua-view-transition-group-anim-<name>-<transition>`, from a user-agent
 sheet made for the transition (so an author's `animation` on the group wins), and the transition ends when nothing on
 its pseudo-elements still runs. The new pictures are made a frame after the update, so their animations are seeked
 onto the transition's start (`align`).
+
+**`exitOnRemove(true)`: a removal that waits**, ported from Framer Motion's `AnimatePresence`. `remove()` leaves the
+element in place with `:state(exiting)` and no hit-testing, and it leaves once a style pass has run and nothing with an
+end runs in its subtree. Adding it back cancels the exit; its parent leaving takes it at once (only the element removed
+plays an exit). `UINode.remove` answers true at once; `isExiting()` says it is still there. `removeAll` walks a
+snapshot for that reason. Hiding without removal stays `display` with `allow-discrete`.
 
 ### `ShadowRoot` and `UISlot`
 

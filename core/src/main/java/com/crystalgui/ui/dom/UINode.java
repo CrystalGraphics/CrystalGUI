@@ -500,6 +500,8 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
     public UINode insertAt(int index, UIElement child) {
         Objects.requireNonNull(child, "child");
         if (child.parent != null) {
+            // Added back while it plays its exit: it stays
+            child.cancelExit();
             child.moveTo(this, index);
             return this;
         }
@@ -521,9 +523,19 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
         return this;
     }
 
-    /** Removes a light child. False if it was not one. */
+    /**
+     * Removes a light child. False if it was not one. A child that {@linkplain UIElement#exitOnRemove exits on removal}
+     * stays until its exit animations have finished.
+     */
     public boolean remove(UIElement child) {
         if (child == null || child.parent != this) return false;
+        if (child.startsExit()) return true;
+        return removeNow(child);
+    }
+
+    /** Removes a light child at once, whatever exit it would play. */
+    private boolean removeNow(UIElement child) {
+        if (child.parent != this) return false;
         Mutation m = beginMutation("removing <" + child.name + ">");
         try {
             // REPORTED BEFORE THE LINK IS CLEARED: the receiver anchors the change on the parent, which
@@ -547,7 +559,9 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
 
 
     public final void removeAll() {
-        while (!children.isEmpty()) remove(children.get(children.size() - 1));
+        // A snapshot: a child playing its exit stays in the list until it has
+        UIElement[] now = children.toArray(new UIElement[0]);
+        for (int i = now.length - 1; i >= 0; i--) remove(now[i]);
     }
 
 
@@ -1206,6 +1220,8 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
             // so a node that leaves the tree while promoted stays in that set and is re-hosted the
             // moment it comes back -- which is right for a hide/show and wrong for a close.
             if (self != null) {
+                // Its parent left while it played its exit: it goes with it, once the removal is over
+                if (self.isExiting()) doc.queue(self::finishExit);
                 doc.input().forget(self);
                 doc.focus().forget(self);
                 doc.scheduler().forget(self);

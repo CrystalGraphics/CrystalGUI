@@ -19156,6 +19156,7 @@ com/crystalgui/ui/dom/UIElement
   method public containerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
   method public contentSize ()[F
   method public edgeProgress (Lcom/crystalgui/style/animation/AnimationTimeline;Lcom/crystalgui/style/animation/AnimationRange;Lcom/crystalgui/style/animation/AnimationRange$Edge;)D
+  method public exitOnRemove (Z)Lcom/crystalgui/ui/dom/UIElement;
   method public forceState (Lcom/crystalgui/style/PseudoClasses;Ljava/lang/Boolean;)Lcom/crystalgui/ui/dom/UIElement;
   method public forcedState (Lcom/crystalgui/style/PseudoClasses;)Ljava/lang/Boolean;
   method public generalStyle (Ljava/util/function/Consumer;)Lcom/crystalgui/ui/dom/UIElement;
@@ -19252,6 +19253,7 @@ com/crystalgui/ui/dom/UIElement
   method public,final invalidateStyleMatch ()V
   method public,final isBackdropBehind ()Z
   method public,final isDisplayed ()Z
+  method public,final isExiting ()Z
   method public,final isFocusVisible ()Z
   method public,final isFocusWithin ()Z
   method public,final isFocused ()Z
