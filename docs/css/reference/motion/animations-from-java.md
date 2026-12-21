@@ -539,16 +539,108 @@ waits for `onConnected`, which runs once it's on screen. On a scroll
 timeline, the animation's time is how far the list has scrolled, so its length only has to be more than `0`, and
 `EffectTiming.of(1)` is enough.
 
-There are three timelines:
+There are four timelines:
 
 | Timeline | Its time | Make it with |
 |---|---|---|
 | the document's clock | milliseconds, read once each frame, so animations started in one frame start together. Every animation uses it unless you give it another | `document.timeline()` |
 | how far something has scrolled | `0` to `100`, or `null` when it can't scroll | `new ScrollTimeline(scroller, axis)` |
 | how far an element is through what's in view | `0` to `100`, from coming in at one edge to leaving at the other | `new ViewTimeline(element, axis, null, null)` |
+| how far your Java says it is, as [Follow a drag](#follow-a-drag) shows | `0` to `100`, from `0` to `1` in Java | `new DrivenTimeline(element)` |
 
 `animation.range(AnimationRange.parse("entry"))` uses only part of a view timeline, as
 [animation-range-start and animation-range-end](scroll-driven-animations.md#animation-range-start-and-animation-range-end) do.
+
+### Follow a drag
+
+Some movements follow a player's hand: a knob they swipe, a drawer they pull open. A **`DrivenTimeline`** is a timeline
+your Java moves, from `0` to `1`. Animations follow it the way they follow a scroll, so what the movement looks like stays
+in `@keyframes`, and your Java only says how far along it is. Here, players swipe a knob along a track to say they're ready:
+
+```css
+.swipe {
+    width: 300px; height: 44px;
+    flex-direction: row; align-items: center;
+    background: #2c2c34;
+    border-radius: 22px;
+}
+
+.knob {
+    width: 44px; height: 44px;
+    border-radius: 22px;
+    background-color: #d6d6dc;
+    animation: swipe 1s linear both;
+    animation-timeline: --ready;
+}
+
+.swipe text {
+    margin-left: 16px;
+    color: #8e8e96;
+    font-size: 14px;
+}
+
+@keyframes swipe {
+    from { translate: 0 0; background-color: #d6d6dc; }
+    to { translate: 256px 0; background-color: #ffd60a; }
+}
+```
+
+```java
+        UIElement swipe = new UIElement();
+        swipe.addClass("swipe");
+        UIElement knob = new UIElement();
+        knob.addClass("knob");
+        swipe.append(knob, new UIText("Swipe when you're ready"));
+
+        append(searching, count, buttons, swipe);
+
+        // The knob's place and colour follow this timeline, and the drag moves it
+        DrivenTimeline ready = new DrivenTimeline(swipe);
+        DrivenTimeline.publish(swipe, "--ready", ready);
+
+        knob.onMouseDown.attachListener((el, press) -> {
+            float from = ready.at();
+            Drag.start(knob, press.getPosition().x(), press.getPosition().y(), new Drag.Listener() {
+                @Override
+                public void onDragUpdate(float x, float y, float startX, float startY, float dx, float dy) {
+                    // 256px is how far the knob travels from one end to the other
+                    ready.follow(Math.max(0, Math.min(1, from + dx / 256)));
+                }
+
+                @Override
+                public void onDragEnd(float x, float y, float velocityX, float velocityY) {
+                    // Past halfway, or thrown that way, it springs to ready; otherwise back
+                    float speed = velocityX / 256;
+                    ready.release(ready.at() + speed * 0.2f > 0.5f ? 1 : 0, speed);
+                }
+            });
+        }, false, false);
+```
+
+Add these with the other `import` lines:
+
+```java
+import com.crystalgui.style.animation.DrivenTimeline;
+import com.crystalgui.ui.service.Drag;
+```
+
+<img src="../../../../images/css/reference/motion/animations-from-java/drag.webp" alt="A clip of a dark track under the Lobby's buttons, with a grey knob at its left end beside the words Swipe when you're ready. The pointer presses the knob and drags it to the right, and the knob follows it. It drags it back a little and lets go, and the knob springs back to the left. Then the pointer drags it most of the way and lets go quickly: the knob carries on to the right end and turns yellow" width="520">
+
+The knob follows the pointer exactly while it's dragged. Let go before halfway and it springs back to the start; let go
+past halfway, or flick it that way, and it springs on to the end, turning yellow as it goes.
+
+- **`publish(swipe, "--ready", ready)` gives the timeline a name.** `animation-timeline: --ready` finds it from the swipe and
+  from anything inside it, as a name from [scroll-timeline-name](scroll-driven-animations.md) is found. The animation's
+  `1s` is only a length here, as on a scroll timeline.
+- **`follow()` puts the timeline exactly where the hand is.** `dx` is how far the pointer has moved since the press, so
+  dividing it by `256`, the knob's whole journey, makes it a share of the way.
+- **`onDragEnd` also gets how fast the pointer was moving,** in pixels a second, worked out from its last few moves. A
+  pointer held still before letting go has a speed of `0`.
+- **`release()` springs the timeline to where you tell it, starting at that speed,** so a quick flick carries on and a slow
+  let-go settles gently. Divided by `256`, the speed is a share of the way each second, like the progress. The spring
+  doesn't bounce, and has nothing to set.
+- **`speed * 0.2f` is how far the knob would go in a fifth of a second** at that speed, so a quick flick counts as ready
+  even when it's let go before halfway.
 
 ### Start it when it scrolls into place
 

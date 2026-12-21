@@ -27,8 +27,9 @@ public record AnimationTimeline(Kind kind, String name, Scroller scroller, Axis 
         this(kind, name, scroller, axis, insetStart, insetEnd, null);
     }
 
-    /** {@code AUTO} is the document's clock. {@code SCROLL} and {@code VIEW} with a {@link #source} follow that element. */
-    public enum Kind { AUTO, NONE, NAMED, SCROLL, VIEW }
+    /** {@code AUTO} is the document's clock. {@code SCROLL} and {@code VIEW} with a {@link #source} follow that element;
+     * {@code DRIVEN} is the {@link DrivenTimeline} its {@link #source} publishes as {@link #name}. */
+    public enum Kind { AUTO, NONE, NAMED, SCROLL, VIEW, DRIVEN }
 
     /** Which scroller {@code scroll()} follows. */
     public enum Scroller { NEAREST, ROOT, SELF }

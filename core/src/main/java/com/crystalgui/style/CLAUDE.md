@@ -463,7 +463,8 @@ animation or transition is controlled the same way, through the same fields. `ne
 until it plays, which finds the engine of its effect's target; `effect(...)` and `timeline(...)` change a running one
 at the time it is at. A script animation (`Running.scripted`) survives a re-read of the style; a CSS one you play or pause stays
 so (`userPlayState`) until the CSS stops asking for it. Times are milliseconds at the API, nanoseconds inside.
-`Timeline`s (`DocumentTimeline`, `ScrollTimeline`, `ViewTimeline`) and `TimelineTrigger` are the Java forms of
+`Timeline`s (`DocumentTimeline`, `ScrollTimeline`, `ViewTimeline`, and `DrivenTimeline`, whose progress Java sets and
+`DrivenTimeline.publish` names for `animation-timeline`) and `TimelineTrigger` are the Java forms of
 `animation-timeline` and `timeline-trigger`: an `AnimationTimeline` with a `source` element is what the engine reads. A
 `KeyframesRule` (`StyleSheet.keyframesRule`) edits `@keyframes` live.
 

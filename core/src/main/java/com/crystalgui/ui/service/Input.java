@@ -203,8 +203,11 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
     private boolean movedSincePress = true;
     private long lastWheelMillis;
 
-    /** The latch's clock. Not the event's: a 1.7.10 host stamps a wheel with -1 so multi-click timing cannot drift. */
-    private LongSupplier wheelClock = System::currentTimeMillis;
+    /**
+     * The input's clock, in ms: the wheel latch's and a drag's speed. Not the event's: a 1.7.10 host stamps a wheel with
+     * -1 so multi-click timing cannot drift.
+     */
+    private LongSupplier clock = System::currentTimeMillis;
 
     private @Nullable Chords chords;
 
@@ -666,7 +669,7 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
     public UIElement wheelLatch() {
         UIElement latched = wheelLatch;
         if (latched == null) return null;
-        if (latched.document() == null || wheelClock.getAsLong() - lastWheelMillis > WHEEL_LATCH_TIMEOUT_MS) {
+        if (latched.document() == null || clock.getAsLong() - lastWheelMillis > WHEEL_LATCH_TIMEOUT_MS) {
             wheelLatch = null;
             return null;
         }
@@ -678,9 +681,14 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
         wheelLatch = scroller;
     }
 
-    /** Where the latch reads the time from, in ms. For a test that steps it. */
-    public void useWheelClock(LongSupplier millis) {
-        this.wheelClock = millis;
+    /** Where the input reads the time from, in ms: the wheel latch and a drag's speed. For a test that steps it. */
+    public void useClock(LongSupplier millis) {
+        this.clock = millis;
+    }
+
+    /** The input's time now, in ms. @see #useClock */
+    public long millis() {
+        return clock.getAsLong();
     }
 
     /**
@@ -929,8 +937,8 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
         if (event.wheelDelta() != 0f) {
             // READ BEFORE STAMPING, or a spin after a long pause would find a fresh stamp and keep the old latch.
             wheelLatch();
-            lastWheelMillis = wheelClock.getAsLong();
-        } else if (moved && wheelLatch != null && wheelClock.getAsLong() - lastWheelMillis > WHEEL_LATCH_MOVE_DELAY_MS) {
+            lastWheelMillis = clock.getAsLong();
+        } else if (moved && wheelLatch != null && clock.getAsLong() - lastWheelMillis > WHEEL_LATCH_MOVE_DELAY_MS) {
             wheelLatch = null;
         }
 

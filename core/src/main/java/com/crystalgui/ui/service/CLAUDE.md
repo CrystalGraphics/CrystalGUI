@@ -11,7 +11,7 @@ mode pushed onto a stack rather than another `if` at the top of the key handler.
 |---|---|
 | `Input` | the platform sink, hit testing, three-phase dispatch over the COMPOSED tree with per-listener retargeting, pointer capture, keyboard activation, the cursor's `auto` rule, and the `Chords` seam a host fills |
 | `Focus` | one owner, one traversal, focus navigation scopes, modality, `delegatesFocus` |
-| `FrameScheduler` | the document's frame callbacks, each OWNED by a node and stopped by its `Connection`: `every`, `afterLayout` for anything positioned from measured geometry, `nextFrame`, and `after`/`repeat` timers on the document's time; plus the timelines whose clock is the host's DELTA (until `AnimatedValue` replaces them) |
+| `FrameScheduler` | the document's frame callbacks, each OWNED by a node and stopped by its `Connection`: `every`, `afterLayout` for anything positioned from measured geometry, `nextFrame`, and `after`/`repeat` timers on the document's time. A value that moves in Java, not in style, is an `AnimatedValue` (`style/animation`) on that same time |
 | `Lifecycle` | freeze / thaw / destroy — a frozen subtree keeps its scroll, its text and its listeners |
 | `Dismiss` | the popover stack, light dismiss, close watchers, Escape |
 | `TextSelection` | the one text selection across `SelectableText` elements (`user-select`), its drag and copy |
@@ -66,8 +66,7 @@ itself takes `(delta, self)` and calls `self.disconnect()`; a `void` hook runs u
 leaves. **Never pass a method returning `boolean` as a hook**: Java accepts it and drops the result, so it
 never stops. Make the method `void` or `(float, Connection self)`.
 
-Timelines advance on the delta the host passes, so an animation cannot complete before it has rendered
-a frame. An ordinary per-frame hook runs BEFORE layout — the frame is timers → hooks → style → layout — so
+An ordinary per-frame hook runs BEFORE layout — the frame is timers → hooks → style → layout — so
 anything positioned FROM measured geometry needs `afterLayout` instead. A post-layout hook may move a
 box and read a box and **may not add one**: a structural change would need another layout, and there is
 no second pass.

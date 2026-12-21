@@ -9,6 +9,7 @@ public final class LobbyVariationsPlugin implements CrystalGuiPlugin {
         add.application(LobbyVariations.DETAILS);
         add.application(LobbyVariations.MOMENT);
         add.application(LobbyVariations.SCROLL);
+        add.application(LobbyVariations.DRAG);
         add.application(LobbyVariations.TRIGGER);
         add.application(LobbyVariations.KEYFRAMES);
     }

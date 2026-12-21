@@ -113,9 +113,21 @@ public abstract class UiDocumentTestBase extends UiTestBase {
     /** Monotonic, so a synthesised double-click is a decision rather than an accident of timing. */
     private long clock = 1_000L;
 
+    /** The document's time under {@link #timeByFrames}, in nanoseconds; negative while it runs on the wall's. */
+    private long documentNanos = -1;
+
     @Before
     public final void buildDocument() {
         document = new UIDocument().markFrameThread();
+    }
+
+    /**
+     * Times the document by the frames themselves: each {@link #frame(float)} moves its time on by its delta. For
+     * anything on the document's time, as a smooth scroll is, which the wall would run only as fast as the test does.
+     */
+    protected final void timeByFrames() {
+        documentNanos = 1_000_000_000L;
+        document.timeline().virtualClock(() -> documentNanos);
     }
 
     /** Installs the user-agent sheet. NOT automatic: a test that asserts on it must say so. */
@@ -166,6 +178,7 @@ public abstract class UiDocumentTestBase extends UiTestBase {
      * never having been advanced.</p>
      */
     protected final void frame(float deltaSeconds) {
+        if (documentNanos >= 0) documentNanos += (long) (deltaSeconds * 1e9);
         float zoom = document.styles().layoutZoom();
         document.frame(deltaSeconds, viewportW * zoom, viewportH * zoom);
     }
