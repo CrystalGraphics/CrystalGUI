@@ -253,6 +253,28 @@ public class ViewTransitionTest {
         assertNull(panel.activeViewTransition());
     }
 
+    /** The pictures are over everything in the scope, as the web's top layer is, whatever z-index its children carry. */
+    @Test
+    public void theOverlayStacksAboveTheScopesChildren() {
+        document.timeline().virtualClock(() -> now);
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        document.styles().addStylesheet(StyleSheet.parse(
+                ".layer { view-transition-scope: all; width: 200px; height: 100px; }"
+                        + " .window { position: absolute; width: 80px; height: 40px; z-index: 40; }"
+                        + " .moving { view-transition-name: moving; z-index: 41; }"));
+        UIElement layer = new UIElement().addClass("layer");
+        UIElement behind = new UIElement().addClass("window");
+        UIElement moving = new UIElement().addClass("window").addClass("moving");
+        layer.append(behind, moving);
+        document.append(layer);
+        frame(0);
+        layer.startViewTransition(() -> moving.getStyle().getLayoutGroup().width(160f));
+        for (int i = 0; i < 4; i++) frame(1);
+        UIElement overlay = (UIElement) document.querySelector(".layer > view-transition");
+        int above = overlay.computedStyle().get(StylePropertyRegistry.Z_INDEX).orZero();
+        assertEquals(true, above > 41);
+    }
+
     @Test(expected = IllegalStateException.class)
     public void anElementThatIsNoScopeHasNoTransitionOfItsOwn() {
         lay("");
