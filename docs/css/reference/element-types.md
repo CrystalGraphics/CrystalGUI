@@ -291,3 +291,4 @@ These turn up in selectors, in the inspector or in other pages. Most are made by
 | `UISlot` | `slot` | the position in a shadow tree where the elements from the light tree appear. It isn't an item slot |
 | `ShadowRoot` | `shadow-root` | the top of a shadow tree |
 | – | `view-transition-old` | the picture of how an element looked, while a [view transition](motion/view-transitions.md) runs |
+| – | `view-transition-new` | the picture of how the element looks now, drawn again from it every frame while a [view transition](motion/view-transitions.md) runs |

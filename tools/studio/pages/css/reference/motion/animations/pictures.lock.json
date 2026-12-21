@@ -1,90 +1,94 @@
 {
  "accumulate": {
-  "inputs": "1e14079bbf839cd0",
+  "inputs": "98a30076a1b1185c",
   "file": "69c033c82c2e1d7c",
   "cursor": "40b74ba2c589d5ac"
  },
  "animation-trigger": {
-  "inputs": "de496e4ca4abee93",
+  "inputs": "7061e84b2e3a2a49",
   "file": "617ce7244c8bf700",
   "cursor": "40b74ba2c589d5ac"
  },
  "composition": {
-  "inputs": "877935c56ee21cef",
+  "inputs": "9cca2646e35d61e5",
   "file": "a7e6179337c67c03",
   "cursor": "40b74ba2c589d5ac"
  },
  "count": {
-  "inputs": "4c5b02be17e118e0",
+  "inputs": "404b90a6531051c6",
   "file": "4d2ddd7ed14705bb",
   "cursor": "40b74ba2c589d5ac"
  },
  "delay": {
-  "inputs": "fec4b973a37b359b",
+  "inputs": "358ea376630f64a5",
   "file": "0330cc1a71d204bf",
   "cursor": "40b74ba2c589d5ac"
  },
+ "delay-end": {
+  "inputs": "d84cbcdf241dd581",
+  "file": "11a8a6151a5d7001"
+ },
  "direction": {
-  "inputs": "94a94867f59b028e",
+  "inputs": "9d7adbf18fb42b58",
   "file": "cfbeb815afa96171",
   "cursor": "40b74ba2c589d5ac"
  },
  "duration": {
-  "inputs": "1c812eea828e1664",
+  "inputs": "60bc79fd87ee6d78",
   "file": "0977676f06b9947b",
   "cursor": "40b74ba2c589d5ac"
  },
  "fill": {
-  "inputs": "81bcffa8b1520371",
+  "inputs": "568350be85602c8f",
   "file": "b61c18778c6802bb",
   "cursor": "40b74ba2c589d5ac"
  },
  "keyframe-easing": {
-  "inputs": "3bd27d9f5de8c41b",
+  "inputs": "5935cfbde6aed6e7",
   "file": "3834a42272a4c7b9",
   "cursor": "40b74ba2c589d5ac"
  },
  "keyframes": {
-  "inputs": "593f95ea6d4b3708",
+  "inputs": "fdefe3814c200297",
   "file": "2731e8f4d3e5bbeb",
   "cursor": "40b74ba2c589d5ac"
  },
  "more": {
-  "inputs": "7cc028841a581a30",
+  "inputs": "4f8aff3332fbcc75",
   "file": "7d4fa284c9612164"
  },
  "name": {
-  "inputs": "b507feb0f49637bb",
+  "inputs": "d1c4c79dd1353e8e",
   "file": "a935b363d3be59c0",
   "cursor": "40b74ba2c589d5ac"
  },
  "overview": {
-  "inputs": "0bb4d42aced01c52",
+  "inputs": "cd99d2e6ef4102f8",
   "file": "1bf5cd556cb53a33",
   "cursor": "40b74ba2c589d5ac"
  },
  "paused": {
-  "inputs": "84060930bb1467d2",
+  "inputs": "672ded4a11321fb9",
   "file": "dacf3787d8bddd54",
   "cursor": "40b74ba2c589d5ac"
  },
  "scroll-timeline": {
-  "inputs": "912a2d26323ce8b7",
+  "inputs": "5112870c2da15c62",
   "file": "420f812d2317194b",
   "cursor": "40b74ba2c589d5ac"
  },
  "shorthand": {
-  "inputs": "7ded568d3f03595c",
+  "inputs": "e0197e4936b45bbc",
   "file": "b91af746a3024801",
   "cursor": "40b74ba2c589d5ac"
  },
  "timing": {
-  "inputs": "e121c5462c759abd",
+  "inputs": "42be794d927b9c0a",
   "file": "6a6f2e833308401d",
   "cursor": "40b74ba2c589d5ac"
  },
  "view-timeline": {
-  "inputs": "3f9c851eb7144bbf",
+  "inputs": "428373377ddae7e5",
   "file": "e82b76db6271dc0e",
   "cursor": "40b74ba2c589d5ac"
  }

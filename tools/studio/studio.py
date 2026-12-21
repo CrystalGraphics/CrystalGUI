@@ -263,6 +263,9 @@ class Page:
     def shots(self, picture):
         """The shots a picture is made from: one, or one for each panel of a comparison."""
         base = {k: v for k, v in {**self.defaults, **picture}.items() if k not in NOT_SHOT}
+        if base.get("stage") is False:
+            # An app's picture on a page whose others are stages: no stage, so the app opens
+            base.pop("stage")
         if "of" in picture:
             return self.shots({**self.picture(picture["of"]), **{k: picture[k] for k in ("name", "crop", "around") if k in picture},
                                "measure": measured(picture)})

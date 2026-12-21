@@ -3,7 +3,8 @@
 
 page = "docs/css/core/18-animations.md"
 images = "images/css/core/18-animations"
-examples = ["css/core/18-animations"]
+# The game runs the finished mod: the lesson's mod with Make it answer a press's Java. Readers start from css/core/18-animations
+examples = ["css/core/18-animations-finished"]
 scene = "default"
 
 [defaults]
@@ -144,6 +145,41 @@ cursor = false
 opening = true
 lossy = 85
 clip = { seconds = 2.4, fps = 30, start = [] }
+
+# Make it answer a press: the pointer comes onto Join from below the card, then presses it
+
+[[picture]]
+name = "step-11"
+step = 11
+lossy = 85
+moving = true
+clip = { seconds = 2.4, fps = 30, start = [["point", ".stage", 690, 395]], later = [
+    [0.3, ["glide", ".join", 0.5]],
+    [1.0, ["click", ".join"]],
+] }
+
+[[picture]]
+name = "step-12"
+step = 12
+lossy = 85
+moving = true
+clip = { seconds = 4.0, fps = 30, start = [["point", ".stage", 690, 395]], later = [
+    [0.3, ["glide", ".join", 0.5]],
+    [1.0, ["click", ".join"]],
+    [2.6, ["click", ".join"]],
+] }
+
+[[picture]]
+name = "step-13"
+step = 13
+lossy = 85
+moving = true
+clip = { seconds = 3.0, fps = 30, start = [["point", ".stage", 690, 395]], later = [
+    [0.3, ["glide", ".join", 0.5]],
+    [1.0, ["click", ".join"]],
+    [1.25, ["click", ".join"]],
+    [1.5, ["click", ".join"]],
+] }
 
 # The seven examples. What plays once in the mod plays again and again here
 
