@@ -32,11 +32,8 @@ final class QueuePage extends UIElement {
         note.addClass("note");
         note.onAnimation.connect(event -> {
             if (event.name().equals("visit") && event.phase() == AnimationPhase.END) {
-                // At the next frame: removing an element inside its own animation's END currently breaks the frame
-                note.document().post(() -> {
-                    note.removeSelf();
-                    show(area, index + 1);
-                });
+                note.removeSelf();
+                show(area, index + 1);
             }
         });
         area.append(note);
