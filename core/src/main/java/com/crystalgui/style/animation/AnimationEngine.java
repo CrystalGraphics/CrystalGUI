@@ -135,6 +135,28 @@ public final class AnimationEngine {
         boolean pausePending;
         /** {@code updatePlaybackRate}'s rate, taken at the next tick keeping its time; NaN for none. */
         double pendingRate = Double.NaN;
+        /** Sought or given a start since it last played: past its end it shows that time, not its end (the web's did-seek). */
+        boolean sought;
+        /**
+         * The group above it, whose transformed time is its time: Web Animations Level 2. Null for an animation of its
+         * own, and for a group's root, which holds the clock.
+         */
+        @Nullable
+        Running parent;
+        /** Where it starts in its parent's time, in nanoseconds: 0 in a group, the one before's end in a sequence. */
+        long childStart;
+        /** The element a group's keyframes play on: its effect's target or pseudo-element. */
+        @Nullable
+        Styleable home;
+        /** The group this node plays, root or nested; null for keyframes. */
+        @Nullable
+        GroupEffect group;
+        /** A group node's children, in order. */
+        @Nullable
+        List<Running> kids;
+        /** A group root's keyframe leaves, on their elements, in order. */
+        @Nullable
+        List<Running> leaves;
         /** Ticks its start has waited for its element's first layout, so it can start on the compositor. */
         int layoutWaits;
         /** The compositor's start it waits for, with the animations started in its frame: Chromium's synchronized start. */
@@ -317,6 +339,12 @@ public final class AnimationEngine {
                 spec.effectEasing() == null ? com.crystalgraphics.easing.CgEasings.LINEAR : spec.effectEasing());
     }
 
+    /** A time with no value: before a group's start with nothing filling it, or after its end with nothing held. */
+    static final long UNRESOLVED = Long.MIN_VALUE;
+
+    /** What groups roots there are: their clocks settle each tick, and their leaves are taken off when they end. */
+    private final List<Running> groups = new ArrayList<>();
+
     // ── What an Animation does ──────────────────────────────────────────────────────────────────────────────────
 
     /** The document's time, in nanoseconds: what every animation here is timed by. */
@@ -331,7 +359,20 @@ public final class AnimationEngine {
     }
 
     /** Nanoseconds into {@code one}, its rate applied: where it was held, or now. */
+    /**
+     * Its current time as Java reads it and a change keeps: held at its end once it runs past it, and at 0 run backwards
+     * past its start, as the web's finished state holds it.
+     */
     long timeNanos(Running one) {
+        long at = cur(one, ref(one));
+        if (one.pausedAt >= 0 || one.playPending || one.sought) return at;
+        if (one.rate < 0) return Math.max(at, 0);
+        long end = endNanos(one);
+        return end != Long.MAX_VALUE && at > end ? end : at;
+    }
+
+    /** Its time on its clock, never held: what its start time is worked out from. */
+    long runNanos(Running one) {
         return cur(one, ref(one));
     }
 
@@ -340,6 +381,7 @@ public final class AnimationEngine {
     }
 
     void seek(Styleable element, Running one, long nanos) {
+        one.sought = true;
         // A pause waiting for its frame is done now, held at the time sought: the web's setting the current time
         if (one.pausePending) {
             applyPendingRate(one);
@@ -349,7 +391,7 @@ public final class AnimationEngine {
         // A play waiting for its frame holds the time sought, and starts from it
         if (one.playPending && one.pausedAt < 0) one.pausedAt = time.getAsLong();
         one.start = ref(one) - (long) (nanos / one.rate);
-        stale(element);
+        stale(element, one);
     }
 
     /**
@@ -365,7 +407,7 @@ public final class AnimationEngine {
         } else if (one.pausedAt < 0) {
             one.pausePending = true;
         }
-        stale(element);
+        stale(element, one);
     }
 
     /**
@@ -373,6 +415,7 @@ public final class AnimationEngine {
      * pending, nothing; {@code seeked} (played again from its start or end) makes it pending all the same.
      */
     void resume(Styleable element, Running one, boolean seeked) {
+        one.sought = false;
         one.userPlayState = true;
         if (one.pausePending || one.pausedAt >= 0 || seeked) {
             // It starts at its frame from the time it holds now
@@ -381,11 +424,12 @@ public final class AnimationEngine {
             one.playPending = true;
         }
         if (one.replaced || one.cancelled) reinstate(element, one);
-        stale(element);
+        stale(element, one);
     }
 
     /** Runs it from now with nothing pending: {@code finish()}'s, whose start is resolved at once. */
     void resumeNow(Styleable element, Running one) {
+        one.sought = false;
         one.userPlayState = true;
         one.playPending = one.pausePending = false;
         applyPendingRate(one);
@@ -394,7 +438,7 @@ public final class AnimationEngine {
             one.pausedAt = -1;
         }
         if (one.replaced || one.cancelled) reinstate(element, one);
-        stale(element);
+        stale(element, one);
     }
 
     /**
@@ -402,6 +446,7 @@ public final class AnimationEngine {
      * pending rate taken. A start makes it run from there; null holds it at the time it shows.
      */
     void startAt(Styleable element, Running one, @Nullable Long nanos) {
+        one.sought = true;
         long at = timeNanos(one);
         applyPendingRate(one);
         one.playPending = one.pausePending = false;
@@ -418,8 +463,8 @@ public final class AnimationEngine {
             one.iteration = -1;
             one.ended = false;
         }
-        if (one.replaced || !listed(element, one)) reinstate(element, one);
-        stale(element);
+        if (one.replaced || (root(one) ? !groups.contains(one) : !listed(element, one))) reinstate(element, one);
+        stale(element, one);
     }
 
     /** Holds an idle {@code one} at its start, paused, so its time can be set: the web's current time on an idle animation. */
@@ -437,7 +482,7 @@ public final class AnimationEngine {
             return;
         }
         one.pendingRate = rate;
-        stale(element);
+        stale(element, one);
     }
 
     private void applyPendingRate(Running one) {
@@ -457,7 +502,7 @@ public final class AnimationEngine {
         long at = timeNanos(one);
         one.rate = rate;
         one.start = ref(one) - (long) (at / rate);
-        stale(element);
+        stale(element, one);
     }
 
     /** Where {@code one}'s effect ends, delays included, in nanoseconds; {@code Long.MAX_VALUE} for no end. */
@@ -476,6 +521,15 @@ public final class AnimationEngine {
 
     void cancel(Styleable element, Running one) {
         one.cancelled = true;
+        if (root(one)) {
+            groups.remove(one);
+            for (int i = 0; i < one.leaves.size(); i++) {
+                Running leaf = one.leaves.get(i);
+                Animated animated = active.get(leaf.home);
+                if (animated != null && animated.running.remove(leaf)) animated.stale = true;
+            }
+            return;
+        }
         if (one.transitioned != null) {
             Animated animated = active.get(element);
             if (animated != null && animated.transitions.remove(one)) {
@@ -495,6 +549,7 @@ public final class AnimationEngine {
 
     /** Starts {@code one} again from the beginning after a cancel, or for the first time. */
     void restart(Styleable element, Running one) {
+        one.sought = false;
         one.cancelled = false;
         one.start = time.getAsLong();
         one.playPending = true;
@@ -597,8 +652,35 @@ public final class AnimationEngine {
         if (animated != null) animated.stale = true;
     }
 
+    /** As {@link #stale(Styleable)}, for each element a group's leaves play on. */
+    private void stale(Styleable element, Running one) {
+        if (!root(one)) {
+            stale(element);
+            return;
+        }
+        for (int i = 0; i < one.leaves.size(); i++) stale(one.leaves.get(i).home);
+    }
+
     /** Back in the element's list, where taking it off or its being over left it. */
     private void reinstate(Styleable element, Running one) {
+        if (root(one)) {
+            for (int i = 0; i < one.leaves.size(); i++) {
+                Running leaf = one.leaves.get(i);
+                leaf.handle = one.handle;
+                leaf.iteration = -1;
+                leaf.ended = false;
+                attach(leaf.home, leaf, leaf.effect);
+                reinstate(leaf.home, leaf);
+            }
+            // A child's change, anywhere below, reaches the root's group: every start and length again
+            one.group.attach(() -> {
+                retime(one);
+                stale(element, one);
+            }, () -> cur(one, one.pausedAt >= 0 ? one.pausedAt : time.getAsLong()));
+            if (!groups.contains(one)) groups.add(one);
+            one.replaced = false;
+            return;
+        }
         Animated animated = animated(element);
         animated.parked.remove(one);
         if (one.transitioned != null) {
@@ -608,6 +690,104 @@ public final class AnimationEngine {
         }
         one.replaced = false;
         animated.stale = true;
+    }
+
+    /** A group's animation on {@code timeline}, its leaves made, not yet on any element. */
+    static Running grouped(GroupEffect group, AnimationTimeline timeline) {
+        Running root = new Running();
+        root.scripted = true;
+        root.group = group;
+        root.leaves = new ArrayList<>();
+        root.spec = groupSpec(group).withTimeline(timeline);
+        root.kids = new ArrayList<>();
+        build(root, root, group);
+        return root;
+    }
+
+    private static void build(Running root, Running node, GroupEffect group) {
+        for (AnimationEffect child : group.children) {
+            Running one;
+            if (child instanceof KeyframeEffect frames) {
+                one = scripted(frames, AnimationTimeline.AUTO);
+                one.home = frames.effectTarget();
+                root.leaves.add(one);
+            } else {
+                GroupEffect inner = (GroupEffect) child;
+                one = new Running();
+                one.scripted = true;
+                one.group = inner;
+                one.spec = groupSpec(inner);
+                one.kids = new ArrayList<>();
+                build(root, one, inner);
+            }
+            one.parent = node;
+            one.childStart = (long) (group.startOf(child) * 1e6);
+            one.handle = root.handle;
+            node.kids.add(one);
+        }
+    }
+
+    /** A group's spec, its {@code auto} duration its children's length. */
+    private static AnimationSpec groupSpec(GroupEffect group) {
+        return specOf(group.timing().duration(group.iterationDuration()), Composite.REPLACE);
+    }
+
+    /** A child's timing changed: every start and length in its group is worked out again, keeping the nodes. */
+    private static void retime(Running node) {
+        GroupEffect group = node.group;
+        node.spec = groupSpec(group).withTimeline(node.spec.timeline());
+        for (int i = 0; i < node.kids.size(); i++) {
+            Running kid = node.kids.get(i);
+            AnimationEffect effect = kid.group != null ? kid.group : kid.effect;
+            kid.childStart = (long) (group.startOf(effect) * 1e6);
+            if (kid.group != null) retime(kid);
+        }
+    }
+
+    /**
+     * Where a leaf's time starts in its root's, in nanoseconds, while every group above it moves time evenly (no easing,
+     * one iteration, forwards, from its start, ending no sooner than the leaf); {@link #UNRESOLVED} otherwise. What the
+     * compositor's snapshot can say with a start alone.
+     */
+    private static long linearOffset(Running leaf) {
+        long offset = leaf.childStart;
+        long end = leaf.childStart + endNanos(leaf.spec);
+        for (Running group = leaf.parent; group != null; group = group.parent) {
+            AnimationSpec spec = group.spec;
+            if (spec.effectEasing() != null || spec.iterations() != 1 || spec.iterationStart() != 0 || spec.reverse()
+                    || spec.alternate() || end > spec.duration()) {
+                return UNRESOLVED;
+            }
+            offset += spec.delay();
+            end = spec.delay() + spec.duration();
+            if (group.parent != null) {
+                offset += group.childStart;
+                end += group.childStart;
+            } else if (group.rate != 1) {
+                return UNRESOLVED;
+            }
+        }
+        return offset;
+    }
+
+    /** The root above {@code one}. */
+    private static Running rootOf(Running one) {
+        Running at = one;
+        while (at.parent != null) at = at.parent;
+        return at;
+    }
+
+    /**
+     * A group root's leaves carry its clock as their own start and rate where time maps evenly, so the
+     * compositor's snapshot of a leaf, which knows only a start and a rate, is right.
+     */
+    private static void mirror(Running root) {
+        for (int i = 0; i < root.leaves.size(); i++) {
+            Running leaf = root.leaves.get(i);
+            long offset = linearOffset(leaf);
+            leaf.rate = root.rate;
+            if (offset != UNRESOLVED) leaf.start = root.start + offset;
+        }
     }
 
     /** A script's animation of {@code effect} on {@code timeline}, not yet in any list. */
@@ -1098,6 +1278,7 @@ public final class AnimationEngine {
         promoted.clear();
         startedNow.clear();
         groupStart = null;
+        if (!groups.isEmpty()) tickGroups(now);
         if (active.isEmpty()) {
             announcePromotion();
             return;
@@ -1140,6 +1321,27 @@ public final class AnimationEngine {
             event.element().transitionEvent(event.property(), event.phase());
         }
         transitionEvents.clear();
+    }
+
+    /** Each root's pending tasks, its leaves' clocks, and a root that is over taken off with its leaves. */
+    private void tickGroups(long now) {
+        settle(groups, now);
+        for (int i = groups.size() - 1; i >= 0; i--) {
+            Running root = groups.get(i);
+            mirror(root);
+            boolean over = root.rate > 0 ? cur(root, root.pausedAt >= 0 ? root.pausedAt : now) >= endNanos(root)
+                    : cur(root, root.pausedAt >= 0 ? root.pausedAt : now) <= 0;
+            if (over && !root.spec.forwards() && root.pausedAt < 0 && !root.playPending) {
+                root.ended = true;
+                groups.remove(i);
+                for (int j = 0; j < root.leaves.size(); j++) {
+                    Running leaf = root.leaves.get(j);
+                    Animated animated = active.get(leaf.home);
+                    if (animated != null && animated.running.remove(leaf)) animated.stale = true;
+                }
+                if (root.handle != null) root.handle.poll();
+            }
+        }
     }
 
     /** What settled its pending tasks this tick: their ready promises, once promotion has run. */
@@ -1264,7 +1466,7 @@ public final class AnimationEngine {
         for (int i = animated.running.size() - 1; i >= 0; i--) {
             Running one = animated.running.get(i);
             if (one.persisted) continue;
-            boolean over = one.scripted && one.ended && !one.spec.forwards();
+            boolean over = one.scripted && one.ended && !one.spec.forwards() && one.parent == null;
             boolean was = one.replaced;
             one.replaced = over || replacedBy(animated, i);
             // A CSS animation is read again from the style, so it stays in the list and is only called replaced
@@ -1355,7 +1557,28 @@ public final class AnimationEngine {
 
     /** Nanoseconds into {@code one} at {@code ref}, its rate applied. */
     static long cur(Running one, long ref) {
-        return (long) ((ref - one.start) * one.rate);
+        if (one.parent == null) return (long) ((ref - one.start) * one.rate);
+        long inherited = transformed(one.parent, ref);
+        return inherited == UNRESOLVED ? UNRESOLVED : inherited - one.childStart;
+    }
+
+    /**
+     * A group's transformed time: where it is in its iteration, eased by it unclamped, times its iteration duration
+     * (Level 2, §2.8.2). Unresolved where the group shows nothing, which clips its children (§2.9.1).
+     */
+    private static long transformed(Running group, long ref) {
+        long local = cur(group, group.parent == null && group.pausedAt >= 0 ? group.pausedAt : ref);
+        if (local == UNRESOLVED) return UNRESOLVED;
+        double progress = keyframeAt(group.spec, local - group.spec.delay());
+        if (Double.isNaN(progress)) return UNRESOLVED;
+        CgEasing easing = group.spec.effectEasing();
+        double eased = easing == null ? progress : easing.ease(progress);
+        return (long) (eased * group.spec.duration());
+    }
+
+    /** A group's root: its own clock, with leaves on their elements. */
+    private static boolean root(Running one) {
+        return one.group != null && one.parent == null;
     }
 
     /** What {@code one} shows at {@code now}, as one number: its timeline's progress, or its own time. */
@@ -1401,6 +1624,7 @@ public final class AnimationEngine {
             scrolled(element, one);
             return;
         }
+        if (one.parent != null && cur(one, now) == UNRESOLVED) return;
         long elapsed = spec.trigger() == null ? cur(one, now) - spec.delay() : one.held - spec.delay();
         // Not yet triggered: nothing, but for a backwards fill
         if (spec.trigger() != null && !one.triggered) elapsed = -1;
@@ -1647,6 +1871,10 @@ public final class AnimationEngine {
             } else {
                 one.start = start;
                 one.waitsFor = null;
+                if (one.parent != null) {
+                    long offset = linearOffset(one);
+                    if (offset != UNRESOLVED) rootOf(one).start = start - offset;
+                }
                 if (one.handle != null) one.handle.readyIfSettled();
             }
         }
@@ -1777,6 +2005,10 @@ public final class AnimationEngine {
 
     private boolean promotable(Styleable element, Running one, long now) {
         if (!PROMOTES || !presented.getAsBoolean() || documentRate.getAsDouble() != 1) return false;
+        if (one.parent != null) {
+            Running root = rootOf(one);
+            if (root.pausedAt >= 0 || root.playPending || linearOffset(one) == UNRESOLVED) return false;
+        }
         if (one.cancelled || one.pausedAt >= 0 || one.rate == 0) return false;
         AnimationSpec spec = one.spec;
         if (spec.timeline().kind() != AnimationTimeline.Kind.AUTO || spec.trigger() != null) return false;

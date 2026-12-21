@@ -468,6 +468,14 @@ so (`userPlayState`) until the CSS stops asking for it. Times are milliseconds a
 `animation-timeline` and `timeline-trigger`: an `AnimationTimeline` with a `source` element is what the engine reads. A
 `KeyframesRule` (`StyleSheet.keyframesRule`) edits `@keyframes` live.
 
+**Groups** (`GroupEffect`, `SequenceEffect`: Web Animations Level 2) play several effects as one `Animation`. The engine
+keeps a group's root `Running` in its own list (`groups`), settled each tick before anything samples, and a keyframe leaf on
+each element whose time is its parent's transformed time (`cur` through `parent`; `UNRESOLVED` where the group clips it). A
+leaf is never taken off at its own end, and is promoted only while every group above it maps time linearly
+(`linearOffset`). `SequenceTimeline` holds and seeks the animations it follows to a `CgSequencePlayer`'s playhead each
+frame. **A finished animation's time holds at its end** (`timeNanos`), unless it was sought there: the web's finished
+state.
+
 **One clock, the document's**: `UIDocument.timeline()` (`StyleEngine.getTimeline()`) is the host's time
 (`DocumentTimeline.hostNanos()`: `CgFrameClock`, or the wall until a host has advanced it, as in a test) read
 once at the start of each frame and style pass, through the document's own pause and playback rate. Both engines, view

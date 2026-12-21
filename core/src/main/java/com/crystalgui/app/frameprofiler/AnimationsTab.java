@@ -11,6 +11,10 @@ import com.crystalgui.desktop.app.DesktopApplicationHost;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.animation.Animation;
+import com.crystalgui.style.animation.AnimationEffect;
+import com.crystalgui.style.animation.GroupEffect;
+import com.crystalgui.style.animation.KeyframeEffect;
+import com.crystalgui.style.animation.SequenceEffect;
 import com.crystalgui.style.transition.CssTimingFunction;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
@@ -272,7 +276,9 @@ public class AnimationsTab extends UIElement {
         String state = animation.playState().name().toLowerCase(Locale.ROOT);
         String timing = end > 0 ? String.format(Locale.ROOT, "%.0f / %.0f ms", time, end)
                 : String.format(Locale.ROOT, "%.0f ms, no end", time);
-        String title = kind(animation) + "  " + label(animation) + "  on " + describe(animation.target());
+        String title = animation.effect() instanceof GroupEffect group
+                ? kind(animation) + "  " + label(animation) + ":  " + children(group)
+                : kind(animation) + "  " + label(animation) + "  on " + describe(animation.target());
         String details = state + "  ·  " + timing + "  ·  " + curve(animation.easing())
                 + (animation.waitingForPresent() ? "  ·  compositor, waiting for its present"
                 : animation.onCompositor() ? "  ·  compositor" : "");
@@ -359,9 +365,23 @@ public class AnimationsTab extends UIElement {
     }
 
     private static String label(Animation animation) {
+        if (animation.effect() instanceof GroupEffect group) {
+            return (group instanceof SequenceEffect ? "sequence of " : "group of ") + group.children().size();
+        }
         if (animation.animationName() != null) return animation.animationName();
         if (animation.transitionProperty() != null) return animation.transitionProperty();
         return animation.id().isEmpty() ? "animate()" : animation.id();
+    }
+
+    /** A group's children, in order, nested groups in brackets: the tree in one line. */
+    private static String children(GroupEffect group) {
+        StringBuilder out = new StringBuilder();
+        for (AnimationEffect child : group.children()) {
+            if (out.length() > 0) out.append(", ");
+            if (child instanceof GroupEffect inner) out.append('[').append(children(inner)).append(']');
+            else out.append(describe(((KeyframeEffect) child).target()));
+        }
+        return out.toString();
     }
 
     private static String curve(@Nullable CgEasing easing) {

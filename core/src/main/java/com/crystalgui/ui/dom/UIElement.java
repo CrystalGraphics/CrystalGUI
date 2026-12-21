@@ -224,7 +224,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     public Animation animate(KeyframeEffect effect, Timeline timeline) {
         UIDocument owner = document();
         if (owner == null) throw new IllegalStateException("<" + name + "> is not in a document");
-        return owner.styles().animate(effect.effectTarget(), effect, timeline.spec());
+        return timeline.adopt(owner.styles().animate(effect.effectTarget(), effect, timeline.spec()));
     }
 
     /** Every animation on this element, in the web's order: CSS animations, then those made from Java. */

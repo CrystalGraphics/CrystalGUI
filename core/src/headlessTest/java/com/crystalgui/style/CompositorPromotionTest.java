@@ -11,6 +11,9 @@ import com.crystalgui.style.animation.Animation;
 import com.crystalgui.style.animation.AnimationEngine;
 import com.crystalgui.style.animation.CompositorAnimation;
 import com.crystalgui.style.animation.EffectTiming;
+import com.crystalgui.style.animation.GroupEffect;
+import com.crystalgui.style.animation.AnimationTimeline;
+import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.style.animation.Keyframe;
 import com.crystalgui.style.animation.KeyframeEffect;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -206,5 +209,37 @@ public class CompositorPromotionTest {
             frame(0.1);
             assertEquals("the edit, not its two values, at " + i, shownTransform(), engine().promoted(card).transformAt(now));
         }
+    }
+
+    private GroupEffect slideGroup(EffectTiming timing) {
+        return new GroupEffect(Arrays.asList(new KeyframeEffect(card, Arrays.asList(
+                Keyframe.at(0).set("transform", "translate(0px, 0px)"),
+                Keyframe.at(1).set("transform", "translate(100px, 0px)")), EffectTiming.of(1000).delay(200))), timing);
+    }
+
+    @Test
+    public void aChildOfALinearGroupIsPromotedAndSampledAsTheDocumentShowsIt() {
+        new Animation(slideGroup(EffectTiming.auto().delay(100)), AnimationTimeline.AUTO).play();
+        frame(0);
+        CompositorAnimation picture = engine().promoted(card);
+        assertNotNull("a group that moves time evenly: its child promotes", picture);
+        picture.startAt(now);
+        for (int i = 1; i <= 12; i++) {
+            frame(0.1);
+            // Before its delays end, the document has no transform and the compositor the identity: the same picture
+            assertEquals("transform at " + i, orNone(shownTransform()), orNone(engine().promoted(card).transformAt(now)));
+        }
+    }
+
+    private static Transform orNone(Transform transform) {
+        return transform == null ? Transform.IDENTITY : transform;
+    }
+
+    @Test
+    public void aChildOfAnEasedGroupStaysOnTheDocument() {
+        new Animation(slideGroup(EffectTiming.auto().easing(CgEasings.EASE_IN)), AnimationTimeline.AUTO).play();
+        frame(0);
+        frame(0.1);
+        assertNull("its time is eased by its group: no start and rate say that", engine().promoted(card));
     }
 }
