@@ -46,6 +46,8 @@ public final class WindowGeometryTransition {
     public static final String CLASS = "window";
 
     private static final Map<UIElement, Batch> WAITING = new WeakHashMap<>();
+    /** The handle whose name each window carries now: an older transition ending must not take a newer one's. */
+    private static final Map<UIElement, Handle> NAMED = new WeakHashMap<>();
     private static int named;
 
     private WindowGeometryTransition() {
@@ -81,7 +83,7 @@ public final class WindowGeometryTransition {
         public void cancel() {
             if (over) return;
             over = true;
-            unname(window);
+            unname(this);
             ViewTransition running = transition;
             if (running != null && !running.isFinished()) running.skipTransition();
         }
@@ -101,6 +103,7 @@ public final class WindowGeometryTransition {
         }
         Handle handle = new Handle(window, settle, "window-geometry-" + (++named));
         // Named now, so the frame that starts the transition has it in the window's style
+        NAMED.put(window, handle);
         window.generalStyle(g -> {
             g.set(StylePropertyRegistry.VIEW_TRANSITION_NAME, handle.name);
             g.set(StylePropertyRegistry.VIEW_TRANSITION_CLASS, List.of(CLASS));
@@ -125,7 +128,7 @@ public final class WindowGeometryTransition {
         for (Handle each : batch.handles) {
             if (each.over) continue;
             each.over = true;
-            unname(each.window);
+            unname(each);
             each.settle.run();
         }
     }
@@ -145,12 +148,16 @@ public final class WindowGeometryTransition {
             for (Handle each : moving) {
                 if (each.over) continue;
                 each.over = true;
-                unname(each.window);
+                unname(each);
             }
         });
     }
 
-    private static void unname(UIElement window) {
+    /** Takes {@code handle}'s name off its window, unless a later move has named it since. */
+    private static void unname(Handle handle) {
+        UIElement window = handle.window;
+        if (NAMED.get(window) != handle) return;
+        NAMED.remove(window);
         window.getStyle().removeCandidates(StylePropertyRegistry.VIEW_TRANSITION_NAME, slot -> slot.origin() == StyleOrigin.INLINE);
         window.getStyle().removeCandidates(StylePropertyRegistry.VIEW_TRANSITION_CLASS, slot -> slot.origin() == StyleOrigin.INLINE);
     }

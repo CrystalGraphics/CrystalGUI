@@ -47,6 +47,12 @@ desktop .__windows__:active-view-transition {
     view-transition-name: none;
 }
 
+/* A moving window's pictures go over every window but under the layer's overlay band (WindowManager.DIALOG_BAND,
+   2^21), where notifications and free dialogs stay on top of it, as they do of the window itself */
+desktop .__windows__ > view-transition {
+    z-index: 2097151;
+}
+
 ::view-transition-group(*.window) {
     animation-duration: 250ms;
     animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
