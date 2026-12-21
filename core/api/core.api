@@ -18523,6 +18523,9 @@ com/crystalgui/ui/box/Box
   method public markLayoutDirty ()V
   method public maxScrollLeft ()F
   method public maxScrollTop ()F
+  method public movedBaked ()Lorg/joml/Matrix4f;
+  method public movedCornerX ()F
+  method public movedCornerY ()F
   method public movedNode (J)I
   method public movedWorld ()Lorg/joml/Matrix4f;
   method public node ()Lcom/crystalgui/ui/dom/UIElement;

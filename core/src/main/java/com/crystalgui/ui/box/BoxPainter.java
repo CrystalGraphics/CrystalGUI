@@ -339,19 +339,41 @@ public final class BoxPainter {
                 return;
             }
         }
-        // A BOX A COMPOSITOR MOVES (`will-change: transform`) is drawn in its own space, under a node that is a
-        // whole-pixel translation to its corner: a move is the node's value.
+        // A BOX A COMPOSITOR MOVES (`will-change: transform`) is drawn in its own space, under a node at its corner at
+        // rest, rounded to whole pixels: a move is the node's value.
         if (NODES.get() && projecting == 0 && box.willChangeTransform()) {
             Matrix4f origin = nodeOrigin.set(base).mul(box.localToWorld());
             movedWorld.set(origin);
-            // AT ITS CORNER AT REST: its own transform is drawn over the node, so a flight leaves the node where it is.
             if (box.isTransformed()) origin.set(base).mul(box.restToWorld());
             float x = Math.round(origin.m30()), y = Math.round(origin.m31());
             CgCanvas canvas = ctx.canvas();
             canvas.save().setTransform(1f, 0f, 0f, 1f, 0f, 0f);
             try {
-                box.noteMovedNode(canvas.movable(1f, 0f, 0f, 1f, x, y), ctx.frameId(), movedWorld);
                 Matrix4f inner = new Matrix4f(base).translateLocal(-x, -y, 0f);
+                int node;
+                if (box.isTransformed()) {
+                    // DRAWN FROM ITS REST, the move on the node: glyphs snap to the pose they are recorded under, so drawn
+                    // at each frame's transform they stepped against the edges. A compositor's flight is drawn unscaled
+                    // and scaled there, as Chromium holds a layer's raster scale through a transform animation. A scale
+                    // within half a pixel of 1 is drawn as 1. The node is a whole-pixel translation: a layer cannot open
+                    // in a scaled node, and one inside is floored with it
+                    Matrix4f delta = nodeDelta.set(movedWorld).mul(origin.invert(nodeRestInverse));
+                    float extent = Math.max(box.width(), box.height()) * Math.max(Math.abs(origin.m00()), Math.abs(origin.m11()));
+                    float a = delta.m00(), b = delta.m01(), c = delta.m10(), d = delta.m11();
+                    if (box.animatesOnCompositor()
+                            || (Math.abs(a - 1f) + Math.abs(b) + Math.abs(c) + Math.abs(d - 1f)) * extent < 0.5f) {
+                        a = d = 1f;
+                        b = c = 0f;
+                    }
+                    node = canvas.movable(1f, 0f, 0f, 1f, Math.round(delta.m00() * x + delta.m10() * y + delta.m30()),
+                            Math.round(delta.m01() * x + delta.m11() * y + delta.m31()));
+                    inner.mul(box.restToWorld()).mul(nodeRestInverse.set(box.localToWorld()).invert())
+                            .mulLocal(nodeDelta.identity().m00(a).m01(b).m10(c).m11(d));
+                    box.noteMovedNode(node, ctx.frameId(), movedWorld, x, y, a, b, c, d);
+                } else {
+                    node = canvas.movable(1f, 0f, 0f, 1f, x, y);
+                    box.noteMovedNode(node, ctx.frameId(), movedWorld, x, y, 1f, 0f, 0f, 1f);
+                }
                 // GLASS IN IT: drawn into the frame as any box, where its backdrop is the frame behind it -- a surface
                 // holds only the box. Unless its picture is all that is shown of it
                 Surface.Owner owner = box.node() instanceof Surface.Owner o ? o : null;
@@ -1325,6 +1347,8 @@ public final class BoxPainter {
 
     /** {@link #paintChildren}'s scratch for a scroll node's origin, read at once. */
     private final Matrix4f nodeOrigin = new Matrix4f();
+    /** A moved box's node: from its rest to where its transform puts it. */
+    private final Matrix4f nodeDelta = new Matrix4f(), nodeRestInverse = new Matrix4f();
     /** A moved box's world before rounding, handed to the box at once. */
     private final Matrix4f movedWorld = new Matrix4f();
 
