@@ -1,21 +1,20 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.style.animation.Animation;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.Locale;
+import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgraphics.api.canvas.CgKeptLayer;
-import com.crystalgraphics.easing.CgEasing;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.animation.AnimationEvent;
 import com.crystalgui.style.property.StylePropertyRegistry;
-import com.crystalgui.style.property.visual.border.LengthPercent;
-import com.crystalgui.style.property.visual.transform.Transform;
-import com.crystalgui.style.transition.TransitionSpec;
 import com.crystalgui.style.transition.ViewTransitionScope;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.service.AnchoredPlacement;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.Set;
@@ -153,6 +152,7 @@ public final class ViewTransition {
         }
     }
 
+    private static final AtomicLong SERIAL = new AtomicLong();
     private static final Name OVERLAY = Name.of("view-transition");
     private static final Name GROUP = Name.of("view-transition-group");
     private static final Name PAIR = Name.of("view-transition-image-pair");
@@ -168,6 +168,13 @@ public final class ViewTransition {
     public final Signal.Value<ViewTransition> onSkipped = new Signal.Value<>();
 
     private final UIDocument document;
+    /** This transition's groups, apart from another's running beside it. */
+    private final String transitionClass = "_vtx-" + SERIAL.incrementAndGet();
+    /** The groups' moves while it runs: a user-agent sheet, taken away when it ends. */
+    @Nullable
+    private StyleSheet moves;
+    /** The new pictures' animations have been put on the transition's time. @see #align */
+    private boolean aligned;
     /** The element it covers: the document, or one with {@code view-transition-scope: all}. */
     private final UIElement scope;
     private final Runnable update;
@@ -388,6 +395,7 @@ public final class ViewTransition {
     /** The group of {@code capture}, in the one it is nested in, or under {@code ::view-transition}. */
     private void group(Capture capture) {
         UIElement group = new UIElement(GROUP);
+        group.addClass(transitionClass);
         capture.group = group;
         capture.pair = new UIElement(PAIR);
         dress(group, capture);
@@ -468,79 +476,106 @@ public final class ViewTransition {
                 capture.after = rect;
             }
             started = document.timeline().nanos();
-            // Already where it was, so the frame of the update does not show it where it is going
-            place(0L);
+            move();
+            hideNamed();
         } else if (state == State.RUNNING) {
-            long elapsed = document.timeline().nanos() - started;
-            if (place(elapsed)) {
+            if (!aligned) align();
+            hideNamed();
+            // Over when nothing on its pseudo-elements still runs, as Chromium's
+            if (!running()) {
                 done = true;
                 if (waitingFor == 0) finish();
             }
         } else if (state == State.SWAPPED) {
-            place(0L);
+            hideNamed();
         }
         return state != State.DONE;
     }
 
-    /** Everything where it is {@code elapsed} nanoseconds in; true once every part is done. */
-    private boolean place(long elapsed) {
-        boolean done = true;
-        Map<String, AnchoredPlacement.Rect> shown = new HashMap<>();
+    /**
+     * Each group that moves gets its new place as its own style and an animation from where it was, as Chromium's
+     * generated {@code -ua-view-transition-group-anim-<name>}: a user-agent sheet, so an author's {@code animation} on
+     * the group replaces it, and its timing is the group's {@code animation-*}.
+     */
+    private void move() {
+        StringBuilder css = new StringBuilder();
         for (Capture capture : captures.values()) {
-            UIElement group = capture.group;
-            long duration = time(group, StylePropertyRegistry.ANIMATION_DURATION, 250_000_000L);
-            long delay = time(group, StylePropertyRegistry.ANIMATION_DELAY, 0L);
-            double linear = duration <= 0 ? 1 : Math.max(0, Math.min(1, (elapsed - delay) / (double) duration));
-            float t = (float) easing(group).ease(linear);
-            done &= elapsed >= delay + duration;
-            AnchoredPlacement.Rect from = capture.before != null ? capture.before : capture.after;
+            if (capture.group == null) continue;
             AnchoredPlacement.Rect to = capture.after != null ? capture.after : capture.before;
-            AnchoredPlacement.Rect now = new AnchoredPlacement.Rect(lerp(from.x(), to.x(), t), lerp(from.y(), to.y(), t),
-                    lerp(from.width(), to.width(), t), lerp(from.height(), to.height(), t));
-            Capture parent = capture.parent == null ? null : captures.get(capture.parent);
-            AnchoredPlacement.Rect in = parent == null ? null : shown.get(parent.name);
-            if (group != null && in != null) {
-                // A nested group moves from where it was in its parent to where it is in it, by its own time, and
-                // rides with the parent: its place is the parent's now, plus that
-                AnchoredPlacement.Rect pFrom = parent.before != null ? parent.before : parent.after;
-                AnchoredPlacement.Rect pTo = parent.after != null ? parent.after : parent.before;
-                float rx = lerp(from.x() - pFrom.x(), to.x() - pTo.x(), t), ry = lerp(from.y() - pFrom.y(), to.y() - pTo.y(), t);
-                size(capture, new AnchoredPlacement.Rect(rx, ry, now.width(), now.height()));
-                now = new AnchoredPlacement.Rect(in.x() + rx, in.y() + ry, now.width(), now.height());
-            } else if (group != null) {
-                size(capture, now);
+            if (to == null) continue;
+            AnchoredPlacement.Rect end = place(capture, to, false);
+            size(capture, capture.parent == null ? to : relative(to, captures.get(capture.parent), false));
+            if (capture.before == null || capture.after == null) continue;
+            AnchoredPlacement.Rect start = place(capture, capture.before, true);
+            if (start.equals(end)) continue;
+            String name = "-ua-view-transition-group-anim-" + capture.name;
+            css.append("@keyframes ").append(name).append(" { from {").append(" left: ").append(px(start.x()))
+                    .append("; top: ").append(px(start.y())).append("; width: ").append(px(start.width()))
+                    .append("; height: ").append(px(start.height())).append("; } }\n");
+            css.append("view-transition-group.").append(transitionClass).append("._vt-").append(capture.name)
+                    .append(" { animation-name: ").append(name).append("; }\n");
+        }
+        if (css.length() == 0) return;
+        moves = StyleSheet.userAgent(css.toString(), "view transition");
+        document.styles().addStylesheet(moves);
+    }
+
+    /** {@code rect} as {@code capture}'s group box has it: from its parent group's corner, else the scope's. */
+    private AnchoredPlacement.Rect place(Capture capture, AnchoredPlacement.Rect rect, boolean before) {
+        AnchoredPlacement.Rect in = relative(rect, capture.parent == null ? null : captures.get(capture.parent), before);
+        return capture.parent == null ? inScope(in) : in;
+    }
+
+    private static String px(float value) {
+        return String.format(Locale.ROOT, "%.3fpx", value);
+    }
+
+    /**
+     * The new pictures' animations from the transition's start, with the others: every pseudo-element's runs from one
+     * time, as Chromium's start together. A new picture can only be made the frame after the update, a frame late.
+     */
+    private void align() {
+        aligned = true;
+        double since = (document.timeline().nanos() - started) / 1e6;
+        for (Capture capture : captures.values()) {
+            if (capture.incoming == null) continue;
+            for (Animation each : capture.incoming.getAnimations()) each.currentTime(since);
+        }
+    }
+
+    /** Whether anything on the pseudo-elements still runs: paused counts, as on the web. */
+    private boolean running() {
+        return running(overlay);
+    }
+
+    private static boolean running(UIElement element) {
+        for (Animation each : element.getAnimations()) {
+            Animation.PlayState state = each.playState();
+            if (state == Animation.PlayState.RUNNING
+                    || state == Animation.PlayState.PAUSED) {
+                return true;
             }
-            shown.put(capture.name, now);
+        }
+        for (UINode child : element.children()) {
+            if (child instanceof UIElement each && running(each)) return true;
+        }
+        return false;
+    }
+
+    /** A named element is shown by its picture: until its new picture is drawn, the element itself is hidden. */
+    private void hideNamed() {
+        for (Capture capture : captures.values()) {
             Box live = capture.element == null ? null : capture.element.box();
             // The root is the whole surface: it fades under its old picture, and never moves
             if (live == null || capture.element == scope) continue;
-            // A named element is shown by its picture; until it is drawn, it stays where it is
             if (capture.incoming == null && capture.before == null) live.setOpacity(0f);
         }
-        return done;
-    }
-
-    private static float lerp(float a, float b, float t) {
-        return a + (b - a) * t;
-    }
-
-    private static long time(@Nullable UIElement group, com.crystalgui.style.property.StyleProperty<List<String>> property,
-                             long otherwise) {
-        if (group == null) return otherwise;
-        String first = group.computedStyle().get(property).get(0);
-        if (first.equalsIgnoreCase("auto")) return otherwise;
-        return TransitionSpec.parseTime(first, first);
-    }
-
-    private static CgEasing easing(@Nullable UIElement group) {
-        String first = group == null ? "ease"
-                : group.computedStyle().get(StylePropertyRegistry.ANIMATION_TIMING_FUNCTION).get(0);
-        return TransitionSpec.parseTimingFunction(first);
     }
 
     private void finish() {
         if (state == State.DONE) return;
         state = State.DONE;
+        if (moves != null) document.styles().removeStylesheet(moves);
         for (String each : states) scope.setState(each, false);
         for (Capture capture : captures.values()) {
             if (capture.picture != null) capture.picture.keep(false);

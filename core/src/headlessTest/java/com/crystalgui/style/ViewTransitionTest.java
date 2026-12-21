@@ -3,6 +3,7 @@ package com.crystalgui.style;
 import java.util.List;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertNull;
 
 import org.junit.Test;
@@ -294,5 +295,21 @@ public class ViewTransitionTest {
         UIElement deep = (UIElement) document.querySelector("view-transition-group._vt-deep");
         assertEquals("an element in a shadow tree has a group", true, deep != null);
         assertEquals("the class chooses it", List.of("3s"), deep.computedStyle().get(StylePropertyRegistry.ANIMATION_DURATION));
+    }
+
+    @Test
+    public void aGroupStyledWithASpringBouncesPastWhereItGoes() {
+        lay("::view-transition-group(card) { animation-duration: 1s; animation-timing-function: spring(0.5); }");
+        ViewTransition transition = document.startViewTransition(
+                () -> card.getStyle().getLayoutGroup().marginLeft(100f));
+        float furthest = 0f;
+        for (int i = 0; i < 24 && !transition.isFinished(); i++) {
+            frame(50);
+            furthest = Math.max(furthest, shownX());
+        }
+        assertTrue("an ordinary animation of the group, so its own easing moves it: past 100 and back",
+                furthest > 101f);
+        assertEquals(true, transition.isFinished());
+        assertEquals(100f, card.box().localToWorld().m30(), 0.5f);
     }
 }

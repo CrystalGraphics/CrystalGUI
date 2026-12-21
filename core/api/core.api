@@ -15860,6 +15860,7 @@ com/crystalgui/style/sheet/StyleSheet
   method public,static parse (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/style/sheet/StyleSheet;
   method public,static parseTheme (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/style/sheet/StyleSheet;
   method public,static themeVariables (Ljava/lang/String;)Ljava/util/Map;
+  method public,static userAgent (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/style/sheet/StyleSheet;
 com/crystalgui/style/sheet/StyleSheetRegistry
   access public,final
   extends java/lang/Object
