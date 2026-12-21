@@ -197,10 +197,12 @@ The same two parts, keyframes and `animation`, on things you'd put in a game:
 | [animation-duration](#animation-duration) | sets how long one play takes |
 | [animation-timing-function](#animation-timing-function) | sets how the speed changes along the way |
 | [animation-delay](#animation-delay) | sets how long it waits before starting |
+| [animation-delay-end](#animation-delay-end) | sets how long it counts as running after its last play |
 | [animation-iteration-count](#animation-iteration-count) | sets how many times it plays |
 | [animation-direction](#animation-direction) | plays it forwards, backwards or both in turn |
 | [animation-fill-mode](#animation-fill-mode) | says what the element looks like before it starts and after it ends |
 | [animation-play-state](#animation-play-state) | pauses it |
+| [animation-composition](#animation-composition) | replaces the element's own value, or adds to it |
 
 ---
 
@@ -254,6 +256,35 @@ The pictures here have this CSS, as well as the CSS in their labels:
 - **A property that can't change gradually,** such as `font-family`, jumps to the next value halfway between two moments.
   Each property's entry has an **Animates** line that says which it is.
 - **If two stylesheets use the same name,** the one added last wins.
+
+### A moment's own timing function and composition
+
+A moment can set [animation-timing-function](#animation-timing-function) and [animation-composition](#animation-composition)
+as well as the properties it moves. They are for the stretch from that moment to the next one, so each stretch can have
+its own easing. The card here goes `0%`, `50%`, `100%`. The first clip has one easing for all of it. In the second, the first
+stretch steps in four jumps, and the second stretch eases out:
+
+<p><img src="../../../../images/css/reference/motion/animations/keyframe-easing.webp" alt="A clip of the gold card twice, on strips with a mark halfway. With animation-timing-function: linear it slides across at one speed. With a timing function in two moments, it moves to the middle in four jumps, then slows down smoothly as it reaches the end" width="570"></p>
+
+```css
+@keyframes slide {
+    0%   { transform: translateX(0);     animation-timing-function: steps(4); }
+    50%  { transform: translateX(110px); animation-timing-function: ease-out; }
+    100% { transform: translateX(220px); }
+}
+```
+
+- **The last moment's easing has nowhere to go,** so it does nothing. A moment that has none uses the easing of the
+  animation, which is `ease` unless [animation-timing-function](#animation-timing-function) says otherwise.
+- **A moment's composition** is how its own value joins what is under it, and the next moment's has its own. See
+  [animation-composition](#animation-composition).
+- **A moment can't set the other `animation-` properties,** such as `animation-duration`: they belong to the whole animation.
+
+### A moment named for a part of a scroll
+
+In an animation that follows a view timeline, a moment can be a part of the timeline instead of a percentage of the
+animation: `entry 25%` is a quarter of the way through the time the element is coming in. See
+[Moments named for a part](scroll-driven-animations.md#moments-named-for-a-part).
 
 ---
 
@@ -565,6 +596,39 @@ several dots the same animation and delays `0.2s` apart, and they move one after
 
 ---
 
+## animation-delay-end
+
+Sets how long the animation still counts as running after its last play. **This one is CrystalGUI's.** It comes from a draft
+of CSS Animations Level 2, and no web browser has it yet.
+
+```css
+.toast {
+    animation: leave 0.3s ease-in forwards;
+    animation-delay-end: 2s;
+}
+```
+
+The toast leaves in `0.3s` and stays gone, and the `END` event of [Hear about an animation from Java](#hear-about-an-animation-from-java)
+comes two seconds after that. Nothing on the screen is different: what changes is when the animation is over. Code that waits
+for the end of the animation, such as removing the toast, waits the extra time.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| a time | the end comes that long after the last play | `animation-delay-end: 2s` |
+| `0s` | the end comes when the last play does | `animation-delay-end: 0s` |
+
+**How it combines:**
+
+- **The last picture is held through it** when [animation-fill-mode](#animation-fill-mode) is `forwards` or `both`.
+- **It is never negative,** and a moment can't set it.
+- **The [animation](#animation) shorthand sets it to `0s`.** Set it after the shorthand.
+
+**Default:** `0s` · **Inherited:** no · **Animates:** no
+
+---
+
 ## animation-iteration-count
 
 Sets how many times the keyframes play.
@@ -852,11 +916,29 @@ The pictures here have this CSS, as well as the CSS in their labels:
 | Value | What it does | Try |
 |---|---|---|
 | `replace` | uses the animation's value on its own | `animation-composition: replace` |
-| `add` | puts the animation's value on top of the element's own | `animation-composition: add` |
-| `accumulate` | the same as `add` | `animation-composition: accumulate` |
+| `add` | puts the animation's value after the element's own: numbers, lengths and colours are added, and a list is joined | `animation-composition: add` |
+| `accumulate` | combines the two item by item where they are the same kind, and joins them where they aren't | `animation-composition: accumulate` |
 
-**How it combines:** numbers, lengths in pixels, colours and transforms can be added. Any other value is replaced,
-whatever this says.
+**What `add` and `accumulate` make of each kind of value**
+
+A card has `transform: scale(1.5)`, and `grow` goes from `scale(1)` to `scale(2)`:
+
+<p><img src="../../../../images/css/reference/motion/animations/accumulate.webp" alt="A clip of the gold card three times, growing. With replace, it grows from its own size to twice that. With add, it starts at one and a half times and grows to three times, because the two scales are one after the other. With accumulate, it starts at one and a half and grows to two and a half, because one scale is made from the two" width="570"></p>
+
+| The value is | `add` | `accumulate` |
+|---|---|---|
+| a number, a length, a colour | the two added (a colour per channel, up to the most it can be) | the same |
+| a `transform` | the animation's functions after the element's: `scale(1.5) scale(2)` is `3` | functions of one kind combine: `scale(1.5)` with `scale(2)` is `scale(2.5)`, and `translate(10px)` with `translate(20px)` is `translate(30px)`. Any that don't match are joined as `add` does |
+| a `filter` | the functions joined, the element's first | functions of one kind combine, from what changes nothing: `brightness(1.5)` and `brightness(1.2)` make `brightness(1.7)` |
+| a `box-shadow`, `text-shadow` or `picture-shadow` | the shadows joined | shadows of one kind (both inset, or both not) combine: offsets, blur and spread added. The rest are joined |
+| anything else, such as a keyword | the animation's value | the same |
+
+**In a moment:** each moment can set `animation-composition` for itself. The animation's value for that moment is
+combined with what is under it, and the animation moves between the combined values. `from { animation-composition: add; }`
+makes only the start an addition.
+
+**How it combines:** it's for each animation in the list, so `animation-composition: replace, add` makes the second animation
+add to the first.
 
 **Default:** `replace` · **Inherited:** no · **Animates:** no
 
@@ -1011,4 +1093,12 @@ toast.onAnimation.connect(event -> {
 });
 ```
 
-`AnimationPhase` is `START`, `ITERATION` or `END`. An animation with `infinite` never ends.
+`AnimationPhase` is `START`, `ITERATION`, `END` or `CANCEL`. An animation with `infinite` never ends. `CANCEL` is sent when
+an animation is taken away before it finishes, such as when its class is removed, or when its element leaves the document.
+One that has finished is not cancelled.
+
+An animation on `::view-transition-group(card)` or one of the other [view transition](view-transitions.md) pseudo-elements
+tells the element the transition runs on, and `event.pseudoElement()` says which, such as `::view-transition-old(card)`.
+It is `null` for an animation on the element itself.
+
+To play, pause, seek or cancel an animation, or to start one from Java, see [Control animations from Java](animations-from-java.md).

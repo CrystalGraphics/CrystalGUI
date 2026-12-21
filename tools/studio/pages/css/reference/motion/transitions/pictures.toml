@@ -178,3 +178,49 @@ clip = { seconds = 2.6, fps = 30, start = [["point", ".stage", 40, 300]], later 
     [0.3, ["glide", ".track", 0.4]],
     [1.8, ["glide", ".stage", 40, 300, 0.4]],
 ] }
+
+[[picture]]
+name = "behavior"
+stage = { class = "stage", children = [{ class = "track", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.track { width: 300px; height: 44px; padding: 10px 14px; background: #22262d; }
+.card { width: 36px; height: 24px; border-radius: 6px; background: #d9a93f; opacity: 1; }
+.track:hover .card { opacity: 0; display: none; }
+"""
+crop = ".track"
+columns = 1
+panel = [{ css = "transition: opacity 0.6s, display 0.6s;" }, { css = "transition: opacity 0.6s, display 0.6s allow-discrete;" }]
+clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "interpolate-size"
+stage = { class = "stage", children = [{ class = "track", children = [{ class = "card", children = [{ class = "row" }, { class = "row" }, { class = "row" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.track { width: 300px; height: 150px; padding: 10px 14px; background: #22262d; }
+.card { width: 140px; height: 0; overflow: hidden; background: #3b475c; border-radius: 8px; }
+.row { height: 28px; margin: 4px; border-radius: 6px; background: #d9a93f; }
+.track:hover .card { height: auto; }
+"""
+crop = ".track"
+columns = 1
+panel = [{ css = "transition: height 0.5s;" }, { css = "interpolate-size: allow-keywords; transition: height 0.5s;" }]
+clip = { seconds = 2.4, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "calc-size"
+stage = { class = "stage", children = [{ class = "track", children = [{ class = "card", children = [{ class = "row" }, { class = "row" }, { class = "row" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.track { width: 300px; height: 170px; padding: 10px 14px; background: #22262d; }
+.card { width: 140px; height: 0; overflow: hidden; background: #3b475c; border-radius: 8px; transition: height 0.5s; }
+.row { height: 28px; margin: 4px; border-radius: 6px; background: #d9a93f; }
+"""
+crop = ".track"
+columns = 1
+panel = [
+    { label = "height: auto;", rules = ".track:hover .card { height: auto; }" },
+    { label = "height: calc-size(auto, size + 20px);", rules = ".track:hover .card { height: calc-size(auto, size + 20px); }" },
+]
+clip = { seconds = 2.4, fps = 30, start = [["point", ".track"]] }

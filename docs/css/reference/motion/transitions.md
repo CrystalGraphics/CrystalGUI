@@ -322,3 +322,156 @@ more slowly:
 **Default:** none of them is set, so `transition` decides · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
+
+---
+
+## transition-behavior
+
+Chooses whether a property that can't change gradually, such as `display`, takes part in a transition.
+
+A property such as [opacity](../images/filters.md#opacity) has every value between two others. `display` doesn't: there's
+nothing between `flex` and `none`. With `normal`, such a property changes at once and a transition does nothing to it. With
+`allow-discrete`, it changes at the halfway point, or, where one end is `none`, the card stays until the end of the
+fade out and appears at its start. That's what lets a card fade out and then disappear:
+
+<p><img src="../../../../images/css/reference/motion/transitions/behavior.webp" alt="A clip of two gold cards, each hiding when the pointer reaches the strip. With transition: opacity 0.6s, display 0.6s, the card vanishes at once, with no fade. With the same and allow-discrete after display, the card fades out and then is gone" width="570"></p>
+
+```css
+.card {
+    transition: opacity 0.6s, display 0.6s allow-discrete;
+}
+
+.track:hover .card {
+    opacity: 0;
+    display: none;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `normal` | a property that can't change gradually changes at once | `transition-behavior: normal` |
+| `allow-discrete` | it changes at the halfway point; a change to or from `none` of `display` waits for the end or comes at the start | `transition-behavior: allow-discrete` |
+
+**How it combines:**
+
+- **It can be a word in [transition](#transition),** as in `display 0.6s allow-discrete`. A list works as it does for the
+  other parts: `transition-behavior: normal, allow-discrete`.
+- **The shorthand sets it,** to `normal` for an item with no word. Set it after.
+- **Only `display` is a property that can't change gradually here** among the ones that transition.
+- **A keyword against a length is a property that can't change gradually too.** `height` from `0px` to `auto` changes at
+  once, unless [interpolate-size](#interpolate-size) says otherwise, or `allow-discrete` is set.
+
+**Default:** `normal` · **Inherited:** no · **Animates:** no
+
+---
+
+## interpolate-size
+
+Lets `width`, `height` and the properties like them change gradually to and from `auto`, `min-content`, `max-content` and
+`fit-content`.
+
+A drawer is `0` tall shut and as tall as what's in it open. Open means `height: auto`, and the number isn't written
+anywhere. With `allow-keywords`, CrystalGUI works out how tall `auto` comes to and grows the drawer to that:
+
+<p><img src="../../../../images/css/reference/motion/transitions/interpolate-size.webp" alt="A clip of two drawers opening and shutting when the pointer reaches the strip. With only transition: height 0.5s, the first drawer jumps open and shut. With interpolate-size: allow-keywords, the second slides open to the height of its three rows, and slides shut again" width="570"></p>
+
+```css
+:root {
+    interpolate-size: allow-keywords;
+}
+
+.drawer {
+    height: 0;
+    overflow: hidden;
+    transition: height 0.5s;
+}
+
+.drawer.open {
+    height: auto;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `numeric-only` | a keyword and a length change at once | `interpolate-size: numeric-only` |
+| `allow-keywords` | `auto`, `min-content`, `max-content` and `fit-content` change gradually with lengths | `interpolate-size: allow-keywords` |
+
+**How it combines:**
+
+- **It is inherited,** so write it on `:root` to allow it everywhere.
+- **For a size changing to a keyword,** the transition waits at its starting size for one layout to measure what the keyword
+  comes to, then runs in pixels. For one changing from a keyword, it starts at the size the element had.
+- **The size is measured once,** so contents that change during the transition don't move where it is going. It ends as
+  `auto`, which is the real size.
+- **It reaches `width`, `height`, `min-width`, `max-width`, `min-height` and `max-height`** as far as they take these
+  keywords. A percentage isn't a keyword: it changes as it always has.
+
+**Default:** `numeric-only` · **Inherited:** yes · **Animates:** no
+
+---
+
+## calc-size()
+
+Works out a size from what a keyword comes to. `size` is that number.
+
+```css
+.drawer {
+    height: calc-size(auto, size + 20px);     /* as tall as its contents, and 20px more */
+}
+
+.panel {
+    width: calc-size(fit-content, size * 2);
+}
+```
+
+<p><img src="../../../../images/css/reference/motion/transitions/calc-size.webp" alt="A clip of two drawers opening when the pointer reaches the strip, with no interpolate-size. The first, with height: auto, jumps open to its three rows. The second, with calc-size(auto, size + 20px), slides open to the height of its rows and twenty pixels more" width="570"></p>
+
+**Values**
+
+| Part | What it is | Try |
+|---|---|---|
+| the first | `auto`, `min-content`, `max-content`, `fit-content`, `stretch`, or a length or a percentage | `calc-size(auto, size)` |
+| the second | a sum with `size` in it, with `+`, `-`, `*` and `/`, and lengths and percentages. `size` is the first part, in pixels | `calc-size(auto, size / 2)` |
+
+**How it combines:**
+
+- **A box is laid out as its first part, then set to what the sum comes to.** A box that is left alone keeps its size, and one
+  whose contents change is worked out again.
+- **It changes gradually to a length or to another `calc-size()`,** without [interpolate-size](#interpolate-size), since it
+  names the number itself. To or from a plain keyword is `interpolate-size`'s.
+- **With a length or a percentage first,** it is a length or a percentage worked out at once.
+- **It is for sizes:** the properties that take `auto` and its relatives.
+
+**Used in:** no guides at the moment
+
+---
+
+## Hear about a transition from Java
+
+An element's `onTransition` tells you about each transition on it, the way `onAnimation` does for animations:
+
+```java
+panel.onTransition.connect(event -> {
+    if (event.property().equals("opacity") && event.phase() == TransitionPhase.END) panel.removeSelf();
+});
+```
+
+`TransitionPhase` is `RUN`, `START`, `END` or `CANCEL`, and the web's names are `transitionrun`, `transitionstart`,
+`transitionend` and `transitioncancel`:
+
+| Phase | When |
+|---|---|
+| `RUN` | the transition is made, before its delay |
+| `START` | the delay is over and the value starts to change |
+| `END` | it has reached its end value |
+| `CANCEL` | it was turned around or replaced, or the property stopped being transitioned, or the element left the document |
+
+- **A transition turned around** is cancelled and a new one runs from where the value is now, so you get `CANCEL`, then `RUN`.
+- **A transition with no delay** sends `RUN` and `START` together.
+
+To hold a transition, seek it, or cancel it, see [Control animations from Java](animations-from-java.md): a transition is an
+animation there.

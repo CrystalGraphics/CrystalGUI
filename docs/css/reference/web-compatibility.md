@@ -73,7 +73,6 @@ changes. You can delete the line or leave it.
 | <a id="frame-sizing"></a>`frame-sizing` | it sizes an embedded web page |
 | <a id="image-orientation"></a>`image-orientation` | it turns a photo the way up its file says it was taken |
 | <a id="initial-letter"></a>`initial-letter` | CrystalGUI doesn't draw drop capitals |
-| <a id="interpolate-size"></a>`interpolate-size` | it lets a browser animate a size to or from `auto` |
 | <a id="link-parameters"></a>`link-parameters` | it passes values into a linked web file |
 | <a id="list-style-image"></a>`list-style-image` | it puts a picture in front of each list item instead of a bullet. For a picture there, give [::before](selectors/pseudo-elements.md) a background |
 | <a id="margin-trim"></a>`margin-trim` | margins stay as you wrote them. Set the first or last margin to `0` yourself |
@@ -100,9 +99,6 @@ changes. You can delete the line or leave it.
 | <a id="text-rendering"></a>`text-rendering` | [text-raster](text/fonts.md#text-raster) is the setting for how letters are drawn here |
 | <a id="text-size-adjust"></a>`text-size-adjust` | it stops a phone's browser from enlarging text. Minecraft's GUI scale sets the size here |
 | <a id="touch-action"></a>`touch-action` | it chooses what a finger does on a touch screen |
-| <a id="transition-behavior"></a>`transition-behavior` | it lets a browser transition properties that can only jump from one value to another |
-| <a id="view-transition-group"></a>`view-transition-group` | it nests the moving parts of a browser's [view transition](motion/view-transitions.md) inside each other |
-| <a id="view-transition-scope"></a>`view-transition-scope` | it limits a browser's [view transition](motion/view-transitions.md) to one part of the page |
 | <a id="widows"></a>`widows` | CrystalGUI doesn't split anything into printed pages |
 | <a id="window-drag"></a>`window-drag` | CrystalGUI's windows have their own title bars |
 | <a id="writing-mode"></a>`writing-mode` | CrystalGUI only lays text out in lines from left to right |
@@ -210,8 +206,6 @@ The ones that do work are in [Pseudo-elements](selectors/pseudo-elements.md).
 | `::target-text` | it's the words a web address points at |
 | `::select-listbox` | `dropdown::part(menu)` is a dropdown's list, as [::part()](../core/11-parts.md) explains |
 | `::picker()` | it's the popup of a browser's own dropdown |
-| `::view-transition-group-children()` | [view transitions](motion/view-transitions.md) don't nest their groups |
-| `::view-transition-image-pair()` | a [view transition](motion/view-transitions.md) doesn't make this wrapper |
 
 ---
 
@@ -389,7 +383,6 @@ change nothing:
 | At-rule | What it's for on the web | What CrystalGUI does |
 |---|---|---|
 | `@page` | margins and sizes for printing | reads it, and does nothing |
-| `@view-transition` | animating from one web page to the next | reads it, and does nothing. [View transitions](motion/view-transitions.md) start from Java here |
 | `@namespace` | choosing elements from another kind of document, such as SVG inside HTML | skips it, with a message in the game's log. The rest of the stylesheet loads |
 
 ---

@@ -19,6 +19,16 @@
   "file": "aab694ff8d1acb6b",
   "cursor": "40b74ba2c589d5ac"
  },
+ "nested": {
+  "inputs": "67620d2001c2c0d1",
+  "file": "6a930add0bfadcd5",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "scope": {
+  "inputs": "b414f2d944cadee2",
+  "file": "cfdd112c8c8ac927",
+  "cursor": "40b74ba2c589d5ac"
+ },
  "stagger": {
   "inputs": "f47bfc4b61576bfc",
   "file": "1a27f24f57ef2151",

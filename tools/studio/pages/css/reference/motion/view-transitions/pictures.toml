@@ -174,3 +174,42 @@ panel = [
 ::view-transition-group(third) { animation-delay: 0.4s; }
 """ },
 ]
+
+[[picture]]
+name = "nested"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card hit", children = [{ class = "badge" }] }] }] }
+panel = [
+    { label = "view-transition-group: normal;", rules = """
+.card { position: absolute; left: 14px; top: 70px; width: 90px; height: 70px; border-radius: 14px; background: #3b475c; view-transition-name: card; view-transition-group: contain; }
+.badge { position: absolute; right: -8px; top: -8px; width: 22px; height: 22px; border-radius: 11px; background: #d9a93f; view-transition-name: badge; view-transition-group: normal; }
+.scene.open .card { left: 150px; top: 20px; width: 120px; height: 150px; }
+::view-transition-group(card) { animation-duration: 1s; }
+""" },
+    { label = "view-transition-group: nearest;", rules = """
+.card { position: absolute; left: 14px; top: 70px; width: 90px; height: 70px; border-radius: 14px; background: #3b475c; view-transition-name: card; view-transition-group: contain; }
+.badge { position: absolute; right: -8px; top: -8px; width: 22px; height: 22px; border-radius: 11px; background: #d9a93f; view-transition-name: badge; view-transition-group: nearest; }
+.scene.open .card { left: 150px; top: 20px; width: 120px; height: 150px; }
+::view-transition-group(card) { animation-duration: 1s; }
+""" },
+]
+
+[[picture]]
+name = "scope"
+columns = 1
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "panel pa hit", children = [{ class = "gold" }, { class = "blue" }] }, { class = "panel pb", children = [{ class = "gold" }, { class = "blue" }] }, { class = "outside" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; background: #2b3445; }
+.panel { position: absolute; top: 16px; width: 120px; height: 110px; border-radius: 12px; background: #1d2431; view-transition-scope: all; }
+.pa { left: 14px; }
+.pb { left: 146px; }
+.gold { position: absolute; left: 10px; top: 34px; width: 40px; height: 40px; border-radius: 10px; background: #d9a93f; view-transition-name: gold; }
+.blue { position: absolute; left: 70px; top: 34px; width: 40px; height: 40px; border-radius: 10px; background: #3f8fd9; view-transition-name: blue; }
+.swap .gold { left: 70px; }
+.swap .blue { left: 10px; }
+.outside { position: absolute; left: 14px; top: 146px; width: 252px; height: 54px; border-radius: 12px; background: #3f8f5f; view-transition-name: outside; }
+::view-transition-group(*) { animation-duration: 0.8s; }
+"""
+panel = [{ label = "view-transition-scope: all;", first = "" }]
+clip = { seconds = 4.4, fps = 30, start = [["point", "window", 250, 90]], later = [[0.3, ["glide", ".hit", 0.6]], [1.0, ["transition", ".pa", "swap", "scope"]], [2.4, ["transition", ".pb", "swap", "scope"]]] }
