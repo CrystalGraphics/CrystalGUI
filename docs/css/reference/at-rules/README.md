@@ -99,5 +99,6 @@ has each one's whole entry.
 
 ## From the web, with nothing to do here
 
-`@page`, `@view-transition` and `@namespace` come along in stylesheets copied from websites and change nothing.
+`@page` and `@namespace` come along in stylesheets copied from websites and change nothing. `@view-transition` is
+[taken](../motion/view-transitions.md#view-transition): it makes an app's page changes view transitions.
 [Stylesheets written for a browser](../web-compatibility.md#at-rules-that-do-nothing) says why.

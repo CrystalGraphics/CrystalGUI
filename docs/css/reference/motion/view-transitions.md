@@ -169,16 +169,19 @@ from one order to the other:
 |---|---|---|
 | a name you make up | matches this element with whichever element has that name after the change | `view-transition-name: opening` |
 | `match-element` | matches this element with itself, with no name to make up. For lists and grids | `view-transition-name: match-element` |
-| `auto` | uses the element's id as its name. An element with no id works as `match-element` | `view-transition-name: auto` |
+| `auto` | uses the element's id as its name. An element with no id works as `match-element`. **Chromium still treats `auto` as experimental,** and CrystalGUI keeps it | `view-transition-name: auto` |
 | `none` | no name, so it fades with the rest of the screen. This is the default | `view-transition-name: none` |
 
 **How it combines:**
 
-- **If two elements have the same name, only the first one moves.** The other fades.
+- **If two elements have the same name, there is no animation.** CrystalGUI can't tell which went where, so your change
+  still happens, at once, and the transition is skipped (see `onSkipped` in [From Java](#from-java)). This is how a
+  browser does it. It checks before your change and after.
 - **Everything without a name fades together.** Your app's root element has the name `root` already, and that's what
   does it.
-- **It's the real element that moves,** so if it's inside a container that cuts off its contents, it's still cut off on
-  the way.
+- **What moves is a picture of the element,** drawn again each frame, while the real one isn't painted. So a container that
+  cuts off its contents doesn't cut off the picture on the way, and your element's own animations carry on inside it.
+- **A `::before` or `::after`, or an element inside a shadow tree,** can have a name of its own.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
 
@@ -197,8 +200,22 @@ CrystalGUI adds temporary elements for each name, and these selectors choose the
 | Selector | What it chooses | What you'd set on it |
 |---|---|---|
 | `::view-transition-group(opening)` | the movement from the old place and size to the new ones | how long it takes, with `animation-duration`. When it starts, with `animation-delay`. How it speeds up and slows down, with `animation-timing-function` |
+| `::view-transition-image-pair(opening)` | the two pictures together, old on top of new, which fill the movement | `mix-blend-mode`, or a `clip-path` to reveal them |
 | `::view-transition-old(opening)` | the picture of how the icon looked before, which fades out | an [animation](animations.md#animation) of your own, to make it leave some other way |
-| `::view-transition-new(opening)` | how the app looks after, which is the element itself | an animation of `opacity`, to change how it comes in |
+| `::view-transition-new(opening)` | the picture of how the app looks after, which fades in. It is drawn from the element again each frame, so what moves inside it still moves | an animation of `opacity`, to change how it comes in |
+| `::view-transition-group-children(opening)` | what is nested inside the movement of an element with [view-transition-group](#view-transition-group): `contain` | how its contents are cut off |
+
+They are in this order, and CSS on them works anywhere in it:
+
+```
+::view-transition
+└─ ::view-transition-group(opening)
+   ├─ ::view-transition-image-pair(opening)
+   │  ├─ ::view-transition-old(opening)
+   │  └─ ::view-transition-new(opening)
+   └─ ::view-transition-group-children(opening)     only with view-transition-group: contain
+      └─ ::view-transition-group(...)               the groups nested in it
+```
 
 Most of the time you only want the first one, and it changes how the whole thing feels. Here's the same app opening
 with no rule, then slower with a gentle start and end, then with a curve that overshoots a little and settles back, which
@@ -242,6 +259,115 @@ In the brackets, you can also write:
 - `*` for every name at once: `::view-transition-group(*)`
 - a class, for some of them. Give the elements `view-transition-class: panel` as well as their names, then write
   `::view-transition-group(.panel)`
+
+---
+
+## view-transition-group
+
+Chooses where an element's movement goes in that tree. By default every name has a group of its own, next to the others.
+A card with a badge on it moves the card and the badge each on its own, so the badge can drift off it. **Nest** the badge
+in the card's group and it moves with the card, as well as on its own:
+
+```css
+.card  { view-transition-name: card;  view-transition-group: contain; }
+.badge { view-transition-name: badge; view-transition-group: nearest; }
+```
+
+<p><img src="../../../../images/css/reference/motion/view-transitions/nested.webp" alt="A clip of a card with a gold badge on its corner, twice side by side, moving from the left of a strip to the right while its size changes. On the left, with every name in its own group, the badge moves by itself and is left behind in the corner of the screen for a moment. On the right, the badge group is nested in the card's group, so it moves and scales with the card, and stays in its corner" width="880"></p>
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `normal` | the group goes under `::view-transition`, next to the others | `view-transition-group: normal` |
+| `contain` | the same, and nested groups can go inside it, in `::view-transition-group-children` | `view-transition-group: contain` |
+| `nearest` | the group goes inside that of the nearest element above it with `contain` | `view-transition-group: nearest` |
+| a name | the group goes inside that of the nearest element above it with that `view-transition-name` | `view-transition-group: card` |
+
+**How it combines:**
+
+- **A nested group is placed inside its parent's,** so it follows the parent as it moves and changes size.
+- **With nothing to nest in,** it goes under `::view-transition`, as `normal` does.
+- **An element with a transition of its own,** other than the root, is `contain` (see
+  [view-transition-scope](#view-transition-scope)).
+
+**Default:** `normal` · **Inherited:** no · **Animates:** no
+
+---
+
+## view-transition-scope
+
+Makes an element's contents a scope with transitions of their own. A change inside a panel can animate by itself, with the
+rest of the app staying still, and a change in the app doesn't touch what is inside the panel.
+
+```css
+.panel {
+    view-transition-scope: all;
+}
+```
+
+```java
+panel.startViewTransition(() -> list.insertAt(0, row));    // only what is inside the panel is photographed and moved
+```
+
+<p><img src="../../../../images/css/reference/motion/view-transitions/scope.webp" alt="A clip of two panels side by side, each with a gold card and a blue card, and a card outside both. A click on the left panel swaps its two cards, and the cards slide past each other. The card outside and the right panel stay still. The same click on the right panel does the same for it alone" width="880"></p>
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `none` | the element is part of its document's transition | `view-transition-scope: none` |
+| `all` | what is inside it is a scope: `element.startViewTransition(...)` animates it | `view-transition-scope: all` |
+
+**How it combines:**
+
+- **The scope's pictures are inside it.** CSS reaches them as `.panel::view-transition-group(card)`, which a rule in the app
+  doesn't. The state `:active-view-transition` is on the panel while its transition runs.
+- **The element is named `root`** inside its own transition, so what is in it and has no name fades together, and the
+  element is `contain`.
+- **A scope inside a scope** is its own, and the outer one leaves its contents alone.
+- **`startViewTransition` on an element with `none`** throws `IllegalStateException`. Say what to do first.
+- **`element.activeViewTransition()`** gives the one that is running on the element, or `null`.
+
+**Default:** `none` · **Inherited:** no · **Animates:** no
+
+---
+
+## @view-transition
+
+Makes an app's pages a view transition: going from one page to another animates what has a
+[name](#view-transition-name), as if your code had called `startViewTransition`.
+
+```css
+@view-transition {
+    navigation: auto;
+    types: slide;
+}
+
+:root:active-view-transition-type(slide)::view-transition-group(*) {
+    animation-duration: 0.4s;
+}
+```
+
+An app's pages are changed by its `Navigator`: `push`, `back`, `forward`, `replace` and `reset` make a view transition
+when a stylesheet of the app has this rule. The old page is photographed, the new one is shown a frame later, and the page
+that is shown moves on from there. The state `:active-view-transition-type(slide)` is on for each of `types`.
+
+**Descriptors**
+
+| Descriptor | What it does |
+|---|---|
+| `navigation` | `auto` makes page changes view transitions. `none`, the default, leaves them as they were |
+| `types` | the types the transition has, which `:active-view-transition-type()` reads. Names with spaces between them, such as `slide fade` |
+
+**How it combines:**
+
+- **The last rule decides,** in the last stylesheet that has one. Only the stylesheet's own text is read, not what it imports.
+- **A page changing to itself, or the first page,** has no transition.
+- **A page of an app inside a window with no `@view-transition`** changes at once, as it did.
+- **To hear about it,** a `Navigator` has `onPageSwap` and `onPageReveal`, which get a `PageTransition`: where it came from,
+  where it went, what kind of move it was (`push`, `back`, `forward`, `replace` or `reload`) and the transition. See
+  [From Java](#from-java). Both fire for a plain change too, with no transition in them.
 
 ---
 
@@ -291,6 +417,28 @@ transition.skipTransition();                                      // or: jump to
 
 Skipping only skips the animation. Your change still happens.
 
-If you start a second view transition while one is running, the first one is skipped.
+If you start a second view transition while one is running, the first one is skipped. A transition on a
+[scope](#view-transition-scope) is skipped by another on the same element only.
+
+**What else it has**
+
+| Member | What it is |
+|---|---|
+| `onUpdateCallbackDone` | fires once your code in the brackets has run, with or without an animation |
+| `onReady` | fires once the new page is laid out and the animation is about to run. It never does for a skipped one |
+| `onSkipped` | fires once, if there's no animation: it was skipped, or a name was on two elements |
+| `onFinished` | fires once, when it's over or was skipped |
+| `types()` | a set of the types, which you can change while it runs: `transition.types().add("quick")` |
+| `transitionRoot()` | the element it covers: the document, or the one you started it on |
+| `waitUntil(future)` | keeps it going until a `CompletionStage` is done, for pictures that are still loading |
+
+```java
+ViewTransition transition = document.startViewTransition(() -> show(next));
+transition.onReady.connect(t -> sound.play());
+transition.waitUntil(loadImages());       // the animation's pictures stay up until loadImages() is done
+```
+
+An animation on the pseudo-elements reaches the transition's element, with `pseudoElement()` saying which: see
+[Hear about an animation from Java](animations.md#hear-about-an-animation-from-java).
 
 **Used in:** no guides at the moment

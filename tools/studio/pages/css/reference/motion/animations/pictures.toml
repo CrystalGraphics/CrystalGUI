@@ -341,3 +341,20 @@ panel = [
     { label = "transform: translateX(100px); animation-composition: add;", rules = ".track:hover .card {\n    transform: translateX(100px);\n    animation-composition: add;\n}\n@keyframes slide {\n    from { transform: translateX(0); }\n    to   { transform: translateX(100px); }\n}" },
 ]
 clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "keyframe-easing"
+panel = [
+    { label = "animation-timing-function: linear;", rules = ".track:hover .card {\n    animation-timing-function: linear;\n}\n@keyframes slide {\n    0%   { transform: translateX(0); }\n    50%  { transform: translateX(110px); }\n    100% { transform: translateX(220px); }\n}" },
+    { label = "0% { animation-timing-function: steps(4); }   50% { animation-timing-function: ease-out; }", rules = "@keyframes slide {\n    0%   { transform: translateX(0);     animation-timing-function: steps(4); }\n    50%  { transform: translateX(110px); animation-timing-function: ease-out; }\n    100% { transform: translateX(220px); }\n}" },
+]
+clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "accumulate"
+panel = [
+    { label = "transform: scale(1.5); animation-composition: replace;", rules = ".card { width: 28px; height: 14px; margin-left: 40px; }\n.track:hover .card {\n    transform: scale(1.5);\n    animation-name: grow;\n    animation-timing-function: linear;\n    animation-composition: replace;\n}\n@keyframes grow {\n    from { transform: scale(1); }\n    to   { transform: scale(2); }\n}" },
+    { label = "transform: scale(1.5); animation-composition: add;", rules = ".card { width: 28px; height: 14px; margin-left: 40px; }\n.track:hover .card {\n    transform: scale(1.5);\n    animation-name: grow;\n    animation-timing-function: linear;\n    animation-composition: add;\n}\n@keyframes grow {\n    from { transform: scale(1); }\n    to   { transform: scale(2); }\n}" },
+    { label = "transform: scale(1.5); animation-composition: accumulate;", rules = ".card { width: 28px; height: 14px; margin-left: 40px; }\n.track:hover .card {\n    transform: scale(1.5);\n    animation-name: grow;\n    animation-timing-function: linear;\n    animation-composition: accumulate;\n}\n@keyframes grow {\n    from { transform: scale(1); }\n    to   { transform: scale(2); }\n}" },
+]
+clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }

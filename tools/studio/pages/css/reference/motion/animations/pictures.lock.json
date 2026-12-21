@@ -1,4 +1,9 @@
 {
+ "accumulate": {
+  "inputs": "1e14079bbf839cd0",
+  "file": "69c033c82c2e1d7c",
+  "cursor": "40b74ba2c589d5ac"
+ },
  "animation-trigger": {
   "inputs": "de496e4ca4abee93",
   "file": "617ce7244c8bf700",
@@ -32,6 +37,11 @@
  "fill": {
   "inputs": "81bcffa8b1520371",
   "file": "b61c18778c6802bb",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "keyframe-easing": {
+  "inputs": "3bd27d9f5de8c41b",
+  "file": "3834a42272a4c7b9",
   "cursor": "40b74ba2c589d5ac"
  },
  "keyframes": {

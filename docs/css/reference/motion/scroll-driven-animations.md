@@ -239,6 +239,39 @@ scroll `800px`, `animation-range-end: 25%` finishes the animation after `200px`.
 
 ---
 
+## Moments named for a part
+
+In an animation that follows a view timeline, a [@keyframes](animations.md#keyframes) moment can be named for a stage of
+the element's way through the list, with a percentage of that stage, in place of a percentage of the whole animation. Rows
+here slide in from the side while they come in, and are still after that:
+
+```css
+@keyframes arrive {
+    entry 0%   { opacity: 0.05; transform: translateX(120px); }
+    entry 100% { opacity: 1;    transform: translateX(0); }
+}
+
+.row {
+    animation: arrive linear both;
+    animation-timeline: view();
+}
+```
+
+<p><img src="../../../../images/css/reference/motion/scroll-driven-animations/range-keyframes.webp" alt="A clip of a list being scrolled down and back up. Each row comes in from the right and from nearly see-through as it enters at the bottom of the list, and is solid and in place once all of it is on screen" width="440"></p>
+
+**The stages are the same ones** as [animation-range-start](#animation-range-start-and-animation-range-end) has: `cover`,
+`contain`, `entry`, `exit`, `entry-crossing` and `exit-crossing`, each with a percentage from `0%` to `100%`.
+
+**How it combines:**
+
+- **The moment goes where that part of the scroll is,** worked out from the animation's own range. With the whole timeline
+  as the range, `entry 100%` is the moment the row is completely in.
+- **Moments are put in order after that.** A moment named for a part and one named by a percentage can be mixed in one rule.
+- **Where there is no scroller yet,** a named moment sits at the start.
+- **A scroll timeline has no stages,** so a moment named for one does nothing there.
+
+---
+
 ## timeline-scope
 
 Lets elements outside a list follow a timeline that's named inside it.
