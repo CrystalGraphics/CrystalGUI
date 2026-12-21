@@ -74,7 +74,7 @@ its pseudo-elements still runs. The new pictures are made a frame after the upda
 onto the transition's start (`align`).
 
 **`exitOnRemove(true)`: a removal that waits**, ported from Framer Motion's `AnimatePresence`. `remove()` leaves the
-element in place with `:state(exiting)` and no hit-testing, and it leaves once a style pass has run and nothing with an
+element in place with `:state(exiting)`, inert (focus leaves it, as on removal), and it leaves once a style pass has run and nothing with an
 end runs in its subtree. Adding it back cancels the exit; its parent leaving takes it at once (only the element removed
 plays an exit). `UINode.remove` answers true at once; `isExiting()` says it is still there. `removeAll` walks a
 snapshot for that reason. Hiding without removal stays `display` with `allow-discrete`.
