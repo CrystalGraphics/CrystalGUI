@@ -42,7 +42,7 @@ import java.util.Arrays;
  *       start from where it is at their own speed.</li>
  *   <li>Its owner's document gives it its time, so it pauses and slows with the document. With no document it jumps
  *       to its target.</li>
- *   <li>It stops when its owner leaves the tree.</li>
+ *   <li>It stops when its owner leaves the tree, its speed gone and {@link Listener#ended} told it did not arrive.</li>
  * </ul>
  */
 public final class AnimatedValue {
@@ -89,6 +89,14 @@ public final class AnimatedValue {
         this.velocity = new float[initial.length];
         this.from = new float[initial.length];
         this.carried = new double[initial.length];
+        // Its owner leaving ends it where it is, as Compose's scope ending cancels its animation: the scheduler drops
+        // the frames, so this is what says so and lets go of the speed
+        owner.whileConnected(() -> () -> {
+            if (frames == null) return;
+            frames = null;
+            Arrays.fill(velocity, 0f);
+            listener.ended(this, false);
+        });
     }
 
     /** How close to its target each number must be, and how slow, for a spring to stop: Compose's visibility threshold. */
