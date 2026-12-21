@@ -13,6 +13,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * {@code -Dcrystalgui.harness.desktop.motionClips=true}: every desktop motion played once, each frame of each captured
  * as {@code <motion>-<nnn>}, in one run. Run with {@code fixedDelta} so a clip is the same every time.
+ * {@code .motionClips.window=<title>} plays them on that open window instead of a new one.
  *
  * <p>In order: a window opening (its taskbar entry with it), minimising, restoring, maximising, restoring, the snap
  * preview showing and hiding, its taskbar preview rising on a hover and going, another window's preview after it, the window closing (its entry leaving), the loading mark rising, then
@@ -76,6 +77,15 @@ final class MotionClipsProbe {
     private void startInDocument(Motion motion) {
         switch (motion) {
             case OPEN -> {
+                // .motionClips.window=<title> flies a window already open instead, from its minimise on
+                String title = System.getProperty("crystalgui.harness.desktop.motionClips.window");
+                if (title != null) {
+                    for (WindowFrame other : desktop.windowManager().registry().windows()) {
+                        if (title.equals(other.getTitle())) window = other;
+                    }
+                    if (window == null) throw new IllegalStateException("no window titled " + title);
+                    return;
+                }
                 window = new WindowFrame("Motion");
                 // Something to see move: an empty window is one dark rectangle
                 for (String line : new String[] {"The motion baseline", "Every desktop motion, played once",
