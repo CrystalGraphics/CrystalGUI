@@ -7,6 +7,7 @@ import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.Styleable;
 import com.crystalgui.style.animation.CompositorAnimation;
 import com.crystalgui.style.animation.DocumentTimeline;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -178,7 +179,7 @@ final class CompositorMotion {
         for (int i = 0; i < motions.size(); i++) {
             UiCommit.Motion motion = motions.get(i);
             CompositorAnimation animation = motion.animation();
-            if (start || !reveals(animation, now)) animation.startAt(now);
+            if (start || !revealsTarget(motions, animation.target(), now)) animation.startAt(now);
             finished &= animation.isFinished(now);
             if (motion.moved() == 0) continue;
             // Only what it moves: another promoted animation may move the rest of the same box
@@ -203,6 +204,18 @@ final class CompositorMotion {
     /** A promoted animation that has not started and starts unseen: an open or a restore, which waits to settle. */
     private static boolean reveals(CompositorAnimation animation, long now) {
         return animation.pending() && animation.opacityAt(now) == 0f;
+    }
+
+    /**
+     * Whether a flight in {@code motions} still waits to reveal {@code target}. Its other animations wait with it: an
+     * open's grow started on the first present was mostly spent before its fade showed the window.
+     */
+    private static boolean revealsTarget(List<UiCommit.Motion> motions, Styleable target, long now) {
+        for (int i = 0; i < motions.size(); i++) {
+            CompositorAnimation animation = motions.get(i).animation();
+            if (animation.target() == target && reveals(animation, now)) return true;
+        }
+        return false;
     }
 
     /** Whether the revealing flights in {@code motions} start now; see {@link #animate}. */
