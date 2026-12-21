@@ -116,12 +116,9 @@ public class EditorTypingHighlightTest extends EditorTestBase {
     }
 
     /** Past the settle, then frames enough to adopt. */
+    /** Typing stopped: past the settle, on the document's time. */
     private void waitForSettle() {
-        try {
-            Thread.sleep(400L);
-        } catch (InterruptedException interrupted) {
-            Thread.currentThread().interrupt();
-        }
+        passTime(0.4f);
         showEditor();
         showEditor();
     }

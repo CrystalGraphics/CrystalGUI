@@ -6648,13 +6648,10 @@ com/crystalgui/desktop/notification/NotificationBalloons
   access public
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final BALLOON_CLASS Ljava/lang/String;
-  field public,static,final FADE_MS F
-  field public,static,final HIDDEN_CLASS Ljava/lang/String;
   field public,static,final LAYER_CLASS Ljava/lang/String;
   field public,static,final LINGER_MS F
   field public,static,final MAX_VISIBLE I
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  method protected connected ()V
   method public <init> ()V
   method public liveCount ()I
 com/crystalgui/desktop/notification/NotificationCard
@@ -19585,10 +19582,12 @@ com/crystalgui/ui/dom/ViewTransition
   method public skipTransition ()V
   method public transitionRoot ()Lcom/crystalgui/ui/dom/UIElement;
   method public types ()Ljava/util/Set;
+  method public,static isOverlay (Lcom/crystalgui/ui/dom/UINode;)Z
   method public waitUntil (Ljava/util/concurrent/CompletionStage;)V
 com/crystalgui/ui/dom/ViewTransition$Capture
   access public,final
   extends java/lang/Object
+  method public group ()Lcom/crystalgui/ui/dom/UIElement;
   method public element ()Lcom/crystalgui/ui/dom/UIElement;
   method public live ()Lcom/crystalgraphics/api/canvas/CgKeptLayer;
   method public picture ()Lcom/crystalgraphics/api/canvas/CgKeptLayer;
@@ -23214,7 +23213,7 @@ com/crystalgui/widget/overlay/Dialog
   field public,static,final LABEL_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final OPEN_CLASS Ljava/lang/String;
-  field public,static,final PULSE_CLASS Ljava/lang/String;
+  field public,static,final PULSE_STATE Ljava/lang/String;
   field public,static,final TITLE Lcom/crystalgui/ui/contract/State;
   field public,static,final TITLE_BAR_CLASS Ljava/lang/String;
   method protected connected ()V
@@ -25224,7 +25223,6 @@ com/crystalgui/widget/texteditor/doc/HoverDocumentation
   method public pointerForTest (I)V
   method public pointerMoved ()V
   method public setEnabled (Z)V
-  method public tick (F)V
 com/crystalgui/widget/texteditor/find/EditorFind
   access public,final
   extends java/lang/Object
@@ -25418,9 +25416,9 @@ com/crystalgui/widget/texteditor/part/ViewCursorsPart
   access public,final
   extends com/crystalgui/widget/texteditor/part/EditorViewPart
   method public <init> (Lcom/crystalgui/widget/texteditor/TextEditor;)V
-  method public advanceBlink (F)V
   method public render (II)V
   method public restartBlink ()V
+  method public updateBlink ()V
   method public setBlinkSeconds (F)V
 com/crystalgui/widget/texteditor/part/WhitespacePart
   access public,final
@@ -25435,7 +25433,6 @@ com/crystalgui/widget/texteditor/part/ZoomIndicatorPart
   method public render (II)V
   method public setHoldSeconds (F)V
   method public show (F)V
-  method public tick (F)V
 com/crystalgui/widget/texteditor/suggest/CompletionPopup
   access public,final
   extends com/crystalgui/widget/overlay/Popover

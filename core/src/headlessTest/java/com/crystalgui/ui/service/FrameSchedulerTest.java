@@ -148,4 +148,38 @@ public class FrameSchedulerTest {
         at(document, 0.6);
         assertEquals(List.of("after"), log);
     }
+
+    @Test
+    public void aTimerWhoseElementLeavesIsDroppedAndNeverFires() {
+        UIDocument document = new UIDocument();
+        document.timeline().virtualClock(() -> now);
+        UIElement node = ServiceFixtures.at("node", 0, 0, 100, 100);
+        document.append(node);
+        List<String> log = new ArrayList<>();
+        Connection timer = document.scheduler().after(node, 0.5, () -> log.add("after"));
+        at(document, 0.1);
+        node.removeSelf();
+        at(document, 0.2);
+        assertFalse("dropped by the next frame", timer.isConnected());
+        document.append(node);
+        at(document, 5.0);
+        assertTrue("its element coming back later does not bring it back", log.isEmpty());
+    }
+
+    @Test
+    public void aTimerSetBeforeItsElementJoinsIsDroppedIfItLeavesBeforeItIsDue() {
+        UIDocument document = new UIDocument();
+        document.timeline().virtualClock(() -> now);
+        UIElement node = ServiceFixtures.at("node", 0, 0, 100, 100);
+        List<String> log = new ArrayList<>();
+        Connection timer = document.scheduler().repeat(node, 1.0, () -> log.add("blink"));
+        document.append(node);
+        at(document, 0.2);
+        node.removeSelf();
+        at(document, 0.3);
+        assertFalse(timer.isConnected());
+        document.append(node);
+        at(document, 3.0);
+        assertTrue(log.isEmpty());
+    }
 }

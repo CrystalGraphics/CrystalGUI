@@ -132,7 +132,8 @@ public abstract class EditorTestBase extends UiDocumentTestBase {
      * assertion, not hang here.</p>
      */
     protected void settle() {
-        for (int i = 0; i < 3; i++) frame();
+        // No time passes: a test about a delay moves time itself (frame(seconds), passTime)
+        for (int i = 0; i < 3; i++) frame(0f);
         if (JobScheduler.hasShared()) {
             JobScheduler shared = JobScheduler.shared();
             for (int spin = 0; spin < 200; spin++) {
