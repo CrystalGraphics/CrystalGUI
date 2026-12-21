@@ -573,6 +573,10 @@ public final class StudioPlayer {
                 for (Application each : StudioElements.applications().running()) {
                     CgUiScreen.desktop().applicationHost().close(each);
                 }
+                // An app that failed to launch leaves a window no running app owns: the wait below would never end
+                for (WindowFrame left : new ArrayList<>(CgUiScreen.desktop().windowManager().visibleWindows())) {
+                    left.requestClose();
+                }
             });
             return true;
         });
