@@ -126,11 +126,15 @@ frame.
   `crystalgraphics.async`, `crystalgraphics.world`); the channel menu adds more live.
 - **The gear**: ring size, frames kept from the start, record from launch, stop after a hitch, frame images; saved
   to `apps/crystalgui.frameprofiler/settings.json`.
-- **Tabs**: Hints, Zones, Call tree, Counters, Chains, Compare, Screen, Buffers.
+- **Tabs**: Hints, Zones, Call tree, Counters, Chains, Compare, Screen, Buffers, Animations.
 - **Lanes**: one per thread and one per sequence (`sequence:<name>` zones), since a document's turns land on any free
   UI pool thread.
 - **Buffers** is live: every buffer a compute pass binds; pick one and its elements are read after that pass and
   decoded by the kernel's declaration (`CgBufferInspector`); **Follow** keeps reading.
+- **Animations** is live, after Chrome DevTools' Animations panel: every animation in the profiler's document (the
+  desktop's) but its own window's, with what made it (CSS animation, transition, Java), its state, time and curve (a
+  spring shows its bounce) and the speeds an interrupted transition carried. A row's slider scrubs it, pausing it
+  there; **Pause all** and 100% / 25% / 10% act on the document's time (`DocumentTimeline`).
 - **Export** writes the range to `<cache>/trace-exports/` (opens in `ui.perfetto.dev`; Compare's **Load trace as B**
   reads it back).
 - The footer states the viewer's own cost; its work (`trace.viewer`) is hidden unless asked.

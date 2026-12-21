@@ -283,7 +283,8 @@ hintstab,
 chainstab,
 comparetab,
 screentab,
-bufferstab {
+bufferstab,
+animationstab {
     flex-direction: column;
     width: 100%;
     height: 100%;
@@ -685,6 +686,81 @@ hintstab .__empty__ {
     padding: 24px;
     color: var(--profiler-caption-fg);
     font-size: 22px;
+}
+
+animationstab .__anim-targets__ {
+    flex-direction: row;
+    flex-shrink: 0;
+    gap: 8px;
+    padding: 8px 12px 0px 12px;
+}
+
+animationstab .__anim-targets__ button {
+    height: 40px;
+    min-height: 0px;
+    font-size: 20px;
+}
+
+animationstab .__anim-toolbar__ {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+}
+
+animationstab .__anim-chosen__ {
+    color: var(--profiler-playhead);
+}
+
+animationstab .__anim-count__ {
+    margin-left: 12px;
+    color: var(--profiler-caption-fg);
+    font-size: 20px;
+}
+
+animationstab scrollerview {
+    width: 100%;
+    height: 0px;
+    flex-grow: 1;
+}
+
+animationstab .__anim__ {
+    flex-direction: column;
+    width: 100%;
+    gap: 6px;
+    padding: 12px 16px;
+    border-radius: var(--radius-control, 8px);
+}
+
+animationstab .__anim__:hover {
+    background-color: var(--profiler-row-hover-bg);
+}
+
+animationstab .__anim-head__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+}
+
+animationstab .__anim-name__ {
+    color: var(--profiler-hint-code-fg);
+    font-family: "JetBrains Mono";
+}
+
+animationstab .__anim-meta__,
+animationstab .__anim-carry__ {
+    color: var(--profiler-caption-fg);
+    font-size: 20px;
+}
+
+animationstab slider {
+    width: 100%;
+}
+
+animationstab .__empty__ {
+    padding: 24px;
+    color: var(--profiler-caption-fg);
 }
 
 comparetab {
