@@ -243,8 +243,8 @@ public final class StyleEngine {
         return animationEngine.animationsOf(element);
     }
 
-    /** Where an element says its {@code animation-*} values changed. */
-    AnimationEngine animations() {
+    /** The document's animation engine: every transition and animation of it. */
+    public AnimationEngine animations() {
         return animationEngine;
     }
 

@@ -2,6 +2,7 @@ package com.crystalgui.style;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
@@ -10,8 +11,10 @@ import java.util.List;
 import org.junit.Test;
 
 import com.crystalgui.style.animation.Animation;
+import com.crystalgui.style.animation.AnimationTimeline;
 import com.crystalgui.style.animation.EffectTiming;
 import com.crystalgui.style.animation.Keyframe;
+import com.crystalgui.style.animation.KeyframeEffect;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -202,5 +205,43 @@ public class AnimationObjectsTest {
         Animation transition = card.getAnimations().get(0);
         transition.playbackRate(4);
         assertEquals(40f, at(0.3), 0.5f);
+    }
+
+    private static KeyframeEffect widen(UIElement target) {
+        return new KeyframeEffect(target, List.of(Keyframe.at(0).set("width", "10px"), Keyframe.at(1).set("width", "30px")),
+                EffectTiming.of(1000));
+    }
+
+    @Test
+    public void oneMadeWithNewIsIdleUntilItPlays() {
+        play("");
+        Animation made = new Animation(widen(card), AnimationTimeline.AUTO);
+        assertEquals(Animation.PlayState.IDLE, made.playState());
+        assertEquals("idle, it shows nothing", 20f, at(0.5), 0.5f);
+        made.play();
+        assertEquals(Animation.PlayState.RUNNING, made.playState());
+        assertEquals("from its start when it plays: 0.75 s in", 25f, at(1.25), 0.5f);
+        assertTrue(card.getAnimations().contains(made));
+    }
+
+    @Test
+    public void aNewEffectMovesTheAnimationToItsTargetAndKeepsItsTime() {
+        play("");
+        UIElement other = new UIElement().addClass("card");
+        document.append(other);
+        Animation made = card.animate(List.of(Keyframe.at(0).set("width", "10px"), Keyframe.at(1).set("width", "30px")),
+                EffectTiming.of(1000));
+        assertEquals(15f, at(0.25), 0.5f);
+        made.effect(widen(other));
+        at(0.75);
+        assertEquals("the old target goes back to its own width", 20f, card.box().width(), 0.5f);
+        assertEquals("the new one at the time it had reached: 0.75 s in", 25f, other.box().width(), 0.5f);
+        assertTrue(other.getAnimations().contains(made));
+    }
+
+    @Test
+    public void aTargetInNoDocumentCannotPlay() {
+        Animation made = new Animation(widen(new UIElement()), AnimationTimeline.AUTO);
+        assertThrows(IllegalStateException.class, made::play);
     }
 }
