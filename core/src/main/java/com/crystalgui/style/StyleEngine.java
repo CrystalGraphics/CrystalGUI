@@ -514,6 +514,12 @@ public final class StyleEngine {
      * walk. Nothing is kept when no rule reads positions or siblings.
      */
     public void childrenMoved(SiblingGroup parent, int before, int after) {
+        // sibling-index() and sibling-count() move with the children, whatever the selectors read
+        if (!counting.isEmpty()) {
+            for (Styleable element : counting) {
+                if (element.getParent() == parent) markUnresolved(element);
+            }
+        }
         if (asked().siblings().isEmpty()) return;
         treeChanged = true;
         siblingChanges.computeIfAbsent(parent, k -> new SiblingChanges()).moved(before, after);
@@ -637,6 +643,7 @@ public final class StyleEngine {
         dirtyResolve.remove(element);
         themeStarts.remove(element);
         measured.remove(element);
+        counting.remove(element);
         transitionEngine.onElementDetached(element);
         animationEngine.onElementDetached(element);
     }
@@ -936,6 +943,8 @@ public final class StyleEngine {
         startings.clear();
         environments.clear();
         resolutions.clear();
+        counted = null;
+        places.clear();
         // A prematched element's lookup counts as a shared hit; its match was made once, on a worker.
         CgTrace.add(UiTrace.FRAME, "style-matched", total - sharedHits + prematched);
         CgTrace.add(UiTrace.FRAME, "style-shared", sharedHits - prematched);
@@ -1077,7 +1086,7 @@ public final class StyleEngine {
     record Resolved(StyleEnvironment environment, int fontBits, boolean fontRelative, List<StyleSlot<?>> slots,
                     @Nullable Map<String, HighlightStyle> highlights, @Nullable float[] container, boolean measured,
                     int inheritedBits, @Nullable FontWeight inheritedWeight, @Nullable Long currentColor,
-                    boolean scrollButtons) {
+                    boolean scrollButtons, long siblings) {
     }
 
     /** One drain's environments and resolutions, shared by the elements that would work out the same. */
@@ -1286,6 +1295,7 @@ public final class StyleEngine {
         put(element, match, resolved);
         restyled = true;
         if (resolved.measured()) measured.add(element);
+        if (resolved.siblings() >= 0) counting.add(element);
         // A list item counts itself
         if (!counts && element.getStyle().getComputed(StylePropertyRegistry.INLINE_DISPLAY) == InlineDisplay.LIST_ITEM) {
             counts = true;
@@ -1381,7 +1391,8 @@ public final class StyleEngine {
                     && (each.inheritedBits() == 0 || each.inheritedBits() == Float.floatToIntBits(inheritedSize(element)))
                     && (each.inheritedWeight() == null || each.inheritedWeight().equals(inheritedWeight(element)))
                     && (each.currentColor() == null || each.currentColor() == colours(element))
-                    && (each.container() == null || Arrays.equals(each.container(), containerSize(element)))) {
+                    && (each.container() == null || Arrays.equals(each.container(), containerSize(element)))
+                    && (each.siblings() < 0 || each.siblings() == siblingsOf(element))) {
                 return each;
             }
         }
@@ -1465,6 +1476,7 @@ public final class StyleEngine {
         Long currentColor = null;
         float[] container = null;
         boolean sized = false;
+        long siblings = -1L;
         List<StyleSlot<?>> slots = match.ready();
         if (slots == null) {
             slots = new ArrayList<>(match.declarations().size());
@@ -1480,7 +1492,17 @@ public final class StyleEngine {
                     // A function may ask @container: this value is worked out again when its container's size moves
                     if (container == null) container = containerSize(element);
                 }
-                if (value instanceof ViewportValue<?> viewport) {
+                if (value instanceof ViewportValue<?> viewport && viewport.ofSiblings()) {
+                    sized |= viewport.ofScreen();
+                    // A rule from a tree further out counts nothing of this one (Chromium's tree-scoped sibling-index)
+                    long place = each.slot().context() > 0 ? 1L << 32 | 1L : siblingsOf(element);
+                    siblings = place;
+                    container = viewport.ofContainer() ? containerSize(element) : container;
+                    value = viewport.at(viewportWidth, viewportHeight, rem,
+                            container == null || Float.isNaN(container[0]) ? viewportWidth : container[0],
+                            container == null || Float.isNaN(container[1]) ? viewportHeight : container[1],
+                            (int) (place >>> 32), (int) place);
+                } else if (value instanceof ViewportValue<?> viewport) {
                     sized = true;
                     if (viewport.ofContainer()) {
                         container = containerSize(element);
@@ -1536,7 +1558,28 @@ public final class StyleEngine {
             }
         }
         return new Resolved(environment, Float.floatToIntBits(fontSize), fontRelative, slots, highlights, container, sized,
-                inheritedBits, inheritedWeight, currentColor, scrollButtons(highlights));
+                inheritedBits, inheritedWeight, currentColor, scrollButtons(highlights), siblings);
+    }
+
+    /** The list {@link #siblingsOf} last counted, and each element's place in it. */
+    @Nullable
+    private List<? extends Styleable> counted;
+    private final Map<Styleable, Integer> places = new IdentityHashMap<>();
+
+    /**
+     * {@code element}'s place among the elements beside it, from 1, and how many there are, as one number: the place in
+     * the high half. Siblings resolve one after another, so the list is counted once for them all, as Chromium's
+     * {@code NthIndexCache} does.
+     */
+    private long siblingsOf(Styleable element) {
+        List<? extends Styleable> siblings = element.siblings();
+        if (siblings != counted) {
+            counted = siblings;
+            places.clear();
+            for (int i = 0; i < siblings.size(); i++) places.put(siblings.get(i), i + 1);
+        }
+        Integer place = places.get(element);
+        return (long) (place == null ? 1 : place) << 32 | siblings.size();
     }
 
     @SuppressWarnings("unchecked")
@@ -2000,6 +2043,8 @@ public final class StyleEngine {
     private float viewportWidth, viewportHeight;
     /** Whose values were resolved against that size or the root's font size: all a change of either resolves again. */
     private final Set<Styleable> measured = Collections.newSetFromMap(new IdentityHashMap<>());
+    /** Elements with a value that counts their siblings: resolved again when their parent's children change. */
+    private final Set<Styleable> counting = Collections.newSetFromMap(new IdentityHashMap<>());
     /** The root element's font size, a {@code rem}; and the one in force for what is being resolved. */
     private float rootFontSize = FontRelative.REFERENCE_FONT_SIZE, rem = FontRelative.REFERENCE_FONT_SIZE;
     /** Each {@code @media} condition asked since the size last changed, and its answer. */

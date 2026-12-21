@@ -15,11 +15,13 @@ import java.util.regex.Pattern;
  * {@code vmax}, {@code vi}, {@code vb} and their {@code s}, {@code l} and {@code d} forms (the document), {@code rem}
  * and {@code rlh} (the root element's font size, and a normal line of it), with {@code rex}, {@code rch}, {@code rcap}
  * and {@code ric} the same measured in the root's x-height, digit width, cap height and ideograph, or {@code cqw}, {@code cqh}, {@code cqi},
- * {@code cqb}, {@code cqmin}, {@code cqmax} (the nearest {@code container-type} element above, else the document).
- * Parsed again, with the units turned into pixels, each time the style engine resolves it.
+ * {@code cqb}, {@code cqmin}, {@code cqmax} (the nearest {@code container-type} element above, else the document),
+ * and {@code sibling-index()} and {@code sibling-count()} (the element's place among its parent's elements, from 1,
+ * and how many there are). Parsed again, with each turned into a number, each time the style engine resolves it.
  *
  * <pre>{@code
  * .panel { width: 50vw; padding: 1rem; height: calc(100vh - 20px); }
+ * .row { animation-delay: calc(sibling-index() * 60ms); }          // a stagger: each row 60 ms after the one before
  * }</pre>
  *
  * Not read in an inline style, a {@code var()}'s value or a {@code @keyframes} frame.
@@ -28,14 +30,24 @@ public final class ViewportValue<T> extends StyleValue<T> {
 
     private static final Pattern UNIT =
             Pattern.compile("(?i)(?<![\\w.#-])([+-]?(?:\\d+\\.?\\d*|\\.\\d+))([sld]?v(?:w|h|i|b|min|max)|rem|rlh|rex|rch|rcap|ric|cqw|cqh|cqi|cqb|cqmin|cqmax)(?![\\w-])");
+    private static final Pattern SIBLING = Pattern.compile("(?i)(?<![\\w-])sibling-(index|count)\\(\\s*\\)");
+    /**
+     * The place read with no element: Chromium parses a tree-counting function as an integer it does not know yet, so
+     * 2 stands for it, the least every integer bound here takes ({@code steps(n, jump-none)} needs 2).
+     */
+    public static final int REFERENCE_SIBLINGS = 2;
 
     private final StyleProperty<T> property;
     /** The shorthand the value was written for, whose expansion this is one longhand of, or null. */
     @Nullable
     private final Shorthand shorthand;
     private float width = -1f, height = -1f, rem = -1f, across = -1f, down = -1f;
+    private int index = -1, count = -1;
     /** Whether a container's size is part of the answer, which makes it each element's own. */
     private final boolean ofContainer;
+    /** Whether the element's place among its siblings is, which does too. */
+    private final boolean ofSiblings;
+    private final boolean ofScreen;
     @Nullable
     private StyleValue<T> parsed;
 
@@ -44,14 +56,26 @@ public final class ViewportValue<T> extends StyleValue<T> {
         this.property = property;
         this.shorthand = shorthand;
         this.ofContainer = raw.toLowerCase(Locale.ROOT).contains("cq");
+        this.ofSiblings = SIBLING.matcher(raw).find();
+        this.ofScreen = !ofSiblings || UNIT.matcher(raw).find();
+    }
+
+    /** Whether a unit is part of the answer, so the value is worked out again when the document or a container resizes. */
+    public boolean ofScreen() {
+        return ofScreen;
     }
 
     public boolean ofContainer() {
         return ofContainer;
     }
 
-    /** Whether {@code value} is written with one of these units. */
+    public boolean ofSiblings() {
+        return ofSiblings;
+    }
+
+    /** Whether {@code value} is written with one of these units or functions. */
     public static boolean uses(String value) {
+        if (SIBLING.matcher(value).find()) return true;
         // `v`, `m`, `q` or `h` is in every one of them
         for (int i = 0; i < value.length(); i++) {
             char c = Character.toLowerCase(value.charAt(i));
@@ -67,6 +91,22 @@ public final class ViewportValue<T> extends StyleValue<T> {
 
     /** As {@link #inPixels(String, float, float, float)}, inside a container {@code across} by {@code down}. */
     public static String inPixels(String value, float width, float height, float rem, float across, float down) {
+        return inPixels(value, width, height, rem, across, down, REFERENCE_SIBLINGS, REFERENCE_SIBLINGS);
+    }
+
+    /** As {@link #inPixels(String, float, float, float, float, float)}, for the {@code index}th of {@code count} siblings. */
+    public static String inPixels(String value, float width, float height, float rem, float across, float down,
+                                  int index, int count) {
+        Matcher sibling = SIBLING.matcher(value);
+        if (sibling.find()) {
+            StringBuilder counted = new StringBuilder();
+            do {
+                sibling.appendReplacement(counted, sibling.group(1).equalsIgnoreCase("index") ? Integer.toString(index)
+                        : Integer.toString(count));
+            } while (sibling.find());
+            sibling.appendTail(counted);
+            value = counted.toString();
+        }
         Matcher found = UNIT.matcher(value);
         StringBuilder out = new StringBuilder();
         while (found.find()) {
@@ -103,16 +143,25 @@ public final class ViewportValue<T> extends StyleValue<T> {
 
     /** As {@link #at(float, float, float)}, inside a container {@code across} by {@code down}. */
     @Nullable
+    public StyleValue<T> at(float width, float height, float rem, float across, float down) {
+        return at(width, height, rem, across, down, REFERENCE_SIBLINGS, REFERENCE_SIBLINGS);
+    }
+
+    /** As {@link #at(float, float, float, float, float)}, for the {@code index}th, from 1, of {@code count} siblings. */
+    @Nullable
     @SuppressWarnings("unchecked")
-    public synchronized StyleValue<T> at(float width, float height, float rem, float across, float down) {
+    public synchronized StyleValue<T> at(float width, float height, float rem, float across, float down, int index,
+                                         int count) {
         if (width != this.width || height != this.height || rem != this.rem || across != this.across
-                || down != this.down) {
+                || down != this.down || index != this.index || count != this.count) {
             this.across = across;
             this.down = down;
             this.width = width;
             this.height = height;
             this.rem = rem;
-            String pixels = inPixels(rawValue, width, height, rem, across, down);
+            this.index = index;
+            this.count = count;
+            String pixels = inPixels(rawValue, width, height, rem, across, down, index, count);
             if (shorthand == null) {
                 parsed = property.valueParser.parse(pixels);
             } else {
