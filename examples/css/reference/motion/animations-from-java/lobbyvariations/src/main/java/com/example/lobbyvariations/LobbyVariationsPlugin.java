@@ -13,5 +13,6 @@ public final class LobbyVariationsPlugin implements CrystalGuiPlugin {
         add.application(LobbyVariations.TRIGGER);
         add.application(LobbyVariations.KEYFRAMES);
         add.application(LobbyVariations.PLUS_ONE);
+        add.application(LobbyVariations.FOUND);
     }
 }

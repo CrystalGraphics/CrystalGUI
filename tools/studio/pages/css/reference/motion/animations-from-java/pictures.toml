@@ -126,3 +126,13 @@ clip = { seconds = 4.0, fps = 30, start = [["point", "window", 240, 385]], later
     [1.0, ["click", "button @ Someone joins"]],
     [2.4, ["click", "button @ Someone joins"]],
 ] }
+
+[[picture]]
+name = "found"
+app = "lobbyvariations:found"
+section = "Play several as one"
+clip = { seconds = 4.5, fps = 30, start = [["point", "window", 240, 385]], later = [
+    [0.3, ["glide", "button @ Game found", 0.5]],
+    [1.0, ["click", "button @ Game found"]],
+    [2.6, ["click", "button @ Back to searching"]],
+] }
