@@ -12,6 +12,7 @@ import com.crystalgui.style.animation.AnimationEngine;
 import com.crystalgui.style.animation.CompositorAnimation;
 import com.crystalgui.style.animation.EffectTiming;
 import com.crystalgui.style.animation.Keyframe;
+import com.crystalgui.style.animation.KeyframeEffect;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -186,5 +187,24 @@ public class CompositorPromotionTest {
         document.remove(card);
         frame(0.1);
         assertNull(engine().promoted(card));
+    }
+
+    @Test
+    public void aTransitionWhoseKeyframesAreEditedIsPictured() {
+        card.addClass("moved");
+        frame(0);
+        engine().promoted(card).startAt(now);
+        frame(0.2);
+        Animation transition = card.getAnimations().get(0);
+        ((KeyframeEffect) transition.effect()).keyframes(Arrays.asList(
+                Keyframe.at(0).set("transform", "translate(0px, 30px)"),
+                Keyframe.at(1).set("transform", "translate(0px, 90px)")));
+        frame(0);
+        CompositorAnimation picture = engine().promoted(card);
+        assertNotNull("still promoted, on its new keyframes", picture);
+        for (int i = 1; i <= 4; i++) {
+            frame(0.1);
+            assertEquals("the edit, not its two values, at " + i, shownTransform(), engine().promoted(card).transformAt(now));
+        }
     }
 }

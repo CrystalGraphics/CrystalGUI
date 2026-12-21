@@ -792,7 +792,7 @@ public final class AnimationEngine {
             one.ended = false;
         }
         // Its keyframes set from Java: it plays them as any animation does, still a transition by its events
-        if (one.effect != null && one.effect.edited) {
+        if (!twoValued(one)) {
             double at = keyframeAt(one.spec, elapsed);
             if (!Double.isNaN(at)) values(element, one, at);
             return;
@@ -1683,7 +1683,7 @@ public final class AnimationEngine {
     }
 
     private static boolean moves(Running one, StyleProperty<?> property) {
-        if (one.transitioned != null) return one.transitioned == property;
+        if (twoValued(one)) return one.transitioned == property;
         if (one.named == null) return false;
         for (StyleProperty<?> each : one.named) {
             if (each == property) return true;
@@ -1729,6 +1729,14 @@ public final class AnimationEngine {
         }
     }
 
+    /**
+     * A transition still playing its two values: one whose keyframes Java set plays those instead, on the document and on
+     * the compositor alike, as an animation would.
+     */
+    private static boolean twoValued(Running one) {
+        return one.transitioned != null && (one.effect == null || !one.effect.edited);
+    }
+
     private static boolean madeFromChanged(Running one) {
         Object frames = one.resolved != null ? one.resolved : one.frames;
         return one.madeSpec != one.spec || one.madeFrames != frames || one.madeFrom != one.from || one.madeTo != one.to
@@ -1772,7 +1780,7 @@ public final class AnimationEngine {
         if (one.cancelled || one.pausedAt >= 0 || one.rate == 0) return false;
         AnimationSpec spec = one.spec;
         if (spec.timeline().kind() != AnimationTimeline.Kind.AUTO || spec.trigger() != null) return false;
-        if (one.transitioned != null) {
+        if (twoValued(one)) {
             return one.material == null && CompositorAnimation.compositable(one.transitioned) && !one.ended
                     && !awaiting.containsKey(one);
         }
@@ -1798,7 +1806,7 @@ public final class AnimationEngine {
         CompositorAnimation.Track rotate = track(element, one, StylePropertyRegistry.ROTATE);
         CompositorAnimation.Track scale = track(element, one, StylePropertyRegistry.SCALE);
         CompositorAnimation.Track opacity = track(element, one, StylePropertyRegistry.OPACITY);
-        CompositorAnimation.Transition transition = one.transitioned == null ? null
+        CompositorAnimation.Transition transition = !twoValued(one) ? null
                 : new CompositorAnimation.Transition(one.transitioned, one.from, one.to, one.carries);
         return new CompositorAnimation(element, one.spec, transition, start, one.rate, transform, translate,
                 rotate, scale, opacity);
@@ -1807,8 +1815,8 @@ public final class AnimationEngine {
     /** {@code property}'s keyframes in {@code one}, the element's own value at each end a frame leaves open. */
     private static CompositorAnimation.Track track(Styleable element, Running one, StyleProperty<?> property) {
         Object base = underlying(element, property);
-        boolean moves = one.transitioned != null ? one.transitioned == property : Arrays.asList(one.named).contains(property);
-        if (!moves || one.transitioned != null) return CompositorAnimation.Track.held(property, base);
+        boolean moves = twoValued(one) ? one.transitioned == property : Arrays.asList(one.named).contains(property);
+        if (!moves || twoValued(one)) return CompositorAnimation.Track.held(property, base);
         Keyframes frames = one.resolved != null ? one.resolved : one.frames;
         List<Float> offsets = new ArrayList<>();
         List<Object> values = new ArrayList<>();
