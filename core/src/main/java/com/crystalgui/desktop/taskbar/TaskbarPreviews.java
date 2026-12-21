@@ -462,8 +462,9 @@ public final class TaskbarPreviews {
         }
         rowFade.cancel();
         rowEntry = entry;
-        row.setWindows(windows);
+        // Shown first, as the single preview is: arriving, its cards take their widths at once
         row.setDisplayed(true);
+        row.setWindows(windows);
         taskbar.document().promote(row);
         // Invisible until it has a size to be placed by, and unhittable until it has risen, as the single preview is
         row.addClass(PLACING_CLASS);
@@ -536,8 +537,10 @@ public final class TaskbarPreviews {
     private void show(WindowFrame frame) {
         previewFade.cancel();
         showing = frame;
-        preview.setFrame(frame);
+        // Shown before the frame sizes the picture: shown again it is arriving, so its width takes the new window's at
+        // once rather than transitioning from the last one's
         setPanelShown(true);
+        preview.setFrame(frame);
         taskbar.document().promote(preview);
         // INVISIBLE FOR ONE FRAME, deliberately. The panel has never been laid out, so it has no size --
         // and a preview is placed RELATIVE TO ITS OWN SIZE, being anchored above the entry. Showing it
