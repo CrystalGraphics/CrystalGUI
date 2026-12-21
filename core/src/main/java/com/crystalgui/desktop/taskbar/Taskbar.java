@@ -150,19 +150,9 @@ public class Taskbar extends UIElement {
     public static final String EXITING_CLASS = "__exiting__";
 
     /**
-     * On an entry for as long as it is ramping, in either direction — the sheet clips it while it is
-     * narrower than its own label.
-     *
-     * <p>A CLASS rather than an inline {@code overflow} written from Java, and not merely for the
-     * no-properties-in-widgets rule: nothing in the sheet sets {@code overflow} on an entry, so an inline
-     * write is the ONLY candidate the property has, and withdrawing it at the end left the property with
-     * no value at any origin. {@code getComputed} answers null for that, and the {@code overflow}
-     * listener hands its argument straight to a switch — {@code NullPointerException} out of
-     * {@code resolveTouched}, on the frame an arriving entry settled. @see TaskbarEntryMotion
+     * On an entry for as long as it opens or closes: the sheet clips it while it is narrower than its own label.
+     * @see TaskbarEntryMotion
      */
-    /** An arriving entry while it is measured: invisible, since it has no box to carry an opacity yet. */
-    public static final String MEASURING_CLASS = "__measuring__";
-
     public static final String ANIMATING_CLASS = "__animating__";
 
     /**
@@ -1038,72 +1028,25 @@ public class Taskbar extends UIElement {
         tile.show(iconName, title);
     }
 
-    /** On an attention entry between its pulses: the sheet fades it out. @see #setAttention */
-    public static final String FLASH_OFF_CLASS = "__flash-off__";
-    /** On an attention entry once its pulses are over: the sheet settles it to the tint it holds. */
+    /** On an attention entry with animations off: the sheet holds it at the settled tint, with no pulses. */
     public static final String FLASH_HELD_CLASS = "__flash-held__";
-    /**
-     * Windows' flash, measured (FlashWindowEx, seven toggles): eleven pulses (counted on screen), one every 1.41 s,
-     * each lit for 500 ms of it, then held lit at four fifths. The sheet's transitions are its rise and
-     * fall: lit over 467 ms, unlit over 567 ms, held over 400 ms.
-     */
-    private static final long FLASH_PERIOD_NANOS = 1_413_000_000L, FLASH_LIT_NANOS = 500_000_000L,
-            FLASH_SETTLE_NANOS = 667_000_000L;
-    private static final int PULSES = 11;
-    /** On an entry whose attention just ended: the sheet fades the orange out over {@link #FLASH_ENDING_NANOS}. */
+    /** On an entry whose attention just ended: the sheet fades the orange out over {@link #FLASH_ENDING_SECONDS}. */
     public static final String FLASH_ENDING_CLASS = "__flash-ending__";
-    private static final long FLASH_ENDING_NANOS = 450_000_000L;
+    private static final double FLASH_ENDING_SECONDS = 0.45;
 
     /**
-     * Lights {@code entry} for a window wanting attention, pulsing it as Windows' {@code FlashWindowEx} does a window
-     * that finished in the background, then holding it lit; off, its pulsing stops with it.
+     * Lights {@code entry} for a window wanting attention: the sheet pulses it as Windows' {@code FlashWindowEx} does a
+     * window that finished in the background (its {@code @keyframes}), then holds it lit; off, the orange fades out.
      */
     private void setAttention(UIElement entry, boolean on) {
         boolean was = entry.hasClass(ATTENTION_CLASS);
         setClass(entry, ATTENTION_CLASS, on);
-        if (!on) {
-            entry.removeClass(FLASH_OFF_CLASS);
-            entry.removeClass(FLASH_HELD_CLASS);
-            UIDocument ending = entry.document();
-            if (was && ending != null && WindowAnimator.isEnabled()) {
-                // The orange fades out to the entry's own state instead of cutting
-                entry.addClass(FLASH_ENDING_CLASS);
-                long begun = UIDocument.timeOf(entry);
-                ending.scheduler().every(entry, (delta, self) -> {
-                    if (entry.hasClass(ATTENTION_CLASS) || UIDocument.timeOf(entry) - begun >= FLASH_ENDING_NANOS) {
-                        entry.removeClass(FLASH_ENDING_CLASS);
-                        { self.disconnect(); return; }
-                    }
-                });
-            }
-        }
-        if (!on || was) return;
+        setClass(entry, FLASH_HELD_CLASS, on && !WindowAnimator.isEnabled());
         UIDocument document = entry.document();
-        if (document == null || !WindowAnimator.isEnabled()) {
-            entry.addClass(FLASH_HELD_CLASS);
-            return;
-        }
-        // UNLIT FOR ITS FIRST STYLED FRAME, so the first pulse rises like the rest: an entry first resolved lit has
-        // nothing to transition from and shows full orange at once.
-        entry.addClass(FLASH_OFF_CLASS);
-        boolean[] styled = {false};
-        long start = UIDocument.timeOf(entry);
-        document.scheduler().every(entry, (delta, self) -> {
-            if (!entry.hasClass(ATTENTION_CLASS)) { self.disconnect(); return; }
-            if (!styled[0]) {
-                styled[0] = true;
-                return;
-            }
-            long since = UIDocument.timeOf(entry) - start;
-            long pulse = since / FLASH_PERIOD_NANOS, into = since % FLASH_PERIOD_NANOS;
-            if (pulse >= PULSES - 1 && into >= FLASH_SETTLE_NANOS || pulse >= PULSES) {
-                entry.removeClass(FLASH_OFF_CLASS);
-                entry.addClass(FLASH_HELD_CLASS);
-                { self.disconnect(); return; }
-            }
-            // The last pulse is not put out: it settles from lit to held
-            setClass(entry, FLASH_OFF_CLASS, pulse < PULSES - 1 && into >= FLASH_LIT_NANOS);
-        });
+        if (on || !was || document == null || !WindowAnimator.isEnabled()) return;
+        // The orange fades out to the entry's own state instead of cutting
+        entry.addClass(FLASH_ENDING_CLASS);
+        document.scheduler().after(entry, FLASH_ENDING_SECONDS, () -> entry.removeClass(FLASH_ENDING_CLASS));
     }
 
     private static void setClass(UIElement element, String cls, boolean on) {

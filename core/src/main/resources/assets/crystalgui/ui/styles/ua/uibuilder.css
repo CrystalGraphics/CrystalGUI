@@ -904,7 +904,25 @@ smartguides {
 }
 .__lab-sample__ { font-size: 56px; font-weight: bold; white-space: nowrap; }
 
-.__lab-shapes__ { position: absolute; left: -144px; top: -104px; width: 672px; height: 392px; }
+.__lab-shapes__ {
+    position: absolute; left: -144px; top: -104px;
+    width: 672px; height: 392px;
+    /* Drifting as one: 12px across and 8px down on two sines whose periods never line up (27.3 s and 37 s), each
+       swinging between its extremes on ease-in-out-sine, the across one started a quarter in, at its middle. */
+    animation: lab-drift-x 13.66s cubic-bezier(0.37, 0, 0.63, 1) -6.83s infinite alternate,
+               lab-drift-y 18.48s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+    animation-composition: replace, add;
+}
+
+@keyframes lab-drift-x {
+    from { translate: -12px 0px; }
+    to { translate: 12px 0px; }
+}
+
+@keyframes lab-drift-y {
+    from { translate: 0px 8px; }
+    to { translate: 0px -8px; }
+}
 .__lab-shape__ { position: absolute; border-radius: 1998px; }
 .__lab-shape__0 { left: 0px; top: 16px; width: 192px; height: 192px; background: var(--lab-shape-1, #E0398A); }
 .__lab-shape__1 { left: 136px; top: 104px; width: 240px; height: 240px; background: var(--lab-shape-4, #3C5BF0); }

@@ -2,7 +2,12 @@ package com.crystalgui.style;
 
 import static org.junit.Assert.assertEquals;
 
+import java.util.Arrays;
+
 import org.junit.Test;
+
+import com.crystalgui.style.animation.EffectTiming;
+import com.crystalgui.style.animation.Keyframe;
 
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
@@ -20,7 +25,7 @@ public class IntrinsicTransitionTest {
         document.timeline().virtualClock(() -> now);
         document.styles().addStylesheet(StyleSheet.parse(
                 ".card { height: 5px; width: 20px; align-self: flex-start; transition: height 1s linear; } "
-                        + ".kid { height: 40px; width: 10px; } " + css));
+                        + ".kid { height: 40px; width: 10px; } .kid.tall { height: 100px; } " + css));
         card = new UIElement().addClass("card");
         card.append(new UIElement().addClass("kid"));
         document.append(card);
@@ -31,6 +36,18 @@ public class IntrinsicTransitionTest {
         now = 1_000_000_000L + (long) (seconds * 1e9);
         document.update(200f, 200f);
         return card.box().height();
+    }
+
+    /** Keyframes reach a keyword's size through {@code calc-size()}: the two calculations mixed, under one basis. */
+    @Test
+    public void anAnimationOpensToWhatAutoComesTo() {
+        play(".card { height: auto; transition: none; }");
+        card.animate(Arrays.asList(Keyframe.at(0).set("height", "0px"), Keyframe.at(1).set("height", "calc-size(auto, size)")),
+                EffectTiming.of(1000));
+        at(0);
+        assertEquals("halfway to the contents' 40px", 20f, at(0.5), 1f);
+        card.children().get(0).addClass("tall");
+        assertEquals("and to what they come to as they change", 75f, at(0.75), 1f);
     }
 
     @Test

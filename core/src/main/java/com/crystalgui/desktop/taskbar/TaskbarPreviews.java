@@ -3,10 +3,12 @@ package com.crystalgui.desktop.taskbar;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.desktop.Desktop;
-import com.crystalgui.desktop.motion.WindowGeometryAnimation;
-import com.crystalgui.desktop.motion.WindowMotion;
 import com.crystalgui.desktop.window.WindowFrame;
+import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgEasings;
+import com.crystalgui.style.animation.Animation;
+import com.crystalgui.style.animation.EffectTiming;
+import com.crystalgui.style.animation.Keyframe;
 import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.FrameScheduler;
@@ -19,6 +21,7 @@ import com.crystalgui.widget.control.Button;
 
 import javax.annotation.Nullable;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -71,6 +74,7 @@ public final class TaskbarPreviews {
      * How long a panel that has just appeared takes no pointer, while it rises. A move is {@link #SWITCH_NANOS}.
      */
     private static final long TRAVEL_NANOS = 150L * 1_000_000L;
+    private static final CgEasing SLIDE_CURVE = CgEasings.OUT_QUAD;
 
     /** The gap between the panel and the bar's top edge, in logical pixels. The rise itself is the sheet's. */
     private static final float GAP = 2f;
@@ -93,8 +97,8 @@ public final class TaskbarPreviews {
     /** The entry the row is up over, or null when it is not. */
     @Nullable
     private Button rowEntry;
-    @Nullable
-    private WindowMotion rowMotion;
+    /** Holds the row unhittable while it rises. */
+    private Connection rowSettle = Connection.DISCONNECTED;
     /** The windows of the combined entry the pointer rests on, while it has more than one. */
     @Nullable
     private List<WindowFrame> hoveredGroup;
@@ -135,9 +139,13 @@ public final class TaskbarPreviews {
     private float morphLeft;
     private float morphTop;
 
-    /** The panel travelling. @see #placeAndPlay */
+    /** The panel's slide between entries, while it plays, and the distance it started from. */
     @Nullable
-    private WindowMotion motion;
+    private Animation slide;
+    private float slideDx;
+    private float slideDy;
+    /** Holds the panel unhittable while it rises. */
+    private Connection settle = Connection.DISCONNECTED;
 
     /**
      * Built with the taskbar and parked in it immediately.
@@ -427,8 +435,9 @@ public final class TaskbarPreviews {
                 // within THAT -- and a subtraction of two world origins cancels the root's translation
                 // and leaves its SCALE, which is the uiScale error AnchoredPlacement records.
                 Vector2f origin = Box.originIn(was, rootBox);
-                morphLeft = origin.x;
-                morphTop = origin.y;
+                // Where it is drawn: a slide still playing has it short of its place
+                morphLeft = origin.x + slideRemaining(slideDx);
+                morphTop = origin.y + slideRemaining(slideDy);
                 // The pictures cross-fade over the slide, as Windows' do.
                 preview.setFrame(hovered, Desktop.animationsEnabled() ? SWITCH_NANOS : 0L);
                 showing = hovered;
@@ -510,16 +519,17 @@ public final class TaskbarPreviews {
         boolean entering = row.hasClass(PLACING_CLASS);
         row.removeClass(PLACING_CLASS);
         rowPlacedHeight = self.height();
-        if (rowMotion != null) rowMotion.cancel();
-        // PLACED WHERE IT RESTS: the rise is the sheet's, started by dropping the placing class above. Held for
-        // the length of a move so the row takes no pointer until it has arrived.
-        rowMotion = new WindowGeometryAnimation(row, this::rowIsLive,
-                target.x, target.y, 0f, 0f, target.x, target.y, 0f, 0f,
-                true, false, entering ? TRAVEL_NANOS : 0L, CgEasings.OUT_QUAD, () -> {
-                    rowMotion = null;
-                    row.setHitTest(true);
-                });
-        window.scheduler().every(row, rowMotion);
+        rowSettle.disconnect();
+        // PLACED WHERE IT RESTS: the rise is the sheet's, started by dropping the placing class above. It takes no
+        // pointer until it has arrived.
+        placeAt(row, target.x, target.y);
+        if (entering) rowSettle = window.scheduler().after(row, TRAVEL_NANOS / 1e9, () -> row.setHitTest(true));
+        else row.setHitTest(true);
+    }
+
+    /** {@code element}'s position, inline, where it rests. */
+    private static void placeAt(UIElement element, float left, float top) {
+        StyleGroup.inlinePipeline(element.getStyle().getLayoutGroup(), l -> l.left(left).top(top));
     }
 
     /** The row's height when it was last placed: a different one means it has to be placed again. */
@@ -530,18 +540,11 @@ public final class TaskbarPreviews {
         return box == null ? -1f : box.height();
     }
 
-    private boolean rowIsLive() {
-        return row.parent() != null && rowEntry != null;
-    }
-
     /** @param fade whether it fades out, as a dismissal does; giving way to the single preview is at once */
     private void hideRow(boolean fade) {
         if (rowEntry == null) return;
         rowEntry = null;
-        if (rowMotion != null) {
-            rowMotion.cancel();
-            rowMotion = null;
-        }
+        rowSettle.disconnect();
         if (fade && !row.hasClass(PLACING_CLASS)) rowFade.start(this::rowGone);
         else rowGone();
     }
@@ -654,31 +657,50 @@ public final class TaskbarPreviews {
         // A move slides; the sheet transitions the picture's width beside it, drawn at its final scale.
         float fromLeft = entering ? target.x : morphLeft;
         float fromTop = entering ? target.y : morphTop;
-        play(new WindowGeometryAnimation(preview, this::panelIsLive,
-                fromLeft, fromTop, 0f, 0f, target.x, target.y, 0f, 0f,
-                true, false, entering ? TRAVEL_NANOS : SWITCH_NANOS, CgEasings.OUT_QUAD, this::motionFinished));
-    }
-
-    private void play(WindowMotion started) {
-        motion = started;
+        placeAt(preview, target.x, target.y);
         // UNHITTABLE WHILE IT MOVES: a panel travelling under a resting pointer churns its hover rules and
         // the leave logic, which can start the grace timer against a pointer that never moved. The close
-        // button is out of reach for the 150ms; a control you cannot aim at yet is not a control.
+        // button is out of reach for the move; a control you cannot aim at yet is not a control.
         preview.setHitTest(false);
-        UIDocument window = taskbar.document();
-        if (window != null) window.scheduler().every(preview, started);
+        float dx = fromLeft - target.x, dy = fromTop - target.y;
+        if (entering || Math.abs(dx) < 0.01f && Math.abs(dy) < 0.01f) {
+            settle = window.scheduler().after(preview, TRAVEL_NANOS / 1e9, this::motionFinished);
+            return;
+        }
+        // The slide is a translate from where it was drawn to nothing: no layout while it moves
+        slideDx = dx;
+        slideDy = dy;
+        Animation started = preview.animate(Arrays.asList(
+                        Keyframe.at(0).set("translate", dx + "px " + dy + "px"),
+                        Keyframe.at(1).set("translate", "0px 0px")),
+                EffectTiming.of(SWITCH_NANOS / 1e6).easing(SLIDE_CURVE));
+        slide = started;
+        started.finished().thenRun(() -> {
+            if (slide == started) motionFinished();
+        });
     }
 
-    /** Settled: the panel stops moving, so it can be aimed at again. @see #play */
+    /** What is left of a slide still playing along one axis, in pixels; 0 with none. */
+    private float slideRemaining(float distance) {
+        Animation playing = slide;
+        if (playing == null) return 0f;
+        Double at = playing.currentTime();
+        double progress = at == null ? 1.0 : Math.min(1.0, at / (SWITCH_NANOS / 1e6));
+        return distance * (float) (1.0 - SLIDE_CURVE.ease(progress));
+    }
+
+    /** Settled: the panel stops moving, so it can be aimed at again. */
     private void motionFinished() {
-        motion = null;
+        slide = null;
+        settle.disconnect();
         preview.setHitTest(true);
     }
 
     private void cancelMotion() {
-        if (motion == null) return;
-        motion.cancel();
-        motion = null;
+        settle.disconnect();
+        Animation was = slide;
+        slide = null;
+        if (was != null) was.cancel();
         // A CANCELLED MOTION IS ONE ANOTHER IS REPLACING, and that one turns it off again immediately --
         // but a cancel with nothing following it (a dismiss) must not leave the panel permanently deaf.
         preview.setHitTest(true);
@@ -702,8 +724,4 @@ public final class TaskbarPreviews {
         preview.setDisplayed(shown);
     }
 
-    /** The panel stops being worth writing to once it has left the tree. @see WindowAnimation */
-    private boolean panelIsLive() {
-        return preview.document() != null;
-    }
 }

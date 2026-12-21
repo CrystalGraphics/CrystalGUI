@@ -1,11 +1,13 @@
 package com.crystalgui.style;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.junit.Test;
@@ -46,6 +48,29 @@ public class AnimationObjectsTest {
     private Animation grow(double ms) {
         return card.animate(List.of(Keyframe.at(0).set("width", "10px"), Keyframe.at(1).set("width", "30px")),
                 EffectTiming.of(ms));
+    }
+
+    /**
+     * What a finished promise runs comes after the frame's animations are written, as the web settles promises after
+     * the update: here it starts another element's animation, which the engine was walking its list of.
+     */
+    @Test
+    public void aFinishedCallbackMayAnimateAnotherElement() {
+        play("");
+        UIElement other = new UIElement().addClass("card");
+        document.append(other);
+        Animation first = card.animate(Arrays.asList(Keyframe.at(0).set("width", "10px"), Keyframe.at(1).set("width", "30px")),
+                EffectTiming.of(1000));
+        Animation[] second = new Animation[1];
+        first.finished().thenRun(() -> second[0] = other.animate(
+                Arrays.asList(Keyframe.at(0).set("width", "40px"), Keyframe.at(1).set("width", "60px")), EffectTiming.of(1000)));
+        at(0);
+        at(1.5);
+        assertNotNull("the callback ran", second[0]);
+        at(2.0);
+        assertEquals("what it started begins at the next frame, as a pending play does", 40f, other.box().width(), 1f);
+        at(2.5);
+        assertEquals("and plays from there", 50f, other.box().width(), 1f);
     }
 
     @Test

@@ -35,7 +35,6 @@ import com.crystalgui.style.property.visual.text.FontStyle;
 import com.crystalgui.style.property.visual.text.FontWeight;
 import com.crystalgui.style.property.visual.text.PaintOrder;
 import com.crystalgui.style.property.visual.text.StrokeAlign;
-import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.text.TextRange;
@@ -241,8 +240,6 @@ public class CgUiGalleryScene extends UiDocumentScene {
                     .grain(0.035f))
             .fallback(0x66202430);
 
-    private float glassPhase;
-
     /**
      * Liquid glass, with the parameters exposed.
      *
@@ -297,17 +294,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
 
         pane.append(stage);
 
-        // A COMPOSITOR OVERRIDE, not the cascade: the drift is not a transition and must not become an
-        // animation slot somebody then has to end. Written every frame, so a rebuilt box heals itself
-        // on the next one. The hook is OWNED by the blobs and stops when they leave the tree.
-        document().scheduler().every(blobs, delta -> {
-            glassPhase += delta;
-            Box box = blobs.box();
-            if (box != null) {
-                box.setTransform(Transform.translate((float) Math.sin(glassPhase * 0.23) * 52f,
-                        (float) Math.cos(glassPhase * 0.17) * 36f));
-            }
-        });
+        // The drift is the sheet's (`.gl-blobs`' two animations)
 
         UIElement controls = new UIElement();
         controls.addClass("gl-controls");

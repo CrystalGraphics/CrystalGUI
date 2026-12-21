@@ -1,5 +1,6 @@
 package com.crystalgui.desktop;
 
+import java.util.Arrays;
 import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
@@ -8,11 +9,12 @@ import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.desktop.manager.WindowManager;
 import com.crystalgui.desktop.motion.WindowAnimator;
-import com.crystalgui.desktop.motion.WindowGeometryAnimation;
-import com.crystalgui.desktop.motion.WindowMotion;
 import com.crystalgui.desktop.window.SnapZones;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.style.StyleGroup;
+import com.crystalgui.style.animation.Animation;
+import com.crystalgui.style.animation.EffectTiming;
+import com.crystalgui.style.animation.Keyframe;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -36,7 +38,7 @@ public final class SnapPreview {
     public static final String CLASS = "__snap-preview__";
 
     /** Short: it answers a question the hand is still asking. */
-    private static final long NANOS = 150L * 1_000_000L;
+    private static final double MS = 150;
     /** {@code OUT_QUAD}: a preview crosses much of the work area, and expo would cover a quarter of it in one frame. */
     private static final CgEasing EASING = CgEasings.OUT_QUAD;
 
@@ -51,7 +53,7 @@ public final class SnapPreview {
     @Nullable
     private WindowFrame source;
     @Nullable
-    private WindowMotion motion;
+    private Animation motion;
 
     /**
      * @param layer   the work area's window layer; its box is the space the zones are cut from
@@ -131,14 +133,20 @@ public final class SnapPreview {
             if (then != null) then.run();
             return;
         }
-        WindowGeometryAnimation next = new WindowGeometryAnimation(preview, () -> preview.parent() != null,
-                from[0], from[1], from[2], from[3], to[0], to[1], to[2], to[3], true, true, NANOS, EASING, () -> {
-                    motion = null;
-                    if (then != null) then.run();
-                });
+        // The rect lands inline at once; the animation plays over it from where the preview was
+        apply(to);
+        Animation next = preview.animate(Arrays.asList(rect(0, from), rect(1, to)), EffectTiming.of(MS).easing(EASING));
         motion = next;
-        // Owned by the element it moves: detaching it drops the hook.
-        document.scheduler().every(preview, next);
+        next.finished().thenRun(() -> {
+            if (motion != next) return;
+            motion = null;
+            if (then != null) then.run();
+        });
+    }
+
+    private static Keyframe rect(float offset, float[] rect) {
+        return Keyframe.at(offset).set("left", rect[0] + "px").set("top", rect[1] + "px")
+                .set("width", rect[2] + "px").set("height", rect[3] + "px");
     }
 
     private void cancel() {
@@ -146,7 +154,7 @@ public final class SnapPreview {
         motion = null;
     }
 
-    /** Inline: the slot {@link WindowGeometryAnimation} writes, so the two never disagree. */
+    /** Inline, where the rect rests between animations. */
     private void apply(float[] rect) {
         StyleGroup.inlinePipeline(preview.getStyle().getLayoutGroup(),
                 l -> l.left(rect[0]).top(rect[1]).width(rect[2]).height(rect[3]));

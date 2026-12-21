@@ -274,7 +274,7 @@ public final class WindowAnimator {
 
     /** Whether an animation is playing on this window right now. */
     public boolean isPlaying() {
-        return current != null;
+        return current != null || shrinking != null || reshaping != null && !reshaping.isOver();
     }
 
     /**
@@ -527,99 +527,58 @@ public final class WindowAnimator {
 
     // ── Maximise and restore-down ───────────────────────────────────────────────────────────────
 
+    /** A rect being taken through a view transition, while it plays. @see #playResize */
+    @Nullable
+    private WindowGeometryTransition.Handle reshaping;
+    /** A size shrinking under a drag, while it plays. @see #playShrink */
+    @Nullable
+    private Animation shrinking;
+
     /**
-     * Animates a window between two rects by driving its LAYOUT, one frame at a time.
+     * Plays a window SHRINKING while a drag owns its position: tearing a maximised window loose.
      *
-     * <p>The one animation here that is not a transform, and {@link WindowGeometryAnimation} carries the
-     * whole argument: a size change reflows the window's content, so a transform would show the
-     * destination's layout at the source's geometry — a restore opening on a frame of 3x-magnified text.</p>
+     * <pre>{@code
+     * if (!animator.playShrink(w, h, restoreW, restoreH, this::applyRestoredSize)) applyRestoredSize();
+     * }</pre>
      *
-     * @return whether an animation started. {@code false} means the caller must apply the final rect
-     *         itself, which is what keeps the animations-off path synchronous.
-     */
-    /**
-     * Plays a window SHRINKING while something else owns its position — a drag tearing a maximised
-     * window loose.
+     * <p>Its size animates and its position does not: the pointer places it every frame, which a transition between
+     * two fixed rects would fight. {@code settle} writes the resting size at once, and the animation plays over it.</p>
      *
-     * <p>The position is deliberately not animated and {@code geometryAnimating} is deliberately not
-     * set, because the pointer owns where the window is for the whole of a drag. An ordinary restore
-     * animates all four and blocks {@code applyPosition} for its duration, which is right when it is
-     * travelling to a known rect and fatal here: the window flew to its stored position and ignored the
-     * cursor, so the gesture had to snap instantly instead. Animating the size alone gives the shrink
-     * back without taking the position away.</p>
+     * @return false when it cannot play; the caller writes the size itself then
      */
     public boolean playShrink(float fromWidth, float fromHeight, float toWidth, float toHeight, Runnable settle) {
         if (!enabled) return false;
         if (fromWidth <= 0f || fromHeight <= 0f || toWidth <= 0f || toHeight <= 0f) return false;
-        UIDocument window = frame.document();
-        if (window == null) return false;
-
+        if (frame.document() == null) return false;
         cancelCurrent();
-        WindowGeometryAnimation animation = new WindowGeometryAnimation(frame, this::frameIsLive,
-                0f, 0f, fromWidth, fromHeight, 0f, 0f, toWidth, toHeight,
-                false, true, SIZE_NANOS, MOVING, () -> {
-                    current = null;
-                    settle.run();
-                });
-        current = animation;
-        // AFTER LAYOUT, never before it -- which is what stopped a restore flickering.
-        //
-        // These animations write through `Box.setTransform`/`setOpacity`, and a box exists only after
-        // layout has run. `show()` reattaches the frame and starts the animation from an input
-        // handler, which `UIDocument.frame` dispatches AFTER this frame's layout -- so the reattached
-        // window had no box at all, `write()` dropped its start value on the floor (it returns early
-        // on a null box, silently), and the next frame's `every` hook ran BEFORE that frame's layout
-        // and so found no box either. The window therefore painted once at its resting geometry
-        // before anything moved: reported as "it opens exactly where it was with no animation, then
-        // disappears and plays properly", which is a rest frame followed by the real thing.
-        //
-        // `afterLayout` is the hook for exactly this -- it is documented for anything positioned FROM
-        // measured geometry, and `transform-origin` here is resolved against `box.width()`. It runs
-        // after layout and before paint, so the first frame a window is back is the first frame of
-        // its animation. It may not add a box, and this writes an override on one that exists.
-        //
-        // OWNED BY THE FRAME, which is the whole of hazard 1 in one line. The old ticker was
-        // registered one-way and stopped only by returning false, so an animation whose window had
-        // been detached went on running invisibly and completed against nothing. Ownership drops it
-        // instead -- and a dropped hook does NOT run its completion, which is the same outcome
-        // `cancel()` is documented to want ("a cancelled minimise must not go on to hide the window
-        // somebody has just re-shown"). What a drop leaves behind is the ANIMATION-origin slots,
-        // which `cancelCurrent()` clears on the next gesture; `show()` and every other entry point
-        // here begin with it, so there is no route back on screen that skips the cleanup.
-        // BEFORE layout, unlike a transform flight: it writes a rect and reads no geometry, so the frame lays
-        // out once with it. After layout, every step laid the window out again, and again for the hover it moved.
-        window.scheduler().every(frame, animation);
+        settle.run();
+        Animation started = frame.animate(Arrays.asList(
+                        Keyframe.at(0).set("width", fromWidth + "px").set("height", fromHeight + "px"),
+                        Keyframe.at(1).set("width", toWidth + "px").set("height", toHeight + "px")),
+                EffectTiming.of(SIZE_NANOS / 1e6).easing(MOVING));
+        shrinking = started;
+        started.finished().thenRun(() -> {
+            if (shrinking == started) shrinking = null;
+        });
         return true;
     }
 
-    public boolean playResize(float fromLeft, float fromTop, float fromWidth, float fromHeight,
-                       float toLeft, float toTop, float toWidth, float toHeight, Runnable settle) {
-        return playResize(fromLeft, fromTop, fromWidth, fromHeight, toLeft, toTop, toWidth, toHeight, null, settle);
-    }
-
-    /** As above, the size ending at {@code toSizeOf}'s box as it is each frame. @see WindowGeometryAnimation#followSizeOf */
-    public boolean playResize(float fromLeft, float fromTop, float fromWidth, float fromHeight,
-                       float toLeft, float toTop, float toWidth, float toHeight, @Nullable UIElement toSizeOf,
-                       Runnable settle) {
+    /**
+     * Plays a window taking a new rect (maximise, restore, a snap): {@code settle} writes the rect, and a view transition
+     * on the window's layer moves its picture there, so its contents are laid out once, at the end. @see
+     * WindowGeometryTransition
+     *
+     * <pre>{@code
+     * if (!animator.playResize(this::applyMaximizedRect)) applyMaximizedRect();
+     * }</pre>
+     *
+     * @return false when it cannot play; the caller writes the rect itself then, which keeps animations-off synchronous
+     */
+    public boolean playResize(Runnable settle) {
         if (!enabled) return false;
-        if (fromWidth <= 0f || fromHeight <= 0f || toWidth <= 0f || toHeight <= 0f) return false;
-        UIDocument window = frame.document();
-        if (window == null) return false;
-
         cancelCurrent();
-        // NOT a surface animation: a size change REFLOWS the content, so a photograph of the old layout
-        // stretched to the new box is exactly the artefact this driver exists to avoid.
-        WindowGeometryAnimation animation = new WindowGeometryAnimation(frame, this::frameIsLive,
-                fromLeft, fromTop, fromWidth, fromHeight, toLeft, toTop, toWidth, toHeight,
-                true, true, SIZE_NANOS, MOVING, () -> {
-                    current = null;
-                    settle.run();
-                }).followSizeOf(toSizeOf);
-        current = animation;
-        // BEFORE layout, unlike a transform flight: it writes a rect and reads no geometry, so the frame lays
-        // out once with it. After layout, every step laid the window out again, and again for the hover it moved.
-        window.scheduler().every(frame, animation);
-        return true;
+        reshaping = WindowGeometryTransition.play(frame, settle);
+        return reshaping != null;
     }
 
     // ── Driving ─────────────────────────────────────────────────────────────────────────────────
@@ -692,6 +651,11 @@ public final class WindowAnimator {
 
     /** Ends whatever was running, so two drivers never write the same thing on alternate frames. */
     private void cancelCurrent() {
+        if (reshaping != null) reshaping.cancel();
+        reshaping = null;
+        Animation was = shrinking;
+        shrinking = null;
+        if (was != null) was.cancel();
         if (current == null) return;
         current.cancel();
         current = null;
