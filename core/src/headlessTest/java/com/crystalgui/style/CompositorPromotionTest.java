@@ -1,0 +1,190 @@
+package com.crystalgui.style;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
+
+import com.crystalgui.style.animation.Animation;
+import com.crystalgui.style.animation.AnimationEngine;
+import com.crystalgui.style.animation.CompositorAnimation;
+import com.crystalgui.style.animation.EffectTiming;
+import com.crystalgui.style.animation.Keyframe;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.transform.Transform;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
+import org.junit.Test;
+
+import java.util.Arrays;
+
+/**
+ * Promotion by Chromium's rule: the engine hands an animation of transform and opacity to the compositor that presents
+ * its document, as a picture the render thread samples to the same values the document does.
+ */
+public class CompositorPromotionTest {
+
+    private static final long ZERO = 1_000_000_000L;
+    private long now = ZERO;
+    private boolean presented = true;
+    private final UIDocument document = new UIDocument();
+    private final UIElement card = new UIElement().addClass("card");
+
+    {
+        document.timeline().virtualClock(() -> now);
+        document.styles().animations().compositor(() -> presented, () -> 1);
+        document.styles().addStylesheet(StyleSheet.parse(".card { width: 40px; height: 40px; transition: transform 1s linear; } "
+                + ".glass { backdrop-filter: blur(4px); } "
+                + ".moved { transform: translate(100px, 0px); }"));
+        document.append(card);
+        frame(0);
+    }
+
+    private AnimationEngine engine() {
+        return document.styles().animations();
+    }
+
+    private void frame(double seconds) {
+        now += (long) (seconds * 1e9);
+        document.frame((float) seconds, 200, 200);
+    }
+
+    private Animation slide() {
+        return card.animate(Arrays.asList(
+                Keyframe.at(0).set("transform", "translate(0px, 0px)").set("opacity", "0.2"),
+                Keyframe.at(0.25).set("opacity", "0.8"),
+                Keyframe.at(1).set("transform", "translate(100px, 50px) rotate(30deg)").set("opacity", "1")),
+                EffectTiming.of(1000));
+    }
+
+    private Transform shownTransform() {
+        return card.getStyle().getComputed(StylePropertyRegistry.TRANSFORM);
+    }
+
+    private float shownOpacity() {
+        return card.getStyle().getComputed(StylePropertyRegistry.OPACITY);
+    }
+
+    @Test
+    public void aTransformAndOpacityAnimationIsPromotedAndWaitsForItsPresent() {
+        slide();
+        frame(0);
+        CompositorAnimation picture = engine().promoted(card);
+        assertNotNull("promoted", picture);
+        assertTrue("its start waits for the frame carrying it to be presented", picture.pending());
+        frame(0.3);
+        assertTrue("held at its start until then", picture.pending());
+        assertEquals(0.2f, shownOpacity(), 1e-4f);
+        long presentedAt = now + 50_000_000L;
+        picture.startAt(presentedAt);
+        now = presentedAt + 250_000_000L;
+        document.frame(0.3f, 200, 200);
+        assertEquals("the document takes the compositor's start", 0.8f, shownOpacity(), 1e-3f);
+    }
+
+    @Test
+    public void theCompositorSamplesWhatTheDocumentShows() {
+        slide();
+        frame(0);
+        engine().promoted(card).startAt(now);
+        for (int i = 1; i <= 9; i++) {
+            frame(0.1);
+            CompositorAnimation picture = engine().promoted(card);
+            assertEquals("transform at " + i, shownTransform(), picture.transformAt(now));
+            assertEquals("opacity at " + i, shownOpacity(), picture.opacityAt(now), 1e-5f);
+        }
+    }
+
+    @Test
+    public void aTransitionWithACarriedSpeedSamplesTheSameToo() {
+        card.addClass("moved");
+        frame(0);
+        engine().promoted(card).startAt(now);
+        frame(0.3);
+        // Sent back mid-flight: the new transition carries nothing for linear, but reverses by CSS's rule
+        card.removeClass("moved");
+        frame(0);
+        CompositorAnimation picture = engine().promoted(card);
+        assertNotNull(picture);
+        picture.startAt(now);
+        for (int i = 1; i <= 4; i++) {
+            frame(0.05);
+            assertEquals(shownTransform(), engine().promoted(card).transformAt(now));
+        }
+    }
+
+    @Test
+    public void nothingIsPromotedWhereNoCompositorPresents() {
+        presented = false;
+        slide();
+        frame(0);
+        assertNull(engine().promoted(card));
+        assertTrue(engine().promoted().isEmpty());
+    }
+
+    @Test
+    public void aPropertyTheCompositorCannotMoveKeepsItOnTheDocument() {
+        card.animate(Arrays.asList(Keyframe.at(0).set("width", "10px").set("opacity", "0"),
+                Keyframe.at(1).set("width", "40px").set("opacity", "1")), EffectTiming.of(1000));
+        frame(0);
+        assertNull(engine().promoted(card));
+    }
+
+    @Test
+    public void glassIsDrawnInPlaceSoItIsNotPromoted() {
+        card.addClass("glass");
+        frame(0);
+        slide();
+        frame(0);
+        assertNull(engine().promoted(card));
+    }
+
+    @Test
+    public void twoOnOneElementPromoteUnlessTheyMoveTheSameProperty() {
+        card.animate(Arrays.asList(Keyframe.at(0).set("transform", "scale(0.5)"), Keyframe.at(1).set("transform", "none")),
+                EffectTiming.of(1000));
+        card.animate(Arrays.asList(Keyframe.at(0).set("opacity", "0"), Keyframe.at(1).set("opacity", "1")),
+                EffectTiming.of(300));
+        frame(0);
+        assertEquals("a transform and an opacity: both", 2, engine().promoted().size());
+        CompositorAnimation fade = engine().promoted().get(1);
+        assertTrue(fade.movesOpacity());
+        assertFalse("it writes only what it moves", fade.movesTransform());
+
+        card.animate(Arrays.asList(Keyframe.at(0).set("opacity", "1"), Keyframe.at(1).set("opacity", "0.5")),
+                EffectTiming.of(500));
+        frame(0);
+        assertEquals("two on opacity: neither of those", 1, engine().promoted().size());
+    }
+
+    @Test
+    public void whatStartsBesideAPromotedAnimationWaitsForItsStart() {
+        UIElement other = new UIElement().addClass("card");
+        document.append(other);
+        frame(0);
+        slide();
+        Animation grow = other.animate(Arrays.asList(Keyframe.at(0).set("width", "10px"), Keyframe.at(1).set("width", "40px")),
+                EffectTiming.of(1000));
+        frame(0);
+        assertNull("the width stays the document's", engine().promoted(other));
+        frame(0.4);
+        assertEquals("held at its start with the promoted one", 10f, other.box().width(), 0.5f);
+        engine().promoted(card).startAt(now);
+        frame(0.5);
+        assertEquals("then from that start", 25f, other.box().width(), 0.5f);
+        assertSame(Animation.PlayState.RUNNING, grow.playState());
+    }
+
+    @Test
+    public void itsElementLeavingTakesItOffTheCompositor() {
+        slide();
+        frame(0);
+        assertNotNull(engine().promoted(card));
+        document.remove(card);
+        frame(0.1);
+        assertNull(engine().promoted(card));
+    }
+}

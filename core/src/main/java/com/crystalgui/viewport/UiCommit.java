@@ -1,7 +1,8 @@
 package com.crystalgui.viewport;
 
 import com.crystalgraphics.api.canvas.CgCanvasFrame;
-import com.crystalgui.ui.service.CompositorAnimation;
+import com.crystalgui.style.animation.CompositorAnimation;
+import com.crystalgui.style.animation.DocumentTimeline;
 import org.joml.Matrix4f;
 
 import javax.annotation.Nullable;
@@ -14,10 +15,11 @@ import java.util.List;
  * <ul>
  *   <li>{@code frame} is null when the frame painted nothing.</li>
  *   <li>{@code follow} and {@code motions} are filled only where the compositor moves things between frames.</li>
+ *   <li>{@code time} maps the host's time at a present to the document's, which {@code motions} are sampled at.</li>
  * </ul>
  */
 record UiCommit(@Nullable CgCanvasFrame frame, Readouts readouts, long index, @Nullable Follow follow,
-                List<Motion> motions) {
+                List<Motion> motions, DocumentTimeline.Mapping time) {
 
     /**
      * An animation the compositor plays on one box of this frame. {@code moved} is 0 when the box drew under no node

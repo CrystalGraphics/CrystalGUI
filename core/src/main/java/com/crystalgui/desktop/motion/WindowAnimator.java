@@ -12,6 +12,12 @@ import com.crystalgui.ui.dom.UIElement;
 import org.joml.Vector2f;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.core.signal.Connection;
+import com.crystalgui.style.animation.Animation;
+import com.crystalgui.style.animation.EffectTiming;
+import com.crystalgui.style.animation.Keyframe;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import java.util.Arrays;
 
 import javax.annotation.Nullable;
 
@@ -207,6 +213,48 @@ public final class WindowAnimator {
 
     public static boolean isEnabled() {
         return enabled;
+    }
+
+    /**
+     * Moves {@code on} from one transform to another and fades it, through the animation engine, which hands it to the
+     * compositor where one presents the document: what a taskbar button's rise or the loading mark plays.
+     *
+     * <pre>{@code
+     * Connection rise = WindowAnimator.fly(button, SUNK, RISEN, 0f, 1f, 320_000_000L, CgEasings.outBack(2.6),
+     *         120_000_000L, CgEasings.LINEAR, 110_000_000L, false, () -> button.removeClass("rising"));
+     * rise.disconnect();   // stops it, back at rest, and done is not run
+     * }</pre>
+     *
+     * <ul>
+     *   <li>Held at its start through {@code delayNanos}; with {@code holds}, held at its end until disconnected.</li>
+     *   <li>The fade has its own time and curve; {@code done} runs when the longer of the two ends.</li>
+     *   <li>Pivots about the element's {@code transform-origin}.</li>
+     *   <li>{@link Connection#DISCONNECTED}, and nothing played, off a document or with window animations off.</li>
+     * </ul>
+     */
+    public static Connection fly(UIElement on, Transform from, Transform to, float fromOpacity, float toOpacity,
+                                 long nanos, CgEasing easing, long fadeNanos, CgEasing fade, long delayNanos,
+                                 boolean holds, @Nullable Runnable done) {
+        if (on.document() == null || !isEnabled()) return Connection.DISCONNECTED;
+        EffectTiming.Fill fill = holds ? EffectTiming.Fill.BOTH : EffectTiming.Fill.BACKWARDS;
+        double delay = delayNanos / 1e6;
+        Animation move = from.equals(to) ? null : on.animate(Arrays.asList(
+                Keyframe.at(0).set(StylePropertyRegistry.TRANSFORM, from), Keyframe.at(1).set(StylePropertyRegistry.TRANSFORM, to)),
+                EffectTiming.of(nanos / 1e6).delay(delay).fill(fill).easing(easing));
+        Animation faded = fromOpacity == toOpacity ? null : on.animate(Arrays.asList(
+                Keyframe.at(0).set(StylePropertyRegistry.OPACITY, fromOpacity), Keyframe.at(1).set(StylePropertyRegistry.OPACITY, toOpacity)),
+                EffectTiming.of(fadeNanos / 1e6).delay(delay).fill(fill).easing(fade));
+        Animation last = faded != null && (move == null || fadeNanos > nanos) ? faded : move;
+        if (last == null) {
+            if (done != null) done.run();
+            return Connection.DISCONNECTED;
+        }
+        // A cancel fails `finished`, so a stopped flight never runs what follows it
+        if (done != null) last.finished().thenRun(done);
+        return () -> {
+            if (move != null) move.cancel();
+            if (faded != null) faded.cancel();
+        };
     }
 
     private final WindowFrame frame;

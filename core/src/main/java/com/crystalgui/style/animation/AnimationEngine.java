@@ -37,9 +37,12 @@ import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
+import java.util.function.DoubleSupplier;
 import java.util.function.Function;
 import java.util.function.LongSupplier;
 
@@ -119,6 +122,29 @@ public final class AnimationEngine {
         /** CSS Transitions' reversing-adjusted start value and shortening factor, as Blink keeps them. */
         Object reversingStart;
         double shortening = 1;
+        /** Its picture on the compositor while promoted; null while the document alone plays it. */
+        @Nullable
+        CompositorAnimation promoted;
+        /**
+         * The web's pending play task: it starts at the next tick, from the time it holds (0 for a fresh play), as
+         * Chromium's PendingAnimations::Update resolves it at the frame's commit. One played outside a frame starts with
+         * the frame that shows it.
+         */
+        boolean playPending;
+        /** The web's pending pause task: it runs until the next tick, which holds it there. */
+        boolean pausePending;
+        /** {@code updatePlaybackRate}'s rate, taken at the next tick keeping its time; NaN for none. */
+        double pendingRate = Double.NaN;
+        /** Ticks its start has waited for its element's first layout, so it can start on the compositor. */
+        int layoutWaits;
+        /** The compositor's start it waits for, with the animations started in its frame: Chromium's synchronized start. */
+        @Nullable
+        CompositorAnimation waitsFor;
+        /** What {@link #promoted} was made from: a change makes it again. */
+        @Nullable
+        Object madeSpec, madeFrames, madeFrom, madeTo, madeCarries;
+        long madeStart;
+        double madeRate;
     }
 
     /**
@@ -168,6 +194,48 @@ public final class AnimationEngine {
         this.time = nanos;
     }
 
+    // ── The compositor ──────────────────────────────────────────────────────────────────────────────────────────
+
+    /** Whether a compositor presents this document's frames; its document's playback rate. */
+    private BooleanSupplier presented = () -> false;
+    private DoubleSupplier documentRate = () -> 1;
+    /** What the compositor plays this frame, made again each tick. */
+    private final List<CompositorAnimation> promoted = new ArrayList<>();
+    /** The elements with an animation on the compositor, last tick and this one: told when they join or leave. */
+    private List<Styleable> promotedElements = new ArrayList<>(), spareElements = new ArrayList<>();
+    private Set<Styleable> promotedSet = Collections.newSetFromMap(new IdentityHashMap<>()),
+            spareSet = Collections.newSetFromMap(new IdentityHashMap<>());
+    /** The animations started this tick, which wait with a promoted one started beside them. */
+    private final List<Running> startedNow = new ArrayList<>();
+    @Nullable
+    private CompositorAnimation groupStart;
+
+    /**
+     * Lets this engine hand animations to a compositor: {@code presented} says whether one presents the document's
+     * frames, {@code rate} is the document's playback rate. Set by the document.
+     */
+    public void compositor(BooleanSupplier presented, DoubleSupplier rate) {
+        this.presented = presented;
+        this.documentRate = rate;
+    }
+
+    /**
+     * What the compositor plays this frame: every animation promoted by Chromium's rule, as pictures it samples at
+     * each present. The list is the engine's, read on the document's thread; the pictures are the render thread's.
+     */
+    public List<CompositorAnimation> promoted() {
+        return promoted;
+    }
+
+    /** The compositor's picture of the animation it plays on {@code element}, or null. */
+    @Nullable
+    public CompositorAnimation promoted(Styleable element) {
+        for (int i = 0; i < promoted.size(); i++) {
+            if (promoted.get(i).target() == element) return promoted.get(i);
+        }
+        return null;
+    }
+
     // ── Animation objects ───────────────────────────────────────────────────────────────────────────────────────
 
     /**
@@ -182,6 +250,7 @@ public final class AnimationEngine {
     public Animation animate(Styleable element, KeyframeEffect effect, AnimationTimeline timeline) {
         Running one = scripted(effect, timeline);
         one.start = time.getAsLong();
+        one.playPending = true;
         Animated animated = active.computeIfAbsent(element, e -> new Animated());
         animated.running.add(one);
         animated.stale = true;
@@ -271,24 +340,117 @@ public final class AnimationEngine {
     }
 
     void seek(Styleable element, Running one, long nanos) {
+        // A pause waiting for its frame is done now, held at the time sought: the web's setting the current time
+        if (one.pausePending) {
+            applyPendingRate(one);
+            if (one.pausedAt < 0) one.pausedAt = time.getAsLong();
+            one.pausePending = false;
+        }
+        // A play waiting for its frame holds the time sought, and starts from it
+        if (one.playPending && one.pausedAt < 0) one.pausedAt = time.getAsLong();
         one.start = ref(one) - (long) (nanos / one.rate);
         stale(element);
     }
 
+    /**
+     * The web's pause: pending until the next tick, which holds it where it is then. Paused already, nothing; a play
+     * still pending is abandoned at the time it holds.
+     */
     void pause(Styleable element, Running one) {
         one.userPlayState = true;
-        if (one.pausedAt < 0) one.pausedAt = time.getAsLong();
+        if (one.playPending) {
+            one.playPending = false;
+            if (one.pausedAt < 0) one.pausedAt = time.getAsLong();
+            one.pausePending = true;
+        } else if (one.pausedAt < 0) {
+            one.pausePending = true;
+        }
         stale(element);
     }
 
-    void resume(Styleable element, Running one) {
+    /**
+     * The web's play: pending until the next tick, which starts it from the time it holds. Running already with nothing
+     * pending, nothing; {@code seeked} (played again from its start or end) makes it pending all the same.
+     */
+    void resume(Styleable element, Running one, boolean seeked) {
         one.userPlayState = true;
+        if (one.pausePending || one.pausedAt >= 0 || seeked) {
+            // It starts at its frame from the time it holds now
+            if (one.pausedAt < 0) one.pausedAt = time.getAsLong();
+            one.pausePending = false;
+            one.playPending = true;
+        }
+        if (one.replaced || one.cancelled) reinstate(element, one);
+        stale(element);
+    }
+
+    /** Runs it from now with nothing pending: {@code finish()}'s, whose start is resolved at once. */
+    void resumeNow(Styleable element, Running one) {
+        one.userPlayState = true;
+        one.playPending = one.pausePending = false;
+        applyPendingRate(one);
         if (one.pausedAt >= 0) {
             one.start += time.getAsLong() - one.pausedAt;
             one.pausedAt = -1;
         }
         if (one.replaced || one.cancelled) reinstate(element, one);
         stale(element);
+    }
+
+    /**
+     * The web's setting the start time, in the document's nanoseconds, or null: what is pending is done with now, a
+     * pending rate taken. A start makes it run from there; null holds it at the time it shows.
+     */
+    void startAt(Styleable element, Running one, @Nullable Long nanos) {
+        long at = timeNanos(one);
+        applyPendingRate(one);
+        one.playPending = one.pausePending = false;
+        one.userPlayState = true;
+        if (nanos == null) {
+            one.pausedAt = time.getAsLong();
+            one.start = one.pausedAt - (long) (at / one.rate);
+        } else {
+            one.start = nanos;
+            one.pausedAt = -1;
+        }
+        if (one.cancelled) {
+            one.cancelled = false;
+            one.iteration = -1;
+            one.ended = false;
+        }
+        if (one.replaced || !listed(element, one)) reinstate(element, one);
+        stale(element);
+    }
+
+    /** Holds an idle {@code one} at its start, paused, so its time can be set: the web's current time on an idle animation. */
+    void holdIdle(Styleable element, Running one) {
+        restart(element, one);
+        one.playPending = false;
+        one.pausedAt = time.getAsLong();
+        one.start = one.pausedAt;
+    }
+
+    /** {@code updatePlaybackRate}: at once where nothing runs, else taken at the next tick, keeping the time it is at. */
+    void pendingRate(Styleable element, Running one, double rate) {
+        if (one.cancelled || one.pausedAt >= 0 && !one.playPending) {
+            rate(element, one, rate);
+            return;
+        }
+        one.pendingRate = rate;
+        stale(element);
+    }
+
+    private void applyPendingRate(Running one) {
+        if (Double.isNaN(one.pendingRate)) return;
+        long at = timeNanos(one);
+        one.rate = one.pendingRate;
+        one.pendingRate = Double.NaN;
+        one.start = ref(one) - (long) (at / one.rate);
+    }
+
+    private boolean listed(Styleable element, Running one) {
+        Animated animated = active.get(element);
+        return animated != null && (animated.running.contains(one) || animated.transitions.contains(one));
     }
 
     void rate(Styleable element, Running one, double rate) {
@@ -300,11 +462,16 @@ public final class AnimationEngine {
 
     /** Where {@code one}'s effect ends, delays included, in nanoseconds; {@code Long.MAX_VALUE} for no end. */
     static long endNanos(Running one) {
-        if (one.spec.timeline().kind() != AnimationTimeline.Kind.AUTO || one.spec.trigger() != null
-                || Double.isInfinite(one.spec.iterations())) {
+        return endNanos(one.spec);
+    }
+
+    /** As {@link #endNanos(Running)}, from its spec alone. */
+    static long endNanos(AnimationSpec spec) {
+        if (spec.timeline().kind() != AnimationTimeline.Kind.AUTO || spec.trigger() != null
+                || Double.isInfinite(spec.iterations())) {
             return Long.MAX_VALUE;
         }
-        return one.spec.delay() + (long) (one.spec.duration() * one.spec.iterations()) + one.spec.delayEnd();
+        return spec.delay() + (long) (spec.duration() * spec.iterations()) + spec.delayEnd();
     }
 
     void cancel(Styleable element, Running one) {
@@ -330,6 +497,8 @@ public final class AnimationEngine {
     void restart(Styleable element, Running one) {
         one.cancelled = false;
         one.start = time.getAsLong();
+        one.playPending = true;
+        one.pausePending = false;
         one.pausedAt = -1;
         one.iteration = -1;
         one.ended = false;
@@ -622,32 +791,54 @@ public final class AnimationEngine {
         } else {
             one.ended = false;
         }
+        // Its keyframes set from Java: it plays them as any animation does, still a transition by its events
+        if (one.effect != null && one.effect.edited) {
+            double at = keyframeAt(one.spec, elapsed);
+            if (!Double.isNaN(at)) values(element, one, at);
+            return;
+        }
         show(one.transitioned, transitionValue(one, progress), sampled.indexOf(one.transitioned));
     }
 
     /** How far through its duration {@code one} is at {@code now}: 0 through its delay. */
     private static double transitionProgress(Running one, long now) {
-        long elapsed = cur(one, one.pausedAt >= 0 ? one.pausedAt : now) - one.spec.delay();
+        return transitionProgress(one.spec, cur(one, one.pausedAt >= 0 ? one.pausedAt : now));
+    }
+
+    /** How far through its duration a transition is, {@code elapsed} nanoseconds from its start: 0 through its delay. */
+    static double transitionProgress(AnimationSpec spec, long elapsed) {
+        elapsed -= spec.delay();
         if (elapsed < 0) return 0;
-        if (one.spec.duration() <= 0) return 1;
-        return Math.min(1, elapsed / (double) one.spec.duration());
+        if (spec.duration() <= 0) return 1;
+        return Math.min(1, elapsed / (double) spec.duration());
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static Object transitionValue(Running one, double progress) {
-        CgEasing easing = one.spec.effectEasing();
-        float eased = (float) (easing == null ? progress : easing.ease(progress));
         // Only an image property is given a material
         if (one.material != null) {
+            CgEasing easing = one.spec.effectEasing();
+            float eased = (float) (easing == null ? progress : easing.ease(progress));
             if (progress <= 0) return one.from;
             if (progress >= 1) return one.to;
             return new CgUiImage.Change((CgUiImage) one.from, (CgUiImage) one.to, eased, one.material);
         }
-        IValueInterpolator lerp = ((StyleProperty) one.transitioned).getInterpolator();
-        Object value = lerp.interpolate(one.from, one.to, eased);
-        if (one.carries == null || progress >= 1) return value;
+        return transitionValue(one.transitioned, one.from, one.to, one.carries, one.spec.effectEasing(), progress);
+    }
+
+    /**
+     * A transition's value {@code progress} through it: {@code from} to {@code to} by {@code easing}, plus each carried
+     * speed. Pure, so the compositor samples a promoted transition by it too.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static Object transitionValue(StyleProperty<?> property, Object from, Object to, @Nullable Carry[] carries,
+                                  @Nullable CgEasing easing, double progress) {
+        float eased = (float) (easing == null ? progress : easing.ease(progress));
+        IValueInterpolator lerp = ((StyleProperty) property).getInterpolator();
+        Object value = lerp.interpolate(from, to, eased);
+        if (carries == null || progress >= 1) return value;
         CgSpringEasing spring = springOf(easing);
-        for (Carry carry : one.carries) {
+        for (Carry carry : carries) {
             double along = spring != null ? spring.response(progress, carry.velocity()) : hermite(progress, carry.velocity());
             if (along == 0) continue;
             // value + (to - from)·along, by interpolation alone: from + 2·((value + from + (to - from)·along) / 2 - from)
@@ -904,14 +1095,25 @@ public final class AnimationEngine {
             for (Styleable element : changed) read(element, now);
             changed.clear();
         }
-        if (active.isEmpty()) return;
+        promoted.clear();
+        startedNow.clear();
+        groupStart = null;
+        if (active.isEmpty()) {
+            announcePromotion();
+            return;
+        }
         var entries = active.entrySet().iterator();
         ticking = true;
         try {
             while (entries.hasNext()) {
                 var entry = entries.next();
                 Animated animated = entry.getValue();
+                settle(animated.transitions, now);
+                settle(animated.running, now);
+                awaitCompositor(animated.transitions, now);
+                awaitCompositor(animated.running, now);
                 apply(entry.getKey(), animated, now);
+                promote(entry.getKey(), animated, now);
                 if (animated.transitions.isEmpty() && animated.running.isEmpty() && animated.parked.isEmpty()
                         && animated.shown.isEmpty() && !animated.waiting) {
                     entries.remove();
@@ -920,11 +1122,56 @@ public final class AnimationEngine {
         } finally {
             ticking = false;
         }
+        announcePromotion();
+        // Chromium's synchronized start: what started beside a promoted animation waits for the compositor's start too
+        if (groupStart != null) {
+            for (int i = 0; i < startedNow.size(); i++) {
+                if (startedNow.get(i).promoted == null) startedNow.get(i).waitsFor = groupStart;
+            }
+        }
+        // Ready once nothing is pending: after promotion, which can leave one waiting on the compositor's start
+        for (int i = 0; i < settled.size(); i++) {
+            Running one = settled.get(i);
+            if (one.handle != null) one.handle.readyIfSettled();
+        }
+        settled.clear();
         for (int i = 0; i < transitionEvents.size(); i++) {
             TransitionEvent event = transitionEvents.get(i);
             event.element().transitionEvent(event.property(), event.phase());
         }
         transitionEvents.clear();
+    }
+
+    /** What settled its pending tasks this tick: their ready promises, once promotion has run. */
+    private final List<Running> settled = new ArrayList<>();
+
+    /**
+     * The web's pending tasks, run at the frame's time as Chromium runs them at its commit: a play starts from the time
+     * it holds, a pause holds where it is, a pending rate is taken keeping the time.
+     */
+    private void settle(List<Running> list, long now) {
+        for (int i = 0; i < list.size(); i++) {
+            Running one = list.get(i);
+            if (!one.playPending && !one.pausePending && Double.isNaN(one.pendingRate)) continue;
+            if (one.playPending) {
+                // The time it holds: where it was held, else a fresh play's start
+                long at = one.pausedAt >= 0 ? cur(one, one.pausedAt) : 0;
+                if (!Double.isNaN(one.pendingRate)) {
+                    one.rate = one.pendingRate;
+                    one.pendingRate = Double.NaN;
+                }
+                one.start = now - (long) (at / one.rate);
+                one.pausedAt = -1;
+                one.playPending = false;
+            } else if (one.pausePending) {
+                applyPendingRate(one);
+                if (one.pausedAt < 0) one.pausedAt = now;
+                one.pausePending = false;
+            } else {
+                applyPendingRate(one);
+            }
+            settled.add(one);
+        }
     }
 
     /** Keeps the animations still named, in their places, and starts the new ones. */
@@ -1159,7 +1406,8 @@ public final class AnimationEngine {
         if (spec.trigger() != null && !one.triggered) elapsed = -1;
         double iterations = spec.iterations();
         if (elapsed < 0) {
-            if (spec.backwards()) values(element, one, directed(spec, 0, 0));
+            double at = keyframeAt(spec, elapsed);
+            if (!Double.isNaN(at)) values(element, one, at);
             return;
         }
         double position = spec.duration() <= 0 ? iterations : elapsed / (double) spec.duration();
@@ -1174,12 +1422,8 @@ public final class AnimationEngine {
                 one.ended = true;
                 element.animationEvent(spec.name(), AnimationPhase.END);
             }
-            if (spec.forwards()) {
-                // The end of the last iteration, part of one for a fractional count
-                double total = iterations + spec.iterationStart();
-                long last = Double.isInfinite(total) ? 0 : (long) Math.max(0, Math.ceil(total) - 1);
-                values(element, one, directed(spec, last, total == 0 ? 0 : total - last));
-            }
+            double at = keyframeAt(spec, elapsed);
+            if (!Double.isNaN(at)) values(element, one, at);
             return;
         }
         one.ended = false;
@@ -1188,7 +1432,33 @@ public final class AnimationEngine {
             one.iteration = iteration;
             element.animationEvent(spec.name(), AnimationPhase.ITERATION);
         }
-        values(element, one, directed(spec, iteration, begun - iteration));
+        values(element, one, keyframeAt(spec, elapsed));
+    }
+
+    /**
+     * Where an animation on the document's clock stands in its keyframes, {@code elapsed} nanoseconds past its delay:
+     * its iteration and direction applied, not yet its effect easing; NaN where it has no effect (before its delay
+     * without a backwards fill, past its end without a forwards one). Pure, so the compositor samples by it too.
+     */
+    static double keyframeAt(AnimationSpec spec, long elapsed) {
+        double iterations = spec.iterations();
+        if (elapsed < 0) return spec.backwards() ? directed(spec, 0, 0) : Double.NaN;
+        double position = spec.duration() <= 0 ? iterations : elapsed / (double) spec.duration();
+        if (position >= iterations) {
+            if (!spec.forwards()) return Double.NaN;
+            // The end of the last iteration, part of one for a fractional count
+            double total = iterations + spec.iterationStart();
+            long last = Double.isInfinite(total) ? 0 : (long) Math.max(0, Math.ceil(total) - 1);
+            return directed(spec, last, total == 0 ? 0 : total - last);
+        }
+        double begun = position + spec.iterationStart();
+        long iteration = (long) begun;
+        return directed(spec, iteration, begun - iteration);
+    }
+
+    /** {@code at} through the animation's effect easing, as {@link #values} applies it. */
+    static double effectEased(AnimationSpec spec, double at) {
+        return spec.effectEasing() != null ? spec.effectEasing().ease(Math.max(0, Math.min(1, at))) : at;
     }
 
     /** Moves a triggered animation to {@code now} and acts on its trigger: the nanoseconds it is in. */
@@ -1292,7 +1562,7 @@ public final class AnimationEngine {
     }
 
     private void values(Styleable element, Running one, double at) {
-        if (one.spec.effectEasing() != null) at = one.spec.effectEasing().ease(Math.max(0, Math.min(1, at)));
+        at = effectEased(one.spec, at);
         for (StyleProperty<?> property : one.named) {
             int had = sampled.indexOf(property);
             Object under = had < 0 ? underlying(element, property) : sampledValues.get(had);
@@ -1362,6 +1632,210 @@ public final class AnimationEngine {
 
     @SuppressWarnings("unchecked")
     @Nullable
+    /**
+     * Holds an animation waiting for the compositor's start at its own start, and gives it that start once the render
+     * thread has presented it. Chromium's pending start (PendingAnimations::Update).
+     */
+    private static void awaitCompositor(List<Running> list, long now) {
+        for (int i = 0; i < list.size(); i++) {
+            Running one = list.get(i);
+            CompositorAnimation waits = one.waitsFor;
+            if (waits == null) continue;
+            long start = waits.startNanos();
+            if (start == CompositorAnimation.PENDING) {
+                one.start = now;
+            } else {
+                one.start = start;
+                one.waitsFor = null;
+                if (one.handle != null) one.handle.readyIfSettled();
+            }
+        }
+    }
+
+    /** Promotes what Chromium's rule allows on {@code element}, and makes its picture where it has changed. */
+    private void promote(Styleable element, Animated animated, long now) {
+        Arrays.fill(moving, 0);
+        countMoving(animated.transitions);
+        countMoving(animated.running);
+        promoteAll(element, animated.transitions, now);
+        promoteAll(element, animated.running, now);
+    }
+
+    /** How many of an element's animations move each compositable property, this tick. Reused. */
+    private final int[] moving = new int[CompositorAnimation.COMPOSITABLE.length];
+
+    private void countMoving(List<Running> list) {
+        for (int i = 0; i < list.size(); i++) {
+            Running one = list.get(i);
+            if (one.cancelled) continue;
+            for (int p = 0; p < moving.length; p++) {
+                if (moves(one, CompositorAnimation.COMPOSITABLE[p])) moving[p]++;
+            }
+        }
+    }
+
+    /** Whether another of the element's animations moves a property {@code one} moves: Chromium's incompatible animations. */
+    private boolean shares(Running one) {
+        for (int p = 0; p < moving.length; p++) {
+            if (moving[p] > 1 && moves(one, CompositorAnimation.COMPOSITABLE[p])) return true;
+        }
+        return false;
+    }
+
+    private static boolean moves(Running one, StyleProperty<?> property) {
+        if (one.transitioned != null) return one.transitioned == property;
+        if (one.named == null) return false;
+        for (StyleProperty<?> each : one.named) {
+            if (each == property) return true;
+        }
+        return false;
+    }
+
+    private void promoteAll(Styleable element, List<Running> list, long now) {
+        for (int i = 0; i < list.size(); i++) {
+            Running one = list.get(i);
+            boolean fresh = one.start == now && one.waitsFor == null;
+            // Two moving one property: neither, as Chromium cancels the compositor's copies of incompatible animations
+            boolean eligible = !shares(one) && promotable(element, one, now);
+            // Chromium decides compositing after layout: a play whose element has no box yet keeps its start pending a
+            // tick or two for it, so an opening window's heavy first frame is not spent inside the flight
+            if (eligible && fresh && !element.laidOut() && one.layoutWaits < 2) {
+                one.layoutWaits++;
+                one.playPending = true;
+                continue;
+            }
+            if (!eligible || !element.canPlayOnCompositor()) {
+                one.promoted = null;
+                if (fresh) startedNow.add(one);
+                continue;
+            }
+            if (one.promoted == null || madeFromChanged(one)) {
+                boolean pending = fresh || one.waitsFor != null;
+                one.promoted = picture(element, one, pending ? CompositorAnimation.PENDING : one.start);
+                if (pending) {
+                    one.waitsFor = one.promoted;
+                    if (groupStart == null) groupStart = one.promoted;
+                }
+                one.madeSpec = one.spec;
+                one.madeFrames = one.resolved != null ? one.resolved : one.frames;
+                one.madeFrom = one.from;
+                one.madeTo = one.to;
+                one.madeCarries = one.carries;
+                one.madeStart = one.start;
+                one.madeRate = one.rate;
+            }
+            if (fresh) startedNow.add(one);
+            promoted.add(one.promoted);
+        }
+    }
+
+    private static boolean madeFromChanged(Running one) {
+        Object frames = one.resolved != null ? one.resolved : one.frames;
+        return one.madeSpec != one.spec || one.madeFrames != frames || one.madeFrom != one.from || one.madeTo != one.to
+                || one.madeCarries != one.carries || one.madeRate != one.rate
+                || one.waitsFor == null && one.madeStart != one.start;
+    }
+
+    /**
+     * Chromium's rule (CheckCanStartAnimationOnCompositor): a playing animation on the document's clock at a non-zero
+     * rate, in a document a compositor presents at rate 1, on an element with a picture it can move, of transform and
+     * opacity alone, every keyframe replacing what is under it, and not yet over.
+     */
+    /**
+     * Tells each element whose compositor state flipped this tick, once: a retarget that swaps one promoted animation
+     * for another leaves its box as it was, so it records nothing again.
+     */
+    private void announcePromotion() {
+        List<Styleable> now = spareElements;
+        Set<Styleable> nowSet = spareSet;
+        now.clear();
+        nowSet.clear();
+        for (int i = 0; i < promoted.size(); i++) {
+            Styleable target = promoted.get(i).target();
+            if (nowSet.add(target)) now.add(target);
+        }
+        for (int i = 0; i < now.size(); i++) if (!promotedSet.contains(now.get(i))) now.get(i).compositorChanged();
+        for (int i = 0; i < promotedElements.size(); i++) {
+            if (!nowSet.contains(promotedElements.get(i))) promotedElements.get(i).compositorChanged();
+        }
+        spareElements = promotedElements;
+        spareSet = promotedSet;
+        promotedElements = now;
+        promotedSet = nowSet;
+    }
+
+    /** Off, every animation plays on the document: Chromium's {@code --disable-threaded-animation}, for an A/B. */
+    private static final boolean PROMOTES = !"false".equals(System.getProperty("crystalgui.animation.compositor"));
+
+    private boolean promotable(Styleable element, Running one, long now) {
+        if (!PROMOTES || !presented.getAsBoolean() || documentRate.getAsDouble() != 1) return false;
+        if (one.cancelled || one.pausedAt >= 0 || one.rate == 0) return false;
+        AnimationSpec spec = one.spec;
+        if (spec.timeline().kind() != AnimationTimeline.Kind.AUTO || spec.trigger() != null) return false;
+        if (one.transitioned != null) {
+            return one.material == null && CompositorAnimation.compositable(one.transitioned) && !one.ended
+                    && !awaiting.containsKey(one);
+        }
+        if (one.named == null || one.named.length == 0) return false;
+        for (StyleProperty<?> property : one.named) {
+            if (!CompositorAnimation.compositable(property)) return false;
+        }
+        if (spec.composition() != Composition.Mode.REPLACE) return false;
+        Keyframes frames = one.resolved != null ? one.resolved : one.frames;
+        for (Keyframes.Frame frame : frames.frames()) {
+            if (frame.composition() != null && Composition.Mode.of(frame.composition()) != Composition.Mode.REPLACE) {
+                return false;
+            }
+        }
+        long end = endNanos(spec);
+        return end == Long.MAX_VALUE || cur(one, now) < end;
+    }
+
+    /** The compositor's picture of {@code one} on {@code element}, its tracks resolved for the element now. */
+    private CompositorAnimation picture(Styleable element, Running one, long start) {
+        CompositorAnimation.Track transform = track(element, one, StylePropertyRegistry.TRANSFORM);
+        CompositorAnimation.Track translate = track(element, one, StylePropertyRegistry.TRANSLATE);
+        CompositorAnimation.Track rotate = track(element, one, StylePropertyRegistry.ROTATE);
+        CompositorAnimation.Track scale = track(element, one, StylePropertyRegistry.SCALE);
+        CompositorAnimation.Track opacity = track(element, one, StylePropertyRegistry.OPACITY);
+        CompositorAnimation.Transition transition = one.transitioned == null ? null
+                : new CompositorAnimation.Transition(one.transitioned, one.from, one.to, one.carries);
+        return new CompositorAnimation(element, one.spec, transition, start, one.rate, transform, translate,
+                rotate, scale, opacity);
+    }
+
+    /** {@code property}'s keyframes in {@code one}, the element's own value at each end a frame leaves open. */
+    private static CompositorAnimation.Track track(Styleable element, Running one, StyleProperty<?> property) {
+        Object base = underlying(element, property);
+        boolean moves = one.transitioned != null ? one.transitioned == property : Arrays.asList(one.named).contains(property);
+        if (!moves || one.transitioned != null) return CompositorAnimation.Track.held(property, base);
+        Keyframes frames = one.resolved != null ? one.resolved : one.frames;
+        List<Float> offsets = new ArrayList<>();
+        List<Object> values = new ArrayList<>();
+        List<CgEasing> easings = new ArrayList<>();
+        for (Keyframes.Frame frame : frames.frames()) {
+            Object value = declared(element, frame, property);
+            if (value == null) continue;
+            offsets.add(frame.offset());
+            values.add(value);
+            easings.add(frame.easing());
+        }
+        // As between(): a start or an end no frame sets is the element's own value, eased by the animation's easing
+        if (offsets.isEmpty() || offsets.get(0) > 0f) {
+            offsets.add(0, 0f);
+            values.add(0, base);
+            easings.add(0, null);
+        }
+        if (offsets.get(offsets.size() - 1) < 1f) {
+            offsets.add(1f);
+            values.add(base);
+            easings.add(null);
+        }
+        float[] at = new float[offsets.size()];
+        for (int i = 0; i < at.length; i++) at[i] = offsets.get(i);
+        return new CompositorAnimation.Track(property, at, values.toArray(), easings.toArray(new CgEasing[0]), base);
+    }
+
     private static <T> T declared(Styleable element, Keyframes.Frame frame, StyleProperty<T> property) {
         T found = null;
         for (StyleRule.Declaration declaration : frame.declarations()) {

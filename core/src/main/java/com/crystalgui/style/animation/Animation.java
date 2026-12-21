@@ -64,6 +64,8 @@ public final class Animation {
     private boolean finishSent, cancelSent;
     private boolean removeSent;
     private CompletableFuture<Animation> finished = new CompletableFuture<>();
+    /** Resolved once nothing is pending; a new one for each play or pause that waits for a frame. */
+    private CompletableFuture<Animation> ready;
 
     /** Fires when it reaches its end (or its start, played backwards). */
     public final Signal.Value<Animation> onFinish = new Signal.Value<>();
@@ -77,6 +79,7 @@ public final class Animation {
         this.engine = engine;
         this.element = element;
         this.one = one;
+        this.ready = pending() ? new CompletableFuture<>() : CompletableFuture.completedFuture(this);
     }
 
     /**
@@ -88,11 +91,14 @@ public final class Animation {
         this.one = AnimationEngine.scripted(effect, timeline);
         this.one.cancelled = true;
         this.one.handle = this;
+        this.ready = CompletableFuture.completedFuture(this);
     }
 
     /** The engine, found through the target's document the first time one made with {@code new} plays. */
     private AnimationEngine engine() {
         if (engine == null) {
+            // Its pseudo-element, made by now, where its effect names one
+            if (one.effect != null) element = one.effect.effectTarget();
             StyleEngine styles = element.styleEngine();
             if (styles == null) throw new IllegalStateException("its target is in no document: add it first");
             engine = styles.animations();
@@ -147,6 +153,19 @@ public final class Animation {
         List<Carried> out = new ArrayList<>(carries.length);
         for (AnimationEngine.Carry carry : carries) out.add(new Carried(carry.from(), carry.to(), carry.velocity()));
         return out;
+    }
+
+    /**
+     * Whether the compositor plays it: the engine promoted it, by Chromium's rule, so it moves at the display's rate on
+     * the render thread whatever the document's frames cost. What the Animations tab marks.
+     */
+    public boolean onCompositor() {
+        return one.promoted != null;
+    }
+
+    /** Whether it waits for the frame carrying it to be presented, which starts it on the compositor. */
+    public boolean waitingForPresent() {
+        return one.promoted != null && one.promoted.pending();
     }
 
     /**
@@ -233,21 +252,54 @@ public final class Animation {
         return engine == null ? 0 : engine.timeNanos(one);
     }
 
-    /** Milliseconds into it, the effect's delay included. */
-    public double currentTime() {
-        return timeNanos() / 1e6;
+    /**
+     * Milliseconds into it, the effect's delay included; null while it is idle (made and never played, or cancelled), as
+     * the web's {@code currentTime}.
+     *
+     * <pre>{@code
+     * Double at = animation.currentTime();
+     * if (at != null && at > 200) label.setText("almost there");
+     * }</pre>
+     */
+    @Nullable
+    public Double currentTime() {
+        return one.cancelled ? null : timeNanos() / 1e6;
     }
 
-    /** Seeks to {@code ms}. A paused animation stays paused there. */
+    /** Seeks to {@code ms}. A paused animation stays paused there; an idle one is held there, paused. */
     public void currentTime(double ms) {
-        engine().seek(element, one, (long) (ms * 1e6));
+        AnimationEngine engine = engine();
+        if (one.cancelled) {
+            engine.holdIdle(element, one);
+            cancelSent = false;
+        }
+        engine.seek(element, one, (long) (ms * 1e6));
+        readyIfSettled();
     }
 
-    /** The clock reading at which it started, or null while paused or idle. */
+    /**
+     * The document's time at which it started, in milliseconds, or null while it is held: idle, paused, or playing but
+     * not yet started (its start is the next frame's).
+     */
     @Nullable
     public Double startTime() {
-        if (one.cancelled || one.pausedAt >= 0) return null;
-        return engine().now() / 1e6 - currentTime() / one.rate;
+        if (one.cancelled || one.pausedAt >= 0 || one.playPending) return null;
+        return engine().now() / 1e6 - timeNanos() / 1e6 / one.rate;
+    }
+
+    /**
+     * Starts it at {@code ms} on the document's time, or holds it where it is for null: the web's setting
+     * {@code startTime}. Whatever was pending (a play, a pause, a new rate) is done with at once.
+     *
+     * <pre>{@code
+     * animation.startTime(document.timeline().nanos() / 1e6 - 500);   // runs as if it started half a second ago
+     * animation.startTime(null);                                       // holds it, paused, at the time it shows
+     * }</pre>
+     */
+    public void startTime(@Nullable Double ms) {
+        engine().startAt(element, one, ms == null ? null : (long) (ms * 1e6));
+        cancelSent = false;
+        readyIfSettled();
     }
 
     public double playbackRate() {
@@ -263,13 +315,22 @@ public final class Animation {
         else engine.rate(element, one, rate);
     }
 
-    /** As {@link #playbackRate(double)}: nothing here waits for a frame. */
+    /**
+     * Changes the rate without a jump, as {@link #playbackRate(double)}, but from the next frame where it is running:
+     * {@link #playbackRate()} reports the old rate and {@link #pending()} is true until then.
+     */
     public void updatePlaybackRate(double rate) {
-        playbackRate(rate);
+        if (rate == 0 || Double.isNaN(rate) || Double.isInfinite(rate)) {
+            throw new IllegalArgumentException("playbackRate " + rate + ": pause() holds an animation");
+        }
+        engine().pendingRate(element, one, rate);
+        renewReady();
     }
 
     public PlayState playState() {
         if (one.cancelled) return PlayState.IDLE;
+        if (one.pausePending) return PlayState.PAUSED;
+        if (one.playPending) return PlayState.RUNNING;
         if (one.pausedAt >= 0) return PlayState.PAUSED;
         return reachedEnd() ? PlayState.FINISHED : PlayState.RUNNING;
     }
@@ -280,9 +341,12 @@ public final class Animation {
         return one.rate > 0 ? end != Long.MAX_VALUE && time >= end : one.rate < 0 && time <= 0;
     }
 
-    /** Always false: nothing here waits for a frame before it takes effect. */
+    /**
+     * Whether a play, a pause or a new rate waits for the next frame, or its start for the compositor: the web's
+     * {@code pending}. {@link #ready()} resolves when it is false again.
+     */
     public boolean pending() {
-        return false;
+        return one.playPending || one.pausePending || !Double.isNaN(one.pendingRate) || one.waitsFor != null;
     }
 
     public ReplaceState replaceState() {
@@ -296,13 +360,17 @@ public final class Animation {
         if (one.cancelled) {
             engine.restart(element, one);
             cancelSent = false;
+            renewReady();
             return;
         }
         long end = AnimationEngine.endNanos(one);
+        boolean seeked = true;
         if (reachedEnd()) engine.seek(element, one, one.rate > 0 ? 0 : end);
         // Played backwards from its start: from its end
         else if (one.rate < 0 && timeNanos() <= 0) engine.seek(element, one, end);
-        engine.resume(element, one);
+        else seeked = false;
+        engine.resume(element, one, seeked);
+        renewReady();
     }
 
     public void pause() {
@@ -312,6 +380,7 @@ public final class Animation {
             cancelSent = false;
         }
         engine.pause(element, one);
+        renewReady();
     }
 
     /** Takes it off the element, the CSS or script that made it forgotten: nothing it showed stays. */
@@ -321,6 +390,17 @@ public final class Animation {
         cancelledByEngine();
     }
 
+    /** A new ready promise where a play or pause made it wait for a frame; the same one where it already waited. */
+    private void renewReady() {
+        if (pending() && ready.isDone()) ready = new CompletableFuture<>();
+        else readyIfSettled();
+    }
+
+    /** Resolves the ready promise once nothing is pending. The engine calls it after a frame settles what was. */
+    void readyIfSettled() {
+        if (!pending() && !ready.isDone()) ready.complete(this);
+    }
+
     /** The engine took it off, or {@link #cancel} did: tells the listeners, once until it plays again. */
     public void cancelledByEngine() {
         if (cancelSent) return;
@@ -328,6 +408,10 @@ public final class Animation {
         finishSent = false;
         finished.completeExceptionally(new CancellationException("animation cancelled"));
         finished = new CompletableFuture<>();
+        one.playPending = one.pausePending = false;
+        one.pendingRate = Double.NaN;
+        if (!ready.isDone()) ready.completeExceptionally(new CancellationException("animation cancelled"));
+        ready = CompletableFuture.completedFuture(this);
         onCancel.emit(this);
     }
 
@@ -343,7 +427,8 @@ public final class Animation {
             cancelSent = false;
         }
         engine.seek(element, one, one.rate > 0 ? end : 0);
-        engine.resume(element, one);
+        engine.resumeNow(element, one);
+        readyIfSettled();
     }
 
     /** Plays it the other way, from where it is. */
@@ -367,9 +452,16 @@ public final class Animation {
         return finished;
     }
 
-    /** Already complete: nothing here waits for a frame before it takes effect. */
+    /**
+     * Completes with this animation once nothing is {@link #pending()}: when a play or pause takes effect, at the next
+     * frame. Each play or pause that waits makes a new one; a cancel fails the one waiting.
+     *
+     * <pre>{@code
+     * card.animate(slide, EffectTiming.of(300)).ready().thenRun(() -> log("started at the frame that shows it"));
+     * }</pre>
+     */
     public CompletionStage<Animation> ready() {
-        return CompletableFuture.completedFuture(this);
+        return ready;
     }
 
     /** Called by the engine after each frame's sampling: sends what it reached. */

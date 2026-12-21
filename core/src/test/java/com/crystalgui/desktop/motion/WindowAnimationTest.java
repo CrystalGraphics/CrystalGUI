@@ -12,10 +12,12 @@ import com.crystalgui.desktop.window.WindowFrame;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import com.crystalgui.style.animation.CompositorAnimation;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -242,27 +244,31 @@ public class WindowAnimationTest extends UiDocumentTestBase {
     }
 
     /**
-     * <b>A stalled frame cannot swallow a whole animation.</b>
+     * <b>Where a compositor presents the desktop, the flight is the compositor's.</b>
      *
-     * <p>The first document of a session opens while the editor is still being constructed and its shaders
-     * compiled, so the frame loop is stalled: the probe measured two frames 154ms apart for a 150ms
-     * animation, which completed on its second tick having drawn a single frame. Nobody saw that 154ms —
-     * nothing was drawn during it — so charging the animation for it animates against time the user never
-     * observed.</p>
-     *
-     * <p>An animation advances by RENDERED time, in capped steps, which is the same frame-loop guard that
-     * stops physics spiralling on a slow frame.</p>
+     * <p>A stalled document frame then costs the flight nothing: the compositor plays it at the display's rate on the
+     * render thread, starting at the present of the frame carrying it, so the first window of a session (opening while
+     * the editor is built and its shaders compiled) is seen whole. Without a compositor, a flight runs on the document's
+     * time as any main-thread animation does.</p>
      */
     @Test
-    public void aStalledFrameDoesNotConsumeTheWholeAnimation() throws InterruptedException {
-        WindowFrame frame = Desktop.of(document).addWindow(new WindowFrame("Stall"));
-        frame.resizeTo(200, 140);
-
-        frame();                 // the clock starts here
-        Thread.sleep(400L);      // ...and the loop stalls for longer than the animation lasts
-        frame();
-
-        assertTrue("one stalled frame ran the animation to completion -- it is advancing on wall time "
-                + "rather than on rendered time", frame.isAnimating());
+    public void theFlightIsPromotedWhereACompositorPresentsTheDesktop() {
+        enableAnimations();
+        try {
+            document.styles().animations().compositor(() -> true, () -> 1);
+            // Opaque: glass is drawn in place, behind whatever moves, so a glass window stays the document's
+            document.styles().addStylesheet(StyleSheet.parse(".opaque { backdrop-filter: none !important; }"));
+            WindowFrame frame = new WindowFrame("Promoted");
+            frame.addClass("opaque");
+            Desktop.of(document).addWindow(frame);
+            frame.resizeTo(200, 140);
+            frame();
+            frame();
+            CompositorAnimation flight = document.styles().animations().promoted(frame);
+            assertNotNull("the open flight is on the compositor", flight);
+            assertTrue("it starts at the present of the frame carrying it", flight.pending());
+        } finally {
+            disableAnimations();
+        }
     }
 }

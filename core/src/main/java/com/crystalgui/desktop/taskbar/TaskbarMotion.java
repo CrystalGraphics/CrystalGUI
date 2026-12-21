@@ -3,11 +3,10 @@ package com.crystalgui.desktop.taskbar;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.core.signal.Connection;
-import com.crystalgui.desktop.motion.BoxFlights;
+import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.service.CompositorAnimation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,7 +37,7 @@ final class TaskbarMotion {
     /** Each button's rise and pop; it fades in over the first part of it. */
     private static final long RISE_NANOS = 320_000_000L, RISE_FADE_NANOS = 120_000_000L;
     /** Out-back's overshoot: 2.6 peaks a grow from {@code RISE_SCALE} at about 1.08. */
-    private static final CgEasing RISE = BoxFlights.outBack(2.6);
+    private static final CgEasing RISE = CgEasings.outBack(2.6);
     private static final float RISE_SCALE = 0.6f, RISE_DROP = 12f;
     /** The bar's leave, quicker than the arrival, as anything leaving is. */
     private static final long LEAVE_NANOS = 220_000_000L;
@@ -62,7 +61,7 @@ final class TaskbarMotion {
     /** Not zero: a box scaled to nothing has no picture to grow back from. */
     private static final Transform EDGE_DRAWN = Transform.scale(1f, 1f), EDGE_GATHERED = Transform.scale(0.02f, 1f);
 
-    private static final LengthPercent CENTRE = LengthPercent.percent(0.5f), NONE = LengthPercent.percent(0f),
+    private static final LengthPercent NONE = LengthPercent.percent(0f),
             BELOW = LengthPercent.percent(1f);
     /** Translates in percent at both ends: a px against a % does not interpolate. */
     private static final Transform UP = Transform.of(Transform.Op.translate(NONE, NONE)),
@@ -78,17 +77,16 @@ final class TaskbarMotion {
     /** {@code bar} slides in, its {@code edge} draws out from the middle, and {@code buttons} rise into it in their order. */
     static TaskbarMotion enter(UIElement bar, UIElement edge, List<? extends UIElement> buttons) {
         TaskbarMotion motion = new TaskbarMotion();
-        motion.playing.add(BoxFlights.play(bar, new CompositorAnimation(bar, DOWN, UP, 0f, 1f, CENTRE, CENTRE,
-                SLIDE_NANOS, SLIDE, SLIDE_FADE_NANOS, CgEasings.LINEAR), null));
-        motion.playing.add(BoxFlights.play(edge, new CompositorAnimation(edge, EDGE_GATHERED, EDGE_DRAWN, 0f, 1f,
-                CENTRE, CENTRE, EDGE_DRAW_NANOS, EDGE_DRAW, EDGE_FADE_NANOS, CgEasings.LINEAR), LEAD, null));
+        motion.playing.add(WindowAnimator.fly(bar, DOWN, UP, 0f, 1f, SLIDE_NANOS, SLIDE, SLIDE_FADE_NANOS,
+                CgEasings.LINEAR, 0L, false, null));
+        motion.playing.add(WindowAnimator.fly(edge, EDGE_GATHERED, EDGE_DRAWN, 0f, 1f, EDGE_DRAW_NANOS, EDGE_DRAW,
+                EDGE_FADE_NANOS, CgEasings.LINEAR, LEAD, false, null));
         for (int i = 0; i < buttons.size(); i++) {
             UIElement button = buttons.get(i);
             // A PICTURE OF ITS OWN WHILE IT RISES: drawn at rest and moved whole, so its icon is drawn as it is at rest
             button.addClass(Taskbar.RISING_CLASS);
-            Connection rise = BoxFlights.play(button, new CompositorAnimation(button, SUNK, RISEN, 0f, 1f, CENTRE,
-                    CENTRE, RISE_NANOS, RISE, RISE_FADE_NANOS, CgEasings.LINEAR), LEAD + i * STAGGER,
-                    () -> button.removeClass(Taskbar.RISING_CLASS));
+            Connection rise = WindowAnimator.fly(button, SUNK, RISEN, 0f, 1f, RISE_NANOS, RISE, RISE_FADE_NANOS,
+                    CgEasings.LINEAR, LEAD + i * STAGGER, false, () -> button.removeClass(Taskbar.RISING_CLASS));
             if (rise == Connection.DISCONNECTED) button.removeClass(Taskbar.RISING_CLASS);
             else motion.playing.add(rise);
             motion.rising.add(button);
@@ -112,20 +110,18 @@ final class TaskbarMotion {
             UIElement button = buttons.get(count - 1 - i);
             button.addClass(Taskbar.RISING_CLASS);
             // HELD SUNK, whether or not the bar holds: one back at rest would show on the bar still sliding.
-            Connection sink = BoxFlights.hold(button, new CompositorAnimation(button, RISEN, SUNK, 1f, 0f, CENTRE,
-                    CENTRE, SINK_NANOS, SINK, SINK_NANOS, CgEasings.LINEAR), i * stagger, null);
+            Connection sink = WindowAnimator.fly(button, RISEN, SUNK, 1f, 0f, SINK_NANOS, SINK, SINK_NANOS,
+                    CgEasings.LINEAR, i * stagger, true, null);
             if (sink == Connection.DISCONNECTED) button.removeClass(Taskbar.RISING_CLASS);
             else motion.playing.add(sink);
             motion.rising.add(button);
         }
         // Ends with the slide, so neither is seen at rest while the other still plays.
-        CompositorAnimation retract = new CompositorAnimation(edge, EDGE_DRAWN, EDGE_GATHERED, 1f, 0f, CENTRE, CENTRE,
-                LEAVE_NANOS, EDGE_RETRACT);
-        Connection gather = holds ? BoxFlights.hold(edge, retract, null) : BoxFlights.play(edge, retract, null);
+        Connection gather = WindowAnimator.fly(edge, EDGE_DRAWN, EDGE_GATHERED, 1f, 0f, LEAVE_NANOS, EDGE_RETRACT,
+                LEAVE_NANOS, EDGE_RETRACT, 0L, holds, null);
         if (gather != Connection.DISCONNECTED) motion.playing.add(gather);
-        CompositorAnimation slide = new CompositorAnimation(bar, UP, DOWN, 1f, 0f, CENTRE, CENTRE, LEAVE_NANOS, LEAVE,
-                LEAVE_NANOS, LEAVE_FADE);
-        Connection out = holds ? BoxFlights.hold(bar, slide, done) : BoxFlights.play(bar, slide, done);
+        Connection out = WindowAnimator.fly(bar, UP, DOWN, 1f, 0f, LEAVE_NANOS, LEAVE, LEAVE_NANOS, LEAVE_FADE, 0L,
+                holds, done);
         if (out == Connection.DISCONNECTED) done.run();
         else motion.playing.add(out);
         return motion;

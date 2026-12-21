@@ -6,9 +6,7 @@ import com.crystalgui.core.signal.Connection;
 import com.crystalgui.ui.dom.UIElement;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.function.BooleanSupplier;
 import java.util.function.LongSupplier;
 import javax.annotation.Nullable;
 
@@ -148,53 +146,19 @@ public final class FrameScheduler {
     private final List<Registration> hooks = new ArrayList<>();
     private final List<Registration> afterLayout = new ArrayList<>();
     private final List<OwnedTimer> timers = new ArrayList<>();
-    private final List<CompositorAnimation> onCompositor = new ArrayList<>();
-    private final BooleanSupplier compositing;
     /** The document's time, in nanoseconds: what the timers count. */
     private final LongSupplier nanos;
     @Nullable
     private CgJobLoop loop;
 
-    /** A document no compositor presents, timed by the wall: for a scheduler outside a document. */
+    /** Timed by the wall: for a scheduler outside a document. */
     public FrameScheduler() {
-        this(() -> false, System::nanoTime);
+        this(System::nanoTime);
     }
 
-    /**
-     * @param compositing whether a compositor presents this document's frames and plays its animations
-     * @param nanos       the document's time, in nanoseconds, which the timers count
-     */
-    public FrameScheduler(BooleanSupplier compositing, LongSupplier nanos) {
-        this.compositing = compositing;
+    /** @param nanos the document's time, in nanoseconds, which the timers count */
+    public FrameScheduler(LongSupplier nanos) {
         this.nanos = nanos;
-    }
-
-    /**
-     * Hands {@code animation} to the compositor, which plays it at the display's rate; false, and nothing kept, when
-     * no compositor presents this document. Stop it with {@link #stopOnCompositor} however it ends.
-     */
-    public boolean playOnCompositor(CompositorAnimation animation) {
-        if (!compositing.getAsBoolean()) return false;
-        onCompositor.add(animation);
-        return true;
-    }
-
-    public void stopOnCompositor(CompositorAnimation animation) {
-        onCompositor.remove(animation);
-    }
-
-    /** What the compositor is playing, in the order handed over. */
-    public List<CompositorAnimation> onCompositor() {
-        return Collections.unmodifiableList(onCompositor);
-    }
-
-    /** What the compositor plays on {@code node}'s box, or null. */
-    @Nullable
-    public CompositorAnimation onCompositor(UIElement node) {
-        for (int i = 0; i < onCompositor.size(); i++) {
-            if (onCompositor.get(i).target() == node) return onCompositor.get(i);
-        }
-        return null;
     }
 
     /**
@@ -365,7 +329,6 @@ public final class FrameScheduler {
         for (int i = timers.size() - 1; i >= 0; i--) {
             if (UIElement.isShadowIncludingInclusiveAncestor(node, timers.get(i).owner)) timers.get(i).disconnect();
         }
-        onCompositor.removeIf(played -> UIElement.isShadowIncludingInclusiveAncestor(node, played.target()));
     }
 
     private static void dropOwned(List<Registration> list, UIElement node) {

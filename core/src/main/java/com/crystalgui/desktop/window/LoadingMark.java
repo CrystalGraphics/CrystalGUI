@@ -7,12 +7,11 @@ import com.crystalgui.desktop.DesktopKinds;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgEasings;
-import com.crystalgui.desktop.motion.BoxFlights;
-import com.crystalgui.style.property.visual.border.LengthPercent;
+import com.crystalgui.desktop.motion.WindowAnimator;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UINode;
-import com.crystalgui.ui.service.CompositorAnimation;
 
 import javax.annotation.Nullable;
 import com.crystalgui.application.ApplicationKind;
@@ -77,15 +76,12 @@ public final class LoadingMark extends UIElement {
     private static final double SETTLE_SEEN = settleSeen();
     private static final long IN_NANOS = RISE_NANOS
             + Math.round(PACE * SLOWER * (1.0 - PEAK) * SETTLE_SLOWER * SETTLE_SEEN);
-    private static final LengthPercent CENTRE = LengthPercent.percent(0.5f);
     private static final Transform REST = scaled(1f);
     /** Drawn, barely, through the entry delay: its first draw (layer, icon raster) lands while nothing else changes. */
     private static final float HELD_OPACITY = 0.003f;
 
     private final String icon;
     private final String title;
-    @Nullable
-    private CompositorAnimation in;
 
     /** A mark that grows in once attached. */
     public LoadingMark(@Nullable String icon, @Nullable String title) {
@@ -99,11 +95,9 @@ public final class LoadingMark extends UIElement {
         addClass(MARK_CLASS);
         append(new WindowIcon().show(icon, title));
         if (settles) {
-            whileConnected(() -> {
-                in = new CompositorAnimation(this, scaled(ENTER_SCALE), REST, HELD_OPACITY, 1f, CENTRE, CENTRE,
-                        IN_NANOS, settleEased(BoxFlights.outBack(OVERSHOOT), PEAK, (double) RISE_NANOS / IN_NANOS, SETTLE_SEEN), FADE_NANOS, CgEasings.LINEAR);
-                return BoxFlights.play(this, in, IN_DELAY, null);
-            });
+            whileConnected(() -> WindowAnimator.fly(this, scaled(ENTER_SCALE), REST, HELD_OPACITY, 1f, IN_NANOS,
+                    settleEased(CgEasings.outBack(OVERSHOOT), PEAK, (double) RISE_NANOS / IN_NANOS, SETTLE_SEEN), FADE_NANOS,
+                    CgEasings.LINEAR, IN_DELAY, false, null));
         }
     }
 
@@ -149,11 +143,11 @@ public final class LoadingMark extends UIElement {
 
     private static void leave(WindowFrame starter, WindowFrame host, boolean replaceMark) {
         LoadingMark mark = markOf(starter);
-        if (mark == null || mark.in == null || mark.in.startNanos() == 0L) return;
-        long now = System.nanoTime();
-        float opacity = mark.in.opacityAt(now);
-        if (opacity <= 0f) return;
-        Transform at = mark.in.transformAt(now);
+        if (mark == null) return;
+        // Where its entry has it now; held at its first opacity through the entry delay, it shows no mark yet
+        Float opacity = mark.getStyle().getComputed(StylePropertyRegistry.OPACITY);
+        if (opacity == null || opacity <= HELD_OPACITY) return;
+        Transform at = Transform.composed(mark.computedStyle());
 
         UIElement cover = new UIElement();
         cover.addClass(COVER_CLASS);
@@ -163,10 +157,10 @@ public final class LoadingMark extends UIElement {
         // A NEW MARK, not the old one's second flight: its entry's is spent, and a second never played
         if (replaceMark) leave(mark);
         // Stopped with the cover, should the application's window close before they end
-        leaving.whileConnected(() -> BoxFlights.play(leaving, new CompositorAnimation(leaving, at, scaled(LEAVE_SCALE),
-                opacity, 0f, CENTRE, CENTRE, OUT_NANOS, stage(0.1, 0.8), OUT_NANOS, stage(0.35, 1.0)), null));
-        cover.whileConnected(() -> BoxFlights.play(cover, new CompositorAnimation(cover, Transform.IDENTITY, Transform.IDENTITY,
-                1f, 0f, CENTRE, CENTRE, OUT_NANOS, stage(0.35, 1.0)), () -> leave(cover)));
+        leaving.whileConnected(() -> WindowAnimator.fly(leaving, at, scaled(LEAVE_SCALE), opacity, 0f, OUT_NANOS,
+                stage(0.1, 0.8), OUT_NANOS, stage(0.35, 1.0), 0L, false, null));
+        cover.whileConnected(() -> WindowAnimator.fly(cover, Transform.IDENTITY, Transform.IDENTITY, 1f, 0f, OUT_NANOS,
+                stage(0.35, 1.0), OUT_NANOS, stage(0.35, 1.0), 0L, false, () -> leave(cover)));
     }
 
     /** Off whatever holds it now: an application may have put other content in its window since. */
@@ -203,7 +197,7 @@ public final class LoadingMark extends UIElement {
 
     /** The first share of the settle that leaves it within {@link #REST_WITHIN} of rest. */
     private static double settleSeen() {
-        CgEasing curve = BoxFlights.outBack(OVERSHOOT);
+        CgEasing curve = CgEasings.outBack(OVERSHOOT);
         for (int i = 0; i <= 1000; i++) {
             double x = i / 1000.0;
             if ((1.0 - ENTER_SCALE) * (curve.ease(settling(curve, PEAK, x)) - 1.0) <= REST_WITHIN) return x;

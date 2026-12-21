@@ -3,6 +3,7 @@ package com.crystalgui.style.animation;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.style.Styleable;
+import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.style.property.Shorthand;
 import com.crystalgui.style.property.Shorthands;
 import com.crystalgui.style.property.StyleProperty;
@@ -32,6 +33,10 @@ import java.util.function.LongSupplier;
 public final class KeyframeEffect {
 
     private final Styleable target;
+    @Nullable
+    private String pseudoElement;
+    /** Its keyframes were set from Java: a transition playing it plays them, as the web's. */
+    boolean edited;
     private List<Keyframe> keyframes;
     private EffectTiming timing;
     private Composite composite = Composite.REPLACE;
@@ -43,7 +48,25 @@ public final class KeyframeEffect {
     private LongSupplier localTime;
 
     public KeyframeEffect(Styleable target, List<Keyframe> keyframes, EffectTiming timing) {
+        this(target, null, keyframes, timing);
+    }
+
+    /**
+     * An effect on {@code target}'s {@code ::before}, {@code ::after} or {@code ::marker}: the web's
+     * {@code pseudoElement} option.
+     *
+     * <pre>{@code
+     * card.animate(new KeyframeEffect(card, "::after", List.of(Keyframe.at(1).set("opacity", "0")), EffectTiming.of(300)));
+     * }</pre>
+     *
+     * The pseudo-element must exist when it plays: one with no {@code content} is never made, and playing an effect on
+     * it throws, naming it.
+     *
+     * @throws IllegalArgumentException for a name that is not one of the three
+     */
+    public KeyframeEffect(Styleable target, @Nullable String pseudoElement, List<Keyframe> keyframes, EffectTiming timing) {
         this.target = target;
+        this.pseudoElement = checkPseudo(pseudoElement);
         this.keyframes = new ArrayList<>(keyframes);
         this.timing = timing;
         this.compiled = compile(this.keyframes, composite);
@@ -66,10 +89,43 @@ public final class KeyframeEffect {
         return target;
     }
 
-    /** Always null: pseudo-elements are animated by their own CSS. */
+    /** The pseudo-element it animates, {@code "::before"}, {@code "::after"} or {@code "::marker"}, or null for the target. */
     @Nullable
     public String pseudoElement() {
-        return null;
+        return pseudoElement;
+    }
+
+    /** Animates {@code target}'s {@code pseudo} from its next play, or the target itself for null. */
+    public void pseudoElement(@Nullable String pseudo) {
+        this.pseudoElement = checkPseudo(pseudo);
+    }
+
+    /**
+     * What it animates: the target, or the target's pseudo-element.
+     *
+     * @throws IllegalStateException when the pseudo-element has not been made: it has no {@code content}
+     */
+    public Styleable effectTarget() {
+        if (pseudoElement == null) return target;
+        if (target instanceof UIElement element) {
+            for (Object child : element.composedChildren()) {
+                if (child instanceof Styleable made && pseudoElement.equals(made.generatedName()) && made.generatedFor() == target) {
+                    return made;
+                }
+            }
+        }
+        throw new IllegalStateException(target + " has no " + pseudoElement + " to animate: give it a content");
+    }
+
+    /** The web's names, the legacy single colon as two. */
+    @Nullable
+    private static String checkPseudo(@Nullable String pseudo) {
+        if (pseudo == null) return null;
+        String name = pseudo.startsWith("::") ? pseudo.substring(2) : pseudo.startsWith(":") ? pseudo.substring(1) : null;
+        if (!"before".equals(name) && !"after".equals(name) && !"marker".equals(name)) {
+            throw new IllegalArgumentException("pseudoElement " + pseudo + ": ::before, ::after or ::marker");
+        }
+        return "::" + name;
     }
 
     public Composite composite() {
@@ -110,6 +166,7 @@ public final class KeyframeEffect {
 
     /** Replaces the keyframes; the animation playing this takes them from now on. */
     public void keyframes(List<Keyframe> value) {
+        edited = true;
         this.keyframes = new ArrayList<>(value);
         this.compiled = compile(keyframes, composite);
         if (changed != null) changed.run();
