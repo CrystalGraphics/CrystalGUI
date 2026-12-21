@@ -15,7 +15,6 @@ import org.junit.Test;
 public class SmoothScrollTest extends UiDocumentTestBase {
 
     private UIElement list() {
-        timeByFrames();
         document.styles().addStylesheet(StyleSheet.parse(".list { width: 100px; height: 100px; overflow: hidden;"
                 + " scroll-behavior: smooth; scroll-duration: 0.3s; } .row { width: 100px; height: 3000px; }"));
         UIElement list = new UIElement().addClass("list");

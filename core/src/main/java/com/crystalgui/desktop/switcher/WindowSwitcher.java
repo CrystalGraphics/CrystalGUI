@@ -1,5 +1,6 @@
 package com.crystalgui.desktop.switcher;
 
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.desktop.DesktopKinds;
 
 import com.crystalgui.ui.service.Input;
@@ -42,7 +43,7 @@ import java.util.List;
  *
  * <h3>The 150ms delay is the feature, not a loading spinner</h3>
  *
- * <p>The panel is invisible for {@link #POPUP_DELAY_NANOS} after the chord is pressed, and a release
+ * <p>The panel is invisible for {@link #POPUP_DELAY_SECONDS} after the chord is pressed, and a release
  * inside that window commits without ever having drawn anything. That is what makes the tap-to-bounce
  * gesture work: {@code Mod+Tab} released immediately swaps to the last window with no flash of UI, and
  * holding the modifier a moment longer is what asks to <em>see</em> the list. Every switcher anyone has
@@ -116,7 +117,7 @@ public class WindowSwitcher extends UIElement {
      *
      * @see WindowSwitcher the class note on why this is the feature
      */
-    private static final long POPUP_DELAY_NANOS = 150L * 1_000_000L;
+    private static final double POPUP_DELAY_SECONDS = 0.15;
 
     /**
      * How long the switcher waits before committing when <b>no modifier is held at all</b> — GNOME's
@@ -127,7 +128,7 @@ public class WindowSwitcher extends UIElement {
      * click, but nothing that ends the gesture by <em>walking away</em> from it — so without this one it
      * would sit on screen until something was pressed.</p>
      */
-    private static final long NO_MODS_NANOS = 1500L * 1_000_000L;
+    private static final double NO_MODS_SECONDS = 1.5;
 
     private final Desktop desktop;
 
@@ -148,8 +149,11 @@ public class WindowSwitcher extends UIElement {
      */
     private int holdingMask;
 
-    private long openedAt;
-    private long lastInteraction;
+    /** Whether the panel's delay is over, so the next settled frame reveals it. */
+    private boolean delayOver;
+    private Connection revealDelay = Connection.DISCONNECTED;
+    /** With no modifier held, the quiet spell after the last interaction that commits. */
+    private Connection quietClose = Connection.DISCONNECTED;
     private boolean shown;
 
     public WindowSwitcher(Desktop desktop) {
@@ -216,8 +220,11 @@ public class WindowSwitcher extends UIElement {
         // THE SECOND ENTRY, or the last one going backwards; with one window, that one. @see the class note.
         selected = Math.floorMod(forward ? 1 : -1, order.size());
         holdingMask = holdingMaskFor(commandId);
-        openedAt = System.nanoTime();
-        lastInteraction = openedAt;
+        delayOver = false;
+        revealDelay.disconnect();
+        UIDocument window = document();
+        if (window != null) revealDelay = window.scheduler().after(this, POPUP_DELAY_SECONDS, () -> delayOver = true);
+        interacted();
         buildEntries();
         document().promote(this);
         wake();
@@ -226,7 +233,7 @@ public class WindowSwitcher extends UIElement {
     private void advance(boolean forward) {
         if (order.isEmpty()) return;
         selected = Math.floorMod(selected + (forward ? 1 : -1), order.size());
-        lastInteraction = System.nanoTime();
+        interacted();
         markSelection();
     }
 
@@ -306,7 +313,7 @@ public class WindowSwitcher extends UIElement {
         int next = selected + direction * columns;
         if (next < 0 || next >= order.size()) return;
         selected = next;
-        lastInteraction = System.nanoTime();
+        interacted();
         markSelection();
     }
 
@@ -399,16 +406,10 @@ public class WindowSwitcher extends UIElement {
      */
     private boolean tick() {
         if (!open) return false;
-        long now = System.nanoTime();
 
-        if (holdingMask != 0) {
-            // RELEASED, so commit. Checked before the reveal below, which is what makes a fast tap
-            // produce no panel at all rather than a frame of one.
-            if ((Input.modifiersNow() & holdingMask) == 0) {
-                finish();
-                return false;
-            }
-        } else if (now - lastInteraction >= NO_MODS_NANOS) {
+        // RELEASED, so commit. Checked before the reveal below, which is what makes a fast tap produce no panel at
+        // all rather than a frame of one.
+        if (holdingMask != 0 && (Input.modifiersNow() & holdingMask) == 0) {
             finish();
             return false;
         }
@@ -423,13 +424,24 @@ public class WindowSwitcher extends UIElement {
             if (tile.syncSize()) settled = false;
         }
 
-        if (!shown && settled && (revealRequested || now - openedAt >= POPUP_DELAY_NANOS)) {
+        if (!shown && settled && (revealRequested || delayOver)) {
             shown = true;
             setPanelShown(true);
         }
         return true;
     }
 
+
+    /** With no modifier held, starts the quiet spell that commits again from now. */
+    private void interacted() {
+        quietClose.disconnect();
+        UIDocument window = document();
+        if (holdingMask == 0 && window != null) {
+            quietClose = window.scheduler().after(this, NO_MODS_SECONDS, () -> {
+                if (open) finish();
+            });
+        }
+    }
 
     private void wake() {
         UIDocument window = document();
@@ -488,7 +500,7 @@ public class WindowSwitcher extends UIElement {
         int index = entries.indexOf(tile);
         if (index < 0 || index >= order.size() || index == selected) return;
         selected = index;
-        lastInteraction = System.nanoTime();
+        interacted();
         markSelection();
     }
 
@@ -515,7 +527,7 @@ public class WindowSwitcher extends UIElement {
         int index = entries.indexOf(tile);
         if (index < 0 || index >= order.size()) return;
         WindowFrame frame = order.get(index);
-        lastInteraction = System.nanoTime();
+        interacted();
         frame.requestClose();
         order.remove(index);
         if (order.isEmpty()) {

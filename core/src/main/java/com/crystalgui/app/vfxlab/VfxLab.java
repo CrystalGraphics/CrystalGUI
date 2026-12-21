@@ -26,6 +26,8 @@ import com.crystalgraphics.vfx.look.CgVfxLayout;
 import com.crystalgraphics.vfx.look.CgVfxParam;
 import com.crystalgraphics.vfx.look.CgVfxSchema;
 import com.crystalgraphics.vfx.look.CgVfxValues;
+import com.crystalgui.core.signal.Connection;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 import com.crystalgui.core.collection.tree.TreeRow;
 import com.crystalgui.core.config.ConfigDescriptor;
@@ -188,7 +190,8 @@ public class VfxLab extends UIElement {
     private double hostClock = Double.NaN;
     private volatile int playing;
     private String message = "";
-    private double messageUntil;
+    /** Clears {@link #message} once it has been shown for {@link #MESSAGE_SECONDS}. */
+    private Connection messageTimer = Connection.DISCONNECTED;
 
     public VfxLab() {
         super(NAME);
@@ -476,7 +479,7 @@ public class VfxLab extends UIElement {
         stateDot.toggleClass("lab-held", paused);
         stateText.setText(paused ? "Paused" : count > 0 ? "Playing" : "Idle");
         countText.setText(count == 1 ? "1 effect" : count + " effects");
-        boolean telling = System.nanoTime() / 1e9 < messageUntil;
+        boolean telling = !message.isEmpty();
         messageText.setDisplayed(telling);
         if (telling) messageText.setText(message);
         CgVfxRegistry.Entry entry = selected;
@@ -486,7 +489,9 @@ public class VfxLab extends UIElement {
 
     private void tell(String text) {
         message = text;
-        messageUntil = System.nanoTime() / 1e9 + MESSAGE_SECONDS;
+        messageTimer.disconnect();
+        UIDocument document = document();
+        if (document != null) messageTimer = document.scheduler().after(this, MESSAGE_SECONDS, () -> message = "");
     }
 
     private void copy() {

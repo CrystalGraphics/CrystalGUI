@@ -411,10 +411,11 @@ A tool window on the auxiliary rail, newest first; its unread count reaches the 
 
 Bottom-right, over the workbench and under the drop overlay.
 
-- `INFO` fades; `WARNING` and `ERROR` stay until closed.
-- Two caps, one per kind, counting only entries not already leaving.
-- Opacity is a CSS transition: a balloon arrives with `__hidden__`, dropped on the next frame.
-- `FADE_MS` matches the sheet: the layer waits that long before detaching.
+- Every severity leaves after `LINGER_MS`, a wait that pauses while the pointer is on the balloon; a group whose display
+  is `STICKY_BALLOON` stays until closed (`NotificationGroups`).
+- At most `MAX_VISIBLE` up at once: the oldest leaves to make room, and is still in the history.
+- Both fades are the sheet's (`ua/panels.css`): in from `@starting-style`, out under `:state(exiting)`, since a balloon is
+  removed with `exitOnRemove`. Java never knows how long either takes.
 - No timestamp on a balloon.
 
 One `NotificationCard` builds both surfaces; a balloon adds a close button. There is no de-duplication: never notify

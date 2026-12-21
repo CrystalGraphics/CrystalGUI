@@ -26,7 +26,6 @@ public class AnimationsTabTest extends UiDocumentTestBase {
     private UIElement card;
 
     private void lay(String css) {
-        timeByFrames();
         document.styles().addStylesheet(StyleSheet.parse("@keyframes glow { to { opacity: 0.2; } } "
                 + ".card { width: 40px; height: 20px; } " + css));
         card = new UIElement().addClass("card");

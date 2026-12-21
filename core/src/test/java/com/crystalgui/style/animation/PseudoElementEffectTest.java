@@ -22,7 +22,6 @@ public class PseudoElementEffectTest extends UiDocumentTestBase {
     private UIElement card;
 
     private void lay(String css) {
-        timeByFrames();
         document.styles().addStylesheet(StyleSheet.parse(".card { width: 40px; height: 20px; } " + css));
         card = new UIElement().addClass("card");
         document.append(card);

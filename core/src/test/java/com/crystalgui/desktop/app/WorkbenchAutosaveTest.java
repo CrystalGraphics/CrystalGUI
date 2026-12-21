@@ -55,6 +55,8 @@ public class WorkbenchAutosaveTest {
     private Desktop desktop;
     private boolean animationsWere;
     private WorkbenchApplication app;
+    /** The document's time, moved on by each frame. */
+    private long nanos = 1_000_000_000L;
 
     @Before
     public void launch() throws IOException {
@@ -75,6 +77,7 @@ public class WorkbenchAutosaveTest {
         WindowAnimator.setEnabled(false);
         home = Files.createTempDirectory("autosave");
         surface = new UIDocument();
+        surface.timeline().virtualClock(() -> nanos);
         desktop = Desktop.of(surface); desktop.runtime().useStorage(home);
         desktop.applications().install(KIND);
         CgConfigStorage unused = new CgInMemoryConfigStorage();
@@ -96,6 +99,7 @@ public class WorkbenchAutosaveTest {
 
     private void frames(int count) {
         for (int i = 0; i < count; i++) {
+            nanos += 250_000_000L;
             surface.frame(0.25f, 1200, 800);
             link[0].deliver();
             link[1].deliver();

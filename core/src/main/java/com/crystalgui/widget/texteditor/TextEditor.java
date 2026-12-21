@@ -6135,19 +6135,13 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         // THE REST OF THE TICK, named. A frame measured `tick:TextEditor 35,010us` with `ed:updateWindow`
         // absent from the same line -- so 35ms was in one of the four calls below and nothing said which.
         profiled = CgTrace.stamp(UiTrace.FRAME);
-        viewCursorsPart.advanceBlink(deltaSeconds);
+        viewCursorsPart.updateBlink();
         CgTrace.zoneDone(UiTrace.FRAME, "ed:blink", profiled);
-        profiled = CgTrace.stamp(UiTrace.FRAME);
-        zoomIndicatorPart.tick(deltaSeconds);
-        CgTrace.zoneDone(UiTrace.FRAME, "ed:zoomIndicator", profiled);
         profiled = CgTrace.stamp(UiTrace.FRAME);
         autoScrollDuringDrag(deltaSeconds);
         CgTrace.zoneDone(UiTrace.FRAME, "ed:autoScrollDuringDrag", profiled);
         // A REST TIMER, so it belongs on the heartbeat rather than on the move event: what it measures is
         // the pointer NOT moving, and the last move is the one event that will not be followed by another.
-        profiled = CgTrace.stamp(UiTrace.FRAME);
-        langFeatures.hover().tick(deltaSeconds);
-        CgTrace.zoneDone(UiTrace.FRAME, "ed:hoverTick", profiled);
     }
 
     /** Realises exactly the rows on screen, plus {@link #OVERSCAN} either side. */

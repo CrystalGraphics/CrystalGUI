@@ -11,7 +11,8 @@ import com.crystalgui.application.AppContext;
 import com.crystalgui.application.state.Replica;
 import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.service.FrameScheduler;
+import com.crystalgui.core.signal.Connection;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 import com.crystalgui.widget.collection.tree.TreeRenderer;
 import com.crystalgui.core.collection.tree.TreeRow;
@@ -53,8 +54,8 @@ final class InspectorView extends UIElement {
     private final List<Node> roots = new ArrayList<>();
     private final Set<String> seen = new HashSet<>();
     final TreeView<Node> tree;
-    private float waited = PERIOD;
-    private final FrameScheduler.Hook refresh = this::tick;
+    /** When the last snapshot was taken, on the document's clock, for the rates it shows. */
+    private long shownAt;
 
     InspectorView(AppContext app) {
         this.app = app;
@@ -80,16 +81,23 @@ final class InspectorView extends UIElement {
         // RECENT REQUESTS ARE KEPT ONLY WHILE THIS IS UP; the counts are kept always
         whileConnected(() -> {
             Disposable open = Replica.inspecting();
-            if (document() != null) document().scheduler().everyIfAbsent(this, refresh);
-            return open::dispose;
+            UIDocument document = document();
+            if (document == null) return open::dispose;
+            // At once, then every PERIOD
+            shownAt = UIDocument.timeOf(this) - (long) (PERIOD * 1e9);
+            refresh();
+            Connection every = document.scheduler().repeat(this, PERIOD, this::refresh);
+            return () -> {
+                every.disconnect();
+                open.dispose();
+            };
         });
     }
 
-    private void tick(float delta) {
-        waited += delta;
-        if (waited < PERIOD) return;
-        float seconds = waited;
-        waited = 0f;
+    private void refresh() {
+        long now = UIDocument.timeOf(this);
+        float seconds = (now - shownAt) / 1e9f;
+        shownAt = now;
         show(AppInspector.snapshot(app.runtime(), bytes, seconds));
     }
 

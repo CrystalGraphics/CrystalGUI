@@ -7,6 +7,7 @@ import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgui.ui.dom.UIElement;
@@ -302,8 +303,8 @@ public class Scroller extends UIElement {
 
     /** 0 when nothing is held, otherwise -1 (head) or +1 (tail). */
     private float heldDirection = 0f;
-    private float heldElapsed = 0f;
-    private float repeatTimer = 0f;
+    /** The pause before a held button repeats. */
+    private Connection repeatDelay = Connection.DISCONNECTED;
 
     /**
      * Steps once, then keeps stepping while the button stays down — the auto-repeat every desktop
@@ -313,9 +314,17 @@ public class Scroller extends UIElement {
     private void beginRepeat(float direction) {
         requestScroll(direction * stepFraction);
         this.heldDirection = direction;
-        this.heldElapsed = 0f;
-        this.repeatTimer = 0f;
-        if (document() != null) document().scheduler().every(this, this::tickFrame);
+        repeatDelay.disconnect();
+        UIDocument document = document();
+        if (document == null) return;
+        repeatDelay = document.scheduler().after(this, REPEAT_DELAY_SECONDS, () -> {
+            // Let go before the pause ended: one step, and no repeat
+            if (heldDirection != 0f && Input.isButtonDownNow(CgMouseCodes.LEFT_BUTTON)) {
+                document.scheduler().every(this, this::tickFrame);
+            } else {
+                heldDirection = 0f;
+            }
+        });
     }
 
     /**
@@ -334,8 +343,6 @@ public class Scroller extends UIElement {
             { self.disconnect(); return; }
         }
 
-        heldElapsed += deltaSeconds;
-        if (heldElapsed < REPEAT_DELAY_SECONDS) return;
 
         // A fraction of a line per frame, not a whole line per tick — small steps at full frame rate.
         requestScroll(heldDirection * stepFraction * HOLD_LINES_PER_SECOND * deltaSeconds);

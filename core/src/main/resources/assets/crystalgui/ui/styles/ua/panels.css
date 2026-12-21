@@ -279,8 +279,18 @@ notificationsview .__notifications-empty__ {
     outline-width: 2px;
     outline-style: solid;
     outline-color: var(--balloon-border, #4E5254);
-    /* Must match NotificationBalloons.FADE_MS, which waits that long before detaching. */
     transition: opacity 150ms;
+}
+
+/* Fades in as it arrives, and out before it leaves: NotificationBalloons waits for the fade. */
+@starting-style {
+    .__balloons__ > .__balloon__ {
+        opacity: 0;
+    }
+}
+
+.__balloons__ > .__balloon__:state(exiting) {
+    opacity: 0;
 }
 
 notificationsview .__notification__ .__message__ {
@@ -307,10 +317,6 @@ notificationsview .__notification__ .__message__ {
     color: var(--notification-close-hover-fg, #FFFFFF);
     background-color: var(--notification-close-hover-bg, #5A5F62);
     border-radius: 4px;
-}
-
-.__balloons__ > .__balloon__.__hidden__ {
-    opacity: 0;
 }
 
 .__notification__ .__close__ {

@@ -6,6 +6,8 @@ import com.crystalgui.style.StyleGroup;
 import com.crystalgui.text.Selection;
 import com.crystalgui.text.wrap.LineProjection;
 import com.crystalgui.text.wrap.ProjectedLines;
+import com.crystalgui.core.signal.Connection;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.texteditor.TextEditor;
 import dev.vfyjxf.taffy.style.TaffyPosition;
@@ -33,7 +35,9 @@ public final class ViewCursorsPart extends EditorViewPart {
      * important than being slow enough not to distract and fast enough to read as a caret.
      */
     private float blinkPeriodSeconds = 1.06f;
-    private float blinkClock;
+    /** Flips {@link #blinkOn} each half-period while the editor has focus; VS Code's blink interval. */
+    private Connection blinkTimer = Connection.DISCONNECTED;
+    private boolean blinkOn = true;
     private boolean shown = true;
 
     public ViewCursorsPart(TextEditor editor) {
@@ -48,40 +52,50 @@ public final class ViewCursorsPart extends EditorViewPart {
     }
 
     /**
-     * Advances the blink and shows or hides the carets.
+     * Shows or hides the carets for the editor's focus, and keeps the blink's timer running while it blinks. Called
+     * each frame by the editor.
      *
      * <p>Hidden outright when the editor is not focused: a caret in an unfocused editor claims a text
-     * cursor that no keystroke would reach. And the phase is <b>reset by any edit or caret move</b>
+     * cursor that no keystroke would reach. And the blink is <b>restarted by any edit or caret move</b>
      * ({@link #restartBlink()}), so the caret is always solid at the instant you type — one that happened
      * to be in its off phase would otherwise vanish exactly when it is being looked for.</p>
      */
-    public void advanceBlink(float deltaSeconds) {
-        boolean focused = editor.isFocused();
-        boolean wanted;
-        if (!focused) {
-            wanted = false;
-        } else if (blinkPeriodSeconds <= 0f
-                || editor.computedStyle().get(StylePropertyRegistry.CARET_ANIMATION) == CaretAnimation.MANUAL) {
-            wanted = true;
-        } else {
-            blinkClock = (blinkClock + deltaSeconds) % blinkPeriodSeconds;
-            wanted = blinkClock < blinkPeriodSeconds / 2f;
+    public void updateBlink() {
+        if (!editor.isFocused()) {
+            blinkTimer.disconnect();
+            show(false);
+            return;
         }
+        if (blinkPeriodSeconds <= 0f
+                || editor.computedStyle().get(StylePropertyRegistry.CARET_ANIMATION) == CaretAnimation.MANUAL) {
+            blinkTimer.disconnect();
+            show(true);
+            return;
+        }
+        UIDocument document = editor.document();
+        if (!blinkTimer.isConnected() && document != null) {
+            blinkOn = true;
+            blinkTimer = document.scheduler().repeat(editor, blinkPeriodSeconds / 2f, () -> {
+                blinkOn = !blinkOn;
+                show(blinkOn);
+            });
+        }
+        show(blinkOn);
+    }
+
+    /** Makes the caret solid again and restarts the cycle. Called from every edit and every caret move. */
+    public void restartBlink() {
+        blinkTimer.disconnect();
+        blinkOn = true;
+        show(true);
+    }
+
+    private void show(boolean wanted) {
         if (wanted == shown) return;
         shown = wanted;
         final float opacity = wanted ? 1f : 0f;
         for (UIElement caret : carets.all()) {
             StyleGroup.inlinePipeline(caret.getStyle().getGeneralGroup(), g -> g.opacity(opacity));
-        }
-    }
-
-    /** Makes the caret solid again and restarts the cycle. Called from every edit and every caret move. */
-    public void restartBlink() {
-        blinkClock = 0f;
-        if (shown) return;
-        shown = true;
-        for (UIElement caret : carets.all()) {
-            StyleGroup.inlinePipeline(caret.getStyle().getGeneralGroup(), g -> g.opacity(1f));
         }
     }
 

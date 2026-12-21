@@ -357,7 +357,7 @@ public class WorkbenchApplication extends UIElement
             giveInitialFocus();
             if (focusGiven) self.disconnect();
         });
-        document.scheduler().every(this, this::autosave);
+        if (arrangementChanged) armAutosave();
     }
 
     /**
@@ -542,7 +542,8 @@ public class WorkbenchApplication extends UIElement
     private static final float AUTOSAVE_DELAY = 1f;
 
     private boolean arrangementChanged;
-    private float changedFor;
+    /** The wait after the last change before the session is written. */
+    private Connection autosaveDelay = Connection.DISCONNECTED;
 
     /**
      * Writes the session soon after the arrangement changes, as well as when the application quits: a client that is
@@ -559,14 +560,19 @@ public class WorkbenchApplication extends UIElement
 
     private void arrangementChanged() {
         arrangementChanged = true;
-        changedFor = 0f;
+        armAutosave();
     }
 
-    /** Once a frame while attached: writes the session when the arrangement has been still for the delay. */
-    private void autosave(float delta) {
+    /** Waits the delay again from now; a change made while detached waits from the next attach. */
+    private void armAutosave() {
+        autosaveDelay.disconnect();
+        UIDocument document = document();
+        if (document != null) autosaveDelay = document.scheduler().after(this, AUTOSAVE_DELAY, this::autosave);
+    }
+
+    /** Writes the session, the arrangement having been still for the delay. */
+    private void autosave() {
         if (!arrangementChanged || disposed || sessionKey == null) return;
-        changedFor += delta;
-        if (changedFor < AUTOSAVE_DELAY) return;
         arrangementChanged = false;
         UIDocument surface = document();
         Box box = surface == null ? null : surface.box();

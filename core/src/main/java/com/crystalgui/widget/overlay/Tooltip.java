@@ -231,12 +231,11 @@ public class Tooltip extends UIElement {
     @Nullable
     private UIElement pendingAnchor;
 
-    /** Seconds the tip stays now that the pointer has left, or 0. @see #leave */
-    private float lingering;
+    /** The tip's stay once the pointer has left, its {@code interest-delay-end}. @see #leave */
+    private Connection lingering = Connection.DISCONNECTED;
 
-    /** Seconds left on that wait. Only meaningful while {@link #pendingAnchor} is set. */
-    private float pendingDelay;
-    private boolean delayTickerRunning;
+    /** That wait's countdown to the show. */
+    private Connection delayTimer = Connection.DISCONNECTED;
 
     /** Whether the cascade has been run for this node since it joined. @see #resolveStyleOnce */
     private boolean styleResolved;
@@ -473,8 +472,9 @@ public class Tooltip extends UIElement {
         float hold = anchor.computedStyle().get(StylePropertyRegistry.INTEREST_DELAY_END);
         if (!(hold > 0f) || !isShown() || this.anchor != anchor) {
             hide();
-        } else if (!(lingering > 0f)) {
-            lingering = hold;
+        } else if (!lingering.isConnected()) {
+            UIDocument window = document();
+            if (window != null) lingering = window.scheduler().after(this, hold, this::hide);
         }
     }
 
@@ -717,7 +717,7 @@ public class Tooltip extends UIElement {
         if (anchor == null || anchor.document() == null) return this;
         if (dragIsLive(anchor)) return hide();
         joinDocumentOf(anchor);
-        lingering = 0f;
+        lingering.disconnect();
         // Whatever was being waited for, this supersedes it -- including the ordinary case where the
         // ticker itself is the caller.
         cancelPendingShow();
@@ -784,7 +784,7 @@ public class Tooltip extends UIElement {
         resolveStyleOnce();
 
         // Back before a lingering tip went: it is still up, and waits for nothing
-        if (lingering > 0f && this.anchor == anchor) return showFor(anchor);
+        if (lingering.isConnected() && this.anchor == anchor) return showFor(anchor);
         float delay = anchor.computedStyle().get(StylePropertyRegistry.INTEREST_DELAY_START);
         if (Float.isNaN(delay)) delay = getStyle().getGeneralGroup().tooltipDelay();
         // `!(delay > 0)` rather than `delay <= 0`, which is FALSE for NaN -- so a NaN would be taken as a
@@ -793,13 +793,9 @@ public class Tooltip extends UIElement {
         if (!(delay > 0f)) return showFor(anchor);
 
         pendingAnchor = anchor;
-        pendingDelay = delay;
-        if (!delayTickerRunning) {
-            delayTickerRunning = true;
-            UIDocument window = document();
-            if (window != null) window.scheduler().every(this, this::tickDelay);
-            else delayTickerRunning = false;
-        }
+        delayTimer.disconnect();
+        UIDocument window = document();
+        if (window != null) delayTimer = window.scheduler().after(this, delay, this::firePendingShow);
         return this;
     }
 
@@ -863,7 +859,7 @@ public class Tooltip extends UIElement {
      */
     public Tooltip cancelPendingShow() {
         pendingAnchor = null;
-        pendingDelay = 0f;
+        delayTimer.disconnect();
         return this;
     }
 
@@ -910,7 +906,7 @@ public class Tooltip extends UIElement {
      */
     public Tooltip hide() {
         cancelPendingShow();
-        lingering = 0f;
+        lingering.disconnect();
         this.anchor = null;
         UIDocument window = document();
         if (window != null) window.demote(this);
@@ -1007,37 +1003,17 @@ public class Tooltip extends UIElement {
         if (arrow != null) arrow.point(this, placed);
     }
 
-    /**
-     * Counts a pending show down and fires it, then drops itself.
-     *
-     * <p>Separate from {@link #tickPlacement} because the two are live at opposite times — one before
-     * the tooltip is shown and one only while it is — so a single ticker would spend every frame of a
-     * visible tooltip asking about a wait that ended, and every frame of a wait re-placing a box that is
-     * not on screen.</p>
-     */
-    private void tickDelay(float deltaSeconds, Connection self) {
-        {
-            UIElement target = pendingAnchor;
-            // Same rule as the placement ticker: an anchor that has gone sends no leave, and a wait
-            // that fired against one would put a tip over whatever took its place.
-            if (target == null || !target.isConnected()) {
-                cancelPendingShow();
-                delayTickerRunning = false;
-                { self.disconnect(); return; }
-            }
-            if (!pointerOver(target)) {
-                cancelPendingShow();
-                delayTickerRunning = false;
-                { self.disconnect(); return; }
-            }
-            pendingDelay -= deltaSeconds;
-            if (pendingDelay > 0f) return;
-
-            delayTickerRunning = false;
-            // showFor clears the pending state itself, so this cannot re-enter or fire twice.
-            showFor(target);
-            { self.disconnect(); return; }
+    /** The wait is over: shows the tip, unless its anchor has gone or the pointer is no longer on it. */
+    private void firePendingShow() {
+        UIElement target = pendingAnchor;
+        // An anchor that has gone sends no leave, and a wait that fired against one would put a tip over whatever
+        // took its place
+        if (target == null || !target.isConnected() || !pointerOver(target)) {
+            cancelPendingShow();
+            return;
         }
+        // showFor clears the pending state itself, so this cannot fire twice
+        showFor(target);
     }
 
     /** Keeps placement current while shown, then drops itself. Registration is idempotent
@@ -1056,14 +1032,6 @@ public class Tooltip extends UIElement {
                 hide();
                 placementTickerRunning = false;
                 { self.disconnect(); return; }
-            }
-            if (lingering > 0f) {
-                lingering -= deltaSeconds;
-                if (!(lingering > 0f)) {
-                    hide();
-                    placementTickerRunning = false;
-                    { self.disconnect(); return; }
-                }
             }
             // A DRAG CAN START UNDER A TIP THAT IS ALREADY UP, which neither show path would be called
             // again for. @see #dragIsLive

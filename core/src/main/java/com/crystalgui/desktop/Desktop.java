@@ -933,10 +933,9 @@ public class Desktop extends UIElement implements DataProvider {
         UIDocument window = document();
         if (window == null) return;
         restorePassArmed = true;
-        window.scheduler().every(this, (deltaSeconds, self) -> {
+        window.scheduler().nextFrame(this, () -> {
             restorePassArmed = false;
             runRestorePass();
-            { self.disconnect(); return; }
         });
     }
 

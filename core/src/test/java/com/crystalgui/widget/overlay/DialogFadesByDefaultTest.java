@@ -87,7 +87,8 @@ public class DialogFadesByDefaultTest extends UiDocumentTestBase {
     public void aSingleUseDialogStaysParentedUntilItHasFaded() {
         dialog.removeWhenClosed();
         dialog.show();
-        frame();
+        // Shown whole: a close one frame in reverses a fade that has hardly started, which CSS shortens to match
+        frame(0.3f);
 
         dialog.close();
         frame();
@@ -169,13 +170,12 @@ public class DialogFadesByDefaultTest extends UiDocumentTestBase {
     public void theBlockedPulseStillOutranksTheCarveOut() {
         dialog.show();
         frame();
-        dialog.addClass("__pulse__");
+        dialog.pulse();
         frame();
+        frame(0.12f);
 
         LengthPercent pulsing = dialog.getStyle().getGeneralGroup().outlineWidth();
         assertNotNull(pulsing);
-        // THE WIDTH ONLY. outline-color is in the transition list, so a frame after the class lands it
-        // is still easing up from transparent -- reading it here asserts the wall clock, not the sheet.
         assertTrue("the pulse has to draw an edge, was " + pulsing, pulsing.resolve(100f) > 0f);
     }
 
