@@ -498,13 +498,20 @@ public final class ViewTransition {
             AnchoredPlacement.Rect to = capture.after != null ? capture.after : capture.before;
             AnchoredPlacement.Rect now = new AnchoredPlacement.Rect(lerp(from.x(), to.x(), t), lerp(from.y(), to.y(), t),
                     lerp(from.width(), to.width(), t), lerp(from.height(), to.height(), t));
-            shown.put(capture.name, now);
-            if (group != null) {
-                // A nested group is placed in its parent's box, as that one is now
-                AnchoredPlacement.Rect in = capture.parent == null ? null : shown.get(capture.parent);
-                size(capture, in == null ? now : new AnchoredPlacement.Rect(now.x() - in.x(), now.y() - in.y(),
-                        now.width(), now.height()));
+            Capture parent = capture.parent == null ? null : captures.get(capture.parent);
+            AnchoredPlacement.Rect in = parent == null ? null : shown.get(parent.name);
+            if (group != null && in != null) {
+                // A nested group moves from where it was in its parent to where it is in it, by its own time, and
+                // rides with the parent: its place is the parent's now, plus that
+                AnchoredPlacement.Rect pFrom = parent.before != null ? parent.before : parent.after;
+                AnchoredPlacement.Rect pTo = parent.after != null ? parent.after : parent.before;
+                float rx = lerp(from.x() - pFrom.x(), to.x() - pTo.x(), t), ry = lerp(from.y() - pFrom.y(), to.y() - pTo.y(), t);
+                size(capture, new AnchoredPlacement.Rect(rx, ry, now.width(), now.height()));
+                now = new AnchoredPlacement.Rect(in.x() + rx, in.y() + ry, now.width(), now.height());
+            } else if (group != null) {
+                size(capture, now);
             }
+            shown.put(capture.name, now);
             Box live = capture.element == null ? null : capture.element.box();
             // The root is the whole surface: it fades under its old picture, and never moves
             if (live == null || capture.element == scope) continue;
