@@ -319,7 +319,9 @@ public final class BoxPainter {
     private void paintBox(Box box, CgUiPaintContext ctx, Matrix4f base, boolean asContext) {
         UiSequence.checkpoint();
         float opacity = box.opacity();
-        if (opacity <= 0f || box.layoutHidden || leftOut != null && leftOut.contains(box)) return;
+        // Unseen, unless the compositor fades it in: then it is painted, as Chromium paints an element whose opacity
+        // animation the compositor plays, so the fade has something to show
+        if (opacity <= 0f && !box.fadesOnCompositor() || box.layoutHidden || leftOut != null && leftOut.contains(box)) return;
         if (box.turnedAway() && !box.preserves3d()) return;
         // NOTHING OF IT CAN SHOW: a row scrolled past its list's edge draws nothing the clip would keep.
         if (CULL.get() && projecting == 0) {
@@ -356,6 +358,10 @@ public final class BoxPainter {
                 boolean inFrame = box.hasBackdrop() && (owner == null || !owner.shownAsPicture());
                 // A surface holds only the box: a blend mode has to be drawn where what it blends with is
                 inFrame |= blendOf(box.node().computedStyle()) != PaintBlend.NORMAL;
+                // Moved by an animation alone, and faded per draw where it fades at all: drawn in place under its node,
+                // as Chromium draws a layer with no render surface. A surface of its own costs a pass and a picture
+                inFrame |= owner == null && !box.keepsPicture() && (!box.fadesOnCompositor()
+                        || foldsOpacity(box, box.node().computedStyle(), box.node()));
                 if (inFrame || !paintSurface(box, ctx, inner, asContext, opacity, true)) {
                     paintBoxIn(box, ctx, inner, asContext, opacity, false);
                 }
@@ -541,9 +547,11 @@ public final class BoxPainter {
             // AN OPACITY THAT CANNOT SELF-OVERLAP folds into the draw instead of grouping a subtree: Skia's rule, and
             // Flutter's advice to colour a container rather than wrap it in an `Opacity`. Group opacity differs from
             // per-primitive opacity only where two primitives cover the same pixel.
-            if (group && !blended && !isolated && !shaped && !fades && !filtered && !masked && foldsOpacity(box, style, node)) {
+            if (group && !blended && !isolated && !shaped && !filtered && !masked && foldsOpacity(box, style, node)) {
                 CgTrace.add(UiTrace.FRAME, "layers-elided", 1);
-                canvas.opacity(opacity);
+                // A compositor fading it changes its effect node's opacity, which every draw of it multiplies by
+                if (fades) box.noteFadedNode(canvas.fader(opacity), ctx.frameId());
+                else canvas.opacity(opacity);
                 ctx.beginSegment();
                 if (visible(style)) {
                     holdAnimations(box, style, canvas);

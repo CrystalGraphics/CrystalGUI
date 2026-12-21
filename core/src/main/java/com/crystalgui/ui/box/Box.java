@@ -44,6 +44,7 @@ import com.crystalgui.style.property.visual.stacking.WillChange;
 import com.crystalgui.style.property.visual.stacking.ZIndex;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.animation.CompositorAnimation;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import dev.vfyjxf.taffy.geometry.FloatRect;
@@ -723,6 +724,21 @@ public final class Box {
      */
     public boolean willChangeTransform() {
         return willChange(node.computedStyle(), WillChange.TRANSFORM) || followsPointer() || animatesOnCompositor();
+    }
+
+    /**
+     * Whether its picture is kept in a surface of its own while the compositor moves it: asked for with
+     * {@code will-change: transform}, or following the pointer. A box an animation alone moves is drawn in place.
+     */
+    public boolean keepsPicture() {
+        return willChange(node.computedStyle(), WillChange.TRANSFORM) || followsPointer();
+    }
+
+    /** Whether the compositor plays an opacity animation on this box. */
+    public boolean fadesOnCompositor() {
+        UIDocument document = node.document();
+        CompositorAnimation promoted = document == null ? null : document.styles().animations().promoted(node);
+        return promoted != null && promoted.movesOpacity();
     }
 
     /** Whether the compositor plays an animation the engine promoted on this box: moved and faded. */
