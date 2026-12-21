@@ -432,6 +432,104 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (parent != null) parent.remove(this);
     }
 
+    // ── Exiting: a removal that waits for the element's exit animations ──────────────────────────────────────
+
+    /** {@code :state(exiting)}, which the element holds while it plays its exit. */
+    private static final String EXITING = "exiting";
+    private boolean exitOnRemove;
+    @Nullable
+    private Connection exit;
+    private boolean hitBeforeExit;
+    /** In the removal its exit ends with: {@link #startsExit} lets it go. */
+    private boolean leaving;
+
+    /**
+     * Lets {@link #remove} wait for this element's exit animations before it leaves the tree, as Framer Motion's
+     * {@code AnimatePresence}: on removal it holds {@code :state(exiting)}, which the stylesheet animates, and takes no
+     * pointer; once nothing with an end runs on it or inside it, it goes.
+     *
+     * <pre>{@code
+     * toast.exitOnRemove(true);
+     * // .toast:state(exiting) { animation: toast-out 200ms ease-in forwards; }
+     * toast.removeSelf();                          // fades out, then leaves
+     * }</pre>
+     *
+     * An exit from Java is an animation started before the removal:
+     *
+     * <pre>{@code
+     * card.animate(List.of(Keyframe.at(1).set("opacity", "0")), EffectTiming.of(250));
+     * card.removeSelf();                           // leaves when the fade ends
+     * }</pre>
+     *
+     * <ul>
+     *   <li>Added back while it exits, it stays: the exit is cancelled.</li>
+     *   <li>Its parent leaving takes it at once: only the element removed plays its exit.</li>
+     *   <li>Nothing animating on removal: it leaves after the next frame's style pass.</li>
+     *   <li>An animation that repeats for ever does not hold it.</li>
+     * </ul>
+     */
+    public UIElement exitOnRemove(boolean on) {
+        exitOnRemove = on;
+        return this;
+    }
+
+    /** Whether it is playing its exit: removed, and still in the tree until its exit animations end. */
+    public final boolean isExiting() {
+        return exit != null;
+    }
+
+    /** Starts its exit where {@link #exitOnRemove} asked for one; whether it did, or one was already running. */
+    boolean startsExit() {
+        UIDocument document = document();
+        if (!exitOnRemove || leaving || document == null) return false;
+        if (exit != null) return true;
+        hitBeforeExit = get(Attribute.HIT_TEST);
+        setHitTest(false);
+        setState(EXITING, true);
+        boolean[] styled = {false};
+        exit = document.scheduler().every(this, (delta, self) -> {
+            // Once a style pass has seen the state, so its animations have started
+            if (!styled[0]) {
+                styled[0] = true;
+                return;
+            }
+            if (!exitPlaying()) finishExit();
+        });
+        return true;
+    }
+
+    /** Back as it was before its exit began. */
+    void cancelExit() {
+        if (exit == null) return;
+        Connection was = exit;
+        exit = null;
+        was.disconnect();
+        setState(EXITING, false);
+        setHitTest(hitBeforeExit);
+    }
+
+    /** Its exit is over: it leaves the tree. */
+    void finishExit() {
+        if (exit == null) return;
+        cancelExit();
+        UINode from = parent;
+        if (from == null) return;
+        // Through remove(), so a container that keeps its own list of children hears of it
+        leaving = true;
+        try {
+            from.remove(this);
+        } finally {
+            leaving = false;
+        }
+    }
+
+    private boolean exitPlaying() {
+        for (Animation each : getAnimations(true)) {
+            if (each.playState() == Animation.PlayState.RUNNING && each.overallProgress() != null) return true;
+        }
+        return false;
+    }
+
     @Override
     public UIElement setOnlyChild(@Nullable UIElement wanted) {
         super.setOnlyChild(wanted);

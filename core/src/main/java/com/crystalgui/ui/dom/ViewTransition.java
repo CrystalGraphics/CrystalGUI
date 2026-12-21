@@ -508,7 +508,8 @@ public final class ViewTransition {
             if (capture.before == null || capture.after == null) continue;
             AnchoredPlacement.Rect start = place(capture, capture.before, true);
             if (start.equals(end)) continue;
-            String name = "-ua-view-transition-group-anim-" + capture.name;
+            // The transition's class in the name: two scoped transitions can run at once with the same names
+            String name = "-ua-view-transition-group-anim-" + capture.name + "-" + transitionClass;
             css.append("@keyframes ").append(name).append(" { from {").append(" left: ").append(px(start.x()))
                     .append("; top: ").append(px(start.y())).append("; width: ").append(px(start.width()))
                     .append("; height: ").append(px(start.height())).append("; } }\n");
