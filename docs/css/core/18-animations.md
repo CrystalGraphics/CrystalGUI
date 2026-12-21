@@ -1,6 +1,6 @@
 ---
 title: "Animations: make elements move on their own"
-description: Give a card a travelling neon edge, a slow zoom and an entrance, then take seven finished examples, from notifications to a rainbow sheep.
+description: Give a card a travelling neon edge, a slow zoom and an entrance, make it answer a press, then take seven finished examples, from notifications to a rainbow sheep.
 sidebar_position: 19
 kind: lesson
 ---
@@ -28,6 +28,7 @@ and the streak. Each one works on its own, so you can use any of them in your ow
 - keep something moving forever, at one speed or like a breath
 - make something wait, then move
 - bring elements onto the screen one after another
+- play an animation when a button is pressed, and start it again from Java
 
 ---
 
@@ -86,7 +87,8 @@ CrystalGUI fills in every page between.
 - **A fresh copy of [this lesson's mod](../../../examples/css/core/18-animations/),** open in the game. This lesson leaves the
   quest board behind: its mod has an app of its own, called *Card*. Copy the whole folder to a new place, such as
   `wolfquest-animations`, start the game from there, and open *Card* from the launcher.
-- **`src/main/resources/assets/wolfquest/ui/styles/card.css`,** open in your editor. You won't touch the Java.
+- **`src/main/resources/assets/wolfquest/ui/styles/card.css`,** open in your editor. You'll only touch the Java in the last part,
+  [Make it answer a press](#make-it-answer-a-press).
 
 ### What's in the mod
 
@@ -530,8 +532,191 @@ Save, then **close the window and open *Card* again**, because an entrance only 
 
 **If you don't:** if the words show for a moment before they arrive, `both` is missing from their line.
 
-**That's the finished card.** You drew six movements, `turn`, `breathe`, `drift`, `ping`, `sweep` and `arrive`, and you didn't touch
-the Java.
+**That's how the card looks, finished.** You drew six movements, `turn`, `breathe`, `drift`, `ping`, `sweep` and `arrive`, and you
+didn't touch the Java.
+
+---
+
+## Make it answer a press
+
+Everything on your card so far plays by itself, on its own clock. Some movements should wait for a player instead. When they press
+**Join**, they want to know straight away that it worked. Let's make the glow flare up when they do.
+
+**This part changes the Java too.** Open `src/main/java/com/example/wolfquest/CardPage.java` beside `card.css`.
+
+### 11. Flare when Join is pressed
+
+A flare is a movement like the others, so it starts in CSS. What's new is the rule that plays it: it only chooses the glow while the
+card has a second class, `joining`. Add these at the end of `card.css`:
+
+```css
+@keyframes flare {
+    30% {
+        transform: scale(1.15);
+    }
+}
+
+.card.joining .glow {
+    animation: breathe 2s ease-in-out infinite alternate, flare 0.8s ease-out;
+}
+```
+
+The flare has only one drawing, at `30%`. Its start and its end are the glow as it usually is, so the glow swells for a quarter of a
+second and settles back.
+
+**`.card.joining` has no space in it,** so it means *an element with both classes*.
+[Lesson 3: Selectors: choose which elements to style](03-selectors.md) has more on putting classes together.
+
+**`breathe` is in the list again.** `animation` takes a list, and this rule's list replaces the one in `.glow` while it chooses the
+glow. With `flare` alone, the glow would stop breathing while it flared. With both, it carries on breathing, and flares as well.
+
+Now Java has to give the card that class. In `CardPage.java`, find the line that makes the card and puts it on the page:
+
+```java
+        append(box("card", glow, edge, face));
+```
+
+Change it to these lines, which give the card a name so you can reach it again:
+
+```java
+        UIElement card = box("card", glow, edge, face);
+        append(card);
+
+        // Pressing Join gives the card the class, and the class plays the flare
+        join.onPressed.connect(() -> card.addClass("joining"));
+```
+
+`onPressed` runs the code after `->` each time **Join** is pressed. `addClass` gives the card the class `joining`. On the next frame,
+`.card.joining .glow` chooses the glow, and the flare plays.
+
+Save both files and restart the game, because the Java has changed. Then press **Join** twice, with a pause between. **The second
+press won't work yet.** The next step is why.
+
+**You should see:** at the first press, the glow round the card swells out and settles back, in under a second. At the second,
+nothing happens.
+
+<img src="../../../images/css/core/18-animations/step-11.webp" alt="A clip of the card. The pointer moves onto Join and presses it, and the coloured glow round the card swells out past its edges and settles back" width="560">
+
+**If you don't:** if even the first press does nothing, look for a space between `.card` and `.joining`. With one, the rule looks for an
+element with the class `joining` inside the card, and there isn't one.
+
+### 12. Take the class off when the flare ends
+
+The second press did nothing because **the card already had `joining`.** Giving an element a class it already has changes nothing, so
+the rule never stopped choosing the glow, and no new flare started. The class has to come off once the flare is over.
+
+The glow can tell you when that is. Its `onAnimation` hears each moment in the life of every animation on it. Add these lines below
+the press code, before the `}` that closes `public CardPage()`:
+
+```java
+        // Once the flare is over, the class comes off, so the next press can put it back
+        glow.onAnimation.connect(event -> {
+            if (event.name().equals("flare") && event.phase() == AnimationPhase.END) {
+                card.removeClass("joining");
+            }
+        });
+```
+
+and this one with the other `import` lines at the top:
+
+```java
+import com.crystalgui.style.animation.AnimationPhase;
+```
+
+`event.name()` is the name after `@keyframes`, and `event.phase()` says what happened: `START`, `ITERATION`, `END` or `CANCEL`. The
+glow plays `breathe` too, so the name matters. `breathe` never ends, and we only want the end of `flare`.
+
+**Why not take the class off and put it back at once,** in the press code? `card.removeClass("joining")`, then
+`card.addClass("joining")`, looks as if it would start the flare again. It doesn't. CrystalGUI reads the styles once a frame, after your
+code has run, and by then the card has the class, just as it had before. Nothing has changed, so nothing starts. Taking it off at the
+end means the card spends a frame without it.
+
+Restart the game, and press **Join**, wait for the glow to settle, then press it again.
+
+**You should see:** it flares every time.
+
+<img src="../../../images/css/core/18-animations/step-12.webp" alt="A clip of the card. The pointer presses Join, and the glow swells out and settles back. A moment later it presses again, and the glow flares again" width="560">
+
+**If you don't:** if it still flares only once, check the name in quotes. It has to be `flare`, exactly as it is after `@keyframes`.
+
+### 13. Start it again at once
+
+Now press **Join** twice quickly, while the glow is still flaring. The second press is lost, because the class is still on. A button
+that players press over and over should answer every press. For that, Java needs **the animation itself**, not only the class that
+plays it.
+
+Every element can list the animations playing on it, with `getAnimations()`. Each one is an `Animation`, which Java can hold, play,
+run backwards or move to any moment. Change the press code from step 11 to this:
+
+```java
+        // Pressing Join flares the glow, or starts the flare again if it's already going
+        join.onPressed.connect(() -> {
+            for (Animation each : glow.getAnimations()) {
+                if ("flare".equals(each.animationName())) {
+                    each.currentTime(0);
+                }
+            }
+            card.addClass("joining");
+        });
+```
+
+and add its `import` beside the other one:
+
+```java
+import com.crystalgui.style.animation.Animation;
+```
+
+The glow's list always has `breathe`, and has `flare` while it plays. `animationName()` is the name after `@keyframes`. It's written
+`"flare".equals(...)` and not the other way round because an `Animation` that came from a transition has no name. `currentTime(0)`
+moves the flare back to its start, counted in milliseconds, and it plays on from there.
+
+When the flare isn't playing, the loop finds nothing, and the class starts it as before.
+
+**You should see:** press **Join** three times quickly, and the glow swells again from the start at each press. It settles once you
+stop.
+
+<img src="../../../images/css/core/18-animations/step-13.webp" alt="A clip of the card. The pointer presses Join three times in quick succession. Each time, the glow round the card swells out again before it has settled, then it settles back once the pressing stops" width="560">
+
+**If you don't:** if the quick presses are still lost, check that the loop asks `glow.getAnimations()`, not the card's. The flare plays
+on the glow, so it's only in the glow's list.
+
+**Your card now answers every press,** and the movement itself is still all CSS.
+
+---
+
+## Which way to choose
+
+You've now played an animation three ways: a class that plays it, a class that comes off when it ends, and the `Animation` itself. Web
+developers choose between the same ways, and they pick by what the movement is for:
+
+| What you want | Use | In this lesson |
+|---|---|---|
+| a look that lasts as long as something is true, such as a panel being open | a class or a [state](08-states.md), and a [transition](../reference/motion/transitions.md) to glide between the two looks | |
+| a movement that plays once each time something happens | a class whose rule plays it, taken off at `END` | steps 11 and 12 |
+| to start it again at once, hold it, jump to a moment, run it backwards or change its speed | the `Animation`, from `getAnimations()` | step 13 |
+| a movement whose values only your Java knows, or one that should leave nothing to clean up | `animate()`, below | |
+| a piece of a page that arrives, such as a notification | make its elements again | the *Examples* app |
+
+**Start with CSS.** A movement in a stylesheet can be changed without touching the Java, and anyone styling your mod can see it.
+Reach for Java when the movement depends on something only Java knows, or needs control that a class can't give.
+
+**`animate()` makes an animation in Java, with no CSS at all.** In
+[Control animations from Java](../reference/motion/animations-from-java.md), a lobby counts its players, and the count flashes
+yellow when someone joins, so players notice. The new number only exists once your Java has it, so the movement is made there
+too. `count` is the `UIText` that shows the number:
+
+```java
+            count.setText(players + " of 10 players");
+            count.animate(
+                    Arrays.asList(Keyframe.at(0).set("color", "#ffd60a"), Keyframe.at(1).set("color", "#d6d6dc")),
+                    EffectTiming.of(900));
+```
+
+<img src="../../../images/css/reference/motion/animations-from-java/someone-joins.webp" alt="A clip of a small dark window. The pointer presses Someone joins, and the words 7 of 10 players become 8 of 10 players, flashing bright yellow, then fading back to grey" width="520">
+
+Each `Keyframe` is a drawing: `at(0)` is the start and `at(1)` the end, with the property and its value as you'd write them in CSS.
+`EffectTiming.of(900)` makes it last `900` milliseconds. Each call makes a new animation, and it's gone when it ends, so there's no
+class to take off. That page has the whole lobby, with its imports, and everything else an `Animation` can do.
 
 ---
 
@@ -1430,7 +1615,7 @@ You didn't have to change any. The drawings say *turn*, and they don't mind what
 
 ## The finished files
 
-The card's stylesheet with every step in it. The other files are the same as in this lesson's mod.
+The card's stylesheet and its page with every step in them. The other files are the same as in this lesson's mod.
 
 <details>
 <summary><code>src/main/resources/assets/wolfquest/ui/styles/card.css</code></summary>
@@ -1607,6 +1792,85 @@ The card's stylesheet with every step in it. The other files are the same as in 
     from {
         transform: translateY(40px);
         opacity: 0;
+    }
+}
+
+@keyframes flare {
+    30% {
+        transform: scale(1.15);
+    }
+}
+
+.card.joining .glow {
+    animation: breathe 2s ease-in-out infinite alternate, flare 0.8s ease-out;
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/main/java/com/example/wolfquest/CardPage.java</code></summary>
+
+```java
+package com.example.wolfquest;
+
+import com.crystalgui.style.animation.Animation;
+import com.crystalgui.style.animation.AnimationPhase;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.text.UIText;
+
+public final class CardPage extends UIElement {
+
+    public CardPage() {
+        addClass("stage");
+
+        // The light is there twice: once for the glow behind the card, and once for its edge
+        UIElement glow = box("glow", box("light"));
+        UIElement edge = box("edge", box("light"));
+
+        UIElement live = box("live", box("dot", box("ping")), text("", "Live"), text("players", "7 of 10 players"));
+        UIElement words = box("text", text("name", "Moon Gate"), text("about", "Hide and seek, on until 9 pm"));
+        Button join = new Button("Join");
+        join.addClass("join");
+
+        UIElement face = box("face", box("photo"), box("dim"), live, words, join, box("shine"));
+        UIElement card = box("card", glow, edge, face);
+        append(card);
+
+        // Pressing Join flares the glow, or starts the flare again if it's already going
+        join.onPressed.connect(() -> {
+            for (Animation each : glow.getAnimations()) {
+                if ("flare".equals(each.animationName())) {
+                    each.currentTime(0);
+                }
+            }
+            card.addClass("joining");
+        });
+
+        // Once the flare is over, the class comes off, so the next press can put it back
+        glow.onAnimation.connect(event -> {
+            if (event.name().equals("flare") && event.phase() == AnimationPhase.END) {
+                card.removeClass("joining");
+            }
+        });
+    }
+
+    private static UIElement box(String name, UIElement... inside) {
+        UIElement box = new UIElement();
+        box.addClass(name);
+        for (UIElement each : inside) {
+            box.append(each);
+        }
+        return box;
+    }
+
+    private static UIText text(String name, String words) {
+        UIText text = new UIText(words);
+        if (!name.isEmpty()) {
+            text.addClass(name);
+        }
+        return text;
     }
 }
 ```

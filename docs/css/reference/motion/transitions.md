@@ -330,9 +330,10 @@ more slowly:
 Chooses whether a property that can't change gradually, such as `display`, takes part in a transition.
 
 A property such as [opacity](../images/filters.md#opacity) has every value between two others. `display` doesn't: there's
-nothing between `flex` and `none`. With `normal`, such a property changes at once and a transition does nothing to it. With
-`allow-discrete`, it changes at the halfway point, or, where one end is `none`, the card stays until the end of the
-fade out and appears at its start. That's what lets a card fade out and then disappear:
+nothing between `flex` and `none`. With `normal`, such a property changes at once, and a transition does nothing to it. With
+`allow-discrete`, it changes halfway through the transition instead. **When one of its two values is `none`,** it waits
+for the element to be visible for the whole transition: going to `none`, it changes at the end, and coming from `none`, at
+the start. That's what lets a card fade out and then disappear:
 
 <p><img src="../../../../images/css/reference/motion/transitions/behavior.webp" alt="A clip of two gold cards, each hiding when the pointer reaches the strip. With transition: opacity 0.6s, display 0.6s, the card vanishes at once, with no fade. With the same and allow-discrete after display, the card fades out and then is gone" width="570"></p>
 
@@ -359,7 +360,7 @@ fade out and appears at its start. That's what lets a card fade out and then dis
 - **It can be a word in [transition](#transition),** as in `display 0.6s allow-discrete`. A list works as it does for the
   other parts: `transition-behavior: normal, allow-discrete`.
 - **The shorthand sets it,** to `normal` for an item with no word. Set it after.
-- **Only `display` is a property that can't change gradually here** among the ones that transition.
+- **Of the properties that can transition, `display` is the only one that can't change gradually.**
 - **A keyword against a length is a property that can't change gradually too.** `height` from `0px` to `auto` changes at
   once, unless [interpolate-size](#interpolate-size) says otherwise, or `allow-discrete` is set.
 

@@ -863,6 +863,9 @@ Leaving out the background and the captions:
 | `start` | each is as wide as its contents, at the left of its cell | `justify-items: start` |
 | `center` | each is as wide as its contents, in the middle | `justify-items: center` |
 | `end` | each is as wide as its contents, at the right | `justify-items: end` |
+| `flex-start`, `self-start` | the same as `start` | `justify-items: self-start` |
+| `flex-end`, `self-end` | the same as `end` | `justify-items: flex-end` |
+| `baseline` | the same as `start`. Across a cell there's no line of letters to share: `baseline` lines letters up going **down** a cell, in [align-items](flexbox.md#align-items) | `justify-items: baseline` |
 
 **How it combines:**
 
@@ -892,7 +895,7 @@ corner of an otherwise centred shop, for example:
 | Value | What it does | Try |
 |---|---|---|
 | `auto` | what the grid's `justify-items` says | `justify-self: auto` |
-| `stretch`, `start`, `center` or `end` | that, for this element alone, as described under [justify-items](#justify-items) | `justify-self: end` |
+| any value of `justify-items`, such as `stretch`, `start`, `center` or `end` | that, for this element alone, as described under [justify-items](#justify-items) | `justify-self: end` |
 
 **How it combines:** [align-self](flexbox.md#align-self) does the same going down the cell, and `place-self` sets both.
 

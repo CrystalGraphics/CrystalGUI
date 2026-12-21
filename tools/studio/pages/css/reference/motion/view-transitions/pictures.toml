@@ -6,7 +6,7 @@
 
 page = "docs/css/reference/motion/view-transitions.md"
 images = "images/css/reference/motion/view-transitions"
-examples = []
+examples = ["css/reference/motion/view-transitions/pages"]
 
 [defaults]
 window = [20, 20, 640, 400]
@@ -213,3 +213,62 @@ css = """
 """
 panel = [{ label = "view-transition-scope: all;", first = "" }]
 clip = { seconds = 4.4, fps = 30, start = [["point", "window", 250, 90]], later = [[0.3, ["glide", ".hit", 0.6]], [1.0, ["transition", ".pa", "swap", "scope"]], [2.4, ["transition", ".pb", "swap", "scope"]]] }
+
+# @view-transition: an app's own pages, changed by its Navigator, as a reader's app would be
+
+[[picture]]
+name = "navigation"
+stage = false
+app = "pages:pages"
+sheet = "pages:pages"
+window = [400, 150, 480, 300]
+crop = "window"
+scale = 2
+css = """
+.list-page, .detail-page {
+    width: 100%; height: 100%;
+    align-items: center; justify-content: center; gap: 16px;
+    background: #101012;
+}
+
+.row {
+    flex-direction: row; align-items: center; gap: 12px;
+}
+
+.row text {
+    color: white;
+    font-size: 18px;
+}
+
+.list-page .gem {
+    width: 36px; height: 36px;
+    border-radius: 8px; background: #2fbf71;
+    view-transition-name: gem;
+}
+
+.detail-page .gem {
+    width: 140px; height: 140px;
+    border-radius: 28px; background: #2fbf71;
+    view-transition-name: gem;
+}
+
+.name {
+    color: white;
+    font-size: 24px; font-weight: bold;
+}
+
+@view-transition {
+    navigation: auto;
+    types: slide;
+}
+
+:root:active-view-transition-type(slide)::view-transition-group(*) {
+    animation-duration: 0.4s;
+}
+"""
+clip = { seconds = 4.2, fps = 30, start = [["point", "window", 240, 280]], later = [
+    [0.3, ["glide", "button @ Open", 0.5]],
+    [1.0, ["click", "button @ Open"]],
+    [2.3, ["glide", "button @ Back", 0.5]],
+    [3.0, ["click", "button @ Back"]],
+] }

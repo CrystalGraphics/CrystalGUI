@@ -208,7 +208,7 @@ Leaving out the background and the captions:
 - An absolute element is only as big as its contents, unless you set its size or two opposite edges.
 - The web's `static` doesn't exist here.
 - <a id="position-scheme"></a>**`position` sets two properties:** this one, and `position-scheme`, which remembers
-  whether you wrote `sticky` or `fixed`. Write `position`, never `position-scheme`.
+  whether you wrote `sticky` or `fixed`, and is `none` for the others. Write `position`, never `position-scheme`.
 
 **Default:** `relative`. The web starts at `static` · **Inherited:** no · **Animates:** no
 

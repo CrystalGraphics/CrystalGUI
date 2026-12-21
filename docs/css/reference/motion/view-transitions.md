@@ -326,7 +326,8 @@ panel.startViewTransition(() -> list.insertAt(0, row));    // only what is insid
 - **The element is named `root`** inside its own transition, so what is in it and has no name fades together, and the
   element is `contain`.
 - **A scope inside a scope** is its own, and the outer one leaves its contents alone.
-- **`startViewTransition` on an element with `none`** throws `IllegalStateException`. Say what to do first.
+- **`startViewTransition` on an element with `none`** throws an `IllegalStateException` whose message says the
+  element has no `view-transition-scope: all`. Give it `all` in your CSS before calling it.
 - **`element.activeViewTransition()`** gives the one that is running on the element, or `null`.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
@@ -352,6 +353,60 @@ Makes an app's pages a view transition: going from one page to another animates 
 An app's pages are changed by its `Navigator`: `push`, `back`, `forward`, `replace` and `reset` make a view transition
 when a stylesheet of the app has this rule. The old page is photographed, the new one is shown a frame later, and the page
 that is shown moves on from there. The state `:active-view-transition-type(slide)` is on for each of `types`.
+
+Here, an app has a list page with a small green gem, and a page about the gem with a big one. Both gems have
+`view-transition-name: gem`, and the buttons call the app's `Navigator`: **Open** pushes the gem's page, and **Back** goes
+back. Nothing else in the Java knows about the transition:
+
+<p><img src="../../../../images/css/reference/motion/view-transitions/navigation.webp" alt="A clip of a dark window with a small green gem beside the word Emerald, and an Open button. The pointer presses Open, and the gem grows and glides to the middle of the new page, which has a big gem, the name Emerald and a Back button. The pointer presses Back, and the big gem shrinks and glides back to its place beside the word" width="520"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+```css
+.list-page, .detail-page {
+    width: 100%; height: 100%;
+    align-items: center; justify-content: center; gap: 16px;
+    background: #101012;
+}
+
+.row {
+    flex-direction: row; align-items: center; gap: 12px;
+}
+
+.row text {
+    color: white;
+    font-size: 18px;
+}
+
+.list-page .gem {
+    width: 36px; height: 36px;
+    border-radius: 8px; background: #2fbf71;
+    view-transition-name: gem;
+}
+
+.detail-page .gem {
+    width: 140px; height: 140px;
+    border-radius: 28px; background: #2fbf71;
+    view-transition-name: gem;
+}
+
+.name {
+    color: white;
+    font-size: 24px; font-weight: bold;
+}
+
+@view-transition {
+    navigation: auto;
+    types: slide;
+}
+
+:root:active-view-transition-type(slide)::view-transition-group(*) {
+    animation-duration: 0.4s;
+}
+```
+
+</details>
 
 **Descriptors**
 

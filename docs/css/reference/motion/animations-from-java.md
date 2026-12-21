@@ -1,6 +1,6 @@
 ---
 title: Control animations from Java
-description: Start, hold, seek, reverse and cancel animations and transitions from Java, make animations from Java, and follow scrolling with them.
+description: Hold, restart, seek and reverse the animations your CSS plays, and make animations in Java when the values only your code knows.
 sidebar_position: 16
 kind: task
 ---
@@ -9,222 +9,690 @@ kind: task
 
 <!-- remake: python tools/studio/studio.py take css/reference/motion/animations-from-java -->
 
-Every animation and transition on an element is an `Animation` object you can reach from Java. You can hold a spinner while
-a dialog is open, jump a progress bar to a value, run a card backwards, or make an animation that CSS can't, such as one
-whose end value you only know when the player clicks. They are the web's `Animation`, `CSSAnimation`, `CSSTransition`,
-`element.animate()` and `element.getAnimations()`, with times in milliseconds as there.
+<img src="../../../../images/css/reference/motion/animations-from-java/lobby.webp" alt="A clip of a small dark window. A yellow and grey ring spins beside the words Finding a game. The pointer presses Pause, and the ring stops where it is; the button now says Play. It presses Play, and the ring spins on from there. Then it presses Someone joins, and 7 of 10 players becomes 8 of 10 players, flashing yellow and fading back to grey" width="520">
 
-Read [Animations](animations.md) and [Transitions](transitions.md) first. They say what an animation and a transition are.
+Your CSS can make an element move on its own: a ring that spins, a glow that breathes, a notification that slides in. **Java
+can reach each of those movements while it plays**, and hold it, start it again, move it to any moment, or run it backwards.
+Java can also make a movement of its own, with no CSS at all.
+
+Use this when a movement has to follow your game rather than a clock: a loading ring that stops while a dialog asks
+something, a bar that shows how far a download has got, a count that flashes when a new number comes from the server. If the
+movement only has to play when something happens, a class is often all you need, and
+[Animations: make elements move on their own](../../core/18-animations.md#make-it-answer-a-press) shows that way first.
+
+Every movement on an element is an **`Animation`**: the ones its `@keyframes` play, the ones its transitions make, and the
+ones you make in Java. They're the web's `Animation` objects, with times in milliseconds as there.
 
 ---
 
-## Find the animations on an element
+## What you need
 
-```java
-for (Animation each : card.getAnimations()) {
-    System.out.println(each.origin() + " " + each.animationName() + " " + each.transitionProperty());
+- **A Minecraft mod that uses CrystalGUI.** [Add it to your mod](../../../CGUI_SETUP.md#one-version) if you haven't yet.
+  You only need the *One version* section.
+- **CSS animations.** You'll write one `@keyframes` and one `animation`. If those are new,
+  [Animations](animations.md) explains them.
+
+---
+
+## The whole example
+
+This makes a small *Lobby* window, the kind a game shows while it looks for a match. A ring spins while it looks, a
+**Pause** button holds the ring, and **Someone joins** counts a new player.
+
+Put the styles in `src/main/resources/assets/lobby/ui/styles/lobby.css`:
+
+```css
+.lobby-page {
+    width: 100%; height: 100%;
+    align-items: center; justify-content: center; gap: 18px;
+    background: #101012;
+}
+
+.searching {
+    flex-direction: row; align-items: center; gap: 12px;
+}
+
+.searching text {
+    color: white;
+    font-size: 20px; font-weight: bold;
+}
+
+.spinner {
+    width: 28px; height: 28px;
+    border: 4px solid #3a3a42; border-top-color: #ffd60a; border-radius: 14px;
+    animation: spin 1s linear infinite;
+}
+
+.count {
+    color: #d6d6dc;
+    font-size: 18px;
+}
+
+.buttons {
+    flex-direction: row; gap: 10px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 ```
 
-`getAnimations()` lists the transitions on the element, by property name, then its CSS animations in the order of
-[animation-name](animations.md#animation-name), then those you made from Java. `getAnimations(true)` adds everything
-inside it, and `document.getAnimations()` lists the whole document.
+Put the page in `src/main/java/com/example/lobby/LobbyPage.java`:
 
-- **`origin()`** is `CSS_ANIMATION`, `CSS_TRANSITION` or `SCRIPT`.
-- **`animationName()`** is the name of the `@keyframes` for a CSS animation, and `null` for the others.
-- **`transitionProperty()`** is the property a transition changes, and `null` for the others.
-- **An animation that is over** and shows nothing is not in the list. One that fills forwards stays until a later one
-  takes its place (see [Keep one](#keep-one-after-it-is-replaced)).
+```java
+package com.example.lobby;
+
+import com.crystalgui.style.animation.Animation;
+import com.crystalgui.style.animation.EffectTiming;
+import com.crystalgui.style.animation.Keyframe;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.text.UIText;
+
+import java.util.Arrays;
+
+public final class LobbyPage extends UIElement {
+
+    private int players = 7;
+
+    public LobbyPage() {
+        addClass("lobby-page");
+
+        UIElement spinner = new UIElement();
+        spinner.addClass("spinner");
+        UIElement searching = new UIElement();
+        searching.addClass("searching");
+        searching.append(spinner, new UIText("Finding a game"));
+
+        UIText count = new UIText(players + " of 10 players");
+        count.addClass("count");
+
+        Button hold = new Button("Pause");
+        Button join = new Button("Someone joins");
+        UIElement buttons = new UIElement();
+        buttons.addClass("buttons");
+        buttons.append(hold, join);
+
+        append(searching, count, buttons);
+
+        // Pause holds the ring's animation where it is, and Play runs it on from there
+        hold.onPressed.connect(() -> {
+            for (Animation spin : spinner.getAnimations()) {
+                if (spin.playState() == Animation.PlayState.PAUSED) {
+                    spin.play();
+                    hold.setText("Pause");
+                } else {
+                    spin.pause();
+                    hold.setText("Play");
+                }
+            }
+        });
+
+        // A new count, and an animation made in Java that flashes it yellow
+        join.onPressed.connect(() -> {
+            if (players == 10) {
+                return;
+            }
+            players++;
+            count.setText(players + " of 10 players");
+            count.animate(
+                    Arrays.asList(Keyframe.at(0).set("color", "#ffd60a"), Keyframe.at(1).set("color", "#d6d6dc")),
+                    EffectTiming.of(900));
+        });
+    }
+}
+```
+
+Put the app in `src/main/java/com/example/lobby/Lobby.java`:
+
+```java
+package com.example.lobby;
+
+import com.crystalgui.application.ApplicationKind;
+
+public final class Lobby {
+
+    public static final ApplicationKind APP = ApplicationKind.define("lobby:lobby")
+            .title("Lobby")
+            .window(w -> w.size(480, 400))
+            .sheet("lobby:lobby")        // assets/lobby/ui/styles/lobby.css
+            .routes(r -> r.page("main", app -> new LobbyPage()))
+            .start("main")
+            .build();
+
+    private Lobby() {
+    }
+}
+```
+
+List the app in `src/main/java/com/example/lobby/LobbyPlugin.java`:
+
+```java
+package com.example.lobby;
+
+import com.crystalgui.CrystalGuiPlugin;
+
+public final class LobbyPlugin implements CrystalGuiPlugin {
+
+    @Override
+    public void register(Registrar add) {
+        add.application(Lobby.APP);
+    }
+}
+```
+
+Add this line to `src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin`, so CrystalGUI can find
+`LobbyPlugin`. If your mod doesn't have that file yet, make it. If it does, keep the lines that are already in it:
+
+```text
+com.example.lobby.LobbyPlugin
+```
+
+Start the game and open a world. Press **left Alt** to show CrystalGUI's desktop, press **Start** on CrystalGUI's taskbar,
+and choose **Lobby**.
+
+**You should see:** a dark window with a ring spinning beside *Finding a game*, the words *7 of 10 players*, and two buttons.
+Press **Pause**, and the ring stops exactly where it is, and the button says **Play**. Press **Play**, and it spins on from
+there. Press **Someone joins**, and the count goes up by one, flashing yellow and fading back to grey in about a second. At
+*10 of 10 players*, the button does nothing more.
+
+**If you don't:**
+
+- **There's no ring, and the words aren't in the middle of the window:** CrystalGUI hasn't used your CSS. Look in the game's log for
+  `StyleSheetRegistry: no stylesheet found for 'lobby:lobby'`, and check the CSS file's folders and name.
+- **Pause does nothing:** check that the loop asks `spinner.getAnimations()`. The ring's animation is on the spinner, so it
+  isn't in any other element's list.
+- **The app isn't in the launcher:** check the file in `META-INF/services`. Its name and the line in it have to match the
+  ones above exactly. Then restart the game.
 
 ---
 
-## Hold it, seek it, run it backwards
+## How it works
+
+### Every movement is an Animation, and an element lists its own
 
 ```java
-Animation spin = spinner.getAnimations().get(0);
-spin.pause();                    // held where it is
-spin.currentTime(250);           // to 250 ms in, still held
-spin.play();                     // runs on from there
-spin.playbackRate(2);            // twice as fast
-spin.reverse();                  // and the other way, from where it is
-spin.finish();                   // to the end (the start, if it runs backwards)
-spin.cancel();                   // off the element: what it showed is gone
+            for (Animation spin : spinner.getAnimations()) {
 ```
 
-| Member | What it does |
+`getAnimations()` gives the animations on that element, as a list. The spinner's has one: the `spin` that its CSS plays. The
+list has, in order:
+
+1. the transitions running on it, by the name of the property each one changes;
+2. its CSS animations, in the order `animation-name` lists them;
+3. the animations Java made with `animate()`.
+
+`getAnimations(true)` adds the animations of every element inside it, and the document's `getAnimations()` lists every
+animation in the app. An animation that's over and shows nothing isn't in the list.
+
+To tell them apart, each one says where it came from:
+
+| Ask | It says |
 |---|---|
-| `play()` | runs it from where it is. If it was over, from the start. If it was cancelled, from the start, back on the element |
-| `pause()` | holds it |
-| `currentTime()` and `currentTime(ms)` | where it is, in milliseconds, with its delay counted. Setting it moves it and keeps it held or running |
-| `playbackRate(rate)` | how fast time runs for it, and which way: negative runs it backwards. Not `0`: use `pause()` |
-| `reverse()` | `playbackRate(-rate)`, then `play()` |
-| `finish()` | to the end. An animation with `infinite` has none, and throws `IllegalStateException` |
-| `cancel()` | takes it off the element and sends `onCancel` |
-| `playState()` | `IDLE` (cancelled), `RUNNING`, `PAUSED` or `FINISHED` |
-| `startTime()` | the clock reading it started at, or `null` while held or cancelled |
-| `overallProgress()` | how far through its end it is, from `0` to `1`, or `null` when it has no end |
+| `origin()` | `CSS_ANIMATION`, `CSS_TRANSITION` or `SCRIPT`, for one made in Java |
+| `animationName()` | the name after `@keyframes`, for a CSS animation. `null` for the others |
+| `transitionProperty()` | the property a transition changes, such as `opacity`. `null` for the others |
 
-**An animation you control stays as you left it,** until the CSS stops asking for it:
+### Pause and play hold it and run it on
 
-- **After `play()` or `pause()`,** a change to [animation-play-state](animations.md#animation-play-state) does not move it
+```java
+                if (spin.playState() == Animation.PlayState.PAUSED) {
+                    spin.play();
+```
+
+`pause()` holds the animation where it is, and `play()` runs it on from there. `playState()` says which it's doing. The page
+has nothing to undo: what the ring shows while it's held is the moment it stopped at.
+
+These are everything Java can do to an animation while it plays:
+
+| Call | What it does |
+|---|---|
+| `play()` | runs it from where it is. If it was over, from its start. If it was cancelled, from its start, back on the element |
+| `pause()` | holds it where it is |
+| `currentTime()` | where it is, in milliseconds since it started, its delay included |
+| `currentTime(ms)` | moves it to that moment. A held animation stays held there, and a running one runs on from there |
+| `playbackRate(rate)` | how fast it runs: `2` is twice as fast, and a negative number runs it backwards. `0` throws: use `pause()` |
+| `reverse()` | runs it the other way, from where it is |
+| `finish()` | moves it to its end, or its start if it runs backwards. One that repeats for ever has no end, and throws `IllegalStateException` |
+| `cancel()` | takes it off the element, and nothing it showed stays |
+| `playState()` | `RUNNING`, `PAUSED`, `FINISHED`, or `IDLE` once it's cancelled |
+| `overallProgress()` | how far through it is, from `0` to `1`, or `null` if it repeats for ever |
+
+**A CSS animation you control stays as you left it,** for as long as the CSS asks for it:
+
+- **After `play()` or `pause()`,** a change to [animation-play-state](animations.md#animation-play-state) doesn't move it
   again.
-- **A cancelled CSS animation** stays cancelled while its rule still names it. Remove the name and add it back, or call `play()`.
-- **A transition** keeps its own clock once you touch it. Played back to its start, it shows where it began and stays
-  there until you `play()` or `cancel()` it.
+- **After `cancel()`,** it stays off while its rule still names it. Call `play()`, or take its name out of the rule and put
+  it back.
+- **A transition you touch** keeps its own clock from then on. Run back to its start, it shows where it began until you
+  `play()` or `cancel()` it.
 
----
+### Hearing when it's over
 
-## Know when it is over
-
-```java
-spin.onFinish.connect(a -> dialog.removeSelf());
-spin.onCancel.connect(a -> log("cancelled"));
-spin.finished().thenAccept(a -> next.play());       // a CompletionStage<Animation>
-```
-
-- **`onFinish`** fires when it reaches its end, or its start if it runs backwards. It fires again each time it plays and finishes.
-- **`finished()`** completes when it finishes. If it plays again, there's a new one. A cancel fails it.
-- **`ready()`** is already complete, as nothing here waits a frame before it takes effect.
-- **`onRemove`** fires when it is [replaced](#keep-one-after-it-is-replaced).
-- **`pending()`** is always `false`.
-
-For `START`, `ITERATION` and `END` of CSS animations, see [Hear about an animation from Java](animations.md#hear-about-an-animation-from-java).
-
----
-
-## Make an animation from Java
+The whole example never waits for an end, because the ring never ends. An animation that does end tells you three ways. Here,
+`fade` is an `Animation`, `note` the element it fades and `next` another `Animation`:
 
 ```java
-Animation fade = card.animate(
-        List.of(Keyframe.at(0).set("opacity", "0"), Keyframe.at(1).set("opacity", "1")),
-        EffectTiming.of(300).easing(CgEasings.cubicBezier(0.2, 0, 0, 1)));
+        fade.onFinish.connect(a -> note.removeSelf());       // each time it reaches its end
+        fade.onCancel.connect(a -> note.removeSelf());       // when it's cancelled instead
+        fade.finished().thenAccept(a -> next.play());        // once, as a CompletionStage<Animation>
 ```
 
-`animate` starts at once, and plays after the CSS animations, so it wins a property both change. Without a fill, it leaves
-nothing behind when it ends.
+- **`onFinish`** fires each time it reaches its end, or its start if it runs backwards.
+- **`finished()`** completes when it finishes. If it plays again, there's a new one to wait for. A cancel fails it.
+- **`onRemove`** fires when it's replaced (see below).
 
-A **`Keyframe`** is an offset and the values from then:
+The `START`, `ITERATION` and `END` of a CSS animation also reach the element's `onAnimation`, which
+[Hear about an animation from Java](animations.md#hear-about-an-animation-from-java) explains.
+
+### animate() makes an animation in Java
 
 ```java
-Keyframe.at(0.5).set("transform", "scale(1.2)").easing(CgEasings.LINEAR).composite(Composite.ADD);
-Keyframe.of().set("color", "gold");                              // no offset: spread evenly with the others that have none
-Keyframe.at(1).set(StylePropertyRegistry.OPACITY, 1f);           // or a value of the property's own type
+            count.animate(
+                    Arrays.asList(Keyframe.at(0).set("color", "#ffd60a"), Keyframe.at(1).set("color", "#d6d6dc")),
+                    EffectTiming.of(900));
 ```
 
-- **A value is CSS text,** for a property or a shorthand, or a typed value for a property. A name or value that isn't CSS
-  throws `IllegalArgumentException`.
-- **The first and last keyframes** are at `0` and `1` unless you say. Offsets can't go down.
-- **A keyframe's `easing` and `composite`** are for the stretch from it to the next, as in
-  [@keyframes](animations.md#a-moments-own-timing-function-and-composition).
-- **A property a keyframe leaves out** takes the element's own value at the ends.
+This is the same as a `@keyframes` with two moments, `0%` and `100%`, played for `900` milliseconds, but written in Java. The
+new count only exists once a player has joined, so the movement belongs with the code that changes it.
 
-**`EffectTiming`** is immutable: each setter answers a changed copy.
+<img src="../../../../images/css/reference/motion/animations-from-java/someone-joins.webp" alt="A clip of a small dark window. The pointer presses Someone joins, and the words 7 of 10 players become 8 of 10 players, flashing bright yellow, then fading back to grey" width="520">
 
-| Setter | Means | Default |
+- **It starts at once,** and returns its `Animation`, so everything above works on it too.
+- **The element has to be in a document,** on screen in an app. Before then, `animate()` throws `IllegalStateException`.
+  In a press, as here, it always is. While a page is being made, wait for its `onConnected`.
+- **It plays after the element's CSS animations,** so if both change one property, this one wins.
+- **It leaves nothing behind** when it ends, unless you ask for a fill. Each press makes a new one, which is gone when it's
+  done, so there's nothing to clean up.
+
+A **`Keyframe`** is one moment and the values at it:
+
+| Call | What it does |
+|---|---|
+| `Keyframe.at(0.5)` | a moment halfway through. `0` is the start and `1` the end |
+| `Keyframe.of()` | a moment with no place given: it's spread evenly between its neighbours, as in `@keyframes` |
+| `.set("transform", "scale(1.2)")` | a property and its value, as you'd write them in CSS. A shorthand works too |
+| `.easing(CgEasings.LINEAR)` | the timing function from this moment to the next |
+| `.composite(Composite.ADD)` | how its value joins the element's own, as [animation-composition](animations.md#animation-composition) does |
+
+The first moment is at `0` and the last at `1` unless you give them places, and the places can't go down. A property that a
+moment leaves out takes the element's own value. A name or a value that isn't CSS throws `IllegalArgumentException`.
+
+**`EffectTiming`** is how it plays. Each call gives a changed copy, so you can chain them: `EffectTiming.of(900).delay(200)`.
+
+| Call | What it does | When you don't say |
 |---|---|---|
-| `EffectTiming.of(ms)` | one play of `ms` milliseconds | |
-| `delay(ms)` | wait first. Can be negative | `0` |
-| `endDelay(ms)` | counts as running this long after the last play: [animation-delay-end](animations.md#animation-delay-end) | `0` |
-| `iterations(n)` | how many plays. `Double.POSITIVE_INFINITY` for ever | `1` |
-| `iterationStart(n)` | start `n` plays in. `0.5` starts halfway through the first | `0` |
-| `direction(d)` | `NORMAL`, `REVERSE`, `ALTERNATE`, `ALTERNATE_REVERSE` | `NORMAL` |
-| `fill(f)` | `NONE`, `FORWARDS`, `BACKWARDS`, `BOTH` (`AUTO` is `NONE`) | `AUTO` |
-| `easing(e)` | the easing of the whole play. Not a keyframe's | `linear` |
+| `EffectTiming.of(ms)` | one play takes `ms` milliseconds | |
+| `delay(ms)` | waits that long first. A negative one starts partway through | `0` |
+| `endDelay(ms)` | it still counts as playing for that long after it ends, as [animation-delay-end](animations.md#animation-delay-end) does | `0` |
+| `iterations(n)` | plays it `n` times. `Double.POSITIVE_INFINITY` repeats it for ever | `1` |
+| `iterationStart(n)` | starts `n` plays in: `0.5` starts halfway through the first | `0` |
+| `direction(d)` | `NORMAL`, `REVERSE`, `ALTERNATE` or `ALTERNATE_REVERSE` | `NORMAL` |
+| `fill(f)` | `NONE`, `FORWARDS`, `BACKWARDS` or `BOTH`, as [animation-fill-mode](animations.md#animation-fill-mode) | `AUTO`, which works as `NONE` |
+| `easing(e)` | the timing function of the whole play, not one moment's | `CgEasings.LINEAR` |
 
-**The effect** can be changed while it plays:
+`animation.effect()` is what it plays. `effect().updateTiming(...)` and `effect().keyframes(...)` change it while it plays,
+and `effect().computedTiming()` says where it has got to. Changing a CSS animation's effect this way keeps your change: the
+CSS no longer sets that part.
 
-```java
-KeyframeEffect effect = fade.effect();
-effect.updateTiming(effect.timing().duration(600));
-effect.keyframes(List.of(Keyframe.at(0).set("opacity", "0.2"), Keyframe.at(1).set("opacity", "1")));
-KeyframeEffect.Computed now = effect.computedTiming();       // endTime, activeDuration, localTime, progress, currentIteration
-```
+### Keep what it did after it's gone
 
-Changing a CSS animation's effect this way freezes what you changed: the CSS no longer sets it.
+An animation with a fill holds its last moment after it ends. Once a later animation holds every property it changes, the
+older one is **replaced**: it's taken off the element, `replaceState()` becomes `REMOVED`, and `onRemove` fires. What it
+held goes too. Two calls keep it:
 
----
-
-## Keep one after it is replaced
-
-An animation that has finished and holds its last value (`fill: forwards`) goes away once a later animation holds every
-property it changes. `replaceState()` says which: `ACTIVE`, `REMOVED` or `PERSISTED`, and `onRemove` fires. Two calls keep what
-it did:
-
-```java
-fade.commitStyles();    // writes what it shows now as the element's own inline style, which outlasts the animation
-fade.persist();         // keeps it, though a later one replaces it
-```
+| Call | What it does |
+|---|---|
+| `commitStyles()` | writes what it shows now into the element's own style, so it stays after the animation is gone |
+| `persist()` | keeps the animation itself, though a later one would replace it. `replaceState()` is then `PERSISTED` |
 
 ---
 
-## Follow scrolling
+## Variations
 
-An animation follows the clock unless you give it a timeline:
+Each variation adds to the *Lobby* app, and shows only what changes. In `LobbyPage.java`, each one replaces the line
+`append(searching, count, buttons);`, and its CSS goes at the end of `lobby.css`.
 
-```java
-ScrollTimeline scroll = new ScrollTimeline(list, AnimationTimeline.Axis.BLOCK);
-bar.animate(new KeyframeEffect(bar, grow, EffectTiming.of(1)), scroll);     // grows as the list scrolls
+### Run it backwards from where it is
 
-ViewTimeline seen = new ViewTimeline(card, AnimationTimeline.Axis.BLOCK, null, null);
-Animation rise = card.animate(new KeyframeEffect(card, rise, EffectTiming.of(1)), seen);
-rise.range(AnimationRange.parse("entry"));                 // only while it comes in
+A transition turns round by itself: change the class back halfway, and it glides back from where it got to. An animation with
+`@keyframes` doesn't. `reverse()` turns it round from where it is.
+
+This adds a list of games that unfolds under the buttons, with a little bounce:
+
+```css
+.details {
+    width: 300px;
+    gap: 6px;
+    padding: 12px;
+    border-radius: 10px; background: #1d1d22;
+    transform-origin: top center; animation: unfold 0.6s ease-out both paused;
+}
+
+.details text {
+    color: #d6d6dc;
+    font-size: 15px;
+}
+
+@keyframes unfold {
+    from {
+        transform: scaleY(0);
+        opacity: 0;
+    }
+
+    70% {
+        transform: scaleY(1.08);
+    }
+
+    to {
+        transform: scaleY(1);
+        opacity: 1;
+    }
+}
 ```
 
-| Timeline | `currentTime()` | Also |
+`paused` holds it at its start, so the list is folded away until a press plays it.
+
+```java
+        Button more = new Button("Details");
+        buttons.append(more);
+
+        UIElement details = new UIElement();
+        details.addClass("details");
+        details.append(new UIText("Moon Gate: hide and seek"), new UIText("Riverside: build battle"),
+                new UIText("Cherry Grove: parkour"));
+
+        append(searching, count, buttons, details);
+
+        // Details unfolds the list, and each press after that turns it round, from wherever it is
+        more.onPressed.connect(() -> {
+            for (Animation unfold : details.getAnimations()) {
+                if (unfold.playState() == Animation.PlayState.PAUSED) {
+                    unfold.play();
+                } else {
+                    unfold.reverse();
+                }
+            }
+        });
+```
+
+<img src="../../../../images/css/reference/motion/animations-from-java/reverse.webp" alt="A clip of the Lobby window with a Details button. The pointer presses Details, and a list of three games unfolds downwards under the buttons, stretching a little past its size and settling. It presses again, and the list folds away. It presses a third time, and while the list is still unfolding it presses again, and the list folds back up from where it had got to" width="520">
+
+The first press finds it held at its start, and plays it. Every press after that reverses it, so it folds, unfolds and folds
+again, and a press partway through turns it round on the spot.
+
+### Move it to any moment
+
+`currentTime(ms)` moves an animation to any moment. Hold it there, and you can pick any point of its `@keyframes`, with a
+slider for example. Here, a slider previews the sky at any time of day:
+
+```css
+.sky {
+    width: 300px; height: 70px;
+    border-radius: 10px;
+    animation: day 1000ms linear both paused;
+}
+
+.time {
+    width: 300px;
+}
+
+@keyframes day {
+    from {
+        background-color: #1b2340;
+    }
+
+    50% {
+        background-color: #79b8f2;
+    }
+
+    to {
+        background-color: #f08a4b;
+    }
+}
+```
+
+```java
+        UIElement sky = new UIElement();
+        sky.addClass("sky");
+        Slider time = new Slider();
+        time.addClass("time");
+        time.setRange(0, 1);
+
+        append(searching, count, buttons, sky, time);
+
+        // The slider picks a moment of the day, and the held animation shows it
+        time.onValueChanged.connect(value -> {
+            for (Animation day : sky.getAnimations()) {
+                day.currentTime(value * 1000);
+            }
+        });
+```
+
+Add `import com.crystalgui.widget.control.Slider;` with the other `import` lines.
+
+<img src="../../../../images/css/reference/motion/animations-from-java/moment.webp" alt="A clip of a rounded strip of sky above a slider. The pointer drags the slider's handle from left to right, and the sky goes from dark night blue, through bright day blue, to an orange evening. Then it drags the handle back to the middle, and the sky is day blue again" width="520">
+
+The slider goes from `0` to `1`, and the animation lasts `1000ms`, so the slider's value times `1000` is the moment to show. The
+animation stays held, so the sky only changes when the slider moves.
+
+### Follow scrolling
+
+An animation can follow how far something has scrolled instead of the clock. In CSS that's
+[animation-timeline](scroll-driven-animations.md). In Java, give `animate()` a `ScrollTimeline`, which is useful when your code
+decides which list a bar follows. Here, a bar fills as a list of games scrolls:
+
+```css
+.read {
+    width: 300px; height: 4px;
+    background: #ffd60a;
+    transform-origin: left center;
+}
+
+.rows {
+    width: 300px; height: 110px;
+}
+
+.rows text {
+    color: #d6d6dc;
+    font-size: 15px;
+}
+```
+
+```java
+        UIElement read = new UIElement();
+        read.addClass("read");
+        ScrollerView rows = new ScrollerView();
+        rows.addClass("rows");
+        for (String game : new String[] {"Moon Gate", "Riverside", "Cherry Grove", "Old Mill", "Frost Peak",
+                "Sunken Ship", "Desert Well", "Lantern Bay"}) {
+            rows.append(new UIText(game));
+        }
+
+        append(searching, count, buttons, read, rows);
+
+        // Once the bar is on screen, it fills as the list scrolls, from empty at the top to full at the bottom
+        read.onConnected(() -> {
+            ScrollTimeline scrolled = new ScrollTimeline(rows, AnimationTimeline.Axis.BLOCK);
+            read.animate(new KeyframeEffect(read,
+                    Arrays.asList(Keyframe.at(0).set("transform", "scaleX(0)"), Keyframe.at(1).set("transform", "scaleX(1)")),
+                    EffectTiming.of(1)), scrolled);
+        });
+```
+
+Add these with the other `import` lines:
+
+```java
+import com.crystalgui.style.animation.AnimationTimeline;
+import com.crystalgui.style.animation.KeyframeEffect;
+import com.crystalgui.style.animation.ScrollTimeline;
+import com.crystalgui.widget.scroll.ScrollerView;
+```
+
+<img src="../../../../images/css/reference/motion/animations-from-java/scroll.webp" alt="A clip of a yellow bar above a list of games. The list scrolls down, and the bar grows from the left until it reaches the right end as the list reaches its bottom. Then the list scrolls back up, and the bar shrinks away" width="520">
+
+`ScrollerView` is a list that players can scroll, with scrollbars. `BLOCK` is the way it scrolls: down, here.
+**`animate()` only works on an element that's in a document,** and the page isn't while its constructor runs, so the bar
+waits for `onConnected`, which runs once it's on screen. On a scroll
+timeline, the animation's time is how far the list has scrolled, so its length only has to be more than `0`, and
+`EffectTiming.of(1)` is enough.
+
+There are three timelines:
+
+| Timeline | Its time | Make it with |
 |---|---|---|
-| `DocumentTimeline` | milliseconds since its origin: `new DocumentTimeline(500)` has zero at 500 ms | `duration()` is `null` |
-| `ScrollTimeline(source, axis)` | how far `source` has scrolled, `0` to `100`, or `null` when it can't scroll | `duration()` is `100` |
-| `ViewTimeline(subject, axis, insetStart, insetEnd)` | how far the subject is through the view, `0` to `100` | `startOffset()` and `endOffset()` are the scroll offsets in pixels |
+| the clock | milliseconds. Every animation uses it unless you give it another | `new DocumentTimeline()` |
+| how far something has scrolled | `0` to `100`, or `null` when it can't scroll | `new ScrollTimeline(scroller, axis)` |
+| how far an element is through what's in view | `0` to `100`, from coming in at one edge to leaving at the other | `new ViewTimeline(element, axis, null, null)` |
 
-`animation.rangeStart()` and `rangeEnd()` say what part of the timeline it uses, and `animation.range(...)` sets it. For a
-timeline made in CSS, see [Scroll-driven animations](scroll-driven-animations.md).
+`animation.range(AnimationRange.parse("entry"))` uses only part of a view timeline, as
+[animation-range-start and animation-range-end](scroll-driven-animations.md#animation-range-start-and-animation-range-end) do.
 
----
+### Start it when it scrolls into place
 
-## Start it when something scrolls into place
+A **trigger** plays an animation when a timeline reaches part of it, rather than following it all the way. Here, each card in
+a list of games rises into place once all of it has scrolled into view, and stays there:
 
-A `TimelineTrigger` plays an animation while a timeline is in a range:
+```css
+.cards {
+    width: 300px; height: 160px;
+}
 
-```java
-TimelineTrigger seen = new TimelineTrigger(new ViewTimeline(card, AnimationTimeline.Axis.BLOCK, null, null),
-        AnimationRange.parse("contain"), AnimationRange.NORMAL);
-Animation rise = card.animate(effect);
-seen.addAnimation(rise, AnimationTrigger.Action.PLAY_FORWARDS, AnimationTrigger.Action.PAUSE);
+.game-card {
+    height: 60px;
+    margin-bottom: 8px; padding: 0 12px;
+    justify-content: center;
+    border-radius: 10px; background: #1d1d22;
+}
+
+.game-card text {
+    color: #d6d6dc;
+    font-size: 15px;
+}
 ```
 
-The animation waits until the trigger first activates. The two actions are what it does when the trigger activates and
-when it deactivates: `PLAY`, `PLAY_ONCE`, `PLAY_FORWARDS`, `PLAY_BACKWARDS`, `PAUSE`, `RESET`, `REPLAY` or `NONE`, as
-[animation-trigger](animations.md#animation-trigger) has them. The third argument of the constructor is the range it stays
-active in once it was, and `AnimationRange.NORMAL` means the range it activated in. `getAnimations()` lists what it plays,
-and `removeAnimation(animation)` lets one go.
-
----
-
-## Change `@keyframes` from Java
-
-A stylesheet's `@keyframes` can be read and edited. A running animation follows at once:
-
 ```java
-KeyframesRule pulse = sheet.keyframesRule("pulse");
-pulse.appendRule("50% { transform: scale(1.2); animation-timing-function: ease-out; }");
-pulse.findRule("50%").setProperty("opacity", "0.5");      // findRule is the last block with that key
-pulse.deleteRule("100%");
+        ScrollerView cards = new ScrollerView();
+        cards.addClass("cards");
+        append(searching, count, buttons, cards);
 
-sheet.insertKeyframes("@keyframes glow { from { opacity: 1 } to { opacity: 0.4 } }");
-sheet.deleteKeyframes("glow");                            // the animations that name it stop
+        // Each card rises once all of it has scrolled into view
+        for (String game : new String[] {"Moon Gate", "Riverside", "Cherry Grove", "Old Mill", "Frost Peak"}) {
+            UIElement card = new UIElement();
+            card.addClass("game-card");
+            card.append(new UIText(game));
+            cards.append(card);
+
+            card.onConnected(() -> {
+                Animation rise = card.animate(new KeyframeEffect(card, Arrays.asList(
+                        Keyframe.at(0).set("transform", "translateY(24px)").set("opacity", "0"), Keyframe.at(1)),
+                        EffectTiming.of(500).easing(CgEasings.EASE_OUT).fill(EffectTiming.Fill.BOTH)));
+                TimelineTrigger seen = new TimelineTrigger(new ViewTimeline(card, AnimationTimeline.Axis.BLOCK, null, null),
+                        AnimationRange.parse("contain"), AnimationRange.NORMAL);
+                seen.addAnimation(rise, AnimationTrigger.Action.PLAY_ONCE, AnimationTrigger.Action.NONE);
+            });
+        }
 ```
 
-- **`keyText()`** is `50%`. `from` and `to` read as `0%` and `100%`.
-- **`rules()`** lists the blocks in the order written, and `style()` a block's declarations as a copy.
-- **A hot reload of the file** puts back what the file says.
+Add these with the other `import` lines:
+
+```java
+import com.crystalgraphics.easing.CgEasings;
+import com.crystalgui.style.animation.AnimationRange;
+import com.crystalgui.style.animation.AnimationTimeline;
+import com.crystalgui.style.animation.AnimationTrigger;
+import com.crystalgui.style.animation.KeyframeEffect;
+import com.crystalgui.style.animation.TimelineTrigger;
+import com.crystalgui.style.animation.ViewTimeline;
+import com.crystalgui.widget.scroll.ScrollerView;
+```
+
+<img src="../../../../images/css/reference/motion/animations-from-java/trigger.webp" alt="A clip of a list of dark game cards. As the list scrolls down, each card that comes fully into view rises into place from slightly lower and fades in. Scrolling back up, the cards stay where they are" width="520">
+
+The cards' `rise` is made in Java, once each card is on screen, as the bar was. An animation from CSS only exists once the
+card's styles have been worked out, so the trigger needs one it can be sure is there. Its last moment, `Keyframe.at(1)`,
+sets nothing, so it ends at the card's own look. `Fill.BOTH` shows its first moment while it waits.
+
+The trigger switches on when its timeline is in the first range, `contain`: the part where all of the card is in view. The
+second range is where it stays on once it has, and `NORMAL` means the same as the first. The two actions are what the
+animation does when the trigger switches on, and when it switches off:
+
+| Action | What it does |
+|---|---|
+| `PLAY`, `PLAY_FORWARDS` | plays it forwards, from where it is. `PLAY` starts it again if it had finished |
+| `PLAY_ONCE` | plays it forwards the first time the trigger switches on, and never again |
+| `PLAY_BACKWARDS` | plays it backwards, from where it is |
+| `PAUSE` | holds it where it is |
+| `RESET` | moves it back to its start and holds it, as if the trigger had never switched on |
+| `REPLAY` | plays it forwards from its start |
+| `NONE` | leaves it as it is |
+
+`seen.removeAnimation(rise)` lets an animation go. CSS has the same with
+[animation-trigger](animations.md#animation-trigger).
+
+### Change a @keyframes while it plays
+
+Your stylesheet's `@keyframes` can be changed from Java, and every animation playing it follows at once. Here, a dot blinks
+yellow, and an **Alert** button makes it blink red:
+
+```css
+.dot {
+    width: 12px; height: 12px;
+    border-radius: 6px;
+    animation: blink 1s ease-in-out infinite alternate;
+}
+
+@keyframes blink {
+    from {
+        background-color: #ffd60a;
+    }
+
+    to {
+        background-color: #3a3a42;
+    }
+}
+```
+
+```java
+        Button alert = new Button("Alert");
+        buttons.append(alert);
+        UIElement dot = new UIElement();
+        dot.addClass("dot");
+
+        append(searching, count, buttons, dot);
+
+        // Alert recolours the blink, and the dot changes at once, without starting again
+        alert.onPressed.connect(() -> StyleSheetRegistry.of("lobby:lobby")
+                .keyframesRule("blink").findRule("from").setProperty("background-color", "#ff4b4b"));
+```
+
+Add `import com.crystalgui.style.sheet.StyleSheetRegistry;` with the other `import` lines.
+
+<img src="../../../../images/css/reference/motion/animations-from-java/recolour.webp" alt="A clip of the Lobby window with a small dot blinking between yellow and dark grey under the buttons. The pointer presses Alert, and from then on the dot blinks between red and dark grey, without a pause" width="520">
+
+`StyleSheetRegistry.of("lobby:lobby")` is the app's stylesheet, by the name `.sheet(...)` gives it. `keyframesRule("blink")`
+is its `@keyframes blink`, and `findRule("from")` is its first moment. A `@keyframes` can also:
+
+| Call | What it does |
+|---|---|
+| `appendRule("50% { opacity: 0.5; }")` | adds a moment |
+| `deleteRule("50%")` | removes a moment |
+| `rules()` | lists the moments in the order they're written. Each one's `keyText()` is its place, such as `50%`. `from` and `to` read as `0%` and `100%` |
+
+And the stylesheet can add or remove a whole one: `insertKeyframes("@keyframes glow { ... }")` and `deleteKeyframes("glow")`.
+Removing one stops the animations that play it.
+
+Your changes last until the stylesheet's file is read again, such as when you change the file while the game runs. Then it's
+as the file says.
 
 ---
 
-## Check
+## Related guides
 
-- **You paused it and nothing moves:** that is `pause()`. `play()` runs it. A CSS rule that changes `animation-play-state` no
-  longer starts it.
-- **`finish()` throws:** the animation repeats for ever.
-- **An animation you made is gone:** with no fill it is over and leaves nothing. Give it `fill(FORWARDS)`.
-- **`getAnimations()` is empty on an element you just changed:** a style change reaches the animations when the next frame
-  runs, so ask after it.
+- [Animations: make elements move on their own](../../core/18-animations.md) teaches `@keyframes` from the start, and shows
+  when to use a class and when to use Java.
+- [Animations](animations.md) has every `animation` property, and how to hear an animation's start and end.
+- [Transitions](transitions.md) glides between two looks, and how to hear a transition from Java.
+- [Scroll-driven animations](scroll-driven-animations.md) makes the scroll timelines in CSS.

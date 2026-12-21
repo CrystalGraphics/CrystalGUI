@@ -274,6 +274,27 @@ stretch steps in four jumps, and the second stretch eases out:
 }
 ```
 
+<details>
+<summary>The CSS in this picture</summary>
+
+The picture has this CSS, as well as the `@keyframes` above and the CSS in its labels:
+
+```css
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+}
+
+.track:hover .card {
+    animation-name: slide;
+    animation-duration: 1.2s;
+}
+```
+
+</details>
+
 - **The last moment's easing has nowhere to go,** so it does nothing. A moment that has none uses the easing of the
   animation, which is `ease` unless [animation-timing-function](#animation-timing-function) says otherwise.
 - **A moment's composition** is how its own value joins what is under it, and the next moment's has its own. See
@@ -611,6 +632,57 @@ of CSS Animations Level 2, and no web browser has it yet.
 The toast leaves in `0.3s` and stays gone, and the `END` event of [Hear about an animation from Java](#hear-about-an-animation-from-java)
 comes two seconds after that. Nothing on the screen is different: what changes is when the animation is over. Code that waits
 for the end of the animation, such as removing the toast, waits the extra time.
+
+Here, two columns each show three notes, one at a time. Their Java shows the next note when the last one's `visit`
+animation ends. Both play the same `visit`, but on the right, `animation-delay-end: 0.8s` makes each end come later, so
+a pause opens up between one note leaving and the next arriving:
+
+<p><img src="../../../../images/css/reference/motion/animations/delay-end.webp" alt="A clip of two columns of white notes on a dark window. On the left, labelled animation-delay-end: 0s, each note fades in, waits and fades out, and the next one rises in straight away. On the right, labelled animation-delay-end: 0.8s, the same notes play, but after each one fades out the space stays empty for a moment before the next arrives" width="520"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+```css
+.queue-page {
+    width: 100%; height: 100%;
+    flex-direction: row; align-items: center; justify-content: center; gap: 24px;
+    background: #101012;
+}
+
+.column {
+    width: 200px;
+    align-items: center; gap: 10px;
+}
+
+.label {
+    color: #9a9aa5;
+    font-size: 13px;
+}
+
+.area {
+    width: 200px; height: 60px;
+    align-items: center; justify-content: center;
+}
+
+.note {
+    padding: 10px 16px;
+    border-radius: 10px; background: white; color: #17171a;
+    font-size: 16px; font-weight: bold;
+    animation: visit 1.2s ease-out both;
+}
+
+.later .note {
+    animation-delay-end: 0.8s;
+}
+
+@keyframes visit {
+    from { opacity: 0; transform: translateY(10px); }
+    20%, 70% { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; }
+}
+```
+
+</details>
 
 **Values**
 
