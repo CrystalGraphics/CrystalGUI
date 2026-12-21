@@ -67,7 +67,11 @@ hop, the answer landing at the next frame. Each loader answers the threads throu
 real element, which the page does not paint while it runs; the root alone is drawn live), and `::view-transition-*` are
 temporary elements in Chromium's tree: `view-transition-group._vt-<name>` > `view-transition-image-pair` > old and new,
 nested groups in `view-transition-group-children`. While one runs the document holds the states
-`:active-view-transition` and its types read. A name on two elements skips the animation, not the update.
+`:active-view-transition` and its types read. A name on two elements skips the animation, not the update. **Everything that moves is an
+ordinary CSS animation, as Chromium's**: each group's move is `-ua-view-transition-group-anim-<name>`, from a user-agent
+sheet made for the transition (so an author's `animation` on the group wins), and the transition ends when nothing on
+its pseudo-elements still runs. The new pictures are made a frame after the update, so their animations are seeked
+onto the transition's start (`align`).
 
 ### `ShadowRoot` and `UISlot`
 

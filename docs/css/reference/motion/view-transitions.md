@@ -199,7 +199,7 @@ CrystalGUI adds temporary elements for each name, and these selectors choose the
 
 | Selector | What it chooses | What you'd set on it |
 |---|---|---|
-| `::view-transition-group(opening)` | the movement from the old place and size to the new ones | how long it takes, with `animation-duration`. When it starts, with `animation-delay`. How it speeds up and slows down, with `animation-timing-function` |
+| `::view-transition-group(opening)` | the movement from the old place and size to the new ones | how long it takes, with `animation-duration`. When it starts, with `animation-delay`. How it speeds up and slows down, with `animation-timing-function`. Or an [animation](animations.md#animation) of your own instead of the movement |
 | `::view-transition-image-pair(opening)` | the two pictures together, old on top of new, which fill the movement | `mix-blend-mode`, or a `clip-path` to reveal them |
 | `::view-transition-old(opening)` | the picture of how the icon looked before, which fades out | an [animation](animations.md#animation) of your own, to make it leave some other way |
 | `::view-transition-new(opening)` | the picture of how the app looks after, which fades in. It is drawn from the element again each frame, so what moves inside it still moves | an animation of `opacity`, to change how it comes in |

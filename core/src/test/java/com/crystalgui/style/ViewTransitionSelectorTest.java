@@ -15,6 +15,8 @@ import com.crystalgui.ui.dom.UIElement;
 public class ViewTransitionSelectorTest extends UiDocumentTestBase {
 
     private List<String> groupDuration(String... types) {
+        // The groups move by the user agent's animations: without its sheet a transition has nothing to play
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
         document.styles().addStylesheet(StyleSheet.parse(
                 ".card { view-transition-name: card; width: 40px; height: 20px; }"
                 + " :root::view-transition-group(*) { animation-duration: 5s; }"

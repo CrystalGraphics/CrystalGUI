@@ -381,6 +381,19 @@ public final class StyleSheet {
         return parse(Source.of(source, name), StyleOrigin.STYLESHEET);
     }
 
+    /**
+     * A sheet the engine makes at the user agent's origin, below every author sheet, as Chromium's generated view
+     * transition styles are: an author's rule for the same element always wins over it.
+     *
+     * <pre>{@code
+     * StyleSheet moves = StyleSheet.userAgent("@keyframes -ua-slide { from { left: 0px } }", "view transition");
+     * document.styles().addStylesheet(moves);
+     * }</pre>
+     */
+    public static StyleSheet userAgent(String source, String name) {
+        return parse(Source.of(source, name), StyleOrigin.USER_AGENT);
+    }
+
     static StyleSheet parse(Source source, StyleOrigin origin) {
         return read(source, false, origin);
     }
