@@ -116,3 +116,13 @@ clip = { seconds = 4.0, fps = 30, start = [["point", "window", 240, 385]], later
     [0.4, ["glide", "button @ Alert", 0.5]],
     [1.8, ["click", "button @ Alert"]],
 ] }
+
+[[picture]]
+name = "plus-one"
+app = "lobbyvariations:plusone"
+section = "Animate a ::before or ::after"
+clip = { seconds = 4.0, fps = 30, start = [["point", "window", 240, 385]], later = [
+    [0.3, ["glide", "button @ Someone joins", 0.5]],
+    [1.0, ["click", "button @ Someone joins"]],
+    [2.4, ["click", "button @ Someone joins"]],
+] }
