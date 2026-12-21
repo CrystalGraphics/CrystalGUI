@@ -1068,7 +1068,7 @@ public class Taskbar extends UIElement {
         }
         // OUT OF FLOW WHILE IT LEAVES, so the work area takes the bar's row at once and the bar slides away over it.
         addClass(LEAVING_CLASS);
-        motion = TaskbarMotion.leave(this, edge, buttons(), false, this::gone);
+        motion = TaskbarMotion.leave(this, buttons(), false, this::gone);
     }
 
     /**
@@ -1081,7 +1081,7 @@ public class Taskbar extends UIElement {
             done.run();
             return;
         }
-        motion = TaskbarMotion.leave(this, edge, buttons(), true, done);
+        motion = TaskbarMotion.leave(this, buttons(), true, done);
     }
 
     /** The desktop is opening again: the bar comes in, its buttons rising into it. */
@@ -1128,7 +1128,7 @@ public class Taskbar extends UIElement {
 
     private void playEnter() {
         stopMotion();
-        motion = TaskbarMotion.enter(this, edge, buttons());
+        motion = TaskbarMotion.enter(this, buttons());
     }
 
     /** The start button, then the entries: the order they rise in. */

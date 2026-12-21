@@ -349,8 +349,8 @@ public final class TaskbarDesigner {
     private void applyOffset() {
         // THROUGH THE CASCADE, not through the box. A designer's offset is a resting VALUE somebody is
         // choosing, so it belongs where a stylesheet could also have written it -- `Box.setTransform` is
-        // the compositor channel, which sits ABOVE the cascade and is for a timeline that will withdraw
-        // itself. @see WindowAnimation#write
+        // the compositor channel, which sits ABOVE the cascade and is for a motion that will withdraw
+        // itself.
         StyleGroup.inlinePipeline(island.getStyle().getGeneralGroup(),
                 g -> g.transform(offsetX == 0f && offsetY == 0f
                         ? Transform.IDENTITY : Transform.translate(offsetX, offsetY)));

@@ -52,6 +52,83 @@ desktop .__windows__:active-view-transition {
     animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
+/* A window's motions, each a state WindowAnimator plays (UIElement.playState): GNOME Shell's numbers, tuned by eye
+   (gnome-shell/js/ui/windowManager.js, shape only), and Fluent's entrance. Out-quad is
+   cubic-bezier(0.333333, 0.666667, 0.666667, 1) and smoothstep cubic-bezier(0.333333, 0, 0.666667, 1), exactly. */
+
+/* Opening: grows from 95% about its centre on Fluent's fast-out-slow-in as it fades in, much faster */
+window:state(opening) {
+    transform-origin: 50% 50%;
+    animation: window-open 350ms cubic-bezier(0, 0, 0, 1) both, window-fade-in 120ms linear both;
+}
+
+@keyframes window-open {
+    from { transform: scale(0.95, 0.95); }
+    to { transform: scale(1, 1); }
+}
+
+@keyframes window-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes window-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+/* A starting window handing over to its application's: the two cross-fade where they stand, from 100 ms into the
+   mark's growth so the view is not settled before the mark has gone; the application keeps its own barely-drawn
+   opacity until then (forwards, not both) */
+window:state(fading-in) {
+    animation: window-fade-in 460ms cubic-bezier(0.333333, 0, 0.666667, 1) 100ms forwards;
+}
+
+window:state(fading-out) {
+    animation: window-fade-out 460ms cubic-bezier(0.333333, 0, 0.666667, 1) 100ms both;
+}
+
+/* Closing, and going with the desktop (held at its end): shrinks to 80% about its centre as it fades, on out-quad */
+window:state(closing),
+window:state(leaving) {
+    transform-origin: 50% 50%;
+    animation: window-close 200ms cubic-bezier(0.333333, 0.666667, 0.666667, 1) both;
+}
+
+@keyframes window-close {
+    from { transform: scale(1, 1); opacity: 1; }
+    to { transform: scale(0.8, 0.8); opacity: 0; }
+}
+
+/* Minimising: from its top-left corner, 55% of the way onto its taskbar button (the --window-minimise-* WindowAnimator
+   sets), fading evenly as it goes. Restoring is the way back, slower, settling long; its fade ends well before it lands */
+window:state(minimising) {
+    transform-origin: 0px 0px;
+    animation: window-minimise 220ms cubic-bezier(0.333333, 0.666667, 0.666667, 1) both, window-fade-out 220ms linear both;
+}
+
+window:state(restoring) {
+    transform-origin: 0px 0px;
+    animation: window-restore 450ms cubic-bezier(0.3, 0, 0.15, 1) both,
+               window-fade-in 330ms cubic-bezier(0.333333, 0.666667, 0.666667, 1) both;
+}
+
+@keyframes window-minimise {
+    from { transform: translate(0px, 0px) scale(1, 1); }
+    to {
+        transform: translate(var(--window-minimise-x), var(--window-minimise-y))
+                   scale(var(--window-minimise-sx), var(--window-minimise-sy));
+    }
+}
+
+@keyframes window-restore {
+    from {
+        transform: translate(var(--window-minimise-x), var(--window-minimise-y))
+                   scale(var(--window-minimise-sx), var(--window-minimise-sy));
+    }
+    to { transform: translate(0px, 0px) scale(1, 1); }
+}
+
 desktop .__overlays__ {
     position: absolute;
     left: 0;
@@ -82,6 +159,87 @@ taskbar.__leaving__ {
 
 taskbar .__rising__ {
     will-change: transform;
+}
+
+/* The bar coming on screen and leaving it, states TaskbarMotion plays on the bar. Coming in, it slides up on out-quint
+   (sampled, within 0.3% of the curve) fading in over its first 120 ms; its top light draws out from the middle from
+   110 ms in; each button (its --taskbar-rise-index from 0, the start button first) rises 35 ms after the one before and
+   pops on an out-back overshooting to 2.6. Leaving, the buttons sink out last first, all started within 60 ms, as the
+   light pulls back in and the bar slides down, slowly fading at first. */
+taskbar:state(entering) {
+    animation: taskbar-slide-in 380ms linear(0, 0.1559, 0.2918, 0.4095, 0.5111, 0.5981, 0.6723, 0.7351, 0.7879, 0.8319, 0.8683, 0.8981, 0.9222, 0.9416, 0.9568, 0.9688, 0.9779, 0.9847, 0.9898, 0.9934, 0.9959, 0.9976, 0.9987, 0.9993, 0.9997, 0.9999, 1, 1, 1, 1, 1) both, taskbar-fade-in 120ms linear both;
+}
+
+taskbar:state(entering) .__edge__ {
+    animation: taskbar-edge-draw 800ms cubic-bezier(0.333333, 1, 0.666667, 1) 110ms both,
+               taskbar-fade-in 200ms linear 110ms both;
+}
+
+taskbar:state(entering) .__rising__ {
+    animation-name: taskbar-button-rise, taskbar-fade-in;
+    animation-duration: 320ms, 120ms;
+    animation-timing-function: cubic-bezier(0.333333, 1.866667, 0.666667, 1), linear;
+    animation-delay: calc(110ms + var(--taskbar-rise-index) * 35ms);
+    animation-fill-mode: both;
+}
+
+taskbar:state(leaving-screen) {
+    animation: taskbar-slide-out 220ms cubic-bezier(0.333333, 1, 0.666667, 1) both,
+               taskbar-fade-out 220ms cubic-bezier(0.333333, 0, 0.666667, 0.333333) both;
+}
+
+taskbar:state(leaving-screen) .__edge__ {
+    animation: taskbar-edge-gather 220ms cubic-bezier(0.333333, 0, 0.666667, 0) both,
+               taskbar-fade-out 220ms cubic-bezier(0.333333, 0, 0.666667, 0) both;
+}
+
+taskbar:state(leaving-screen) .__rising__ {
+    animation-name: taskbar-button-sink, taskbar-fade-out;
+    animation-duration: 120ms;
+    animation-timing-function: cubic-bezier(0.333333, 0, 0.666667, -0.567193), linear;
+    animation-delay: calc(var(--taskbar-sink-index) * min(20ms, 60ms / var(--taskbar-sink-gaps)));
+    animation-fill-mode: both;
+}
+
+@keyframes taskbar-slide-in {
+    from { transform: translate(0%, 100%); }
+    to { transform: translate(0%, 0%); }
+}
+
+@keyframes taskbar-slide-out {
+    from { transform: translate(0%, 0%); }
+    to { transform: translate(0%, 100%); }
+}
+
+@keyframes taskbar-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes taskbar-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+/* Not to zero: a box scaled to nothing has no picture to grow back from */
+@keyframes taskbar-edge-draw {
+    from { transform: scale(0.02, 1); }
+    to { transform: scale(1, 1); }
+}
+
+@keyframes taskbar-edge-gather {
+    from { transform: scale(1, 1); }
+    to { transform: scale(0.02, 1); }
+}
+
+@keyframes taskbar-button-rise {
+    from { transform: translate(0px, 12px) scale(0.6, 0.6); }
+    to { transform: translate(0px, 0px) scale(1, 1); }
+}
+
+@keyframes taskbar-button-sink {
+    from { transform: translate(0px, 0px) scale(1, 1); }
+    to { transform: translate(0px, 12px) scale(0.6, 0.6); }
 }
 
 taskbar,
@@ -484,6 +642,60 @@ taskbar .__entry__.__busy__ .__progress__ {
 
 .__loading-mark__ {
     will-change: transform;
+}
+
+/* The mark growing in, 200 ms after its window's first frame (drawn, barely, until then): from 0.18 up an out-back
+   overshooting by 4.2 to its peak of 4/3 (cut at the peak, that is exactly this Bezier), then settling 1.5 times
+   slower on out-cubic (sampled, within 0.05 px), stopping within half a pixel of rest; it fades in over 315 ms */
+.__loading-mark__.__growing-in__ {
+    animation: loading-mark-in 1232.6ms linear 200ms backwards, loading-mark-fade-in 315ms linear 200ms backwards;
+}
+
+@keyframes loading-mark-in {
+    0% {
+        transform: scale(0.177778, 0.177778);
+        animation-timing-function: cubic-bezier(0.333333, 0.787879, 0.666667, 1);
+    }
+    50.55% {
+        transform: scale(1.333754, 1.333754);
+        animation-timing-function: linear(0, 0.0089, 0.0330, 0.0688, 0.1135, 0.1645, 0.2197, 0.2773, 0.3359, 0.3943, 0.4515, 0.5068, 0.5596, 0.6095, 0.6562, 0.6995, 0.7394, 0.7759, 0.8089, 0.8387, 0.8652, 0.8888, 0.9096, 0.9278, 0.9437, 0.9573, 0.9690, 0.9789, 0.9873, 0.9942, 1);
+    }
+    100% { transform: scale(1.006944, 1.006944); }
+}
+
+@keyframes loading-mark-fade-in {
+    from { opacity: 0.003; }
+    to { opacity: 1; }
+}
+
+/* Leaving, the loading screen's way: the mark grows to twice its size from where it is (--loading-mark-from, set as it
+   begins) between 10% and 80% of 700 ms, and fades from 35%; the cover behind it fades from 35% too. Each is a
+   smoothstep over its part of the flight, flat outside it */
+.__loading-cover__:state(leaving) {
+    animation: loading-cover-out 700ms linear both;
+}
+
+.__loading-cover__:state(leaving) > .__loading-mark__ {
+    animation: loading-mark-out-grow 700ms linear both, loading-mark-out-fade 700ms linear both;
+}
+
+@keyframes loading-cover-out {
+    0% { opacity: 1; }
+    35% { opacity: 1; animation-timing-function: cubic-bezier(0.333333, 0, 0.666667, 1); }
+    100% { opacity: 0; }
+}
+
+@keyframes loading-mark-out-grow {
+    0% { transform: var(--loading-mark-from); }
+    10% { transform: var(--loading-mark-from); animation-timing-function: cubic-bezier(0.333333, 0, 0.666667, 1); }
+    80% { transform: scale(2, 2); }
+    100% { transform: scale(2, 2); }
+}
+
+@keyframes loading-mark-out-fade {
+    0% { opacity: var(--loading-mark-from-opacity); }
+    35% { opacity: var(--loading-mark-from-opacity); animation-timing-function: cubic-bezier(0.333333, 0, 0.666667, 1); }
+    100% { opacity: 0; }
 }
 
 .__loading-mark__ > .__window-icon__ {

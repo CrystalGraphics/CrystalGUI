@@ -775,8 +775,6 @@ public class Desktop extends UIElement implements DataProvider {
 
     /** A frame this short is steady; this many in a row, the application has stopped holding the thread. */
     private static final float STEADY_FRAME_SECONDS = 0.04f;
-    /** The view fades in this long after the mark begins to leave; it ends with the mark's growth. @see WindowAnimator */
-    private static final long CROSSFADE_DELAY_NANOS = 100_000_000L;
     private static final int STEADY_FRAMES = 6, MAX_STEADY_WAIT_FRAMES = 300;
 
     /** {@code successor} where {@code starter} was on the taskbar, then the starter gone. */
@@ -824,7 +822,6 @@ public class Desktop extends UIElement implements DataProvider {
         // swap, a crossfade begun long before the mark had moved.
         successor.addClass(WindowFrame.HANDOVER_CLASS);
         int[] state = { 0, 0 };   // smooth frames in a row, frames waited
-        long[] leaving = { 0L };   // when the mark began to leave
         boolean[] over = { false }, fading = { false };
         // EITHER WINDOW GOING ENDS IT, heard as a signal: a hook goes with its owner, and with a desktop put away
         starter.onDestroyed.connect(() -> {
@@ -854,19 +851,14 @@ public class Desktop extends UIElement implements DataProvider {
                     starter.destroy();
                     { self.disconnect(); return; }
                 }
-                if (leaving[0] == 0L) {
-                    // AND NOTHING STILL LOADING: the application's restore lands in replies over many frames, and one
-                    // landing after the mark began to leave stopped it mid-growth
-                    state[0] = delta <= STEADY_FRAME_SECONDS && !filesInFlight() ? state[0] + 1 : 0;
-                    if (state[0] < STEADY_FRAMES && ++state[1] < MAX_STEADY_WAIT_FRAMES) return;
-                    LoadingMark.leaveInPlace(starter);
-                    leaving[0] = UIDocument.timeOf(starter);
-                }
-                // THE VIEW COMES UP 100 ms INTO THE MARK'S GROWTH, not as it begins: begun with it, the view was settled
-                // before the mark had gone
-                if (UIDocument.timeOf(starter) - leaving[0] < CROSSFADE_DELAY_NANOS) return;
-                successor.removeClass(WindowFrame.HANDOVER_CLASS);
-                successor.playFadeIn();
+                // AND NOTHING STILL LOADING: the application's restore lands in replies over many frames, and one
+                // landing after the mark began to leave stopped it mid-growth
+                state[0] = delta <= STEADY_FRAME_SECONDS && !filesInFlight() ? state[0] + 1 : 0;
+                if (state[0] < STEADY_FRAMES && ++state[1] < MAX_STEADY_WAIT_FRAMES) return;
+                LoadingMark.leaveInPlace(starter);
+                // The cross-fade comes up 100 ms into the mark's growth, the sheet's delay; the application stays barely
+                // drawn until then
+                successor.playFadeIn(() -> successor.removeClass(WindowFrame.HANDOVER_CLASS));
                 fading[0] = true;
                 starter.playTakeoverFade(() -> {
                     over[0] = true;

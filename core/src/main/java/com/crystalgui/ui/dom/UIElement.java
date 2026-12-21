@@ -72,6 +72,7 @@ import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.EnumMap;
@@ -517,17 +518,69 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         inertBeforeExit = get(Attribute.INERT);
         setInert(true);
         document.focus().forget(this);
-        setState(EXITING, true);
-        boolean[] styled = {false};
-        exit = document.scheduler().every(this, (delta, self) -> {
-            // Once a style pass has seen the state, so its animations have started
-            if (!styled[0]) {
-                styled[0] = true;
-                return;
-            }
-            if (!exitPlaying()) finishExit();
-        });
+        // Everything with an end inside it holds an exit, an animation Java started before the removal too
+        exit = playState(EXITING, this::finishExit, true);
         return true;
+    }
+
+    /**
+     * Holds {@code :state(name)} on this element and runs {@code done} once the animations it started have ended, on it
+     * or inside it: the stylesheet decides what the state plays, Java only what follows it.
+     *
+     * <pre>{@code
+     * // window:state(closing) { animation: window-close 200ms ease-out both; }
+     * Connection closing = frame.playState("closing", frame::destroy);
+     * closing.disconnect();      // stopped: the state goes and done does not run
+     * }</pre>
+     *
+     * A motion that holds its end, until something else takes over:
+     *
+     * <pre>{@code
+     * Connection leaving = bar.playState("leaving", () -> {});   // stays at its end, with its state, once done
+     * leaving.disconnect();                                      // back at rest
+     * }</pre>
+     *
+     * <ul>
+     *   <li>The state stays once done, so a {@code both}-filled end holds, until the connection is disconnected.</li>
+     *   <li>Nothing animating once a style pass has seen it: done runs that frame, so a theme with no motion still
+     *       gets its continuation.</li>
+     *   <li>Only what the state started holds it: an animation already running inside it, or one that repeats for
+     *       ever, does not.</li>
+     *   <li>Off a document, done runs at once and nothing is held. Its wait goes with the element, as a hook does.</li>
+     * </ul>
+     */
+    public Connection playState(String name, @Nullable Runnable done) {
+        return playState(name, done, false);
+    }
+
+    /** As {@link #playState(String, Runnable)}; with {@code everything}, waits on whatever with an end runs inside it. */
+    private Connection playState(String name, @Nullable Runnable done, boolean everything) {
+        UIDocument document = document();
+        if (document == null) {
+            if (done != null) done.run();
+            return Connection.DISCONNECTED;
+        }
+        // What already plays inside it is not the state's: a window's own content animating does not hold its close
+        Set<Animation> before = everything ? null : Collections.newSetFromMap(new IdentityHashMap<>());
+        if (before != null) before.addAll(getAnimations(true));
+        setState(name, true);
+        List<Animation> started = new ArrayList<>();
+        int[] ticks = {0};
+        Connection waiting = document.scheduler().every(this, (delta, self) -> {
+            // Hooks run before the frame's style pass: the second tick is the first after one has seen the state, so
+            // its animations have started
+            if (++ticks[0] == 1) return;
+            if (ticks[0] == 2 && before != null) {
+                for (Animation each : getAnimations(true)) if (!before.contains(each)) started.add(each);
+            }
+            if (before == null ? animationsPlaying() : anyPlaying(started)) return;
+            self.disconnect();
+            if (done != null) done.run();
+        });
+        return () -> {
+            waiting.disconnect();
+            setState(name, false);
+        };
     }
 
     /** Back as it was before its exit began. */
@@ -536,7 +589,6 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         Connection was = exit;
         exit = null;
         was.disconnect();
-        setState(EXITING, false);
         setInert(inertBeforeExit);
     }
 
@@ -555,7 +607,15 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         }
     }
 
-    private boolean exitPlaying() {
+    private static boolean anyPlaying(List<Animation> animations) {
+        for (int i = 0; i < animations.size(); i++) {
+            Animation each = animations.get(i);
+            if (each.playState() == Animation.PlayState.RUNNING && each.overallProgress() != null) return true;
+        }
+        return false;
+    }
+
+    private boolean animationsPlaying() {
         for (Animation each : getAnimations(true)) {
             if (each.playState() == Animation.PlayState.RUNNING && each.overallProgress() != null) return true;
         }

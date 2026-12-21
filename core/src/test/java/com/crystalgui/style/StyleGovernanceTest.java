@@ -105,8 +105,19 @@ public class StyleGovernanceTest {
             // wants the affordance back has a name for it — deleting the rule would take the hook.
             "--dock-active-ring-width");
 
+    /**
+     * <b>Set by Java on one element as a motion starts</b>, never by a theme: where a minimising window flies (its
+     * taskbar button's offset and scale), a taskbar button's place in its bar's stagger, where a loading mark leaves from.
+     * Measured values, which no table could know.
+     */
+    private static final Set<String> SET_BY_JAVA = Set.of(
+            "--window-minimise-x", "--window-minimise-y", "--window-minimise-sx", "--window-minimise-sy",
+            "--taskbar-rise-index", "--taskbar-sink-index", "--taskbar-sink-gaps",
+            "--loading-mark-from", "--loading-mark-from-opacity");
+
     private static boolean isFallbackOnly(String token) {
         if (FALLBACK_ONLY_EXCEPTIONS.contains(token)) return false;
+        if (SET_BY_JAVA.contains(token)) return true;
         if (FALLBACK_ONLY_EXACT.contains(token) || OPTIONAL_HOOK_TOKENS.contains(token)) return true;
         return FALLBACK_ONLY_PREFIXES.stream().anyMatch(token::startsWith);
     }

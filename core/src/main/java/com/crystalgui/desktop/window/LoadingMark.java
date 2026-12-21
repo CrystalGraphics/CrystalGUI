@@ -5,9 +5,6 @@ import java.util.List;
 import com.crystalgui.desktop.DesktopKinds;
 
 import com.crystalgui.ui.dom.Name;
-import com.crystalgraphics.easing.CgEasing;
-import com.crystalgraphics.easing.CgEasings;
-import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.dom.UIElement;
@@ -42,44 +39,16 @@ public final class LoadingMark extends UIElement {
 
     /** On the mark; its icon is the {@code __window-icon__} child. */
     public static final String MARK_CLASS = "__loading-mark__";
-    /** How long the mark takes to grow and fade out: a window fading with it begins 100 ms in and ends with its growth. */
-    public static final long LEAVE_NANOS = 700_000_000L;
     /** The starter's backdrop and mark laid over its successor's content while they leave. */
     public static final String COVER_CLASS = "__loading-cover__";
     /** On a cover that is a loading view of its own, over content already built: it carries the wash. */
     public static final String VIEW_CLASS = "__loading-view__";
-
-    /** Of its 72 px at rest: it grows in from {@code ENTER_SCALE}, past its size to a peak of 4/3, and leaves at {@code LEAVE_SCALE}. */
-    private static final float ENTER_SCALE = 0.4f / 1.5f * 2f / 3f, LEAVE_SCALE = 2f;
-    /** An out-back's overshoot constant: 4.2 peaks a grow from 0.18 at 4/3. Easing.net's is 1.70158. */
-    private static final double OVERSHOOT = 4.2;
-    /** Where on the curve it peaks, 0..1. */
-    private static final double PEAK = 1.0 - 2.0 * OVERSHOOT / (3.0 * (OVERSHOOT + 1.0));
-    /**
-     * The in begins {@code IN_DELAY} after the window's first frame and plays the curve {@code SLOWER} times slower
-     * than {@code PACE}, its settle from the peak {@code SETTLE_SLOWER} times slower again and eased out further; it
-     * fades in over {@code FADE_NANOS}. The out is the loading screen's.
-     * @see com.crystalgraphics.loading.view.CgLogoLoadingView
-     */
-    private static final long IN_DELAY = 200_000_000L, PACE = 900_000_000L, FADE_NANOS = 315_000_000L,
-            OUT_NANOS = LEAVE_NANOS;
-    private static final double SLOWER = 1.5, SETTLE_SLOWER = 1.5;
-    private static final long RISE_NANOS = Math.round(PACE * SLOWER * PEAK);
-    /**
-     * Within this much scale of rest, half a pixel of its 72, the settle stops: what is left of an ease-out moves
-     * nothing visibly, and a picture scaled by less than a pixel only shimmers as it goes.
-     */
-    private static final double REST_WITHIN = 0.5 / 72.0;
-    /** The settle's ease-out, over the out-back's own. */
-    private static final CgEasing SETTLE = CgEasings.OUT_CUBIC;
-    /** The share of the settle played: up to where it comes within {@code REST_WITHIN} of rest. */
-    private static final double SETTLE_SEEN = settleSeen();
-    private static final long IN_NANOS = RISE_NANOS
-            + Math.round(PACE * SLOWER * (1.0 - PEAK) * SETTLE_SLOWER * SETTLE_SEEN);
-    private static final Transform REST = scaled(1f);
+    /** On a mark that grows in once attached, which the sheet animates. */
+    public static final String GROWING_IN_CLASS = "__growing-in__";
+    /** The cover's state while it and its mark leave, which the sheet animates. */
+    public static final String LEAVING_STATE = "leaving";
     /** Drawn, barely, through the entry delay: its first draw (layer, icon raster) lands while nothing else changes. */
     private static final float HELD_OPACITY = 0.003f;
-
     private final String icon;
     private final String title;
 
@@ -94,11 +63,8 @@ public final class LoadingMark extends UIElement {
         this.title = title;
         addClass(MARK_CLASS);
         append(new WindowIcon().show(icon, title));
-        if (settles) {
-            whileConnected(() -> WindowAnimator.fly(this, scaled(ENTER_SCALE), REST, HELD_OPACITY, 1f, IN_NANOS,
-                    settleEased(CgEasings.outBack(OVERSHOOT), PEAK, (double) RISE_NANOS / IN_NANOS, SETTLE_SEEN), FADE_NANOS,
-                    CgEasings.LINEAR, IN_DELAY, false, null));
-        }
+        // Its growth is the sheet's, played each time it joins a tree
+        if (settles) addClass(GROWING_IN_CLASS);
     }
 
     /** Its icon is its own part, made by its constructor: a description holds none. */
@@ -156,11 +122,11 @@ public final class LoadingMark extends UIElement {
         host.content().append(cover);
         // A NEW MARK, not the old one's second flight: its entry's is spent, and a second never played
         if (replaceMark) leave(mark);
-        // Stopped with the cover, should the application's window close before they end
-        leaving.whileConnected(() -> WindowAnimator.fly(leaving, at, scaled(LEAVE_SCALE), opacity, 0f, OUT_NANOS,
-                stage(0.1, 0.8), OUT_NANOS, stage(0.35, 1.0), 0L, false, null));
-        cover.whileConnected(() -> WindowAnimator.fly(cover, Transform.IDENTITY, Transform.IDENTITY, 1f, 0f, OUT_NANOS,
-                stage(0.35, 1.0), OUT_NANOS, stage(0.35, 1.0), 0L, false, () -> leave(cover)));
+        // From where its entry has it; at rest that is no transform at all, which a scale cannot interpolate from
+        cover.setVariable("--loading-mark-from", at.isIdentity() ? "scale(1, 1)" : StylePropertyRegistry.TRANSFORM.write(at));
+        cover.setVariable("--loading-mark-from-opacity", String.valueOf(opacity));
+        // The sheet plays both out; the cover goes when they are over, or with whatever closes the window first
+        cover.playState(LEAVING_STATE, () -> leave(cover));
     }
 
     /** Off whatever holds it now: an application may have put other content in its window since. */
@@ -175,41 +141,5 @@ public final class LoadingMark extends UIElement {
             if (child instanceof LoadingMark mark) return mark;
         }
         return null;
-    }
-
-    private static Transform scaled(float scale) {
-        return Transform.scale(scale);
-    }
-
-    /**
-     * {@code curve} retimed: its part before {@code peak} over the flight's first {@code split}, the rest over the
-     * remainder through {@link #SETTLE}, so it comes down from the peak sooner and eases into rest, played up to
-     * {@code seen} of the way. Smooth only where the curve stands still at {@code peak}.
-     */
-    private static CgEasing settleEased(CgEasing curve, double peak, double split, double seen) {
-        return t -> curve.ease(t < split ? t / split * peak : settling(curve, peak, (t - split) / (1.0 - split) * seen));
-    }
-
-    /** Where on {@code curve} the settle is at {@code x} of the way, 0..1. */
-    private static double settling(CgEasing curve, double peak, double x) {
-        return peak + SETTLE.ease(x) * (1.0 - peak);
-    }
-
-    /** The first share of the settle that leaves it within {@link #REST_WITHIN} of rest. */
-    private static double settleSeen() {
-        CgEasing curve = CgEasings.outBack(OVERSHOOT);
-        for (int i = 0; i <= 1000; i++) {
-            double x = i / 1000.0;
-            if ((1.0 - ENTER_SCALE) * (curve.ease(settling(curve, PEAK, x)) - 1.0) <= REST_WITHIN) return x;
-        }
-        return 1.0;
-    }
-
-    /** The loading screen's {@code stage}: smoothstep over {@code from}..{@code to} of the flight, flat outside it. */
-    private static CgEasing stage(double from, double to) {
-        return t -> {
-            double x = Math.min(1.0, Math.max(0.0, (t - from) / (to - from)));
-            return x * x * (3.0 - 2.0 * x);
-        };
     }
 }

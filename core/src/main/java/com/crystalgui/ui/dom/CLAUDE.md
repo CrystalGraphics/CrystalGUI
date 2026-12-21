@@ -79,6 +79,13 @@ end runs in its subtree. Adding it back cancels the exit; its parent leaving tak
 plays an exit). `UINode.remove` answers true at once; `isExiting()` says it is still there. `removeAll` walks a
 snapshot for that reason. Hiding without removal stays `display` with `allow-discrete`.
 
+**`playState(name, done)`: a state the sheet animates, and what follows it.** It holds `:state(name)` and runs `done` once
+the animations that state started (on the element or inside it, found the tick after a style pass has seen it) have
+ended; disconnecting it takes the state off and runs nothing. What already played inside the element does not hold it,
+and nothing to play runs `done` that frame. The state stays after `done`, so a `both`-filled end holds until let go. Exits
+are one (they wait on everything inside, an animation Java started before the removal too); so are the desktop's window,
+taskbar and loading-mark motions, whose numbers are all in `ua/desktop.css`.
+
 ### `ShadowRoot` and `UISlot`
 
 `attachShadow()` gives a widget a tree of its own. Its parts are addressable from outside only through

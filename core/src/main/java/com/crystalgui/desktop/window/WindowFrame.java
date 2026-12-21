@@ -31,7 +31,6 @@ import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgui.ui.dom.Name;
-import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.service.Focus;
 import com.crystalgui.widget.control.Button;
@@ -1440,8 +1439,10 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
 
     /** Driven by {@link WindowManager#activate}, which is the only thing that may decide this. */
     public void setActive(boolean active) {
-        // Brought back before its minimise landed
+        // Brought back before its minimise landed: the flight turns back from where it is, and the hide it would have
+        // ended in never runs
         if (active) {
+            if (minimizing) animator.playRestore();
             minimizing = false;
             setLeaving(false);
         }
@@ -2563,18 +2564,6 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         animator.playMinimize(then);
     }
 
-    /** Where the running animation is headed, or null if none is. @see WindowAnimator#currentTarget */
-    @Nullable
-    Transform animationTarget() {
-        return animator.currentTarget();
-    }
-
-    /** Where the running animation started, or null if none is. @see WindowAnimator#currentStart */
-    @Nullable
-    Transform animationStart() {
-        return animator.currentStart();
-    }
-
     /** The close flight, without the teardown — so a test can inspect its endpoints. */
     void playCloseAnimation(Runnable then) {
         animator.playClose(then);
@@ -2588,9 +2577,9 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     /** The application's window, held unseen until its starting window's fade begins. */
     public static final String HANDOVER_CLASS = "__handover__";
 
-    /** Fades in where it stands, under its starting window's fade-out. */
-    public void playFadeIn() {
-        animator.playFadeIn();
+    /** Fades in where it stands, under its starting window's fade-out, then {@code then}. */
+    public void playFadeIn(Runnable then) {
+        animator.playFadeIn(then);
     }
 
     /** Fades out where it stands, then {@code then}: a starting window handing over to its application's. */
