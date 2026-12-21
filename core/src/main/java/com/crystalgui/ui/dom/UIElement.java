@@ -195,12 +195,15 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * }</pre>
      *
      * <p>It plays after the CSS animations, so it wins a property both move. With no fill it leaves nothing behind when it ends.</p>
+     *
+     * <p>Call it once the element is in a document, as from {@code connected()} or after {@code append}: before that it
+     * throws {@link IllegalStateException}, so never from a constructor.</p>
      */
     public Animation animate(List<Keyframe> keyframes, EffectTiming timing) {
         return animate(new KeyframeEffect(this, keyframes, timing));
     }
 
-    /** As {@link #animate(List, EffectTiming)}, for an effect already made. */
+    /** As {@link #animate(List, EffectTiming)}, for an effect already made. Throws if the element is in no document. */
     public Animation animate(KeyframeEffect effect) {
         UIDocument owner = document();
         if (owner == null) throw new IllegalStateException("<" + name + "> is not in a document");

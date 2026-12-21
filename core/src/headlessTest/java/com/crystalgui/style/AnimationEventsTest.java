@@ -8,6 +8,8 @@ import java.util.List;
 import org.junit.After;
 import org.junit.Test;
 
+import com.crystalgui.style.animation.AnimationPhase;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.ui.dom.UIDocument;
@@ -90,6 +92,21 @@ public class AnimationEventsTest {
     }
 
     @Test
+    public void anElementCanRemoveItselfWhenItsAnimationEnds() {
+        play(".card { animation: grow 1s linear; } .other { animation: grow 3s linear; }");
+        UIElement other = new UIElement().addClass("other");
+        document.append(other);
+        card.onAnimation.connect(event -> {
+            if (event.phase() == AnimationPhase.END) card.removeSelf();
+        });
+        at(0);
+        at(1.5);
+        at(2);
+        assertEquals(null, card.parent());
+        assertEquals("the other element still animates", 23.3f, other.box().width(), 0.5f);
+    }
+
+    @Test
     public void theEndWaitsOutAnimationDelayEnd() {
         play(".card { animation: grow 1s linear forwards; animation-delay-end: 1s; }");
         at(0);
@@ -103,8 +120,7 @@ public class AnimationEventsTest {
     @Test
     public void theAnimationShorthandResetsDelayEnd() {
         play(".card { animation-delay-end: 1s; } .card { animation: grow 1s; }");
-        assertEquals(List.of("0s"), card.getStyle().getComputed(
-                com.crystalgui.style.property.StylePropertyRegistry.ANIMATION_DELAY_END));
+        assertEquals(List.of("0s"), card.getStyle().getComputed(StylePropertyRegistry.ANIMATION_DELAY_END));
     }
 
     @Test

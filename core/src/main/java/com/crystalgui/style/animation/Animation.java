@@ -4,6 +4,7 @@ import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.Styleable;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 
@@ -274,7 +275,7 @@ public final class Animation {
         if (cancelSent) return;
         cancelSent = true;
         finishSent = false;
-        finished.completeExceptionally(new java.util.concurrent.CancellationException("animation cancelled"));
+        finished.completeExceptionally(new CancellationException("animation cancelled"));
         finished = new CompletableFuture<>();
         onCancel.emit(this);
     }
