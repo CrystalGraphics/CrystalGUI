@@ -117,7 +117,8 @@ public final class DocumentTimeline implements Timeline {
 
     /**
      * Times the document by {@code nanos} instead of the host's time: a test's own time. Read once a frame, as the
-     * host's is; from now the document's time is its reading, through the document's pause and rate.
+     * host's is. From now on the document's time is the source's reading, so it jumps to it here, then runs through the
+     * document's pause and rate.
      */
     public void virtualClock(LongSupplier nanos) {
         if (clock != null) clock.source(nanos);
@@ -155,6 +156,11 @@ public final class DocumentTimeline implements Timeline {
                 base = read;
                 sourceAt = read;
                 sampled = true;
+            } else if (read < sourceAt && source == HOST_TIME) {
+                // The host set its clock back (a scene reloaded, a studio reset): re-anchored, so the document's time
+                // never decreases. A test's clock is followed exactly, back as well as on
+                base = now;
+                sourceAt = read;
             }
             now = base + (long) ((read - sourceAt) * rate);
         }
