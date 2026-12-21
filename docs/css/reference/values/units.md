@@ -329,6 +329,101 @@ The pictures here have this CSS, as well as the CSS in their labels:
 
 ---
 
+## An element's place: sibling-index() and sibling-count()
+
+**`sibling-index()` is an element's place among the elements in the same container, counting from 1, and
+`sibling-count()` is how many elements that container holds.** Each element gets its own answer, so one rule can give
+every row of a list a different value. In a list of five, the second row's `sibling-index()` is `2`, and every row's
+`sibling-count()` is `5`.
+
+Below, each gold bar has `width: calc(sibling-index() * 50px)`. The first bar is `1 * 50px`, so `50px` wide, and the
+fifth is `250px`. In the second picture, each bar's [opacity](../images/filters.md#opacity) is `1 - sibling-index() * 0.15`, so the first is `0.85`
+and the fifth `0.25`:
+
+<p><img src="../../../../images/css/reference/values/units/siblings.webp" alt="Two lists of five gold bars. In the first, each bar is longer than the one above it, a staircase from 50 to 250 pixels. In the second, every bar is the same length and each is fainter than the one above it" width="650"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+The bars are five elements in one container, `.list`, as well as the CSS in each label:
+
+```css
+.list {
+    width: 300px;
+    height: 120px;
+    gap: 6px;
+    justify-content: center;
+    background: #343b47;
+}
+
+.bar {
+    width: 250px;
+    height: 16px;
+    background: #d9a93f;
+}
+```
+
+</details>
+
+**A stagger** is the most common use: elements that come in one after another rather than all at once. Give each one
+the same animation, and an [animation-delay](../motion/animations.md#animation-delay) worked out from its place. Each
+square below starts `100ms` after the one before it:
+
+```css
+.row:hover .dot {
+    animation: rise 400ms ease-out both;
+    animation-delay: calc(sibling-index() * 100ms);   /* 100ms, 200ms, 300ms... */
+}
+
+@keyframes rise {
+    from { opacity: 0; translate: 0 24px; }
+    to   { opacity: 1; translate: 0 0; }
+}
+```
+
+<p><img src="../../../../images/css/reference/values/units/stagger.webp" alt="The pointer moves onto a dark strip, and five gold squares rise into it one after another, from left to right" width="650"></p>
+
+<details>
+<summary>The rest of the CSS in this picture</summary>
+
+```css
+.row {
+    width: 300px;
+    height: 90px;
+    flex-direction: row;
+    gap: 14px;
+    align-items: center;
+    justify-content: center;
+    background: #343b47;
+}
+
+.dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: #d9a93f;
+    opacity: 0;
+}
+```
+
+</details>
+
+**Values**
+
+| Value | What it is | Try |
+|---|---|---|
+| `sibling-index()` | the element's place in its container, from `1` for the first | `width: calc(sibling-index() * 50px)` |
+| `sibling-count()` | how many elements are in its container, itself included | `width: calc(300px / sibling-count())` |
+
+- **Use them inside a sum,** such as `calc()`, wherever a number goes: a length, a time, an angle or a plain number.
+- **They change when the container's elements do.** Add a row above, and every row below it counts one more.
+- **Every element in the container counts,** text elements too, in the order Java added them.
+- **A rule that reaches into another element's parts with [::part()](../../core/11-parts.md) counts as `1`,** as in
+  Chromium: a part's place is its host's business.
+- **They work in a stylesheet,** not in a style set on one element from Java, and not inside a `@keyframes` step.
+
+---
+
 ## Numbers
 
 A **number** is written on its own, with no unit after it. What it means depends on the property: it can be how

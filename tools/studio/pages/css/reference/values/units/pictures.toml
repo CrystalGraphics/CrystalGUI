@@ -66,6 +66,40 @@ panel = [
     { css = "width: clamp(\n  100px, var(--size), 200px);" },
 ]
 
+# Five bars, each worked out from its own place in the list
+[[picture]]
+name = "siblings"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "bar" }, { class = "bar" }, { class = "bar" }, { class = "bar" }, { class = "bar" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 340px; height: 140px; align-items: center; justify-content: center; background: #22262d; }
+.list { width: 300px; height: 120px; gap: 6px; justify-content: center; background: #343b47; }
+.bar { width: 250px; height: 16px; background: #d9a93f; }
+"""
+on = ".bar"
+columns = 1
+panel = [{ css = "width:\n  calc(sibling-index() * 50px);" }, { css = "opacity:\n  calc(1 - sibling-index() * 0.15);" }]
+
+# A stagger: each square starts 100ms after the one before it
+[[picture]]
+name = "stagger"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row", children = [{ class = "dot" }, { class = "dot" }, { class = "dot" }, { class = "dot" }, { class = "dot" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 340px; height: 120px; align-items: center; justify-content: center; background: #22262d; }
+.row { width: 300px; height: 90px; flex-direction: row; gap: 14px; align-items: center; justify-content: center; background: #343b47; }
+.dot { width: 36px; height: 36px; border-radius: 8px; background: #d9a93f; opacity: 0; }
+.row:hover .dot {
+    animation: rise 400ms ease-out both;
+    animation-delay: calc(sibling-index() * 100ms);
+}
+@keyframes rise {
+    from { opacity: 0; translate: 0 24px; }
+    to   { opacity: 1; translate: 0 0; }
+}
+"""
+clip = { seconds = 1.6, fps = 30, start = [["point", ".row"]] }
+
 [[picture]]
 name = "angle"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }

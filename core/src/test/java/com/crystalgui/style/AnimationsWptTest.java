@@ -18,6 +18,7 @@ import com.crystalgui.style.property.Shorthand;
 import com.crystalgui.style.property.Shorthands;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.style.sheet.StyleRule;
 
 /**
@@ -26,8 +27,6 @@ import com.crystalgui.style.sheet.StyleRule;
  * <p>Each {@code test_valid_value(property, value)} must be taken and each {@code test_invalid_value} refused. Only
  * literal calls are read: a case a file builds in a loop, and the {@code computed} files (which compare what
  * {@code getComputedStyle} prints), are not run. Skipped where {@code research_repos/wpt-css} is absent.</p>
- *
- * <p>The one case left is {@code steps(sibling-index(), jump-none)}: tree-counting functions are not built here.</p>
  */
 public class AnimationsWptTest {
 
@@ -39,11 +38,17 @@ public class AnimationsWptTest {
     private static boolean takes(String property, String value) {
         // A CSS-wide keyword is the cascade's, before any property reads it
         if (value.matches("(?i)initial|inherit|unset|revert|revert-layer")) return true;
+        // A value a sheet defers to each element (a viewport unit, sibling-index()) is read as DeclarationParser reads it
+        boolean deferred = ViewportValue.uses(value);
         Shorthand shorthand = Shorthands.byName(property);
-        if (shorthand != null) return shorthand.expand(new ArrayList<StyleRule.Declaration>(), value, false);
+        if (shorthand != null) {
+            return shorthand.expand(new ArrayList<StyleRule.Declaration>(),
+                    deferred ? ViewportValue.inPixels(value, 800f, 600f, 20f) : value, false);
+        }
         StyleProperty<?> longhand = StylePropertyRegistry.byName(property);
         if (longhand == null) return false;
         try {
+            if (deferred) return new ViewportValue<>(longhand, null, value).compute() != null;
             return longhand.valueParser.parse(value).compute() != null;
         } catch (RuntimeException e) {
             return false;
@@ -91,7 +96,7 @@ public class AnimationsWptTest {
     @Test
     public void transitionsParsing() throws IOException {
         assumeTrue(Files.isDirectory(ROOT.resolve("css-transitions/parsing")));
-        report("css-transitions/parsing", run("css-transitions/parsing"), 91);
+        report("css-transitions/parsing", run("css-transitions/parsing"), 92);
     }
 
     @Test

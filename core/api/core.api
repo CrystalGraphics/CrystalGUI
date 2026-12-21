@@ -11975,12 +11975,17 @@ com/crystalgui/style/property/StyleValue
 com/crystalgui/style/property/ViewportValue
   access public,final
   extends com/crystalgui/style/property/StyleValue
+  field public,static,final REFERENCE_SIBLINGS I
   method public <init> (Lcom/crystalgui/style/property/StyleProperty;Lcom/crystalgui/style/property/Shorthand;Ljava/lang/String;)V
   method public at (FFF)Lcom/crystalgui/style/property/StyleValue;
   method public at (FFFFF)Lcom/crystalgui/style/property/StyleValue;
+  method public at (FFFFFII)Lcom/crystalgui/style/property/StyleValue;
   method public ofContainer ()Z
+  method public ofScreen ()Z
+  method public ofSiblings ()Z
   method public,static inPixels (Ljava/lang/String;FFF)Ljava/lang/String;
   method public,static inPixels (Ljava/lang/String;FFFFF)Ljava/lang/String;
+  method public,static inPixels (Ljava/lang/String;FFFFFII)Ljava/lang/String;
   method public,static uses (Ljava/lang/String;)Z
 com/crystalgui/style/property/general/bools/BoolValue
   access public
@@ -16177,6 +16182,7 @@ com/crystalgui/style/transition/CssTimingFunction
   method public css ()Ljava/lang/String;
   method public curve ()Lcom/crystalgraphics/easing/CgEasing;
   method public ease (D)D
+  method public velocity (D)D
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
