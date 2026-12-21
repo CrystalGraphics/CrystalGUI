@@ -114,6 +114,8 @@ public class AnimatedValueTest {
         document.remove(owner);
         frame(0.1);
         assertFalse(value.isRunning());
+        assertEquals("told it did not arrive", List.of("stopped"), ends);
+        assertEquals("its speed let go, so a later start is not thrown by it", 0f, value.velocity(0), 0f);
     }
 
     @Test
