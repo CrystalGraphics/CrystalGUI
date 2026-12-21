@@ -489,6 +489,13 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         // Waited for, which is why they are off unless asked.
         if (probing()) viewport.run(() -> afterFrame(ctx, frame, workStart));
         if (FOLLOW_SHOT) driveFollowShot(ctx);
+        // Once the desktop has settled, as the startup capture waits for
+        if (MOTION_CLIPS && viewport.presentedFrames() > 60) {
+            if (motionClips == null) motionClips = new MotionClipsProbe(desktop, viewport, ui::hide, ui::showDesktop);
+            String shot = motionClips.frame();
+            if (shot != null && MOTION_CLIPS_CAPTURE) ctx.getArtifactService().requestClipFrame(shot);
+            motionClipsDone = motionClips.done();
+        }
         if (baseline != null && baseline.frame()) baselineDone = true;
         // Late enough that the first window's placement, the entry animations and the editor's own
         // deferred rebuilds have all settled -- a capture at frame 5 photographs a desktop that is
@@ -639,6 +646,15 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     private ThemedAppProbe themed;
     private volatile boolean themedDone;
+
+    /** {@code -Dcrystalgui.harness.desktop.motionClips=true}. @see MotionClipsProbe */
+    private static final boolean MOTION_CLIPS = Boolean.getBoolean("crystalgui.harness.desktop.motionClips");
+    /** {@code .motionClips.capture=false} plays the motions with nothing photographed: their trace, without a capture's cost. */
+    private static final boolean MOTION_CLIPS_CAPTURE =
+            !"false".equals(System.getProperty("crystalgui.harness.desktop.motionClips.capture"));
+
+    private MotionClipsProbe motionClips;
+    private boolean motionClipsDone;
 
     /** {@code -Dcrystalgui.harness.desktop.bank.canvas=true}: the bank's scripted chart measured. @see BankCanvasProbe */
     private static final boolean BANK_CANVAS = Boolean.getBoolean("crystalgui.harness.desktop.bank.canvas");
@@ -2270,7 +2286,8 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     @Override
     public boolean isRunning() {
-        return !profilerShotDone && !traceCostDone && !graphCostDone && !hoverSweepDone && !emojiScrollDone && !baselineDone && !themedDone;
+        return !profilerShotDone && !traceCostDone && !graphCostDone && !hoverSweepDone && !emojiScrollDone && !baselineDone && !themedDone
+                && !motionClipsDone;
     }
 
     @Override
@@ -2285,7 +2302,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     @Override
     public boolean shouldShutdownOnComplete() {
-        return PROFILER_SHOT || TRACE_COST || BASELINE || THEMED;
+        return PROFILER_SHOT || TRACE_COST || BASELINE || THEMED || MOTION_CLIPS;
     }
 
     private ProfilerSettings profilerSettings() {
