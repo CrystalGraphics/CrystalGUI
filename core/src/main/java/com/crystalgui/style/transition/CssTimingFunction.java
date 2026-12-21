@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgEasings;
+import com.crystalgraphics.easing.CgStepsEasing;
 import com.crystalgui.style.CssParsingUtil;
 
 /**
@@ -29,42 +30,38 @@ public record CssTimingFunction(String css, CgEasing curve) implements CgEasing 
         return curve.ease(progress);
     }
 
+    @Override
+    public double velocity(double progress) {
+        return curve.velocity(progress);
+    }
+
     /** The function {@code token} names, or null for anything else. */
     @Nullable
     static CssTimingFunction parse(String token) {
         String text = token.trim().toLowerCase(Locale.ROOT);
-        if (text.equals("step-start")) return new CssTimingFunction(text, steps(1, "start"));
-        if (text.equals("step-end")) return new CssTimingFunction(text, steps(1, "end"));
+        if (text.equals("step-start")) return new CssTimingFunction(text, CgEasings.steps(1, CgStepsEasing.Jump.START));
+        if (text.equals("step-end")) return new CssTimingFunction(text, CgEasings.steps(1, CgStepsEasing.Jump.END));
         if (!text.endsWith(")")) return null;
         if (text.startsWith("steps(")) {
             String[] parts = text.substring(6, text.length() - 1).split(",", -1);
             if (parts.length > 2 || !parts[0].trim().matches("\\+?\\d+")) return null;
             int count = Integer.parseInt(parts[0].trim());
             String where = parts.length > 1 ? parts[1].trim() : "end";
-            boolean known = switch (where) {
-                case "start", "end", "jump-start", "jump-end", "jump-none", "jump-both" -> true;
-                default -> false;
+            CgStepsEasing.Jump jump = switch (where) {
+                case "start", "jump-start" -> CgStepsEasing.Jump.START;
+                case "end", "jump-end" -> CgStepsEasing.Jump.END;
+                case "jump-none" -> CgStepsEasing.Jump.NONE;
+                case "jump-both" -> CgStepsEasing.Jump.BOTH;
+                default -> null;
             };
-            if (!known || count < (where.equals("jump-none") ? 2 : 1)) return null;
-            return new CssTimingFunction(text, steps(count, where));
+            if (jump == null || count < (jump == CgStepsEasing.Jump.NONE ? 2 : 1)) return null;
+            return new CssTimingFunction(text, CgEasings.steps(count, jump));
         }
         if (text.startsWith("linear(")) {
             CgEasing line = linear(text.substring(7, text.length() - 1));
             return line == null ? null : new CssTimingFunction(text, line);
         }
         return null;
-    }
-
-    /** CSS Easing 1's step function: {@code jumps} is how many risers there are between 0 and 1. */
-    private static CgEasing steps(int count, String where) {
-        int before = where.equals("start") || where.equals("jump-start") || where.equals("jump-both") ? 1 : 0;
-        int jumps = count + (where.equals("jump-both") ? 1 : where.equals("jump-none") ? -1 : 0);
-        return t -> {
-            double step = Math.floor(t * count) + before;
-            if (t >= 0 && step < 0) step = 0;
-            if (t <= 1 && step > jumps) step = jumps;
-            return step / jumps;
-        };
     }
 
     /** {@code <number> && <percentage>{0,2}} stops, placed as CSS Easing 2 places them. */
