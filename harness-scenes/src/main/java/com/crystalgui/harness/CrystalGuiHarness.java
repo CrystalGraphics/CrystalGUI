@@ -8,6 +8,7 @@ import com.crystalgraphics.platform.service.CgGameDirectory;
 import com.crystalgui.harness.scene.CgGpuTraceProbeScene;
 import com.crystalgui.harness.scene.CgUiClientSurfaceProbeScene;
 import com.crystalgui.harness.scene.CgUiImageAnimationScene;
+import com.crystalgui.harness.scene.CgUiMotionStressScene;
 import com.crystalgui.harness.scene.CgWptCssScene;
 import com.crystalgui.harness.scene.CgWptSvgScene;
 import com.crystalgui.harness.scene.CgUiSvgScene;
@@ -147,6 +148,18 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
                 .build(),
             () -> new CgUiImageAnimationScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-motion-stress")
+                .description("The animation engine under load: 1200 cells looping keyframes, a quarter retargeting transitions every 30 frames")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgUiMotionStressScene()
         );
 
         reg.register(
