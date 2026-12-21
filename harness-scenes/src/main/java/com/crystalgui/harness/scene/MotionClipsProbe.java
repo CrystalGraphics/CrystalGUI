@@ -15,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
  * as {@code <motion>-<nnn>}, in one run. Run with {@code fixedDelta} so a clip is the same every time.
  *
  * <p>In order: a window opening (its taskbar entry with it), minimising, restoring, maximising, restoring, the snap
- * preview showing and hiding, its taskbar preview rising on a hover and going, the window closing (its entry leaving), the loading mark rising, then
+ * preview showing and hiding, its taskbar preview rising on a hover and going, another window's preview after it, the window closing (its entry leaving), the loading mark rising, then
  * handing over to a window, then the taskbar leaving and entering with the desktop. Then the run ends.</p>
  */
 final class MotionClipsProbe {
@@ -26,7 +26,7 @@ final class MotionClipsProbe {
     private static final int REST = 15;
 
     private enum Motion { OPEN, MINIMISE, RESTORE, MAXIMISE, UNMAXIMISE, SNAP_SHOW, SNAP_HIDE, PREVIEW_HOVER, PREVIEW_HIDE,
-        CLOSE, LOADING, LOADING_LEAVE, TASKBAR_LEAVE, TASKBAR_ENTER }
+        PREVIEW_NEXT, PREVIEW_NEXT_HIDE, CLOSE, LOADING, LOADING_LEAVE, TASKBAR_LEAVE, TASKBAR_ENTER }
 
     private final Desktop desktop;
     private final CgUiViewport viewport;
@@ -51,7 +51,9 @@ final class MotionClipsProbe {
         if (step >= Motion.values().length) return null;
         Motion motion = Motion.values()[step];
         if (at == 0) start(motion);
-        return at < CLIP ? motion.name().toLowerCase().replace('_', '-') + String.format("-%03d", at) : null;
+        String kgdbg = at < CLIP ? motion.name().toLowerCase().replace('_', '-') + String.format("-%03d", at) : null;
+        if (kgdbg != null && kgdbg.startsWith("preview-hover")) System.err.println("KGDBG clip " + kgdbg + " " + Thread.currentThread().getName());
+        return kgdbg;
     }
 
     boolean done() {
@@ -100,7 +102,18 @@ final class MotionClipsProbe {
                 if (entry != null) point(entry.worldX() + entry.width() / 2f, entry.worldY() + entry.height() / 2f);
             }
             // And leaves it for the corner: the preview goes after its grace
-            case PREVIEW_HIDE -> point(4f, 4f);
+            case PREVIEW_HIDE, PREVIEW_NEXT_HIDE -> point(4f, 4f);
+            // Then another window's button: its preview rises over that button, not where the last one was
+            case PREVIEW_NEXT -> {
+                Box entry = null;
+                for (WindowFrame other : desktop.windowManager().registry().windows()) {
+                    if (other != window && desktop.taskbar() != null && desktop.taskbar().entryFor(other) != null) {
+                        entry = desktop.taskbar().entryFor(other).box();
+                        if (entry != null) break;
+                    }
+                }
+                if (entry != null) point(entry.worldX() + entry.width() / 2f, entry.worldY() + entry.height() / 2f);
+            }
             case CLOSE -> window.requestClose();
             case LOADING -> desktop.openLoadingWindow(GameGallery.KIND);
             default -> { }
