@@ -39,6 +39,7 @@ import java.util.function.Function;
  */
 public final class AnimationEngine {
 
+    // Threads: filled once by the static initialiser
     private static final Set<StyleProperty<?>> READ = new HashSet<>(Arrays.asList(
             StylePropertyRegistry.ANIMATION_NAME, StylePropertyRegistry.ANIMATION_DURATION,
             StylePropertyRegistry.ANIMATION_TIMING_FUNCTION, StylePropertyRegistry.ANIMATION_DELAY,
