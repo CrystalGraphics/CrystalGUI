@@ -11018,7 +11018,7 @@ com/crystalgui/style/animation/Animation
   field public,final onCancel Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onFinish Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onRemove Lcom/crystalgui/core/signal/Signal$Value;
-  method public <init> (Lcom/crystalgui/style/animation/KeyframeEffect;Lcom/crystalgui/style/animation/AnimationTimeline;)V
+  method public <init> (Lcom/crystalgui/style/animation/AnimationEffect;Lcom/crystalgui/style/animation/AnimationTimeline;)V
   method public animationName ()Ljava/lang/String;
   method public cancel ()V
   method public cancelledByEngine ()V
@@ -11027,7 +11027,7 @@ com/crystalgui/style/animation/Animation
   method public currentTime ()Ljava/lang/Double;
   method public currentTime (D)V
   method public easing ()Lcom/crystalgraphics/easing/CgEasing;
-  method public effect ()Lcom/crystalgui/style/animation/KeyframeEffect;
+  method public effect ()Lcom/crystalgui/style/animation/AnimationEffect;
   method public effect (Lcom/crystalgui/style/animation/KeyframeEffect;)V
   method public finish ()V
   method public finished ()Ljava/util/concurrent/CompletionStage;
@@ -11093,6 +11093,25 @@ com/crystalgui/style/animation/Animation$ReplaceState
   field public,static,final REMOVED Lcom/crystalgui/style/animation/Animation$ReplaceState;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/animation/Animation$ReplaceState;
   method public,static values ()[Lcom/crystalgui/style/animation/Animation$ReplaceState;
+com/crystalgui/style/animation/AnimationEffect
+  access public,abstract
+  extends java/lang/Object
+  method public computedTiming ()Lcom/crystalgui/style/animation/AnimationEffect$Computed;
+  method public parent ()Lcom/crystalgui/style/animation/GroupEffect;
+  method public timing ()Lcom/crystalgui/style/animation/EffectTiming;
+  method public updateTiming (Lcom/crystalgui/style/animation/EffectTiming;)V
+com/crystalgui/style/animation/AnimationEffect$Computed
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (DDLjava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;)V
+  method public activeDuration ()D
+  method public currentIteration ()Ljava/lang/Double;
+  method public endTime ()D
+  method public localTime ()Ljava/lang/Double;
+  method public progress ()Ljava/lang/Double;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/animation/AnimationEngine
   access public,final
   extends java/lang/Object
@@ -11402,6 +11421,15 @@ com/crystalgui/style/animation/EffectTiming$Fill
   field public,static,final NONE Lcom/crystalgui/style/animation/EffectTiming$Fill;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/animation/EffectTiming$Fill;
   method public,static values ()[Lcom/crystalgui/style/animation/EffectTiming$Fill;
+com/crystalgui/style/animation/GroupEffect
+  access public
+  extends com/crystalgui/style/animation/AnimationEffect
+  method public <init> (Ljava/util/List;Lcom/crystalgui/style/animation/EffectTiming;)V
+  method public append ([Lcom/crystalgui/style/animation/AnimationEffect;)Lcom/crystalgui/style/animation/GroupEffect;
+  method public children ()Ljava/util/List;
+  method public firstChild ()Lcom/crystalgui/style/animation/AnimationEffect;
+  method public lastChild ()Lcom/crystalgui/style/animation/AnimationEffect;
+  method public prepend ([Lcom/crystalgui/style/animation/AnimationEffect;)Lcom/crystalgui/style/animation/GroupEffect;
 com/crystalgui/style/animation/Keyframe
   access public,final
   extends java/lang/Object
@@ -11428,32 +11456,17 @@ com/crystalgui/style/animation/Keyframe$Indexed
   method public values (Ljava/lang/String;[Ljava/lang/String;)Lcom/crystalgui/style/animation/Keyframe$Indexed;
 com/crystalgui/style/animation/KeyframeEffect
   access public,final
-  extends java/lang/Object
+  extends com/crystalgui/style/animation/AnimationEffect
   method public <init> (Lcom/crystalgui/style/Styleable;Ljava/lang/String;Ljava/util/List;Lcom/crystalgui/style/animation/EffectTiming;)V
   method public <init> (Lcom/crystalgui/style/Styleable;Ljava/util/List;Lcom/crystalgui/style/animation/EffectTiming;)V
   method public composite ()Lcom/crystalgui/style/animation/Composite;
   method public composite (Lcom/crystalgui/style/animation/Composite;)V
-  method public computedTiming ()Lcom/crystalgui/style/animation/KeyframeEffect$Computed;
   method public effectTarget ()Lcom/crystalgui/style/Styleable;
   method public keyframes ()Ljava/util/List;
   method public keyframes (Ljava/util/List;)V
   method public pseudoElement ()Ljava/lang/String;
   method public pseudoElement (Ljava/lang/String;)V
   method public target ()Lcom/crystalgui/style/Styleable;
-  method public timing ()Lcom/crystalgui/style/animation/EffectTiming;
-  method public updateTiming (Lcom/crystalgui/style/animation/EffectTiming;)V
-com/crystalgui/style/animation/KeyframeEffect$Computed
-  access public,final,record
-  extends java/lang/Record
-  method public <init> (DDLjava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;)V
-  method public activeDuration ()D
-  method public currentIteration ()Ljava/lang/Double;
-  method public endTime ()D
-  method public localTime ()Ljava/lang/Double;
-  method public progress ()Ljava/lang/Double;
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/animation/Keyframes
   access public,final,record
   extends java/lang/Record
@@ -11490,9 +11503,27 @@ com/crystalgui/style/animation/ScrollTimeline
   method public duration ()Ljava/lang/Double;
   method public source ()Lcom/crystalgui/style/Styleable;
   method public spec ()Lcom/crystalgui/style/animation/AnimationTimeline;
+com/crystalgui/style/animation/SequenceEffect
+  access public
+  extends com/crystalgui/style/animation/GroupEffect
+  method public <init> (Ljava/util/List;Lcom/crystalgui/style/animation/EffectTiming;)V
+com/crystalgui/style/animation/SequenceTimeline
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/animation/Timeline
+  method public <init> (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgraphics/sequence/CgSequencePlayer;)V
+  method public <init> (Lcom/crystalgui/ui/dom/UIElement;Ljava/util/function/DoubleSupplier;)V
+  method public adopt (Lcom/crystalgui/style/animation/Animation;)Lcom/crystalgui/style/animation/Animation;
+  method public currentTime ()Ljava/lang/Double;
+  method public duration ()Ljava/lang/Double;
+  method public follow (Lcom/crystalgui/style/animation/Animation;)Lcom/crystalgui/style/animation/Animation;
+  method public following ()Ljava/util/List;
+  method public spec ()Lcom/crystalgui/style/animation/AnimationTimeline;
+  method public unfollow (Lcom/crystalgui/style/animation/Animation;)V
 com/crystalgui/style/animation/Timeline
   access public,abstract,interface
   extends java/lang/Object
+  method public adopt (Lcom/crystalgui/style/animation/Animation;)Lcom/crystalgui/style/animation/Animation;
   method public,abstract currentTime ()Ljava/lang/Double;
   method public,abstract duration ()Ljava/lang/Double;
   method public,abstract spec ()Lcom/crystalgui/style/animation/AnimationTimeline;
@@ -18472,6 +18503,7 @@ com/crystalgui/ui/box/Box
   method public contentHeight ()F
   method public contentWidth ()F
   method public fadedNode (J)I
+  method public fadesOnCompositor ()Z
   method public hasBackdrop ()Z
   method public hasInk ()Z
   method public height ()F
@@ -18492,6 +18524,7 @@ com/crystalgui/ui/box/Box
   method public isStackingContext ()Z
   method public isStackingOnly ()Z
   method public isTransformed ()Z
+  method public keepsPicture ()Z
   method public localToWorld ()Lorg/joml/Matrix4f;
   method public margin ()Ldev/vfyjxf/taffy/geometry/FloatRect;
   method public markLayoutDirty ()V
@@ -18503,7 +18536,6 @@ com/crystalgui/ui/box/Box
   method public opacity ()F
   method public padding ()Ldev/vfyjxf/taffy/geometry/FloatRect;
   method public pick (FFLjava/util/function/Predicate;)Lcom/crystalgui/ui/box/Box;
-  method public fadesOnCompositor ()Z
   method public reclassify ()V
   method public requestRepaint ()V
   method public restToWorld ()Lorg/joml/Matrix4f;
@@ -18524,7 +18556,6 @@ com/crystalgui/ui/box/Box
   method public setZIndex (Ljava/lang/Integer;)V
   method public stacksByInsertion ()Z
   method public stickyX ()F
-  method public keepsPicture ()Z
   method public stickyY ()F
   method public toString ()Ljava/lang/String;
   method public transform ()Lcom/crystalgui/style/property/visual/transform/Transform;

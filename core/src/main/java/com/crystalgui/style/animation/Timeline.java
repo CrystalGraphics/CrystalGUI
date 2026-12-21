@@ -23,4 +23,12 @@ public interface Timeline {
 
     /** What the engine reads. */
     AnimationTimeline spec();
+
+    /**
+     * Takes in an animation just made on it by {@code element.animate(effect, timeline)}, and answers it: nothing for a
+     * timeline the engine reads by its {@link #spec()}, following for one that drives its animations itself.
+     */
+    default Animation adopt(Animation animation) {
+        return animation;
+    }
 }

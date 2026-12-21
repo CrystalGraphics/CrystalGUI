@@ -10,6 +10,7 @@ import com.crystalgui.harness.scene.CgUiClientSurfaceProbeScene;
 import com.crystalgui.harness.scene.CgUiImageAnimationScene;
 import com.crystalgui.harness.scene.CgUiMotionStressScene;
 import com.crystalgui.harness.scene.CgUiExitAnimationScene;
+import com.crystalgui.harness.scene.CgUiSequenceHudScene;
 import com.crystalgui.harness.scene.CgUiSpringInterruptionScene;
 import com.crystalgui.harness.scene.CgWptCssScene;
 import com.crystalgui.harness.scene.CgWptSvgScene;
@@ -174,6 +175,18 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
                 .build(),
             () -> new CgUiSpringInterruptionScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-sequence-hud")
+                .description("A HUD keeping time with a sequence: group and sequence effects on its playhead, sought back at 3.5 s")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgUiSequenceHudScene()
         );
 
         reg.register(

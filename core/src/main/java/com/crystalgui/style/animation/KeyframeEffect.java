@@ -15,7 +15,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.function.LongSupplier;
 
 /**
  * What an animation does to an element: a list of keyframes over a timing, as the web's {@code KeyframeEffect}.
@@ -30,7 +29,7 @@ import java.util.function.LongSupplier;
  * <p>A keyframe that leaves a property out takes the element's own value at the ends. An animation's effect, for a CSS
  * animation or transition too, answers {@link #keyframes} and {@link #timing} for what is playing.</p>
  */
-public final class KeyframeEffect {
+public final class KeyframeEffect extends AnimationEffect {
 
     private final Styleable target;
     @Nullable
@@ -38,14 +37,8 @@ public final class KeyframeEffect {
     /** Its keyframes were set from Java: a transition playing it plays them, as the web's. */
     boolean edited;
     private List<Keyframe> keyframes;
-    private EffectTiming timing;
     private Composite composite = Composite.REPLACE;
     private Keyframes compiled;
-    /** Told after a change, so the animation playing this takes it; set by the engine. */
-    @Nullable
-    private Runnable changed;
-    @Nullable
-    private LongSupplier localTime;
 
     public KeyframeEffect(Styleable target, List<Keyframe> keyframes, EffectTiming timing) {
         this(target, null, keyframes, timing);
@@ -65,10 +58,10 @@ public final class KeyframeEffect {
      * @throws IllegalArgumentException for a name that is not one of the three
      */
     public KeyframeEffect(Styleable target, @Nullable String pseudoElement, List<Keyframe> keyframes, EffectTiming timing) {
+        super(timing);
         this.target = target;
         this.pseudoElement = checkPseudo(pseudoElement);
         this.keyframes = new ArrayList<>(keyframes);
-        this.timing = timing;
         this.compiled = compile(this.keyframes, composite);
     }
 
@@ -78,11 +71,6 @@ public final class KeyframeEffect {
         out.compiled = frames;
         out.keyframes = null;
         return out;
-    }
-
-    void attach(Runnable changed, LongSupplier localTime) {
-        this.changed = changed;
-        this.localTime = localTime;
     }
 
     public Styleable target() {
@@ -135,17 +123,7 @@ public final class KeyframeEffect {
     public void composite(Composite value) {
         this.composite = value;
         if (keyframes != null) this.compiled = compile(keyframes, value);
-        if (changed != null) changed.run();
-    }
-
-    public EffectTiming timing() {
-        return timing;
-    }
-
-    /** Changes the timing, and the animation playing this takes it from now on. */
-    public void updateTiming(EffectTiming value) {
-        this.timing = value;
-        if (changed != null) changed.run();
+        fireChanged();
     }
 
     /** The keyframes, offsets filled in, as the web's {@code getKeyframes()} answers them. */
@@ -169,33 +147,16 @@ public final class KeyframeEffect {
         edited = true;
         this.keyframes = new ArrayList<>(value);
         this.compiled = compile(keyframes, composite);
-        if (changed != null) changed.run();
+        fireChanged();
     }
 
     Keyframes compiled() {
         return compiled;
     }
 
-    /** Where the effect is: the numbers the web's {@code getComputedTiming()} has. Times are milliseconds. */
-    public record Computed(double endTime, double activeDuration, @Nullable Double localTime, @Nullable Double progress,
-                           @Nullable Double currentIteration) {
-    }
-
-    public Computed computedTiming() {
-        double duration = Double.isNaN(timing.duration()) ? 0 : timing.duration();
-        double active = duration * timing.iterations();
-        Double local = localTime == null ? null : localTime.getAsLong() / 1e6;
-        Double progress = null, iteration = null;
-        if (local != null && local >= timing.delay()) {
-            double elapsed = local - timing.delay();
-            double overall = duration <= 0 ? timing.iterations() : Math.min(elapsed, active) / duration;
-            double begun = overall + timing.iterationStart();
-            double whole = Math.floor(begun);
-            if (elapsed >= active && !Double.isInfinite(active) && begun > 0 && begun == whole) whole -= 1;
-            iteration = whole;
-            progress = Math.max(0, Math.min(1, begun - whole));
-        }
-        return new Computed(timing.endTime(), active, local, progress, iteration);
+    @Override
+    double intrinsicDuration() {
+        return 0;
     }
 
     // ── compiling ───────────────────────────────────────────────────────────────────────────────────────────────

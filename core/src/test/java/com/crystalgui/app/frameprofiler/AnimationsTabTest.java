@@ -4,11 +4,17 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.util.Arrays;
 import java.util.List;
 
 import org.junit.Test;
 
 import com.crystalgui.style.animation.Animation;
+import com.crystalgui.style.animation.AnimationTimeline;
+import com.crystalgui.style.animation.EffectTiming;
+import com.crystalgui.style.animation.Keyframe;
+import com.crystalgui.style.animation.KeyframeEffect;
+import com.crystalgui.style.animation.SequenceEffect;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
@@ -100,5 +106,22 @@ public class AnimationsTabTest extends UiDocumentTestBase {
         assertEquals(1000, animation.currentTime(), 1);
         frame(0.5f);
         assertEquals("paused where it was dropped", 1000, animation.currentTime(), 1);
+    }
+
+    @Test
+    public void aGroupIsOneRowNamingItsChildren() {
+        lay("");
+        UIElement other = new UIElement().addClass("other");
+        document.append(other);
+        frame();
+        SequenceEffect cues = new SequenceEffect(Arrays.asList(
+                new KeyframeEffect(card, Arrays.asList(Keyframe.at(1).set("opacity", "0")), EffectTiming.of(500)),
+                new KeyframeEffect(other, Arrays.asList(Keyframe.at(1).set("opacity", "0")), EffectTiming.of(500))),
+                EffectTiming.auto());
+        new Animation(cues, AnimationTimeline.AUTO).play();
+        frame(0.1f);
+        tab.refresh();
+        assertEquals(1, tab.rows().size());
+        assertEquals("Java  sequence of 2:  crystalgui:element.card, crystalgui:element.other", tab.rows().get(0).title());
     }
 }

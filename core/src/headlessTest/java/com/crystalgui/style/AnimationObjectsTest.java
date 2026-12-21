@@ -149,10 +149,10 @@ public class AnimationObjectsTest {
         at(0);
         animation.effect().updateTiming(animation.effect().timing().duration(2000));
         assertEquals("a quarter of two seconds", 15f, at(0.5), 0.5f);
-        animation.effect().keyframes(List.of(Keyframe.at(0).set("width", "100px"), Keyframe.at(1).set("width", "200px")));
+        ((KeyframeEffect) animation.effect()).keyframes(List.of(Keyframe.at(0).set("width", "100px"), Keyframe.at(1).set("width", "200px")));
         assertEquals(125f, at(0.5), 1f);
         assertEquals(2000.0, animation.effect().computedTiming().endTime(), 0.001);
-        assertEquals(2, animation.effect().keyframes().size());
+        assertEquals(2, ((KeyframeEffect) animation.effect()).keyframes().size());
     }
 
     @Test
@@ -261,7 +261,7 @@ public class AnimationObjectsTest {
         at(0);
         Animation transition = card.getAnimations().get(0);
         assertEquals(30f, at(0.5), 0.5f);
-        transition.effect().keyframes(List.of(Keyframe.at(0).set("width", "100px"), Keyframe.at(1).set("width", "200px")));
+        ((KeyframeEffect) transition.effect()).keyframes(List.of(Keyframe.at(0).set("width", "100px"), Keyframe.at(1).set("width", "200px")));
         assertEquals("its own keyframes, at its own time", 160f, at(0.6), 0.5f);
         assertEquals("still a transition", Animation.Origin.CSS_TRANSITION, transition.origin());
         assertEquals("width", transition.transitionProperty());

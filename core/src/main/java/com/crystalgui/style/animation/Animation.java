@@ -84,11 +84,21 @@ public final class Animation {
 
     /**
      * An animation of {@code effect} on {@code timeline}, idle until {@link #play}: the web's
-     * {@code new Animation(effect, timeline)}. {@link AnimationTimeline#AUTO} is the document's clock.
+     * {@code new Animation(effect, timeline)}. {@link AnimationTimeline#AUTO} is the document's clock. A
+     * {@link GroupEffect} plays all its children as one.
+     *
+     * @throws IllegalArgumentException for a group with no keyframes anywhere in it
      */
-    public Animation(KeyframeEffect effect, AnimationTimeline timeline) {
-        this.element = effect.target();
-        this.one = AnimationEngine.scripted(effect, timeline);
+    public Animation(AnimationEffect effect, AnimationTimeline timeline) {
+        if (effect instanceof GroupEffect group) {
+            this.one = AnimationEngine.grouped(group, timeline);
+            if (one.leaves.isEmpty()) throw new IllegalArgumentException("a group with no keyframes plays nothing");
+            this.element = one.leaves.get(0).effect.target();
+        } else {
+            KeyframeEffect frames = (KeyframeEffect) effect;
+            this.element = frames.target();
+            this.one = AnimationEngine.scripted(frames, timeline);
+        }
         this.one.cancelled = true;
         this.one.handle = this;
         this.ready = CompletableFuture.completedFuture(this);
@@ -99,6 +109,7 @@ public final class Animation {
         if (engine == null) {
             // Its pseudo-element, made by now, where its effect names one
             if (one.effect != null) element = one.effect.effectTarget();
+            else if (one.leaves != null) element = one.leaves.get(0).home;
             StyleEngine styles = element.styleEngine();
             if (styles == null) throw new IllegalStateException("its target is in no document: add it first");
             engine = styles.animations();
@@ -184,12 +195,15 @@ public final class Animation {
         return this;
     }
 
-    public KeyframeEffect effect() {
+    /** What it plays: keyframes ({@link KeyframeEffect}), or a {@link GroupEffect} of others. */
+    public AnimationEffect effect() {
+        if (one.group != null) return one.group;
         return engine == null ? one.effect : engine.effect(element, one);
     }
 
     /** Plays {@code effect} from now on, at the time it is at: its target may be another element. */
     public void effect(KeyframeEffect effect) {
+        if (one.group != null) throw new IllegalStateException("a group's animation plays its group: make another");
         Styleable was = element;
         element = effect.target();
         if (engine == null) {
@@ -284,7 +298,7 @@ public final class Animation {
     @Nullable
     public Double startTime() {
         if (one.cancelled || one.pausedAt >= 0 || one.playPending) return null;
-        return engine().now() / 1e6 - timeNanos() / 1e6 / one.rate;
+        return engine().now() / 1e6 - engine().runNanos(one) / 1e6 / one.rate;
     }
 
     /**
@@ -366,8 +380,8 @@ public final class Animation {
         long end = AnimationEngine.endNanos(one);
         boolean seeked = true;
         if (reachedEnd()) engine.seek(element, one, one.rate > 0 ? 0 : end);
-        // Played backwards from its start: from its end
-        else if (one.rate < 0 && timeNanos() <= 0) engine.seek(element, one, end);
+        // Played backwards from its start, or from past its end: from its end
+        else if (one.rate < 0 && (timeNanos() <= 0 || end != Long.MAX_VALUE && timeNanos() > end)) engine.seek(element, one, end);
         else seeked = false;
         engine.resume(element, one, seeked);
         renewReady();
