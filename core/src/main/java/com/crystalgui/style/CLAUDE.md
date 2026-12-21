@@ -458,8 +458,10 @@ move. It is told of a change by `ElementStyle.resolveTouched`, and `UIElement.on
 end.
 
 **From Java**: `UIElement.animate(keyframes, timing)` and `getAnimations()` give `Animation` objects (play, pause, seek,
-rate, reverse, finish, cancel, `commitStyles`) over the same `Running` the CSS makes, so a CSS animation is controlled
-the same way. A script animation (`Running.scripted`) survives a re-read of the style; a CSS one you play or pause stays
+rate, reverse, finish, cancel, `commitStyles`). An `Animation` holds the engine's own state for it (`Running`), so a CSS
+animation or transition is controlled the same way, through the same fields. `new Animation(effect, timeline)` is idle
+until it plays, which finds the engine of its effect's target; `effect(...)` and `timeline(...)` change a running one
+at the time it is at. A script animation (`Running.scripted`) survives a re-read of the style; a CSS one you play or pause stays
 so (`userPlayState`) until the CSS stops asking for it. Times are milliseconds at the API, nanoseconds inside.
 `Timeline`s (`DocumentTimeline`, `ScrollTimeline`, `ViewTimeline`) and `TimelineTrigger` are the Java forms of
 `animation-timeline` and `timeline-trigger`: an `AnimationTimeline` with a `source` element is what the engine reads. A

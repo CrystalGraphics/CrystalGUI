@@ -156,18 +156,13 @@ public final class AnimationEngine {
 
     /** As {@link #animate(Styleable, KeyframeEffect)}, its progress following {@code timeline}. */
     public Animation animate(Styleable element, KeyframeEffect effect, AnimationTimeline timeline) {
-        Running one = new Running();
-        one.scripted = true;
-        one.effect = effect;
-        one.frames = effect.compiled();
-        one.named = named(one.frames);
-        one.spec = specOf(effect.timing(), effect.composite()).withTimeline(timeline);
+        Running one = scripted(effect, timeline);
         one.start = time.getAsLong();
         Animated animated = active.computeIfAbsent(element, e -> new Animated());
         animated.running.add(one);
         animated.stale = true;
         attach(element, one, effect);
-        one.handle = new Animation(new RunningBackend(element, one));
+        one.handle = new Animation(this, element, one);
         return one.handle;
     }
 
@@ -177,11 +172,11 @@ public final class AnimationEngine {
         if (animated == null) return List.of();
         List<Animation> out = new ArrayList<>(animated.transitions.size() + animated.running.size());
         for (Running one : animated.transitions) {
-            if (one.handle == null) one.handle = new Animation(new RunningBackend(element, one));
+            if (one.handle == null) one.handle = new Animation(this, element, one);
             out.add(one.handle);
         }
         for (Running one : animated.running) {
-            if (one.handle == null) one.handle = new Animation(new RunningBackend(element, one));
+            if (one.handle == null) one.handle = new Animation(this, element, one);
             out.add(one.handle);
         }
         return out;
@@ -203,7 +198,7 @@ public final class AnimationEngine {
     }
 
     /** The engine's spec for {@code t}; {@code base} keeps a CSS animation's name, timeline and trigger. */
-    private static AnimationSpec specOf(EffectTiming t, Composite composite, @Nullable AnimationSpec base) {
+    static AnimationSpec specOf(EffectTiming t, Composite composite, @Nullable AnimationSpec base) {
         long duration = Double.isNaN(t.duration()) ? 0 : (long) (t.duration() * 1e6);
         boolean forwards = t.fill() == EffectTiming.Fill.FORWARDS || t.fill() == EffectTiming.Fill.BOTH;
         boolean backwards = t.fill() == EffectTiming.Fill.BACKWARDS || t.fill() == EffectTiming.Fill.BOTH;
@@ -229,225 +224,208 @@ public final class AnimationEngine {
                 spec.effectEasing() == null ? com.crystalgraphics.easing.CgEasings.LINEAR : spec.effectEasing());
     }
 
-    /** What an {@link Animation} asks of one running animation. */
-    private final class RunningBackend implements Animation.Backend {
-        private final Styleable element;
-        private final Running one;
+    // ── What an Animation does ──────────────────────────────────────────────────────────────────────────────────
 
-        RunningBackend(Styleable element, Running one) {
-            this.element = element;
-            this.one = one;
-        }
+    /** The document's time, in nanoseconds: what every animation here is timed by. */
+    public long now() {
+        return time.getAsLong();
+    }
 
-        private Animated animated() {
-            return active.computeIfAbsent(element, e -> new Animated());
-        }
+    /** Takes in {@code animation}, made with {@code new Animation(...)}: it stays idle until it plays. */
+    void adopt(Animation animation, Running one) {
+        one.handle = animation;
+        if (one.effect != null) attach(animation.target(), one, one.effect);
+    }
 
-        private void stale() {
-            Animated animated = active.get(element);
-            if (animated != null) animated.stale = true;
-        }
+    /** Nanoseconds into {@code one}, its rate applied: where it was held, or now. */
+    long timeNanos(Running one) {
+        return cur(one, ref(one));
+    }
 
-        /** Back in the element's list, where taking it off or its being over left it. */
-        private void reinstate() {
-            Animated animated = animated();
-            animated.parked.remove(one);
-            if (one.transitioned != null) {
-                if (!animated.transitions.contains(one)) insertTransition(animated, one);
-            } else if (!animated.running.contains(one)) {
-                animated.running.add(one);
-            }
-            one.replaced = false;
-            animated.stale = true;
-        }
+    private long ref(Running one) {
+        return one.pausedAt >= 0 ? one.pausedAt : time.getAsLong();
+    }
 
-        @Override
-        public Styleable target() {
-            return element;
-        }
+    void seek(Styleable element, Running one, long nanos) {
+        one.start = ref(one) - (long) (nanos / one.rate);
+        stale(element);
+    }
 
-        @Override
-        public Animation.Origin origin() {
-            if (one.transitioned != null) return Animation.Origin.CSS_TRANSITION;
-            return one.scripted ? Animation.Origin.SCRIPT : Animation.Origin.CSS_ANIMATION;
-        }
+    void pause(Styleable element, Running one) {
+        one.userPlayState = true;
+        if (one.pausedAt < 0) one.pausedAt = time.getAsLong();
+        stale(element);
+    }
 
-        @Override
-        public String name() {
-            if (one.transitioned != null) return one.transitioned.name;
-            return one.scripted ? null : one.spec.name();
-        }
-
-        @Override
-        public long now() {
-            return time.getAsLong();
-        }
-
-        @Override
-        public long timeNanos() {
-            return cur(one, one.pausedAt >= 0 ? one.pausedAt : now());
-        }
-
-        @Override
-        public void seekNanos(long nanos) {
-            long ref = one.pausedAt >= 0 ? one.pausedAt : now();
-            one.start = ref - (long) (nanos / one.rate);
-            stale();
-        }
-
-        @Override
-        public boolean paused() {
-            return one.pausedAt >= 0;
-        }
-
-        @Override
-        public void pause() {
-            one.userPlayState = true;
-            if (one.pausedAt < 0) one.pausedAt = now();
-            stale();
-        }
-
-        @Override
-        public void resume() {
-            one.userPlayState = true;
-            if (one.pausedAt >= 0) {
-                one.start += now() - one.pausedAt;
-                one.pausedAt = -1;
-            }
-            if (one.replaced || one.cancelled) reinstate();
-            stale();
-        }
-
-        @Override
-        public double rate() {
-            return one.rate;
-        }
-
-        @Override
-        public void rate(double rate) {
-            long time = timeNanos();
-            one.rate = rate;
-            long ref = one.pausedAt >= 0 ? one.pausedAt : now();
-            one.start = ref - (long) (time / rate);
-            stale();
-        }
-
-        @Override
-        public long endNanos() {
-            if (one.spec.timeline().kind() != AnimationTimeline.Kind.AUTO || one.spec.trigger() != null
-                    || Double.isInfinite(one.spec.iterations())) {
-                return Long.MAX_VALUE;
-            }
-            return one.spec.delay() + (long) (one.spec.duration() * one.spec.iterations()) + one.spec.delayEnd();
-        }
-
-        @Override
-        public boolean cancelled() {
-            return one.cancelled;
-        }
-
-        @Override
-        public void cancel() {
-            one.cancelled = true;
-            if (one.transitioned != null) {
-                Animated animated = active.get(element);
-                if (animated != null && animated.transitions.remove(one)) {
-                    awaiting.remove(one);
-                    element.transitionEvent(one.transitioned.name, TransitionPhase.CANCEL);
-                    endSlot(element, animated, one.transitioned);
-                }
-                return;
-            }
-            Animated animated = animated();
-            animated.running.remove(one);
-            // A CSS animation is remembered so the CSS asking for it again does not bring it back
-            if (!one.scripted) animated.parked.add(one);
-            if (!one.ended) element.animationEvent(one.spec.name(), AnimationPhase.CANCEL);
-            animated.stale = true;
-        }
-
-        @Override
-        public void restart() {
-            one.cancelled = false;
-            one.start = now();
+    void resume(Styleable element, Running one) {
+        one.userPlayState = true;
+        if (one.pausedAt >= 0) {
+            one.start += time.getAsLong() - one.pausedAt;
             one.pausedAt = -1;
-            one.iteration = -1;
-            one.ended = false;
-            one.userPlayState = true;
-            reinstate();
-            if (one.transitioned != null) {
-                one.begun = false;
-                startSlot(element, one.transitioned, one.from);
-                animated().shown.put(one.transitioned, one.from);
-                element.transitionEvent(one.transitioned.name, TransitionPhase.RUN);
-            }
         }
+        if (one.replaced || one.cancelled) reinstate(element, one);
+        stale(element);
+    }
 
-        @Override
-        public boolean replaced() {
-            return one.replaced;
+    void rate(Styleable element, Running one, double rate) {
+        long at = timeNanos(one);
+        one.rate = rate;
+        one.start = ref(one) - (long) (at / rate);
+        stale(element);
+    }
+
+    /** Where {@code one}'s effect ends, delays included, in nanoseconds; {@code Long.MAX_VALUE} for no end. */
+    static long endNanos(Running one) {
+        if (one.spec.timeline().kind() != AnimationTimeline.Kind.AUTO || one.spec.trigger() != null
+                || Double.isInfinite(one.spec.iterations())) {
+            return Long.MAX_VALUE;
         }
+        return one.spec.delay() + (long) (one.spec.duration() * one.spec.iterations()) + one.spec.delayEnd();
+    }
 
-        @SuppressWarnings({"unchecked", "rawtypes"})
-        @Override
-        public void commit() {
+    void cancel(Styleable element, Running one) {
+        one.cancelled = true;
+        if (one.transitioned != null) {
             Animated animated = active.get(element);
-            if (animated == null) return;
-            for (StyleProperty property : one.named) {
-                Object value = animated.shown.get(property);
-                if (value != null) element.getStyle().getGeneralGroup().setInline(property, value);
+            if (animated != null && animated.transitions.remove(one)) {
+                awaiting.remove(one);
+                element.transitionEvent(one.transitioned.name, TransitionPhase.CANCEL);
+                endSlot(element, animated, one.transitioned);
+            }
+            return;
+        }
+        Animated animated = animated(element);
+        animated.running.remove(one);
+        // A CSS animation is remembered so the CSS asking for it again does not bring it back
+        if (!one.scripted) animated.parked.add(one);
+        if (!one.ended) element.animationEvent(one.spec.name(), AnimationPhase.CANCEL);
+        animated.stale = true;
+    }
+
+    /** Starts {@code one} again from the beginning after a cancel, or for the first time. */
+    void restart(Styleable element, Running one) {
+        one.cancelled = false;
+        one.start = time.getAsLong();
+        one.pausedAt = -1;
+        one.iteration = -1;
+        one.ended = false;
+        one.userPlayState = true;
+        reinstate(element, one);
+        if (one.transitioned != null) {
+            one.begun = false;
+            startSlot(element, one.transitioned, one.from);
+            animated(element).shown.put(one.transitioned, one.from);
+            element.transitionEvent(one.transitioned.name, TransitionPhase.RUN);
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    void commit(Styleable element, Running one) {
+        Animated animated = active.get(element);
+        if (animated == null) return;
+        for (StyleProperty property : one.named) {
+            Object value = animated.shown.get(property);
+            if (value != null) element.getStyle().getGeneralGroup().setInline(property, value);
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    KeyframeEffect effect(Styleable element, Running one) {
+        if (one.effect == null && one.transitioned != null) {
+            StyleProperty property = one.transitioned;
+            one.effect = new KeyframeEffect(element, List.of(Keyframe.at(0).set(property, one.from),
+                    Keyframe.at(1).set(property, one.to)), timingOf(one.spec));
+            attach(element, one, one.effect);
+        } else if (one.effect == null) {
+            one.effect = KeyframeEffect.over(element, one.frames, timingOf(one.spec));
+            attach(element, one, one.effect);
+        }
+        return one.effect;
+    }
+
+    /**
+     * {@code one} plays {@code effect} from now, at the time it is at, as the web's setting the target effect: on
+     * {@code effect}'s target, moved there from {@code was}'s list where that is another element.
+     */
+    void effect(Styleable was, Running one, KeyframeEffect effect) {
+        Styleable target = effect.target();
+        if (was != target) {
+            Animated from = active.get(was);
+            if (from != null && from.running.remove(one)) {
+                from.stale = true;
+                animated(target).running.add(one);
             }
         }
+        one.effect = effect;
+        one.frames = effect.compiled();
+        one.named = named(one.frames);
+        one.spec = specOf(effect.timing(), effect.composite(), one.spec);
+        one.timingFrozen = one.framesFrozen = true;
+        one.transitioned = null;
+        attach(target, one, effect);
+        stale(target);
+    }
 
-        @Override
-        @SuppressWarnings({"unchecked", "rawtypes"})
-        public KeyframeEffect effect() {
-            if (one.effect == null && one.transitioned != null) {
-                StyleProperty property = one.transitioned;
-                one.effect = new KeyframeEffect(element, List.of(Keyframe.at(0).set(property, one.from),
-                        Keyframe.at(1).set(property, one.to)), timingOf(one.spec));
-                attach(element, one, one.effect);
-            } else if (one.effect == null) {
-                one.effect = KeyframeEffect.over(element, one.frames, timingOf(one.spec));
-                attach(element, one, one.effect);
-            }
-            return one.effect;
-        }
+    void timeline(Styleable element, Running one, AnimationTimeline timeline) {
+        one.spec = one.spec.withTimeline(timeline);
+        one.timingFrozen = true;
+        stale(element);
+    }
 
-        @Override
-        public AnimationTimeline timeline() {
-            return one.spec.timeline();
+    void range(Styleable element, Running one, AnimationRange range) {
+        if (one.transitioned != null) {
+            throw new UnsupportedOperationException("a transition runs on the document's clock, which has no range");
         }
+        one.spec = one.spec.withRange(range);
+        one.timingFrozen = true;
+        stale(element);
+    }
 
-        @Override
-        public AnimationRange range() {
-            return one.spec.range();
+    void trigger(Styleable element, Running one, @Nullable AnimationTrigger trigger) {
+        if (one.transitioned != null) {
+            throw new UnsupportedOperationException("a transition is started by its style change, not by a trigger");
         }
+        one.spec = one.spec.withTrigger(trigger);
+        one.timingFrozen = true;
+        one.triggered = false;
+        one.active = false;
+        one.held = 0;
+        one.direction = 0;
+        one.moved = time.getAsLong();
+        stale(element);
+    }
 
-        @Override
-        public void range(AnimationRange range) {
-            if (one.transitioned != null) {
-                throw new UnsupportedOperationException("a transition runs on the document's clock, which has no range");
-            }
-            one.spec = one.spec.withRange(range);
-            one.timingFrozen = true;
-            stale();
-        }
+    private Animated animated(Styleable element) {
+        return active.computeIfAbsent(element, e -> new Animated());
+    }
 
-        @Override
-        public void trigger(@Nullable AnimationTrigger trigger) {
-            if (one.transitioned != null) {
-                throw new UnsupportedOperationException("a transition is started by its style change, not by a trigger");
-            }
-            one.spec = one.spec.withTrigger(trigger);
-            one.timingFrozen = true;
-            one.triggered = false;
-            one.active = false;
-            one.held = 0;
-            one.direction = 0;
-            one.moved = now();
-            stale();
+    private void stale(Styleable element) {
+        Animated animated = active.get(element);
+        if (animated != null) animated.stale = true;
+    }
+
+    /** Back in the element's list, where taking it off or its being over left it. */
+    private void reinstate(Styleable element, Running one) {
+        Animated animated = animated(element);
+        animated.parked.remove(one);
+        if (one.transitioned != null) {
+            if (!animated.transitions.contains(one)) insertTransition(animated, one);
+        } else if (!animated.running.contains(one)) {
+            animated.running.add(one);
         }
+        one.replaced = false;
+        animated.stale = true;
+    }
+
+    /** A script's animation of {@code effect} on {@code timeline}, not yet in any list. */
+    static Running scripted(KeyframeEffect effect, AnimationTimeline timeline) {
+        Running one = new Running();
+        one.scripted = true;
+        one.effect = effect;
+        one.frames = effect.compiled();
+        one.named = named(one.frames);
+        one.spec = specOf(effect.timing(), effect.composite()).withTimeline(timeline);
+        return one;
     }
 
     // ── Transitions ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -842,7 +820,7 @@ public final class AnimationEngine {
         if (!one.ended) element.animationEvent(one.spec.name(), AnimationPhase.CANCEL);
     }
 
-    private static StyleProperty<?>[] named(Keyframes frames) {
+    static StyleProperty<?>[] named(Keyframes frames) {
         Set<StyleProperty<?>> named = new LinkedHashSet<>();
         for (Keyframes.Frame frame : frames.frames()) {
             for (StyleRule.Declaration declaration : frame.declarations()) named.add(declaration.property());

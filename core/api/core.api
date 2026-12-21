@@ -10657,6 +10657,7 @@ com/crystalgui/style/StyleEngine
   method public addStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/StyleScope;)V
   method public animate (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/animation/KeyframeEffect;)Lcom/crystalgui/style/animation/Animation;
   method public animate (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/animation/KeyframeEffect;Lcom/crystalgui/style/animation/AnimationTimeline;)Lcom/crystalgui/style/animation/Animation;
+  method public animations ()Lcom/crystalgui/style/animation/AnimationEngine;
   method public animationsOf (Lcom/crystalgui/style/Styleable;)Ljava/util/List;
   method public arriving (Lcom/crystalgui/ui/dom/UIElement;)V
   method public calculateStyle (F)V
@@ -10952,7 +10953,7 @@ com/crystalgui/style/animation/Animation
   field public,final onCancel Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onFinish Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onRemove Lcom/crystalgui/core/signal/Signal$Value;
-  method public <init> (Lcom/crystalgui/style/animation/Animation$Backend;)V
+  method public <init> (Lcom/crystalgui/style/animation/KeyframeEffect;Lcom/crystalgui/style/animation/AnimationTimeline;)V
   method public animationName ()Ljava/lang/String;
   method public cancel ()V
   method public cancelledByEngine ()V
@@ -10960,6 +10961,7 @@ com/crystalgui/style/animation/Animation
   method public currentTime ()D
   method public currentTime (D)V
   method public effect ()Lcom/crystalgui/style/animation/KeyframeEffect;
+  method public effect (Lcom/crystalgui/style/animation/KeyframeEffect;)V
   method public finish ()V
   method public finished ()Ljava/util/concurrent/CompletionStage;
   method public id ()Ljava/lang/String;
@@ -10983,33 +10985,9 @@ com/crystalgui/style/animation/Animation
   method public startTime ()Ljava/lang/Double;
   method public target ()Lcom/crystalgui/style/Styleable;
   method public timeline ()Lcom/crystalgui/style/animation/AnimationTimeline;
+  method public timeline (Lcom/crystalgui/style/animation/AnimationTimeline;)V
   method public transitionProperty ()Ljava/lang/String;
   method public updatePlaybackRate (D)V
-com/crystalgui/style/animation/Animation$Backend
-  access public,abstract,interface
-  extends java/lang/Object
-  method public,abstract cancel ()V
-  method public,abstract cancelled ()Z
-  method public,abstract commit ()V
-  method public,abstract effect ()Lcom/crystalgui/style/animation/KeyframeEffect;
-  method public,abstract endNanos ()J
-  method public,abstract name ()Ljava/lang/String;
-  method public,abstract now ()J
-  method public,abstract origin ()Lcom/crystalgui/style/animation/Animation$Origin;
-  method public,abstract pause ()V
-  method public,abstract paused ()Z
-  method public,abstract range ()Lcom/crystalgui/style/animation/AnimationRange;
-  method public,abstract range (Lcom/crystalgui/style/animation/AnimationRange;)V
-  method public,abstract rate ()D
-  method public,abstract rate (D)V
-  method public,abstract replaced ()Z
-  method public,abstract restart ()V
-  method public,abstract resume ()V
-  method public,abstract seekNanos (J)V
-  method public,abstract target ()Lcom/crystalgui/style/Styleable;
-  method public,abstract timeNanos ()J
-  method public,abstract timeline ()Lcom/crystalgui/style/animation/AnimationTimeline;
-  method public,abstract trigger (Lcom/crystalgui/style/animation/AnimationTrigger;)V
 com/crystalgui/style/animation/Animation$Origin
   access public,final,enum
   extends java/lang/Enum
@@ -11046,6 +11024,7 @@ com/crystalgui/style/animation/AnimationEngine
   method public hasRequests ()Z
   method public isAnimating ()Z
   method public keyframesChanged ()V
+  method public now ()J
   method public onElementDetached (Lcom/crystalgui/style/Styleable;)V
   method public requests ()Ljava/util/List;
   method public resolve (Lcom/crystalgui/style/animation/AnimationEngine$Request;F)V
