@@ -6623,22 +6623,23 @@ com/crystalgui/desktop/motion/WindowAnimator
   method public playLeave (Ljava/lang/Runnable;)V
   method public playMinimize (Ljava/lang/Runnable;)V
   method public playOpen ()V
-  method public playResize (FFFFFFFFLcom/crystalgui/ui/dom/UIElement;Ljava/lang/Runnable;)Z
-  method public playResize (FFFFFFFFLjava/lang/Runnable;)Z
+  method public playResize (Ljava/lang/Runnable;)Z
   method public playRestore ()V
   method public playShrink (FFFFLjava/lang/Runnable;)Z
   method public releaseLeave ()V
   method public,static fly (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/style/property/visual/transform/Transform;Lcom/crystalgui/style/property/visual/transform/Transform;FFJLcom/crystalgraphics/easing/CgEasing;JLcom/crystalgraphics/easing/CgEasing;JZLjava/lang/Runnable;)Lcom/crystalgui/core/signal/Connection;
   method public,static isEnabled ()Z
   method public,static setEnabled (Z)V
-com/crystalgui/desktop/motion/WindowGeometryAnimation
+com/crystalgui/desktop/motion/WindowGeometryTransition
   access public,final
   extends java/lang/Object
-  implements com/crystalgui/desktop/motion/WindowMotion
-  method public <init> (Lcom/crystalgui/ui/dom/UIElement;Ljava/util/function/BooleanSupplier;FFFFFFFFZZJLcom/crystalgraphics/easing/CgEasing;Ljava/lang/Runnable;)V
+  field public,static,final CLASS Ljava/lang/String;
+  method public,static play (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/Runnable;)Lcom/crystalgui/desktop/motion/WindowGeometryTransition$Handle;
+com/crystalgui/desktop/motion/WindowGeometryTransition$Handle
+  access public,final
+  extends java/lang/Object
   method public cancel ()V
-  method public followSizeOf (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/desktop/motion/WindowGeometryAnimation;
-  method public frame (FLcom/crystalgui/core/signal/Connection;)V
+  method public isOver ()Z
 com/crystalgui/desktop/motion/WindowMotion
   access public,abstract,interface
   extends java/lang/Object
@@ -6709,7 +6710,6 @@ com/crystalgui/desktop/taskbar/Taskbar
   field public,static,final EXITING_CLASS Ljava/lang/String;
   field public,static,final FLASH_ENDING_CLASS Ljava/lang/String;
   field public,static,final FLASH_HELD_CLASS Ljava/lang/String;
-  field public,static,final FLASH_OFF_CLASS Ljava/lang/String;
   field public,static,final HIDDEN_CLASS Ljava/lang/String;
   field public,static,final ICONIC_CLASS Ljava/lang/String;
   field public,static,final ICON_CLASS Ljava/lang/String;
@@ -6717,7 +6717,6 @@ com/crystalgui/desktop/taskbar/Taskbar
   field public,static,final INDICATOR_PART Ljava/lang/String;
   field public,static,final LAUNCH_CLASS Ljava/lang/String;
   field public,static,final LEAVING_CLASS Ljava/lang/String;
-  field public,static,final MEASURING_CLASS Ljava/lang/String;
   field public,static,final MENU_OPEN_CLASS Ljava/lang/String;
   field public,static,final MULTIPLE_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
@@ -11122,10 +11121,10 @@ com/crystalgui/style/animation/AnimationEngine
   method public isAnimating ()Z
   method public keyframesChanged ()V
   method public now ()J
-  method public promotedFades (Lcom/crystalgui/style/Styleable;)Z
   method public onElementDetached (Lcom/crystalgui/style/Styleable;)V
   method public promoted ()Ljava/util/List;
   method public promoted (Lcom/crystalgui/style/Styleable;)Lcom/crystalgui/style/animation/CompositorAnimation;
+  method public promotedFades (Lcom/crystalgui/style/Styleable;)Z
   method public requests ()Ljava/util/List;
   method public resolve (Lcom/crystalgui/style/animation/AnimationEngine$Request;F)V
   method public tick ()V
@@ -18512,19 +18511,19 @@ com/crystalgui/ui/box/Box
   method public host ()Lcom/crystalgui/ui/box/Box;
   method public inkX0 ()F
   method public inkX1 ()F
-  method public insideKeptSurface ()Z
   method public inkY0 ()F
   method public inkY1 ()F
   method public innerRevision ()J
+  method public insideKeptSurface ()Z
   method public isInline ()Z
   method public isMirror ()Z
   method public isPositioned ()Z
   method public isScrollContainer ()Z
   method public isStackingContext ()Z
-  method public keepsSurface ()Z
   method public isStackingOnly ()Z
   method public isTransformed ()Z
   method public keepsPicture ()Z
+  method public keepsSurface ()Z
   method public localToWorld ()Lorg/joml/Matrix4f;
   method public margin ()Ldev/vfyjxf/taffy/geometry/FloatRect;
   method public markLayoutDirty ()V
@@ -19582,13 +19581,13 @@ com/crystalgui/ui/dom/ViewTransition
   method public skipTransition ()V
   method public transitionRoot ()Lcom/crystalgui/ui/dom/UIElement;
   method public types ()Ljava/util/Set;
-  method public,static isOverlay (Lcom/crystalgui/ui/dom/UINode;)Z
   method public waitUntil (Ljava/util/concurrent/CompletionStage;)V
+  method public,static isOverlay (Lcom/crystalgui/ui/dom/UINode;)Z
 com/crystalgui/ui/dom/ViewTransition$Capture
   access public,final
   extends java/lang/Object
-  method public group ()Lcom/crystalgui/ui/dom/UIElement;
   method public element ()Lcom/crystalgui/ui/dom/UIElement;
+  method public group ()Lcom/crystalgui/ui/dom/UIElement;
   method public live ()Lcom/crystalgraphics/api/canvas/CgKeptLayer;
   method public picture ()Lcom/crystalgraphics/api/canvas/CgKeptLayer;
 com/crystalgui/ui/event/CloseEvent
@@ -25418,8 +25417,8 @@ com/crystalgui/widget/texteditor/part/ViewCursorsPart
   method public <init> (Lcom/crystalgui/widget/texteditor/TextEditor;)V
   method public render (II)V
   method public restartBlink ()V
-  method public updateBlink ()V
   method public setBlinkSeconds (F)V
+  method public updateBlink ()V
 com/crystalgui/widget/texteditor/part/WhitespacePart
   access public,final
   extends com/crystalgui/widget/texteditor/part/EditorViewPart
