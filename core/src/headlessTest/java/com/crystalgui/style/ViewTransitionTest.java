@@ -145,7 +145,7 @@ public class ViewTransitionTest {
     @Test
     public void aNestedGroupGoesInItsContainersGroupChildren() {
         lay(".card { view-transition-group: contain; } .badge { view-transition-name: badge; view-transition-group: nearest;"
-                + " width: 10px; height: 10px; }");
+                + " width: 10px; height: 10px; } ::view-transition-group(card) { animation-duration: 1s; animation-timing-function: linear; }");
         UIElement badge = new UIElement().addClass("badge");
         card.append(badge);
         frame(0);
@@ -155,6 +155,12 @@ public class ViewTransitionTest {
                 "view-transition-group._vt-card > view-transition-group-children > view-transition-group._vt-badge") != null);
         assertEquals("and not under the overlay", true, document.querySelector(
                 "view-transition > view-transition-group._vt-badge") == null);
+        // The card's group takes a second, the badge's a quarter: halfway, the badge is still on the card, not at its end
+        frame(500);
+        float cardX = ((UIElement) document.querySelector("view-transition-group._vt-card")).box().localToWorld().m30();
+        float badgeX = ((UIElement) document.querySelector("view-transition-group._vt-badge")).box().localToWorld().m30();
+        assertEquals("halfway along", 50f, cardX, 6f);
+        assertEquals("the badge rides with the card", cardX, badgeX, 3f);
     }
 
     /** The picture stands in for the element: the page does not draw the real one while it runs. */

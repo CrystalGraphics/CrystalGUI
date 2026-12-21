@@ -1026,9 +1026,10 @@ public final class StudioPlayer {
             case "theme" -> forCard(card, name, () -> card.elements.setTheme(on, action.get(2).getAsString()));
             // As Java does: textField.setEmojiButton(true)
             case "emojibutton" -> forCard(card, name, () -> card.elements.showEmojiButton(on));
-            // As Java does: document.startViewTransition(() -> card.addClass("big")), toggling the class
-            case "transition" -> forCard(card, name,
-                    () -> card.elements.transition(on, action.get(2).getAsString()));
+            // As Java does: document.startViewTransition(() -> card.addClass("big")), toggling the class.
+            // ["transition", ".panel", "swap", "scope"] starts it on that element: panel.startViewTransition(...)
+            case "transition" -> forCard(card, name, () -> card.elements.transition(on, action.get(2).getAsString(),
+                    action.size() > 3 && action.get(3).getAsString().equals("scope")));
             default -> throw new StudioFault("no action is called " + verb);
         }
     }
