@@ -124,8 +124,8 @@ public class Menu extends Popover {
     /** The row whose submenu is waiting to open, and how long is left. */
     @Nullable
     private MenuItem pendingSubmenuItem;
-    private float pendingSubmenuRemaining;
-    private boolean submenuTickerRunning;
+    /** The hover delay's countdown to opening {@link #pendingSubmenuItem}'s submenu. */
+    private Connection submenuTimer = Connection.DISCONNECTED;
 
     public Menu() {
         super(NAME);
@@ -448,16 +448,19 @@ public class Menu extends Popover {
             return;
         }
         pendingSubmenuItem = item;
-        pendingSubmenuRemaining = submenuDelay;
+        submenuTimer.disconnect();
         if (submenuDelay <= 0f) {
             openPendingSubmenu();
             return;
         }
-        startSubmenuTicker();
+        // Each item hovered counts the whole delay again
+        UIDocument window = document();
+        if (window != null) submenuTimer = window.scheduler().after(this, submenuDelay, this::openPendingSubmenu);
     }
 
     private void cancelPendingSubmenu() {
         pendingSubmenuItem = null;
+        submenuTimer.disconnect();
     }
 
     private void openPendingSubmenu() {
@@ -473,32 +476,6 @@ public class Menu extends Popover {
     private void closeSubmenus() {
         UIDocument window = document();
         if (window != null) window.dismiss().lightDismiss(this);
-    }
-
-    private void startSubmenuTicker() {
-        if (submenuTickerRunning) return;
-        UIDocument window = document();
-        if (window == null) return;
-        submenuTickerRunning = true;
-        window.scheduler().every(this, this::tickSubmenu);
-    }
-
-    /** Counts down the hover delay, then drops itself — the same shape Tooltip's placement ticker uses,
-     * since there is deliberately no way to unregister a ticker. */
-    private void tickSubmenu(float deltaSeconds, Connection self) {
-        {
-            if (pendingSubmenuItem == null || !isOpen()) {
-                submenuTickerRunning = false;
-                { self.disconnect(); return; }
-            }
-            pendingSubmenuRemaining -= deltaSeconds;
-            if (pendingSubmenuRemaining <= 0f) {
-                openPendingSubmenu();
-                submenuTickerRunning = false;
-                { self.disconnect(); return; }
-            }
-            return;
-        }
     }
 
     public boolean removeItem(MenuItem item) {

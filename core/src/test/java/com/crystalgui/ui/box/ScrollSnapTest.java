@@ -106,7 +106,6 @@ public class ScrollSnapTest extends UiDocumentTestBase {
 
     @Test
     public void goingToAnotherElementAfterALayoutIsASmoothScroll() {
-        timeByFrames();
         UIElement view = strip(new UIElement(), ".view { scroll-behavior: smooth; scroll-duration: 1s; }"
                 + " .card { scroll-snap-align: start; } .gone { display: none; } .wide { width: 160px; }");
         view.scrollTo(100f, 0f);

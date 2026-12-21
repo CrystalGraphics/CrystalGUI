@@ -5,6 +5,8 @@ import com.crystalgraphics.api.text.CgTextLayout;
 import com.crystalgui.render.text.FontFamilyCache;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.box.Box;
+import com.crystalgui.core.signal.Connection;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.text.UIText;
@@ -30,8 +32,8 @@ public final class ZoomIndicatorPart extends EditorViewPart {
      */
     private float holdSeconds = 4f;
 
-    /** Seconds left on screen; zero means hidden. */
-    private float secondsLeft;
+    /** The hold's countdown to the fade. */
+    private Connection holdTimer = Connection.DISCONNECTED;
 
     private UIElement panel;
     private UIText label;
@@ -48,7 +50,9 @@ public final class ZoomIndicatorPart extends EditorViewPart {
 
     /** Shows the current size and restarts the hold — pressing zoom again keeps it up. */
     public void show(float baseFontSize) {
-        secondsLeft = holdSeconds;
+        holdTimer.disconnect();
+        UIDocument document = editor.document();
+        if (document != null) holdTimer = document.scheduler().after(editor, holdSeconds, this::fade);
         panel();
         label.setText("Font size: " + Math.round(editor.getFontSize()) + "px");
         // The reset button names the size it will go back to, as IntelliJ's does. That is the whole reason
@@ -65,17 +69,13 @@ public final class ZoomIndicatorPart extends EditorViewPart {
     }
 
     /**
-     * Counts the hold down and hands the fade to the cascade.
+     * The hold is over: hands the fade to the cascade.
      *
      * <p>Dropping the class rather than writing an opacity is what keeps the timing in the sheet: the
      * transition on {@code opacity} runs because the computed value changed, and the widget never learns
      * how long it takes.</p>
      */
-    public void tick(float deltaSeconds) {
-        if (secondsLeft <= 0f) return;
-        secondsLeft -= deltaSeconds;
-        if (secondsLeft > 0f) return;
-        secondsLeft = 0f;
+    private void fade() {
         if (panel != null) {
             panel.removeClass(TextEditor.SHOWN_CLASS);
             panel.setHitTest(false);

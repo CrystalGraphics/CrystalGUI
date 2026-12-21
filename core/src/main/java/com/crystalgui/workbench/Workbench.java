@@ -584,13 +584,12 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // ProjectFileTree's deferred refresh follows, and for the same reason: an attach is not a moment
         // to build things in.
         if (current != null) {
-            current.scheduler().every(this, (deltaSeconds, self) -> {
+            current.scheduler().nextFrame(this, () -> {
                 if (toolWindowManager != null) toolWindowManager.retryPendingShows();
                 // ...AND ANYTHING ELSE THAT NEEDED A WINDOW. A session restore of torn-out editor
                 // windows has the identical problem and the identical deadline, so it rides the same
                 // deferral rather than growing a second one that could drift from it.
                 onDidJoinWindow.emit();
-                { self.disconnect(); return; }
             });
         }
         // THE WORKSPACE'S PROBLEM COUNT IS A CLAIM ON A SCREEN, so it belongs to an ATTACHED workbench.

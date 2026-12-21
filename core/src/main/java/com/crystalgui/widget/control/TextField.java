@@ -48,6 +48,7 @@ import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.text.render.CgTextDraw;
 import com.crystalgui.core.property.Property;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.render.text.ElementFont;
@@ -308,10 +309,9 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     /** Half-period. 0.53s is what Windows and Chrome use. */
     private static final float DEFAULT_BLINK_SECONDS = 0.53f;
     private float blinkSeconds = DEFAULT_BLINK_SECONDS;
-    private float blinkPhase = 0f;
-
-    /** The live blink ticker's number; an older one stops. */
-    private int blinkGeneration;
+    /** Flips the caret each half-period while it has focus; restarted, solid, by every caret move. */
+    private Connection blinkTimer = Connection.DISCONNECTED;
+    private boolean blinking;
     private boolean caretVisible = true;
 
     /** Its right-click menu names these, and Mod+E finds its picker through them. */
@@ -440,21 +440,15 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         // overrides it: Tab arrives at the end, a click arrives where you clicked.
         this.events.getGroup(FocusEvent.Focus.class).attachListener((el, event) -> {
             moveCaret(text.length(), false);
-            var window = document();
-            // ONE TICKER, THE NEWEST. Hooks are a list, so a refocus within one frame -- a press that blurs
-            // and refocuses, as a search tree's rows do -- added a second ticker before the first saw the
-            // blur, and every one after flipped the caret too: it blinked faster with each press. An older
-            // generation drops itself on its next tick.
-            if (window != null) {
-                int generation = ++blinkGeneration;
-                window.scheduler().every(this, (delta, self) -> { if (generation != blinkGeneration || !tickFrame(delta)) self.disconnect(); });
-            }
+            blinking = true;
+            resetBlink();
         }, false, false);
 
         this.events.getGroup(FocusEvent.Blur.class).attachListener((el, event) -> {
             // NOTE: isFocused() is ALREADY false here — emitAndLoseFocus clears it before emitting.
             // Do not gate this on focus state.
             commit();
+            blinking = false;
             resetBlink();
             if (shortcodes != null) shortcodes.hide();
         }, false, false);
@@ -1070,26 +1064,22 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     /** Restarts the blink solid. Called from every caret movement and every text write, as browsers
      * do — a caret that blinks out from under you while you type is maddening. */
     private void resetBlink() {
-        this.blinkPhase = 0f;
-        this.caretVisible = true;
+        caretVisible = true;
+        // One timer, replaced: a refocus within one frame, as a search tree's rows do, must not blink twice as fast
+        blinkTimer.disconnect();
+        UIDocument window = document();
+        if (blinking && blinkSeconds > 0f && window != null) {
+            blinkTimer = window.scheduler().repeat(this, blinkSeconds, this::blink);
+        }
     }
 
-    /** Owned by this node, so leaving the tree and being frozen both drop it. */
-    private boolean tickFrame(float deltaSeconds) {
-        if (!isFocused()) {
-            resetBlink();
-            return false;   // drop the ticker; refocusing re-registers it
-        }
-        if (blinkSeconds <= 0f || computedStyle().get(StylePropertyRegistry.CARET_ANIMATION) == CaretAnimation.MANUAL) {
-            caretVisible = true;
-            return true;
-        }
-        blinkPhase += deltaSeconds;
-        while (blinkPhase >= blinkSeconds) {
-            blinkPhase -= blinkSeconds;
-            caretVisible = !caretVisible;
-        }
-        return true;
+    /** A half-period is over. Owned by this node, so leaving the tree and being frozen both hold it. */
+    private void blink() {
+        boolean shown = !isFocused()
+                || computedStyle().get(StylePropertyRegistry.CARET_ANIMATION) == CaretAnimation.MANUAL || !caretVisible;
+        if (shown == caretVisible) return;
+        caretVisible = shown;
+        repaint();
     }
 
     // ── Editing ─────────────────────────────────────────────────────────────
@@ -1829,7 +1819,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         paintedCaret = new float[] { originX + prefixWidths[Math.min(caret, prefixWidths.length - 1)], originY, inkHeight };
 
         // Caret only while focused, never alongside a selection, and only in the visible half of the
-        // blink. No invalidation needed: the tree repaints every frame and tickAnimations runs first.
+        // blink: blink() repaints at each flip.
         if (drawsFocused() && !hasSelection() && caretVisible) {
             float x = originX + prefixWidths[caret];
             // originY, not a re-centred value: the glyphs are drawn `.at(originY)` and CrystalGraphics

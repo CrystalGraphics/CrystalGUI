@@ -10,6 +10,7 @@ import com.crystalgraphics.trace.CgGpuTrace;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgraphics.trace.CgTraceAggregate;
 import com.crystalgraphics.trace.CgTraceLog;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.core.trace.TraceFiles;
 import com.crystalgui.style.StyleGroup;
@@ -250,10 +251,12 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
             // second would make the window's own cost the loudest thing in the trace it is showing.
             UIDocument document = document();
             if (document != null) document.scheduler().every(this, this::tick);
+            armRefresh();
         });
     }
 
-    private float sinceRefresh;
+    /** The wait to the next snapshot, at the settings' interval as it is when each one is armed. */
+    private Connection refreshTimer = Connection.DISCONNECTED;
 
     // ── The footer: what the window is not showing, and what tracing costs ─────────────────
 
@@ -341,17 +344,22 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
         // snapshot taken again under somebody reading it.
         // A PICTURE LANDING for a paused frame is drawn at once: it is what the Screen tab is waiting on.
         if (!following && model.landImages()) render();
-        if (!following && !model.selectionAwaitsGpu()) return;
-        sinceRefresh += deltaSeconds;
-        // A SETTING, and four times a second by default: fast enough that the strip visibly fills, slow
-        // enough to read, and cheap enough that the viewer does not become the thing worth profiling.
-        if (sinceRefresh < settings.refreshSeconds()) return;
-        sinceRefresh = 0f;
-        if (following) {
-            model.refreshInBackground();
-        } else {
-            render();
-        }
+    }
+
+    /**
+     * Snapshots again after the settings' interval, then arms the next. A SETTING, and four times a second by
+     * default: fast enough that the strip visibly fills, slow enough to read, and cheap enough that the viewer does
+     * not become the thing worth profiling.
+     */
+    private void armRefresh() {
+        refreshTimer.disconnect();
+        UIDocument document = document();
+        if (document == null) return;
+        refreshTimer = document.scheduler().after(this, settings.refreshSeconds(), () -> {
+            if (model.isFollowing() && model.isCapturing()) model.refreshInBackground();
+            else if (model.selectionAwaitsGpu()) render();
+            armRefresh();
+        });
     }
 
     /**

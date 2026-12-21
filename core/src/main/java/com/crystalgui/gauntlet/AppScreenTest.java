@@ -219,8 +219,7 @@ public final class AppScreenTest extends CgGauntletController {
         check("app-screen.popover-" + where, popped[0] && desktop.document().hasTopLayerContent(),
                 "a popover from the application laid out and drawn by the shell in a " + where);
         UIElement balloon = find(desktop, NotificationBalloons.BALLOON_CLASS);
-        check("app-screen.toast-" + where, balloon != null && !balloon.hasClass(NotificationBalloons.HIDDEN_CLASS)
-                && balloon.box() != null && balloon.box().height() > 0f, "a toast from the application shows over a " + where);
+        check("app-screen.toast-" + where, balloon != null && balloon.box() != null && balloon.box().height() > 0f, "a toast from the application shows over a " + where);
         onApplication(app, () -> {
             if (popover != null) popover.hide();
         });

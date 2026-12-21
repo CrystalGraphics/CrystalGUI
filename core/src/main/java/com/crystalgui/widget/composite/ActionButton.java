@@ -1,7 +1,7 @@
 package com.crystalgui.widget.composite;
 
 import com.crystalgui.render.image.CgUiImage;
-import com.crystalgui.ui.service.FrameScheduler;
+import com.crystalgui.core.signal.Connection;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -89,10 +89,8 @@ public class ActionButton extends Button {
     /** The open menu and its submenus, while one is open. */
     private final List<Menu> live = new ArrayList<>();
 
-    /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
-    private final FrameScheduler.Hook tickHook = this::tick;
-
-    private float sinceRefresh;
+    /** Asks the command again every {@link #REFRESH_SECONDS} while connected. */
+    private Connection refresh = Connection.DISCONNECTED;
 
     /** A button that runs {@code commandId}, from the global registry. */
     public static ActionButton command(String commandId) {
@@ -319,20 +317,16 @@ public class ActionButton extends Button {
         refreshFace();
         UIDocument window = document();
         if (commandId == null || window == null) return;
-        window.scheduler().everyIfAbsent(this, tickHook);
+        refresh.disconnect();
+        refresh = window.scheduler().repeat(this, REFRESH_SECONDS, () -> {
+            refreshEnabled();
+            refreshFace();
+        });
     }
 
     @Override
     protected void disconnected() {
         super.disconnected();
         MenuBuilder.discard(live);
-    }
-
-    private void tick(float deltaSeconds) {
-        sinceRefresh += deltaSeconds;
-        if (sinceRefresh < REFRESH_SECONDS) return;
-        sinceRefresh = 0f;
-        refreshEnabled();
-        refreshFace();
     }
 }

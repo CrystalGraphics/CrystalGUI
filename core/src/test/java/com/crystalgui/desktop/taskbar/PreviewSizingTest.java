@@ -109,12 +109,12 @@ public class PreviewSizingTest extends UiDocumentTestBase {
         float from = copy(preview(tall).thumbnailBox())[0];
 
         hover(medium);
-        long hovered = System.nanoTime();
-        while (System.nanoTime() < hovered + 150L * 1_000_000L) frame();
+        // 150 ms of the document's time, a frame at a time
+        for (int i = 0; i < 9; i++) frame();
         assertEquals("the panel switched before the pointer had rested, as Windows' does not", tall,
                 desktop.taskbar().previewedWindow());
         // 100ms into the move, after the 250ms switch delay
-        while (System.nanoTime() < hovered + 350L * 1_000_000L) frame();
+        for (int i = 0; i < 13; i++) frame();
         WindowPreview panel = panelOf();
         float during = panel.thumbnailBox().width();
 

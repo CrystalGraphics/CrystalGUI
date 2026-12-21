@@ -209,7 +209,7 @@ public final class TaskbarPreviews {
             hovered = shown.size() == 1 ? shown.get(0) : null;
             hoveredGroup = shown.size() > 1 ? shown : null;
             hoveredEntry = entry;
-            hoveredSince = System.nanoTime();
+            hoveredSince = UIDocument.timeOf(taskbar);
             wake();
         }, false, false);
         // A PRESS ENDS IT. Clicking an entry activates or minimises the window under the panel, so the
@@ -390,7 +390,7 @@ public final class TaskbarPreviews {
         if (hoveredGroup != null && here != null) {
             leftAt = 0L;
             // The same wait when a panel is already up: Windows' does not switch until the pointer rests.
-            boolean asked = System.nanoTime() - hoveredSince
+            boolean asked = UIDocument.timeOf(taskbar) - hoveredSince
                     >= (showing != null || rowEntry != null ? SWITCH_DELAY_NANOS : HOVER_DELAY_NANOS);
             if (asked && rowEntry != hoveredEntry) showRow(hoveredEntry, hoveredGroup);
             return true;
@@ -406,7 +406,7 @@ public final class TaskbarPreviews {
         UIDocument window = taskbar.document();
         if (hovered != null && window != null) {
             leftAt = 0L;
-            boolean elapsed = System.nanoTime() - hoveredSince
+            boolean elapsed = UIDocument.timeOf(taskbar) - hoveredSince
                     >= (showing != null || rowEntry != null ? SWITCH_DELAY_NANOS : HOVER_DELAY_NANOS);
             preview.syncThumbnail();
             // FROM A ROW TO ONE WINDOW: the row stays until the wait is out, then gives way
@@ -442,7 +442,7 @@ public final class TaskbarPreviews {
             return true;
         }
         if (showing != null || rowEntry != null) {
-            long now = System.nanoTime();
+            long now = UIDocument.timeOf(taskbar);
             if (leftAt == 0L) {
                 leftAt = now;
                 return true;

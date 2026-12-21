@@ -143,9 +143,17 @@ dialog.__open__ {
     opacity: 1;
 }
 
-dialog.__pulse__ {
-    transform: scale(1.03, 1.03);
-    outline: 2px var(--dialog-pulse-border, #3574F0) solid;
+/* A click the modal swallowed: Dialog.pulse() plays this again from its start each time. */
+dialog:state(pulse) {
+    animation: dialog-pulse 240ms ease-out;
+}
+
+@keyframes dialog-pulse {
+    50% {
+        transform: scale(1.03, 1.03);
+        outline-width: 2px;
+        outline-color: var(--dialog-pulse-border, #3574F0);
+    }
 }
 dialog.__picker__ {
     background: var(--dialog-picker-bg, #2E2E2E76);

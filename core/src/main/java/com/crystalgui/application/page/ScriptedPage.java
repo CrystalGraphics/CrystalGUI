@@ -133,7 +133,7 @@ public final class ScriptedPage implements Page {
     private void stop() {
         for (Connection c : held) c.disconnect();
         held.clear();
-        for (Timer t : timers) t.done = true;
+        for (Timer t : timers) t.connection.disconnect();
         timers.clear();
         loaded = null;
     }
@@ -319,7 +319,7 @@ public final class ScriptedPage implements Page {
 
     /** A timer at the game's tick rate, on the page's document, ended with the page. */
     private static final class Timer {
-        boolean done;
+        Connection connection = Connection.DISCONNECTED;
     }
 
     private void timer(int ticks, boolean repeat, Callback handler) {
@@ -330,19 +330,14 @@ public final class ScriptedPage implements Page {
         Timer timer = new Timer();
         timers.add(timer);
         float period = ticks / 20f;
-        float[] waited = {0};
-        doc.scheduler().every(root, (delta, self) -> {
-            if (timer.done) { self.disconnect(); return; }
-            waited[0] += delta;
-            if (waited[0] < period) return;
-            waited[0] -= period;
-            invoke(handler, null);
-            if (!repeat) {
-                timer.done = true;
+        if (repeat) {
+            timer.connection = doc.scheduler().repeat(root, period, () -> invoke(handler, null));
+        } else {
+            timer.connection = doc.scheduler().after(root, period, () -> {
                 timers.remove(timer);
-            }
-            { if (!(!timer.done)) self.disconnect(); return; }
-        });
+                invoke(handler, null);
+            });
+        }
     }
 
     @Override

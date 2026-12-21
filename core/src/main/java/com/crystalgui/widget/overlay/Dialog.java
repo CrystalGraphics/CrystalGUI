@@ -2,6 +2,7 @@ package com.crystalgui.widget.overlay;
 
 import com.crystalgraphics.audio.CgSounds;
 import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgui.style.animation.Animation;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.event.EventListenerGroup;
@@ -117,40 +118,32 @@ public class Dialog extends UIElement {
      */
     public static final String OPEN_CLASS = "__open__";
 
-    /**
-     * On a modal for one beat after a click was swallowed by it — W13c.
-     *
-     * <p>The sheet gives it a brief scale-and-brighten; this class is what starts it, and it is dropped
-     * on the next frame so pressing repeatedly re-plays rather than latching.</p>
-     */
-    public static final String PULSE_CLASS = "__pulse__";
+    /** {@code :state(pulse)}, on a modal once a click was swallowed by it: the sheet's pulse plays under it. */
+    public static final String PULSE_STATE = "pulse";
 
     /**
      * Says "this dialog is why that click did nothing" — Windows' exact behaviour.
      *
      * <p>Without it, window-scoped modality's failure mode reads as <em>this window ignores my
-     * clicks</em>, which is indistinguishable from a bug. The visible half is a class the sheet
-     * transitions; the audible half a UI sound, {@code CgSounds.play2D}.</p>
+     * clicks</em>, which is indistinguishable from a bug. The visible half is the sheet's animation under
+     * {@link #PULSE_STATE}; the audible half a UI sound, {@code CgSounds.play2D}.</p>
      *
-     * <p>The class is removed on the following frame rather than after a timer: a transition needs the
-     * value to go back for the next press to move it again, and a one-frame round trip is enough because
-     * the sheet's own duration is what the eye sees. Latching it instead would mean the second click at
-     * a stuck window did nothing at all — which is the exact complaint this exists to answer.</p>
+     * <p>Each click plays it again from its start: a second click at a stuck window that did nothing would be the
+     * exact complaint this exists to answer.</p>
      */
     public void pulse() {
-        UIDocument window = document();
-        if (window == null || pulsing) return;
-        pulsing = true;
-        addClass(PULSE_CLASS);
+        if (document() == null) return;
         CgSounds.play2D("dialog_blocked");
-        window.scheduler().every(this, (delta, self) -> {
-            removeClass(PULSE_CLASS);
-            pulsing = false;
-            { self.disconnect(); return; }
-        });
+        if (!hasState(PULSE_STATE)) {
+            setState(PULSE_STATE, true);
+            return;
+        }
+        for (Animation each : getAnimations()) {
+            if (each.animationName() == null) continue;
+            each.currentTime(0);
+            each.play();
+        }
     }
-
-    private boolean pulsing;
 
     /** Emitted after the dialog closes, however it was closed. */
     public final Signal.Action onClosed = new Signal.Action();

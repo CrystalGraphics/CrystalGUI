@@ -113,20 +113,15 @@ public abstract class UiDocumentTestBase extends UiTestBase {
     /** Monotonic, so a synthesised double-click is a decision rather than an accident of timing. */
     private long clock = 1_000L;
 
-    /** The document's time under {@link #timeByFrames}, in nanoseconds; negative while it runs on the wall's. */
-    private long documentNanos = -1;
+    /**
+     * The document's time, in nanoseconds: each {@link #frame(float)} moves it on by its delta, so a delay, a blink or a
+     * smooth scroll runs as the frames say, never as fast as the test happens to run.
+     */
+    private long documentNanos = 1_000_000_000L;
 
     @Before
     public final void buildDocument() {
         document = new UIDocument().markFrameThread();
-    }
-
-    /**
-     * Times the document by the frames themselves: each {@link #frame(float)} moves its time on by its delta. For
-     * anything on the document's time, as a smooth scroll is, which the wall would run only as fast as the test does.
-     */
-    protected final void timeByFrames() {
-        documentNanos = 1_000_000_000L;
         document.timeline().virtualClock(() -> documentNanos);
     }
 
@@ -178,9 +173,20 @@ public abstract class UiDocumentTestBase extends UiTestBase {
      * never having been advanced.</p>
      */
     protected final void frame(float deltaSeconds) {
-        if (documentNanos >= 0) documentNanos += (long) (deltaSeconds * 1e9);
+        documentNanos += (long) (deltaSeconds * 1e9);
         float zoom = document.styles().layoutZoom();
         document.frame(deltaSeconds, viewportW * zoom, viewportH * zoom);
+    }
+
+    /**
+     * Lets {@code seconds} of the document's time pass and runs what came due -- its timers and per-frame hooks --
+     * with no style, layout or pointer diff: for a timer under test that a whole frame's pointer diff would cancel,
+     * such as a hover's rest.
+     */
+    protected final void passTime(float seconds) {
+        documentNanos += (long) (seconds * 1e9);
+        document.timeline().sample();
+        document.scheduler().tick(seconds);
     }
 
     /**

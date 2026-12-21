@@ -44,7 +44,7 @@ public class CaretInteractivityTest extends UiDocumentTestBase {
         document.focus().requestFocus(field);
         boolean always = true;
         for (int i = 0; i < 40; i++) {
-            document.frame(0.05f, 800, 600);
+            frame(0.05f);
             always &= field.isCaretVisible();
         }
         return always;

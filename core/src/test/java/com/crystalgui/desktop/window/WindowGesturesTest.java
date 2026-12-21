@@ -81,8 +81,9 @@ public class WindowGesturesTest extends UiDocumentTestBase {
         settle();
     }
 
+    /** Three frames that take no time: layout settles, and nothing timed moves on. */
     private void settle() {
-        for (int i = 0; i < 3; i++) frame();
+        for (int i = 0; i < 3; i++) frame(0f);
     }
 
     private boolean barVisible() {

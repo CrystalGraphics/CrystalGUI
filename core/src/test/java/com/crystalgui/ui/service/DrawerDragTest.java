@@ -25,7 +25,6 @@ public class DrawerDragTest extends UiDocumentTestBase {
     private float releasedWith = Float.NaN;
 
     private Drag grab() {
-        timeByFrames();
         document.input().useClock(() -> millis);
         document.styles().addStylesheet(StyleSheet.parse(".drawer { width: 240px; height: 40px;"
                 + " animation: open 1s linear both; animation-timeline: --drawer; }"

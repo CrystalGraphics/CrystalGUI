@@ -101,13 +101,10 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
 
     /** Puts the pointer over an offset and lets the rest timer run past the delay. */
     private void hoverOver(int offset, float seconds) {
-        // LAYOUT FIRST, then the hover -- never the other way round. `settle()` runs whole frames, and
-        // a frame ends by diffing the pointer against the layout that just ran: the real pointer is
-        // nowhere near the text, so the editor is told the hover LEFT and the dwell it had been
-        // accumulating is reset. Ticking and then settling therefore threw away exactly what the tick
-        // had just built, and a two-part dwell over one word never reached the delay.
+        // TIME WITHOUT A FRAME. A whole frame ends by diffing the pointer against its layout: the real pointer is
+        // nowhere near the text, so the editor is told the hover LEFT and its rest is cancelled.
         editor.hoverPointerForTest(offset);
-        editor.tickFrame(seconds);
+        passTime(seconds);
     }
 
     private boolean popupOpen() {
@@ -190,7 +187,7 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
     public void nothingOpensBeforeTheDelay() {
         hoverOver(6, 0.1f);
         assertFalse("a tenth of a second is not a hover", popupOpen());
-        editor.tickFrame(PAST_THE_DELAY);
+        passTime(PAST_THE_DELAY);
         assertTrue(popupOpen());
     }
 
@@ -224,7 +221,7 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
 
         // A few frames over a different word — a traversal, not a rest.
         editor.hoverPointerForTest(0);
-        editor.tickFrame(0.05f);
+        passTime(0.05f);
 
         assertTrue("the box must survive being crossed on the way to it", popupOpen());
     }
@@ -251,10 +248,10 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
         assertTrue(popupOpen());
 
         editor.hoverPointerForTest(-1);
-        editor.tickFrame(0.1f);
+        passTime(0.1f);
         assertTrue("hiding this fast makes the popup impossible to reach", popupOpen());
 
-        editor.tickFrame(0.3f);
+        passTime(0.3f);
         assertFalse(popupOpen());
     }
 
@@ -281,7 +278,7 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
         assertTrue(popupOpen());
 
         editor.hoverPointerForTest(-1);
-        editor.tickFrame(2f);
+        passTime(2f);
         assertTrue("Ctrl+Q is a request, not a hover", popupOpen());
     }
 

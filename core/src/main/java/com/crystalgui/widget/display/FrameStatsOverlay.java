@@ -1,5 +1,6 @@
 package com.crystalgui.widget.display;
 
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.ui.service.FrameScheduler;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -113,7 +114,8 @@ public class FrameStatsOverlay extends UIElement {
 
     private FrameStats.Detail detail = FrameStats.Detail.SUMMARY;
 
-    private float sinceRefresh;
+    /** Writes the readout every {@link #REFRESH_SECONDS} while connected. */
+    private Connection refresh = Connection.DISCONNECTED;
     /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
     private final FrameScheduler.Hook tickHook = this::tickFrame;
     private boolean holding;
@@ -266,6 +268,8 @@ public class FrameStatsOverlay extends UIElement {
         UIDocument window = document();
         if (window == null) return;
         window.scheduler().everyIfAbsent(this, tickHook);
+        refresh.disconnect();
+        refresh = window.scheduler().repeat(this, REFRESH_SECONDS, () -> write(stats.rows(detail)));
     }
 
     @Override
@@ -285,10 +289,6 @@ public class FrameStatsOverlay extends UIElement {
 
     private void tickFrame(float deltaSeconds) {
         ticks++;
-        sinceRefresh += deltaSeconds;
-        if (sinceRefresh < REFRESH_SECONDS) return;
-        sinceRefresh = 0f;
-        write(stats.rows(detail));
     }
 
     /**
