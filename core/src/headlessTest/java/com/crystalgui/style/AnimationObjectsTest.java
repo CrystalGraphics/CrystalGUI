@@ -80,6 +80,8 @@ public class AnimationObjectsTest {
         assertEquals(15f, at(0.5), 0.5f);
         animation.pause();
         assertEquals(Animation.PlayState.PAUSED, animation.playState());
+        // A pause takes hold at its frame, as the web's
+        at(0.5);
         assertEquals("held", 15f, at(1.5), 0.5f);
         // The CSS says run, and a paused animation stays paused
         card.addClass("go");
@@ -88,6 +90,8 @@ public class AnimationObjectsTest {
         assertEquals("seeked, still paused", 25f, at(1.7), 0.5f);
         animation.play();
         assertEquals(Animation.PlayState.RUNNING, animation.playState());
+        // It runs on from its hold at its frame
+        at(1.7);
         assertEquals(30f, at(2.4), 0.5f);
     }
 
@@ -174,10 +178,12 @@ public class AnimationObjectsTest {
         assertNull(transition.animationName());
         assertEquals(30f, at(0.5), 0.5f);
         transition.pause();
+        at(0.5);
         assertEquals("held", 30f, at(0.9), 0.5f);
         transition.currentTime(250);
         assertEquals("seeked, still held", 25f, at(1.0), 0.5f);
         transition.play();
+        at(1.0);
         assertEquals(40f, at(2.0), 0.5f);
         assertEquals("over: it is gone", List.of(), card.getAnimations());
     }
@@ -220,6 +226,8 @@ public class AnimationObjectsTest {
         assertEquals("idle, it shows nothing", 20f, at(0.5), 0.5f);
         made.play();
         assertEquals(Animation.PlayState.RUNNING, made.playState());
+        // Its start is the frame it was played in, as the web resolves a pending play at that frame's commit
+        at(0.5);
         assertEquals("from its start when it plays: 0.75 s in", 25f, at(1.25), 0.5f);
         assertTrue(card.getAnimations().contains(made));
     }
@@ -231,6 +239,7 @@ public class AnimationObjectsTest {
         document.append(other);
         Animation made = card.animate(List.of(Keyframe.at(0).set("width", "10px"), Keyframe.at(1).set("width", "30px")),
                 EffectTiming.of(1000));
+        at(0);     // the frame it was played in, which starts it
         assertEquals(15f, at(0.25), 0.5f);
         made.effect(widen(other));
         at(0.75);
@@ -243,5 +252,18 @@ public class AnimationObjectsTest {
     public void aTargetInNoDocumentCannotPlay() {
         Animation made = new Animation(widen(new UIElement()), AnimationTimeline.AUTO);
         assertThrows(IllegalStateException.class, made::play);
+    }
+
+    @Test
+    public void aTransitionWhoseKeyframesAreSetFromJavaPlaysThem() {
+        play(".card { transition: width 1s linear; } .card.on { width: 40px; }");
+        card.addClass("on");
+        at(0);
+        Animation transition = card.getAnimations().get(0);
+        assertEquals(30f, at(0.5), 0.5f);
+        transition.effect().keyframes(List.of(Keyframe.at(0).set("width", "100px"), Keyframe.at(1).set("width", "200px")));
+        assertEquals("its own keyframes, at its own time", 160f, at(0.6), 0.5f);
+        assertEquals("still a transition", Animation.Origin.CSS_TRANSITION, transition.origin());
+        assertEquals("width", transition.transitionProperty());
     }
 }

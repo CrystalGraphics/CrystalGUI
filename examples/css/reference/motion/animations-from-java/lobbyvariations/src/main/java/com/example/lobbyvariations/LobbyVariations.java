@@ -53,6 +53,14 @@ public final class LobbyVariations {
             .start("main")
             .build();
 
+    public static final ApplicationKind PLUS_ONE = ApplicationKind.define("lobbyvariations:plusone")
+            .title("Lobby")
+            .window(w -> w.size(480, 400))
+            .sheet("lobby:lobby")        // assets/lobby/ui/styles/lobby.css
+            .routes(r -> r.page("main", app -> new PlusOnePage()))
+            .start("main")
+            .build();
+
     private LobbyVariations() {
     }
 }

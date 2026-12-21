@@ -245,20 +245,29 @@ To tell them apart, each one says where it came from:
 `pause()` holds the animation where it is, and `play()` runs it on from there. `playState()` says which it's doing. The page
 has nothing to undo: what the ring shows while it's held is the moment it stopped at.
 
+The app draws its window again many times a second, and each picture it draws is a **frame**. A `play()` or a `pause()` takes
+hold at the next one, which [A play or a pause takes hold at the next frame](#a-play-or-a-pause-takes-hold-at-the-next-frame)
+explains below.
+
 These are everything Java can do to an animation while it plays:
 
 | Call | What it does |
 |---|---|
-| `play()` | runs it from where it is. If it was over, from its start. If it was cancelled, from its start, back on the element |
-| `pause()` | holds it where it is |
-| `currentTime()` | where it is, in milliseconds since it started, its delay included |
+| `play()` | runs it from where it is, from the next frame. If it was over, from its start. If it was cancelled, from its start, back on the element |
+| `pause()` | holds it where it is at the next frame |
+| `currentTime()` | where it is, in milliseconds since it started, its delay included. `null` if it has never played, or once it's cancelled |
 | `currentTime(ms)` | moves it to that moment. A held animation stays held there, and a running one runs on from there |
+| `startTime()` | the moment it started, in milliseconds of the app's clock. `null` while it's held, or waiting for its first frame |
+| `startTime(ms)` | runs it as if it had started at that moment. `startTime(null)` holds it where it is |
 | `playbackRate(rate)` | how fast it runs: `2` is twice as fast, and a negative number runs it backwards. `0` throws: use `pause()` |
+| `updatePlaybackRate(rate)` | the same, from the next frame. Until then `playbackRate()` still gives the old rate |
 | `reverse()` | runs it the other way, from where it is |
 | `finish()` | moves it to its end, or its start if it runs backwards. One that repeats for ever has no end, and throws `IllegalStateException` |
 | `cancel()` | takes it off the element, and nothing it showed stays |
 | `playState()` | `RUNNING`, `PAUSED`, `FINISHED`, or `IDLE` once it's cancelled |
 | `overallProgress()` | how far through it is, from `0` to `1`, or `null` if it repeats for ever |
+| `pending()` | `true` while a `play()`, `pause()` or `updatePlaybackRate()` waits for the next frame |
+| `ready()` | a `CompletionStage<Animation>` that completes once nothing is pending |
 
 **A CSS animation you control stays as you left it,** for as long as the CSS asks for it:
 
@@ -268,6 +277,23 @@ These are everything Java can do to an animation while it plays:
   it back.
 - **A transition you touch** keeps its own clock from then on. Run back to its start, it shows where it began until you
   `play()` or `cancel()` it.
+
+### A play or a pause takes hold at the next frame
+
+`play()` and `pause()` return at once, but the animation only starts or stops with the next frame, as on the web. That way an animation you start while a page is being built starts when the page first shows, not partway through.
+
+While it waits, `pending()` is `true`. A playing animation shows its first moment and its `startTime()` is `null`. A
+pausing one runs on until that frame. `ready()` completes when the frame comes.
+
+`ready()` is how you line two animations up. Here, `ring` and `glow` are two animations of the same length, on two elements,
+started together. The glow waits until the ring has started, then starts at the same moment, so they pulse in step:
+
+```java
+        ring.ready().thenRun(() -> glow.startTime(ring.startTime()));
+```
+
+`startTime(ms)` runs an animation as if it had started at that moment, so two with the same start show the same moment from
+then on. It also stops waiting: whatever was pending happens at once.
 
 ### Hearing when it's over
 
@@ -300,7 +326,8 @@ new count only exists once a player has joined, so the movement belongs with the
 
 <img src="../../../../images/css/reference/motion/animations-from-java/someone-joins.webp" alt="A clip of a small dark window. The pointer presses Someone joins, and the words 7 of 10 players become 8 of 10 players, flashing bright yellow, then fading back to grey" width="520">
 
-- **It starts at once,** and returns its `Animation`, so everything above works on it too.
+- **It starts with the next frame,** like a `play()`, and returns its `Animation` at once, so everything above works on it
+  too.
 - **The element has to be in a document,** on screen in an app. Before then, `animate()` throws `IllegalStateException`.
   In a press, as here, it always is. While a page is being made, wait for its `onConnected`.
 - **It plays after the element's CSS animations,** so if both change one property, this one wins.
@@ -320,6 +347,26 @@ A **`Keyframe`** is one moment and the values at it:
 The first moment is at `0` and the last at `1` unless you give them places, and the places can't go down. A property that a
 moment leaves out takes the element's own value. A name or a value that isn't CSS throws `IllegalArgumentException`.
 
+**`Keyframe.indexed()` writes them a property at a time** instead, as a list of values for each property:
+
+```java
+        List<Keyframe> pop = Keyframe.indexed()
+                .values("opacity", "1", "1", "0")
+                .values("transform", "translateY(0px)", "translateY(-18px)")
+                .build();
+```
+
+Each property's values are spread evenly from the start to the end. Here the opacity's three are at `0`, `0.5` and `1`, and
+the transform's two at `0` and `1`. Values that land at the same place share a moment, so `pop` has three: both properties at
+`0`, the opacity alone at `0.5`, and both again at `1`. A property with one value has it at the end.
+
+| Call | What it does |
+|---|---|
+| `.values("left", "10px", "20px")` | one property's values, as you'd write them in CSS |
+| `.offsets(0.0, null, 0.8)` | places for the moments, in order. `null`, or one left out, is spread evenly |
+| `.easings(CgEasings.EASE_IN, CgEasings.EASE_OUT)` | each moment's timing function, in order. Too few start again from the first |
+| `.composites(Composite.ADD)` | each moment's [animation-composition](animations.md#animation-composition), repeated the same way |
+
 **`EffectTiming`** is how it plays. Each call gives a changed copy, so you can chain them: `EffectTiming.of(900).delay(200)`.
 
 | Call | What it does | When you don't say |
@@ -335,7 +382,22 @@ moment leaves out takes the element's own value. A name or a value that isn't CS
 
 `animation.effect()` is what it plays. `effect().updateTiming(...)` and `effect().keyframes(...)` change it while it plays,
 and `effect().computedTiming()` says where it has got to. Changing a CSS animation's effect this way keeps your change: the
-CSS no longer sets that part.
+CSS no longer sets that part. New keyframes on a transition's effect make it play them instead of its two values. It's still a
+transition: its `transitionProperty()` and its events stay.
+
+**An animation can be made first and played later.** `animate()` makes one and plays it. `new Animation(effect, timeline)`
+only makes it, and it's idle, with nothing to show, until you `play()` it:
+
+```java
+        Animation flash = new Animation(
+                new KeyframeEffect(count, Arrays.asList(Keyframe.at(0).set("color", "#ffd60a")), EffectTiming.of(900)),
+                AnimationTimeline.AUTO);
+        flash.play();
+```
+
+`AnimationTimeline.AUTO` is the app's own clock, which `animate()` uses too. While it plays, `flash.effect(...)` gives it
+another `KeyframeEffect` to play from the moment it's at, which can be on another element, and `flash.timeline(...)` moves it
+to another timeline, such as a [ScrollTimeline](#follow-scrolling).
 
 ### Keep what it did after it's gone
 
@@ -778,6 +840,60 @@ Removing one stops the animations that play it.
 
 Your changes last until the stylesheet's file is read again, such as when you change the file while the game runs. Then it's
 as the file says.
+
+### Animate a ::before or ::after
+
+An element's `::before` and `::after` are made from its CSS, so Java has no element to call `animate()` on. Give the effect
+the element and the name of its pseudo-element instead. Here, each new player makes a yellow **+1** rise beside the count and
+fade away, without an element of its own:
+
+```css
+.count-row {
+    flex-direction: row; align-items: center; gap: 8px;
+}
+
+.count-row::after {
+    content: "+1";
+    color: #ffd60a;
+    font-size: 18px; font-weight: bold;
+    opacity: 0;
+}
+```
+
+The **+1** rests with `opacity: 0`, so it's there but can't be seen until something animates it.
+
+```java
+        UIElement countRow = new UIElement();
+        countRow.addClass("count-row");
+        countRow.append(count);
+
+        append(searching, countRow, buttons);
+```
+
+This one puts the count in a row of its own, and its `::after` is the **+1**. Then, in `join.onPressed`, replace the
+`count.animate(...)` call with:
+
+```java
+            countRow.animate(new KeyframeEffect(countRow, "::after",
+                    Keyframe.indexed()
+                            .values("opacity", "1", "1", "0")
+                            .values("transform", "translateY(0px)", "translateY(-18px)")
+                            .build(),
+                    EffectTiming.of(800)));
+```
+
+Add `import com.crystalgui.style.animation.KeyframeEffect;` with the other `import` lines.
+
+<img src="../../../../images/css/reference/motion/animations-from-java/plus-one.webp" alt="A clip of the Lobby window. The pointer presses Someone joins, and 7 of 10 players becomes 8 of 10 players while a yellow +1 appears beside it, rises a little and fades away. It presses again, and another +1 rises beside 9 of 10 players" width="520">
+
+`"::after"` makes the effect animate the row's `::after`, not the row. The **+1** shows for the first half, then fades while it
+rises the rest of the way. When the `800` milliseconds are over the animation leaves nothing behind, so the **+1** is back to
+its own `opacity: 0`.
+
+- **The name** can be `"::before"`, `"::after"` or `"::marker"`. Any other throws `IllegalArgumentException`.
+- **The pseudo-element has to exist** when it plays: one with no `content` is never made, and `animate()` throws
+  `IllegalStateException`, naming it.
+- **A text element has no `::before` or `::after`.** That's why the **+1** is on the row around the count, not on the count.
 
 ---
 
