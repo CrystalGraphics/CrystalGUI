@@ -1,6 +1,17 @@
 package com.crystalgui.style.animation;
 
 import com.crystalgraphics.easing.CgEasing;
+import com.crystalgraphics.easing.CgEasings;
+import com.crystalgui.render.image.CgUiImage;
+import com.crystalgui.style.ElementStyle;
+import com.crystalgui.style.property.IValueInterpolator;
+import com.crystalgui.style.property.Shorthands;
+import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.property.layout.dimension.CalcSize;
+import com.crystalgui.style.transition.InterpolateSize;
+import com.crystalgui.style.transition.TransitionPhase;
+import com.crystalgui.style.transition.TransitionSpec;
+import dev.vfyjxf.taffy.style.TaffyDimension;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.property.StyleProperty;
@@ -13,6 +24,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -82,9 +94,20 @@ public final class AnimationEngine {
         double position = Double.NaN;
         /** The frames with each range-placed one at its offset now, or null where none is. */
         Keyframes resolved;
+        /** A transition's property and the two values it runs between, as Blink's two typed keyframes; null for an animation. */
+        @Nullable
+        StyleProperty<?> transitioned;
+        Object from, to;
+        /** What changes one image into the other, where a transition's {@code material()} drives an image. */
+        @Nullable
+        CgUiImage.Material material;
+        /** It has sent {@code transitionstart}. */
+        boolean begun;
     }
 
     private static final class Animated {
+        /** Its transitions, by property name: below every animation, as the web composites them. */
+        final List<Running> transitions = new ArrayList<>();
         final List<Running> running = new ArrayList<>();
         /** Cancelled from Java, and kept so the CSS asking for it again does not bring it back. */
         final List<Running> parked = new ArrayList<>();
@@ -110,6 +133,10 @@ public final class AnimationEngine {
 
     /** The document's time, in nanoseconds. */
     private final LongSupplier time;
+    /** Size transitions to a keyword, waiting for a layout to say how big the keyword is. */
+    private final Map<Running, Request> awaiting = new IdentityHashMap<>();
+    /** Transition events a tick reached, sent once it is over: a listener may remove the element it is told of. */
+    private final List<TransitionEvent> transitionEvents = new ArrayList<>();
 
     /** Animations of {@code keyframes} timed by {@code nanos}: its document's timeline ({@code DocumentTimeline::nanos}). */
     public AnimationEngine(Function<String, Keyframes> keyframes, LongSupplier nanos) {
@@ -144,11 +171,15 @@ public final class AnimationEngine {
         return one.handle;
     }
 
-    /** The animations on {@code element} in the web's order: its CSS animations, then those made from Java. */
+    /** The animations on {@code element} in the web's order: its transitions, its CSS animations, then Java's. */
     public List<Animation> animationsOf(Styleable element) {
         Animated animated = active.get(element);
         if (animated == null) return List.of();
-        List<Animation> out = new ArrayList<>(animated.running.size());
+        List<Animation> out = new ArrayList<>(animated.transitions.size() + animated.running.size());
+        for (Running one : animated.transitions) {
+            if (one.handle == null) one.handle = new Animation(new RunningBackend(element, one));
+            out.add(one.handle);
+        }
         for (Running one : animated.running) {
             if (one.handle == null) one.handle = new Animation(new RunningBackend(element, one));
             out.add(one.handle);
@@ -221,7 +252,11 @@ public final class AnimationEngine {
         private void reinstate() {
             Animated animated = animated();
             animated.parked.remove(one);
-            if (!animated.running.contains(one)) animated.running.add(one);
+            if (one.transitioned != null) {
+                if (!animated.transitions.contains(one)) insertTransition(animated, one);
+            } else if (!animated.running.contains(one)) {
+                animated.running.add(one);
+            }
             one.replaced = false;
             animated.stale = true;
         }
@@ -233,11 +268,13 @@ public final class AnimationEngine {
 
         @Override
         public Animation.Origin origin() {
+            if (one.transitioned != null) return Animation.Origin.CSS_TRANSITION;
             return one.scripted ? Animation.Origin.SCRIPT : Animation.Origin.CSS_ANIMATION;
         }
 
         @Override
         public String name() {
+            if (one.transitioned != null) return one.transitioned.name;
             return one.scripted ? null : one.spec.name();
         }
 
@@ -312,6 +349,15 @@ public final class AnimationEngine {
         @Override
         public void cancel() {
             one.cancelled = true;
+            if (one.transitioned != null) {
+                Animated animated = active.get(element);
+                if (animated != null && animated.transitions.remove(one)) {
+                    awaiting.remove(one);
+                    element.transitionEvent(one.transitioned.name, TransitionPhase.CANCEL);
+                    endSlot(element, animated, one.transitioned);
+                }
+                return;
+            }
             Animated animated = animated();
             animated.running.remove(one);
             // A CSS animation is remembered so the CSS asking for it again does not bring it back
@@ -329,6 +375,12 @@ public final class AnimationEngine {
             one.ended = false;
             one.userPlayState = true;
             reinstate();
+            if (one.transitioned != null) {
+                one.begun = false;
+                startSlot(element, one.transitioned, one.from);
+                animated().shown.put(one.transitioned, one.from);
+                element.transitionEvent(one.transitioned.name, TransitionPhase.RUN);
+            }
         }
 
         @Override
@@ -348,8 +400,14 @@ public final class AnimationEngine {
         }
 
         @Override
+        @SuppressWarnings({"unchecked", "rawtypes"})
         public KeyframeEffect effect() {
-            if (one.effect == null) {
+            if (one.effect == null && one.transitioned != null) {
+                StyleProperty property = one.transitioned;
+                one.effect = new KeyframeEffect(element, List.of(Keyframe.at(0).set(property, one.from),
+                        Keyframe.at(1).set(property, one.to)), timingOf(one.spec));
+                attach(element, one, one.effect);
+            } else if (one.effect == null) {
                 one.effect = KeyframeEffect.over(element, one.frames, timingOf(one.spec));
                 attach(element, one, one.effect);
             }
@@ -368,6 +426,9 @@ public final class AnimationEngine {
 
         @Override
         public void range(AnimationRange range) {
+            if (one.transitioned != null) {
+                throw new UnsupportedOperationException("a transition runs on the document's clock, which has no range");
+            }
             one.spec = one.spec.withRange(range);
             one.timingFrozen = true;
             stale();
@@ -375,6 +436,9 @@ public final class AnimationEngine {
 
         @Override
         public void trigger(@Nullable AnimationTrigger trigger) {
+            if (one.transitioned != null) {
+                throw new UnsupportedOperationException("a transition is started by its style change, not by a trigger");
+            }
             one.spec = one.spec.withTrigger(trigger);
             one.timingFrozen = true;
             one.triggered = false;
@@ -384,6 +448,250 @@ public final class AnimationEngine {
             one.moved = now();
             stale();
         }
+    }
+
+    // ── Transitions ─────────────────────────────────────────────────────────────────────────────────────────────
+
+    /** {@code property} of {@code element} is to become {@code keyword}: how many pixels is that? */
+    public record Request(Styleable element, StyleProperty<?> property, TaffyDimension keyword) {
+    }
+
+    private record Ends(TaffyDimension from, boolean pending) {
+    }
+
+    private record TransitionEvent(Styleable element, String property, TransitionPhase phase) {
+    }
+
+    /**
+     * Offered every change of a property's computed value by the style pass, as Blink's
+     * {@code CalculateTransitionUpdateForPropertyHandle}: starts a transition from {@code from} to {@code to} where the
+     * element's {@code transition} asks for one, and answers whether it did. One already running on the property runs on
+     * from the value it shows. Where none starts, the caller shows {@code to} at once.
+     */
+    public <T> boolean transition(Styleable element, StyleProperty<T> property, @Nullable T from, @Nullable T to) {
+        // Nothing to blend with an unset end: the caller shows the new value, and a stale transition stops
+        if (from == null || to == null) {
+            cancelTransition(element, property);
+            return false;
+        }
+        TransitionSpec spec = transitionSpec(element, property);
+        // A property that cannot be blended changes at once unless the transition says `allow-discrete`
+        boolean discrete = property.isDiscrete() || property.getInterpolator() == IValueInterpolator.BINARY;
+        if (spec == null || spec.durationNanos() <= 0 || discrete && !spec.allowDiscrete()) {
+            cancelTransition(element, property);
+            return false;
+        }
+        // A keyword and a length do not blend: that is the discrete case, unless `interpolate-size` joins them
+        if (!spec.allowDiscrete() && keywordAgainstNumber(from, to) && intrinsicEnds(element, property, from, to) == null) {
+            cancelTransition(element, property);
+            return false;
+        }
+        long now = time.getAsLong();
+        Object animateFrom = from;
+        Animated animated = active.get(element);
+        Running inFlight = animated == null ? null : transitionOf(animated, property);
+        if (inFlight != null) {
+            animateFrom = awaiting.containsKey(inFlight) ? inFlight.from
+                    : transitionValue(inFlight, transitionProgress(inFlight, now));
+            animated.transitions.remove(inFlight);
+            transitionCancelled(element, inFlight);
+        }
+        Ends ends = intrinsicEnds(element, property, animateFrom, to);
+        if (ends != null) animateFrom = ends.from();
+        Running one = new Running();
+        one.transitioned = property;
+        one.from = animateFrom;
+        one.to = to;
+        one.material = drivenByMaterial(property) ? spec.material() : null;
+        one.start = now;
+        one.spec = new AnimationSpec(property.name, spec.durationNanos(), CgEasings.LINEAR, spec.easing(), 0,
+                spec.delayNanos(), 0, 1, false, false, false, true, false, AnimationTimeline.AUTO, AnimationRange.NORMAL,
+                Composition.Mode.REPLACE, null);
+        one.named = new StyleProperty<?>[] {property};
+        if (ends != null && ends.pending()) awaiting.put(one, new Request(element, property, (TaffyDimension) to));
+        if (animated == null) {
+            animated = new Animated();
+            active.put(element, animated);
+        }
+        insertTransition(animated, one);
+        animated.stale = true;
+        // Shown at once: the new value never shows for a frame before the tick samples it
+        startSlot(element, property, animateFrom);
+        animated.shown.put(property, animateFrom);
+        element.transitionEvent(property.name, TransitionPhase.RUN);
+        return true;
+    }
+
+    /** Whether a layout has sizes to measure for transitions. */
+    public boolean hasRequests() {
+        return !awaiting.isEmpty();
+    }
+
+    public List<Request> requests() {
+        return new ArrayList<>(awaiting.values());
+    }
+
+    /** The keyword of {@code request} came to {@code pixels}: the transition runs from where it is to there. */
+    public void resolve(Request request, float pixels) {
+        Animated animated = active.get(request.element());
+        if (animated == null) return;
+        Running one = transitionOf(animated, request.property());
+        if (one == null || awaiting.remove(one) == null) return;
+        one.to = TaffyDimension.length(pixels);
+        one.start = time.getAsLong();
+        animated.stale = true;
+    }
+
+    @Nullable
+    private static Running transitionOf(Animated animated, StyleProperty<?> property) {
+        for (int i = 0; i < animated.transitions.size(); i++) {
+            if (animated.transitions.get(i).transitioned == property) return animated.transitions.get(i);
+        }
+        return null;
+    }
+
+    private static void insertTransition(Animated animated, Running one) {
+        int at = 0;
+        while (at < animated.transitions.size()
+                && animated.transitions.get(at).transitioned.name.compareTo(one.transitioned.name) < 0) {
+            at++;
+        }
+        animated.transitions.add(at, one);
+    }
+
+    /** Stops the transition on {@code property}, which the cascade now shows as it is. */
+    private void cancelTransition(Styleable element, StyleProperty<?> property) {
+        Animated animated = active.get(element);
+        if (animated == null) return;
+        Running one = transitionOf(animated, property);
+        if (one == null) return;
+        animated.transitions.remove(one);
+        transitionCancelled(element, one);
+        endSlot(element, animated, property);
+    }
+
+    private void transitionCancelled(Styleable element, Running one) {
+        awaiting.remove(one);
+        one.cancelled = true;
+        if (one.handle != null) one.handle.cancelledByEngine();
+        element.transitionEvent(one.transitioned.name, TransitionPhase.CANCEL);
+    }
+
+    /** {@code one} at {@code now}, into {@link #sampled}, and the events it reached since the last. */
+    private void sampleTransition(Styleable element, Running one, long now) {
+        long elapsed = cur(one, now) - one.spec.delay();
+        if (elapsed >= 0 && !one.begun) {
+            one.begun = true;
+            transitionEvents.add(new TransitionEvent(element, one.transitioned.name, TransitionPhase.START));
+        }
+        boolean waits = awaiting.containsKey(one);
+        double progress = waits ? 0 : transitionProgress(one, now);
+        if (progress >= 1) {
+            if (!one.ended) {
+                one.ended = true;
+                transitionEvents.add(new TransitionEvent(element, one.transitioned.name, TransitionPhase.END));
+            }
+            // Run forward to its end it is over, and taken off; played back to its start it stays
+            if (one.rate > 0) return;
+        } else {
+            one.ended = false;
+        }
+        show(one.transitioned, transitionValue(one, progress), sampled.indexOf(one.transitioned));
+    }
+
+    /** How far through its duration {@code one} is at {@code now}: 0 through its delay. */
+    private static double transitionProgress(Running one, long now) {
+        long elapsed = cur(one, one.pausedAt >= 0 ? one.pausedAt : now) - one.spec.delay();
+        if (elapsed < 0) return 0;
+        if (one.spec.duration() <= 0) return 1;
+        return Math.min(1, elapsed / (double) one.spec.duration());
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Object transitionValue(Running one, double progress) {
+        CgEasing easing = one.spec.effectEasing();
+        float eased = (float) (easing == null ? progress : easing.ease(progress));
+        // Only an image property is given a material
+        if (one.material != null) {
+            if (progress <= 0) return one.from;
+            if (progress >= 1) return one.to;
+            return new CgUiImage.Change((CgUiImage) one.from, (CgUiImage) one.to, eased, one.material);
+        }
+        return ((StyleProperty) one.transitioned).getInterpolator().interpolate(one.from, one.to, eased);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void startSlot(Styleable element, StyleProperty<?> property, Object value) {
+        element.getStyle().startAnimationSlot((StyleProperty) property, value, 0);
+    }
+
+    /** {@code property} back to the cascade at once, and the element's animations sampled again at the next tick. */
+    private static void endSlot(Styleable element, Animated animated, StyleProperty<?> property) {
+        element.getStyle().endAnimationSlot(property);
+        animated.shown.remove(property);
+        animated.stale = true;
+    }
+
+    /** The images a transition's {@code material()} can change one into another. */
+    private static boolean drivenByMaterial(StyleProperty<?> property) {
+        return property == StylePropertyRegistry.BACKGROUND_IMAGE || property == StylePropertyRegistry.OVERLAY
+                || property == StylePropertyRegistry.OUTLINE_IMAGE_SOURCE || property == StylePropertyRegistry.MASK_IMAGE;
+    }
+
+    /** The {@code transition} entry that covers {@code property}: its own, a shorthand's, else {@code all}'s. */
+    @Nullable
+    private static TransitionSpec transitionSpec(Styleable element, StyleProperty<?> property) {
+        ElementStyle style = element.getStyle();
+        List<TransitionSpec> specs = TransitionSpec.overlay(style.getComputed(StylePropertyRegistry.TRANSITION),
+                style.getComputed(StylePropertyRegistry.TRANSITION_PROPERTY),
+                style.getComputed(StylePropertyRegistry.TRANSITION_DURATION),
+                style.getComputed(StylePropertyRegistry.TRANSITION_TIMING_FUNCTION),
+                style.getComputed(StylePropertyRegistry.TRANSITION_DELAY),
+                style.getComputed(StylePropertyRegistry.TRANSITION_BEHAVIOR));
+        if (specs.isEmpty()) return null;
+        TransitionSpec all = null;
+        for (TransitionSpec spec : specs) {
+            if (spec.propertyNameOrAll().equals(property.name)) return spec;
+            // `transition: margin` animates the four margin longhands, as CSS does for a shorthand
+            if (Shorthands.covers(spec.propertyNameOrAll(), property)) return spec;
+            if (spec.propertyNameOrAll().equals(TransitionSpec.ALL)) all = spec;
+        }
+        return all;
+    }
+
+    private static boolean keyword(TaffyDimension size) {
+        if (CalcSize.is(size)) return true;
+        TaffyDimension.Type type = size.getType();
+        return type == TaffyDimension.Type.AUTO || type == TaffyDimension.Type.MIN_CONTENT
+                || type == TaffyDimension.Type.MAX_CONTENT || type == TaffyDimension.Type.FIT_CONTENT;
+    }
+
+    /** What a size transition runs between with {@code interpolate-size: allow-keywords}, or null for the ordinary one. */
+    @Nullable
+    private static Ends intrinsicEnds(Styleable element, StyleProperty<?> property, Object from, Object to) {
+        if (property != LayoutProperties.WIDTH && property != LayoutProperties.HEIGHT) return null;
+        if (!(from instanceof TaffyDimension f) || !(to instanceof TaffyDimension t)) return null;
+        boolean fromKeyword = keyword(f), toKeyword = keyword(t);
+        if (!fromKeyword && !toKeyword) return null;
+        // A calc-size() interpolates by itself; the words need `interpolate-size`
+        boolean words = fromKeyword && !CalcSize.is(f) || toKeyword && !CalcSize.is(t);
+        if (words && element.getStyle().getComputed(StylePropertyRegistry.INTERPOLATE_SIZE) != InterpolateSize.ALLOW_KEYWORDS) {
+            return null;
+        }
+        if (!(fromKeyword || f.isLength()) || !(toKeyword || t.isLength())) return null;
+        float pixels = fromKeyword ? element.measuredSize(property == LayoutProperties.WIDTH) : f.getValue();
+        return Float.isNaN(pixels) ? null : new Ends(TaffyDimension.length(pixels), toKeyword);
+    }
+
+    private static boolean keywordAgainstNumber(Object from, Object to) {
+        return from instanceof TaffyDimension f && to instanceof TaffyDimension t && f.getType() != t.getType()
+                && (!numeric(f) || !numeric(t));
+    }
+
+    private static boolean numeric(TaffyDimension size) {
+        if (CalcSize.is(size)) return false;
+        return size.getType() == TaffyDimension.Type.LENGTH || size.getType() == TaffyDimension.Type.PERCENT
+                || size.getType().name().equals("CALC");
     }
 
     /** Whether an animation is made from {@code property}, so a change to it has to reach {@link #changed}. */
@@ -405,6 +713,7 @@ public final class AnimationEngine {
     public boolean isAnimating() {
         if (!changed.isEmpty()) return true;
         for (Animated each : active.values()) {
+            if (!each.transitions.isEmpty()) return true;
             for (Running one : each.running) {
                 if (one.spec.trigger() != null) {
                     if (one.direction != 0) return true;
@@ -423,6 +732,14 @@ public final class AnimationEngine {
         if (gone == null) return;
         gone.gone = true;
         gone.waiting = false;
+        for (int i = 0; i < gone.transitions.size(); i++) {
+            Running one = gone.transitions.get(i);
+            awaiting.remove(one);
+            one.cancelled = true;
+            element.transitionEvent(one.transitioned.name, TransitionPhase.CANCEL);
+            if (one.handle != null) one.handle.cancelledByEngine();
+        }
+        gone.transitions.clear();
         for (int i = 0; i < gone.running.size(); i++) {
             Running one = gone.running.get(i);
             cancelled(element, one);
@@ -449,11 +766,19 @@ public final class AnimationEngine {
                 var entry = entries.next();
                 Animated animated = entry.getValue();
                 apply(entry.getKey(), animated, now);
-                if (animated.running.isEmpty() && animated.parked.isEmpty() && animated.shown.isEmpty() && !animated.waiting) entries.remove();
+                if (animated.transitions.isEmpty() && animated.running.isEmpty() && animated.parked.isEmpty()
+                        && animated.shown.isEmpty() && !animated.waiting) {
+                    entries.remove();
+                }
             }
         } finally {
             ticking = false;
         }
+        for (int i = 0; i < transitionEvents.size(); i++) {
+            TransitionEvent event = transitionEvents.get(i);
+            event.element().transitionEvent(event.property(), event.phase());
+        }
+        transitionEvents.clear();
     }
 
     /** Keeps the animations still named, in their places, and starts the new ones. */
@@ -529,6 +854,12 @@ public final class AnimationEngine {
         // Nothing moved since the last frame: nothing is worked out again
         boolean still = !animated.stale;
         animated.gone = false;
+        for (int i = 0; i < animated.transitions.size(); i++) {
+            Running one = animated.transitions.get(i);
+            double position = position(element, one, one.pausedAt >= 0 ? one.pausedAt : now);
+            still &= position == one.position && !awaiting.containsKey(one);
+            one.position = position;
+        }
         for (int i = 0; i < animated.running.size(); i++) {
             Running one = animated.running.get(i);
             double position = position(element, one, one.pausedAt >= 0 ? one.pausedAt : now);
@@ -554,12 +885,24 @@ public final class AnimationEngine {
         animated.stale = false;
         sampled.clear();
         sampledValues.clear();
+        for (int i = 0; i < animated.transitions.size(); i++) {
+            Running one = animated.transitions.get(i);
+            sampleTransition(element, one, one.pausedAt >= 0 ? one.pausedAt : now);
+        }
         for (int i = 0; i < animated.running.size(); i++) {
             Running one = animated.running.get(i);
             sample(element, one, one.pausedAt >= 0 ? one.pausedAt : now);
         }
         pollHandles(animated);
         if (animated.gone) return;
+        // A transition run forward to its end is over: the cascade shows where it ended
+        for (int i = animated.transitions.size() - 1; i >= 0; i--) {
+            Running one = animated.transitions.get(i);
+            if (one.ended && one.rate > 0) {
+                animated.transitions.remove(i);
+                awaiting.remove(one);
+            }
+        }
         // What no animation shows any more goes back to the cascade
         if (!animated.shown.isEmpty()) {
             var shown = animated.shown.entrySet().iterator();
@@ -584,6 +927,10 @@ public final class AnimationEngine {
     }
 
     private static void pollHandles(Animated animated) {
+        for (int i = 0; i < animated.transitions.size(); i++) {
+            Animation handle = animated.transitions.get(i).handle;
+            if (handle != null) handle.poll();
+        }
         for (int i = 0; i < animated.running.size(); i++) {
             Animation handle = animated.running.get(i).handle;
             if (handle != null) handle.poll();
@@ -805,12 +1152,17 @@ public final class AnimationEngine {
             Object under = had < 0 ? underlying(element, property) : sampledValues.get(had);
             Object value = between(element, one.resolved != null ? one.resolved : one.frames, one.spec, property, at, under);
             if (value == null) continue;
-            if (had < 0) {
-                sampled.add(property);
-                sampledValues.add(value);
-            } else {
-                sampledValues.set(had, value);       // a later animation wins
-            }
+            show(property, value, had);
+        }
+    }
+
+    /** {@code value} for {@code property} this pass, at {@code had} in {@link #sampled} or added: a later animation wins. */
+    private void show(StyleProperty<?> property, Object value, int had) {
+        if (had < 0) {
+            sampled.add(property);
+            sampledValues.add(value);
+        } else {
+            sampledValues.set(had, value);
         }
     }
 

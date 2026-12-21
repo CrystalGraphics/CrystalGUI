@@ -55,7 +55,6 @@ import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.theme.ResolvedTheme;
 import com.crystalgui.style.theme.ThemeSet;
-import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.style.variable.Conditions;
 import com.crystalgui.style.variable.DeferredValue;
 import com.crystalgui.style.variable.StyleEnvironment;
@@ -83,7 +82,7 @@ import java.util.function.Supplier;
 
 /**
  * One document's cascade: its stylesheets, the elements waiting to be restyled, and its transitions
- * ({@link TransitionEngine}). Driven once per frame from {@code UIDocument.frame}, before layout.
+ * ({@link AnimationEngine}). Driven once per frame from {@code UIDocument.frame}, before layout.
  *
  * <p>An element is restyled in three steps, parents first:</p>
  * <ol>
@@ -188,8 +187,6 @@ public final class StyleEngine {
     @Getter
     private final DocumentTimeline timeline = DocumentTimeline.forDocument();
 
-    @Getter
-    private final TransitionEngine transitionEngine = new TransitionEngine(timeline::nanos);
 
     /** What the sheets' {@code @view-transition} says: the last that has one decides. */
     public ViewTransitionRule navigationViewTransition() {
@@ -209,15 +206,15 @@ public final class StyleEngine {
 
     /** Whether a size transition waits for a layout to measure the keyword it goes to. */
     public boolean hasIntrinsicRequests() {
-        return transitionEngine.hasRequests();
+        return animationEngine.hasRequests();
     }
 
-    public List<TransitionEngine.Request> intrinsicRequests() {
-        return transitionEngine.requests();
+    public List<AnimationEngine.Request> intrinsicRequests() {
+        return animationEngine.requests();
     }
 
-    public void resolveIntrinsic(TransitionEngine.Request request, float pixels) {
-        transitionEngine.resolve(request, pixels);
+    public void resolveIntrinsic(AnimationEngine.Request request, float pixels) {
+        animationEngine.resolve(request, pixels);
     }
     private final AnimationEngine animationEngine = new AnimationEngine(this::keyframes, timeline::nanos);
 
@@ -241,11 +238,9 @@ public final class StyleEngine {
         return animationEngine.animate(element, effect, timeline);
     }
 
-    /** The animations on {@code element}: its CSS animations, then those made from Java. */
+    /** The animations on {@code element} in the web's order: its transitions, its CSS animations, then Java's. */
     public List<Animation> animationsOf(Styleable element) {
-        List<Animation> out = new ArrayList<>(transitionEngine.animationsOf(element));
-        out.addAll(animationEngine.animationsOf(element));
-        return out;
+        return animationEngine.animationsOf(element);
     }
 
     /** Where an element says its {@code animation-*} values changed. */
@@ -634,7 +629,7 @@ public final class StyleEngine {
      * }</pre>
      */
     public boolean isTransitioning() {
-        return transitionEngine.isAnimating() || animationEngine.isAnimating();
+        return animationEngine.isAnimating();
     }
 
     /**
@@ -648,7 +643,6 @@ public final class StyleEngine {
         themeStarts.remove(element);
         measured.remove(element);
         uncounting(element);
-        transitionEngine.onElementDetached(element);
         animationEngine.onElementDetached(element);
     }
 
@@ -706,9 +700,6 @@ public final class StyleEngine {
             arrivals.clear();
         }
         CgTrace.zoneDone(UiTrace.FRAME, "style:drainDirtyMatch", timed);
-        timed = CgTrace.stamp(UiTrace.FRAME);
-        transitionEngine.tick(deltaSeconds);
-        CgTrace.zoneDone(UiTrace.FRAME, "style:transitions", timed);
         timed = CgTrace.stamp(UiTrace.FRAME);
         animationEngine.tick();
         CgTrace.zoneDone(UiTrace.FRAME, "style:animations", timed);

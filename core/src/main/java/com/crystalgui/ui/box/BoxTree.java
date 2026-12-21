@@ -18,7 +18,7 @@ import com.crystalgui.style.property.visual.WebkitAxisProperties;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.ZoomedLengths;
 import com.crystalgui.style.property.layout.dimension.CalcSize;
-import com.crystalgui.style.transition.TransitionEngine;
+import com.crystalgui.style.animation.AnimationEngine;
 import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.transform.Transform;
@@ -347,7 +347,7 @@ public final class BoxTree {
      */
     private void measureIntrinsics(float width, float height) {
         boolean measured = false;
-        for (TransitionEngine.Request request : document.styles().intrinsicRequests()) {
+        for (AnimationEngine.Request request : document.styles().intrinsicRequests()) {
             if (!(request.element() instanceof UIElement node)) continue;
             Box box = boxes.get(node);
             if (box == null || box.read && taffy.isDirty(box.taffyId)) continue;

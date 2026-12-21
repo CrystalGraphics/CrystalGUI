@@ -140,6 +140,8 @@ public final class DocumentTimeline implements Timeline {
         private LongSupplier source = HOST_TIME;
         /** The document's time at the source's reading {@code sourceAt}, and how fast it runs from there. */
         private long base, sourceAt;
+        /** The source's last reading: a host's that comes back below it has set its clock back. */
+        private long lastRead;
         private double rate = 1, playbackRate = 1;
         private long now;
         private boolean sampled;
@@ -156,12 +158,13 @@ public final class DocumentTimeline implements Timeline {
                 base = read;
                 sourceAt = read;
                 sampled = true;
-            } else if (read < sourceAt && source == HOST_TIME) {
+            } else if (read < lastRead && source == HOST_TIME) {
                 // The host set its clock back (a scene reloaded, a studio reset): re-anchored, so the document's time
                 // never decreases. A test's clock is followed exactly, back as well as on
                 base = now;
                 sourceAt = read;
             }
+            lastRead = read;
             now = base + (long) ((read - sourceAt) * rate);
         }
 
@@ -176,6 +179,7 @@ public final class DocumentTimeline implements Timeline {
             long read = source.getAsLong();
             base = read;
             sourceAt = read;
+            lastRead = read;
             sampled = true;
             now = read;
         }
@@ -184,6 +188,7 @@ public final class DocumentTimeline implements Timeline {
             long read = source.getAsLong();
             base = sampled ? base + (long) ((read - sourceAt) * rate) : read;
             sourceAt = read;
+            lastRead = read;
             sampled = true;
         }
     }

@@ -10669,7 +10669,6 @@ com/crystalgui/style/StyleEngine
   method public getSheets ()Ljava/util/List;
   method public getSheets (Lcom/crystalgui/style/StyleScope;)Ljava/util/List;
   method public getTimeline ()Lcom/crystalgui/style/animation/DocumentTimeline;
-  method public getTransitionEngine ()Lcom/crystalgui/style/transition/TransitionEngine;
   method public hasIntrinsicRequests ()Z
   method public hasPendingMatches ()Z
   method public hasStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/StyleScope;)Z
@@ -10712,7 +10711,7 @@ com/crystalgui/style/StyleEngine
   method public removeStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/StyleScope;)V
   method public replaceStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/sheet/StyleSheet;)Z
   method public resetRematchCountForTesting ()V
-  method public resolveIntrinsic (Lcom/crystalgui/style/transition/TransitionEngine$Request;F)V
+  method public resolveIntrinsic (Lcom/crystalgui/style/animation/AnimationEngine$Request;F)V
   method public setZoom (FF)V
   method public sheetsRevision ()I
   method public siblingsReached (Lcom/crystalgui/style/invalidation/SiblingGroup;ILcom/crystalgui/style/invalidation/InvalidationReach;)V
@@ -11044,11 +11043,25 @@ com/crystalgui/style/animation/AnimationEngine
   method public animate (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/animation/KeyframeEffect;Lcom/crystalgui/style/animation/AnimationTimeline;)Lcom/crystalgui/style/animation/Animation;
   method public animationsOf (Lcom/crystalgui/style/Styleable;)Ljava/util/List;
   method public changed (Lcom/crystalgui/style/Styleable;)V
+  method public hasRequests ()Z
   method public isAnimating ()Z
   method public keyframesChanged ()V
   method public onElementDetached (Lcom/crystalgui/style/Styleable;)V
+  method public requests ()Ljava/util/List;
+  method public resolve (Lcom/crystalgui/style/animation/AnimationEngine$Request;F)V
   method public tick ()V
+  method public transition (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)Z
   method public,static reads (Lcom/crystalgui/style/property/StyleProperty;)Z
+com/crystalgui/style/animation/AnimationEngine$Request
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleProperty;Ldev/vfyjxf/taffy/style/TaffyDimension;)V
+  method public element ()Lcom/crystalgui/style/Styleable;
+  method public keyword ()Ldev/vfyjxf/taffy/style/TaffyDimension;
+  method public property ()Lcom/crystalgui/style/property/StyleProperty;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/animation/AnimationEvent
   access public,final,record
   extends java/lang/Record
@@ -16204,30 +16217,6 @@ com/crystalgui/style/transition/InterpolateSize
   field public,static,final NUMERIC_ONLY Lcom/crystalgui/style/transition/InterpolateSize;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/transition/InterpolateSize;
   method public,static values ()[Lcom/crystalgui/style/transition/InterpolateSize;
-com/crystalgui/style/transition/TransitionEngine
-  access public,final
-  extends java/lang/Object
-  method public <init> (Ljava/util/function/LongSupplier;)V
-  method public animationsOf (Lcom/crystalgui/style/Styleable;)Ljava/util/List;
-  method public hasRequests ()Z
-  method public isAnimating ()Z
-  method public isAnimating (Lcom/crystalgui/style/Styleable;)Z
-  method public now ()J
-  method public onElementDetached (Lcom/crystalgui/style/Styleable;)V
-  method public requests ()Ljava/util/List;
-  method public resolve (Lcom/crystalgui/style/transition/TransitionEngine$Request;F)V
-  method public tick (F)V
-  method public tryStart (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)Z
-com/crystalgui/style/transition/TransitionEngine$Request
-  access public,final,record
-  extends java/lang/Record
-  method public <init> (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleProperty;Ldev/vfyjxf/taffy/style/TaffyDimension;)V
-  method public element ()Lcom/crystalgui/style/Styleable;
-  method public keyword ()Ldev/vfyjxf/taffy/style/TaffyDimension;
-  method public property ()Lcom/crystalgui/style/property/StyleProperty;
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/transition/TransitionEvent
   access public,final,record
   extends java/lang/Record

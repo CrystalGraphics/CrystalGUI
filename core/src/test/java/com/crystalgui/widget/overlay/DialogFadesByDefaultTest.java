@@ -19,9 +19,8 @@ import com.crystalgui.ui.dom.UIElementRegistry;
  *
  * <h3>Why nothing here asserts an opacity</h3>
  *
- * <p>{@code TransitionEngine} runs on {@code System.nanoTime()} and ignores the delta it is handed, so
- * pumping frames advances a transition by <em>nothing</em> — a test that measures the curve is measuring
- * how long its own loop took to run, which is why one appeared to show a 120ms fade taking 1.6 seconds.
+ * <p>A test's document is timed by the wall clock, not the deltas it is handed, so pumping frames advances a
+ * transition by <em>nothing</em> — a test that measures the curve is measuring how long its own loop took to run, which is why one appeared to show a 120ms fade taking 1.6 seconds.
  * What can be asserted is everything the fade is MADE of: the pair that gives it a value to start from,
  * the class arriving a frame late so there is a laid-out box to start from, {@code display} in the list
  * so the box outlives the close, and the element going unhittable the moment it stops showing.</p>
