@@ -14,6 +14,7 @@ import com.crystalgui.style.animation.EffectTiming;
 import com.crystalgui.style.animation.Keyframe;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.ui.dom.UIElement;
 
 /** A removal that waits for the element's exit animations, as {@code AnimatePresence}. */
@@ -123,5 +124,21 @@ public class ExitAnimationTest {
         frame(300);
         frame(16);
         assertTrue(list.children().isEmpty());
+    }
+
+    @Test
+    public void anExitingElementIsInertAndLosesFocus() {
+        lay(".toast:state(exiting) { animation: out 200ms linear forwards; }");
+        UIElement field = new UIElement();
+        field.setFocusPolicy(FocusPolicy.FOCUSABLE);
+        toast.append(field);
+        frame(0);
+        document.focus().requestFocus(field);
+        assertSame(field, document.focus().focused());
+        toast.removeSelf();
+        assertNull("focus leaves it, as a removal's would", document.focus().focused());
+        assertTrue(document.focus().isInert(field));
+        list.append(toast);
+        assertFalse("added back, it is interactive again", document.focus().isInert(field));
     }
 }

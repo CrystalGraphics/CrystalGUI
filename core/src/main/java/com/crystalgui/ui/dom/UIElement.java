@@ -439,14 +439,14 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     private boolean exitOnRemove;
     @Nullable
     private Connection exit;
-    private boolean hitBeforeExit;
+    private boolean inertBeforeExit;
     /** In the removal its exit ends with: {@link #startsExit} lets it go. */
     private boolean leaving;
 
     /**
      * Lets {@link #remove} wait for this element's exit animations before it leaves the tree, as Framer Motion's
-     * {@code AnimatePresence}: on removal it holds {@code :state(exiting)}, which the stylesheet animates, and takes no
-     * pointer; once nothing with an end runs on it or inside it, it goes.
+     * {@code AnimatePresence}: on removal it holds {@code :state(exiting)}, which the stylesheet animates, and is inert:
+     * no pointer, no keys, and focus leaves it; once nothing with an end runs on it or inside it, it goes.
      *
      * <pre>{@code
      * toast.exitOnRemove(true);
@@ -483,8 +483,10 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         UIDocument document = document();
         if (!exitOnRemove || leaving || document == null) return false;
         if (exit != null) return true;
-        hitBeforeExit = get(Attribute.HIT_TEST);
-        setHitTest(false);
+        // Inert, as Focus and hit-testing both read it, and focus leaves it as a removal's would
+        inertBeforeExit = get(Attribute.INERT);
+        setInert(true);
+        document.focus().forget(this);
         setState(EXITING, true);
         boolean[] styled = {false};
         exit = document.scheduler().every(this, (delta, self) -> {
@@ -505,7 +507,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         exit = null;
         was.disconnect();
         setState(EXITING, false);
-        setHitTest(hitBeforeExit);
+        setInert(inertBeforeExit);
     }
 
     /** Its exit is over: it leaves the tree. */
