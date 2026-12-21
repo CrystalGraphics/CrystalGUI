@@ -544,7 +544,7 @@ public final class ElementStyle {
             // inherits, else the initial value: the ends a transition runs between, never null
             T transitionFrom = oldValue != null ? oldValue : inheritedOrInitial(p, false);
             T transitionTo = newValue != null ? newValue : inheritedOrInitial(p, true);
-            if (engine.getTransitionEngine().tryStart(host, p, transitionFrom, transitionTo)) {
+            if (engine.animations().transition(host, p, transitionFrom, transitionTo)) {
                 return;
             }
         }

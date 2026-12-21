@@ -32,7 +32,7 @@ channel the map names, and read the coverage (`unzoned`, `unexplained`, `GAP`, `
 |---|---|---|---|
 | Jobs | `frame:jobs`, and `done:<job>` per completion | `jobs-busy` | the completion callbacks |
 | Hooks | `frame:hooks` | — | every per-frame `Animation` hook |
-| Style | `style:drainDirtyMatch`, `style:prematch` (a large round on workers), `style:transitions`, `style:warmValues` (a sheet's values parsed on a worker) | `rematched`, `whole-window-invalidations`, `style-matched`, `style-shared`, `style-prematched`, `style-match-us`, `style-apply-us` | who invalidated: `crystalgui.blame` |
+| Style | `style:drainDirtyMatch`, `style:prematch` (a large round on workers), `style:animations` (every transition and animation, sampled), `style:warmValues` (a sheet's values parsed on a worker) | `rematched`, `whole-window-invalidations`, `style-matched`, `style-shared`, `style-prematched`, `style-match-us`, `style-apply-us` | who invalidated: `crystalgui.blame` |
 | Layout | `frame:layout` | — | Taffy and every `Measurable.measure`; CrystalGraphics' text zones show shaping |
 | After layout | `frame:afterLayout` | — | every `afterLayout` hook |
 | Input | `frame:input` | — | the hover diff and every listener the frame's pointer events reach |

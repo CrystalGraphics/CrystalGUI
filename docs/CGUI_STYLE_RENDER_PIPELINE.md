@@ -64,7 +64,7 @@ card.theme().isLight();                    // the theme it's in, not the player'
 
 1. Recompute each touched property's `realSlots` (winner **excluding** `ANIMATION`) and `computedSlots` (including
    it: what is displayed).
-2. Diff old against new `realSlots` and notify listeners, or offer the change to `TransitionEngine` first. Diffing
+2. Diff old against new `realSlots` and notify listeners, or offer the change to the `AnimationEngine` first. Diffing
    `computedSlots` would compare a transition with itself and defeat retargeting.
 
 A reverted property with no candidate left offers `p.initialValue`, not `null`, to the transition engine, so the
@@ -271,11 +271,13 @@ parsing cases) read `research_repos/wpt-css` and skip when it is absent.
 `style/transition/`. `transition: <prop|all> <duration>[ms|s] [<delay>] [<timing-function>]`, comma-separated;
 `TransitionSpec.parse` splits on top-level commas only.
 
-`TransitionEngine.tryStart(element, property, from, to)` gets first refusal on every eligible cascade change. It
-shadows the value with an `ANIMATION` slot, ticked in `StyleEngine.calculateStyle` and cleared when done.
+`AnimationEngine.transition(element, property, from, to)` gets first refusal on every eligible cascade change. A
+transition is an `Animation` like any other, its effect two keyframes, from and to, as Blink's `CSSTransition`: it
+shadows the value with an `ANIMATION` slot at once, is sampled with the element's animations (below them) in
+`StyleEngine.calculateStyle`, and is cleared when done.
 
 - **Interrupt and retarget**: a new target starts from where the transition currently is.
-- **Null guard**: `tryStart` declines, and cancels a stale transition, when an endpoint is `null`.
+- **Null guard**: `transition` declines, and cancels a stale transition, when an endpoint is `null`.
 - **An element's first style applies at once** (CSS's before-change style): nothing transitions until the cascade
   has styled the element once (`ElementStyle.cascaded`). After that a property transitions even from its initial
   value, as a `:hover` rule that is the first to set `backdrop-filter` does.

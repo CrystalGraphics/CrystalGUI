@@ -71,11 +71,8 @@ public final class UndoStack {
     /**
      * Where "now" comes from, in milliseconds.
      *
-     * <p>Injectable because <b>time that decides behaviour is an input</b> — the same reason
-     * {@code TextBuffer} takes one, and the same complaint its javadoc makes about
-     * {@code TransitionEngine} reading {@code System.nanoTime()} directly and therefore being
-     * untestable forever. A test that wants to prove a pause breaks a typing run should step the clock,
-     * not sleep and hope.</p>
+     * <p>Injectable because <b>time that decides behaviour is an input</b>, as {@code TextBuffer}'s is. A test that
+     * wants to prove a pause breaks a typing run should step the clock, not sleep and hope.</p>
      */
     private LongSupplier clock = System::currentTimeMillis;
 

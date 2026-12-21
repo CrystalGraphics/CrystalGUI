@@ -74,7 +74,7 @@ A rule stated in `AGENTS.md` or a package guide is not repeated here.
 | **`icon()` keeps the icon's name; its file is chosen as it draws, for the element's own theme** (`CgUiImage.Icon.path(Variant)`, `FileIconTheme.Variant.in(theme)`) | a theme swap changes no icon, or a light app draws the player's dark ones |
 | **A shipped variable's default goes on `:root`, never `*`** (`StyleGovernanceTest`) | every element defines it again, and nothing above can override it |
 | A widget's cascade identity is its **tag**, never its Java supertype | `button {}` does not match `dropdown` |
-| `TransitionEngine` advances on `System.nanoTime()`, ignoring the delta | assert inputs (resting value, state class, ANIMATION candidate), not intermediate values |
+| **A test's document is timed by the wall clock, not the delta it is handed** (no host advances `CgFrameClock` there) | step it with `document.timeline().virtualClock(() -> now)`, or assert inputs (resting value, state class, ANIMATION candidate), never intermediate values |
 | `requestFocus` rings; pointer focus uses `requestPointerFocus` | every click outlines the widget |
 | **A state drawn as `border-color` on something focusable sets `outline-color` too** | the 1px focus ring covers the border while focused |
 | A wire's colour is read back from the dot's computed `border-color` (`NodePort.typeColor()`) | the per-type palette would live in Java and CSS both |

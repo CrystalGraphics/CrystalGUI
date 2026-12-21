@@ -97,7 +97,7 @@ entry is visible rather than merely absent: `anchor-name`, `anchor-scope`, `bord
 whole layout set from `LayoutProperties`.
 
 > **Shorthands are NOT in that list**, because they are not registered: each is a `Shorthand` in `Shorthands`, which
-> `DeclarationParser` asks before the registry and `TransitionEngine` asks for `transition: <shorthand>`. A new one is
+> `DeclarationParser` asks before the registry and the `AnimationEngine` asks for `transition: <shorthand>`. A new one is
 > a line in `Shorthands.ALL`; it sets every longhand it names, an omitted part at its initial value, as CSS does.
 > `mask` sets `mask-image`, `-composite`, `-position`, `-size`, `-repeat` and `-origin`. `cursor: [url() [x y],]* <keyword>` sets `cursor` and `cursor-image`, the
 > pictures (128 px at most; an animated one plays); `GeneralGroup.cursor` sets both. `list-style-image` is no property:
@@ -443,8 +443,10 @@ in that theme, under the few variables that rules or inline styles defined.
 
 ### Transitions
 
-`transition: <prop> <dur> <easing>` on any property with `allowTransition`. `TransitionEngine` writes
-at `ANIMATION` origin via `startAnimationSlot`/`tickAnimationSlot`/`endAnimationSlot`. Easings are CrystalGraphics'
+`transition: <prop> <dur> <easing>` on any property with `allowTransition`. **One engine, `AnimationEngine`, runs
+transitions and animations**: a transition is an `Animation` whose effect is two keyframes, from and to, sampled in the
+web's composite order (transitions, then CSS animations, then Java's; a later one wins a property) and written at
+`ANIMATION` origin via `startAnimationSlot`/`tickAnimationSlot`/`endAnimationSlot`. Easings are CrystalGraphics'
 shared stack, `com.crystalgraphics.easing`: `CgEasing`, the library `CgEasings` (Penner's families, CSS's keywords,
 `cubicBezier`, `linear`, `bake`), `CgCubicBezier`, `CgPiecewiseLinear`, and `CgKeyframes` for eased keyframes.
 

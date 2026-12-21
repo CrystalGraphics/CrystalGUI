@@ -38,9 +38,9 @@ public abstract class UiTestBase {
         TestPlatformService.install();
         // WINDOW ANIMATIONS OFF, for every test that does not deliberately turn them back on.
         //
-        // Not squeamishness about visuals: TransitionEngine advances on System.nanoTime() and ignores
-        // the delta it is handed, so a transition cannot be stepped and a test that left one running
-        // would be asserting against wall time. Worse, a live transform is a REAL transform -- hit
+        // Not squeamishness about visuals: a test's document is timed by the wall clock, not the deltas it
+        // is handed, so a test that left a transition running would be asserting against wall time. Worse, a
+        // live transform is a REAL transform -- hit
         // testing goes through the same chain the paint does -- so a test pressing a caption during an
         // opening animation would miss it, by an amount that depends on how fast the machine is.
         // THE NEW COMPOSITOR'S FLAG. This named `ui.elements.desktop.Desktop` -- the OLD one -- so

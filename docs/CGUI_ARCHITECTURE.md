@@ -137,7 +137,7 @@ com.crystalgui.style           ElementStyle, StyleGroup, GeneralGroup, LayoutGro
   .sheet                       StyleSheet (+DEFAULT), StyleRule, DeclarationParser, StyleSheetRegistry
   .selector                    Selector, SelectorMatcher, Specificity, ScopeRule (an @scope's start and end)
   .invalidation                What each class, state and position in a selector can reach
-  .transition                  TransitionEngine, TransitionSpec, ActiveTransition, TransitionValue
+  .transition                  TransitionSpec, ActiveTransition, TransitionValue (the engine is .animation's)
   .property                    StyleProperty<T>, StylePropertyRegistry, StyleSlot, StyleValue, IValueInterpolator,
                                Shorthand, Shorthands, EdgeShorthand, PairShorthand
     .general.{bools,enums,floats,ints,strings}   scalar flavours
