@@ -13844,6 +13844,7 @@ com/crystalgui/style/property/visual/image/ImageValue
   method protected doCompute (Ljava/lang/String;)Lcom/crystalgui/render/image/CgUiImage;
   method public <init> (Ljava/lang/String;)V
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/render/image/CgUiImage;
+  method public,static ofAddress (Ljava/lang/String;)Lcom/crystalgui/render/image/CgUiImage;
 com/crystalgui/style/property/visual/image/MaskComposite
   access public,final,record
   extends java/lang/Record
@@ -24605,6 +24606,7 @@ com/crystalgui/widget/svg/SvgElement
   method public find (Ljava/lang/String;)Lcom/crystalgraphics/svg/SvgNode;
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
+  method public inkOverflow ()Lcom/crystalgui/render/InkOverflow;
   method public onLink (Ljava/util/function/Consumer;)Lcom/crystalgui/widget/svg/SvgElement;
   method public onLinkNode (Ljava/util/function/Consumer;)Lcom/crystalgui/widget/svg/SvgElement;
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
