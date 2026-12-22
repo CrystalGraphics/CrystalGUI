@@ -1,31 +1,18 @@
-/* The Status page: what the player raises, the fighter on their attributes, and what those add up to. */
+/* The Status page: what its parts are. Where they go is each look's: rpg/room.css, scouter.css and hexagon.css. */
 
 @layer rpgcore {
-    /* Dark at the sides, where the words are, and clear round the fighter */
-    .status {
-        width: 100%; height: 100%;
-        background:
-            linear-gradient(90deg, rgb(1 9 14 / 0.62), rgb(1 9 14 / 0.46) 400px, rgb(1 9 14 / 0) 760px),
-            linear-gradient(270deg, rgb(1 9 14 / 0.62), rgb(1 9 14 / 0.46) 400px, rgb(1 9 14 / 0) 760px);
-    }
-
-    .status-side { position: absolute; top: 140px; bottom: 60px; width: 460px; justify-content: space-between; }
-    .status-list { width: 100%; height: 600px; }
-    .status-left { left: 80px; }
-    .status-right { right: 80px; }
+    .status { width: 100%; height: 100%; }
 
     .rpg-menu .status-name,
     .rpg-menu .status-power {
         font-family: var(--rpg-font-big); font-weight: 700; font-width: 30%;
         /* A long name shrinks to stay in the column: a letter is under half as wide as it is tall */
-        font-size: min(184px, calc(1150px / var(--letters))); line-height: 0.86; white-space: nowrap; text-transform: uppercase;
+        font-size: min(184px, calc(1150px / var(--letters, 5))); line-height: 0.86; white-space: nowrap; text-transform: uppercase;
         font-variant-numeric: tabular-nums;
     }
     .rpg-menu .status-power.raised { color: var(--rpg-points); }
     .rpg-menu .status-race { font-size: 26px; color: var(--rpg-text-quiet); }
     .rpg-menu .status-hint { font-size: 18px; color: var(--rpg-text-quiet); }
-    .status-who { height: 206px; justify-content: flex-end; gap: 10px; }
-    .rpg-menu .status-power { font-size: min(132px, calc(1150px / var(--letters))); }
 
     /* An attribute, and the button that raises it */
     .row {
@@ -33,7 +20,7 @@
         width: 100%; height: 0; flex-grow: 1;
         border-bottom: 1px solid var(--rpg-line);
     }
-    .row-colour { width: 4px; height: 24px; margin-right: 16px; }
+    .row-colour { width: 4px; height: 24px; background: var(--stat); margin-right: 16px; }
     .rpg-menu .row-name { width: 0; flex-grow: 1; font-size: 24px; font-weight: 500; }
     .rpg-menu .row-value { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .rpg-menu .row-next {
@@ -55,7 +42,7 @@
         &::part(label) { color: inherit; font-size: inherit; font-weight: inherit; }
     }
 
-    .status-foot { flex-direction: row; align-items: center; justify-content: space-between; margin-top: 22px; }
+    .status-foot { flex-direction: row; align-items: center; justify-content: space-between; }
     .status-amounts { flex-direction: row; align-items: center; gap: 6px; }
     .rpg-menu .status-amounts .status-hint { margin-right: 8px; }
     .status-amount {
@@ -79,9 +66,16 @@
     .resource-bar { width: 100%; height: 6px; background: var(--rpg-line); }
     .resource-fill { height: 100%; width: calc(var(--full) * 100%); background: var(--rpg-text); }
 
-    .stats { flex-direction: row; flex-wrap: wrap; margin-top: 14px; padding-top: 18px; border-top: 1px solid var(--rpg-line); row-gap: 14px; }
-    .stat { width: 50%; }
     .rpg-menu .stat-value { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    /* The upright chart, for a look that shows it. Turned so that its top is flat and Strength is at the top left */
+    .status-chart { display: none; position: absolute; }
+    .status-radar, .status-radar-next {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        transform: rotate(-30deg);
+        border-color: rgb(168 214 226 / 0.35);
+        &::part(axis-label) { font-size: 1px; visibility: hidden; }
+    }
 
     /* The fighter, on their attributes. The floor's perspective is close to the view's own, and rpg/room.shader's too */
     .stage { position: absolute; left: 50%; top: 100px; width: 900px; height: 920px; margin-left: -450px; }

@@ -10,6 +10,15 @@ import com.crystalgui.widget.control.Button;
 /** The V menu's frame: its tabs, the player's points, and the page that's open. */
 final class RpgMenu extends UIElement {
 
+    /** The designs being tried. All of a look is its stylesheet, {@code rpg/<look>.css}: the tree never changes. */
+    enum Look {
+        ROOM, SCOUTER, HEXAGON;
+
+        String id() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
     enum Tab {
         STATUS, SKILLS, ABILITIES, FORMS, STYLES, SLOTS, OPTIONS;
 
@@ -51,6 +60,11 @@ final class RpgMenu extends UIElement {
         body.addClass("menu-body");
         append(room, body, new UIElement().addClass("menu-head").append(strip, held));
         open(Tab.STATUS);
+        look(Look.ROOM);
+    }
+
+    void look(Look look) {
+        for (Look l : Look.values()) toggleClass("look-" + l.id(), l == look);
     }
 
     StatusPage status() {

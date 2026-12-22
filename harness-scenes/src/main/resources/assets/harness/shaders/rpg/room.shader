@@ -3,8 +3,10 @@
 #domain ui
 Material { Primitive Element }
 
+Keywords { GROUND ("Only the grid, to lie on a world's own ground", switched) }
 Properties {
     _Turn    ("The floor's turn, in degrees", float) = 0
+    _Across  ("The turntable from the middle, in pixels", float) = 0
     _Centre  ("The turntable from the top, in pixels", float) = 880
     _Eye     ("perspective() in pixels, and rotateX() in degrees", vec2) = (1500, 70)
     _Cell    ("A cell's side, in pixels", float) = 140
@@ -27,7 +29,7 @@ float grid(vec2 cell, vec2 width) {
 }
 
 void surface(in CgUiInput i, inout CgUiSurface s) {
-    vec2 at = i.local - vec2(i.size.x * 0.5, _Centre);
+    vec2 at = i.local - vec2(i.size.x * 0.5 + _Across, _Centre);
     float tilt = radians(_Eye.y), turn = radians(_Turn);
     float horizon = -_Eye.x * cos(tilt) / sin(tilt);
 
@@ -47,6 +49,13 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
     float away = length(vec2(across, forward));
 
     float lines = 0.75 * grid(ground / _Cell, vec2(0.016)) + 0.25 * grid(ground / _Cell * 2.0, vec2(0.02));
+#ifdef GROUND
+    float seen = step(horizon, at.y) * lines * (0.12 + 0.7 * exp(-away / 1100.0)) * exp(min(forward, 0.0) / 4200.0)
+            / (1.0 + max(forward, 0.0) / 420.0);
+    float ring = exp(-away / 420.0) * step(horizon, at.y);
+    s.premultiplied = false;
+    s.color = vec4(mix(_Line.rgb, _Haze.rgb, ring * (1.0 - lines)), clamp(seen + 0.45 * ring, 0.0, 1.0));
+#else
     if (at.y > horizon) {
         // Light falls on the turntable and spreads from it; the lines nearest the eye are the quietest
         float pool = exp(-away / 620.0);
@@ -60,4 +69,5 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
     // Under a step of eight-bit colour, so the long fades don't band
     colour += (fract(sin(dot(i.local, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
     s.color = vec4(colour, 1.0);
+#endif
 }

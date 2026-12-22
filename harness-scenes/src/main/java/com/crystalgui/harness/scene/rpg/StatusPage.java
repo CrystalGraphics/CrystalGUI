@@ -4,18 +4,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.text.UIText;
 
-/** Status: what the player raises on the left, the fighter in the middle, and what those add up to on the right. */
+/**
+ * Status: the fighter, what the player raises, and what those add up to. Its parts lie side by side in the tree and each
+ * look's stylesheet places them, so a look can put any of them anywhere.
+ */
 final class StatusPage extends UIElement {
 
     private static final int[] AMOUNTS = {1, 10, 25};
 
     private final SampleFighter fighter;
     final FighterStage stage;
+    private final AttributeChart chart;
     private final UIText battlePower = text("", "status-power"), cost = text("", "status-cost");
     private final List<Row> rows = new ArrayList<>();
     private final List<Button> amounts = new ArrayList<>();
@@ -25,17 +28,36 @@ final class StatusPage extends UIElement {
         this.fighter = fighter;
         this.stage = new FighterStage(fighter, room);
         addClass("status");
-        append(stage, left(), right());
+        chart = new AttributeChart(fighter, "status-radar");
+        UIElement charts = new UIElement().addClass("status-chart");
+        charts.append(chart.next, chart.now);
+        append(charts, stage, who(), power(), attributes(), foot(), resources(), stats());
         refresh();
         whileConnected(() -> fighter.changed.connect(this::refresh));
     }
 
-    private UIElement left() {
-        UIElement who = new UIElement().addClass("status-who");
+    private UIElement who() {
         UIText name = text("", "status-name");
         fit(name, fighter.name);
-        who.append(name, text(fighter.race + ", level " + fighter.level, "status-race"));
+        return new UIElement().addClass("status-who").append(name,
+                text("Level " + fighter.level + " " + fighter.race + ", " + fighter.rank, "status-race"));
+    }
 
+    private UIElement power() {
+        return new UIElement().addClass("status-reading").append(battlePower, text("Battle Power", "status-race"));
+    }
+
+    private UIElement attributes() {
+        UIElement list = new UIElement().addClass("attributes");
+        for (SampleFighter.Attribute a : fighter.attributes) {
+            Row row = new Row(a);
+            rows.add(row);
+            list.append(row);
+        }
+        return list;
+    }
+
+    private UIElement foot() {
         UIElement choose = new UIElement().addClass("status-amounts");
         choose.append(text("Upgrade by", "status-hint"));
         for (int n : AMOUNTS) {
@@ -48,23 +70,11 @@ final class StatusPage extends UIElement {
             amounts.add(button);
             choose.append(button);
         }
-        UIElement list = new UIElement().addClass("status-list");
-        for (SampleFighter.Attribute a : fighter.attributes) {
-            Row row = new Row(a);
-            rows.add(row);
-            list.append(row);
-        }
-        UIElement foot = new UIElement().addClass("status-foot");
-        foot.append(choose, cost);
-        list.append(foot);
-        return new UIElement().addClass("status-side").addClass("status-left").append(who, list);
+        return new UIElement().addClass("status-foot").append(choose, cost);
     }
 
-    private UIElement right() {
-        UIElement power = new UIElement().addClass("status-who");
-        power.append(battlePower, text("Battle Power", "status-race"));
-
-        UIElement list = new UIElement().addClass("status-list");
+    private UIElement resources() {
+        UIElement list = new UIElement().addClass("resources");
         for (SampleFighter.Resource r : fighter.resources) {
             UIElement head = new UIElement().addClass("resource-head");
             head.append(text(r.name(), "resource-name"), text("+" + r.regen(), "status-hint"),
@@ -73,17 +83,21 @@ final class StatusPage extends UIElement {
             bar.append(new UIElement().addClass("resource-fill").setVariable("--full", String.valueOf((float) r.value() / r.max())));
             list.append(new UIElement().addClass("resource").append(head, bar));
         }
-        UIElement stats = new UIElement().addClass("stats");
+        return list;
+    }
+
+    private UIElement stats() {
+        UIElement list = new UIElement().addClass("stats");
         for (SampleFighter.Stat s : fighter.stats) {
-            stats.append(new UIElement().addClass("stat").append(text(s.value(), "stat-value"), text(s.name(), "status-hint")));
+            list.append(new UIElement().addClass("stat").append(text(s.value(), "stat-value"), text(s.name(), "status-hint")));
         }
-        list.append(stats);
-        return new UIElement().addClass("status-side").addClass("status-right").append(power, list);
+        return list;
     }
 
     private void refresh() {
         for (int i = 0; i < AMOUNTS.length; i++) amounts.get(i).toggleClass("chosen", AMOUNTS[i] == amount);
         for (Row row : rows) row.refresh();
+        chart.refresh();
         fit(battlePower, number(fighter.battlePower(0)));
         price(amount);
     }
@@ -104,6 +118,7 @@ final class StatusPage extends UIElement {
         boolean buys = shown && fighter.canBuy(attribute, amount);
         int gain = fighter.gain(attribute, amount);
         stage.preview(buys ? attribute : null, gain);
+        chart.preview(buys ? attribute : null, gain);
         fit(battlePower, number(fighter.battlePower(buys ? gain : 0)));
         price(shown && gain > 0 ? gain : amount);
         battlePower.toggleClass("raised", buys);
@@ -119,9 +134,8 @@ final class StatusPage extends UIElement {
         Row(SampleFighter.Attribute attribute) {
             this.attribute = attribute;
             addClass("row");
-            UIElement colour = new UIElement().addClass("row-colour");
             // Registry data: a mod may register an attribute in any colour
-            StyleGroup.inlinePipeline(colour.getStyle().getGeneralGroup(), g -> g.backgroundColor(attribute.argb));
+            setVariable("--stat", String.format(Locale.ROOT, "#%06x", attribute.argb & 0xFFFFFF));
             raise.addClass("row-raise");
             raise.attachListener(() -> {
                 fighter.buy(attribute, amount);
@@ -131,7 +145,7 @@ final class StatusPage extends UIElement {
             raise.onMouseLeave.attachListener((e, event) -> preview(attribute, false), false, true);
             raise.onFocus.attachListener((e, event) -> preview(attribute, true), false, true);
             raise.onBlur.attachListener((e, event) -> preview(attribute, false), false, true);
-            append(colour, text(attribute.name, "row-name"), value, next, raise);
+            append(new UIElement().addClass("row-colour"), text(attribute.name, "row-name"), value, next, raise);
         }
 
         void refresh() {
