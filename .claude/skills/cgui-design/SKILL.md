@@ -30,7 +30,7 @@ flexbox and round corners is wasting it.
 - **Try it before you doubt it.** Never leave something out, or build a workaround in Java, because you think a game's UI
   probably can't do it. Write it, draw it and read the log.
 - **What's different is short.** Elements start with `flex-direction: column`, `flex-shrink: 0` and `box-sizing: border-box`. The
-  tree is made in Java, not HTML. The few known gaps are `subgrid`, and what's under *What CrystalGUI refuses* at the end of
+  tree is made in Java, not HTML. The few known gaps are under *What CrystalGUI refuses* at the end of
   `docs/css/reference/web-compatibility.md`. You may find another.
 - **If the web has something you need and it's missing or wrong here, bring it up.** Tell the user what you wrote, what
   Chromium does, what happened here and what it would have made better. Carry on with the nearest thing that works, but
