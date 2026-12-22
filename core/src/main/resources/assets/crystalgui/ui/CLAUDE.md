@@ -125,6 +125,7 @@ further down: each one makes the next person need a stronger one.
 4. If its colour does mean something, such as a red stop, keep it, and add a `_dark` file only if dark themes need other
    colours.
 5. If the file has no JetBrains notice inside, add it to `icons/ATTRIBUTION.md`.
+6. Give it a row and a picture in the wiki, `docs/css/reference/images/icons.md`.
 
 `IconLibraryTest` fails for an icon that nothing uses, a name with no file, and most of the rules above.
 

@@ -963,7 +963,7 @@ first:
 
 | Part | What it does | If you leave it out | Try |
 |---|---|---|---|
-| **Name** | says which icon to draw. `"mymod:sword"` is `assets/mymod/ui/icons/sword.svg`. For CrystalGUI's own icons, use `crystalgui`, such as `"crystalgui:actions/delete"` | you have to write it | `icon("crystalgui:actions/delete")` |
+| **Name** | says which icon to draw. `"mymod:sword"` is `assets/mymod/ui/icons/sword.svg`. [CrystalGUI's own icons](icons.md) start with `crystalgui`, such as `"crystalgui:actions/delete"` | you have to write it | `icon("crystalgui:actions/delete")` |
 | **Colour** (optional) | changes every part of the icon that uses `currentColor` in its SVG file | it's white | `icon("crystalgui:actions/delete", gold)` |
 | `monochrome` (optional) | draws the whole icon in one colour, even if its SVG file uses others. That's the colour above, or white if you don't choose one | the icon keeps its own colours | `icon("crystalgui:symbols/class", gold, monochrome)` |
 
