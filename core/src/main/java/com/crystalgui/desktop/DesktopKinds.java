@@ -78,8 +78,7 @@ public final class DesktopKinds implements NodeKinds {
         UIElementRegistry.register(CLIENT_ROOT, ClientRoot::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.registerTag(CLIENT_PORTAL, NodeContract.INERT);
         // A RESIZE HANDLE IS NOT A KIND. It is built by `Resizer.install` for a resizable node and never
-        // decoded from a description, and no shipped rule names the tag -- the sheet keys on
-        // `.__resizer-*__` classes. Registering one with a factory that throws is a registration whose
+        // decoded from a description, and no shipped rule names it. Registering one with a factory that throws is a registration whose
         // only effect is to fail the coverage walk that builds every kind.
     }
 }

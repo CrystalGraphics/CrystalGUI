@@ -539,13 +539,14 @@ Here are those two buttons, first with the built-in `16px` gap, then with your `
 
 <img src="../../../images/css/core/05-built-in-styles/row-gap.webp" alt="Two buttons, Accept and Decline, side by side, first 16 pixels apart, then 8 pixels apart" width="750">
 
-If you don't want any of those styles, choose another name, such as `quest-row`. **The built-in styles also use these
-names**, so don't choose them either:
+If you don't want any of those styles, choose another name, such as `quest-row`.
 
-- names that start with two underscores, such as `__content__`
-- names that start with `app-inspector`, `cue-`, `diff-`, `find-bar`, `gallery-`, `lab-`, `noderole-`, `profiler-` or `sample-`
-- `decoration-library`, and `decoration-error` on a `Tab`
-- `scene-tool` on a button, and `item-tooltip` on a tooltip. `SceneToolButton` and `ItemTooltip` already have them
+**CrystalGUI's other class names start with what they belong to**, such as `dialog-title`, `taskbar-entry` and
+`gallery-card`. So your elements won't pick up built-in styles by accident if you choose:
+
+- one word that isn't in the table, such as `board`. The only exception is `delayed` on a `Tooltip`, which makes it wait
+  before it appears
+- a name that starts with a word of your own, such as `quest-title`
 
 ## Read the built-in rules
 

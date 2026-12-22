@@ -9,7 +9,6 @@
  *         .window-action            an app's own button, :state(on)
  *         .window-pin  .window-minimize  .window-maximize  .window-close
  *     .window-content               the app's page
- *     .__resizer-<edge>__           what a player drags to resize it
  *
  * What the app gave the title bar has :state(in-caption) while it's there. How windows move: window-motion.css.
  * A theme sets --window-* (themes/base.css, Windows).
@@ -27,6 +26,8 @@ window {
     background: var(--window-glass-tint);
     backdrop-filter: var(--window-glass) fallback(var(--window-bg));
     color: var(--window-fg);
+    /* An app's theme starts here, below the desktop that :root gives the player's font */
+    font-family: var(--font-ui);
 
     &:state(maximized) {
         resize: none;

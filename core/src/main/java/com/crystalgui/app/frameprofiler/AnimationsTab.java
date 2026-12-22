@@ -397,7 +397,7 @@ public class AnimationsTab extends UIElement {
         StringBuilder out = new StringBuilder(element.name().toString());
         String id = element.getId();
         if (id != null && !id.isEmpty()) out.append('#').append(id);
-        for (String each : element.getClasses()) if (!each.startsWith("__")) out.append('.').append(each);
+        for (String each : element.getClasses()) out.append('.').append(each);
         return out.toString();
     }
 
