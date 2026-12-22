@@ -18,7 +18,9 @@ final class RpgMenu extends UIElement {
         /** {@link #SLASH} in the teal room, with none of the world. */
         SLASH_ROOM("slash", "in-room"),
         /** And with the chart behind the fighter, as tall as they are; then with its attributes named. */
-        SLASH_CHART("slash", "in-room", "chart-behind"), SLASH_CHART_NAMED("slash", "in-room", "chart-behind", "chart-named");
+        SLASH_CHART("slash", "in-room", "chart-behind"), SLASH_CHART_NAMED("slash", "in-room", "chart-behind", "chart-named"),
+        /** {@link #SLASH_CHART_NAMED} in orange. */
+        SLASH_EMBER("slash", "in-room", "chart-behind", "chart-named", "ember");
 
         final String sheet;
         private final List<String> changes;
@@ -82,7 +84,7 @@ final class RpgMenu extends UIElement {
 
     void look(Look look) {
         for (Look l : Look.values()) toggleClass("look-" + l.sheet, l.sheet.equals(look.sheet));
-        for (String change : List.of("in-room", "chart-behind", "chart-named")) toggleClass(change, look.changes.contains(change));
+        for (String change : List.of("in-room", "chart-behind", "chart-named", "ember")) toggleClass(change, look.changes.contains(change));
     }
 
     StatusPage status() {

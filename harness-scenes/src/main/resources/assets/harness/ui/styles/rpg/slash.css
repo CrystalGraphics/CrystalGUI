@@ -5,7 +5,12 @@
 
 @layer rpgcore {
     .look-slash {
+        /* Its colours. A mod changes these and nothing else: .ember, at the end, is the menu in orange */
+        --blade: #5fe0f1;
         --scan: #8fe9f5;
+        --night: #020d14; --floor: #052430; --haze: #1c7488; --line: #7fe3f2;
+        --shade: #010b11;
+        --mark: #a9bdc4; --mark-dim: #3d7886; --words: #cad8dc;
         --out: cubic-bezier(0.16, 1, 0.3, 1);
 
         /* A picture stands in for the world here. In the game it's a backdrop-filter over the real one */
@@ -26,20 +31,23 @@
 
         /* The other version: the teal room, and no world */
         &.in-room {
-            .menu-room { background: material(harness:rpg_room, _Across 47, _Turn var(--room-turn)); }
+            .menu-room {
+                background: material(harness:rpg_room, _Across 47, _Turn var(--room-turn),
+                        _Night var(--night), _Floor var(--floor), _Haze var(--haze), _Line var(--line));
+            }
             .menu-room::before { content: none; }
             .menu-room::after {
                 background:
-                    linear-gradient(90deg, rgb(1 9 14 / 0.62), rgb(1 9 14 / 0.46) 460px, rgb(1 9 14 / 0) 760px),
-                    linear-gradient(270deg, rgb(1 9 14 / 0.7), rgb(1 9 14 / 0.6) 460px, rgb(1 9 14 / 0) 760px);
+                    linear-gradient(90deg, rgb(from var(--shade) r g b / 0.62), rgb(from var(--shade) r g b / 0.46) 460px, rgb(from var(--shade) r g b / 0) 760px),
+                    linear-gradient(270deg, rgb(from var(--shade) r g b / 0.7), rgb(from var(--shade) r g b / 0.6) 460px, rgb(from var(--shade) r g b / 0) 760px);
             }
         }
 
         /* The slash, its glass under the icons */
         .menu-head { inset: 0; height: auto; padding: 0; pointer-events: none; }
         .menu-head::before {
-            content: ""; position: absolute; left: 0; top: 0; width: 380px; height: 100%;
-            background: url("harness:textures/rpg/slash.svg") center / 100% 100%;
+            content: ""; position: absolute; left: 0; top: 0; height: 100%; aspect-ratio: 380 / 1080;
+            background: icon("harness:rpg/slash", var(--blade));
             animation: slash-rise 320ms var(--out) backwards;
         }
         /* Not opened yet: taking this class off opens it */
@@ -55,7 +63,7 @@
         }
         .menu-title::before {
             content: ""; position: absolute; left: 0; top: 106px; width: 500px; height: 84px;
-            background: url("harness:textures/rpg/dash.svg") center / 100% 100%;
+            background: icon("harness:rpg/dash", var(--blade));
             animation: slash-across 320ms 60ms var(--out) backwards;
         }
         .menu-title-text { font-family: var(--rpg-font-big); font-weight: 700; font-width: 30%; font-size: min(102px, calc(800px / var(--letters, 6))); line-height: 0.86; text-transform: uppercase; }
@@ -66,11 +74,11 @@
         .menu-tab, .keycap { position: absolute; }
         .menu-tab {
             width: 132px; height: 80px; padding: 0;
-            background: var(--icon) center / 64px 64px no-repeat; --ink: #a9bdc4;
+            background: var(--icon) center / 64px 64px no-repeat; --ink: var(--mark);
             border-radius: 0;
 
             &:hover { background: var(--icon) center / 70px 70px no-repeat; --ink: white; }
-            &.chosen { background: var(--icon) center / 60px 60px no-repeat, url("harness:textures/rpg/chip.svg") center / 100% 100%; --ink: var(--rpg-on-chosen); }
+            &.chosen { background: var(--icon) center / 60px 60px no-repeat, icon("harness:rpg/chip", var(--rpg-chosen)) center / 100% 100%; --ink: var(--rpg-on-chosen); }
 
             /* Its name, on a tag that points back at it */
             &::part(label) {
@@ -84,7 +92,7 @@
         }
         .keycap {
             width: 80px; height: 80px; margin: 0; line-height: 72px;
-            background: icon("harness:rpg/previous", #3d7886) center / 100% 100%; border: none;
+            background: icon("harness:rpg/previous", var(--mark-dim)) center / 100% 100%; border: none;
             color: white; font-size: 20px; font-weight: 700;
         }
         .menu-tabs > :nth-child(1) { left: 115px; top: 214px; }
@@ -95,12 +103,12 @@
         .menu-tabs > :nth-child(6) { left: 36px; top: 640px; }
         .menu-tabs > :nth-child(7) { left: 26px; top: 724px; }
         .menu-tabs > :nth-child(8) { left: 0; top: 946px; }
-        .menu-tabs > :nth-child(9) { left: 41px; top: 814px; line-height: 88px; background: icon("harness:rpg/next", #3d7886) center / 100% 100%; }
+        .menu-tabs > :nth-child(9) { left: 41px; top: 814px; line-height: 88px; background: icon("harness:rpg/next", var(--mark-dim)) center / 100% 100%; }
 
         /* The level and the points, along the blade across the corner */
         .menu-head::after {
             content: ""; position: absolute; right: 0; top: 0; width: 520px; height: 170px;
-            background: url("harness:textures/rpg/corner.svg") center / 100% 100%;
+            background: icon("harness:rpg/corner", var(--blade));
             animation: slash-corner 320ms 90ms var(--out) backwards;
         }
         .menu-points {
@@ -117,13 +125,13 @@
         .status-who { position: absolute; left: calc(50% - 253px); top: 50px; width: 600px; align-items: center; gap: 12px; }
         .status-name { font-size: min(96px, calc(900px / var(--letters, 5))); }
         .status-who .status-race { display: none; }
-        .status-kind { display: flex; font-size: 24px; color: #c5d3d6; }
+        .status-kind { display: flex; font-size: 24px; color: var(--words); }
 
         /* The chart, and the attributes, each on the line of what training it has earned */
         .status-chart { display: flex; left: 300px; top: 216px; width: 290px; height: 290px; }
         .status-chart::before {
             content: ""; position: absolute; inset: 0;
-            background: rgb(1 14 20 / 0.6); clip-path: polygon(25% 6.7%, 75% 6.7%, 100% 50%, 75% 93.3%, 25% 93.3%, 0 50%);
+            background: rgb(from var(--shade) r g b / 0.6); clip-path: polygon(25% 6.7%, 75% 6.7%, 100% 50%, 75% 93.3%, 25% 93.3%, 0 50%);
         }
         /* The other place for it: upright behind the fighter, its corners just clear of the lists */
         &.chart-behind {
@@ -133,7 +141,7 @@
                 left: calc(50% + 47px - var(--reach)); top: calc(560px - var(--reach));
                 width: calc(2 * var(--reach)); height: calc(2 * var(--reach));
             }
-            .status-chart::before { background: rgb(1 12 18 / 0.55); }
+            .status-chart::before { background: rgb(from var(--shade) r g b / 0.55); }
             .status-radar::part(fill) { background: rgb(255 255 255 / 0.74); }
         }
         /* Each corner's name, inside it and the same distance from both its sides */
@@ -141,7 +149,7 @@
             .chart-label {
                 display: flex; position: absolute; line-height: 30px;
                 font-size: 22px; font-weight: 700; color: color-mix(in oklab, var(--stat) 62%, white);
-                stroke: #03141b; stroke-width: 2.5px; stroke-align: outset; stroke-linejoin: round;
+                stroke: var(--shade); stroke-width: 2.5px; stroke-align: outset; stroke-linejoin: round;
             }
             .status-chart > :nth-last-child(6) { left: 201px; top: 69px; }
             .status-chart > :nth-last-child(5) { right: 201px; top: 69px; }
@@ -174,7 +182,7 @@
         .stage-disc, .stage-radar, .stage-radar-next, .stage-label { display: none; }
         .status::before {
             content: ""; position: absolute; left: calc(50% - 198px); top: 807px; width: 490px; height: 168px;
-            background: radial-gradient(closest-side, rgb(0 8 12 / 0.8), rgb(0 8 12 / 0.7) 45%, rgb(0 8 12 / 0.24) 72%, rgb(0 8 12 / 0));
+            background: radial-gradient(closest-side, rgb(from var(--shade) r g b / 0.8), rgb(from var(--shade) r g b / 0.7) 45%, rgb(from var(--shade) r g b / 0.24) 72%, rgb(from var(--shade) r g b / 0));
         }
 
         /* What the scouter reads: two lists, each scrolling when a mod adds to it */
@@ -188,7 +196,7 @@
         .status-reading::after { content: ""; position: absolute; left: 0; top: 200px; width: 410px; height: 2px; background: var(--scan); }
 
         .resources-scroll, .stats-scroll {
-            --scrollbar-track: rgb(143 233 245 / 0.12); --scrollbar-thumb: rgb(143 233 245 / 0.6);
+            --scrollbar-track: rgb(from var(--scan) r g b / 0.12); --scrollbar-thumb: rgb(from var(--scan) r g b / 0.6);
             right: 60px; width: 430px;
             overflow-y: auto; scrollbar-width: thin; scrollbar-gutter: stable;
         }
@@ -202,7 +210,27 @@
         .resource .status-hint, .resource-max { font-size: 16px; }
         .stat { height: 36px; flex-direction: row; align-items: center; justify-content: space-between; }
         .stat-value { order: 1; font-size: 21px; }
-        .stat .status-hint { font-size: 20px; color: #cfdde1; }
+        .stat .status-hint { font-size: 20px; color: var(--words); }
+
+        /* In orange. The points turn yellow, or their gold is one more orange */
+        &.ember {
+            --blade: #f46a2b;
+            --scan: #ffc29f;
+            --night: #2b0c03; --floor: #74290b; --haze: #f46a2b; --line: #ffc79f;
+            --shade: #280b03;
+            --mark: #3d1204; --mark-dim: #3d1204; --words: #f0e0d7;
+
+            --rpg-steel: #8f6a59; --rpg-line: rgb(255 222 204 / 0.17); --rpg-raised: rgb(255 222 204 / 0.12);
+            --rpg-text: #fff8f4; --rpg-text-quiet: #e3c5b5;
+            --rpg-chosen: #fff8f4; --rpg-on-chosen: #1f0b03;
+            --rpg-points: #ffdc4a; --rpg-gold: #fff0ab;
+            .status-radar, .status-radar-next { border-color: rgb(255 214 192 / 0.35); }
+            /* Both panels filled, so what stands on them is dark and the dash across one is pale */
+            .menu-head::before { background: icon("harness:rpg/slash-filled", var(--blade)); }
+            .menu-title::before { background: icon("harness:rpg/dash-filled", var(--rpg-chosen)); }
+            .menu-head::after { background: icon("harness:rpg/corner-filled", var(--blade)); }
+            .menu-level, .menu-points-value, .menu-points-unit { color: var(--rpg-on-chosen); }
+        }
     }
 }
 
