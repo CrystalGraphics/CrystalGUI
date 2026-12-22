@@ -622,7 +622,9 @@ count, a name or `auto`. The other end stays where it was:
 both ends again.
 
 **How it combines:** negative numbers count only the columns and rows you set with the grid's template properties, not
-ones the grid adds by itself. Elements you place go in first, and the others fill the cells around them.
+ones the grid adds by itself. An element with a `grid-row` goes in before the others, and they fill the cells around it.
+With only a `grid-column`, elements still go in one after another, so the cells before it stay empty, as in the first
+grid above. `grid-row: 1` as well, or [grid-auto-flow](#grid-auto-flow): `dense`, lets a later element fill them.
 
 **Default:** `auto` · **Inherited:** no · **Animates:** no
 
