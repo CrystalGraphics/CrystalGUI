@@ -78,9 +78,6 @@ public final class HierarchyPanel extends UIElement implements DataProvider, Und
     /** The ordinary child the tree lives in. @see #HierarchyPanel */
     public static final String CONTENT_CLASS = "hierarchy-content";
 
-    /** On the row whose node is selected. */
-    public static final String SELECTED_CLASS = "__selected__";
-
     /**
      * On a row whose node draws nothing because it, or something above it, is hidden — Unity's greyed inactive
      * objects, Figma's dimmed hidden layers. Disabled is not: a disabled node still draws and takes its space.

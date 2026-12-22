@@ -2568,7 +2568,6 @@ com/crystalgui/app/uibuilder/panel/HierarchyPanel
   field public,static,final NEW_MENU Lcom/crystalgui/core/command/MenuId;
   field public,static,final RENAME_CLASS Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
-  field public,static,final SELECTED_CLASS Ljava/lang/String;
   implements com/crystalgui/core/data/DataProvider
   implements com/crystalgui/core/undo/UndoScope
   method public <init> (Lcom/crystalgui/app/uibuilder/canvas/BuilderContext;)V
