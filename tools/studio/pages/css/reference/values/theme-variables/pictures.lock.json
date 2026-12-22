@@ -2,5 +2,10 @@
  "general-map": {
   "inputs": "fb379e592a447ff7",
   "file": "9a32166afc4e2699"
+ },
+ "motion-move": {
+  "inputs": "8e9a17a0a63c5321",
+  "file": "01d5c44e5859dba6",
+  "cursor": "40b74ba2c589d5ac"
  }
 }
