@@ -145,21 +145,65 @@ They're all in an `svg` with this CSS:
 ## Change a shape when players point at it
 
 [States](../../core/08-states.md) work on shapes as they do on any element. `:hover` is while the pointer's on it, and
-`:active` is while the mouse button's held down on it:
+`:active` is while the mouse button's held down on it. Here's a land with a name on it:
+
+<p><img src="../../../../images/css/svg/reference/interaction/hover.webp" alt="Two maps with a green land called Whispering Wood. The pointer moves onto each one and presses. On the first, the land turns yellow, then orange while it is pressed. On the second, the pointer is a hand and only the name turns yellow" width="880"></p>
 
 ```css
-.lands path:hover {
+.land path:hover {
     fill: #ffd257;
 }
 
-.lands path:active {
+.land path:active {
     fill: #ff8a3d;
 }
 ```
 
-- **A `g` is hovered when any shape in it is,** so `.land:hover .name` can change a land's name when players point
-  anywhere on that land.
-- **[cursor](../../reference/values/cursors.md) works too.** `cursor: pointer` shows players that they can click.
+<details>
+<summary>The SVG and the rest of the CSS in these pictures</summary>
+
+```xml
+<svg class="card" viewBox="0 0 240 120">
+  <rect fill="#1d3557" width="240" height="120"/>
+  <g class="land">
+    <path d="M40 40 L96 14 L168 20 L206 56 L186 98 L104 108 L48 84 Z"/>
+    <text class="name" x="120" y="68" text-anchor="middle">Whispering Wood</text>
+  </g>
+</svg>
+```
+
+```css
+.land path {
+    fill: #3f7a5a;
+    transition: fill 0.2s;
+}
+
+.name {
+    fill: white;
+    font-size: 14px;
+    font-weight: bold;
+    transition: fill 0.2s;
+}
+```
+
+The second picture has these rules instead of the two above:
+
+```css
+.land {
+    cursor: pointer;
+}
+
+.land:hover .name {
+    fill: #ffd257;
+}
+```
+
+</details>
+
+- **A `g` is hovered when any shape in it is,** so in the second picture, `.land:hover .name` changes the land's name when
+  players point anywhere on that land.
+- **[cursor](../../reference/values/cursors.md) works too.** The second land has `cursor: pointer`, which shows players that
+  they can click.
 - **A copy made with [use](elements.md#use) answers as a whole.** Give the hover style to the `use` itself, because
   the shapes in the copy don't know that they're being pointed at.
 
@@ -168,7 +212,9 @@ They're all in an `svg` with this CSS:
 ## Do something when players click a shape
 
 Give the shape an `id`, and find it in Java. `element(...)` gives you the element that stands for it, which has the same
-events as any other:
+events as any other. Here, clicking a land writes its name under the map:
+
+<p><img src="../../../../images/css/svg/reference/interaction/click-land.webp" alt="A window called Map with a green land and a brown one, and the words Choose a land. The pointer clicks the green one, and the words change to The Whispering Wood. Then it clicks the brown one, and they change to The Copper Hills" width="640"></p>
 
 ```java
 import com.crystalgraphics.svg.SvgNode;
@@ -177,27 +223,65 @@ import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.widget.text.UIText;
 
-public class MapPage extends UIElement {
+public final class MapPage extends UIElement {
+
+    private final UIText chosen = new UIText("Choose a land");
+    private final SvgElement map = SvgElement.parse(
+            "<svg class=\"map\" viewBox=\"0 0 240 120\">"
+            + "<path id=\"wood\" fill=\"#3f7a5a\" d=\"M20 40 L60 18 L108 28 L112 80 L60 104 L22 78 Z\"/>"
+            + "<path id=\"hills\" fill=\"#9a7b4f\" d=\"M136 34 L186 20 L222 48 L212 88 L160 106 L132 78 Z\"/>"
+            + "</svg>");
+
     public MapPage() {
-        UIText chosen = new UIText("Choose a land");
+        addClass("map-page");
+        append(map, chosen);
 
-        SvgElement map = SvgElement.parse(
-                "<svg class=\"map\" viewBox=\"0 0 240 120\">"
-                + "<path id=\"wood\" fill=\"#3f7a5a\" d=\"M20 40 L60 18 L108 28 L112 80 L60 104 L22 78 Z\"/>"
-                + "<path id=\"hills\" fill=\"#9a7b4f\" d=\"M136 34 L186 20 L222 48 L212 88 L160 106 L132 78 Z\"/>"
-                + "</svg>");
+        sayWhenClicked("wood", "The Whispering Wood");
+        sayWhenClicked("hills", "The Copper Hills");
+    }
 
-        SvgNode wood = map.find("wood");
-        map.element(wood).events.getGroup(MouseEvent.Down.class)
-                .attachListener((element, event) -> chosen.setText("The Whispering Wood"), false, true);
-
-        append(map);
-        append(chosen);
+    private void sayWhenClicked(String id, String name) {
+        SvgNode land = map.find(id);
+        map.element(land).events.getGroup(MouseEvent.Down.class)
+                .attachListener((element, event) -> chosen.setText(name), false, true);
     }
 }
 ```
 
-Click the green land and the text below the map changes. `false, true` are the usual answers to two questions about how the
+<details>
+<summary>The CSS in this picture</summary>
+
+```css
+.map-page {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #1b2434;
+}
+
+.map-page > text {
+    font-size: 18px;
+}
+
+.map {
+    width: 320px;
+}
+
+.map path {
+    cursor: pointer;
+    transition: fill 0.2s;
+}
+
+.map path:hover {
+    fill: #ffd257;
+}
+```
+
+</details>
+
+`false, true` are the usual answers to two questions about how the
 event travels: hear it on the way down to the shape, and on the way back up.
 
 **An animation in the drawing can wait for a click** with no Java at all:
@@ -276,31 +360,60 @@ shows the one from the closest `g` around it, or the `svg`'s own.
 
 ## a: make a link
 
-An `a` round some shapes makes them a link. **You decide what a link does,** because a UI has no web pages to go to:
+An `a` round some shapes makes them a link. **You decide what a link does,** because a UI has no web pages to go to. This
+signpost has two:
+
+<p><img src="../../../../images/css/svg/reference/interaction/link.webp" alt="A window called Signpost with two wooden arrows on a post, and the words Where to? The pointer clicks the left arrow, and the words change to You chose wood. Then it clicks the right one, and they change to You chose hills" width="640"></p>
 
 ```java
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.widget.text.UIText;
 
-public class SignPage extends UIElement {
+public final class SignPage extends UIElement {
+
     public SignPage() {
+        addClass("sign-page");
         UIText place = new UIText("Where to?");
 
         SvgElement sign = SvgElement.parse(
                 "<svg class=\"sign\" viewBox=\"0 0 240 120\">"
-                + "<a href=\"wood\"><path fill=\"#8a5a2b\" d=\"M110 24 H40 L20 40 L40 56 H110 Z\"/></a>"
-                + "<a href=\"hills\"><path fill=\"#a86f38\" d=\"M130 60 H200 L220 76 L200 92 H130 Z\"/></a>"
+                + "<path fill=\"#5c3b22\" d=\"M115 12 H125 V120 H115 Z\"/>"
+                + "<a href=\"wood\"><path fill=\"#8a5a2b\" d=\"M128 24 H40 L20 40 L40 56 H128 Z\"/></a>"
+                + "<a href=\"hills\"><path fill=\"#a86f38\" d=\"M112 62 H200 L220 78 L200 94 H112 Z\"/></a>"
                 + "</svg>");
         sign.onLink(href -> place.setText("You chose " + href));
 
-        append(sign);
-        append(place);
+        append(sign, place);
     }
 }
 ```
 
-`onLink` hears every link in the drawing, and gets whatever its `href` says. Without it, a link does nothing.
+```css
+.sign-page {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #1b2434;
+}
+
+.sign-page > text {
+    font-size: 18px;
+}
+
+.sign {
+    width: 320px;
+}
+
+.sign a:hover path {
+    fill: #ffd257;
+}
+```
+
+`onLink` hears every link in the drawing, and gets whatever its `href` says. Without it, a link does nothing. An `a` can be
+styled like a [g](elements.md#g), so `.sign a:hover path` lights up an arrow while it's pointed at.
 
 ---
 
@@ -353,7 +466,7 @@ That's useful for a sign, and annoying for a button's label. Turn it off with
 ```xml
 <svg class="card" viewBox="0 0 240 120">
   <path fill="#5c3b22" stroke="#d9a93f" stroke-width="4" d="M20 26 H220 V92 H20 Z"/>
-  <text fill="#ffe9b0" x="120" y="68" font-size="26" font-weight="bold" text-anchor="middle">Beware the wolf</text>
+  <text fill="#ffe9b0" x="120" y="67" font-size="23" font-weight="bold" text-anchor="middle">Beware the wolf</text>
 </svg>
 ```
 

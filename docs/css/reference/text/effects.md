@@ -447,7 +447,7 @@ second with a gradient, and the third has no fill at all, so only its outline sh
 | `none` | fills nothing, so the letters are hollow | `fill: none` |
 | An image that [fill-image](#fill-image) takes | paints the letters with it, over their [color](#color) | `fill: material(mymod:flow)` |
 | One of those, a comma, then a colour | paints the image over that colour | `fill: material(mymod:flow), transparent` |
-| `context-fill` | for a shape in an SVG that's drawn for another shape, such as an arrowhead: that other shape's fill | `fill: context-fill` |
+| `context-fill` | for a shape in an SVG that's drawn for another shape, such as [an arrowhead](../../svg/reference/fill-and-stroke.md#give-arrowheads-the-lines-colour): that other shape's fill | `fill: context-fill` |
 | `context-stroke` | the same, taking the other shape's stroke | `fill: context-stroke` |
 
 **How it combines:** `fill` is a [shorthand](../shorthands.md) for [fill-color](#fill-color) and

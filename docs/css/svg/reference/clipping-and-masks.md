@@ -54,9 +54,10 @@ They're all in an `svg` with this CSS:
 <svg class="card" viewBox="0 0 240 120">
   <defs>
     <clipPath id="cut">
-      <text x="120" y="92" font-size="92" font-weight="bold" text-anchor="middle">WOLF</text>
+      <text x="120" y="86" font-size="72" font-weight="bold" text-anchor="middle">WOLF</text>
     </clipPath>
   </defs>
+  <rect fill="#9fb4cc" width="240" height="120"/>
   <g clip-path="url(#cut)">
     <rect fill="#2b2a5e" width="240" height="120"/>
     <rect fill="#d9596c" y="40" width="240" height="24"/>

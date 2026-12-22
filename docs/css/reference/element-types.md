@@ -282,9 +282,9 @@ These turn up in selectors, in the inspector or in other pages. Most are made by
 |---|---|---|
 | `UIDocument` | `document` | the root element of your app, which every window of it is inside. `:root` chooses it |
 | `UIImage` | `image` | a picture on its own, from a file or an address |
-| `SvgElement` | `svg` | a drawing made of shapes, whose shapes CSS can style |
-| `SvgForeignObjectElement` | `foreignobject` | ordinary elements placed inside an `svg` |
-| – | `style` | a `<style>` inside an SVG. It holds CSS and draws nothing |
+| `SvgElement` | `svg` | a drawing made of shapes, whose shapes CSS can style. [SVG](../svg/README.md) starts from the beginning |
+| `SvgForeignObjectElement` | `foreignobject` | [ordinary elements placed inside an svg](../svg/reference/elements.md#foreignobject) |
+| – | `style` | a [style](../svg/reference/elements.md#style) inside an SVG. It holds CSS and draws nothing |
 | `ScriptCanvas` | `canvas` | an area that a script draws on |
 | `Scroller` | `scroller` | one scrollbar of an element that scrolls |
 | `Resizer` | `resizer` | the handle that [resize](player-interaction.md#resize) puts on an element |

@@ -197,7 +197,7 @@ line's thickness:
 
 ```xml
 <svg class="card" viewBox="0 0 120 120">
-  <circle class="line" fill="none" stroke="#6ec6ff" stroke-width="10" stroke-dasharray="14 15" cx="60" cy="60" r="44"/>
+  <circle class="line" fill="none" stroke="#6ec6ff" stroke-width="10" stroke-dasharray="15 15" cx="60" cy="60" r="43"/>
 </svg>
 ```
 
@@ -304,7 +304,7 @@ Breaks a line into dashes. The numbers are how long each dash and each gap is, i
 
 ```xml
 <svg class="card" viewBox="0 0 120 120">
-  <rect class="line" fill="none" stroke="#ffd257" stroke-width="8" x="16" y="16" width="88" height="88" rx="14"/>
+  <rect class="line" fill="none" stroke="#ffd257" stroke-width="8" x="16" y="16" width="88" height="88" rx="10"/>
 </svg>
 ```
 
@@ -500,7 +500,7 @@ one is odd, so that's filled.
 
 **It's how you make a hole.** This ring is one path with two circles in it:
 
-<p><img src="../../../../images/css/svg/reference/fill-and-stroke/fill-rule-ring.webp" alt="Three blue circles. The first is filled all over. The second and third have a round hole in the middle" width="880"></p>
+<p><img src="../../../../images/css/svg/reference/fill-and-stroke/fill-rule-ring.webp" alt="Three blue circles. The first and third have a round hole in the middle. The second is filled all over" width="880"></p>
 
 <details>
 <summary>The paths in these pictures</summary>

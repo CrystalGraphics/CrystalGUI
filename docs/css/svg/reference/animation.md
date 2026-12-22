@@ -204,16 +204,17 @@ other pages here say for each property if it can change smoothly.
 **A shape turns round the drawing's top left corner,** not its own middle, unless you say otherwise. That's the blue dot in
 the first picture:
 
-<p><img src="../../../../images/css/svg/reference/animation/origin.webp" alt="Two yellow stars that turn. The first one swings round a blue dot in the card's top left corner and leaves the card. The second spins on the spot round a blue dot in its middle" width="586"></p>
+<p><img src="../../../../images/css/svg/reference/animation/origin.webp" alt="Two yellow stars that tilt one way, then the other. The first one swings across the card, round a blue dot in its top left corner. The second rocks on the spot, round a blue dot in its middle" width="586"></p>
 
 ```css
 .star {
     transform-origin: 60px 60px;
-    animation: turn 3s linear infinite;
+    animation: rock 1.5s ease-in-out infinite alternate;
 }
 
-@keyframes turn {
-    to { rotate: 360deg; }
+@keyframes rock {
+    from { rotate: -20deg; }
+    to { rotate: 20deg; }
 }
 ```
 
@@ -377,7 +378,7 @@ another animation. These balls go one after another:
   <g id="chest">
     <rect fill="#8a5a2b" stroke="#d9a93f" stroke-width="4" x="76" y="62" width="88" height="46" rx="4"/>
     <path fill="#a86f38" stroke="#d9a93f" stroke-width="4" d="M76 60 V50 Q76 32 94 32 H146 Q164 32 164 50 V60 Z">
-      <animateTransform attributeName="transform" type="rotate" values="0 76 60;-28 76 60;-28 76 60;0 76 60" keyTimes="0;0.2;0.8;1" begin="chest.click" dur="1.8s"/>
+      <animateTransform attributeName="transform" type="rotate" values="0 76 60;-22 76 60;-22 76 60;0 76 60" keyTimes="0;0.2;0.8;1" begin="chest.click" dur="1.8s"/>
     </path>
     <rect fill="#d9a93f" x="112" y="54" width="16" height="18" rx="3"/>
   </g>
@@ -461,10 +462,50 @@ These decide what happens at the end, and in between:
 
 ## How animations combine
 
+<p><img src="../../../../images/css/svg/reference/animation/combine.webp" alt="Four yellow balls. The first bounces in one place. The second bounces across the card and back. The third slides a short way right, jumps back, and does it again. The fourth slides the same short way four times, each from where it stopped, and crosses the card" width="880"></p>
+
+The first two balls have the same two animations: one goes across, and one bounces. The last two have the same
+short slide, four times.
+
 - **An animation in the drawing beats every rule in your stylesheet,** for as long as it runs.
-- **Two animations of the same thing:** the one that started last wins. With `additive="sum"`, they're added instead.
-- **`accumulate="sum"`** makes each run carry on from where the last one ended.
+- **Two animations of the same thing:** the one that started last wins, or the one written last if they started together. So
+  the first ball only bounces. With `additive="sum"` on the bounce, they're added instead, and the second ball does both.
+- **`accumulate="sum"`** makes each run carry on from where the last one ended, as the fourth ball does.
 - **Values that can't be blended,** such as `visibility`, change halfway through. Two
   [paths](shapes.md#change-one-shape-into-another) blend if they have the same letters in the same order.
 - **Its clock stops while the drawing isn't on the page.** If you take the drawing off and put it back, the animation carries on from where
   it was.
+
+<details>
+<summary>The SVG in these pictures</summary>
+
+**The ball that does both**
+
+```xml
+<svg class="card" viewBox="0 0 240 120">
+  <path stroke="#4b5563" stroke-width="2" d="M16 102 H224"/>
+  <circle fill="#ffd257" cx="40" cy="89" r="12">
+    <animateTransform attributeName="transform" type="translate" values="0 0;160 0;0 0" dur="4s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -56;0 0" dur="1s"
+        calcMode="spline" keyTimes="0;0.5;1" keySplines="0.2 0.6 0.4 1;0.6 0 0.8 0.4" repeatCount="indefinite" additive="sum"/>
+  </circle>
+</svg>
+```
+
+The first ball is the same, without `additive="sum"`.
+
+**The ball that crosses the card in four slides**
+
+```xml
+<svg class="card" viewBox="0 0 240 120">
+  <path stroke="#4b5563" stroke-width="2" d="M16 102 H224"/>
+  <circle fill="#ffd257" cx="40" cy="89" r="12">
+    <animateTransform attributeName="transform" type="translate" values="0 0;40 0" dur="1s"
+        calcMode="spline" keyTimes="0;1" keySplines="0.4 0 0.2 1" repeatCount="4" accumulate="sum"/>
+  </circle>
+</svg>
+```
+
+The third ball is the same, without `accumulate="sum"`.
+
+</details>

@@ -13,7 +13,7 @@ An `.svg` file is a drawing saved by itself, so you can use it like any other pi
 same editor as your code. Most drawing programs can save one too, such as Inkscape and Figma. Here's a lantern, a heart and a
 star, used in six ways:
 
-<p><img src="../../../../images/css/svg/reference/files/made.webp" alt="Six cards: one lantern in the middle, many small lanterns in rows, a lantern beside the words Night market, a huge lantern half off the right side of a card that says Night market, scattered stars behind the words Night market, and a picture of a moon gate cut to a heart" width="880"></p>
+<p><img src="../../../../images/css/svg/reference/files/made.webp" alt="Six cards: one lantern in the middle, many small lanterns in rows, a lantern beside the words Night market, a huge lantern half off the right side of a card that says Night market, scattered stars, and a picture of a moon gate cut to a heart" width="880"></p>
 
 **It's sharp at every size,** because CrystalGUI draws the shapes again for each one. This is one file, at `16px`, `48px`,
 `110px` and `200px`:
@@ -67,7 +67,7 @@ The first cards have this:
 .card {
     align-items: flex-start;
     padding-left: 20px;
-    background: url("mymod:textures/gui/lantern.svg") 230px 50% / 220px no-repeat #1b1a38;
+    background: url("mymod:textures/gui/lantern.svg") 170px 50% / 220px no-repeat #1b1a38;
 }
 ```
 
@@ -95,7 +95,12 @@ The first cards have this:
 
 ## Write a file
 
-This is the whole of `lantern.svg`. Save it as `src/main/resources/assets/mymod/textures/gui/lantern.svg`:
+This is the whole of `lantern.svg`. Its four shapes are drawn one on top of another: a handle, the glass, a flame, then the
+iron at the top and bottom:
+
+<p><img src="../../../../images/css/svg/reference/files/shapes.webp" alt="The lantern in four steps: a round handle, then an orange glass under it, then a pale flame in the glass, then the iron top and bottom" width="880"></p>
+
+Save it as `src/main/resources/assets/mymod/textures/gui/lantern.svg`:
 
 ```xml
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
@@ -123,6 +128,34 @@ This is the whole of `lantern.svg`. Save it as `src/main/resources/assets/mymod/
 ---
 
 ## Use a file
+
+<p><img src="../../../../images/css/svg/reference/files/used.webp" alt="Three cards: a lantern as a background with the words Night market on it, a button that says Brew with a purple potion on its left, and a lantern in the middle of a card" width="880"></p>
+
+<details>
+<summary>The CSS in these pictures</summary>
+
+```css
+/* url(): the lantern is the card's background */
+.card {
+    background: url("mymod:textures/gui/lantern.svg") 8px 50% / 70px no-repeat #1b1a38;
+}
+
+/* icon(): an element beside the word, inside the button */
+.mark {
+    width: 28px;
+    height: 28px;
+    overlay: icon("mymod:potion");
+    color: #f4e9d8;
+}
+
+/* UIImage: Java made it with addClass("photo"), and CSS gives it a size */
+.photo {
+    width: 104px;
+    height: 104px;
+}
+```
+
+</details>
 
 | Write | Which file it is | Use it for |
 |---|---|---|

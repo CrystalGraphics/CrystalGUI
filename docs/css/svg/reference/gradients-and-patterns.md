@@ -317,7 +317,7 @@ Only the `radialGradient`'s attributes and the dashed circle and dots change. Th
 
 ---
 
-<a id="offset"></a>
+<a id="stop-position"></a>
 ## stop: place each colour
 
 Each `stop` is one colour. Its `offset` says how far along the gradient it is, from `0` to `1`:

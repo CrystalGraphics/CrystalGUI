@@ -96,7 +96,7 @@ Each label is the CSS that's different in that panel. Each arrow has this too:
 | `ray(angle size)` | a straight line at an angle, `0deg` pointing up. `size` is how far `100%` reaches: `closest-side` (the default), `farthest-side`, `closest-corner`, `farthest-corner` or `sides`. Add `contain` to stop the element before the end | `offset-path: ray(90deg farthest-side)` |
 
 - **A closed line,** such as a circle, goes round again past `100%`. An open one stops at its ends, and a ray carries on.
-- **`url()` isn't taken:** it names a shape in an SVG, and your UI has none.
+- **`url()` isn't taken.** On the web, it can name a path in an SVG. Here, copy that path's `d` into `path('...')` instead.
 
 **How it combines:** CrystalGUI applies [translate, rotate and scale](transforms.md#translate-rotate-scale) first, then
 the path, then [transform](transforms.md#transform). Any value except `none` makes the element a stacking context.

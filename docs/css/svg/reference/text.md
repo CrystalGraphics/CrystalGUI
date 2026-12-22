@@ -38,7 +38,7 @@ They're all in an `svg` with this CSS:
     <path id="arch" d="M34 78 Q120 22 206 78"/>
   </defs>
   <path fill="#5c3b22" stroke="#d9a93f" stroke-width="3" d="M14 72 Q120 0 226 72 L214 104 Q120 40 26 104 Z"/>
-  <text fill="#ffe9b0" font-size="21" font-weight="bold" text-anchor="middle">
+  <text fill="#ffe9b0" font-size="17" font-weight="bold" text-anchor="middle">
     <textPath href="#arch" startOffset="50%">MOONLIGHT TAVERN</textPath>
   </text>
   <text fill="#d9a93f" x="120" y="104" font-size="18" text-anchor="middle">est. 1204</text>
@@ -125,7 +125,7 @@ They're all in an `svg` with this CSS:
 ```xml
 <svg class="card" viewBox="0 0 240 120">
   <path fill="#a8263a" d="M96 0 H144 V112 L120 98 L96 112 Z"/>
-  <text fill="#ffe9b0" x="106" y="12" font-size="28" font-weight="bold" writing-mode="vertical-rl">薬屋</text>
+  <text fill="#ffe9b0" x="120" y="18" font-size="28" font-weight="bold" writing-mode="vertical-rl">薬屋</text>
   <text fill="#9aa3b2" x="160" y="66" font-size="16">potions</text>
 </svg>
 ```

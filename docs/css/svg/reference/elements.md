@@ -127,7 +127,17 @@ They're all in an `svg` with this CSS:
 `clippath`. An element that isn't in this table isn't drawn, and neither is anything inside it. The log names it.
 
 **Shapes are drawn in the order you write them,** so a later one is in front of an earlier one.
-[z-index](../../reference/layout/positioning/stacking.md#z-index) doesn't change that.
+[z-index](../../reference/layout/positioning/stacking.md#z-index) doesn't change that. These two have the same sun and the
+same hill, in a different order:
+
+<p><img src="../../../../images/css/svg/reference/elements/order.webp" alt="Two cards. On the left, a yellow sun is half hidden behind a green hill. On the right, the whole sun is in front of the hill" width="880"></p>
+
+```xml
+<svg class="card" viewBox="0 0 240 120">
+  <circle fill="#ffd257" cx="120" cy="58" r="34"/>
+  <path fill="#3f7a5a" d="M0 120 V78 Q120 40 240 78 V120 Z"/>
+</svg>
+```
 
 ---
 
@@ -159,10 +169,10 @@ Keeps shapes together, so you can colour, move or fade them all at once. It's sh
 <a id="the-transform-attribute"></a>
 ## The transform attribute
 
-Moves, turns or resizes a shape or a group. The dashed rectangle is where the shape was, and the red dot is `0 0` on the
+Moves, turns or resizes a shape or a group. The dashed line is where the shape was, and the red dot is `0 0` on the
 grid. Each line of the grid is `20` units from the next:
 
-<p><img src="../../../../images/css/svg/reference/elements/transform.webp" alt="Six grids, each with a dashed rectangle and an orange one. translate moves it right and down, scale makes it bigger and further from the corner, rotate swings it round the corner, rotate with a middle turns it in place, skewX slants it, and the last one flips it" width="880"></p>
+<p><img src="../../../../images/css/svg/reference/elements/transform.webp" alt="Six grids, each with an orange sign that points right, and a dashed line where it was. translate moves it right and down, scale makes it bigger and further from the corner, rotate swings it round the corner, rotate with a middle turns it in place, skewX slants it, and the last one flips it" width="880"></p>
 
 ```xml
 <svg class="card" viewBox="0 0 120 120">
@@ -175,8 +185,8 @@ grid. Each line of the grid is `20` units from the next:
     <path d="M100 0 V120 M0 100 H120"/>
     <path d="M120 0 V120 M0 120 H120"/>
   </g>
-  <rect fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" x="40" y="30" width="30" height="40"/>
-  <rect fill="#ffb347" fill-opacity="0.85" x="40" y="30" width="30" height="40" transform="rotate(20 55 50)"/>
+  <path fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" d="M40 30 H56 L70 50 L56 70 H40 Z"/>
+  <path fill="#ffb347" fill-opacity="0.85" d="M40 30 H56 L70 50 L56 70 H40 Z" transform="rotate(20 55 50)"/>
   <circle fill="#ff5e5e" cx="0" cy="0" r="4"/>
 </svg>
 ```
@@ -186,9 +196,9 @@ grid. Each line of the grid is `20` units from the next:
 | `translate(30 20)` | moves it `30` units right and `20` down |
 | `scale(1.5)` | makes it one and a half times as big. `scale(2 1)` only makes it wider |
 | `rotate(20)` | turns it `20` degrees clockwise round `0 0`, the grid's top left corner |
-| `rotate(20 55 50)` | turns it round the point `55 50`, which is the middle of this rectangle |
+| `rotate(20 55 50)` | turns it round the point `55 50`, which is the middle of this sign |
 | `skewX(20)`, `skewY(20)` | slants it by `20` degrees |
-| `scale(-1 1) translate(-110 0)` | flips it, left to right. `110` is twice the rectangle's middle, so it lands where it was |
+| `scale(-1 1) translate(-110 0)` | flips it, left to right. `110` is twice the sign's middle, so it lands where it was, but points left |
 | `matrix(a b c d e f)` | all of them at once, as six numbers. Drawing programs often write this one |
 
 **It resizes and turns from `0 0`,** not from the shape's middle. So a shape far from the corner moves a long way when you
@@ -197,7 +207,7 @@ the bats and stars on this page are.
 
 **The order matters.** Each step also moves the grid for the steps after it:
 
-<p><img src="../../../../images/css/svg/reference/elements/transform-order.webp" alt="Two grids. With translate first, the rectangle moves right and down, then turns there. With rotate first, it turns, then moves along the tilted grid and ends up lower down and further left" width="640"></p>
+<p><img src="../../../../images/css/svg/reference/elements/transform-order.webp" alt="Two grids. With translate first, the sign is turned, then moved straight to the right. With rotate first, it's moved along a tilted line, so it ends up lower down" width="640"></p>
 
 **From CSS,** use [transform](../../reference/motion/transforms.md#transform), or [translate, rotate and scale](../../reference/motion/transforms.md#translate-rotate-scale).
 They need units, such as `20deg` and `30px`. A `transform` in a rule replaces the attribute, and `translate`, `rotate` and
@@ -219,8 +229,22 @@ Holds elements that aren't drawn where they're written, because something else u
 [gradient](gradients-and-patterns.md), a [clip path](clipping-and-masks.md#clippath-cut-to-a-shape) or a [filter](filters.md). It's short for
 *definitions*.
 
-The snowflake's arm at the top of the page is in one. Without it, the arm would be drawn once by itself too. The elements inside
-need an `id`, so that others can find them. A gradient, a clip path or a filter is never drawn, wherever it is, but keeping
+This star is in one, and three `use`s draw it. Without `defs`, it's drawn where it's written too, so there are four:
+
+<p><img src="../../../../images/css/svg/reference/elements/defs.webp" alt="Two cards. The one with defs has three yellow stars, and the one without it has a fourth star on the left" width="880"></p>
+
+```xml
+<svg class="card" viewBox="0 0 240 120">
+  <defs>
+    <path id="star" fill="#ffd257" d="M36 34 L42 52 L60 52 L46 63 L51 81 L36 70 L21 81 L26 63 L12 52 L30 52 Z"/>
+  </defs>
+  <use href="#star" x="52"/>
+  <use href="#star" x="104"/>
+  <use href="#star" x="156"/>
+</svg>
+```
+
+The elements inside need an `id`, so that others can find them. A gradient, a clip path or a filter is never drawn, wherever it is, but keeping
 them in `defs` makes a long drawing easier to read.
 
 ---
@@ -313,20 +337,21 @@ so a circle with a radius of `9` is drawn with one of `18`.
 
 ## image
 
-Draws a picture from a file in the drawing. The dashed line is the space it's given:
+Draws a picture from a file in the drawing. The dashed line is the space it's given. The file is
+only `32` pixels wide, so it's blurry at this size until the last one keeps its pixels sharp:
 
-<p><img src="../../../../images/css/svg/reference/elements/image.webp" alt="A small gold crown in four dashed rectangles: whole, filling its rectangle with the edges cut off, stretched, and whole with square pixels" width="880"></p>
+<p><img src="../../../../images/css/svg/reference/elements/image.webp" alt="A potion in four dashed rectangles: whole, filling its rectangle with the edges cut off, stretched, and whole. The first three are blurry, and the last one has sharp, square pixels" width="880"></p>
 
 ```xml
 <svg class="card" viewBox="0 0 120 120">
   <rect fill="none" stroke="#6b7486" stroke-dasharray="3 3" x="10" y="25" width="100" height="70"/>
-  <image href="mymod:textures/gui/crown.png" x="10" y="25" width="100" height="70" image-rendering="pixelated"/>
+  <image href="mymod:textures/gui/healing-potion.png" x="10" y="25" width="100" height="70" image-rendering="pixelated"/>
 </svg>
 ```
 
 | Write | What it does |
 |---|---|
-| `href` | the file: `mymod:textures/gui/crown.png`, or a [data: address](../../reference/values/url.md#data-written-into-the-address) |
+| `href` | the file: `mymod:textures/gui/healing-potion.png`, or a [data: address](../../reference/values/url.md#data-written-into-the-address) |
 | `x`, `y`, `width` and `height` | the space it's given. Without a `width` and `height`, it's as big as the file |
 | `preserveAspectRatio` | what to do if the space has another shape. It's [the same as an svg's](files.md#fit-a-file-into-its-element) |
 | `image-rendering="pixelated"` | keeps the pixels square and sharp, as [image-rendering](../../reference/images/image-values.md#image-rendering) does |
@@ -384,8 +409,8 @@ Names a part of the drawing, so you can show only that part:
 
 ```xml
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" width="240" height="120">
-  <view id="tower" viewBox="150 14 72 72"/>
-  <view id="camp" viewBox="22 52 64 64"/>
+  <view id="tower" viewBox="104 20 136 68"/>
+  <view id="camp" viewBox="6 66 100 50"/>
   <rect width="240" height="120" fill="#2b2a5e"/>
 </svg>
 ```
@@ -394,8 +419,8 @@ Its other shapes come after the sky's `rect`. Put `#` and the view's id after th
 
 ```css
 .card {
-    width: 230px;
-    height: 130px;
+    width: 240px;
+    height: 120px;
     background: url("mymod:textures/gui/valley.svg#tower");
 }
 ```
@@ -408,13 +433,19 @@ again. It changes at once, without a transition.
 ## switch
 
 Draws only the first element inside it that suits the player. Elements can say who they're for with `systemLanguage`, and one
-without it suits everyone:
+without it suits everyone. Here, *Hello* is for English, and the star is for anyone else. In a `g`, everything that suits
+the player is drawn, so the star's on top of the word:
+
+<p><img src="../../../../images/css/svg/reference/elements/switch.webp" alt="Two cards. The one with switch says Hello. The one with g says Hello too, with a pink star covering the middle of the word" width="880"></p>
 
 ```xml
-<switch>
-  <text systemLanguage="fr" x="10" y="40">Bonjour</text>
-  <text x="10" y="40">Hello</text>
-</switch>
+<svg class="card" viewBox="0 0 240 120">
+  <switch fill="#ffe9b0" font-size="40" font-weight="bold" text-anchor="middle">
+    <text systemLanguage="fr" x="120" y="74">Bonjour</text>
+    <text systemLanguage="en" x="120" y="74">Hello</text>
+    <path fill="#ff5e8a" d="M120 34 L126 52 L144 52 L130 63 L135 81 L120 70 L105 81 L110 63 L96 52 L114 52 Z"/>
+  </switch>
+</svg>
 ```
 
 **At the moment, CrystalGUI takes every player's language to be American English,** `en-US`, whatever they chose in Minecraft. So
