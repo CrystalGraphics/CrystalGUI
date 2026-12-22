@@ -232,6 +232,7 @@ fields, or a screen with a header, a menu and a main part. For one line of eleme
 | the grid | [grid-template and grid](#grid-template-and-grid) | several of these at once |
 | the grid | [grid-auto-rows](#grid-auto-rows), [grid-auto-columns](#grid-auto-columns) | the size of rows and columns the grid adds by itself |
 | the grid | [grid-auto-flow](#grid-auto-flow) | the order elements fill it in |
+| a grid inside a grid | [subgrid](#subgrid-share-the-outer-grids-rows-and-columns) | lines its contents up with the outer grid's rows or columns |
 | the grid | [gap](flexbox.md#gap) | room between the cells |
 | an element inside | [grid-column](#grid-column), [grid-row](#grid-row) | where it goes |
 
@@ -318,6 +319,8 @@ Write one size for each column, with spaces between them.
 | `fit-content(length)` | fits its contents, up to that length | `grid-template-columns: fit-content(200px) 1fr` |
 | `repeat(count, sizes)` | the sizes, that many times | `grid-template-columns: repeat(5, 1fr)` |
 | `repeat(auto-fill, size)` | as many columns of that size as fit | `grid-template-columns: repeat(auto-fill, 90px)` |
+| `[name]` between sizes | names the line there, for [grid-column](#grid-column). `[menu] 80px [main] 1fr` puts `grid-column: main` in the second column | `grid-template-columns: [menu] 80px [main] 1fr` |
+| `subgrid` | the columns of the grid it's in. See [Subgrid](#subgrid-share-the-outer-grids-rows-and-columns) | `grid-template-columns: subgrid` |
 | `none` | no columns of your own | `grid-template-columns: none` |
 
 - `em` doesn't work here.
@@ -369,6 +372,7 @@ The same sizes as [grid-template-columns](#grid-template-columns), one for each 
 | Value | What it does | Try |
 |---|---|---|
 | A list of sizes | one row for each | `grid-template-rows: 40px 1fr 30px` |
+| `subgrid` | the rows of the grid it's in. See [Subgrid](#subgrid-share-the-outer-grids-rows-and-columns) | `grid-template-rows: subgrid` |
 | `none` | no rows of your own | `grid-template-rows: none` |
 
 **How it combines:** `fr` and percentages need the grid to have a height. Elements that don't fit in your rows go into
@@ -596,7 +600,7 @@ Here are the ways to write it, on a grid of three columns:
 | `span count` | that many columns, from wherever the element lands | `grid-column: span 2` |
 | `start / span count` | that many columns from a line | `grid-column: 1 / span 2` |
 | a negative number | a line counted from the end. `-1` is the last one | `grid-column: 1 / -1` |
-| a name | the [area](#grid-template-areas) with that name | `grid-column: main` |
+| a name | the [area](#grid-template-areas) with that name, or the column after the [line](#grid-template-columns) with that name | `grid-column: main` |
 | `auto` | the next free cell | `grid-column: auto` |
 
 **To change only one end,** write `grid-column-start` or `grid-column-end`. Each takes one line: a number, `span` and a
@@ -667,6 +671,219 @@ Leaving out the background and the captions:
 **How it combines:** with `grid-column`, it picks the exact cells.
 
 **Default:** `auto` · **Inherited:** no · **Animates:** no
+
+---
+
+## Subgrid: share the outer grid's rows and columns
+
+A shop shows three offers side by side. Each one is an element with a name, a price and a **Buy** button inside it.
+One name is long enough to wrap, so its price and button move down, and the three offers don't match any more:
+
+<p><img src="../../../../../images/css/reference/layout/basics/grid/subgrid.webp" alt="Two shops with the same three offers: a Bow, an Enchanted golden apple and a Shield. In the first, the long name wraps onto three lines, so its price and Buy button are lower than the other two. In the second, all three prices are level, and so are all three buttons" width="868"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Leaving out the background and the text's size:
+
+```css
+.shop {
+    width: 390px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 10px;
+}
+.offer {
+    padding: 12px;
+    border-radius: 14px; background: #1d2431;
+}
+.price { color: #7fe3ea; }
+.buy {
+    align-items: center; justify-content: center;
+    padding: 7px 0;
+    border-radius: 8px; background: #d9a93f;
+}
+
+/* each offer lays itself out */
+.offer { gap: 8px; }
+
+/* each offer uses the shop's rows */
+.offer { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+```
+
+</details>
+
+The shop's grid only lines up the offers. It can't line up what's inside them, because each offer arranges its own
+contents and knows nothing about the others. **A subgrid is a grid that uses the rows or columns of the grid it's in,
+and makes none of its own.** Then everything inside every offer sits in the same rows.
+
+Here's the Java. Nothing in it says how the offers line up:
+
+```java
+UIElement shop = new UIElement();
+shop.addClass("shop");
+for (String name : List.of("Bow", "Enchanted golden apple", "Shield")) {
+    UIElement offer = new UIElement();              // directly inside the shop
+    offer.addClass("offer");
+    offer.append(new UIText(name), new UIText("8 diamonds"), new Button("Buy"));
+    shop.append(offer);
+}
+```
+
+The CSS needs three lines on the offer:
+
+```css
+.shop {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px 10px;
+}
+
+.offer {
+    display: grid;
+    grid-row: span 3;                /* cover three of the shop's rows... */
+    grid-template-rows: subgrid;     /* ...and put my own contents in them */
+}
+```
+
+**`grid-row: span 3` is how many rows it shares:** one for the name, one for the price and one for the button. These are
+the shop's three rows. The first is as tall as the tallest name, so every price starts below it:
+
+<p><img src="../../../../../images/css/reference/layout/basics/grid/subgrid-rows.webp" alt="The shop with its three rows outlined in pink across all the offers. Row 1 holds the names and is as tall as the one that wraps. Row 2 holds the prices, and row 3 the Buy buttons" width="520"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+Each pink outline is one element that covers a whole row, in a shop with an extra column for the words *row 1*, *row 2*
+and *row 3*. The offers are the last three elements in it:
+
+```css
+.shop {
+    width: 460px;
+    display: grid; grid-template-columns: 50px repeat(3, 1fr); gap: 8px 10px;
+}
+.offer {
+    display: grid; grid-row: 1 / span 3; grid-template-rows: subgrid;
+    padding: 12px;
+    border-radius: 14px; background: #1d2431aa;
+}
+.band {
+    grid-column: 1 / -1;
+    margin: 0 -8px;
+    border: 2px dashed #ef93ac; border-radius: 6px;
+}
+.tag { grid-column: 1; align-self: center; color: #ef93ac; }
+.b1, .t1 { grid-row: 1; }
+.b2, .t2 { grid-row: 2; }
+.b3, .t3 { grid-row: 3; }
+.offer:nth-child(7) { grid-column: 2; }
+.offer:nth-child(8) { grid-column: 3; }
+.offer:nth-child(9) { grid-column: 4; }
+```
+
+</details>
+
+The offers' `padding` is counted too: the shop makes its first and last rows taller to fit it.
+
+### Share columns, or both
+
+`grid-template-columns: subgrid` does the same for columns. On the left, each setting is an element with its own
+background, and its icon, name, bar and number still line up with the settings above and below. On the right, a pouch
+shares both, so the four slots inside it line up with the rest of the bag:
+
+<p><img src="../../../../../images/css/reference/layout/basics/grid/subgrid-uses.webp" alt="Left, three settings on their own dark bars: Master volume, Music and Friendly creatures. The volume bars all start at the same place although the names have different lengths. Right, a bag of item slots with a gold outlined pouch of four slots, exactly in line with the slots around it" width="868"></p>
+
+<details>
+<summary>The CSS for these</summary>
+
+**The settings**
+
+```css
+.form {
+    width: 390px;
+    display: grid; grid-template-columns: auto auto 1fr auto; gap: 8px 14px;
+}
+.line {
+    display: grid; grid-column: 1 / -1; grid-template-columns: subgrid;
+    align-items: center;
+    padding: 14px;
+    border-radius: 12px; background: #1d2431;
+}
+.bar { height: 8px; border-radius: 4px; background: #3b475c; }
+.fill { height: 100%; border-radius: 4px; background: #d9a93f; }
+.f0 { width: 80%; }
+.f1 { width: 45%; }
+.f2 { width: 60%; }
+.v { justify-self: end; }
+```
+
+**The pouch**
+
+```css
+.bag {
+    width: 340px;
+    display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 62px; gap: 7px;
+}
+.pouch {
+    display: grid; grid-column: 2 / span 2; grid-row: 1 / span 2;
+    grid-template-columns: subgrid; grid-template-rows: subgrid;
+    border: 3px solid #d9a93f; border-radius: 14px;
+}
+.s {
+    align-items: center; justify-content: center;
+    border-radius: 11px; background: #1d2431;
+}
+.s text { font-size: 30px; }
+```
+
+</details>
+
+### Ways to write it
+
+These go in [grid-template-rows](#grid-template-rows), [grid-template-columns](#grid-template-columns) or both. Names in
+square brackets are for the lines between the rows or columns, starting with the first. An element inside can then use
+a name instead of a number, such as `grid-row: price`.
+
+| Value | What it does | Try |
+|---|---|---|
+| `subgrid` | uses the rows or columns it covers | `grid-template-rows: subgrid` |
+| `subgrid [name] [name]` | the same, and names its lines. Here line 1 is `title` and line 2 is `price`, so `grid-row: price` is the second row | `grid-template-rows: subgrid [title] [price]` |
+| `subgrid repeat(count, [name])` | gives that many lines the same name | `grid-template-columns: subgrid repeat(3, [slot])` |
+| `subgrid repeat(auto-fill, [name])` | gives it to every line there is | `grid-template-columns: subgrid repeat(auto-fill, [slot])` |
+
+**Names from the outer grid work inside it too,** both its lines and its [areas](#grid-template-areas).
+
+### When it doesn't do what you expect
+
+<p><img src="../../../../../images/css/reference/layout/basics/grid/subgrid-limits.webp" alt="Two shops. In the first, the offers have a row gap of 24 pixels, so there's more room between each name, price and button. In the second, the middle offer has a fourth element, a Last one! label, which lands on top of its Buy button" width="868"></p>
+
+<details>
+<summary>The CSS in this picture</summary>
+
+These go on top of the shop's CSS at the start of this section:
+
+```css
+/* row-gap: 24px on the offers */
+.offer { row-gap: 24px; }
+
+/* a fourth element, and only three rows */
+.more {
+    align-self: center; text-align: center;
+    border-radius: 6px; background: #a13d5c;
+}
+```
+
+</details>
+
+- **The gap is the outer grid's,** unless the subgrid has a [gap](flexbox.md#gap) of its own. On the left above, the shop
+  still has `8px` between its rows, and the offers have `24px`.
+- **A subgrid never makes more rows or columns.** On the right above, the offer covers three rows and has four elements,
+  so the last one lands on the third. Make `span` as big as the number of elements that go down.
+- **It has to be directly inside a grid.** With another element in between, or with
+  [position](../positioning/position.md#position): `absolute`, `subgrid` means the same as `none`.
+- **[container-type](../../at-rules/media-and-container-queries.md#container): `size` or `inline-size` turns it off too,** because
+  that element's contents are laid out on their own.
+- **It always fills the cells it covers.** Its own `width` or `height` and its `justify-self` or `align-self` do nothing
+  in a direction it shares.
+- **A subgrid can hold another subgrid,** and they all share the outermost grid's rows or columns.
 
 ---
 
