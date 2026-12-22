@@ -1539,56 +1539,83 @@ SvgElement icon = SvgElement.parse("<svg viewBox='0 0 24 24'><path d='M3 12 L10 
   setter (`SvgShape.rect(...)`, `.presentation(...)`) are declarations of no specificity written before every rule, so a sheet's
   rule beats them and the built-in styles do not. `style="..."` is an inline declaration.
 - **Geometry is style too** (`d`, `x`, `y`, `cx`, `cy`, `r`, `rx`, `ry`, `width`, `height`), so a rule can set it and a
-  transition can animate it. `line`'s ends and a poly's points are not style: they are set from Java.
-- **`SvgElement.parse(text)`** reads an SVG document into elements, or returns null with a warning. An element or an
-  attribute it does not read is skipped, **named once in a warning**.
+  transition can animate it. `line`'s ends and a poly's points are not style: they are set from Java, or animated by SMIL (`points`).
+- **`SvgElement.parse(text)`** reads an SVG document into elements, or returns null with a warning. An element it does not
+  read is skipped with what is inside it, **named once in a warning**.
+- **Size**: its `viewBox`'s, or 300 by 150; with one side set the other follows the `viewBox`'s shape. What spills past the box
+  is cut. With no `viewBox` one unit is one pixel.
+- **Bare numbers** are pixels in an attribute, in `style=""` and in an `svg`'s own `<style>` (`stroke-width: 4`). A sheet of the
+  app's writes units.
 
 **What draws, by element**
 
 | Kind | Elements |
 |---|---|
 | Shapes | `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon` |
-| Structure | `svg` (a nested one is a viewport), `g`, `a`, `switch` (its first child that passes `systemLanguage`), `defs`, `symbol`, `use`, `foreignObject`, `image`, `title`, `desc`, `metadata`, `style` |
-| Paint servers | `linearGradient`, `radialGradient` (with `stop`, `gradientTransform`, `spreadMethod`, `href`), `pattern` (fills **and strokes**, with `patternTransform`) |
-| Effects | `clipPath`, `mask`, `marker`, `filter` |
+| Structure | `svg` (a nested one is a viewport), `g`, `a`, `switch`, `defs`, `symbol`, `use`, `view`, `foreignObject`, `image`, `title`, `desc`, `metadata`, `style` |
+| Paint servers | `linearGradient`, `radialGradient` (with `stop`), `pattern`, on fills and strokes |
+| Effects | `clipPath`, `mask`, `marker`, `filter` and every primitive |
 | Text | `text`, `tspan`, `textPath` |
 | Animation | `animate`, `set`, `animateTransform`, `animateMotion` with `mpath` |
 
-- **`clip-path`, `mask`, `filter`, `marker-*` and `fill: url(#id)` name an element by id inside the same `svg`**; the
-  same properties on an element outside an `svg` do not look inside one.
-- **Filters**: `feGaussianBlur`, `feOffset`, `feFlood`, `feMerge`, `feBlend`, `feComposite`, `feMorphology`,
-  `feColorMatrix`, `feDropShadow`, `feComponentTransfer`, `feTurbulence`, `feConvolveMatrix`, `feDisplacementMap`,
-  `feDiffuseLighting`, `feSpecularLighting`, `feTile` and `feImage` of a file. They run as one graph on the GPU
-  (`CgFilterGraph`): each primitive in its own `color-interpolation-filters` space (**linearRGB by default**, as
-  Chromium's), cut to its subregion, with `filterUnits` and `primitiveUnits`. An unknown input name reads the previous
-  result. `feImage` of an element, a `data:` or a web address draws nothing and says so once.
-- **Animation** is SMIL read as offsets: `begin`, `dur`, `repeatCount`, `fill`, `values`, `from`/`to`, linear and
-  discrete. It runs through the style's animation slots, so it composes with transitions and `:hover`. Not read:
-  syncbase and event `begin`/`end`, `end`, `min`, `max`, `restart`, `repeatDur`, `keySplines`, `additive`,
-  `accumulate`, `keyPoints`, and animating `d`.
-- **`foreignObject`** hosts real elements (a button, text) in the `svg`'s coordinates: its children are laid out in its
-  box and scaled with the picture (`overflow: hidden; transform-origin: 0 0` in the built-in styles).
-- **The stroke and fill properties** (`stroke-dasharray`, `stroke-dashoffset`, `stroke-linecap`, `stroke-linejoin`,
-  `stroke-miterlimit`, `fill-rule`, `clip-rule`, `paint-order`, `vector-effect`, `mask-type`) are registered with the
-  web's names and values, and `stroke-*` and `fill-*` apply to pictures and text too (`CGUI_STYLE_RENDER_PIPELINE.md` § 8d).
+- **Type selectors.** `text`, `tspan` and `image` are in the `svg` namespace (`svg|text`), since the UI has its own; every
+  other tag is its lower-case name (`lineargradient`, `clippath`).
+- **`clip-path`, `mask`, `filter`, `marker-*`, `fill` and `stroke` name an element by id**: `url(#id)`. An element outside an
+  `svg` may name a `clipPath`, `mask` or `filter` inside one in the same document.
+- **`use`** draws a copy that is styled on its own, in a shadow tree the document's sheets reach: it inherits from the `use`.
+  Eight deep at most. `use` and `filter` also take `file.svg#id` in a picture that was loaded from a file.
+- **Masks** take the web's region and units, `mask-type`, and CSS `mask-image` layers (gradients, pictures, `mask-size`,
+  `-position`, `-repeat`, `-origin`, `-composite`). `mask-clip` is not read on a shape.
+- **Filters** run as one graph on the GPU (`CgFilterGraph`): each primitive in its own `color-interpolation-filters` space
+  (**linearRGB by default**, as Chromium's), cut to its subregion. An unknown input name reads the previous result. `feImage`
+  takes a file, a `data:` address or `#id`; a web address draws nothing and says so once.
+- **`foreignObject`** hosts real elements (a button, text) in the `svg`'s coordinates, scaled with the picture and drawn above its
+  shapes. Its markup is not read from text: append to `svg.element(node)` in Java.
+- **The stroke and fill properties** are registered with the web's names and values, and `stroke-*` and `fill-*` apply to
+  pictures and text too (`CGUI_STYLE_RENDER_PIPELINE.md` § 8d). Of `vector-effect`'s values, only `non-scaling-stroke` draws.
+- **Text** is shaped a stretch at a time, so kerning, ligatures and right-to-left runs hold; a character with a place of its own
+  (`x y dx dy rotate`) starts a new stretch, and `textLength` sets each character apart. `text-anchor`, `dominant-baseline`,
+  `alignment-baseline`, `baseline-shift`, `direction`, `white-space` and fonts by `lang` are read; `textPath` takes a path by id or its
+  own `path`, `startOffset` and `side`.
+- **Read only as an attribute or in `style=""`**, never from a rule: `writing-mode`, `text-orientation`, and `markers` in `paint-order`.
 
-- **Interaction.** A pointer over an `svg` is aimed at the shape under it (`SvgHit`: fill and stroke by `pointer-events`, caps,
-  viewports, `use` and `clip-path`), so `:hover` and listeners work on a shape's twin. Events on a node with an `id` reach the
-  picture's SMIL as `begin="id.click"` (`mousedown`, `mouseup`, `click`, `mouseover`, `mouseout`). `svg.onLink(href -> ...)`
-  receives a click on an `a`. `tabindex` makes a node focusable (a negative one by click only) and the focused node gets a ring in
-  its `outline-color`.
-- **Measuring** (no script): `SvgGeometry.computedTextLength`, `numberOfChars`, `bounds`, `totalLength`, `pointAtLength`, `isPointInFill`, `isPointInStroke`, `ctm`,
-  `toDocument`, `fromDocument`; time through `svg.currentTime()`, `setCurrentTime`, `pauseAnimations`.
-- **Structure and paint** that matches the web's: nested `svg` with its own `viewBox` and `overflow`, `switch` with
-  `systemLanguage`, `mix-blend-mode`, `isolation`, `context-fill`/`-stroke` (written as an attribute or in `style=""`), `paint-order`
-  with `markers`, `clip-rule`, `use` in a `clipPath`, a mask's region and units, radial `fr`; text with lists of `x y dx dy rotate`, `textLength`, `baseline-shift`, `alignment-baseline` and `textPath` `side` (set a character at a time, so kerning inside it is lost). `fill="url(#g) none"` and bare numbers
-  (`stroke-width: 4`) in `style=""` and in an svg's `<style>` are read the way SVG writes them.
+**Animation**
 
-**Not there** (so a sheet written for the web may draw less): `script`; `view` and `svgView()`; a `use`'d element inherits from
-where it sits, not from the `use`; a radial `fx`/`fy`; `shape-rendering`; `title` tooltips; a `clip-path`, `mask` or `filter` on an
-element outside an `svg` naming one inside; external `use` and `filter` files; vertical writing, `inline-size` wrapping, `white-space`, bidi and `lang`-chosen fonts on text. The picture an `.svg` file draws as a CSS image, a file icon or a window icon is the **same engine**
-(CrystalGraphics' `SvgPicture`) styled by its basic source instead of the cascade: no `var()`/`calc()`, no `foreignObject`, no
-SMIL, each skipped with one warning when the file loads.
+SMIL has the web's timing model (`SmilTiming`, a port of Blink's): lists of `begin` and `end` with offsets, other animations'
+`id.begin`/`id.end`/`id.repeat(n)` and events (`id.click`), `min`, `max`, `restart`, `repeatCount`, `repeatDur`, `fill`;
+`values`, `from`/`to`/`by`, `keyTimes`, `keySplines`, `keyPoints`, `calcMode`, `additive`, `accumulate`. `d` morphs between paths of
+one shape. It writes through the style's animation slot, above every rule. Of the attributes that are not style, `viewBox`, `points` and
+`class` animate. The clock is the `svg`'s: `currentTime()`, `setCurrentTime`, `pauseAnimations`, `unpauseAnimations`. From Java,
+`SvgAnimation.onEvent(...)` hears begin, repeat and end, and `beginElement()` and `endElement()` start and stop one.
+
+**Interaction**
+
+- A pointer over an `svg` is aimed at the shape under it (`SvgHit`: fill and the stroke as drawn, by `pointer-events`, viewports,
+  `use`, text by its characters, and `clip-path`), so `:hover` and listeners work on a shape's twin. A `use` is hit as itself, not
+  its copy.
+- Events on a node with an `id` reach the picture's SMIL as `begin="id.click"` (`mousedown`, `mouseup`, `click`, `mouseover`,
+  `mouseout`).
+- `svg.onLink(href -> ...)` receives a click on an `a`; `onLinkNode` gets the `a` itself. Nothing happens without one.
+- `tabindex` makes a node focusable (a negative one by click only), set before the node is appended. The focused node gets a ring
+  in its `outline-color`.
+- A `<title>` is the tooltip of what it is in.
+- Text can be selected and copied, unless `user-select: none`: `selectedText()`, `selectSubString`, `deselectAll`.
+
+**From Java, without script**
+
+- Measuring: `SvgGeometry` (`bounds`, `totalLength`, `pointAtLength`, `isPointInFill`, `isPointInStroke`, `ctm`, a text's characters
+  one by one, `intersectionList`), and `svg.screenCTM(node)`.
+- Views: `svg.svgDocument().showView("left")`, `currentScale`, `currentTranslate`, and `target(id)` for `:target`.
+- Editing: `SvgShape.getPathData`/`setPathData`, typed setters on each node, `inlineStyle`, `removeClass`.
+
+**`.svg` files.** The picture an `.svg` draws as a CSS image, a file icon or a window icon is the same engine (CrystalGraphics'
+`SvgPicture`). A file that needs more than attributes and simple `<style>` rules (`@media`, `var()`, animation, `foreignObject`...) is
+styled by this cascade through `SvgPictureEngine`: only the built-in styles reach it, `@media` asks the size it is drawn at, it
+moves, and nothing in it is hovered or clicked. `CrystalGraphics/docs/SVG.md` has the limits on files from outside the game.
+
+**Not there**: `script`, and the `on...` attributes; `xml:base`; `:hover` and a click inside a `use`'s copy; `text-rendering` on
+`svg` text; `unicode-bidi: isolate` acts as `embed`; `requiredExtensions` always fails, and `systemLanguage` is matched against
+`en-US`. Accessible names and roles are kept (`accessibleName()`) and nothing reads them aloud.
 
 Harness: `cgui-svg` shows every kind above; `cgui-svg-icon` every shipped icon.
 
