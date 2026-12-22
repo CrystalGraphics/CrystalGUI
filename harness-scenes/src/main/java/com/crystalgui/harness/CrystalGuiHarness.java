@@ -35,6 +35,7 @@ import com.crystalgui.harness.scene.CgUiNewEngineGalleryScene;
 import com.crystalgui.harness.scene.CgUiSpriteStressScene;
 import com.crystalgui.harness.scene.CgUiStylingScene;
 import com.crystalgui.harness.scene.CgSvgCanvasScene;
+import com.crystalgui.harness.scene.CgUiIconSheetScene;
 import com.crystalgui.harness.scene.CgUiSvgIconScene;
 import com.crystalgui.harness.scene.CgUiTextGammaScene;
 import com.crystalgui.harness.scene.CgUiTextScene;
@@ -484,6 +485,18 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
                 .build(),
             () -> new CgUiSvgIconScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-icon-sheet")
+                .description("SVG files side by side on light and dark, from the list -Dcrystalgui.iconsheet names")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgUiIconSheetScene()
         );
 
         reg.register(
