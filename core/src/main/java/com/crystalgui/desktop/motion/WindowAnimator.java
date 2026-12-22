@@ -272,7 +272,7 @@ public final class WindowAnimator {
     public boolean playResize(Runnable settle) {
         if (!enabled) return false;
         cancelCurrent();
-        reshaping = WindowGeometryTransition.play(frame, settle);
+        reshaping = WindowGeometryTransition.play(frame, settle, frame::isContentDrawn);
         return reshaping != null;
     }
 

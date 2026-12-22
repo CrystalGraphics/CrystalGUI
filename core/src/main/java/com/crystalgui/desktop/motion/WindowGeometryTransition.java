@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.BooleanSupplier;
 
 /**
  * A window changing its rect (maximise, restore, a snap, leaving fullscreen) played as a view transition on its layer:
@@ -63,14 +64,16 @@ public final class WindowGeometryTransition {
     public static final class Handle {
         private final UIElement window;
         private final Runnable settle;
+        private final BooleanSupplier drawn;
         private final String name;
         @Nullable
         private ViewTransition transition;
         private boolean over;
 
-        private Handle(UIElement window, Runnable settle, String name) {
+        private Handle(UIElement window, Runnable settle, BooleanSupplier drawn, String name) {
             this.window = window;
             this.settle = settle;
+            this.drawn = drawn;
             this.name = name;
         }
 
@@ -95,13 +98,22 @@ public final class WindowGeometryTransition {
      */
     @Nullable
     public static Handle play(UIElement window, Runnable settle) {
+        return play(window, settle, () -> true);
+    }
+
+    /**
+     * As {@link #play(UIElement, Runnable)}, the window's old picture moving until {@code drawn} says its contents are
+     * drawn at the new size: an application in a document of its own draws them some frames later.
+     */
+    @Nullable
+    public static Handle play(UIElement window, Runnable settle, BooleanSupplier drawn) {
         UIElement layer = window.parent() instanceof UIElement parent ? parent : null;
         UIDocument document = window.document();
         if (layer == null || document == null
                 || layer.computedStyle().get(StylePropertyRegistry.VIEW_TRANSITION_SCOPE) != ViewTransitionScope.ALL) {
             return null;
         }
-        Handle handle = new Handle(window, settle, "window-geometry-" + (++named));
+        Handle handle = new Handle(window, settle, drawn, "window-geometry-" + (++named));
         // Named now, so the frame that starts the transition has it in the window's style
         NAMED.put(window, handle);
         window.generalStyle(g -> {
@@ -142,6 +154,10 @@ public final class WindowGeometryTransition {
         if (moving.isEmpty() || layer.document() == null) return;
         ViewTransition transition = layer.startViewTransition(() -> {
             for (Handle each : moving) if (!each.over) each.settle.run();
+        });
+        transition.showNewOnce(() -> {
+            for (Handle each : moving) if (!each.over && !each.drawn.getAsBoolean()) return false;
+            return true;
         });
         for (Handle each : moving) each.transition = transition;
         transition.onFinished.connect(done -> {

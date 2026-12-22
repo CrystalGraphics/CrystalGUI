@@ -2,6 +2,7 @@ package com.crystalgui.ui.dom;
 
 import com.crystalgui.style.animation.Animation;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.BooleanSupplier;
 import java.util.Locale;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgraphics.api.canvas.CgKeptLayer;
@@ -61,6 +62,8 @@ public final class ViewTransition {
         /** How it looks now, drawn again each frame while it runs; null for the root, which is drawn live. */
         @Nullable
         final CgKeptLayer live;
+        /** {@link #live}'s version when last asked. @see #newPicturesShown */
+        long liveVersion;
         @Nullable
         final AnchoredPlacement.Rect before;
         /** The name of the group this one is nested in, or null for one under {@code ::view-transition}. */
@@ -201,6 +204,13 @@ public final class ViewTransition {
     private State state = State.CAPTURING;
     private boolean photographed;
     private int waited;
+    /** How many frames the new pictures may take before the move goes on without one: an element that paints nothing. */
+    private static final int NEW_PICTURE_FRAMES = 3;
+    private int waitedForNew;
+    /** The longest {@link #showNewOnce} holds the old pictures: something that never draws must not keep them. */
+    private static final long NEW_READY_NANOS = 500_000_000L;
+    @Nullable
+    private BooleanSupplier newReady;
     private long started;
 
     /** The states the document holds while this runs: {@code :active-view-transition} and its types'. */
@@ -333,6 +343,19 @@ public final class ViewTransition {
         }));
     }
 
+    /**
+     * Keeps the old pictures up until {@code ready} answers true, for a new state that takes more than one frame to
+     * draw. The move plays meanwhile. Half a second after the update what is there is shown, ready or not.
+     *
+     * <pre>{@code
+     * ViewTransition transition = layer.startViewTransition(this::maximise);
+     * transition.showNewOnce(() -> portal.drawnToSize());   // asked each frame, once the new picture was drawn
+     * }</pre>
+     */
+    public void showNewOnce(BooleanSupplier ready) {
+        newReady = ready;
+    }
+
     public boolean isFinished() {
         return state == State.DONE;
     }
@@ -354,6 +377,8 @@ public final class ViewTransition {
 
     /** The captures whose new picture the painter draws again this frame: each is its element, seen alone. */
     public List<Capture> liveCaptures() {
+        // Once laid out, before they show: the painter draws them after the page, so one shown first would be empty
+        if (state == State.SWAPPED && started != 0L) return swapped();
         if (state != State.RUNNING) return List.of();
         List<Capture> out = new ArrayList<>(captures.size());
         for (Capture capture : captures.values()) {
@@ -407,6 +432,11 @@ public final class ViewTransition {
             if (scope == document) document.promote(overlay);
             state = State.SWAPPED;
         } else if (state == State.SWAPPED && started != 0L) {
+            // The old pictures stand in until the new ones are drawn; a document nothing paints has none to wait for
+            boolean drawn = newPicturesDrawn();
+            if (photographed && !drawn && waitedForNew++ < NEW_PICTURE_FRAMES) return true;
+            if (photographed && drawn && newReady != null && !(newPicturesShown() & newReady.getAsBoolean())
+                    && document.timeline().nanos() - started < NEW_READY_NANOS) return true;
             for (Capture capture : captures.values()) {
                 if (capture.after == null) continue;
                 if (capture.group == null) group(capture);
@@ -419,6 +449,25 @@ public final class ViewTransition {
             onReady.emit(this);
         }
         return state != State.DONE;
+    }
+
+    /**
+     * Whether each new picture's last drawing is the one it shows. A layer keeps its picture before that while text is
+     * missing from the new one, which would be the element as it was before it was ready.
+     */
+    private boolean newPicturesShown() {
+        boolean all = true;
+        for (Capture capture : swapped()) {
+            long version = capture.live.version();
+            if (version == capture.liveVersion) all = false;
+            capture.liveVersion = version;
+        }
+        return all;
+    }
+
+    private boolean newPicturesDrawn() {
+        for (Capture capture : swapped()) if (!capture.live.hasPicture()) return false;
+        return true;
     }
 
     /** The group of {@code capture}, in the one it is nested in, or under {@code ::view-transition}. */

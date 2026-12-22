@@ -728,6 +728,22 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         return this;
     }
 
+    private BooleanSupplier contentDrawn = () -> true;
+
+    /**
+     * Has {@code drawn} say whether the content is drawn at the window's size, for content another document draws: a
+     * maximise keeps the old picture until it is.
+     */
+    public WindowFrame contentDrawn(BooleanSupplier drawn) {
+        contentDrawn = drawn;
+        return this;
+    }
+
+    /** Whether the content is drawn at the window's size. @see #contentDrawn */
+    public boolean isContentDrawn() {
+        return contentDrawn.getAsBoolean();
+    }
+
     /**
      * Moves a provider's chrome into this window's caption.
      *

@@ -51,6 +51,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     private final ClientRoot client;
     private final boolean caption;
     private float sentWidth = -1f, sentHeight = -1f;
+    private boolean drawnToSize;
 
     ClientPortal(AppDocument appDocument, ClientRoot client) {
         this(appDocument, client, false);
@@ -188,6 +189,11 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         return null;
     }
 
+    /** Whether the client's picture was as large as this when it was last painted. */
+    boolean drawnToSize() {
+        return drawnToSize;
+    }
+
     /** Tells the application's document how large this window's client area is, once it has one. */
     void reportSize() {
         if (sentWidth > 0f) appDocument.sized(this, sentWidth, sentHeight);
@@ -242,6 +248,9 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         }
         // At the size it was drawn: zoom changed, the last picture holds unscaled until the new one lands, as a browser's
         Surface picture = client.picture();
+        // Within a pixel and a half: the picture's size is a whole number of pixels
+        drawnToSize = picture != null && Math.abs(picture.pictureDeviceWidth() - width) < 1.5f
+                && Math.abs(picture.pictureDeviceHeight() - height) < 1.5f;
         if (picture != null) {
             float shownWidth = picture.pictureDeviceWidth() / s, shownHeight = picture.pictureDeviceHeight() / s;
             picture.drawPicture(ctx, 0f, 0f, shownWidth, shownHeight);
