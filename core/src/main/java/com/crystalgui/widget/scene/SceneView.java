@@ -227,6 +227,7 @@ public class SceneView extends UIElement {
     // What the last paint showed: its size in units and device pixels, and the pictures' versions
     private float widthUnits, heightUnits, deviceScale = 1f;
     private int deviceWidth, deviceHeight;
+    private int samples = 1;
     private boolean showingView;
     private long paintedVersion = Long.MIN_VALUE;
     /** The picture switched to and not shown yet, and its version at the switch: it shows once that moves. */
@@ -459,6 +460,26 @@ public class SceneView extends UIElement {
     /** Radians a second the camera turns about its target while nothing is pressed: a guidebook's turntable. 0 by default. */
     public Property<Float> turn() {
         return turn;
+    }
+
+    /**
+     * How many times its size on screen the scene is drawn at, 1 or 2, then shrunk to fit: 2 smooths the edges of a
+     * character standing over the interface, for four times the pixels ({@link CgViewPicture#samples}).
+     *
+     * <pre>{@code
+     * SceneView fighter = new SceneView().samples(2);   // over a page, with a transparent background
+     * }</pre>
+     *
+     * <ul>
+     *   <li>A view with a {@link #level} is drawn at its size on screen, whatever this says.</li>
+     *   <li>Temporal anti-aliasing costs less and suits a view with a background of its own: it keeps no
+     *       transparency.</li>
+     * </ul>
+     */
+    public SceneView samples(int samples) {
+        viewPicture.samples(samples);
+        this.samples = samples;
+        return this;
     }
 
     /** Every tool's edit becomes one step of {@code history}; null keeps none. */
@@ -773,7 +794,8 @@ public class SceneView extends UIElement {
             }
         }
         if (components) {
-            CgPrimitiveComponent<?> c = view.pick(px, py);
+            int drawn = l == null ? samples : 1;   // the pixels it is drawn at, not the screen's
+            CgPrimitiveComponent<?> c = view.pick(px * drawn, py * drawn);
             if (c != null) {
                 CgAABBc b = c.worldBounds();
                 CgDirection[] face = new CgDirection[1];
