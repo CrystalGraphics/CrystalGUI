@@ -9,6 +9,10 @@ import java.util.List;
 
 import org.junit.Test;
 
+import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgraphics.svg.element.SvgGroup;
+import com.crystalgraphics.svg.element.SvgShape;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
@@ -39,6 +43,62 @@ public class SvgInteractionTest extends UiDocumentTestBase {
         assertEquals(List.of("next"), opened);
         click(svg.box().x() + 80, svg.box().y() + 80);
         assertEquals("outside the link nothing opens", 1, opened.size());
+    }
+
+    @Test
+    public void onClickHearsAShapeAGroupAndTheKeyboard() {
+        SvgElement svg = load("<g id='land'><rect id='wood' width='50' height='50' fill='red' tabindex='0'/>"
+                + "<rect x='50' width='50' height='50' fill='blue'/></g>");
+        List<String> heard = new ArrayList<>();
+        svg.onClick("wood", () -> heard.add("wood")).onClick("land", () -> heard.add("land"));
+        float x = svg.box().x(), y = svg.box().y();
+
+        click(x + 10, y + 10);
+        assertEquals(List.of("wood", "land"), heard);
+        click(x + 60, y + 10);
+        assertEquals("the group hears the shape beside it", List.of("wood", "land", "land"), heard);
+        heard.clear();
+
+        document.focus().requestFocus(svg.element(svg.find("wood")));
+        key(CgKeyCodes.KEY_RETURN, true);
+        key(CgKeyCodes.KEY_RETURN, false);
+        assertEquals(List.of("wood", "land"), heard);
+    }
+
+    @Test
+    public void onlyALeftPressLetGoWhereItBeganIsAClick() {
+        SvgElement svg = load("<a href='next'><rect id='a' width='50' height='50' fill='red'/></a>"
+                + "<rect id='b' x='50' width='50' height='50' fill='blue'/>");
+        List<String> heard = new ArrayList<>();
+        svg.onClick("a", () -> heard.add("a")).onLink(heard::add);
+        float x = svg.box().x() + 10, y = svg.box().y() + 10;
+
+        press(x, y, CgMouseCodes.RIGHT_BUTTON);
+        release(x, y, CgMouseCodes.RIGHT_BUTTON);
+        press(x + 60, y);
+        release(x, y);
+        press(x, y);
+        release(x + 60, y);
+        assertEquals(List.of(), heard);
+    }
+
+    @Test
+    public void aShapeMadeInJavaIsHeardUntilItIsRemoved() {
+        SvgElement svg = load("");
+        SvgGroup group = new SvgGroup();
+        SvgShape dot = SvgShape.rect(0, 0, 50, 50);
+        List<String> heard = new ArrayList<>();
+        svg.append(group).onClick(dot, () -> heard.add("dot"));
+        group.append(dot);
+        frame();
+        click(svg.box().x() + 10, svg.box().y() + 10);
+        assertEquals(List.of("dot"), heard);
+
+        svg.remove(dot);
+        frame();
+        assertTrue(group.children().isEmpty());
+        click(svg.box().x() + 10, svg.box().y() + 10);
+        assertEquals(1, heard.size());
     }
 
     @Test
