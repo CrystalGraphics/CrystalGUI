@@ -17,13 +17,19 @@ final class SampleFighter {
     static final class Attribute {
         final String alias, name;
         final int argb;
-        int value;
+        /** {@link #xp} is what training this one alone has earned toward its next point. */
+        int value, xp;
 
-        Attribute(String alias, String name, int argb, int value) {
+        Attribute(String alias, String name, int argb, int value, int xp) {
             this.alias = alias;
             this.name = name;
             this.argb = argb;
             this.value = value;
+            this.xp = xp;
+        }
+
+        int xpNeeded() {
+            return value * 10;
         }
     }
 
@@ -36,9 +42,9 @@ final class SampleFighter {
     final String name = System.getProperty("crystalgui.rpg.name", "Goku"), race = "Saiyan", rank = "Low Class";
     final int level = 24;
     final List<Attribute> attributes = List.of(
-            new Attribute("STR", "Strength", 0xFFFF0000, 82), new Attribute("CON", "Constitution", 0xFFFF6A00, 64),
-            new Attribute("DEX", "Dexterity", 0xFFFFD800, 71), new Attribute("WIL", "Willpower", 0xFF00FF77, 48),
-            new Attribute("SPI", "Spirit", 0xFFB200FF, 88), new Attribute("FOC", "Focus", 0xFF00FFFF, 57));
+            new Attribute("STR", "Strength", 0xFFFF0000, 82, 610), new Attribute("CON", "Constitution", 0xFFFF6A00, 64, 145),
+            new Attribute("DEX", "Dexterity", 0xFFFFD800, 71, 480), new Attribute("WIL", "Willpower", 0xFF00FF77, 48, 90),
+            new Attribute("SPI", "Spirit", 0xFFB200FF, 88, 790), new Attribute("FOC", "Focus", 0xFF00FFFF, 57, 260));
     final List<Resource> resources = List.of(
             new Resource("Health", 1860, 2400, "6 a second"), new Resource("Energy", 3120, 3400, "14 a second"),
             new Resource("Stamina", 540, 900, "22 a second"), new Resource("Mobility", 100, 100, "5 a second"),
@@ -48,7 +54,7 @@ final class SampleFighter {
             new Stat("Melee Power", "318"), new Stat("Energy Power", "402"),
             new Stat("Speed", "124%"), new Stat("Combat Speed", "108%"), new Stat("Defense", "265"),
             new Stat("Passive Defense", "88"), new Stat("Toughness", "142"), new Stat("Resistance", "31%"),
-            new Stat("Physique", "212"));
+            new Stat("Physique", "212"), new Stat("Tone", "74"), new Stat("Scale", "100%"));
 
     /** After the points or an attribute changed. */
     final Signal.Action changed = new Signal.Action();

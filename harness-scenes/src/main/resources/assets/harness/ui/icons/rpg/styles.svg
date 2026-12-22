@@ -1,0 +1,8 @@
+<!-- Styles: a fist. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="currentColor">
+    <rect x="7" y="9" width="7.600" height="17" rx="3.600"/>
+    <rect x="16.400" y="6" width="7.600" height="20" rx="3.600"/>
+    <rect x="25.800" y="6" width="7.600" height="20" rx="3.600"/>
+    <rect x="35.200" y="9" width="7.600" height="17" rx="3.600"/>
+    <path d="M7 28H28.500A4 4 0 0 1 28.500 36H20.500V38H28.500A6 6 0 0 0 34 28.100H42.800V33C42.800 38.500 39.500 41 37 42.500V45H13V42C9.500 39.500 7 36.500 7 32Z"/>
+</svg>

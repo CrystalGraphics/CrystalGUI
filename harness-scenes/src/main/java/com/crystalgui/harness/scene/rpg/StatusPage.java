@@ -6,6 +6,7 @@ import java.util.Locale;
 
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.scroll.ScrollerView;
 import com.crystalgui.widget.text.UIText;
 
 /**
@@ -31,7 +32,7 @@ final class StatusPage extends UIElement {
         chart = new AttributeChart(fighter, "status-radar");
         UIElement charts = new UIElement().addClass("status-chart");
         charts.append(chart.next, chart.now);
-        append(charts, stage, who(), power(), attributes(), foot(), resources(), stats());
+        append(charts, stage, who(), power(), attributes(), foot(), scroller("resources", resources()), scroller("stats", stats()));
         refresh();
         whileConnected(() -> fighter.changed.connect(this::refresh));
     }
@@ -40,7 +41,8 @@ final class StatusPage extends UIElement {
         UIText name = text("", "status-name");
         fit(name, fighter.name);
         return new UIElement().addClass("status-who").append(name,
-                text("Level " + fighter.level + " " + fighter.race + ", " + fighter.rank, "status-race"));
+                text("Level " + fighter.level + " " + fighter.race + ", " + fighter.rank, "status-race"),
+                text(fighter.race + ", " + fighter.rank, "status-kind"));
     }
 
     private UIElement power() {
@@ -94,6 +96,14 @@ final class StatusPage extends UIElement {
         return list;
     }
 
+    /** A list a mod can add to: it scrolls once a look gives it a height, and is placed by its {@code <name>-scroll}. */
+    private static ScrollerView scroller(String name, UIElement list) {
+        ScrollerView scroller = new ScrollerView();
+        scroller.addClass(name + "-scroll");
+        scroller.append(list);
+        return scroller;
+    }
+
     private void refresh() {
         for (int i = 0; i < AMOUNTS.length; i++) amounts.get(i).toggleClass("chosen", AMOUNTS[i] == amount);
         for (Row row : rows) row.refresh();
@@ -128,7 +138,8 @@ final class StatusPage extends UIElement {
     /** One attribute: its colour, name and value, and the button that raises it. */
     private final class Row extends UIElement {
         private final SampleFighter.Attribute attribute;
-        private final UIText value = text("", "row-value"), next = text("", "row-next");
+        private final UIText value = text("", "row-value"), next = text("", "row-next"), xpText = text("", "row-xp-text");
+        private final UIElement xp = new UIElement().addClass("row-xp");
         final Button raise = new Button("");
 
         Row(SampleFighter.Attribute attribute) {
@@ -145,11 +156,13 @@ final class StatusPage extends UIElement {
             raise.onMouseLeave.attachListener((e, event) -> preview(attribute, false), false, true);
             raise.onFocus.attachListener((e, event) -> preview(attribute, true), false, true);
             raise.onBlur.attachListener((e, event) -> preview(attribute, false), false, true);
-            append(new UIElement().addClass("row-colour"), text(attribute.name, "row-name"), value, next, raise);
+            append(new UIElement().addClass("row-colour"), text(attribute.name, "row-name"), value, next, raise, xp, xpText);
         }
 
         void refresh() {
             value.setText(String.valueOf(attribute.value));
+            xp.setVariable("--full", String.valueOf(Math.min(1f, (float) attribute.xp / attribute.xpNeeded())));
+            xpText.setText(number(attribute.xp) + " / " + number(attribute.xpNeeded()) + " XP");
             int gain = fighter.gain(attribute, amount);
             next.setText(String.valueOf(attribute.value + gain));
             raise.setText(gain > 0 ? "+" + gain : "Max");

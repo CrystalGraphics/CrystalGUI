@@ -116,11 +116,12 @@
         }
         .status-reading::after { content: ""; position: absolute; left: 0; top: 218px; width: 460px; height: 2px; background: var(--scan); }
 
-        .resources { position: absolute; right: 80px; top: 452px; width: 460px; }
+        .resources-scroll { right: 80px; top: 452px; width: 460px; }
         .resource { padding: 13px 0; }
         .resource:nth-child(n+6) { display: none; }
+        .stats-scroll { right: 80px; top: 849px; width: 460px; }
         .stats {
-            position: absolute; right: 80px; top: 849px; width: 460px; padding-top: 18px;
+            padding-top: 18px;
             flex-direction: row; flex-wrap: wrap; row-gap: 14px;
             border-top: 1px solid var(--rpg-line);
         }

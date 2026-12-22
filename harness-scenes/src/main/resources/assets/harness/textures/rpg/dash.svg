@@ -1,0 +1,11 @@
+<!-- The dash under the page's title: flat along the top, its tip past the slash, and a barb struck back under it. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 84" width="500" height="84">
+    <defs>
+        <linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#1fa9c4" stop-opacity="1"/>
+            <stop offset="0.5" stop-color="#8fe9f5"/>
+            <stop offset="1" stop-color="#ffffff"/>
+        </linearGradient>
+    </defs>
+    <path d="M-10 7H490L172 76L228 38H-10Z" fill="url(#blade)" stroke="#04151e" stroke-width="7" stroke-linejoin="miter" paint-order="stroke"/>
+</svg>

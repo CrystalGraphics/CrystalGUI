@@ -51,11 +51,12 @@
 
         .status-foot { position: absolute; right: 80px; top: 124px; flex-direction: column; align-items: flex-end; gap: 12px; }
 
-        .stats { position: absolute; right: 80px; top: 372px; width: 220px; }
+        .stats-scroll { right: 80px; top: 372px; width: 220px; }
         .stat { height: 38px; flex-direction: row; align-items: center; justify-content: space-between; }
         .stat-value { order: 1; font-size: 20px; }
 
-        .resources { position: absolute; left: 80px; right: 80px; top: 966px; flex-direction: row; gap: 28px; }
+        .resources-scroll { left: 80px; right: 80px; top: 966px; }
+        .resources { flex-direction: row; gap: 28px; }
         .resource { width: 0; flex-grow: 1; padding: 0; gap: 8px; }
         .resource-head { flex-wrap: wrap; column-gap: 6px; row-gap: 0; }
         .resource-name { font-size: 19px; }
