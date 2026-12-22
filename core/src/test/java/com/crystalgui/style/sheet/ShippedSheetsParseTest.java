@@ -95,7 +95,6 @@ public class ShippedSheetsParseTest {
         paths.add("crystalgui:ui/schemes/base.css");
         paths.add("crystalgui:ui/schemes/islands-dark.css");
         paths.add("crystalgui:ui/styles/ore.css");
-        paths.add("crystalgui:ui/styles/filetypes.css");
         paths.add("crystalgui:ui/styles/decorations.css");
         return paths;
     }

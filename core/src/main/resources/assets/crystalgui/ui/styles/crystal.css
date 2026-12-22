@@ -116,3 +116,4 @@
 @import "desktop/failure.css" layer(desktop);
 @import "desktop/game-screen.css" layer(desktop);
 @import "desktop/editor-window.css" layer(desktop);
+@import "desktop/zoom-indicator.css" layer(desktop);

@@ -37,7 +37,7 @@ public class DialogFadesByDefaultTest extends UiDocumentTestBase {
         // CARRYING A VARIANT CLASS, and an arbitrary one on purpose: what has to hold is that the base
         // rule reaches a dialog somebody has classed, whichever class it is. A variant declaring its own
         // `transition` replaces the whole list, which is how a dialog silently loses the default.
-        dialog.addClass("__variant__");
+        dialog.addClass("variant");
         dialog.layout(l -> l.width(120).height(80));
         document.addOverlay(dialog, document);
         frame();

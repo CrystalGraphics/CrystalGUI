@@ -62,7 +62,7 @@ import java.util.List;
  * <p>{@code addMenu(MAIN_FILE, "&File")} — the {@code &} marks the mnemonic and is stripped from the
  * label, the Windows convention VS Code also uses. Alt+F opens it from anywhere, and the letter is
  * underlined <b>only while Alt is held</b>, drawn through the CSS Custom Highlight API rather than by
- * splitting the label into three elements. {@code ::highlight(mnemonic)} in {@code default.css}.</p>
+ * splitting the label into three elements. {@code ::highlight(mnemonic)} in the built-in stylesheet.</p>
  */
 public class MenuBarView extends UIElement {
 

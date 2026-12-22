@@ -26,8 +26,8 @@ public class ClassChipsTest extends UiDocumentTestBase {
     @Before
     public void build() {
         chips = new ClassChips(ConfigDescriptor.of("classes", "classes", ConfigDescriptor.Kind.ARRAY), value.get());
-        chips.setAccepts(name -> !name.startsWith("__"));
-        chips.setSuggestions(() -> List.of("wide", "window", "narrow", "title", "__engine__"));
+        chips.setAccepts(name -> name.matches("[\\w-]+"));
+        chips.setSuggestions(() -> List.of("wide", "window", "narrow", "title", "not.a.class"));
         chips.bind(value);
         document.append(chips);
         frame();
@@ -35,7 +35,7 @@ public class ClassChipsTest extends UiDocumentTestBase {
 
     @Test
     public void typedNamesGoInSeveralAtATimeOnceEach() {
-        chips.add("wide  narrow wide title __engine__");
+        chips.add("wide  narrow wide title not.a.class");
 
         assertEquals(List.of("title", "wide", "narrow"), value.get());
         assertEquals(List.of("title", "wide", "narrow"), chips.chipNames());

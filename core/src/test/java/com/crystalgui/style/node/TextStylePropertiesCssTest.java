@@ -14,7 +14,7 @@ import static org.junit.Assert.*;
  * The CSS-facing half of {@code line-height} / {@code caret-width} / {@code selection-color}.
  *
  * <p>Here rather than in {@code headlessTest} because {@link StyleSheet} cannot be class-loaded
- * without CrystalGraphics — its {@code DEFAULT} field reads {@code default.css} through {@code CgIO}
+ * without CrystalGraphics — its {@code DEFAULT} field reads the built-in stylesheet through {@code CgIO}
  * at class-init, so even {@code parse()} needs it. The value-level half of these tests lives in
  * {@code TextStylePropertiesTest} in the headless set.</p>
  */

@@ -32,7 +32,7 @@ import dev.vfyjxf.taffy.style.FlexDirection;
  * <h3>Structure only</h3>
  *
  * <p>No size, no colour, no duration here. The track is this element, the fill is an internal child, and
- * everything about how they look is {@code default.css} plus the theme. The one number this class owns is
+ * everything about how they look is the built-in stylesheet plus the theme. The one number this class owns is
  * the fill's <em>proportion</em>, which is not a style but the data.</p>
  *
  * <h3>The indeterminate sweep is a ticker, and it is off unless it is needed</h3>

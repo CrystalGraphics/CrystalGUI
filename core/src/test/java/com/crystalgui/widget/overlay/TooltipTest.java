@@ -19,7 +19,7 @@ import static org.junit.Assert.*;
 /**
  * {@link Tooltip} — the first real consumer of the top layer, and the thing that proves it works.
  *
- * <p>Sizes are set explicitly here rather than coming from {@code default.css}, so these tests pin
+ * <p>Sizes are set explicitly here rather than coming from the built-in stylesheet, so these tests pin
  * <em>placement logic</em> and don't turn red the moment someone re-tunes the user-agent sheet's
  * tooltip padding.</p>
  */

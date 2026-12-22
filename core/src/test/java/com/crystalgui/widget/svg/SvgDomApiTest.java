@@ -34,12 +34,12 @@ public class SvgDomApiTest {
     public void open() {
         document = new UIDocument();
         document.styles().addStylesheet(StyleSheet.DEFAULT);
-        document.styles().addStylesheet(StyleSheet.parse("svg.__dom__ { width: 200px; height: 100px; }"));
+        document.styles().addStylesheet(StyleSheet.parse("svg.dom { width: 200px; height: 100px; }"));
     }
 
     private SvgElement svg(String inside) {
         SvgElement svg = SvgElement.parse("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'>" + inside + "</svg>");
-        svg.addClass("__dom__");
+        svg.addClass("dom");
         document.append(svg);
         layout();
         return svg;

@@ -21,7 +21,7 @@ import static org.junit.Assert.*;
  * <p>This half covers what a <b>server</b> can do with them: read defaults, and serialize authored
  * values to a client. The CSS-facing half lives in {@code TextStylePropertiesCssTest} in the normal
  * test set, because {@code StyleSheet} cannot be class-loaded without CrystalGraphics — its
- * {@code DEFAULT} field reads {@code default.css} at class-init. That split is the documented
+ * {@code DEFAULT} field reads the built-in stylesheet at class-init. That split is the documented
  * boundary, not an accident.</p>
  */
 public class TextStylePropertiesTest {

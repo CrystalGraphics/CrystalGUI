@@ -71,10 +71,10 @@
 - **Naming**: a piece that isn't in a shadow tree has a class named for its widget, then the piece (`dialog-title-bar`,
   `tab-strip`). A widget never puts a class on itself: it sets a state (`setState("collapsed", true)`, `:state(collapsed)`),
   and a class that only repeats its type isn't needed.
-- **No sizes, no timings, no colours in Java.** Widgets write structure and state; `default.css` gives
-  functional geometry, `ore.css` gives appearance. `Switch`'s knob animation is a CSS `transition` on
+- **No sizes, no timings, no colours in Java.** Widgets write structure and state; the widget's own sheet in
+  `ui/styles/` gives the rest, as `docs/CGUI_STYLESHEETS.md` says. `Switch`'s knob animation is a CSS `transition` on
   `flex-grow`, not a Java tween. **If you are typing a pixel value into a widget, it belongs in
-  `default.css`.**
+  its sheet.**
 - **Per-frame work is a `FrameScheduler` hook OWNED by a node** (`document().scheduler()`), not a ticker a widget registers and can
   never unregister. It stops when the node leaves the tree, which is what the old one-way registration
   could not guarantee — a hidden window's ticker carried on invisibly. Anything that reads GEOMETRY

@@ -16,7 +16,7 @@
 :root {
     --scrollbar-size: 8px;
     --scrollbar-gutter: 14px;
-    --scrollbar-radius: 6px;
+    --scrollbar-radius: var(--radius-pill);
     --scrollbar-min-thumb: 0px;
 }
 

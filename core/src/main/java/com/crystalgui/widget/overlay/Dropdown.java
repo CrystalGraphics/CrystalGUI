@@ -134,7 +134,7 @@ public class Dropdown extends Button {
         shadow().append(menu);
 
         // The closed-state marker, via Button's post-icon slot: `dropdown { justify-content:
-        // space-between }` in default.css has had nothing to space against until now, so a dropdown
+        // space-between }` in the built-in stylesheet has had nothing to space against until now, so a dropdown
         // and a text field differed only by face colour. `overlay: shape("chevron-down")` in CSS draws
         // it — this constructor only claims the slot.
         UIElement chevron = new UIElement();

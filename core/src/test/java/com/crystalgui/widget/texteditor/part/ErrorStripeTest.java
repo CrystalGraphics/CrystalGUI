@@ -226,8 +226,8 @@ public class ErrorStripeTest extends UiDocumentTestBase {
         settle();
 
         UIElement mark = marks().get(0);
-        // A SCROLLER'S THUMB IS A PART, so a class walk finds nothing: `__thumb__` became `thumb`
-        // and lives inside the scroller's shadow tree, where no outside query reaches it.
+        // A SCROLLER'S THUMB IS A PART, so a class walk finds nothing: it is
+        // inside the scroller's shadow tree, where no outside query reaches it.
         UIElement thumb = deepOrNull(editor.verticalScroller(), "." + Scroller.THUMB_PART);
         assertNotNull("no thumb to compare against", thumb);
 

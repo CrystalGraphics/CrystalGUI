@@ -106,7 +106,7 @@ window:state(page-glass) {
     height: 24px;
     margin-right: 8px;
     padding: 4px;
-    border-radius: 6px;
+    border-radius: var(--window-icon-radius);
 }
 
 .window-title {

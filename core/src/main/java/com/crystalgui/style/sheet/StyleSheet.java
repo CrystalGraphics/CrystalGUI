@@ -76,7 +76,7 @@ import java.util.function.Consumer;
  * <h3>Client-side only</h3>
  * <p><b>This class cannot be loaded without CrystalGraphics</b>, and that is deliberate rather than
  * an oversight. {@link #DEFAULT} is a {@code static final}, so merely touching the class reads
- * {@code default.css} through {@code CgIO} — which means even {@link #parse(String)}, an API that
+ * the built-in stylesheet through {@code CgIO} — which means even {@link #parse(String)}, an API that
  * reads no file, throws {@code NoClassDefFoundError} on a dedicated server.</p>
  *
  * <p>Nothing server-side needs it: a networked UI ships stylesheets <em>by reference</em> and the

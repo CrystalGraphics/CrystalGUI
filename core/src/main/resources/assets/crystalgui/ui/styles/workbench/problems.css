@@ -10,7 +10,7 @@
  *         .problems-view-options    chooses what's listed
  *       .problems-content
  *         .problems-list            a treeview
- *           .problem                a tree row: widgets/tree.css. :state(file), :state(deprecated), :state(unnecessary)
+ *           .problem-row            a tree row: widgets/tree.css. :state(file), :state(deprecated), :state(unnecessary)
  *             .problem-icon         .severity-info, .severity-warning or .severity-error, or the file's icon
  *             .problem-message
  *             .problem-line         a problem's line, or a file's folder
@@ -122,7 +122,7 @@ problemspanel {
     color: var(--problems-empty-fg);
 }
 
-.problem {
+.problem-row {
     width: 100%;
     flex-direction: row;
     align-items: center;

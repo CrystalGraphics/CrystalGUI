@@ -345,9 +345,7 @@ public abstract class UiDocumentTestBase extends UiTestBase {
     /**
      * A widget's PART by name, searched through its shadow tree.
      *
-     * <p>The old engine gave every internal child a `__double-underscore__` class, so a test found
-     * one with an ordinary selector. A part is not a class and it is not in the light tree, so no
-     * outer selector reaches it -- `querySelector(".thumb")` answers nothing, which reads as the
+     * <p>A part is not a class and it is not in the light tree, so no outer selector reaches it -- `querySelector(".thumb")` answers nothing, which reads as the
      * widget not having been built. Fails loudly rather than returning null, because every caller
      * is about to dereference it.</p>
      */
@@ -385,10 +383,8 @@ public abstract class UiDocumentTestBase extends UiTestBase {
      * or a query from outside cannot reach in. A test is the one caller with a legitimate reason to
      * look anyway, since it is asserting about structure the widget owns.</p>
      *
-     * <p>It is what most ported tests need. They were written when every internal child was an
-     * ordinary light child carrying a {@code __class__}, so {@code querySelector("." + X)} found it;
-     * now the same node is a shadow PART and the light-tree query answers nothing -- which reads as
-     * the widget not having been built rather than as the query not reaching it.</p>
+     * <p>A widget's own pieces are shadow parts, so {@code querySelector("." + X)} answers nothing for one -- which
+     * reads as the widget not having been built rather than as the query not reaching it.</p>
      *
      * <p>{@code selector} takes the shapes those tests already use: {@code .class}, a bare class
      * name, a {@code tag}, or a part name.</p>

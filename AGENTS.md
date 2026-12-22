@@ -25,6 +25,7 @@ shell that you have not Read**: a shell edit loads nothing, and the guide holds 
 |---|---|
 | Always | `docs/CGUI_INVARIANTS.md` — **the section for whatever you are about to touch**, not the whole file |
 | Touching style, CSS, painting, drawables, compositing | `docs/CGUI_STYLE_RENDER_PIPELINE.md` |
+| Writing or changing CSS in `ui/styles/`, `ui/themes/` or `ui/schemes/` | [`docs/CGUI_STYLESHEETS.md`](docs/CGUI_STYLESHEETS.md): where a rule goes, names, and how a sheet is written |
 | Writing or modifying a widget | `docs/CGUI_WIDGETS.md` |
 | Touching `serialization/` or `template/` | `docs/CGUI_SERVER_AND_SERIALIZATION.md` |
 | Touching `dock/`, `workbench/` or `editor/` | `docs/CGUI_WORKBENCH_SERVICES.md` — **and add any new service API to it in the same commit** |
@@ -199,7 +200,7 @@ touch, never front to back. The nine that bite most often:
 | `toLocal` puts the box's **own origin at zero** | So a caller wanting an absolute coordinate adds `box().x()` deliberately |
 | The **frame thread owns the tree**, per tree | Anything touching a node runs there; anything that is a pure function of a snapshot must not |
 | `flex-shrink` defaults to **0** here | A `flex-grow: 1` child overflows its parent rather than shrinking. The fill idiom is `width: 100%; height: 0; flex-grow: 1` |
-| `font-size` does **not** effectively inherit | `default.css` opens with `* { font-size: 10px }`, which is a candidate on every element |
+| `font-size` does **not** effectively inherit | `base/reset.css` opens with `* { font-size: ... }`, which is a candidate on every element |
 | A listener on a shadow host can **never see its own parts** | `getTarget()` is retargeted before it runs. Attach inside the shadow tree |
 | A subscription held by hand dies on the first detach | `disconnected()` drops what a node holds and nothing remakes it. Use `whileConnected` |
 | A host's state cache sees only what goes through it | `GlStateManager` caches the active unit and its texture table; a host section's close sets what the host relies on back to its belief, so a domain missing from the provider's section slots is a missing GL call |

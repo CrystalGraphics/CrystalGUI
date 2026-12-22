@@ -105,7 +105,7 @@ projectfiletree {
     padding-left: 4px;
     padding-right: 4px;
     border: var(--border-width) solid var(--tree-editor-border);
-    border-radius: 4px;
+    border-radius: var(--radius-small);
     background: var(--tree-editor-bg);
     font-size: var(--font-size-body);
 

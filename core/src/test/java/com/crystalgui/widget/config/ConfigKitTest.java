@@ -150,7 +150,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
             }
         }
         assertTrue("controls off the kit height (" + CTRL_H + "px) — add the tag to the kit selector "
-                + "in default.css:\n  " + String.join("\n  ", wrong), wrong.isEmpty());
+                + "in the built-in stylesheet:\n  " + String.join("\n  ", wrong), wrong.isEmpty());
     }
 
     /** Every kind either builds or is a NAMED gap. A blank row is the failure this prevents. */
@@ -318,7 +318,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
      * a screenshot under ore.css (a wider font, {@code Minecraft.otf}) caught each one wrapping
      * onto a second line in turn, ONE AT A TIME, because each is a separate rule with no shared
      * ancestor to have fixed them all at once. The label column already solves this for an ordinary
-     * row ({@code .__configurator__ > .__label__}); a header, a group head and an array's head are all
+     * row ({@code configurator > .config-label}); a header, a group head and an array's head are all
      * full-width with no such column to have inherited the fix from, so each needed its own — three
      * separate CSS rules is exactly why this was found one screenshot at a time instead of all at once.
      */
@@ -494,7 +494,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
      *
      * <p>Sampled from Unity and written into the token block — but a token is only worth as much as the
      * rule that uses it, and every one of these has a base rule in the same sheet competing with it.
-     * {@code checkbox:checked .__mark__} shipped green (#3C8527) and beat a configurator rule that set
+     * {@code checkbox:checked::part(mark)} shipped green (#3C8527) and beat a configurator rule that set
      * the size and forgot the colour: the size looked deliberate, so the green looked deliberate too.
      * Asserting the resolved value is the only way that fails instead of merely looking odd.</p>
      */
@@ -535,17 +535,13 @@ public class ConfigKitTest extends UiDocumentTestBase {
         assertTrue("the on/off distinction must be the vector checkmark, not a colour swap",
                 overlay instanceof CgUiImage.Mark m && m.mark() == CgUiMark.CHECKMARK);
 
-        // A mask panel's checkboxes are NOT `.__config-control__.__boolean__ checkbox` — MaskControl
-        // adds `.__mask-row__` straight onto the Checkbox itself, so the boolean row's fix does not
+        // A mask panel's checkboxes are NOT inside a `booleancontrol` — MaskControl
+        // adds `.mask-row` straight onto the Checkbox itself, so the boolean row's fix does not
         // reach them by construction. Caught by eye: a screenshot of an open mask panel showed the
         // base sheet's green squares sitting right next to a BooleanControl drawing the neutral one.
         Configurator mask = panel.add(ConfigDescriptor.mask("m", "M", List.of("X")), Set.of("X"));
         frame();
-        // TWO STEPS, because one selector cannot make this journey any more: `.__mask-row__ .__mark__`
-        // reaches through a CLASS into what is now a PART, and `::part()` has no spelling for a part
-        // under a descendant -- it is one of the shipped rules the port counts as unexpressible.
-        // Finding the row and then querying inside it crosses the boundary the same way the cascade
-        // will have to when `exportparts` exists.
+        // Two steps: the mark is a part of the checkbox, and querySelector doesn't look inside one.
         UIElement maskRow = deepAll(mask.control(), ".mask-row").get(0);
         UIElement maskMark = deepAll(maskRow, "." + Checkbox.MARK_PART).get(0);
         assertEquals("a checked mask row must match BooleanControl's neutral field colour, not the "
@@ -617,7 +613,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
      * <p>Both halves are floored — the label at its own text, the control at {@code --config-control-min-width} — so
      * neither column absorbs the shortfall. What overflows instead is the FACT'S OWN TEXT, and the panel
      * scrolls to reach it: the row itself stays viewport-wide, because a row that carried its own width
-     * put the panel's layout in a loop it could not settle. @see widgets/config-panel.css `.__inline__`</p>
+     * put the panel's layout in a loop it could not settle. @see widgets/config-panel.css</p>
      */
     @Test
     public void aNarrowPanelSqueezesNeitherColumn() {
@@ -694,7 +690,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
         assertEquals("the long fact wrapped instead of running on: " + wide.box().height()
                 + " vs one line at " + oneLine, oneLine, wide.box().height(), 1f);
         // THE PANEL'S EXTENT, not the row's width. The row is viewport-wide now and it is the fact's own
-        // text that overflows it -- see the class note on `.__inline__`. What matters to a reader is
+        // text that overflows it -- see the note on this test. What matters to a reader is
         // unchanged: there is somewhere to scroll to.
         assertTrue("the panel never grew past its viewport, so there is nothing to scroll to: "
                 + panel.box().scrollWidth(), panel.box().scrollWidth() > 200f);

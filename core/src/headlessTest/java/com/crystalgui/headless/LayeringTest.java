@@ -26,7 +26,7 @@ import org.junit.Test;
  * {@code Button} and a {@code MarkupView} at its root, {@code desktop}, {@code workbench},
  * {@code editor} and {@code chrome} were flat at 24–38 files each, and a leaf widget importing the
  * workbench would have looked like every other import. The census found the consequences rather than
- * the cause — {@code .__content__} claimed by three unrelated widgets, a selector zeroing every
+ * the cause — one class name claimed by three unrelated widgets, a selector zeroing every
  * {@code ConfiguratorGroup} in the application — and both are what a layer boundary would have
  * refused.</p>
  *

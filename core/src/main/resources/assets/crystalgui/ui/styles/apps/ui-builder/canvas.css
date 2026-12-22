@@ -87,7 +87,7 @@ artboard {
     min-width: 0;
     min-height: 0;
     padding: 2px;
-    border-radius: 4px;
+    border-radius: var(--radius-small);
     background: none;
     color: var(--tree-dimmed-fg);
     overlay: icon("crystalgui:general/action/link-2");
@@ -161,7 +161,7 @@ hoverhighlight::part(tag) {
 /* `resizehandles` itself has no size: a layer as big as the canvas would take every click on its background */
 .resize-handle {
     border: var(--border-width) solid var(--builder-selected);
-    border-radius: 6px;
+    border-radius: var(--radius-small);
     background: var(--builder-handle-bg);
 
     &:state(overruled) {

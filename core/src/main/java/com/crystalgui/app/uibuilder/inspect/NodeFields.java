@@ -28,7 +28,6 @@ import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.WidgetContract;
 import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.ui.dom.ClassNames;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.ui.input.DragScrub;
@@ -163,9 +162,9 @@ public final class NodeFields {
 
     /** The authored classes; setting replaces them and leaves the engine's alone. */
     public Property<List<String>> classes(UIElement node) {
-        return bind(() -> ClassNames.authored(node.classes()), wanted -> {
-            List<String> was = ClassNames.authored(node.classes());
-            List<String> now = ClassNames.authored(wanted);
+        return bind(() -> List.copyOf(node.classes()), wanted -> {
+            List<String> was = List.copyOf(node.classes());
+            List<String> now = List.copyOf(wanted);
             return was.equals(now) ? null : new BuilderEdit.SetClasses(node, was, now);
         });
     }

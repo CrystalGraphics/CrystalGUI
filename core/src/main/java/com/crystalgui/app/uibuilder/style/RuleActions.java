@@ -11,7 +11,6 @@ import com.crystalgui.core.undo.UndoStack;
 import com.crystalgui.style.sheet.source.CssEdits;
 import com.crystalgui.style.sheet.source.CssSourceModel;
 import com.crystalgui.text.TextBuffer;
-import com.crystalgui.ui.dom.ClassNames;
 import com.crystalgui.ui.dom.UIElement;
 
 /**
@@ -44,7 +43,7 @@ public final class RuleActions {
      */
     public static String selectorFor(@Nullable UIElement node) {
         if (node == null) return "";
-        List<String> classes = ClassNames.authored(node.classes());
+        List<String> classes = List.copyOf(node.classes());
         if (!classes.isEmpty()) return "." + classes.get(0);
         if (node.id() != null && !node.id().isEmpty()) return "#" + node.id();
         return node.name().local();
@@ -114,7 +113,7 @@ public final class RuleActions {
 
     /** Puts the class on the node — recorded in the document, or straight onto a live pick, which has none. */
     private static void name(@Nullable UiBuilderDocument document, UIElement node, String className) {
-        List<String> before = ClassNames.authored(node.classes());
+        List<String> before = List.copyOf(node.classes());
         if (before.contains(className)) return;
         if (document == null) {
             node.addClass(className);

@@ -55,7 +55,7 @@ public class NumberControl extends ValueControl<Double> {
             NumberControl.class, "numbercontrol", StateTypes.DOUBLE, 0d, CHANGED);
 
 
-    /** Marks an element that has been made a scrub handle — the hook {@code default.css} hangs the
+    /** Marks an element that has been made a scrub handle — the hook the built-in stylesheet hangs the
      * cursor on, so no Java here names a cursor. */
     public static final String SCRUB_HANDLE_STATE = "scrub-handle";
 

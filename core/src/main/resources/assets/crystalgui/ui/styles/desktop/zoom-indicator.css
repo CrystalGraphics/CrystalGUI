@@ -1,0 +1,72 @@
+/* The bubble that shows an app's zoom, as Chrome's does, at the top right of its window.
+ *
+ *   .zoom-indicator          :state(shown)
+ *     .zoom-percent
+ *     button.zoom-step       out, then in
+ *     button.zoom-reset
+ *
+ * A theme sets --zoom-indicator-*.
+ */
+
+.zoom-indicator {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    z-index: 1000;
+    flex-direction: row;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 10px 8px 18px;
+    border: 1px solid var(--zoom-indicator-border);
+    border-radius: var(--radius-card);
+    background: var(--zoom-indicator-bg);
+    color: var(--zoom-indicator-fg);
+    opacity: 0;
+    transition: opacity var(--motion-fade-fast);
+
+    &:state(shown) {
+        opacity: 1;
+    }
+}
+
+.zoom-percent {
+    min-width: 56px;
+    color: var(--zoom-indicator-fg);
+    font-size: var(--font-size-caption);
+    white-space: nowrap;
+}
+
+.zoom-step,
+.zoom-reset {
+    min-height: 0;
+    background: none;
+    transition: background-color var(--motion-fade-fast);
+}
+
+.zoom-step {
+    width: 32px;
+    height: 32px;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    border-radius: var(--radius-pill);
+    color: var(--zoom-indicator-fg);
+    font-size: var(--font-size-body);
+
+    &:hover {
+        background: var(--zoom-indicator-hover-bg);
+    }
+}
+
+.zoom-reset {
+    margin-left: 10px;
+    padding: 7px 18px;
+    border: 1px solid var(--zoom-indicator-reset-fg);
+    border-radius: var(--radius-pill);
+    color: var(--zoom-indicator-reset-fg);
+    font-size: var(--font-size-caption);
+
+    &:hover {
+        background: var(--zoom-indicator-hover-bg);
+    }
+}

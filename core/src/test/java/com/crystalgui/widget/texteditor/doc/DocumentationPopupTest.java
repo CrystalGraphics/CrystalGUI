@@ -611,7 +611,7 @@ public class DocumentationPopupTest extends UiDocumentTestBase {
      * <p>But the same floor also stopped a <em>drag</em> going narrower, which reads as the handle being
      * broken on that axis — the height has no floor and went all the way down. A box that arrived narrow
      * by accident and one somebody deliberately pulled narrow are different things, and
-     * {@code __user-sized-width__} is how the cascade tells them apart.</p>
+     * {@code :state(user-sized-width)} is how the cascade tells them apart.</p>
      */
     @Test
     public void theWidthFloorLiftsOnceTheReaderHasDraggedIt() {

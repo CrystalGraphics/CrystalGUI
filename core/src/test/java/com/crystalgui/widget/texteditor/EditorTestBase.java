@@ -94,7 +94,7 @@ public abstract class EditorTestBase extends UiDocumentTestBase {
         // none of the editor's own CSS exists -- so the gutter had no padding, the line numbers no
         // alignment, and the paint order no z-indices. Every test here ran against that until the gutter's
         // metrics moved into the sheet and one of them noticed. AGENTS.md warns about exactly this: a
-        // test that asserts on default.css behaviour without applying it exercises no CSS at all.
+        // test that asserts on the built-in stylesheet behaviour without applying it exercises no CSS at all.
         document.styleEngine().addStylesheet(com.crystalgui.style.sheet.StyleSheet.DEFAULT);
         input = document.input();
         settle();

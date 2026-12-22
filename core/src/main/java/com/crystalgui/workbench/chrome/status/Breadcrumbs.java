@@ -32,7 +32,7 @@ public class Breadcrumbs extends UIElement {
 
     public static final Name NAME = Name.of("breadcrumbs");
 
-    public static final String SEGMENT_CLASS = "breadcrumb";
+    public static final String SEGMENT_CLASS = "breadcrumb-item";
     /** The glyph before a segment's text. Hidden unless that crumb supplied one. */
     public static final String ICON_CLASS = "breadcrumb-icon";
     /** What {@link Crumb#iconClass()} is swapped under. The icons carry their own palette, so nothing tints it. */

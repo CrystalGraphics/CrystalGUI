@@ -15,7 +15,7 @@ import java.util.Locale;
  * here, because {@code font-size: 7px} is not malformed: it is how CSS is written, and how the shipped
  * sheets were written.</p>
  *
- * <p><b>Thirty-one declarations across {@code default.css} and {@code decorations.css} were doing nothing
+ * <p><b>Thirty-one declarations across the built-in stylesheet and {@code decorations.css} were doing nothing
  * at all</b> — twenty-one {@code font-size}s including the status bar's, the breadcrumbs' and the Problems
  * rows', plus the {@code 1px} outline and caret widths. Every one of them fell back to the inherited
  * {@code 10}, which is why the status bar's text was rendering half again the size it was authored at.

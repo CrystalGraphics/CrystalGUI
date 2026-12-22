@@ -4,6 +4,11 @@
  * Never a border-radius on *: any rounding moves every clip onto the slower mask path.
  */
 
+/* Inherited, so an app or an element that chooses a font gives it to everything inside */
+:root {
+    font-family: var(--font-ui);
+}
+
 * {
     font-size: var(--font-size-body);
     outline-offset: calc(0px - var(--border-width));

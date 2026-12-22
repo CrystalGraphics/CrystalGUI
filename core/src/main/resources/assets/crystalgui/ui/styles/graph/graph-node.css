@@ -239,7 +239,7 @@ graphnode:state(property) {
     gap: 12px;
     padding-left: 20px;
     padding-right: 20px;
-    border-radius: 26px;
+    border-radius: var(--radius-pill);
     background: var(--graph-property-node-bg);
 
     /* As wide as its name: the node's width comes from its contents */
@@ -306,14 +306,16 @@ nodeport {
         padding-right: 10px;
     }
 
-    &:is(:state(float), :state(vec1)) { --port-color: var(--graph-port-vec1); }
+    &:state(float) { --port-color: var(--graph-port-vec1); }
     &:state(vec2) { --port-color: var(--graph-port-vec2); }
     &:state(vec3) { --port-color: var(--graph-port-vec3); }
     &:state(vec4) { --port-color: var(--graph-port-vec4); }
-    &:state(bool) { --port-color: var(--graph-port-bool); }
+    &:is(:state(bool), :state(boolean)) { --port-color: var(--graph-port-bool); }
     &:is(:state(mat2), :state(mat3), :state(mat4)) { --port-color: var(--graph-port-matrix); }
-    &:is(:state(texture2d), :state(texture3d), :state(cubemap)) { --port-color: var(--graph-port-texture); }
-    &:is(:state(gradient), :state(sampler)) { --port-color: var(--graph-port-sampler); }
+    &:is(:state(texture2d), :state(sampler2D), :state(sampler2DArray), :state(sampler3D), :state(samplerCube)) {
+        --port-color: var(--graph-port-texture);
+    }
+    &:state(gradient) { --port-color: var(--graph-port-sampler); }
 
     .port-label {
         flex-shrink: 1;

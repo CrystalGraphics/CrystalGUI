@@ -1,13 +1,13 @@
 /* An app's own pages, which it moves between, and the dialogs over them.
  *
- *   .navigator
+ *   .navigator-view
  *     .navigator-pages
  *     .navigator-dialogs        covers the pages while a dialog is open, with the dialog in the middle
  *
  * A theme sets --screen-scrim.
  */
 
-.navigator {
+.navigator-view {
     width: 100%;
     height: 100%;
     flex-direction: column;

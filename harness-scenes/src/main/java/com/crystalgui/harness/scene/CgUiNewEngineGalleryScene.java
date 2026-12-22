@@ -84,9 +84,8 @@ import javax.annotation.Nullable;
  * a subclass answers its own tag, a state change reports once. What none of them can see is whether a
  * widget <em>draws</em>. A part that stayed a class still exists, still lays out, and still paints —
  * as an unstyled box. A {@code ::part()} twin that was added to the wrong sheet, or with the host's
- * pseudo-class in the wrong place, produces a rule that matches nothing and reports nothing. That is
- * the whole failure mode {@code SheetPortTest} exists to bound and cannot actually detect, and it is
- * what one look at this scene answers.</p>
+ * pseudo-class in the wrong place, produces a rule that matches nothing and reports nothing. No
+ * test sees that; one look at this scene does.</p>
  *
  * <h3>It scrolls, and that is a widget under test too</h3>
  *

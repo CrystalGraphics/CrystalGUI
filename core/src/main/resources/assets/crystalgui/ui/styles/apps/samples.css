@@ -2,7 +2,7 @@
 
 .sample-block {
     border: var(--border-width) solid var(--sample-block-border);
-    border-radius: 4px;
+    border-radius: var(--radius-small);
     background: var(--sample-block-bg);
 }
 

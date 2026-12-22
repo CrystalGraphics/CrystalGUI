@@ -288,7 +288,7 @@ public class Slider extends UIElement {
     /** Distance the thumb's CENTRE travels: the full content box.
      *
      * <p>The thumb overhangs the content box by half its width at each end (negative margins — see
-     * the slider rules in {@code ore.css}), so its centre sweeps exactly from the content box's left
+     * {@code ore/widgets/slider.css}), so its centre sweeps exactly from the content box's left
      * edge to its right edge. That is also why the fill's right edge and the spacer's left edge both
      * land under the thumb's centre, hiding their end caps.</p> */
     private float travelLength() {

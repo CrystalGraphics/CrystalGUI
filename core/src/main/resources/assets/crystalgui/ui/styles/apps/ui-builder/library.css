@@ -214,7 +214,7 @@ librarydetail {
 
 .library-detail-tag {
     color: var(--fg-hint);
-    font-family: "JetBrains Mono", "IBM Plex Sans";
+    font-family: var(--font-mono);
     font-size: var(--font-size-small);
 }
 

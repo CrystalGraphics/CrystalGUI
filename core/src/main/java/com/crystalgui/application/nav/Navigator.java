@@ -61,7 +61,7 @@ public final class Navigator extends UIElement implements DataProvider {
     /** The innermost navigator over an element: what Back and Forward move. */
     public static final DataKey<Navigator> DATA_KEY = DataKey.create("navigator", Navigator.class);
 
-    static final String CLASS = "navigator";
+    static final String CLASS = "navigator-view";
     static final String PAGES_CLASS = "navigator-pages";
     static final String DIALOGS_CLASS = "navigator-dialogs";
     static final String DIALOG_CLASS = "navigator-dialog";

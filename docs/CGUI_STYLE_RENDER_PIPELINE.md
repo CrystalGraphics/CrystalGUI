@@ -308,8 +308,8 @@ background: grid(16, #6EDCD024), shape("checkmark"), linear-gradient(to bottom, 
 ```
 
 - **The first layer is the top one.** The split is paren-aware; one unreadable layer fails the whole declaration.
-- **Every layer is clipped to the element's corners, and the border is drawn once over them.** Per-layer
-  `background-size`/`-position`/`-origin` do not exist yet (`plan/crystalgui/style-overhaul/css-background-layers.md`).
+- **Every layer is clipped to the element's corners, and the border is drawn once over them.** `background-size` and
+  `background-position` take a list too, a value for each layer.
 - Copy Attributes (`ImageParts`) offers one part per layer, filed under its kind.
 
 **Two compositing channels, kept separate:**
@@ -478,16 +478,18 @@ border's rgb; an element with neither paints nothing.
 ### Theme anti-bleed
 
 The user-agent sheet paints flat colours so a themeless UI works; anything it sets and a theme does not override stays
-under the theme's art. Ore's policy, one labelled block at the top of `ore.css`: **the only user-agent declaration
-allowed to reach a themed element is `:focus-visible`'s outline**; the rest is neutralised per property.
+under the theme's art. Ore neutralises it per property, in the rule that gives the element its sprite: `border-radius: 0`
+beside each one.
 
 - **`border-width` is not just paint**: it feeds Taffy and moves the element onto the rounded-rect path, where the
   border replaces a sprite's outer pixels and drops its tint.
 - **Reset element-specific, never `*`**, which also squashes values a consumer set.
 - **Generic helper classes are not the theme's** (`.label` is exempt).
+- **What should keep its built-in look says `all: revert`**, in a later layer than the type's rule, or `button:hover`
+  outranks the class. It takes the theme's colours and states with it, which copying a few values back does not.
 
 **Rounding is applied per widget, never on `*`**: a `*` radius puts every clipping element on the mask path (§8) for
-corners nobody sees. `ore.css` resets it only on the widgets it has sprites for.
+corners nobody sees. Ore resets it only on the widgets it has sprites for.
 
 `border-radius` is elliptical per corner: `border-radius: <h-list> [ / <v-list> ]`, expanded at parse time into eight
 longhands (`BorderRadiusProperties`, `BorderRadiusShorthand`); one corner is `border-top-left-radius: h [v]`.
@@ -999,7 +1001,7 @@ what a widget author is likely to meet.
 | Selectors | `style/selector/` (`Selector`, `SelectorMatcher`, `SimpleSelector`, `Specificity`), `style/invalidation/` |
 | Pseudo-classes | `style/PseudoClasses.java`, `ui/input/FocusSource.java` |
 | Stylesheets | `style/sheet/` (`StyleSheet`, `StyleRule`, `DeclarationParser`, `StyleSheetRegistry`), `style/StyleEngine.java` |
-| Shipped stylesheets | `assets/crystalgui/ui/styles/crystal.css` and the files it imports (the user-agent sheet), `ore.css` (theme, anti-bleed block at its top) |
+| Shipped stylesheets | `assets/crystalgui/ui/styles/crystal.css` and the files it imports (the user-agent sheet), `ore.css` and the files it imports from `ore/` (optional) |
 | Transitions | `style/transition/`; easing is CrystalGraphics' `com.crystalgraphics.easing` |
 | Property registry | `style/property/StylePropertyRegistry.java` |
 | Shorthands | `style/property/Shorthands.java` |

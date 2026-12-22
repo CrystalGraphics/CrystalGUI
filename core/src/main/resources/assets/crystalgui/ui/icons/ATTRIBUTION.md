@@ -149,7 +149,7 @@ drawn the same way for the Library's stripe button and the two faces of its view
 the bounding box with its four corner handles, which is what Photoshop, Illustrator and Figma have all
 drawn for this since the 1990s, and what the builder's own selection draws on the canvas. Single-tone
 `currentColor`, so it needs no `_dark` companion. The handles are deliberately chunky at 3 units on a
-16 box: `menu.__has-icons__` renders a mark at **10px**, so everything here is seen at 0.625 scale and a
+16 box: `menu:state(has-icons)` renders a mark at **10px**, so everything here is seen at 0.625 scale and a
 2-unit detail would come through at a pixel and a quarter.
 
 `general/action/rename.svg` and `duplicate.svg` are ours too; the set has no mark for either. Rename is a

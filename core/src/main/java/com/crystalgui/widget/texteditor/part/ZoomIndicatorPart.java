@@ -27,7 +27,7 @@ public final class ZoomIndicatorPart extends EditorViewPart {
      * How long the indicator stays up after the last zoom, before it starts fading.
      *
      * <p>Roughly IntelliJ's. The <b>fade itself is not here</b> — this only holds a class on the indicator
-     * and drops it when the hold expires; {@code default.css} owns how long the fade takes and what it
+     * and drops it when the hold expires; the built-in stylesheet owns how long the fade takes and what it
      * eases on. A timing in Java would be the same mistake the gutter's metrics were.</p>
      */
     private float holdSeconds = 4f;

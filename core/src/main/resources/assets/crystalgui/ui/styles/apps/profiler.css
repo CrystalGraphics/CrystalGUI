@@ -33,7 +33,7 @@ frameprofiler {
     padding: 16px;
     background: var(--profiler-timeline-bg);
     color: var(--profiler-metric-fg);
-    font-family: "IBM Plex Sans";
+    font-family: var(--font-ui);
     font-size: var(--font-size-title);
 }
 
@@ -91,7 +91,7 @@ frameprofiler {
 }
 
 .profiler-stats {
-    font-family: "JetBrains Mono";
+    font-family: var(--font-mono);
     font-size: var(--font-size-body);
     text-align: right;
 }
@@ -111,7 +111,7 @@ framestrip {
     min-height: 64px;
     flex-shrink: 1;
     color: var(--profiler-bar-good);
-    font-family: "JetBrains Mono";
+    font-family: var(--font-mono);
     font-size: var(--font-size-label);
 }
 
@@ -160,13 +160,13 @@ screentab frameimage {
     margin-left: 12px;
     margin-right: 12px;
     color: var(--profiler-metric-fg);
-    font-family: "JetBrains Mono";
+    font-family: var(--font-mono);
     font-size: var(--font-size-heading);
 }
 
 .profiler-figure {
     color: var(--profiler-heading-fg);
-    font-family: "JetBrains Mono";
+    font-family: var(--font-mono);
     font-size: var(--font-size-title);
 
     &:state(mostly-untracked) { color: var(--profiler-untracked-fg); }
@@ -175,7 +175,7 @@ screentab frameimage {
 /* A number that hasn't arrived, which isn't zero: the GPU's come one to three frames late */
 .profiler-absent {
     color: var(--profiler-pending);
-    font-family: "JetBrains Mono";
+    font-family: var(--font-mono);
     font-size: var(--font-size-title);
     font-style: italic;
 }
@@ -188,7 +188,7 @@ screentab frameimage {
     .profiler-preview & {
         flex-shrink: 0;
         margin-left: 0;
-        font-family: "JetBrains Mono";
+        font-family: var(--font-mono);
     }
 }
 
@@ -197,7 +197,7 @@ screentab frameimage {
     border-radius: var(--radius-control);
     background: var(--profiler-badge-bg);
     color: var(--profiler-caption-fg);
-    font-family: "JetBrains Mono";
+    font-family: var(--font-mono);
     font-size: var(--font-size-label);
 
     &:state(following) {
@@ -223,7 +223,7 @@ screentab frameimage {
         min-width: 0;
         flex-grow: 1;
         margin-left: 0;
-        font-family: "JetBrains Mono";
+        font-family: var(--font-mono);
         font-size: var(--font-size-label);
         white-space: nowrap;
         text-overflow: ellipsis;
@@ -276,14 +276,14 @@ flamechart {
     flex-shrink: 0;
     padding-left: 128px;
     color: var(--profiler-metric-fg);
-    font-family: "JetBrains Mono";
+    font-family: var(--font-mono);
     font-size: var(--font-size-body);
     white-space: nowrap;
     text-overflow: ellipsis;
 
     &:state(hint) {
         color: var(--profiler-caption-fg);
-        font-family: "IBM Plex Sans";
+        font-family: var(--font-ui);
     }
 }
 
@@ -300,7 +300,7 @@ flamechart {
     flex-shrink: 0;
     padding-top: 6px;
     color: var(--profiler-caption-fg);
-    font-family: "JetBrains Mono";
+    font-family: var(--font-mono);
     font-size: var(--font-size-body);
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -310,7 +310,7 @@ timelineruler {
     width: 0;
     flex-grow: 1;
     color: var(--profiler-caption-fg);
-    font-family: "JetBrains Mono";
+    font-family: var(--font-mono);
     font-size: var(--font-size-label);
 }
 
@@ -319,7 +319,7 @@ spantrack {
     flex-grow: 1;
     border-color: var(--profiler-zone-ring);
     color: var(--profiler-zone-text);
-    font-family: "JetBrains Mono";
+    font-family: var(--font-mono);
     font-size: var(--font-size-body);
 }
 
@@ -361,7 +361,7 @@ animationstab {
     .list-row:state(selected) { background: var(--profiler-row-selected-bg); }
 
     .table-cell {
-        font-family: "JetBrains Mono";
+        font-family: var(--font-mono);
         font-size: var(--font-size-body);
     }
 
@@ -423,7 +423,7 @@ animationstab {
     align-items: center;
     gap: 16px;
     padding-right: 8px;
-    font-family: "JetBrains Mono";
+    font-family: var(--font-mono);
     font-size: var(--font-size-body);
 }
 
@@ -440,7 +440,7 @@ animationstab {
 .chain-figure {
     flex-shrink: 0;
     color: var(--profiler-caption-fg);
-    font-family: "JetBrains Mono";
+    font-family: var(--font-mono);
     font-size: var(--font-size-body);
     text-align: right;
 }
@@ -470,7 +470,7 @@ countertrack {
     border-radius: var(--radius-control);
     background: var(--profiler-strip-bg);
     color: var(--profiler-bar-good);
-    font-family: "JetBrains Mono";
+    font-family: var(--font-mono);
     font-size: var(--font-size-label);
 
     &:state(stale) { color: var(--profiler-pending); }
@@ -503,7 +503,7 @@ countertrack {
 
 .hint-code {
     color: var(--profiler-hint-code-fg);
-    font-family: "JetBrains Mono";
+    font-family: var(--font-mono);
     font-size: var(--font-size-title);
 }
 
@@ -513,7 +513,7 @@ countertrack {
     font-size: var(--font-size-body);
 }
 
-.hint-ref { font-family: "JetBrains Mono"; }
+.hint-ref { font-family: var(--font-mono); }
 
 .hint-text {
     width: 100%;
@@ -566,7 +566,7 @@ comparetab { gap: 8px; }
 .compare-side {
     margin-right: 16px;
     color: var(--profiler-metric-fg);
-    font-family: "JetBrains Mono";
+    font-family: var(--font-mono);
     font-size: var(--font-size-body);
 }
 
@@ -574,7 +574,7 @@ comparetab { gap: 8px; }
     flex-shrink: 0;
     padding-left: 8px;
     color: var(--profiler-heading-fg);
-    font-family: "JetBrains Mono";
+    font-family: var(--font-mono);
     font-size: var(--font-size-title);
 }
 
@@ -665,7 +665,7 @@ bufferstab .buffers-elements { flex-grow: 2; }
 
 .animation-name {
     color: var(--profiler-hint-code-fg);
-    font-family: "JetBrains Mono";
+    font-family: var(--font-mono);
 }
 
 .animation-meta,
@@ -777,7 +777,7 @@ profilersettings {
 
 .profiler-settings-summary {
     color: var(--profiler-caption-fg);
-    font-family: "JetBrains Mono";
+    font-family: var(--font-mono);
     font-size: var(--font-size-body);
     white-space: nowrap;
     text-overflow: ellipsis;

@@ -98,7 +98,7 @@ gradientbar {
 .gradient-stop-swatch {
     width: 24px;
     height: 24px;
-    border-radius: 4px;
+    border-radius: var(--radius-small);
     outline: var(--border-width) solid var(--border-strong);
 }
 
@@ -157,7 +157,7 @@ angledial {
 
 .angle-preset {
     padding: 2px;
-    border-radius: 4px;
+    border-radius: var(--radius-small);
     color: var(--fg-hint);
     overlay: shape("triangle-up");
     overlay-size: contain;
@@ -371,7 +371,7 @@ cornerbox {
 }
 
 .side-puck {
-    border-radius: 6px;
+    border-radius: var(--radius-small);
 }
 
 .side-puck-top,
@@ -512,7 +512,7 @@ layerstack {
 .layer-sample-plate {
     width: 28px;
     height: 20px;
-    border-radius: 4px;
+    border-radius: var(--radius-small);
     background: var(--fg-hint);
 }
 

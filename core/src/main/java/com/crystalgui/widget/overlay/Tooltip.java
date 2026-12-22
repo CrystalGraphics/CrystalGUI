@@ -50,7 +50,7 @@ import com.crystalgui.ui.service.Drag;
  * not implemented yet.</p>
  *
  * <p><b>No pixel values here.</b> The gap between anchor and tooltip is the tooltip's own
- * {@code margin} from {@code default.css} — Java positions it flush to the anchor edge and lets the
+ * {@code margin} from the built-in stylesheet — Java positions it flush to the anchor edge and lets the
  * cascade decide the spacing, per this codebase's rule that widgets write structure, stylesheets
  * write geometry.</p>
  */

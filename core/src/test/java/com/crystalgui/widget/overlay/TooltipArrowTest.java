@@ -43,7 +43,7 @@ public class TooltipArrowTest extends UiDocumentTestBase {
         var style = tip.getStyle().computed();
         assertEquals("the colour it fills with", 0xFF2B2D30, (int) style.get(StylePropertyRegistry.BACKGROUND_COLOR));
         assertEquals("the border it strokes", 2f, box.border().left, 0.01f);
-        assertEquals(0xFF323438, style.argb(StylePropertyRegistry.BORDER_LEFT_COLOR));
+        assertEquals(0xFF393B40, style.argb(StylePropertyRegistry.BORDER_LEFT_COLOR));
     }
 
     @Test

@@ -95,10 +95,10 @@ import java.util.Locale;
  * for the focused scene when you are changing a widget's behaviour; reach for this one when you want
  * to look at the library.</p>
  *
- * <p><b>The theme toggle is the other half of the point.</b> {@code default.css} (user-agent origin)
+ * <p><b>The theme toggle is the other half of the point.</b> the built-in stylesheet (user-agent origin)
  * gives every widget functional geometry with no theme loaded; {@code ore.css} gives it appearance.
  * Toggling between them exercises both, and a widget that looks broken with Ore off has geometry
- * missing from {@code default.css} — which is a real bug, not a missing theme.</p>
+ * missing from the built-in stylesheet — which is a real bug, not a missing theme.</p>
  *
  * <p><b>Nothing here is lazy.</b> {@code TabView.addTab} eagerly builds both the tab and its pane, and
  * switching tabs toggles {@code display} rather than touching the tree — which is exactly what makes
@@ -1099,7 +1099,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
         Tooltip.attach(plain, "A tooltip in the top layer.");
 
         Button multi = new Button("longer text");
-        Tooltip.attach(multi, "Long enough to wrap against the tooltip's max-width from default.css.");
+        Tooltip.attach(multi, "Long enough to wrap against the tooltip's max-width from the built-in stylesheet.");
 
         pane.append(row(slot("basic"), plain));
         pane.append(row(slot("wrapping"), multi));

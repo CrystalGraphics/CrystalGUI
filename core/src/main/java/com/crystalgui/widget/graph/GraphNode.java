@@ -171,7 +171,7 @@ public class GraphNode extends UIElement {
         // truncation this fixes only ever showed up on a page's FIRST open and never again once its
         // elements were torn down and rebuilt.
         collapseToggle.addClass(COLLAPSE_CLASS);
-        // A real vector chevron (overlay: shape("chevron-down") in default.css) rather than a text
+        // A real vector chevron (overlay: shape("chevron-down") in the built-in stylesheet) rather than a text
         // glyph — same reasoning as ConfiguratorGroup's identical arrow, which this used to imitate
         // in letter form only. Rotated by :state(collapsed) on the node itself, not swapped, so the two
         // states are one drawable that can transition rather than a jump cut.
@@ -191,7 +191,7 @@ public class GraphNode extends UIElement {
         append(ports);
         // NOT controls, NOT preview: both are attached lazily, by the first addControl()/preview() call
         // — see each. An always-present EMPTY slot still contributes a box: `.node-controls` carries its
-        // own darker seam-tint and a real `padding-bottom` (see default.css), so a node with zero controls
+        // own darker seam-tint and a real `padding-bottom` (see the built-in stylesheet), so a node with zero controls
         // used to render that padding as a phantom 1px band stacked on top of `.node-ports`'s own bottom
         // seam — a stray 2px gap in front of `Multiply`'s preview, which has no controls at all. Preview
         // learned this lesson first (a node with nothing to show used to still reserve 78px of empty box);

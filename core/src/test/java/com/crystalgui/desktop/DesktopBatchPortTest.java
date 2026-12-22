@@ -296,7 +296,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
      * A closed owned dialog leaves NOTHING over the window it belonged to.
      *
      * <p>The property the {@code desktop-overlays} slot existed to provide, asserted against the mechanism
-     * that provides it now. The slot took a full-size box from an {@code __occupied__} class that Java
+     * that provides it now. The slot took a full-size box from an {@code occupied} class that Java
      * toggled from a set of what was showing, so a dialog that closed without the matching release left
      * a transparent sheet over the whole window — reported as a window whose caption buttons and
      * content had all stopped responding after a modal had been opened once.</p>
@@ -523,7 +523,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
             // had not changed and that was all it compared. The mirror was left clamped by
             // `window { max-width: 100% }` against its own thumbnail. It held until the first restyle
             // of that node, so a switcher tile looked right for a frame or two and then broke.
-            source.addClass("__restyled__");
+            source.addClass("restyled");
             frame();
             assertEquals("a restyle lost the mirror's pinned width",
                     sourceBox.width(), mirror.width(), 0.5f);

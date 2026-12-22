@@ -14,9 +14,12 @@ import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.render.text.FontFamilyCache;
 import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.sheet.StyleRule;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.theme.ThemeSet;
+import com.crystalgui.style.variable.DeferredValue;
+import com.crystalgui.style.variable.StyleEnvironment;
 import javax.annotation.Nullable;
 
 import java.io.ByteArrayOutputStream;
@@ -153,6 +156,13 @@ public final class UiPaintWarmup implements CgLoadStep {
         });
     }
 
+    @Nullable
+    private static Object valueIn(StyleEnvironment theme, StyleRule.Declaration declaration) {
+        StyleValue<?> value = declaration.value();
+        if (value instanceof DeferredValue<?> deferred) value = deferred.resolve(theme);
+        return value == null ? null : value.compute();
+    }
+
     /**
      * Rasterises printable ASCII of every face the stylesheets name, at every size they name, on a worker: a first
      * frame otherwise makes each glyph it draws synchronously. Faces and sizes are read from
@@ -168,17 +178,19 @@ public final class UiPaintWarmup implements CgLoadStep {
             // The cascade's own defaults, in force without a rule restating them.
             families.add(StylePropertyRegistry.FONT_FAMILY.initialValue);
             cssSizes.add(Math.round(StylePropertyRegistry.FONT_SIZE.initialValue));
+            // Most name a theme's variable, so they have no value away from one
+            StyleEnvironment theme = StyleEnvironment.of(ThemeSet.current().player());
             for (StyleRule rule : StyleSheet.DEFAULT.getRules()) {
                 for (StyleRule.Declaration declaration : rule.declarations()) {
                     // The property first: compute() is lazy, and forcing every declaration would parse the sheet twice.
                     if (declaration.property() == StylePropertyRegistry.FONT_FAMILY) {
-                        if (declaration.value().compute() instanceof List<?> stack && !stack.isEmpty()) {
+                        if (valueIn(theme, declaration) instanceof List<?> stack && !stack.isEmpty()) {
                             @SuppressWarnings("unchecked")
                             List<String> names = (List<String>) stack;
                             families.add(names);
                         }
                     } else if (declaration.property() == StylePropertyRegistry.FONT_SIZE) {
-                        if (declaration.value().compute() instanceof Number size && Math.round(size.floatValue()) > 0) {
+                        if (valueIn(theme, declaration) instanceof Number size && Math.round(size.floatValue()) > 0) {
                             cssSizes.add(Math.round(size.floatValue()));
                         }
                     }

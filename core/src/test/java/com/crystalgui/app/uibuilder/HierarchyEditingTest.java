@@ -194,9 +194,10 @@ public class HierarchyEditingTest extends UiDocumentTestBase {
         assertEquals("#title", NodeSelectors.cssPath(title, root));
         assertEquals("a type of CrystalGUI's own is written bare", "#group > element.primary",
                 NodeSelectors.cssPath(second, root));
+        first.setState("selected", true);
         int position = group.styledChildren().indexOf(first) + 1;
-        assertEquals("with no class of its own, its position", "#group > element:nth-child(" + position + ")",
-                NodeSelectors.cssPath(first.addClass("__selected__"), root));
+        assertEquals("a state comes and goes, so its position", "#group > element:nth-child(" + position + ")",
+                NodeSelectors.cssPath(first, root));
 
         UIElement third = new UIElement().addClass("primary");
         group.append(third);

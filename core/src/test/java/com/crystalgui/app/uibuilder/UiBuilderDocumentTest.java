@@ -253,11 +253,11 @@ public class UiBuilderDocumentTest {
     }
 
     /**
-     * <b>Engine classes are the widget's, not the author's.</b> A labelled button saves without
-     * {@code __labelled__}, a class edit leaves it on the node, and undo does not take it away.
+     * A state is its element's own: a labelled button saves without it, and neither a class edit nor its undo
+     * touches it.
      */
     @Test
-    public void engineClassesAreNeitherSavedNorWrittenByAClassEdit() {
+    public void aStateIsNeitherSavedNorWrittenByAClassEdit() {
         UIElementRegistry.bootstrap();
         UiBuilderDocument document = new UiBuilderDocument(("{ \"cgui\": 1, \"root\": { \"kind\": \"element\","
                 + " \"children\": [ { \"kind\": \"button\", \"id\": \"ok\", \"state\": { \"text\": \"OK\" } } ] } }")

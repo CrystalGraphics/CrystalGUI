@@ -15,7 +15,7 @@ import static org.junit.Assert.*;
 /**
  * <b>A dropdown must carry a visible closed-state marker.</b>
  *
- * <p>{@code dropdown { justify-content: space-between }} in {@code default.css} had nothing to space
+ * <p>{@code dropdown { justify-content: space-between }} in the built-in stylesheet had nothing to space
  * against until {@link Dropdown} claimed {@code Button}'s post-icon slot for a chevron — without a
  * second child the rule was silently inert, which is exactly the class of bug this repo's own
  * {@code AGENTS.md} keeps recording: a property that resolves but changes nothing looks identical to

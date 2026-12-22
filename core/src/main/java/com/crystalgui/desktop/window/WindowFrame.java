@@ -968,7 +968,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      * box at all</b>, and the slot was a hand-maintained copy of that answer which could disagree with
      * it. A copy of a fact the engine owns is a fact that goes stale.</p>
      *
-     * <p>Blocking needs none of it either. A modal blocks because its own {@code __backdrop__} is
+     * <p>Blocking needs none of it either. A modal blocks because its own {@code dialog-backdrop} is
      * {@code 100%} of its containing block — which is now the frame — and that backdrop goes away with
      * the dialog. Nothing has to be told.</p>
      */

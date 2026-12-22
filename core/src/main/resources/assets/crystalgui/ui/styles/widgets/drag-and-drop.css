@@ -17,7 +17,7 @@ dragghost {
     flex-shrink: 0;
     justify-content: center;
     align-items: center;
-    border-radius: 4px;
+    border-radius: var(--radius-small);
     background: var(--ghost-bg);
 
     &::part(pre-icon) {
@@ -32,7 +32,7 @@ dragghost {
         left: 100%;
         margin-left: 12px;
         padding: 4px 12px;
-        border-radius: 6px;
+        border-radius: var(--radius-small);
         background: var(--ghost-label-bg);
         color: var(--ghost-label-fg);
         white-space: nowrap;
@@ -97,6 +97,6 @@ dragghost.tab-ghost {
 insertionmarker {
     flex-shrink: 0;
     outline: var(--border-width) solid var(--dock-insertion-border);
-    border-radius: 4px;
+    border-radius: var(--radius-small);
     background: var(--dock-insertion-bg);
 }

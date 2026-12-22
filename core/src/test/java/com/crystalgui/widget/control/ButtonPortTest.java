@@ -40,9 +40,7 @@ public class ButtonPortTest extends UiDocumentTestBase {
     /**
      * The parts are a SHADOW TREE: not light children, not reachable by a descendant selector.
      *
-     * <p>What replaces four separate mechanisms — {@code markAsInternal}, {@code addInternalChild},
-     * the {@code __part__} class and {@code acceptsPublicChildren} — and the reason
-     * {@code .__content__} claimed by three unrelated widgets cannot happen again.</p>
+     * <p>So two widgets can name a piece alike, and neither's rules reach the other's.</p>
      */
     @Test
     public void itsPartsAreAShadowTreeAndNotLightChildren() {
