@@ -1,10 +1,15 @@
 package com.crystalgui.widget.svg;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
+
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.svg.SvgDocument;
 import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgraphics.svg.SvgPictureEngine;
+import com.crystalgui.core.async.UiSequence;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
 
@@ -18,7 +23,8 @@ import com.crystalgui.ui.dom.UIDocument;
  * }</pre>
  *
  * <ul>
- *   <li>The clock starts at the first draw and runs whether or not it is being drawn.</li>
+ *   <li>The clock starts at the first draw and runs whether or not it is being drawn. What one application draws of a
+ *       file is in step; two applications each run their own.</li>
  *   <li>Nothing in it is hovered or clicked, as in a browser's images.</li>
  * </ul>
  */
@@ -29,11 +35,50 @@ final class SvgPictureCascade implements SvgPictureEngine {
     @Override
     @Nullable
     public Live open(SvgPicture picture) {
-        SvgDocument styled = picture.styled(CascadeSvgSource.INSTANCE);
-        return styled == null ? null : new Running(new SvgElement(styled), picture.asksSize());
+        Supplier<Running> open = () -> {
+            SvgDocument styled = picture.styled(CascadeSvgSource.INSTANCE);
+            return styled == null ? null : new Running(new SvgElement(styled), picture.asksSize());
+        };
+        Running first = open.get();
+        return first == null ? null : new PerOwner(open, first);
     }
 
-    private static final class Running implements Live {
+    /**
+     * One running copy for each application that draws the file: a document belongs to the sequence that first ran it,
+     * and applications paint on sequences, and threads, of their own.
+     */
+    private static final class PerOwner implements Live {
+
+        private final Supplier<Running> open;
+        private final Map<Object, Running> running = new ConcurrentHashMap<>();
+
+        PerOwner(Supplier<Running> open, Running first) {
+            this.open = open;
+            running.put(owner(), first);
+        }
+
+        private static Object owner() {
+            UiSequence sequence = UiSequence.current();
+            return sequence != null ? sequence : Thread.currentThread();
+        }
+
+        @Override
+        public SvgDocument frame(float width, float height) {
+            Object owner = owner();
+            Running mine = running.get(owner);
+            if (mine == null) {
+                running.keySet().removeIf(PerOwner::gone);
+                running.put(owner, mine = open.get());
+            }
+            return mine.frame(width, height);
+        }
+
+        private static boolean gone(Object owner) {
+            return owner instanceof UiSequence sequence ? sequence.isClosed() : !((Thread) owner).isAlive();
+        }
+    }
+
+    private static final class Running {
 
         private final UIDocument ui = new UIDocument();
         private final SvgElement svg;
@@ -51,8 +96,7 @@ final class SvgPictureCascade implements SvgPictureEngine {
             ui.append(svg);
         }
 
-        @Override
-        public SvgDocument frame(float width, float height) {
+        SvgDocument frame(float width, float height) {
             // The frame's one time, as every document's: its animations agree with the page drawing it
             ui.timeline().sample();
             long now = ui.timeline().nanos();
@@ -65,11 +109,6 @@ final class SvgPictureCascade implements SvgPictureEngine {
             ui.calculateStyle(delta);
             ui.layout(width, height);
             return svg.svgDocument();
-        }
-
-        @Override
-        public void close() {
-            ui.remove(svg);
         }
     }
 }

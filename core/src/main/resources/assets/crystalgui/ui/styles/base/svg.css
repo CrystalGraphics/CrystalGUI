@@ -8,8 +8,17 @@ svg {
     fill-color: black;
 }
 
-/* A shape turns about the viewBox's corner, not its own middle. */
-g, path, rect, circle, ellipse, line, polyline, polygon {
+/* What's inside is ordinary elements again: the drawing's paint isn't their text's. */
+foreignobject {
+    fill: initial;
+    stroke: initial;
+}
+
+/* All of an svg turns about the viewBox's corner, not its own middle. The svg itself is an ordinary element, unless it's in another. */
+g, use, symbol, clippath,
+path, rect, circle, ellipse, line, polyline, polygon,
+svg|text, svg|tspan, svg|image,
+svg :is(a, switch), :is(svg, g) > svg {
     transform-origin: 0 0;
 }
 

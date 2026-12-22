@@ -53,6 +53,16 @@ public class SvgTextTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void aTextLengthIsMeasuredFromWhereTheTextStarts() {
+        for (String adjust : new String[] {"spacing", "spacingAndGlyphs"}) {
+            SvgText text = (SvgText) load("<text id='t' x='40' y='20' textLength='123' lengthAdjust='" + adjust + "'>abc</text>")
+                    .find("t");
+            assertEquals(adjust, 40f, SvgGeometry.startPositionOfChar(text, 0)[0], 0.01f);
+            assertEquals(adjust, 163f, SvgGeometry.endPositionOfChar(text, 2)[0], 0.01f);
+        }
+    }
+
+    @Test
     public void aTextPathReadsItsSide() {
         SvgElement svg = load("<path id='p' d='M0 50 H100'/><text><textPath id='tp' href='#p' side='right'>abc</textPath></text>");
         assertTrue(((SvgText) svg.find("tp")).rightSide());
