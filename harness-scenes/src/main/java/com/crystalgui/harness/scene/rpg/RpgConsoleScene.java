@@ -35,6 +35,8 @@ import com.crystalgui.viewport.CgUiViewport;
  *   <li>{@code -Dcrystalgui.rpg.profile=true}, with {@code -Dcrystalgraphics.harness.profile.ring=<frames>} at least its
  *       frames: once the fighter stands there, waits 2 s for letters, shaders and the JIT, profiles 1.5 s into
  *       {@code profile-menu/} and exits. By time, so a slow machine's report covers the same moment as a fast one's.</li>
+ *   <li>{@code -Dcrystalgui.rpg.clip=true} beside {@code shots} also saves the menu opening, a picture a frame, to make a
+ *       clip from.</li>
  *   <li>{@code -Dcrystalgui.rpg.drag=true} turns the fighter for 3 s with the pointer, says how far, and exits.</li>
  *   <li>{@code -Dcrystalgui.rpg.name=<name>} names the fighter, to see a long one fit.</li>
  * </ul>
@@ -44,6 +46,7 @@ public final class RpgConsoleScene extends UiDocumentScene {
     private static final float WIDTH = 1920f, HEIGHT = 1080f;
     private static final String LOOK = System.getProperty("crystalgui.rpg.look", "room");
     private static final boolean SHOTS = Boolean.getBoolean("crystalgui.rpg.shots");
+    private static final boolean CLIP = Boolean.getBoolean("crystalgui.rpg.clip");
     private static final boolean PROFILE = Boolean.getBoolean("crystalgui.rpg.profile");
     private static final boolean DRAG = Boolean.getBoolean("crystalgui.rpg.drag");
     /** From the fighter standing there to the profile's first frame and its last. */
@@ -155,6 +158,10 @@ public final class RpgConsoleScene extends UiDocumentScene {
         int step = shotFrame / SHOT_FRAMES, at = shotFrame++ % SHOT_FRAMES;
         // Four rests first: the picture of the world is still loading, and he is left out until his shaders are built
         String[] names = {null, null, null, null, "status", "focused", "pointed-at", "bought", "short", "page", "unbuilt", null};
+        if (step == names.length - 1 && !CLIP) {
+            finish();
+            return;
+        }
         if (step >= names.length) {
             open(ctx, shotFrame - names.length * SHOT_FRAMES);
             return;
