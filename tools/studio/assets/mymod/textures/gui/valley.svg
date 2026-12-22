@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" width="240" height="120">
+  <view id="tower" viewBox="150 14 72 72"/>
+  <view id="camp" viewBox="22 52 64 64"/>
+  <rect width="240" height="120" fill="#2b2a5e"/>
+  <circle cx="120" cy="30" r="13" fill="#fff1c4"/>
+  <path fill="#3c3a78" d="M0 86 L50 46 L92 82 L130 52 L170 88 L240 60 V120 H0 Z"/>
+  <path fill="#1f4037" d="M0 98 Q60 78 120 96 T240 84 V120 H0 Z"/>
+  <path fill="#8a8fa8" d="M174 86 V36 H168 V26 H174 V31 H180 V26 H186 V31 H192 V26 H198 V36 H192 V86 Z"/>
+  <path fill="#ffd257" d="M180 44 H186 V54 H180 Z M180 64 H186 V74 H180 Z"/>
+  <path fill="#c46a3a" d="M30 104 L46 76 L62 104 Z"/><path fill="#3b1f12" d="M42 104 L46 90 L50 104 Z"/>
+  <path fill="#ff8a3d" d="M74 104 Q66 96 74 84 Q82 96 74 104 Z"/>
+</svg>

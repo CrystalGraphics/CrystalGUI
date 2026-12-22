@@ -1,0 +1,63 @@
+# The pictures in docs/css/svg/reference/java.md, in order.
+#   python tools/studio/studio.py take css/svg/reference/java
+#
+# Each one is an app in examples/css/svg/reference/java/drawings, with its own stylesheet.
+
+page = "docs/css/svg/reference/java.md"
+images = "images/css/svg/reference/java"
+examples = ["css/svg/reference/java/drawings"]
+
+[defaults]
+window = [400, 120, 420, 340]
+crop = "window"
+around = 0
+scale = 2
+
+# At the top: the four drawings, each changed by a press
+
+[[picture]]
+name = "prices"
+app = "drawings:prices"
+sheet = "drawings:prices"
+css_file = "examples/css/svg/reference/java/drawings/src/main/resources/assets/drawings/ui/styles/prices.css"
+clip = { seconds = 4.0, fps = 30, start = [["point", "window", 40, 320]], later = [
+    [0.3, ["glide", "button @ Next day", 0.5]],
+    [1.0, ["click", "button @ Next day"]],
+    [2.0, ["click", "button @ Next day"]],
+    [3.0, ["click", "button @ Next day"]],
+] }
+
+[[picture]]
+name = "compass"
+app = "drawings:compass"
+sheet = "drawings:compass"
+css_file = "examples/css/svg/reference/java/drawings/src/main/resources/assets/drawings/ui/styles/compass.css"
+clip = { seconds = 4.6, fps = 30, start = [["point", "window", 40, 320]], later = [
+    [0.3, ["glide", "button @ Turn right", 0.5]],
+    [1.0, ["click", "button @ Turn right"]],
+    [1.9, ["click", "button @ Turn right"]],
+    [2.6, ["glide", "button @ Turn left", 0.4]],
+    [3.2, ["click", "button @ Turn left"]],
+] }
+
+[[picture]]
+name = "lights"
+app = "drawings:lights"
+sheet = "drawings:lights"
+css_file = "examples/css/svg/reference/java/drawings/src/main/resources/assets/drawings/ui/styles/lights.css"
+clip = { seconds = 4.0, fps = 30, start = [["point", "window", 40, 320]], later = [
+    [0.3, ["glide", "button @ Another light", 0.5]],
+    [1.0, ["click", "button @ Another light"]],
+    [1.9, ["click", "button @ Another light"]],
+    [2.8, ["click", "button @ Another light"]],
+] }
+
+[[picture]]
+name = "note"
+app = "drawings:note"
+sheet = "drawings:note"
+css_file = "examples/css/svg/reference/java/drawings/src/main/resources/assets/drawings/ui/styles/note.css"
+clip = { seconds = 3.0, fps = 30, start = [["point", "window", 40, 320]], later = [
+    [0.3, ["glide", "button @ Sign it", 0.5]],
+    [1.2, ["click", "button @ Sign it"]],
+] }

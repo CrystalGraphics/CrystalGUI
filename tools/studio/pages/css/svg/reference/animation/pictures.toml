@@ -1,0 +1,353 @@
+# The pictures in docs/css/svg/reference/animation.md, in order.
+#   python tools/studio/studio.py take css/svg/reference/animation
+#
+# Each card is one svg, drawn from the markup the page shows. svgtime puts its own clock at 0, where every loop starts.
+
+page = "docs/css/svg/reference/animation.md"
+images = "images/css/svg/reference/animation"
+examples = []
+
+[defaults]
+window = [20, 20, 640, 400]
+crop = ".card"
+cursor = false
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 180px; height: 180px; background: #22262d; }
+"""
+
+[[picture]]
+name = "made"
+columns = 2
+moving = true
+clip = { seconds = 4.0, fps = 30, start = [["svgtime", ".card", 0]] }
+scale = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 280px; height: 140px; background: #22262d; }
+"""
+panel = [
+    { label = "a boat on the waves", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <rect fill="#1d3557" width="240" height="120"/>
+  <circle fill="#fff1c4" cx="196" cy="28" r="12"/>
+  <g>
+    <path fill="#f4e9d8" d="M4 -10 V-52 L34 -16 Z M0 -10 V-44 L-24 -16 Z"/>
+    <path fill="#8a5a2b" d="M-32 -8 H38 L26 8 H-20 Z"/>
+    <animateMotion path="M100 78 Q120 66 140 78 T180 78 Q160 90 140 78 T100 78 Z" dur="4s" repeatCount="indefinite"/>
+  </g>
+  <path fill="#457b9d" d="M-80 84 Q-60 70 -40 84 T0 84 T40 84 T80 84 T120 84 T160 84 T200 84 T240 84 T280 84 V120 H-80 Z">
+    <animateTransform attributeName="transform" type="translate" from="0" to="80" dur="4s" repeatCount="indefinite"/>
+  </path>
+</svg>""" }] } },
+    { label = "a campfire", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <path fill="#5c3b22" d="M78 96 L160 108 L158 116 L76 104 Z M162 96 L80 108 L82 116 L164 104 Z"/>
+  <path fill="#ff7a2f">
+    <animate attributeName="d" dur="2s" repeatCount="indefinite" values="M120 102 C84 102 88 70 104 56 C106 66 112 66 112 52 C112 36 122 26 126 14 C130 36 150 48 152 72 C154 92 144 102 120 102 Z;M120 102 C84 102 82 76 98 52 C104 64 114 60 110 44 C108 30 116 28 114 8 C132 30 146 52 154 66 C160 90 144 102 120 102 Z;M120 102 C84 102 90 66 108 60 C104 70 114 70 116 54 C118 40 130 34 134 20 C136 40 156 46 150 76 C150 94 144 102 120 102 Z;M120 102 C84 102 88 70 104 56 C106 66 112 66 112 52 C112 36 122 26 126 14 C130 36 150 48 152 72 C154 92 144 102 120 102 Z"/>
+  </path>
+  <path fill="#ffd257">
+    <animate attributeName="d" dur="1s" repeatCount="indefinite" values="M120 102 C102 102 104 84 114 74 C116 80 122 76 122 62 C132 74 138 82 136 90 C134 98 130 102 120 102 Z;M120 102 C102 102 100 88 110 70 C114 80 120 72 116 56 C130 70 140 84 136 92 C134 98 130 102 120 102 Z;M120 102 C102 102 104 84 114 74 C116 80 122 76 122 62 C132 74 138 82 136 90 C134 98 130 102 120 102 Z"/>
+  </path>
+</svg>""" }] } },
+    { label = "day and night", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <defs>
+    <clipPath id="view"><rect width="240" height="120"/></clipPath>
+  </defs>
+  <g clip-path="url(#view)">
+    <rect width="240" height="120">
+      <animate attributeName="fill" values="#6ec6ff;#6ec6ff;#e8896a;#14183a;#14183a;#e8896a;#6ec6ff" dur="4s" repeatCount="indefinite"/>
+    </rect>
+    <g>
+      <circle fill="#ffd257" cx="120" cy="34" r="14"/>
+      <circle fill="#f4e9d8" cx="120" cy="190" r="12"/>
+      <animateTransform attributeName="transform" type="rotate" from="0 120 112" to="360 120 112" dur="4s" repeatCount="indefinite"/>
+    </g>
+    <path fill="#2f5a41" d="M0 96 Q60 70 120 90 T240 84 V120 H0 Z"/>
+    <path fill="#5c4526" d="M96 92 V68 H132 V92 Z M90 70 L114 50 L138 70 Z"/>
+    <rect x="108" y="74" width="12" height="12">
+      <animate attributeName="fill" values="#3a2a1c;#3a2a1c;#ffd257;#ffd257;#ffd257;#3a2a1c;#3a2a1c" dur="4s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+</svg>""" }] } },
+    { label = "the way to the treasure", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <rect fill="#e2c58d" width="240" height="120"/>
+  <path fill="#c9a46a" d="M150 20 L168 48 H132 Z M176 26 L190 48 H162 Z M34 84 Q50 74 66 84 T98 84 V90 H34 Z"/>
+  <path fill="none" stroke="#8a3a24" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="100" d="M24 40 C70 10 90 80 130 70 S190 60 206 92">
+    <animate attributeName="stroke-dashoffset" values="100;0;0" keyTimes="0;0.7;1" dur="4s" repeatCount="indefinite"/>
+  </path>
+  <path fill="none" stroke="#a8263a" stroke-width="6" stroke-linecap="round" d="M196 82 L216 102 M216 82 L196 102" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.68;0.74;1" dur="4s" repeatCount="indefinite"/>
+  </path>
+  <circle fill="#1d3557" r="7">
+    <animateMotion path="M24 40 C70 10 90 80 130 70 S190 60 206 92" keyPoints="0;1;1" keyTimes="0;0.7;1" calcMode="linear" dur="4s" repeatCount="indefinite"/>
+  </circle>
+</svg>""" }] } },
+    { label = "a watching eye", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <path fill="#f4e9d8" stroke="#8a1f3d" stroke-width="5">
+    <animate attributeName="d" dur="4s" repeatCount="indefinite" keyTimes="0;0.4;0.45;0.5;1" values="M40 60 Q120 -20 200 60 Q120 140 40 60 Z;M40 60 Q120 -20 200 60 Q120 140 40 60 Z;M40 60 Q120 58 200 60 Q120 62 40 60 Z;M40 60 Q120 -20 200 60 Q120 140 40 60 Z;M40 60 Q120 -20 200 60 Q120 140 40 60 Z"/>
+  </path>
+  <g>
+    <circle fill="#2f9e74" cx="120" cy="60" r="24"/>
+    <ellipse fill="#14161a" cx="120" cy="60" rx="7" ry="20"/>
+    <animateTransform attributeName="transform" type="translate" values="0;-22;-22;0;22;22;0" keyTimes="0;0.1;0.3;0.45;0.6;0.85;1" dur="4s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="1;1;0;1;1" keyTimes="0;0.42;0.45;0.48;1" dur="4s" repeatCount="indefinite"/>
+  </g>
+</svg>""" }] } },
+    { label = "gears", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <defs>
+    <g id="gear">
+      <circle r="24"/>
+      <path stroke-width="11" d="M0 -31 V31 M-31 0 H31 M-22 -22 L22 22 M22 -22 L-22 22"/>
+      <circle fill="#22262d" stroke="none" r="9"/>
+    </g>
+  </defs>
+  <g transform="translate(84 60)">
+    <use href="#gear" fill="#d9a93f" stroke="#d9a93f">
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="4s" repeatCount="indefinite"/>
+    </use>
+  </g>
+  <g transform="translate(140 60) rotate(22.5)">
+    <use href="#gear" fill="#9aa3b2" stroke="#9aa3b2">
+      <animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="4s" repeatCount="indefinite"/>
+    </use>
+  </g>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "css"
+moving = true
+clip = { seconds = 3.0, fps = 30, start = [] }
+scale = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 240px; height: 240px; background: #22262d; }
+.bubbles circle { animation: rise 1.5s ease-in infinite; }
+.bubbles circle:nth-child(2) { animation-delay: -0.5s; }
+.bubbles circle:nth-child(3) { animation-delay: -1s; }
+@keyframes rise {
+    to { cy: 70px; opacity: 0; }
+}
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="#ff5e8a" d="M37 66 H83 L94 90 Q100 106 84 106 H36 Q20 106 26 90 Z"/>
+  <g class="bubbles" fill="#ffd9e4">
+    <circle cx="48" cy="96" r="5"/>
+    <circle cx="62" cy="96" r="3"/>
+    <circle cx="74" cy="96" r="4"/>
+  </g>
+  <path fill="none" stroke="#f4e9d8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"
+      d="M46 14 H74 M50 14 V40 L26 90 Q20 106 36 106 H84 Q100 106 94 90 L70 40 V14"/>
+</svg>""" }] }
+
+[[picture]]
+name = "origin"
+columns = 2
+moving = true
+clip = { seconds = 3.0, fps = 30, start = [] }
+scale = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 180px; height: 180px; background: #22262d; }
+.star { animation: turn 3s linear infinite; }
+@keyframes turn { to { rotate: 360deg; } }
+"""
+panel = [
+    { label = "no transform-origin", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path class="star" fill="#ffd257" d="M60 24 L69 48 L95 49 L75 65 L82 90 L60 75 L38 90 L45 65 L25 49 L51 48 Z"/>
+  <circle fill="#6ec6ff" r="4" cx="0" cy="0"/>
+</svg>""" }] }, rules = """
+.star { transform-origin: 0 0; }
+""" },
+    { label = "transform-origin: 60px 60px;", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path class="star" fill="#ffd257" d="M60 24 L69 48 L95 49 L75 65 L82 90 L60 75 L38 90 L45 65 L25 49 L51 48 Z"/>
+  <circle fill="#6ec6ff" r="4" cx="60" cy="60"/>
+</svg>""" }] }, rules = """
+.star { transform-origin: 60px 60px; }
+""" },
+]
+
+[[picture]]
+name = "animate"
+moving = true
+clip = { seconds = 2.0, fps = 30, start = [["svgtime", ".card", 0]] }
+scale = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 240px; height: 240px; background: #22262d; }
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <circle fill="none" stroke="#6ec6ff" stroke-width="6" cx="60" cy="60" r="14">
+    <animate attributeName="r" values="14;52" dur="2s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="1;0" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  <circle fill="#6ec6ff" cx="60" cy="60" r="12"/>
+</svg>""" }] }
+
+[[picture]]
+name = "transform"
+columns = 4
+moving = true
+clip = { seconds = 2.0, fps = 30, start = [["svgtime", ".card", 0]] }
+scale = 2
+panel = [
+    { label = "type=\"translate\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="#ffd257" d="M60 24 L69 48 L95 49 L75 65 L82 90 L60 75 L38 90 L45 65 L25 49 L51 48 Z">
+    <animateTransform attributeName="transform" type="translate" values="-20 0;20 0;-20 0" dur="2s" repeatCount="indefinite"/>
+  </path>
+</svg>""" }] } },
+    { label = "type=\"rotate\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="#ffd257" d="M60 24 L69 48 L95 49 L75 65 L82 90 L60 75 L38 90 L45 65 L25 49 L51 48 Z">
+    <animateTransform attributeName="transform" type="rotate" values="-30 60 60;30 60 60;-30 60 60" dur="2s" repeatCount="indefinite"/>
+  </path>
+</svg>""" }] } },
+    { label = "type=\"scale\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="#ffd257" d="M60 24 L69 48 L95 49 L75 65 L82 90 L60 75 L38 90 L45 65 L25 49 L51 48 Z">
+    <animateTransform attributeName="transform" type="scale" values="0.5;1.2;0.5" dur="2s" repeatCount="indefinite"/>
+  </path>
+</svg>""" }] } },
+    { label = "type=\"skewX\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="#ffd257" d="M60 24 L69 48 L95 49 L75 65 L82 90 L60 75 L38 90 L45 65 L25 49 L51 48 Z">
+    <animateTransform attributeName="transform" type="skewX" values="-20;20;-20" dur="2s" repeatCount="indefinite"/>
+  </path>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "motion"
+columns = 2
+moving = true
+clip = { seconds = 4.0, fps = 30, start = [["svgtime", ".card", 0]] }
+scale = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 280px; height: 140px; background: #22262d; }
+"""
+panel = [
+    { label = "no rotate", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <path fill="none" stroke="#4b5563" stroke-width="2" stroke-dasharray="5 4" d="M20 60 C20 10 100 10 120 60 S220 110 220 60 S140 10 120 60 S20 110 20 60 Z"/>
+  <path fill="#ffd257" d="M-16 -10 L18 0 L-16 10 L-8 0 Z">
+    <animateMotion path="M20 60 C20 10 100 10 120 60 S220 110 220 60 S140 10 120 60 S20 110 20 60 Z" dur="4s" repeatCount="indefinite"/>
+  </path>
+</svg>""" }] } },
+    { label = "rotate=\"auto\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <path fill="none" stroke="#4b5563" stroke-width="2" stroke-dasharray="5 4" d="M20 60 C20 10 100 10 120 60 S220 110 220 60 S140 10 120 60 S20 110 20 60 Z"/>
+  <path fill="#ffd257" d="M-16 -10 L18 0 L-16 10 L-8 0 Z">
+    <animateMotion path="M20 60 C20 10 100 10 120 60 S220 110 220 60 S140 10 120 60 S20 110 20 60 Z" rotate="auto" dur="4s" repeatCount="indefinite"/>
+  </path>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "set"
+moving = true
+clip = { seconds = 3.6, fps = 30, start = [["svgtime", ".card", 0]] }
+scale = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 400px; height: 200px; background: #22262d; }
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <g stroke="#6ec6ff" stroke-width="3" fill="#2c313b">
+    <circle cx="36" cy="60" r="20"><set attributeName="fill" to="#6ec6ff" begin="0.6s" end="3.2s"/></circle>
+    <circle cx="92" cy="60" r="20"><set attributeName="fill" to="#6ec6ff" begin="1.2s" end="3.2s"/></circle>
+    <circle cx="148" cy="60" r="20"><set attributeName="fill" to="#6ec6ff" begin="1.8s" end="3.2s"/></circle>
+    <circle cx="204" cy="60" r="20"><set attributeName="fill" to="#6ec6ff" begin="2.4s" end="3.2s"/></circle>
+  </g>
+</svg>""" }] }
+
+[[picture]]
+name = "chain"
+moving = true
+clip = { seconds = 3.6, fps = 30, start = [["svgtime", ".card", 0]] }
+scale = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 400px; height: 200px; background: #22262d; }
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <path stroke="#4b5563" stroke-width="2" d="M24 28 H216 M24 60 H216 M24 92 H216"/>
+  <circle fill="#ffd257" cx="24" cy="28" r="12">
+    <animate id="first" attributeName="cx" to="216" begin="0.2s" dur="1s" fill="freeze"/>
+  </circle>
+  <circle fill="#ff5e8a" cx="24" cy="60" r="12">
+    <animate id="second" attributeName="cx" to="216" begin="first.end" dur="1s" fill="freeze"/>
+  </circle>
+  <circle fill="#6ec6ff" cx="24" cy="92" r="12">
+    <animate attributeName="cx" to="216" begin="second.begin + 0.5s" dur="1s" fill="freeze"/>
+  </circle>
+</svg>""" }] }
+
+[[picture]]
+name = "click"
+moving = true
+cursor = true
+clip = { seconds = 4.0, fps = 30, start = [["svgtime", ".card", 0], ["point", ".stage", 330, 330]], later = [
+    [0.3, ["glide", ".card", 200, 130, 0.5]],
+    [1.1, ["click", ".card", 200, 130]],
+    [3.2, ["glide", ".stage", 330, 330, 0.4]],
+] }
+scale = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 400px; height: 200px; background: #22262d; }
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <circle fill="#ffd257" cx="120" cy="52" r="0">
+    <animate attributeName="r" values="0;34;0" keyTimes="0;0.3;1" begin="chest.click" dur="1.8s"/>
+  </circle>
+  <g id="chest">
+    <rect fill="#8a5a2b" stroke="#d9a93f" stroke-width="4" x="76" y="62" width="88" height="46" rx="4"/>
+    <path fill="#a86f38" stroke="#d9a93f" stroke-width="4" d="M76 60 V50 Q76 32 94 32 H146 Q164 32 164 50 V60 Z">
+      <animateTransform attributeName="transform" type="rotate" values="0 76 60;-28 76 60;-28 76 60;0 76 60" keyTimes="0;0.2;0.8;1" begin="chest.click" dur="1.8s"/>
+    </path>
+    <rect fill="#d9a93f" x="112" y="54" width="16" height="18" rx="3"/>
+  </g>
+</svg>""" }] }
+
+[[picture]]
+name = "calc-mode"
+moving = true
+clip = { seconds = 3.0, fps = 30, start = [["svgtime", ".card", 0]] }
+scale = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 440px; height: 220px; background: #22262d; }
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <path stroke="#4b5563" stroke-width="2" d="M96 18 V102 M126 18 V102 M216 18 V102"/>
+  <g fill="#9aa3b2" font-size="13" dominant-baseline="central">
+    <text x="8" y="24">linear</text><text x="8" y="48">paced</text><text x="8" y="72">discrete</text><text x="8" y="96">spline</text>
+  </g>
+  <circle fill="#ffd257" cy="24" r="9">
+    <animate attributeName="cx" values="96;126;216" calcMode="linear" dur="3s" repeatCount="indefinite"/>
+  </circle>
+  <circle fill="#ff5e8a" cy="48" r="9">
+    <animate attributeName="cx" values="96;126;216" calcMode="paced" dur="3s" repeatCount="indefinite"/>
+  </circle>
+  <circle fill="#6ec6ff" cy="72" r="9">
+    <animate attributeName="cx" values="96;126;216" calcMode="discrete" dur="3s" repeatCount="indefinite"/>
+  </circle>
+  <circle fill="#7ee08a" cy="96" r="9">
+    <animate attributeName="cx" values="96;126;216" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1" keyTimes="0;0.5;1" dur="3s" repeatCount="indefinite"/>
+  </circle>
+</svg>""" }] }
