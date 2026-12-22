@@ -31,6 +31,7 @@ import com.crystalgui.ui.dom.UIElement;
  *   <li>{@code -Dcrystalgui.rpg.profile=true}, with {@code -Dcrystalgraphics.harness.profile.ring=<frames>} at least its
  *       frames: once the fighter stands there, waits 2 s for letters, shaders and the JIT, profiles 1.5 s into
  *       {@code profile-menu/} and exits. By time, so a slow machine's report covers the same moment as a fast one's.</li>
+ *   <li>{@code -Dcrystalgui.rpg.drag=true} turns the fighter for 3 s with the pointer, says how far, and exits.</li>
  *   <li>{@code -Dcrystalgui.rpg.name=<name>} names the fighter, to see a long one fit.</li>
  * </ul>
  */
@@ -39,6 +40,7 @@ public final class RpgConsoleScene extends UiDocumentScene {
     private static final float WIDTH = 1920f, HEIGHT = 1080f;
     private static final boolean SHOTS = Boolean.getBoolean("crystalgui.rpg.shots");
     private static final boolean PROFILE = Boolean.getBoolean("crystalgui.rpg.profile");
+    private static final boolean DRAG = Boolean.getBoolean("crystalgui.rpg.drag");
     /** From the fighter standing there to the profile's first frame and its last. */
     private static final long PROFILE_FROM_NANOS = 2_000_000_000L, PROFILE_TO_NANOS = 3_500_000_000L;
     /** Frames between two pictures: enough for a transition to end. */
@@ -50,7 +52,8 @@ public final class RpgConsoleScene extends UiDocumentScene {
     private float scale = 1f;
     private int shotFrame;
     private long settledAt;
-    private boolean profiling;
+    private boolean profiling, dragging;
+    private float least, most;
 
     @Override
     protected float scale() {
@@ -92,6 +95,31 @@ public final class RpgConsoleScene extends UiDocumentScene {
         }
         if (SHOTS && fighter.settled()) shoot(ctx);
         if (PROFILE && fighter.settled()) profile(ctx);
+        if (DRAG && fighter.settled()) drag(ctx);
+    }
+
+    /** Presses the fighter, swings it one way and back three times over three seconds, and lets go. */
+    private void drag(HarnessContext ctx) {
+        long now = System.nanoTime();
+        if (settledAt == 0L) settledAt = now;
+        float t = (now - settledAt) / 3e9f;
+        boolean first = !dragging, last = t >= 1f;
+        dragging = true;
+        inDocument(() -> {
+            Box box = menu.status().stage.box();
+            if (box == null) return;
+            float swing = (float) Math.sin(Math.min(t, 1f) * Math.PI * 6.0) * 0.45f;
+            Vector2f at = Transform2D.apply(box.localToWorld(), box.width() * (0.5f + swing), box.height() / 2f);
+            pointer(at, CgMouseCodes.NONE, false);
+            if (first) pointer(at, CgMouseCodes.LEFT_BUTTON, true);
+            float yaw = (float) Math.toDegrees(menu.status().stage.view.camera().yaw().get());
+            least = first ? yaw : Math.min(least, yaw);
+            most = first ? yaw : Math.max(most, yaw);
+            if (!last) return;
+            pointer(at, CgMouseCodes.LEFT_BUTTON, false);
+            System.out.println("[rpg-console] dragged from " + least + " to " + most + " degrees");
+        });
+        if (last) finish();
     }
 
     private void profile(HarnessContext ctx) {
