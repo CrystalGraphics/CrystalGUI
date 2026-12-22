@@ -855,7 +855,8 @@ These are the ones you'll use most:
 **Text you make doesn't use `--fg` by itself.** Until you give it a colour, it's white, even in a light theme. Set
 `color: var(--fg)` on your page's main container, and the text inside inherits it.
 
-[Theme variables](../reference/values/theme-variables.md) has all 42, with what CrystalGUI uses each one for.
+[Theme variables](../reference/values/theme-variables.md) has all 42, with what CrystalGUI uses each one for. It also has the
+variables that decide how a theme moves.
 
 ---
 

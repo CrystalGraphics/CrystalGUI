@@ -1,11 +1,11 @@
 ---
-title: "Theme variables: the colours and sizes every theme sets"
-description: The 42 general variables your CSS can use from any theme, what CrystalGUI uses each one for, and the lines at the top of a theme file.
+title: "Theme variables: the colours, sizes and motion every theme sets"
+description: The 42 general variables your CSS can use from any theme, what CrystalGUI uses each one for, the variables that decide how its UI moves, and the lines at the top of a theme file.
 sidebar_position: 8
 kind: reference
 ---
 
-# Theme variables: the colours and sizes every theme sets
+# Theme variables: the colours, sizes and motion every theme sets
 
 <!-- remake: python tools/studio/studio.py take css/reference/values/theme-variables -->
 
@@ -25,7 +25,8 @@ the theme, it would have changed with everything else.
 <p><img src="../../../../images/css/core/15-themes/make.webp" alt="One small shop in four themes. Its stylesheet is the same each time, and only the theme's variables change" width="880"></p>
 
 CrystalGUI's two themes, *Crystal Dark* and *Crystal Light*, set all 42 of the **general variables** on this page. A theme
-of your own gets them all if it starts from either one. [Lesson 15](../../core/15-themes.md) makes two themes from nothing,
+of your own gets them all if it starts from either one. Every theme also has the [motion variables](#motion), which decide
+how long things take to move and fade. [Lesson 15](../../core/15-themes.md) makes two themes from nothing,
 and lets players switch between them.
 
 Here's a window with some of CrystalGUI's own elements in *Crystal Dark*. Each number marks a colour, and the list
@@ -141,6 +142,67 @@ as in `gap: var(--panel-gap);`:
 
 ---
 
+## Motion
+
+**A motion variable holds a time and an easing together**, such as `300ms ease-out`. The time is how long a change takes,
+and the easing is how its speed changes on the way. Put the variable in a [transition](../motion/transitions.md#transition)
+where those two would go:
+
+```css
+.drawer {
+    transform: translateX(10px);
+    transition: transform var(--motion-move);
+}
+
+.shelf:hover .drawer {
+    transform: translateX(90px);
+}
+```
+
+Now the theme decides how your drawer slides. Here's that CSS three times, with a different `--motion-move` each time:
+
+<img src="../../../../images/css/reference/values/theme-variables/motion-move.webp" alt="A clip of three drawers. The mouse moves onto them, and they slide to the right. With 300ms and cubic-bezier(0, 0, 0, 1), the drawer sets off fast and stops gently. With 700ms and spring(0.5), it goes past its place and swings back. With 1s and ease-in-out, it starts and stops slowly" width="600">
+
+The first drawer uses CrystalGUI's own value: it sets off fast and stops gently. The second goes past its place, then
+swings back. The third takes a whole second, and starts and stops slowly.
+
+**The ones with `fade` are for colours and `opacity`, and the ones with `move` are for an element's position and size.**
+Every theme starts with these values:
+
+| Variable | What CrystalGUI uses it for | Every theme's value |
+|---|---|---|
+| `--motion-fade-fast` | the colours of taskbar buttons when players point at them, tooltips, and menus as they close | `150ms ease-out` |
+| `--motion-fade` | dialogs as they appear, and menus as they open | `250ms ease-out` |
+| `--motion-fade-slow` | a taskbar button's colour going back to normal after it asked for attention | `450ms ease-out` |
+| `--motion-move-fast` | a switch's round knob, and a taskbar button sliding to its new position | `150ms ease-out` |
+| `--motion-move` | the small pictures of windows above the taskbar | `300ms cubic-bezier(0, 0, 0, 1)` |
+| `--motion-move-slow` | windows as they open | `350ms cubic-bezier(0, 0, 0, 1)` |
+| `--motion-leave` | windows as they close | `200ms cubic-bezier(0.333333, 0.666667, 0.666667, 1)` |
+
+To change one, set it in your theme file. If your app uses this theme, its windows grow slightly past
+their full size as they open, then settle:
+
+```css
+theme {
+    --motion-move-slow: 500ms spring(0.4);
+}
+```
+
+- **Only use [spring()](../motion/transitions.md#transition) in the ones with `move`.** A fade can't go past its final
+  colour, so a spring makes it flicker.
+- **To wait before the change starts, add a second time after the variable**, as in
+  `transition: transform var(--motion-move) 150ms;`. That waits 150 milliseconds.
+- **You can set one on an element too**, as in `.shelf { --motion-move: 700ms spring(0.5); }`. It changes that element and
+  everything inside it.
+- **In Java, use `EffectTiming.of(drawer, "--motion-move", "300ms ease-out")`** as the timing of an
+  [animation you start yourself](../motion/animations-from-java.md). It gives you the variable's value on `drawer`, or
+  `300ms ease-out` if nothing sets it.
+- **CrystalGUI has a variable for each of its windows' motions too**, such as `--window-open-motion`. They're in
+  [base.css](../../../../core/src/main/resources/assets/crystalgui/ui/themes/base.css), with a comment that says what uses
+  each one. Your app's theme changes how its own windows move, but the taskbar always uses the **player's** theme.
+
+---
+
 ## The taskbar
 
 `--attention`, `--attention-mark`, `--attention-clear` and `--attention-held` colour a taskbar button
@@ -185,7 +247,7 @@ CrystalGUI reads the next `@` line as part of the first one's value:
 | `@editor-scheme crystalgui:islands-dark` | the id of a colour scheme for code | if you give an app or an element this theme, its code editors use these colours |
 | `@author  Luna` | any name | says who made it |
 
-- **Start from *Crystal Dark* or *Crystal Light*.** Without `@extends`, your theme has no general variables except the
+- **Start from *Crystal Dark* or *Crystal Light*.** Without `@extends`, your theme has the motion variables, but no general variables except the
   ones you set. Specific variables that are made from the others have no value, so the built-in elements use their
   fallbacks, such as grey buttons.
 - **Use `@kind light` and `@extends crystalgui:crystal-light` for a light theme.** Then its other colours start light
