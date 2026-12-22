@@ -62,11 +62,16 @@ desktop .__windows__ > view-transition {
    (gnome-shell/js/ui/windowManager.js, shape only). Out-quad is cubic-bezier(0.333333, 0.666667, 0.666667, 1) and
    smoothstep cubic-bezier(0.333333, 0, 0.666667, 1), exactly. */
 
-/* Opening: the close played backwards, growing from 80% about its centre as it fades in (reverse reverses the easing
-   too, so it is the close's frames in reverse order) */
+/* Opening: the close's way back, growing from 80% about its centre as it fades in, on the close's out-quad. Not
+   `reverse`, which reverses the easing too: in-quad held the window near invisible until its last frames */
 window:state(opening) {
     transform-origin: 50% 50%;
-    animation: window-close 200ms cubic-bezier(0.333333, 0.666667, 0.666667, 1) reverse both;
+    animation: window-open 200ms cubic-bezier(0.333333, 0.666667, 0.666667, 1) both;
+}
+
+@keyframes window-open {
+    from { transform: scale(0.8, 0.8); opacity: 0; }
+    to { transform: scale(1, 1); opacity: 1; }
 }
 
 @keyframes window-fade-in {
