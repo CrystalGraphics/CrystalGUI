@@ -199,15 +199,15 @@ public class InspectorEditingTest extends UiDocumentTestBase {
         inspect(ok);
         ClassChips chips = (ClassChips) control("classes");
         assertNotNull(chips);
-        assertFalse(chips.chipNames().contains(Button.LABELLED_CLASS));
+        assertFalse(chips.chipNames().contains(Button.LABELLED_STATE));
 
         chips.add("primary");
         assertTrue(ok.hasClass("primary"));
-        assertTrue(ok.hasClass(Button.LABELLED_CLASS));
+        assertTrue(ok.hasState(Button.LABELLED_STATE));
         assertEquals(1, model().history().undoDepth());
         String saved = new String(model().encode(), StandardCharsets.UTF_8);
         assertTrue(saved.contains("primary"));
-        assertFalse(saved.contains(Button.LABELLED_CLASS));
+        assertFalse(saved.contains(Button.LABELLED_STATE));
     }
 
     // ── Attributes and state ────────────────────────────────────────────────────────────────────
@@ -282,13 +282,13 @@ public class InspectorEditingTest extends UiDocumentTestBase {
     public void thePositionSectionTakesANodeOutOfFlow() {
         inspect(ok);
         assertFalse("a relative node lists no insets", rowOf("style.left").isDisplayed());
-        assertFalse(rowOf("style.flex-grow").hasClass(BuilderInspectorSections.INACTIVE_CLASS));
+        assertFalse(rowOf("style.flex-grow").hasState(BuilderInspectorSections.INACTIVE_STATE));
 
         this.<String>property("style.position").set("Absolute");
         frame();
         frame();
         assertTrue(rowOf("style.left").isDisplayed());
-        assertTrue("grow has no effect on an absolute node", rowOf("style.flex-grow").hasClass(BuilderInspectorSections.INACTIVE_CLASS));
+        assertTrue("grow has no effect on an absolute node", rowOf("style.flex-grow").hasState(BuilderInspectorSections.INACTIVE_STATE));
 
         this.<String>property("style.left").set("20px");
         frame();
@@ -493,7 +493,7 @@ public class InspectorEditingTest extends UiDocumentTestBase {
         assertNotNull(box);
 
         assertNull(ok.box());
-        assertTrue(box.hasClass(BoxModelEditor.NO_BOX_CLASS));
+        assertTrue(box.hasState(BoxModelEditor.NO_BOX_STATE));
         assertEquals("7", box.cellFor(LayoutProperties.PADDING_LEFT).shown());
         box.beginEdit(box.cellFor(LayoutProperties.PADDING_LEFT));
         assertNull("nothing to type into", box.field());

@@ -25,11 +25,10 @@ public final class LibraryDetail extends UIElement {
 
     public static final Name NAME = Name.of("librarydetail");
 
-    public static final String NAME_CLASS = "__detail-name__";
-    public static final String TAG_CLASS = "__detail-tag__";
-    public static final String DESCRIPTION_CLASS = "__detail-description__";
-    public static final String WORDS_CLASS = "__detail-words__";
-    public static final String PREVIEW_CLASS = "__detail-preview__";
+    public static final String TAG_CLASS = "library-detail-tag";
+    public static final String DESCRIPTION_CLASS = "library-detail-description";
+    public static final String WORDS_CLASS = "library-detail-words";
+    public static final String PREVIEW_CLASS = "library-detail-preview";
 
     private final UIElement preview = new UIElement();
     private final UIText name = new UIText("");
@@ -44,7 +43,6 @@ public final class LibraryDetail extends UIElement {
 
     public LibraryDetail() {
         super(NAME);
-        name.addClass(NAME_CLASS);
         tag.addClass(TAG_CLASS);
         description.addClass(DESCRIPTION_CLASS);
         preview.addClass(PREVIEW_CLASS);

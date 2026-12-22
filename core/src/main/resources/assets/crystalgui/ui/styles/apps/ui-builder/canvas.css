@@ -1,185 +1,202 @@
-/* The Style Lab, and the samples beside an inspector's rows */
-:root {
-    --style-lab-ground-dark: #000000;
-    --style-lab-ground-light: #FFFFFF;
-    --style-lab-specimen-bg: light-dark(#00000012, #FFFFFF14);
-    --style-lab-specimen-on-light: #00000014;
-    --style-lab-mark: #DFE1E5;
-    --style-lab-mark-on-light: #1E1F22;
-    --style-lab-ghost: #7A7A7A;
-    --style-lab-ghost-on-light: #8C8F94;
-    --style-lab-shape-1: #E0398A;
-    --style-lab-shape-2: #F08A24;
-    --style-lab-shape-3: #2BC7A8;
-    --style-lab-shape-4: #3C5BF0;
-    --style-lab-shape-5: #8B3CF0;
-}
+/* The UI Builder's canvas: the page being designed, and what's drawn over it.
+ *
+ *   builderpane
+ *     contexttoolbar
+ *       buildertoolbar            the page's size, scale and theme
+ *         .builder-preview        the switch that tries the page out, at the far end
+ *       transformoptionsbar       a turned or scaled element's numbers
+ *         .transform-link         locks width to height
+ *     buildersurface              the canvas to pan and zoom around
+ *       artboard                  the page itself
+ *       hoverhighlight            around the element under the mouse, with a ::part(tag)
+ *       selectionoutline          around the selected elements, and the one they're in
+ *       dropindicator             where a dragged element would land
+ *       smartguides               lines that show what an element lines up with
+ *         .snap-gap-label         the gap between two elements
+ *       resizehandles
+ *         .resize-handle          and .resize-handle-top, .resize-handle-top-left and so on
+ *                                 :state(overruled) when the parent decides that size
+ *         .resize-badge           the size while it's dragged
+ *       transformbox              turns, scales and skews
+ *       textedit                  a text box over the text being edited
+ *
+ * The overlays draw themselves from colours their rules set: `color` for the main one, then `border-color`,
+ * `outline-color` and `text-decoration-color` for the others.
+ *
+ * A theme sets --builder-*.
+ */
+
+/* ── The canvas ────────────────────────────────────────────────────────────────────────────────────────── */
 
 surface {
     width: 100%;
     height: 100%;
-    background-color: var(--builder-surface-bg);
-}
-
-artboard {
-    border-width: 2px;
-    border-style: solid;
-    background-color: var(--builder-page-bg);
-    border-color: var(--builder-page-edge);
-    overflow: hidden;
-}
-
-buildersurface {
-    width: 100%;
-    height: 100%;
-    background-color: var(--builder-surface-bg);
-    background-clip: padding-box;
-}
-
-hoverhighlight, selectionoutline {
-    width: 100%;
-    height: 100%;
-    color: var(--builder-hover);
-}
-
-selectionoutline {
-    color: var(--builder-selected);
-    border-color: var(--builder-selected-parent);
-}
-
-dropindicator {
-    color: var(--builder-selected);
-}
-
-hoverhighlight::part(tag) {
-    padding: 2px 6px 2px 6px;
-    font-size: 18px;
-    color: var(--builder-tag-fg);
-    background-color: var(--builder-hover);
-    position: absolute;
-    left: 0;
-    top: 0;
+    background: var(--builder-surface-bg);
 }
 
 builderpane {
     width: 100%;
     height: 100%;
     flex-direction: column;
-    background-color: var(--builder-surface-bg);
+    background: var(--builder-surface-bg);
+
+    > contexttoolbar {
+        padding-inline: 8px;
+        background: var(--panel-bg);
+
+        > .toolbar-page {
+            gap: 8px;
+        }
+    }
+
+    > buildersurface {
+        width: 100%;
+        height: 0;
+        flex-grow: 1;
+        border-top: var(--border-width) solid var(--panel-header-sep);
+    }
 }
 
-builderpane > contexttoolbar {
-    padding-left: 8px;
-    padding-right: 8px;
-    background: var(--panel-bg);
+buildersurface {
+    width: 100%;
+    height: 100%;
+    background: var(--builder-surface-bg);
 }
 
-builderpane > contexttoolbar > .__context-page__ {
-    gap: 8px;
+artboard {
+    border: var(--border-width) solid var(--builder-page-edge);
+    background: var(--builder-page-bg);
+    overflow: hidden;
 }
 
-.__transform-link__ .__config-control__ button {
+/* ── The toolbar ───────────────────────────────────────────────────────────────────────────────────────── */
+
+.builder-preview {
+    margin-left: auto;
+
+    button:state(on) {
+        border-color: var(--tab-active-border);
+        background: var(--tab-active-bg);
+        color: var(--tab-active-fg);
+    }
+}
+
+.transform-link :state(config-control) button {
     width: 28px;
     height: 28px;
-    min-width: 0px;
-    min-height: 0px;
+    min-width: 0;
+    min-height: 0;
     padding: 2px;
     border-radius: 4px;
     background: none;
-    background-color: transparent;
-    overlay: icon("crystalgui:general/action/link-2");
-    overlay-origin: content-box;
-    overlay-size: contain;
     color: var(--tree-dimmed-fg);
+    overlay: icon("crystalgui:general/action/link-2");
+    overlay-size: contain;
+    overlay-origin: content-box;
+
+    &:hover {
+        background: var(--panel-header-icon-hover-bg);
+        color: var(--panel-header-icon-hover);
+    }
+
+    &:state(on) {
+        background: none;
+        color: var(--builder-selected);
+    }
 }
 
-.__transform-link__ .__config-control__ button:hover {
-    color: var(--panel-header-icon-hover);
-    background: none;
-    background-color: var(--panel-header-icon-hover-bg);
-}
+/* ── Hover and selection ───────────────────────────────────────────────────────────────────────────────── */
 
-.__transform-link__ .__config-control__ button.__on__,
-.__transform-link__ .__config-control__ button.__on__:hover {
-    color: var(--builder-selected);
-    background: none;
-}
-
-builderpane > buildersurface {
+hoverhighlight {
     width: 100%;
-    height: 0;
-    flex-grow: 1;
-    border-width: 2px;
-    border-style: solid;
-    border-color: #00000000;
-    border-bottom-color: #00000000;
-    border-top-color: var(--panel-header-sep);
+    height: 100%;
+    color: var(--builder-hover);
 }
 
-/* No size: a full-size layer over the canvas would take every hit test that lands on background. */
-resizehandles > * {
-    background-color: var(--builder-handle-bg);
-    border-width: 2px;
-    border-style: solid;
-    border-color: var(--builder-selected);
-    border-radius: 6px;
-}
-
-transformbox {
-    color: var(--builder-selected);
+selectionoutline {
+    width: 100%;
+    height: 100%;
     border-color: var(--builder-selected-parent);
-    outline-color: var(--builder-pivot, #FFFFFF);
-    text-decoration-color: var(--builder-pivot-halo, #0D0F14C0);
+    color: var(--builder-selected);
 }
 
-.__handle-top-left__, .__handle-bottom-right__ { cursor: nwse-resize; }
-
-.__handle-top-right__, .__handle-bottom-left__ { cursor: nesw-resize; }
-
-.__handle-top__, .__handle-bottom__ { cursor: ns-resize; }
-
-.__handle-left__, .__handle-right__ { cursor: ew-resize; }
-
-textedit > textfield {
-    border-width: 2px;
-    border-style: solid;
-    border-color: var(--builder-selected);
-    background-color: var(--builder-page-bg);
-}
-
-buildertoolbar > .__preview__ {
-    margin-left: auto;
-}
-
-buildertoolbar > .__preview__ button.__on__ {
-    background: var(--tab-active-bg);
-    color: var(--tab-active-fg);
-    border-color: var(--tab-active-border);
-}
-
-.__resize-badge__ {
-    padding: 2px 6px 2px 6px;
-    font-size: 18px;
-    color: var(--builder-tag-fg);
-    background-color: var(--builder-selected);
-}
-
-/* Hollow means the parent decides: a flex-grow child's main-axis size is the parent's to compute. */
-.__handle-overruled__ {
-    background-color: var(--builder-page-bg);
+dropindicator {
+    color: var(--builder-selected);
 }
 
 smartguides {
     width: 100%;
     height: 100%;
-    color: var(--builder-guide);
     border-color: var(--builder-selected-parent);
+    color: var(--builder-guide);
 }
 
-.__snap-gap-label__ {
-    padding: 2px 6px 2px 6px;
-    font-size: 18px;
-    border-radius: 6px;
+/* The labels that follow the mouse */
+hoverhighlight::part(tag),
+.resize-badge,
+.snap-gap-label {
+    padding: 2px 6px;
     color: var(--builder-tag-fg);
-    background-color: var(--builder-guide);
+    font-size: var(--font-size-label);
+}
+
+hoverhighlight::part(tag) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    background: var(--builder-hover);
+}
+
+.resize-badge {
+    background: var(--builder-selected);
+}
+
+.snap-gap-label {
+    border-radius: var(--radius-control);
+    background: var(--builder-guide);
+}
+
+/* ── Resizing, transforming and typing ─────────────────────────────────────────────────────────────────── */
+
+/* `resizehandles` itself has no size: a layer as big as the canvas would take every click on its background */
+.resize-handle {
+    border: var(--border-width) solid var(--builder-selected);
+    border-radius: 6px;
+    background: var(--builder-handle-bg);
+
+    &:state(overruled) {
+        background: var(--builder-page-bg);
+    }
+}
+
+.resize-handle-top,
+.resize-handle-bottom {
+    cursor: ns-resize;
+}
+
+.resize-handle-left,
+.resize-handle-right {
+    cursor: ew-resize;
+}
+
+.resize-handle-top-left,
+.resize-handle-bottom-right {
+    cursor: nwse-resize;
+}
+
+.resize-handle-top-right,
+.resize-handle-bottom-left {
+    cursor: nesw-resize;
+}
+
+transformbox {
+    border-color: var(--builder-selected-parent);
+    outline-color: var(--builder-pivot);
+    color: var(--builder-selected);
+    text-decoration-color: var(--builder-pivot-halo);
+}
+
+textedit > textfield {
+    border: var(--border-width) solid var(--builder-selected);
+    background: var(--builder-page-bg);
 }

@@ -73,10 +73,11 @@ public final class ResizeHandles extends UIElement {
 
     public static final Name NAME = Name.of("resizehandles");
 
-    public static final String LAYER_CLASS = "__resize-handles__";
 
     /** The live size readout shown while a handle is dragged. */
-    public static final String BADGE_CLASS = "__resize-badge__";
+    public static final String HANDLE_CLASS = "resize-handle";
+
+    public static final String BADGE_CLASS = "resize-badge";
 
     /** Where a handle is, which is also its class and the axes it writes. */
     public enum Spot {
@@ -108,7 +109,7 @@ public final class ResizeHandles extends UIElement {
         }
 
         String cssClass() {
-            return "__handle-" + name().toLowerCase(Locale.ROOT).replace('_', '-') + "__";
+            return HANDLE_CLASS + "-" + name().toLowerCase(Locale.ROOT).replace('_', '-');
         }
     }
 
@@ -238,7 +239,6 @@ public final class ResizeHandles extends UIElement {
         super(NAME);
         this.ctx = ctx;
         this.document = document;
-        addClass(LAYER_CLASS);
         anchorWithoutCovering(this);
         whileConnected(() -> ctx.builderSelection().onChanged.connect(this::followSelection));
         onConnected(this::followSelection);
@@ -285,7 +285,7 @@ public final class ResizeHandles extends UIElement {
 
     private UIElement buildHandle(Spot spot) {
         UIElement handle = new UIElement();
-        handle.addClass(LAYER_CLASS + spot.cssClass());
+        handle.addClass(HANDLE_CLASS);
         handle.addClass(spot.cssClass());
         StyleGroup.defaultPipeline(handle.getStyle().getLayoutGroup(),
                 l -> l.positionType(TaffyPosition.ABSOLUTE)
@@ -622,7 +622,7 @@ public final class ResizeHandles extends UIElement {
      * and disappearing is not a selection change and nothing announces it.</p>
      */
     /** The class on a handle whose axis the parent will overrule. @see #showBadge */
-    public static final String OVERRULED_CLASS = "__handle-overruled__";
+    public static final String OVERRULED_STATE = "overruled";
 
     /**
      * Marks the handles whose axis the layout is going to ignore.
@@ -636,10 +636,7 @@ public final class ResizeHandles extends UIElement {
             Spot spot = Spot.values()[i];
             UIElement handle = handles.get(i);
             boolean wanted = overruled && onMainAxis(target, spot);
-            if (handle.hasClass(OVERRULED_CLASS) != wanted) {
-                if (wanted) handle.addClass(OVERRULED_CLASS);
-                else handle.removeClass(OVERRULED_CLASS);
-            }
+            handle.setState(OVERRULED_STATE, wanted);
         }
     }
 

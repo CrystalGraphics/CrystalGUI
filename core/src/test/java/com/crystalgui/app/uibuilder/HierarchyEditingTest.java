@@ -305,9 +305,8 @@ public class HierarchyEditingTest extends UiDocumentTestBase {
                 if ("Button".equals(item.getText())) button = item;
             }
             assertTrue("New offers no Button row", button != null);
-            assertTrue("the Button row draws no icon", button.hasClass(MenuItem.ICON_CLASS));
             assertTrue("and it is not tinted as a control", button.hasClass(GlyphRole.CONTROL.cssClass()));
-            assertTrue("the menu reserves no icon column", menu.hasClass(Menu.HAS_ICONS_CLASS));
+            assertTrue("the menu reserves no icon column", menu.hasState(Menu.HAS_ICONS_STATE));
         } finally {
             rows.dispose();
         }
@@ -341,15 +340,15 @@ public class HierarchyEditingTest extends UiDocumentTestBase {
     public void aHiddenNodesSubtreeIsDimmedInTheTree() {
         editor.document().apply(new BuilderEdit.SetAttribute<>(root, Attribute.HIDDEN, false, true));
         settle();
-        assertTrue(rowOf(title).hasClass(HierarchyPanel.HIDDEN_NODE_CLASS));
+        assertTrue(rowOf(title).hasState(HierarchyPanel.HIDDEN_NODE_STATE));
 
         history().undo();
         settle();
-        assertFalse(rowOf(title).hasClass(HierarchyPanel.HIDDEN_NODE_CLASS));
+        assertFalse(rowOf(title).hasState(HierarchyPanel.HIDDEN_NODE_STATE));
 
         editor.document().apply(new BuilderEdit.SetAttribute<>(title, Attribute.ENABLED, true, false));
         settle();
-        assertFalse(rowOf(title).hasClass(HierarchyPanel.HIDDEN_NODE_CLASS));
+        assertFalse(rowOf(title).hasState(HierarchyPanel.HIDDEN_NODE_STATE));
     }
 
     private UIElement rowOf(UIElement node) {

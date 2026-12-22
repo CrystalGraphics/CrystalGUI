@@ -40,28 +40,27 @@ public final class BuilderStyleSections {
 
     public static final String STYLE_TAB = "Style";
 
-    public static final String TARGETS_CLASS = "__style-targets__";
-    public static final String TARGET_CLASS = "__style-target__";
-    public static final String ACTIVE_CLASS = "__active__";
-    public static final String READ_ONLY_CLASS = "__read-only__";
-    public static final String ADD_CLASS = "__style-add__";
-    public static final String ADD_ROW_CLASS = "__style-add-row__";
-    public static final String LIST_CLASS = "__style-declarations__";
-    public static final String OVERRIDDEN_CLASS = "__overridden__";
-    public static final String ROW_ACTION_CLASS = "__style-row-action__";
+    public static final String TARGETS_CLASS = "style-targets";
+    public static final String TARGET_CLASS = "style-target";
+    public static final String ACTIVE_STATE = "active";
+    public static final String READ_ONLY_STATE = "read-only";
+    public static final String ADD_CLASS = "style-add-label";
+    public static final String ADD_ROW_CLASS = "style-add-row";
+    public static final String OVERRIDDEN_STATE = "overridden";
+    public static final String ROW_ACTION_CLASS = "style-row-action";
     /** On a row's eye, beside {@link #ROW_ACTION_CLASS}: switches the declaration off and on. */
-    public static final String ROW_EYE_CLASS = "__style-row-eye__";
+    public static final String ROW_EYE_CLASS = "style-row-eye";
     /** On an eye whose declaration is switched off. */
-    public static final String OFF_CLASS = "__off__";
+    public static final String OFF_STATE = "off";
     /** On a row whose value is a {@link StyleChip}: sized by its lines, which a narrower panel scrolls to reach. */
-    public static final String CHIP_ROW_CLASS = "__chip-row__";
+    public static final String CHIP_ROW_STATE = "chip";
     /** On a row that starts with its eye, which takes the place of the name's left inset. */
-    public static final String EYED_ROW_CLASS = "__eyed__";
+    public static final String EYED_ROW_STATE = "hideable";
     /** On a row whose declaration is switched off: greyed whole, its editor inert. */
-    public static final String HIDDEN_CLASS = "__hidden-declaration__";
-    public static final String STYLE_ROW_CLASS = "__style-row__";
+    public static final String HIDDEN_STATE = "hidden";
+    public static final String STYLE_ROW_CLASS = "style-row";
     /** A text button in the tab — a rule action — as opposed to a row's one-glyph {@link #ROW_ACTION_CLASS}. */
-    public static final String TARGET_ACTION_CLASS = "__style-target-action__";
+    public static final String TARGET_ACTION_CLASS = "style-target-action";
 
     private BuilderStyleSections() {
     }
@@ -212,13 +211,13 @@ public final class BuilderStyleSections {
         private static UIElement chip(StyleTarget target, StyleTarget writing, BuilderSelection selection) {
             UIElement chip = new UIElement();
             chip.addClass(TARGET_CLASS);
-            if (target.key().equals(writing.key())) chip.addClass(ACTIVE_CLASS);
-            if (!target.isEditable()) chip.addClass(READ_ONLY_CLASS);
+            if (target.key().equals(writing.key())) chip.setState(ACTIVE_STATE, true);
+            if (!target.isEditable()) chip.setState(READ_ONLY_STATE, true);
             chip.setHitTest(true);
             chip.append(new UIText(target.label()));
             if (!target.isInline()) {
                 UIText where = new UIText(target.sheetLabel());
-                where.addClass("__style-target-sheet__");
+                where.addClass("style-target-sheet");
                 chip.append(where);
             }
             chip.onMouseDown.attachListener((element, event) -> {

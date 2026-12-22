@@ -23,13 +23,13 @@ import com.crystalgui.widget.text.UIText;
 final class KindHeader extends HeaderControl implements Refillable<KindHeader> {
 
     /** On the heading. */
-    static final String CLASS = "__kind-header__";
+    static final String CLASS = "kind-header";
 
     /** The tag, dimmed and at the trailing edge. */
-    static final String TAG_CLASS = "__kind-tag__";
+    static final String TAG_CLASS = "kind-tag";
 
     /** Takes the band's free space, so the words and the tag keep their natural widths. */
-    static final String SPACER_CLASS = "__kind-spacer__";
+    static final String SPACER_CLASS = "kind-spacer";
 
     /** Whose kind this heads — the last fill's node until a refill hands it the next. @see #adopt */
     private UIElement node;

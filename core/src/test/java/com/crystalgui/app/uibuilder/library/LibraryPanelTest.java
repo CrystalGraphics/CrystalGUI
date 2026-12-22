@@ -226,7 +226,7 @@ public class LibraryPanelTest extends UiDocumentTestBase {
         move(from[0] + 8, from[1] + 8);
         move(onto[0], onto[1]);
         frame();
-        assertTrue("the group does not offer to take the card", favourites.hasClass(LibraryPanel.DROP_CLASS));
+        assertTrue("the group does not offer to take the card", favourites.hasState(LibraryPanel.DROP_STATE));
         release(onto[0], onto[1]);
         settle();
 

@@ -263,16 +263,16 @@ public class UiBuilderDocumentTest {
                 + " \"children\": [ { \"kind\": \"button\", \"id\": \"ok\", \"state\": { \"text\": \"OK\" } } ] } }")
                 .getBytes(StandardCharsets.UTF_8), "test:button");
         UIElement button = document.root().getElementById("ok");
-        assertTrue("the widget labels itself", button.hasClass(Button.LABELLED_CLASS));
-        assertFalse(encoded(document), encoded(document).contains(Button.LABELLED_CLASS));
+        assertTrue("the widget labels itself", button.hasState(Button.LABELLED_STATE));
+        assertFalse(encoded(document), encoded(document).contains(Button.LABELLED_STATE));
 
         document.apply(new BuilderEdit.SetClasses(button, List.copyOf(button.classes()), List.of("primary")));
         assertTrue(button.hasClass("primary"));
-        assertTrue("left alone", button.hasClass(Button.LABELLED_CLASS));
-        assertFalse(encoded(document).contains(Button.LABELLED_CLASS));
+        assertTrue("left alone", button.hasState(Button.LABELLED_STATE));
+        assertFalse(encoded(document).contains(Button.LABELLED_STATE));
 
         document.history().undo();
         assertFalse(button.hasClass("primary"));
-        assertTrue("and undo does not take it either", button.hasClass(Button.LABELLED_CLASS));
+        assertTrue("and undo does not take it either", button.hasState(Button.LABELLED_STATE));
     }
 }

@@ -51,16 +51,16 @@ public final class PreviewCard extends UIElement implements DataProvider {
 
     public static final Name NAME = Name.of("previewcard");
 
-    public static final String STAGE_CLASS = "__stage__";
-    public static final String FRAME_CLASS = "__preview-frame__";
-    public static final String CLIP_CLASS = "__preview-clip__";
-    public static final String GLYPH_CLASS = "__preview-glyph__";
-    public static final String LABEL_CLASS = "__label__";
-    public static final String PLACEHOLDER_CLASS = "__placeholder__";
-    public static final String PICTURE_CLASS = "__picture__";
+    public static final String STAGE_CLASS = "preview-stage";
+    public static final String FRAME_CLASS = "preview-frame";
+    public static final String CLIP_CLASS = "preview-clip";
+    public static final String GLYPH_CLASS = "preview-glyph";
+    public static final String LABEL_CLASS = "preview-label";
+    /** On the frame of a kind that has an image instead of a sample. */
+    public static final String PICTURE_STATE = "picture";
 
     /** On the card whose kind the Library has selected. */
-    public static final String SELECTED_CLASS = "__selected__";
+    public static final String SELECTED_STATE = "selected";
 
     /** The margin a sample keeps from the clip's edges, in logical pixels: 5 from the stage's, less the clip's own inset. */
     static final float INSET = 6f;
@@ -85,6 +85,9 @@ public final class PreviewCard extends UIElement implements DataProvider {
 
     /** Whether the sample is waiting for its turn to be built. @see PreviewBuilds */
     private boolean pending;
+
+    /** Whether the glyph stands in for a kind that has nothing to draw. */
+    private boolean placeholder;
 
     // What the last fit wrote, and to which box: a rebuilt box has lost its override.
     @Nullable
@@ -134,7 +137,6 @@ public final class PreviewCard extends UIElement implements DataProvider {
         String about = entry.info().description();
         hover.setText(entry.label() + (about == null ? "" : " — " + about) + (entry.isStarter() ? "" : "  <" + entry.kind() + ">"));
         clip.removeAll();
-        removeClass(PICTURE_CLASS);
         fittedBox = null;
         glyph.showGlyph(entry.glyph());
         clip.append(glyph.element());
@@ -143,9 +145,8 @@ public final class PreviewCard extends UIElement implements DataProvider {
         built.addClass(FRAME_CLASS);
         frame = built;
         if (entry.preview() instanceof Preview.Picture picture) {
-            addClass(PICTURE_CLASS);
-            // ON THE FRAME TOO: a rule about the card cannot reach inside its shadow root.
-            built.addClass(PICTURE_CLASS);
+            // On the frame: a rule about the card cannot reach inside its shadow root.
+            built.setState(PICTURE_STATE, true);
             JsonObject style = new JsonObject();
             style.add("background-image", new JsonPrimitive(picture.background()));
             InlineStyleCodec.replace(CgJsonOps.INSTANCE, style, built);
@@ -153,7 +154,7 @@ public final class PreviewCard extends UIElement implements DataProvider {
             showPlaceholder(false);
         } else {
             pending = true;
-            removeClass(PLACEHOLDER_CLASS);
+            placeholder = false;
             showGlyph(true);
             UIDocument window = document();
             if (window != null) PreviewBuilds.of(window).request(this);
@@ -203,7 +204,7 @@ public final class PreviewCard extends UIElement implements DataProvider {
 
     /** Whether the card shows the kind's glyph because there is nothing of the kind to draw. */
     public boolean isPlaceholder() {
-        return hasClass(PLACEHOLDER_CLASS);
+        return placeholder;
     }
 
     /** The scale the sample was last drawn at, or NaN before the first fit. */
@@ -216,7 +217,7 @@ public final class PreviewCard extends UIElement implements DataProvider {
         UIElement drawn = frame;
         Box clipBox = clip.box();
         Box frameBox = drawn == null ? null : drawn.box();
-        if (pending || clipBox == null || frameBox == null || hasClass(PICTURE_CLASS) || isPlaceholder()) return;
+        if (pending || clipBox == null || frameBox == null || frame.hasState(PICTURE_STATE) || isPlaceholder()) return;
 
         // WHAT IS DRAWN, which a sample wider than its frame spills past: the frame's own box would clip it.
         float frameWidth = frameBox.width();
@@ -250,8 +251,7 @@ public final class PreviewCard extends UIElement implements DataProvider {
     }
 
     private void showPlaceholder(boolean placeholder) {
-        if (placeholder) addClass(PLACEHOLDER_CLASS);
-        else removeClass(PLACEHOLDER_CLASS);
+        this.placeholder = placeholder;
         showGlyph(placeholder);
     }
 

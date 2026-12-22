@@ -55,13 +55,12 @@ public final class LibraryPanel extends UIElement implements DataProvider {
 
     public static final Name NAME = Name.of("librarypanel");
 
-    public static final String CONTENT_CLASS = "__library-content__";
-    public static final String ROW_CLASS = "__library-row__";
-    public static final String STRIP_CLASS = "__card-strip__";
-    public static final String FOLDER_CLASS = "__library-folder__";
-    public static final String ITEM_CLASS = "__library-item__";
-    public static final String TWISTY_CLASS = "__twisty__";
-    public static final String LABEL_CLASS = "__label__";
+    public static final String CONTENT_CLASS = "library-content";
+    public static final String ROW_CLASS = "library-row";
+    public static final String STRIP_CLASS = "library-strip";
+    public static final String FOLDER_STATE = "folder";
+    public static final String ITEM_STATE = "item";
+    public static final String LABEL_CLASS = "library-label";
 
     /** This panel, for a command that acts on one. */
     public static final DataKey<LibraryPanel> LIBRARY = DataKey.create("uibuilder.library", LibraryPanel.class);
@@ -84,7 +83,7 @@ public final class LibraryPanel extends UIElement implements DataProvider {
     public static final MenuId PANEL_MENU = MenuId.of("uibuilder/library/panel");
 
     /** On a user's group's row while a card dragged over it would land there. */
-    public static final String DROP_CLASS = "__drop-target__";
+    public static final String DROP_STATE = "drop-target";
 
     /** A folder or compact row's height. The view positions rows, so the heights are the view's to state. */
     static final float ROW_HEIGHT = 40f;
@@ -338,8 +337,6 @@ public final class LibraryPanel extends UIElement implements DataProvider {
     private void applyRows(boolean compact) {
         if (compact == rows) return;
         rows = compact;
-        if (compact) addClass("__rows__");
-        else removeClass("__rows__");
         search.refresh();
     }
 
@@ -396,7 +393,7 @@ public final class LibraryPanel extends UIElement implements DataProvider {
         if (Objects.equals(entry == null ? null : entry.id(), selected == null ? null : selected.id())) return;
         selected = entry;
         for (PreviewCard card : cards.values()) {
-            toggle(card, PreviewCard.SELECTED_CLASS, same(card.entry(), selected));
+            card.setState(PreviewCard.SELECTED_STATE, same(card.entry(), selected));
         }
         onSelect.emit(entry);
     }
@@ -586,7 +583,7 @@ public final class LibraryPanel extends UIElement implements DataProvider {
 
         RowView() {
             row.addClass(ROW_CLASS);
-            twisty.addClass(TWISTY_CLASS);
+            twisty.addClass(TreeView.TWISTY_CLASS);
             label.addClass(LABEL_CLASS);
             label.setHitTest(false);
             strip.addClass(STRIP_CLASS);
@@ -607,14 +604,14 @@ public final class LibraryPanel extends UIElement implements DataProvider {
             // A CARD DRAGGED ONTO A USER'S GROUP joins it. The same payload a canvas places, read for its kind.
             row.events.getGroup(DragEvent.Over.class).attachListener((element, event) -> {
                 boolean lands = landsHere(event.getPayload());
-                toggle(row, DROP_CLASS, lands);
+                row.setState(DROP_STATE, lands);
                 if (lands) event.preventDefault();
             }, false, true);
             row.events.getGroup(DragEvent.Leave.class).attachListener((element, event) -> {
-                if (event.getTarget() == row) toggle(row, DROP_CLASS, false);
+                if (event.getTarget() == row) row.setState(DROP_STATE, false);
             }, false, false);
             row.events.getGroup(DragEvent.Drop.class).attachListener((element, event) -> {
-                toggle(row, DROP_CLASS, false);
+                row.setState(DROP_STATE, false);
                 if (landsHere(event.getPayload()) && bound instanceof Folder folder && folder.group() != null) {
                     user.addToGroup(folder.group().label(), ((NewNode) event.getPayload()).kind());
                 }
@@ -648,8 +645,8 @@ public final class LibraryPanel extends UIElement implements DataProvider {
             bound = item;
             boolean folder = item instanceof Folder;
             boolean compact = item instanceof Item;
-            toggle(row, FOLDER_CLASS, folder);
-            toggle(row, ITEM_CLASS, compact);
+            row.setState(FOLDER_STATE, folder);
+            row.setState(ITEM_STATE, compact);
             show(twisty, !(item instanceof Strip));
             show(label, !(item instanceof Strip));
             show(glyph.element(), compact);
@@ -704,7 +701,7 @@ public final class LibraryPanel extends UIElement implements DataProvider {
             if (shown != null) press(shown, element, event);
         }, false, true);
         card.show(entry);
-        toggle(card, PreviewCard.SELECTED_CLASS, same(entry, selected));
+        card.setState(PreviewCard.SELECTED_STATE, same(entry, selected));
         cards.put(key, card);
         return card;
     }
@@ -760,7 +757,7 @@ public final class LibraryPanel extends UIElement implements DataProvider {
         Drag.start(source, event.getPosition().x(), event.getPosition().y(), CgMouseCodes.LEFT_BUTTON,
                 new NewNode(entry.label(), entry.kind(), entry::build), Drag.DEFAULT_THRESHOLD_PX, (x, y, sx, sy, dx, dy) -> { })
                 // A TREE ROW'S LABEL: it lands as one in the Hierarchy.
-                .preview(DragPreview.of(entry.glyph().icon(), entry.label()).styled("__row-ghost__"));
+                .preview(DragPreview.of(entry.glyph().icon(), entry.label()).styled("row-ghost"));
     }
 
     private final class Renderer implements TreeRenderer<Row> {
@@ -781,12 +778,6 @@ public final class LibraryPanel extends UIElement implements DataProvider {
 
     private static boolean same(@Nullable LibraryCatalog.Entry a, @Nullable LibraryCatalog.Entry b) {
         return a != null && b != null && a.id().equals(b.id());
-    }
-
-    private static void toggle(UIElement element, String className, boolean on) {
-        if (on == element.hasClass(className)) return;
-        if (on) element.addClass(className);
-        else element.removeClass(className);
     }
 
     private static void show(UIElement element, boolean visible) {

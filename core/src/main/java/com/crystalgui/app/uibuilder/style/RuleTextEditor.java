@@ -26,7 +26,7 @@ import com.crystalgui.widget.texteditor.TextEditor;
  */
 public final class RuleTextEditor {
 
-    public static final String EDITOR_CLASS = "__rule-editor__";
+    public static final String EDITOR_CLASS = "rule-editor";
 
     private RuleTextEditor() {
     }

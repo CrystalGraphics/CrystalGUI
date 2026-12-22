@@ -27,7 +27,7 @@ import com.crystalgui.ui.service.Drag;
  */
 public final class StyleGizmos {
 
-    public static final String HANDLE_CLASS = "__gizmo-handle__";
+    public static final String HANDLE_CLASS = "gizmo-handle";
 
     private StyleGizmos() {
     }

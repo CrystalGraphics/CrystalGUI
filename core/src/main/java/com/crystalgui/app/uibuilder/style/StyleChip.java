@@ -44,13 +44,12 @@ public class StyleChip extends ValueControl<String> {
 
     public static final Name NAME = Name.of("stylechip");
 
-    public static final String CHIP_CLASS = "__style-chip__";
-    public static final String SWATCH_CLASS = "__style-chip-swatch__";
-    public static final String TEXT_CLASS = "__style-chip-text__";
+    public static final String SWATCH_CLASS = "style-chip-swatch";
+    public static final String TEXT_CLASS = "style-chip-text";
     /** Where the value is set: a long declaration wraps within it, never cut short. */
-    public static final String VALUE_CLASS = "__style-chip-value__";
+    public static final String VALUE_CLASS = "style-chip-value";
     /** On a line carrying on a function opened on the line above: indented under it. */
-    public static final String CONTINUED_CLASS = "__style-chip-continued__";
+    public static final String CONTINUED_STATE = "continued";
 
     /** Changed when the lab writes: one act, like a color picked. */
     public static final Event<StyleChip, String> CHANGED =
@@ -103,7 +102,6 @@ public class StyleChip extends ValueControl<String> {
     public StyleChip(ConfigDescriptor descriptor, @Nullable StyleProperty<?> property) {
         super(NAME, descriptor, "");
         this.property = property;
-        addClass(CHIP_CLASS);
         swatch.addClass(SWATCH_CLASS);
         valueBox.addClass(VALUE_CLASS);
         append(swatch);
@@ -294,14 +292,14 @@ public class StyleChip extends ValueControl<String> {
         List<CssValues.Line> broken = display == null && !value.isEmpty() ? CssValues.lines(value) : List.of();
         if (broken.size() < 2) {
             lines.resize(1);
-            lines.get(0).removeClass(CONTINUED_CLASS);
+            lines.get(0).setState(CONTINUED_STATE, false);
             lines.get(0).setText(value.isEmpty() ? "—" : display != null ? display.apply(value) : shown(CssValues.readable(value)));
             return;
         }
         lines.resize(broken.size());
         for (int i = 0; i < broken.size(); i++) {
             lines.get(i).setText(broken.get(i).text());
-            lines.get(i).toggleClass(CONTINUED_CLASS, broken.get(i).continued());
+            lines.get(i).setState(CONTINUED_STATE, broken.get(i).continued());
         }
     }
 

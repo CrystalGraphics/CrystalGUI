@@ -72,12 +72,11 @@ public final class HierarchyPanel extends UIElement implements DataProvider, Und
 
     public static final Name NAME = Name.of("hierarchypanel");
 
-    public static final String PANEL_CLASS = "__hierarchy__";
 
-    public static final String ROW_CLASS = "__hierarchy-row__";
+    public static final String ROW_CLASS = "hierarchy-row";
 
     /** The ordinary child the tree lives in. @see #HierarchyPanel */
-    public static final String CONTENT_CLASS = "__hierarchy-content__";
+    public static final String CONTENT_CLASS = "hierarchy-content";
 
     /** On the row whose node is selected. */
     public static final String SELECTED_CLASS = "__selected__";
@@ -86,16 +85,14 @@ public final class HierarchyPanel extends UIElement implements DataProvider, Und
      * On a row whose node draws nothing because it, or something above it, is hidden — Unity's greyed inactive
      * objects, Figma's dimmed hidden layers. Disabled is not: a disabled node still draws and takes its space.
      */
-    public static final String HIDDEN_NODE_CLASS = "__hidden-node__";
+    public static final String HIDDEN_NODE_STATE = "hidden";
 
-    /** The open/closed marker. Its appearance is CSS's, off {@code TreeView}'s own state classes. */
-    public static final String TWISTY_CLASS = "__twisty__";
 
     /** The row's name. */
-    public static final String LABEL_CLASS = "__label__";
+    public static final String LABEL_CLASS = "hierarchy-label";
 
     /** The field a row's id is renamed in. */
-    public static final String RENAME_CLASS = "__rename__";
+    public static final String RENAME_CLASS = "hierarchy-rename";
 
     /** The right-click menu on a row. The feature contributes the kit's rows to it. */
     public static final MenuId CONTEXT_MENU = MenuId.of("uibuilder/hierarchy/context");
@@ -139,7 +136,6 @@ public final class HierarchyPanel extends UIElement implements DataProvider, Und
     public HierarchyPanel(BuilderContext builder) {
         super(NAME);
         this.builder = builder;
-        addClass(PANEL_CLASS);
         content.addClass(CONTENT_CLASS);
 
         tree = new TreeView<>(new TreeDataSource<UIElement>() {
@@ -175,7 +171,7 @@ public final class HierarchyPanel extends UIElement implements DataProvider, Und
         // NAMES ARE SCROLLED TO, NOT TRUNCATED. A node's id is the only thing this panel says about it,
         // so `#compos...` three rows running identifies nothing -- and unlike a file name there is no
         // extension at the end carrying the useful half. The project tree and the Problems tree make the
-        // same call; the sheet's `.__h-scroll__` rule is the other half and cannot be set separately.
+        // same call; the sheet's `:state(horizontal-scroll)` rule is the other half and cannot be set separately.
         tree.setHorizontalScrolling(true);
         // THE WRAPPER GOES IN WHILE EMPTY; the tree is an ordinary child of it afterwards. markAsInternal()
         // recurses, and a ListView's row recycling silently refuses to remove an internal child -- the
@@ -505,7 +501,7 @@ public final class HierarchyPanel extends UIElement implements DataProvider, Und
          * <p>The twisty keeps its box on a leaf and simply draws nothing, so a label at a given depth
          * starts at the same x whether or not its row can be opened — which is what makes a column of
          * siblings line up. What it looks like is entirely CSS: {@code TreeView} puts
-         * {@code __expanded__} / {@code __collapsed__} / {@code __leaf__} on the row, so no Java here
+         * {@code :state(expanded)}, {@code :state(collapsed)} or {@code :state(leaf)} on the row, so no Java here
          * decides how a row's state is drawn.</p>
          */
         @Override
@@ -513,7 +509,7 @@ public final class HierarchyPanel extends UIElement implements DataProvider, Und
             UIElement row = new UIElement();
             row.addClass(ROW_CLASS);
             UIElement twisty = new UIElement();
-            twisty.addClass(TWISTY_CLASS);
+            twisty.addClass(TreeView.TWISTY_CLASS);
             // ITS OWN HIT TARGET. A chevron that only responds to the row's double-click is a picture of
             // a tree control; every reference folds on a single click of the twisty and selects on a click
             // of the row, and the two must not be the same gesture. The press is claimed so it never
@@ -550,17 +546,8 @@ public final class HierarchyPanel extends UIElement implements DataProvider, Und
             if (label != null && field != null) editing.bindRow(template, label, field, node);
             GlyphView glyph = glyphs.get(template);
             if (glyph != null) glyph.show(node);
-            boolean selected = builder.builderSelection().contains(node);
-            if (selected != template.hasClass(SELECTED_CLASS)) {
-                if (selected) template.addClass(SELECTED_CLASS);
-                else template.removeClass(SELECTED_CLASS);
-            }
             // Rebound on every document change, so toggling Hidden on an ancestor re-dims its whole subtree.
-            boolean hidden = isHiddenInTree(node);
-            if (hidden != template.hasClass(HIDDEN_NODE_CLASS)) {
-                if (hidden) template.addClass(HIDDEN_NODE_CLASS);
-                else template.removeClass(HIDDEN_NODE_CLASS);
-            }
+            template.setState(HIDDEN_NODE_STATE, isHiddenInTree(node));
         }
     }
 

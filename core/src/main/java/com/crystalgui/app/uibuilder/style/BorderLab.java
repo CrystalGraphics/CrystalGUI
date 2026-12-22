@@ -39,7 +39,7 @@ import com.crystalgui.widget.control.Button;
  */
 public final class BorderLab {
 
-    public static final String STAGE_CLASS = "__corner-stage__";
+    public static final String STAGE_CLASS = "corner-stage";
 
     /** Radius presets in px, then two by name. */
     private static final double[] PRESETS = {0, 4, 8, 12};
@@ -277,7 +277,7 @@ public final class BorderLab {
             linked.set(true);
             elliptical.set(false);
         });
-        PropertyWatch.follow(button, css, now -> button.toggleClass(StyleLab.ACTIVE_CLASS, value.equals(now)));
+        PropertyWatch.follow(button, css, now -> button.setState(StyleLab.ACTIVE_STATE, value.equals(now)));
         return button;
     }
 

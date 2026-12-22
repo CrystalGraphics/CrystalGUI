@@ -52,7 +52,6 @@ final class DeclarationList extends UIElement {
         this.panel = panel;
         this.fields = fields;
         this.node = node;
-        addClass(BuilderStyleSections.LIST_CLASS);
         append(groups);
         families = new ChildList.Keyed<>(groups, this::group).onRemoved((family, group) -> rows.remove(family));
         if (fields.canWrite()) append(addRow());
@@ -109,25 +108,25 @@ final class DeclarationList extends UIElement {
                 : panel.row(key.name(), id, field.control());
         row.addClass(BuilderStyleSections.STYLE_ROW_CLASS);
         // A VALUE SIZED BY WHAT IT SAYS: a chip's lines are its floor, where a field shrinks to its column.
-        row.toggleClass(BuilderStyleSections.CHIP_ROW_CLASS, field.control() instanceof StyleChip);
+        row.setState(BuilderStyleSections.CHIP_ROW_STATE, field.control() instanceof StyleChip);
         if (key.disabled()) {
-            row.addClass(BuilderStyleSections.HIDDEN_CLASS);
+            row.setState(BuilderStyleSections.HIDDEN_STATE, true);
             // THE WHOLE VALUE COLUMN, whatever the row built into it: a plain field took typing that went nowhere.
             for (UIElement part : row.children()) {
                 if (part.hasClass(Configurator.INLINE_CLASS)) part.setInert(true);
             }
         } else {
             PropertyWatch.follow(row, Property.derived(() -> fields.wins(key.name())),
-                    won -> row.toggleClass(BuilderStyleSections.OVERRIDDEN_CLASS, !won));
+                    won -> row.setState(BuilderStyleSections.OVERRIDDEN_STATE, !won));
         }
         if (!fields.canWrite()) return row;
         // THE EYE FIRST, before the name, as DevTools' checkbox is: switched off it stays up, so a hidden declaration
         // is found down the row's left edge.
         UIElement eye = action("", () -> fields.setEnabled(key.name(), key.disabled()));
         eye.addClass(BuilderStyleSections.ROW_EYE_CLASS);
-        eye.toggleClass(BuilderStyleSections.OFF_CLASS, key.disabled());
+        eye.setState(BuilderStyleSections.OFF_STATE, key.disabled());
         row.insertAt(0, eye);
-        row.addClass(BuilderStyleSections.EYED_ROW_CLASS);
+        row.setState(BuilderStyleSections.EYED_ROW_STATE, true);
         UIElement remove = action("×", () -> fields.remove(key.name()));
         row.append(remove);
         // THE ROW'S HINT OVER ITS NAME AND VALUE ONLY, and the buttons saying what they do: regions of the one tooltip,

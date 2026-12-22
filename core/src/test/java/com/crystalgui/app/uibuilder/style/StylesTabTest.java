@@ -306,15 +306,15 @@ public class StylesTabTest extends UiDocumentTestBase {
         editor.selection().selectStyleTarget(ruleTarget().key());
         inspect(card);
         UIElement row = control("style.opacity").parentElement().parentElement();
-        assertFalse(row.hasClass(BuilderStyleSections.OVERRIDDEN_CLASS));
+        assertFalse(row.hasState(BuilderStyleSections.OVERRIDDEN_STATE));
 
         LiveEdits.setInline(drawn(card), StylePropertyRegistry.OPACITY, "0.9");
         frame();
-        assertTrue("inline beats the rule", row.hasClass(BuilderStyleSections.OVERRIDDEN_CLASS));
+        assertTrue("inline beats the rule", row.hasState(BuilderStyleSections.OVERRIDDEN_STATE));
 
         LiveEdits.clearInline(drawn(card), StylePropertyRegistry.OPACITY);
         frame();
-        assertFalse("and the rule wins again", row.hasClass(BuilderStyleSections.OVERRIDDEN_CLASS));
+        assertFalse("and the rule wins again", row.hasState(BuilderStyleSections.OVERRIDDEN_STATE));
     }
 
     private StyleTarget ruleTarget() {

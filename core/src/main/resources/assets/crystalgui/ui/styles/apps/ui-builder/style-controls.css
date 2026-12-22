@@ -1,65 +1,137 @@
-.__gradient-bar__ {
-    margin-left: 14px;
-    margin-right: 14px;
-    margin-top: 8px;
-    margin-bottom: 4px;
+/* The controls that edit a style's value, in the Inspector and in the Style Lab.
+ *
+ *   gradientbar
+ *     .gradient-ramp              the gradient itself, a .gradient-fill over squares that show what's see-through
+ *     .gradient-track
+ *       .gradient-stop            :state(active), :state(removing) once it's dragged far enough away
+ *         .gradient-stop-pointer
+ *         .gradient-stop-swatch
+ *   angledial
+ *     .angle-dial                 with its .angle-needle
+ *     .angle-presets              .angle-preset for each direction, :state(active), and an .angle-preset-gap between
+ *   linkedpair                    two numbers that can change together
+ *     .linked-axis
+ *     .linked-chain               :state(on) while they do
+ *   lengthfield
+ *     .length-unit
+ *   offsetpad                     an anchorcontrol comes first when the offset is a position inside something
+ *     .offset-pad
+ *       .offset-axis              and .offset-axis-horizontal or .offset-axis-vertical
+ *       .offset-dot               in an .offset-track when it's a position inside something
+ *   .corner-stage
+ *     cornerbox                   drag its corners to round them, and its sides to thicken them
+ *       .corner-puck
+ *       .side-puck                and .side-puck-top and so on
+ *       .corner-link              :state(on) while the corners change together
+ *   layerstack                    the layers of a value that's a list. .gradient-stops for a gradient's
+ *     .layer-box
+ *       .layer-header             .layer-title, .layer-count, .layer-add
+ *       .layer-list
+ *         .layer-row              :state(active), :state(off) while it's hidden
+ *           .layer-sample         holds a .layer-sample-plate or a .layer-sample-text
+ *           .layer-text
+ *           .layer-eye            :state(off)
+ *           .layer-action
+ *
+ * A theme sets --config-* and --hidden-veil-recessed.
+ */
+
+/* ── A gradient's colours ──────────────────────────────────────────────────────────────────────────────── */
+
+gradientbar {
     flex-shrink: 0;
+    margin: 8px 14px 4px;
 }
 
-.__gradient-ramp__ { height: 44px; border-radius: 6px; position: relative; cursor: pointer; }
-
-.__gradient-fill__ { position: absolute; left: 0px; top: 0px; width: 100%; height: 100%; border-radius: 6px; }
-
-.__gradient-track__ { height: 40px; position: relative; cursor: pointer; }
-
-.__gradient-stop__ {
-    position: absolute;
-    top: 0px;
-    width: 24px;
-    margin-left: -12px;
-    align-items: center;
+.gradient-ramp {
+    position: relative;
+    height: 44px;
+    border-radius: var(--radius-control);
     cursor: pointer;
 }
 
-.__gradient-stop-pointer__ {
-    width: 16px;
-    height: 10px;
-    overlay: shape("triangle-up");
-    overlay-size: contain;
-    color: var(--fg-secondary);
+.gradient-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-control);
 }
 
-.__gradient-stop-swatch__ {
+.gradient-track {
+    position: relative;
+    height: 40px;
+    cursor: pointer;
+}
+
+/* Centred on its place along the track */
+.gradient-stop {
+    position: absolute;
+    top: 0;
+    width: 24px;
+    align-items: center;
+    margin-left: -12px;
+    cursor: pointer;
+
+    &:state(active) > .gradient-stop-pointer {
+        color: var(--accent);
+    }
+
+    &:state(active) > .gradient-stop-swatch {
+        outline: 4px solid var(--accent);
+    }
+
+    &:state(removing) {
+        opacity: 0.35;
+    }
+}
+
+.gradient-stop-pointer {
+    width: 16px;
+    height: 10px;
+    color: var(--fg-secondary);
+    overlay: shape("triangle-up");
+    overlay-size: contain;
+}
+
+.gradient-stop-swatch {
     width: 24px;
     height: 24px;
     border-radius: 4px;
-    outline: 2px var(--border-strong) solid;
+    outline: var(--border-width) solid var(--border-strong);
 }
 
-.__gradient-stop__.__active__ .__gradient-stop-pointer__ { color: var(--accent); }
+/* ── An angle ──────────────────────────────────────────────────────────────────────────────────────────── */
 
-.__gradient-stop__.__active__ .__gradient-stop-swatch__ { outline: 4px var(--accent) solid; }
+angledial {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
 
-.__gradient-stop__.__removing__ { opacity: 0.35; }
+    > :state(config-control) {
+        width: 112px;
+        flex-grow: 0;
+        flex-shrink: 0;
+    }
+}
 
-.__angle-field__ { flex-direction: row; align-items: center; gap: 12px; width: 100%; }
-
-.__angle-field__ > numbercontrol, .__angle-field__ > .__config-control__ { width: 112px; flex-grow: 0; flex-shrink: 0; }
-
-.__angle-dial__ {
+.angle-dial {
+    position: relative;
     width: 76px;
     height: 76px;
     flex-shrink: 0;
-    position: relative;
-    border-radius: 1998px;
-    background: var(--config-field-bg);
-    outline: 2px var(--config-field-border) solid;
     align-items: center;
     justify-content: center;
+    border-radius: 50%;
+    outline: var(--border-width) solid var(--config-field-border);
+    background: var(--config-field-bg);
     cursor: pointer;
 }
 
-.__angle-needle__ {
+/* From the dial's centre up. It turns around its lower end */
+.angle-needle {
     position: absolute;
     left: 36px;
     top: 10px;
@@ -69,359 +141,430 @@
     transform-origin: center bottom;
 }
 
-.__angle-presets__ {
+.angle-presets {
+    width: 76px;
     flex-direction: row;
     flex-wrap: wrap;
-    justify-content: center;
-    width: 76px;
     flex-shrink: 0;
+    justify-content: center;
 }
 
-.__angle-preset__ {
+.angle-preset,
+.angle-preset-gap {
     width: 24px;
     height: 24px;
-    border-radius: 4px;
+}
+
+.angle-preset {
     padding: 2px;
+    border-radius: 4px;
+    color: var(--fg-hint);
     overlay: shape("triangle-up");
     overlay-size: contain;
     overlay-origin: content-box;
-    color: var(--fg-hint);
     cursor: pointer;
+
+    &:hover {
+        background: var(--list-hover-bg);
+        color: var(--fg);
+    }
+
+    &:state(active) {
+        color: var(--accent);
+    }
 }
 
-.__angle-preset-gap__ { width: 24px; height: 24px; }
+/* ── Numbers that change together ──────────────────────────────────────────────────────────────────────── */
 
-.__angle-preset__:hover { background: var(--list-hover-bg); color: var(--fg); }
-
-.__angle-preset__.__active__ { color: var(--accent); }
-
-.__linked-pair__ { flex-direction: row; align-items: center; gap: 8px; width: 100%; }
-
-.__linked-pair__ > numbercontrol { width: 0px; flex-grow: 1; min-width: 0px; }
-
-.__linked-axis__ { color: var(--cfg-label-text); flex-shrink: 0; }
-
-.__linked-chain__ {
-    width: 32px;
-    height: 32px;
-    min-width: 0px;
-    min-height: 0px;
-    flex-shrink: 0;
-    padding: 2px;
-    border-radius: 4px;
-    background: none;
-    background-color: transparent;
-    overlay: icon("crystalgui:general/action/link-2");
-    overlay-origin: content-box;
-    color: var(--fg-hint);
-}
-
-.__linked-chain__:hover { background-color: var(--panel-header-icon-hover-bg); color: var(--fg); }
-
-.__linked-chain__.__active__ { color: var(--accent); }
-
-.__length-field__ { flex-direction: row; align-items: center; gap: 8px; width: 100%; }
-
-.__length-field__ > numbercontrol { width: 0px; flex-grow: 1; min-width: 0px; }
-
-.__length-unit__ {
-    min-width: 48px;
-    min-height: 32px;
-    height: 32px;
-    flex-shrink: 0;
-    padding-left: 8px;
-    padding-right: 8px;
-    border-radius: 6px;
-    background: none;
-    background-color: transparent;
-    color: var(--fg-hint);
-}
-
-.__length-unit__:hover {
-    background-color: var(--panel-header-icon-hover-bg);
-    color: var(--fg);
-}
-
-.__offset-field__ { flex-direction: row; align-items: center; gap: 12px; width: 100%; }
-
-.__offset-field__ > .__vector__ { width: 0px; flex-grow: 1; }
-
-.__offset-pad__ {
-    width: 76px;
-    height: 76px;
-    flex-shrink: 0;
-    position: relative;
-    border-radius: 6px;
-    overflow: hidden;
-    background: var(--config-field-bg);
-    outline: 2px var(--config-field-border) solid;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-}
-
-.__offset-axis__ { position: absolute; background: var(--config-field-border); }
-
-.__offset-axis__.__horizontal__ { left: 0px; top: 36px; width: 100%; height: 2px; }
-
-.__offset-axis__.__vertical__ { top: 0px; left: 36px; width: 2px; height: 100%; }
-
-.__offset-dot__ { width: 18px; height: 18px; border-radius: 1998px; background: var(--accent); }
-
-.__offset-field__.__box__ > .__config-control__.__anchor__ {
-    width: 76px;
-    height: 76px;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 6px;
-}
-
-.__offset-field__.__box__ > .__config-control__.__anchor__ > .__anchor-line__ { gap: 6px; justify-content: center; }
-
-.__offset-field__.__box__ .__anchor-cell__ { width: 16px; height: 16px; border-radius: 2px; }
-
-.__offset-pad__.__box__ > .__offset-track__ {
-    position: absolute;
-    left: 9px;
-    top: 9px;
-    right: 9px;
-    bottom: 9px;
-}
-
-.__offset-pad__.__box__ .__offset-dot__ { position: absolute; margin-left: -9px; margin-top: -9px; }
-
-.__corner-stage__ {
-    flex-direction: row;
-    justify-content: center;
+linkedpair,
+lengthfield {
     width: 100%;
-    padding-top: 12px;
-    padding-bottom: 16px;
-    flex-shrink: 0;
-}
-
-.__corner-box__ {
-    width: 336px;
-    height: 200px;
-    flex-shrink: 0;
-    position: relative;
-    align-items: center;
-    justify-content: center;
-    background: var(--config-band-bg);
-    border-width: 2px;
-    border-style: solid;
-    border-color: var(--config-field-border);
-}
-
-.__corner-puck__ {
-    position: absolute;
-    width: 20px;
-    height: 20px;
-    margin-left: -10px;
-    margin-top: -10px;
-    margin-right: -10px;
-    margin-bottom: -10px;
-    border-radius: 1998px;
-    background: none;
-    border-width: 3px;
-    border-style: solid;
-    border-color: var(--accent);
-    cursor: pointer;
-}
-
-.__corner-puck__:hover { border-color: var(--accent-hover); }
-
-.__side-puck__ {
-    position: absolute;
-    border-radius: 1998px;
-    background: none;
-    border-width: 3px;
-    border-style: solid;
-    border-color: var(--accent);
-    cursor: pointer;
-}
-
-.__side-puck__:hover { border-color: var(--accent-hover); }
-
-.__side-puck__.__top__, .__side-puck__.__bottom__ { left: 50%; width: 32px; height: 12px; margin-left: -16px; }
-
-.__side-puck__.__top__ { margin-top: -6px; }
-
-.__side-puck__.__bottom__ { margin-bottom: -6px; }
-
-.__side-puck__.__left__, .__side-puck__.__right__ { top: 50%; width: 12px; height: 32px; margin-top: -16px; }
-
-.__side-puck__.__left__ { margin-left: -6px; }
-
-.__side-puck__.__right__ { margin-right: -6px; }
-
-.__corner-link__ {
-    width: 40px;
-    height: 40px;
-    min-width: 0px;
-    min-height: 0px;
-    padding: 6px;
-    border-radius: 8px;
-    background: none;
-    background-color: transparent;
-    overlay: icon("crystalgui:general/action/link-2");
-    overlay-origin: content-box;
-    overlay-size: contain;
-    color: var(--tree-dimmed-fg);
-}
-
-.__corner-link__:hover { background-color: var(--panel-header-icon-hover-bg); color: var(--fg); }
-
-.__corner-link__.__active__ { color: var(--accent); }
-
-.__layer-stack__ {
-    width: 100%;
-    flex-shrink: 0;
-    padding-right: var(--cfg-pad-x);
-}
-
-.__layer-stack__.__gradient-stops__ { margin-top: 12px; margin-bottom: 12px; }
-
-.__layer-box__ {
-    width: 100%;
-    padding: 6px;
-    gap: 4px;
-    border-radius: var(--radius-control);
-    background: var(--config-field-bg);
-    outline: 2px var(--border-field) solid;
-}
-
-.__layer-header__ {
     flex-direction: row;
     align-items: center;
     gap: 8px;
-    height: 36px;
-    padding-left: 8px;
+
+    > numbercontrol {
+        width: 0;
+        min-width: 0;
+        flex-grow: 1;
+    }
 }
 
-.__layer-stack__ .__layer-title__ { font-size: 18px; color: var(--fg-secondary); }
+.linked-axis {
+    flex-shrink: 0;
+    color: var(--config-label-fg);
+}
 
-.__layer-stack__ .__layer-count__ { font-size: 18px; color: var(--fg-hint); flex-grow: 1; }
+.linked-chain,
+.corner-link {
+    min-width: 0;
+    min-height: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--fg-hint);
+    overlay: icon("crystalgui:general/action/link-2");
+    overlay-origin: content-box;
 
-.__layer-add__ {
+    &:hover {
+        background: var(--panel-header-icon-hover-bg);
+        color: var(--fg);
+    }
+
+    &:state(on) {
+        color: var(--accent);
+    }
+}
+
+.linked-chain {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    padding: 2px;
+}
+
+.corner-link {
+    width: 40px;
+    height: 40px;
+    padding: 6px;
+    overlay-size: contain;
+}
+
+.length-unit {
+    height: 32px;
+    min-width: 48px;
+    min-height: 32px;
+    flex-shrink: 0;
+    padding-inline: 8px;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--fg-hint);
+
+    &:hover {
+        background: var(--panel-header-icon-hover-bg);
+        color: var(--fg);
+    }
+}
+
+/* ── An offset ─────────────────────────────────────────────────────────────────────────────────────────── */
+
+offsetpad {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+
+    > vectorcontrol {
+        width: 0;
+        flex-grow: 1;
+    }
+
+    > anchorcontrol {
+        width: 76px;
+        height: 76px;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 6px;
+
+        > .anchor-line {
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .anchor-cell {
+            width: 16px;
+            height: 16px;
+            border-radius: 2px;
+        }
+    }
+}
+
+.offset-pad {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-control);
+    outline: var(--border-width) solid var(--config-field-border);
+    background: var(--config-field-bg);
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.offset-axis {
+    position: absolute;
+    background: var(--config-field-border);
+}
+
+.offset-axis-horizontal {
+    left: 0;
+    top: 36px;
+    width: 100%;
+    height: 2px;
+}
+
+.offset-axis-vertical {
+    left: 36px;
+    top: 0;
+    width: 2px;
+    height: 100%;
+}
+
+.offset-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+/* Half the dot's size in from each edge, so that the dot reaches the edges and never crosses them */
+.offset-track {
+    position: absolute;
+    inset: 9px;
+
+    .offset-dot {
+        position: absolute;
+        margin: -9px 0 0 -9px;
+    }
+}
+
+/* ── Corners and sides ─────────────────────────────────────────────────────────────────────────────────── */
+
+.corner-stage {
+    width: 100%;
+    flex-direction: row;
+    flex-shrink: 0;
+    justify-content: center;
+    padding: 12px 0 16px;
+}
+
+cornerbox {
+    position: relative;
+    width: 336px;
+    height: 200px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: var(--border-width) solid var(--config-field-border);
+    background: var(--config-band-bg);
+}
+
+.corner-puck,
+.side-puck {
+    position: absolute;
+    border: 3px solid var(--accent);
+    background: none;
+    cursor: pointer;
+
+    &:hover {
+        border-color: var(--accent-hover);
+    }
+}
+
+/* CornerBox moves each puck to its corner. Half its size on every side keeps its centre there */
+.corner-puck {
+    width: 20px;
+    height: 20px;
+    margin: -10px;
+    border-radius: 50%;
+}
+
+.side-puck {
+    border-radius: 6px;
+}
+
+.side-puck-top,
+.side-puck-bottom {
+    left: 50%;
+    width: 32px;
+    height: 12px;
+    margin-left: -16px;
+}
+
+.side-puck-left,
+.side-puck-right {
+    top: 50%;
+    width: 12px;
+    height: 32px;
+    margin-top: -16px;
+}
+
+.side-puck-top { margin-top: -6px; }
+.side-puck-bottom { margin-bottom: -6px; }
+.side-puck-left { margin-left: -6px; }
+.side-puck-right { margin-right: -6px; }
+
+/* ── Layers ────────────────────────────────────────────────────────────────────────────────────────────── */
+
+layerstack {
+    width: 100%;
+    flex-shrink: 0;
+    padding-right: var(--config-padding-x);
+
+    &.gradient-stops {
+        margin: 12px 0;
+    }
+}
+
+.layer-box {
+    width: 100%;
+    gap: 4px;
+    padding: 6px;
+    border-radius: var(--radius-control);
+    outline: var(--border-width) solid var(--border-field);
+    background: var(--config-field-bg);
+}
+
+.layer-header {
+    height: 36px;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding-left: 8px;
+    font-size: var(--font-size-label);
+}
+
+.layer-title {
+    color: var(--fg-secondary);
+    font-size: var(--font-size-label);
+}
+
+.layer-count {
+    flex-grow: 1;
+    color: var(--fg-hint);
+    font-size: var(--font-size-label);
+}
+
+.layer-add {
     height: 32px;
     min-height: 32px;
-    padding-left: 10px;
-    padding-right: 10px;
-    border-radius: 6px;
-    background: #00000000;
+    padding-inline: 10px;
+    border-radius: var(--radius-control);
+    background: transparent;
     color: var(--fg-secondary);
+
+    &::part(label) {
+        font-size: var(--font-size-label);
+    }
+
+    &:hover {
+        background: var(--list-hover-bg);
+        color: var(--fg);
+    }
 }
 
-.__layer-add__:hover { background: var(--list-hover-bg); color: var(--fg); }
-
-.__layer-stack__ .__layer-add__ text { font-size: 18px; }
-
-.__layer-list__ {
+.layer-list {
     width: 100%;
     max-height: 144px;
     padding-right: 10px;
     overscroll-behavior: contain;
 }
 
-.__layer-row__ {
+.layer-row {
+    height: 48px;
     flex-direction: row;
+    flex-shrink: 0;
     align-items: center;
     gap: 12px;
-    height: 48px;
-    flex-shrink: 0;
-    padding-left: 6px;
-    padding-right: 6px;
-    border-radius: 6px;
+    padding: 0 6px;
+    border-radius: var(--radius-control);
     cursor: pointer;
+
+    &:hover {
+        background: var(--list-hover-bg);
+    }
+
+    &:state(active) {
+        background: var(--list-selected-inactive-bg);
+    }
+
+    &:state(active) > .layer-sample {
+        outline-color: var(--accent);
+    }
+
+    &:state(active) > .layer-text {
+        color: var(--fg);
+    }
+
+    &:state(off) > .layer-sample {
+        overlay: var(--hidden-veil-recessed);
+    }
+
+    &:state(off) > .layer-text {
+        color: var(--fg-disabled);
+    }
 }
 
-.__layer-row__:hover { background: var(--list-hover-bg); }
-
-.__layer-row__.__active__ { background: var(--list-selected-inactive-bg); }
-
-.__layer-sample__ {
+.layer-sample {
     width: 60px;
     height: 36px;
     flex-shrink: 0;
-    border-radius: 6px;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
+    border-radius: var(--radius-control);
+    outline: var(--border-width) solid var(--style-lab-specimen-bg);
     background: var(--config-band-bg);
-    outline: 2px var(--style-lab-specimen-bg, #FFFFFF14) solid;
+    overflow: clip;
 }
 
-.__layer-row__.__active__ .__layer-sample__ { outline: 2px var(--accent) solid; }
-
-.__layer-sample-plate__ {
+/* What a shadow layer's sample is the shadow of */
+.layer-sample-plate {
     width: 28px;
     height: 20px;
     border-radius: 4px;
     background: var(--fg-hint);
 }
 
-.__layer-stack__ .__layer-sample-text__ { font-size: 24px; font-weight: bold; color: var(--fg); }
+.layer-sample-text {
+    color: var(--fg);
+    font-size: var(--font-size-title);
+    font-weight: bold;
+}
 
-.__layer-stack__ .__layer-text__ { font-size: 18px; }
-
-.__layer-text__ {
-    width: 0px;
+.layer-text {
+    width: 0;
     flex-grow: 1;
     color: var(--fg-secondary);
+    font-size: var(--font-size-label);
     text-overflow: ellipsis;
 }
 
-.__layer-row__.__active__ .__layer-text__ { color: var(--fg); }
-
-.__layer-row__.__off__ .__layer-sample__ { overlay: var(--hidden-veil-recessed); }
-
-.__layer-row__.__off__ .__layer-text__ { color: var(--fg-disabled); }
-
-.__layer-eye__ {
+/* Only on the row being pointed at or edited */
+.layer-eye,
+.layer-action {
     width: 32px;
     height: 32px;
     flex-shrink: 0;
-    padding: 4px;
-    border-radius: 6px;
+    border-radius: var(--radius-control);
     color: var(--fg-hint);
+    opacity: 0;
+
+    &:hover {
+        background: var(--list-hover-bg);
+        color: var(--fg);
+    }
+
+    .layer-row:hover &,
+    .layer-row:state(active) & {
+        opacity: 1;
+    }
+}
+
+.layer-eye {
+    padding: 4px;
     overlay: icon("crystalgui:general/show");
     overlay-size: contain;
     overlay-origin: content-box;
     cursor: pointer;
-    opacity: 0;
+
+    &:state(off) {
+        overlay: icon("crystalgui:general/hide");
+        opacity: 1;
+    }
 }
 
-.__layer-row__:hover .__layer-eye__,
-.__layer-row__.__active__ .__layer-eye__,
-.__layer-eye__.__off__ { opacity: 1; }
-
-.__layer-eye__.__off__ { overlay: icon("crystalgui:general/hide"); }
-
-.__layer-eye__:hover { background: var(--list-hover-bg); color: var(--fg); }
-
-.__layer-action__ {
-    width: 32px;
-    height: 32px;
+.layer-action {
     min-height: 32px;
-    flex-shrink: 0;
-    border-radius: 6px;
-    background: #00000000;
-    color: var(--fg-hint);
-    opacity: 0;
+    background: transparent;
 }
-
-.__layer-row__:hover .__layer-action__,
-.__layer-row__.__active__ .__layer-action__ { opacity: 1; }
-
-.__layer-action__:hover { background: var(--list-hover-bg); color: var(--fg); }
-
-.__style-target-action__ {
-    height: 34px;
-    min-height: 34px;
-    padding-left: 10px;
-    padding-right: 10px;
-    background: var(--config-field-bg);
-    color: var(--fg-secondary);
-}
-
-.__style-target-action__:hover { background: var(--list-hover-bg); color: var(--fg); }

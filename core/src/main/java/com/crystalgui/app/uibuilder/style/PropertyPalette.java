@@ -64,7 +64,7 @@ public final class PropertyPalette extends CreateMenu<PropertyPalette.Row, Strin
     public static final Name NAME = Name.of("propertypalette");
 
     /** On the row of a property this target already declares. */
-    public static final String DECLARED_CLASS = "__declared__";
+    public static final String DECLARED_CLASS = "property-declared";
 
     static final String RECENT_FOLDER = "Recent";
     static final String COMMON_FOLDER = "Common";

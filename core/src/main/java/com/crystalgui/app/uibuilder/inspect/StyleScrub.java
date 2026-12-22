@@ -125,9 +125,9 @@ public final class StyleScrub {
      * @return undoes it — the listener, the cursor and the hit-testing — for a handle that outlives this scrub
      */
     public Connection attach() {
-        boolean wasHandle = handle.hasClass(NumberControl.SCRUB_HANDLE_CLASS);
+        boolean wasHandle = handle.hasState(NumberControl.SCRUB_HANDLE_STATE);
         boolean wasHitTest = handle.isHitTest();
-        handle.addClass(NumberControl.SCRUB_HANDLE_CLASS);
+        handle.setState(NumberControl.SCRUB_HANDLE_STATE, true);
         // A gesture needs the press, and a label is scenery with hit-testing off by default.
         handle.setHitTest(true);
         Connection press = handle.onMouseDown.subscribe((element, event) -> {
@@ -137,7 +137,7 @@ public final class StyleScrub {
         }, false, true);
         return () -> {
             press.disconnect();
-            if (!wasHandle) handle.removeClass(NumberControl.SCRUB_HANDLE_CLASS);
+            if (!wasHandle) handle.setState(NumberControl.SCRUB_HANDLE_STATE, false);
             handle.setHitTest(wasHitTest);
         };
     }

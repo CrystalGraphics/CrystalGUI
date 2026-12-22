@@ -1,220 +1,224 @@
+/* The UI Builder's Library: every kind of element, drawn as itself, to drag onto the page.
+ *
+ *   librarytoolwindow
+ *     librarypanel
+ *       .library-content
+ *         .search-tree-field
+ *         treeview
+ *           .library-row          :state(folder) for a group, :state(item) for an element shown as a row
+ *                                 :state(drop-target) while an element is dragged onto a group of the player's
+ *             .tree-twisty
+ *             .kind-glyph
+ *             .library-label
+ *             .library-strip      a line of cards
+ *               previewcard       :state(selected)
+ *                 .preview-stage  the picture. Its shadow root holds a .preview-clip, and in that a .preview-glyph
+ *                                 and a .preview-frame, :state(picture) when it's an image
+ *                 .preview-label
+ *       librarydetail             what the selected element is
+ *         .library-detail-preview
+ *           previewcard
+ *         scrollerview
+ *           .library-detail-words
+ *             .library-detail-tag
+ *             .library-detail-description
+ *
+ * A theme sets --tree-*, --accent and --builder-surface-bg.
+ */
+
+/* On the Library's dock tab */
 .decoration-library {
     background: var(--tab-library-bg);
 }
 
-librarytoolwindow, librarypanel {
+librarytoolwindow,
+librarypanel {
     width: 100%;
     flex-direction: column;
 }
 
 librarypanel {
     height: 100%;
-}
-
-librarypanel {
     color: var(--tree-fg);
+
+    .search-tree-field {
+        width: 100%;
+        height: 32px;
+        flex-shrink: 0;
+    }
 }
 
-.__library-content__ {
-    padding: 8px 8px 0 8px;
+.library-content {
+    padding: 8px 8px 0;
 }
 
-librarypanel .__search__ {
-    width: 100%;
-    height: 32px;
-    flex-shrink: 0;
-}
+/* ── Groups and rows ───────────────────────────────────────────────────────────────────────────────────── */
 
-/* No height or padding-left: the view writes both. */
-.__library-row__ {
+/* The tree sets each row's height and left padding */
+.library-row {
     width: 100%;
     flex-direction: row;
     align-items: center;
-    padding-right: 8px;
     gap: 6px;
+    padding-right: 8px;
+
+    &:state(folder) > .library-label {
+        font-weight: bold;
+    }
+
+    &:state(item):state(selected) {
+        background: var(--tree-selected-bg);
+        color: var(--tree-selected-fg);
+    }
+
+    &:state(drop-target) {
+        border-radius: var(--radius-control);
+        outline: var(--border-width) solid var(--accent);
+    }
 }
 
-librarypanel .__twisty__ {
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
-    color: var(--tree-twisty-fg);
-}
-
-librarypanel .__twisty__:hover {
-    color: var(--tree-twisty-hover-fg);
-}
-
-librarypanel .__collapsed__ .__twisty__ {
-    overlay: shape("chevron-right");
-}
-
-librarypanel .__expanded__ .__twisty__ {
-    overlay: shape("chevron-down");
-}
-
-librarypanel .__leaf__ .__twisty__ {
-    overlay: none;
-}
-
-librarypanel .__library-row__ > .__label__ {
+.library-label {
+    min-width: 0;
     flex-shrink: 1;
-    min-width: 0px;
     white-space: nowrap;
     text-overflow: ellipsis;
+
+    treeview:state(horizontal-scroll) & {
+        flex-shrink: 0;
+    }
 }
 
-librarypanel .__h-scroll__ .__library-row__ > .__label__ {
-    flex-shrink: 0;
-}
-
-.__library-folder__ > .__label__ {
-    color: var(--tree-fg);
-    font-weight: bold;
-}
-
-.__card-strip__ {
+.library-strip {
     flex-grow: 1;
     flex-direction: row;
     align-items: flex-start;
     gap: 8px;
 }
 
-.__library-item__.__selected__ {
-    background-color: var(--tree-selected-bg);
-    color: var(--tree-selected-fg);
+/* ── Cards ─────────────────────────────────────────────────────────────────────────────────────────────── */
+
+previewcard {
+    width: 144px;
+    flex-direction: column;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    border-radius: var(--radius-panel);
+
+    &:hover > .preview-stage {
+        border-color: var(--border-strong);
+    }
+
+    &:state(selected) > .preview-stage {
+        border-color: var(--accent);
+    }
+
+    &:state(selected):hover > .preview-stage {
+        border-color: var(--accent-hover);
+    }
+
+    &:state(selected) > .preview-label {
+        color: var(--accent-hover);
+    }
 }
 
-previewcard.__selected__ .__stage__ {
-    border-color: var(--accent);
+.preview-stage {
+    width: 100%;
+    height: 104px;
+    border: var(--border-width) solid var(--border-base);
+    border-radius: var(--radius-control);
+    background: var(--builder-surface-bg);
 }
 
-previewcard.__selected__ .__label__ {
-    color: var(--accent-hover);
+.preview-label {
+    width: 100%;
+    color: var(--tree-fg);
+    font-size: var(--font-size-label);
+    text-align: center;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
 }
 
-.__library-row__.__drop-target__ {
-    border-radius: 6px;
-    outline: 2px var(--accent) solid;
+/* These are inside the stage's shadow root, which has a copy of this sheet. A rule that starts from the card can't
+   reach them */
+.preview-clip {
+    position: absolute;
+    inset: 4px;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
 }
+
+.preview-frame {
+    position: absolute;
+    left: 0;
+    top: 0;
+
+    &:state(picture) {
+        width: 100%;
+        height: 100%;
+        padding: 8px;
+        color: var(--tree-fg);
+    }
+}
+
+.kind-glyph.preview-glyph {
+    width: 40px;
+    height: 40px;
+    opacity: 0.7;
+}
+
+/* ── What the selected element is ──────────────────────────────────────────────────────────────────────── */
 
 librarydetail {
-    margin-left: -2px;
-    margin-right: -2px;
-    flex-shrink: 0;
     flex-direction: row;
+    flex-shrink: 0;
     gap: 12px;
     padding: 12px;
-    border-width: 2px;
-    border-style: solid;
-    border-color: #00000000;
-    border-top-color: var(--panel-header-sep);
+    border-top: var(--border-width) solid var(--panel-header-sep);
+
+    previewcard {
+        width: 100%;
+        padding: 0;
+    }
+
+    .preview-stage {
+        height: 112px;
+    }
+
+    .preview-label {
+        display: none;
+    }
+
+    > scrollerview {
+        width: 0;
+        height: 112px;
+        min-width: 128px;
+        flex-grow: 1;
+    }
 }
 
-.__detail-preview__ {
+.library-detail-preview {
     width: 192px;
     min-width: 96px;
     flex-shrink: 1;
 }
 
-librarydetail previewcard {
-    width: 100%;
-    padding: 0;
-}
-
-librarydetail previewcard .__stage__ {
-    height: 112px;
-}
-
-librarydetail previewcard .__label__ {
-    display: none;
-}
-
-librarydetail > scrollerview {
-    width: 0;
-    min-width: 128px;
-    flex-grow: 1;
-    height: 112px;
-}
-
-.__detail-words__ {
+.library-detail-words {
     width: 100%;
     flex-direction: column;
     gap: 4px;
 }
 
-.__detail-tag__ {
-    font-family: "JetBrains Mono",
-                 "IBM Plex Sans";
-    font-size: 16px;
+.library-detail-tag {
     color: var(--fg-hint);
+    font-family: "JetBrains Mono", "IBM Plex Sans";
+    font-size: var(--font-size-small);
 }
 
-.__detail-description__ {
+.library-detail-description {
     width: 100%;
     color: var(--tree-dimmed-fg);
-}
-
-previewcard {
-    width: 144px;
-    flex-shrink: 0;
-    flex-direction: column;
-    align-items: center;
-    padding: 6px;
-    gap: 4px;
-    border-radius: 16px;
-}
-
-previewcard .__stage__ {
-    width: 100%;
-    height: 104px;
-    border-radius: 10px;
-    border-width: 1px;
-    border-style: solid;
-    border-color: var(--border-base);
-    background-color: var(--builder-surface-bg);
-}
-
-previewcard:hover .__stage__ {
-    border-color: var(--border-strong);
-}
-
-/* After the hover edge: they tie on specificity, and the later rule wins. */
-previewcard.__selected__:hover .__stage__ {
-    border-color: var(--accent-hover);
-}
-
-.__preview-clip__ {
-    position: absolute;
-    left: 4px;
-    top: 4px;
-    right: 4px;
-    bottom: 4px;
-    overflow: hidden;
-    align-items: center;
-    justify-content: center;
-}
-
-previewcard .__label__ {
-    width: 100%;
-    font-size: 18px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    text-align: center;
-    color: var(--tree-fg);
-}
-
-/* Inside the card's shadow root, reached by the copy of this sheet the card group carries. */
-.__preview-frame__ {
-    position: absolute;
-    left: 0;
-    top: 0;
-}
-
-.__preview-frame__.__picture__ {
-    width: 100%;
-    height: 100%;
-    padding: 8px;
-    color: var(--tree-fg);
 }

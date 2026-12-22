@@ -44,6 +44,7 @@ import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIElementRegistry;
+import com.crystalgui.widget.collection.tree.TreeView;
 import com.crystalgui.widget.display.EmptyState;
 import com.crystalgui.workbench.Workbench;
 import com.crystalgui.workbench.WorkbenchSession;
@@ -323,7 +324,7 @@ public class HierarchyPanelFollowsTheOpenDocumentTest extends UiDocumentTestBase
         UIElement row = panel().hierarchy().tree().realisedRows().get(index);
         assertNotNull("row " + index + " is not realised", row);
         for (UIElement child : row.composedSubtree()) {
-            if (child.hasClass("__twisty__")) return child;
+            if (child.hasClass(TreeView.TWISTY_CLASS)) return child;
         }
         throw new AssertionError("the row has no twisty to press");
     }

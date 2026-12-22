@@ -52,10 +52,10 @@ import com.crystalgui.widget.text.UIText;
  */
 public final class BuilderInsert implements InsertSource {
 
-    public static final String RELATION_CLASS = "__insert-relation__";
-    public static final String TARGET_CLASS = "__insert-target__";
-    public static final String CYCLE_CLASS = "__insert-cycle__";
-    public static final String KEYCAP_CLASS = "__keycap__";
+    public static final String RELATION_CLASS = "insert-relation";
+    public static final String TARGET_CLASS = "insert-target";
+    public static final String CYCLE_CLASS = "insert-cycle";
+    public static final String KEYCAP_CLASS = "insert-keycap";
 
     /** Recent picks kept, newest first. */
     static final int RECENTS = 8;
@@ -156,7 +156,7 @@ public final class BuilderInsert implements InsertSource {
     private void dress(InsertMenu menu) {
         if (dressed == menu) return;
         dressed = menu;
-        UIElement spacer = new UIElement().addClass("__insert-spacer__");
+        UIElement spacer = new UIElement().addClass("insert-spacer");
         spacer.setHitTest(false);
         glyph.element().setHitTest(false);
         menu.header().append(relation, glyph.element(), target, spacer, keycap, cycle);
