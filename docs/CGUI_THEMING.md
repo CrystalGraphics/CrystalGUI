@@ -173,8 +173,8 @@ theme may define none of them. Both directions are build-enforced; the split is 
 - **A window's glass has its own tints**, `--window-glass-tint` and `--window-title-glass-tint`, and the failure window has
   its own (`--failure-*`). A light theme's window tint has to be strong enough for its dark title to read over a black
   backdrop: 4.5:1 for text, 3:1 for icons.
-- **The user-agent sheet is several files, one sheet** (`StyleSheetRegistry.DEFAULT_SHEET_PARTS`).
-  Order across the parts matters as much as order within one.
+- **The user-agent sheet is several files, one sheet**: `ui/styles/crystal.css` imports them.
+  Order across the files matters as much as order within one.
 
 ## 6. Token reference — GENERATED
 

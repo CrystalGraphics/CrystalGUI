@@ -120,7 +120,7 @@ StyleGroup.importantPipeline(getStyle().getGeneralGroup(), g -> g.display(NONE))
 | `:popover-open` | `isPopoverOpen()`: a `Popover`, menu or dropdown menu, from its first frame with a box |
 | `:modal` | `isModal()`: a `Dialog` opened with `showModal()` |
 | `:root` | `isRoot()`: the top of a tree |
-| `:state(name)` | `setState(name, on)`, protected: a state of the widget's own, such as `:state(loading)` |
+| `:state(name)` | `setState(name, on)`: a state of the widget's own, or of a piece it made, such as `:state(loading)` |
 
 Override the getter to get the pseudo-class (`Tab.isChecked()` is all of `tab:checked`). `:focus-visible` is true for
 keyboard and programmatic focus, false after a click, except on text inputs (`consumesTextInput()`). Names resolve

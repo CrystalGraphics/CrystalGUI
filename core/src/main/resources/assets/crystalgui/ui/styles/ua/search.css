@@ -1,6 +1,6 @@
 /* ua/search.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
  * The explorer's inline editor, a tree's find bar, the search box and the editor's find & replace bar.
- * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
+ * crystal.css imports the parts; rule order across them matters.
  */
 
 projectfiletree .__row-editor__ {

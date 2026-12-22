@@ -16007,6 +16007,7 @@ com/crystalgui/style/sheet/StyleSheet
   method public insertKeyframes (Ljava/lang/String;)Lcom/crystalgui/style/sheet/KeyframesRule;
   method public invalidation ()Lcom/crystalgui/style/invalidation/InvalidationSets;
   method public isEmpty ()Z
+  method public importedFiles ()Ljava/util/List;
   method public keyframes (Ljava/lang/String;)Lcom/crystalgui/style/animation/Keyframes;
   method public keyframesRule (Ljava/lang/String;)Lcom/crystalgui/style/sheet/KeyframesRule;
   method public layers ()Ljava/util/List;
@@ -16027,7 +16028,6 @@ com/crystalgui/style/sheet/StyleSheet
 com/crystalgui/style/sheet/StyleSheetRegistry
   access public,final
   extends java/lang/Object
-  field public,static,final DEFAULT_SHEET_PARTS Ljava/util/List;
   method public,static loaded ()Ljava/util/Collection;
   method public,static of (Ljava/lang/String;)Lcom/crystalgui/style/sheet/StyleSheet;
   method public,static reload (Ljava/lang/String;)Z
@@ -19258,7 +19258,6 @@ com/crystalgui/ui/dom/UIElement
   method protected,final invalidateStateMatch (Lcom/crystalgui/style/PseudoClasses;)V
   method protected,final notifyStateChanged ()V
   method protected,final setHasText (Z)V
-  method protected,final setState (Ljava/lang/String;Z)V
   method public <init> ()V
   method public <init> (Lcom/crystalgui/ui/dom/Name;)V
   method public activeViewTransition ()Lcom/crystalgui/ui/dom/ViewTransition;
@@ -19430,6 +19429,7 @@ com/crystalgui/ui/dom/UIElement
   method public,final shadowChildren ()Ljava/util/List;
   method public,final shadowHost ()Lcom/crystalgui/style/Styleable;
   method public,final shadowRoot ()Lcom/crystalgui/ui/dom/ShadowRoot;
+  method public,final setState (Ljava/lang/String;Z)V
   method public,final siblings ()Ljava/util/List;
   method public,final slottedInto ()Lcom/crystalgui/style/Styleable;
   method public,final styleEngine ()Lcom/crystalgui/style/StyleEngine;

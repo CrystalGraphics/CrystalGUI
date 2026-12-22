@@ -1,6 +1,6 @@
 /* ua/scene.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
  * widget.scene: SceneView and its parts (what it draws its outlines, previews and moves from), SceneMarker, the tool
- * buttons. Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
+ * buttons. crystal.css imports the parts; rule order across them matters.
  */
 
 sceneview {

@@ -1,6 +1,6 @@
 /* ua/config-kit.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
  * The graph editor's and the configurator's tokens, graph nodes and ports, the control kit, search fields, quick input and the colour selector.
- * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
+ * crystal.css imports the parts; rule order across them matters.
  */
 
 :root {

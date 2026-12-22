@@ -1,6 +1,6 @@
 /* ua/vfxlab.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
  * The VFX Lab (app.vfxlab): toolbar, effect tree | viewport | inspector, status bar.
- * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
+ * crystal.css imports the parts; rule order across them matters.
  */
 
 vfxlab {

@@ -1,7 +1,7 @@
 /* ua/profiler.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
  * The frame profiler: strip, frame header, flame chart and detail tabs, then its settings page; then the
  * Application Inspector.
- * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
+ * crystal.css imports the parts; rule order across them matters.
  */
 
 frameprofiler {

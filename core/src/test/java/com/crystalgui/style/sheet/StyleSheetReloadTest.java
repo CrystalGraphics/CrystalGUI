@@ -85,9 +85,9 @@ public class StyleSheetReloadTest extends UiDocumentTestBase {
     }
 
     @Test
-    public void aPartOfTheUserAgentSheetReadsTheWholeSheetAgain() {
+    public void aFileTheBuiltInSheetImportsReadsTheWholeSheetAgain() {
         int rules = StyleSheet.DEFAULT.getRules().size();
-        StyleSheet.DEFAULT.refill(StyleSheet.Source.of(EDITED, "test:edited"));
+        StyleSheet.DEFAULT.refill(StyleSheet.Source.of("@import \"ua/desktop.css\";", "crystalgui:ui/styles/crystal.css"));
         assertTrue(StyleSheetRegistry.reload("crystalgui:ui/styles/ua/desktop.css"));
         assertEquals(rules, StyleSheet.DEFAULT.getRules().size());
     }

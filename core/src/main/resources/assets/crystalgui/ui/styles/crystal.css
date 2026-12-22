@@ -1,0 +1,22 @@
+/* The built-in styles: every file, in order. A rule in a later file wins a tie with one in an earlier file. */
+
+@import "ua/fonts.css";
+@import "ua/core.css";
+@import "ua/widgets.css";
+@import "ua/editor.css";
+@import "ua/overlays.css";
+@import "ua/config-kit.css";
+@import "ua/inspector.css";
+@import "ua/graph.css";
+@import "ua/workbench.css";
+@import "ua/panels.css";
+@import "ua/search.css";
+@import "ua/samples.css";
+@import "ua/uibuilder.css";
+@import "ua/profiler.css";
+@import "ua/vfxlab.css";
+@import "ua/cues.css";
+@import "ua/game.css";
+@import "ua/gallery.css";
+@import "ua/scene.css";
+@import "ua/desktop.css";

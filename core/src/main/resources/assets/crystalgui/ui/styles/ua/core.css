@@ -1,6 +1,6 @@
 /* ua/core.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
  * Base text metrics, the top layer, corner policy and the focus ring.
- * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
+ * crystal.css imports the parts; rule order across them matters.
  */
 
 /* The user-agent sheet: what a widget needs to function, never how it looks. Not injected: add StyleSheet.DEFAULT. */

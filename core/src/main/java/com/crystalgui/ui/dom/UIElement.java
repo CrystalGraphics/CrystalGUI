@@ -2050,8 +2050,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     private Set<String> customStates = Collections.emptySet();
 
     /**
-     * Turns a state of this element's own on or off. CSS reads it with {@code :state()}, and only the element's own
-     * class can change it: the web's {@code ElementInternals.states}.
+     * Turns a state of this element's own on or off. CSS reads it with {@code :state()}, as the web's
+     * {@code ElementInternals.states}.
      *
      * <pre>{@code
      * public class QuestSlot extends UIElement {
@@ -2066,7 +2066,13 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * .board::part(slot):state(locked)    { opacity: 0.5; }
      * }</pre>
      *
+     * <p>An element that is built from others can set theirs:</p>
+     * <pre>{@code
+     * row.setState("selected", row == chosen);     // .quest-row:state(selected)
+     * }</pre>
+     *
      * <ul>
+     *   <li>Set a state only on your own elements and the ones you made. Another class's states are its own.</li>
      *   <li>The name has no colon, and is a CSS name: letters, numbers, {@code -} and {@code _}, not starting with a
      *       number.</li>
      *   <li>It is never saved or sent, as {@code :hover} is not. Set it on each side from what is.</li>
@@ -2075,7 +2081,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      *
      * @throws IllegalArgumentException for a name that is not a CSS name
      */
-    protected final void setState(String name, boolean on) {
+    public final void setState(String name, boolean on) {
         if (!CssSyntax.isName(name)) {
             throw new IllegalArgumentException("a state's name is a CSS name with no colon, such as 'locked': " + name);
         }

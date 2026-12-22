@@ -1,6 +1,6 @@
 /* ua/uibuilder.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
  * The UI Builder: design surface, artboard, canvas overlays and handles, the Hierarchy and Library panels, the inspector's box model, the Styles tab and the style labs.
- * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
+ * crystal.css imports the parts; rule order across them matters.
  */
 
 surface {
