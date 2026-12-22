@@ -66,7 +66,7 @@ public class Inspector extends UIElement implements DataProvider {
      * last row instead of at the bottom of the region, and a wheel notch moved the inner one sideways
      * and the outer one down. The project tree never showed either, having only ever had one.</p>
      */
-    public static final String SCROLL_CLASS = "__inspector-scroll__";
+    public static final String SCROLL_CLASS = "inspector-scroll";
 
     /** What is shown while nothing can be described, for a host to reword. */
     public EmptyState emptyState() {

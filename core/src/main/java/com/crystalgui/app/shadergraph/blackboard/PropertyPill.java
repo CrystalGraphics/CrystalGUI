@@ -1,5 +1,6 @@
 package com.crystalgui.app.shadergraph.blackboard;
 
+import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgui.ui.service.DragPreview;
@@ -27,18 +28,19 @@ import com.crystalgui.widget.text.UIText;
  */
 public class PropertyPill extends UIElement {
 
-    public static final String PILL_CLASS = "__property-pill__";
-    public static final String CAPSULE_CLASS = "__capsule__";
-    public static final String DOT_CLASS = "__dot__";
-    public static final String NAME_CLASS = "__name__";
-    public static final String TYPE_CLASS = "__type__";
+    public static final Name NAME = Name.of("propertypill");
+
+    public static final String CAPSULE_CLASS = "property-pill-capsule";
+    public static final String DOT_CLASS = "property-pill-dot";
+    public static final String NAME_CLASS = "property-pill-name";
+    public static final String TYPE_CLASS = "property-pill-type";
 
     /** On the row while it is the Blackboard's selection. */
-    public static final String SELECTED_CLASS = "__selected__";
+    public static final String SELECTED_STATE = "selected";
 
     /** On the row while its name is being typed, so the capsule can step out of the way. */
-    public static final String RENAMING_CLASS = "__renaming__";
-    public static final String EDITOR_CLASS = "__rename__";
+    public static final String RENAMING_STATE = "renaming";
+    public static final String EDITOR_CLASS = "property-rename";
 
     private final String propertyId;
 
@@ -77,8 +79,8 @@ public class PropertyPill extends UIElement {
     public final Signal.Value<MouseEvent.Down> onPressed = new Signal.Value<>();
 
     public PropertyPill(GraphProperty property) {
+        super(NAME);
         this.propertyId = property.id();
-        addClass(PILL_CLASS);
         capsule.addClass(CAPSULE_CLASS);
         dot.addClass(DOT_CLASS);
         name = new UIText(property.name());
@@ -115,8 +117,7 @@ public class PropertyPill extends UIElement {
         append(type);
         installPress();
 
-        rename = new InlineRename(this, EDITOR_CLASS, RENAMING_CLASS, property.name(), name::setText,
-                this::invalidateStyleMatch);
+        rename = new InlineRename(this, EDITOR_CLASS, RENAMING_STATE, property.name(), name::setText);
         // Forwarded rather than exposed: onRenamed and onRenameEnded are this row's published surface and
         // its host is already connected to them. Handing out the helper's signals instead would make the
         // pill's API depend on how the gesture happens to be implemented.
@@ -228,10 +229,7 @@ public class PropertyPill extends UIElement {
     public PropertyPill setSelected(boolean value) {
         if (selected == value) return this;
         selected = value;
-        if (value) addClass(SELECTED_CLASS); else removeClass(SELECTED_CLASS);
-        // The class is what the sheet styles; :checked would need a pseudo-class on an element that has
-        // no natural checked meaning, and this row is not a control.
-        invalidateStyleMatch();
+        setState(SELECTED_STATE, value);
         return this;
     }
 }

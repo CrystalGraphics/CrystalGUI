@@ -554,14 +554,14 @@ colorselector .__side__ dropdown:focus-visible {
 graphnode {
     font-size: 16px;
 }
-graphnode .__title__ {
+graphnode .node-title {
     font-size: 18px;
 }
-graphview .__editor__ .__editor-label__ {
+graphview .port-editor .port-editor-label {
     font-size: 14px;
 }
-graphview .__editor__ textfield,
-graphview .__editor__ dropdown {
+graphview .port-editor textfield,
+graphview .port-editor dropdown {
     min-width: 48px;
     height: 22px;
     min-height: 22px;
@@ -571,9 +571,9 @@ graphview .__editor__ dropdown {
     color: var(--graph-text-bright);
     font-size: 14px;
 }
-graphview .__editor__ checkbox,
-graphview .__editor__ checkbox .__mark__,
-graphview .__editor__ checkbox::part(mark) {
+graphview .port-editor checkbox,
+graphview .port-editor checkbox .__mark__,
+graphview .port-editor checkbox::part(mark) {
     width: 22px;
     height: 22px;
     min-height: 22px;

@@ -16,6 +16,7 @@ import com.crystalgraphics.shadergraph.CgShaderNodeRegistry;
 import com.crystalgui.graph.GraphDocument;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.core.dispose.Disposable;
+import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.ui.dom.UIDocument;
@@ -56,15 +57,16 @@ import javax.annotation.Nullable;
  */
 public class MainPreviewPanel extends UIElement implements Disposable {
 
-    public static final String PANEL_CLASS = "__main-preview__";
+    public static final Name NAME = Name.of("mainpreview");
+
     /** The header strip. A CONTAINER, matching the configurator's group heading exactly — see the
      * stylesheet note on why the title cannot be the strip itself. */
-    public static final String HEAD_CLASS = "__head__";
-    public static final String TITLE_CLASS = "__title__";
-    public static final String SURFACE_CLASS = "__surface__";
+    public static final String HEAD_CLASS = "main-preview-head";
+    public static final String TITLE_CLASS = "main-preview-title";
+    public static final String SURFACE_CLASS = "main-preview-surface";
 
     /** On the panel while an orbit drag is live, so the cursor holds for the whole gesture. */
-    public static final String ORBITING_CLASS = "__orbiting__";
+    public static final String ORBITING_STATE = "orbiting";
 
     /** Radians of orbit per physical pixel dragged. A full turn in roughly a panel-width of travel. */
     private static final float ORBIT_PER_PIXEL = 0.01f;
@@ -135,12 +137,12 @@ public class MainPreviewPanel extends UIElement implements Disposable {
 
     public MainPreviewPanel(GraphDocument document, CgShaderNodeRegistry shaderNodes,
                             CgMasterNode master, CgMainPreviewRenderer renderer) {
+        super(NAME);
         this.document = document;
         this.shaderNodes = shaderNodes;
         this.master = master;
         this.renderer = renderer;
 
-        addClass(PANEL_CLASS);
         // Head is a row CONTAINER and the title is a child of it, which is the configurator's own
         // structure and the reason its headings sit centred. A UIText draws its glyphs from its own box
         // top, so making the text BE the strip leaves nothing that can centre it — `align-items` needs a
@@ -241,7 +243,7 @@ public class MainPreviewPanel extends UIElement implements Disposable {
             if (window == null) return;
             dragYaw = yaw;
             dragPitch = pitch;
-            addClass(ORBITING_CLASS);
+            setState(ORBITING_STATE, true);
             // The BUTTON that started it, not the default. A drag ends when its OWN button is released,
             // and `startDrag` without one assumes left — so a middle-drag was never told its button came
             // up. The implicit capture release still fires, leaving a live drag with no button held that
@@ -258,7 +260,7 @@ public class MainPreviewPanel extends UIElement implements Disposable {
 
                         @Override
                         public void onDragEnd(float mouseX, float mouseY) {
-                            removeClass(ORBITING_CLASS);
+                            setState(ORBITING_STATE, false);
                         }
 
                         @Override
@@ -267,7 +269,7 @@ public class MainPreviewPanel extends UIElement implements Disposable {
                             // way out of an accidental drag that has spun the mesh somewhere useless.
                             yaw = dragYaw;
                             pitch = dragPitch;
-                            removeClass(ORBITING_CLASS);
+                            setState(ORBITING_STATE, false);
                         }
                     });
             event.stopPropagation();

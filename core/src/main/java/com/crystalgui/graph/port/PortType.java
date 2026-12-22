@@ -15,15 +15,19 @@ package com.crystalgui.graph.port;
  * <p>So CrystalGUI ships the interface and the registry; the consumer ships the types.</p>
  *
  * <h3>The id is also the CSS hook</h3>
- * <p>{@link #cssClass()} is {@code "type-" + id()}, and {@code NodePort} carries it as a class. A theme
- * then writes {@code nodeport.type-vec3 .__dot__ { border-color: #FFF44F; }} and the whole palette —
- * ports <em>and</em> the wires leaving them, since a wire reads its colour from the dot — is a
- * stylesheet's business. Unity applies one colour per data type to ports and edges alike, and that is
+ * <p>{@code NodePort} carries {@link #state()}, the id unless it says otherwise, as a state. A theme colours a
+ * type's ports, and the wires leaving them, in one line:</p>
+ *
+ * <pre>{@code
+ * nodeport:state(vec3) { --port-color: #F6FF9A; }
+ * }</pre>
+ *
+ * <p>Unity applies one colour per data type to ports and edges alike, and that is
  * what makes a dense graph readable without reading a single label.</p>
  */
 public interface PortType {
 
-    /** Stable identifier — {@code "float"}, {@code "vec3"}. Also the CSS class suffix and, later, what
+    /** Stable identifier — {@code "float"}, {@code "vec3"}. Also the CSS state and, later, what
      * {@code 6.2.5}'s codec writes. Must be selector-safe: lowercase, digits, dashes. */
     String id();
 
@@ -81,11 +85,8 @@ public interface PortType {
     // one method returning a UIElement is the whole reason a port TYPE could not live beside the
     // graph model it describes.
 
-    /** Prefix for {@link #cssClass()}. */
-    String CSS_CLASS_PREFIX = "type-";
-
-    /** The class a {@code NodePort} of this type carries, so the theme can colour it. */
-    default String cssClass() {
-        return CSS_CLASS_PREFIX + id();
+    /** The state a {@code NodePort} of this type is in, for a theme to colour: {@code nodeport:state(vec3)}. */
+    default String state() {
+        return id();
     }
 }

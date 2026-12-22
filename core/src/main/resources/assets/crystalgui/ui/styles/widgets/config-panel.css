@@ -1,19 +1,6 @@
 .__scrub-handle__ { cursor: slide-arrow; }
 
 :root {
-    --graph-node-w: 268px;
-    --graph-head-h: 48px;
-    --graph-port-h: 36px;
-    --graph-dot: 14px;
-    --graph-dot-ring: 2px;
-
-    --graph-ctrl-h: 36px;
-    --graph-row-h: 50px;
-    --graph-font: 18px;
-    --graph-pad: 8px;
-    --graph-pad-x: 12px;
-    --graph-gap: 8px;
-
     --cfg-row-h: 40px;
     --cfg-ctrl-h: 36px;
     /* Where a short label's value starts, and nothing else: the label column is a flex basis from it. */

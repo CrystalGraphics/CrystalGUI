@@ -48,17 +48,10 @@ public final class InlineRename {
 
     private final UIElement host;
     private final String editorClass;
-    private final String renamingClass;
+    private final String renamingState;
 
     /** Updates the host's own label. Called before {@link #onCommitted}, so a later blur sees the new value. */
     private final Consumer<String> showName;
-
-    /**
-     * Re-runs selector matching on the host, which only the host can ask for —
-     * {@code invalidateStyleMatch()} is protected. Without it the renaming class is added and never
-     * re-evaluated, so the capsule does not step aside and the editor draws on top of it.
-     */
-    private final Runnable restyle;
 
     /** Fires with a name that is non-empty and actually different. The host writes; this does not. */
     public final Signal.Value<String> onCommitted = new Signal.Value<>();
@@ -73,14 +66,13 @@ public final class InlineRename {
     /** What the label reads now. Held locally so the blur that follows Enter cannot re-report it. */
     private String shown;
 
-    public InlineRename(UIElement host, String editorClass, String renamingClass,
-                        String initialName, Consumer<String> showName, Runnable restyle) {
+    public InlineRename(UIElement host, String editorClass, String renamingState,
+                        String initialName, Consumer<String> showName) {
         this.host = host;
         this.editorClass = editorClass;
-        this.renamingClass = renamingClass;
+        this.renamingState = renamingState;
         this.shown = initialName;
         this.showName = showName;
-        this.restyle = restyle;
     }
 
     /** Keeps the local copy in step when the host's label changes for some other reason. */
@@ -119,9 +111,8 @@ public final class InlineRename {
             end();
         }, false, true);
 
-        host.addClass(renamingClass);
+        host.setState(renamingState, true);
         host.append(editor);
-        restyle.run();
 
         // requestFocus, not requestPointerFocus: this IS keyboard focus and the ring is wanted -- the
         // field appeared in order to be typed into, which is the case :focus-visible exists for.
@@ -159,8 +150,7 @@ public final class InlineRename {
         TextField going = editor;
         editor = null;
         host.remove(going);
-        host.removeClass(renamingClass);
-        restyle.run();
+        host.setState(renamingState, false);
         // AFTER the removal, because that is what cleared the focus -- bug (3).
         onEnded.emit();
     }

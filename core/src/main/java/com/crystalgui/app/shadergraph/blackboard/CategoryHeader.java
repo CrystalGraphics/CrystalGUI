@@ -1,6 +1,7 @@
 package com.crystalgui.app.shadergraph.blackboard;
 
 import com.crystalgui.core.signal.Signal;
+import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.ui.event.MouseEvent;
@@ -24,16 +25,17 @@ import com.crystalgui.ui.event.MouseEvent;
  */
 public class CategoryHeader extends UIElement {
 
-    public static final String HEADER_CLASS = "__category__";
-    public static final String ARROW_CLASS = "__arrow__";
-    public static final String NAME_CLASS = "__name__";
+    public static final Name NAME = Name.of("propertycategory");
+
+    public static final String ARROW_CLASS = "property-category-arrow";
+    public static final String NAME_CLASS = "property-category-name";
 
     /** On the row while its group is folded away. */
-    public static final String COLLAPSED_CLASS = "__collapsed__";
+    public static final String COLLAPSED_STATE = "collapsed";
 
     /** Shared with {@link PropertyPill}, so one pair of rules styles every inline rename on the board. */
     public static final String EDITOR_CLASS = PropertyPill.EDITOR_CLASS;
-    public static final String RENAMING_CLASS = PropertyPill.RENAMING_CLASS;
+    public static final String RENAMING_STATE = PropertyPill.RENAMING_STATE;
 
     /**
      * The fold arrow, as text rather than as a sprite.
@@ -63,8 +65,8 @@ public class CategoryHeader extends UIElement {
     public final Signal.Action onRenameEnded = new Signal.Action();
 
     public CategoryHeader(String category, boolean collapsed) {
+        super(NAME);
         this.category = category;
-        addClass(HEADER_CLASS);
         arrow.addClass(ARROW_CLASS);
         name = new UIText(category);
         name.addClass(NAME_CLASS);
@@ -77,8 +79,7 @@ public class CategoryHeader extends UIElement {
         append(name);
 
         setCollapsed(collapsed);
-        rename = new InlineRename(this, EDITOR_CLASS, RENAMING_CLASS, category, name::setText,
-                this::invalidateStyleMatch);
+        rename = new InlineRename(this, EDITOR_CLASS, RENAMING_STATE, category, name::setText);
         rename.onCommitted.connect(onRenamed::emit);
         rename.onEnded.connect(onRenameEnded::emit);
 
@@ -101,8 +102,7 @@ public class CategoryHeader extends UIElement {
     public CategoryHeader setCollapsed(boolean value) {
         this.collapsed = value;
         arrow.setText(value ? CLOSED_ARROW : OPEN_ARROW);
-        if (value) addClass(COLLAPSED_CLASS); else removeClass(COLLAPSED_CLASS);
-        invalidateStyleMatch();
+        setState(COLLAPSED_STATE, value);
         return this;
     }
 

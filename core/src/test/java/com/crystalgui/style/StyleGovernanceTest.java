@@ -56,15 +56,10 @@ public class StyleGovernanceTest {
             List.of("--editor-", "--syntax-", "--find-match-", "--search-excluded-");
 
     /**
-     * <b>Palette tokens: defined by NO theme, on purpose.</b> A language's brand colour, a graph
-     * port type, a VCS status — these mean the same thing in every theme, so pinning them in one
+     * <b>Palette tokens: defined by NO theme, on purpose.</b> A language's brand colour, a VCS
+     * status — these mean the same thing in every theme, so pinning them in one
      * would force every other theme to restate them (and a light theme that forgot would silently
      * lose Java's orange). They live as their sheet's {@code var()} fallback and nowhere else.
-     *
-     * <p>Named here rather than left to look like a typo, and deliberately by PREFIX with an
-     * exception list: {@code --graph-port-vec3} is palette, {@code --graph-port-label-hover-fg} is
-     * the band's own chrome and must derive like any other surface — a prefix rule alone captured
-     * it once and quietly deleted its derivation.</p>
      */
     private static final List<String> FALLBACK_ONLY_PREFIXES =
             // `--frame-stats-`: a debug readout drawn on its own dark plate, so green/amber/red and the
@@ -75,9 +70,7 @@ public class StyleGovernanceTest {
             // `--gallery-brand-`: the Game Gallery's mark, an emerald-to-blue gradient that is the same on every theme.
             // `--mc-`: Minecraft's own colours (a slot's bevel, its 16 text colours), drawn over its pictures, which
             // look the same on every theme.
-            List.of("--filetype-", "--graph-port-", "--frame-stats-", "--scene-", "--gallery-brand-", "--mc-");
-    private static final Set<String> FALLBACK_ONLY_EXCEPTIONS =
-            Set.of("--graph-port-label-hover-fg");
+            List.of("--filetype-", "--frame-stats-", "--scene-", "--gallery-brand-", "--mc-");
     private static final Set<String> FALLBACK_ONLY_EXACT = Set.of(
             "--decoration-added", "--decoration-renamed", "--decoration-untracked",
             "--decoration-deleted", "--decoration-conflict",
@@ -118,7 +111,6 @@ public class StyleGovernanceTest {
             "--loading-mark-from", "--loading-mark-from-opacity");
 
     private static boolean isFallbackOnly(String token) {
-        if (FALLBACK_ONLY_EXCEPTIONS.contains(token)) return false;
         if (SET_BY_JAVA.contains(token)) return true;
         if (FALLBACK_ONLY_EXACT.contains(token) || OPTIONAL_HOOK_TOKENS.contains(token)) return true;
         return FALLBACK_ONLY_PREFIXES.stream().anyMatch(token::startsWith);

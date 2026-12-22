@@ -371,7 +371,7 @@ public class Tooltip extends UIElement {
      * manager has drawn since Windows 95, which nobody reads and everybody aims at.
      *
      * <p><b>A class rather than a selector on the anchor</b>, and that is forced: a tooltip is a child
-     * of the DOCUMENT, not of what it describes, so {@code .__controls__ tooltip} matches nothing at
+     * of the DOCUMENT, not of what it describes, so {@code .node-controls tooltip} matches nothing at
      * all. Two rules in the shipped sheets were written that way and had never once applied.</p>
      *
      * <p>{@link #setDelay} is the same thing from Java, for a caller who wants a length of its own.</p>

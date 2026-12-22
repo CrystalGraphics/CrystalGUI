@@ -28,14 +28,14 @@ import java.util.List;
  * One box in the graph: a title bar, two columns of ports, any number of controls, and a preview slot.
  *
  * <pre>
- * ┌───────────────────────────────┐  __title-bar__   (title + collapse chevron)
+ * ┌───────────────────────────────┐  node-title-bar  (title + collapse chevron)
  * │ Position                    v │
- * ├───────────────────────────────┤  __ports__       (__inputs__ | __outputs__)
+ * ├───────────────────────────────┤  node-ports      (node-inputs | node-outputs)
  * │ ● A(3)               Out(3) ● │
  * │ ● B(3)                        │
- * ├───────────────────────────────┤  __controls__    (widgets with no port)
+ * ├───────────────────────────────┤  node-controls   (widgets with no port)
  * │ Space            [ World  v ] │
- * ├───────────────────────────────┤  __preview__     (empty until 6.2.7)
+ * ├───────────────────────────────┤  node-preview    (empty until 6.2.7)
  * │ ░░░░░░░ preview ░░░░░░░░░░░░░ │
  * └───────────────────────────────┘
  * </pre>
@@ -59,7 +59,7 @@ import java.util.List;
  * <h3>Collapse hides unconnected ports, not just the body</h3>
  * <p>Unity's rule, and it is the one that makes the feature worth having: a collapsed node in a busy
  * graph should be a title bar and the wires that actually attach to it. The rule itself is a stylesheet
- * selector — {@code graphnode.__collapsed__ nodeport:blank { display: none; }} — because
+ * selector — {@code graphnode:state(collapsed) nodeport:blank { display: none; }} — because
  * {@link NodePort#isBlank()} already publishes connection state to the cascade.</p>
  */
 public class GraphNode extends UIElement {
@@ -75,44 +75,26 @@ public class GraphNode extends UIElement {
      */
     public static final Name NAME = Name.of("graphnode");
 
-    public static final String TITLE_BAR_CLASS = "__title-bar__";
-    public static final String TITLE_CLASS = "__title__";
-    public static final String COLLAPSE_CLASS = "__collapse__";
-    public static final String PORTS_CLASS = "__ports__";
-    public static final String INPUTS_CLASS = "__inputs__";
-    /** On {@link #INPUTS_CLASS} when the node has zero input ports — see {@link #addPort}. */
-    public static final String NO_INPUTS_CLASS = "__no-inputs__";
-    /** On {@link #OUTPUTS_CLASS} when the node declares no outputs. The mirror of
-     * {@link #NO_INPUTS_CLASS}, and it is on the node for the same reason: the selector subset cannot
-     * count children. */
-    public static final String NO_OUTPUTS_CLASS = "__no-outputs__";
-    /** On {@link #INPUTS_CLASS} or {@link #OUTPUTS_CLASS} whenever the node is collapsed AND every port
-     * in that column is blank — see {@link #recomputeEmptyOnCollapse}. Distinct from
-     * {@link #NO_INPUTS_CLASS}: that is structural (this node was never given an input at all) and
-     * permanent; this is connection state and only matters while collapsed — a node like {@code Split}
-     * genuinely has an input port, it is simply unconnected right now, and {@code nodeport:blank} already
-     * hides its row when folded. Without this the column that row sat in keeps its width/padding for a
-     * row that is no longer there. */
-    public static final String EMPTY_WHEN_COLLAPSED_CLASS = "__empty-collapsed__";
-    /** On {@link #PORTS_CLASS} when BOTH columns carry {@link #EMPTY_WHEN_COLLAPSED_CLASS} — see
-     * {@link #recomputeEmptyOnCollapse}. */
-    public static final String PORTS_EMPTY_CLASS = "__ports-empty__";
-    /** On {@link #PORTS_CLASS} whenever the input column has nothing visible in it (structurally
-     * portless, or collapsed with every input blank) — zeroes `.__ports__`'s own column gap, which
-     * otherwise stood as a stray 1px left edge in front of a column with nothing to its left. */
-    public static final String NO_INPUT_GAP_CLASS = "__no-input-gap__";
-    public static final String OUTPUTS_CLASS = "__outputs__";
-    public static final String CONTROLS_CLASS = "__controls__";
-    public static final String CONTROL_ROW_CLASS = "__control-row__";
+    public static final String TITLE_BAR_CLASS = "node-title-bar";
+    public static final String TITLE_CLASS = "node-title";
+    public static final String COLLAPSE_CLASS = "node-collapse";
+    public static final String PORTS_CLASS = "node-ports";
+    public static final String INPUTS_CLASS = "node-inputs";
+    /** On a column of ports while the node is collapsed and none of them is connected, so none of its rows show. */
+    public static final String FOLDED_STATE = "folded";
+    /** On {@link #PORTS_CLASS} while the input column shows nothing. */
+    public static final String NO_INPUTS_STATE = "no-inputs";
+    /** On {@link #PORTS_CLASS} while neither column shows anything. */
+    public static final String NOTHING_SHOWN_STATE = "nothing-shown";
+    public static final String OUTPUTS_CLASS = "node-outputs";
+    public static final String CONTROLS_CLASS = "node-controls";
+    public static final String CONTROL_ROW_CLASS = "node-control-row";
+    public static final String CONTROL_LABEL_CLASS = "node-control-label";
     /** A control that carries this takes the whole row and {@link #addControl} writes it no label. */
-    public static final String FULL_WIDTH_CLASS = "__full-width__";
-    public static final String PREVIEW_CLASS = "__preview__";
+    public static final String FULL_WIDTH_CLASS = "node-full-width";
+    public static final String PREVIEW_CLASS = "node-preview";
     /** On the node while collapsed. */
-    public static final String COLLAPSED_CLASS = "__collapsed__";
-    /** On the node while it is being dragged, so a theme can lift it — the same shape as
-     * {@code splitview.__dragging__}, which exists because the cursor resolves from the capture
-     * target and must not revert mid-gesture. */
-    public static final String MOVING_CLASS = "__moving__";
+    public static final String COLLAPSED_STATE = "collapsed";
 
     private final UIElement titleBar = new UIElement();
     private final UIText title;
@@ -191,7 +173,7 @@ public class GraphNode extends UIElement {
         collapseToggle.addClass(COLLAPSE_CLASS);
         // A real vector chevron (overlay: shape("chevron-down") in default.css) rather than a text
         // glyph — same reasoning as ConfiguratorGroup's identical arrow, which this used to imitate
-        // in letter form only. Rotated by .__collapsed__ on the node itself, not swapped, so the two
+        // in letter form only. Rotated by :state(collapsed) on the node itself, not swapped, so the two
         // states are one drawable that can transition rather than a jump cut.
         titleBar.append(title);
         titleBar.append(collapseToggle);
@@ -201,7 +183,6 @@ public class GraphNode extends UIElement {
         outputs.addClass(OUTPUTS_CLASS);
         ports.append(inputs);
         ports.append(outputs);
-        syncEmptyPortColumns();
 
         controls.addClass(CONTROLS_CLASS);
         preview.addClass(PREVIEW_CLASS);
@@ -209,9 +190,9 @@ public class GraphNode extends UIElement {
         append(titleBar);
         append(ports);
         // NOT controls, NOT preview: both are attached lazily, by the first addControl()/preview() call
-        // — see each. An always-present EMPTY slot still contributes a box: `.__controls__` carries its
+        // — see each. An always-present EMPTY slot still contributes a box: `.node-controls` carries its
         // own darker seam-tint and a real `padding-bottom` (see default.css), so a node with zero controls
-        // used to render that padding as a phantom 1px band stacked on top of `.__ports__`'s own bottom
+        // used to render that padding as a phantom 1px band stacked on top of `.node-ports`'s own bottom
         // seam — a stray 2px gap in front of `Multiply`'s preview, which has no controls at all. Preview
         // learned this lesson first (a node with nothing to show used to still reserve 78px of empty box);
         // controls just never got the same treatment until the phantom seam surfaced it.
@@ -393,7 +374,6 @@ public class GraphNode extends UIElement {
         // an even split there shows a bare empty panel beside Out. `NO_INPUTS_CLASS` is what lets
         // the sheet zero the input column's grow ONLY in that one case, without the sheet needing to
         // count children (which its selector subset cannot do).
-        syncEmptyPortColumns();
         // Connection state can flip long after this port is added, and it has to be re-checked every time
         // it does — see recomputeEmptyOnCollapse.
         port.onBlankChanged.connect(this::recomputeEmptyOnCollapse);
@@ -466,7 +446,7 @@ public class GraphNode extends UIElement {
         // which for a swatch is the whole of what makes it readable.
         if (!widget.hasClass(FULL_WIDTH_CLASS)) {
             UIText rowLabel = new UIText(labelText);
-            rowLabel.addClass(NodePort.LABEL_CLASS);
+            rowLabel.addClass(CONTROL_LABEL_CLASS);
             rowLabel.setHitTest(false);
             // Same reasoning as `GraphNode.title`/`NodePort.label` — see `UIText.forceSelfSizeWidth()`.
             row.append(rowLabel);
@@ -531,68 +511,24 @@ public class GraphNode extends UIElement {
     public GraphNode setCollapsed(boolean value) {
         if (this.collapsed == value) return this;
         this.collapsed = value;
-        if (value) addClass(COLLAPSED_CLASS);
-        else removeClass(COLLAPSED_CLASS);
+        setState(COLLAPSED_STATE, value);
         recomputeEmptyOnCollapse();
         onCollapsedChanged.emit(value);
         return this;
     }
 
 
-    /**
-     * Zeroes the grow of whichever port column has nothing in it.
-     *
-     * <p>An even 50/50 split matches Unity on every node that has BOTH — but a column with no ports has
-     * nothing to justify it a half, and each column carries its own background, so an empty one is
-     * drawn: a bare panel beside {@code Out} on an inputless node, and a darker strip down the inside
-     * of the right border on the master node every graph ends at. The sheet cannot count children, so
-     * the class is what lets it zero the grow in exactly those cases.</p>
-     *
-     * <p><b>Called from the constructor as well as from {@link #addPort}</b>, because a node with NO
-     * ports at all never reaches the add path and both its columns are empty from the start. That is
-     * also the only shape a fixture builds, so a rule for it would otherwise match nothing anywhere --
-     * which is what {@code StyleParityTest} says when the maintenance lives only in the adder.</p>
-     */
-    private void syncEmptyPortColumns() {
-        if (inputPorts.isEmpty()) inputs.addClass(NO_INPUTS_CLASS);
-        else inputs.removeClass(NO_INPUTS_CLASS);
-        if (outputPorts.isEmpty()) outputs.addClass(NO_OUTPUTS_CLASS);
-        else outputs.removeClass(NO_OUTPUTS_CLASS);
-    }
-
-    /** See {@link #EMPTY_WHEN_COLLAPSED_CLASS}. Run on every collapse toggle and every port blank-state
-     * change, since either can flip whether a column's visible rows just went to zero. An empty list is
-     * vacuously all-blank, so this also covers a genuinely portless column with no special case. */
+    /** Run on every collapse and every port whose connection comes or goes: either can empty a column of rows. */
     private void recomputeEmptyOnCollapse() {
-        setEmptyOnCollapse(inputs, inputPorts);
-        setEmptyOnCollapse(outputs, outputPorts);
-        // Visibly empty EITHER because there is structurally nothing here (a portless column, permanent)
-        // OR because collapse just hid every row in it — `.__ports__`'s own `gap: 1px` runs between
-        // the two columns regardless of either one's width, so a genuinely 0-width input column still
-        // left 1px of `.__ports__`'s darker tint standing before the output content, reading as a stray
-        // left edge on an otherwise inputless row (`Position`'s `Out` row is the case that surfaced it).
-        boolean inputsVisiblyEmpty = visiblyEmpty(inputPorts);
-        boolean outputsVisiblyEmpty = visiblyEmpty(outputPorts);
-        if (inputsVisiblyEmpty) ports.addClass(NO_INPUT_GAP_CLASS);
-        else ports.removeClass(NO_INPUT_GAP_CLASS);
-        // Both columns empty leaves `.__ports__` itself with nothing in it but its own 1px-top/1px-bottom
-        // padding — the two seams default.css's own comment describes collapse into ONE two-tone band
-        // with nothing between them to divide, which is the extra "gap" a fully-collapsed, fully-blank
-        // node showed instead of Unity's single hairline. `__ports-empty__` lets the sheet collapse that
-        // padding to a single fixed-height line instead of losing the seam entirely — `.__ports__` still
-        // owns the only divider between the title bar and whatever comes next.
-        if (inputsVisiblyEmpty && outputsVisiblyEmpty) ports.addClass(PORTS_EMPTY_CLASS);
-        else ports.removeClass(PORTS_EMPTY_CLASS);
+        inputs.setState(FOLDED_STATE, collapsed && allBlank(inputPorts));
+        outputs.setState(FOLDED_STATE, collapsed && allBlank(outputPorts));
+        boolean noInputs = visiblyEmpty(inputPorts);
+        ports.setState(NO_INPUTS_STATE, noInputs);
+        ports.setState(NOTHING_SHOWN_STATE, noInputs && visiblyEmpty(outputPorts));
     }
 
     private boolean visiblyEmpty(List<NodePort> ports) {
         return ports.isEmpty() || (collapsed && allBlank(ports));
-    }
-
-    private void setEmptyOnCollapse(UIElement column, List<NodePort> ports) {
-        boolean empty = collapsed && allBlank(ports);
-        if (empty) column.addClass(EMPTY_WHEN_COLLAPSED_CLASS);
-        else column.removeClass(EMPTY_WHEN_COLLAPSED_CLASS);
     }
 
     private static boolean allBlank(List<NodePort> ports) {

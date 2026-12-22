@@ -179,10 +179,10 @@ public class BlackboardOverflowTest extends UiDocumentTestBase {
     @Test
     public void thePlaceholderDoesNotWrapAtTheMinimumWidth() {
         mount(300);
-        float wide = descendantWith(board, "__empty__").box().height();
+        float wide = descendantWith(board, BlackboardPanel.EMPTY_CLASS).box().height();
 
         mount(NARROW);
-        float narrow = descendantWith(board, "__empty__").box().height();
+        float narrow = descendantWith(board, BlackboardPanel.EMPTY_CLASS).box().height();
 
         assertEquals("\"" + BlackboardPanel.EMPTY_MESSAGE + "\" wrapped when the panel got narrow",
                 wide, narrow, 0.5f);

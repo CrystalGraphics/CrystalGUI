@@ -150,8 +150,6 @@ theme {
     --breadcrumb-current-fg: var(--fg);
     --breadcrumb-link-fg: var(--link);
     --breadcrumb-sep-fg: var(--fg-hint);
-    --pill-name-fg: var(--fg);
-    --pill-type-fg: var(--fg-secondary);
     --page-stack-empty-fg: var(--fg-hint);
     --panel-bg: var(--surface-panel);
 
@@ -383,11 +381,9 @@ theme {
     --graph-field: var(--surface-recessed);
     --graph-hairline: var(--divider);
     --graph-header: var(--surface-raised);
-    --graph-panel: var(--surface-panel);
     --graph-port-label-hover-fg: var(--fg);
     --graph-preview-bg: var(--surface-raised);
     --graph-property-node-bg: var(--surface-raised);
-    --graph-seam: var(--surface-base);
     --graph-text: var(--fg-secondary);
     --graph-text-bright: var(--fg);
     --graph-control-row-bg: var(--graph-title-bg);
@@ -403,10 +399,20 @@ theme {
     --graph-selection-ring: light-dark(#3574F0, #44C0FF);
     --graph-title-bg: light-dark(#C8C8CE76, #56565676);
 
+    /* A port's colour, and its wire's, by type: what each means is the same in every theme */
+    --graph-port-dynamic: #B4B4B4;
+    --graph-port-vec1: #84E4E7;
+    --graph-port-vec2: #9AEF92;
+    --graph-port-vec3: #F6FF9A;
+    --graph-port-vec4: #FBCBF4;
+    --graph-port-bool: #9C4FFF;
+    --graph-port-matrix: #8FC1DF;
+    --graph-port-texture: #FF8B8B;
+    --graph-port-sampler: #C1C1C1;
+
     /* The blackboard */
     --blackboard-arrow-fg: var(--fg-hint);
     --blackboard-arrow-hover-fg: var(--fg);
-    --blackboard-empty-fg: var(--fg-hint);
     --blackboard-subtitle-fg: var(--fg-hint);
     --blackboard-type-fg: var(--fg-hint);
     --blackboard-drop-line: var(--graph-selection-ring);

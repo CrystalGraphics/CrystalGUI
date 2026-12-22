@@ -7,6 +7,7 @@ import com.crystalgraphics.shadergraph.CgPreviewGeometry;
 import com.crystalgraphics.shadergraph.CgPreviewRenderer;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 
 /**
@@ -30,13 +31,12 @@ public class ShaderNodePreview extends UIElement {
     private final ShaderGraphPreviews previews;
     private final String nodeId;
 
-    /** The class {@code default.css} sizes this to its slot through. */
-    public static final String PREVIEW_IMAGE_CLASS = "__preview-image__";
+    public static final Name NAME = Name.of("nodepreview");
 
     public ShaderNodePreview(ShaderGraphPreviews previews, String nodeId) {
+        super(NAME);
         this.previews = previews;
         this.nodeId = nodeId;
-        addClass(PREVIEW_IMAGE_CLASS);
         // Nothing is ever clicked here, and letting it take hits would put a dead rectangle over the
         // middle of the node where a drag on the body should start.
         setHitTest(false);
