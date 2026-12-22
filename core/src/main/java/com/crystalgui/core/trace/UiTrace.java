@@ -69,6 +69,13 @@ public final class UiTrace {
     /** Who asked for the work — a stack walk per invalidation, so it is opted into on its own. */
     public static final CgTraceChannel BLAME = CgTrace.channel("crystalgui.blame");
 
+    /**
+     * The inside of {@code paint:tree}: each box as {@code paint:<tag>.<class>}, nested as the tree is, and in it the
+     * steps of its segments ({@code segment:key}, {@code :replay}, {@code :record}, {@code :keep}, {@code :place}). Some
+     * thousand zones a frame, so only its full name switches it on.
+     */
+    public static final CgTraceChannel PAINT = CgTrace.detailChannel("crystalgui.paint");
+
     /** The workspace server's filesystem work: a watcher poll, each stat and its path checks. */
     public static final CgTraceChannel FS = CgTrace.channel("crystalgui.fs");
 
