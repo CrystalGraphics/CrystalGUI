@@ -107,8 +107,6 @@ public class ProblemsPanel extends UIElement implements DataProvider, HeaderCont
     public static final String COUNT_CLASS = "__problem-count__";
     /** Severity, as a class. Same convention as the notification cards. */
     public static final String SEVERITY_PREFIX = "severity-";
-    /** The chevron. Its own hit target, so a file folds on one click. */
-    public static final String TWISTY_CLASS = "__twisty__";
     /** The file heading's icon, from the same theme the project tree uses. */
     public static final String FILETYPE_PREFIX = "filetype-";
     public static final String EMPTY_CLASS = "__problems-empty__";
@@ -801,7 +799,7 @@ public class ProblemsPanel extends UIElement implements DataProvider, HeaderCont
             // A chevron is a control in its own right, which is what lets a file fold on ONE click while
             // choosing a problem still takes two.
             UIElement twisty = new UIElement();
-            twisty.addClass(TWISTY_CLASS);
+            twisty.addClass(TreeView.TWISTY_CLASS);
             twisty.onMouseDown.attachListener((element, event) -> {
                 ProblemNode node = rowItems.get(row);
                 if (node == null || !node.isFile() || tree == null) return;

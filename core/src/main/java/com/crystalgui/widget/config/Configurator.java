@@ -54,9 +54,8 @@ public class Configurator extends UIElement implements DataProvider {
 
     public static final Name NAME = Name.of("configurator");
 
-    public static final String ROW_CLASS = "__configurator__";
-    public static final String LABEL_CLASS = "__label__";
-    public static final String INLINE_CLASS = "__inline__";
+    public static final String LABEL_CLASS = "config-label";
+    public static final String INLINE_CLASS = "config-value";
 
     @Nullable
     private UndoStack history;
@@ -90,10 +89,10 @@ public class Configurator extends UIElement implements DataProvider {
     }
 
     /** On a row holding an inline list, beside {@link #ROW_CLASS}. @see ConfigDescriptor#inlineList */
-    public static final String LIST_ROW_CLASS = "__list-row__";
+    public static final String LIST_ROW_STATE = "list";
 
     /** On a {@link Arrangement#COMPACT} field, beside {@link #ROW_CLASS}. */
-    public static final String COMPACT_CLASS = "__compact__";
+    public static final String COMPACT_STATE = "compact";
 
     /** How a field lays its label and control out. */
     public enum Arrangement {
@@ -145,13 +144,12 @@ public class Configurator extends UIElement implements DataProvider {
                          ConfigControl control) {
         super(NAME);
         this.control = control;
-        addClass(ROW_CLASS);
         // A ROW AS TALL AS A LIST: its label sits against the first entry rather than centred across all of them.
         if (control.descriptor().kind() == ConfigDescriptor.Kind.ARRAY && control.descriptor().inlineList()) {
-            addClass(LIST_ROW_CLASS);
+            setState(LIST_ROW_STATE, true);
         }
         if (arrangement == Arrangement.COMPACT) {
-            addClass(COMPACT_CLASS);
+            setState(COMPACT_STATE, true);
             // The letter in front of its number with no sheet, as the toolbar it sits in is a row.
             StyleGroup.defaultPipeline(getStyle().getLayoutGroup(), l -> l.flexDirection(FlexDirection.ROW));
         }
@@ -180,6 +178,7 @@ public class Configurator extends UIElement implements DataProvider {
             hint.setDescription(control.descriptor().description());
         }
         builtClasses = Set.copyOf(classes());
+        builtStates = Set.copyOf(customStates());
     }
 
     // ── Across refills ──────────────────────────────────────────────────────
@@ -189,6 +188,7 @@ public class Configurator extends UIElement implements DataProvider {
 
     /** The classes the row was built with — the ones {@link #reclaim} keeps. */
     private final Set<String> builtClasses;
+    private final Set<String> builtStates;
 
     private final ConnectionGroup decorations = new ConnectionGroup();
 
@@ -201,7 +201,7 @@ public class Configurator extends UIElement implements DataProvider {
      * row.decorations().add(row.whileConnected(() -> source.changed.connect(this::follow)));
      * }</pre>
      *
-     * <p>A class or a display state set on the row is undone for you. A listener, a watch or a hook is not —
+     * <p>A class, a state or a display state set on the row is undone for you. A listener, a watch or a hook is not —
      * the row cannot know what it was — so it goes in here, or it stays on a row the next fill reuses and acts
      * on whatever the previous one was describing.</p>
      */
@@ -211,12 +211,15 @@ public class Configurator extends UIElement implements DataProvider {
 
     /**
      * Undoes what the last fill did to this row, before a refill hands it out again: its decorations, the classes
-     * it added, a hidden or inert state and a history it named.
+     * and states it added, a hidden or inert state and a history it named.
      */
     void reclaim() {
         decorations.disconnectAll();
         for (String added : new ArrayList<>(classes())) {
             if (!builtClasses.contains(added)) removeClass(added);
+        }
+        for (String added : new ArrayList<>(customStates())) {
+            if (!builtStates.contains(added)) setState(added, false);
         }
         setDisplayed(true);
         control.set(Attribute.INERT, false);

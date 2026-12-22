@@ -243,12 +243,12 @@ A button that opens a menu wears IntelliJ's dropdown gutter, drawn by the user-a
 still yours:
 
 ```java
-eye.setDropdownMark(true);    // button::part(dropdown-gutter), and __dropdown-mark__ on the button
+eye.setDropdownMark(true);    // button::part(dropdown-gutter), and :state(dropdown-mark) on the button
 ```
 
 ### `ActionButton` — a command or a menu, as an icon (`widget.composite`)
 
-IntelliJ's `ActionButton`: a `Button` by tag carrying `__action-button__`, not a focus stop.
+IntelliJ's `ActionButton`: a `Button` by tag with `:state(action)`, not a focus stop.
 
 ```java
 ActionButton.command(TreeViewCommands.COLLAPSE_ALL)          // runs a command
@@ -266,7 +266,7 @@ ActionButton.command(TOGGLE_ROWS).icon("crystalgui:general/action/viewRows")   /
 ```
 
 - The tooltip is IntelliJ's help tooltip: the command's label, its live chord (`Tooltip.setShortcut`) and the
-  description or hint (`Tooltip.setDescription`), after the `tooltip.__wait__` delay. `tooltip()` is the observable.
+  description or hint (`Tooltip.setDescription`), after the `tooltip.delayed` delay. `tooltip()` is the observable.
 - A command button greys while its command is disabled, re-asked four times a second in a tree.
 - A menu button's second press closes its menu.
 - `whenToggled` shows what a press switches to, flipping on the press.
@@ -296,13 +296,13 @@ search.setRows(rows);                       // roots(query), children, label, is
 search.onChosen.connect(kind -> place(kind));
 ```
 
-A row draws an icon when `Rows.icon(node)` names one, wearing `Rows.iconClass(node)` (`.__entry-icon__`); a category
+A row draws an icon when `Rows.icon(node)` names one, wearing `Rows.iconClass(node)` (`.search-entry-icon`); a category
 row never does.
 
 ### A searchable popover — `CreateMenu` (`widget.composite`)
 
 `SearchTree` under a draggable title, over a footer. Every one looks alike (Insert, Insert Node, Add property): the
-look is keyed on the `__quick-input__` class its constructor adds.
+look is keyed on `:state(create-menu)`, which its constructor sets.
 
 ```java
 final class ThingMenu extends CreateMenu<Row, Thing> {
@@ -316,7 +316,7 @@ final class ThingMenu extends CreateMenu<Row, Thing> {
 ```
 
 `setFooterText(null)` restores the hints. Rows are 40 px, set from Java: a virtualised row's height is the view's, and
-a sheet `height` on `.__entry__` breaks the tree.
+a sheet `height` on `.search-entry` breaks the tree.
 
 ### A surface's Add menu — `InsertMenu` (`widget.surface.insert`)
 
@@ -478,7 +478,7 @@ It is laid out as Discord's, at a quarter over Discord's sizes, in the theme's c
 `EmojiPicker`): a search box and skin tone button, a category rail whose mark follows the category in view, a grid whose
 headings fold their category and stick to the top, and a footer naming the emoji under the pointer. The rail's marks are
 `ui/icons/emoji/`, chosen by `__category-<id>__`.
-Its emoji are drawn in its `font-family`, so a rule on `.__emoji-picker__` gives it another emoji font
+Its emoji are drawn in its `font-family`, so a rule on `popover:state(emoji-picker)` gives it another emoji font
 (`CGUI_STYLE_RENDER_PIPELINE.md` §8c′).
 On the rail, a line sets the player's two categories and the packs' off from Discord's.
 A pack's icon is rounded, and the footer says which pack a pack emoji is from, its icon at the right.
@@ -651,7 +651,7 @@ vertical bar inside another widget, which no selector reaches, set `--scrollbar-
 
 ```java
 SplitView sv = new SplitView();
-sv.setOrientation(SplitView.Orientation.VERTICAL);   // adds __vertical__ to the root
+sv.setOrientation(SplitView.Orientation.VERTICAL);   // sets :state(vertical) on the root
 sv.first(leftContent).second(rightContent);          // or sv.first().append(…)
 sv.setPercentage(35f).setLimits(10f, 90f);           // 0..100, NOT 0..1
 sv.attachListener(pct -> …);                         // or: onPercentageChanged
@@ -661,7 +661,7 @@ sv.divider();
 **Percentages are 0..100** (limits default to 5..95): `0.35f` clamps to the minimum and collapses the first pane. The
 panes take children; the split does not. Splits nest.
 
-- Tag `splitview` · parts `first`, `divider`, `second`; root gets `__vertical__`
+- Tag `splitview` · parts `first`, `divider`, `second`; root gets `:state(vertical)`
 - Scene: `cgui-gallery` (SplitView page)
 
 ## 9. `TabView` + `Tab`
@@ -696,7 +696,7 @@ tv.footer().append(runButton);                  // pinned below
 
 - **When tabs do not fit** (IntelliJ's "Show tabs in"): `SCROLL` pans the rail and fades the overflowing end;
   `SQUEEZE` shares the width equally, capped at natural width, cutting labels; `WRAP` breaks into rows. The mode is a
-  class on the view (`__tabs-squeeze__`, `__tabs-wrap__`). `stripActions()` sits over the strip's end; a strip that
+  state on the view (`:state(squeeze)`, `:state(wrap)`). `stripActions()` sits over the strip's end; a strip that
   fills it reserves the width with `padding-right`.
 - Structure: a strip holding a rail (a `ScrollerView` with hidden bars, so it pans on the wheel) and a strip bar (a
   `Scroller`), then the panes. `setTabSide` writes `flex-direction` at `DEFAULT` origin and a side class on the root.
@@ -748,7 +748,7 @@ public UIElement options() {
 - Pages arrive through `claim` and `setBase`; a child appended directly is not a page. Fields come from a
   `ToolbarForm` (§12d).
 
-- Tag `contexttoolbar` · pages carry `__context-page__`
+- Tag `contexttoolbar` · pages carry `toolbar-page`
 - Consumer: the UI builder's toolbar row
 
 ## 10. `Tooltip`
@@ -877,7 +877,7 @@ palette.showFor(button, button);
   menu, and the element is focused for real again when the menu closes. Its ancestors keep `:focus-within` too, so a
   search box's ring stays. Typing a plain character closes the menu and types it into the element (`Menu.typingGoesTo`),
   rather than choosing a row by its letter.
-- The fade-in hangs off the `__open__` class (closed at `opacity: 0`, open at `1` in the sheet), giving the transition
+- The fade-in hangs off `:state(shown)` (closed at `opacity: 0`, open at `1` in the sheet), giving the transition
   a from-value out of `display: none`.
 - `Menu` takes items only, focuses its first on open, and handles Up/Down (wrapping), Home/End; Enter/Space come from
   `Button`. **One Tab stop**: items are `CLICK_NOT_TABBABLE`.
@@ -885,7 +885,7 @@ palette.showFor(button, button);
 - **Menus focus on hover** through `Input.requestPointerFocus` (no ring, no scroll), so one row is highlighted and the
   keyboard continues from the pointer.
 - **An icon before a row's label** comes from its command; a menu with any such row reserves the column on all
-  (`__has-icons__`). A checkable row draws its check there instead.
+  (`:state(has-icons)`). A checkable row draws its check there instead.
 
   ```java
   Command.of("new.button", "Button").icon("crystalgui:nodes/ui/button", GlyphRole.CONTROL.cssClass());
@@ -893,7 +893,7 @@ palette.showFor(button, button);
   ```
 
 - **Submenus go through `Menu.addSubmenu(label, child)`**: the row does not close its parent, the child anchors to the
-  row and prefers `Side.RIGHT`, and a `>` arrow is added (`__submenu-arrow__`, `__has-submenu__`). They open on hover
+  row and prefers `Side.RIGHT`, and a `>` arrow is added (`::part(post-icon)`, `:state(has-submenu)`). They open on hover
   after `Menu.DEFAULT_SUBMENU_DELAY` (0.4 s, Windows' `MenuShowDelay`; `setSubmenuDelay`); Right opens at once, Left
   closes back. Closing a parent closes its submenus.
 - **Choosing a leaf closes the whole chain** (`Popover.hideChain()`), stopping at a popover that only contains the
@@ -1162,9 +1162,9 @@ chips.bind(fields.classes(node));
 
 Chromium DevTools' `.cls` pane with Unity UI Builder's removal: prefix completion, several space-separated names at
 once, Enter or Tab takes the highlighted suggestion or the typed text, a chip's cross removes it, Backspace in an empty
-prompt takes the last. A name present is not added twice. Its pieces are classes (`__chips__`, `__chip__`,
-`__chip-label__`, `__chip-remove__`, `__flagged__`, `__chip-prompt__`, `__chip-suggestions__`, `__chip-suggestion__`,
-`__active__`, `__chip-hint__`).
+prompt takes the last. A name present is not added twice. Its pieces are classes (`chips`, `chip`,
+`chip-label`, `chip-remove`, `chip-prompt`, `chip-suggestions`, `chip-suggestion`, `chip-hint`), with `:state(flagged)`
+on a chip and `:state(active)` on a suggestion.
 
 ## 12e. Editing a tree — `TreeEditing` over `TreeEditModel`
 
@@ -1210,10 +1210,10 @@ final class NodeModel implements TreeEditModel<Node> {
 | A drop on a row | top quarter before it, bottom quarter after, middle into it when it is a container; a leaf has only halves; after an open container is its first child — VS Code's `listView.ts` | into it when it is a container, else into its parent |
 | Paste | after the last selected item, in its parent | into a selected container, else beside the selected leaf |
 | Duplicate | offered, just after the last selected item | not offered |
-| Row mark | `__drop-before__`, `__drop-target__`, `__drop-after__` | `__drop-target__` |
+| Row mark | `:state(drop-before)`, `:state(drop-into)`, `:state(drop-after)` | `:state(drop-into)` |
 
 - **Every verb acts on the selection**, outermost items only, in tree order.
-- **Cut is performed at paste**; until then the rows carry `__cut__`. A copy stays for the next paste; a cut is spent
+- **Cut is performed at paste**; until then the rows have `:state(cut)`. A copy stays for the next paste; a cut is spent
   by one.
 - **Keys are on the tree's own keymap** (Mod+X/C/V, Mod+D, F2, Delete). Every tree also answers `TreeViewCommands`:
   Expand Selected (Mod+=), Expand All (Mod+Shift+=), Collapse All (Mod+-). The Edit menu reaches cut, copy and paste
@@ -1272,7 +1272,7 @@ slowest 13.1ms cpu: phases 12.9ms
   `::highlight(framestats-warn|bad)`.
 - **Expanded, the breakdown is the slowest frame's by CPU in the window**, decaying with it; the collapsed hint is the
   live frame's.
-- Thresholds are the engine's, colours the sheet's (`__good__` / `__warn__` / `__bad__` in `widgets/frame-stats.css`).
+- Thresholds are the engine's, colours the sheet's (`:state(good)` / `:state(warn)` / `:state(bad)` in `widgets/frame-stats.css`).
 - **Collecting is held, not switched**: `hold()`/`release()` are counted; a hold enables `crystalgui.frame` and
   `crystalgui.flow`, never `crystalgui.blame`. With no holder it costs one mask test a frame.
 - **`FrameStats` is a view over `CgTrace`'s frame ring**; phase rows are zones on `UiTrace.FRAME`, cross-frame chains

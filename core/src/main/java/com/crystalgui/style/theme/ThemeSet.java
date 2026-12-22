@@ -189,8 +189,8 @@ public final class ThemeSet {
     /** What is under every theme: this generation's own map when it is the same, so comparing the two is quick. */
     private Map<String, String> groundOf(Map<String, UiTheme> registered, Map<String, String> base) {
         if (registered.isEmpty()) return ground.isEmpty() ? ground : Collections.emptyMap();
-        // UNDER THE THEME, and not left to the document's root: --cfg-panel is made from theme variables, so a
-        // theme inside another has to work it out again from its own.
+        // Under the theme, and not left to the document's root: a theme inside another works out again, from its own,
+        // any of the built-in styles' variables that are made from a theme's.
         Map<String, String> now = new HashMap<>(StyleSheet.DEFAULT.rootVariables());
         now.putAll(base);
         return now.equals(ground) ? ground : Collections.unmodifiableMap(now);

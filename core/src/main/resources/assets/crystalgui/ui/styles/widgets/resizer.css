@@ -1,54 +1,68 @@
-.__resizer__ {
+/* Resize handles: the invisible strips along the edges of anything with a resize property.
+ *
+ *   resizer               :state(top | bottom | left | right), and the four corners, such as :state(top-left)
+ */
+
+resizer {
     z-index: 10;
+
+    &:state(top),
+    &:state(bottom) {
+        left: 0;
+        width: 100%;
+        height: 8px;
+        cursor: ns-resize;
+    }
+
+    &:state(left),
+    &:state(right) {
+        top: 0;
+        width: 8px;
+        height: 100%;
+        cursor: ew-resize;
+    }
+
+    /* Over the edges they meet */
+    &:state(top-left),
+    &:state(top-right),
+    &:state(bottom-left),
+    &:state(bottom-right) {
+        z-index: 11;
+        width: 16px;
+        height: 16px;
+    }
+
+    &:state(top-left),
+    &:state(bottom-right) {
+        cursor: nwse-resize;
+    }
+
+    &:state(top-right),
+    &:state(bottom-left) {
+        cursor: nesw-resize;
+    }
+
+    &:state(top),
+    &:state(top-left),
+    &:state(top-right) {
+        top: 0;
+    }
+
+    &:state(bottom),
+    &:state(bottom-left),
+    &:state(bottom-right) {
+        bottom: 0;
+    }
+
+    &:state(left),
+    &:state(top-left),
+    &:state(bottom-left) {
+        left: 0;
+    }
+
+    &:state(right),
+    &:state(top-right),
+    &:state(bottom-right) {
+        right: 0;
+    }
 }
-
-.__resizer-top__,
-.__resizer-bottom__ {
-    width: 100%;
-    height: 8px;
-    left: 0;
-}
-
-.__resizer-left__,
-.__resizer-right__ {
-    width: 8px;
-    height: 100%;
-    top: 0;
-}
-
-.__resizer-top__    { top: 0; }
-
-.__resizer-bottom__ { bottom: 0; }
-
-.__resizer-left__   { left: 0; }
-
-.__resizer-right__  { right: 0; }
-
-.__resizer-top-left__,
-.__resizer-top-right__,
-.__resizer-bottom-left__,
-.__resizer-bottom-right__ {
-    width: 16px;
-    height: 16px;
-    z-index: 11;
-}
-
-.__resizer-top-left__     { top: 0;    left: 0; }
-
-.__resizer-top-right__    { top: 0;    right: 0; }
-
-.__resizer-bottom-left__  { bottom: 0; left: 0; }
-
-.__resizer-bottom-right__ { bottom: 0; right: 0; }
-
-.__resizer-left__,
-.__resizer-right__   { cursor: ew-resize; }
-
-.__resizer-top__,
-.__resizer-bottom__  { cursor: ns-resize; }
-
-.__resizer-top-left__,
-.__resizer-bottom-right__ { cursor: nwse-resize; }
-
-.__resizer-top-right__,
-.__resizer-bottom-left__  { cursor: nesw-resize; }

@@ -118,11 +118,7 @@ public class ContextMenuTest extends UiDocumentTestBase {
     }
 
     private static boolean hasAccelerator(MenuItem item) {
-        for (UIElement child : item.children()) {
-            if (child.hasClass(MenuItem.ACCELERATOR_CLASS)) return true;
-        }
-        // The accelerator is a post-icon, so it may be an internal child rather than a public one.
-        return deepOrNull(item, "." + MenuItem.ACCELERATOR_CLASS) != null;
+        return deepOrNull(item, "." + Button.POST_ICON_PART) != null;
     }
 
     /** Activating a row runs the command through the registry. */
@@ -216,7 +212,7 @@ public class ContextMenuTest extends UiDocumentTestBase {
 
         // And the arrow is still hard right, which is what the auto margin buys -- a fix that merely
         // un-centred the label by dropping the rule would leave the arrow tucked against the text.
-        UIElement arrow = deepOrNull(parent, "." + MenuItem.SUBMENU_ARROW_CLASS);
+        UIElement arrow = deepOrNull(parent, "." + Button.POST_ICON_PART);
         assertNotNull("the submenu row has no arrow", arrow);
         float rowRight = parent.box().width();
         float arrowRight = arrow.box().x() + arrow.box().width();

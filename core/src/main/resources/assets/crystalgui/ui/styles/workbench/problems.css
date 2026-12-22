@@ -109,13 +109,13 @@ problemspanel .__problem__:hover {
     background: var(--list-hover-bg);
 }
 
-problemspanel .__problem__.__selected__,
-problemspanel .__problem__.__selected__:hover {
+problemspanel .__problem__:state(selected),
+problemspanel .__problem__:state(selected):hover {
     background: var(--list-selected-inactive-bg);
 }
 
-problemspanel:focus-within .__problem__.__selected__,
-problemspanel:focus-within .__problem__.__selected__:hover {
+problemspanel:focus-within .__problem__:state(selected),
+problemspanel:focus-within .__problem__:state(selected):hover {
     background: var(--list-selected-bg);
 }
 
@@ -151,7 +151,7 @@ problemspanel .__problem__ .__message__ {
     white-space: nowrap;
 }
 
-problemspanel .__h-scroll__ .__problem__ .__message__ {
+problemspanel treeview:state(horizontal-scroll) .__problem__ .__message__ {
     flex-shrink: 0;
 }
 
@@ -183,21 +183,21 @@ problemspanel .__problem__ .__problem-count__ {
     padding-left: 12px;
 }
 
-problemspanel .__problem__ .__twisty__ {
+problemspanel .__problem__ .tree-twisty {
     width: 24px;
     height: 24px;
     flex-shrink: 0;
 }
 
-problemspanel .__problem__.__collapsed__ .__twisty__ {
+problemspanel .__problem__:state(collapsed) .tree-twisty {
     overlay: shape("chevron-right");
 }
 
-problemspanel .__problem__.__expanded__ .__twisty__ {
+problemspanel .__problem__:state(expanded) .tree-twisty {
     overlay: shape("chevron-down");
 }
 
-problemspanel .__problem__.__leaf__ .__twisty__ {
+problemspanel .__problem__:state(leaf) .tree-twisty {
     overlay: none;
 }
 

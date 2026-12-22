@@ -26,15 +26,15 @@ import com.crystalgui.ui.dom.UISlot;
  * <h3>Its parts are a SHADOW TREE, not internal children</h3>
  *
  * <p>The old engine hid a composite's structure behind four separate mechanisms —
- * {@code markAsInternal()}, {@code addInternalChild()}, a {@code __double-underscore__} class per
+ * {@code markAsInternal()}, {@code addInternalChild()}, a class per
  * part, and {@code acceptsPublicChildren()} returning false so {@code addChild} threw. Every one of
- * them was a convention the cascade could not see, which is why {@code .__content__} was claimed by
+ * them was a convention the cascade could not see, which is why {@code .content} was claimed by
  * three unrelated widgets and a descendant selector reached all of them.</p>
  *
  * <p>All four collapse into one thing here: the parts live in a {@link ShadowRoot}, so a light child
  * a caller adds cannot collide with them, an outer rule cannot match one at all, and each is
  * styleable from outside <b>only</b> through the {@code part} name this class chose to expose —
- * {@code button::part(label)}, never {@code button .__label__}.</p>
+ * {@code button::part(label)}, never {@code button .label}.</p>
  *
  * <h3>Everything else about it is unchanged, deliberately</h3>
  *
@@ -87,7 +87,7 @@ public class Button extends UIElement {
      * is one rule with this class and an ever-growing list of chrome containers without it, which is the
      * kind of list that goes stale the first time somebody adds a chrome button.</p>
      */
-    public static final String LABELLED_CLASS = "__labelled__";
+    public static final String LABELLED_STATE = "labelled";
 
     /** The label's part name. {@code button::part(label)} in a sheet. */
     public static final String LABEL_PART = "label";
@@ -100,7 +100,7 @@ public class Button extends UIElement {
     /** The corner mark saying a press opens a menu. {@code button::part(dropdown-gutter)}. @see #setDropdownMark */
     public static final String DROPDOWN_MARK_PART = "dropdown-gutter";
     /** On a button showing the dropdown mark, for a sheet that styles such a button apart. */
-    public static final String DROPDOWN_MARK_CLASS = "__dropdown-mark__";
+    public static final String DROPDOWN_MARK_STATE = "dropdown-mark";
 
 
     public final Signal.Action onPressed = new Signal.Action();
@@ -213,10 +213,10 @@ public class Button extends UIElement {
         return this;
     }
 
-    /** @see #LABELLED_CLASS */
+    /** @see #LABELLED_STATE */
     private void markLabelled(@Nullable String text) {
-        if (text == null || text.isEmpty()) removeClass(LABELLED_CLASS);
-        else addClass(LABELLED_CLASS);
+        if (text == null || text.isEmpty()) setState(LABELLED_STATE, false);
+        else setState(LABELLED_STATE, true);
     }
 
     /** The label node, for a subclass that needs to style or measure it. */
@@ -323,11 +323,11 @@ public class Button extends UIElement {
             dropdownMark.setHitTest(false);
             dropdownMark.set(Attribute.PART, DROPDOWN_MARK_PART);
             shadow.append(dropdownMark);
-            addClass(DROPDOWN_MARK_CLASS);
+            setState(DROPDOWN_MARK_STATE, true);
         } else {
             shadow.remove(dropdownMark);
             dropdownMark = null;
-            removeClass(DROPDOWN_MARK_CLASS);
+            setState(DROPDOWN_MARK_STATE, false);
         }
         return this;
     }

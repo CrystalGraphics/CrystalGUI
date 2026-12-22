@@ -76,7 +76,7 @@ public class ClientRoutingTest extends UiDocumentTestBase {
 
     private boolean front(ClientPortal portal) {
         applicationDocument.frame(0.016f, 400, 300);
-        return portal.client().hasClass("__client-front__");
+        return portal.client().hasState(ClientRoot.FRONT_STATE);
     }
 
     @Test

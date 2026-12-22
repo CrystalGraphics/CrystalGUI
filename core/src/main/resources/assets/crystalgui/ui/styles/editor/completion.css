@@ -1,7 +1,7 @@
 /* Completions: the list of suggestions that opens as you type in a text editor.
  *
  *   completionpopup
- *     .completion-row       :state(deprecated | inherited), .__selected__
+ *     .completion-row       :state(deprecated | inherited), :state(selected)
  *       symbolicon          what kind of name it is
  *       .completion-label   the name
  *       .completion-params  a method's parameters, or a class's package
@@ -31,7 +31,7 @@ completionpopup {
         padding-right: 24px;
         overflow: hidden;
 
-        &.__selected__ {
+        &:state(selected) {
             background-color: var(--completion-selected-bg);
         }
     }

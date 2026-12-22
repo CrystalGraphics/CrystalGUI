@@ -386,14 +386,14 @@ public class TabViewTest extends UiDocumentTestBase {
     public void tabSideDrivesTheRootDirectionAndTheStateClass() {
         assertEquals(FlexDirection.COLUMN,
                 tabView.getStyle().getComputed(LayoutProperties.FLEX_DIRECTION));
-        assertTrue(tabView.hasClass(TabView.TOP_CLASS));
+        assertTrue(tabView.hasState(TabView.TOP_STATE));
 
         tabView.setTabSide(TabView.TabSide.RIGHT);
 
         assertEquals(FlexDirection.ROW_REVERSE,
                 tabView.getStyle().getComputed(LayoutProperties.FLEX_DIRECTION));
-        assertTrue(tabView.hasClass(TabView.RIGHT_CLASS));
+        assertTrue(tabView.hasState(TabView.RIGHT_STATE));
         assertFalse("the old side class must be cleared",
-                tabView.hasClass(TabView.TOP_CLASS));
+                tabView.hasState(TabView.TOP_STATE));
     }
 }

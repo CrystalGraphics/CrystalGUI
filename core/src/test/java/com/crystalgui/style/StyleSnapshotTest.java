@@ -43,6 +43,7 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.sheet.SourcePlace;
 import com.crystalgui.style.sheet.StyleRule;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.style.theme.ResolvedTheme;
 import com.crystalgui.style.theme.ThemeRegistry;
 import com.crystalgui.style.theme.ThemeSet;
@@ -156,6 +157,11 @@ public class StyleSnapshotTest extends UiDocumentTestBase {
     public void write() throws IOException {
         variables();
         everyTheme("widgets", this::widgets);
+        document.removeAll();
+        StyleSheet ore = StyleSheetRegistry.of("crystalgui:ore");
+        document.styleEngine().addStylesheet(ore);
+        everyTheme("ore", this::widgets);
+        document.styleEngine().removeStylesheet(ore);
         document.removeAll();
         Desktop desktop = Desktop.of(document);
         for (ApplicationKind kind : List.of(CrystalEditor.KIND, VfxLab.KIND, CueSelector.KIND, FrameProfiler.KIND,

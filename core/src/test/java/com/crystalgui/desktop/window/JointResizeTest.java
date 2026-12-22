@@ -33,7 +33,7 @@ import static org.junit.Assert.assertTrue;
  *
  * <p>{@link WindowManager#jointResize} takes the numbers a resize handle would have produced, so the matrix of
  * zones and edges is cheap to cover. That leaves exactly one thing it cannot see — whether a handle is
- * connected to it at all — so one test drags a real {@code __resizer-right__} and the rest do not have
+ * connected to it at all — so one test drags a real {@code resizer:state(right)} and the rest do not have
  * to.</p>
  */
 public class JointResizeTest extends UiDocumentTestBase {
@@ -355,7 +355,7 @@ public class JointResizeTest extends UiDocumentTestBase {
         WindowFrame right = snapped("R", SnapZones.Zone.RIGHT);
         float before = right.left();
 
-        UIElement grabber = deepOrNull(left, ".__resizer-right__");
+        UIElement grabber = deepOrNull(left, "resizer:state(right)");
         assertNotNull("the document has no right-edge resize handle", grabber);
 
         Input input = document.input();

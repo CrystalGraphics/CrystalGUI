@@ -51,13 +51,13 @@ public class CreateMenu<N, T> extends Popover {
     public static final Name NAME = Name.of("createmenu");
 
     /**
-     * The quick-input look — title, search, folders, a footer — which every CreateMenu wears. The sheet keys on
-     * this class rather than on a tag, so a subclass with its own {@link Name} still gets it.
+     * On every CreateMenu, as {@code :state(create-menu)}: a subclass with its own {@link Name} still gets the look
+     * of one, its title, search, folders and footer.
      */
-    public static final String QUICK_INPUT_CLASS = "__quick-input__";
+    public static final String CREATE_MENU_STATE = "create-menu";
 
     /** The line under the list: what the highlighted row is, or which keys do what. @see #setFooterText */
-    public static final String FOOTER_CLASS = "__insert-footer__";
+    public static final String FOOTER_CLASS = "create-menu-footer";
 
     /** What the footer says with nothing to describe, unless a subclass says otherwise. @see #setHints */
     public static final String DEFAULT_HINTS = "↑↓ to choose · Enter to insert · Esc to close";
@@ -65,8 +65,8 @@ public class CreateMenu<N, T> extends Popover {
     /** A row, tall enough for a 14px mark beside the label: the command palette's rhythm. */
     private static final float ROW_HEIGHT = 40f;
 
-    public static final String TITLE_BAR_CLASS = "__title-bar__";
-    public static final String TITLE_CLASS = "__title__";
+    public static final String TITLE_BAR_CLASS = "create-menu-title-bar";
+    public static final String TITLE_CLASS = "create-menu-title";
 
     private final UIElement titleBar = new UIElement();
     private final UIText titleLabel;
@@ -84,7 +84,7 @@ public class CreateMenu<N, T> extends Popover {
     protected CreateMenu(Name name, String title) {
         super(name);
         this.titleLabel = new UIText(title);
-        addClass(QUICK_INPUT_CLASS);
+        setState(CREATE_MENU_STATE, true);
 
         titleBar.addClass(TITLE_BAR_CLASS);
         titleLabel.addClass(TITLE_CLASS);

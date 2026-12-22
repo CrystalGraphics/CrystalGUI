@@ -136,7 +136,7 @@ public final class Preferences {
         // reason is the standing one: a resting value written from Java outranks every rule that would
         // ever want to restyle it, so the hiding belongs in the sheet and this only says WHEN.
         // Identical to InputDialog's prompt, which paid for it first.
-        dialog.addClass(InputDialog.PLACING_CLASS);
+        dialog.setState(InputDialog.PLACING_STATE, true);
         window.scheduler().afterLayout(dialog, (delta, self) -> {
             Box box = dialog.box();
             Box viewport = window.box();
@@ -147,7 +147,7 @@ public final class Preferences {
             if (width <= 0f || height <= 0f) return;   // not laid out yet; look again next frame
             dialog.moveTo(Math.max(0f, (viewport.width() - width) / 2f),
                     Math.max(0f, (viewport.height() - height) / 2f));
-            dialog.removeClass(InputDialog.PLACING_CLASS);
+            dialog.setState(InputDialog.PLACING_STATE, false);
             { self.disconnect(); return; }
         });
     }

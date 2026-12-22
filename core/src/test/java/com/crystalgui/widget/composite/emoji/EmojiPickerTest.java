@@ -104,7 +104,7 @@ public class EmojiPickerTest extends UiDocumentTestBase {
     public void aPressOnACellTypesItsEmoji() {
         ctrlE();
         UIElement cell = null;
-        for (UIElement at : document.querySelectorAll(".__emoji-picker-cell__")) {
+        for (UIElement at : document.querySelectorAll(".emoji-picker-cell")) {
             if (at.box() != null && at instanceof com.crystalgui.widget.text.UIText text && !text.getText().isEmpty()) {
                 cell = at;
                 break;
@@ -224,14 +224,14 @@ public class EmojiPickerTest extends UiDocumentTestBase {
         picker.showCategory(CgEmojiShortcodes.categories().size());   // after Frequently Used
         frame();
         boolean flagsInView = false;
-        for (UIElement at : document.querySelectorAll(".__emoji-picker-heading__")) {
+        for (UIElement at : document.querySelectorAll(".emoji-picker-heading")) {
             if (at.box() != null && "Flags".equals(((com.crystalgui.widget.text.UIText) at).getText())) flagsInView = true;
         }
         StringBuilder seen = new StringBuilder();
-        for (UIElement at : document.querySelectorAll(".__emoji-picker-heading__")) {
+        for (UIElement at : document.querySelectorAll(".emoji-picker-heading")) {
             seen.append('[').append(((com.crystalgui.widget.text.UIText) at).getText()).append(at.box() == null ? " nobox" : "").append(']');
         }
-        UIElement grid = document.querySelector(".__emoji-picker-grid__");
+        UIElement grid = document.querySelector(".emoji-picker-grid");
         assertTrue("the Flags heading is in view; scrollTop " + grid.box().scrollTop() + " of " + grid.box().maxScrollTop()
                 + " h " + grid.box().height() + " headings " + seen, flagsInView);
     }
@@ -253,19 +253,19 @@ public class EmojiPickerTest extends UiDocumentTestBase {
     public void theRailMarksTheCategoryInView() {
         ctrlE();
         frame();
-        assertTrue(document.querySelector(".__category-frequent__.__selected__") != null);
+        assertTrue(document.querySelector(".emoji-category-frequent:state(selected)") != null);
         field.emojiPicker().showCategory(4);
         frame();
         frame();
-        assertTrue(document.querySelector(".__emoji-picker-tab__.__category-activity__.__selected__") != null);
+        assertTrue(document.querySelector(".emoji-picker-tab.emoji-category-activity:state(selected)") != null);
     }
 
     @Test
     public void aSqueezedRailScrollsToTheCategoryInView() {
         ctrlE();
         for (int i = 0; i < 3; i++) document.frame(0.016f, 800, 420);
-        UIElement rail = document.querySelector(".__emoji-picker-rail__");
-        UIElement flags = document.querySelector(".__emoji-picker-tab__.__category-flags__");
+        UIElement rail = document.querySelector(".emoji-picker-rail");
+        UIElement flags = document.querySelector(".emoji-picker-tab.emoji-category-flags");
         assertTrue("too short for eight categories", flags.box().y() + flags.box().height() > rail.box().height());
         field.emojiPicker().showCategory(8);
         for (int i = 0; i < 20; i++) document.frame(0.1f, 800, 420);
@@ -312,15 +312,15 @@ public class EmojiPickerTest extends UiDocumentTestBase {
     public void choosingAToneByHandKeepsThePickerOpen() {
         ctrlE();
         try {
-            float[] button = surfaceCentreOf(document.querySelector(".__emoji-picker-tone__"));
+            float[] button = surfaceCentreOf(document.querySelector(".emoji-picker-tone"));
             pressAt(button[0], button[1]);
             frame();
-            var choices = document.querySelectorAll(".__emoji-picker-tone-choice__");
+            var choices = document.querySelectorAll(".emoji-picker-tone-choice");
             assertEquals("the default hand and Discord's five tones", 6, choices.size());
             float[] dark = surfaceCentreOf(choices.get(5));
             pressAt(dark[0], dark[1]);
             assertTrue("the picker stayed open", field.emojiPicker().isOpen());
-            UIText hand = (UIText) document.querySelector(".__emoji-picker-tone__");
+            UIText hand = (UIText) document.querySelector(".emoji-picker-tone");
             assertEquals(CgEmojiShortcodes.emoji("clap_tone5"), hand.getText());
         } finally {
             field.emojiPicker().setTone(0);
@@ -344,7 +344,7 @@ public class EmojiPickerTest extends UiDocumentTestBase {
         document.focus().requestFocus(field);
         type(":so");
         frame();
-        var list = document.querySelector(".__emoji-shortcodes__").box();
+        var list = document.querySelector(".emoji-shortcodes").box();
         assertEquals("as wide as the field on screen", field.box().width() * field.box().zoom(), list.width() * list.zoom(), 2f);
         assertEquals(1.25f, list.zoom(), 0.001f);
     }
@@ -356,8 +356,8 @@ public class EmojiPickerTest extends UiDocumentTestBase {
         document.focus().requestFocus(field);
         type(":so");
         for (int i = 0; i < 20; i++) frame();
-        UIElement list = document.querySelector(".__emoji-shortcodes__");
-        ScrollerView scroller = (ScrollerView) list.querySelector(".__suggestion-scroller__");
+        UIElement list = document.querySelector(".emoji-shortcodes");
+        ScrollerView scroller = (ScrollerView) list.querySelector(".suggestion-scroller");
         Scroller bar = scroller.verticalScroller();
         assertTrue("long enough to scroll", scroller.box().maxScrollTop() > 0f);
         float[] thumb = surfaceCentreOf(bar.thumb());
@@ -377,10 +377,10 @@ public class EmojiPickerTest extends UiDocumentTestBase {
     public void typingElsewhereInItGoesToTheSearch() {
         ctrlE();
         TextField search = (TextField) document.focus().focused();
-        float[] footer = surfaceCentreOf(document.querySelector(".__emoji-picker-preview__"));
+        float[] footer = surfaceCentreOf(document.querySelector(".emoji-picker-preview"));
         pressAt(footer[0], footer[1]);
         assertSame("a press on its scenery keeps the caret", search, document.focus().focused());
-        UIElement grid = document.querySelector(".__emoji-picker-grid__");
+        UIElement grid = document.querySelector(".emoji-picker-grid");
         document.focus().requestFocus(grid);
         assertSame(grid, document.focus().focused());
         type("sob");
@@ -392,7 +392,7 @@ public class EmojiPickerTest extends UiDocumentTestBase {
     public void itsScrollThumbKeepsAMinimumLengthAndEndsAtTheTracksEnd() {
         ctrlE();
         for (int i = 0; i < 3; i++) frame();
-        ScrollerView grid = (ScrollerView) document.querySelector(".__emoji-picker-grid__");
+        ScrollerView grid = (ScrollerView) document.querySelector(".emoji-picker-grid");
         Scroller bar = grid.verticalScroller();
         assertEquals(50f, bar.thumb().box().height(), 0.5f);
         grid.box().setScroll(0f, grid.box().maxScrollTop());
@@ -410,10 +410,10 @@ public class EmojiPickerTest extends UiDocumentTestBase {
         ctrlE();
         assertEquals("the favourite", SOB, field.emojiPicker().listed().get(0).emoji());
         assertEquals("then the most used", SOB, field.emojiPicker().listed().get(1).emoji());
-        var tabs = document.querySelectorAll(".__emoji-picker-tab__");
-        assertTrue(tabs.get(0).hasClass("__category-favourites__"));
-        assertTrue(tabs.get(1).hasClass("__category-frequent__"));
-        assertEquals("one line, before Discord's", 1, document.querySelectorAll(".__emoji-picker-separator__").size());
+        var tabs = document.querySelectorAll(".emoji-picker-tab");
+        assertTrue(tabs.get(0).hasClass("emoji-category-favourites"));
+        assertTrue(tabs.get(1).hasClass("emoji-category-frequent"));
+        assertEquals("one line, before Discord's", 1, document.querySelectorAll(".emoji-picker-separator").size());
     }
 
     @Test
@@ -442,11 +442,11 @@ public class EmojiPickerTest extends UiDocumentTestBase {
         frame();
         frame();
         UIText cell = null;
-        for (UIElement at : document.querySelectorAll(".__emoji-picker-cell__")) {
+        for (UIElement at : document.querySelectorAll(".emoji-picker-cell")) {
             // one well inside the grid, clear of the pinned heading
             if (at.box() != null && at instanceof UIText text && !text.getText().isEmpty()
-                    && at.box().worldY() > document.querySelector(".__emoji-picker-pinned__").box().worldY() + 100
-                    && at.box().worldY() < document.querySelector(".__emoji-picker-pinned__").box().worldY() + 200) {
+                    && at.box().worldY() > document.querySelector(".emoji-picker-pinned").box().worldY() + 100
+                    && at.box().worldY() < document.querySelector(".emoji-picker-pinned").box().worldY() + 200) {
                 cell = text;
                 break;
             }
@@ -460,21 +460,21 @@ public class EmojiPickerTest extends UiDocumentTestBase {
         document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(x, y, 0, 0, CgMouseCodes.RIGHT_BUTTON, true, 0f, 0L));
         document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(x, y, 0, 0, CgMouseCodes.RIGHT_BUTTON, false, 0f, 0L));
         for (int i = 0; i < 20; i++) document.frame(0.05f, 800, 800);
-        var items = document.querySelectorAll(".__emoji-picker-menu__ menuitem");
+        var items = document.querySelectorAll(".emoji-picker-menu menuitem");
         assertEquals(2, items.size());
         assertTrue("the picker stayed", field.emojiPicker().isOpen());
         assertEquals("a right press types nothing", "", field.getText());
 
-        UIElement grid = document.querySelector(".__emoji-picker-grid__");
-        String before = document.querySelector(".__emoji-picker-tab__.__selected__").classes().toString();
+        UIElement grid = document.querySelector(".emoji-picker-grid");
+        String before = document.querySelector(".emoji-picker-tab:state(selected)").classes().toString();
         float[] favourite = surfaceCentreOf(items.get(0));
         pressAt(favourite[0], favourite[1]);
         for (int i = 0; i < 20; i++) document.frame(0.05f, 800, 800);
         assertEquals(java.util.List.of(emoji), EmojiMemory.favourites());
         assertTrue("the picker stayed", field.emojiPicker().isOpen());
-        assertNotNull("its category appeared", document.querySelector(".__emoji-picker-tab__.__category-favourites__"));
+        assertNotNull("its category appeared", document.querySelector(".emoji-picker-tab.emoji-category-favourites"));
         assertEquals("the view stayed on its category", before,
-                document.querySelector(".__emoji-picker-tab__.__selected__").classes().toString());
+                document.querySelector(".emoji-picker-tab:state(selected)").classes().toString());
         assertTrue("scrolled " + grid.box().scrollTop(), grid.box().scrollTop() > 0f);
 
         document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(x, y, 0, 0, -1, false, 0f, 0L));

@@ -59,10 +59,10 @@ public class DialogFadesByDefaultTest extends UiDocumentTestBase {
     @Test
     public void theOpenClassArrivesAFrameAfterTheBoxDoes() {
         dialog.show();
-        assertTrue("not on the frame it opens", !dialog.hasClass(Dialog.OPEN_CLASS));
+        assertTrue("not on the frame it opens", !dialog.hasState(Dialog.OPEN_STATE));
 
         frame();
-        assertTrue("on the next one, with a box to fade from", dialog.hasClass(Dialog.OPEN_CLASS));
+        assertTrue("on the next one, with a box to fade from", dialog.hasState(Dialog.OPEN_STATE));
     }
 
     /** Without {@code display} in the list there is no fade OUT at all — the box goes on the same frame. */
@@ -209,10 +209,10 @@ public class DialogFadesByDefaultTest extends UiDocumentTestBase {
     public void aClosingDialogStopsShowingAndStopsTakingClicks() {
         dialog.show();
         frame();
-        assertTrue(dialog.hasClass(Dialog.OPEN_CLASS));
+        assertTrue(dialog.hasState(Dialog.OPEN_STATE));
 
         dialog.close();
-        assertTrue("the fade starts at once", !dialog.hasClass(Dialog.OPEN_CLASS));
+        assertTrue("the fade starts at once", !dialog.hasState(Dialog.OPEN_STATE));
         assertTrue("and it is unhittable from that moment, not when the box finally goes",
                 !dialog.isHitTest());
     }

@@ -1872,7 +1872,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
             sparkRow = null;
             if (readout != null) {
                 for (UIText row : readout.rows()) {
-                    if (row.hasClass(FrameStatsOverlay.SPARK_CLASS)) sparkRow = row;
+                    if (row.hasState(FrameStatsOverlay.SPARK_STATE)) sparkRow = row;
                 }
             }
             if (sparkRow != null) {
@@ -2155,7 +2155,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         SplitView split = splitOf0(panel);
         if (split == null) return null;
         for (UIElement each : split.composedChildren()) {
-            if (each.hasClass("__divider__")) return each;
+            if (each.hasClass(SplitView.DIVIDER_CLASS)) return each;
         }
         return null;
     }

@@ -63,7 +63,7 @@ import dev.vfyjxf.taffy.style.TaffyDisplay;
 public final class RowEditing<T> {
 
     /** On the row while it is being edited, so a theme can quiet the rest of it. */
-    public static final String EDITING_CLASS = "__editing__";
+    public static final String EDITING_STATE = "editing";
 
     private final ListView<?> list;
 
@@ -282,9 +282,8 @@ public final class RowEditing<T> {
     public void apply(UIElement row, UIElement label, TextField field, T item) {
         Edit<T> current = editing;
         boolean active = current != null && Objects.equals(current.item(), item);
-        if (active != row.hasClass(EDITING_CLASS)) {
-            if (active) row.addClass(EDITING_CLASS);
-            else row.removeClass(EDITING_CLASS);
+        if (active != row.hasState(EDITING_STATE)) {
+            row.setState(EDITING_STATE, active);
         }
         StyleGroup.inlinePipeline(field.getStyle().getLayoutGroup(),
                 l -> l.display(active ? TaffyDisplay.FLEX : TaffyDisplay.NONE));

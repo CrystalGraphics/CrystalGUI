@@ -24,7 +24,7 @@ import com.crystalgui.ui.dom.UIDocument;
  */
 final class SvgPictureCascade implements SvgPictureEngine {
 
-    private static final String ROOT = "__svg-picture__";
+    private static final String ROOT = "svg-picture";
 
     @Override
     @Nullable

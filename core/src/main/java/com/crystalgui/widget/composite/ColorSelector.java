@@ -58,8 +58,8 @@ public class ColorSelector extends UIElement {
     //
     // Every other composite ported so far keeps its parts in a shadow root, and this one must not.
     // The test is what the SHEETS reach through: 55 shipped rules style a nested WIDGET through this
-    // widget's structure -- `colorselector .__channel-row__ slider .__fill__`, `.__side__ dropdown
-    // .__menu__` -- and `::part()` cannot express either half. A part is a LEAF a rule addresses by
+    // widget's structure -- `colorselector .color-channel slider::part(fill)`, `.color-channel-column
+    // dropdown::part(menu)` -- and `::part()` cannot express either half. A part is a LEAF a rule addresses by
     // name; nothing descends from one, and the slider inside a shadow tree is unreachable besides.
     //
     // Put behind a shadow root, the channel rows collapsed: the label clipped to one character, the
@@ -112,22 +112,22 @@ public class ColorSelector extends UIElement {
                     .primary(COLOR)
                     .build());
 
-    public static final String WHEEL_CLASS = "__wheel__";
-    public static final String RING_CLASS = "__ring__";
-    public static final String SQUARE_CLASS = "__square__";
-    public static final String RING_HANDLE_CLASS = "__ring-handle__";
-    public static final String SQUARE_HANDLE_CLASS = "__square-handle__";
+    public static final String WHEEL_CLASS = "color-wheel";
+    public static final String RING_CLASS = "color-ring";
+    public static final String SQUARE_CLASS = "color-square";
+    public static final String RING_HANDLE_CLASS = "color-ring-handle";
+    public static final String SQUARE_HANDLE_CLASS = "color-square-handle";
     /** The column left of the channels: the swatch pair, then the wheel. */
-    public static final String LEFT_CLASS = "__left__";
+    public static final String LEFT_CLASS = "color-wheel-column";
     /** The column right of the wheel: mode chooser, channel rows, hex. */
-    public static final String SIDE_CLASS = "__side__";
-    public static final String CHANNELS_CLASS = "__channels__";
-    public static final String CHANNEL_ROW_CLASS = "__channel-row__";
-    public static final String HEX_ROW_CLASS = "__hex-row__";
+    public static final String SIDE_CLASS = "color-channel-column";
+    public static final String CHANNELS_CLASS = "color-channels";
+    public static final String CHANNEL_ROW_CLASS = "color-channel";
+    public static final String HEX_ROW_CLASS = "color-hex-row";
     /** The before/after pair above the channels. */
-    public static final String SWATCHES_CLASS = "__swatches__";
-    public static final String SWATCH_ORIGINAL_CLASS = "__swatch-original__";
-    public static final String SWATCH_NEW_CLASS = "__swatch-new__";
+    public static final String SWATCHES_CLASS = "color-swatches";
+    public static final String SWATCH_ORIGINAL_CLASS = "color-swatch-original";
+    public static final String SWATCH_NEW_CLASS = "color-swatch-new";
 
     /**
      * How the four channel rows present the colour.
@@ -582,7 +582,7 @@ public class ColorSelector extends UIElement {
         }
     }
 
-    /** Matches {@code colorselector .__swatches__ .__swatch-original__}/{@code -new__}'s CSS radius —
+    /** Matches {@code .color-swatch-original} and {@code .color-swatch-new}'s CSS radius —
      * kept here rather than read back out of the cascade because there is nothing to read: see
      * {@link ColorField#corners(CgCornerRadii)}'s
      * own doc for why this specific shape can't go through {@code border-radius} at all. */

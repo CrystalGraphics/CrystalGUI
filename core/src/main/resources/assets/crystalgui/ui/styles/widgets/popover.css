@@ -1,20 +1,29 @@
+/* Popovers: panels that open over the page. A menu is one, and so is the list a dropdown opens.
+ *
+ *   popover, menu, dropdown::part(menu)      :open
+ *
+ * A theme sets --menu-bg, --menu-border, --menu-fg, --menu-glass, --menu-radius and --menu-shadow, and how they come and
+ * go with --motion-fade and --motion-fade-fast.
+ */
+
+/* :open and not a state, since a rule can use it after ::part() too */
 popover,
 menu,
-dropdown .__menu__,
 dropdown::part(menu) {
     min-width: 120px;
+    flex-direction: column;
+    padding: 4px;
+    outline: var(--border-width) solid var(--menu-border);
+    border-radius: var(--menu-radius);
     background: var(--menu-bg);
-    outline: 2px var(--menu-border) solid;
+    backdrop-filter: var(--menu-glass);
+    box-shadow: var(--menu-shadow);
     color: var(--menu-fg);
     opacity: 0;
-    transition: opacity var(--motion-fade-fast),
-                display var(--motion-fade-fast) allow-discrete;
-    padding: 4px;
-    flex-direction: column;
     overflow: hidden;
+    transition: opacity var(--motion-fade-fast), display var(--motion-fade-fast) allow-discrete;
 }
 
-/* :open, not a class: a class does not cross a shadow boundary, and a pseudo-class is legal after ::part(). */
 popover:open,
 menu:open,
 dropdown::part(menu):open {

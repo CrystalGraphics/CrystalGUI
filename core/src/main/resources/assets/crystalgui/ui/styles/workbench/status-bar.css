@@ -78,7 +78,6 @@ statusbarview .__left__ breadcrumbs .__crumb-sep__ {
     color: var(--status-bar-hover-fg);
 }
 
-.__status-bar__ tooltip .__label__,
 .__status-bar__ tooltip::part(label) {
     max-width: 510px;
 }

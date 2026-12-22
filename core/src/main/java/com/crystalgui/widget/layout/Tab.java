@@ -21,7 +21,7 @@ import dev.vfyjxf.taffy.style.TaffyDisplay;
 /**
  * One header in a {@link TabView}, together with the content pane it shows.
  *
- * <p>Extends {@link Button}, so it inherits the label, the {@code __pre-icon__}/{@code __post-icon__}
+ * <p>Extends {@link Button}, so it inherits the label, the {@code pre-icon}/{@code post-icon}
  * slots, and Space/Enter activation — a tab is a button that happens to latch.</p>
  *
  * <h3>Selection is a pseudo-class, not a marker class</h3>
@@ -80,10 +80,8 @@ public class Tab extends Button {
                     .build());
 
     /** On the content pane, not on the tab itself. */
-    public static final String PANE_CLASS = "__pane__";
+    public static final String PANE_CLASS = "tab-pane";
 
-    /** The close affordance — see {@link #setClosable}. */
-    public static final String CLOSE_CLASS = "__close__";
 
     /** The close button. {@code tab::part(close)} in a sheet. */
     public static final String CLOSE_PART = "close";
@@ -136,8 +134,8 @@ public class Tab extends Button {
      * off the wire puts that structure in a shadow root.</p>
      *
      * <p><b>TabView cannot, yet.</b> Five shipped rules reach through it — {@code tabview
-     * .__strip-bar__ .__thumb__} into a {@code Scroller}'s own parts, {@code tabview .__pane__ >
-     * graphview} into a tag, {@code dockgroup > tabview > .__strip__ > .__rail__} two levels in from
+     * .tab-indicator::part(thumb)} into a {@code Scroller}'s own parts, {@code tabview .tab-pane >
+     * graphview} into a tag, {@code dockgroup > tabview > .tab-strip > .tab-rail} two levels in from
      * outside — and {@code ::part()} can express none of the three. So the structure stays light, the
      * panes and their contents are described as the ordinary nodes they are, and reconstructing a
      * TabView from that description is <b>M6.8's</b>: it needs {@code exportparts} or a sheet scoped to
@@ -202,10 +200,6 @@ public class Tab extends Button {
         // A Button rather than a bare element: it is a control, so it wants the hover, press and focus
         // behaviour every other control has, and the sheet styles it as one.
         Button button = new Button("");
-        button.addClass(CLOSE_CLASS);
-        // EXPOSED AS A PART, because it lives in the shadow root Tab inherits from Button -- so
-        // `tab .__close__`, which is how four shipped rules address it, reaches nothing on its own.
-        // The class stays beside it: the old engine still reads it, and both ship until 6.9.
         button.set(Attribute.PART, CLOSE_PART);
         button.attachListener(onCloseRequested::emit);
         close = button;

@@ -57,7 +57,7 @@ import javax.annotation.Nullable;
  * <p>The blocks are ordinary LIGHT children. Encapsulation is opt-in per widget (D1, reversed at M6.1)
  * and a widget may host a shadow root only if nothing in the shipped sheets reaches <em>through</em> its
  * structure — {@code tools/port/classify.py} answers {@code LIGHT} here, on one rule:
- * {@code documentationpopup .__markup-code__ > text}, an outer widget reaching past a block into the run
+ * {@code documentationpopup .markup-code > text}, an outer widget reaching past a block into the run
  * inside it. {@code ::part()} has no spelling for that, so a shadow tree would silently unstyle it.</p>
  *
  * <p>The old engine reached the same conclusion by a different route — its blocks had to be public
@@ -77,58 +77,58 @@ public class MarkupView extends UIElement {
     public static final Name NAME = Name.of("markupview");
 
     /** One paragraph of running text. */
-    public static final String PARAGRAPH_CLASS = "__markup-paragraph__";
+    public static final String PARAGRAPH_CLASS = "markup-paragraph";
 
     /** A {@code <pre>} sample — its own box, because it needs a background and keeps its whitespace. */
-    public static final String CODE_BLOCK_CLASS = "__markup-code__";
+    public static final String CODE_BLOCK_CLASS = "markup-code";
 
     /** A heading; the level rides along as {@link #HEADING_LEVEL_PREFIX} + n. */
-    public static final String HEADING_CLASS = "__markup-heading__";
+    public static final String HEADING_CLASS = "markup-heading";
 
-    /** {@code __markup-h__} + the level, so a theme can size {@code h1} apart from {@code h3}. */
-    public static final String HEADING_LEVEL_PREFIX = "__markup-h";
+    /** {@code markup-h} + the level, so a theme can size {@code h1} apart from {@code h3}. */
+    public static final String HEADING_LEVEL_PREFIX = "markup-h";
 
     /** A {@code <ul>} or {@code <ol>} — its items stacked. */
-    public static final String LIST_CLASS = "__markup-list__";
+    public static final String LIST_CLASS = "markup-list";
 
     /** A {@code <li>} — the bullet and the item's own blocks, side by side. */
-    public static final String ITEM_CLASS = "__markup-item__";
+    public static final String ITEM_CLASS = "markup-item";
 
     /** The bullet or number in front of an item. */
-    public static final String BULLET_CLASS = "__markup-bullet__";
+    public static final String BULLET_CLASS = "markup-bullet";
 
     /** The column holding an item's content, so a nested list indents against it. */
-    public static final String ITEM_BODY_CLASS = "__markup-item-body__";
+    public static final String ITEM_BODY_CLASS = "markup-item-body";
 
     /** A {@code <blockquote>}. */
-    public static final String QUOTE_CLASS = "__markup-quote__";
+    public static final String QUOTE_CLASS = "markup-quote";
 
     /** A {@code <dl>} — the two-column block a documentation section table is drawn as. */
-    public static final String DEFINITIONS_CLASS = "__markup-definitions__";
+    public static final String DEFINITIONS_CLASS = "markup-definitions";
 
     /** One {@code <dt>}/{@code <dd>} pair, side by side. */
-    public static final String DEFINITION_ROW_CLASS = "__markup-definition__";
+    public static final String DEFINITION_ROW_CLASS = "markup-definition";
 
     /** The label column of a row. */
-    public static final String TERM_CLASS = "__markup-term__";
+    public static final String TERM_CLASS = "markup-term";
 
     /** The value column of a row. */
-    public static final String DETAIL_CLASS = "__markup-detail__";
+    public static final String DETAIL_CLASS = "markup-detail";
 
     /** A {@code <table>}. */
-    public static final String TABLE_CLASS = "__markup-table__";
+    public static final String TABLE_CLASS = "markup-table";
 
     /** A {@code <caption>}. */
-    public static final String TABLE_CAPTION_CLASS = "__markup-caption__";
+    public static final String TABLE_CAPTION_CLASS = "markup-caption";
 
     /** One {@code <tr>}. */
-    public static final String TABLE_ROW_CLASS = "__markup-row__";
+    public static final String TABLE_ROW_CLASS = "markup-row";
 
     /** One {@code <td>} or {@code <th>}. */
-    public static final String TABLE_CELL_CLASS = "__markup-cell__";
+    public static final String TABLE_CELL_CLASS = "markup-cell";
 
     /** On a cell that came from {@code <th>}. */
-    public static final String TABLE_HEADER_CLASS = "__markup-header-cell__";
+    public static final String TABLE_HEADER_CLASS = "markup-header-cell";
 
     /**
      * The quote's rule, as a <b>node</b> rather than a border.
@@ -137,7 +137,7 @@ public class MarkupView extends UIElement {
      * on which edge is named — so a single edge is spelled as a 1px-wide box. {@code statusbarview}'s
      * separators are the same shape.</p>
      */
-    public static final String QUOTE_RULE_CLASS = "__markup-quote-rule__";
+    public static final String QUOTE_RULE_CLASS = "markup-quote-rule";
 
     /** {@code ::highlight()} band for inline {@code <code>}. */
     public static final String CODE_RANGE = "markup-code";
@@ -167,7 +167,7 @@ public class MarkupView extends UIElement {
      * <p>A class and not a pseudo-class: {@code :hover} is true anywhere in a paragraph, and this has to
      * mean "over one of its links".</p>
      */
-    public static final String LINK_HOVER_CLASS = "__markup-link-hover__";
+    public static final String LINK_HOVER_STATE = "link-hover";
 
     /**
      * Every band this view writes, cleared on each run before any is set.
@@ -411,8 +411,8 @@ public class MarkupView extends UIElement {
         // A class rather than a style write, because "prose is an I-beam" is a decision the sheet should
         // own. It is also what the engine already says about state a widget flips from its own listener:
         // a class, re-evaluated on your terms, never a pseudo-class.
-        if (span == null) run.removeClass(LINK_HOVER_CLASS);
-        else run.addClass(LINK_HOVER_CLASS);
+        if (span == null) run.setState(LINK_HOVER_STATE, false);
+        else run.setState(LINK_HOVER_STATE, true);
     }
 
     // ── Building ─────────────────────────────────────────────────────────────
@@ -424,7 +424,7 @@ public class MarkupView extends UIElement {
                 return text(block.spans(), PARAGRAPH_CLASS);
             case HEADING: {
                 UIText heading = text(block.spans(), HEADING_CLASS);
-                heading.addClass(HEADING_LEVEL_PREFIX + Math.max(1, Math.min(6, block.level())) + "__");
+                heading.addClass(HEADING_LEVEL_PREFIX + Math.max(1, Math.min(6, block.level())));
                 return heading;
             }
             case CODE:

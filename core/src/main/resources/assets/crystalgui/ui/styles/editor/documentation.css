@@ -31,7 +31,7 @@ documentationpopup {
     line-height: 1.15;
 
     /* A width the player dragged it to is theirs */
-    &.__user-sized-width__ {
+    &:state(user-sized-width) {
         min-width: 0;
         max-width: none;
     }
@@ -157,7 +157,7 @@ documentationpopup {
         gap: 6px;
         overflow: auto;
 
-        documentationpopup.__user-sized-height__ & {
+        documentationpopup:state(user-sized-height) & {
             height: 0;
             min-height: 0;
             max-height: none;
@@ -171,9 +171,9 @@ documentationpopup {
         line-height: 1.45;
     }
 
-    .__markup-paragraph__,
-    .__markup-bullet__,
-    .__markup-code__ > text {
+    .markup-paragraph,
+    .markup-bullet,
+    .markup-code > text {
         font-size: var(--font-size-label);
         line-height: 1.45;
     }

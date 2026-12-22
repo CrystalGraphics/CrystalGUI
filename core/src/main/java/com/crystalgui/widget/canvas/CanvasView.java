@@ -49,7 +49,7 @@ import java.util.Set;
  * <h3>Structure</h3>
  * <pre>
  * CanvasView            overflow: hidden — the fixed window, and the element gestures are read on
- *   └── content         {@code __content__}, absolutely positioned, carries translate+scale
+ *   └── content         absolutely positioned, carries translate+scale
  *         └── nodes     the caller's elements, placed in world coordinates
  * </pre>
  * <p>Nodes go through {@link #content()} or {@link #addNode}; {@code addChild} on the canvas itself
@@ -89,11 +89,11 @@ public class CanvasView extends UIElement {
 
     /** The transformed plane. Themes target it to paint a grid — a background on this element is in
      * world space and therefore scales and slides with the view for free. */
-    public static final String CONTENT_CLASS = "__content__";
+    public static final String CONTENT_CLASS = "canvas-content";
 
     /** On the canvas itself while a pan drag is live, so {@code cursor: grabbing} is a stylesheet's
      * decision rather than a hard-coded one. */
-    public static final String PANNING_CLASS = "__panning__";
+    public static final String PANNING_STATE = "panning";
 
     private final UIElement content = new UIElement();
 
@@ -764,8 +764,7 @@ public class CanvasView extends UIElement {
     private void setPanning(boolean value) {
         if (this.panning == value) return;
         this.panning = value;
-        if (value) addClass(PANNING_CLASS);
-        else removeClass(PANNING_CLASS);
+        setState(PANNING_STATE, value);
     }
 
     // ── Plumbing ────────────────────────────────────────────────────────────

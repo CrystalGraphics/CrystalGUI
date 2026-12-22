@@ -370,15 +370,7 @@ animationstab {
         font-size: var(--font-size-body);
     }
 
-    .tree-twisty {
-        width: 24px;
-        height: 24px;
-        flex-shrink: 0;
-        margin-left: 8px;
-    }
-
-    :state(collapsed) > .tree-twisty { overlay: shape("chevron-right"); }
-    :state(expanded) > .tree-twisty { overlay: shape("chevron-down"); }
+    .tree-twisty { margin-left: 8px; }
 }
 
 .flame-empty,

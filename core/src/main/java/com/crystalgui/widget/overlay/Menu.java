@@ -74,11 +74,9 @@ public class Menu extends Popover {
     /** What scrolls the items once the menu is taller than the window. */
     public static final String SCROLLER_PART = "scroller";
 
-    /** A grouping rule between items. @see #addSeparator() */
-    public static final String SEPARATOR_PART = "separator";
 
     /** The same rule's other half, for the light tree this actually lives in. @see #addSeparator */
-    public static final String SEPARATOR_CLASS = "__separator__";
+    public static final String SEPARATOR_CLASS = "menu-separator";
 
     /**
      * On a menu that contains at least one checkable row, so <b>every</b> row reserves the mark gutter.
@@ -89,14 +87,14 @@ public class Menu extends Popover {
      * Windows' own context menu, {@code Refresh} and {@code Paste} line up with the rows that have icons
      * precisely because of this. Reserving it on <em>all</em> menus is the other wrong answer: an ordinary
      * context menu would carry a dead column for a mark none of its rows can ever show, which is why the
-     * base sheet gives {@code __mark__} zero width by default.</p>
+     * base sheet gives {@code mark} zero width by default.</p>
      *
      * @see #addCheckableItem(String)
      */
-    public static final String HAS_CHECKABLE_CLASS = "__has-checkable__";
+    public static final String HAS_CHECKABLE_STATE = "has-checks";
 
     /** On a menu with any row drawing an icon, so every row reserves the icon column. @see MenuItem#setIcon */
-    public static final String HAS_ICONS_CLASS = "__has-icons__";
+    public static final String HAS_ICONS_STATE = "has-icons";
 
     /** Fires with the activated item. Emitted before the menu closes, so a listener can inspect it. */
     public final Signal.Value<MenuItem> onItemActivated = new Signal.Value<>();
@@ -211,7 +209,7 @@ public class Menu extends Popover {
      * A row whose checked state is shown with a mark — a toggle, as opposed to a command.
      *
      * <p>Adding one switches the <b>whole menu</b> to a reserved mark gutter, so every row's label stays
-     * on the same left edge whether or not it can be checked. See {@link #HAS_CHECKABLE_CLASS} for why
+     * on the same left edge whether or not it can be checked. See {@link #HAS_CHECKABLE_STATE} for why
      * that is a menu-level decision rather than a per-item one.</p>
      *
      * <p>Use {@link MenuItem#setSelected} to tick it. The two are separate on purpose: this says the mark
@@ -221,7 +219,7 @@ public class Menu extends Popover {
     public MenuItem addCheckableItem(String label) {
         MenuItem item = addItem(label);
         item.setCheckable(true);
-        addClass(HAS_CHECKABLE_CLASS);
+        setState(HAS_CHECKABLE_STATE, true);
         return item;
     }
 
@@ -239,13 +237,7 @@ public class Menu extends Popover {
      */
     public UIElement addSeparator() {
         UIElement separator = new UIElement();
-        // THE CLASS AS WELL AS THE PART, because this is a LIGHT child: `append` puts it in the menu's
-        // SLOT, and a `part` attribute names something only inside a shadow root. So `menu::part(separator)`
-        // reached nothing, `menu .__separator__` had no class to match, and every separator in every menu
-        // was an unstyled zero-height node -- present, correct, and invisible. The menus ran together as
-        // one undifferentiated list, which reads as the builder never having emitted them.
         separator.addClass(SEPARATOR_CLASS);
-        separator.set(Attribute.PART, SEPARATOR_PART);
         separator.setHitTest(false);
         append(separator);
         return separator;
@@ -267,7 +259,7 @@ public class Menu extends Popover {
         List<UIElement> children = children();
         if (children.isEmpty()) return false;
         UIElement last = children.get(children.size() - 1);
-        if (!last.hasClass(SEPARATOR_PART)) return false;
+        if (!last.hasClass(SEPARATOR_CLASS)) return false;
         remove(last);
         return true;
     }
@@ -364,16 +356,15 @@ public class Menu extends Popover {
     public MenuItem addSubmenu(String label, Menu submenu) {
         MenuItem item = addItem(label);
         item.setSubmenu(submenu);
-        item.addClass(MenuItem.HAS_SUBMENU_CLASS);
+        item.setState(MenuItem.HAS_SUBMENU_STATE, true);
         submenu.setPreferredSide(AnchoredPlacement.Side.RIGHT);
 
         // The affordance every native menu has: a row that leads somewhere says so. A vector chevron
         // (overlay: shape("chevron-right") in default.css) rather than a sprite so it works with no
         // theme loaded — same reasoning the plain-text glyph this replaced was after, without a font
         // standing in for a triangle it does not actually contain. A theme that wants something else
-        // still overrides via setPostIcon and __submenu-arrow__.
+        // still overrides via setPostIcon.
         UIElement arrow = new UIElement();
-        arrow.addClass(MenuItem.SUBMENU_ARROW_CLASS);
         arrow.setHitTest(false);
         item.setPostIcon(arrow);
         return item;
@@ -490,7 +481,7 @@ public class Menu extends Popover {
         // Separators are not in itemList, so the loop above cannot reach them. Rebuilding a menu without
         // this leaves the old rules stacked up with no items between them.
         for (UIElement child : new ArrayList<>(children())) {
-            if (child.hasClass(SEPARATOR_PART)) remove(child);
+            if (child.hasClass(SEPARATOR_CLASS)) remove(child);
         }
     }
 

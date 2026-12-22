@@ -130,7 +130,7 @@ public class PackEmojiTest extends UiDocumentTestBase {
     public void theListRanksPackEmojiAmongDiscords() {
         type(":ke");
         List<String> rows = new ArrayList<>();
-        for (UIElement row : document.querySelectorAll(".__emoji-shortcode__")) {
+        for (UIElement row : document.querySelectorAll(".emoji-shortcode")) {
             if (row.box() != null) rows.add(((UIText) row.children().get(1)).getText());
         }
         // ke is a whole word of Kenya's flag, which Discord ranks above a name merely starting with it

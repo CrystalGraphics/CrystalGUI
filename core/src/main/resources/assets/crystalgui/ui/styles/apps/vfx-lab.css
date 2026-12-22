@@ -181,15 +181,6 @@ vfxlab {
         background: var(--accent);
         color: var(--fg);
     }
-
-    .tree-twisty {
-        width: 24px;
-        height: 24px;
-        flex-shrink: 0;
-    }
-
-    &:state(collapsed) .tree-twisty { overlay: shape("chevron-right"); }
-    &:state(expanded) .tree-twisty { overlay: shape("chevron-down"); }
 }
 
 .lab-tree-label {

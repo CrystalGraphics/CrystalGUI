@@ -73,7 +73,7 @@ quickpick {
 }
 
 /* Paired with QuickPick.ROW_HEIGHT: a virtualised list needs its row height from Java. */
-quickpick .__row__ {
+quickpick .list-row {
     flex-direction: row;
     align-items: center;
     height: 44px;
@@ -82,19 +82,19 @@ quickpick .__row__ {
     padding-right: 28px;
 }
 
-quickpick .__row__.__selected__ {
+quickpick .list-row:state(selected) {
     background-color: var(--palette-selected-bg);
 }
 
-quickpick .__row__:hover {
+quickpick .list-row:hover {
     background-color: var(--palette-hover-bg);
 }
 
-quickpick .__row__.__selected__:hover {
+quickpick .list-row:state(selected):hover {
     background-color: var(--palette-selected-bg);
 }
 
-quickpick .__row__.__qp-disabled__ {
+quickpick .list-row.__qp-disabled__ {
     opacity: 0.4;
 }
 
@@ -155,14 +155,14 @@ quickpick .__qp-key__ text {
     color: var(--palette-key-fg);
 }
 
-quickpick .__row__.__selected__ .__qp-key__,
-quickpick .__row__:hover .__qp-key__ {
+quickpick .list-row:state(selected) .__qp-key__,
+quickpick .list-row:hover .__qp-key__ {
     background-color: #00000000;
     outline-color: var(--palette-key-hover-border);
 }
 
-quickpick .__row__.__selected__ .__qp-key__ text,
-quickpick .__row__:hover .__qp-key__ text {
+quickpick .list-row:state(selected) .__qp-key__ text,
+quickpick .list-row:hover .__qp-key__ text {
     color: var(--palette-key-hover-fg);
 }
 

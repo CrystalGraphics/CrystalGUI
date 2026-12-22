@@ -21,18 +21,18 @@ import com.crystalgui.ui.service.Drag;
  * <h3>Layout</h3>
  * <pre>
  * scroller            flex along the bar's axis
- * ├── __head__        step-back button — display:none by default
- * ├── __track__       the groove; flex-grow 1
- * │   └── __thumb__   length = viewport/content ratio, position = value
- * └── __tail__        step-forward button — display:none by default
+ * ├── ::part(head)        step-back button — display:none by default
+ * ├── ::part(track)       the groove; flex-grow 1
+ * │   └── ::part(thumb)   length = viewport/content ratio, position = value
+ * └── ::part(tail)        step-forward button — display:none by default
  * </pre>
  *
  * <p>Four nodes to LDLib's five: its extra wrapper between track and bar is dropped. The buttons are
  * {@code display: none} in the shipped themes (Ore hides them too), which costs no layout at all —
- * and because they're flex items, hiding them makes {@code __track__} fill the whole bar, so the
+ * and because they're flex items, hiding them makes {@code track} fill the whole bar, so the
  * geometry with buttons off is identical to having no buttons.</p>
  *
- * <p>The groove is {@code __track__} rather than the root precisely so the thumb's percentages are
+ * <p>The groove is {@code track} rather than the root precisely so the thumb's percentages are
  * measured <em>between the buttons</em>. Painting the groove on the root would make the thumb's
  * travel wrong the moment a theme turned the buttons on.</p>
  *
@@ -66,9 +66,9 @@ public class Scroller extends UIElement {
      * Present while the orientation is vertical, so CSS can flip the bar's own axis.
      *
      * <p>A CLASS and not a part: it goes on the bar ITSELF, and a part names something a rule reaches
-     * INTO a widget for. {@code scroller.__vertical__::part(thumb)} is the shape a theme writes.</p>
+     * INTO a widget for. {@code scroller:state(vertical)::part(thumb)} is the shape a theme writes.</p>
      */
-    public static final String VERTICAL_CLASS = "__vertical__";
+    public static final String VERTICAL_STATE = "vertical";
 
     /** Fires whenever the value actually changes, from any source. 0..1. */
     public final Signal.Value<Float> onValueChanged = new Signal.Value<>();
@@ -274,9 +274,9 @@ public class Scroller extends UIElement {
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(),
                 l -> l.flexDirection(vertical ? FlexDirection.COLUMN : FlexDirection.ROW));
         if (vertical) {
-            addClass(VERTICAL_CLASS);
+            setState(VERTICAL_STATE, true);
         } else {
-            removeClass(VERTICAL_CLASS);
+            setState(VERTICAL_STATE, false);
         }
         applyThumb();
         return this;

@@ -56,13 +56,13 @@ graphview {
             min-height: 22px;
         }
 
-        .__vector__ { align-items: center; }
-        .__vector__ .__vector-cell__ { min-width: 60px; }
-        .__vector__ .__number__ { min-width: 48px; }
+        vectorcontrol { align-items: center; }
+        vectorcontrol .vector-cell { min-width: 60px; }
+        vectorcontrol numbercontrol { min-width: 48px; }
 
-        .__color__ { width: 80px; }
+        colorcontrol { width: 80px; }
 
-        .__color__ .__swatch__ {
+        colorcontrol .color-swatch {
             width: 80px;
             height: 22px;
             min-height: 22px;
@@ -134,7 +134,7 @@ graphview colorselector {
         outline-offset: 0;
     }
 
-    .__swatches__ {
+    .color-swatches {
         border-radius: var(--radius-control);
         outline: 2px solid var(--graph-hairline);
         outline-offset: 0;

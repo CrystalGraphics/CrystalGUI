@@ -1,24 +1,36 @@
+/* Toolbars that change with what's chosen. What doesn't fit goes in a panel behind a button at the end.
+ *
+ *   contexttoolbar
+ *     .toolbar-page
+ *       .toolbar-separator
+ *         .toolbar-separator-line
+ *     .toolbar-overflow           the button
+ *   .toolbar-overflow-panel       its panel, with the same pieces one above another
+ *
+ * A theme sets --panel-bg and --status-bar-sep.
+ */
+
 contexttoolbar {
     width: 100%;
     height: var(--panel-header-h, 44px);
     flex-direction: row;
     align-items: center;
     overflow: clip;
+
+    > .toolbar-page {
+        width: 0;
+        height: 100%;
+        flex-direction: row;
+        flex-grow: 1;
+        align-items: center;
+    }
+
+    > .toolbar-overflow {
+        margin-left: 4px;
+    }
 }
 
-contexttoolbar > .__context-page__ {
-    width: 0;
-    flex-grow: 1;
-    height: 100%;
-    flex-direction: row;
-    align-items: center;
-}
-
-contexttoolbar > .__context-overflow__ {
-    margin-left: 4px;
-}
-
-.__context-overflow-panel__ {
+.toolbar-overflow-panel {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
@@ -26,44 +38,42 @@ contexttoolbar > .__context-overflow__ {
     background: var(--panel-bg);
 }
 
-contexttoolbar text,
-contexttoolbar textfield,
-contexttoolbar button::part(label),
-contexttoolbar dropdown::part(label),
-.__context-overflow-panel__ text,
-.__context-overflow-panel__ textfield,
-.__context-overflow-panel__ button::part(label),
-.__context-overflow-panel__ dropdown::part(label),
-contexttoolbar .__config-control__ text,
-contexttoolbar .__config-control__ textfield,
-.__context-overflow-panel__ .__config-control__ text,
-.__context-overflow-panel__ .__config-control__ textfield {
-    font-size: 16px;
+contexttoolbar,
+.toolbar-overflow-panel {
+    text,
+    textfield,
+    button::part(label),
+    dropdown::part(label),
+    :state(config-control) text,
+    :state(config-control) textfield {
+        font-size: var(--font-size-small);
+    }
 }
 
-.__context-separator__ {
+.toolbar-separator {
     width: 14px;
     height: 100%;
     flex-direction: row;
     justify-content: center;
     align-items: center;
+
+    > .toolbar-separator-line {
+        width: 2px;
+        height: 28px;
+        background-color: var(--status-bar-sep);
+    }
 }
 
-.__context-separator-line__ {
-    width: 2px;
-    height: 28px;
-    background-color: var(--status-bar-sep);
-}
-
-.__context-overflow-panel__ > .__context-separator__ {
+/* Lying down, between rows */
+.toolbar-overflow-panel > .toolbar-separator {
     width: auto;
-    align-self: stretch;
-    align-items: stretch;
     height: 14px;
     flex-direction: column;
-}
+    align-self: stretch;
+    align-items: stretch;
 
-.__context-overflow-panel__ > .__context-separator__ > .__context-separator-line__ {
-    width: auto;
-    height: 2px;
+    > .toolbar-separator-line {
+        width: auto;
+        height: 2px;
+    }
 }

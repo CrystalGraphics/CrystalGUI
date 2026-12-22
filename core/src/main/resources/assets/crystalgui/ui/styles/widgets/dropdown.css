@@ -1,38 +1,21 @@
-dropdown .__menu__ menuitem::part(pre-icon),
-dropdown .__menu__ menuitem .__mark__,
-dropdown .__menu__ menuitem::part(mark) {
-    width: 24px;
-    height: 24px;
-    flex-grow: 0;
-    flex-shrink: 0;
-    align-self: center;
-    margin-right: 2px;
-    color: var(--menu-mark);
-}
-
-dropdown .__menu__ menuitem:checked::part(pre-icon),
-dropdown .__menu__ menuitem:checked .__mark__,
-dropdown .__menu__ menuitem:checked::part(mark) {
-    overlay: shape("checkmark");
-}
-
-dropdown .__menu__ menuitem {
-    padding-left: 2px;
-    padding-right: 4px;
-}
+/* Dropdowns: a button that shows the chosen option, and the menu it opens.
+ *
+ *   dropdown                  its box is in button.css
+ *     ::part(label)           the chosen option
+ *     ::part(post-icon)       the arrow
+ *     ::part(menu)            the menu, in popover.css
+ *     ::part(option)          a row of it, in menu.css; :checked is the chosen one
+ */
 
 dropdown {
     justify-content: space-between;
-}
 
-dropdown .__chevron__,
-dropdown::part(post-icon),
-dropdown::part(chevron) {
-    width: 16px;
-    height: 16px;
-    flex-grow: 0;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    overlay: shape("chevron-down");
+    &::part(post-icon) {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        justify-content: center;
+        align-items: center;
+        overlay: shape("chevron-down");
+    }
 }

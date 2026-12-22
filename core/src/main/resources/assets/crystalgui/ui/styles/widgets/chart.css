@@ -1,29 +1,38 @@
+/* Radar charts: one axis for each value, and a wedge as long as it.
+ *
+ *   radarchart                its border-color draws the web
+ *     ::part(web)             never drawn: its height is how thick the web's lines are
+ *     ::part(fill)            never drawn: how see-through its background is, the wedges are. Each has its axis's colour
+ *     ::part(point)
+ *     ::part(axis-label)
+ *
+ * A theme sets --radar-*.
+ */
+
 radarchart {
     width: 320px;
     height: 320px;
     border-color: var(--radar-web);
-}
 
-/* Not drawn: its height carries the web's stroke thickness. */
-radarchart::part(web) {
-    height: 2px;
-    width: 0;
-}
+    &::part(web) {
+        width: 0;
+        height: 2px;
+    }
 
-/* Not drawn: its alpha is how strongly a wedge fills; the hue is the axis's. */
-radarchart::part(fill) {
-    height: 0;
-    width: 0;
-    background-color: var(--radar-fill, #FFFFFF6D);
-}
+    &::part(fill) {
+        width: 0;
+        height: 0;
+        background-color: var(--radar-fill);
+    }
 
-radarchart::part(point) {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-}
+    &::part(point) {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+    }
 
-radarchart::part(axis-label) {
-    font-weight: bold;
-    padding: 8px;
+    &::part(axis-label) {
+        padding: 8px;
+        font-weight: bold;
+    }
 }

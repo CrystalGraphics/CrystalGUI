@@ -22,7 +22,7 @@
     overflow: auto;
 }
 
-.taskbar-designer-readout > .__inline__ > .__config-control__ {
+.taskbar-designer-readout > .config-value > :state(config-control) {
     padding: 12px;
     border-radius: var(--radius-control);
     background-color: var(--surface-panel);

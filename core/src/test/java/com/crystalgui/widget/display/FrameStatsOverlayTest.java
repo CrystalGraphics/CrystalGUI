@@ -68,7 +68,7 @@ public class FrameStatsOverlayTest extends UiDocumentTestBase {
         List<UIText> rows = hud.rows();
         int bars = 0;
         for (UIText row : rows) {
-            if (row.hasClass(FrameStatsOverlay.SPARK_CLASS)) bars++;
+            if (row.hasState(FrameStatsOverlay.SPARK_STATE)) bars++;
             // THE CLEAR IS THE HALF THAT ROTS. Ranges are offsets into the string that is there now, so
             // a row that stopped being the bars and kept theirs would colour whatever text replaced it.
             else assertTrue("a plain row kept highlights: " + row.getText(), row.highlights().isEmpty());

@@ -76,7 +76,7 @@ public class TextControl extends ValueControl<String> {
     private boolean invalid;
 
     /** The arrow inside a field that suggests: what says there is a list, and a press opens it. */
-    public static final String SUGGEST_ARROW_CLASS = "__suggest-arrow__";
+    public static final String SUGGEST_ARROW_CLASS = "suggest-arrow";
 
     /** On the divider between two suggestion groups. */
     public static final String SUGGESTION_SEPARATOR_CLASS = SuggestionList.SEPARATOR_CLASS;
@@ -121,13 +121,13 @@ public class TextControl extends ValueControl<String> {
 
             @Override
             public void began() {
-                addClass(NumberControl.SCRUBBING_CLASS);
+                setState(NumberControl.SCRUBBING_STATE, true);
                 beginInteraction();
             }
 
             @Override
             public void ended() {
-                removeClass(NumberControl.SCRUBBING_CLASS);
+                setState(NumberControl.SCRUBBING_STATE, false);
                 endInteraction();
             }
         });
@@ -141,13 +141,12 @@ public class TextControl extends ValueControl<String> {
     /** The scrub cursor while the field holds a number, and not over a keyword or a name it cannot move. */
     private void showScrubbable() {
         if (scrubHandle != null) {
-            scrubHandle.toggleClass(NumberControl.SCRUB_HANDLE_CLASS, DragScrub.quantity(field.getText()) != null);
+            scrubHandle.setState(NumberControl.SCRUB_HANDLE_STATE, DragScrub.quantity(field.getText()) != null);
         }
     }
 
     public TextControl(ConfigDescriptor descriptor, String defaultValue) {
         super(NAME, descriptor, defaultValue);
-        addClass("__text__");
         append(field);
         field.setText(defaultValue == null ? "" : defaultValue);
         if (descriptor.commitsWhileTyping()) field.setUpdateMode(TextField.UpdateMode.IMMEDIATE);
@@ -185,7 +184,7 @@ public class TextControl extends ValueControl<String> {
             row.addClass(ClassChips.SUGGESTION_CLASS);
             return row;
         }, this::accept);
-        addClass("__suggests__");
+        setState("suggests", true);
         UIElement arrow = new UIElement();
         arrow.addClass(SUGGEST_ARROW_CLASS);
         arrow.setHitTest(true);

@@ -126,20 +126,20 @@ navigatorview .__nav-arrow__ {
     justify-content: center;
 }
 
-navigatorview .__nav-node__.__collapsed__ > .__nav-arrow__ {
+navigatorview .__nav-node__:state(collapsed) > .__nav-arrow__ {
     overlay: shape("chevron-right");
     color: var(--nav-arrow-fg);
 }
 
-navigatorview .__nav-node__.__expanded__ > .__nav-arrow__ {
+navigatorview .__nav-node__:state(expanded) > .__nav-arrow__ {
     overlay: shape("chevron-down");
     color: var(--nav-arrow-fg);
 }
 
-navigatorview treeview .__row__:hover {
+navigatorview treeview .list-row:hover {
     background-color: var(--list-hover-bg);
 }
 
-navigatorview treeview .__row__.__selected__ {
+navigatorview treeview .list-row:state(selected) {
     background-color: var(--list-selected-bg);
 }

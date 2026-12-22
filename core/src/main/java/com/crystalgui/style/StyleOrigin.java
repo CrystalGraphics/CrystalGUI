@@ -10,8 +10,8 @@ public enum StyleOrigin {
     // StyleSlot.compareTo weighs. Sharing STYLESHEET would lose two ways: sourceOrder restarts at 0
     // per sheet (so a big default.css out-ranks an author sheet's early rules), and specificity is
     // compared before sourceOrder anyway (so a more specific UA rule would beat a less specific
-    // author one — e.g. `splitview.__vertical__ .__divider__` here vs a theme's plain
-    // `splitview .__divider__`). Sitting below STYLESHEET means an author rule always wins, at any
+    // author one — e.g. `splitview:state(vertical) > .split-divider` here vs a theme's plain
+    // `splitview > .split-divider`). Sitting below STYLESHEET means an author rule always wins, at any
     // specificity, exactly as a browser's UA sheet behaves.
     USER_AGENT(1),
     STYLESHEET(2),

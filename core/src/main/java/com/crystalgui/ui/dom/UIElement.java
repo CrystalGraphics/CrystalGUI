@@ -1776,8 +1776,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * Marks this node and everything a rule could reach THROUGH it.
      *
      * <p><b>Descendants too, and the old engine said why.</b> A descendant selector can key off this
-     * node's own state or classes — {@code checkbox:checked .__mark__},
-     * {@code .__configurator-group__.__collapsed__ > .__content__} — so a change here decides
+     * node's own state or classes — {@code checkbox:checked::part(mark)},
+     * {@code configuratorgroup:state(collapsed) > .config-group-content} — so a change here decides
      * which rules apply further down. Marking only this node leaves every descendant holding the
      * match it made under the PREVIOUS state, permanently.</p>
      *
@@ -2689,10 +2689,10 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     // overrides one method; nothing has to be implemented, registered or looked up to be resizable.
 
     /** On a node whose WIDTH the reader has taken. @see #markUserSized */
-    public static final String USER_SIZED_WIDTH_CLASS = "__user-sized-width__";
+    public static final String USER_SIZED_WIDTH_STATE = "user-sized-width";
 
     /** On a node whose HEIGHT the reader has taken. @see #markUserSized */
-    public static final String USER_SIZED_HEIGHT_CLASS = "__user-sized-height__";
+    public static final String USER_SIZED_HEIGHT_STATE = "user-sized-height";
 
     /**
      * The box a resize is kept inside, or {@code null} for no clamp.
@@ -2830,18 +2830,18 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * rather than a pseudo-class.</p>
      */
     public void markUserSized(boolean width, boolean height) {
-        if (width) addClass(USER_SIZED_WIDTH_CLASS);
-        if (height) addClass(USER_SIZED_HEIGHT_CLASS);
+        if (width) setState(USER_SIZED_WIDTH_STATE, true);
+        if (height) setState(USER_SIZED_HEIGHT_STATE, true);
     }
 
     /** @see #markUserSized */
     public boolean isUserSizedWidth() {
-        return hasClass(USER_SIZED_WIDTH_CLASS);
+        return hasState(USER_SIZED_WIDTH_STATE);
     }
 
     /** @see #markUserSized */
     public boolean isUserSizedHeight() {
-        return hasClass(USER_SIZED_HEIGHT_CLASS);
+        return hasState(USER_SIZED_HEIGHT_STATE);
     }
 
     /**
@@ -2858,8 +2858,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      */
     public void clearUserSizing() {
         if (!isUserSizedWidth() && !isUserSizedHeight()) return;
-        removeClass(USER_SIZED_WIDTH_CLASS);
-        removeClass(USER_SIZED_HEIGHT_CLASS);
+        setState(USER_SIZED_WIDTH_STATE, false);
+        setState(USER_SIZED_HEIGHT_STATE, false);
         getStyle().removeCandidates(LayoutProperties.WIDTH, slot -> slot.origin() == StyleOrigin.INLINE);
         getStyle().removeCandidates(LayoutProperties.HEIGHT, slot -> slot.origin() == StyleOrigin.INLINE);
     }

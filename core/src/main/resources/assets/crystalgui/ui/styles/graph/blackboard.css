@@ -200,21 +200,3 @@ propertypill .property-rename {
     flex-shrink: 1;
     font-size: var(--font-size-body);
 }
-
-treeview .__drop-target__ {
-    outline: 2px var(--tree-drop-border) solid;
-}
-
-treeview .__drop-before__ {
-    outline: 0 none;
-    outline-image: linear-gradient(to bottom, var(--tree-drop-border) 0%, var(--tree-drop-border) 9%, transparent 9%);
-}
-
-treeview .__drop-after__ {
-    outline: 0 none;
-    outline-image: linear-gradient(to top, var(--tree-drop-border) 0%, var(--tree-drop-border) 9%, transparent 9%);
-}
-
-treeview .__cut__ {
-    opacity: 0.5;
-}

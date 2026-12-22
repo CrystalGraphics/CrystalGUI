@@ -49,14 +49,14 @@ import com.crystalgui.widget.overlay.Tooltip;
  *       tree, and runs nothing then.</li>
  *   <li>{@code context} is what the command and the menu resolve against. Name the element the action is
  *       about; a button in a header is outside the view it acts on, and the data walk only goes outward.</li>
- *   <li>A {@code Button} by tag, carrying {@link #ACTION_CLASS}; the icon is written at DEFAULT origin, so a
+ *   <li>A {@code Button} by tag, carrying {@link #ACTION_STATE}; the icon is written at DEFAULT origin, so a
  *       sheet may still replace it.</li>
  * </ul>
  */
 public class ActionButton extends Button {
 
-    /** On every action button. Not {@code __action__}, which a notification's and a banner's text buttons carry. */
-    public static final String ACTION_CLASS = "__action-button__";
+    /** On every action button, as {@code button:state(action)}. */
+    public static final String ACTION_STATE = "action";
 
     /** How often a command button re-asks whether its command is enabled, in seconds. */
     private static final float REFRESH_SECONDS = 0.25f;
@@ -116,7 +116,7 @@ public class ActionButton extends Button {
         this.commandId = commandId;
         this.menuLabel = menuLabel;
         this.menu = menu;
-        addClass(ACTION_CLASS);
+        setState(ACTION_STATE, true);
         // NOT A FOCUS STOP, as IntelliJ's ActionButton is not: pressing one leaves the keys where they were, or
         // with whatever the press lands in around it.
         setFocusPolicy(FocusPolicy.NONE);

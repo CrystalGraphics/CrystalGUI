@@ -212,7 +212,7 @@ public class TreeEditingTest extends UiDocumentTestBase {
         selectOnly(b);
         editing.cut();
         settle();
-        assertTrue("the cut row is not marked", rowElement(b).hasClass(TreeEditing.CUT_CLASS));
+        assertTrue("the cut row is not marked", rowElement(b).hasState(TreeEditing.CUT_STATE));
         assertTrue("a cut moved something before the paste", model.calls.isEmpty());
 
         selectOnly(a1);
@@ -284,15 +284,15 @@ public class TreeEditingTest extends UiDocumentTestBase {
     public void anOrderedRowIsBeforeIntoAndAfterByQuarter() {
         TreeDragAndDrop<Node> drops = new TreeDragAndDrop<>(editing);
         UIElement row = rowElement(b);
-        assertTarget(drops.spotAt(model, row, b, 0.1f), TreeDragAndDrop.DROP_BEFORE_CLASS, root, 1);
-        assertTarget(drops.spotAt(model, row, b, 0.5f), TreeDragAndDrop.DROP_INTO_CLASS, b, -1);
-        assertTarget(drops.spotAt(model, row, b, 0.9f), TreeDragAndDrop.DROP_AFTER_CLASS, root, 2);
+        assertTarget(drops.spotAt(model, row, b, 0.1f), TreeDragAndDrop.DROP_BEFORE_STATE, root, 1);
+        assertTarget(drops.spotAt(model, row, b, 0.5f), TreeDragAndDrop.DROP_INTO_STATE, b, -1);
+        assertTarget(drops.spotAt(model, row, b, 0.9f), TreeDragAndDrop.DROP_AFTER_STATE, root, 2);
         // A LEAF HAS NO MIDDLE: its halves are before and after.
         UIElement leaf = rowElement(c);
-        assertTarget(drops.spotAt(model, leaf, c, 0.4f), TreeDragAndDrop.DROP_BEFORE_CLASS, root, 2);
-        assertTarget(drops.spotAt(model, leaf, c, 0.6f), TreeDragAndDrop.DROP_AFTER_CLASS, root, 3);
+        assertTarget(drops.spotAt(model, leaf, c, 0.4f), TreeDragAndDrop.DROP_BEFORE_STATE, root, 2);
+        assertTarget(drops.spotAt(model, leaf, c, 0.6f), TreeDragAndDrop.DROP_AFTER_STATE, root, 3);
         // AFTER AN OPEN FOLDER is its first child, which is the row under the line.
-        assertTarget(drops.spotAt(model, rowElement(a), a, 0.9f), TreeDragAndDrop.DROP_AFTER_CLASS, a, 0);
+        assertTarget(drops.spotAt(model, rowElement(a), a, 0.9f), TreeDragAndDrop.DROP_AFTER_STATE, a, 0);
     }
 
     /**
@@ -304,13 +304,13 @@ public class TreeEditingTest extends UiDocumentTestBase {
         TreeDragAndDrop<Node> drops = new TreeDragAndDrop<>(editing);
         UIElement last = rowElement(a1);   // root > a > a1, and b follows a
         TreeDragAndDrop.Spot<Node> inside = drops.spotAt(model, last, a1, 0.9f, 100f);
-        assertTarget(inside, TreeDragAndDrop.DROP_AFTER_CLASS, a, 1);
+        assertTarget(inside, TreeDragAndDrop.DROP_AFTER_STATE, a, 1);
         assertEquals("the line starts at a1's own indent", 2, inside.level());
         TreeDragAndDrop.Spot<Node> out = drops.spotAt(model, last, a1, 0.9f, 0f);
-        assertTarget(out, TreeDragAndDrop.DROP_AFTER_CLASS, root, 1);
+        assertTarget(out, TreeDragAndDrop.DROP_AFTER_STATE, root, 1);
         assertEquals("and one level out when it steps out", 1, out.level());
         // THE ROOT TAKES NO SIBLINGS: c ends root's group, and far left is still inside root.
-        assertTarget(drops.spotAt(model, rowElement(c), c, 0.9f, 0f), TreeDragAndDrop.DROP_AFTER_CLASS, root, 3);
+        assertTarget(drops.spotAt(model, rowElement(c), c, 0.9f, 0f), TreeDragAndDrop.DROP_AFTER_STATE, root, 3);
     }
 
     /**
@@ -333,30 +333,30 @@ public class TreeEditingTest extends UiDocumentTestBase {
         // Rows root, a, a1, x1, x2 at ten pixels each: x2 ends at 50, and a level is every five pixels below it.
         TreeDragAndDrop.Spot<Node> once = drops.spotFor(tree, 90f, 52f);
         assertNotNull("the space under the rows took no drop", once);
-        assertTarget(once, TreeDragAndDrop.DROP_AFTER_CLASS, a, 2);
+        assertTarget(once, TreeDragAndDrop.DROP_AFTER_STATE, a, 2);
         assertSame("the line is under the last row", rowElement(x2), once.row());
         assertEquals("just under the row is one level out", 2, once.level());
 
         TreeDragAndDrop.Spot<Node> twice = drops.spotFor(tree, 90f, 57f);
-        assertTarget(twice, TreeDragAndDrop.DROP_AFTER_CLASS, root, 1);
+        assertTarget(twice, TreeDragAndDrop.DROP_AFTER_STATE, root, 1);
         assertEquals("half a row further, two", 1, twice.level());
         // THE ROOT TAKES NO SIBLINGS, however far down.
-        assertTarget(drops.spotFor(tree, 90f, 95f), TreeDragAndDrop.DROP_AFTER_CLASS, root, 1);
+        assertTarget(drops.spotFor(tree, 90f, 95f), TreeDragAndDrop.DROP_AFTER_STATE, root, 1);
     }
 
     /** A row with a sibling below it ends no group, so X changes nothing. */
     @Test
     public void aRowThatEndsNoGroupIgnoresTheX() {
         TreeDragAndDrop<Node> drops = new TreeDragAndDrop<>(editing);
-        assertTarget(drops.spotAt(model, rowElement(b), b, 0.9f, 0f), TreeDragAndDrop.DROP_AFTER_CLASS, root, 2);
+        assertTarget(drops.spotAt(model, rowElement(b), b, 0.9f, 0f), TreeDragAndDrop.DROP_AFTER_STATE, root, 2);
     }
 
     @Test
     public void anUnorderedTreeDropsIntoAFolderAndALeafMeansItsFolder() {
         model.ordered = false;
         TreeDragAndDrop<Node> drops = new TreeDragAndDrop<>(editing);
-        assertTarget(drops.spotAt(model, rowElement(b), b, 0.1f), TreeDragAndDrop.DROP_INTO_CLASS, b, -1);
-        assertTarget(drops.spotAt(model, rowElement(a1), a1, 0.9f), TreeDragAndDrop.DROP_INTO_CLASS, a, -1);
+        assertTarget(drops.spotAt(model, rowElement(b), b, 0.1f), TreeDragAndDrop.DROP_INTO_STATE, b, -1);
+        assertTarget(drops.spotAt(model, rowElement(a1), a1, 0.9f), TreeDragAndDrop.DROP_INTO_STATE, a, -1);
     }
 
     @Test
@@ -395,9 +395,9 @@ public class TreeEditingTest extends UiDocumentTestBase {
     @Test
     public void theDropMarksAndTheCutMarkResolveInTheUserAgentSheet() {
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
-        rowElement(b).addClass(TreeDragAndDrop.DROP_BEFORE_CLASS);
-        rowElement(c).addClass(TreeDragAndDrop.DROP_AFTER_CLASS);
-        rowElement(a1).addClass(TreeEditing.CUT_CLASS);
+        rowElement(b).setState(TreeDragAndDrop.DROP_BEFORE_STATE, true);
+        rowElement(c).setState(TreeDragAndDrop.DROP_AFTER_STATE, true);
+        rowElement(a1).setState(TreeEditing.CUT_STATE, true);
         settle();
         assertTrue(rowElement(b).getStyle().computed().get(StylePropertyRegistry.OUTLINE_IMAGE_SOURCE) instanceof CgUiImage.Gradient);
         assertTrue(rowElement(c).getStyle().computed().get(StylePropertyRegistry.OUTLINE_IMAGE_SOURCE) instanceof CgUiImage.Gradient);

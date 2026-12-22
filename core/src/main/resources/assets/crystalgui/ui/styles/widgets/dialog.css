@@ -1,128 +1,130 @@
+/* Dialogs: panels with a title bar that open over a page. A window's own look is in desktop/window.css.
+ *
+ *   dialog                       :state(shown), :state(pulse) when a click outside it was refused
+ *                                :state(user-sized-width | user-sized-height) once someone has resized it
+ *     .dialog-title-bar
+ *       .dialog-title
+ *       .dialog-close
+ *     .dialog-content
+ *       .dialog-actions          the row of buttons at the end
+ *   .dialog-backdrop             covers the page behind a modal dialog
+ *
+ * A theme sets --dialog-*, and how they come and go with --motion-fade.
+ */
+
 dialog {
+    z-index: 5;
     min-width: 160px;
     min-height: 80px;
+    /* Kept clear for the pulse */
+    outline: var(--border-width) solid transparent;
+    border-radius: var(--dialog-radius);
     background: var(--dialog-bg);
-    outline: 2px #00000000 solid;
+    backdrop-filter: var(--dialog-glass);
+    box-shadow: var(--dialog-shadow);
     color: var(--dialog-fg);
-    z-index: 5;
-    transform: scale(1, 1);
+    cursor: auto;
     opacity: 0;
+    transform: scale(1);
     transition: transform var(--motion-move-fast),
                 outline-color var(--motion-fade-fast),
                 opacity var(--motion-fade),
                 display var(--motion-fade) allow-discrete;
-}
 
-dialog.__open__ {
-    opacity: 1;
-}
+    &:state(shown) {
+        opacity: 1;
+    }
 
-/* A click the modal swallowed: Dialog.pulse() plays this again from its start each time. */
-dialog:state(pulse) {
-    animation: dialog-pulse var(--motion-move);
-}
+    &:state(pulse) {
+        animation: dialog-pulse var(--motion-move);
+    }
 
-@keyframes dialog-pulse {
-    50% {
-        transform: scale(1.03, 1.03);
-        outline-width: 2px;
-        outline-color: var(--dialog-pulse-border);
+    /* Someone's own size beats a sheet's limit */
+    &:state(user-sized-width) {
+        max-width: none;
+    }
+
+    &:state(user-sized-height) {
+        max-height: none;
+    }
+
+    .dialog-title-bar {
+        z-index: 1;
+        width: 100%;
+        min-height: 40px;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding-left: 12px;
+        background: var(--dialog-title-bg);
+        color: var(--dialog-title-fg);
+        cursor: move;
+
+        .dialog-title {
+            min-width: 0;
+            flex: 1 0 0;
+            font-weight: bold;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+
+        .dialog-close {
+            width: 40px;
+            min-width: 0;
+            min-height: 0;
+            flex-shrink: 0;
+            align-self: stretch;
+            padding: 4px 8px;
+            border-radius: 0;
+            background: transparent;
+            overlay: icon("crystalgui:x");
+            overlay-origin: content-box;
+            overlay-size: contain;
+            color: var(--dialog-close-fg);
+
+            &:hover {
+                background: var(--dialog-close-hover-bg);
+                color: var(--dialog-close-hover-fg);
+            }
+        }
+    }
+
+    > .dialog-content {
+        width: 100%;
+        min-height: 0;
+        flex-grow: 1;
+        flex-shrink: 1;
+        padding: 12px;
+        /* None along the top, where the title bar already ends */
+        outline: var(--border-width) solid var(--dialog-edge);
+        outline-offset: 0 -2px -2px -2px;
+        overflow: hidden;
+    }
+
+    /* Placed by hand: in the top layer it is absolute, which would start it at the dialog's corner */
+    .dialog-backdrop {
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--dialog-backdrop);
     }
 }
 
-dialog.__picker__ {
-    background: var(--dialog-picker-bg);
-}
-
-dialog .__title-bar__ {
-    min-height: 40px;
-    width: 100%;
-    padding-left: 12px;
-    padding-right: 0px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--dialog-title-bg);
-    color: var(--dialog-title-fg);
-    z-index: 1;
-}
-
-/* Our ::backdrop. left/top are pinned: the top layer forces absolute, and auto offsets would sit at the dialog's corner. */
-dialog .__backdrop__ {
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background: var(--dialog-backdrop);
-}
-
-dialog .__title-bar__ .__label__ {
-    font-weight: bold;
-    flex-grow: 1;
-    flex-basis: 0;
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-dialog > .__content__ {
-    flex-grow: 1;
-    flex-shrink: 1;
-    min-height: 0;
-    width: 100%;
-    padding: 12px;
-    outline: 2px var(--dialog-edge) solid;
-    outline-offset: 0 -2px -2px -2px;
-    overflow: hidden;
-}
-
-dialog .__title-bar__ .__close__ {
-    width: var(--activity-bar-w, 40px);
-    align-self: stretch;
-    min-height: 0px;
-    min-width: 0px;
-    padding-left: 8px;
-    padding-right: 8px;
-    padding-top: 4px;
-    padding-bottom: 4px;
-    flex-shrink: 0;
-    border-radius: 0px;
-    background: none;
-    /* No token: there is nothing to theme about being invisible. */
-    background-color: transparent;
-    overlay: icon("crystalgui:x");
-    overlay-origin: content-box;
-    overlay-size: contain;
-    color: var(--dialog-close-fg);
-}
-
-dialog .__title-bar__ .__close__:hover {
-    color: var(--dialog-close-hover-fg);
-    background-color: var(--dialog-close-hover-bg);
-}
-
-dialog .__title-bar__ .__close__:hover {
-    background: var(--dialog-close-hover-bg);
-}
-
-dialog { cursor: auto; }
-
-dialog .__title-bar__ { cursor: move; }
-
-dialog.__user-sized-height__ {
-    max-height: none;
-}
-
-dialog.__user-sized-width__ {
-    max-width: none;
-}
-
-.__dialog-actions__ {
+.dialog-actions {
     width: 100%;
     flex-direction: row;
     justify-content: flex-end;
     align-items: center;
     gap: 12px;
     margin-top: 8px;
+}
+
+@keyframes dialog-pulse {
+    50% {
+        outline-width: 2px;
+        outline-color: var(--dialog-pulse-border);
+        transform: scale(1.03);
+    }
 }

@@ -73,10 +73,7 @@ public class StyleGovernanceTest {
             // hue coming from the data. It derives from no system role because it is not a role --
             // there is no surface or foreground it could be a shade of -- and the same wash suits a
             // light theme as a dark one, which is the test this set exists to express.
-            "--radar-fill",
-            // A mark drawn OVER the artboard, whose colours are the user's rather than the theme's: white
-            // on a dark halo reads on either, as Photoshop's reference point does.
-            "--builder-pivot", "--builder-pivot-halo");
+            "--radar-fill");
 
     /**
      * <b>Offered hooks: defined by no theme, and that is the point.</b> Distinct from a palette —
@@ -304,7 +301,7 @@ public class StyleGovernanceTest {
             ".loading-cover:state(leaving) > .loading-mark",
             "taskbar > .window-preview", ".window-preview-row",        // WinUI's 83 ms flyout close
             ":is(taskbar > .window-preview, .window-preview-row):state(closing)",
-            "sceneview::part(cycle)", ".__lab-shapes__");
+            "sceneview::part(cycle)", ".style-lab-shapes");
 
     private static final Pattern TIME = Pattern.compile("(?<![\\w.-])\\d*\\.?\\d+m?s\\b");
 

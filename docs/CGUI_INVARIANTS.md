@@ -64,7 +64,7 @@ A rule stated in `AGENTS.md` or a package guide is not repeated here.
 | **A window thumbnail samples the window's surface** (`WindowThumbnail`, `Surface.drawThumbnail`), bilinear, no mips, at most a frame old | a rough preview is aliasing, not a paint bug |
 | **A backdrop is pinned to the screen**: its placement is an affine map through the pose, bounded by all four corners (`CgCanvas.pane`) | a rotated pane shows the world turned with the glass |
 | **An 8-digit hex in a sheet is `#RRGGBBAA`**; the engine's int is `0xAARRGGBB` | a pin in int order is another colour at another alpha, with no error |
-| **Never name `__content__` in a descendant selector** | it reaches every nested `__content__` and zeroes their heights |
+| **Reach a widget's own pieces with `>`, when it can hold another of its kind** (`tabview > .tab-strip`) | a descendant selector reaches the nested one's pieces too |
 | **`font-size` does not effectively inherit**: `* { font-size: 10 }` is a candidate on every element; put it on the text element itself | a wrapper computes right and the label inside renders at 10 |
 | **A `font-size` written after matching re-resolves the `em`s** (`StylePropertyRegistry.FONT_SIZE`'s listener) | zoom at INLINE or IMPORTANT leaves every `em` at its old pixels |
 | **A policy filters the type index through a view** (`TypeIndex.filtered`), and member lists on the way out (`InteropResolver`) | copying a fifty-thousand-entry index per asker |
@@ -108,7 +108,7 @@ A rule stated in `AGENTS.md` or a package guide is not repeated here.
 | **Minecraft's GL cache is put back at the host section's close**: the state provider's section slots (`HostStateModern`, `HostStateLegacy`) cover what `GlStateManager` caches, the active unit and its texture table (`Blaze3dTextureUnits`) included | its elided `_activeTexture(0)` lands the next bind on our unit, and unit 0 samples its default: the composite floods white, an editor blanks. `CgBindingPoints` reserves units counting down from the driver's limit |
 | **1.7.10 leaves the fixed-function alpha test on** (`GL_GREATER, 0.1`), and a compatibility profile applies it to shaders: the frame disables it, and again for the composite. **1.7.10 only**: on a core profile the disable is a GL error | every fragment under 10% output alpha is cut: subtle fills vanish, gradient shoulders and AA edges go hard. The harness cannot reproduce it |
 | `flex-shrink` defaults to 0, so a `flex-grow: 1` child **overflows its parent**: give it a zero basis (`FlexShrinkOverflowTest`) | it keeps its content size and spills, only at small window sizes |
-| **The column fill idiom is `width: 100%; height: 0; flex-grow: 1`, and it never touches `flex-shrink`** (`.__inspector__`, the dock's pane host) | the box measures nothing; turning shrink on collapses every `ConfiguratorGroup` |
+| **The column fill idiom is `width: 100%; height: 0; flex-grow: 1`, and it never touches `flex-shrink`** (`inspector`, the dock's pane host) | the box measures nothing; turning shrink on collapses every `ConfiguratorGroup` |
 | **A `SplitView` pane is a flex column whatever the split's orientation** | a child grown by width collapses and its rows cannot be clicked |
 | **A `SplitView` cannot go below two panes, nor make one occupy nothing**: `removePane` returns `false`; use `WorkbenchRegions.single` for one part | looping on it never terminates |
 | **`flex-grow` summing to under 1 leaves the rest undistributed**: normalise weights | hiding one leaves a blank strip |

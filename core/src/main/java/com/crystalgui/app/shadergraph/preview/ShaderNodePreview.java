@@ -11,7 +11,7 @@ import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 
 /**
- * Paints one node's rendered thumbnail into its {@code __preview__} slot.
+ * Paints one node's rendered thumbnail into its {@code node-preview} slot.
  *
  * <h3>Why this lives in {@code graph.shader} and not with the graph widgets</h3>
  * <p>It holds {@link ShaderGraphPreviews}, which holds a {@link CgPreviewRenderer} in a <b>field</b>, and a field

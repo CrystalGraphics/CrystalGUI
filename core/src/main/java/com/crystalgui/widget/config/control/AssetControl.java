@@ -39,8 +39,8 @@ public class AssetControl extends ValueControl<String> {
             AssetControl.class, "assetcontrol", StateTypes.STRING, "", CHANGED);
 
 
-    public static final String FIELD_CLASS = "__field__";
-    public static final String BROWSE_CLASS = "__browse__";
+    public static final String FIELD_CLASS = "asset-field";
+    public static final String BROWSE_CLASS = "asset-browse";
 
     /** The no-argument constructor the registry's factory needs, over a NEUTRAL
      * descriptor -- an unlabelled control of this kind, which is a real thing rather than a
@@ -59,7 +59,6 @@ public class AssetControl extends ValueControl<String> {
 
     public AssetControl(ConfigDescriptor descriptor, @Nullable String defaultValue) {
         super(NAME, descriptor, defaultValue == null ? "" : defaultValue);
-        addClass("__asset__");
         field.addClass(FIELD_CLASS);
         field.setText(defaultValue == null ? "" : defaultValue);
         if (descriptor.commitsWhileTyping()) field.setUpdateMode(TextField.UpdateMode.IMMEDIATE);

@@ -768,7 +768,7 @@ it, no taskbar entry), torn-out editors are peers. Without it they open on the w
 
   ```java
   Drag.startWithPayload(row, x, y, payload, listener)
-          .preview(DragPreview.of("crystalgui:folder", "Problems").styled("__row-ghost__"));
+          .preview(DragPreview.of("crystalgui:folder", "Problems").styled("row-ghost"));
   ```
 
   The drag owns the ghost and the host draws it: the shell while the document is a window's client, else
@@ -983,7 +983,7 @@ IntelliJ's `EditorNotificationProvider`: facts a tab cannot show itself (generat
 - Tabs come from the sections that applied, never a fixed list.
 - A section holds nothing: it is handed the context and builds.
 - Ordering is declared (`order()`).
-- Nothing inspectable is an empty state (`__inspector-empty__`).
+- Nothing inspectable is an empty state (`inspector:state(empty)`).
 - Rebuild, never retarget: a section holds no per-input state.
 - What counts as the subject is the application's policy (`CrystalEditor` latches the active document).
 

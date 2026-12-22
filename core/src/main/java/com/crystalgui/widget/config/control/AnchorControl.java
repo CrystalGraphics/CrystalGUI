@@ -44,15 +44,14 @@ public class AnchorControl extends ValueControl<double[]> {
     public static final WidgetContract<AnchorControl> CONTRACT = ConfigControlContracts.register(
             AnchorControl.class, "anchorcontrol", StateTypes.doubleArrayUnder("v"), new double[0], CHANGED);
 
-    public static final String ANCHOR_CLASS = "__anchor__";
 
     /** One line of three cells. */
-    public static final String LINE_CLASS = "__anchor-line__";
+    public static final String LINE_CLASS = "anchor-line";
 
-    public static final String CELL_CLASS = "__anchor-cell__";
+    public static final String CELL_CLASS = "anchor-cell";
 
     /** On the cell the value sits on. */
-    public static final String ON_CLASS = "__on__";
+    public static final String ON_STATE = "on";
 
     /** How close a fraction has to be to an anchor to light it. */
     private static final double EPSILON = 2e-3d;
@@ -72,7 +71,6 @@ public class AnchorControl extends ValueControl<double[]> {
 
     public AnchorControl(ConfigDescriptor descriptor, @Nullable double[] defaultValue) {
         super(NAME, descriptor, defaultValue == null ? new double[] {0.5d, 0.5d} : defaultValue.clone());
-        addClass(ANCHOR_CLASS);
         // ONE TOOLTIP ON THE WHOLE GRID, reworded as the pointer crosses a cell. Not a Tooltip region: a
         // region places the tooltip against ITSELF, and a cell is a few pixels tall in the middle of its
         // row, so the hint covered the toolbar instead of clearing it.
@@ -131,7 +129,7 @@ public class AnchorControl extends ValueControl<double[]> {
         int lit = cellOf(value);
         for (int i = 0; i < cells.size(); i++) {
             UIElement cell = cells.get(i);
-            if (cell.hasClass(ON_CLASS) != (i == lit)) cell.toggleClass(ON_CLASS, i == lit);
+            if (cell.hasState(ON_STATE) != (i == lit)) cell.setState(ON_STATE, i == lit);
         }
     }
 

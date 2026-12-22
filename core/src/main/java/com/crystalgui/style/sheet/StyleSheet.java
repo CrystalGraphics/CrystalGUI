@@ -1098,7 +1098,7 @@ public final class StyleSheet {
         ordinary.clear();
         slotted.clear();
         ofHost.clear();
-        // REBUILT WITH THE REST: a reload that added `:hover .__mark__` and not what it reaches would leave the mark stale.
+        // REBUILT WITH THE REST: a reload that added `:hover .mark` and not what it reaches would leave the mark stale.
         invalidation.clear();
         sharingTests.clear();
         for (var rule : rules) index(rule);

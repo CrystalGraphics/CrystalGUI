@@ -28,7 +28,7 @@ import static org.junit.Assert.*;
  */
 public class ConfigKitTest extends UiDocumentTestBase {
 
-    /** From `--cfg-ctrl-h`. Restated, because a test that reads its expectation out of the sheet
+    /** From `--config-control-height`. Restated, because a test that reads its expectation out of the sheet
      * asserts only that the sheet agrees with itself — which it always does.
      *
      * <p>18, measured off Unity's own inspector: a 20px row pitch with an 18px control in it. */
@@ -332,11 +332,11 @@ public class ConfigKitTest extends UiDocumentTestBase {
                 .element(ConfigDescriptor.text("entries.e", "")), null);
         frame();
 
-        UIElement headerTitle = deepAll(header.control(), ".__title__").get(0);
-        UIElement groupTitle = deepAll(group.head(), ".__title__").get(0);
-        // Scoped to `.__head__ text`, not a bare "text" query — an empty array ALSO shows a
-        // `.__empty__` placeholder, itself a `text` tag, and the two must not be confused.
-        UIElement arrayTitle = deepAll(array.control(), ".__head__ text").get(0);
+        UIElement headerTitle = deepAll(header.control(), ".header-title").get(0);
+        UIElement groupTitle = deepAll(group.head(), ".config-group-title").get(0);
+        // Scoped to `.array-header text`, not a bare "text" query — an empty array ALSO shows a
+        // `.array-empty` placeholder, itself a `text` tag, and the two must not be confused.
+        UIElement arrayTitle = deepAll(array.control(), ".array-header text").get(0);
         // NOWRAP IS THE INVARIANT, and it survives the change below: a title on two lines breaks the
         // band's rhythm whatever else is true, and it is also what makes a title's min-content its whole
         // string, which is what lets the two that now GROW carry themselves out to the row.
@@ -412,7 +412,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
         assertNotNull("step 6's leaves must all be reachable too", panel.control("transform"));
         // Every row shares the panel's width, which is the property a ragged label column breaks.
         float panelWidth = panel.box().width();
-        for (UIElement row : deepAll(panel, "." + Configurator.ROW_CLASS)) {
+        for (UIElement row : deepAll(panel, "configurator")) {
             // A row inside something that is not showing -- a folded group, an unshown picker -- has
             // NO box here rather than a zero one, and it is not on screen to be too wide.
             if (row.box() == null) continue;
@@ -523,7 +523,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
         // NOT the base sheet's green FACE, which is the half of this that has always been true; what
         // changed is the neutral it lands on. The mark is an outline now -- an empty face with the
         // shell's own control border -- so the assertion is that nothing FILLS it, rather than that it
-        // fills with --cfg-field. @see widgets/config-panel.css
+        // fills with --config-field-bg. @see widgets/config-panel.css
         UIElement mark = deepAll(bool.control(), "." + Checkbox.MARK_PART).get(0);
         assertEquals("a checked box must not fill — the tick carries the state, so a column of rows "
                         + "does not become a column of status lights",
@@ -546,7 +546,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
         // under a descendant -- it is one of the shipped rules the port counts as unexpressible.
         // Finding the row and then querying inside it crosses the boundary the same way the cascade
         // will have to when `exportparts` exists.
-        UIElement maskRow = deepAll(mask.control(), ".__mask-row__").get(0);
+        UIElement maskRow = deepAll(mask.control(), ".mask-row").get(0);
         UIElement maskMark = deepAll(maskRow, "." + Checkbox.MARK_PART).get(0);
         assertEquals("a checked mask row must match BooleanControl's neutral field colour, not the "
                         + "base sheet's green",
@@ -614,7 +614,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
      * off the VALUE while the label column held its full width beside it: "size" against a column two
      * characters wide, with "COLUMN" broken over three lines.</p>
      *
-     * <p>Both halves are floored — the label at its own text, the control at {@code --cfg-ctrl-min} — so
+     * <p>Both halves are floored — the label at its own text, the control at {@code --config-control-min-width} — so
      * neither column absorbs the shortfall. What overflows instead is the FACT'S OWN TEXT, and the panel
      * scrolls to reach it: the row itself stays viewport-wide, because a row that carried its own width
      * put the panel's layout in a loop it could not settle. @see widgets/config-panel.css `.__inline__`</p>
@@ -624,7 +624,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
         ConfiguratorPanel panel = openPanel();
         Configurator row = panel.add(ConfigDescriptor.info("size", "size"), "64.0 x 24.0");
 
-        // 88, from --cfg-label-w, restated rather than read: it is where a SHORT label's value starts.
+        // 88, from --config-label-width, restated rather than read: it is where a SHORT label's value starts.
         // A label wider than it pushes its own row out instead -- aLongLabelWidensItsRowRatherThanEllipsizing.
         assertEquals("the column a short label's value lines up against", 176f,
                 labelWidth(row, 600f), 1f);
@@ -646,10 +646,10 @@ public class ConfigKitTest extends UiDocumentTestBase {
                 + panel.box().scrollWidth(), panel.box().scrollWidth() > 300f);
     }
 
-    /** The `__value__` a fact draws, found through the composed tree since it is a shadow part. */
+    /** The `info-value` a fact draws, found through the composed tree since it is a shadow part. */
     private static UIText titleOrValueIn(UIElement from) {
         for (UIElement child : from.composedSubtree()) {
-            if (child instanceof UIText text && text.hasClass("__value__")) return text;
+            if (child instanceof UIText text && text.hasClass("info-value")) return text;
         }
         return null;
     }
@@ -767,9 +767,9 @@ public class ConfigKitTest extends UiDocumentTestBase {
     }
 
     private static UIText titleIn(UIElement from) {
-        if (from instanceof UIText text && text.hasClass("__title__")) return text;
+        if (from instanceof UIText text && text.hasClass("header-title")) return text;
         for (UIElement child : from.composedSubtree()) {
-            if (child instanceof UIText text && text.hasClass("__title__")) return text;
+            if (child instanceof UIText text && text.hasClass("header-title")) return text;
         }
         return null;
     }

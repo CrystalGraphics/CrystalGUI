@@ -128,7 +128,7 @@ What `::part()` cannot express:
 |---|---|
 | `::part(a)::part(b)` | a part is a leaf |
 | `dropdown::part(menu) menuitem` | nothing descends from a part |
-| `colorselector .__channel-row__ slider::part(thumb)` | a nested widget's part is in its own shadow tree |
+| `colorselector .color-channel slider::part(thumb)` | a nested widget's part is in its own shadow tree |
 
 A sheet on the composite's shadow root (below) answers these; `exportparts` does not exist. A `::part` rule
 that matches nothing fails silently.
@@ -729,7 +729,7 @@ through `@font-face`, whose `url()` is read like any other (`mymod:ui/fonts/Titl
   ```
 
 - **Another emoji font** is a `font-family` entry before `"Twemoji"`, with the text face first so digits stay text. On
-  the root it changes every emoji; on `.__emoji-picker__`, the picker's alone. What it lacks is still drawn in Twemoji.
+  the root it changes every emoji; on `popover:state(emoji-picker)`, the picker's alone. What it lacks is still drawn in Twemoji.
 
   ```css
   @font-face { font-family: "Quest Emoji"; src: url("mymod:ui/fonts/NotoColorEmoji.ttf"); }

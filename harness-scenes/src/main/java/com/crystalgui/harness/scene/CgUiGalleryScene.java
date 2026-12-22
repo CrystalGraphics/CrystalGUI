@@ -1184,7 +1184,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
                                     ? name + ": dropped on nothing" : status.getText());
                         }
                         @Override public void onDragCancel() { status.setText(name + ": cancelled"); }
-                    }).preview(DragPreview.of(name).styled("__row-ghost__"));
+                    }).preview(DragPreview.of(name).styled("row-ghost"));
         }, false, false);
         return chip;
     }
@@ -1214,7 +1214,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
      *
      * <p>What to look for:</p>
      * <ul>
-     *   <li>Each panel has a {@code __resizer__} grabber in its bottom-right corner. It appears purely
+     *   <li>Each panel has a {@code resizer} grabber in its bottom-right corner. It appears purely
      *       because the cascade says {@code resize:} — nothing here constructs a widget.</li>
      *   <li><b>both</b> resizes freely; <b>horizontal</b> and <b>vertical</b> move one axis only.</li>
      *   <li>The <b>capped</b> panel refuses to grow past its {@code max-width}/{@code max-height} or
@@ -1851,8 +1851,8 @@ public class CgUiGalleryScene extends UiDocumentScene {
 
             @Override
             public void bind(String item, TreeRow<String> row, int index, UIElement template) {
-                // The twisty's own look is driven entirely by the __expanded__/__collapsed__/
-                // __leaf__ classes TreeView already applies to `template` — see gallery.css's
+                // The twisty's own look is driven entirely by the expanded, collapsed and
+                // leaf states TreeView already applies to `template` — see gallery.css's
                 // .tv-twisty rules. No Java decision needed here any more.
                 String name = item.substring(item.lastIndexOf('/') + 1);
                 ((UIText) template.children().get(1)).setText(row.depth() == 0 ? item : name);

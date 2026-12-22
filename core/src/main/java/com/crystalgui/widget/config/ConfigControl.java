@@ -46,7 +46,7 @@ import java.util.List;
 public abstract class ConfigControl extends UIElement {
 
     /** Marks every control in the kit, whatever its kind — the hook a host or theme sizes them by. */
-    public static final String CONTROL_CLASS = "__config-control__";
+    public static final String CONTROL_STATE = "config-control";
 
     /** Fires when the <b>user</b> changes the value. Never on {@link #setValueObject}. */
     public final Signal.Value<Object> changed = new Signal.Value<>();
@@ -92,7 +92,7 @@ public abstract class ConfigControl extends UIElement {
     protected ConfigControl(Name name, ConfigDescriptor descriptor) {
         super(name);
         this.descriptor = descriptor;
-        addClass(CONTROL_CLASS);
+        setState(CONTROL_STATE, true);
     }
 
     /**

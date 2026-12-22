@@ -41,6 +41,11 @@ public class ImageValueSheetsTest {
                 while (m.find()) {
                     String value = m.group(2).replace("!important", "").trim();
                     if (value.contains("var(")) continue;
+                    // `background` also takes which box to draw in, and a colour by its name
+                    if (m.group(1).equals("background")) {
+                        value = value.replaceAll("\\s+(border|padding|content)-box", "");
+                        if (value.equals("transparent")) continue;
+                    }
                     // `outline: 1px #C1C2C2` is the width-and-colour shorthand, expanded elsewhere
                     boolean shorthand = m.group(1).equals("outline") && value.matches("-?[\\d.].*");
                     values.merge(value, !m.group(1).startsWith("--") && !shorthand, Boolean::logicalOr);

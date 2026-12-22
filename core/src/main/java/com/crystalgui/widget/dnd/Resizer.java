@@ -17,6 +17,7 @@ import dev.vfyjxf.taffy.style.TaffyPosition;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 
 import javax.annotation.Nullable;
 
@@ -49,8 +50,6 @@ public final class Resizer extends UIElement {
 
     public static final Name NAME = Name.of("resizer");
 
-    /** On every handle, whichever edge it is. */
-    public static final String RESIZER_CLASS = "__resizer__";
 
     /**
      * Which edges a handle moves.
@@ -70,9 +69,9 @@ public final class Resizer extends UIElement {
             this.dy = dy;
         }
 
-        /** Lower-case, dash-separated: {@code TOP_LEFT} to {@code __resizer-top-left__}. */
-        public String styleClass() {
-            return "__resizer-" + name().toLowerCase().replace('_', '-') + "__";
+        /** The state a sheet reads a handle's place from: {@code resizer:state(top-left)}. */
+        public String stateName() {
+            return name().toLowerCase(Locale.ROOT).replace('_', '-');
         }
 
         /** Whether dragging this handle has to move the element's origin — a top or left edge. */
@@ -158,8 +157,7 @@ public final class Resizer extends UIElement {
         super(NAME);
         this.handle = handle;
         this.target = target;
-        addClass(RESIZER_CLASS);
-        addClass(handle.styleClass());
+        setState(handle.stateName(), true);
 
         // Out of flow: handles overlay their parent's edges and must not consume a slot in its layout,
         // or a resizable element would visibly reflow its content.

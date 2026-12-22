@@ -68,26 +68,6 @@ public class Popover extends UIElement {
                     .build());
 
 
-    /**
-     * Present exactly while the popover is open, so a stylesheet can style — and <b>transition</b> — the open
-     * state.
-     *
-     * <p>This is what makes the fade-in possible at all, and the shape is the standard CSS one rather than
-     * anything invented here. A popover opens out of {@code display: none}, so writing {@code opacity: 1} on
-     * open has nothing to interpolate <em>from</em>: the web hit that exact wall and answered it with
-     * {@code @starting-style}, which this engine has no equivalent of.</p>
-     *
-     * <p>An earlier attempt hand-rolled the starting style — one frame of {@code opacity: 0} at IMPORTANT
-     * origin, removed on the next tick — and it quietly defeated itself: that {@code 1 -> 0} write is a
-     * transitionable change too, so the engine eased <em>toward</em> zero and the removal retargeted it back
-     * before it ever arrived. Nothing visibly faded.</p>
-     *
-     * <p>Keeping the closed state at {@code opacity: 0} in the sheet and flipping this class instead gives the
-     * transition a real "from" value, because the element genuinely was at zero. Timing and easing stay in
-     * CSS, per the no-timings-in-Java rule — a theme that declares no transition gets a popover that snaps in,
-     * with nothing broken.</p>
-     */
-    public static final String OPEN_CLASS = "__open__";
 
     public enum Mode {
         /** Light dismiss + Escape, and part of the popover stack. */
@@ -575,7 +555,6 @@ public class Popover extends UIElement {
     public Popover presentInline() {
         StyleGroup.inlinePipeline(getStyle().getLayoutGroup(),
                 l -> l.display(TaffyDisplay.FLEX).positionType(TaffyPosition.RELATIVE));
-        addClass(OPEN_CLASS);
         setShown(true);
         return this;
     }
@@ -789,12 +768,11 @@ public class Popover extends UIElement {
             // No subtree-sparing variant on this engine, and none is needed: a class change marks
             // THIS node and its own exposed parts, never a subtree, so the cost the old method
             // existed to dodge is not there to dodge.
-            removeClass(OPEN_CLASS);
         }
     }
 
     /**
-     * Adds {@link #OPEN_CLASS}, and lets {@code :open} and {@code :popover-open} through, on the first frame this
+     * Lets {@code :open} and {@code :popover-open} through, on the first frame this
      * popover has a box.
      * RECURSES, and must: a rule keyed through either decides what every descendant looks like.
      */
@@ -813,7 +791,6 @@ public class Popover extends UIElement {
     }
 
     private void reveal() {
-        addClass(OPEN_CLASS);
         setShown(true);
     }
 

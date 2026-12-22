@@ -1295,9 +1295,9 @@ com/crystalgui/app/uibuilder/BuilderInspectorSections
   extends java/lang/Object
   field public,static,final DOCUMENT_TAB Ljava/lang/String;
   field public,static,final ELEMENT_TAB Ljava/lang/String;
-  field public,static,final INACTIVE_CLASS Ljava/lang/String;
+  field public,static,final INACTIVE_STATE Ljava/lang/String;
   field public,static,final LAYOUT_TAB Ljava/lang/String;
-  field public,static,final SET_CLASS Ljava/lang/String;
+  field public,static,final SET_STATE Ljava/lang/String;
   method public,static holders ()I
   method public,static register ()Lcom/crystalgui/core/dispose/Disposable;
   method public,static sheetClassNames (Lcom/crystalgui/ui/dom/UIElement;)Ljava/util/Set;
@@ -1373,7 +1373,6 @@ com/crystalgui/app/uibuilder/attributes/StyleAttributes
 com/crystalgui/app/uibuilder/canvas/Artboard
   access public,final
   extends com/crystalgui/ui/dom/UIElement
-  field public,static,final FRAME_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> (Lcom/crystalgui/app/uibuilder/document/UiBuilderDocument;Lcom/crystalgui/ui/dom/UIElement;)V
   method public boardHeight ()F
@@ -1404,7 +1403,6 @@ com/crystalgui/app/uibuilder/canvas/BuilderPane
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final PANE_CLASS Ljava/lang/String;
   implements com/crystalgui/core/data/DataProvider
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public surface ()Lcom/crystalgui/app/uibuilder/canvas/BuilderSurface;
@@ -1432,7 +1430,6 @@ com/crystalgui/app/uibuilder/canvas/BuilderSurface
 com/crystalgui/app/uibuilder/canvas/BuilderToolbar
   access public,final
   extends com/crystalgui/ui/dom/UIElement
-  field public,static,final BAR_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PREVIEW_CLASS Ljava/lang/String;
   method public <init> (Lcom/crystalgui/app/uibuilder/canvas/BuilderToolbar$BuilderSurfaceHost;)V
@@ -1474,7 +1471,6 @@ com/crystalgui/app/uibuilder/canvas/CanvasRects
 com/crystalgui/app/uibuilder/canvas/DropIndicator
   access public,final
   extends com/crystalgui/ui/dom/UIElement
-  field public,static,final LAYER_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> ()V
   method public clear ()V
@@ -1515,7 +1511,6 @@ com/crystalgui/app/uibuilder/canvas/HoverHighlight
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final OVERLAY_CLASS Ljava/lang/String;
   field public,static,final TAG_PART Ljava/lang/String;
   method public <init> (Lcom/crystalgui/widget/surface/SurfaceContext;)V
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
@@ -1524,7 +1519,6 @@ com/crystalgui/app/uibuilder/canvas/HoverHighlight
 com/crystalgui/app/uibuilder/canvas/MoveOutOfFlow
   access public,final
   extends com/crystalgui/ui/dom/UIElement
-  field public,static,final LAYER_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> (Lcom/crystalgui/app/uibuilder/canvas/BuilderContext;Lcom/crystalgui/app/uibuilder/document/UiBuilderDocument;)V
   method public begin (Lcom/crystalgui/ui/dom/UIElement;FF)Z
@@ -1542,7 +1536,6 @@ com/crystalgui/app/uibuilder/canvas/ReorderInFlow
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final CARRIED_OPACITY F
-  field public,static,final LAYER_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> (Lcom/crystalgui/app/uibuilder/canvas/BuilderContext;Lcom/crystalgui/app/uibuilder/document/UiBuilderDocument;)V
   method public begin (Lcom/crystalgui/ui/dom/UIElement;FF)Z
@@ -1554,9 +1547,9 @@ com/crystalgui/app/uibuilder/canvas/ResizeHandles
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final BADGE_CLASS Ljava/lang/String;
-  field public,static,final LAYER_CLASS Ljava/lang/String;
+  field public,static,final HANDLE_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final OVERRULED_CLASS Ljava/lang/String;
+  field public,static,final OVERRULED_STATE Ljava/lang/String;
   method public <init> (Lcom/crystalgui/app/uibuilder/canvas/BuilderContext;Lcom/crystalgui/app/uibuilder/document/UiBuilderDocument;)V
   method public handles ()Ljava/util/List;
   method public target ()Lcom/crystalgui/ui/dom/UIElement;
@@ -1580,7 +1573,6 @@ com/crystalgui/app/uibuilder/canvas/SelectionOutline
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final OVERLAY_CLASS Ljava/lang/String;
   method public <init> (Lcom/crystalgui/app/uibuilder/canvas/BuilderContext;)V
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
 com/crystalgui/app/uibuilder/canvas/ShownTree
@@ -1605,7 +1597,6 @@ com/crystalgui/app/uibuilder/canvas/SmartGuides
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final GAP_LABEL_CLASS Ljava/lang/String;
-  field public,static,final LAYER_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> ()V
   method public clear ()V
@@ -1616,7 +1607,6 @@ com/crystalgui/app/uibuilder/canvas/TextEditGesture
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final OVERLAY_CLASS Ljava/lang/String;
   method public <init> (Lcom/crystalgui/app/uibuilder/canvas/BuilderContext;Lcom/crystalgui/app/uibuilder/document/UiBuilderDocument;)V
   method public begin (Lcom/crystalgui/ui/dom/UIElement;)Z
   method public cancel ()V
@@ -1709,7 +1699,6 @@ com/crystalgui/app/uibuilder/canvas/transform/PivotMark
 com/crystalgui/app/uibuilder/canvas/transform/TransformBox
   access public,final
   extends com/crystalgui/ui/dom/UIElement
-  field public,static,final LAYER_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> (Lcom/crystalgui/app/uibuilder/canvas/BuilderContext;Lcom/crystalgui/app/uibuilder/document/UiBuilderDocument;)V
   method public artAt (FF)Lcom/crystalgui/ui/service/CursorDecoration;
@@ -1822,7 +1811,6 @@ com/crystalgui/app/uibuilder/canvas/transform/TransformGesture$State
 com/crystalgui/app/uibuilder/canvas/transform/TransformOptionsBar
   access public,final
   extends com/crystalgui/ui/dom/UIElement
-  field public,static,final BAR_CLASS Ljava/lang/String;
   field public,static,final LINK_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> (Lcom/crystalgui/app/uibuilder/canvas/transform/TransformBox;)V
@@ -2126,14 +2114,14 @@ com/crystalgui/app/uibuilder/insert/InsertTarget$Relation
 com/crystalgui/app/uibuilder/inspect/BoxModelEditor
   access public,final
   extends com/crystalgui/ui/dom/UIElement
-  field public,static,final AUTHORED_CLASS Ljava/lang/String;
+  field public,static,final AUTHORED_STATE Ljava/lang/String;
   field public,static,final BOX_CLASS Ljava/lang/String;
   field public,static,final CONTENT_CLASS Ljava/lang/String;
   field public,static,final EDITOR_CLASS Ljava/lang/String;
   field public,static,final HEAD_CLASS Ljava/lang/String;
   field public,static,final LABEL_CLASS Ljava/lang/String;
   field public,static,final LAYER_CLASS Ljava/lang/String;
-  field public,static,final NO_BOX_CLASS Ljava/lang/String;
+  field public,static,final NO_BOX_STATE Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
   field public,static,final VALUE_CLASS Ljava/lang/String;
   implements com/crystalgui/widget/config/Refillable
@@ -2195,7 +2183,6 @@ com/crystalgui/app/uibuilder/inspect/LengthField
   access public,final
   extends com/crystalgui/widget/config/ValueControl
   field public,static,final AUTO Ljava/lang/String;
-  field public,static,final FIELD_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final UNIT_CLASS Ljava/lang/String;
   implements com/crystalgui/widget/config/Refillable
@@ -2369,7 +2356,6 @@ com/crystalgui/app/uibuilder/library/LibraryDetail
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final DESCRIPTION_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final NAME_CLASS Ljava/lang/String;
   field public,static,final PREVIEW_CLASS Ljava/lang/String;
   field public,static,final TAG_CLASS Ljava/lang/String;
   field public,static,final WORDS_CLASS Ljava/lang/String;
@@ -2391,19 +2377,18 @@ com/crystalgui/app/uibuilder/library/LibraryPanel
   field public,final onSelect Lcom/crystalgui/core/signal/Signal$Value;
   field public,static,final CARD_MENU Lcom/crystalgui/core/command/MenuId;
   field public,static,final CONTENT_CLASS Ljava/lang/String;
-  field public,static,final DROP_CLASS Ljava/lang/String;
+  field public,static,final DROP_STATE Ljava/lang/String;
   field public,static,final ENTRY Lcom/crystalgui/core/data/DataKey;
-  field public,static,final FOLDER_CLASS Ljava/lang/String;
+  field public,static,final FOLDER_STATE Ljava/lang/String;
   field public,static,final GROUP Lcom/crystalgui/core/data/DataKey;
   field public,static,final GROUP_MENU Lcom/crystalgui/core/command/MenuId;
-  field public,static,final ITEM_CLASS Ljava/lang/String;
+  field public,static,final ITEM_STATE Ljava/lang/String;
   field public,static,final LABEL_CLASS Ljava/lang/String;
   field public,static,final LIBRARY Lcom/crystalgui/core/data/DataKey;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PANEL_MENU Lcom/crystalgui/core/command/MenuId;
   field public,static,final ROW_CLASS Ljava/lang/String;
   field public,static,final STRIP_CLASS Ljava/lang/String;
-  field public,static,final TWISTY_CLASS Ljava/lang/String;
   implements com/crystalgui/core/data/DataProvider
   method public <init> (Lcom/crystalgui/app/uibuilder/library/LibraryCatalog;)V
   method public cardsPerStrip ()I
@@ -2504,9 +2489,8 @@ com/crystalgui/app/uibuilder/library/PreviewCard
   field public,static,final GLYPH_CLASS Ljava/lang/String;
   field public,static,final LABEL_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final PICTURE_CLASS Ljava/lang/String;
-  field public,static,final PLACEHOLDER_CLASS Ljava/lang/String;
-  field public,static,final SELECTED_CLASS Ljava/lang/String;
+  field public,static,final PICTURE_STATE Ljava/lang/String;
+  field public,static,final SELECTED_STATE Ljava/lang/String;
   field public,static,final STAGE_CLASS Ljava/lang/String;
   implements com/crystalgui/core/data/DataProvider
   method public <init> (Lcom/crystalgui/style/ScopeGroup;)V
@@ -2577,16 +2561,14 @@ com/crystalgui/app/uibuilder/panel/HierarchyPanel
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final CONTENT_CLASS Ljava/lang/String;
   field public,static,final CONTEXT_MENU Lcom/crystalgui/core/command/MenuId;
-  field public,static,final HIDDEN_NODE_CLASS Ljava/lang/String;
+  field public,static,final HIDDEN_NODE_STATE Ljava/lang/String;
   field public,static,final HIERARCHY Lcom/crystalgui/core/data/DataKey;
   field public,static,final LABEL_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final NEW_MENU Lcom/crystalgui/core/command/MenuId;
-  field public,static,final PANEL_CLASS Ljava/lang/String;
   field public,static,final RENAME_CLASS Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
   field public,static,final SELECTED_CLASS Ljava/lang/String;
-  field public,static,final TWISTY_CLASS Ljava/lang/String;
   implements com/crystalgui/core/data/DataProvider
   implements com/crystalgui/core/undo/UndoScope
   method public <init> (Lcom/crystalgui/app/uibuilder/canvas/BuilderContext;)V
@@ -2604,7 +2586,6 @@ com/crystalgui/app/uibuilder/panel/HierarchyToolWindow
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final PANEL_CLASS Ljava/lang/String;
   implements com/crystalgui/workbench/view/FocusableView
   implements com/crystalgui/workbench/view/TitleActionsContributor
   method public <init> (Lcom/crystalgui/workbench/WorkbenchContext;)V
@@ -2614,9 +2595,8 @@ com/crystalgui/app/uibuilder/panel/HierarchyToolWindow
 com/crystalgui/app/uibuilder/style/AngleDial
   access public,final
   extends com/crystalgui/widget/config/ValueControl
-  field public,static,final ACTIVE_CLASS Ljava/lang/String;
+  field public,static,final ACTIVE_STATE Ljava/lang/String;
   field public,static,final DIAL_CLASS Ljava/lang/String;
-  field public,static,final FIELD_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final NEEDLE_CLASS Ljava/lang/String;
   field public,static,final PRESETS_CLASS Ljava/lang/String;
@@ -2632,16 +2612,15 @@ com/crystalgui/app/uibuilder/style/BorderLab
 com/crystalgui/app/uibuilder/style/BuilderStyleSections
   access public,final
   extends java/lang/Object
-  field public,static,final ACTIVE_CLASS Ljava/lang/String;
+  field public,static,final ACTIVE_STATE Ljava/lang/String;
   field public,static,final ADD_CLASS Ljava/lang/String;
   field public,static,final ADD_ROW_CLASS Ljava/lang/String;
-  field public,static,final CHIP_ROW_CLASS Ljava/lang/String;
-  field public,static,final EYED_ROW_CLASS Ljava/lang/String;
-  field public,static,final HIDDEN_CLASS Ljava/lang/String;
-  field public,static,final LIST_CLASS Ljava/lang/String;
-  field public,static,final OFF_CLASS Ljava/lang/String;
-  field public,static,final OVERRIDDEN_CLASS Ljava/lang/String;
-  field public,static,final READ_ONLY_CLASS Ljava/lang/String;
+  field public,static,final CHIP_ROW_STATE Ljava/lang/String;
+  field public,static,final EYED_ROW_STATE Ljava/lang/String;
+  field public,static,final HIDDEN_STATE Ljava/lang/String;
+  field public,static,final OFF_STATE Ljava/lang/String;
+  field public,static,final OVERRIDDEN_STATE Ljava/lang/String;
+  field public,static,final READ_ONLY_STATE Ljava/lang/String;
   field public,static,final ROW_ACTION_CLASS Ljava/lang/String;
   field public,static,final ROW_EYE_CLASS Ljava/lang/String;
   field public,static,final STYLE_ROW_CLASS Ljava/lang/String;
@@ -2654,8 +2633,7 @@ com/crystalgui/app/uibuilder/style/BuilderStyleSections
 com/crystalgui/app/uibuilder/style/CornerBox
   access public,final
   extends com/crystalgui/widget/config/ValueControl
-  field public,static,final ACTIVE_CLASS Ljava/lang/String;
-  field public,static,final BOX_CLASS Ljava/lang/String;
+  field public,static,final ACTIVE_STATE Ljava/lang/String;
   field public,static,final LINK_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PUCK_CLASS Ljava/lang/String;
@@ -2744,7 +2722,6 @@ com/crystalgui/app/uibuilder/style/DeclarationEditors$Field
 com/crystalgui/app/uibuilder/style/GlassLab
   access public,final
   extends java/lang/Object
-  field public,static,final LAB_CLASS Ljava/lang/String;
   field public,static,final SAMPLE_PANE_CLASS Ljava/lang/String;
   field public,static,final SAMPLE_SCENE_CLASS Ljava/lang/String;
   field public,static,final SAMPLE_SHAPE_CLASS Ljava/lang/String;
@@ -2811,13 +2788,12 @@ com/crystalgui/app/uibuilder/style/Gradient$Stop
 com/crystalgui/app/uibuilder/style/GradientBar
   access public,final
   extends com/crystalgui/widget/config/ValueControl
-  field public,static,final ACTIVE_CLASS Ljava/lang/String;
-  field public,static,final BAR_CLASS Ljava/lang/String;
+  field public,static,final ACTIVE_STATE Ljava/lang/String;
   field public,static,final FILL_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final POINTER_CLASS Ljava/lang/String;
   field public,static,final RAMP_CLASS Ljava/lang/String;
-  field public,static,final REMOVING_CLASS Ljava/lang/String;
+  field public,static,final REMOVING_STATE Ljava/lang/String;
   field public,static,final STOP_CLASS Ljava/lang/String;
   field public,static,final SWATCH_CLASS Ljava/lang/String;
   field public,static,final TRACK_CLASS Ljava/lang/String;
@@ -2833,7 +2809,7 @@ com/crystalgui/app/uibuilder/style/LayerStack
   access public,final
   extends com/crystalgui/widget/config/ValueControl
   field public,static,final ACTION_CLASS Ljava/lang/String;
-  field public,static,final ACTIVE_CLASS Ljava/lang/String;
+  field public,static,final ACTIVE_STATE Ljava/lang/String;
   field public,static,final ADD_CLASS Ljava/lang/String;
   field public,static,final BOX_CLASS Ljava/lang/String;
   field public,static,final COUNT_CLASS Ljava/lang/String;
@@ -2847,14 +2823,13 @@ com/crystalgui/app/uibuilder/style/LayerStack
   field public,static,final MOVE_TO_TOP Ljava/lang/String;
   field public,static,final MOVE_UP Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final OFF_CLASS Ljava/lang/String;
+  field public,static,final OFF_STATE Ljava/lang/String;
   field public,static,final PLATE_CLASS Ljava/lang/String;
   field public,static,final REMOVE Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
   field public,static,final SAMPLE_CLASS Ljava/lang/String;
   field public,static,final SAMPLE_TEXT_CLASS Ljava/lang/String;
   field public,static,final STACK Lcom/crystalgui/core/data/DataKey;
-  field public,static,final STACK_CLASS Ljava/lang/String;
   field public,static,final TEXT_CLASS Ljava/lang/String;
   field public,static,final TITLE_CLASS Ljava/lang/String;
   field public,static,final VISIBLE Ljava/lang/String;
@@ -2876,10 +2851,9 @@ com/crystalgui/app/uibuilder/style/LayerStack
 com/crystalgui/app/uibuilder/style/LinkedPair
   access public,final
   extends com/crystalgui/widget/config/ValueControl
-  field public,static,final ACTIVE_CLASS Ljava/lang/String;
+  field public,static,final ACTIVE_STATE Ljava/lang/String;
   field public,static,final AXIS_CLASS Ljava/lang/String;
   field public,static,final CHAIN_CLASS Ljava/lang/String;
-  field public,static,final FIELD_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> (Ljava/lang/String;Lcom/crystalgui/core/config/ConfigDescriptor;Lcom/crystalgui/core/config/ConfigDescriptor;)V
   method public linked (Z)Lcom/crystalgui/app/uibuilder/style/LinkedPair;
@@ -2887,9 +2861,7 @@ com/crystalgui/app/uibuilder/style/OffsetPad
   access public,final
   extends com/crystalgui/widget/config/ValueControl
   field public,static,final AXIS_CLASS Ljava/lang/String;
-  field public,static,final BOX_CLASS Ljava/lang/String;
   field public,static,final DOT_CLASS Ljava/lang/String;
-  field public,static,final FIELD_CLASS Ljava/lang/String;
   field public,static,final HORIZONTAL_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PAD_CLASS Ljava/lang/String;
@@ -2968,8 +2940,7 @@ com/crystalgui/app/uibuilder/style/StyleChip
   access public
   extends com/crystalgui/widget/config/ValueControl
   field public,static,final CHANGED Lcom/crystalgui/ui/contract/Event;
-  field public,static,final CHIP_CLASS Ljava/lang/String;
-  field public,static,final CONTINUED_CLASS Ljava/lang/String;
+  field public,static,final CONTINUED_STATE Ljava/lang/String;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final SWATCH_CLASS Ljava/lang/String;
@@ -3060,19 +3031,18 @@ com/crystalgui/app/uibuilder/style/StyleGizmos
 com/crystalgui/app/uibuilder/style/StyleLab
   access public,final
   extends java/lang/Object
-  field public,static,final ACTIVE_CLASS Ljava/lang/String;
+  field public,static,final ACTIVE_STATE Ljava/lang/String;
   field public,static,final BACKDROP_SUB_CLASS Ljava/lang/String;
   field public,static,final BACKDROP_TEXT_CLASS Ljava/lang/String;
-  field public,static,final BARE_CLASS Ljava/lang/String;
+  field public,static,final BARE_STATE Ljava/lang/String;
   field public,static,final CAPTION_CLASS Ljava/lang/String;
   field public,static,final CONTENT_CLASS Ljava/lang/String;
   field public,static,final CSS_CLASS Ljava/lang/String;
-  field public,static,final DARK_CLASS Ljava/lang/String;
+  field public,static,final DARK_STATE Ljava/lang/String;
   field public,static,final GHOST_CLASS Ljava/lang/String;
-  field public,static,final GROUND_CLASS Ljava/lang/String;
   field public,static,final KEYWORD_CLASS Ljava/lang/String;
   field public,static,final LAB_CLASS Ljava/lang/String;
-  field public,static,final LIGHT_CLASS Ljava/lang/String;
+  field public,static,final LIGHT_STATE Ljava/lang/String;
   field public,static,final MARKS_CLASS Ljava/lang/String;
   field public,static,final PICKS_CLASS Ljava/lang/String;
   field public,static,final PICK_CLASS Ljava/lang/String;
@@ -6286,6 +6256,7 @@ com/crystalgui/desktop/app/ClientRoot
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final CENTRED Ljava/lang/String;
+  field public,static,final FRONT_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final SHEET Ljava/lang/String;
   implements com/crystalgui/render/Surface$Owner
@@ -19241,8 +19212,8 @@ com/crystalgui/ui/dom/UIElement
   field public,final onMouseUp Lcom/crystalgui/ui/event/EventListenerGroup;
   field public,final onTransition Lcom/crystalgui/core/signal/Signal$Value;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final USER_SIZED_HEIGHT_CLASS Ljava/lang/String;
-  field public,static,final USER_SIZED_WIDTH_CLASS Ljava/lang/String;
+  field public,static,final USER_SIZED_HEIGHT_STATE Ljava/lang/String;
+  field public,static,final USER_SIZED_WIDTH_STATE Ljava/lang/String;
   implements com/crystalgui/style/Styleable
   implements com/crystalgui/ui/event/EventTarget
   method protected attributeSet (Lcom/crystalgui/ui/dom/Attribute;)V
@@ -20515,7 +20486,7 @@ com/crystalgui/widget/canvas/CanvasView
   field public,final onViewChanged Lcom/crystalgui/core/signal/Signal$Action;
   field public,static,final CONTENT_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final PANNING_CLASS Ljava/lang/String;
+  field public,static,final PANNING_STATE Ljava/lang/String;
   method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
   method protected connected ()V
   method protected isBackgroundGestureExempt (Lcom/crystalgui/ui/dom/UIElement;)Z
@@ -20604,13 +20575,12 @@ com/crystalgui/widget/collection/list/ListView
   field public,final onRowActivated Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onSelectionChanged Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onWindowMoved Lcom/crystalgui/core/signal/Signal$Action;
-  field public,static,final FOCUSED_CLASS Ljava/lang/String;
-  field public,static,final HORIZONTAL_CLASS Ljava/lang/String;
+  field public,static,final HORIZONTAL_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final ROW_CLASS Ljava/lang/String;
-  field public,static,final RUN_BOTTOM_CLASS Ljava/lang/String;
-  field public,static,final RUN_TOP_CLASS Ljava/lang/String;
-  field public,static,final SELECTED_CLASS Ljava/lang/String;
+  field public,static,final RUN_BOTTOM_STATE Ljava/lang/String;
+  field public,static,final RUN_TOP_STATE Ljava/lang/String;
+  field public,static,final SELECTED_STATE Ljava/lang/String;
   implements com/crystalgui/core/data/ClipboardActions
   implements com/crystalgui/core/data/DataProvider
   method protected <init> (Lcom/crystalgui/ui/dom/Name;Lcom/crystalgui/core/property/ObservableList;)V
@@ -20679,7 +20649,7 @@ com/crystalgui/widget/collection/list/ListView
 com/crystalgui/widget/collection/list/RowEditing
   access public,final
   extends java/lang/Object
-  field public,static,final EDITING_CLASS Ljava/lang/String;
+  field public,static,final EDITING_STATE Ljava/lang/String;
   method public <init> (Lcom/crystalgui/widget/collection/list/ListView;Ljava/util/function/Function;Ljava/lang/Runnable;)V
   method public apply (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/widget/control/TextField;Ljava/lang/Object;)V
   method public begin (Lcom/crystalgui/widget/collection/list/RowEditing$Edit;)V
@@ -20744,8 +20714,8 @@ com/crystalgui/widget/collection/table/TableView
   field public,static,final HEADER_CELL_CLASS Ljava/lang/String;
   field public,static,final HEADER_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final SORTED_ASC_CLASS Ljava/lang/String;
-  field public,static,final SORTED_DESC_CLASS Ljava/lang/String;
+  field public,static,final SORTED_ASC_STATE Ljava/lang/String;
+  field public,static,final SORTED_DESC_STATE Ljava/lang/String;
   method protected connected ()V
   method protected rowOffset ()F
   method protected viewportHeight ()F
@@ -20832,7 +20802,7 @@ com/crystalgui/widget/collection/tree/TreeEditModel$Target
 com/crystalgui/widget/collection/tree/TreeEditing
   access public,final
   extends java/lang/Object
-  field public,static,final CUT_CLASS Ljava/lang/String;
+  field public,static,final CUT_STATE Ljava/lang/String;
   field public,static,final KEY Lcom/crystalgui/core/data/DataKey;
   method public <init> (Lcom/crystalgui/widget/collection/tree/TreeView;Ljava/util/function/Function;Ljava/lang/Runnable;Lcom/crystalgui/widget/collection/tree/TreeClipboard;)V
   method public attachContextMenu (Lcom/crystalgui/core/command/Commands;Ljava/util/function/Supplier;)V
@@ -20883,9 +20853,9 @@ com/crystalgui/widget/collection/tree/TreeSearch
   field public,static,final NOT_FOUND_STATE Ljava/lang/String;
   field public,static,final OFF_STATE Ljava/lang/String;
   field public,static,final OPTION_CLASS Ljava/lang/String;
-  field public,static,final OPTION_ON_CLASS Ljava/lang/String;
+  field public,static,final OPTION_ON_STATE Ljava/lang/String;
   field public,static,final PREV_CLASS Ljava/lang/String;
-  field public,static,final SEARCHING_CLASS Ljava/lang/String;
+  field public,static,final SEARCHING_STATE Ljava/lang/String;
   method public apply ()V
   method public bar ()Lcom/crystalgui/ui/dom/UIElement;
   method public box ()Lcom/crystalgui/widget/composite/SearchField;
@@ -20952,11 +20922,12 @@ com/crystalgui/widget/collection/tree/TreeView
   access public
   extends com/crystalgui/widget/collection/list/ListView
   field public,final onExpandChanged Lcom/crystalgui/core/signal/Signal$Pair;
-  field public,static,final COLLAPSED_CLASS Ljava/lang/String;
-  field public,static,final EXPANDED_CLASS Ljava/lang/String;
+  field public,static,final COLLAPSED_STATE Ljava/lang/String;
+  field public,static,final EXPANDED_STATE Ljava/lang/String;
   field public,static,final KEY Lcom/crystalgui/core/data/DataKey;
-  field public,static,final LEAF_CLASS Ljava/lang/String;
+  field public,static,final LEAF_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final TWISTY_CLASS Ljava/lang/String;
   method protected bindKeys ()V
   method protected handleNavigationKey (Lcom/crystalgui/ui/event/KeyboardEvent$Down;)Z
   method protected navigationKey (II)Z
@@ -20998,7 +20969,7 @@ com/crystalgui/widget/collection/tree/TreeViewCommands
 com/crystalgui/widget/composite/ActionButton
   access public
   extends com/crystalgui/widget/control/Button
-  field public,static,final ACTION_CLASS Ljava/lang/String;
+  field public,static,final ACTION_STATE Ljava/lang/String;
   method protected <init> (Lcom/crystalgui/core/command/Commands;Ljava/lang/String;Ljava/lang/String;Ljava/util/function/Supplier;)V
   method protected connected ()V
   method protected disconnected ()V
@@ -21087,10 +21058,10 @@ com/crystalgui/widget/composite/CreateMenu
   access public
   extends com/crystalgui/widget/overlay/Popover
   field public,final onChosen Lcom/crystalgui/core/signal/Signal$Value;
+  field public,static,final CREATE_MENU_STATE Ljava/lang/String;
   field public,static,final DEFAULT_HINTS Ljava/lang/String;
   field public,static,final FOOTER_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final QUICK_INPUT_CLASS Ljava/lang/String;
   field public,static,final TITLE_BAR_CLASS Ljava/lang/String;
   field public,static,final TITLE_CLASS Ljava/lang/String;
   method protected <init> (Lcom/crystalgui/ui/dom/Name;Ljava/lang/String;)V
@@ -21181,13 +21152,12 @@ com/crystalgui/widget/composite/SearchField
   field public,static,final ICON_PART Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final NOT_FOUND Lcom/crystalgui/ui/contract/State;
-  field public,static,final NOT_FOUND_CLASS Ljava/lang/String;
+  field public,static,final NOT_FOUND_STATE Ljava/lang/String;
   field public,static,final OPTIONS_PART Ljava/lang/String;
   field public,static,final OPTION_CLASS Ljava/lang/String;
-  field public,static,final OPTION_ON_CLASS Ljava/lang/String;
+  field public,static,final OPTION_ON_STATE Ljava/lang/String;
   field public,static,final PLACEHOLDER Lcom/crystalgui/ui/contract/State;
   field public,static,final QUERY Lcom/crystalgui/ui/contract/Event;
-  field public,static,final SEARCH_FIELD_PART Ljava/lang/String;
   field public,static,final TEXT Lcom/crystalgui/ui/contract/State;
   method public <init> ()V
   method public addOption (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/composite/SearchField;
@@ -21205,9 +21175,9 @@ com/crystalgui/widget/composite/SearchTree
   access public
   extends com/crystalgui/ui/dom/UIElement
   field public,final onChosen Lcom/crystalgui/core/signal/Signal$Value;
-  field public,static,final CATEGORY_CLASS Ljava/lang/String;
   field public,static,final CATEGORY_SEGMENT_CLASS Ljava/lang/String;
   field public,static,final CATEGORY_SEPARATOR_CLASS Ljava/lang/String;
+  field public,static,final CATEGORY_STATE Ljava/lang/String;
   field public,static,final DEFAULT_AUTO_EXPAND_THRESHOLD I
   field public,static,final EMPTY_CLASS Ljava/lang/String;
   field public,static,final ENTRY_CATEGORY_CLASS Ljava/lang/String;
@@ -21219,7 +21189,6 @@ com/crystalgui/widget/composite/SearchTree
   field public,static,final MATCH_HIGHLIGHT Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final SEARCH_CLASS Ljava/lang/String;
-  field public,static,final TWISTY_CLASS Ljava/lang/String;
   method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
   method public <init> ()V
   method public activateRow (I)V
@@ -21280,7 +21249,7 @@ com/crystalgui/widget/composite/emoji/EmojiPicker
   field public,static,final CELL_CLASS Ljava/lang/String;
   field public,static,final CHEVRON_CLASS Ljava/lang/String;
   field public,static,final COLUMNS I
-  field public,static,final FOLDED_CLASS Ljava/lang/String;
+  field public,static,final FOLDED_STATE Ljava/lang/String;
   field public,static,final GRID_CLASS Ljava/lang/String;
   field public,static,final HEADER_CLASS Ljava/lang/String;
   field public,static,final HEADING_BAR_CLASS Ljava/lang/String;
@@ -21291,7 +21260,7 @@ com/crystalgui/widget/composite/emoji/EmojiPicker
   field public,static,final MENU_CLASS Ljava/lang/String;
   field public,static,final PACK_FRAME_CLASS Ljava/lang/String;
   field public,static,final PACK_ICON_CLASS Ljava/lang/String;
-  field public,static,final PICKER_CLASS Ljava/lang/String;
+  field public,static,final PICKER_STATE Ljava/lang/String;
   field public,static,final PINNED_CLASS Ljava/lang/String;
   field public,static,final PREVIEW_CLASS Ljava/lang/String;
   field public,static,final PREVIEW_EMOJI_CLASS Ljava/lang/String;
@@ -21302,7 +21271,7 @@ com/crystalgui/widget/composite/emoji/EmojiPicker
   field public,static,final RAIL_CLASS Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
   field public,static,final SCROLL_CLASS Ljava/lang/String;
-  field public,static,final SELECTED_CLASS Ljava/lang/String;
+  field public,static,final SELECTED_STATE Ljava/lang/String;
   field public,static,final SEPARATOR_CLASS Ljava/lang/String;
   field public,static,final TAB_CLASS Ljava/lang/String;
   field public,static,final TAB_MARK_CLASS Ljava/lang/String;
@@ -21359,7 +21328,7 @@ com/crystalgui/widget/config/ConfigControl
   extends com/crystalgui/ui/dom/UIElement
   field public,final changed Lcom/crystalgui/core/signal/Signal$Value;
   field public,final interacting Lcom/crystalgui/core/signal/Signal$Value;
-  field public,static,final CONTROL_CLASS Ljava/lang/String;
+  field public,static,final CONTROL_STATE Ljava/lang/String;
   method protected <init> (Lcom/crystalgui/ui/dom/Name;Lcom/crystalgui/core/config/ConfigDescriptor;)V
   method protected descriptorAdopted ()V
   method protected,abstract applyValue (Ljava/lang/Object;)V
@@ -21409,12 +21378,11 @@ com/crystalgui/widget/config/ConfigForm
 com/crystalgui/widget/config/Configurator
   access public
   extends com/crystalgui/ui/dom/UIElement
-  field public,static,final COMPACT_CLASS Ljava/lang/String;
+  field public,static,final COMPACT_STATE Ljava/lang/String;
   field public,static,final INLINE_CLASS Ljava/lang/String;
   field public,static,final LABEL_CLASS Ljava/lang/String;
-  field public,static,final LIST_ROW_CLASS Ljava/lang/String;
+  field public,static,final LIST_ROW_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final ROW_CLASS Ljava/lang/String;
   implements com/crystalgui/core/data/DataProvider
   method public <init> ()V
   method public <init> (Lcom/crystalgui/core/config/ConfigDescriptor;Lcom/crystalgui/widget/config/ConfigControl;)V
@@ -21442,9 +21410,8 @@ com/crystalgui/widget/config/ConfiguratorGroup
   extends com/crystalgui/ui/dom/UIElement
   field public,final collapsedChanged Lcom/crystalgui/core/signal/Signal$Value;
   field public,static,final ARROW_CLASS Ljava/lang/String;
-  field public,static,final COLLAPSED_CLASS Ljava/lang/String;
+  field public,static,final COLLAPSED_STATE Ljava/lang/String;
   field public,static,final CONTENT_CLASS Ljava/lang/String;
-  field public,static,final GROUP_CLASS Ljava/lang/String;
   field public,static,final HEAD_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> ()V
@@ -21461,7 +21428,6 @@ com/crystalgui/widget/config/ConfiguratorPanel
   extends com/crystalgui/widget/scroll/ScrollerView
   field public,final changed Lcom/crystalgui/core/signal/Signal$Pair;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final PANEL_CLASS Ljava/lang/String;
   method protected connected ()V
   method public <init> ()V
   method public add (Lcom/crystalgui/core/config/ConfigDescriptor;Ljava/lang/Object;)Lcom/crystalgui/widget/config/Configurator;
@@ -21549,13 +21515,12 @@ com/crystalgui/widget/config/ValueControl
 com/crystalgui/widget/config/control/AnchorControl
   access public
   extends com/crystalgui/widget/config/ValueControl
-  field public,static,final ANCHOR_CLASS Ljava/lang/String;
   field public,static,final CELL_CLASS Ljava/lang/String;
   field public,static,final CHANGED Lcom/crystalgui/ui/contract/Event;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final LINE_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final ON_CLASS Ljava/lang/String;
+  field public,static,final ON_STATE Ljava/lang/String;
   method protected writeToWidgets ([D)V
   method public <init> ()V
   method public <init> (Lcom/crystalgui/core/config/ConfigDescriptor;[D)V
@@ -21573,7 +21538,7 @@ com/crystalgui/widget/config/control/ArrayControl
   field public,static,final ENTRY_CLASS Ljava/lang/String;
   field public,static,final FOOT_CLASS Ljava/lang/String;
   field public,static,final HEAD_CLASS Ljava/lang/String;
-  field public,static,final INLINE_CLASS Ljava/lang/String;
+  field public,static,final INLINE_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method protected descriptorAdopted ()V
   method protected writeToWidgets (Ljava/util/List;)V
@@ -21603,7 +21568,7 @@ com/crystalgui/widget/config/control/BooleanControl
   field public,static,final CHANGED Lcom/crystalgui/ui/contract/Event;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final ON_CLASS Ljava/lang/String;
+  field public,static,final ON_STATE Ljava/lang/String;
   field public,static,final TOGGLE_CLASS Ljava/lang/String;
   method protected writeToWidgets (Ljava/lang/Boolean;)V
   method public <init> ()V
@@ -21620,7 +21585,7 @@ com/crystalgui/widget/config/control/ClassChips
   field public,static,final CHIP_CLASS Ljava/lang/String;
   field public,static,final CHIP_LABEL_CLASS Ljava/lang/String;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
-  field public,static,final FLAGGED_CLASS Ljava/lang/String;
+  field public,static,final FLAGGED_STATE Ljava/lang/String;
   field public,static,final HINT_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PROMPT_CLASS Ljava/lang/String;
@@ -21673,7 +21638,6 @@ com/crystalgui/widget/config/control/HeaderControl
 com/crystalgui/widget/config/control/InfoControl
   access public
   extends com/crystalgui/widget/config/ValueControl
-  field public,static,final INFO_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method protected writeToWidgets (Ljava/lang/String;)V
   method public <init> ()V
@@ -21714,7 +21678,6 @@ com/crystalgui/widget/config/control/NoteControl
   access public
   extends com/crystalgui/widget/config/ValueControl
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final NOTE_CLASS Ljava/lang/String;
   method protected writeToWidgets (Ljava/lang/String;)V
   method public <init> ()V
   method public <init> (Lcom/crystalgui/core/config/ConfigDescriptor;Ljava/lang/String;)V
@@ -21726,8 +21689,8 @@ com/crystalgui/widget/config/control/NumberControl
   field public,static,final CHANGED Lcom/crystalgui/ui/contract/Event;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final SCRUBBING_CLASS Ljava/lang/String;
-  field public,static,final SCRUB_HANDLE_CLASS Ljava/lang/String;
+  field public,static,final SCRUBBING_STATE Ljava/lang/String;
+  field public,static,final SCRUB_HANDLE_STATE Ljava/lang/String;
   method protected writeToWidgets (Ljava/lang/Double;)V
   method public <init> ()V
   method public <init> (Lcom/crystalgui/core/config/ConfigDescriptor;D)V
@@ -21792,8 +21755,7 @@ com/crystalgui/widget/config/control/VectorControl
 com/crystalgui/widget/config/inspector/Inspector
   access public
   extends com/crystalgui/ui/dom/UIElement
-  field public,static,final EMPTY_CLASS Ljava/lang/String;
-  field public,static,final INSPECTOR_CLASS Ljava/lang/String;
+  field public,static,final EMPTY_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final SCROLL_CLASS Ljava/lang/String;
   implements com/crystalgui/core/data/DataProvider
@@ -21836,9 +21798,9 @@ com/crystalgui/widget/control/Button
   field public,final onPressed Lcom/crystalgui/core/signal/Signal$Action;
   field public,static,final ACTIVATE Lcom/crystalgui/ui/contract/Event;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
-  field public,static,final DROPDOWN_MARK_CLASS Ljava/lang/String;
   field public,static,final DROPDOWN_MARK_PART Ljava/lang/String;
-  field public,static,final LABELLED_CLASS Ljava/lang/String;
+  field public,static,final DROPDOWN_MARK_STATE Ljava/lang/String;
+  field public,static,final LABELLED_STATE Ljava/lang/String;
   field public,static,final LABEL_PART Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final POST_ICON_PART Ljava/lang/String;
@@ -21941,9 +21903,9 @@ com/crystalgui/widget/control/TextField
   field public,final onTextChanged Lcom/crystalgui/core/signal/Signal$Value;
   field public,final value Lcom/crystalgui/core/property/Property;
   field public,static,final COMMITTED Lcom/crystalgui/ui/contract/Event;
-  field public,static,final CONFLICT_CLASS Ljava/lang/String;
+  field public,static,final CONFLICT_STATE Ljava/lang/String;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
-  field public,static,final EMOJI_BUTTON_CLASS Ljava/lang/String;
+  field public,static,final EMOJI_BUTTON_STATE Ljava/lang/String;
   field public,static,final MODE Lcom/crystalgui/ui/contract/State;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PLACEHOLDER Lcom/crystalgui/ui/contract/State;
@@ -22071,7 +22033,7 @@ com/crystalgui/widget/display/EmptyState
   field public,static,final LINE_PART Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final NOTE Lcom/crystalgui/ui/dom/Attribute;
-  field public,static,final START_ALIGNED_CLASS Ljava/lang/String;
+  field public,static,final START_ALIGNED_STATE Ljava/lang/String;
   method public <init> (Ljava/lang/String;[Ljava/lang/String;)V
   method public heading ()Ljava/lang/String;
   method public isVacant ()Z
@@ -22164,17 +22126,17 @@ com/crystalgui/widget/display/FrameSeriesTrack$Range
 com/crystalgui/widget/display/FrameStatsOverlay
   access public
   extends com/crystalgui/ui/dom/UIElement
-  field public,static,final BAD_CLASS Ljava/lang/String;
   field public,static,final BAD_HIGHLIGHT Ljava/lang/String;
-  field public,static,final GOOD_CLASS Ljava/lang/String;
+  field public,static,final BAD_STATE Ljava/lang/String;
+  field public,static,final GOOD_STATE Ljava/lang/String;
   field public,static,final HEAD_CLASS Ljava/lang/String;
-  field public,static,final HIDDEN_CLASS Ljava/lang/String;
+  field public,static,final HIDDEN_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final REFRESH_SECONDS F
   field public,static,final ROW_CLASS Ljava/lang/String;
-  field public,static,final SPARK_CLASS Ljava/lang/String;
-  field public,static,final WARN_CLASS Ljava/lang/String;
+  field public,static,final SPARK_STATE Ljava/lang/String;
   field public,static,final WARN_HIGHLIGHT Ljava/lang/String;
+  field public,static,final WARN_STATE Ljava/lang/String;
   method protected connected ()V
   method protected disconnected ()V
   method public <init> ()V
@@ -22373,13 +22335,12 @@ com/crystalgui/widget/dnd/CanvasOverlayMove$ContainingBlock
 com/crystalgui/widget/dnd/DragGhost
   access public,final
   extends com/crystalgui/ui/dom/UIElement
-  field public,static,final FLIPPED_CLASS Ljava/lang/String;
-  field public,static,final GHOST_CLASS Ljava/lang/String;
-  field public,static,final ICONLESS_CLASS Ljava/lang/String;
+  field public,static,final FLIPPED_STATE Ljava/lang/String;
+  field public,static,final ICONLESS_STATE Ljava/lang/String;
   field public,static,final ICON_PART Ljava/lang/String;
   field public,static,final LABEL_PART Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final UNLABELLED_CLASS Ljava/lang/String;
+  field public,static,final UNLABELLED_STATE Ljava/lang/String;
   method public <init> ()V
   method public apply (Lcom/crystalgui/ui/service/DragPreview;)V
 com/crystalgui/widget/dnd/DragGhostPresenter
@@ -22394,7 +22355,6 @@ com/crystalgui/widget/dnd/InsertionMarker
   access public
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final GAP F
-  field public,static,final MARKER_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> ()V
   method public <init> (Lcom/crystalgui/widget/dnd/InsertionMarker$Axis;)V
@@ -22430,7 +22390,6 @@ com/crystalgui/widget/dnd/Resizer
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final RESIZER_CLASS Ljava/lang/String;
   method public <init> ()V
   method public handle ()Lcom/crystalgui/widget/dnd/Resizer$Handle;
   method public,static driveFromStyle ()V
@@ -22450,7 +22409,7 @@ com/crystalgui/widget/dnd/Resizer$Handle
   field public,static,final TOP_RIGHT Lcom/crystalgui/widget/dnd/Resizer$Handle;
   method public appliesTo (Lcom/crystalgui/style/property/visual/Resize;)Z
   method public isLeading ()Z
-  method public styleClass ()Ljava/lang/String;
+  method public stateName ()Ljava/lang/String;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/dnd/Resizer$Handle;
   method public,static values ()[Lcom/crystalgui/widget/dnd/Resizer$Handle;
 com/crystalgui/widget/dnd/SortPlacement
@@ -23035,13 +22994,11 @@ com/crystalgui/widget/layout/SplitView
   field public,final onPercentageChanged Lcom/crystalgui/core/signal/Signal$Value;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final DIVIDER_CLASS Ljava/lang/String;
-  field public,static,final DRAGGING_CLASS Ljava/lang/String;
-  field public,static,final FIRST_CLASS Ljava/lang/String;
+  field public,static,final DRAGGING_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PANE_CLASS Ljava/lang/String;
   field public,static,final RESIZED Lcom/crystalgui/ui/contract/Event;
-  field public,static,final SECOND_CLASS Ljava/lang/String;
-  field public,static,final VERTICAL_CLASS Ljava/lang/String;
+  field public,static,final VERTICAL_STATE Ljava/lang/String;
   field public,static,final WEIGHTS Lcom/crystalgui/ui/contract/State;
   implements com/crystalgui/widget/layout/MinimumSize
   method public <init> ()V
@@ -23089,7 +23046,6 @@ com/crystalgui/widget/layout/Tab
   access public
   extends com/crystalgui/widget/control/Button
   field public,final onCloseRequested Lcom/crystalgui/core/signal/Signal$Action;
-  field public,static,final CLOSE_CLASS Ljava/lang/String;
   field public,static,final CLOSE_PART Ljava/lang/String;
   field public,static,final CLOSE_REQUESTED Lcom/crystalgui/ui/contract/Event;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
@@ -23108,30 +23064,30 @@ com/crystalgui/widget/layout/TabView
   access public
   extends com/crystalgui/ui/dom/UIElement
   field public,final onTabSelected Lcom/crystalgui/core/signal/Signal$Value;
-  field public,static,final BOTTOM_CLASS Ljava/lang/String;
-  field public,static,final CLIPPED_END_CLASS Ljava/lang/String;
-  field public,static,final CLIPPED_START_CLASS Ljava/lang/String;
+  field public,static,final BOTTOM_STATE Ljava/lang/String;
+  field public,static,final CLIPPED_END_STATE Ljava/lang/String;
+  field public,static,final CLIPPED_START_STATE Ljava/lang/String;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
-  field public,static,final EMPTY_CLASS Ljava/lang/String;
+  field public,static,final EMPTY_STATE Ljava/lang/String;
   field public,static,final FADE_CLASS Ljava/lang/String;
   field public,static,final FADE_END_CLASS Ljava/lang/String;
   field public,static,final FADE_START_CLASS Ljava/lang/String;
   field public,static,final HEADING_CLASS Ljava/lang/String;
-  field public,static,final LEFT_CLASS Ljava/lang/String;
+  field public,static,final LEFT_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PANES_CLASS Ljava/lang/String;
   field public,static,final RAIL_CLASS Ljava/lang/String;
-  field public,static,final RIGHT_CLASS Ljava/lang/String;
+  field public,static,final RIGHT_STATE Ljava/lang/String;
   field public,static,final SELECTED Lcom/crystalgui/ui/contract/State;
   field public,static,final SELECTION Lcom/crystalgui/ui/contract/Event;
-  field public,static,final SQUEEZE_CLASS Ljava/lang/String;
+  field public,static,final SQUEEZE_STATE Ljava/lang/String;
   field public,static,final STRIP_ACTIONS_CLASS Ljava/lang/String;
   field public,static,final STRIP_BAR_CLASS Ljava/lang/String;
   field public,static,final STRIP_CLASS Ljava/lang/String;
   field public,static,final STRIP_FOOTER_CLASS Ljava/lang/String;
   field public,static,final STRIP_HEADER_CLASS Ljava/lang/String;
-  field public,static,final TOP_CLASS Ljava/lang/String;
-  field public,static,final WRAP_CLASS Ljava/lang/String;
+  field public,static,final TOP_STATE Ljava/lang/String;
+  field public,static,final WRAP_STATE Ljava/lang/String;
   method protected connected ()V
   method public <init> ()V
   method public acceptsPublicChildren ()Z
@@ -23207,7 +23163,7 @@ com/crystalgui/widget/overlay/Dialog
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final LABEL_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final OPEN_CLASS Ljava/lang/String;
+  field public,static,final OPEN_STATE Ljava/lang/String;
   field public,static,final PULSE_STATE Ljava/lang/String;
   field public,static,final TITLE Lcom/crystalgui/ui/contract/State;
   field public,static,final TITLE_BAR_CLASS Ljava/lang/String;
@@ -23263,6 +23219,7 @@ com/crystalgui/widget/overlay/Dropdown
   field public,static,final MENU_PART Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final OPTIONS Lcom/crystalgui/ui/contract/State;
+  field public,static,final OPTION_PART Ljava/lang/String;
   field public,static,final SELECTED Lcom/crystalgui/ui/contract/State;
   field public,static,final SELECTION Lcom/crystalgui/ui/contract/Event;
   method public <init> ()V
@@ -23284,7 +23241,7 @@ com/crystalgui/widget/overlay/InputDialog
   field public,static,final ACTIONS_CLASS Ljava/lang/String;
   field public,static,final CAPTION_CLASS Ljava/lang/String;
   field public,static,final DETAIL_CLASS Ljava/lang/String;
-  field public,static,final PLACING_CLASS Ljava/lang/String;
+  field public,static,final PLACING_STATE Ljava/lang/String;
   field public,static,final PROMPT_CLASS Ljava/lang/String;
   method public,static ask (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/function/Consumer;)V
   method public,static askYesNo (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Runnable;Ljava/lang/Runnable;)V
@@ -23299,13 +23256,12 @@ com/crystalgui/widget/overlay/Menu
   field public,final onItemActivated Lcom/crystalgui/core/signal/Signal$Value;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final DEFAULT_SUBMENU_DELAY F
-  field public,static,final HAS_CHECKABLE_CLASS Ljava/lang/String;
-  field public,static,final HAS_ICONS_CLASS Ljava/lang/String;
+  field public,static,final HAS_CHECKABLE_STATE Ljava/lang/String;
+  field public,static,final HAS_ICONS_STATE Ljava/lang/String;
   field public,static,final ITEMS_PART Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final SCROLLER_PART Ljava/lang/String;
   field public,static,final SEPARATOR_CLASS Ljava/lang/String;
-  field public,static,final SEPARATOR_PART Ljava/lang/String;
   method protected continuesChain ()Z
   method protected hasContentToShow ()Z
   method protected onOpened ()V
@@ -23343,17 +23299,13 @@ com/crystalgui/widget/overlay/MenuItem
   access public
   extends com/crystalgui/widget/control/Button
   field public,static,final ACCELERATOR Lcom/crystalgui/ui/contract/State;
-  field public,static,final ACCELERATOR_CLASS Ljava/lang/String;
   field public,static,final ACTIVATE Lcom/crystalgui/ui/contract/Event;
   field public,static,final CHECKABLE Lcom/crystalgui/ui/contract/State;
-  field public,static,final CHECKABLE_CLASS Ljava/lang/String;
+  field public,static,final CHECKABLE_STATE Ljava/lang/String;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
-  field public,static,final HAS_SUBMENU_CLASS Ljava/lang/String;
-  field public,static,final ICON_CLASS Ljava/lang/String;
-  field public,static,final MARK_CLASS Ljava/lang/String;
+  field public,static,final HAS_SUBMENU_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final SELECTED Lcom/crystalgui/ui/contract/State;
-  field public,static,final SUBMENU_ARROW_CLASS Ljava/lang/String;
   field public,static,final TEXT Lcom/crystalgui/ui/contract/State;
   method protected connected ()V
   method public <init> ()V
@@ -23380,7 +23332,7 @@ com/crystalgui/widget/overlay/PasteAttributesDialog
   field public,static,final ITEM_CLASS Ljava/lang/String;
   field public,static,final KEY_CLASS Ljava/lang/String;
   field public,static,final LINE_CLASS Ljava/lang/String;
-  field public,static,final NARROW_CLASS Ljava/lang/String;
+  field public,static,final NARROW_STATE Ljava/lang/String;
   field public,static,final REMEMBER_CLASS Ljava/lang/String;
   field public,static,final RULE_CLASS Ljava/lang/String;
   field public,static,final SECTION_CLASS Ljava/lang/String;
@@ -23394,7 +23346,6 @@ com/crystalgui/widget/overlay/Popover
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final MODE Lcom/crystalgui/ui/contract/State;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final OPEN_CLASS Ljava/lang/String;
   method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
   method protected attachIfNeeded (Lcom/crystalgui/ui/dom/UIElement;)V
   method protected continuesChain ()Z
@@ -23443,7 +23394,7 @@ com/crystalgui/widget/overlay/Popover$Mode
 com/crystalgui/widget/overlay/SuggestionList
   access public,final
   extends java/lang/Object
-  field public,static,final ACTIVE_CLASS Ljava/lang/String;
+  field public,static,final ACTIVE_STATE Ljava/lang/String;
   field public,static,final ROWS_CLASS Ljava/lang/String;
   field public,static,final SCROLLER_CLASS Ljava/lang/String;
   field public,static,final SEPARATOR_CLASS Ljava/lang/String;
@@ -23463,16 +23414,16 @@ com/crystalgui/widget/overlay/SuggestionList
 com/crystalgui/widget/overlay/Tooltip
   access public
   extends com/crystalgui/ui/dom/UIElement
-  field public,static,final ABOVE_CLASS Ljava/lang/String;
-  field public,static,final ARROW_CLASS Ljava/lang/String;
+  field public,static,final ABOVE_STATE Ljava/lang/String;
   field public,static,final ARROW_PART Ljava/lang/String;
-  field public,static,final BESIDE_CLASS Ljava/lang/String;
+  field public,static,final ARROW_STATE Ljava/lang/String;
+  field public,static,final BESIDE_STATE Ljava/lang/String;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final DESCRIPTION_PART Ljava/lang/String;
   field public,static,final HEADING_PART Ljava/lang/String;
   field public,static,final LABEL_PART Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final OPEN_CLASS Ljava/lang/String;
+  field public,static,final OPEN_STATE Ljava/lang/String;
   field public,static,final SHORTCUT_PART Ljava/lang/String;
   field public,static,final TEXT Lcom/crystalgui/ui/contract/State;
   field public,static,final WAIT_CLASS Ljava/lang/String;
@@ -23902,7 +23853,7 @@ com/crystalgui/widget/scroll/Scroller
   field public,static,final TAIL_PART Ljava/lang/String;
   field public,static,final THUMB_PART Ljava/lang/String;
   field public,static,final TRACK_PART Ljava/lang/String;
-  field public,static,final VERTICAL_CLASS Ljava/lang/String;
+  field public,static,final VERTICAL_STATE Ljava/lang/String;
   method public <init> ()V
   method public attachListener (Lcom/crystalgui/core/signal/Signal$Value$Listener;)Lcom/crystalgui/widget/scroll/Scroller;
   method public followsPageZoom ()Z
@@ -23932,10 +23883,10 @@ com/crystalgui/widget/scroll/ScrollerView
   field public,static,final CORNER_PART Ljava/lang/String;
   field public,static,final H_SCROLLER_PART Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final SCROLL_VIEW_CLASS Ljava/lang/String;
-  field public,static,final THIN_BARS_CLASS Ljava/lang/String;
-  field public,static,final V_GUTTER_BOTH_CLASS Ljava/lang/String;
-  field public,static,final V_GUTTER_CLASS Ljava/lang/String;
+  field public,static,final SCROLL_VIEW_STATE Ljava/lang/String;
+  field public,static,final THIN_BARS_STATE Ljava/lang/String;
+  field public,static,final V_GUTTER_BOTH_STATE Ljava/lang/String;
+  field public,static,final V_GUTTER_STATE Ljava/lang/String;
   field public,static,final V_SCROLLER_PART Ljava/lang/String;
   implements com/crystalgui/ui/contract/ViewState
   method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
@@ -24702,8 +24653,8 @@ com/crystalgui/widget/text/MarkupView
   field public,static,final HEADING_LEVEL_PREFIX Ljava/lang/String;
   field public,static,final ITEM_BODY_CLASS Ljava/lang/String;
   field public,static,final ITEM_CLASS Ljava/lang/String;
-  field public,static,final LINK_HOVER_CLASS Ljava/lang/String;
   field public,static,final LINK_HOVER_RANGE Ljava/lang/String;
+  field public,static,final LINK_HOVER_STATE Ljava/lang/String;
   field public,static,final LINK_RANGE Ljava/lang/String;
   field public,static,final LIST_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
@@ -26033,7 +25984,6 @@ com/crystalgui/workbench/chrome/problems/ProblemsPanel
   field public,static,final TAB_SELECTED_CLASS Ljava/lang/String;
   field public,static,final TAG_DEPRECATED Ljava/lang/String;
   field public,static,final TAG_UNNECESSARY Ljava/lang/String;
-  field public,static,final TWISTY_CLASS Ljava/lang/String;
   field public,static,final VIEW_OPTIONS_CLASS Ljava/lang/String;
   implements com/crystalgui/core/data/DataProvider
   implements com/crystalgui/workbench/view/FocusableView
@@ -26348,7 +26298,6 @@ com/crystalgui/workbench/dock/DockGroup
   field public,static,final ACTIVE_CLASS Ljava/lang/String;
   field public,static,final BANNERED_CLASS Ljava/lang/String;
   field public,static,final EMPTY_CLASS Ljava/lang/String;
-  field public,static,final INSERTION_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final OVERLAY_CLASS Ljava/lang/String;
   field public,static,final PANE_HOST_CLASS Ljava/lang/String;
@@ -26922,7 +26871,6 @@ com/crystalgui/workbench/explorer/ProjectFileTree
   field public,static,final PROJECT_TREE Lcom/crystalgui/core/data/DataKey;
   field public,static,final ROW_CLASS Ljava/lang/String;
   field public,static,final TREE_CLASS Ljava/lang/String;
-  field public,static,final TWISTY_CLASS Ljava/lang/String;
   implements com/crystalgui/core/data/DataProvider
   implements com/crystalgui/core/undo/UndoScope
   implements com/crystalgui/workbench/view/FocusableView

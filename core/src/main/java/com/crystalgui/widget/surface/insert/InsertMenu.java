@@ -52,7 +52,7 @@ public final class InsertMenu extends CreateMenu<InsertMenu.Row, Insertable> {
 
     public static final Name NAME = Name.of("insertmenu");
 
-    public static final String HEADER_CLASS = "__insert-header__";
+    public static final String HEADER_CLASS = "insert-menu-header";
 
     /** A row: either a folder with children, or one offer. */
     public record Row(String label, @Nullable Insertable offer, List<Row> children) {

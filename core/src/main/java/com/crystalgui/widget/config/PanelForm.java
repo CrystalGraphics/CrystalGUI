@@ -26,7 +26,7 @@ import javax.annotation.Nullable;
 public final class PanelForm implements ConfigForm {
 
     /** A {@link #separator()} between rows. */
-    public static final String SEPARATOR_CLASS = "__configurator-separator__";
+    public static final String SEPARATOR_CLASS = "config-separator";
 
     private final ConfiguratorPanel panel;
 

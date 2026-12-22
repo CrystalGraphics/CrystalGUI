@@ -57,18 +57,18 @@ public class NumberControl extends ValueControl<Double> {
 
     /** Marks an element that has been made a scrub handle — the hook {@code default.css} hangs the
      * cursor on, so no Java here names a cursor. */
-    public static final String SCRUB_HANDLE_CLASS = "__scrub-handle__";
+    public static final String SCRUB_HANDLE_STATE = "scrub-handle";
 
     /**
      * On the control for the duration of a scrub — a hook for a theme that wants to show the gesture.
      *
-     * <p>Deliberately <b>not</b> load-bearing for the cursor, unlike {@code splitview.__dragging__} which
+     * <p>Deliberately <b>not</b> load-bearing for the cursor, unlike {@code splitview:state(dragging)} which
      * it otherwise resembles. That one exists because the divider's drag captures the pointer on the
      * SplitView <em>root</em>, so the cursor resolves from an element with no {@code cursor} of its own. A
-     * scrub captures on the handle itself, which already carries {@link #SCRUB_HANDLE_CLASS}, so the
+     * scrub captures on the handle itself, which already carries {@link #SCRUB_HANDLE_STATE}, so the
      * cursor holds for the whole gesture with no help.</p>
      */
-    public static final String SCRUBBING_CLASS = "__scrubbing__";
+    public static final String SCRUBBING_STATE = "scrubbing";
 
     private final TextField field = new TextField();
     private final boolean integral;
@@ -89,7 +89,6 @@ public class NumberControl extends ValueControl<Double> {
         super(NAME, descriptor, defaultValue);
         this.integral = descriptor.integral();
         this.decimals = descriptor.decimals();
-        addClass("__number__");
         append(field);
         quietly(() -> writeToWidgets(defaultValue));
         if (descriptor.commitsWhileTyping()) field.setUpdateMode(TextField.UpdateMode.IMMEDIATE);
@@ -150,7 +149,7 @@ public class NumberControl extends ValueControl<Double> {
      * holds for {@code uiScale}, a zoom, or any other transform in the chain.</p>
      */
     public NumberControl scrubWith(UIElement handle) {
-        handle.addClass(SCRUB_HANDLE_CLASS);
+        handle.setState(SCRUB_HANDLE_STATE, true);
         Drag.scrub(handle, field, new DragScrub.Target() {
             @Override
             public boolean scrubbable() {
@@ -177,13 +176,13 @@ public class NumberControl extends ValueControl<Double> {
 
             @Override
             public void began() {
-                addClass(SCRUBBING_CLASS);
+                setState(SCRUBBING_STATE, true);
                 beginInteraction();
             }
 
             @Override
             public void ended() {
-                removeClass(SCRUBBING_CLASS);
+                setState(SCRUBBING_STATE, false);
                 endInteraction();
             }
         });

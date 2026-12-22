@@ -28,7 +28,7 @@ import javax.annotation.Nullable;
  * <h3>General, and deliberately NOT a {@code ConfigControl}</h3>
  * <p>Worth stating because it is the obvious mistake: <b>a {@code ConfigControl} edits a value; a search
  * field filters a view.</b> They are different jobs, and the config kit's row height, label column and
- * {@code .__config-control__} cascade are all built for the first — a search box inheriting them would be
+ * {@code :state(config-control)} rules are all built for the first — a search box inheriting them would be
  * laid out as a form row inside things that are not forms. Using a {@code SearchField} <em>inside</em> a
  * configurator panel is completely fine; that is composition, not membership.</p>
  *
@@ -36,8 +36,8 @@ import javax.annotation.Nullable;
  * {@code core.command.Commands}, searching a configurator's settings, and filtering a
  * {@code ListView} or {@code TableView}.</p>
  *
- * <h3>The parts are internal children</h3>
- * <p>{@code __icon__} / {@code __field__} / {@code __clear__}, so a theme draws the magnifier and the
+ * <h3>Its parts</h3>
+ * <p>{@code ::part(icon)}, {@code ::part(field)} and {@code ::part(clear)}, so a theme draws the magnifier and the
  * clear affordance without this class naming a single colour or size. {@link #acceptsPublicChildren()} is
  * false for the same reason every other composite's is.</p>
  */
@@ -79,7 +79,6 @@ public class SearchField extends UIElement {
                     .build());
 
 
-    public static final String SEARCH_FIELD_PART = "__search-field__";
     public static final String ICON_PART = "icon";
     public static final String FIELD_PART = "field";
     public static final String CLEAR_PART = "clear";
@@ -96,7 +95,7 @@ public class SearchField extends UIElement {
     public static final String OPTIONS_PART = "options";
 
     /** On the whole field while its query finds nothing — IntelliJ reds the text. */
-    public static final String NOT_FOUND_CLASS = "__not-found__";
+    public static final String NOT_FOUND_STATE = "not-found";
 
     private final ShadowRoot shadow;
 
@@ -136,12 +135,6 @@ public class SearchField extends UIElement {
     public SearchField() {
         super(NAME);
         this.shadow = attachShadow();
-        addClass(SEARCH_FIELD_PART);
-        // NOT markAsInternal(). That marks THIS element internal, and an internal element is skipped by the
-        // style match walk -- so every `.__search-field__` rule silently matched nothing and the box had no
-        // border, no icon, no sizing, while its children (styled by their own classes) looked fine. The
-        // parts are already internal individually via addInternalChild, which is the correct half of that
-        // pair; ListView's constructor carries the same warning, and MenuBarView paid for it once already.
 
         icon.set(Attribute.PART, ICON_PART);
         // Scenery. A press on the magnifier belongs to the field beside it, and an icon that ate the
@@ -219,7 +212,7 @@ public class SearchField extends UIElement {
             options.set(Attribute.PART, OPTIONS_PART);
             // THE STRIP IS OURS; WHAT GOES IN IT IS THE CALLER'S, so the strip holds a slot rather than
             // the buttons themselves. An ordinary selector cannot reach into a shadow tree, and the sheet
-            // styles these by class -- `.__search-option__`, `.__option-regex__`, `.__on__` -- so a button
+            // styles these by class -- `.search-option`, `.search-option-regex`, `:state(on)` -- so a button
             // appended here directly matched no rule at all and laid out 0x0. Visible as three toggles
             // simply missing from the find bar, with nothing reporting a problem, which is the failure
             // mode an unstyled shadow child always has.
@@ -241,8 +234,7 @@ public class SearchField extends UIElement {
      *
      * <p>Shared so the two find bars build them ONE way. Six things have to be right and none is visible in
      * a screenshot: the class the sheet draws from, the tooltip naming the accelerator, an accelerator that
-     * is actually bound, the {@code __on__} class (a pseudo-class is not re-evaluated when a listener flips
-     * the state), no rest background, and a hit area larger than the glyph. A second builder gets some
+     * is actually bound, the {@code on} state, no rest background, and a hit area larger than the glyph. A second builder gets some
      * subset right and the two drift within a release — which is the same reason {@code MenuBuilder} is the
      * only thing that turns commands into menu rows.</p>
      *
@@ -258,15 +250,14 @@ public class SearchField extends UIElement {
 
     /** Reflects an option's on/off state. @see #optionToggle */
     public static void setOptionOn(Button option, boolean on) {
-        if (on) option.addClass(OPTION_ON_CLASS);
-        else option.removeClass(OPTION_ON_CLASS);
+        option.setState(OPTION_ON_STATE, on);
     }
 
     /** On every option toggle, in either find bar. */
-    public static final String OPTION_CLASS = "__search-option__";
+    public static final String OPTION_CLASS = "search-option";
 
     /** On a toggle that is on. */
-    public static final String OPTION_ON_CLASS = "__on__";
+    public static final String OPTION_ON_STATE = "on";
 
     /** The strip, or null until something has been mounted in it. */
     @Nullable
@@ -282,12 +273,11 @@ public class SearchField extends UIElement {
      */
     /** Whether the box is showing its "no results" state. Stored as a class, so read back from one. */
     public boolean isNotFound() {
-        return hasClass(NOT_FOUND_CLASS);
+        return hasState(NOT_FOUND_STATE);
     }
 
     public SearchField setNotFound(boolean notFound) {
-        if (notFound) addClass(NOT_FOUND_CLASS);
-        else removeClass(NOT_FOUND_CLASS);
+        setState(NOT_FOUND_STATE, notFound);
         return this;
     }
 

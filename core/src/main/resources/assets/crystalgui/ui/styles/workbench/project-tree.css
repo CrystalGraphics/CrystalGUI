@@ -27,26 +27,26 @@ projectfiletree .__project-row__ {
     padding-right: 8px;
 }
 
-projectfiletree .__project-row__ .__twisty__ {
+projectfiletree .__project-row__ .tree-twisty {
     width: 24px;
     height: 24px;
     flex-shrink: 0;
     color: var(--tree-twisty-fg);
 }
 
-projectfiletree .__project-row__ .__twisty__:hover {
+projectfiletree .__project-row__ .tree-twisty:hover {
     color: var(--tree-twisty-hover-fg);
 }
 
-projectfiletree .__project-row__.__collapsed__ .__twisty__ {
+projectfiletree .__project-row__:state(collapsed) .tree-twisty {
     overlay: shape("chevron-right");
 }
 
-projectfiletree .__project-row__.__expanded__ .__twisty__ {
+projectfiletree .__project-row__:state(expanded) .tree-twisty {
     overlay: shape("chevron-down");
 }
 
-projectfiletree .__project-row__.__leaf__ .__twisty__ {
+projectfiletree .__project-row__:state(leaf) .tree-twisty {
     overlay: none;
 }
 
@@ -72,15 +72,15 @@ projectfiletree .__project-row__ {
     border-radius: var(--radius-control);
 }
 
-projectfiletree .__h-scroll__ .__project-row__ text {
+projectfiletree treeview:state(horizontal-scroll) .__project-row__ text {
     flex-shrink: 0;
 }
 
-projectfiletree .__h-scroll__ .__project-row__ {
+projectfiletree treeview:state(horizontal-scroll) .__project-row__ {
     min-width: 100%;
 }
 
-projectfiletree .__h-scroll__ .__project-row__ .__badge__ {
+projectfiletree treeview:state(horizontal-scroll) .__project-row__ .__badge__ {
     margin-left: 8px;
 }
 
@@ -91,13 +91,13 @@ projectfiletree .__project-row__ .__badge__ {
 }
 
 /* No :hover beside selection, deliberately: two filled rows read as two selections. */
-projectfiletree .__project-row__.__selected__ {
+projectfiletree .__project-row__:state(selected) {
     background-color: var(--tree-selected-inactive-bg);
     color: var(--tree-selected-inactive-fg);
 }
 
-/* ListView sets .__focused__ on the list while the focus is inside it. */
-projectfiletree .__focused__ .__project-row__.__selected__ {
+/* Brighter while the tree has the focus. */
+projectfiletree treeview:focus-within .__project-row__:state(selected) {
     background-color: var(--tree-selected-bg);
     color: var(--tree-selected-fg);
 }
@@ -130,10 +130,10 @@ projectfiletree .__row-editor__ {
     border-radius: 4px;
 }
 
-projectfiletree .__row-editor__.__conflict__ {
+projectfiletree .__row-editor__:state(conflict) {
     border-color: var(--field-conflict-border);
 }
 
-projectfiletree .__project-row__.__editing__ .__badge__ {
+projectfiletree .__project-row__:state(editing) .__badge__ {
     display: none;
 }

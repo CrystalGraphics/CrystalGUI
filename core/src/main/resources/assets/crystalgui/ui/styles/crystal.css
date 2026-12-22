@@ -35,10 +35,11 @@
 @import "widgets/canvas-view.css" layer(widgets);
 @import "widgets/config-panel.css" layer(widgets);
 @import "widgets/frame-stats.css" layer(widgets);
+@import "widgets/suggestion-list.css" layer(widgets);
 @import "widgets/emoji-picker.css" layer(widgets);
 @import "widgets/search-tree.css" layer(widgets);
 @import "widgets/search-field.css" layer(widgets);
-@import "widgets/quick-input.css" layer(widgets);
+@import "widgets/create-menu.css" layer(widgets);
 @import "widgets/color-picker.css" layer(widgets);
 @import "widgets/page-stack.css" layer(widgets);
 @import "widgets/navigator.css" layer(widgets);

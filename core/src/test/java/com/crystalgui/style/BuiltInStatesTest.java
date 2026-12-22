@@ -123,7 +123,7 @@ public class BuiltInStatesTest extends UiDocumentTestBase {
         bar.setFraction(-1f);
         frame();
         assertTrue(green(fill));
-        assertFalse("the class is gone", bar.hasClass("__indeterminate__"));
+        assertFalse("the state is gone", bar.hasState("indeterminate"));
     }
 
     @Test

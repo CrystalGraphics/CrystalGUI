@@ -300,7 +300,7 @@ public class WidgetBatchPortTest extends UiDocumentTestBase {
         Box barBox = document.boxes().boxOf(bar);
         assertTrue("the bar has no box: the sizing rule reached nothing", barBox != null);
         assertTrue("the bar laid out " + barBox.width() + "x" + barBox.height()
-                        + " -- a bare `.__v-scroller__` cannot reach a shadow part, so the hostless"
+                        + " -- a bare `.v-scroller` cannot reach a shadow part, so the hostless"
                         + " `::part(v-scroller)` twin is what sizes it",
                 barBox.width() > 0f && barBox.height() > 0f);
 

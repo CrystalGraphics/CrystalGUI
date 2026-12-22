@@ -202,11 +202,11 @@ public class SearchReplaceBar extends UIElement {
             if (handled) event.stopPropagation();
         }, false, true);
 
-        matchCaseToggle = option(findBox, "__option-match-case__", "Match Case", "editor.toggleMatchCase",
+        matchCaseToggle = option(findBox, "search-option-match-case", "Match Case", "editor.toggleMatchCase",
                 () -> options.matchCase(), on -> options = options.withMatchCase(on));
-        wordsToggle = option(findBox, "__option-words__", "Words", "editor.toggleWholeWords",
+        wordsToggle = option(findBox, "search-option-words", "Words", "editor.toggleWholeWords",
                 () -> options.wholeWords(), on -> options = options.withWholeWords(on));
-        regexToggle = option(findBox, "__option-regex__", "Regex", "editor.toggleRegex",
+        regexToggle = option(findBox, "search-option-regex", "Regex", "editor.toggleRegex",
                 () -> options.regex(), on -> options = options.withRegex(on));
 
         count.addClass(COUNT_CLASS);
@@ -230,7 +230,7 @@ public class SearchReplaceBar extends UIElement {
     private void buildReplaceRow() {
         replaceBox.addClass(INPUT_CLASS);
         replaceBox.setPlaceholder("Replace");
-        preserveCaseToggle = option(replaceBox, "__option-preserve-case__", "Preserve case",
+        preserveCaseToggle = option(replaceBox, "search-option-preserve-case", "Preserve case",
                 "editor.togglePreserveCase",
                 editor::preserveCase, editor::setPreserveCase);
 

@@ -1,5 +1,6 @@
 package com.crystalgui.widget.collection.list;
 
+import java.util.List;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgraphics.util.io.CgIO;
@@ -647,7 +648,7 @@ public class ListViewTest extends UiDocumentTestBase {
         build(10_000);
         list.select(5);
         settle();
-        assertTrue(list.realisedRows().get(5).hasClass(ListView.SELECTED_CLASS));
+        assertTrue(list.realisedRows().get(5).hasState(ListView.SELECTED_STATE));
 
         list.scrollTo(list.scrollLeft(), 9_000f);
         settle();
@@ -655,9 +656,9 @@ public class ListViewTest extends UiDocumentTestBase {
         settle();
 
         assertTrue("still marked after a round trip through the pool",
-                list.realisedRows().get(5).hasClass(ListView.SELECTED_CLASS));
+                list.realisedRows().get(5).hasState(ListView.SELECTED_STATE));
         assertFalse("and its neighbour is not",
-                list.realisedRows().get(6).hasClass(ListView.SELECTED_CLASS));
+                list.realisedRows().get(6).hasState(ListView.SELECTED_STATE));
     }
 
     @Test
@@ -779,21 +780,13 @@ public class ListViewTest extends UiDocumentTestBase {
         }
         String sheet = joined.toString();
         assertTrue("the built-in styles must be readable", !sheet.isEmpty());
-        // MATCHED WITHOUT THE BRACE, because the rule now carries a hostless ::part() twin beside it,
-        // on the next line -- so the class no longer sits against its own brace. The twin is what makes the rule reach the NEW engine, where the bars are shadow
-        // parts no outer class selector can touch; the assertion is about the class-scoped rule
-        // EXISTING, and it exists more widely than when this was written.
-        assertTrue("the vertical scrollbar has no class-scoped sizing rule, so any ScrollerView subclass "
-                + "not named by a tag rule draws no bar at all", sheet.contains(".__v-scroller__"));
-        assertTrue("the horizontal scrollbar has no class-scoped sizing rule",
-                sheet.contains(".__h-scroller__"));
-        assertTrue("...and its hostless ::part twin, which is what reaches the new engine's bars",
-                sheet.contains("::part(v-scroller)"));
-        for (String tag : new String[] { "scrollerview", "listview", "treeview", "tableview" }) {
-            assertFalse("'" + tag + " .__v-scroller__' is back. A per-subclass list is the thing that "
-                            + "went stale: ConfiguratorPanel was in neither the sheet nor the test that "
-                            + "checked the sheet, and its bars silently had no width",
-                    sheet.contains(tag + " .__v-scroller__ {"));
+        for (String bar : List.of("v-scroller", "h-scroller")) {
+            assertTrue("no rule sizes every scroll view's " + bar + ", so a subclass no rule names draws no bar at all",
+                    sheet.contains("\n::part(" + bar + ")"));
+            for (String tag : List.of("scrollerview", "listview", "treeview", "tableview")) {
+                assertFalse("a rule for one type's bars leaves out every type nobody listed: " + tag,
+                        sheet.contains("\n" + tag + "::part(" + bar + ") {"));
+            }
         }
     }
 

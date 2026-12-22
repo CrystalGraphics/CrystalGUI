@@ -226,7 +226,7 @@ public final class MenuBuilder {
         String mark = resolved.iconFor(context);
         if (mark != null && !ticks) {
             item.setIcon(mark, resolved.getIconClass());
-            menu.addClass(Menu.HAS_ICONS_CLASS);
+            menu.setState(Menu.HAS_ICONS_STATE, true);
         }
         item.attachListener(() -> {
             // RE-CHECKED at activation, and run THROUGH THE REGISTRY where the id is known. The menu may

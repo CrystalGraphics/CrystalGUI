@@ -51,8 +51,8 @@ final class ZoomIndicator {
             .__zoom-indicator__ button.__zoom-reset__:hover { background: #A8C7FA1F; }
             """);
 
-    private static final String CLASS = "__zoom-indicator__";
-    private static final String SHOWN = "__shown__";
+    private static final String CLASS = "zoom-indicator";
+    private static final String SHOWN = "shown";
     /** As Chrome's: long enough to reach for its buttons. */
     private static final float HOLD_SECONDS = 2.5f;
 
@@ -76,12 +76,12 @@ final class ZoomIndicator {
         this.app = app;
         document.styles().addStylesheet(SHEET);
         panel.addClass(CLASS);
-        label.addClass("__zoom-percent__");
+        label.addClass("zoom-percent");
         label.setHitTest(false);
         panel.append(label,
-                button("−", "__zoom-step__", () -> UiScale.zoomOut(app)),
-                button("+", "__zoom-step__", () -> UiScale.zoomIn(app)),
-                button("Reset", "__zoom-reset__", () -> UiScale.resetZoom(app)));
+                button("−", "zoom-step", () -> UiScale.zoomOut(app)),
+                button("+", "zoom-step", () -> UiScale.zoomIn(app)),
+                button("Reset", "zoom-reset", () -> UiScale.resetZoom(app)));
         panel.onMouseEnter.attachListener((el, event) -> {
             hovered = true;
             shows++;   // the hold under way no longer hides it
@@ -118,7 +118,7 @@ final class ZoomIndicator {
             host.append(panel);
         }
         label.setText(Preferences.percent(Preferences.current().zoom(app)));
-        panel.addClass(SHOWN);
+        panel.setState(SHOWN, true);
         panel.setHitTest(true);
         hold();
     }
@@ -128,7 +128,7 @@ final class ZoomIndicator {
         if (hovered) return;
         document.scheduler().after(panel, HOLD_SECONDS, () -> {
             if (mine != shows || hovered) return;   // shown or hovered since: that decides
-            panel.removeClass(SHOWN);
+            panel.setState(SHOWN, false);
             panel.setHitTest(false);
         });
     }
@@ -140,7 +140,7 @@ final class ZoomIndicator {
             if (!(child instanceof ClientRoot client)) continue;
             if (client.isFocusWithin()) return client;
             if (first == null) first = client;
-            if (front == null && client.hasClass("__client-front__")) front = client;
+            if (front == null && client.hasState(ClientRoot.FRONT_STATE)) front = client;
         }
         if (front != null) return front;
         return first != null ? first : document;

@@ -125,7 +125,7 @@ public class DocumentationPopupSizesToItsContentTest extends UiDocumentTestBase 
     public void aWidthTheReaderChoseIsNotCapped() {
         float bounded = widthFor(4000);
 
-        popup.addClass(UIElement.USER_SIZED_WIDTH_CLASS);
+        popup.setState(UIElement.USER_SIZED_WIDTH_STATE, true);
         StyleGroup.inlinePipeline(popup.getStyle().getLayoutGroup(), l -> l.width(1000f));
         for (int i = 0; i < 3; i++) frame();
 
@@ -147,7 +147,7 @@ public class DocumentationPopupSizesToItsContentTest extends UiDocumentTestBase 
         widthFor(4000);
 
         // A DRAG: what UIResizer writes, and the class it writes alongside.
-        popup.addClass(UIElement.USER_SIZED_WIDTH_CLASS);
+        popup.setState(UIElement.USER_SIZED_WIDTH_STATE, true);
         StyleGroup.inlinePipeline(popup.getStyle().getLayoutGroup(), l -> l.width(1400f));
         for (int i = 0; i < 3; i++) frame();
         assertEquals("the drag took", 1400f, popup.box().width(), 1f);

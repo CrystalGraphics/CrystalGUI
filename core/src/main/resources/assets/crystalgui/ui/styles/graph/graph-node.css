@@ -192,7 +192,7 @@ graphnode {
             min-height: var(--graph-node-control-height);
         }
 
-        .__config-control__.__vector__ {
+        vectorcontrol {
             width: 0;
             flex-grow: 1;
         }
@@ -208,7 +208,7 @@ graphnode {
 
     .node-control-row .node-full-width { width: 100%; }
 
-    .__config-control__.__color__ .__swatch__ {
+    colorcontrol .color-swatch {
         min-width: 266px;
         height: var(--graph-node-control-height);
         min-height: var(--graph-node-control-height);

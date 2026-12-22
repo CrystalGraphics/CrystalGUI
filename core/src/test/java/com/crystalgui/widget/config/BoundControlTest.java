@@ -214,7 +214,7 @@ public class BoundControlTest extends UiDocumentTestBase {
         press(at[0], at[1]);
         release(at[0], at[1]);
         assertArrayEquals(new double[] {1d, 1d}, pivot.get(), 0d);
-        assertTrue(bottomRight.hasClass(AnchorControl.ON_CLASS));
+        assertTrue(bottomRight.hasState(AnchorControl.ON_STATE));
     }
 
     @Test
@@ -226,10 +226,10 @@ public class BoundControlTest extends UiDocumentTestBase {
 
         toggle.toggleButton().onPressed.emit();
         assertTrue(linked.get());
-        assertTrue(toggle.toggleButton().hasClass(BooleanControl.ON_CLASS));
+        assertTrue(toggle.toggleButton().hasState(BooleanControl.ON_STATE));
 
         linked.set(false);
-        assertFalse("and follows the property back", toggle.toggleButton().hasClass(BooleanControl.ON_CLASS));
+        assertFalse("and follows the property back", toggle.toggleButton().hasState(BooleanControl.ON_STATE));
     }
 
     /** A cell shows the short label and hints the full one, and the form reports edits by id. */

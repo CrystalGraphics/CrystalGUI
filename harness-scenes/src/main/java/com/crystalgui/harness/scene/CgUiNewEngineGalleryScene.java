@@ -156,7 +156,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
                 font-size: 13;
             }
             /* The twisty is the RENDERER's, so its look is the scene's too. Ported from the old
-               gallery: a vector chevron rotated by the __expanded__ class TreeView applies, and
+               gallery: a vector chevron rotated by the expanded state TreeView sets, and
                removed outright on a leaf. The rules are on the twisty's OWN box rather than on the
                row, because a row carries the depth indent as padding-left and a rule there would
                out-specify it and flatten the tree. */
@@ -166,8 +166,8 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
                 color: #98C379; overlay: shape("chevron-right");
             }
             .tv-row:hover .tv-twisty { color: #FFFFFF; }
-            .tv-row.__expanded__ > .tv-twisty { transform: rotate(90deg); }
-            .tv-row.__leaf__ > .tv-twisty { overlay: none; }
+            .tv-row:state(expanded) > .tv-twisty { transform: rotate(90deg); }
+            .tv-row:state(leaf) > .tv-twisty { overlay: none; }
             .row {
                 width: 100%;
                 flex-direction: row;
@@ -455,7 +455,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
      * The two static prompts, and the one thing worth watching is WHERE they appear.
      *
      * <p>A prompt is out of flow, so its size is unknown until it has been laid out: it opens
-     * transparent (a {@code __placing__} class the sheet owns) and centres itself from a post-layout
+     * transparent (a {@code :state(placing)} the sheet styles) and centres itself from a post-layout
      * hook, then drops the class. A prompt that flashes at the top-left before settling means that
      * hook ran before layout; one that never appears at all means the class was never dropped.</p>
      */
@@ -628,7 +628,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
         };
         TreeView<String> tree = new TreeView<>(source);
         // A TWISTY, BUILT BY THE RENDERER -- which is where it belongs on both engines: TreeView
-        // applies the indent and the __expanded__/__collapsed__/__leaf__ classes and nothing else, so
+        // applies the indent and the expanded, collapsed and leaf states and nothing else, so
         // a renderer that makes only a label produces a tree that cannot be opened with the mouse.
         // A real chevron rather than a glyph: the bundled Minecraft font has no triangle character.
         tree.setRenderer(new TreeRenderer<>() {

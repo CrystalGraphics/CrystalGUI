@@ -264,7 +264,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
         WindowFrame frame = open("One");
         int handles = 0;
         for (UIElement child : frame.children()) {
-            if (child.hasClass(Resizer.RESIZER_CLASS)) handles++;
+            if (child instanceof Resizer) handles++;
         }
         assertEquals("a window did not get all eight handles", 8, handles);
     }
@@ -289,7 +289,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
         UIElement edge = hit(box.worldX() + 1f, box.worldY() + box.height() / 2f);
         assertNotNull("nothing at all is on the window's left edge", edge);
         assertTrue("the window's left edge is not a resize handle: " + edge.classes(),
-                edge.hasClass(Resizer.RESIZER_CLASS));
+                edge instanceof Resizer);
     }
 
     /**

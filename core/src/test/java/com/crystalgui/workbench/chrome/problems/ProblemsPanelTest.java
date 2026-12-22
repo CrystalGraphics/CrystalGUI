@@ -18,6 +18,7 @@ import com.crystalgui.text.diagnostic.DiagnosticSeverity;
 import com.crystalgui.text.diagnostic.Markers;
 import com.crystalgui.text.diagnostic.ProblemNode;
 import com.crystalgui.ui.input.FocusPolicy;
+import com.crystalgui.widget.collection.tree.TreeView;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -249,7 +250,7 @@ public class ProblemsPanelTest extends UiDocumentTestBase {
         settle();
 
         UIElement row = panel.tree().getElementsByClassName(ProblemsPanel.ROW_CLASS).get(0);
-        UIElement twisty = deepOrNull(row, "." + ProblemsPanel.TWISTY_CLASS);
+        UIElement twisty = deepOrNull(row, "." + TreeView.TWISTY_CLASS);
         assertNotNull("a file heading with no chevron cannot be folded by anyone", twisty);
         assertTrue("the chevron must keep the pointer to fold on one click", twisty.isHitTest());
 
@@ -275,13 +276,13 @@ public class ProblemsPanelTest extends UiDocumentTestBase {
         UIElement heading = panel.tree().realisedRows().get(0);
         assertNotNull("no row is realised, so this asserts nothing", heading);
         assertTrue("a collapsed file must say so",
-                heading.hasClass(com.crystalgui.widget.collection.tree.TreeView.COLLAPSED_CLASS));
+                heading.hasState(TreeView.COLLAPSED_STATE));
 
         expandEverything();
         heading = panel.tree().realisedRows().get(0);
         assertNotNull(heading);
         assertTrue("an expanded file must say so",
-                heading.hasClass(com.crystalgui.widget.collection.tree.TreeView.EXPANDED_CLASS));
+                heading.hasState(TreeView.EXPANDED_STATE));
     }
 
     /**
@@ -798,7 +799,7 @@ public class ProblemsPanelTest extends UiDocumentTestBase {
         // traversal skips by design.
         UIElement headingRow = panel.tree().realisedRows().get(0);
         assertNotNull("the heading row is not realised, so this asserts nothing", headingRow);
-        UIElement twisty = deepOrNull(headingRow, "." + ProblemsPanel.TWISTY_CLASS);
+        UIElement twisty = deepOrNull(headingRow, "." + TreeView.TWISTY_CLASS);
         assertNotNull("no chevron, so this asserts nothing", twisty);
         press(twisty);
 
@@ -884,13 +885,13 @@ public class ProblemsPanelTest extends UiDocumentTestBase {
         panel.bindTo(markers);
         settle();
 
-        UIElement twisty = panel.tree().realisedRows().get(0).querySelector("." + ProblemsPanel.TWISTY_CLASS);
+        UIElement twisty = panel.tree().realisedRows().get(0).querySelector("." + TreeView.TWISTY_CLASS);
         assertNotNull("no chevron, so this asserts nothing", twisty);
         press(twisty);
         settle();
         assertEquals("the heading should be folded", 1, panel.tree().visibleRows().size());
 
-        press(panel.tree().realisedRows().get(0).querySelector("." + ProblemsPanel.TWISTY_CLASS));
+        press(panel.tree().realisedRows().get(0).querySelector("." + TreeView.TWISTY_CLASS));
         for (int frame = 0; frame < 6; frame++) {
             frame();
             for (var entry : panel.tree().realisedRows().entrySet()) {
@@ -937,7 +938,7 @@ public class ProblemsPanelTest extends UiDocumentTestBase {
         assertTrue("one press must only select — it is how you aim at a row, not how you leave it",
                 chosen.isEmpty());
         assertTrue("the row was never marked selected, so nothing can highlight",
-                problemRow.hasClass(com.crystalgui.widget.collection.list.ListView.SELECTED_CLASS));
+                problemRow.hasState(com.crystalgui.widget.collection.list.ListView.SELECTED_STATE));
 
         press(problemRow);
         settle();

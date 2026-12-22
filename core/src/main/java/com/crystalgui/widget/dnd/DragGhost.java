@@ -17,10 +17,10 @@ import dev.vfyjxf.taffy.style.TaffyPosition;
 /**
  * The capsule that follows the pointer during a drag: an icon and a label, drawn from a {@link DragPreview}. Nothing
  * constructs one to carry a drag; the drag's preview is drawn by {@link DragGhostPresenter} in the document, or by the
- * shell over a window's client. Styled through {@code .__drag-ghost__} and its parts.
+ * shell over a window's client. Styled through {@code .drag-ghost} and its parts.
  *
  * <pre>{@code
- * ghost.apply(DragPreview.of("crystalgui:folder", "Problems").styled("__row-ghost__"));
+ * ghost.apply(DragPreview.of("crystalgui:folder", "Problems").styled("row-ghost"));
  * }</pre>
  *
  * <ul>
@@ -33,22 +33,20 @@ public final class DragGhost extends UIElement {
 
     public static final Name NAME = Name.of("dragghost");
 
-    /** One shared class, so a theme styles every ghost in the engine once. */
-    public static final String GHOST_CLASS = "__drag-ghost__";
 
-    /** {@code .__drag-ghost__::part(pre-icon)} in a sheet. */
+    /** {@code .drag-ghost::part(pre-icon)} in a sheet. */
     public static final String ICON_PART = "pre-icon";
-    /** {@code .__drag-ghost__::part(label)}. */
+    /** {@code .drag-ghost::part(label)}. */
     public static final String LABEL_PART = "label";
 
     /** On the ghost while its label sits to the <em>left</em> of the icon. */
-    public static final String FLIPPED_CLASS = "__flipped__";
+    public static final String FLIPPED_STATE = "flipped";
 
     /** On the ghost while it is carrying an icon but no label. */
-    public static final String UNLABELLED_CLASS = "__unlabelled__";
+    public static final String UNLABELLED_STATE = "unlabelled";
 
     /** On the ghost while it carries no icon: the label alone, with no empty box beside it. */
-    public static final String ICONLESS_CLASS = "__iconless__";
+    public static final String ICONLESS_STATE = "iconless";
 
     private final UIElement icon = new UIElement();
     private final UIText label = new UIText("");
@@ -59,7 +57,6 @@ public final class DragGhost extends UIElement {
 
     public DragGhost() {
         super(NAME);
-        addClass(GHOST_CLASS);
         // A ghost parked in a hittable widget is hittable until a drag registers it.
         setHitTest(false);
 
@@ -91,8 +88,8 @@ public final class DragGhost extends UIElement {
         if (!label.getText().equals(preview.label())) label.setText(preview.label());
         showIcon(preview);
         boolean unlabelled = preview.label().isEmpty();
-        if (hasClass(UNLABELLED_CLASS) != unlabelled) toggleClass(UNLABELLED_CLASS, unlabelled);
-        if (hasClass(FLIPPED_CLASS) != preview.isFlipped()) toggleClass(FLIPPED_CLASS, preview.isFlipped());
+        if (hasState(UNLABELLED_STATE) != unlabelled) setState(UNLABELLED_STATE, unlabelled);
+        if (hasState(FLIPPED_STATE) != preview.isFlipped()) setState(FLIPPED_STATE, preview.isFlipped());
     }
 
     private void showIcon(DragPreview preview) {
@@ -109,6 +106,6 @@ public final class DragGhost extends UIElement {
                 l -> l.display(shown ? TaffyDisplay.FLEX : TaffyDisplay.NONE));
         // THE BOX IS THE ICON'S, so it goes with the icon: a tinted square holding nothing reads as a glyph that
         // failed to load.
-        if (hasClass(ICONLESS_CLASS) == shown) toggleClass(ICONLESS_CLASS, !shown);
+        if (hasState(ICONLESS_STATE) == shown) setState(ICONLESS_STATE, !shown);
     }
 }

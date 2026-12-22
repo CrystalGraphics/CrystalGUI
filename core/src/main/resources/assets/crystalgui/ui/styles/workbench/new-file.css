@@ -1,10 +1,10 @@
 /* Hidden while placed: an out-of-flow prompt has no size until laid out, and would jump for a frame. */
-popover.__prompt__.__placing__,
-dialog.__placing__ {
+popover.prompt:state(placing),
+dialog:state(placing) {
     opacity: 0;
 }
 
-popover.__prompt__ {
+popover.prompt {
     width: 560px;
     flex-direction: column;
     background: var(--prompt-bg);
@@ -15,7 +15,7 @@ popover.__prompt__ {
     gap: 12px;
 }
 
-popover.__prompt__ .__prompt-caption__ {
+popover.prompt .prompt-caption {
     width: 100%;
     justify-content: center;
     align-items: center;
@@ -23,7 +23,7 @@ popover.__prompt__ .__prompt-caption__ {
     color: var(--prompt-caption-fg);
 }
 
-popover.__prompt__ textfield {
+popover.prompt textfield {
     width: 100%;
     height: 32px;
     background: var(--prompt-field-bg);
@@ -41,7 +41,7 @@ popover.__new-class__ {
     padding-bottom: 8px;
 }
 
-popover.__new-class__ .__prompt-caption__ {
+popover.__new-class__ .prompt-caption {
     padding-bottom: 8px;
     font-size: 16px;
     font-weight: bold;
@@ -98,7 +98,7 @@ popover.__new-class__ .__new-class-kinds__ {
     overflow: hidden;
 }
 
-.__new-class-kind__.__selected__ {
+.__new-class-kind__:state(selected) {
     background-color: var(--list-selected-bg);
 }
 

@@ -50,13 +50,13 @@ public class FrameStatsOverlay extends UIElement {
     public static final Name NAME = Name.of("framestats");
 
     /** One line of the readout. */
-    public static final String ROW_CLASS = "__row__";
+    public static final String ROW_CLASS = "frame-stats-row";
 
     /** The headline row, which a theme draws larger. */
-    public static final String HEAD_CLASS = "__head__";
+    public static final String HEAD_CLASS = "frame-stats-head";
 
     /** The frame-time bars. Its own class so a sheet can style the one row made of characters. */
-    public static final String SPARK_CLASS = "__spark__";
+    public static final String SPARK_STATE = "spark";
 
     /**
      * What a hidden readout, or a row the readout has stopped needing, wears.
@@ -64,7 +64,7 @@ public class FrameStatsOverlay extends UIElement {
      * <p>A class rather than an inline {@code display: none} because the engine may not write into the
      * cascade — see {@code EngineBoundaryTest}. The sheet says what hidden means.</p>
      */
-    public static final String HIDDEN_CLASS = "__hidden__";
+    public static final String HIDDEN_STATE = "hidden";
 
     /**
      * The two highlight names the bars are coloured through.
@@ -85,18 +85,18 @@ public class FrameStatsOverlay extends UIElement {
      * <p>A class rather than a colour, because green/amber/red is a theme's business and the threshold is
      * {@link FrameStats.Health}'s. The three are mutually exclusive and the row carries exactly one.</p>
      */
-    public static final String GOOD_CLASS = "__good__";
-    public static final String WARN_CLASS = "__warn__";
-    public static final String BAD_CLASS = "__bad__";
+    public static final String GOOD_STATE = "good";
+    public static final String WARN_STATE = "warn";
+    public static final String BAD_STATE = "bad";
 
     /** The class a verdict wears, or null for a row that is stating rather than judging. */
     @Nullable
     private static String classFor(FrameStats.Health health) {
         return switch (health) {
             case NONE -> null;
-            case GOOD -> GOOD_CLASS;
-            case WARN -> WARN_CLASS;
-            case BAD -> BAD_CLASS;
+            case GOOD -> GOOD_STATE;
+            case WARN -> WARN_STATE;
+            case BAD -> BAD_STATE;
         };
     }
 
@@ -227,8 +227,8 @@ public class FrameStatsOverlay extends UIElement {
         // A CLASS, NOT A CASCADE WRITE. `EngineBoundaryTest` forbids the engine writing style at
         // IMPORTANT origin, and it is right to: a widget that pushes its own geometry in is the habit
         // the three-tree rewrite exists to end. The sheet decides what hidden looks like.
-        if (value) removeClass(HIDDEN_CLASS);
-        else addClass(HIDDEN_CLASS);
+        if (value) setState(HIDDEN_STATE, false);
+        else setState(HIDDEN_STATE, true);
         applyCollection();
         return this;
     }
@@ -328,14 +328,13 @@ public class FrameStatsOverlay extends UIElement {
             FrameStats.Row wanted = i < lines.size() ? lines.get(i) : EMPTY_ROW;
             if (!row.getText().equals(wanted.text())) row.setText(wanted.text());
             String health = classFor(wanted.health());
-            for (String other : List.of(GOOD_CLASS, WARN_CLASS, BAD_CLASS)) {
-                if (!other.equals(health)) row.removeClass(other);
+            for (String other : List.of(GOOD_STATE, WARN_STATE, BAD_STATE)) {
+                if (!other.equals(health)) row.setState(other, false);
             }
-            if (health != null && !row.hasClass(health)) row.addClass(health);
+            if (health != null && !row.hasState(health)) row.setState(health, true);
             paintBars(row, wanted.barHealth());
             // Same rule as the plate itself: a retired row wears the class and the sheet hides it.
-            if (wanted.text().isEmpty()) row.addClass(HIDDEN_CLASS);
-            else row.removeClass(HIDDEN_CLASS);
+            row.setState(HIDDEN_STATE, wanted.text().isEmpty());
         }
     }
 
@@ -349,12 +348,12 @@ public class FrameStatsOverlay extends UIElement {
         if (bars == null) {
             // `remove` only fires a change when there was something to remove, so an ordinary row pays
             // nothing for being asked every refresh.
-            if (row.hasClass(SPARK_CLASS)) row.removeClass(SPARK_CLASS);
+            if (row.hasState(SPARK_STATE)) row.setState(SPARK_STATE, false);
             row.setHitTest(false);
             row.highlights().remove(WARN_HIGHLIGHT).remove(BAD_HIGHLIGHT);
             return;
         }
-        if (!row.hasClass(SPARK_CLASS)) row.addClass(SPARK_CLASS);
+        if (!row.hasState(SPARK_STATE)) row.setState(SPARK_STATE, true);
         row.setHitTest(opener != null);
         int columns = bars.size();
         long[] frames = new long[columns];
@@ -395,7 +394,7 @@ public class FrameStatsOverlay extends UIElement {
     private void openBarUnder(UIText row, MouseEvent.Down event) {
         FrameOpener open = opener;
         UIDocument window = document();
-        if (open == null || window == null || !row.hasClass(SPARK_CLASS)) return;
+        if (open == null || window == null || !row.hasState(SPARK_STATE)) return;
         long[] frames = rewroteOnTick == ticks ? shownBarFrames : barFrames;
         int column = row.offsetAtScreen(event.getPosition().x(), event.getPosition().y());
         if (frames.length == 0 || column < 0) return;

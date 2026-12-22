@@ -43,11 +43,9 @@ public class Inspector extends UIElement implements DataProvider {
 
     public static final Name NAME = Name.of("inspector");
 
-    /** The inspector itself, so a theme can frame it and the layout can make it fill its panel. */
-    public static final String INSPECTOR_CLASS = "__inspector__";
 
     /** Shown when nothing selected can be described — an ordinary state, not a failure. */
-    public static final String EMPTY_CLASS = "__inspector-empty__";
+    public static final String EMPTY_STATE = "empty";
 
     private final TabView tabs = new TabView();
 
@@ -75,7 +73,6 @@ public class Inspector extends UIElement implements DataProvider {
 
     public Inspector() {
         super(NAME);
-        addClass(INSPECTOR_CLASS);
         append(tabs);
 
         // ALL THREE OUTLIVE THIS ELEMENT -- they are the document's -- so an inspector that subscribed and
@@ -343,7 +340,7 @@ public class Inspector extends UIElement implements DataProvider {
         // Nothing could describe the subject. An empty framed panel reads as broken, so this is a state a theme can
         // draw -- Blender hides a panel entirely when its poll fails.
         if (!described) view.clear();
-        toggleClass(EMPTY_CLASS, !described);
+        setState(EMPTY_STATE, !described);
         empty.setVacant(!described);
     }
 

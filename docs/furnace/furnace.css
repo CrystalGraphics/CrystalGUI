@@ -17,7 +17,7 @@
     border-radius: 0;
     background: asset("crystalgui:ore", "slider-track");
 }
-#burn .__fill__, #burn::part(fill) {
+#burn::part(fill) {
     border-radius: 0;
     background-color: #FF9A1F;
     background: linear-gradient(to bottom, #FFE15A 0%, #FFE15A 14.3%, #FF9A1F 14.3%, #FF9A1F 85.7%, #C8360E 85.7%, #C8360E 100%);
