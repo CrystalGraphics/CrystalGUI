@@ -1,0 +1,31 @@
+/* The player's inventory as vanilla lays it: three rows, a gap, the hotbar */
+.__player-inventory__ {
+    flex-direction: column;
+}
+
+.__player-inventory__::part(row),
+.__player-inventory__::part(hotbar) {
+    flex-direction: row;
+}
+
+.__player-inventory__::part(hotbar) {
+    margin-top: 4px;
+}
+
+/* A container screen built in the UI Builder: its panel centred, as AbstractContainerScreen centres its image */
+.__game-screen__.__container-screen__ {
+    justify-content: center;
+    align-items: center;
+}
+
+/* Its panel on a kept layer, as a window is: a still frame composites it rather than walking its slots */
+.__container-panel__ {
+    will-change: transform;
+}
+
+/* A container's networked window where its document names no place for it: beside the panel, out of its flow */
+.__container-window__ {
+    position: absolute;
+    left: 100%;
+    top: 0;
+}

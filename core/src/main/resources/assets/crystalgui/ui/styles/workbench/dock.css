@@ -1,0 +1,342 @@
+dockgroup:focus-within tab:checked,
+viewcontainer:focus-within tab:checked,
+viewcontainer:focus-within .__problem-tab__.__selected__,
+window.__tool-window__:focus-within tab:checked,
+window.__tool-window__:focus-within .__problem-tab__.__selected__ {
+    background: var(--tab-focused-bg);
+    color: var(--tab-focused-fg);
+    border-color: var(--tab-focused-border);
+}
+
+dockgroup texteditor {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+}
+
+dockarea {
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+}
+
+.__panel-content__ {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+    flex-direction: column;
+}
+
+dockgroup {
+    flex-direction: column;
+    background: var(--dock-bg);
+    min-width: 220px;
+    min-height: 140px;
+
+    border-radius: var(--radius-panel);
+    position: relative;
+}
+
+dockgroup .__drop-overlay__ {
+    background: var(--dock-drop-overlay);
+    border-radius: 4px;
+}
+
+.__insertion__ {
+    background-color: var(--dock-insertion-bg);
+    outline: 2px var(--dock-insertion-border) solid;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+dockgroup.__active__ {
+    outline-width: var(--dock-active-ring-width, 0px);
+    outline-style: solid;
+    outline-color: var(--dock-active-border);
+}
+
+dockgroup .__missing__ {
+    flex-grow: 1;
+    background: var(--dock-missing-bg);
+}
+
+dockgroup > tabview > .__strip__ > .__rail__,
+.__view-content__ tabview > .__strip__ > .__rail__ {
+    height: 100%;
+    align-items: center;
+}
+
+dockgroup > tabview > .__strip__,
+.__view-content__ tabview > .__strip__ {
+    padding-left: 6px;
+    padding-right: 6px;
+}
+
+dockgroup > tabview > .__strip__ {
+    padding-right: 40px;
+}
+
+dockgroup > tabview > .__strip__ > .__strip-actions__ {
+    right: 6px;
+}
+
+dockgroup > tabview > .__strip__ > .__strip-fade__.__end__ {
+    right: 38px;
+}
+
+dockgroup > tabview > .__strip__ > .__strip-actions__ .__action-button__ {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    min-height: 0px;
+    padding: 4px;
+    border-radius: var(--radius-control);
+    background: none;
+    background-color: transparent;
+    overlay-origin: content-box;
+    overlay-size: contain;
+    color: var(--panel-header-icon);
+}
+
+dockgroup > tabview > .__strip__ > .__strip-actions__ .__action-button__:hover {
+    color: var(--panel-header-icon-hover);
+    background-color: var(--panel-header-icon-hover-bg);
+}
+
+dockgroup > tabview.__tabs-wrap__ > .__strip__ > .__rail__ {
+    height: auto;
+    flex-shrink: 0;
+}
+
+dockgroup > tabview.__tabs-wrap__ > .__strip__ > .__rail__ > tab {
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+dockgroup > tabview.__tabs-wrap__ > .__strip__ > .__strip-actions__ {
+    bottom: auto;
+    height: var(--panel-header-h, 44px);
+}
+
+dockgroup > tabview > .__strip__ > .__strip-fade__.__start__ {
+    background: linear-gradient(to left, transparent, var(--dock-bg));
+    border-radius: var(--radius-panel) 0px 0px 0px;
+}
+
+dockgroup > tabview > .__strip__ > .__strip-fade__.__end__ {
+    background: linear-gradient(to right, transparent, var(--dock-bg));
+}
+
+dockgroup > tabview > .__strip__,
+.__view-content__ tabview > .__strip__ {
+    min-height: var(--panel-header-h, 44px);
+}
+
+.__dock-bannered__ {
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.__dock-banner__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 16px;
+    flex-shrink: 0;
+    border-width: 2px;
+    border-style: solid;
+    border-color: #00000000;
+    border-bottom-color: var(--banner-border);
+}
+
+.__dock-banner__ .__message__ {
+    flex-grow: 1;
+    font-size: 22px;
+}
+
+.__dock-banner__ .__action__ {
+    padding: 4px 16px;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.__dock-banner__.__info__ {
+    background: var(--banner-info-bg);
+    background-clip: padding-box;
+    color: var(--banner-info-fg);
+}
+
+.__dock-banner__.__warning__ {
+    background: var(--banner-warning-bg);
+    background-clip: padding-box;
+    color: var(--banner-warning-fg);
+}
+
+.__dock-banner__.__error__ {
+    background: var(--banner-error-bg);
+    background-clip: padding-box;
+    color: var(--banner-error-fg);
+}
+
+floatingdock {
+    background: var(--dock-floating-bg);
+    min-width: 320px;
+    min-height: 240px;
+}
+
+dockgroup.__empty__ {
+    background: var(--dock-empty-bg);
+}
+
+dockgroup.__empty__ .__strip__ {
+    opacity: 0.5;
+}
+
+.__region-half__ {
+    min-width: 0px;
+    min-height: var(--tool-window-min-h, 120px);
+}
+
+.__region-split__, .__region-half__ {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+}
+
+.__drag-ghost__ {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--ghost-bg);
+    border-radius: 4px;
+}
+
+.__drag-ghost__ .__pre-icon__,
+.__drag-ghost__::part(pre-icon) {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    overlay-size: contain;
+}
+
+.__drag-ghost__ .__label__,
+.__drag-ghost__::part(label) {
+    position: absolute;
+    left: 100%;
+    margin-left: 12px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    padding-left: 12px;
+    padding-right: 12px;
+    background-color: var(--ghost-label-bg);
+    border-radius: 6px;
+    color: var(--ghost-label-fg);
+    white-space: nowrap;
+}
+
+.__drag-ghost__.__flipped__ .__label__,
+.__drag-ghost__.__flipped__::part(label) {
+    left: auto;
+    right: 100%;
+    margin-left: 0px;
+    margin-right: 12px;
+}
+
+.__drag-ghost__.__iconless__ {
+    width: 0px;
+    background-color: transparent;
+}
+
+.__drag-ghost__.__iconless__ .__label__,
+.__drag-ghost__.__iconless__::part(label) {
+    margin-left: 0px;
+}
+
+.__drag-ghost__.__unlabelled__ .__label__,
+.__drag-ghost__.__unlabelled__::part(label) {
+    display: none;
+}
+
+.__drag-ghost__.__row-ghost__,
+.__drag-ghost__.__row-ghost__.__iconless__ {
+    width: auto;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding-left: 12px;
+    padding-right: 16px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    border-radius: var(--radius-control);
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--accent);
+    background-color: var(--ghost-row-bg);
+}
+
+.__drag-ghost__.__row-ghost__ .__label__,
+.__drag-ghost__.__row-ghost__::part(label) {
+    position: relative;
+    left: 0;
+    margin-left: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    background-color: #00000000;
+    color: var(--fg);
+}
+
+.__region-drop-overlay__ {
+    background: none;
+}
+
+.__region-drop-preview__ {
+    background-color: var(--region-drop-bg);
+    outline: 2px var(--region-drop-border) solid;
+}
+
+dockgroup > tabview > .__strip__ > .__strip-bar__ {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.__drag-ghost__.__tab-ghost__ {
+    width: auto;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding-left: 8px;
+    padding-right: 8px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    border-radius: var(--radius-control);
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--tab-active-border);
+    background-color: var(--tab-active-bg);
+}
+
+.__drag-ghost__.__tab-ghost__ .__pre-icon__,
+.__drag-ghost__.__tab-ghost__::part(pre-icon) {
+    width: 24px;
+    height: 24px;
+}
+
+.__drag-ghost__.__tab-ghost__ .__label__,
+.__drag-ghost__.__tab-ghost__::part(label) {
+    position: relative;
+    left: 0;
+    margin-left: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    background-color: #00000000;
+}

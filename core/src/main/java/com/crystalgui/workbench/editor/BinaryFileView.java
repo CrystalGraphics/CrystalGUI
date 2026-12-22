@@ -22,7 +22,7 @@ import java.util.Locale;
  */
 public final class BinaryFileView implements DocumentEditor {
 
-    /** The panel. `ua/editor.css` sizes it. */
+    /** The panel. `workbench/file-editor.css` sizes it. */
     public static final String CLASS = "__binary-file__";
 
     /** The line naming the file, so a theme can give it the weight a heading has. */

@@ -107,7 +107,7 @@ public class TextEditorBatchPortTest extends UiDocumentTestBase {
      * The editor answers {@code texteditor}, not its superclass's tag.
      *
      * <p>A subclass that declares no {@code NAME} inherits one, so this would have reported
-     * {@code scrollerview} and matched every rule written for a scroll view — while {@code ua/editor.css}'s
+     * {@code scrollerview} and matched every rule written for a scroll view — while {@code editor/text-editor.css}'s
      * 174 rules, all keyed on {@code texteditor}, reached nothing. It reads as the widget not having
      * been built rather than as it not being styled, which is the {@code ToolWindowFrame} lesson.</p>
      */
@@ -124,7 +124,7 @@ public class TextEditorBatchPortTest extends UiDocumentTestBase {
         TextEditor e = editor("hello");
         Box box = e.box();
         assertNotNull("the editor has no box", box);
-        // `ua/editor.css` gives `texteditor` a font and a background; a widget matching nothing would
+        // `editor/text-editor.css` gives `texteditor` a font and a background; a widget matching nothing would
         // fall back to the initial font size, which is not what the sheet says.
         assertTrue("the editor was not laid out at all", box.width() > 0f && box.height() > 0f);
     }
@@ -303,7 +303,7 @@ public class TextEditorBatchPortTest extends UiDocumentTestBase {
      * Hovering the text shows the I-beam, without a button held.
      *
      * <p>{@code cursor: auto} resolves to {@code text} over an editable node, and the sheets rely on it
-     * outright — {@code ua/config-kit.css} says so where it declines to declare one on {@code textfield}.
+     * outright — {@code widgets/config-panel.css} says so where it declines to declare one on {@code textfield}.
      * It asked the HIT node, which inside an editor is a row in a layer and never the editor, so every
      * line of text in the application showed the arrow.</p>
      *

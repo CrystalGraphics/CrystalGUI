@@ -17,7 +17,7 @@ import java.util.Locale;
 
 /**
  * Plays a window's motions: open, close, minimise and restore, the hand-over's cross-fade, and its rect changing. What
- * each looks like is the desktop's sheet ({@code window:state(opening)} and the rest in {@code ua/desktop.css}); this
+ * each looks like is the desktop's sheet ({@code window:state(opening)} and the rest in {@code desktop/window-motion.css}); this
  * decides which plays, aims a minimise at the window's taskbar button, and handles a gesture interrupting another.
  *
  * <pre>{@code
@@ -36,7 +36,7 @@ import java.util.Locale;
  */
 public final class WindowAnimator {
 
-    /** The states it plays, which {@code ua/desktop.css} animates. */
+    /** The states it plays, which {@code desktop/window-motion.css} animates. */
     public static final String OPENING = "opening", CLOSING = "closing", LEAVING = "leaving", MINIMISING = "minimising",
             RESTORING = "restoring", FADING_IN = "fading-in", FADING_OUT = "fading-out";
 
@@ -252,7 +252,7 @@ public final class WindowAnimator {
         return true;
     }
 
-    /** As {@code ua/desktop.css} times a maximise, whose undoing this is. */
+    /** As {@code desktop/window-motion.css} times a maximise, whose undoing this is. */
     private EffectTiming reshapeTiming() {
         EffectTiming curve = EffectTiming.of(frame, "--window-maximise-easing", "cubic-bezier(0.25, 0.46, 0.45, 0.94)");
         return EffectTiming.of(frame, "--window-maximise-time", "250ms").easing(curve.easing());

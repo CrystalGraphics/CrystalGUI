@@ -43,7 +43,7 @@ import java.util.function.BooleanSupplier;
 public final class RunPanel extends UIElement {
 
     /**
-     * This panel's kind, which 49 rules in {@code ua/panels.css} are written against.
+     * This panel's kind, which 49 rules in {@code workbench/run.css} are written against.
      *
      * <p>The old engine derived one: {@code tagName()} fell back to the class's lowercased simple
      * name, so a class that registered nothing still answered {@code runpanel} and its rules matched.

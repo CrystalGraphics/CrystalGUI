@@ -1,0 +1,250 @@
+.__blackboard__ {
+    left: 32px;
+    top: 32px;
+}
+
+.__blackboard__ > .__head__ {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--cfg-gap);
+    padding-left: var(--cfg-pad-x);
+    padding-right: var(--cfg-pad-x);
+    padding-top: 6px;
+    padding-bottom: 6px;
+    flex-grow: 0;
+    flex-shrink: 0;
+    cursor: move;
+}
+
+.__blackboard__ .__titles__ {
+    flex-direction: column;
+    width: 0;
+    flex-grow: 1;
+    flex-shrink: 1;
+    gap: 6px;
+}
+
+.__blackboard__ .__titles__ > .__title__ {
+    font-size: var(--cfg-font);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.__blackboard__ .__titles__ > .__subtitle__ {
+    font-size: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.__blackboard__ > .__head__ > .__add__ {
+    width: 26px;
+    height: 26px;
+    min-width: 20px;
+    flex-grow: 0;
+    flex-shrink: 0;
+    overlay: shape("plus");
+    cursor: pointer;
+}
+
+.__blackboard__ > .__body__ {
+    height: 0;
+    flex-grow: 1;
+    flex-direction: column;
+    overflow: auto;
+    align-items: start;
+    gap: 8px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+.__blackboard__ .__empty__ {
+    font-size: var(--cfg-font);
+    color: var(--blackboard-empty-fg);
+    padding-left: var(--cfg-pad-x);
+    padding-top: 8px;
+    white-space: nowrap;
+}
+
+.__blackboard__ .__category__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    min-width: 100%;
+    min-height: 32px;
+    padding-left: 4px;
+    padding-right: 12px;
+    padding-top: 4px;
+    margin-top: 8px;
+}
+
+.__blackboard__ .__category__ > .__arrow__ {
+    font-size: 14px;
+    width: 20px;
+    text-align: center;
+}
+
+.__blackboard__ .__category__ > .__name__ {
+    font-size: var(--cfg-font);
+}
+
+.__blackboard__ .__drop-line__ {
+    display: none;
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    height: 4px;
+}
+
+.__blackboard__ .__drop-line__.__active__ {
+    display: flex;
+}
+
+.__property-pill__ {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--cfg-gap);
+    min-width: 100%;
+    min-height: 36px;
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+.__property-pill__ > .__capsule__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    flex-grow: 0;
+    flex-shrink: 1;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    cursor: pointer;
+    border-radius: 18px;
+}
+
+.__property-pill__ .__rename__ {
+    width: 0;
+    flex-grow: 1;
+    flex-shrink: 1;
+    height: 28px;
+    min-height: 28px;
+    font-size: var(--cfg-font);
+}
+
+.__property-pill__.__renaming__ > .__capsule__,
+.__property-pill__.__renaming__ > .__type__ {
+    display: none;
+}
+
+treeview .__drop-target__ {
+    outline: 2px var(--tree-drop-border) solid;
+}
+
+treeview .__drop-before__ {
+    outline: 0 none;
+    outline-image: linear-gradient(to bottom, var(--tree-drop-border) 0%, var(--tree-drop-border) 9%, transparent 9%);
+}
+
+treeview .__drop-after__ {
+    outline: 0 none;
+    outline-image: linear-gradient(to top, var(--tree-drop-border) 0%, var(--tree-drop-border) 9%, transparent 9%);
+}
+
+treeview .__cut__ {
+    opacity: 0.5;
+}
+
+.__property-pill__ .__dot__ {
+    width: 8px;
+    height: 8px;
+    min-width: 8px;
+    flex-grow: 0;
+    flex-shrink: 0;
+    border-radius: 4px;
+}
+
+.__property-pill__ .__name__ {
+    font-size: var(--cfg-font);
+    color: var(--pill-name-fg);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.__property-pill__ > .__type__ {
+    flex-grow: 1;
+    /* No shrink: a shrinkable item adds nothing to its row's min-content width. */
+    flex-shrink: 0;
+    font-size: 16px;
+    color: var(--pill-type-fg);
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.__blackboard__ .__titles__ > .__title__ {
+    color: var(--node-text-bright);
+}
+
+.__blackboard__ .__titles__ > .__subtitle__ {
+    color: var(--blackboard-subtitle-fg);
+}
+
+.__blackboard__ > .__head__ > .__add__ {
+    color: var(--node-text-bright);
+}
+
+.__blackboard__ .__empty__ {
+    color: var(--node-text);
+}
+
+.__blackboard__ .__drop-line__ {
+    background-color: var(--blackboard-drop-line);
+}
+
+.__blackboard__ .__category__ > .__name__ {
+    color: var(--node-text-bright);
+}
+
+.__blackboard__ .__category__ > .__arrow__ {
+    color: var(--blackboard-arrow-fg);
+}
+
+.__blackboard__ .__category__:hover > .__name__,
+.__blackboard__ .__category__:hover > .__arrow__ {
+    color: var(--blackboard-arrow-hover-fg);
+}
+
+.__property-pill__ > .__capsule__ {
+    background: var(--node-header);
+}
+
+.__property-pill__ > .__capsule__:hover {
+    outline: 2px var(--graph-node-hover-ring) solid;
+}
+
+.__property-pill__.__selected__ > .__capsule__ {
+    outline: 4px var(--graph-selection-ring) solid;
+}
+
+.__property-pill__.__selected__ > .__capsule__:hover {
+    outline: 6px var(--graph-selection-ring) solid;
+}
+
+.__property-pill__ .__dot__ {
+    background: var(--graph-exposed-dot);
+}
+
+.__property-pill__ .__name__ {
+    color: var(--node-text-bright);
+}
+
+.__property-pill__ > .__type__ {
+    color: var(--blackboard-type-fg);
+}

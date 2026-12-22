@@ -1,0 +1,174 @@
+.__quick-input__ {
+    width: 560px;
+    height: 680px;
+    min-width: 400px;
+    min-height: 280px;
+    resize: both;
+    overflow: hidden;
+    flex-direction: column;
+    background: var(--insert-menu-bg);
+    outline-width: 2px;
+    outline-style: solid;
+    outline-color: var(--insert-menu-border);
+    border-radius: 12px;
+    color: var(--insert-menu-target-fg);
+}
+
+.__quick-input__ .__title-bar__ {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    height: 44px;
+    padding-left: 20px;
+    padding-right: 20px;
+    cursor: grab;
+}
+
+.__quick-input__ .__title__ {
+    font-weight: bold;
+    color: var(--insert-menu-title-fg);
+}
+
+.__quick-input__ .__insert-header__ {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    height: 48px;
+    padding-left: 20px;
+    padding-right: 16px;
+    gap: 10px;
+    background: var(--insert-menu-band-bg);
+    border-top-width: 2px;
+    border-top-style: solid;
+    border-bottom-width: 2px;
+    border-bottom-style: solid;
+    border-color: var(--insert-menu-divider);
+}
+
+.__quick-input__ searchtree {
+    padding: 12px;
+    gap: 8px;
+}
+
+.__quick-input__ .__search__ {
+    height: 44px;
+    flex-shrink: 0;
+    padding-left: 12px;
+    padding-right: 10px;
+    gap: 8px;
+    border-radius: 8px;
+    background: var(--insert-menu-field-bg);
+    outline-color: var(--insert-menu-field-border);
+}
+
+.__quick-input__ .__search__:focus-within {
+    outline-color: var(--insert-menu-field-focus-border);
+}
+
+/* No height or padding-left: ListView and TreeView write a virtualised row's geometry, and a sheet would beat them. */
+.__quick-input__ .__entry__ {
+    width: 100%;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+    padding-right: 28px;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.__quick-input__ .__entry__:hover { background: var(--insert-menu-hover-bg); }
+
+.__quick-input__ .__entry__.__selected__ { background: var(--insert-menu-selected-bg); }
+
+.__quick-input__ .__twisty__ {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    color: var(--tree-twisty-fg);
+}
+
+.__quick-input__ .__twisty__:hover { color: var(--tree-twisty-hover-fg); }
+
+.__quick-input__ .__collapsed__ > .__twisty__ { overlay: shape("chevron-right"); }
+
+.__quick-input__ .__expanded__ > .__twisty__ { overlay: shape("chevron-down"); }
+
+.__quick-input__ .__leaf__ > .__twisty__ { overlay: none; }
+
+.__quick-input__ .__entry-icon__ {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    overlay-size: contain;
+    color: var(--insert-menu-icon-fg);
+}
+
+.__quick-input__ .__entry__ .__label__ {
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.__quick-input__ .__entry__.__category__ .__label__ {
+    font-weight: bold;
+    color: var(--tree-fg);
+}
+
+.__quick-input__ .__entry__ .__entry-category__ {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 1;
+    margin-left: 16px;
+    overflow: hidden;
+}
+
+.__quick-input__ .__entry__ .__category-segment__ {
+    flex-shrink: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--insert-menu-hint-fg);
+}
+
+.__quick-input__ .__entry__ .__category-separator__ {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    margin-left: 4px;
+    margin-right: 4px;
+    overlay: shape("triangle-right");
+    color: var(--insert-menu-hint-fg);
+}
+
+.__quick-input__ .__entry__ .__entry-hint__ {
+    flex-shrink: 0;
+    margin-left: 12px;
+    font-size: 18px;
+    white-space: nowrap;
+    color: var(--insert-menu-hint-fg);
+}
+
+.__quick-input__ .__empty__ {
+    padding: 16px;
+    color: var(--insert-menu-hint-fg);
+}
+
+.__quick-input__ .__insert-footer__ {
+    flex-shrink: 0;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    padding-left: 20px;
+    padding-right: 20px;
+    border-top-width: 2px;
+    border-top-style: solid;
+    border-color: var(--insert-menu-divider);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    color: var(--insert-menu-hint-fg);
+}

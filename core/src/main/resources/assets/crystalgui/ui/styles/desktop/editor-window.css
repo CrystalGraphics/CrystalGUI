@@ -1,0 +1,16 @@
+.__window__.__app-crystalgui-editor__ > .__title-bar__ {
+    min-height: 44px;
+    transition: background-color var(--motion-fade);
+}
+
+.__window__.__app-crystalgui-editor__.__adopted__ {
+    background: var(--window-bg);
+    backdrop-filter: none;
+    transition: background-color var(--motion-fade);
+}
+
+.__window__.__app-crystalgui-editor__.__adopted__ > .__title-bar__,
+.__window__.__app-crystalgui-editor__.__adopted__.__active__ > .__title-bar__ {
+    background: var(--window-title-bg);
+    color: var(--window-title-active-fg);
+}

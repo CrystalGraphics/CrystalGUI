@@ -19,7 +19,7 @@
 .decoration-dirty      { color: var(--decoration-dirty); }
 .decoration-readonly   { color: var(--decoration-readonly); }
 
-/* One token, also read by the activity bar's dot in ua/workbench.css. */
+/* One token, also read by the activity bar's dot in workbench/activity-bar.css. */
 .decoration-running    { color: var(--run-live-fg); }
 
 .__project-row__ .__badge__ {

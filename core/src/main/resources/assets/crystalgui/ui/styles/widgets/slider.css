@@ -1,0 +1,52 @@
+slider {
+    width: 300px;
+    height: 40px;
+    padding-left: 10px;
+    padding-right: 10px;
+    align-items: center;
+    border-radius: 8px;
+}
+
+slider .__fill__,
+slider::part(fill) {
+    height: 12px;
+    background: var(--slider-fill);
+    border-radius: 6px;
+}
+
+slider .__spacer__,
+slider::part(spacer) {
+    height: 12px;
+    background: var(--slider-track);
+    border-radius: 6px;
+}
+
+slider .__thumb__,
+slider::part(thumb) {
+    width: 20px;
+    height: 20px;
+    margin-left: -10px;
+    margin-right: -10px;
+    /* Required: painter's order is insertion order, so __spacer__ would draw over the thumb. */
+    z-index: 1;
+    background: var(--slider-thumb);
+    border-radius: 50%;
+    border-width: 4px;
+    border-style: solid;
+    border-color: var(--slider-thumb-ring);
+}
+
+slider:hover .__thumb__,
+slider:hover::part(thumb) {
+    background: var(--slider-thumb-hover);
+}
+
+slider:disabled .__fill__,
+slider:disabled::part(fill) {
+    background: var(--slider-disabled-fill);
+}
+
+slider:disabled .__thumb__,
+slider:disabled::part(thumb) {
+    background: var(--slider-disabled-thumb);
+}

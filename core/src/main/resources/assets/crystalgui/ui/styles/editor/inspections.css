@@ -1,0 +1,140 @@
+/* Read back: SquigglesPart asks for this thickness. */
+.__squiggle__ {
+    height: 2px;
+    z-index: -1;
+}
+
+.__squiggle-error__ {
+    background-color: var(--squiggle-error);
+}
+
+.__squiggle-warning__ {
+    background-color: var(--squiggle-warning);
+}
+
+.__squiggle-information__ {
+    background-color: var(--squiggle-info);
+}
+
+.__error-stripe__,
+/* Through ::part(): a stripe mark lives in the scrollbar's track, inside the Scroller's shadow tree. */
+scroller::part(error-stripe) {
+    height: 1.2%;
+    z-index: 1;
+    opacity: 0.85;
+}
+
+.__error-stripe-error__,
+scroller::part(error-stripe-error) {
+    background-color: var(--stripe-error);
+}
+
+.__error-stripe-warning__,
+scroller::part(error-stripe-warning) {
+    background-color: var(--stripe-warning);
+}
+
+.__error-stripe-information__,
+scroller::part(error-stripe-information) {
+    background-color: var(--stripe-info);
+}
+
+.__inspection__ {
+    top: 4px;
+    right: 16px;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 12px;
+    padding-right: 8px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    z-index: 2;
+}
+
+.__inspection-count__ {
+    flex-direction: row;
+    align-items: center;
+    margin-right: 10px;
+}
+
+.__inspection-icon__ {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    overlay-size: contain;
+    margin-right: 4px;
+}
+
+.__inspection-number__ {
+    font-size: 14px;
+}
+
+.__inspection-count__.severity-error .__inspection-icon__ {
+    overlay: icon("crystalgui:general/statusError");
+    color: var(--inspection-error-fg);
+}
+
+.__inspection-count__.severity-warning .__inspection-icon__ {
+    overlay: icon("crystalgui:general/warningDialog");
+    color: var(--inspection-warning-fg);
+}
+
+.__inspection-count__.severity-info .__inspection-icon__ {
+    overlay: icon("crystalgui:general/informationDialog");
+    color: var(--inspection-info-fg);
+}
+
+.__inspection-count__.severity-error .__inspection-number__ {
+    color: var(--inspection-error-fg);
+}
+
+.__inspection-count__.severity-warning .__inspection-number__ {
+    color: var(--inspection-warning-fg);
+}
+
+.__inspection-count__.severity-info .__inspection-number__ {
+    color: var(--inspection-info-fg);
+}
+
+.__inspection-ok__ {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-right: 10px;
+    overlay: shape("checkmark");
+    overlay-size: contain;
+    color: var(--inspection-clean-fg);
+}
+
+.__inspection-previous__, .__inspection-next__ {
+    width: 22px;
+    height: 22px;
+    min-height: 0px;
+    padding: 0px;
+    background: none;
+    background-color: transparent;
+    color: var(--inspection-arrow-fg);
+    overlay-size: contain;
+}
+
+.__inspection-previous__:hover, .__inspection-next__:hover {
+    background: none;
+    background-color: var(--inspection-arrow-hover-bg);
+    color: var(--inspection-arrow-hover-fg);
+}
+
+.__inspection-previous__ { overlay: shape("triangle-up"); }
+
+.__inspection-next__ { overlay: shape("triangle-down"); }
+
+.__inspection-previous__:disabled, .__inspection-next__:disabled {
+    opacity: 0.3;
+    color: var(--button-disabled-fg);
+    background: none;
+    background-color: transparent;
+}
+
+.__inspection-clean__ .__inspection-previous__,
+.__inspection-clean__ .__inspection-next__ {
+    display: none;
+}

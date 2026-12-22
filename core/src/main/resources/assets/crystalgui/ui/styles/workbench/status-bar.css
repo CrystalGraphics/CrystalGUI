@@ -1,0 +1,84 @@
+statusbarview {
+    flex-direction: row;
+    align-items: center;
+    height: 44px;
+    flex-grow: 0;
+    flex-shrink: 0;
+    padding-left: 8px;
+    padding-right: 48px;
+    gap: 16px;
+    overflow: hidden;
+    background: var(--status-bar-bg);
+    color: var(--status-bar-fg);
+}
+
+statusbarview .__left__,
+statusbarview .__right__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+    flex-shrink: 0;
+}
+
+statusbarview .__spacer__ {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0px;
+}
+
+statusbarview .__status-item__ {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 14px;
+    color: var(--status-bar-item-fg);
+}
+
+statusbarview .__status-sep__ {
+    width: 2px;
+    height: 24px;
+    flex-shrink: 0;
+    background-color: var(--status-bar-sep);
+}
+
+statusbarview .__left__ breadcrumbs .__crumb__ {
+    font-size: 14px;
+    color: var(--status-bar-crumb-fg);
+}
+
+statusbarview .__left__ breadcrumbs {
+    flex-shrink: 1;
+    min-width: 0px;
+    gap: 4px;
+}
+
+statusbarview .__left__ breadcrumbs .__crumb-icon__ {
+    width: 20px;
+    height: 20px;
+    margin-right: 0px;
+}
+
+statusbarview .__left__ breadcrumbs .__crumb-sep__ {
+    width: 18px;
+    height: 18px;
+}
+
+.__status-bar__ .__status-item__.severity-error {
+    color: var(--status-bar-error-fg);
+}
+
+.__status-bar__ .__status-item__.severity-warning {
+    color: var(--status-bar-warning-fg);
+}
+
+.__status-bar__ .__status-item__.__clickable__ {
+    cursor: pointer;
+}
+
+.__status-bar__ .__status-item__.__clickable__:hover {
+    color: var(--status-bar-hover-fg);
+}
+
+.__status-bar__ tooltip .__label__,
+.__status-bar__ tooltip::part(label) {
+    max-width: 510px;
+}

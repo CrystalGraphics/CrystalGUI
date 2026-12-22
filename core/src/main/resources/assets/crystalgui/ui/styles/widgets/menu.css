@@ -1,0 +1,151 @@
+menu .__items__,
+menu::part(items) {
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* A menu's max-height is Menu's own: where popups may go. */
+menu::part(scroller) {
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+menu {
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+menu .__separator__,
+menu::part(separator) {
+    height: 2px;
+    min-height: 2px;
+    flex-grow: 0;
+    flex-shrink: 0;
+    margin-top: 6px;
+    margin-bottom: 6px;
+    margin-left: 4px;
+    margin-right: 4px;
+    background: var(--menu-separator);
+}
+
+menuitem text,
+menuitem::part(label),
+menuitem::part(post-icon) {
+    font-size: 14px;
+}
+
+menuitem {
+    align-items: center;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    min-height: 22px;
+    padding-left: 12px;
+    padding-right: 8px;
+    justify-content: flex-start;
+    background: #00000000;
+
+    border-radius: 6px;
+    margin-left: 4px;
+    margin-right: 8px;
+}
+
+menuitem:focus,
+menuitem:hover {
+    background: var(--menu-item-focus-bg);
+}
+
+menuitem .__submenu-arrow__,
+menuitem.__has-submenu__::part(post-icon) {
+    margin-left: auto;
+    width: 18px;
+    height: 18px;
+    padding-left: 0px;
+    flex-grow: 0;
+    flex-shrink: 0;
+    color: var(--menu-arrow);
+    overlay: shape("chevron-right");
+}
+
+menuitem.__has-submenu__::part(label) {
+    margin-right: 48px;
+}
+
+menuitem:focus-visible {
+    outline: 0 solid;
+}
+
+menu:focus-visible {
+    outline: 2px var(--menu-border) solid;
+}
+
+menuitem:disabled {
+    background: #00000000;
+    color: var(--menu-item-disabled-fg);
+}
+
+menuitem .__mark__,
+menuitem::part(pre-icon),
+menuitem::part(mark) {
+    width: 0;
+    margin-right: 0;
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+
+menu.__has-checkable__ menuitem .__mark__,
+menu.__has-checkable__ menuitem::part(pre-icon),
+menu.__has-checkable__ menuitem::part(mark) {
+    width: 24px;
+    height: 24px;
+    flex-grow: 0;
+    flex-shrink: 0;
+    align-self: center;
+    margin-right: 2px;
+    color: var(--menu-mark);
+}
+
+menu.__has-checkable__ menuitem.__checkable__:checked::part(pre-icon),
+menu.__has-checkable__ menuitem.__checkable__:checked .__mark__,
+menu.__has-checkable__ menuitem.__checkable__:checked::part(mark) {
+    overlay: shape("checkmark");
+}
+
+menu.__has-checkable__ menuitem {
+    padding-left: 0px;
+}
+
+menu.__has-icons__ menuitem .__mark__,
+menu.__has-icons__ menuitem::part(pre-icon),
+menu.__has-icons__ menuitem::part(mark) {
+    width: 20px;
+    height: 20px;
+    flex-grow: 0;
+    flex-shrink: 0;
+    align-self: center;
+    margin-right: 10px;
+    overlay-size: contain;
+}
+
+menu.__has-icons__ menuitem {
+    padding-left: 8px;
+}
+
+menuitem.__glyph-layout__::part(pre-icon) { color: var(--kind-glyph-layout); }
+
+menuitem.__glyph-text__::part(pre-icon) { color: var(--kind-glyph-text); }
+
+menuitem.__glyph-control__::part(pre-icon) { color: var(--kind-glyph-control); }
+
+menuitem.__glyph-collection__::part(pre-icon) { color: var(--kind-glyph-collection); }
+
+menuitem.__glyph-overlay__::part(pre-icon) { color: var(--kind-glyph-overlay); }
+
+menuitem.__glyph-addon__::part(pre-icon) { color: var(--kind-glyph-addon); }
+
+menuitem .__accelerator__,
+menuitem::part(post-icon) {
+    color: var(--menu-accelerator);
+    margin-left: auto;
+    padding-left: 48px;
+    white-space: nowrap;
+}

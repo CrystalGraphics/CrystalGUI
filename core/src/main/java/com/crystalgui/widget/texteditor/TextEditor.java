@@ -4711,7 +4711,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      */
     private void refreshGutterMetrics() {
         // THE GUTTER GETS THE EDITOR'S FONT SIZE, and that is what makes the three `em` metrics below
-        // mean anything. font-size does NOT effectively inherit here -- ua/core.css opens with
+        // mean anything. font-size does NOT effectively inherit here -- base/reset.css opens with
         // `* { font-size: 10 }`, which is a candidate on every element, and inheritance only applies
         // where there is no candidate at any origin. So without this push the gutter's `em`s would
         // resolve against 10 at every zoom level while the digits beside them grew, which is precisely
@@ -4742,7 +4742,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * digits' shaped width both grow with zoom while a bare CSS length does not, so the gutter's
      * proportions visibly came apart from the code — and it was an {@code em} with no name, no way for a
      * sheet to opt out of, and a reference value that depended on when the editor happened to be created.
-     * The three metrics are authored in {@code em} now (see {@code ua/editor.css}) and the cascade
+     * The three metrics are authored in {@code em} now (see {@code editor/text-editor.css}) and the cascade
      * resolves them per element, so this is a plain read again.</p>
      */
     private float gutterMetric(StyleProperty<LengthPercentageAuto> property) {
@@ -5550,7 +5550,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         final float left = gutterLeft();
         final float width = gutterWidth;
         // IMPORTANT ORIGIN, and it has to be. A DEFAULT-origin write sits BELOW the user-agent sheet, and
-        // ua/editor.css styles `.__gutter__` -- so the box was told left=562 and laid out at 0, silently.
+        // editor/text-editor.css styles `.__gutter__` -- so the box was told left=562 and laid out at 0, silently.
         // Measured before it was believed: the arithmetic was correct the whole time and the cascade was
         // throwing it away. Same reason UIText pushes its measured height back at IMPORTANT.
         StyleGroup.inlinePipeline(gutter.getStyle().getLayoutGroup(),

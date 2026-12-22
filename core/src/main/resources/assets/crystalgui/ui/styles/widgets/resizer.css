@@ -1,0 +1,54 @@
+.__resizer__ {
+    z-index: 10;
+}
+
+.__resizer-top__,
+.__resizer-bottom__ {
+    width: 100%;
+    height: 8px;
+    left: 0;
+}
+
+.__resizer-left__,
+.__resizer-right__ {
+    width: 8px;
+    height: 100%;
+    top: 0;
+}
+
+.__resizer-top__    { top: 0; }
+
+.__resizer-bottom__ { bottom: 0; }
+
+.__resizer-left__   { left: 0; }
+
+.__resizer-right__  { right: 0; }
+
+.__resizer-top-left__,
+.__resizer-top-right__,
+.__resizer-bottom-left__,
+.__resizer-bottom-right__ {
+    width: 16px;
+    height: 16px;
+    z-index: 11;
+}
+
+.__resizer-top-left__     { top: 0;    left: 0; }
+
+.__resizer-top-right__    { top: 0;    right: 0; }
+
+.__resizer-bottom-left__  { bottom: 0; left: 0; }
+
+.__resizer-bottom-right__ { bottom: 0; right: 0; }
+
+.__resizer-left__,
+.__resizer-right__   { cursor: ew-resize; }
+
+.__resizer-top__,
+.__resizer-bottom__  { cursor: ns-resize; }
+
+.__resizer-top-left__,
+.__resizer-bottom-right__ { cursor: nwse-resize; }
+
+.__resizer-top-right__,
+.__resizer-bottom-left__  { cursor: nesw-resize; }

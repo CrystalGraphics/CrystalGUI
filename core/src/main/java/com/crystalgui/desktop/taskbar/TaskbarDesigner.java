@@ -49,7 +49,7 @@ import java.util.function.DoubleSupplier;
  *
  * <h3>Why it writes at IMPORTANT origin, and owns its own drawable</h3>
  *
- * <p>The island's look comes from {@code ua/desktop.css}, so every write here has to outrank a stylesheet
+ * <p>The island's look comes from {@code desktop/taskbar.css}, so every write here has to outrank a stylesheet
  * — that is what {@link StyleGroup#importantPipeline} is for. The backdrop is the same problem one level
  * down: the designer holds a {@link CgBackdropFilter} of its own, seeded from whatever the sheet had, and writes it
  * again as each slider moves.</p>
@@ -385,7 +385,7 @@ public final class TaskbarDesigner {
 
     // ── output ───────────────────────────────────────────────────────────────────────────────────
 
-    /** The tuned state as a paste-ready rule for {@code ua/desktop.css}. */
+    /** The tuned state as a paste-ready rule for {@code desktop/taskbar.css}. */
     private String css() {
         StringBuilder sb = new StringBuilder("taskbar {\n");
         if (!widthAuto) {

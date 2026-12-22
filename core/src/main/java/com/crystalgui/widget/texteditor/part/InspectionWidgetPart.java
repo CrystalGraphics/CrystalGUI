@@ -49,7 +49,7 @@ public final class InspectionWidgetPart extends EditorViewPart {
     static final String HAS_ERRORS_CLASS = "__inspection-errors__";
     static final String HAS_WARNINGS_CLASS = "__inspection-warnings__";
 
-    // THE INSETS ARE IN ua/workbench.css, on `.__inspection__`, and the note that used to sit here about
+    // THE INSETS ARE IN editor/inspections.css, on `.__inspection__`, and the note that used to sit here about
     // never deriving the right-hand one from verticalBarThickness() went with them -- it is a rule about
     // what the number may be, so it belongs where the number is.
 
@@ -89,7 +89,7 @@ public final class InspectionWidgetPart extends EditorViewPart {
         next.setEnabled(navigable);
 
         // OUT OF FLOW, and that is all this writes. The insets themselves are `.__inspection__`'s in
-        // ua/workbench.css: nothing here is computed from either one, so unlike the squiggle's height or
+        // editor/inspections.css: nothing here is computed from either one, so unlike the squiggle's height or
         // the stripe mark's, there is nothing to read back -- the part simply stops writing them.
         StyleGroup.defaultPipeline(panel.getStyle().getLayoutGroup(),
                 l -> l.positionType(TaffyPosition.ABSOLUTE));

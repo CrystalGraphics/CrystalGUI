@@ -1,0 +1,11 @@
+blockview {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+}
+
+fluidview {
+    flex-shrink: 0;
+    width: 16px;
+    height: 48px;
+}

@@ -1,0 +1,78 @@
+tooltip {
+    /* Instant by default; a wait is opted into with __wait__, a class because a tooltip is not its anchor's child. */
+    tooltip-delay: 0s;
+    background: var(--tooltip-bg);
+    background-clip: padding-box;
+    outline: 2px var(--tooltip-border) solid;
+    border-radius: var(--radius-control);
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-top: 6px;
+    padding-bottom: 8px;
+    margin-top: 6px;
+    opacity: 0;
+    transition: opacity var(--motion-fade-fast);
+}
+
+tooltip.__open__ {
+    opacity: 1;
+}
+
+tooltip.__above__ {
+    margin-top: 0px;
+}
+
+tooltip::part(heading) {
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+tooltip::part(shortcut) {
+    font-size: 16px;
+    color: var(--fg-secondary);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+tooltip::part(description) {
+    font-size: 16px;
+    color: var(--fg-secondary);
+    max-width: 340px;
+    margin-top: 4px;
+    white-space: normal;
+    flex-shrink: 0;
+}
+
+tooltip.__beside__ {
+    margin-top: 0px;
+}
+
+/* A border, not the outline: the outline is drawn over the arrow's base. Its width comes out of the padding. */
+tooltip.__arrow__ {
+    outline: none;
+    border: 2px solid var(--tooltip-border);
+    padding: 4px 10px 6px 10px;
+    margin-top: 0px;
+}
+
+tooltip::part(arrow) {
+    width: 24px;
+    height: 12px;
+    border-radius: 4px;
+}
+
+tooltip.__wait__ {
+    tooltip-delay: 0.5s;
+}
+
+/* max-width goes on the label: UIText wraps against its own width, not its box's. */
+tooltip .__label__,
+tooltip::part(label) {
+    font-size: 16px;
+    color: var(--tooltip-fg);
+    max-width: 340px;
+    /* Set explicitly: white-space inherits, and a tooltip lives as an internal child of whatever it is on. */
+    white-space: normal;
+    flex-shrink: 0;
+}

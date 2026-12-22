@@ -108,7 +108,7 @@ public class ClientRootTest extends UiDocumentTestBase {
     /** The window draws it behind the picture, so the picture leaves it out and stays one kept surface. */
     @Test
     public void theGlassIsThePagesOnTopWhileItFillsTheWindow() {
-        document.styles().addStylesheet(StyleSheetRegistry.of("crystalgui:ua/core"));      // a navigator fills its window
+        document.styles().addStylesheet(StyleSheetRegistry.of("crystalgui:widgets/navigator"));      // a navigator fills its window
         document.styles().addStylesheet(StyleSheet.parse(ClientRoot.SHEET
                 + ".page { width: 100%; height: 100%; } .glass { backdrop-filter: blur(4px); } .small { width: 50px; }"));
         ApplicationKind kind = ApplicationKind.define("test:glass").content(a -> new UIElement()).build();

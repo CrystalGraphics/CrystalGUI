@@ -70,7 +70,7 @@ public class StyleSheetReloadTest extends UiDocumentTestBase {
 
     @Test
     public void onlyTheSheetsMadeFromTheFileAreReadAgain() {
-        StyleSheet decorations = StyleSheetRegistry.of("crystalgui:decorations"), core = StyleSheetRegistry.of("crystalgui:ua/core");
+        StyleSheet decorations = StyleSheetRegistry.of("crystalgui:decorations"), core = StyleSheetRegistry.of("crystalgui:base/reset");
         int decorationRules = decorations.getRules().size(), coreRules = core.getRules().size();
         decorations.refill(StyleSheet.Source.of(EDITED, "test:edited"));
         core.refill(StyleSheet.Source.of(EDITED, "test:edited"));
@@ -80,15 +80,15 @@ public class StyleSheetReloadTest extends UiDocumentTestBase {
         assertEquals(decorationRules, decorations.getRules().size());
         assertEquals("another file's sheet", 1, core.getRules().size());
 
-        assertTrue(StyleSheetRegistry.reload("crystalgui:ui/styles/ua/core.css"));
+        assertTrue(StyleSheetRegistry.reload("crystalgui:ui/styles/base/reset.css"));
         assertEquals(coreRules, core.getRules().size());
     }
 
     @Test
     public void aFileTheBuiltInSheetImportsReadsTheWholeSheetAgain() {
         int rules = StyleSheet.DEFAULT.getRules().size();
-        StyleSheet.DEFAULT.refill(StyleSheet.Source.of("@import \"ua/desktop.css\";", "crystalgui:ui/styles/crystal.css"));
-        assertTrue(StyleSheetRegistry.reload("crystalgui:ui/styles/ua/desktop.css"));
+        StyleSheet.DEFAULT.refill(StyleSheet.Source.of("@import \"desktop/desktop.css\";", "crystalgui:ui/styles/crystal.css"));
+        assertTrue(StyleSheetRegistry.reload("crystalgui:ui/styles/desktop/desktop.css"));
         assertEquals(rules, StyleSheet.DEFAULT.getRules().size());
     }
 

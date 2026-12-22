@@ -1,0 +1,56 @@
+desktop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+}
+
+desktop.__live__ {
+    width: 100%;
+    height: 100%;
+}
+
+desktop .__snap-preview__ {
+    position: absolute;
+}
+
+desktop .__windows__ {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+    overflow: visible;
+    /* A stacking context: a raise writes an ever-growing z-index, which would otherwise order windows over the taskbar. */
+    isolation: isolate;
+}
+
+desktop .__windows__ > window {
+    will-change: transform;
+}
+
+/* Maximise, restore and snaps are view transitions on the layer (WindowGeometryTransition): only the named window is
+   photographed, never the layer as root, and its picture moves on GNOME's 250 ms ease-out-quad. */
+desktop .__windows__ {
+    view-transition-scope: all;
+}
+
+desktop .__overlays__ {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* No transition on window, ever: WindowAnimator drives open, close, minimise and maximise at ANIMATION origin. */
+
+/* Transparency in the colours, never opacity: opacity dims the border with the fill. */
+.__snap-preview__ {
+    background-color: var(--snap-preview-bg);
+    background-clip: padding-box;
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--snap-preview-border);
+    border-radius: var(--radius-panel);
+}

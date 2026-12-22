@@ -414,7 +414,7 @@ Bottom-right, over the workbench and under the drop overlay.
 - Every severity leaves after `LINGER_SECONDS`, a wait that pauses while the pointer is on the balloon; a group whose display
   is `STICKY_BALLOON` stays until closed (`NotificationGroups`).
 - At most `MAX_VISIBLE` up at once: the oldest leaves to make room, and is still in the history.
-- Both fades are the sheet's (`ua/panels.css`): in from `@starting-style`, out under `:state(exiting)`, since a balloon is
+- Both fades are the sheet's (`workbench/notifications.css`): in from `@starting-style`, out under `:state(exiting)`, since a balloon is
   removed with `exitOnRemove`. Java never knows how long either takes.
 - No timestamp on a balloon.
 

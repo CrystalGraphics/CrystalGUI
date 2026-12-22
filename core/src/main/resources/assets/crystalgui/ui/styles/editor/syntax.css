@@ -1,0 +1,245 @@
+.__syntax__::highlight(bracket) {
+    color: var(--syntax-bracket);
+    font-weight: var(--syntax-bracket-weight);
+}
+
+.__syntax__::highlight(ime-composition) {
+    text-decoration-line: underline;
+}
+
+.__syntax__::highlight(occurrence) {
+    background-color: var(--editor-occurrence-bg);
+}
+
+.__syntax__::highlight(selection-occurrence) {
+    background-color: var(--editor-selection-occurrence-bg);
+}
+
+.__syntax__::highlight(unnecessary) {
+    color: var(--syntax-unnecessary);
+}
+
+.__syntax__::highlight(keyword) {
+    color: var(--syntax-keyword);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.__syntax__::highlight(keyword.control) {
+    color: var(--syntax-keyword-control);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.__syntax__::highlight(keyword.operator) {
+    color: var(--syntax-keyword-operator);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.__syntax__::highlight(module) {
+    color: var(--syntax-module);
+}
+
+.__syntax__::highlight(type) {
+    color: var(--syntax-type);
+}
+
+.__syntax__::highlight(type.parameter) {
+    color: var(--syntax-type-parameter);
+}
+
+.__syntax__::highlight(type.interface) {
+    color: var(--syntax-type-interface);
+}
+
+.__syntax__::highlight(type.enum) {
+    color: var(--syntax-type-enum);
+    font-style: var(--syntax-type-enum-style);
+}
+
+.__syntax__::highlight(type.builtin) {
+    color: var(--syntax-type-builtin);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.__syntax__::highlight(type.qualifier) {
+    color: var(--syntax-type-qualifier);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.__syntax__::highlight(function) {
+    color: var(--syntax-function);
+}
+
+.__syntax__::highlight(function.builtin) {
+    color: var(--syntax-function-builtin);
+}
+
+.__syntax__::highlight(function.special) {
+    color: var(--syntax-function-special);
+}
+
+.__syntax__::highlight(function.method) {
+    color: var(--syntax-function-method);
+}
+
+.__syntax__::highlight(function.static) {
+    color: var(--syntax-function-static);
+    font-style: var(--syntax-function-static-style);
+}
+
+.__syntax__::highlight(function.call) {
+    color: var(--syntax-function-call);
+}
+
+.__syntax__::highlight(string) {
+    color: var(--syntax-string);
+}
+
+.__syntax__::highlight(string.escape) {
+    color: var(--syntax-string-escape);
+}
+
+.__syntax__::highlight(string.special) {
+    color: var(--syntax-string-special);
+}
+
+.__syntax__::highlight(number) {
+    color: var(--syntax-number);
+}
+
+.__syntax__::highlight(boolean) {
+    color: var(--syntax-boolean);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.__syntax__::highlight(constant) {
+    color: var(--syntax-constant);
+    font-style: var(--syntax-constant-style);
+    font-weight: var(--syntax-constant-weight);
+}
+
+.__syntax__::highlight(constant.builtin) {
+    color: var(--syntax-constant-builtin);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.__syntax__::highlight(comment) {
+    color: var(--syntax-comment);
+    font-style: var(--syntax-comment-style);
+}
+
+.__syntax__::highlight(comment.doc) {
+    color: var(--syntax-comment-doc);
+    font-style: var(--syntax-comment-style);
+}
+
+.__syntax__::highlight(comment.doc.tag) {
+    color: var(--syntax-doc-tag);
+    font-style: var(--syntax-doc-tag-style);
+    font-weight: var(--syntax-doc-tag-weight);
+}
+
+.__syntax__::highlight(comment.doc.value) {
+    color: var(--syntax-doc-value);
+    font-style: var(--syntax-doc-value-style);
+    font-weight: normal;
+}
+
+.__syntax__::highlight(comment.doc.markup) {
+    color: var(--syntax-doc-markup);
+    font-style: var(--syntax-comment-style);
+}
+
+.__syntax__::highlight(variable) {
+    color: var(--syntax-variable);
+}
+
+.__syntax__::highlight(variable.builtin) {
+    color: var(--syntax-variable-builtin);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.__syntax__::highlight(variable.parameter) {
+    color: var(--syntax-variable-parameter);
+}
+
+.__syntax__::highlight(variable.reassigned) {
+    color: var(--syntax-variable);
+    text-decoration-line: underline;
+    text-decoration-color: var(--syntax-reassigned-underline);
+}
+
+.__syntax__::highlight(variable.parameter.reassigned) {
+    color: var(--syntax-variable-parameter);
+    text-decoration-line: underline;
+    text-decoration-color: var(--syntax-parameter-reassigned-underline);
+}
+
+.__syntax__::highlight(variable.captured) {
+    color: var(--syntax-variable-captured);
+    text-decoration-line: underline;
+    text-decoration-color: var(--syntax-captured-underline);
+}
+
+.__syntax__::highlight(variable.member) {
+    color: var(--syntax-variable-member);
+}
+
+.__syntax__::highlight(property) {
+    color: var(--syntax-property);
+}
+
+.__syntax__::highlight(attribute) {
+    color: var(--syntax-attribute);
+    font-style: var(--syntax-attribute-style);
+}
+
+.__syntax__::highlight(tag) {
+    color: var(--syntax-tag);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.__syntax__::highlight(constructor) {
+    color: var(--syntax-constructor);
+}
+
+.__syntax__::highlight(embedded) {
+    color: var(--syntax-embedded);
+}
+
+.__syntax__::highlight(label) {
+    color: var(--syntax-label);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.__syntax__::highlight(markup) {
+    color: var(--syntax-markup);
+}
+
+.__syntax__::highlight(error) {
+    color: var(--syntax-error);
+}
+
+.__syntax__::highlight(unresolved) {
+    color: var(--syntax-unresolved);
+}
+
+.__syntax__::highlight(deprecated) {
+    color: var(--syntax-deprecated);
+    text-decoration-line: line-through;
+}
+
+.__syntax__::highlight(operator) {
+    color: var(--syntax-operator);
+}
+
+.__syntax__::highlight(punctuation) {
+    color: var(--syntax-punctuation);
+}
+
+.__syntax__::highlight(punctuation.bracket) {
+    color: var(--syntax-punctuation-bracket);
+}
+
+.__syntax__::highlight(punctuation.delimiter) {
+    color: var(--syntax-punctuation-delimiter);
+}

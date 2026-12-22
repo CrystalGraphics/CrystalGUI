@@ -94,7 +94,7 @@ import com.crystalgui.workbench.editor.EditorService;
 public class WorkbenchApplication extends UIElement
         implements Application, WindowChrome, DataProvider {
 
-    /** {@code ua/workbench.css} names the tag. Was {@code crystaleditor}, when there was one product. */
+    /** {@code workbench/workbench.css} names the tag. Was {@code crystaleditor}, when there was one product. */
     public static final Name NAME = Name.of("application");
 
     /** UNIQUE, never the shared {@code "__content__"} — {@code CanvasView} uses that name for its

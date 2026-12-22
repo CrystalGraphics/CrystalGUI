@@ -735,7 +735,7 @@ through `@font-face`, whose `url()` is read like any other (`mymod:ui/fonts/Titl
   @font-face { font-family: "Quest Emoji"; src: url("mymod:ui/fonts/NotoColorEmoji.ttf"); }
   * { font-family: "IBM Plex Sans", "Quest Emoji", "Twemoji"; }
   ```
-- `ua/fonts.css` declares the shipped **IBM Plex Sans** and **JetBrains Mono**, each with its variable italic, and
+- `base/fonts.css` declares the shipped **IBM Plex Sans** and **JetBrains Mono**, each with its variable italic, and
   CrystalGraphics' **Minecraft** with its bold; its italic is synthesised, at the game's own 0.25 slant. It also declares
   CrystalGraphics' **Twemoji**, a COLR font of Twemoji 17, which the default `font-family` puts after IBM Plex Sans, so every
   emoji draws in Twemoji's own colours on every computer. The
@@ -999,7 +999,7 @@ what a widget author is likely to meet.
 | Selectors | `style/selector/` (`Selector`, `SelectorMatcher`, `SimpleSelector`, `Specificity`), `style/invalidation/` |
 | Pseudo-classes | `style/PseudoClasses.java`, `ui/input/FocusSource.java` |
 | Stylesheets | `style/sheet/` (`StyleSheet`, `StyleRule`, `DeclarationParser`, `StyleSheetRegistry`), `style/StyleEngine.java` |
-| Shipped stylesheets | `assets/crystalgui/ui/styles/ua/*.css` (the user-agent sheet), `ore.css` (theme, anti-bleed block at its top) |
+| Shipped stylesheets | `assets/crystalgui/ui/styles/crystal.css` and the files it imports (the user-agent sheet), `ore.css` (theme, anti-bleed block at its top) |
 | Transitions | `style/transition/`; easing is CrystalGraphics' `com.crystalgraphics.easing` |
 | Property registry | `style/property/StylePropertyRegistry.java` |
 | Shorthands | `style/property/Shorthands.java` |

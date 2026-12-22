@@ -31,7 +31,7 @@ import org.junit.Test;
  * which is what makes it worth a test rather than a careful eye: the tree was correct the whole time.
  * The same shape is already recorded for the old engine, where {@code tagName()} was an exact-class
  * lookup and {@code ToolWindowFrame} reported {@code toolwindowframe} and matched none of
- * {@code ua/desktop.css}.</p>
+ * {@code desktop/desktop.css}.</p>
  *
  * <h3>Inheriting a kind on purpose</h3>
  *

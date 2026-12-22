@@ -1,0 +1,141 @@
+searchfield {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+}
+
+searchfield .__icon__,
+searchfield::part(icon) {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    margin-left: 6px;
+    overlay: icon("crystalgui:general/search/search");
+    overlay-size: contain;
+    color: var(--search-field-icon-fg);
+}
+
+searchfield .__field__,
+searchfield::part(field) {
+    width: 0;
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+searchfield .__clear__,
+searchfield::part(clear) {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-right: 6px;
+    overlay: shape("cross");
+    cursor: pointer;
+}
+
+.__search-field__ {
+    flex-direction: row;
+    align-items: center;
+    height: 32px;
+    gap: 6px;
+    padding-left: 8px;
+    padding-right: 6px;
+    border-radius: var(--radius-control);
+    background: var(--search-field-bg);
+    outline-width: 2px;
+    outline-style: solid;
+    outline-color: var(--search-field-border);
+}
+
+.__search-field__:focus-within {
+    outline-color: var(--search-field-focus-border);
+}
+
+.__search-field__ .__icon__,
+.__search-field__::part(icon) {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    overlay: icon("crystalgui:general/search/search");
+    overlay-size: contain;
+    color: var(--search-field-icon-fg);
+}
+
+.__search-field__ .__field__,
+.__search-field__::part(field) {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0px;
+    height: 28px;
+    background: none;
+    outline-width: 0px;
+    font-size: 20px;
+    color: var(--search-field-fg);
+}
+
+.__search-field__.__not-found__ .__field__,
+.__search-field__.__not-found__::part(field) {
+    color: var(--search-field-error-fg);
+    caret-color: var(--search-field-caret);
+}
+
+.__search-field__ .__clear__,
+.__search-field__::part(clear) {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+    overlay: icon("crystalgui:x");
+    overlay-size: contain;
+    color: var(--search-field-clear-fg);
+}
+
+.__search-field__ .__clear__:hover,
+.__search-field__::part(clear):hover {
+    color: var(--search-field-clear-hover-fg);
+    background-color: var(--search-field-clear-hover-bg);
+}
+
+.__search-field__ .__options__,
+.__search-field__::part(options) {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 4px;
+    margin-left: 4px;
+}
+
+.__search-option__ {
+    width: 24px;
+    height: 20px;
+    /* min-height, not height, holds these open: button sets a min-height. */
+    min-height: 0px;
+    padding: 0px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    overlay-size: contain;
+    background: none;
+    background-color: transparent;
+    color: var(--search-field-option-fg);
+}
+
+.__search-option__:hover {
+    color: var(--search-field-option-hover-fg);
+    background-color: var(--search-field-option-hover-bg);
+}
+
+.__search-option__.__on__ {
+    color: var(--search-field-option-on-fg);
+    background-color: var(--search-field-option-on-bg);
+}
+
+.__search-option__.__on__:hover {
+    background: none;
+    background-color: var(--search-field-option-on-hover-bg);
+}
+
+.__option-match-case__ { overlay: icon("crystalgui:general/search/matchCase"); }
+
+.__option-words__      { overlay: icon("crystalgui:general/search/exactWords"); }
+
+.__option-regex__      { overlay: icon("crystalgui:general/search/regex"); }
+
+.__option-preserve-case__ { overlay: icon("crystalgui:general/search/preserveCase"); }

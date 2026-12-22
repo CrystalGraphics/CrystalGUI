@@ -1,0 +1,40 @@
+framestats {
+    top: 4px;
+    right: 160px;
+    padding: 8px 12px;
+    background-color: var(--frame-stats-bg, #0C0C0C96);
+    border-radius: 6px;
+    max-width: 600px;
+    font-family: "JetBrains Mono";
+    color: var(--frame-stats-fg, #C3CCD4);
+}
+
+framestats .__row__ {
+    font-size: 14px;
+}
+
+framestats .__head__ {
+    font-size: 16px;
+    color: var(--frame-stats-head-fg, #F0F4F8);
+}
+
+/* The row's colour is chosen by FrameStats.Health. */
+framestats.__hidden__,
+framestats .__hidden__ {
+    display: none;
+}
+
+framestats .__spark__ {
+    color: var(--frame-stats-good, #7FD08C);
+    cursor: pointer;
+}
+
+.__spark__::highlight(framestats-warn) { color: var(--frame-stats-warn, #E8C061); }
+
+.__spark__::highlight(framestats-bad)  { color: var(--frame-stats-bad,  #E86A5C); }
+
+framestats .__good__ { color: var(--frame-stats-good, #7FD08C); }
+
+framestats .__warn__ { color: var(--frame-stats-warn, #E8C061); }
+
+framestats .__bad__  { color: var(--frame-stats-bad,  #E86A5C); }

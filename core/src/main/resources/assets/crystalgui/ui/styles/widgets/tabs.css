@@ -1,0 +1,223 @@
+tabview {
+    width: 100%;
+    height: 100%;
+}
+
+tabview .__strip__ {
+    flex-grow: 0;
+    background: var(--tab-strip-bg);
+}
+
+tabview .__strip__.__empty__ {
+    display: none;
+}
+
+tabview .__rail__ {
+    align-items: flex-end;
+}
+
+tabview.__left__ .__rail__,
+tabview.__right__ .__rail__ {
+    align-items: stretch;
+}
+
+tabview .__strip-bar__ {
+    height: 4px;
+}
+
+tabview .__strip-fade__ {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 32px;
+    display: none;
+}
+
+tabview .__strip-fade__.__start__ {
+    left: 0;
+    background: linear-gradient(to left, transparent, var(--tab-strip-bg));
+}
+
+tabview .__strip-fade__.__end__ {
+    right: 0;
+    background: linear-gradient(to right, transparent, var(--tab-strip-bg));
+}
+
+tabview .__strip__.__clipped-start__ > .__strip-fade__.__start__,
+tabview .__strip__.__clipped-end__ > .__strip-fade__.__end__ {
+    display: flex;
+}
+
+tabview.__tabs-squeeze__ > .__strip__ > .__rail__ > tab {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 48px;
+    max-width: max-content;
+}
+
+tabview.__tabs-squeeze__ > .__strip__ > .__rail__ > tab::part(label) {
+    flex-shrink: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+tabview.__tabs-squeeze__ > .__strip__ > .__rail__ > tab .__close__,
+tabview.__tabs-squeeze__ > .__strip__ > .__rail__ > tab::part(close) {
+    display: none;
+}
+
+tabview.__tabs-squeeze__ > .__strip__ > .__rail__ > tab:hover .__close__,
+tabview.__tabs-squeeze__ > .__strip__ > .__rail__ > tab:checked .__close__,
+tabview.__tabs-squeeze__ > .__strip__ > .__rail__ > tab:hover::part(close),
+tabview.__tabs-squeeze__ > .__strip__ > .__rail__ > tab:checked::part(close) {
+    display: flex;
+}
+
+tabview.__tabs-wrap__ > .__strip__ > .__rail__ {
+    flex-wrap: wrap;
+}
+
+tabview.__tabs-squeeze__ > .__strip__ > .__rail__,
+tabview.__tabs-wrap__ > .__strip__ > .__rail__ {
+    overflow: hidden;
+}
+
+tabview .__strip-actions__ {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    flex-direction: row;
+    align-items: center;
+}
+
+tabview.__left__ > .__strip__ > .__strip-fade__,
+tabview.__right__ > .__strip__ > .__strip-fade__ {
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 32px;
+}
+
+tabview.__left__ > .__strip__ > .__strip-fade__.__start__,
+tabview.__right__ > .__strip__ > .__strip-fade__.__start__ {
+    top: 0;
+    bottom: auto;
+    background: linear-gradient(to top, transparent, var(--tab-strip-bg));
+}
+
+tabview.__left__ > .__strip__ > .__strip-fade__.__end__,
+tabview.__right__ > .__strip__ > .__strip-fade__.__end__ {
+    top: auto;
+    bottom: 0;
+    background: linear-gradient(to bottom, transparent, var(--tab-strip-bg));
+}
+
+/* A side rail's bar lies over the rail's outer edge, between its header and footer (TabView places top and bottom) */
+tabview.__left__ .__strip-bar__,
+tabview.__right__ .__strip-bar__ {
+    position: absolute;
+    width: 4px;
+    height: auto;
+}
+
+tabview.__left__ .__strip-bar__ { right: 0; }
+
+tabview.__right__ .__strip-bar__ { left: 0; }
+
+tabview .__panes__ {
+    background: var(--tab-pane-bg);
+    background-clip: padding-box;
+}
+
+tabview .__pane__ {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+}
+
+tabview .__pane__ > graphview,
+tabview .__pane__ > canvasview {
+    border-radius: var(--radius-panel);
+}
+
+tab,
+.__problem-tab__ {
+    padding-left: 8px;
+    padding-right: 8px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    justify-content: center;
+    align-items: center;
+    flex-direction: row;
+    background: var(--tab-bg);
+    background-clip: padding-box;
+    color: var(--tab-fg);
+    border-radius: var(--radius-control);
+    text-shadow: none;
+
+    /* A transparent border at rest, so selecting a tab changes its colour and not its layout. */
+    border-width: 2px;
+    border-style: solid;
+    border-color: #00000000;
+}
+
+tab .__pre-icon__,
+tab::part(pre-icon) {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    margin-right: 6px;
+    overlay-size: contain;
+}
+
+tab .__close__,
+tab::part(close) {
+    width: 22px;
+    height: 22px;
+    min-height: 0;
+    min-width: 0;
+    padding: 0;
+    margin-left: 6px;
+    flex-shrink: 0;
+    flex-grow: 0;
+    opacity: 0;
+    background: none;
+    background-color: #00000000;
+    overlay: shape("cross");
+    cursor: pointer;
+    color: var(--tab-close-fg);
+}
+
+tab:hover .__close__,
+tab:checked .__close__,
+tab:hover::part(close),
+tab:checked::part(close) {
+    opacity: 1;
+}
+
+tab .__close__:hover,
+tab::part(close):hover {
+    color: var(--tab-close-hover-fg);
+}
+
+tab:hover,
+.__problem-tab__:hover {
+    background: var(--tab-hover-bg);
+    background-clip: padding-box;
+}
+
+tab:checked,
+.__problem-tab__.__selected__ {
+    background: var(--tab-active-bg);
+    color: var(--tab-active-fg);
+    border-color: var(--tab-active-border);
+}
+
+tab:disabled {
+    background: var(--tab-disabled-bg);
+    background-clip: padding-box;
+    color: var(--tab-disabled-fg);
+}

@@ -1,0 +1,36 @@
+textfield {
+    /* a field keeps its own alignment, as a browser's form controls do */
+    text-align: left;
+    height: 32px;
+    padding: 6px;
+    align-items: center;
+    background: var(--field-bg);
+    color: var(--field-fg);
+    border-radius: var(--radius-control);
+}
+
+/* Room for the emoji button, which the field draws in its right padding */
+textfield.__has-emoji-button__ {
+    padding-right: 30px;
+}
+
+textfield:blank {
+    color: var(--field-placeholder);
+}
+
+textfield:invalid {
+    background: var(--field-invalid-bg);
+    color: var(--field-invalid-fg);
+}
+
+textfield.__conflict__ {
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--field-conflict-border);
+    outline-color: var(--field-conflict-border);
+}
+
+textfield:disabled {
+    background: var(--field-disabled-bg);
+    color: var(--field-disabled-fg);
+}

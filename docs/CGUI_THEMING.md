@@ -178,19 +178,19 @@ a boolean is a keyword's, so a scheme sets its palette, then only what differs. 
 - **A component token goes in `base.css`, never in a Crystal file**, or a theme that sets the main colours misses it.
   A colour made from another says so: `rgb(from var(--accent) r g b / 12%)`.
 - **An app's own colours stay out of the themes**: they're variables on its root, in its own sheet, with `light-dark()`
-  (`ua/gallery.css`).
+  (`apps/gallery.css`).
 - **Adding a widget** = its component tokens in base.css + function rules + look rules + this
   doc regenerated, in the same commit. The governance tests fail on a missed step.
 - **The vocabulary is a public API.** Append-mostly; renames ship as manager-resolved aliases
   for a full release cycle before the old name dies.
-- **No `!important`, no `asset()`, no bare hex** in the engine's `ua/` parts — a hex may appear
+- **No `!important`, no `asset()`, no bare hex** in the built-in styles — a hex may appear
   only in a variable's own value, or as a hook's fallback. A theme's variable has no fallback. `StyleGovernanceTest`
   enforces all of it.
 - **A window's glass has its own tints**, `--window-glass-tint` and `--window-title-glass-tint`, and the failure window has
   its own (`--failure-*`). A light theme's window tint has to be strong enough for its dark title to read over a black
   backdrop: 4.5:1 for text, 3:1 for icons.
-- **The user-agent sheet is several files, one sheet**: `ui/styles/crystal.css` imports them.
-  Order across the files matters as much as order within one.
+- **The user-agent sheet is one file for each component**, which `ui/styles/crystal.css` imports into the layer of its
+  folder. A later layer wins whatever the selector, so a rule belongs in the folder of what it's about.
 
 ## 6. Token reference — GENERATED
 

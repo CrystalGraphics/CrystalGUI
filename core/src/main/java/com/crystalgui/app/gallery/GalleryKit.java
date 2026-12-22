@@ -8,7 +8,7 @@ import com.crystalgui.widget.text.UIText;
 
 /**
  * The pieces every gallery page is built from, so the pages of every gallery app read as one product: a header naming
- * what the page shows and the API it uses, cards, tiles on a stage, chips. Styled by {@code ua/gallery.css}.
+ * what the page shows and the API it uses, cards, tiles on a stage, chips. Styled by {@code apps/gallery.css}.
  *
  * <pre>{@code
  * append(GalleryKit.header(GalleryPage.ITEMS));

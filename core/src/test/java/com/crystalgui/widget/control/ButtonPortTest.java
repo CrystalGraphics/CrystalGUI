@@ -80,7 +80,7 @@ public class ButtonPortTest extends UiDocumentTestBase {
         UIElement label = composed(b).stream()
                                      .filter(n -> "label".equals(n.get(Attribute.PART))).findFirst().orElseThrow();
 
-        // ua/widgets.css: `button::part(label) { overflow: hidden; ... }` -- the twin of the old
+        // widgets/button.css: `button::part(label) { overflow: hidden; ... }` -- the twin of the old
         // `button text` rule, which reaches the label by TAG and therefore cannot see into a shadow.
         assertEquals("the ::part rule found it", Overflow.HIDDEN,
                 label.computedStyle().get(StylePropertyRegistry.OVERFLOW_X));

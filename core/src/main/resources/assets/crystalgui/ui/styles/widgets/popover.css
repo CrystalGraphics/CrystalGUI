@@ -1,0 +1,23 @@
+popover,
+menu,
+dropdown .__menu__,
+dropdown::part(menu) {
+    min-width: 120px;
+    background: var(--menu-bg);
+    outline: 2px var(--menu-border) solid;
+    color: var(--menu-fg);
+    opacity: 0;
+    transition: opacity var(--motion-fade-fast),
+                display var(--motion-fade-fast) allow-discrete;
+    padding: 4px;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* :open, not a class: a class does not cross a shadow boundary, and a pseudo-class is legal after ::part(). */
+popover:open,
+menu:open,
+dropdown::part(menu):open {
+    opacity: 1;
+    transition: opacity var(--motion-fade), display var(--motion-fade) allow-discrete;
+}

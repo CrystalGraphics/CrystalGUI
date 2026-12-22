@@ -11,7 +11,7 @@
 
 | Path | Notes |
 |---|---|
-| `ui/styles/crystal.css`, `ui/styles/ua/*.css` | **The user-agent sheet**, `StyleSheet.DEFAULT`: `crystal.css` imports every other file, in order. They share one variable scope, and order across files matters as much as within one. Geometry for every widget with no theme loaded; every colour is `var(--token, #fallback)`. |
+| `ui/styles/crystal.css`, and the folders beside it | **The built-in styles**, `StyleSheet.DEFAULT`: `crystal.css` puts every file in the layer of its folder (`base`, `widgets`, `features` for `editor/`, `graph/` and `game/`, `workbench`, `apps`, `desktop`). A later layer wins whatever the selector; an app's own sheet and a theme win over all of them. A file has one component's rules. Every colour is a theme's variable. |
 | `ui/themes/base.css`, `crystal-dark.css`, `crystal-light.css` | What every theme starts from, and the two themes. `ui/schemes/base.css` is the same for schemes. See `CGUI_THEMING.md`. |
 | `ui/schemes/*.css` | Editor colour schemes, the second, independent axis. `islands-dark` is the default. |
 | `ui/styles/ore.css` | The Ore theme, ported from LDLib2's `ore.lss`; sprites in `ui/sprites/ore.json`, atlas `textures/gui/ore_styles.png`. |
@@ -25,9 +25,9 @@
 | `screens/furnace.cgui` | A furnace screen as the UI Builder writes one: vanilla's texture, each `itemslot` naming its menu slot. `MenuPage` lays it out; the Library lists it as the Furnace Screen starter. Styles inline, so it places as a starter too. |
 | `textures/gui/gdp_styles.png`, `Spritesheet_UI_Flat.png` | Referenced by nothing today. |
 | `textures/gallery/star.png` | A 128 px anti-aliased star on transparency, drawn for the picture effects scene, and the file picture `UIImage`'s preview and tests use. |
-| (Minecraft's font) | **Not here**: CrystalGraphics ships it, `crystalgraphics:ui/fonts/Minecraft.otf` and `Minecraft-Bold.otf` (SIL OFL 1.1). They are Minecraft's own letters and spacing, sharp at multiples of 10 px; `ua/fonts.css` declares them as the family `Minecraft`. |
-| `ui/fonts/IBMPlexSans.ttf`, `IBMPlexSans-Italic.ttf`, `JetBrainsMono.ttf`, `JetBrainsMono-Italic.ttf` | The UI face and the code face, each with its italic, SIL OFL 1.1, each licence beside it. All four are variable, so `font-weight` draws real weights on their `wght` axes: 100 to 700 for the UI face, 100 to 800 for the code face. `ua/fonts.css` declares them as the families `IBM Plex Sans` and `JetBrains Mono`. A glyph neither covers comes from the installed fonts (`CgSystemFonts`). |
-| (Twemoji) | **Not here**: CrystalGraphics ships it, `crystalgraphics:ui/fonts/emoji/Twemoji.ttf` (CC BY 4.0), Twemoji 17 as a COLR font. `ua/fonts.css` declares the family `Twemoji`, and the default `font-family` puts it after IBM Plex Sans, so every emoji draws in Twemoji's colours on every computer. |
+| (Minecraft's font) | **Not here**: CrystalGraphics ships it, `crystalgraphics:ui/fonts/Minecraft.otf` and `Minecraft-Bold.otf` (SIL OFL 1.1). They are Minecraft's own letters and spacing, sharp at multiples of 10 px; `base/fonts.css` declares them as the family `Minecraft`. |
+| `ui/fonts/IBMPlexSans.ttf`, `IBMPlexSans-Italic.ttf`, `JetBrainsMono.ttf`, `JetBrainsMono-Italic.ttf` | The UI face and the code face, each with its italic, SIL OFL 1.1, each licence beside it. All four are variable, so `font-weight` draws real weights on their `wght` axes: 100 to 700 for the UI face, 100 to 800 for the code face. `base/fonts.css` declares them as the families `IBM Plex Sans` and `JetBrains Mono`. A glyph neither covers comes from the installed fonts (`CgSystemFonts`). |
+| (Twemoji) | **Not here**: CrystalGraphics ships it, `crystalgraphics:ui/fonts/emoji/Twemoji.ttf` (CC BY 4.0), Twemoji 17 as a COLR font. `base/fonts.css` declares the family `Twemoji`, and the default `font-family` puts it after IBM Plex Sans, so every emoji draws in Twemoji's colours on every computer. |
 | (boxes, curves, gradients, grids, glass, the blur) | **Not here**: CrystalGraphics' canvas (`CgCanvas`, `crystalgraphics:shaders/ui/`, `UI.md`) and its blur (`CgGpuOps.blurScaled`). Every element antialiases its own edges when rotated or sheared, with no MSAA; `cgui-gallery`'s `edges` page shows each kind. |
 
 ## Icons

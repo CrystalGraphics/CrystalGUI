@@ -1,0 +1,48 @@
+/* dropdown beside button throughout: a Dropdown is a Button in Java, but the cascade matches tags. */
+button, dropdown {
+    min-height: 28px;
+    padding-left: 4px;
+    padding-top: 2px;
+    padding-right: 4px;
+    padding-bottom: 4px;
+    justify-content: center;
+    align-items: center;
+    background: var(--button-bg);
+    color: var(--button-fg);
+    text-shadow: none;
+    border-radius: var(--radius-control);
+}
+
+button text, dropdown text,
+button::part(label), dropdown::part(label) {
+    flex-shrink: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+button:hover, dropdown:hover {
+    background: var(--button-hover-bg);
+}
+
+button:active, dropdown:active {
+    background: var(--button-pressed-bg);
+}
+
+button:disabled, dropdown:disabled {
+    background: var(--button-disabled-bg);
+    color: var(--button-disabled-fg);
+}
+
+button::part(dropdown-gutter) {
+    position: absolute;
+    left: 0px;
+    top: 0px;
+    width: 100%;
+    height: 100%;
+    overlay: icon("crystalgui:general/dropdownGutter");
+    overlay-size: contain;
+}
+
+button, checkbox, switch, tab, dropdown, menuitem { cursor: pointer; }

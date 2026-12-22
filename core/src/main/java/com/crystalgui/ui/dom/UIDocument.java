@@ -655,7 +655,7 @@ public final class UIDocument extends UIElement {
      *
      * <ul>
      *   <li>It stacks what it hosts by insertion and ignores {@code z-index}, per spec, so promoting again raises.</li>
-     *   <li>It takes no hit-test space ({@code ua/core.css}'s {@code top-layer} rule): only what is promoted into it
+     *   <li>It takes no hit-test space ({@code base/reset.css}'s {@code top-layer} rule): only what is promoted into it
      *       takes clicks.</li>
      * </ul>
      *

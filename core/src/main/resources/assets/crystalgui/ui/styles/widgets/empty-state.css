@@ -1,0 +1,57 @@
+emptystate {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+emptystate::part(lines) {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+emptystate.__start-aligned__::part(lines) {
+    align-items: flex-start;
+}
+
+emptystate.__start-aligned__::part(heading) {
+    align-self: center;
+}
+
+dockgroup emptystate.__start-aligned__::part(heading) {
+    align-self: flex-start;
+}
+
+emptystate::part(heading),
+emptystate::part(line) {
+    font-size: 18px;
+    color: var(--empty-state-fg);
+    white-space: nowrap;
+}
+
+dockgroup emptystate::part(heading),
+dockgroup emptystate::part(line) {
+    font-size: 20px;
+    color: var(--editor-watermark-fg);
+}
+
+emptystate::part(line) {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+}
+
+emptystate::part(chord) {
+    font-size: 18px;
+    color: var(--empty-state-chord-fg);
+    white-space: nowrap;
+}
+
+dockgroup emptystate::part(chord) {
+    font-size: 20px;
+}

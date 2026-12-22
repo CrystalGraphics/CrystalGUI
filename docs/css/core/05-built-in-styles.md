@@ -125,20 +125,19 @@ CrystalGUI. Here's part of what they say about buttons:
 ```css
 button {
     min-height: 28px;
-    background: var(--button-bg, #9A9A9A);
-    border-radius: var(--radius-control, 4px);
+    background: var(--button-bg);
+    border-radius: var(--radius-control);
 }
 
 button:active {
-    background: var(--button-pressed-bg, #7A7A7A);
+    background: var(--button-pressed-bg);
 }
 ```
 
 - **`min-height`** makes every button at least `28px` tall.
 - **`background`** gives buttons their colour, and **`border-radius`** gives them round corners. `var(...)` uses a value
   that has a name, such as `--button-bg`. On your board, these two values come from the player's **theme**, which is a
-  set of colours and other values for CrystalGUI, such as *Crystal Dark* or *Crystal Light*. If nothing gives that name
-  a value, CrystalGUI uses the one after the comma, such as `#9A9A9A`, which is grey.
+  set of colours and other values for CrystalGUI, such as *Crystal Dark* or *Crystal Light*.
 - **`button:active`** sets the background while players press a button. `:active` is a **state**. A rule with a state
   only works at certain moments, such as while a button is pressed.
 
@@ -210,8 +209,8 @@ own rules replace.
 
 Before you change how a disabled button looks, it helps to know what the built-in styles already do to buttons. They're
 ordinary CSS, so you can read them yourself. Most of the rules for buttons are in
-[widgets.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/widgets.css). Open it, and search for
-`button`. **You don't need to copy or change anything in this file.** Near the top, you'll find these four rules:
+[button.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/widgets/button.css). Open it. **You don't
+need to copy or change anything in this file.** Near the top, you'll find these four rules:
 
 ```css
 button, dropdown {
@@ -222,23 +221,23 @@ button, dropdown {
     padding-bottom: 4px;
     justify-content: center;
     align-items: center;
-    background: var(--button-bg, #9A9A9A);
-    color: var(--button-fg, #222222);
+    background: var(--button-bg);
+    color: var(--button-fg);
     text-shadow: none;
-    border-radius: var(--radius-control, 4px);
+    border-radius: var(--radius-control);
 }
 
 button:hover, dropdown:hover {
-    background: var(--button-hover-bg, #B4B4B4);
+    background: var(--button-hover-bg);
 }
 
 button:active, dropdown:active {
-    background: var(--button-pressed-bg, #7A7A7A);
+    background: var(--button-pressed-bg);
 }
 
 button:disabled, dropdown:disabled {
-    background: var(--button-disabled-bg, #6E6E6E);
-    color: var(--button-disabled-fg, #4A4A4A);
+    background: var(--button-disabled-bg);
+    color: var(--button-disabled-fg);
 }
 ```
 
@@ -279,8 +278,7 @@ That's how every button looks with only the built-in styles. Now paste the four 
 
 You can find the rules for any other element in the same way. [Read the built-in rules](#read-the-built-in-rules) says
 which file to open, and you then search for the element's type. **An element can have rules in more than one file.** For
-example, `config-kit.css` also has a rule for `button`. It sets `cursor`, which changes the mouse pointer while it's
-over a button.
+example, `workbench.css` also has rules for buttons. They only change the ones in CrystalGUI's editor apps.
 
 ### 2. See which built-in styles your rule keeps
 
@@ -510,7 +508,7 @@ slots are the same in all of CrystalGUI's own themes.
 
 A built-in rule can choose a class too. Four class names that you might choose for your own elements already have
 built-in styles. Their rules are in
-[overlays.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/overlays.css):
+[layout.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/base/layout.css):
 
 | Class | Its built-in CSS | What it does |
 |---|---|---|
@@ -551,25 +549,26 @@ names**, so don't choose them either:
 
 ## Read the built-in rules
 
-Use this table when you want to see exactly what the built-in styles do to an element. Open the stylesheet, then search
-for the element's type or class. [Element types](../reference/element-types.md#elements-you-can-use) lists the types.
-An element can have rules in more than one stylesheet, so if you don't find the property you're looking for, check the
-others too:
+Use this table when you want to see exactly what the built-in styles do to an element. **Each kind of element has a file
+of its own**, such as `checkbox.css`, and the files are in folders. Open the file, then search for the element's type or
+class. [Element types](../reference/element-types.md#elements-you-can-use) lists the types:
 
-| Stylesheet | What it styles |
+| Folder | What its files style |
 |---|---|
-| [core.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/core.css) | every element, the outline that shows which element players have reached with the keyboard, and your app's pages |
-| [widgets.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/widgets.css) | buttons, checkboxes, switches, sliders, `SplitView`, `ContextToolbar`, tabs and `MarkupView` |
-| [overlays.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/overlays.css) | text fields, popups, `FrameStatsOverlay`, and the classes `row`, `column`, `spacer` and `label` |
-| [editor.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/editor.css) | `TextEditor` and scrollbars |
-| [panels.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/panels.css) | `ProgressBar`, `RadarChart` and `EmptyState` |
-| [config-kit.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/config-kit.css) | forms, search fields, `ColorSelector`, the sizes and layout of graph nodes and ports, and the mouse pointer for buttons and other controls |
-| [graph.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/graph.css) | how a `GraphView` looks, including its nodes and ports. It also styles the panels in the shader graph editor |
-| [game.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/game.css) | Minecraft items, blocks, fluids and entities |
-| [scene.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/scene.css) | `SceneView` and `SceneMarker` |
-| [profiler.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/profiler.css) | timelines and frames |
+| [base](../../../core/src/main/resources/assets/crystalgui/ui/styles/base) | every element: [reset.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/base/reset.css) has the text size, and [focus.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/base/focus.css) has the outline that shows which element players have reached with the keyboard |
+| [widgets](../../../core/src/main/resources/assets/crystalgui/ui/styles/widgets) | buttons, text boxes, menus, tooltips, tabs, lists and the other controls |
+| [editor](../../../core/src/main/resources/assets/crystalgui/ui/styles/editor) | `TextEditor`, and the panels that open while someone types code |
+| [graph](../../../core/src/main/resources/assets/crystalgui/ui/styles/graph) | `GraphView`, with its nodes and ports |
+| [game](../../../core/src/main/resources/assets/crystalgui/ui/styles/game) | Minecraft items, blocks, fluids and entities, `SceneView` and `SceneMarker` |
+| [workbench](../../../core/src/main/resources/assets/crystalgui/ui/styles/workbench) | the panels around the editor in CrystalGUI's editor apps |
+| [apps](../../../core/src/main/resources/assets/crystalgui/ui/styles/apps) | CrystalGUI's own apps, such as the Game Gallery |
+| [desktop](../../../core/src/main/resources/assets/crystalgui/ui/styles/desktop) | windows, the taskbar and the launcher |
 
-[What built-in styles are](#what-built-in-styles-are) explains values like `var(--button-bg, #9A9A9A)`. [Lesson 13, Variables: reuse colours and sizes](13-variables.md) has more about `var()`.
+**If you don't find the property you're looking for, check the later folders too.** They're in order: when rules in two
+folders set the same property of an element, the one lower in this table wins, even if the other is more specific.
+Only `editor`, `graph` and `game` count as one folder.
+
+[What built-in styles are](#what-built-in-styles-are) explains values like `var(--button-bg)`. [Lesson 13, Variables: reuse colours and sizes](13-variables.md) has more about `var()`.
 
 ---
 
@@ -586,7 +585,8 @@ button {
 
 2. Delete that rule, then click an empty part of the board. Press **Tab** until you see a line inside the edges of the
    checkbox, *Hide accepted quests*. **Which two built-in rules draw that line and put it inside the checkbox's
-   edges?** Find them in [core.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/core.css). Now
+   edges?** Find them in [reset.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/base/reset.css) and
+   [focus.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/base/focus.css). Now
    give only your checkbox a cream line, `#f4e9d8`. Make it `2px` thick, and leave a `2px` gap around the **outside**
    of the checkbox.
 
@@ -605,7 +605,7 @@ your rule beat a more specific one only because that one was on CrystalGUI's lis
 }
 
 :focus-visible {
-    outline: 2px var(--focus-ring, #0060df) solid;
+    outline: 2px var(--focus-ring) solid;
 }
 ```
 

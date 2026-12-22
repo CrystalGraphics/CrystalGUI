@@ -1,0 +1,29 @@
+.__twisty__ {
+    color: var(--tree-twisty-fg);
+}
+
+.__twisty__:hover {
+    color: var(--tree-twisty-hover-fg);
+}
+
+treeview .__row__ {
+    border-radius: var(--radius-control);
+}
+
+treeview .__row__.__selected__ {
+    border-radius: 0px;
+}
+
+treeview .__row__.__selected__.__run-top__ {
+    border-top-left-radius: var(--radius-control);
+    border-top-right-radius: var(--radius-control);
+}
+
+treeview .__row__.__selected__.__run-bottom__ {
+    border-bottom-left-radius: var(--radius-control);
+    border-bottom-right-radius: var(--radius-control);
+}
+
+treeview.__scroll-view__.__v-gutter__ {
+    padding-right: 12px;
+}

@@ -101,11 +101,11 @@ import java.util.function.BooleanSupplier;
  */
 public class WindowFrame extends UIElement implements Disposable, DataProvider, Surface.Owner, MinimumSize {
 
-    /** The cascade identity `ua/desktop.css` names. @see com.crystalgui.ui.dom.Name */
+    /** The cascade identity `desktop/window.css` names. @see com.crystalgui.ui.dom.Name */
     public static final Name NAME = DesktopKinds.WINDOW;
 
     /**
-     * The class every frame wears, and what {@code ua/desktop.css} actually keys on.
+     * The class every frame wears, and what {@code desktop/window.css} actually keys on.
      *
      * <p><b>Not the tag.</b> A {@code Name} is registered to a factory, so a subclass cannot answer
      * {@code window} the way the old engine's {@code tagName()} let it — two classes claiming one
@@ -1604,7 +1604,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      * took focus off the window you tore it from, and then would not accept a keystroke: keyboard
      * events dispatch root→target→root, so a descendant of the target is never on the path. What it
      * DID show was a blue rectangle just inside its own border, tracing the caption's underside —
-     * which is the pane-sized focus ring {@code ua/core.css} already carves several tags out of, and
+     * which is the pane-sized focus ring {@code base/focus.css} already carves several tags out of, and
      * the exact wording that note uses about {@code viewcontainer} having been reported the same way.</p>
      *
      * <p>So a window whose content knows better says so. {@code DockWindow} answers with the editor in

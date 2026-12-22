@@ -1,0 +1,478 @@
+graphnode {
+    width: auto;
+    min-width: 80px;
+    max-width: 640px;
+    flex-direction: column;
+}
+
+/* Child, not descendant: a popup Dialog opened from a node is its DOM descendant and has its own __title-bar__. */
+graphnode > .__title-bar__ {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 12px;
+    padding-right: 8px;
+    height: var(--graph-head-h);
+}
+
+graphnode .__title__ {
+    flex-grow: 0;
+    flex-shrink: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+graphnode .__collapse__ {
+    width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overlay: shape("chevron-down");
+}
+
+graphnode.__collapsed__ .__collapse__ {
+    transform: rotate(90deg);
+}
+
+graphnode .__ports__ {
+    flex-direction: row;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    gap: 2px;
+}
+
+graphnode .__ports__.__no-input-gap__ {
+    gap: 0;
+}
+
+graphnode .__ports__.__ports-empty__ {
+    padding-top: 0;
+    padding-bottom: 0;
+    gap: 0;
+    height: 2px;
+    min-height: 2px;
+    flex-shrink: 0;
+}
+
+graphnode .__inputs__ {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    padding-top: var(--graph-pad);
+    padding-bottom: var(--graph-pad);
+}
+
+graphnode .__inputs__.__no-inputs__ {
+    flex-grow: 0;
+}
+
+graphnode .__outputs__.__no-outputs__ {
+    flex-grow: 0;
+}
+
+graphnode .__outputs__ {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    padding-top: var(--graph-pad);
+    padding-bottom: var(--graph-pad);
+}
+
+graphnode .__outputs__ { align-items: flex-end; }
+
+graphnode .__inputs__.__empty-collapsed__,
+graphnode .__outputs__.__empty-collapsed__ {
+    flex-grow: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+graphnode .__controls__ {
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 2px;
+}
+
+graphnode .__control-row__ {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--graph-gap);
+    padding-left: var(--graph-pad-x);
+    padding-right: var(--graph-pad-x);
+    padding-top: var(--graph-pad);
+    padding-bottom: var(--graph-pad);
+    min-height: var(--graph-row-h);
+}
+
+graphnode .__control-row__ > .__label__ {
+    flex-grow: 0;
+    flex-shrink: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* A colour picker in a node keeps its own sizes */
+graphnode .__control-row__ textfield:not(colorselector *),
+graphnode .__control-row__ dropdown:not(colorselector *) { width: 0; min-width: 100px; flex-grow: 1; }
+
+graphnode .__control-row__ .__config-control__.__vector__ { width: 0; flex-grow: 1; }
+
+graphnode .__control-row__ .__full-width__ { width: 100%; }
+
+graphnode .__control-row__ textfield:not(colorselector *),
+graphnode .__control-row__ dropdown:not(colorselector *),
+graphnode .__control-row__ button:not(colorselector *),
+graphnode .__control-row__ slider:not(colorselector *),
+graphnode .__control-row__ switch:not(colorselector *) {
+    height: var(--graph-ctrl-h);
+    min-height: var(--graph-ctrl-h);
+}
+
+graphnode .__control-row__ checkbox:not(colorselector *),
+graphnode .__control-row__ checkbox:not(colorselector *) .__mark__,
+graphnode .__control-row__ checkbox:not(colorselector *)::part(mark) {
+    width: var(--graph-ctrl-h);
+    height: var(--graph-ctrl-h);
+    min-height: var(--graph-ctrl-h);
+}
+
+graphnode .__control-row__ .__config-control__.__boolean__ checkbox,
+graphnode .__control-row__ .__config-control__.__boolean__ checkbox .__mark__,
+graphnode .__control-row__ .__config-control__.__boolean__ checkbox::part(mark) {
+    width: var(--graph-ctrl-h);
+    height: var(--graph-ctrl-h);
+    min-height: var(--graph-ctrl-h);
+}
+
+graphnode .__config-control__.__color__ .__swatch__ {
+    height: var(--graph-ctrl-h);
+    min-height: var(--graph-ctrl-h);
+}
+
+graphnode nodeport,
+graphnode nodeport text,
+graphnode nodeport textfield,
+graphnode nodeport dropdown,
+graphnode .__control-row__,
+graphnode .__control-row__ text:not(colorselector *),
+graphnode .__control-row__ textfield:not(colorselector *),
+graphnode .__control-row__ dropdown:not(colorselector *),
+graphnode .__control-row__ button:not(colorselector *) {
+    font-size: var(--graph-font);
+}
+
+graphnode .__title__ {
+    font-size: 18px;
+}
+
+graphnode .__preview__ { height: 266px; min-width: 266px; }
+
+graphnode .__preview__ .__preview-image__ { width: 100%; height: 100%; }
+
+graphnode.__collapsed__ nodeport:blank { display: none; }
+
+nodeport {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 6px;
+    height: var(--graph-port-h);
+}
+
+nodeport.__input__ { padding-left: 10px; padding-right: 20px; }
+
+nodeport.__output__ { padding-left: 20px; padding-right: 10px; }
+
+nodeport.__input__ { min-width: 86px; }
+
+nodeport.__output__ { justify-content: flex-end; }
+
+nodeport .__label__ {
+    flex-grow: 0;
+    flex-shrink: 1;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+nodeport.__output__ .__label__ { text-align: right; }
+
+nodeport .__dot__ {
+    width: var(--graph-dot);
+    height: var(--graph-dot);
+    border-radius: 50%;
+    border-width: var(--graph-dot-ring);
+    border-style: solid;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+
+nodeport .__editor__ { display: none; }
+
+nodeport:blank .__editor__ { display: flex; }
+
+/* The node paints no background: each region paints its own, so the port band can differ per side. */
+graphnode {
+    background: #00000000;
+    border-radius: 10px;
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--node-edge);
+    color: var(--node-text);
+    font-size: 16px;
+
+    /* It clips, so the radius reaches the regions inside and not just the border. */
+    overflow: hidden;
+}
+
+graphnode:hover {
+    outline: 2px var(--graph-node-hover-ring) solid;
+    outline-offset: 2px;
+}
+
+graphnode:checked {
+    outline: 4px var(--graph-selection-ring) solid;
+    outline-offset: 2px;
+}
+
+graphnode:checked:hover {
+    outline: 6px var(--graph-selection-ring) solid;
+    outline-offset: 2px;
+}
+
+graphnode > .__title-bar__ {
+    background: var(--graph-title-bg);
+    color: var(--node-text-bright);
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}
+
+graphnode .__title__ { font-size: 18px; }
+
+graphnode .__collapse__ { color: var(--graph-collapse-fg); opacity: 0; }
+
+graphnode:hover .__collapse__ { opacity: 1; }
+
+graphnode .__collapse__:hover { color: var(--graph-collapse-hover-fg); }
+
+graphnode .__inputs__ { background-color: var(--graph-inputs-bg); }
+
+graphnode .__outputs__ { background-color: var(--graph-outputs-bg); }
+
+graphnode .__ports__ { background-color: var(--graph-ports-bg); }
+
+graphnode .__controls__ { background: var(--graph-ports-bg); }
+
+graphnode .__control-row__ {
+    background: var(--graph-control-row-bg);
+    color: var(--graph-control-fg);
+}
+
+graphnode .__preview__ {
+    background: var(--graph-preview-bg);
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+nodeport { color: var(--node-text); }
+
+nodeport:hover .__label__ { color: var(--graph-port-label-hover-fg); }
+
+nodeport.type-dynamic .__dot__ { border-color: var(--graph-port-dynamic, #B4B4B4); }
+
+nodeport.type-float .__dot__,
+nodeport.type-vec1 .__dot__    { border-color: var(--graph-port-vec1, #84E4E7); }
+
+nodeport.type-vec2 .__dot__    { border-color: var(--graph-port-vec2, #9AEF92); }
+
+nodeport.type-vec3 .__dot__    { border-color: var(--graph-port-vec3, #F6FF9A); }
+
+nodeport.type-vec4 .__dot__    { border-color: var(--graph-port-vec4, #FBCBF4); }
+
+nodeport.type-bool .__dot__    { border-color: var(--graph-port-bool, #9C4FFF); }
+
+nodeport.type-mat2 .__dot__,
+nodeport.type-mat3 .__dot__,
+nodeport.type-mat4 .__dot__    { border-color: var(--graph-port-mat4, #8FC1DF); }
+
+nodeport.type-texture2d .__dot__,
+nodeport.type-texture3d .__dot__,
+nodeport.type-cubemap .__dot__ { border-color: var(--graph-port-cubemap, #FF8B8B); }
+
+nodeport.type-gradient .__dot__,
+nodeport.type-sampler .__dot__ { border-color: var(--graph-port-sampler, #C1C1C1); }
+
+nodeport .__dot__ {
+    background-color: var(--graph-dot-bg);
+    border-color: var(--graph-port-dynamic, #B4B4B4);
+}
+
+nodeport .__dot-core__ {
+    width: 6px;
+    height: 6px;
+    min-height: 6px;
+    border-radius: 50%;
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+
+nodeport.type-dynamic .__dot-core__ { background-color: var(--graph-port-dynamic, #B4B4B4); }
+
+nodeport.type-float .__dot-core__,
+nodeport.type-vec1 .__dot-core__    { background-color: var(--graph-port-vec1, #84E4E7); }
+
+nodeport.type-vec2 .__dot-core__    { background-color: var(--graph-port-vec2, #9AEF92); }
+
+nodeport.type-vec3 .__dot-core__    { background-color: var(--graph-port-vec3, #F6FF9A); }
+
+nodeport.type-vec4 .__dot-core__    { background-color: var(--graph-port-vec4, #FBCBF4); }
+
+nodeport.type-bool .__dot-core__    { background-color: var(--graph-port-bool, #9C4FFF); }
+
+nodeport.type-mat2 .__dot-core__,
+nodeport.type-mat3 .__dot-core__,
+nodeport.type-mat4 .__dot-core__    { background-color: var(--graph-port-mat4, #8FC1DF); }
+
+nodeport.type-texture2d .__dot-core__,
+nodeport.type-texture3d .__dot-core__,
+nodeport.type-cubemap .__dot-core__ { background-color: var(--graph-port-cubemap, #FF8B8B); }
+
+nodeport.type-gradient .__dot-core__,
+nodeport.type-sampler .__dot-core__ { background-color: var(--graph-port-sampler, #C1C1C1); }
+
+nodeport:blank .__dot-core__ { background-color: #00000000; }
+
+nodeport.type-dynamic:hover .__dot-core__ { background-color: var(--graph-port-dynamic-hover, #DADADA); }
+
+nodeport.type-float:hover .__dot-core__,
+nodeport.type-vec1:hover .__dot-core__    { background-color: var(--graph-port-vec1-hover, #C2F2F3); }
+
+nodeport.type-vec2:hover .__dot-core__    { background-color: var(--graph-port-vec2-hover, #CDF7C9); }
+
+nodeport.type-vec3:hover .__dot-core__    { background-color: var(--graph-port-vec3-hover, #FBFFCD); }
+
+nodeport.type-vec4:hover .__dot-core__    { background-color: var(--graph-port-vec4-hover, #FDE5FA); }
+
+nodeport.type-bool:hover .__dot-core__    { background-color: var(--graph-port-bool-hover, #CEA7FF); }
+
+nodeport.type-mat2:hover .__dot-core__,
+nodeport.type-mat3:hover .__dot-core__,
+nodeport.type-mat4:hover .__dot-core__    { background-color: var(--graph-port-mat4-hover, #C7E0EF); }
+
+nodeport.type-texture2d:hover .__dot-core__,
+nodeport.type-texture3d:hover .__dot-core__,
+nodeport.type-cubemap:hover .__dot-core__ { background-color: var(--graph-port-cubemap-hover, #FFC5C5); }
+
+nodeport.type-gradient:hover .__dot-core__,
+nodeport.type-sampler:hover .__dot-core__ { background-color: var(--graph-port-sampler-hover, #E0E0E0); }
+
+graphnode .__config-control__.__color__ .__swatch__ {
+    outline: 2px var(--node-hairline) solid;
+    outline-offset: 0px;
+    min-width: 266px;
+}
+
+graphnode.__property-node__ {
+    flex-direction: row;
+    align-items: center;
+    background: var(--graph-property-node-bg);
+    border-radius: 26px;
+    min-height: 52px;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+graphnode.__property-node__ .__title-bar__,
+graphnode.__property-node__ .__ports__,
+graphnode.__property-node__ .__outputs__,
+graphnode.__property-node__ .__inputs__ {
+    background: none;
+    background-color: #00000000;
+    border-radius: 0;
+}
+
+/* Content-sized, not width 0 plus flex-grow: a node's width comes from its content, and a zero basis gives it none. */
+graphnode.__property-node__ .__title-bar__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    flex-grow: 0;
+    flex-shrink: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+graphnode.__property-node__ {
+    gap: 12px;
+}
+
+graphnode.__property-node__ .__ports__ {
+    flex-direction: row;
+    align-items: center;
+    flex-grow: 0;
+    flex-shrink: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+graphnode.__property-node__ .__outputs__ {
+    flex-grow: 0;
+    flex-shrink: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+graphnode.__property-node__ .__inputs__,
+graphnode.__property-node__ .__collapse__,
+graphnode.__property-node__ .__controls__,
+graphnode.__property-node__ .__preview__ {
+    display: none;
+}
+
+graphnode.__property-node__ nodeport .__label__ {
+    display: none;
+}
+
+graphnode.__property-node__ nodeport {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+graphnode.__property-node__.__property-linked__ {
+    outline: 4px var(--graph-exposed-ring) solid;
+    outline-offset: 2px;
+}
+
+graphnode.__property-node__.__property-linked__:hover {
+    outline: 6px var(--graph-exposed-ring) solid;
+    outline-offset: 2px;
+}
+
+graphnode.__property-node__.__property-linked__:checked {
+    outline: 4px var(--graph-selection-ring) solid;
+    outline-offset: 2px;
+}
+
+graphnode.__property-node__.__property-linked__:checked:hover {
+    outline: 6px var(--graph-selection-ring) solid;
+    outline-offset: 2px;
+}
+
+graphnode.__property-node__ .__exposed-dot__ {
+    width: 10px;
+    height: 10px;
+    min-width: 10px;
+    flex-grow: 0;
+    flex-shrink: 0;
+    background: var(--graph-exposed-dot);
+    border-radius: 6px;
+}

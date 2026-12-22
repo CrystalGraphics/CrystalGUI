@@ -1,0 +1,221 @@
+hierarchytoolwindow, hierarchypanel {
+    width: 100%;
+    flex-direction: column;
+}
+
+hierarchypanel {
+    height: 100%;
+}
+
+hierarchypanel {
+    color: var(--tree-fg);
+}
+
+.__hierarchy-content__, .__hierarchy-content__ > treeview {
+    width: 100%;
+    flex-basis: 0;
+    flex-grow: 1;
+}
+
+.__hierarchy-row__ {
+    flex-direction: row;
+    align-items: center;
+    height: 40px;
+    padding-right: 8px;
+    gap: 6px;
+}
+
+.__hierarchy-content__ {
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+hierarchypanel .__twisty__ {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    color: var(--tree-twisty-fg);
+}
+
+hierarchypanel .__twisty__:hover {
+    color: var(--tree-twisty-hover-fg);
+}
+
+hierarchypanel .__collapsed__ .__twisty__ {
+    overlay: shape("chevron-right");
+}
+
+hierarchypanel .__expanded__ .__twisty__ {
+    overlay: shape("chevron-down");
+}
+
+hierarchypanel .__leaf__ .__twisty__ {
+    overlay: none;
+}
+
+.__glyph__ {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    overlay-size: contain;
+    color: var(--kind-glyph-layout);
+}
+
+.__glyph__.__glyph-text__ { color: var(--kind-glyph-text); }
+
+.__glyph__.__glyph-control__ { color: var(--kind-glyph-control); }
+
+.__glyph__.__glyph-collection__ { color: var(--kind-glyph-collection); }
+
+.__glyph__.__glyph-overlay__ { color: var(--kind-glyph-overlay); }
+
+.__glyph__.__glyph-addon__ { color: var(--kind-glyph-addon); }
+
+insertmenu .__entry-icon__.__glyph-layout__ { color: var(--kind-glyph-layout); }
+
+insertmenu .__entry-icon__.__glyph-text__ { color: var(--kind-glyph-text); }
+
+insertmenu .__entry-icon__.__glyph-control__ { color: var(--kind-glyph-control); }
+
+insertmenu .__entry-icon__.__glyph-collection__ { color: var(--kind-glyph-collection); }
+
+insertmenu .__entry-icon__.__glyph-overlay__ { color: var(--kind-glyph-overlay); }
+
+insertmenu .__entry-icon__.__glyph-addon__ { color: var(--kind-glyph-addon); }
+
+insertmenu .__selected__ .__entry-icon__.__glyph-layout__ { color: var(--kind-glyph-layout-selected); }
+
+insertmenu .__selected__ .__entry-icon__.__glyph-text__ { color: var(--kind-glyph-text-selected); }
+
+insertmenu .__selected__ .__entry-icon__.__glyph-control__ { color: var(--kind-glyph-control-selected); }
+
+insertmenu .__selected__ .__entry-icon__.__glyph-collection__ { color: var(--kind-glyph-collection-selected); }
+
+insertmenu .__selected__ .__entry-icon__.__glyph-overlay__ { color: var(--kind-glyph-overlay-selected); }
+
+insertmenu .__selected__ .__entry-icon__.__glyph-addon__ { color: var(--kind-glyph-addon-selected); }
+
+insertmenu .__insert-relation__ {
+    flex-shrink: 0;
+    white-space: nowrap;
+    color: var(--insert-menu-relation-fg);
+}
+
+insertmenu .__insert-header__ .__glyph__ {
+    margin-left: 2px;
+}
+
+insertmenu .__insert-target__ {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-weight: bold;
+    color: var(--insert-menu-target-fg);
+}
+
+insertmenu .__insert-spacer__ {
+    width: 0;
+    flex-grow: 1;
+}
+
+insertmenu .__keycap__ {
+    flex-shrink: 0;
+    padding: 2px 8px 2px 8px;
+    border-radius: 6px;
+    background: var(--insert-menu-key-bg);
+    outline-width: 2px;
+    outline-style: solid;
+    outline-color: var(--insert-menu-key-border);
+    font-size: 16px;
+    color: var(--insert-menu-key-fg);
+}
+
+insertmenu .__insert-cycle__ {
+    flex-shrink: 0;
+    font-size: 16px;
+    color: var(--insert-menu-count-fg);
+}
+
+.__kind-header__ .__glyph__ {
+    margin-right: 12px;
+}
+
+.__kind-header__ .__kind-spacer__ {
+    width: 0;
+    flex-grow: 1;
+}
+
+.__kind-header__ .__kind-tag__ {
+    flex-shrink: 0;
+    margin-left: 16px;
+    white-space: nowrap;
+    font-family: "JetBrains Mono",
+                 "IBM Plex Sans";
+    font-size: 16px;
+    color: var(--fg-hint);
+}
+
+hierarchypanel .__focused__ .__hierarchy-row__.__selected__ .__glyph__.__glyph-layout__ { color: var(--kind-glyph-layout-selected); }
+
+hierarchypanel .__focused__ .__hierarchy-row__.__selected__ .__glyph__.__glyph-text__ { color: var(--kind-glyph-text-selected); }
+
+hierarchypanel .__focused__ .__hierarchy-row__.__selected__ .__glyph__.__glyph-control__ { color: var(--kind-glyph-control-selected); }
+
+hierarchypanel .__focused__ .__hierarchy-row__.__selected__ .__glyph__.__glyph-collection__ { color: var(--kind-glyph-collection-selected); }
+
+hierarchypanel .__focused__ .__hierarchy-row__.__selected__ .__glyph__.__glyph-overlay__ { color: var(--kind-glyph-overlay-selected); }
+
+hierarchypanel .__focused__ .__hierarchy-row__.__selected__ .__glyph__.__glyph-addon__ { color: var(--kind-glyph-addon-selected); }
+
+hierarchypanel .__hierarchy-row__ .__label__ {
+    flex-shrink: 1;
+    min-width: 0px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+hierarchypanel .__hierarchy-row__.__hidden-node__ .__label__,
+hierarchypanel .__hierarchy-row__.__hidden-node__ .__glyph__ {
+    color: var(--fg-disabled);
+}
+
+hierarchypanel .__hierarchy-row__ .__rename__ {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0px;
+    height: 32px;
+    padding-left: 4px;
+    padding-right: 4px;
+    font-size: 20px;
+    background-color: var(--tree-editor-bg);
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--tree-editor-border);
+    border-radius: 4px;
+}
+
+hierarchypanel .__hierarchy-row__ .__rename__.__conflict__ {
+    border-color: var(--field-conflict-border);
+}
+
+hierarchypanel .__h-scroll__ .__hierarchy-row__ .__label__ {
+    flex-shrink: 0;
+}
+
+hierarchypanel .__hierarchy-row__.__selected__ {
+    background-color: var(--tree-selected-inactive-bg);
+    color: var(--tree-selected-inactive-fg);
+}
+
+hierarchypanel .__focused__ .__hierarchy-row__.__selected__ {
+    background-color: var(--tree-selected-bg);
+    color: var(--tree-selected-fg);
+}
+
+.__glyph__.__preview-glyph__ {
+    width: 40px;
+    height: 40px;
+    opacity: 0.7;
+}

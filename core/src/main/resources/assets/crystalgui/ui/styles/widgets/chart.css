@@ -1,0 +1,29 @@
+radarchart {
+    width: 320px;
+    height: 320px;
+    border-color: var(--radar-web);
+}
+
+/* Not drawn: its height carries the web's stroke thickness. */
+radarchart::part(web) {
+    height: 2px;
+    width: 0;
+}
+
+/* Not drawn: its alpha is how strongly a wedge fills; the hue is the axis's. */
+radarchart::part(fill) {
+    height: 0;
+    width: 0;
+    background-color: var(--radar-fill, #FFFFFF6D);
+}
+
+radarchart::part(point) {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+radarchart::part(axis-label) {
+    font-weight: bold;
+    padding: 8px;
+}

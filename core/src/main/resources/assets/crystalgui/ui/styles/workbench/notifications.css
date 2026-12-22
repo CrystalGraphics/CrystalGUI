@@ -1,0 +1,244 @@
+notificationsview {
+    flex-direction: column;
+    flex-grow: 1;
+    background: var(--notifications-bg);
+    padding: 12px;
+}
+
+notificationsview > .__head__ {
+    flex-direction: row;
+    align-items: center;
+    flex-grow: 0;
+    flex-shrink: 0;
+    padding-bottom: 12px;
+}
+
+notificationsview > .__head__ > .__title__ {
+    font-size: 14px;
+    color: var(--notifications-title-fg);
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+notificationsview .__clear__ {
+    font-size: 14px;
+    color: var(--notifications-link-fg);
+    flex-shrink: 0;
+}
+
+notificationsview .__clear__:hover {
+    color: var(--notifications-link-hover-fg);
+}
+
+notificationsview > .__notification-list__ {
+    gap: 12px;
+    width: 100%;
+    height: 0px;
+    flex-grow: 1;
+    flex-direction: column;
+}
+
+notificationsview .__notification__ {
+    min-width: 320px;
+}
+
+.__notification__ {
+    flex-direction: column;
+    width: 100%;
+    flex-shrink: 0;
+    background: var(--notification-bg);
+    border-radius: 8px;
+    padding: 10px;
+    gap: 8px;
+}
+
+.__notification__:hover {
+    background: var(--notification-hover-bg);
+}
+
+.__notification__ .__entry-head__ {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+}
+
+.__notification__ .__message__ {
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--notification-message-fg);
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.__notification__ .__time__ {
+    font-size: 12px;
+    color: var(--notification-time-fg);
+    flex-shrink: 0;
+    padding-right: 8px;
+}
+
+.__notification__ .__detail__ {
+    font-size: 14px;
+    color: var(--notification-detail-fg);
+    width: 100%;
+    padding-left: 28px;
+    margin-bottom: 6px;
+    margin-top: 4px;
+}
+
+.__notification__ .__attribution__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    margin-left: 12px;
+}
+
+.__notification__ .__attribution-dot__ {
+    width: 6px;
+    height: 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    background-color: var(--notification-attribution-fg);
+}
+
+.__notification__ .__attribution-text__ {
+    font-size: 14px;
+    color: var(--notification-attribution-fg);
+}
+
+.__notification__ .__actions__ {
+    flex-direction: row;
+    gap: 24px;
+    flex-shrink: 0;
+    padding-left: 28px;
+}
+
+.__notification__.__has-actions__ .__detail__ {
+    margin-bottom: 0px;
+}
+
+/* Padding is load-bearing: a UIText with no size of its own computes 0x0 and is never measured. */
+.__notification__ .__action__ {
+    font-size: 14px;
+    color: var(--notifications-link-fg);
+    flex-shrink: 0;
+    padding-bottom: 4px;
+    cursor: pointer;
+}
+
+.__notification__ .__action__:hover {
+    color: var(--notifications-link-hover-fg);
+    text-decoration-line: underline;
+}
+
+.__notification__ .__action__.__action-secondary__ {
+    color: var(--notification-secondary-fg);
+}
+
+.__notification__ .__action__.__action-secondary__:hover {
+    color: var(--notification-secondary-hover-fg);
+}
+
+.__notification__ .__severity__ {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    overlay-size: contain;
+}
+
+.__notification__ .__severity__.severity-info {
+    overlay: icon("crystalgui:general/informationDialog");
+    color: var(--notification-info-fg);
+}
+
+.__notification__ .__severity__.severity-warning {
+    overlay: icon("crystalgui:general/warningDialog");
+    color: var(--notification-warning-fg);
+}
+
+.__notification__ .__severity__.severity-error {
+    overlay: icon("crystalgui:general/errorDialog");
+    color: var(--notification-error-fg);
+}
+
+notificationsview .__notifications-empty__ {
+    font-size: 14px;
+    color: var(--notifications-empty-fg);
+    padding: 16px;
+}
+
+.__balloons__ {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    width: 360px;
+}
+
+.__balloons__ > .__balloon__ {
+    max-width: 100%;
+    min-width: 180px;
+    flex-shrink: 0;
+    opacity: 1;
+    background: var(--balloon-bg);
+    outline-width: 2px;
+    outline-style: solid;
+    outline-color: var(--balloon-border);
+    transition: opacity var(--motion-fade-fast);
+}
+
+/* Fades in as it arrives, and out before it leaves: NotificationBalloons waits for the fade. */
+@starting-style {
+    .__balloons__ > .__balloon__ {
+        opacity: 0;
+    }
+}
+
+.__balloons__ > .__balloon__:state(exiting) {
+    opacity: 0;
+}
+
+notificationsview .__notification__ .__message__ {
+    white-space: normal;
+    text-overflow: clip;
+    flex-basis: 0;
+    width: auto;
+}
+
+.__balloons__ .__message__ {
+    white-space: normal;
+    text-overflow: clip;
+}
+
+.__balloons__ .__time__ {
+    display: none;
+}
+
+.__balloons__ > .__balloon__:hover {
+    background: var(--balloon-hover-bg);
+}
+
+.__notification__ .__close__:hover {
+    color: var(--notification-close-hover-fg);
+    background-color: var(--notification-close-hover-bg);
+    border-radius: 4px;
+}
+
+.__notification__ .__close__ {
+    overlay: shape("cross");
+    width: 24px;
+    height: 24px;
+    color: var(--notification-close-fg);
+    flex-shrink: 0;
+    margin-left: 8px;
+}

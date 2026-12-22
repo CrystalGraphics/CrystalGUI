@@ -38,7 +38,7 @@ public final class BuilderPane extends UIElement implements DataProvider {
         super(NAME);
         this.surface = surface;
         addClass(PANE_CLASS);
-        // AT DEFAULT ORIGIN, which is below the user-agent sheet, so `ua/uibuilder.css` still decides and
+        // AT DEFAULT ORIGIN, which is below the user-agent sheet, so `apps/ui-builder/canvas.css` still decides and
         // this only stops the pane collapsing where no sheet is installed. `SurfaceEditor` states its own
         // fill the same way and for the same reason; without it the plane inherited a 100% height inside
         // a column that also holds a toolbar, and pushed itself out of the tab.

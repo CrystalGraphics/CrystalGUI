@@ -1,0 +1,19 @@
+searchtree {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-direction: column;
+    gap: 4px;
+}
+
+searchtree > .__items__ {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+::highlight(search-match) {
+    color: var(--search-match-fg);
+}

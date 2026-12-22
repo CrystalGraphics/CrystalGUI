@@ -709,7 +709,7 @@ public final class EcjSourceAnalyzer implements SourceAnalyzer {
                  * <p>The scheme draws this one as a <em>colour</em> and not as an underline. It used to be
                  * an underline, from before diagnostics were drawn inline; with a squiggle under the same
                  * characters that was two lines for one fact, and it read as a double underline because it
-                 * was one. @see the {@code ::highlight(unresolved)} rule in {@code ua/editor.css}</p>
+                 * was one. @see the {@code ::highlight(unresolved)} rule in {@code editor/syntax.css}</p>
                  *
                  * <p>The editor's merge takes the last overlapping token, so these are added after the
                  * kind token above and win. That is the correct order: the more specific statement is

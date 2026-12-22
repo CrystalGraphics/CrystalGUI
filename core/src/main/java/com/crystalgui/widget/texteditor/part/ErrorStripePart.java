@@ -70,7 +70,7 @@ public final class ErrorStripePart extends EditorViewPart {
     /**
      * What a mark is drawn at before the sheet has been matched — <b>not</b> the styling.
      *
-     * <p>{@code .__error-stripe__ { height: 1.2% }} in {@code ua/editor.css} is the real value. A
+     * <p>{@code .__error-stripe__ { height: 1.2% }} in {@code editor/inspections.css} is the real value. A
      * percentage rather than pixels so it stays proportionate at any {@code uiScale}, and so the groove's
      * own height is the only geometry this part needs to know: a single-row problem in a long file rounds
      * to a fraction of a pixel, and a mark nobody can see is the same as no mark.</p>

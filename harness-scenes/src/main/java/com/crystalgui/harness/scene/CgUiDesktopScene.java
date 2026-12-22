@@ -136,7 +136,7 @@ import org.joml.Vector2f;
  *       and the bottom, and its caption can never leave the top. Push one into a corner to see which
  *       edges give. <i>(W1)</i></li>
  *   <li><b>Drag any edge or corner.</b> All eight handles come from {@code resize: both} in
- *       {@code ua/desktop.css} — nothing in {@code WindowFrame} builds them. <i>(W1)</i></li>
+ *       {@code desktop/taskbar.css} — nothing in {@code WindowFrame} builds them. <i>(W1)</i></li>
  *   <li><b>Overlap them and click the one behind.</b> It comes forward <em>and the click still
  *       lands</em> — press a button in a background window and watch it both raise the window and
  *       press. The caption of the active one is coloured; the rest go quiet. <i>(W2)</i></li>

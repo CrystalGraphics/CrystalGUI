@@ -1,22 +1,116 @@
-/* The built-in styles: every file, in order. A rule in a later file wins a tie with one in an earlier file. */
+/* The built-in styles: the order of the layers, then every file.
+ *
+ * A rule in a later layer wins over every earlier one, whatever its selector: the taskbar's rule for its buttons beats
+ * the one every button has. In one layer, the more specific rule wins, then the later file.
+ *
+ * An app's own stylesheets and a theme's rules win over all of them. */
 
-@import "ua/fonts.css";
-@import "ua/core.css";
-@import "ua/widgets.css";
-@import "ua/editor.css";
-@import "ua/overlays.css";
-@import "ua/config-kit.css";
-@import "ua/inspector.css";
-@import "ua/graph.css";
-@import "ua/workbench.css";
-@import "ua/panels.css";
-@import "ua/search.css";
-@import "ua/samples.css";
-@import "ua/uibuilder.css";
-@import "ua/profiler.css";
-@import "ua/vfxlab.css";
-@import "ua/cues.css";
-@import "ua/game.css";
-@import "ua/gallery.css";
-@import "ua/scene.css";
-@import "ua/desktop.css";
+@layer base, widgets, features, workbench, apps, desktop;
+
+@import "base/fonts.css" layer(base);
+@import "base/reset.css" layer(base);
+@import "base/focus.css" layer(base);
+@import "base/view-transitions.css" layer(base);
+@import "base/svg.css" layer(base);
+@import "base/layout.css" layer(base);
+
+@import "widgets/button.css" layer(widgets);
+@import "widgets/checkbox.css" layer(widgets);
+@import "widgets/switch.css" layer(widgets);
+@import "widgets/slider.css" layer(widgets);
+@import "widgets/split-view.css" layer(widgets);
+@import "widgets/toolbar.css" layer(widgets);
+@import "widgets/tabs.css" layer(widgets);
+@import "widgets/markup.css" layer(widgets);
+@import "widgets/tree.css" layer(widgets);
+@import "widgets/scroll-view.css" layer(widgets);
+@import "widgets/table.css" layer(widgets);
+@import "widgets/text-field.css" layer(widgets);
+@import "widgets/tooltip.css" layer(widgets);
+@import "widgets/dialog.css" layer(widgets);
+@import "widgets/popover.css" layer(widgets);
+@import "widgets/menu.css" layer(widgets);
+@import "widgets/dropdown.css" layer(widgets);
+@import "widgets/resizer.css" layer(widgets);
+@import "widgets/canvas-view.css" layer(widgets);
+@import "widgets/config-panel.css" layer(widgets);
+@import "widgets/frame-stats.css" layer(widgets);
+@import "widgets/emoji-picker.css" layer(widgets);
+@import "widgets/search-tree.css" layer(widgets);
+@import "widgets/search-field.css" layer(widgets);
+@import "widgets/quick-input.css" layer(widgets);
+@import "widgets/color-picker.css" layer(widgets);
+@import "widgets/page-stack.css" layer(widgets);
+@import "widgets/navigator.css" layer(widgets);
+@import "widgets/empty-state.css" layer(widgets);
+@import "widgets/progress-bar.css" layer(widgets);
+@import "widgets/chart.css" layer(widgets);
+
+@import "editor/text-editor.css" layer(features);
+@import "editor/syntax.css" layer(features);
+@import "editor/completion.css" layer(features);
+@import "editor/documentation.css" layer(features);
+@import "editor/diff.css" layer(features);
+@import "graph/graph-node.css" layer(features);
+@import "graph/graph-view.css" layer(features);
+@import "graph/blackboard.css" layer(features);
+@import "graph/graph-inspector.css" layer(features);
+@import "editor/inspections.css" layer(features);
+@import "graph/shader-graph.css" layer(features);
+@import "editor/find-bar.css" layer(features);
+@import "game/picture-view.css" layer(features);
+@import "game/entity-view.css" layer(features);
+@import "game/block-view.css" layer(features);
+@import "game/item-view.css" layer(features);
+@import "game/item-slot.css" layer(features);
+@import "game/item-tooltip.css" layer(features);
+@import "game/container-screen.css" layer(features);
+@import "game/scene-view.css" layer(features);
+
+@import "workbench/dock.css" layer(workbench);
+@import "workbench/activity-bar.css" layer(workbench);
+@import "workbench/panel-header.css" layer(workbench);
+@import "workbench/workbench.css" layer(workbench);
+@import "workbench/menu-bar.css" layer(workbench);
+@import "workbench/quick-pick.css" layer(workbench);
+@import "workbench/problems.css" layer(workbench);
+@import "workbench/file-editor.css" layer(workbench);
+@import "workbench/inspector.css" layer(workbench);
+@import "workbench/project-tree.css" layer(workbench);
+@import "workbench/new-file.css" layer(workbench);
+@import "workbench/conflict.css" layer(workbench);
+@import "workbench/preferences.css" layer(workbench);
+@import "workbench/navigator.css" layer(workbench);
+@import "workbench/status-bar.css" layer(workbench);
+@import "workbench/notifications.css" layer(workbench);
+@import "workbench/run.css" layer(workbench);
+@import "workbench/processes.css" layer(workbench);
+
+@import "apps/ui-builder/library.css" layer(apps);
+@import "apps/ui-builder/paste-attributes.css" layer(apps);
+@import "apps/application.css" layer(apps);
+@import "apps/samples.css" layer(apps);
+@import "apps/ui-builder/canvas.css" layer(apps);
+@import "apps/ui-builder/hierarchy.css" layer(apps);
+@import "apps/ui-builder/inspector.css" layer(apps);
+@import "apps/ui-builder/style-lab.css" layer(apps);
+@import "apps/ui-builder/style-controls.css" layer(apps);
+@import "apps/profiler.css" layer(apps);
+@import "apps/app-inspector.css" layer(apps);
+@import "apps/vfx-lab.css" layer(apps);
+@import "apps/cues.css" layer(apps);
+@import "apps/gallery.css" layer(apps);
+
+@import "desktop/desktop.css" layer(desktop);
+@import "desktop/taskbar.css" layer(desktop);
+@import "desktop/window-motion.css" layer(desktop);
+@import "desktop/launcher.css" layer(desktop);
+@import "desktop/window-icon.css" layer(desktop);
+@import "desktop/loading.css" layer(desktop);
+@import "desktop/window.css" layer(desktop);
+@import "desktop/taskbar-previews.css" layer(desktop);
+@import "desktop/window-switcher.css" layer(desktop);
+@import "desktop/taskbar-designer.css" layer(desktop);
+@import "desktop/failure.css" layer(desktop);
+@import "desktop/game-screen.css" layer(desktop);
+@import "desktop/editor-window.css" layer(desktop);

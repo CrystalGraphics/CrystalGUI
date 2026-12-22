@@ -67,7 +67,7 @@ import java.util.Objects;
  * Every structural change here therefore sets a flag and the ticker does the work on the next frame.</p>
  */
 public class DockArea extends UIElement implements MinimumSize {
-    /** The dock's layout, drawn. `ua/workbench.css` names the tag. */
+    /** The dock's layout, drawn. `workbench/dock.css` names the tag. */
     public static final Name NAME = Name.of("dockarea");
 
 

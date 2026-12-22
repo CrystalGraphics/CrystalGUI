@@ -1,0 +1,274 @@
+.__window__.__handover__ {
+    opacity: 0.003;
+}
+
+.__window__ {
+    min-width: 240px;
+    min-height: 96px;
+    max-width: 100%;
+    max-height: 100%;
+    resize: both;
+    background: var(--window-glass-tint);
+    --glass-fallback: var(--window-bg);
+    color: var(--window-fg);
+}
+
+.__window__ > .__resizer-top__,
+.__window__ > .__resizer-bottom__ { height: 12px; }
+
+.__window__ > .__resizer-left__,
+.__window__ > .__resizer-right__ { width: 12px; }
+
+.__window__ > .__resizer-top__    { top: -8px; }
+
+.__window__ > .__resizer-bottom__ { bottom: -8px; }
+
+.__window__ > .__resizer-left__   { left: -8px; }
+
+.__window__ > .__resizer-right__  { right: -8px; }
+
+.__window__ > .__resizer-top-left__     { top: -8px;    left: -8px; }
+
+.__window__ > .__resizer-top-right__    { top: -8px;    right: -8px; }
+
+.__window__ > .__resizer-bottom-left__  { bottom: -8px; left: -8px; }
+
+.__window__ > .__resizer-bottom-right__ { bottom: -8px; right: -8px; }
+
+.__window__.__resizing__ {
+    max-width: none;
+    max-height: none;
+}
+
+.__window__ > .__title-bar__ {
+    min-height: 40px;
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    padding-left: 10px;
+    background: var(--window-title-glass-tint);
+    color: var(--window-title-active-fg);
+}
+
+.__window__.__active__ > .__title-bar__ {
+    background: var(--window-title-glass-tint);
+    color: var(--window-title-active-fg);
+}
+
+.__window__ > .__title-bar__ > .__caption-chrome__ {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 1;
+    min-width: 0px;
+    overflow: clip;
+}
+
+.__window__ > .__title-bar__ > .__caption-chrome__ > clientportal {
+    overflow: clip;
+}
+
+.__window__ > .__title-bar__ > .__icon__ {
+    width: 24px;
+    height: 24px;
+    padding: 4px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-right: 8px;
+}
+
+.__dock-window__ > .__title-bar__ {
+    background: var(--surface-panel);
+}
+
+.__window__ > .__title-bar__ > .__title__ {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 16px;
+}
+
+.__dock-window__ > .__title-bar__ > .__title__ {
+    font-size: 16px;
+}
+
+/* The host's mark on an application from a server's files: in the shell's chrome, where its documents cannot reach */
+.__server-mark__ {
+    flex-shrink: 0;
+    padding: 1px 6px;
+    margin-right: 6px;
+    border-radius: var(--radius-control);
+    font-size: 12px;
+    color: var(--fg-secondary);
+    border: 1px solid var(--accent);
+}
+
+.__window__ .__controls__ {
+    flex-direction: row;
+    align-self: stretch;
+    align-items: stretch;
+    flex-shrink: 0;
+    gap: 0px;
+}
+
+.__window__ .__controls__ > clientportal {
+    align-self: center;
+}
+
+.__window__ .__title-bar__ .__caption-action__,
+.__caption-adopted__ .__caption-action__,
+.__window__ .__title-bar__ .__pin__,
+.__window__ .__title-bar__ .__minimize__,
+.__window__ .__title-bar__ .__maximize__,
+.__window__ .__title-bar__ .__close__ {
+    width: var(--activity-bar-w, 40px);
+    align-self: stretch;
+    min-height: 0px;
+    min-width: 0px;
+    padding-left: 10px;
+    padding-right: 10px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    flex-shrink: 0;
+    border-radius: 0px;
+    background: none;
+    background-color: transparent;
+    overlay-origin: content-box;
+    overlay-size: contain;
+    color: var(--glass-mark-fg);
+}
+
+.__window__ .__title-bar__ .__minimize__ { overlay: icon("crystalgui:window-minimize"); }
+
+.__window__ .__title-bar__ .__maximize__ { overlay: icon("crystalgui:window-maximize"); }
+
+.__window__ .__title-bar__ .__close__    { overlay: icon("crystalgui:x"); }
+
+/* An application's own actions, adopted from its content into the caption: the same buttons, in its document. */
+.__window__ .__title-bar__ .__settings__,
+.__caption-adopted__ .__settings__             { overlay: icon("crystalgui:general/action/settings"); }
+
+.__window__ .__title-bar__ .__caption-action__:hover,
+.__window__ .__title-bar__ .__caption-action__.__on__,
+.__caption-adopted__ .__caption-action__:hover,
+.__caption-adopted__ .__caption-action__.__on__ {
+    background-color: var(--hover-bg);
+}
+
+.__window__ .__title-bar__ .__pin__          { overlay: icon("crystalgui:general/action/pin"); }
+
+.__window__ .__title-bar__ .__pin__:hover    { overlay: icon("crystalgui:general/action/pinHovered"); }
+
+.__window__.__pinned__ .__title-bar__ .__pin__ { overlay: icon("crystalgui:general/action/pinSelected"); }
+
+.__window__.__maximized__ .__title-bar__ .__maximize__ {
+    overlay: icon("crystalgui:window-restore");
+}
+
+.__window__ .__title-bar__ .__pin__:hover,
+.__window__ .__title-bar__ .__minimize__:hover,
+.__window__ .__title-bar__ .__maximize__:hover {
+    color: var(--window-control-hover-fg);
+    background: none;
+    background-color: var(--window-control-hover-bg);
+}
+
+.__window__ .__title-bar__ .__close__:hover {
+    color: var(--window-close-hover-fg);
+    background: none;
+    background-color: var(--window-close-hover-bg);
+}
+
+.__window__.__maximized__ {
+    resize: none;
+}
+
+/* Child combinator: window .__content__ would zero the height of every __content__ inside an application. */
+.__window__ > .__content__ {
+    background: var(--window-bg);
+    width: 100%;
+    flex-grow: 1;
+    flex-shrink: 1;
+    overflow: auto;
+}
+
+.__window__.__glass__ > .__content__ {
+    background: none;
+    background-color: transparent;
+}
+
+/* The frame shows its page's own backdrop-filter: nothing of the window's under the page, and the title bar as it was */
+.__window__.__page-glass__,
+.__window__.__page-glass__ > .__content__ {
+    background: none;
+    background-color: transparent;
+}
+
+.__window__.__page-glass__ > .__title-bar__ {
+    background: linear-gradient(180deg, var(--window-title-glass-tint), var(--window-title-glass-tint));
+    background-color: var(--window-glass-tint);
+}
+
+/* Not the fill idiom: a networked window arrives unsized, and a zero basis would leave it a strip. */
+.__window__.__tool-window__ {
+    min-width: 280px;
+    min-height: 160px;
+    background: var(--panel-bg);
+}
+
+.__window__.__tool-window__ > .__title-bar__,
+.__window__.__tool-window__.__active__ > .__title-bar__ {
+    background: var(--panel-bg);
+}
+
+.__header__.__caption-adopted__ {
+    background: none;
+    background-color: transparent;
+    padding-left: 0px;
+}
+
+.__window__.__tool-window__ > .__title-bar__ > .__caption-chrome__ {
+    flex-grow: 0;
+}
+
+.__window__.__tool-window__ .__title-bar__ .__dock__ {
+    width: var(--activity-bar-w, 40px);
+    align-self: stretch;
+    min-height: 0px;
+    min-width: 0px;
+    padding-left: 8px;
+    padding-right: 8px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    flex-shrink: 0;
+    border-radius: 0px;
+    background: none;
+    background-color: transparent;
+    overlay: icon("crystalgui:window-dock");
+    overlay-origin: content-box;
+    overlay-size: contain;
+    color: var(--glass-mark-fg);
+}
+
+.__window__.__tool-window__ .__title-bar__ .__dock__:hover {
+    color: var(--window-control-hover-fg);
+    background: none;
+    background-color: var(--window-control-hover-bg);
+}
+
+.__window__.__tool-window__ .__title-bar__ .__close__,
+.__window__.__tool-window__ .__title-bar__ .__maximize__ {
+    display: none;
+}
+
+.__window__.__dock-window__ .__strip__ {
+    padding-left: 8px;
+}
+
+.__window__.__fullscreen__ {
+    border-width: 0;
+    border-radius: 0;
+}

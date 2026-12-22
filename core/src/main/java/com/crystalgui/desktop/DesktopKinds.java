@@ -49,7 +49,7 @@ public final class DesktopKinds implements NodeKinds {
     @Override
     public void register() {
         UIElementRegistry.register(WINDOW_ICON, WindowIcon::new, NodeContract.INERT, KindInfo.hidden());
-        // THE THREE TAGS `ua/desktop.css` NAMES. A widget's cascade identity is its tag, so an
+        // THE THREE TAGS `desktop/desktop.css` NAMES. A widget's cascade identity is its tag, so an
         // unregistered one matches nothing at all -- the ToolWindowFrame lesson, which cost a whole
         // unstyled widget. `windowswitcher` and `windowpreview` are deliberately absent: no shipped rule
         // names either, and both are built by the compositor rather than decoded from a description.
@@ -57,7 +57,7 @@ public final class DesktopKinds implements NodeKinds {
         UIElementRegistry.register(TASKBAR, Taskbar::new, NodeContract.INERT, KindInfo.hidden());
         // WHAT CAN RUN, beside the strip that shows what IS running. Hidden from the Library because
         // nobody places a launcher in a document; registered because `launcher` and `launcherbutton`
-        // are what `ua/desktop.css` sizes and colours them through.
+        // are what `desktop/desktop.css` sizes and colours them through.
         UIElementRegistry.register(LAUNCHER_BUTTON, LauncherButton::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(LAUNCHER, Launcher::new, NodeContract.INERT, KindInfo.hidden());
         // A frame takes a title, so it has no no-argument factory: a description that named `window`

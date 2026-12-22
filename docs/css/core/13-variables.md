@@ -580,9 +580,6 @@ white."*
 
 **If you don't:** check the comma after `--quest-done`, and make sure both the name and `0%` are inside the brackets.
 
-You might have seen fallbacks before, in the built-in rules for buttons, which have values like
-`var(--button-bg, #9A9A9A)`. **If `--button-bg` has no value, buttons are grey instead of see-through.**
-
 ### 9. Let Java set the variable
 
 Now Java can give `--quest-done` a value. In `QuestPage.java`, find this line in `questPanel(...)`:
