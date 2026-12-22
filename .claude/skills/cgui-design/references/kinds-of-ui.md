@@ -19,7 +19,8 @@ The player is looking at a creeper, not at you. **They get a glance, so it has t
 
 The game stops being the point, and this is it. **It's the place for a look of its own.**
 
-- **It's a place, not a panel.** An anvil screen can feel like a forge. Ask what the player would be standing in front of.
+- **Show a real place, then keep the UI off it.** An anvil screen can have the forge itself behind it, dark and out of focus. Never
+  dress the panel up as an anvil. [`aaa-look.md`](aaa-look.md) has how.
 - **Item slots are the game's.** Use `ItemSlot`, so shift-click, sorting mods and recipe viewers work, and keep the player's
   inventory where their hands expect it: at the bottom, 9 across, the hotbar last.
 - **Pixel art needs whole pixels.** For a page drawn like vanilla's, use `.screen(s -> s.gameScale())`, so your units are
@@ -49,7 +50,9 @@ Somebody will look at this for hours. **Being pleasant to ignore is the best thi
 
 - **Dense, quiet and lined up.** Small gaps, few boxes, one accent colour. Colour means *selected*, *changed* or *wrong*.
 - **The work is the biggest thing on the screen.** Everything else is round the edge.
-- **Follow what IntelliJ and VS Code do** for trees, tabs, search and shortcuts. Being different here only slows people down.
+- **Follow the best tool for the job:** Blender and Unreal for scenes, graphs, materials, assets and time, and IntelliJ and VS
+  Code for code, search, tabs and shortcuts. Being different here only slows people down. [`tool-look.md`](tool-look.md) has
+  what to copy from each.
 - **It lives in Crystal Dark and Crystal Light**, so theme variables only.
 - **The memorable thing is usually how it behaves**: a value you can drag, a preview that's always live.
 
