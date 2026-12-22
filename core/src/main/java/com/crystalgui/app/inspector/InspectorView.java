@@ -55,7 +55,7 @@ final class InspectorView extends UIElement {
     private final Set<String> seen = new HashSet<>();
     final TreeView<Node> tree;
     /** When the last snapshot was taken, on the document's clock, for the rates it shows. */
-    private long shownAt;
+    private double shownAt;
 
     InspectorView(AppContext app) {
         this.app = app;
@@ -83,9 +83,9 @@ final class InspectorView extends UIElement {
             Disposable open = Replica.inspecting();
             UIDocument document = document();
             if (document == null) return open::dispose;
-            // At once, then every PERIOD
-            shownAt = UIDocument.timeOf(this) - (long) (PERIOD * 1e9);
-            refresh();
+            // On its first frame, then every PERIOD
+            shownAt = UIDocument.timeOf(this) - PERIOD;
+            document.scheduler().nextFrame(this, this::refresh);
             Connection every = document.scheduler().repeat(this, PERIOD, this::refresh);
             return () -> {
                 every.disconnect();
@@ -95,8 +95,8 @@ final class InspectorView extends UIElement {
     }
 
     private void refresh() {
-        long now = UIDocument.timeOf(this);
-        float seconds = (now - shownAt) / 1e9f;
+        double now = UIDocument.timeOf(this);
+        float seconds = (float) (now - shownAt);
         shownAt = now;
         show(AppInspector.snapshot(app.runtime(), bytes, seconds));
     }

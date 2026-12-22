@@ -960,17 +960,17 @@ public final class UIDocument extends UIElement {
     }
 
     /**
-     * {@code element}'s document's time in nanoseconds, what a motion written in Java times itself by; the host's
-     * for an element in no document.
+     * {@code element}'s document's time in seconds, as {@link #scheduler()} counts it: what a motion or a wait written in
+     * Java times itself by. The host's for an element in no document.
      *
      * <pre>{@code
-     * long started = UIDocument.timeOf(panel);
-     * double progress = (UIDocument.timeOf(panel) - started) / (double) DURATION_NANOS;
+     * double started = UIDocument.timeOf(panel);
+     * double progress = (UIDocument.timeOf(panel) - started) / 0.25;   // over a quarter of a second
      * }</pre>
      */
-    public static long timeOf(UIElement element) {
+    public static double timeOf(UIElement element) {
         UIDocument document = element.document();
-        return document != null ? document.timeline().nanos() : DocumentTimeline.hostNanos();
+        return (document != null ? document.timeline().nanos() : DocumentTimeline.hostNanos()) / 1e9;
     }
 
     /** The scoped transitions running, by the element they cover. */

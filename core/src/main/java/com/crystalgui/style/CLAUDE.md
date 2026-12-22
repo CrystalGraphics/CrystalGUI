@@ -479,7 +479,7 @@ state.
 **One clock, the document's**: `UIDocument.timeline()` (`StyleEngine.getTimeline()`) is the host's time
 (`DocumentTimeline.hostNanos()`: `CgFrameClock`, or the wall until a host has advanced it, as in a test) read
 once at the start of each frame and style pass, through the document's own pause and playback rate. Both engines, view
-transitions and every motion written in Java (`UIDocument.timeOf(element)`) read it, never `System.nanoTime`. A test
+transitions and every motion written in Java (`UIDocument.timeOf(element)`, in seconds as `scheduler()` takes) read it, never `System.nanoTime`. A test
 gives its document a clock of its own, `document.timeline().virtualClock(() -> now)`; nothing swaps the process's.
 
 **The compositor plays what the engine promotes**, by Chromium's rule: a transform or opacity animation on a box, at a

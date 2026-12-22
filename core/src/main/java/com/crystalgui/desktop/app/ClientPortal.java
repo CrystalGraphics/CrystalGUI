@@ -266,23 +266,23 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     /** What a ghosted window's client is veiled with: pale and translucent, so its frozen picture reads as washed out. */
     private static final int GHOST_VEIL_RGB = 0xF2F2F2;
     private static final int GHOST_VEIL_ALPHA = 0x66;
-    private static final long GHOST_FADE_NANOS = 250_000_000L;
+    private static final double GHOST_FADE_SECONDS = 0.25;
 
     private float veil;
     private float veilFrom;
     private float veilTarget;
-    private long veilStart;
+    private double veilStart;
 
     /** Fades the veil in as the window ghosts and out as it recovers, repainting until it settles. */
     private void paintVeil(CgUiPaintContext ctx, float width, float height) {
-        long now = UIDocument.timeOf(this);
+        double now = UIDocument.timeOf(this);
         float target = appDocument.ghosted() ? 1f : 0f;
         if (target != veilTarget) {
             veilTarget = target;
             veilFrom = veil;
             veilStart = now;
         }
-        float t = Math.min(1f, (now - veilStart) / (float) GHOST_FADE_NANOS);
+        float t = (float) Math.min(1, (now - veilStart) / GHOST_FADE_SECONDS);
         t = t * t * (3f - 2f * t);
         veil = veilFrom + (veilTarget - veilFrom) * t;
         if (veil > 0f) {

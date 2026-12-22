@@ -483,7 +483,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     private final Set<Integer> staleRows = new HashSet<>();
 
     /** When the document was last edited. Only ever read while {@link #editing} — see the note there. */
-    private long lastEditNanos;
+    private double lastEdit;
 
     /** An edit has landed and typing has not settled since. */
     private boolean editing;
@@ -3131,7 +3131,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * <p>IntelliJ's {@code DaemonCodeAnalyzerSettings.getAutoReparseDelay()}, whose default is the same
      * 300ms.</p>
      */
-    private static final long TYPING_SETTLE_NANOS = 300_000_000L;
+    private static final double TYPING_SETTLE_SECONDS = 0.3;
 
     /**
      * <b>Nothing is re-highlighted while you are typing.</b>
@@ -3182,14 +3182,14 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * things that both mean "still typing" disagreeing is worse than either being wrong.</p>
      */
     public boolean isTyping() {
-        return editing && UIDocument.timeOf(this) - lastEditNanos < TYPING_SETTLE_NANOS;
+        return editing && UIDocument.timeOf(this) - lastEdit < TYPING_SETTLE_SECONDS;
     }
 
     private void settleSyntaxIfIdle() {
         if (!editing) return;
         // Guarded on `editing` rather than on a "long ago" sentinel: nanoTime has an arbitrary origin and
         // may be negative, so a sentinel subtraction can overflow into a SMALL elapsed time.
-        if (UIDocument.timeOf(this) - lastEditNanos < TYPING_SETTLE_NANOS) return;
+        if (UIDocument.timeOf(this) - lastEdit < TYPING_SETTLE_SECONDS) return;
         editing = false;
         if (!staleRows.isEmpty()) markHighlightsDirty();
     }
@@ -3476,7 +3476,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      */
     private void mapRowSyntaxThroughEdit(ChangeSet change) {
         editing = true;
-        lastEditNanos = UIDocument.timeOf(this);
+        lastEdit = UIDocument.timeOf(this);
 
         List<Change> changes = change.changes();
         // More than one change is a multi-cursor edit or a replace-all: cheap to reason about only by
