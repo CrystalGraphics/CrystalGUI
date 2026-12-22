@@ -1,0 +1,39 @@
+/* Switches: a button that slides along a track. */
+
+switch {
+    width: 50px;
+    height: 28px;
+    align-items: center;
+    padding: 0;
+    border-radius: 0;
+    background: asset("crystalgui:ore", "switch-off");
+
+    &:checked {
+        background: asset("crystalgui:ore", "switch-on");
+    }
+
+    /* Before the knob, so growing it slides the knob across */
+    &::part(spacer) {
+        flex-grow: 0;
+        transition: flex-grow var(--motion-move-fast);
+    }
+
+    &:checked::part(spacer) {
+        flex-grow: 1;
+    }
+
+    &::part(knob) {
+        height: 100%;
+        aspect-ratio: 1;
+        border-radius: 0;
+        background: asset("crystalgui:ore", "button");
+    }
+
+    &:checked::part(knob) {
+        background: asset("crystalgui:ore", "button-pressed");
+    }
+
+    &:disabled::part(knob) {
+        background: asset("crystalgui:ore", "button-disabled");
+    }
+}

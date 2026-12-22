@@ -1,0 +1,25 @@
+/* Text boxes. */
+
+textfield {
+    height: 28px;
+    align-items: center;
+    padding: 6px;
+    border-radius: 0;
+    background: asset("crystalgui:ore", "textfield") border-box;
+    color: #E0E0E0;
+    selection-color: #43912C80;
+
+    &:blank {
+        color: #7A7A7A;
+    }
+
+    &:invalid {
+        background-color: #FFB0B0;
+        color: #FF9A9A;
+    }
+
+    &:disabled {
+        background: asset("crystalgui:ore", "textfield") border-box;
+        color: #888888;
+    }
+}

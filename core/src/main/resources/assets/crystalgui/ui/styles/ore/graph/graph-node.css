@@ -1,0 +1,6 @@
+/* A node's text keeps its built-in sizes, or it wouldn't fit. */
+
+graphnode,
+.node-title {
+    font-size: revert;
+}

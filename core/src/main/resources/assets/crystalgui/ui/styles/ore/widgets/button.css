@@ -1,0 +1,29 @@
+/* Buttons, and the closed part of a dropdown. */
+
+button,
+dropdown {
+    min-height: 28px;
+    justify-content: center;
+    align-items: center;
+    /* Room at the bottom for the sprite's thicker edge */
+    padding: 4px 4px 8px;
+    /* The sprite has corners of its own, which a radius would cut off */
+    border-radius: 0;
+    background: asset("crystalgui:ore", "button") border-box;
+    color: var(--ore-fg);
+    text-shadow: none;
+
+    &:hover {
+        background: asset("crystalgui:ore", "button-pressed") border-box;
+    }
+
+    &:active {
+        background: asset("crystalgui:ore", "button-pressed") border-box;
+        background-tint: var(--ore-pressed-tint);
+    }
+
+    &:disabled {
+        background: asset("crystalgui:ore", "button-disabled") border-box;
+        color: var(--ore-disabled-fg);
+    }
+}

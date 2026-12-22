@@ -1,0 +1,5 @@
+/* The lock between a transform's width and height keeps its built-in look. */
+
+.transform-link :state(config-control) button {
+    all: revert;
+}

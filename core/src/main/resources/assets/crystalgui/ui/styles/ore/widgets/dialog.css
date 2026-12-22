@@ -1,0 +1,5 @@
+/* A dialog's cross keeps its built-in look. */
+
+dialog .dialog-close {
+    all: revert;
+}
