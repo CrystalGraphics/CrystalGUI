@@ -22,6 +22,7 @@ import com.crystalgui.application.ApplicationFrame;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.application.ApplicationRuntime;
 import com.crystalgui.application.Presentation;
+import com.crystalgui.core.notify.NotificationService;
 import com.crystalgui.core.settings.Preferences;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.app.AppDocument;
@@ -570,6 +571,8 @@ public final class StudioPlayer {
         // Always afresh: nothing of the last shot's focus, scroll or text
         batch.then("close what is open", () -> {
             CgUiScreen.run(() -> {
+                // The tip about switching windows shows once, over whichever picture is being taken
+                NotificationService.current().suppress("desktop.switcherHint");
                 for (Application each : StudioElements.applications().running()) {
                     CgUiScreen.desktop().applicationHost().close(each);
                 }
