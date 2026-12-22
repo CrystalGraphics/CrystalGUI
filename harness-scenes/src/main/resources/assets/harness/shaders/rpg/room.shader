@@ -15,6 +15,7 @@ Properties {
     _Haze    ("The light at the horizon", color) = #1c7488
     _Line    ("The grid's lines", color) = #7fe3f2
     _World   ("How much of what's behind the room shows at the horizon, 0 to 1", float) = 0
+    _Glass   ("And through the floor, which glass.shader makes look like glass", float) = 0
 }
 
 // Lines a fraction `width` of a cell wide, kept a pixel wide where they are thinner, and faded to their average
@@ -41,7 +42,7 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
     vec3 far = mix(_Floor.rgb, _Haze.rgb, 0.25 + 0.75 * spread);
     vec3 colour = mix(_Night.rgb, far, exp(-up / 210.0));
     // The room is solid underfoot, and dissolves into the world with distance: most at the horizon, less overhead
-    float open = 0.4 + 0.6 * exp(-up / 260.0);
+    float open = _World * (0.4 + 0.6 * exp(-up / 260.0));
 
     // Clamped just below the horizon, so the lines' widths there never divide by nothing
     float below = max(at.y - horizon, 0.5);
@@ -67,7 +68,8 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
         lit += _Line.rgb * lines * (0.16 + 0.55 * exp(-away / 1500.0)) * near;
         float fog = 1.0 - exp(-max(-forward, 0.0) / 5200.0);
         colour = mix(lit, far, fog);
-        open = smoothstep(1200.0, 12000.0, -forward) * (1.0 - 0.8 * clamp(lines * 2.5, 0.0, 1.0));
+        open = max(_World * smoothstep(1200.0, 12000.0, -forward), _Glass * (1.0 - 0.85 * pool));
+        open *= 1.0 - 0.8 * clamp(lines * 2.5, 0.0, 1.0);
     }
 
     // Under a step of eight-bit colour, so the long fades don't band
@@ -76,6 +78,6 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
     float off = (at.y - horizon) / 150.0;
     float glow = spread * exp(-off * off);
     s.premultiplied = false;
-    s.color = vec4(colour + _World * 0.18 * glow * _Haze.rgb, 1.0 - _World * open * (1.0 - 0.34 * glow));
+    s.color = vec4(colour + _World * 0.18 * glow * _Haze.rgb, 1.0 - open * (1.0 - 0.34 * glow));
 #endif
 }
