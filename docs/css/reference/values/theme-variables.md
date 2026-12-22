@@ -1,6 +1,6 @@
 ---
 title: "Theme variables: the colours, sizes and motion every theme sets"
-description: The 42 general variables your CSS can use from any theme, what CrystalGUI uses each one for, the variables that decide how its UI moves, and the lines at the top of a theme file.
+description: The 54 general variables your CSS can use from any theme, what CrystalGUI uses each one for, the variables that decide how its UI moves, and the lines at the top of a theme file.
 sidebar_position: 8
 kind: reference
 ---
@@ -128,17 +128,138 @@ they're better for small icons, as in `color: var(--error-icon);`:
 
 ---
 
-## Sizes
+## Corners, lines and text
 
-Use the first three in `border-radius`, as in `border-radius: var(--radius-panel);`, and the last one in `gap`,
-as in `gap: var(--panel-gap);`:
+A theme changes more than colours. Here's one window in six themes, and each theme only sets the lines above its picture.
+The window's own CSS is the same in all six:
+
+<img src="../../../../images/css/reference/values/theme-variables/shapes.webp" alt="A window with a text box, a checkbox and a button, in six themes. With no changes, its corners are slightly round. With both radius variables at 0, every corner is square. With 20px and 12px, the text box and the button have round ends and the checkbox is a circle. With --font-ui set to JetBrains Mono, every letter is equally wide, in the title bar too. With --font-size-body at 26px, the page's text and its button are bigger. With --border-width at 5px, the text box has a thick border" width="880">
+
+<details>
+<summary>The window's CSS, and one of the themes</summary>
+
+```css
+/* The window's stylesheet. A text box has no border of its own, so this gives it one */
+.page {
+    background: var(--surface-panel);
+    color: var(--fg);
+}
+
+.line {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+textfield {
+    border: var(--border-width) solid var(--border-base);
+}
+```
+
+```css
+/*
+ * @theme  Shapes
+ * @id     mymod:shapes
+ * @kind   dark
+ */
+theme {
+    --radius-control: 0;
+    --radius-small: 0;
+}
+```
+
+</details>
+
+---
+
+### Corners
+
+Use these in `border-radius`, as in `border-radius: var(--radius-control);`:
 
 | Variable | What CrystalGUI uses it for | In both its themes |
 |---|---|---|
-| `--radius-control` | the corners of buttons, text boxes and tooltips | `8px` |
-| `--radius-panel` | the corners of bigger panels, such as the launcher | `16px` |
+| `--radius-small` | the corners of a checkbox's square and of the items in a menu | `4px` |
+| `--radius-control` | the corners of buttons, text boxes, menus and tooltips | `8px` |
 | `--radius-card` | the corners of the number on a taskbar button | `12px` |
+| `--radius-panel` | the corners of the panels that open from the taskbar, such as the launcher | `16px` |
+| `--radius-pill` | ends that are completely round, such as a switch's | `999px` |
+
+---
+
+### Lines and space
+
+Use the first one in `border` and `outline`, as in `border: var(--border-width) solid var(--border-base);`, and the second
+one in `gap`, as in `gap: var(--panel-gap);`:
+
+| Variable | What CrystalGUI uses it for | In both its themes |
+|---|---|---|
+| `--border-width` | how thick the lines are around menus, tooltips and the element with focus | `2px` |
 | `--panel-gap` | the space between panels in its editor apps | `6px` |
+
+---
+
+### Fonts
+
+Use these in `font-family`, as in `font-family: var(--font-mono);`:
+
+| Variable | What CrystalGUI uses it for | In both its themes |
+|---|---|---|
+| `--font-ui` | all text, until a rule chooses another font | `"IBM Plex Sans", "Twemoji"` |
+| `--font-mono` | code, whose letters are all equally wide so that lines of it match up | `"JetBrains Mono", "IBM Plex Sans"` |
+
+- **The second name is a fallback**, for letters the first font doesn't have. *Twemoji* draws the emoji, so keep it at the
+  end of your own `--font-ui`: `--font-ui: "Minecraft", "Twemoji";`.
+- **`--font-ui` changes a whole app.** If you give a theme to one panel instead, the panel's text still inherits the font
+  around it. Ask for the theme's font in your own rule: `.panel { font-family: var(--font-ui); }`.
+
+---
+
+### Text sizes
+
+Use these in `font-size`, as in `font-size: var(--font-size-heading);`:
+
+| Variable | What CrystalGUI uses it for | In both its themes |
+|---|---|---|
+| `--font-size-caption` | the keyboard shortcuts in menus | `14px` |
+| `--font-size-small` | a window's title, and a tooltip's description | `16px` |
+| `--font-size-label` | smaller text beside a title, such as the word that marks a running app in the launcher | `18px` |
+| `--font-size-body` | all text, until a rule chooses another size | `20px` |
+| `--font-size-title` | the names of apps in the launcher | `22px` |
+| `--font-size-heading` | the biggest headings in its editor apps | `28px` |
+
+---
+
+## Glass and shadows
+
+**`--glass` is the frosted glass behind CrystalGUI's taskbar, its windows' title bars and the panels that open from the
+taskbar.** It holds a whole `backdrop-filter`, so you can use any [filters](../images/filters.md) in it, or `none` for no
+glass. `--shadow-popup` is the shadow under menus and dialogs.
+
+Here's one window in four themes. Its page has the rule `.page { backdrop-filter: var(--glass); }`, so the glass covers the
+whole window, not only its title bar. With `blur(4px)`, you can still make out the garden behind it. With `none`, there's
+no glass at all, so the window is solid. The last theme swaps the menu's soft shadow for a hard edge under it:
+
+<img src="../../../../images/css/reference/values/theme-variables/glass.webp" alt="A window with an open menu in front of a garden, in four themes. With no changes, the garden is a soft blur behind the whole window. With --glass at blur(4px) saturate(2), the garden is clearer and its colours are stronger. With --glass at none, the window is solid dark grey. With --shadow-popup at 0 8px 0 #000000A0, the menu has a hard dark edge under it instead of a soft shadow" width="880">
+
+This is the second and the last one in a single theme:
+
+```css
+theme {
+    --glass: blur(4px) saturate(2);
+    --shadow-popup: 0 8px 0 #000000A0;
+}
+```
+
+| Variable | What CrystalGUI uses it for | In *Crystal Dark* |
+|---|---|---|
+| `--glass` | that glass. Use it as `backdrop-filter: var(--glass);` | `blur(16px) saturate(1.25) luminosity(0.3) tint(var(--glass-tint)) noise(0.02)` |
+| `--glass-tint` | the colour that the glass adds | `#20202013` |
+| `--shadow-popup` | the shadow under menus and dialogs. Use it as `box-shadow: var(--shadow-popup);` | `0 15px 30px #0000003D` |
+
+- **Give a panel of your own a colour for themes with no glass**, or players see straight through it there. Add
+  [fallback()](../images/filters.md#the-fallback-colour) after the variable, as in
+  `backdrop-filter: var(--glass) fallback(#191a1c);`.
+- **The taskbar uses the player's theme**, so your app's theme only changes the glass in its own windows.
 
 ---
 

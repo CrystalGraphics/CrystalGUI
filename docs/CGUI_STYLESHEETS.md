@@ -19,7 +19,8 @@ assets/crystalgui/ui/
     workbench/         the Crystal Editor's bars, panels, tree, notifications
     apps/              each app: the profiler, the UI Builder, the galleries
     desktop/           windows, the taskbar, the launcher
-    ore.css, decorations.css      optional: an app asks for them
+    ore.css, ore/      optional: an index and a folder for each layer, as crystal.css has
+    decorations.css    optional
   themes/              base.css, then each theme
   schemes/             base.css, then each editor colour scheme
 ```
@@ -39,6 +40,11 @@ assets/crystalgui/ui/
 ```css
 @import "widgets/badge.css" layer(widgets);
 ```
+
+**An optional stylesheet is an index and a folder too**, and an app asks for it by name, such as `crystalgui:ore`. Its
+files have the names of the Crystal files they restyle, and its layers are inside one of its own (`ore.widgets`), so they
+never mix with an app's. If one small button should keep Crystal's look, write `all: revert` for it in its owner's file. A
+new flat icon button needs that in `ore/`, or it gets Ore's stone.
 
 ## 2. Names
 
