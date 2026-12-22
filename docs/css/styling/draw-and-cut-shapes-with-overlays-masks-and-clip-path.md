@@ -307,7 +307,7 @@ Add a tick to the corner of the map once it's unlocked:
 
 ```css
 .map {
-    overlay: icon("crystalgui:general/greenCheckmark");
+    overlay: icon("crystalgui:status/success");
     overlay-size: auto;
     overlay-position: top right;
 }

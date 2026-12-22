@@ -99,7 +99,7 @@ completionpopup {
         height: 28px;
         min-height: 0;
         padding: 0;
-        background: icon("crystalgui:more-vertical");
+        background: icon("crystalgui:actions/more");
         color: var(--completion-hint);
 
         &:hover {

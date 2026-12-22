@@ -47,7 +47,7 @@ public final class FrameProfilerExtension implements WorkbenchExtension {
         // ONE PANEL, whichever call asks: the factory's contract is the same instance every time.
         FrameProfilerPanel[] panel = new FrameProfilerPanel[1];
         return workbench.registerToolWindow(ToolWindowKind.of(TYPE, "Frame Profiler")
-                .icon("crystalgui:activity")
+                .icon("crystalgui:panels/profiler")
                 // THE BOTTOM PANEL: it is wide and short there, which is the shape the strip and the chart
                 // were drawn for.
                 .region(DockRegion.PANEL)

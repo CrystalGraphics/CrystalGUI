@@ -51,6 +51,6 @@ button::part(dropdown-gutter) {
     top: 0;
     width: 100%;
     height: 100%;
-    overlay: icon("crystalgui:general/dropdownGutter");
+    overlay: icon("crystalgui:actions/dropdown-corner");
     overlay-size: contain;
 }

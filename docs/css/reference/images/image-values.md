@@ -514,7 +514,7 @@ The mark goes after the whole image, with a space before it. These can all be ch
 | [image()](#image), such as an area of a file | `image("mymod:textures/gui/scroll.png", "0 16 32 16") 1x` |
 | [sprite()](#sprite) | `sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 4 4 4") 1x` |
 | [asset()](#asset) | `asset("mymod:theme", "panel") 1x` |
-| [icon()](#icon) or [shape()](#shape) | `icon("crystalgui:general/greenCheckmark") 1x` |
+| [icon()](#icon) or [shape()](#shape) | `icon("crystalgui:status/success") 1x` |
 | a [gradient](gradients.md#linear-gradient) or a [grid()](#grid) | `linear-gradient(gold, tomato) 1x` |
 | [cross-fade()](#cross-fade) | `cross-fade(url("mymod:textures/gui/crest.png") 50%, gold) 1x` |
 | [paint()](#paint) | `paint(mymod:stripes) 1x` |
@@ -965,7 +965,7 @@ first:
 |---|---|---|---|
 | **Name** | says which icon to draw. `"mymod:sword"` is `assets/mymod/ui/icons/sword.svg`. For CrystalGUI's own icons, use `crystalgui`, such as `"crystalgui:trash"` | you have to write it | `icon("crystalgui:trash")` |
 | **Colour** (optional) | changes every part of the icon that uses `currentColor` in its SVG file | it's white | `icon("crystalgui:trash", gold)` |
-| `monochrome` (optional) | draws the whole icon in one colour, even if its SVG file uses others. That's the colour above, or white if you don't choose one | the icon keeps its own colours | `icon("crystalgui:nodes/java/class", gold, monochrome)` |
+| `monochrome` (optional) | draws the whole icon in one colour, even if its SVG file uses others. That's the colour above, or white if you don't choose one | the icon keeps its own colours | `icon("crystalgui:symbols/class", gold, monochrome)` |
 
 The bottle in `potion.svg` uses `currentColor`, but the purple potion has its own colour. So `gold` only changes the
 bottle. `monochrome` changes the whole icon:

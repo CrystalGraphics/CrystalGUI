@@ -56,9 +56,9 @@ texteditor {
         margin-right: 4px;
         overlay-size: contain;
 
-        .severity-error > & { overlay: icon("crystalgui:general/statusError"); }
-        .severity-warning > & { overlay: icon("crystalgui:general/warningDialog"); }
-        .severity-info > & { overlay: icon("crystalgui:general/informationDialog"); }
+        .severity-error > & { overlay: icon("crystalgui:status/error-small"); }
+        .severity-warning > & { overlay: icon("crystalgui:status/warning"); }
+        .severity-info > & { overlay: icon("crystalgui:status/info"); }
     }
 
     .inspection-number {

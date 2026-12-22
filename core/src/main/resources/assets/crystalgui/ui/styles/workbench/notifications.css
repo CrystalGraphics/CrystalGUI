@@ -55,17 +55,17 @@ notificationcard {
     overlay-size: contain;
 
     &.severity-info {
-        overlay: icon("crystalgui:general/informationDialog");
+        overlay: icon("crystalgui:status/info");
         color: var(--notification-info-fg);
     }
 
     &.severity-warning {
-        overlay: icon("crystalgui:general/warningDialog");
+        overlay: icon("crystalgui:status/warning");
         color: var(--notification-warning-fg);
     }
 
     &.severity-error {
-        overlay: icon("crystalgui:general/errorDialog");
+        overlay: icon("crystalgui:status/error");
         color: var(--notification-error-fg);
     }
 }

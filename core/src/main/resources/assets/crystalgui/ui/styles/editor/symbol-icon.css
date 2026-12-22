@@ -14,22 +14,22 @@ symbolicon,
     height: 24px;
     margin-right: 8px;
 
-    &:is(:state(method), :state(function)) { background: icon("crystalgui:nodes/java/method"); }
-    &:state(constructor) { background: icon("crystalgui:nodes/java/constructor"); }
-    &:is(:state(field), :state(property), :state(constant)) { background: icon("crystalgui:nodes/java/field"); }
-    &:state(local-variable) { background: icon("crystalgui:nodes/java/variable"); }
-    &:state(parameter) { background: icon("crystalgui:nodes/java/parameter"); }
-    &:is(:state(class), :state(type-parameter)) { background: icon("crystalgui:nodes/java/class"); }
-    &:state(interface) { background: icon("crystalgui:nodes/java/interface"); }
-    &:is(:state(enum), :state(enum-member)) { background: icon("crystalgui:nodes/java/enum"); }
-    &:state(record) { background: icon("crystalgui:nodes/java/record"); }
-    &:state(annotation) { background: icon("crystalgui:nodes/java/annotation"); }
-    &:state(exception) { background: icon("crystalgui:nodes/java/exception"); }
-    &:state(package) { background: icon("crystalgui:nodes/java/package"); }
-    &:state(module) { background: icon("crystalgui:filetypes/javaScript"); }
+    &:is(:state(method), :state(function)) { background: icon("crystalgui:symbols/method"); }
+    &:state(constructor) { background: icon("crystalgui:symbols/constructor"); }
+    &:is(:state(field), :state(property), :state(constant)) { background: icon("crystalgui:symbols/field"); }
+    &:state(local-variable) { background: icon("crystalgui:symbols/variable"); }
+    &:state(parameter) { background: icon("crystalgui:symbols/parameter"); }
+    &:is(:state(class), :state(type-parameter)) { background: icon("crystalgui:symbols/class"); }
+    &:state(interface) { background: icon("crystalgui:symbols/interface"); }
+    &:is(:state(enum), :state(enum-member)) { background: icon("crystalgui:symbols/enum"); }
+    &:state(record) { background: icon("crystalgui:symbols/record"); }
+    &:state(annotation) { background: icon("crystalgui:symbols/annotation"); }
+    &:state(exception) { background: icon("crystalgui:symbols/exception"); }
+    &:state(package) { background: icon("crystalgui:symbols/package"); }
+    &:state(module) { background: icon("crystalgui:files/javascript"); }
 
-    &:state(method):state(abstract) { background: icon("crystalgui:nodes/java/methodAbstract"); }
-    &:state(class):state(abstract) { background: icon("crystalgui:nodes/java/classAbstract"); }
+    &:state(method):state(abstract) { background: icon("crystalgui:symbols/method-abstract"); }
+    &:state(class):state(abstract) { background: icon("crystalgui:symbols/class-abstract"); }
 }
 
 /* Each mark's picture is the size of the icon, with the mark already in its place */
@@ -42,5 +42,5 @@ symbolicon,
     height: 24px;
 }
 
-::part(static-mark) { background: icon("crystalgui:nodes/java/staticMark"); }
-::part(final-mark) { background: icon("crystalgui:nodes/java/finalMark"); }
+::part(static-mark) { background: icon("crystalgui:symbols/static-mark"); }
+::part(final-mark) { background: icon("crystalgui:symbols/final-mark"); }

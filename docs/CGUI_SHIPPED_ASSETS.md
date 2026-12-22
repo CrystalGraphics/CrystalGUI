@@ -16,8 +16,8 @@
 | `ui/schemes/*.css` | Editor colour schemes, the second, independent axis. `islands-dark` is the default. |
 | `ui/styles/ore.css`, and `ore/` beside it | The Ore look, optional, ported from LDLib2's `ore.lss`. An index and a folder as `crystal.css` is: a file in `ore/` restyles what Crystal's file of the same name does, in the layer `ore.<folder's>`. Sprites in `ui/sprites/ore.json`, atlas `textures/gui/ore_styles.png`. |
 | `ui/icons/*.svg` | Feather icons (MIT), stroked `currentColor` chrome marks: `icon("crystalgui:folder")` in CSS. |
-| `ui/icons/filetypes/*.svg` | 50 IntelliJ Platform icons (Apache 2.0), filled, 16 px, with their own palette: what the file tree draws. |
-| `ui/icons/default.json` | The default file-icon theme: extension or name → icon. Colour is not in it. |
+| `ui/icons/files/*.svg` | What a file is, in the file tree and on tabs: IntelliJ Platform icons (Apache 2.0) and ours, 16 units, with their own colours. |
+| `ui/icons/files.json` | The default file-icon theme: extension or name → icon. Colour is not in it. |
 | `ui/icons/ATTRIBUTION.md` | **An obligation**: MIT and Apache 2.0 require the notices to travel with the jar. Indexed from `THIRD-PARTY.md`. |
 | `sources/**` | Injected into the jar by `tasks.jar`, not in `src/main/resources`: the API's `.java` files, so the documentation popup quotes real declarations (`SourceArchives.ResourceArchive`). `BundledSources` scans the classpath for `assets/<namespace>/sources/`, so any mod makes its API quotable by shipping its sources there. CrystalGraphics' own (`assets/crystalgraphics/sources/`) ship in the language jar, the only jar that reads them. |
 | `screens/chest.cgui` | A three-row chest as vanilla draws it: `generic_54` in its two parts, its titles in `labelview`s. The container gauntlet's parity screen. |
@@ -38,7 +38,7 @@ light/dark swap reaches every icon with no restyle. Drawing is `SvgPicture` (`Cr
 ```css
 .save { overlay: icon("crystalgui:save"); }                     /* follows `color` (currentColor) */
 .warn { overlay: icon("crystalgui:warning", #E0A040); }          /* a fixed tint */
-.flat { overlay: icon("crystalgui:filetypes/java", monochrome); } /* every fill forced to the tint */
+.flat { overlay: icon("crystalgui:files/java", monochrome); } /* every fill forced to the tint */
 ```
 
 ```java
@@ -61,13 +61,13 @@ Fifty IntelliJ Platform icons (Apache 2.0): 47 from `platform/icons/src/fileType
 `moduleGroup` from `nodes/`, verbatim (`ATTRIBUTION.md`, `THIRD-PARTY.md`).
 
 - Kotlin, Python, TypeScript, Rust, Go, C/C++, Ruby, PHP, shell, SQL, Markdown and GLSL have no icon in the set: they
-  show the plain document, and `default.json` still lists each so it keeps its `.filetype-*` class.
+  show the plain document, and `files.json` still lists each so it keeps its `.filetype-*` class.
 - A row has a `.filetype-*` class, for a stylesheet that colours its label. The icon has its own fills: for one colour, write
   `icon("...", monochrome)`.
 
-### The brand mark: `crystalgui:logo`
+### The brand mark: `crystalgui:apps/crystal-editor`
 
-`ui/icons/logo.svg`, original artwork: a crystal cluster of three hexagonal prisms fanning from one base. Its rules:
+`ui/icons/apps/crystal-editor.svg`, original artwork: a crystal cluster of three hexagonal prisms fanning from one base. Its rules:
 
 1. Filled polygons and gradients only, no strokes.
 2. No `currentColor`: that is what tells `WindowIcon` it is artwork and needs no tile.
@@ -75,7 +75,7 @@ Fifty IntelliJ Platform icons (Apache 2.0): 47 from `platform/icons/src/fileType
    (`CgSvgTransformOrderTest`).
 4. Judged by the engine's own drawing (`ui-svg`, `cgui-svg-icon`), never a browser's.
 
-### Application icons: `crystalgui:frame-profiler`, `crystalgui:vfx-lab`, `harness:cues`
+### Application icons: `crystalgui:apps/frame-profiler`, `crystalgui:apps/vfx-lab`, `harness:cues`
 
 Declared on each `ApplicationKind` with `.icon(...)`. A window with no icon of its own takes its application's
 (`WindowFrame.iconName`), so the taskbar, previews, switcher and caption agree. One recipe for all three: a 64-unit
@@ -84,8 +84,8 @@ tool on it.
 
 | Icon | What it draws |
 |---|---|
-| `frame-profiler` | Frame times as eleven bars over faint rules and a dashed budget line |
-| `vfx-lab` | A white-cyan core in a blue halo, ringed by two tilted ellipses |
+| `apps/frame-profiler` | Frame times as eleven bars over faint rules and a dashed budget line |
+| `apps/vfx-lab` | A white-cyan core in a blue halo, ringed by two tilted ellipses |
 | `harness:cues` | A hit spark: a white-hot core, twenty tapered streaks, a faint shock ring. Ships with the harness |
 
 **No `stroke-dasharray` is read**: a dashed line is drawn as separate segments.

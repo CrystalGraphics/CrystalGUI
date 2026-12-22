@@ -81,7 +81,7 @@ public class ImagePartsTest extends UiDocumentTestBase {
     /** A different function, a different section — that is the whole point of grouping by it. */
     @Test
     public void anIconIsFiledUnderIcon() {
-        background(source, "icon(\"crystalgui:x\")");
+        background(source, "icon(\"crystalgui:actions/close\")");
 
         AttributeSet copied = new StyleAttributes(source).copyAttributes();
 

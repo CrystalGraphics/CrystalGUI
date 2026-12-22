@@ -678,7 +678,7 @@ classchips {
         flex-shrink: 0;
         padding: 4px;
         border-radius: var(--radius-control);
-        overlay: icon("crystalgui:x");
+        overlay: icon("crystalgui:actions/close");
         overlay-size: contain;
         overlay-origin: content-box;
         color: var(--fg-secondary);

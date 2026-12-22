@@ -109,31 +109,31 @@ runpanel {
 }
 
 .run-rerun {
-    overlay: icon("crystalgui:general/action/rerun");
+    overlay: icon("crystalgui:actions/rerun");
 
     &:disabled {
-        overlay: icon("crystalgui:general/action/rerunDisabled");
+        overlay: icon("crystalgui:actions/rerun-disabled");
     }
 }
 
 .run-stop {
-    overlay: icon("crystalgui:general/action/stop");
+    overlay: icon("crystalgui:actions/stop-running");
 
     &:disabled {
-        overlay: icon("crystalgui:general/action/stopDisabled");
+        overlay: icon("crystalgui:actions/stop-disabled");
     }
 }
 
 .run-wrap {
-    overlay: icon("crystalgui:general/action/softWrap");
+    overlay: icon("crystalgui:actions/soft-wrap");
 }
 
 .run-to-end {
-    overlay: icon("crystalgui:general/action/scrollDown");
+    overlay: icon("crystalgui:actions/scroll-down");
 }
 
 .run-clear {
-    overlay: icon("crystalgui:general/action/delete");
+    overlay: icon("crystalgui:actions/delete");
 }
 
 /* ── The scripts ─────────────────────────────────────────────────────── */
@@ -207,11 +207,11 @@ runrail {
     }
 
     &:state(finished) {
-        overlay: icon("crystalgui:general/greenCheckmark");
+        overlay: icon("crystalgui:status/success");
     }
 
     &:state(failed) {
-        overlay: icon("crystalgui:general/statusError");
+        overlay: icon("crystalgui:status/error-small");
         color: var(--run-rail-failed);
     }
 }

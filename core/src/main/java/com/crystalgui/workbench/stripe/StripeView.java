@@ -290,7 +290,7 @@ public class StripeView extends UIElement {
         StripeCommands.register();
         more.addClass(MORE_CLASS);
         more.setFocusPolicy(FocusPolicy.CLICK_NOT_TABBABLE);
-        applyIcon(more, "crystalgui:more-vertical");
+        applyIcon(more, "crystalgui:actions/more");
         more.setDisplayed(false);
         more.attachListener(this::openMore);
         Tooltip.attach(more, MORE_TOOLTIP)

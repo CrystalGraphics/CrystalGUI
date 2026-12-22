@@ -86,7 +86,7 @@ public final class RunPanels {
         // merely legal. A console belongs under the editor, which is where both references put it.
         workbench.panels().register(
                 DockPanelDescriptor.singleton(RUN_TYPE, "Run")
-                        .icon("crystalgui:toolwindows/run")
+                        .icon("crystalgui:panels/run")
                         .anchor(DockDropZone.SPLIT_DOWN),
                 ref -> panel);
 

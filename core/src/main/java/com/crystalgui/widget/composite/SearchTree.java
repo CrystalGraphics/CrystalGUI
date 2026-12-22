@@ -118,7 +118,7 @@ public class SearchTree<N, T> extends UIElement {
             return List.of();
         }
 
-        /** An icon drawn before the label — {@code "crystalgui:nodes/ui/button"} — or null for none. */
+        /** An icon drawn before the label — {@code "crystalgui:elements/button"} — or null for none. */
         @Nullable
         default String icon(N node) {
             return null;

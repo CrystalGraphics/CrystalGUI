@@ -115,7 +115,7 @@ public class DockGroup extends UIElement {
         tabs.setTabOverflow(area.tabOverflow());
 
         // IntelliJ's ⋮ AT THE END OF THE TAB ROW.
-        ActionButton options = ActionButton.menu("Options", MenuId.EDITOR_GROUP_OPTIONS).icon("crystalgui:more-vertical");
+        ActionButton options = ActionButton.menu("Options", MenuId.EDITOR_GROUP_OPTIONS).icon("crystalgui:actions/more");
         options.setDropdownMark(false);
         options.context(this);
         tabs.stripActions().append(options);

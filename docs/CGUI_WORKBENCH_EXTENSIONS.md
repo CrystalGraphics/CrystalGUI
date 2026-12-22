@@ -164,12 +164,12 @@ public final class MyPanel extends UIElement implements TitleActionsContributor 
 
     private final List<ActionButton> actions = List.of(
             ActionButton.menu("New Thing…", MY_NEW_MENU)
-                    .icon("crystalgui:general/action/add").context(tree),
+                    .icon("crystalgui:actions/add").context(tree),
             ActionButton.command(TreeViewCommands.EXPAND_SELECTED)
-                    .icon("crystalgui:general/action/expandAll").context(tree)
+                    .icon("crystalgui:actions/expand-all").context(tree)
                     .hint(TreeViewCommands.EXPAND_ALL, "Press {} to expand all nodes"),
             ActionButton.command(TreeViewCommands.COLLAPSE_ALL)
-                    .icon("crystalgui:general/action/collapseAll").context(tree));
+                    .icon("crystalgui:actions/collapse-all").context(tree));
 
     public List<ActionButton> titleActions() { return actions; }
 

@@ -49,7 +49,7 @@ import java.util.regex.Pattern;
  * // .portrait { stroke: white; stroke-width: 2px; picture-shadow: 0 0 8px gold; }
  * }</pre>
  * <pre>{@code
- * new UIImage("icon(\"crystalgui:general/warningDialog\")");           // any CSS image that has one shape
+ * new UIImage("icon(\"crystalgui:status/warning\")");           // any CSS image that has one shape
  * portrait.src().set("sprite(\"mymod:textures/gui/frame.png\", \"0 0 16 16\")");
  * portrait.source(CgUiImage.icon("crystalgui:save"));
  * }</pre>

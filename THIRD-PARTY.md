@@ -27,7 +27,7 @@ this split introduces, and nothing else detects it.
 | What | Where | Licence | Notes |
 |---|---|---|---|
 | **IntelliJ diff/merge algorithms** | `core/src/main/java/com/crystalgui/text/diff/` | **Apache 2.0** | © 2000–2024 JetBrains s.r.o. **Ported source, modified** — `DiffRange` (`util/Range`), `DiffIterable` (`comparison/iterables/FairDiffIterable`), `MergeRange` (`util/MergeRange`), `MergeRanges` (`ComparisonMergeUtil.FairMergeBuilder` + `ChangeBuilder`), `ComparisonPolicy` (`comparison/ComparisonPolicy` + the equality half of `ComparisonUtil`). Each class names its upstream file and its modifications in its own javadoc, per § 4(b) |
-| IntelliJ Platform icons | `core/src/main/resources/assets/crystalgui/ui/icons/filetypes/` | Apache 2.0 | © 2000–2021 JetBrains s.r.o. Verbatim. See [ATTRIBUTION.md](core/src/main/resources/assets/crystalgui/ui/icons/ATTRIBUTION.md) |
+| IntelliJ Platform icons | `core/src/main/resources/assets/crystalgui/ui/icons/files/` | Apache 2.0 | © 2000–2021 JetBrains s.r.o. Verbatim. See [ATTRIBUTION.md](core/src/main/resources/assets/crystalgui/ui/icons/ATTRIBUTION.md) |
 | Feather icons | `core/src/main/resources/assets/crystalgui/ui/icons/` | MIT | © 2013–2023 Cole Bemis. Verbatim |
 | JetBrains Mono | `core/src/main/resources/assets/crystalgui/ui/fonts/` | **SIL OFL 1.1** | `JetBrainsMono.ttf` and `JetBrainsMono-Italic.ttf`, JetBrains' **variable** JetBrains Mono and its italic (`JetBrainsMono[wght].ttf` and `JetBrainsMono-Italic[wght].ttf` upstream; weights 100 to 800 on their `wght` axes). The **code** face — the editor and anything carrying `.__syntax__`. See [Fonts](#fonts) |
 | IBM Plex Sans | `core/src/main/resources/assets/crystalgui/ui/fonts/`, and the bank example's own copy, `examples/bank/src/main/resources/assets/bank/ui/fonts/` | **SIL OFL 1.1** | `IBMPlexSans.ttf` and `IBMPlexSans-Italic.ttf`, IBM's **variable** IBM Plex Sans and its italic (`IBM Plex Sans Var-Roman.ttf` and `Var-Italic.ttf` upstream; weights 100 to 700 on its `wght` axis; the bank example's copy is `IBMPlexSans-Regular.ttf`), © 2017 IBM Corp., Reserved Font Name "Plex". The **UI** face. Its notice, `IBMPlexSans-OFL.txt`, ships beside it. See [Fonts](#fonts) |
@@ -439,7 +439,7 @@ coffee cup, the Python, Rust and Docker logos) belong to their owners regardless
 they arrive in.
 
 This matters for what we *ship*, not for what we test against. The IntelliJ Platform file-type icons in
-`ui/icons/filetypes/` are JetBrains' own drawings of documents and are not marks. `IntelliJ_IDEA_Icon.svg`
+`ui/icons/files/` are JetBrains' own drawings of documents and are not marks. `IntelliJ_IDEA_Icon.svg`
 **is** a mark, and lives in `core/src/test/resources/` for that reason — it is the SVG renderer's torture
 test (nested groups, four `userSpaceOnUse` gradients, entirely filled polygons) and is deliberately not in
 the jar.

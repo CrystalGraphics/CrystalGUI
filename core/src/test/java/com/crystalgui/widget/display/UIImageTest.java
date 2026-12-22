@@ -68,7 +68,7 @@ public class UIImageTest extends UiDocumentTestBase {
     public void srcIsAPathOrACssImage() {
         UIImage image = new UIImage(STAR);
         assertEquals(CgUiImage.Picture.of(STAR), image.source());
-        image.src().set("icon(\"crystalgui:general/warningDialog\")");
+        image.src().set("icon(\"crystalgui:status/warning\")");
         assertTrue(image.source().toString(), image.source() instanceof CgUiImage.Icon);
         image.src().set("");
         assertEquals(CgUiImage.NONE, image.source());

@@ -52,7 +52,7 @@ public final class CueSelector {
 
     /** The picker as an application: a window per launch. */
     public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Cues").multiInstance()
-            .icon(ID)
+            .icon("crystalgui:apps/cue-selector")
             .keywords("cues", "hits", "kit")
             .window(win -> win.fraction(0.5f))
             .launch(Instance::new).build();

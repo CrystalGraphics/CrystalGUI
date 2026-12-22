@@ -18,7 +18,7 @@ import javax.annotation.Nullable;
  *
  * <p>IntelliJ puts {@code modified.svg} over the <b>Run tool window's stripe button</b> while anything is
  * executing. The rail already draws exactly that icon for its unread-dot form — {@code
- * icon("crystalgui:general/modified")}, in {@code currentColor}, positioned to overhang the glyph's
+ * icon("crystalgui:status/modified")}, in {@code currentColor}, positioned to overhang the glyph's
  * top-right — so a running badge is a style class and a colour, and no new artwork at all.</p>
  *
  * <h3>Not on editor tabs, and the reason is IntelliJ's model rather than ours</h3>

@@ -79,7 +79,7 @@ problemspanel {
     min-height: 0;
     flex-shrink: 0;
     padding: 0;
-    overlay: icon("crystalgui:general/show");
+    overlay: icon("crystalgui:actions/show");
     color: var(--problems-options-fg);
     cursor: pointer;
 
@@ -154,17 +154,17 @@ problemspanel {
     overlay-size: contain;
 
     &.severity-info {
-        overlay: icon("crystalgui:general/informationDialog");
+        overlay: icon("crystalgui:status/info");
         color: var(--problems-info-fg);
     }
 
     &.severity-warning {
-        overlay: icon("crystalgui:general/warningDialog");
+        overlay: icon("crystalgui:status/warning");
         color: var(--problems-warning-fg);
     }
 
     &.severity-error {
-        overlay: icon("crystalgui:general/statusError");
+        overlay: icon("crystalgui:status/error-small");
         color: var(--problems-error-fg);
     }
 }

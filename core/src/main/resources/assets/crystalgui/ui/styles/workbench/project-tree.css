@@ -76,15 +76,15 @@ projectfiletree {
 
 /* In breadcrumbs too */
 .noderole-module {
-    overlay: icon("crystalgui:nodes/java/module");
+    overlay: icon("crystalgui:symbols/module");
 }
 
 .noderole-source-root {
-    overlay: icon("crystalgui:nodes/java/sourceRoot");
+    overlay: icon("crystalgui:symbols/source-root");
 }
 
 .noderole-package {
-    overlay: icon("crystalgui:nodes/java/package");
+    overlay: icon("crystalgui:symbols/package");
 }
 
 .project-tree-badge {
