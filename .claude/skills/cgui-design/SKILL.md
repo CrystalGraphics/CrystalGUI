@@ -14,6 +14,7 @@ The user's words always win. If they ask for a look this file warns about, make 
 |---|---|
 | [`references/kinds-of-ui.md`](references/kinds-of-ui.md) | always, the part for your kind of UI |
 | [`references/toolbox.md`](references/toolbox.md) | before you plan the look: what CrystalGUI can draw, and what will catch you out |
+| [`references/ai-slop.md`](references/ai-slop.md) | when you attack your plan, and again with the pictures open |
 | [`references/see-it.md`](references/see-it.md) | before you draw it |
 | `docs/css/` | for any CSS you aren't certain of. It's the spec, so never guess a property from the web |
 | `core/src/main/resources/assets/crystalgui/ui/CLAUDE.md` | if you're changing CrystalGUI's own sheets. Its rules win over this file |
@@ -54,7 +55,8 @@ Add these to the brief. Keep it under a page.
 **Swap the subject for another one: a bank for the potion stall.** Whatever still fits was a default, not a choice.
 Change it, or be able to say why it belongs. Write down what you changed.
 
-These are the defaults that give a design away. Any of them can be right if the subject asks for it:
+**Then read [`ai-slop.md`](references/ai-slop.md)**, which has the patterns that give away a design nobody chose, and what to do
+instead. These are the ones CrystalGUI designs fall into first. Any of them can be right if the subject asks for it:
 
 | Default | What it usually hides |
 |---|---|
@@ -116,7 +118,8 @@ Open every picture, and go through these in order. Write down what you see, not 
    text from `28px`.
 4. **Follow the edges.** Do things that belong together line up, and sit closer to each other than to the rest?
 5. **Cover the title.** What is this UI about? If you can't tell, go back to the plan. More decoration won't fix it.
-6. **Take one thing away.** There's nearly always a border, shadow or label it's better without.
+6. **Do the count** at the end of [`ai-slop.md`](references/ai-slop.md).
+7. **Take one thing away.** There's nearly always a border, shadow or label it's better without.
 
 Fix the biggest problem first, then draw it again. **At least two rounds.** Stop when a round only finds matters of taste.
 If two rounds in a row don't improve it, the plan is wrong and not the CSS.
