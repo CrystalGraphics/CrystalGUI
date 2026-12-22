@@ -32,10 +32,9 @@ final class StatusPage extends UIElement {
         chart = new AttributeChart(fighter, "status-radar");
         UIElement charts = new UIElement().addClass("status-chart");
         charts.append(chart.next, chart.now);
-        for (int i = 0; i < fighter.attributes.size(); i++) {
-            SampleFighter.Attribute a = fighter.attributes.get(i);
+        for (SampleFighter.Attribute a : fighter.attributes) {
             UIText label = text(a.alias, "chart-label");
-            label.setVariable("--at", 360f * i / fighter.attributes.size() + "deg").setVariable("--stat", hex(a.argb));
+            label.setVariable("--stat", hex(a.argb));
             charts.append(label);
         }
         append(charts, stage, who(), power(), attributes(), foot(), scroller("resources", resources()), scroller("stats", stats()));

@@ -1,4 +1,4 @@
-<!-- The slash down the left of the menu: the glass the pages' icons stand on, and the blade. It rises, so it narrows and brightens to the top. A short branch leaves its foot, cut along its edge. -->
+<!-- The slash down the left of the menu: the glass the pages' icons stand on, and the blade. It rises, so it narrows and brightens to the top. A thin branch leaves its foot, cut along its edge and dimmer than it. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 1080" width="380" height="1080" preserveAspectRatio="none">
     <defs>
         <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
@@ -6,16 +6,16 @@
             <stop offset="1" stop-color="#06222c" stop-opacity="0.74"/>
         </linearGradient>
         <linearGradient id="blade" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0" stop-color="#1fa9c4" stop-opacity="0.2"/>
+            <stop offset="0" stop-color="#3fbdd4" stop-opacity="0.9"/>
             <stop offset="0.5" stop-color="#8fe9f5"/>
             <stop offset="1" stop-color="#ffffff"/>
         </linearGradient>
         <linearGradient id="branch" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#3cbad1" stop-opacity="0.62"/>
-            <stop offset="1" stop-color="#1fa9c4" stop-opacity="0.42"/>
+            <stop offset="0" stop-color="#1fa9c4" stop-opacity="0.5"/>
+            <stop offset="1" stop-color="#8fe9f5" stop-opacity="0.62"/>
         </linearGradient>
     </defs>
     <path d="M0 0H332L95 1080H0Z" fill="url(#glass)"/>
     <path d="M339 0H350L121 1080H102Z" fill="url(#blade)"/>
-    <path d="M151.7 935L222 1080H195L143.5 974Z" fill="url(#branch)"/>
+    <path d="M150.7 940L214 1080H205L144.7 968Z" fill="url(#branch)"/>
 </svg>
