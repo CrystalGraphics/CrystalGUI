@@ -117,7 +117,7 @@ public class LoadingWindowTest extends UiDocumentTestBase {
     }
 
     /**
-     * The build waits for the loading window's 200 ms open, not its mark: the loading window then fades out over the
+     * The build waits for the loading window's 350 ms open, not its mark: the loading window then fades out over the
      * application and goes after.
      */
     @Test
@@ -126,7 +126,7 @@ public class LoadingWindowTest extends UiDocumentTestBase {
         desktop.applicationHost().launchBehindLoading(kind, null);
         frames(3);
         assertEquals("it built during its open", 0, built);
-        frames(13);
+        frames(22);
         assertEquals("its mark held the build", 1, built);
         WindowFrame main = applicationWindow();
         assertNotNull(main);
@@ -149,7 +149,7 @@ public class LoadingWindowTest extends UiDocumentTestBase {
     public void closingTheLoadingWindowAfterTheBuildClosesTheApplication() throws InterruptedException {
         Desktop.setAnimationsEnabled(true);
         desktop.applicationHost().launchBehindLoading(kind, null);
-        frames(16);
+        frames(25);
         assertEquals(1, built);
         WindowFrame loading = null;
         for (WindowFrame window : desktop.windowManager().registry().windows()) {
