@@ -191,16 +191,15 @@ strong as it was.
 Look at what you've just written. It's an ordinary rule, in the same file as `.title` and `.panel`, and it changes one
 circle in a drawing. **To CSS, your shapes are elements like all the others.**
 
-Save both files. Then **close the *Wolf quest* window and open it again.** Your Java reads `potion.svg` when it makes the
-page, so it needs a new page to see the new class. You'll do that each time you change the drawing. When you only change
-the CSS, you can leave the window open.
+Save both files, and keep an eye on the *Wolf quest* window. It listens for your drawing as well as your stylesheet, just as the
+drawing board did, so there's nothing to restart.
 
 **You should see:** the same potion, with a much weaker glow.
 
 <p><img src="../../../../images/css/svg/introduction/08-put-it-on-your-page/dim.webp" alt="The potion in its frame, close up. Its purple glow is faint, and the gold sparkle is still there" width="430"></p>
 
-**If you don't:** close the window and open it again. If the glow is still strong, check the dot in `.glow`, and that the
-class is on the circle below `<!-- the glow -->`.
+**If you don't:** check the dot in `.glow`, and that the class is on the circle below `<!-- the glow -->`. If you've made a mistake
+in the drawing itself, such as a missing `"`, the window keeps your last good potion, and the game's log says which line to look at.
 
 ---
 
@@ -228,7 +227,7 @@ At the end of `quest.css`:
 
 </details>
 
-You changed the drawing, so close the window and open it again.
+Save both files.
 
 **You should see:** a calm potion with a faint glow, and no star. The star's still in the drawing, but its opacity is `0`.
 
@@ -307,7 +306,7 @@ time. **An attribute only says what a shape looks like until a stylesheet has so
 chooses a shape beats its attributes, and that's also why `fill`, `stroke` and `stop-color` have the same names in both
 places.
 
-Close the window and open it again, then point at the strip.
+Save both files, then point at the strip.
 
 **You should see:** the top of the liquid turns nearly white, together with the glow and the sparkle.
 
@@ -316,7 +315,7 @@ Close the window and open it again, then point at the strip.
 | <img src="../../../../images/css/svg/introduction/08-put-it-on-your-page/asleep.webp" alt="The potion in its frame, close up. Its glow is faint, and there's no sparkle beside its neck" width="430"> | <img src="../../../../images/css/svg/introduction/08-put-it-on-your-page/awake.webp" alt="The potion with a strong purple glow, a nearly white surface, a gold sparkle and a brighter frame" width="430"> |
 
 **If you don't:** if everything works except the liquid, check that `class="liquid-top"` is on the first `<stop>` of the
-pot called `liquid`, and that you've opened the window again since you added it.
+pot called `liquid`, and that you've saved `potion.svg` too.
 
 Try doing that to a PNG.
 
