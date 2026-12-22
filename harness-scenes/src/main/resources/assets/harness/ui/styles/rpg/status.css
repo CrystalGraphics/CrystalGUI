@@ -83,6 +83,8 @@
         &::part(axis-label) { font-size: 1px; visibility: hidden; }
     }
 
+    .chart-label { display: none; }
+
     /* The fighter, on their attributes. The floor's perspective is close to the view's own, and rpg/room.shader's too */
     .stage { position: absolute; left: 50%; top: 100px; width: 900px; height: 920px; margin-left: -450px; }
     .stage-view, .stage-hand { position: absolute; inset: 0; background: transparent; }

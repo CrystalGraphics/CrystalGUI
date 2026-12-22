@@ -1,6 +1,7 @@
 package com.crystalgui.harness.scene.rpg;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -15,12 +16,16 @@ final class RpgMenu extends UIElement {
     enum Look {
         ROOM("room"), SCOUTER("scouter"), HEXAGON("hexagon"), SLASH("slash"),
         /** {@link #SLASH} in the teal room, with none of the world. */
-        SLASH_ROOM("slash");
+        SLASH_ROOM("slash", "in-room"),
+        /** And with the chart behind the fighter, as tall as they are; then with its attributes named. */
+        SLASH_CHART("slash", "in-room", "chart-behind"), SLASH_CHART_NAMED("slash", "in-room", "chart-behind", "chart-named");
 
         final String sheet;
+        private final List<String> changes;
 
-        Look(String sheet) {
+        Look(String sheet, String... changes) {
             this.sheet = sheet;
+            this.changes = List.of(changes);
         }
     }
 
@@ -77,7 +82,7 @@ final class RpgMenu extends UIElement {
 
     void look(Look look) {
         for (Look l : Look.values()) toggleClass("look-" + l.sheet, l.sheet.equals(look.sheet));
-        toggleClass("in-room", look == Look.SLASH_ROOM);
+        for (String change : List.of("in-room", "chart-behind", "chart-named")) toggleClass(change, look.changes.contains(change));
     }
 
     StatusPage status() {
