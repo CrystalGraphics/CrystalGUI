@@ -132,6 +132,25 @@ In a dev run, saving a theme, a scheme or `themes/base.css` shows it at once whe
 through `@extends`. F3+T reads them all again. A file with a mistake is refused, with the reason in the log, and the
 version before it stays. Correct it and save: that registers it even if it had never been accepted.
 
+### How a theme moves
+
+A theme also decides how the UI moves. `base.css` holds the motions, a time and a curve in one variable each, so every
+theme has them; a comment over each names what plays it. A theme changes only what it wants different:
+
+```css
+theme {
+    --motion-move-fast: 350ms spring(0.4);      /* the snap preview, a dialog's nudge, ... */
+    --window-open-motion: 500ms spring(0.25);   /* only a window opening */
+}
+```
+
+- **Fades and moves are apart**: `--motion-fade-*` for colour and opacity, `--motion-move-*` for position and size. Only
+  a move may use `spring()`: a colour past its end clamps, which reads as a flicker.
+- **In a sheet**, use one as part of an item, with a delay after it: `transition: width var(--motion-move, 300ms ease-out) 150ms`.
+- **In Java**, `EffectTiming.of(element, "--motion-move", "300ms ease-out")` answers the element's own.
+- **A new rule takes a role.** `StyleGovernanceTest` fails on a time of a sheet's own unless the rule is named in
+  `OWN_TIMES`: a sequence timed against itself (the taskbar's entrance, the loading mark), a loop.
+
 ## 4. Authoring an editor colour scheme
 
 Same file shape, opening with `@scheme <name>`, living in `ui/schemes/`. A scheme may define
@@ -520,6 +539,13 @@ editor scheme's.
 | `--menubar-hover-bg` | `var(--hover-bg)` | base.css |
 | `--menubar-open-fg` | `var(--fg)` | base.css |
 | `--modified` | `#E2C08D` | crystal-dark.css |
+| `--motion-fade` | `250ms ease-out` | base.css |
+| `--motion-fade-fast` | `150ms ease-out` | base.css |
+| `--motion-fade-slow` | `450ms ease-out` | base.css |
+| `--motion-leave` | `200ms cubic-bezier(0.333333, 0.666667, 0.666667, 1)` | base.css |
+| `--motion-move` | `300ms cubic-bezier(0, 0, 0, 1)` | base.css |
+| `--motion-move-fast` | `150ms ease-out` | base.css |
+| `--motion-move-slow` | `350ms cubic-bezier(0, 0, 0, 1)` | base.css |
 | `--nav-arrow-fg` | `var(--fg-secondary)` | base.css |
 | `--nav-label-fg` | `var(--fg-secondary)` | base.css |
 | `--nav-sidebar-bg` | `var(--surface-panel)` | base.css |
@@ -825,10 +851,12 @@ editor scheme's.
 | `--taskbar-entry-attention-off-bg` | `var(--attention-clear)` | base.css |
 | `--taskbar-entry-badge-bg` | `var(--error)` | base.css |
 | `--taskbar-entry-badge-fg` | `var(--fg-on-accent)` | base.css |
+| `--taskbar-entry-close-motion` | `280ms cubic-bezier(0.333333, 1, 0.666667, 1)` | base.css |
 | `--taskbar-entry-fg` | `var(--fg)` | base.css |
 | `--taskbar-entry-hidden-fg` | `var(--fg)` | base.css |
 | `--taskbar-entry-hover-bg` | `var(--hover-bg)` | base.css |
 | `--taskbar-entry-hover-fg` | `var(--fg)` | base.css |
+| `--taskbar-entry-open-motion` | `400ms cubic-bezier(0.333333, 1, 0.666667, 1)` | base.css |
 | `--taskbar-entry-progress` | `var(--accent-soft)` | base.css |
 | `--taskbar-focus-ring` | `#FFFFFF` | crystal-dark.css |
 | `--taskbar-glass-tint` | `#20202013` | crystal-dark.css |
@@ -861,6 +889,7 @@ editor scheme's.
 | `--window-bg` | `var(--surface-panel)` | base.css |
 | `--window-close-hover-bg` | `var(--error)` | base.css |
 | `--window-close-hover-fg` | `var(--fg-on-accent)` | base.css |
+| `--window-close-motion` | `var(--motion-leave)` | base.css |
 | `--window-control-fg` | `var(--fg-secondary)` | base.css |
 | `--window-control-hover-bg` | `var(--pressed-bg)` | base.css |
 | `--window-control-hover-fg` | `var(--fg)` | base.css |
@@ -883,6 +912,11 @@ editor scheme's.
 | `--window-icon-tile-5-end` | `#28599E` | crystal-dark.css |
 | `--window-icon-tile-6` | `#D85A7A` | crystal-dark.css |
 | `--window-icon-tile-6-end` | `#D03796` | crystal-dark.css |
+| `--window-maximise-easing` | `cubic-bezier(0.25, 0.46, 0.45, 0.94)` | base.css |
+| `--window-maximise-time` | `250ms` | base.css |
+| `--window-minimise-motion` | `220ms cubic-bezier(0.333333, 0.666667, 0.666667, 1)` | base.css |
+| `--window-open-motion` | `var(--motion-move-slow)` | base.css |
+| `--window-restore-motion` | `450ms cubic-bezier(0.3, 0, 0.15, 1)` | base.css |
 | `--window-title-active-bg` | `var(--surface-base)` | base.css |
 | `--window-title-active-fg` | `var(--fg)` | base.css |
 | `--window-title-bg` | `var(--surface-base)` | base.css |

@@ -233,7 +233,7 @@ switch:checked {
 switch .__spacer__,
 switch::part(spacer) {
     flex-grow: 0;
-    transition: flex-grow 150ms ease;
+    transition: flex-grow var(--motion-move-fast, 150ms ease-out);
 }
 switch:checked .__spacer__,
 switch:checked::part(spacer) {

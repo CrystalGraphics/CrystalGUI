@@ -189,7 +189,7 @@ dockgroup > tabview > .__panes__,
     overlay-size: contain;
     color: var(--panel-header-icon, #A0A0A0);
     opacity: 0;
-    transition: opacity 120ms ease;
+    transition: opacity var(--motion-fade-fast, 150ms ease-out);
 }
 
 .__panel-header__ .__hide__ {
@@ -1913,13 +1913,13 @@ dockgroup > tabview > .__strip__ > .__strip-bar__ {
 
 .__window__.__app-crystalgui-editor__ > .__title-bar__ {
     min-height: 44px;
-    transition: background-color 250ms ease-out;
+    transition: background-color var(--motion-fade, 250ms ease-out);
 }
 
 .__window__.__app-crystalgui-editor__.__adopted__ {
     background: var(--window-bg, #191A1C);
     backdrop-filter: none;
-    transition: background-color 250ms ease-out;
+    transition: background-color var(--motion-fade, 250ms ease-out);
 }
 
 .__window__.__app-crystalgui-editor__.__adopted__ > .__title-bar__,

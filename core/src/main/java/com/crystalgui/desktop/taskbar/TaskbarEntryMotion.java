@@ -1,7 +1,5 @@
 package com.crystalgui.desktop.taskbar;
 
-import com.crystalgraphics.easing.CgEasing;
-import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.style.animation.Animation;
 import com.crystalgui.style.animation.EffectTiming;
 import com.crystalgui.style.animation.Keyframe;
@@ -34,13 +32,6 @@ import java.util.Arrays;
  */
 final class TaskbarEntryMotion {
 
-    /** A strip item opening is a small local motion; the row parts gently and the button fades in. */
-    private static final double OPEN_MS = 400;
-    /** Closing is a little quicker. */
-    private static final double CLOSE_MS = 280;
-    /** Decelerating in both directions: an exit that speeds up is gone before the eye follows it. */
-    private static final CgEasing CURVE = CgEasings.OUT_CUBIC;
-
     private final UIElement entry;
     private final boolean opening;
     private final Runnable onDone;
@@ -72,9 +63,11 @@ final class TaskbarEntryMotion {
         Keyframe shut = Keyframe.at(opening ? 0 : 1).set("width", "0px").set("padding-left", "0px")
                 .set("padding-right", "0px").set("opacity", "0");
         Keyframe full = Keyframe.at(opening ? 1 : 0).set("width", "calc-size(auto, size)").set("opacity", "1");
-        EffectTiming timing = EffectTiming.of(opening ? OPEN_MS : CLOSE_MS).easing(CURVE);
+        EffectTiming timing = opening
+                ? EffectTiming.of(entry, "--taskbar-entry-open-motion", "400ms cubic-bezier(0.333333, 1, 0.666667, 1)")
+                : EffectTiming.of(entry, "--taskbar-entry-close-motion", "280ms cubic-bezier(0.333333, 1, 0.666667, 1)");
         // A leaving entry holds shut until it is dropped, rather than showing whole for the frame between
-        if (!opening) timing.fill(EffectTiming.Fill.FORWARDS);
+        if (!opening) timing = timing.fill(EffectTiming.Fill.FORWARDS);
         Animation started = entry.animate(opening ? Arrays.asList(shut, full) : Arrays.asList(full, shut), timing);
         playing = started;
         started.finished().thenRun(() -> {

@@ -364,7 +364,7 @@ texteditor .__zoom-indicator__ {
     border-radius: 6px;
     z-index: 7;
     opacity: 0;
-    transition: opacity 0.45s;
+    transition: opacity var(--motion-fade-slow, 450ms ease-out);
 }
 
 texteditor .__zoom-indicator__.__shown__ {

@@ -1,8 +1,6 @@
 package com.crystalgui.desktop.taskbar;
 
-import com.crystalgraphics.easing.CgEasing;
 import com.crystalgui.core.signal.Connection;
-import com.crystalgraphics.easing.CgEasings;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.desktop.window.WindowRegistry;
 import com.crystalgui.style.animation.Animation;
@@ -49,10 +47,6 @@ final class TaskbarReorder {
     record Payload(UIElement entry) {
     }
 
-    /** As an entry's arrival and close: @see TaskbarEntryMotion. */
-    private static final double SLIDE_MS = 150;
-    private static final CgEasing CURVE = CgEasings.OUT_QUAD;
-
     private final Taskbar taskbar;
     private final UIElement row;
 
@@ -84,14 +78,20 @@ final class TaskbarReorder {
         float fromX, fromY;
         @Nullable
         Animation playing;
+        EffectTiming timing;
 
         /** Where the slide draws it now: its offset less the part eased away. */
         float remain() {
-            if (playing == null) return 0f;
-            Double at = playing.currentTime();
-            double progress = at == null ? 1.0 : Math.min(1.0, at / SLIDE_MS);
-            return (float) (1.0 - CURVE.ease(progress));
+            return playing == null ? 0f : left(playing, timing);
         }
+    }
+
+    /** The part of a slide still to go, of 1: nothing once it is over. */
+    static float left(Animation playing, EffectTiming timing) {
+        Double at = playing.currentTime();
+        double elapsed = at == null ? timing.duration() : at - timing.delay();
+        if (elapsed >= timing.duration()) return 0f;
+        return (float) (1.0 - timing.easing().ease(Math.max(0, elapsed / timing.duration())));
     }
 
     TaskbarReorder(Taskbar taskbar, UIElement row) {
@@ -260,10 +260,11 @@ final class TaskbarReorder {
         if (slide.playing != null) slide.playing.cancel();
         slide.fromX = dx;
         slide.fromY = dy;
+        slide.timing = EffectTiming.of(element, "--motion-move-fast", "150ms ease-out");
         Animation playing = element.animate(Arrays.asList(
                         Keyframe.at(0).set(StylePropertyRegistry.TRANSLATE.name, dx + "px " + dy + "px"),
                         Keyframe.at(1).set(StylePropertyRegistry.TRANSLATE.name, "0px 0px")),
-                EffectTiming.of(SLIDE_MS).easing(CURVE));
+                slide.timing);
         slide.playing = playing;
         playing.finished().thenRun(() -> {
             if (slides.get(element) != slide || slide.playing != playing) return;

@@ -114,7 +114,7 @@ gallery .gg-nav-item {
     border: 0px;
     border-radius: var(--radius-control, 8px);
     cursor: pointer;
-    transition: background-color 140ms ease-out, color 140ms ease-out;
+    transition: background-color var(--motion-fade-fast, 150ms ease-out), color var(--motion-fade-fast, 150ms ease-out);
 }
 
 gallery .gg-nav-item:hover {
@@ -179,7 +179,7 @@ gallery button.gg-run {
     background: var(--accent, #3574F0);
     color: var(--fg-on-accent, #FFFFFF);
     font-weight: bold;
-    transition: background-color 140ms ease-out;
+    transition: background-color var(--motion-fade-fast, 150ms ease-out);
 }
 
 gallery button.gg-run:hover {
@@ -414,7 +414,7 @@ gallery button.gg-segment {
     background: #00000000;
     color: var(--fg-secondary, #9DA0A8);
     border-radius: 6px;
-    transition: background-color 140ms ease-out, color 140ms ease-out;
+    transition: background-color var(--motion-fade-fast, 150ms ease-out), color var(--motion-fade-fast, 150ms ease-out);
 }
 
 gallery button.gg-segment:hover {
@@ -469,7 +469,7 @@ gallery .gg-cell {
     border-radius: 8px;
     background-color: var(--surface-recessed, #131416);
     border: 1px var(--gg-slot-edge, #2F3237) solid;
-    transition: background-color 120ms ease-out;
+    transition: background-color var(--motion-fade-fast, 150ms ease-out);
 }
 
 gallery .gg-cell:hover {

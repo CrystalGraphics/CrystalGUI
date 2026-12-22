@@ -54,8 +54,8 @@ desktop .__windows__ > view-transition {
 }
 
 ::view-transition-group(*.window) {
-    animation-duration: 250ms;
-    animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    animation-duration: var(--window-maximise-time, 250ms);
+    animation-timing-function: var(--window-maximise-easing, cubic-bezier(0.25, 0.46, 0.45, 0.94));
 }
 
 /* A window's motions, each a state WindowAnimator plays (UIElement.playState): GNOME Shell's numbers, tuned by eye
@@ -65,7 +65,8 @@ desktop .__windows__ > view-transition {
 /* Opening: grows from 95% about its centre on Fluent's fast-out-slow-in as it fades in, much faster */
 window:state(opening) {
     transform-origin: 50% 50%;
-    animation: window-open 350ms cubic-bezier(0, 0, 0, 1) both, window-fade-in 120ms linear both;
+    animation: window-open var(--window-open-motion, 350ms cubic-bezier(0, 0, 0, 1)) both,
+               window-fade-in var(--motion-fade-fast, 150ms ease-out) both;
 }
 
 @keyframes window-open {
@@ -98,7 +99,7 @@ window:state(fading-out) {
 window:state(closing),
 window:state(leaving) {
     transform-origin: 50% 50%;
-    animation: window-close 200ms cubic-bezier(0.333333, 0.666667, 0.666667, 1) both;
+    animation: window-close var(--window-close-motion, 200ms cubic-bezier(0.333333, 0.666667, 0.666667, 1)) both;
 }
 
 @keyframes window-close {
@@ -110,12 +111,13 @@ window:state(leaving) {
    sets), fading evenly as it goes. Restoring is the way back, slower, settling long; its fade ends well before it lands */
 window:state(minimising) {
     transform-origin: 0px 0px;
-    animation: window-minimise 220ms cubic-bezier(0.333333, 0.666667, 0.666667, 1) both, window-fade-out 220ms linear both;
+    animation: window-minimise var(--window-minimise-motion, 220ms cubic-bezier(0.333333, 0.666667, 0.666667, 1)) both,
+               window-fade-out var(--window-minimise-motion, 220ms cubic-bezier(0.333333, 0.666667, 0.666667, 1)) both;
 }
 
 window:state(restoring) {
     transform-origin: 0px 0px;
-    animation: window-restore 450ms cubic-bezier(0.3, 0, 0.15, 1) both,
+    animation: window-restore var(--window-restore-motion, 450ms cubic-bezier(0.3, 0, 0.15, 1)) both,
                window-fade-in 330ms cubic-bezier(0.333333, 0.666667, 0.666667, 1) both;
 }
 
@@ -284,7 +286,7 @@ taskbar .__start-button__ {
     margin-right: 12px;
     justify-content: center;
     align-items: center;
-    transition: background-color 140ms ease-out;
+    transition: background-color var(--motion-fade-fast, 150ms ease-out);
     border-radius: var(--radius-control, 8px);
     background: none;
     background-color: transparent;
@@ -300,7 +302,7 @@ taskbar .__start-button__:active {
 
 taskbar .__start-button__.__menu-open__ {
     background-color: var(--taskbar-entry-active-hover-bg, #FFFFFF1F);
-    transition: background-color 250ms ease-out;
+    transition: background-color var(--motion-fade, 250ms ease-out);
 }
 
 taskbar .__start-button__.__pointed__::part(pre-icon) {
@@ -317,7 +319,7 @@ taskbar .__start-button__::part(pre-icon) {
     flex-shrink: 0;
     overlay: icon("crystalgui:start");
     overlay-size: contain;
-    transition: overlay-tint 140ms ease-out;
+    transition: overlay-tint var(--motion-fade-fast, 150ms ease-out);
 }
 
 taskbar .__show-desktop__ {
@@ -332,7 +334,7 @@ taskbar .__show-desktop__ {
     border-radius: 0px;
     background: none;
     background-color: transparent;
-    transition: background-color 140ms ease-out;
+    transition: background-color var(--motion-fade-fast, 150ms ease-out);
     cursor: default;
 }
 
@@ -383,7 +385,7 @@ launcher .__app-row__ {
 launcher .__app-row__ {
     cursor: pointer;
     background-color: transparent;
-    transition: background-color 140ms ease-out;
+    transition: background-color var(--motion-fade-fast, 150ms ease-out);
 }
 
 launcher .__app-row__:hover {
@@ -450,7 +452,7 @@ taskbar .__entry__ {
     background: none;
     background-color: transparent;
     color: var(--taskbar-entry-fg, #9DA0A8);
-    transition: background-color 140ms ease-out, color 140ms ease-out;
+    transition: background-color var(--motion-fade-fast, 150ms ease-out), color var(--motion-fade-fast, 150ms ease-out);
     cursor: default;
 }
 
@@ -486,7 +488,7 @@ taskbar .__entry__.__menu-open__ {
     color: var(--taskbar-entry-active-fg, #FFFFFF);
     background: none;
     background-color: var(--taskbar-entry-active-hover-bg, #FFFFFF1F);
-    transition: background-color 250ms ease-out, color 250ms ease-out;
+    transition: background-color var(--motion-fade, 250ms ease-out), color var(--motion-fade, 250ms ease-out);
 }
 
 taskbar .__entry__.__hidden__ {
@@ -502,7 +504,9 @@ taskbar .__entry__::part(indicator) {
     border-radius: 2px;
     transform: translate(-6px, 0);
     background-color: var(--taskbar-indicator, #9DA0A8);
-    transition: background-color 150ms ease-out, width 150ms ease-out, transform 150ms ease-out;
+    transition: background-color var(--motion-fade-fast, 150ms ease-out),
+                width var(--motion-move-fast, 150ms ease-out),
+                transform var(--motion-move-fast, 150ms ease-out);
 }
 
 taskbar .__entry__.__hidden__::part(indicator) {
@@ -583,7 +587,7 @@ taskbar .__entry__.__attention__.__flash-held__ {
 }
 
 taskbar .__entry__.__flash-ending__ {
-    transition: background-color 450ms ease-out, color 450ms ease-out;
+    transition: background-color var(--motion-fade-slow, 450ms ease-out), color var(--motion-fade-slow, 450ms ease-out);
 }
 
 taskbar .__entry__ .__badge__ {
@@ -1060,7 +1064,8 @@ taskbar > .__window-preview__,
 .__preview-row__ {
     transform: translate(0, 0%);
     clip-path: inset(0 0 0 0 round var(--radius-panel, 16px));
-    transition: transform 250ms cubic-bezier(0, 0, 0, 1), clip-path 250ms cubic-bezier(0, 0, 0, 1),
+    transition: transform var(--motion-move, 300ms cubic-bezier(0, 0, 0, 1)),
+                clip-path var(--motion-move, 300ms cubic-bezier(0, 0, 0, 1)),
             display 83ms linear;
 }
 
@@ -1121,12 +1126,14 @@ menu.__jump-list__ {
     transform: translate(0, 0%);
     clip-path: inset(0 0 0 0 round var(--radius-panel, 16px));
     /* A transition plays the list of the state it goes to, so the open names its own. */
-    transition: opacity 120ms ease-out, display 120ms ease-out allow-discrete;
+    transition: opacity var(--motion-fade-fast, 150ms ease-out),
+                display var(--motion-fade-fast, 150ms ease-out) allow-discrete;
 }
 
 menu.__jump-list__:open {
-    transition: transform 300ms 150ms cubic-bezier(0.2, 0.8, 0.2, 1), clip-path 300ms 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
-            opacity 140ms 150ms ease-out, display 120ms ease-out;
+    transition: transform var(--motion-move, 300ms cubic-bezier(0, 0, 0, 1)) 150ms,
+                clip-path var(--motion-move, 300ms cubic-bezier(0, 0, 0, 1)) 150ms,
+            opacity var(--motion-fade-fast, 150ms ease-out) 150ms, display var(--motion-fade-fast, 150ms ease-out);
 }
 
 menu.__jump-list__.__rising__ {
@@ -1227,7 +1234,7 @@ menu.__jump-list__ menuitem {
     flex-shrink: 0;
     align-self: center;
     /* TaskbarPreviews.SWITCH_NANOS: the slide and the cross-fade take as long. */
-    transition: width 300ms ease-out;
+    transition: width var(--motion-move, 300ms cubic-bezier(0, 0, 0, 1));
     justify-content: center;
     align-items: center;
 }
@@ -1275,7 +1282,8 @@ menu.__jump-list__ menuitem {
     border-color: var(--switcher-entry-border, #00000000);
     border-radius: var(--radius-panel, 16px);
     background-color: transparent;
-    transition: background-color 120ms ease-out, border-color 120ms ease-out;
+    transition: background-color var(--motion-fade-fast, 150ms ease-out),
+                border-color var(--motion-fade-fast, 150ms ease-out);
 }
 
 .__switcher-entry__:hover {
