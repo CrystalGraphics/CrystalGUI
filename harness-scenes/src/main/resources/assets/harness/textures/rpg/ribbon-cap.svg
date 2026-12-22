@@ -1,6 +1,6 @@
 <!--
   The end of RPG-Core's title ribbon, traced off its 1.7.10 menu_title.png: a diagonal, then a thin tail that fades out.
-  Three outlines on each other, dark rim, bright bevel and face, so the bevel follows the whole edge. scouter.css draws
+  A dark rim, a bright bevel and a face, each cut out of the one round it so that the face can be see-through. scouter.css draws
   the bar it ends, at the same 27 units tall.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 27" width="56" height="27">
@@ -24,7 +24,7 @@
         </linearGradient>
     </defs>
 
-    <path d="M0 0 L56 0 L56 8 L13 8 L0 27 Z" fill="url(#rim)"/>
-    <path d="M0 2 L56 2 L56 6 L11.6 6 L0 25 Z" fill="url(#bevel)"/>
-    <path d="M0 3 L56 3 L56 5 L11 5 L0 24 Z" fill="url(#face)"/>
+    <path d="M0 0 L56 0 L56 8 L13 8 L0 27 Z M0 2 L56 2 L56 6 L11.6 6 L0 25 Z" fill="url(#rim)" fill-rule="evenodd"/>
+    <path d="M0 2 L56 2 L56 6 L11.6 6 L0 25 Z M0 3 L56 3 L56 5 L11 5 L0 24 Z" fill="url(#bevel)" fill-rule="evenodd"/>
+    <path d="M0 3 L56 3 L56 5 L11 5 L0 24 Z" fill="url(#face)" fill-opacity="0.66"/>
 </svg>
