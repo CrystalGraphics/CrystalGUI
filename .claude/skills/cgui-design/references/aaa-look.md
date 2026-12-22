@@ -4,6 +4,11 @@
 Duty and the PS5's own menus. They all have quirks, but they share this: **sharp, confident and quiet, with the art doing
 the showing and the UI doing the talking.** It should look like a studio shipped it.
 
+**This look isn't settled yet.** The user hasn't approved a sample. They found a dark, Call of Duty-style raid menu too much like an
+action game, and asked for something closer to GTA and *Dragon Ball: Sparking! Zero*. A sunset pause menu and a slanted
+fighter select weren't what they had in mind either. So before a big design, **ask for a picture or two of screens they like**, and
+follow those over anything below.
+
 **It's not a phone game.** That's the easiest mistake to make here, because cute is the quickest way to give a design a
 character. If a picture looks like it wants to be tapped, start again.
 
