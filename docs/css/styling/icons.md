@@ -281,7 +281,8 @@ grid, and `0, 0` is its top-left corner. CrystalGUI makes the whole grid bigger 
 
 `width="16"` and `height="16"` are the icon's own size in pixels. CrystalGUI doesn't use that size here, because the
 icon fits the element instead. Drawing apps such as Inkscape and Figma can also save SVG files, so you don't have to
-write one by hand.
+write one by hand. If you'd like to, [Introduction to SVG](../svg/introduction/01-introduction-to-svg.md) teaches it from the
+beginning.
 
 ### More icons come with CrystalGUI
 
@@ -306,11 +307,8 @@ Each of these goes in `icon(...)` in the same way, such as `overlay: icon("cryst
 
 Each variation starts from the example above, so undo each one before you try the next. If you already have a rule with
 the same selector, add the new lines to it, and replace any that set the same property. Otherwise, put the new rule at
-the end of `jukebox.css`. Saving that file changes the open window straight away. If you change any Java, restart the
-game.
-
-**If you change an SVG file,** the icon doesn't change when you save it. To see the change, hold **F3** and press **T**
-while there are no menus or windows open.
+the end of `jukebox.css`. Saving that file, or your icon's SVG file, changes the open window straight away. If you
+change any Java, restart the game.
 
 ### Give one icon its own colour
 
@@ -428,6 +426,7 @@ use it in your mod. Then open the file in a text editor, and check these:
 
 - [CrystalGUI's icons](../reference/images/icons.md) has a picture and a name for every icon that comes with CrystalGUI.
 - [Image values](../reference/images/image-values.md#icon) has every value for `icon()` and `shape()`.
+- [SVG](../svg/README.md) shows how to draw your own pictures, and change their shapes from your stylesheet.
 - [Use overlays, masks and clip-path to draw over elements or cut them into
   shapes](draw-and-cut-shapes-with-overlays-masks-and-clip-path.md) shows other ways to use overlays.
 - [Use images and Minecraft's sprites](images-and-sprites.md) shows how to use pictures instead, such as Minecraft's

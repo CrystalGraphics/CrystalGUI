@@ -22,7 +22,9 @@ it as a picture. That needs no Java at all.
 
 ## Make an SvgElement
 
-There are two ways, and you can mix them.
+There are two ways, and you can mix them. The potion is read from text, and the target is built shape by shape:
+
+<p><img src="../../../../images/css/svg/reference/java/two-ways.webp" alt="Two drawings: a cream bottle with purple liquid in it, and a red and cream target with three rings" width="800"></p>
 
 ### Read it from text
 
@@ -78,7 +80,27 @@ public class TargetPage extends UIElement {
 }
 ```
 
-They're in `com.crystalgraphics.svg.element`, unless the table says otherwise:
+A shape you build has no colours of its own, so it's black until your CSS says otherwise:
+
+```css
+.target {
+    width: 180px;
+}
+
+.outer {
+    fill: #d9484c;
+}
+
+.middle {
+    fill: #f4e9d8;
+}
+
+.inner {
+    fill: #d9484c;
+}
+```
+
+The classes are in `com.crystalgraphics.svg.element`, unless the table says otherwise:
 
 | In an SVG | In Java |
 |---|---|
@@ -101,19 +123,22 @@ Everything that can hold other elements has `append(...)`, such as a `g`.
 
 ## Give it a size
 
-Your CSS sizes the drawing like any other element:
+Your CSS sizes the drawing like any other element. Each of these has a `viewBox` of `0 0 120 120`, and a dark background that
+shows how big the element is:
+
+<p><img src="../../../../images/css/svg/reference/java/element-sizes.webp" alt="The same potion three times: small in the middle of a wide background, large on a square one, and a little smaller on a square one" width="880"></p>
 
 ```css
 .potion {
-    width: 180px;
+    width: 160px;
 }
 ```
 
 | What your CSS sets | How big it is |
 |---|---|
-| [width](../../reference/layout/basics/size.md#width) and [height](../../reference/layout/basics/size.md#height) | exactly that. A drawing of another shape is fitted inside, as [preserveAspectRatio](files.md#fit-a-file-into-its-element) says |
-| only one of them | the other follows the `viewBox`'s shape, so a square drawing `180px` wide is `180px` tall |
-| neither | one pixel for each unit of the `viewBox`, or `300px` by `150px` if there isn't one |
+| [width](../../reference/layout/basics/size.md#width) and [height](../../reference/layout/basics/size.md#height) | exactly that, as in the first picture. A drawing of another shape is fitted inside, as [preserveAspectRatio](files.md#fit-a-file-into-its-element) says |
+| only one of them | the other follows the `viewBox`'s shape, so a square drawing `160px` wide is `160px` tall, as in the second picture |
+| neither | one pixel for each unit of the `viewBox`, as in the third picture, or `300px` by `150px` if there isn't one |
 
 - **Set both if there's a [foreignObject](elements.md#foreignobject) in the drawing.** At the moment, a drawing
   that has one doesn't work out its own height.
@@ -125,7 +150,13 @@ Your CSS sizes the drawing like any other element:
 
 Shapes have types, classes and ids, so [selectors](../../core/03-selectors.md) choose them as they choose any element:
 
+<p><img src="../../../../images/css/svg/reference/java/hover.webp" alt="A bottle of purple liquid. When the pointer moves onto it, the liquid turns pink, and it turns purple again when the pointer leaves" width="480"></p>
+
 ```css
+#liquid {
+    transition: fill 0.3s;
+}
+
 .potion:hover #liquid {
     fill: #ff7ac6;
 }
@@ -517,6 +548,10 @@ public final class NotePage extends UIElement {
     color: #4a3418;
 }
 
+.note button {
+    font-size: 10px;
+}
+
 .seal {
     fill: #b3261e;
     transform-box: fill-box;
@@ -534,6 +569,8 @@ public final class NotePage extends UIElement {
 
 - **What's in it grows with the drawing.** Its sizes are in the drawing's units, so `11px` text is `17.9px` here, because
   `240` units fill `390px`.
+- **Its text takes its colour from `color`,** as it does outside a drawing. The drawing's own `fill` and `stroke` don't
+  reach what's in the rectangle.
 - **It's always in front of the drawing's shapes,** wherever you append it, and takes the pointer first.
 - **What doesn't fit in the rectangle is cut off.**
 

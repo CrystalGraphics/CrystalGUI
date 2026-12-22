@@ -500,7 +500,7 @@ curve:
 ### Choose which way an arc goes
 
 Two points can be joined by four different arcs of the same size. `A`'s fourth and fifth numbers choose one, and each is
-`0` or `1`. Here the pen starts at the left dot, at `34 40`, and goes to the right one, at `86 40`:
+`0` or `1`. Here the pen starts at the left dot, at `34 60`, and goes to the right one, at `86 60`:
 
 <p><img src="../../../../images/css/svg/reference/shapes/arc-flags.webp" alt="Two overlapping dashed circles through the same two dots. In each card a different part is yellow: the short way below, the short way above, the long way round one circle, and the long way round the other" width="880"></p>
 

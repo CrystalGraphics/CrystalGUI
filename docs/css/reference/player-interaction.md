@@ -167,7 +167,7 @@ Leaving out the background and the captions:
 |---|---|---|
 | `auto` | the element takes clicks and `:hover` | `pointer-events: auto` |
 | `none` | clicks and `:hover` go to whatever is behind it | `pointer-events: none` |
-| `painted`, `fill`, `stroke`, `all`, `bounding-box` | for a shape in an SVG: which part of it takes clicks. Its painted parts, its inside, its line, both whether they're painted or not, or the whole rectangle round it. On any other element they're the same as `auto` | `pointer-events: stroke` |
+| `painted`, `fill`, `stroke`, `all`, `bounding-box` | for a shape in an SVG: which part of it takes clicks ([with pictures](../svg/reference/interaction.md#choose-which-part-of-a-shape-counts)). Its painted parts, its inside, its line, both whether they're painted or not, or the whole rectangle round it. On any other element they're the same as `auto` | `pointer-events: stroke` |
 | `visiblepainted`, `visiblefill`, `visiblestroke` | the same as `painted`, `fill` and `stroke`, but only while the shape is visible | `pointer-events: visiblefill` |
 
 **How it combines:** it's inherited, so the elements inside let the pointer through too, unless one of them has

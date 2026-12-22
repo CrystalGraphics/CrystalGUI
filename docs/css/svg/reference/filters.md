@@ -737,7 +737,8 @@ With no light inside it, the step is left out, and the log has a warning.
 
 ### feConvolveMatrix
 
-Works out each pixel from the ones around it, which can sharpen a picture or find its edges:
+Works out each pixel from the ones around it, which can sharpen a picture or find its edges. These are three times their
+real size, so you can see the pixels:
 
 <p><img src="../../../../images/css/svg/reference/filters/convolve.webp" alt="A sunset over mountains, four times: as it is, with crisper edges, with raised edges like stamped metal, and with only thin lines where colours meet" width="880"></p>
 
@@ -757,7 +758,8 @@ are taken away once each.
 | Stamped metal | `-2 -1 0  -1 1 1  0 1 2` |
 | Edges only | `-1 -1 -1  -1 8 -1  -1 -1 -1`, with `preserveAlpha="true"` so it stays solid |
 
-- **`order="5"`** makes the grid five by five. If the numbers don't fill the grid exactly, nothing is drawn.
+- **`order="5"`** makes the grid five by five. It can be `64` by `64` at most. If it's bigger, or the numbers don't
+  fill it exactly, nothing is drawn.
 - **The sum is divided by `divisor`.** If you leave it out, that's all the numbers added up, or `1` if they add up to `0`.
 - **`bias`** is added to the result.
 

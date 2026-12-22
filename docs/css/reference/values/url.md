@@ -180,6 +180,7 @@ stylesheet hard to read.
 | [image()](../images/image-values.md#image), [sprite()](../images/image-values.md#sprite) and [cross-fade()](../images/image-values.md#cross-fade) | a picture | `image(url("mymod:textures/gui/scroll.png"))` |
 | [image-set()](../images/image-values.md#image-set), which picks a picture to suit the player's scale | a picture | `image-set("map.png" 1x, "map-big.png" 2x)` |
 | [cursor](cursors.md#cursor), which changes the mouse pointer | a picture, `128` pixels wide and tall at most | `cursor: url("mymod:textures/gui/badge.png"), pointer` |
+| [fill-image](../text/effects.md#fill-image) and [stroke-image](../text/effects.md#stroke-image), which paint letters and their outlines | a picture, but not an SVG | `fill-image: url("mymod:textures/gui/jewels.png")` |
 | `@font-face`, which adds a font, in [its `src`](../text/fonts.md#font-family) | a font: TrueType, OpenType, WOFF or WOFF2 | `@font-face { font-family: "Title"; src: url("mymod:ui/fonts/Title.ttf"); }` |
 | `@import`, which reads another stylesheet into this one | a stylesheet | `@import url("colours.css");` |
 
@@ -197,9 +198,21 @@ those limits.
   `@import "colours.css";` is the same. It can have [a layer](../at-rules/import.md#import) after it, but not conditions, and it can't read `data:`.
 - **A picture that looks blocky** isn't a problem with its address. It's being enlarged, and
   [image-rendering](../images/image-values.md#image-rendering) chooses between sharp pixels and smooth blending.
-- **[filter](../images/filters.md#filter) and [backdrop-filter](../images/filters.md#backdrop-filter) don't accept `url()`.**
-- **`fill-image` and `stroke-image`, which paint text, don't accept it either.** They take a linear gradient or
-  `material()`.
+- **[backdrop-filter](../images/filters.md#backdrop-filter) doesn't accept `url()`.**
+
+### Use part of a drawing on your page
+
+`url(#star)` has no file in it, only a `#` and a name. **It means an element with that `id` in an SVG that's already on your
+page**, so nothing has to be loaded. Three properties can use one:
+
+| Property | What the name has to belong to | Example |
+|---|---|---|
+| [filter](../images/filters.md#filter) | a `<filter>`. [Use a filter on any element](../../svg/reference/filters.md#use-a-filter-on-any-element) shows it | `filter: url(#wobble)` |
+| [clip-path](../images/masks-and-clipping.md#clip-path) | a `<clipPath>`. [Cut or fade any element on your page](../../svg/reference/clipping-and-masks.md#cut-or-fade-any-element-on-your-page) shows it | `clip-path: url(#hexagon)` |
+| [mask](../images/masks-and-clipping.md#mask) | a `<mask>`, shown in the same place | `mask: url(#fade)` |
+
+A shape inside an SVG can use them too, and [its fill and stroke](../../svg/reference/fill-and-stroke.md#colour-a-shape) can use a gradient or a
+pattern from the same drawing in this way.
 
 ---
 
