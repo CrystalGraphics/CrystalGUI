@@ -442,6 +442,9 @@ def stage(root):
         return json.loads((ROOT / root).read_text(encoding="utf-8"))
 
     def node(of):
+        if "svg" in of:
+            # Markup in a text, which the game swaps for the svg it describes
+            return {"kind": "text", "class": "studio-svg", "state": {"text": of["svg"].strip()}}
         out = {"kind": of.get("kind", "element")}
         out.update({key: of[key] for key in ("id", "class", "style") if key in of})
         if "attrs" in of:

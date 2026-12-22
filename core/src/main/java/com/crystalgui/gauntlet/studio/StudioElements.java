@@ -18,6 +18,7 @@ import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.game.FluidView;
 import com.crystalgui.widget.game.ItemView;
 import com.crystalgui.widget.game.PictureView;
+import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.widget.text.UIText;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -158,7 +159,16 @@ final class StudioElements {
         });
     }
 
-    /** Gives the text box {@code name} chooses its emoji button. */
+    /** Moves the animation clock of the svg {@code name} chooses to {@code seconds}. */
+    boolean setSvgTime(String name, float seconds) {
+        ApplicationDocument document = document();
+        return document != null && document.ask(() -> {
+            if (!(select(document.document(), name) instanceof SvgElement svg)) return false;
+            svg.setCurrentTime(seconds);
+            return true;
+        });
+    }
+
     boolean transition(String name, String className, boolean scoped) {
         ApplicationDocument document = document();
         return document != null && document.ask(() -> {
@@ -175,6 +185,7 @@ final class StudioElements {
         });
     }
 
+    /** Gives the text box {@code name} chooses its emoji button. */
     boolean showEmojiButton(String name) {
         ApplicationDocument document = document();
         return document != null && document.ask(() -> {

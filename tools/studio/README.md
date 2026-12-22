@@ -227,6 +227,7 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `app = "wolfquest:quest"` | opens a real app, from one of the page's `examples`. `app = ""` is the desktop with nothing open, or no app behind a `stage`, which still opens in `window` |
 | `sheet = "wolfquest:quest"` | the app's stylesheet, which the picture's CSS replaces while the shot is taken. The example's own files never change |
 | `stage = { … }` | the elements for a picture with no app: each one's `kind` (its CSS type, or `element`), `class`, `id`, `style` (its own properties, such as `{ width = "112px" }`, to frame it), `text`, `state`, `attrs` (such as `{ enabled = false }`) and `children`. It can also be the path of a UI document |
+| `{ svg = "<svg …>…</svg>" }`, as a stage element | the `svg` that markup describes, as `SvgElement.parse(...)` makes it in Java. Its own `class` and `id` name it, and its shapes can be styled and pointed at like any element. To point at one shape, use a spot in the `svg`: `["point", ".ring", 40, 60]` |
 | `stage = false` | no stage, for a picture that opens an `app` on a page whose `[defaults]` have a stage |
 | `class = "studio-shadow"`, on a stage element | puts that element's `children` in its shadow tree, not its light tree, so ordinary rules can't reach them and `::part()` can. Give a child `attrs = { part = "title" }` to name it |
 | `css = "…"` | the whole stylesheet, for an app or a stage. A stage can use the pictures in `assets/`, such as `image("studio:textures/rotunda.png")`, a smaller copy of part of the `rotunda` scene. `assets/mymod/` has the pictures, icons and sheet that the reference pages' examples name |
@@ -282,7 +283,7 @@ on the desktop. `desktop .launcher-row @ Wolf quest` is the one that shows that 
 
 **Actions:** `point`, `click`, `press` and `release` (so a button can be held down), `away`, `scroll` (with how far),
 `type`, `key`, `keydown` and `keyup` (so a key can be held down), `wait` (in seconds), `until` (an element appears) and
-`emojibutton` (a text box shows its emoji button), `transition` (toggles a class inside a view transition), `command` (a Minecraft command, without the slash). `point`, `click` and `press` use the element's centre, or an exact
+`emojibutton` (a text box shows its emoji button), `svgtime` (`["svgtime", ".loader", 0]` puts an `svg`'s animation clock at that many seconds, as `setCurrentTime(0)` does in Java, so a clip starts where its loop does), `transition` (toggles a class inside a view transition), `command` (a Minecraft command, without the slash). `point`, `click` and `press` use the element's centre, or an exact
 spot: `["click", "window", 20, 300]` is 20 CSS pixels from the window's left edge, and 300 from its top.
 Clips can also `glide`, which is explained below.
 After a shot presses, clicks or types anything, the next one lets go of it all and opens the app again, so it never
