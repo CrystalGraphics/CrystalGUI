@@ -35,8 +35,8 @@ import javax.annotation.Nullable;
  * @param round   their corners
  * @param box     the box the shape is measured in, or null for the border box
  * @param ownsBox a box named alone, whose corners are the element's
- * @param reference the id in {@code url(#id)}, a {@code clipPath} of an {@code svg}: only a shape inside one is clipped
- *                  by it, and {@link #isNone} holds for any other element
+ * @param reference the id in {@code url(#id)}, a {@code clipPath} of an {@code svg}. {@link #isNone} is true with one, so
+ *                  check both
  */
 public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent right,
                        @Nullable LengthPercent bottom, @Nullable LengthPercent left, Corners round,
