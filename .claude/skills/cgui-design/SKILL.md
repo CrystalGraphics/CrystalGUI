@@ -1,7 +1,6 @@
 ---
 name: cgui-design
-description: Design a CrystalGUI interface that looks made for its subject, then draw it, look at it and fix it. For a new game screen, HUD, app, panel or widget, a redesign, or a UI that works but looks plain, generic or crowded. Not for a CSS bug or a rename.
-disable-model-invocation: true
+description: Design a CrystalGUI interface that looks made for its subject, then draw it, look at it and fix it. Use it by yourself, before writing any code, whenever the task is to make or restyle a UI in CrystalGUI or a mod built on it, such as a game screen, HUD, app, window, panel, menu, dialog or widget, or one that works but looks plain, generic or crowded. Not for a CSS bug, a rename or a tidy-up.
 ---
 
 # Designing a UI for CrystalGUI
