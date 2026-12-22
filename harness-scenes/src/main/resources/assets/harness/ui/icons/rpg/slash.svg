@@ -1,4 +1,4 @@
-<!-- The slash down the left of the menu: the glass the pages' icons stand on, the blade, and a thin branch off its foot. All in one colour, whitening as the blade rises. -->
+<!-- The slash down the left of the menu: the glass the pages' icons stand on, and the blade, whitening as it rises. slash-branch.svg is the thin one off its foot. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 1080" width="380" height="1080">
     <defs>
         <linearGradient id="dark" x1="0" y1="0" x2="1" y2="0">
@@ -12,15 +12,9 @@
             <stop offset="0.5" stop-color="#fff" stop-opacity="0.3"/>
             <stop offset="1" stop-color="#fff"/>
         </linearGradient>
-        <linearGradient id="branch-light" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#fff" stop-opacity="0"/>
-            <stop offset="1" stop-color="#fff" stop-opacity="0.24"/>
-        </linearGradient>
     </defs>
     <path d="M0 0H332L95 1080H0Z" fill="url(#dark)"/>
     <path d="M0 0H332L95 1080H0Z" fill="currentColor" fill-opacity="0.08"/>
     <path d="M339 0H350L121 1080H102Z" fill="currentColor"/>
     <path d="M339 0H350L121 1080H102Z" fill="url(#light)"/>
-    <path d="M150.7 940L214 1080H205L144.7 968Z" fill="currentColor" fill-opacity="0.38"/>
-    <path d="M150.7 940L214 1080H205L144.7 968Z" fill="url(#branch-light)"/>
 </svg>
