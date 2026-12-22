@@ -35,8 +35,9 @@ final class FighterStage extends UIElement {
         floor.append(new UIElement().addClass("stage-disc"), chart.next, chart.now);
         List<SampleFighter.Attribute> attributes = fighter.attributes;
         for (int i = 0; i < attributes.size(); i++) {
-            UIText label = new UIText(attributes.get(i).alias);
-            label.addClass("stage-label").setVariable("--at", degrees(360f * i / attributes.size()));
+            SampleFighter.Attribute a = attributes.get(i);
+            UIText label = new UIText(a.alias);
+            label.addClass("stage-label").setVariable("--at", degrees(360f * i / attributes.size())).setVariable("--stat", StatusPage.hex(a.argb));
             floor.append(label);
         }
         view.addClass("stage-view");
