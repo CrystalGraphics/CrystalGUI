@@ -33,7 +33,7 @@ final class SampleFighter {
     record Stat(String name, String value) {
     }
 
-    final String name = System.getProperty("crystalgui.rpg.name", "Goku"), race = "Saiyan";
+    final String name = System.getProperty("crystalgui.rpg.name", "Goku"), race = "Saiyan", rank = "Low Class";
     final int level = 24;
     final List<Attribute> attributes = List.of(
             new Attribute("STR", "Strength", 0xFFFF0000, 82), new Attribute("CON", "Constitution", 0xFFFF6A00, 64),
@@ -42,10 +42,13 @@ final class SampleFighter {
     final List<Resource> resources = List.of(
             new Resource("Health", 1860, 2400, "6 a second"), new Resource("Energy", 3120, 3400, "14 a second"),
             new Resource("Stamina", 540, 900, "22 a second"), new Resource("Mobility", 100, 100, "5 a second"),
-            new Resource("Posture", 210, 250, "4 a second"));
+            new Resource("Posture", 210, 250, "4 a second"), new Resource("Battle Spirit", 64, 100, "1 a second"),
+            new Resource("Release", 50, 100, "5 a second"));
     final List<Stat> stats = List.of(
             new Stat("Melee Power", "318"), new Stat("Energy Power", "402"),
-            new Stat("Speed", "124%"), new Stat("Combat Speed", "108%"));
+            new Stat("Speed", "124%"), new Stat("Combat Speed", "108%"), new Stat("Defense", "265"),
+            new Stat("Passive Defense", "88"), new Stat("Toughness", "142"), new Stat("Resistance", "31%"),
+            new Stat("Physique", "212"));
 
     /** After the points or an attribute changed. */
     final Signal.Action changed = new Signal.Action();

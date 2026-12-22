@@ -1,0 +1,103 @@
+/*
+ * The scouter: the player's own world behind the menu, read through a scouter's glass. A line runs from the fighter to
+ * their Battle Power. The bars, the title and the points grow out of the screen's left edge, all cut at one slope.
+ */
+
+@layer rpgcore {
+    .look-scouter {
+        --rpg-chosen: #45f08c;
+        --rpg-on-chosen: #03190d;
+        --scan: #8fe9f5;
+        --bar: rgb(10 62 74 / 0.72);
+
+        /* A picture stands in for the world here. In the game it's a backdrop-filter over the real one */
+        .menu-room { background: #031016; }
+        .menu-room::before {
+            content: ""; position: absolute; left: 50%; top: -482px; width: 2500px; height: 1562px; margin-left: -1120px;
+            background: url("harness:textures/rpg/plaza.webp") center / 100% 100%;
+            filter: saturate(0.75) brightness(0.72) blur(2px);
+        }
+        .menu-room::after {
+            content: ""; position: absolute; inset: 0;
+            background:
+                material(harness:rpg_room, GROUND on, _Across 165, _Turn var(--room-turn), _Line var(--scan)),
+                linear-gradient(90deg, rgb(1 12 18 / 0.86), rgb(1 12 18 / 0.7) 640px, rgb(1 12 18 / 0) 940px),
+                linear-gradient(270deg, rgb(1 12 18 / 0.9), rgb(1 12 18 / 0.78) 440px, rgb(1 12 18 / 0) 780px),
+                rgb(3 52 66 / 0.4);
+        }
+
+        /* The title plate */
+        .status-who {
+            position: absolute; left: 0; top: 40px; width: 900px; height: 112px; padding: 0 0 0 80px;
+            flex-direction: row; align-items: center; gap: 28px;
+            background: linear-gradient(90deg, rgb(6 60 74 / 0.95), rgb(24 118 136 / 0.7));
+            border-bottom-right-radius: 112px; corner-shape: bevel;
+        }
+        .status-name { font-size: min(104px, calc(900px / var(--letters, 5))); }
+        .status-race { color: #c9e6ec; }
+
+        /* The bars: the chosen one reaches further in */
+        .menu-head {
+            top: 200px; right: auto; bottom: 48px; width: 340px; height: auto; padding: 0;
+            flex-direction: column; align-items: flex-start;
+        }
+        .menu-tabs { flex-direction: column; align-items: flex-start; gap: 10px; }
+        .menu-tab {
+            width: 270px; height: 58px; padding: 0 0 0 80px;
+            flex-direction: row; align-items: center; justify-content: flex-start;
+            background: var(--bar); color: var(--rpg-text);
+            border-radius: 0 0 29px 0; corner-shape: bevel;
+            transition: width 120ms ease-out;
+
+            &:hover { width: 290px; background: rgb(18 84 98 / 0.9); }
+            &.chosen { width: 330px; background: var(--rpg-chosen); color: var(--rpg-on-chosen); }
+        }
+        .keycap { margin: 0 0 0 80px; }
+        .menu-points {
+            width: 270px; height: 76px; padding-left: 80px;
+            background: var(--bar); border-radius: 0 38px 0 0; corner-shape: bevel;
+        }
+        .menu-lamp { display: none; }
+        .menu-points-value, .menu-points-unit { color: var(--rpg-points); }
+
+        /* The chart, and the attributes in its colours */
+        .status-chart { display: flex; left: 405px; top: 176px; width: 350px; height: 350px; }
+        .status-chart::before {
+            content: ""; position: absolute; inset: -6px;
+            background: rgb(1 14 20 / 0.6); clip-path: polygon(25% 6.7%, 75% 6.7%, 100% 50%, 75% 93.3%, 25% 93.3%, 0 50%);
+        }
+        .attributes { position: absolute; left: 380px; top: 540px; width: 400px; height: 384px; }
+        .row-colour { display: none; }
+        .row-name { color: color-mix(in oklab, var(--stat) 62%, white); font-weight: 600; }
+        .status-foot { position: absolute; left: 380px; top: 948px; width: 400px; height: 34px; }
+        .status-amount { padding: 0 9px; }
+        .status-cost { font-size: 16px; }
+
+        /* The fighter, a step right of the middle, on the ring the scouter lays round their feet */
+        .stage { margin-left: -285px; }
+        .stage-radar, .stage-radar-next, .stage-label { display: none; }
+        .stage-disc { background: radial-gradient(closest-side, rgb(143 233 245 / 0), rgb(143 233 245 / 0.2)); border: 4px solid var(--scan); }
+        .stage-disc::before { content: ""; position: absolute; inset: 34px; border: 10px dashed rgb(143 233 245 / 0.55); border-radius: 50%; }
+
+        /* What the scouter reads */
+        .status-reading { position: absolute; right: 80px; top: 60px; width: 400px; height: 176px; gap: 8px; }
+        .status-power { font-size: min(140px, calc(950px / var(--letters, 5))); }
+        .status-reading::before {
+            content: ""; position: absolute; left: -262px; top: 168px; width: 263px; height: 2px;
+            background: var(--scan); transform-origin: right; transform: rotate(-23deg);
+        }
+        .status-reading::after { content: ""; position: absolute; left: 0; top: 168px; width: 400px; height: 2px; background: var(--scan); }
+
+        .resources { position: absolute; right: 80px; top: 262px; width: 400px; }
+        .resource { padding: 8px 0; gap: 7px; }
+        .resource-name { font-size: 21px; }
+        .resource-value { font-size: 23px; }
+        .resource-bar { height: 4px; }
+        .status-hint, .resource-max { font-size: 17px; }
+
+        .stats { position: absolute; right: 80px; top: 700px; width: 400px; padding-top: 14px; border-top: 1px solid var(--rpg-line); }
+        .stat { height: 34px; flex-direction: row; align-items: center; justify-content: space-between; }
+        .stat-value { order: 1; font-size: 21px; }
+        .stat .status-hint { font-size: 20px; color: var(--rpg-text); }
+    }
+}
