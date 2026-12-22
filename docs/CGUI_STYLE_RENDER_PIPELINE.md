@@ -500,6 +500,8 @@ draws its own width and colour.
 **What the element record cannot hold is drawn as paths.** Solid sides are the record's one instance; any other
 `border-style` or `outline-style` is stroked or filled by `ui/box/BorderLines`, and a
 `corner-shape` other than `round` draws the background, border and shadows as outlines (`ui/box/CornerShapes`).
+A shaped box's background fills its outline when it is one flat colour, and is not drawn when it has none. A picture
+or a gradient is clipped to the outline, which is a layer: passes of its own, painted again every frame.
 `border-shape` replaces the box's outline with one or two `clip-path` shapes.
 
 `sdf.glsl` has three `sdf_rounded_box` overloads: uniform radius, per-corner circular (`vec4 radii`), per-corner
