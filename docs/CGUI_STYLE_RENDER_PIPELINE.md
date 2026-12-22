@@ -499,8 +499,10 @@ draws its own width and colour.
 
 **What the element record cannot hold is drawn as paths.** Solid sides are the record's one instance; any other
 `border-style` or `outline-style` is stroked or filled by `ui/box/BorderLines`, and a
-`corner-shape` other than `round` draws the background, border and shadows as outlines (`ui/box/CornerShapes`).
-A shaped box's background fills its outline when it is one flat colour, and is not drawn when it has none. A picture
+`corner-shape` other than `round` and `bevel` draws the background, border and shadows as outlines
+(`ui/box/CornerShapes`), as a `bevel` does with a dashed border or a border image. Any other `bevel` is the box's own
+corners, cut (`CgCornerRadii.cut`), and costs what a round one does: a path is rasterised in a pass of its own every
+time it is drawn. An outlined box's background fills its outline when it is one flat colour, and is not drawn when it has none. A picture
 or a gradient is clipped to the outline, which is a layer: passes of its own, painted again every frame.
 `border-shape` replaces the box's outline with one or two `clip-path` shapes.
 

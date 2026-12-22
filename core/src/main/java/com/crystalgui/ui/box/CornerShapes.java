@@ -13,8 +13,8 @@ import com.crystalgui.style.property.visual.border.BorderStyle;
 import com.crystalgui.style.property.visual.border.CornerShape;
 
 /**
- * Painting a box whose corners {@code corner-shape} makes anything but round, from vector paths. A box with round
- * corners never comes here: the canvas's own rounded rectangle draws it.
+ * Painting a box whose corners {@code corner-shape} makes neither round nor {@code bevel}, from vector paths. Those two
+ * the canvas's own box draws, and only a dashed border, a border image or glass brings a bevel here.
  */
 final class CornerShapes {
 

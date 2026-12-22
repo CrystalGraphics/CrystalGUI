@@ -1445,8 +1445,8 @@ public final class BoxPainter {
     private final Matrix4f movedWorld = new Matrix4f();
 
     /** Clips to the box's padding box, in its own space: the transform now. */
-    private static float clipped(float radius, float inset) {
-        return radius <= 0f ? 0f : Math.max(0f, radius - inset);
+    private static float clipped(float radius, float inset, CornerShape shape) {
+        return radius <= 0f ? 0f : Math.max(0f, radius - inset * shape.innerShrink());
     }
 
     private static void paddingClip(Box box, CgCanvas canvas) {
@@ -1472,15 +1472,15 @@ public final class BoxPainter {
             return;
         }
         // A square corner stays square, however far out the clip reaches
-        float tlx = clipped(r.rxTL, b.left), tly = clipped(r.ryTL, b.top);
-        float trx = clipped(r.rxTR, b.right), try_ = clipped(r.ryTR, b.top);
-        float brx = clipped(r.rxBR, b.right), bry = clipped(r.ryBR, b.bottom);
-        float blx = clipped(r.rxBL, b.left), bly = clipped(r.ryBL, b.bottom);
+        float tlx = clipped(r.rxTL, b.left, r.shapeTL), tly = clipped(r.ryTL, b.top, r.shapeTL);
+        float trx = clipped(r.rxTR, b.right, r.shapeTR), try_ = clipped(r.ryTR, b.top, r.shapeTR);
+        float brx = clipped(r.rxBR, b.right, r.shapeBR), bry = clipped(r.ryBR, b.bottom, r.shapeBR);
+        float blx = clipped(r.rxBL, b.left, r.shapeBL), bly = clipped(r.ryBL, b.bottom, r.shapeBL);
         CgCornerRadii kept = box.clipRadii;
         if (kept == null || kept.topLeftX() != tlx || kept.topLeftY() != tly || kept.topRightX() != trx
                 || kept.topRightY() != try_ || kept.bottomRightX() != brx || kept.bottomRightY() != bry
-                || kept.bottomLeftX() != blx || kept.bottomLeftY() != bly) {
-            box.clipRadii = kept = new CgCornerRadii(tlx, tly, trx, try_, brx, bry, blx, bly);
+                || kept.bottomLeftX() != blx || kept.bottomLeftY() != bly || kept.cuts() != r.cuts()) {
+            box.clipRadii = kept = new CgCornerRadii(tlx, tly, trx, try_, brx, bry, blx, bly, r.cuts());
         }
         canvas.clip(b.left, b.top, Math.max(0f, box.width() - b.left - b.right),
                 Math.max(0f, box.height() - b.top - b.bottom), kept);
@@ -1575,7 +1575,7 @@ public final class BoxPainter {
         if (solid) pane.fill(backdrop.fallback());
         else pane.backdropFilter(backdrop);
         BorderShape shape = style.get(StylePropertyRegistry.BORDER_SHAPE);
-        if (!shape.isNone() || radii.shaped()) {
+        if (!shape.isNone() || radii.shaped() || radii.cuts() != 0) {
             ctx.canvas().save();
             ctx.canvas().clip(!shape.isNone() ? ClipGeometry.path(shape.outer(), box, clipPathRect)
                     : CornerShapes.outline(0f, 0f, box.width(), box.height(), radii));
@@ -1651,7 +1651,7 @@ public final class BoxPainter {
             paintAgainIfLoading(box, ctx, loading);
             return;
         }
-        if (radii.shaped()) {
+        if (radii.shaped() || radii.cuts() != 0 && (borderImage != CgUiImage.NONE || !plainBorder(box, style))) {
             paintShaped(box, style, ctx, radii, borderImage);
             paintAgainIfLoading(box, ctx, loading);
             return;
@@ -1667,6 +1667,18 @@ public final class BoxPainter {
 
     /** Never filled: what a background already clipped to its shape is painted with. */
     private static final Radii SQUARE = new Radii();
+
+    /**
+     * Whether one ring draws the box's whole border, so its corners may be cut: a dashed line follows a cut corner only
+     * as a path.
+     */
+    private static boolean plainBorder(Box box, ComputedStyle style) {
+        FloatRect b = box.border();
+        return (b.top <= 0f || plain(style.get(StylePropertyRegistry.BORDER_TOP_STYLE)))
+                && (b.right <= 0f || plain(style.get(StylePropertyRegistry.BORDER_RIGHT_STYLE)))
+                && (b.bottom <= 0f || plain(style.get(StylePropertyRegistry.BORDER_BOTTOM_STYLE)))
+                && (b.left <= 0f || plain(style.get(StylePropertyRegistry.BORDER_LEFT_STYLE)));
+    }
 
     /** {@link #paintSelf} for corners only a path can draw: the same order, each part held to the outline. */
     private void paintShaped(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii, CgUiImage borderImage) {
@@ -2094,10 +2106,7 @@ public final class BoxPainter {
 
     /** Each corner less the inset on its sides: the curve of a box inside a rounded one. */
     static CgCornerRadii insetCorners(CgCornerRadii r, float left, float top, float right, float bottom) {
-        return new CgCornerRadii(Math.max(0f, r.topLeftX() - left), Math.max(0f, r.topLeftY() - top),
-                Math.max(0f, r.topRightX() - right), Math.max(0f, r.topRightY() - top),
-                Math.max(0f, r.bottomRightX() - right), Math.max(0f, r.bottomRightY() - bottom),
-                Math.max(0f, r.bottomLeftX() - left), Math.max(0f, r.bottomLeftY() - bottom));
+        return r.inset(top, right, bottom, left);
     }
 
     /**
@@ -2295,7 +2304,7 @@ public final class BoxPainter {
         int color = style.argb(StylePropertyRegistry.OUTLINE_COLOR);
         CgCornerRadii corners = ring.isZero() ? null : (ringRadii = keep(ringRadii, ring));
         BorderStyle line = lineStyle(style.get(StylePropertyRegistry.OUTLINE_STYLE));
-        if (ring.shaped()) {
+        if (ring.shaped() || ring.cuts() != 0 && !plain(line)) {
             ctx.canvas().save().translate(outlineArea[0], outlineArea[1]);
             CornerShapes.border(ctx.canvas(), outlineArea[2], outlineArea[3], new float[]{stroke, stroke, stroke, stroke},
                     new int[]{color, color, color, color}, new BorderStyle[]{line, line, line, line}, ring);
@@ -2508,10 +2517,10 @@ public final class BoxPainter {
     private static CgCornerRadii keep(@Nullable CgCornerRadii kept, Radii r) {
         if (kept != null && kept.topLeftX() == r.rxTL && kept.topLeftY() == r.ryTL && kept.topRightX() == r.rxTR
                 && kept.topRightY() == r.ryTR && kept.bottomRightX() == r.rxBR && kept.bottomRightY() == r.ryBR
-                && kept.bottomLeftX() == r.rxBL && kept.bottomLeftY() == r.ryBL) {
+                && kept.bottomLeftX() == r.rxBL && kept.bottomLeftY() == r.ryBL && kept.cuts() == r.cuts()) {
             return kept;
         }
-        return new CgCornerRadii(r.rxTL, r.ryTL, r.rxTR, r.ryTR, r.rxBR, r.ryBR, r.rxBL, r.ryBL);
+        return new CgCornerRadii(r.rxTL, r.ryTL, r.rxTR, r.ryTR, r.rxBR, r.ryBR, r.rxBL, r.ryBL, r.cuts());
     }
 
 
@@ -2530,17 +2539,17 @@ public final class BoxPainter {
         if (r.isZero()) return null;
         FloatRect b = box.border(), p = box.padding();
         float left = b.left + p.left, top = b.top + p.top, right = b.right + p.right, bottom = b.bottom + p.bottom;
-        float tlx = Math.max(0f, r.rxTL - left), tly = Math.max(0f, r.ryTL - top);
-        float trx = Math.max(0f, r.rxTR - right), try_ = Math.max(0f, r.ryTR - top);
-        float brx = Math.max(0f, r.rxBR - right), bry = Math.max(0f, r.ryBR - bottom);
-        float blx = Math.max(0f, r.rxBL - left), bly = Math.max(0f, r.ryBL - bottom);
+        float tlx = clipped(r.rxTL, left, r.shapeTL), tly = clipped(r.ryTL, top, r.shapeTL);
+        float trx = clipped(r.rxTR, right, r.shapeTR), try_ = clipped(r.ryTR, top, r.shapeTR);
+        float brx = clipped(r.rxBR, right, r.shapeBR), bry = clipped(r.ryBR, bottom, r.shapeBR);
+        float blx = clipped(r.rxBL, left, r.shapeBL), bly = clipped(r.ryBL, bottom, r.shapeBL);
         if (tlx + tly + trx + try_ + brx + bry + blx + bly == 0f) return null;
         if (kept != null && kept.topLeftX() == tlx && kept.topLeftY() == tly && kept.topRightX() == trx
                 && kept.topRightY() == try_ && kept.bottomRightX() == brx && kept.bottomRightY() == bry
-                && kept.bottomLeftX() == blx && kept.bottomLeftY() == bly) {
+                && kept.bottomLeftX() == blx && kept.bottomLeftY() == bly && kept.cuts() == r.cuts()) {
             return kept;
         }
-        return new CgCornerRadii(tlx, tly, trx, try_, brx, bry, blx, bly);
+        return new CgCornerRadii(tlx, tly, trx, try_, brx, bry, blx, bly, r.cuts());
     }
 
     /** The eight resolved corner radii of a box. Filled by {@link #radiiOf}. */
@@ -2549,14 +2558,25 @@ public final class BoxPainter {
         CornerShape shapeTL = CornerShape.ROUND, shapeTR = CornerShape.ROUND, shapeBR = CornerShape.ROUND,
                 shapeBL = CornerShape.ROUND;
 
-        /** Whether any corner that curves does so some other way than round. @see CornerShapes */
+        /** Whether any corner is neither round nor cut straight, which only a path draws. @see CornerShapes */
         boolean shaped() {
             return shaped(rxTL, ryTL, shapeTL) || shaped(rxTR, ryTR, shapeTR) || shaped(rxBR, ryBR, shapeBR)
                     || shaped(rxBL, ryBL, shapeBL);
         }
 
         private static boolean shaped(float rx, float ry, CornerShape shape) {
-            return rx > 0f && ry > 0f && !shape.equals(CornerShape.ROUND);
+            return rx > 0f && ry > 0f && !shape.equals(CornerShape.ROUND) && !shape.equals(CornerShape.BEVEL);
+        }
+
+        /** The corners cut straight, {@code corner-shape: bevel}, as {@link CgCornerRadii#cuts} has them. */
+        int cuts() {
+            return cut(rxTL, ryTL, shapeTL, CgCornerRadii.TOP_LEFT) | cut(rxTR, ryTR, shapeTR, CgCornerRadii.TOP_RIGHT)
+                    | cut(rxBR, ryBR, shapeBR, CgCornerRadii.BOTTOM_RIGHT)
+                    | cut(rxBL, ryBL, shapeBL, CgCornerRadii.BOTTOM_LEFT);
+        }
+
+        private static int cut(float rx, float ry, CornerShape shape, int corner) {
+            return rx > 0f && ry > 0f && shape.equals(CornerShape.BEVEL) ? corner : 0;
         }
 
         /** A copy for the outline that many units inside this one; negative grows it. */
