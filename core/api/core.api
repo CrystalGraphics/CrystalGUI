@@ -24599,15 +24599,16 @@ com/crystalgui/widget/svg/SvgElement
   implements com/crystalgui/ui/service/SelectableText
   method public <init> ()V
   method public append (Lcom/crystalgraphics/svg/SvgNode;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public <init> (Ljava/lang/String;)V
   method public caretAt (FF)I
   method public currentTime ()F
   method public deselectAll ()Lcom/crystalgui/widget/svg/SvgElement;
   method public element (Lcom/crystalgraphics/svg/SvgNode;)Lcom/crystalgui/ui/dom/UIElement;
   method public find (Ljava/lang/String;)Lcom/crystalgraphics/svg/SvgNode;
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
-  method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
   method public inkOverflow ()Lcom/crystalgui/render/InkOverflow;
   method public onLink (Ljava/util/function/Consumer;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
   method public onLinkNode (Ljava/util/function/Consumer;)Lcom/crystalgui/widget/svg/SvgElement;
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public paintsDynamically ()Z
