@@ -70,7 +70,7 @@ public class ShaderGraphView extends UIElement implements DocumentEditor, Dispos
     /** A whole shader graph editor. Named by the sheets. */
     public static final Name NAME = Name.of("shadergrapheditor");
 
-    /** UNIQUE, never the shared "__content__" -- see ProjectFileTree.CONTENT_CLASS for why. */
+    /** What the graph and its panels are laid out in. */
     public static final String CONTENT_CLASS = "shader-content";
     public static final String GRAPH_CLASS = "shader-graph";
 
