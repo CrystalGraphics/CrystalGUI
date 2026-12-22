@@ -145,8 +145,9 @@ document.styles().addStylesheet(StyleSheet.DEFAULT);                    // the b
 - 8-digit hex is `#RRGGBBAA`, alpha last.
 - Selectors: `tag`, `.class`, `#id`, every state in `docs/CGUI_WIDGETS.md`'s table (`:hover`, `:checked`, `:read-only`,
   `:popover-open` and the rest), `:empty`, positions such as `:first-child` and `:nth-child(odd)`, `:is()` `:where()`
-  `:not()` `:has()` `:state()`, `::part()`, `:host`, `::slotted()`, `@scope`, and all four combinators. Not supported:
-  attribute selectors, `@media`, `@import`.
+  `:not()` `:has()` `:state()`, `::part()`, `:host`, `::slotted()`, attributes such as `[hidden]`, and all four combinators.
+- At-rules: `@media`, `@container`, `@import`, `@layer`, `@scope`, `@supports`, `@keyframes`, `@font-face` and the rest in
+  `docs/css/reference/at-rules/`.
 - **Sizes belong in CSS**: a pixel value typed into a widget wants to be a rule, which is what makes theming
   possible.
 
