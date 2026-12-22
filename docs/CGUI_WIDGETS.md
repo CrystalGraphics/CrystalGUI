@@ -1531,6 +1531,7 @@ parent.append(spinner);
 // .spinner { width: 48px; height: 48px; }
 // .track   { fill-color: transparent; stroke-color: #8cf; stroke-width: 8px; stroke-dasharray: 60 190; }
 
+SvgElement potion = new SvgElement("mymod:textures/gui/potion.svg");   // a file, its shapes in reach of rules and Java
 SvgElement icon = SvgElement.parse("<svg viewBox='0 0 24 24'><path d='M3 12 L10 19 L21 5' stroke='gold'/></svg>");
 ```
 
@@ -1540,6 +1541,7 @@ SvgElement icon = SvgElement.parse("<svg viewBox='0 0 24 24'><path d='M3 12 L10 
   rule beats them and the built-in styles do not. `style="..."` is an inline declaration.
 - **Geometry is style too** (`d`, `x`, `y`, `cx`, `cy`, `r`, `rx`, `ry`, `width`, `height`), so a rule can set it and a
   transition can animate it. `line`'s ends and a poly's points are not style: they are set from Java, or animated by SMIL (`points`).
+- **`new SvgElement(path)`** reads a file, as `url()` names one; a missing or broken one is an empty `svg` and a warning naming it.
 - **`SvgElement.parse(text)`** reads an SVG document into elements, or returns null with a warning. An element it does not
   read is skipped with what is inside it, **named once in a warning**.
 - **Size**: its `viewBox`'s, or 300 by 150; with one side set the other follows the `viewBox`'s shape. What spills past the box

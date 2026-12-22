@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -70,6 +71,8 @@ import dev.vfyjxf.taffy.geometry.FloatRect;
  * spinner.append(SvgShape.circle(50, 50, 40).addClass("track"));   // the engine's nodes, styled by the cascade
  * parent.append(spinner);
  *
+ * parent.append(new SvgElement("mymod:textures/gui/potion.svg"));   // or a file
+ *
  * .spinner { width: 48px; height: 48px; }
  * .track   { fill-color: transparent; stroke-color: #8cf; stroke-width: 8px; stroke-dasharray: 60 190; }
  * }</pre>
@@ -99,6 +102,31 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
 
     public SvgElement() {
         this(new SvgDocument());
+    }
+
+    /**
+     * The drawing in an {@code .svg} file, its shapes in it for selectors and Java to reach. A file that is missing or is
+     * not SVG gives an empty {@code svg}, with a warning naming it.
+     *
+     * <pre>{@code
+     * SvgElement potion = new SvgElement("mymod:textures/gui/potion.svg");
+     * panel.append(potion.addClass("reward"));
+     *
+     * .reward       { width: 96px; height: 96px; }
+     * .reward .glow { opacity: 0.35; }              // the file's <circle class="glow">
+     * }</pre>
+     *
+     * A drawing nothing has to reach into is cheaper as a picture: {@code url()}, or {@code UIImage}.
+     *
+     * @param path as {@code url()} takes: {@code mymod:textures/gui/potion.svg}
+     */
+    public SvgElement(String path) {
+        this(read(path));
+    }
+
+    private static SvgDocument read(String path) {
+        SvgDocument read = SvgDocument.load(Objects.requireNonNull(path, "path"), CascadeSvgSource.INSTANCE);
+        return read == null ? new SvgDocument() : read;
     }
 
     /** Over a document already read, which it takes as its own. */
@@ -312,7 +340,8 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
     }
 
     /**
-     * The {@code svg} that {@code text} holds, its shapes in it, or null (with a warning) where it is not SVG.
+     * The {@code svg} that {@code text} holds, its shapes in it, or null (with a warning) where it is not SVG. For a file,
+     * {@link #SvgElement(String)} takes its path.
      *
      * <pre>{@code
      * SvgElement icon = SvgElement.parse("<svg viewBox='0 0 24 24'><path d='M3 12 L10 19 L21 5' stroke='gold'/></svg>");
