@@ -167,6 +167,9 @@ public final class AnimationEngine {
         Object madeSpec, madeFrames, madeFrom, madeTo, madeCarries;
         long madeStart;
         double madeRate;
+        /** The start last taken from the compositor; while it is still the start, a picture made again keeps what the
+         * compositor gave back since. A seek or restart moves the start off it. */
+        long adoptedStart = Long.MIN_VALUE;
     }
 
     /**
@@ -1887,25 +1890,44 @@ public final class AnimationEngine {
     @Nullable
     /**
      * Holds an animation waiting for the compositor's start at its own start, and gives it that start once the render
-     * thread has presented it. Chromium's pending start (PendingAnimations::Update).
+     * thread has presented it. Chromium's pending start (PendingAnimations::Update). After that it follows the start the
+     * compositor moves on past stalls ({@link CompositorAnimation#skip}), so the two end together.
      */
     private static void awaitCompositor(List<Running> list, long now) {
         for (int i = 0; i < list.size(); i++) {
             Running one = list.get(i);
             CompositorAnimation waits = one.waitsFor;
-            if (waits == null) continue;
+            if (waits == null) {
+                followCompositor(one);
+                continue;
+            }
             long start = waits.startNanos();
             if (start == CompositorAnimation.PENDING) {
                 one.start = now;
             } else {
-                one.start = start;
+                adoptStart(one, start);
                 one.waitsFor = null;
-                if (one.parent != null) {
-                    long offset = linearOffset(one);
-                    if (offset != UNRESOLVED) rootOf(one).start = start - offset;
-                }
                 if (one.handle != null) one.handle.readyIfSettled();
             }
+        }
+    }
+
+    /** A promoted animation's start, moved on by the compositor; a start the document changed itself remakes the picture. */
+    private static void followCompositor(Running one) {
+        CompositorAnimation promoted = one.promoted;
+        if (promoted == null || one.madeStart != one.start) return;
+        long start = promoted.startNanos();
+        if (start == CompositorAnimation.PENDING || start == one.start) return;
+        adoptStart(one, start);
+        one.madeStart = start;
+    }
+
+    private static void adoptStart(Running one, long start) {
+        one.start = start;
+        one.adoptedStart = start;
+        if (one.parent != null) {
+            long offset = linearOffset(one);
+            if (offset != UNRESOLVED) rootOf(one).start = start - offset;
         }
     }
 
@@ -1977,7 +1999,9 @@ public final class AnimationEngine {
                     one.waitsFor = null;
                 }
                 boolean pending = fresh || one.waitsFor != null;
+                CompositorAnimation old = one.promoted;
                 one.promoted = picture(element, one, pending ? CompositorAnimation.PENDING : one.start);
+                if (old != null && !pending && one.start == one.adoptedStart) one.promoted.replacing(old);
                 if (pending) {
                     one.waitsFor = one.promoted;
                     if (groupStart == null) groupStart = one.promoted;

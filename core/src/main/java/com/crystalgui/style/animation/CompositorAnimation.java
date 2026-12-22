@@ -22,7 +22,8 @@ import java.util.concurrent.atomic.AtomicLong;
  * }</pre>
  *
  * <ul>
- *   <li>Immutable but for its start, which the render thread writes once while it is pending.</li>
+ *   <li>Immutable but for its start, which the render thread writes once while it is pending, then moves on past
+ *       stalls ({@link #skip}).</li>
  *   <li>Only {@code transform}, {@code translate}, {@code rotate}, {@code scale} and {@code opacity}: a promoted
  *       animation moves nothing else.</li>
  *   <li>Times are the document's, in nanoseconds.</li>
@@ -64,6 +65,8 @@ public final class CompositorAnimation {
     }
 
     static final long PENDING = Long.MIN_VALUE;
+    /** At most this many stalls are given back to one animation. */
+    static final int MAX_SKIPS = 60;
 
     private final Styleable target;
     private final AnimationSpec spec;
@@ -72,6 +75,11 @@ public final class CompositorAnimation {
     private final double rate;
     private final Track transform, translate, rotate, scale, opacity;
     private final AtomicLong start;
+    /** Stalls given back so far; render thread. @see #skip */
+    private int skips;
+    /** The picture of the same animation this one replaces, until {@link #catchUp} takes its start. */
+    @Nullable
+    private volatile CompositorAnimation replaces;
 
     CompositorAnimation(Styleable target, AnimationSpec spec, @Nullable Transition transition, long start, double rate,
                         Track transform, Track translate, Track rotate, Track scale, Track opacity) {
@@ -105,6 +113,45 @@ public final class CompositorAnimation {
     /** Starts it at {@code now} if it is waiting for a present. Render thread. */
     public void startAt(long now) {
         start.compareAndSet(PENDING, now);
+    }
+
+    /**
+     * Gives back {@code nanos} nobody saw, a stall between presents, by moving its start on, never past {@code now}: it
+     * plays over the frames that are shown. At most {@value #MAX_SKIPS} times, so a host that never settles still
+     * finishes. Render thread; the document adopts the start ({@code AnimationEngine.followCompositor}).
+     */
+    public void skip(long nanos, long now) {
+        if (nanos <= 0L || skips >= MAX_SKIPS) return;
+        skips++;
+        long was;
+        do {
+            was = start.get();
+            if (was == PENDING) return;
+        } while (!start.compareAndSet(was, was + Math.min(nanos, Math.max(0L, now - was))));
+    }
+
+    /** Made again from the document's start, which can lag what the compositor gave back on {@code old}. */
+    void replacing(CompositorAnimation old) {
+        replaces = old;
+    }
+
+    /**
+     * Takes the later start of the pictures it replaces, so time a stall gave back on one survives the document
+     * making it again. Render thread, before it is sampled.
+     */
+    public void catchUp() {
+        CompositorAnimation old = replaces;
+        if (old == null) return;
+        replaces = null;
+        for (; old != null; old = old.replaces) {
+            long later = old.start.get();
+            skips = Math.max(skips, old.skips);
+            long was;
+            do {
+                was = start.get();
+                if (was == PENDING || later == PENDING || later <= was) break;
+            } while (!start.compareAndSet(was, later));
+        }
     }
 
     /** Nanoseconds of its own time at the document's {@code now}: 0 while it is pending. */
