@@ -1,31 +1,80 @@
-/* View transitions: the temporary elements CSS reaches as ::view-transition-*. */
-:root { view-transition-name: root; }
+/*
+ * View transitions: the temporary elements a page is drawn with while it changes. CSS names them ::view-transition-*.
+ *
+ *     view-transition                         covers the scope, over everything in it
+ *     └─ view-transition-group                one per view-transition-name; moves and resizes
+ *        ├─ view-transition-image-pair
+ *        │  ├─ view-transition-old           the picture from before, fading out
+ *        │  └─ view-transition-new           the picture from after, fading in
+ *        └─ view-transition-group-children   groups nested in this one
+ */
 
-:active-view-transition { view-transition-name: root; }
+/* ── What takes part ──────────────────────────────────────────────────── */
 
-:active-view-transition:not(:root) { view-transition-group: contain; }
+:root,
+:active-view-transition {
+    view-transition-name: root;
+}
 
-/* Over everything in its scope, as the web's top layer is: a scope's children may carry z-indexes of their own */
-view-transition { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2147483647; }
+:active-view-transition:not(:root) {
+    view-transition-group: contain;
+}
 
-view-transition-group { position: absolute; animation-duration: 0.25s; animation-timing-function: ease; animation-fill-mode: both; }
+/* ── The temporary elements ───────────────────────────────────────────── */
+
+view-transition,
+view-transition-image-pair,
+view-transition-group-children,
+view-transition-old,
+view-transition-new {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* The highest z-index there is: a scope's children may carry their own. */
+view-transition {
+    z-index: 2147483647;
+    pointer-events: none;
+}
+
+view-transition-group {
+    position: absolute;
+    animation-duration: 0.25s;
+    animation-timing-function: ease;
+    animation-fill-mode: both;
+}
 
 view-transition-image-pair {
-    position: absolute; left: 0; top: 0; width: 100%; height: 100%; isolation: isolate;
-    animation-duration: inherit; animation-timing-function: inherit; animation-fill-mode: inherit; animation-delay: inherit;
+    isolation: isolate;
+    animation-duration: inherit;
+    animation-timing-function: inherit;
+    animation-fill-mode: inherit;
+    animation-delay: inherit;
 }
 
-view-transition-group-children { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-
-view-transition-old, view-transition-new {
-    position: absolute; left: 0; top: 0; width: 100%; height: 100%; mix-blend-mode: plus-lighter;
-    animation-duration: inherit; animation-timing-function: inherit; animation-fill-mode: both;
+view-transition-old,
+view-transition-new {
+    mix-blend-mode: plus-lighter;
+    animation-duration: inherit;
+    animation-timing-function: inherit;
+    animation-fill-mode: both;
 }
 
-view-transition-old { animation-name: -ua-view-transition-fade-out; }
+view-transition-old {
+    animation-name: -ua-view-transition-fade-out;
+}
 
-view-transition-new { animation-name: -ua-view-transition-fade-in; }
+view-transition-new {
+    animation-name: -ua-view-transition-fade-in;
+}
 
-@keyframes -ua-view-transition-fade-out { to { opacity: 0; } }
+@keyframes -ua-view-transition-fade-out {
+    to { opacity: 0; }
+}
 
-@keyframes -ua-view-transition-fade-in { from { opacity: 0; } }
+@keyframes -ua-view-transition-fade-in {
+    from { opacity: 0; }
+}

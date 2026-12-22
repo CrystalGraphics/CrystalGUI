@@ -63,21 +63,21 @@ public final class ZoomIndicatorPart extends EditorViewPart {
         // A faded indicator must not be clickable. Opacity is paint, not hit testing -- without this the
         // reset button stays live over the text for as long as the element exists.
         panel.setHitTest(true);
-        // addClass invalidates the style match itself, so the transition sees the change.
-        panel.addClass(TextEditor.SHOWN_CLASS);
+        // setState invalidates the style match itself, so the transition sees the change.
+        panel.setState(TextEditor.SHOWN_STATE, true);
         editor.markTreeDirty();
     }
 
     /**
      * The hold is over: hands the fade to the cascade.
      *
-     * <p>Dropping the class rather than writing an opacity is what keeps the timing in the sheet: the
+     * <p>Dropping the state rather than writing an opacity is what keeps the timing in the sheet: the
      * transition on {@code opacity} runs because the computed value changed, and the widget never learns
      * how long it takes.</p>
      */
     private void fade() {
         if (panel != null) {
-            panel.removeClass(TextEditor.SHOWN_CLASS);
+            panel.setState(TextEditor.SHOWN_STATE, false);
             panel.setHitTest(false);
         }
     }
@@ -120,7 +120,7 @@ public final class ZoomIndicatorPart extends EditorViewPart {
         // Both label widths are SHAPED text measurements, so an indicator nobody has summoned was paying
         // for two of them sixty times a second -- the same trap the gutter's digit and the editor's space
         // advance each record, arrived at from the third direction.
-        if (!panel.hasClass(TextEditor.SHOWN_CLASS)) return;
+        if (!panel.hasState(TextEditor.SHOWN_STATE)) return;
         // AND ONLY WHEN SOMETHING IT MEASURES HAS MOVED. The two labels change on a zoom gesture and the
         // chrome size on a theme change; between those the answer is last frame's.
         final float chrome = label.getStyle().getGeneralGroup().fontSize();

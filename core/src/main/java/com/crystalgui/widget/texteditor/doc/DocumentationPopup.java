@@ -23,6 +23,7 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.service.Drag;
+import com.crystalgui.widget.display.SymbolIcon;
 import com.crystalgui.widget.dnd.Resizer;
 import com.crystalgui.ui.input.keymap.KeyChord;
 import com.crystalgui.ui.input.keymap.Keymap;
@@ -111,13 +112,12 @@ public final class DocumentationPopup extends Popover {
     public static final Name NAME = Name.of("documentationpopup");
 
 
-    public static final String POPUP_CLASS = "__documentation__";
-    public static final String OWNER_CLASS = "__doc-owner__";
-    public static final String OWNER_ICON_CLASS = "__doc-owner-icon__";
-    public static final String OWNER_TEXT_CLASS = "__doc-owner-text__";
-    public static final String DEFINITION_CLASS = "__doc-definition__";
-    public static final String DEFINITION_BOX_CLASS = "__doc-definition-box__";
-    public static final String BODY_CLASS = "__doc-body__";
+    public static final String OWNER_CLASS = "documentation-owner";
+    public static final String OWNER_ICON_CLASS = "documentation-owner-icon";
+    public static final String OWNER_TEXT_CLASS = "documentation-owner-text";
+    public static final String DEFINITION_CLASS = "documentation-definition";
+    public static final String DEFINITION_BOX_CLASS = "documentation-definition-box";
+    public static final String BODY_CLASS = "documentation-body";
 
     /**
      * On the popup while it is {@linkplain #isPinned() pinned}.
@@ -127,7 +127,7 @@ public final class DocumentationPopup extends Popover {
      * {@code :pinned} to add. Nothing in the shipped sheet styles it; it is here so a theme <em>can</em>
      * say the box is no longer a hover, which is a real thing to want to say.</p>
      */
-    public static final String PINNED_CLASS = "__pinned__";
+    public static final String PINNED_STATE = "pinned";
 
     /**
      * The scrolling region — everything except the quick-fix band at the top.
@@ -138,7 +138,7 @@ public final class DocumentationPopup extends Popover {
      * band stays out of it because it is the one part you act on rather than read — scrolling an action
      * out of reach is how a popup comes to have a button nobody can press.</p>
      */
-    public static final String SCROLL_CLASS = "__doc-scroll__";
+    public static final String SCROLL_CLASS = "documentation-scroll";
 
     /**
      * The rule between the definition and the prose — IntelliJ draws one and it earns its line.
@@ -151,7 +151,7 @@ public final class DocumentationPopup extends Popover {
      * edges or none, never the one named — the invariant `statusbarview` learned and spells with a
      * `__status-sep__` of its own.</p>
      */
-    public static final String SEPARATOR_CLASS = "__doc-separator__";
+    public static final String SEPARATOR_CLASS = "documentation-separator";
 
     /**
      * The bottom band — <b>where the declaration lives</b>, and a pencil to go there.
@@ -182,22 +182,22 @@ public final class DocumentationPopup extends Popover {
      * an affordance offering nothing from a list of perfectly good options. It arrives with the first
      * setting that is real.</p>
      */
-    public static final String FOOTER_CLASS = "__doc-footer__";
+    public static final String FOOTER_CLASS = "documentation-footer";
 
-    public static final String FOOTER_ICON_CLASS = "__doc-footer-icon__";
+    public static final String FOOTER_ICON_CLASS = "documentation-footer-icon";
 
-    public static final String FOOTER_TEXT_CLASS = "__doc-footer-text__";
+    public static final String FOOTER_TEXT_CLASS = "documentation-footer-text";
 
     /** Go-to-definition with a different affordance — the same command Ctrl+B and Ctrl+Click run. */
-    public static final String FOOTER_EDIT_CLASS = "__doc-footer-edit__";
-    public static final String PROBLEM_CLASS = "__doc-problem__";
-    public static final String PROBLEM_MESSAGE_CLASS = "__doc-problem-message__";
-    public static final String PROBLEM_ACTIONS_CLASS = "__doc-problem-actions__";
+    public static final String FOOTER_EDIT_CLASS = "documentation-footer-edit";
+    public static final String PROBLEM_CLASS = "documentation-problem";
+    public static final String PROBLEM_MESSAGE_CLASS = "documentation-problem-message";
+    public static final String PROBLEM_ACTIONS_CLASS = "documentation-problem-actions";
 
     /** On the header band when it has nothing to say — see {@link #setProblem}. */
-    public static final String NO_MESSAGE_CLASS = "__no-message__";
-    public static final String PROBLEM_ACTION_CLASS = "__doc-problem-action__";
-    public static final String PROBLEM_SHORTCUT_CLASS = "__doc-problem-shortcut__";
+    public static final String NO_MESSAGE_STATE = "no-message";
+    public static final String PROBLEM_ACTION_CLASS = "documentation-problem-action";
+    public static final String PROBLEM_SHORTCUT_CLASS = "documentation-problem-shortcut";
 
     /** Clear of the groove, so the box does not sit against the scrollbar it is describing. */
     private static final float STRIPE_GAP = 2f;
@@ -211,17 +211,7 @@ public final class DocumentationPopup extends Popover {
      * survive, and together they draw an empty strip under the actions that reads as a section that
      * failed to load.</p>
      */
-    public static final String PROBLEM_ONLY_CLASS = "__problem-only__";
-
-    /**
-     * The icon vocabulary is {@code CompletionPopup}'s, on purpose.
-     *
-     * <p>Those classes are keyed on {@link SymbolKind} rather than on completion — the widget's name is on
-     * the prefix and nothing else about them belongs to it. Reusing them means a new kind is one CSS block
-     * for the whole application; a second prefix here would be a second table to keep in step, and the
-     * symptom of missing an entry is a blank square rather than an error.</p>
-     */
-    private static final String KIND_CLASS_PREFIX = "completion-kind-";
+    public static final String PROBLEM_ONLY_STATE = "problem-only";
 
     /**
      * {@code ::highlight()} names for the definition line — a <b>public</b> contract, because the
@@ -245,7 +235,7 @@ public final class DocumentationPopup extends Popover {
     private static final String NOTE_SEPARATOR = " — ";
 
     private final UIElement ownerRow = new UIElement();
-    private final UIElement ownerIcon = new UIElement();
+    private final SymbolIcon ownerIcon = new SymbolIcon();
     private final UIText ownerText = new UIText("");
     /**
      * The signature band — a <b>column of lines</b>, not one label.
@@ -359,7 +349,6 @@ public final class DocumentationPopup extends Popover {
 
     public DocumentationPopup() {
         super(NAME);
-        addClass(POPUP_CLASS);
         // AUTO: light dismiss and Escape, both from the stacks UIDocument already keeps. MANUAL would mean
         // writing both, and the completion popup is MANUAL only because the editor has to arbitrate Escape
         // between a popup and the find bar -- this has no such competitor.
@@ -368,14 +357,14 @@ public final class DocumentationPopup extends Popover {
         // are in. @see CompletionPopup, which says the same thing at more length about the same trap.
         setFocusPolicy(FocusPolicy.NONE);
         // DELIBERATELY NOT markAsInternal() on this element. It makes a widget unstyleable as a selector
-        // SUBJECT while still working as an ancestor, so `.__documentation__ .__doc-owner__` would match
-        // and `.__documentation__` itself would not -- the box would have no border, no padding and no
+        // SUBJECT while still working as an ancestor, so `.documentation .documentation-owner` would match
+        // and `.documentation` itself would not -- the box would have no border, no padding and no
         // width while its contents looked correct. The PARTS are made internal individually below, which
         // is the half that is actually wanted.
         ownerRow.addClass(OWNER_CLASS);
         ownerIcon.addClass(OWNER_ICON_CLASS);
         ownerText.addClass(OWNER_TEXT_CLASS);
-        // A CODE SURFACE, so `.__syntax__::highlight(...)` reaches it -- the same rules that colour the
+        // A CODE SURFACE, so `.syntax-text::highlight(...)` reaches it -- the same rules that colour the
         // editor's import lines, rather than a second pair of names only this band would use.
         ownerText.addClass(TextEditor.SYNTAX_CLASS);
         ownerRow.append(ownerIcon);
@@ -475,7 +464,7 @@ public final class DocumentationPopup extends Popover {
             // would make the resize pointless; scrolling it is even more plainly "I am reading this".
             // Only the MOVE is excluded below -- the pin is about intent, the move is about which gesture.
             pinned = true;
-            addClass(PINNED_CLASS);
+            setState(PINNED_STATE, true);
             if (ownsItsOwnPress(((UIElement) event.getTarget()))) return;
             beginMove(rawX, rawY);
         }, false, true);
@@ -571,9 +560,9 @@ public final class DocumentationPopup extends Popover {
         // AND WHEN THERE IS STILL NOTHING TO SAY, the band gives up its top padding rather than drawing an
         // empty one -- the same rule, one step further along, for an intention that forgot a description.
         if (header.isEmpty()) {
-            problemRow.addClass(NO_MESSAGE_CLASS);
+            problemRow.setState(NO_MESSAGE_STATE, true);
         } else {
-            problemRow.removeClass(NO_MESSAGE_CLASS);
+            problemRow.setState(NO_MESSAGE_STATE, false);
         }
         if (!header.isEmpty()) {
             problemMessage.setText(header);
@@ -737,7 +726,7 @@ public final class DocumentationPopup extends Popover {
         // degrades rather than clipping.
         setPreferredSide(AnchoredPlacement.Side.LEFT);
         setOffset(STRIPE_GAP);
-        addClass(PROBLEM_ONLY_CLASS);
+        setState(PROBLEM_ONLY_STATE, true);
         showFor(anchor, null);
         ownerRow.setDisplayed(false);
         definition.setDisplayed(false);
@@ -765,7 +754,7 @@ public final class DocumentationPopup extends Popover {
         // instance, so an in-text hover after a stripe hover would open sideways off its own anchor.
         setPreferredSide(AnchoredPlacement.Side.BOTTOM);
         setOffset(0f);
-        addClass(PROBLEM_ONLY_CLASS);
+        setState(PROBLEM_ONLY_STATE, true);
         clearUserSizing();
         if (parent() == null) window.addOverlay(this, null);
         // Below the token's LINE rather than its top, or the box covers the word it is describing.
@@ -825,7 +814,7 @@ public final class DocumentationPopup extends Popover {
         // CLOSED IN THE MEANTIME? A press outside, or Escape, between the click and this frame.
         if (symbol == null || !isOpen()) return;
         this.shown = symbol;
-        removeClass(PROBLEM_ONLY_CLASS);
+        setState(PROBLEM_ONLY_STATE, false);
         definition.setDisplayed(true);
         setProblem(List.of(), List.of());
         fill(symbol);
@@ -841,7 +830,7 @@ public final class DocumentationPopup extends Popover {
         // the text after one on the stripe would otherwise open sideways off its own anchor.
         setPreferredSide(AnchoredPlacement.Side.BOTTOM);
         setOffset(0f);
-        removeClass(PROBLEM_ONLY_CLASS);
+        setState(PROBLEM_ONLY_STATE, false);
         // SHOWN AGAIN, because showProblems hides them and this popup is one reused instance. Without it a
         // stripe hover followed by an ordinary one draws a problem band over an empty box.
         definition.setDisplayed(true);
@@ -978,7 +967,7 @@ public final class DocumentationPopup extends Popover {
 
     private void unpin() {
         pinned = false;
-        removeClass(PINNED_CLASS);
+        setState(PINNED_STATE, false);
     }
 
     @Override
@@ -1010,8 +999,7 @@ public final class DocumentationPopup extends Popover {
         // last one would join the new one and the cascade would resolve whichever it preferred. That reads
         // as a random icon rather than as a stale class.
         SymbolKind ownerKind = ownerKindFor(symbol);
-        ownerIcon.swapPrefixedClass(KIND_CLASS_PREFIX, KIND_CLASS_PREFIX
-                + (ownerKind == null ? "unknown" : ownerKind.name().toLowerCase(Locale.ROOT)));
+        ownerIcon.show(ownerKind, null);
 
         String container = symbol.container();
         ownerRow.setDisplayed(container != null && !container.isEmpty());

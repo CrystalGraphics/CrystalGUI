@@ -288,7 +288,7 @@ public class TextEditorBatchPortTest extends UiDocumentTestBase {
 
         UIElement row = null;
         for (UIElement child : editor.linesLayer().children()) {
-            if (child.box() != null && child.classes().contains("__line__")) {
+            if (child.box() != null && child.classes().contains("editor-line")) {
                 row = child;
                 break;
             }
@@ -348,7 +348,7 @@ public class TextEditorBatchPortTest extends UiDocumentTestBase {
      * press that bubbled up from a control inside it. For those it moved the caret to the text behind the
      * control AND took pointer capture for the selection drag, which substitutes the hit: the mouse-UP
      * was delivered to the editor, {@code isWasPressTarget()} answered false, and the control never
-     * activated. Measured: {@code target=TextEditor pressTarget=Button __inspection-next__}.</p>
+     * activated. Measured: {@code target=TextEditor pressTarget=Button inspection-next}.</p>
      *
      * <p>The Problems widget's arrows are the visible case — they looked dead and merely moved the caret.
      * Asserted through a press at a POINT, because the whole mechanism is hit-testing and capture.</p>
@@ -364,7 +364,7 @@ public class TextEditorBatchPortTest extends UiDocumentTestBase {
         frame();
         frame();
 
-        UIElement next = findByClass(editor, "__inspection-next__");
+        UIElement next = findByClass(editor, "inspection-next");
         assertNotNull("the Problems widget offers a next-problem arrow", next);
         Box box = next.box();
         assertNotNull("and it is laid out", box);

@@ -68,19 +68,19 @@ import java.util.function.Function;
 public final class TreeSearch<T> {
 
     /** On the bar. */
-    public static final String BAR_CLASS = "__find-bar__";
+    public static final String BAR_CLASS = "find-bar";
 
     /** On the search box itself — a real input, so it can be clicked into and take Ctrl+A. */
-    public static final String INPUT_CLASS = "__find-input__";
+    public static final String INPUT_CLASS = "find-bar-input";
 
     /** On the positional readout. */
-    public static final String COUNT_CLASS = "__find-count__";
+    public static final String COUNT_CLASS = "find-bar-count";
 
     /** On the Filter/Highlight button. */
-    public static final String MODE_CLASS = "__find-mode__";
+    public static final String MODE_CLASS = "find-bar-mode";
 
-    /** The dismiss button at the far right — {@code .__find-close__}. */
-    public static final String CLOSE_CLASS = "__find-close__";
+    /** The dismiss button at the far right — {@code .find-bar-close}. */
+    public static final String CLOSE_CLASS = "find-bar-close";
 
     /** On each option toggle inside the box — Cc, W, .* */
     public static final String OPTION_CLASS = "__search-option__";
@@ -88,15 +88,18 @@ public final class TreeSearch<T> {
     /** On a toggle that is on. @see #addOption */
     public static final String OPTION_ON_CLASS = "__on__";
 
-    /** On the count while a non-empty query matches nothing. @see SearchField#NOT_FOUND_CLASS */
-    public static final String NOT_FOUND_CLASS = SearchField.NOT_FOUND_CLASS;
+    /** On the count while a query matches nothing. */
+    public static final String NOT_FOUND_STATE = "not-found";
+
+    /** On the Filter/Highlight button while it hides the rows that don't match. */
+    public static final String FILTERING_STATE = "filtering";
 
     /** On a match arrow with nothing to step through. @see #apply */
-    public static final String OFF_CLASS = "__off__";
+    public static final String OFF_STATE = "off";
 
     /** The previous / next match buttons, beside the count. */
-    public static final String PREV_CLASS = "__find-prev__";
-    public static final String NEXT_CLASS = "__find-next__";
+    public static final String PREV_CLASS = "find-bar-previous";
+    public static final String NEXT_CLASS = "find-bar-next";
 
     /**
      * On the HOST while the bar is showing.
@@ -109,10 +112,10 @@ public final class TreeSearch<T> {
     public static final String SEARCHING_CLASS = "__searching__";
 
     /** On a row whose own name matches, in Highlight mode. */
-    public static final String MATCH_CLASS = "__match__";
+    public static final String MATCH_STATE = "search-match";
 
     /** On a row that matches nothing and contains nothing that does. */
-    public static final String DIMMED_CLASS = "__dimmed__";
+    public static final String MISS_STATE = "search-miss";
 
     /**
      * The {@code ::highlight()} name the matched characters carry.
@@ -301,8 +304,8 @@ public final class TreeSearch<T> {
      * A control the bar may show beside the box.
      *
      * <p>Declared rather than hidden in CSS, which is where these started. A sheet can only say "not here",
-     * and it says it from a selector that has to know the host's tag — so `projectfiletree .__find-prev__`
-     * and `navigatorview .__nav-search__ .__find-mode__` were two hosts reaching into a component's parts
+     * and it says it from a selector that has to know the host's tag — so `projectfiletree .find-bar-previous`
+     * and `navigatorview .__nav-search__ .find-bar-mode` were two hosts reaching into a component's parts
      * by name. This is the same decision made where it belongs: the host owns which controls its search
      * has, the sheet owns what they look like.</p>
      *
@@ -761,8 +764,7 @@ public final class TreeSearch<T> {
         writingBack = false;
         // A GLYPH WITH A STATE, not a label that says which state it is in. Same idiom as the option
         // toggles beside it, and the same reason: `:checked` is not re-evaluated from a listener.
-        if (mode == Mode.FILTER) modeButton.addClass(OPTION_ON_CLASS);
-        else modeButton.removeClass(OPTION_ON_CLASS);
+        modeButton.setState(FILTERING_STATE, mode == Mode.FILTER);
 
         int matches = matchRows().size();
         // POSITIONAL, not merely a count. Navigation you cannot see the position of is navigation you
@@ -788,8 +790,7 @@ public final class TreeSearch<T> {
         // about. SearchQuery.isInvalidPattern is why the box can say so at all.
         boolean nothing = !query.isEmpty() && matches == 0;
         box.setNotFound(nothing);
-        if (nothing) count.addClass(NOT_FOUND_CLASS);
-        else count.removeClass(NOT_FOUND_CLASS);
+        count.setState(NOT_FOUND_STATE, nothing);
 
         // DISABLED, not hidden. An arrow that vanishes when a query stops matching moves everything beside
         // it on every keystroke; greyed, it stays where the hand expects it and says why it does nothing.
@@ -803,12 +804,11 @@ public final class TreeSearch<T> {
         // match it and the tooltip never opens, which is what a disabled control should do anyway.
         prevButton.setHitTest(canStep);
         nextButton.setHitTest(canStep);
-        // AND AN EXPLICIT CLASS for the colour, rather than leaning on `:disabled`. Same answer as the
+        // AND A STATE OF ITS OWN for the colour, rather than leaning on `:disabled`. Same answer as the
         // option toggles and for the same reason: a pseudo-class here is re-evaluated on the engine's
         // terms and a class is re-evaluated on ours. `:disabled` was styled correctly and still lost.
         for (Button arrow : new Button[]{prevButton, nextButton}) {
-            if (canStep) arrow.removeClass(OFF_CLASS);
-            else arrow.addClass(OFF_CLASS);
+            arrow.setState(OFF_STATE, !canStep);
         }
     }
 
@@ -934,8 +934,7 @@ public final class TreeSearch<T> {
         // makes nearly every surviving row a match.
         //
         // The amber band stays in both modes. It says WHERE, which narrowing cannot.
-        if (mode == Mode.HIGHLIGHT && match) row.addClass(MATCH_CLASS);
-        else row.removeClass(MATCH_CLASS);
+        row.setState(MATCH_STATE, mode == Mode.HIGHLIGHT && match);
 
         List<TextRange> spans = new ArrayList<>();
         if (match) {
@@ -955,8 +954,7 @@ public final class TreeSearch<T> {
         //
         // In Highlight mode the tree is complete and untouched, and "this row is irrelevant" is the only
         // thing dimming can mean.
-        if (mode == Mode.HIGHLIGHT && searching && !match && beneath == 0) row.addClass(DIMMED_CLASS);
-        else row.removeClass(DIMMED_CLASS);
+        row.setState(MISS_STATE, mode == Mode.HIGHLIGHT && searching && !match && beneath == 0);
 
         if (badge == null) return;
         if (beneath > 0) badge.setText(String.valueOf(beneath));

@@ -366,7 +366,7 @@ public class DocumentationPopupTest extends UiDocumentTestBase {
 
     private boolean ownerIconHasKind(String kind) {
         UIElement icon = deepOrNull(popup, "." + DocumentationPopup.OWNER_ICON_CLASS);
-        return icon != null && icon.hasClass("completion-kind-" + kind);
+        return icon != null && icon.hasState(kind);
     }
 
     /**

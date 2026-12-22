@@ -616,8 +616,8 @@ public class WidgetBatchPortTest extends UiDocumentTestBase {
     /**
      * A symbol icon placed as a widget's icon is still styled.
      *
-     * <p><b>Its whole appearance is authored in an outer sheet</b> — {@code .__completion-icon__} gives it
-     * a 12x12 box and {@code .completion-kind-*} gives it its picture — and {@code Button.setPreIcon} puts
+     * <p><b>Its whole appearance is authored in an outer sheet</b> — {@code symbolicon} gives it
+     * a 12x12 box and {@code :state(method)} gives it its picture — and {@code Button.setPreIcon} puts
      * it INSIDE the host's shadow tree. An outer rule cannot match a node in a shadow tree however simple
      * its selector, so both rules stopped applying: a dock tab whose file had resolved to a declaration
      * drew no icon at all, while a tab whose symbol had not resolved kept its file-type glyph and looked

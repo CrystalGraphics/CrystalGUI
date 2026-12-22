@@ -51,7 +51,7 @@ import java.util.Objects;
  * <p>Not a second colour path. {@link SyntaxTokenizer} answers tokens in document offsets over the range
  * the editor actually realised, so a console tokenizer reads {@link RunConsole}'s per-line level and
  * names a capture per line — and stderr, warnings and run boundaries are then coloured by the same
- * {@code .__syntax__::highlight()} rules and the same editor colour scheme as code. A per-row colour of
+ * {@code .syntax-text::highlight()} rules and the same editor colour scheme as code. A per-row colour of
  * its own would give the console a palette that drifts from the squiggles describing the same run.</p>
  */
 public final class RunConsoleView {

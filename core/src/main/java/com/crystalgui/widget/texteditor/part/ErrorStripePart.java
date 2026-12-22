@@ -50,16 +50,10 @@ import java.util.List;
  */
 public final class ErrorStripePart extends EditorViewPart {
 
-    static final String STRIPE_CLASS = "__error-stripe__";
-
-    /** @see #markAt(int) — the shadow-crossing spelling of {@link #STRIPE_CLASS}. */
     static final String STRIPE_PART = "error-stripe";
-    private static final String ERROR_PART = "error-stripe-error";
-    private static final String WARNING_PART = "error-stripe-warning";
-    private static final String INFORMATION_PART = "error-stripe-information";
-    static final String ERROR_CLASS = "__error-stripe-error__";
-    static final String WARNING_CLASS = "__error-stripe-warning__";
-    static final String INFORMATION_CLASS = "__error-stripe-information__";
+    static final String ERROR_STATE = "error";
+    static final String WARNING_STATE = "warning";
+    static final String INFORMATION_STATE = "information";
 
     /** How far off a mark a press may land and still count as a press on it, as a percent of the groove. */
     private static final float SNAP_PERCENT = 1.2f;
@@ -70,7 +64,7 @@ public final class ErrorStripePart extends EditorViewPart {
     /**
      * What a mark is drawn at before the sheet has been matched — <b>not</b> the styling.
      *
-     * <p>{@code .__error-stripe__ { height: 1.2% }} in {@code editor/inspections.css} is the real value. A
+     * <p>{@code scroller::part(error-stripe) { height: 1.2% }} in {@code editor/inspections.css} is the real value. A
      * percentage rather than pixels so it stays proportionate at any {@code uiScale}, and so the groove's
      * own height is the only geometry this part needs to know: a single-row problem in a long file rounds
      * to a fraction of a pixel, and a mark nobody can see is the same as no mark.</p>
@@ -235,41 +229,17 @@ public final class ErrorStripePart extends EditorViewPart {
     }
 
     /** Set AND cleared, all three — marks are pooled, and one that showed an error before would otherwise
-     * carry two severity classes and take whichever the cascade happened to prefer. */
+     * be in two states and take whichever the cascade happened to prefer. */
     private static void applySeverity(UIElement mark, DiagnosticSeverity severity) {
-        mark.removeClass(ERROR_CLASS);
-        mark.removeClass(WARNING_CLASS);
-        mark.removeClass(INFORMATION_CLASS);
-        switch (severity) {
-            case ERROR -> mark.addClass(ERROR_CLASS);
-            case WARNING -> mark.addClass(WARNING_CLASS);
-            case INFORMATION -> mark.addClass(INFORMATION_CLASS);
-            default -> { }
-        }
-        // ...and the PART follows it, because the part is what a rule outside this shadow tree can
-        // name. The pooling rule above applies here too and is simpler: a part is one value, so
-        // setting it replaces whatever the mark showed last rather than accumulating.
-        mark.set(Attribute.PART, switch (severity) {
-            case ERROR -> ERROR_PART;
-            case WARNING -> WARNING_PART;
-            case INFORMATION -> INFORMATION_PART;
-            default -> STRIPE_PART;
-        });
+        mark.setState(ERROR_STATE, severity == DiagnosticSeverity.ERROR);
+        mark.setState(WARNING_STATE, severity == DiagnosticSeverity.WARNING);
+        mark.setState(INFORMATION_STATE, severity == DiagnosticSeverity.INFORMATION);
     }
 
     private UIElement markAt(int index) {
         while (marks.size() <= index) {
             UIElement mark = new UIElement();
-            mark.addClass(STRIPE_CLASS);
-            // AND A PART NAME, because the class alone reaches nothing here. These marks are appended
-            // into the scrollbar's TRACK, which lives in the Scroller's shadow tree -- so a
-            // document-level `.__error-stripe__` rule cannot match them and every one of its
-            // declarations (the 1.2% height, the z-index above the thumb, the opacity, and the
-            // per-severity colour) was silently doing nothing. Marks drawn at zero height in no
-            // colour, which reads as the stripe not being populated rather than not being styled.
-            // A part IS addressable from outside the tree that owns it, which is the whole point of
-            // one: `scroller::part(error-stripe)` in the sheet, beside the class rule for the old
-            // engine.
+            // In the scrollbar's shadow tree, where only a part name can be styled: scroller::part(error-stripe)
             mark.set(Attribute.PART, STRIPE_PART);
             // ...AND THE PAINT ORDER FROM JAVA, because not even the part name can carry it here.
             // A mark is appended to the scrollbar's TRACK, which is itself a part -- and `::part()`

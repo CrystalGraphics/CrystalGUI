@@ -38,7 +38,7 @@ import dev.vfyjxf.taffy.style.TaffyPosition;
  */
 public final class QuickFixBulbPart extends EditorViewPart {
 
-    static final String BULB_CLASS = "__quick-fix-bulb__";
+    static final String BULB_CLASS = "editor-quick-fix";
 
     private UIElement bulb;
 
@@ -152,7 +152,7 @@ public final class QuickFixBulbPart extends EditorViewPart {
      *
      * <p>{@code DecorationPool.hide} writes {@code width: 0; height: 0} at <b>DEFAULT</b> origin, which
      * is how every other part here retires an element. It cannot work for this one: the bulb's size comes
-     * from a {@code .__quick-fix-bulb__} rule at <b>STYLESHEET</b> origin, and the cascade ranks that
+     * from a {@code .editor-quick-fix} rule at <b>STYLESHEET</b> origin, and the cascade ranks that
      * above DEFAULT — so the write was a no-op and the bulb stayed 12×12 for ever. Since the render path
      * returns early once hidden, its {@code top} also stopped being updated, and it sat frozen on the last
      * row it had been valid for: a bulb that follows you around the file, claiming a fix on whatever line

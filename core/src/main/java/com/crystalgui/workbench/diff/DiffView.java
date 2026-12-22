@@ -43,14 +43,13 @@ public final class DiffView extends UIElement {
     public static final Name NAME = Name.of("diffview");
 
 
-    public static final String CLASS = "__diff__";
-    public static final String TOOLBAR_CLASS = "__diff-toolbar__";
-    public static final String STATUS_CLASS = "__diff-status__";
-    public static final String PANES_CLASS = "__diff-panes__";
-    public static final String PANE_CLASS = "__diff-pane__";
-    public static final String PANE_TITLE_CLASS = "__diff-pane-title__";
-    public static final String PANE_EDITOR_CLASS = "__diff-editor__";
-    public static final String ACTIONS_CLASS = "__diff-actions__";
+    public static final String TOOLBAR_CLASS = "diff-toolbar";
+    public static final String STATUS_CLASS = "diff-status";
+    public static final String PANES_CLASS = "diff-panes";
+    public static final String PANE_CLASS = "diff-pane";
+    public static final String PANE_TITLE_CLASS = "diff-pane-title";
+    public static final String PANE_EDITOR_CLASS = "diff-editor";
+    public static final String ACTIONS_CLASS = "diff-actions";
 
     private final List<String> left;
     private List<DetailedDiff> diffs = List.of();
@@ -71,7 +70,6 @@ public final class DiffView extends UIElement {
     public DiffView(String leftTitle, String leftText, String rightTitle, String rightText) {
         super(NAME);
         this.left = LineDiff.lines(leftText);
-        addClass(CLASS);
 
         UIElement toolbar = new UIElement();
         toolbar.addClass(TOOLBAR_CLASS);

@@ -90,11 +90,10 @@ public final class FoldingDecorationsPart extends EditorViewPart {
             int slot = used++;
             UIElement arrow = arrowAt(slot);
             arrowRows.set(slot, model.row());
-            // The triangle's direction is driven entirely by this class — default.css's
-            // texteditor .__fold__(.__collapsed__) rules swap the shape, the same way TreeView's
+            // The triangle's direction is driven entirely by this state — default.css's
+            // texteditor .editor-fold(:state(collapsed)) rules swap the shape, the same way TreeView's
             // own twisty state classes do. No Java decision about the glyph any more.
-            if (region.isCollapsed()) arrow.addClass(TextEditor.FOLD_COLLAPSED_CLASS);
-            else arrow.removeClass(TextEditor.FOLD_COLLAPSED_CLASS);
+            arrow.setState(TextEditor.FOLD_COLLAPSED_STATE, region.isCollapsed());
 
             // Relative to the COLUMN, so left is 0 rather than the gutter offset.
             final float top = editor.topOfViewLine(viewLine);
@@ -114,7 +113,7 @@ public final class FoldingDecorationsPart extends EditorViewPart {
             UIElement arrow = new UIElement();
             arrow.addClass(TextEditor.FOLD_CLASS);
             // A real vector triangle drawn directly by `overlay:` (see default.css's
-            // texteditor .__fold__ rules) — no child glyph needed, since a shape needs nowhere to
+            // texteditor .editor-fold rules) — no child glyph needed, since a shape needs nowhere to
             // hide from hit-testing the way a click-through UIText child used to require.
             arrow.onMouseDown.attachListener((el, event) -> {
                 int row = slot < arrowRows.size() ? arrowRows.get(slot) : -1;

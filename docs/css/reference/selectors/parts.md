@@ -170,7 +170,7 @@ are elements you can't see, so they aren't in the picture:
 | `EmptyState` | `heading` | the message's first line | `emptystate::part(heading) { font-weight: bold; }` | makes the first line bold |
 | `EmptyState` | `line` | each of its other lines | `emptystate::part(line) { color: #b8a88f; }` | makes them light brown |
 | `EmptyState` | `chord` | the keyboard shortcut in a line, if it has one | `emptystate::part(chord) { color: gold; }` | makes the shortcut gold |
-| `SymbolIcon` | `completion-mark-static`, `completion-mark-final` | the small marks that show a piece of code is `static` or `final` | `symbolicon::part(completion-mark-static) { opacity: 0.5; }` | makes the `static` mark fainter |
+| `SymbolIcon` | `static-mark`, `final-mark` | the small marks that show a piece of code is `static` or `final` | `symbolicon::part(static-mark) { opacity: 0.5; }` | makes the `static` mark fainter |
 
 ---
 

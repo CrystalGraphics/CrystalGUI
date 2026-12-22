@@ -977,7 +977,7 @@ public final class StyleSheet {
             slotted.add(rule, pseudo.list().selectors().get(0).subject().simple());
         } else {
             // BEFORE THE PSEUDO-ELEMENT ONLY: a ::part() rule is looked up with its HOST's keys. In
-            // `::part(pre-icon).__completion-icon__` the class is the part's, and a rule filed under it was never
+            // `::part(pre-icon).mine` the class is the part's, and a rule filed under it was never
             // found, so an icon was not drawn. Only a part rule with no host shows this, as a host's own class is a
             // key of the host.
             ordinary.add(rule, subject.simple());

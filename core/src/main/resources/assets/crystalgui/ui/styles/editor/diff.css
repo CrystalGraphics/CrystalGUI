@@ -1,58 +1,30 @@
-.__diff-band__ {
-    z-index: -2;
-}
+/* Differences: two versions of a file side by side, and how the text editor marks changed lines.
+ *
+ *   diffview
+ *     .diff-toolbar
+ *       .diff-status        how many changes, and which is current
+ *       .diff-actions
+ *     .diff-panes           a split view
+ *       .diff-pane
+ *         .diff-pane-title
+ *         .diff-editor      a texteditor
+ *
+ *   In a texteditor:
+ *     .editor-diff-band     a changed row, across the editor
+ *     .editor-diff-mark     the changed characters in it
+ *     .editor-diff-chevron  copies a change to the other side
+ *   Bands and marks have :state(added), :state(removed) or :state(changed). A band with :state(thin) is a line
+ *   where the other side has rows and this one has none.
+ *
+ * A theme sets --diff-* (themes/base.css, Changed lines).
+ */
 
-.__diff-mark__ {
-    z-index: -1;
-}
-
-.__diff-band__.__diff-added__ {
-    background-color: var(--diff-added-bg);
-}
-
-.__diff-band__.__diff-removed__ {
-    background-color: var(--diff-removed-bg);
-}
-
-.__diff-band__.__diff-changed__ {
-    background-color: var(--diff-changed-bg);
-}
-
-.__diff-mark__.__diff-added__ {
-    background-color: var(--diff-added-fg);
-}
-
-.__diff-mark__.__diff-removed__ {
-    background-color: var(--diff-removed-fg);
-}
-
-.__diff-mark__.__diff-changed__ {
-    background-color: var(--diff-changed-fg);
-}
-
-.__diff-band__.__diff-thin__.__diff-added__ {
-    background-color: var(--diff-added-fg);
-}
-
-.__diff-band__.__diff-thin__.__diff-removed__ {
-    background-color: var(--diff-removed-fg);
-}
-
-.__diff-band__.__diff-thin__.__diff-changed__ {
-    background-color: var(--diff-changed-fg);
-}
-
-.__diff-chevron__ {
-    background: icon("crystalgui:general/action/doubleArrowRight");
-    z-index: 6;
-}
-
-.__diff__ {
+diffview {
     width: 1800px;
     height: 1040px;
 }
 
-.__diff__ .__diff-toolbar__ {
+.diff-toolbar {
     width: 100%;
     flex-direction: row;
     align-items: center;
@@ -60,59 +32,70 @@
     padding-bottom: 12px;
 }
 
-.__diff__ .__diff-status__ {
+.diff-status {
     width: 0;
     flex-grow: 1;
     color: var(--fg-secondary);
-    text-overflow: ellipsis;
     white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
-.__diff__ .__diff-actions__ {
+.diff-actions {
     flex-direction: row;
     align-items: center;
     gap: 8px;
 }
 
-.__diff__ .__diff-panes__ {
+.diff-panes,
+.diff-pane,
+.diff-editor {
     width: 100%;
     height: 0;
     flex-grow: 1;
 }
 
-.__diff__ .__diff-pane__ {
-    width: 100%;
-    height: 0;
-    flex-grow: 1;
-}
-
-.__diff__ .__diff-pane-title__ {
+.diff-pane-title {
     width: 100%;
     height: 32px;
-    font-size: 20px;
-    color: var(--fg-secondary);
     padding-left: 8px;
     padding-bottom: 4px;
+    color: var(--fg-secondary);
+    font-size: var(--font-size-body);
 }
 
-.__diff__ .__diff-editor__ {
-    width: 100%;
-    height: 0;
-    flex-grow: 1;
+/* The divider is a gutter between the two editors, starting under their titles */
+.diff-panes,
+.__merge-panes__ {
+    > .__divider__,
+    > .__divider__:hover,
+    > .__divider__:active {
+        margin-top: 30px;
+        background: var(--editor-gutter-bg);
+    }
 }
 
-.__diff-panes__ > .__divider__,
-.__merge-panes__ > .__divider__ {
-    background: var(--editor-gutter-bg);
-    margin-top: 30px;
+/* ── In a text editor ────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.editor-diff-band {
+    z-index: -2;
+
+    &:state(added) { background-color: var(--diff-added-bg); }
+    &:state(removed) { background-color: var(--diff-removed-bg); }
+    &:state(changed) { background-color: var(--diff-changed-bg); }
 }
 
-.__diff-panes__ > .__divider__:hover,
-.__merge-panes__ > .__divider__:hover {
-    background: var(--editor-gutter-bg);
+.editor-diff-mark {
+    z-index: -1;
 }
 
-.__diff-panes__ > .__divider__:active,
-.__merge-panes__ > .__divider__:active {
-    background: var(--editor-gutter-bg);
+.editor-diff-mark,
+.editor-diff-band:state(thin) {
+    &:state(added) { background-color: var(--diff-added-fg); }
+    &:state(removed) { background-color: var(--diff-removed-fg); }
+    &:state(changed) { background-color: var(--diff-changed-fg); }
+}
+
+.editor-diff-chevron {
+    z-index: 6;
+    background: icon("crystalgui:general/action/doubleArrowRight");
 }

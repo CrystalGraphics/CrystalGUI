@@ -125,14 +125,14 @@ button:focus-visible, dropdown:focus-visible {
 dialog .__title-bar__ .__close__,
 runpanel .__run-action__:disabled,
 runpanel .__run-action__:disabled:hover,
-.__find-bar__ .__find-close__,
-.__find-bar__ .__find-mode__,
-.__find-bar__ .__find-prev__,
-.__find-bar__ .__find-next__,
-.__find-bar__ .__find-prev__.__off__,
-.__find-bar__ .__find-next__.__off__,
+.find-bar-close,
+.find-bar-mode,
+.find-bar-previous,
+.find-bar-next,
+.find-bar-previous:state(off),
+.find-bar-next:state(off),
 .__search-option__,
-.__find-bar__ .__find-chevron__,
+.find-bar-chevron,
 .__transform-link__ .__config-control__ button,
 .__linked-chain__,
 .__length-unit__,
@@ -144,10 +144,10 @@ dockgroup > tabview > .__strip__ > .__strip-actions__ .__action-button__,
 .__panel-header__ .__action-button__,
 .__title-trailing__:state(in-caption) .__action-button__,
 .__panel-header__ .__action-button__:disabled,
-.__inspection-previous__,
-.__inspection-next__,
-.__inspection-previous__:disabled,
-.__inspection-next__:disabled,
+.inspection-previous,
+.inspection-next,
+.inspection-previous:disabled,
+.inspection-next:disabled,
 problemspanel .__view-options__,
 problemspanel .__view-options__:hover,
 problemspanel .__view-options__:active,
@@ -460,11 +460,11 @@ scrollerview::part(h-scroller) {
     bottom: 0;
 }
 
-texteditor .__zoom-indicator__ {
+texteditor .editor-zoom {
     background: #22252CDD;
     border-radius: 6px;
 }
-texteditor .__zoom-reset__ {
+texteditor .editor-zoom-reset {
     background: #00000000;
     color: #4A9EFF;
     padding: 0px;
@@ -472,12 +472,12 @@ texteditor .__zoom-reset__ {
     border-radius: 0px;
     outline: none;
 }
-texteditor .__zoom-reset__:hover {
+texteditor .editor-zoom-reset:hover {
     background: #00000000;
     color: #4A9EFF;
     text-decoration-line: underline;
 }
-texteditor .__zoom-reset__:active {
+texteditor .editor-zoom-reset:active {
     background: #00000000;
     color: #2F7FD8;
     text-decoration-line: underline;

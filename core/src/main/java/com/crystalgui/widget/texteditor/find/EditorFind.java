@@ -295,7 +295,6 @@ public final class EditorFind {
     public SearchReplaceBar bar() {
         if (bar == null) {
             bar = new SearchReplaceBar(editor);
-            bar.addClass("__editor-find__");
             // PINNED TO THE VIEWPORT, not to the text. An absolute child of a scroller still moves with
             // the content -- `top: 0` means the top of the DOCUMENT, so the bar scrolled away and left the
             // editor behind it. `setScrollExempt` is what holds a decoration still while the text moves.

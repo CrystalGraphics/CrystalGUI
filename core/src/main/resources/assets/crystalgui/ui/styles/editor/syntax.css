@@ -1,245 +1,245 @@
-.__syntax__::highlight(bracket) {
+.syntax-text::highlight(bracket) {
     color: var(--syntax-bracket);
     font-weight: var(--syntax-bracket-weight);
 }
 
-.__syntax__::highlight(ime-composition) {
+.syntax-text::highlight(ime-composition) {
     text-decoration-line: underline;
 }
 
-.__syntax__::highlight(occurrence) {
+.syntax-text::highlight(occurrence) {
     background-color: var(--editor-occurrence-bg);
 }
 
-.__syntax__::highlight(selection-occurrence) {
+.syntax-text::highlight(selection-occurrence) {
     background-color: var(--editor-selection-occurrence-bg);
 }
 
-.__syntax__::highlight(unnecessary) {
+.syntax-text::highlight(unnecessary) {
     color: var(--syntax-unnecessary);
 }
 
-.__syntax__::highlight(keyword) {
+.syntax-text::highlight(keyword) {
     color: var(--syntax-keyword);
     font-weight: var(--syntax-keyword-weight);
 }
 
-.__syntax__::highlight(keyword.control) {
+.syntax-text::highlight(keyword.control) {
     color: var(--syntax-keyword-control);
     font-weight: var(--syntax-keyword-weight);
 }
 
-.__syntax__::highlight(keyword.operator) {
+.syntax-text::highlight(keyword.operator) {
     color: var(--syntax-keyword-operator);
     font-weight: var(--syntax-keyword-weight);
 }
 
-.__syntax__::highlight(module) {
+.syntax-text::highlight(module) {
     color: var(--syntax-module);
 }
 
-.__syntax__::highlight(type) {
+.syntax-text::highlight(type) {
     color: var(--syntax-type);
 }
 
-.__syntax__::highlight(type.parameter) {
+.syntax-text::highlight(type.parameter) {
     color: var(--syntax-type-parameter);
 }
 
-.__syntax__::highlight(type.interface) {
+.syntax-text::highlight(type.interface) {
     color: var(--syntax-type-interface);
 }
 
-.__syntax__::highlight(type.enum) {
+.syntax-text::highlight(type.enum) {
     color: var(--syntax-type-enum);
     font-style: var(--syntax-type-enum-style);
 }
 
-.__syntax__::highlight(type.builtin) {
+.syntax-text::highlight(type.builtin) {
     color: var(--syntax-type-builtin);
     font-weight: var(--syntax-keyword-weight);
 }
 
-.__syntax__::highlight(type.qualifier) {
+.syntax-text::highlight(type.qualifier) {
     color: var(--syntax-type-qualifier);
     font-weight: var(--syntax-keyword-weight);
 }
 
-.__syntax__::highlight(function) {
+.syntax-text::highlight(function) {
     color: var(--syntax-function);
 }
 
-.__syntax__::highlight(function.builtin) {
+.syntax-text::highlight(function.builtin) {
     color: var(--syntax-function-builtin);
 }
 
-.__syntax__::highlight(function.special) {
+.syntax-text::highlight(function.special) {
     color: var(--syntax-function-special);
 }
 
-.__syntax__::highlight(function.method) {
+.syntax-text::highlight(function.method) {
     color: var(--syntax-function-method);
 }
 
-.__syntax__::highlight(function.static) {
+.syntax-text::highlight(function.static) {
     color: var(--syntax-function-static);
     font-style: var(--syntax-function-static-style);
 }
 
-.__syntax__::highlight(function.call) {
+.syntax-text::highlight(function.call) {
     color: var(--syntax-function-call);
 }
 
-.__syntax__::highlight(string) {
+.syntax-text::highlight(string) {
     color: var(--syntax-string);
 }
 
-.__syntax__::highlight(string.escape) {
+.syntax-text::highlight(string.escape) {
     color: var(--syntax-string-escape);
 }
 
-.__syntax__::highlight(string.special) {
+.syntax-text::highlight(string.special) {
     color: var(--syntax-string-special);
 }
 
-.__syntax__::highlight(number) {
+.syntax-text::highlight(number) {
     color: var(--syntax-number);
 }
 
-.__syntax__::highlight(boolean) {
+.syntax-text::highlight(boolean) {
     color: var(--syntax-boolean);
     font-weight: var(--syntax-keyword-weight);
 }
 
-.__syntax__::highlight(constant) {
+.syntax-text::highlight(constant) {
     color: var(--syntax-constant);
     font-style: var(--syntax-constant-style);
     font-weight: var(--syntax-constant-weight);
 }
 
-.__syntax__::highlight(constant.builtin) {
+.syntax-text::highlight(constant.builtin) {
     color: var(--syntax-constant-builtin);
     font-weight: var(--syntax-keyword-weight);
 }
 
-.__syntax__::highlight(comment) {
+.syntax-text::highlight(comment) {
     color: var(--syntax-comment);
     font-style: var(--syntax-comment-style);
 }
 
-.__syntax__::highlight(comment.doc) {
+.syntax-text::highlight(comment.doc) {
     color: var(--syntax-comment-doc);
     font-style: var(--syntax-comment-style);
 }
 
-.__syntax__::highlight(comment.doc.tag) {
+.syntax-text::highlight(comment.doc.tag) {
     color: var(--syntax-doc-tag);
     font-style: var(--syntax-doc-tag-style);
     font-weight: var(--syntax-doc-tag-weight);
 }
 
-.__syntax__::highlight(comment.doc.value) {
+.syntax-text::highlight(comment.doc.value) {
     color: var(--syntax-doc-value);
     font-style: var(--syntax-doc-value-style);
     font-weight: normal;
 }
 
-.__syntax__::highlight(comment.doc.markup) {
+.syntax-text::highlight(comment.doc.markup) {
     color: var(--syntax-doc-markup);
     font-style: var(--syntax-comment-style);
 }
 
-.__syntax__::highlight(variable) {
+.syntax-text::highlight(variable) {
     color: var(--syntax-variable);
 }
 
-.__syntax__::highlight(variable.builtin) {
+.syntax-text::highlight(variable.builtin) {
     color: var(--syntax-variable-builtin);
     font-weight: var(--syntax-keyword-weight);
 }
 
-.__syntax__::highlight(variable.parameter) {
+.syntax-text::highlight(variable.parameter) {
     color: var(--syntax-variable-parameter);
 }
 
-.__syntax__::highlight(variable.reassigned) {
+.syntax-text::highlight(variable.reassigned) {
     color: var(--syntax-variable);
     text-decoration-line: underline;
     text-decoration-color: var(--syntax-reassigned-underline);
 }
 
-.__syntax__::highlight(variable.parameter.reassigned) {
+.syntax-text::highlight(variable.parameter.reassigned) {
     color: var(--syntax-variable-parameter);
     text-decoration-line: underline;
     text-decoration-color: var(--syntax-parameter-reassigned-underline);
 }
 
-.__syntax__::highlight(variable.captured) {
+.syntax-text::highlight(variable.captured) {
     color: var(--syntax-variable-captured);
     text-decoration-line: underline;
     text-decoration-color: var(--syntax-captured-underline);
 }
 
-.__syntax__::highlight(variable.member) {
+.syntax-text::highlight(variable.member) {
     color: var(--syntax-variable-member);
 }
 
-.__syntax__::highlight(property) {
+.syntax-text::highlight(property) {
     color: var(--syntax-property);
 }
 
-.__syntax__::highlight(attribute) {
+.syntax-text::highlight(attribute) {
     color: var(--syntax-attribute);
     font-style: var(--syntax-attribute-style);
 }
 
-.__syntax__::highlight(tag) {
+.syntax-text::highlight(tag) {
     color: var(--syntax-tag);
     font-weight: var(--syntax-keyword-weight);
 }
 
-.__syntax__::highlight(constructor) {
+.syntax-text::highlight(constructor) {
     color: var(--syntax-constructor);
 }
 
-.__syntax__::highlight(embedded) {
+.syntax-text::highlight(embedded) {
     color: var(--syntax-embedded);
 }
 
-.__syntax__::highlight(label) {
+.syntax-text::highlight(label) {
     color: var(--syntax-label);
     font-weight: var(--syntax-keyword-weight);
 }
 
-.__syntax__::highlight(markup) {
+.syntax-text::highlight(markup) {
     color: var(--syntax-markup);
 }
 
-.__syntax__::highlight(error) {
+.syntax-text::highlight(error) {
     color: var(--syntax-error);
 }
 
-.__syntax__::highlight(unresolved) {
+.syntax-text::highlight(unresolved) {
     color: var(--syntax-unresolved);
 }
 
-.__syntax__::highlight(deprecated) {
+.syntax-text::highlight(deprecated) {
     color: var(--syntax-deprecated);
     text-decoration-line: line-through;
 }
 
-.__syntax__::highlight(operator) {
+.syntax-text::highlight(operator) {
     color: var(--syntax-operator);
 }
 
-.__syntax__::highlight(punctuation) {
+.syntax-text::highlight(punctuation) {
     color: var(--syntax-punctuation);
 }
 
-.__syntax__::highlight(punctuation.bracket) {
+.syntax-text::highlight(punctuation.bracket) {
     color: var(--syntax-punctuation-bracket);
 }
 
-.__syntax__::highlight(punctuation.delimiter) {
+.syntax-text::highlight(punctuation.delimiter) {
     color: var(--syntax-punctuation-delimiter);
 }

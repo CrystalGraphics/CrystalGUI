@@ -144,7 +144,7 @@ runpanel .__run-console__ {
     flex-grow: 1;
 }
 
-runpanel .__run-console__ .__inspection__ {
+runpanel .__run-console__ .inspection {
     display: none;
 }
 
@@ -152,16 +152,16 @@ runpanel .__run-console__.__over-link__ {
     cursor: pointer;
 }
 
-runpanel .__run-console__ .__syntax__::highlight(link) {
+runpanel .__run-console__ .syntax-text::highlight(link) {
     color: var(--run-link-fg);
     text-decoration-line: underline;
 }
 
-runpanel .__run-console__ .__syntax__::highlight(run.start) {
+runpanel .__run-console__ .syntax-text::highlight(run.start) {
     color: var(--run-boundary-fg);
 }
 
-runpanel .__run-console__ .__syntax__::highlight(run.input) {
+runpanel .__run-console__ .syntax-text::highlight(run.input) {
     color: var(--run-input-fg);
     font-style: italic;
 }

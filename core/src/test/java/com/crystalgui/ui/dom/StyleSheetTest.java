@@ -220,7 +220,7 @@ public class StyleSheetTest extends UiDocumentTestBase {
         // They silently diverged once already (the property was reverted in one commit, this
         // assertion updated to a different font two commits later), so if you change one, change both.
         //
-        // PROPORTIONAL. The monospace face is applied by editor/text-editor.css to the editor and to `.__syntax__`
+        // PROPORTIONAL. The monospace face is applied by editor/text-editor.css to the editor and to `.syntax-text`
         // rather than being the default for every widget — mono chrome was tried and is not what either
         // reference does. @see FontFamilyCacheTest for what an entry may be.
         assertEquals(java.util.List.of("IBM Plex Sans", "Twemoji"),

@@ -202,7 +202,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         return keymap;
     }
 
-    public static final String LINE_CLASS = "__line__";
+    public static final String LINE_CLASS = "editor-line";
 
     /**
      * Opt in to the {@code ::highlight()} vocabulary of §10.1 — the forty capture-name rules every
@@ -215,28 +215,28 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     /** @see UIText#SYNTAX_CLASS — the definition; kept here because every scheme and half the editor
      * already names it through this class. */
     public static final String SYNTAX_CLASS = UIText.SYNTAX_CLASS;
-    public static final String CARET_CLASS = "__caret__";
-    public static final String SELECTION_CLASS = "__selection__";
+    public static final String CARET_CLASS = "editor-caret";
+    public static final String SELECTION_CLASS = "editor-selection";
 
     /** Difference decorations. The band spans the viewport; the mark sits on the characters it marks. */
-    public static final String DIFF_BAND_CLASS = "__diff-band__";
-    public static final String DIFF_MARK_CLASS = "__diff-mark__";
-    public static final String DIFF_ADDED_CLASS = "__diff-added__";
-    public static final String DIFF_REMOVED_CLASS = "__diff-removed__";
-    public static final String DIFF_CHANGED_CLASS = "__diff-changed__";
+    public static final String DIFF_BAND_CLASS = "editor-diff-band";
+    public static final String DIFF_MARK_CLASS = "editor-diff-mark";
+    public static final String DIFF_ADDED_STATE = "added";
+    public static final String DIFF_REMOVED_STATE = "removed";
+    public static final String DIFF_CHANGED_STATE = "changed";
     /** A change with no rows on this side: a rule at the boundary rather than a band over a line. */
-    public static final String DIFF_THIN_CLASS = "__diff-thin__";
+    public static final String DIFF_THIN_STATE = "thin";
     /** The gutter control that pushes one side of a difference onto the other. */
-    public static final String DIFF_CHEVRON_CLASS = "__diff-chevron__";
+    public static final String DIFF_CHEVRON_CLASS = "editor-diff-chevron";
     /** Present while the gutter is mirrored to the right-hand edge. @see #setGutterOnRight */
-    public static final String GUTTER_RIGHT_CLASS = "__gutter-right__";
-    public static final String GUTTER_CLASS = "__gutter__";
-    public static final String INDENT_GUIDE_CLASS = "__indent-guide__";
+    public static final String GUTTER_RIGHT_STATE = "gutter-right";
+    public static final String GUTTER_CLASS = "editor-gutter";
+    public static final String INDENT_GUIDE_CLASS = "editor-indent-guide";
     /** Added to the one guide belonging to the block the caret is in — see {@code layOutIndentGuides}. */
-    public static final String ACTIVE_GUIDE_CLASS = "__active__";
-    public static final String WHITESPACE_CLASS = "__whitespace__";
-    public static final String RULER_CLASS = "__ruler__";
-    public static final String GUTTER_EDGE_CLASS = "__gutter-edge__";
+    public static final String ACTIVE_GUIDE_STATE = "active";
+    public static final String WHITESPACE_CLASS = "editor-whitespace";
+    public static final String RULER_CLASS = "editor-ruler";
+    public static final String GUTTER_EDGE_CLASS = "editor-gutter-edge";
 
     /**
      * A container that carries the scroll offset for everything inside it — see {@link #linesLayer()}.
@@ -244,30 +244,30 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * <p>One class for all three because they differ only in which axes their transform uses, and that
      * is decided in Java where the offsets are. A sheet has nothing to say about any of them.</p>
      */
-    public static final String SCROLL_LAYER_CLASS = "__scroll-layer__";
-    public static final String TEXT_VIEWPORT_CLASS = "__text-viewport__";
-    public static final String ZOOM_INDICATOR_CLASS = "__zoom-indicator__";
-    public static final String ZOOM_LABEL_CLASS = "__zoom-label__";
-    public static final String ZOOM_RESET_CLASS = "__zoom-reset__";
+    public static final String SCROLL_LAYER_CLASS = "editor-scroll-layer";
+    public static final String TEXT_VIEWPORT_CLASS = "editor-viewport";
+    public static final String ZOOM_INDICATOR_CLASS = "editor-zoom";
+    public static final String ZOOM_LABEL_CLASS = "editor-zoom-label";
+    public static final String ZOOM_RESET_CLASS = "editor-zoom-reset";
     /** Present while the zoom indicator is holding; its removal is what the fade transitions on. */
-    public static final String SHOWN_CLASS = "__shown__";
-    public static final String LINE_NUMBER_CLASS = "__line-number__";
-    public static final String CURRENT_LINE_CLASS = "__current-line__";
+    public static final String SHOWN_STATE = "shown";
+    public static final String LINE_NUMBER_CLASS = "editor-line-number";
+    public static final String CURRENT_LINE_CLASS = "editor-current-line";
     /** The clickable fold arrow in the gutter, on the first row of a foldable region. */
-    public static final String FOLD_CLASS = "__fold__";
+    public static final String FOLD_CLASS = "editor-fold";
     /** The strip the arrows live in — the one part of the gutter region that answers the mouse. */
-    public static final String FOLD_COLUMN_CLASS = "__fold-column__";
+    public static final String FOLD_COLUMN_CLASS = "editor-fold-column";
     /** Added to a fold arrow whose region is closed, so the sheet can point it sideways. */
-    public static final String FOLD_COLLAPSED_CLASS = "__collapsed__";
+    public static final String FOLD_COLLAPSED_STATE = "collapsed";
     /** The marker drawn after a collapsed region's header, standing in for the rows it hides. */
-    public static final String FOLD_PLACEHOLDER_CLASS = "__fold-placeholder__";
+    public static final String FOLD_PLACEHOLDER_CLASS = "editor-fold-placeholder";
 
     // The fold arrows used to be "-"/"+" here — the bundled fonts have no triangle glyph at all
     // (Minecraft.otf covers none of U+25BE, U+25B8, U+22EF or even U+2026, and a missing
     // glyph draws a blank advance rather than falling back, so a triangle rendered as an invisible
     // but still-clickable control). Real IntelliJ-style triangles now come from
-    // `overlay: shape("chevron-down"/"chevron-right")` in default.css's texteditor .__fold__ rules,
-    // toggled by FOLD_COLLAPSED_CLASS exactly as before — no glyph constants needed any more.
+    // `overlay: shape("chevron-down"/"chevron-right")` in default.css's texteditor .editor-fold rules,
+    // toggled by FOLD_COLLAPSED_STATE exactly as before — no glyph constants needed any more.
 
     /** {@code "..."} for the same reason — U+22EF and U+2026 are both absent from the bundled fonts. */
     public static final String FOLD_PLACEHOLDER_TEXT = "...";
@@ -1067,7 +1067,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         // What that looked like is worth writing down, because nothing about it says "line endings". A
         // `\r` left on the end of a row reaches the shaper, which treats it as a PARAGRAPH BREAK exactly
         // as it should — so every single-line row shaped as two paragraphs and reported double height.
-        // The row box stayed one line tall, `.__line__` centres its text, and centring a 26.4-tall child
+        // The row box stayed one line tall, `.editor-line` centres its text, and centring a 26.4-tall child
         // in a 14-tall box lifts it by 6.2px. The result was that every line of text in the file sat
         // half a row above its own line number, while the numbers — which never carry a `\r` — were
         // exactly right. It was reported as "the gutter drifts, but only in JavaScript", and the only
@@ -1539,7 +1539,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             // for the capturing element, so the matching mouse-UP was delivered to the editor instead of
             // to the button. `Button` activates on `isWasPressTarget()`, so the press was recorded on the
             // arrow, the release arrived at the editor, and the arrow never fired. Measured:
-            // `target=TextEditor pressTarget=Button __inspection-next__`. On screen the chevrons looked
+            // `target=TextEditor pressTarget=Button inspection-next`. On screen the chevrons looked
             // dead and merely moved the caret, which reads as them not being wired up.
             //
             // A SLOT is the one node that stands for content it does not own, so it and this editor are
@@ -2196,10 +2196,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     public TextEditor setGutterOnRight(boolean value) {
         if (gutterOnRight == value) return this;
         gutterOnRight = value;
-        if (value) {
-            addClass(GUTTER_RIGHT_CLASS);
-        } else {
-            removeClass(GUTTER_RIGHT_CLASS);
+        setState(GUTTER_RIGHT_STATE, value);
+        if (!value) {
             // UNDO THE PLACEMENT, or the flag is one-way. layOutMirroredGutter writes at IMPORTANT and
             // then returns early once the flag is off, so the box would stay pinned to the far edge with
             // nothing left to explain why. Handing the properties back to `auto` returns the gutter to
@@ -2536,8 +2534,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     }
 
     /** The overflow menu, and the lightbulb row inside it. */
-    public static final String CODE_ACTIONS_CLASS = "__code-actions__";
-    public static final String PREFERRED_ACTION_CLASS = "__preferred-action__";
+    public static final String CODE_ACTIONS_CLASS = "editor-code-actions";
+    public static final String PREFERRED_ACTION_CLASS = "editor-preferred-action";
 
     /** Moves the caret to {@code problem} and centres it — what clicking a stripe mark does. */
     public boolean goToDiagnostic(@Nullable Diagnostic problem) {
@@ -5424,8 +5422,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      *
      * <p>z-index only orders siblings, so splitting one parent into layers could have reordered the
      * whole editor. It does not, because the three spaces do not interleave: the sheet puts
-     * {@code __current-line__} at -2, {@code __selection__} and {@code __indent-guide__} at -1,
-     * {@code __line__} and {@code __whitespace__} at 0, {@code __caret__} at 1 and {@code __ruler__} at
+     * {@code editor-current-line} at -2, {@code editor-selection} and {@code editor-indent-guide} at -1,
+     * {@code editor-line} and {@code editor-whitespace} at 0, {@code editor-caret} at 1 and {@code editor-ruler} at
      * 4 — so everything moving into a layer occupies -1..1 with the viewport-space decorations strictly
      * below and strictly above. The layer sits at 0 between them and the inner order is untouched.</p>
      */
@@ -5550,7 +5548,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         final float left = gutterLeft();
         final float width = gutterWidth;
         // IMPORTANT ORIGIN, and it has to be. A DEFAULT-origin write sits BELOW the user-agent sheet, and
-        // editor/text-editor.css styles `.__gutter__` -- so the box was told left=562 and laid out at 0, silently.
+        // editor/text-editor.css styles `.editor-gutter` -- so the box was told left=562 and laid out at 0, silently.
         // Measured before it was believed: the arithmetic was correct the whole time and the cascade was
         // throwing it away. Same reason UIText pushes its measured height back at IMPORTANT.
         StyleGroup.inlinePipeline(gutter.getStyle().getLayoutGroup(),

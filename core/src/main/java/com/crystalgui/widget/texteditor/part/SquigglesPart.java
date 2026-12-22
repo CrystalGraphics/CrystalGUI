@@ -24,7 +24,7 @@ import java.util.List;
  *
  * <h3>Colour comes from the cascade, not from Java</h3>
  *
- * <p>Each band carries {@code __squiggle__} plus a per-severity class, and {@code default.css} decides what
+ * <p>Each band carries {@code editor-squiggle} plus a per-severity state, and {@code default.css} decides what
  * red and amber mean. Same rule the whole widget layer follows, and the same one the node graph already
  * relies on for its per-type port palette — a new severity is a stylesheet edit, not a recompile.</p>
  *
@@ -51,10 +51,10 @@ import java.util.List;
  */
 public final class SquigglesPart extends EditorViewPart {
 
-    static final String SQUIGGLE_CLASS = "__squiggle__";
-    static final String ERROR_CLASS = "__squiggle-error__";
-    static final String WARNING_CLASS = "__squiggle-warning__";
-    static final String INFORMATION_CLASS = "__squiggle-information__";
+    static final String SQUIGGLE_CLASS = "editor-squiggle";
+    static final String ERROR_STATE = "error";
+    static final String WARNING_STATE = "warning";
+    static final String INFORMATION_STATE = "information";
 
     private final List<UIElement> bands = new ArrayList<>();
 
@@ -136,7 +136,7 @@ public final class SquigglesPart extends EditorViewPart {
     /**
      * What the band is drawn at when the sheet has not been matched yet — <b>not</b> the styling.
      *
-     * <p>{@code .__squiggle__ { height: 1px }} in {@code editor/inspections.css} is the real value. This used to be
+     * <p>{@code .editor-squiggle { height: 1px }} in {@code editor/inspections.css} is the real value. This used to be
      * a Java constant under a note defending it: the band's <em>top</em> is computed from its height, so a
      * height the cascade could change independently would put the underline somewhere other than the
      * bottom of the line box. True, and true only of a value the part <b>writes</b> — reading it once and
@@ -145,17 +145,11 @@ public final class SquigglesPart extends EditorViewPart {
     private static final float DEFAULT_THICKNESS = 2f;
 
     /** Set AND cleared, all three, because bands are recycled — a band that underlined an error and is
-     * reused for a warning would otherwise carry both classes and take whichever the cascade preferred. */
+     * reused for a warning would otherwise be in both states and take whichever the cascade preferred. */
     private static void applySeverity(UIElement band, DiagnosticSeverity severity) {
-        band.removeClass(ERROR_CLASS);
-        band.removeClass(WARNING_CLASS);
-        band.removeClass(INFORMATION_CLASS);
-        switch (severity) {
-            case ERROR -> band.addClass(ERROR_CLASS);
-            case WARNING -> band.addClass(WARNING_CLASS);
-            case INFORMATION -> band.addClass(INFORMATION_CLASS);
-            default -> { }
-        }
+        band.setState(ERROR_STATE, severity == DiagnosticSeverity.ERROR);
+        band.setState(WARNING_STATE, severity == DiagnosticSeverity.WARNING);
+        band.setState(INFORMATION_STATE, severity == DiagnosticSeverity.INFORMATION);
     }
 
     private UIElement bandAt(int index) {

@@ -55,7 +55,7 @@ import javax.annotation.Nullable;
  *
  * <p>Because {@link com.crystalgui.ui.elements.SymbolIcon} already exists and is already the union point:
  * the completion popup and a library viewer's tab draw the same glyph from the same
- * {@code completion-kind-*} vocabulary. A picker resolving its own icon name would be the third table
+ * symbol icon vocabulary. A picker resolving its own icon name would be the third table
  * saying one thing, and the failure is invisible — a class glyph on an interface looks like a row with an
  * icon, not a row with the wrong icon.</p>
  *
