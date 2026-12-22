@@ -93,6 +93,20 @@ List the ones this UI can really be in, with what the player sees and what they 
 Then each control: pointed at, pressed, focused by the keyboard, chosen, disabled. **Focus has to be visible.** The theme
 draws an outline, so keep it or replace it with something as clear.
 
+### And how it behaves
+
+- **Undo beats *"Are you sure?"*** Do it at once and offer *Undo*. Only ask first when it can't be undone.
+- **Never lose what somebody typed** because something failed.
+- **Don't complain too early.** Check a text box when the player leaves it, not at the first letter, and take the error away as
+  soon as it's fixed.
+- **Never use colour alone.** Red and green look the same to some players, so add a shape, an icon or a word.
+- **Read-only isn't disabled.** Something to read stays easy to read. Only what can't be used right now is faint.
+- **Leaving is quicker than arriving**, at about two thirds of the time.
+- **Movement never makes anybody wait.** The UI works while things are still moving, and a second click takes over from the
+  first.
+- **If it shows data, the question picks the chart:** a line for change over time, bars for comparing, one bar with a mark on it
+  for *how close am I?* Three numbers don't need a chart.
+
 ## 4. Build it
 
 - **Structure in Java, looks in CSS.** A state is `setState("sold-out", true)` and `:state(sold-out)`, never a colour set
@@ -139,4 +153,6 @@ If two rounds in a row don't improve it, the plan is wrong and not the CSS.
 Anthropic's [`frontend-design`](https://github.com/anthropics/skills/tree/main/skills/frontend-design) (Apache 2.0). The
 table of states and the check on real pictures are adapted from
 [`frontend-design-direction`](https://github.com/affaan-m/ECC/tree/main/skills/frontend-design-direction) (MIT, © 2026
-Affaan Mustafa). Both are rewritten for games and CrystalGUI.*
+Affaan Mustafa). Some of *how it behaves* is adapted from
+[`ui-ux-pro-max`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT). All of it is rewritten for games and
+CrystalGUI.*
