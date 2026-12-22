@@ -1632,10 +1632,7 @@ public final class BoxPainter {
         float[] widths = {b.top, b.right, b.bottom, b.left};
         CornerShapes.shadows(canvas, width, height, radii, widths, box.boxShadows(style, false), false);
         CgVectorPath outline = CornerShapes.outline(0f, 0f, width, height, radii);
-        canvas.save();
-        canvas.clip(outline);
-        paintBackground(box, style, ctx, SQUARE, false);
-        canvas.restore();
+        paintBackgroundIn(outline, box, style, ctx);
         CornerShapes.shadows(canvas, width, height, radii, widths, box.boxShadows(style, true), true);
         if (borderImage != CgUiImage.NONE) {
             canvas.save();
@@ -1762,19 +1759,46 @@ public final class BoxPainter {
         ltrb[3] = sides.bottom().resolve(b.bottom, 0f, 0f);
     }
 
+    /**
+     * The background held to {@code outline}. One flat colour fills the path itself, and none draws nothing: a path clip
+     * is a layer, which costs passes and a texture and cannot be kept from one frame to the next.
+     */
+    private void paintBackgroundIn(CgVectorPath outline, Box box, ComputedStyle style, CgUiPaintContext ctx) {
+        CgCanvas canvas = ctx.canvas();
+        ComputedStyle painted = paintedBackground(box, style);
+        if (painted == null) return;
+        if (painted.get(StylePropertyRegistry.BACKGROUND_IMAGE) == CgUiImage.NONE) {
+            int color = painted.get(StylePropertyRegistry.BACKGROUND_COLOR);
+            if ((color >>> 24) == 0) return;
+            if (wholeBox(box, colorClip(painted, CgUiImage.NONE))) {
+                canvas.fill(outline, color);
+                return;
+            }
+        }
+        canvas.save();
+        canvas.clip(outline);
+        paintBackground(box, style, ctx, SQUARE, false);
+        canvas.restore();
+    }
+
+    /** The style whose background {@code box} paints, or null when it paints none. */
+    @Nullable
+    private static ComputedStyle paintedBackground(Box box, ComputedStyle style) {
+        // A canvas paints its root's background, which the root then leaves out. @see UIElement#backgroundFrom
+        UIElement from = backgroundNode(box.node());
+        ComputedStyle painted = from == null ? null : from == box.node() ? style : from.computedStyle();
+        // A text element's letters draw this one themselves
+        return painted != null && box.node() instanceof UIText
+                && painted.get(StylePropertyRegistry.BACKGROUND_CLIP).at(0) == BoxOrigin.TEXT ? null : painted;
+    }
+
     private void paintBackground(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii, boolean bordered) {
         float width = box.width(), height = box.height();
         CgCornerRadii corners = corners(box, radii);
 
         // CSS's order: the colour, then the image over it, then the border. The tint multiplies the image alone.
-        // A canvas paints its root's background, which the root then leaves out. @see UIElement#backgroundFrom
         UIElement from = backgroundNode(box.node());
-        ComputedStyle painted = from == null ? null : from == box.node() ? style : from.computedStyle();
-        // A text element's letters draw this one themselves
-        if (painted != null && box.node() instanceof UIText
-                && painted.get(StylePropertyRegistry.BACKGROUND_CLIP).at(0) == BoxOrigin.TEXT) {
-            painted = null;
-        }
+        ComputedStyle painted = paintedBackground(box, style);
         if (from != null) images.in(from.getStyle().environment().theme());
         CgUiImage background = painted == null ? CgUiImage.NONE : painted.get(StylePropertyRegistry.BACKGROUND_IMAGE);
         int backgroundColor = painted == null ? 0 : painted.get(StylePropertyRegistry.BACKGROUND_COLOR);
