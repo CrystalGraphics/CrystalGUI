@@ -29,7 +29,7 @@ import com.crystalgui.viewport.CgUiViewport;
  * }</pre>
  *
  * <ul>
- *   <li>1 to 9 change its look, and {@code -Dcrystalgui.rpg.look=scouter} opens it in one. Q and E change tab, dragging turns the fighter, and Ctrl+R reads its stylesheets again:
+ *   <li>1 to 9 and 0 change its look, and {@code -Dcrystalgui.rpg.look=scouter} opens it in one. Q and E change tab, dragging turns the fighter, and Ctrl+R reads its stylesheets again:
  *       {@code assets/harness/ui/styles/rpg/}.</li>
  *   <li>Its attributes are bought for real, so the points run out.</li>
  *   <li>{@code -Dcrystalgui.rpg.profile=true}, with {@code -Dcrystalgraphics.harness.profile.ring=<frames>} at least its
