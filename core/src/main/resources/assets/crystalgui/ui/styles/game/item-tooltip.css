@@ -1,49 +1,44 @@
-/* ── Its tooltip: Minecraft draws its own box; a themed one is the theme's tooltip ─────── */
-tooltip.__item__::part(heading),
-tooltip.__item__::part(description) {
-    display: none;
+/* Item tooltip: an item's own tooltip, in either of two styles.
+ *
+ *   tooltip.item-tooltip    :state(minecraft) drawn by the game, :state(themed) drawn by us
+ *     ::part(picture)       the game's drawing
+ *     ::part(lines)         the item's lines, or the ones added to it
+ *
+ * Every theme has the same --mc-* colours (themes/base.css, Minecraft's own).
+ */
+
+.item-tooltip {
+    &::part(heading),
+    &::part(description) { display: none; }
+
+    &::part(picture) {
+        width: auto;
+        height: auto;
+    }
+
+    /* The game draws the box too */
+    &:state(minecraft) {
+        padding: 0;
+        border-width: 0;
+        background: none;
+    }
 }
 
-tooltip.__minecraft__ {
-    padding: 0px;
-    border-width: 0px;
-    background-color: transparent;
-}
+/* ── Minecraft's 16 text colours, in a themed tooltip ────────────────────────────────────────────────────────────── */
 
-tooltip.__item__::part(picture) {
-    width: auto;
-    height: auto;
-}
-
-/* Minecraft's 16 text colours, on a themed tooltip's lines */
-::highlight(mc-black) { color: var(--mc-black, #000000); }
-
-::highlight(mc-dark_blue) { color: var(--mc-dark-blue, #0000AA); }
-
-::highlight(mc-dark_green) { color: var(--mc-dark-green, #00AA00); }
-
-::highlight(mc-dark_aqua) { color: var(--mc-dark-aqua, #00AAAA); }
-
-::highlight(mc-dark_red) { color: var(--mc-dark-red, #AA0000); }
-
-::highlight(mc-dark_purple) { color: var(--mc-dark-purple, #AA00AA); }
-
-::highlight(mc-gold) { color: var(--mc-gold, #FFAA00); }
-
-::highlight(mc-gray) { color: var(--mc-gray, #AAAAAA); }
-
-::highlight(mc-dark_gray) { color: var(--mc-dark-gray, #555555); }
-
-::highlight(mc-blue) { color: var(--mc-blue, #5555FF); }
-
-::highlight(mc-green) { color: var(--mc-green, #55FF55); }
-
-::highlight(mc-aqua) { color: var(--mc-aqua, #55FFFF); }
-
-::highlight(mc-red) { color: var(--mc-red, #FF5555); }
-
-::highlight(mc-light_purple) { color: var(--mc-light-purple, #FF55FF); }
-
-::highlight(mc-yellow) { color: var(--mc-yellow, #FFFF55); }
-
-::highlight(mc-white) { color: var(--mc-white, #FFFFFF); }
+::highlight(mc-black) { color: var(--mc-black); }
+::highlight(mc-dark_blue) { color: var(--mc-dark-blue); }
+::highlight(mc-dark_green) { color: var(--mc-dark-green); }
+::highlight(mc-dark_aqua) { color: var(--mc-dark-aqua); }
+::highlight(mc-dark_red) { color: var(--mc-dark-red); }
+::highlight(mc-dark_purple) { color: var(--mc-dark-purple); }
+::highlight(mc-gold) { color: var(--mc-gold); }
+::highlight(mc-gray) { color: var(--mc-gray); }
+::highlight(mc-dark_gray) { color: var(--mc-dark-gray); }
+::highlight(mc-blue) { color: var(--mc-blue); }
+::highlight(mc-green) { color: var(--mc-green); }
+::highlight(mc-aqua) { color: var(--mc-aqua); }
+::highlight(mc-red) { color: var(--mc-red); }
+::highlight(mc-light_purple) { color: var(--mc-light-purple); }
+::highlight(mc-yellow) { color: var(--mc-yellow); }
+::highlight(mc-white) { color: var(--mc-white); }

@@ -1,29 +1,28 @@
-/* ── A slot, as vanilla's: 18 units, a one-unit bevel, the pointer's white wash ───────── */
+/* Item slot: Minecraft's slot, 18 units with a bevel of one. What it shares with an itemview is in item-view.css.
+ *
+ *   itemslot                :state(drag-share) while it shows its share of a drag
+ *     ::part(empty)         what an empty slot shows, such as an armour slot's outline
+ *     ::part(highlight)     over the item, white under the pointer
+ *
+ * Every theme has the same --mc-* colours (themes/base.css, Minecraft's own).
+ */
+
 itemslot {
     width: 18px;
     height: 18px;
-    border-width: 1px;
-    border-style: solid;
-    border-top-color: var(--mc-slot-shade, #373737);
-    border-left-color: var(--mc-slot-shade, #373737);
-    border-bottom-color: var(--mc-slot-light, #FFFFFF);
-    border-right-color: var(--mc-slot-light, #FFFFFF);
-    background-color: var(--mc-slot-fill, #8B8B8B);
-}
+    border: 1px solid;
+    border-color: var(--mc-slot-shade) var(--mc-slot-light) var(--mc-slot-light) var(--mc-slot-shade);
+    background: var(--mc-slot-fill);
 
-itemslot::part(highlight), itemslot::part(empty) {
-    position: absolute;
-    left: 0px;
-    top: 0px;
-    width: 16px;
-    height: 16px;
-}
+    &::part(empty),
+    &::part(highlight) {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 16px;
+        height: 16px;
+    }
 
-itemslot:hover::part(highlight) {
-    background-color: var(--mc-slot-highlight, #FFFFFF80);
-}
-
-/* A drag's share: washed under its item, as vanilla's renderSlot fills it */
-itemslot.__drag__::part(icon) {
-    background-color: var(--mc-slot-drag, #FFFFFF80);
+    &:hover::part(highlight) { background: var(--mc-slot-highlight); }
+    &:state(drag-share)::part(icon) { background: var(--mc-slot-drag); }
 }

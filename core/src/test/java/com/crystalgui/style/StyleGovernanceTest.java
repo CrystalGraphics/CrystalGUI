@@ -65,12 +65,8 @@ public class StyleGovernanceTest {
             // `--frame-stats-`: a debug readout drawn on its own dark plate, so green/amber/red and the
             // plate they sit on are palette constants rather than shades of any theme's surface -- a
             // light theme inheriting these is the correct outcome, not an oversight.
-            // `--scene-`: a scene view's outlines, previews and markers, drawn over Minecraft's picture of blocks
-            // whose colours are the game's: vanilla's own outline is black at 40% on any theme.
             // `--gallery-brand-`: the Game Gallery's mark, an emerald-to-blue gradient that is the same on every theme.
-            // `--mc-`: Minecraft's own colours (a slot's bevel, its 16 text colours), drawn over its pictures, which
-            // look the same on every theme.
-            List.of("--filetype-", "--frame-stats-", "--scene-", "--gallery-brand-", "--mc-");
+            List.of("--filetype-", "--frame-stats-", "--gallery-brand-");
     private static final Set<String> FALLBACK_ONLY_EXACT = Set.of(
             "--decoration-added", "--decoration-renamed", "--decoration-untracked",
             "--decoration-deleted", "--decoration-conflict",

@@ -545,7 +545,7 @@ names**, so don't choose them either:
 - names that start with two underscores, such as `__content__`
 - names that start with `app-inspector`, `cue-selector`, `diff-`, `find-bar` or `noderole-`
 - `decoration-library`, and `decoration-error` on a `Tab`
-- `scene-tool` on a button, and `pinned` on a `SceneMarker`. `SceneToolButton` already has the class `scene-tool`
+- `scene-tool` on a button, and `item-tooltip` on a tooltip. `SceneToolButton` and `ItemTooltip` already have them
 
 ## Read the built-in rules
 

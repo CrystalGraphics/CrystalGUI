@@ -22523,7 +22523,7 @@ com/crystalgui/widget/game/ContainerSlots
   access public,final
   extends java/lang/Object
   field public,static,final CARRIED_CLASS Ljava/lang/String;
-  field public,static,final DRAG_CLASS Ljava/lang/String;
+  field public,static,final DRAG_SHARE_STATE Ljava/lang/String;
   field public,static,final HOTBAR_PART Ljava/lang/String;
   field public,static,final PLAYER_INVENTORY_CLASS Ljava/lang/String;
   field public,static,final ROW_PART Ljava/lang/String;
@@ -22632,9 +22632,9 @@ com/crystalgui/widget/game/ItemTooltip
   extends com/crystalgui/widget/overlay/Tooltip
   field public,static,final CLASS Ljava/lang/String;
   field public,static,final LINES_PART Ljava/lang/String;
-  field public,static,final MINECRAFT_CLASS Ljava/lang/String;
+  field public,static,final MINECRAFT_STATE Ljava/lang/String;
   field public,static,final PICTURE_PART Ljava/lang/String;
-  field public,static,final THEMED_CLASS Ljava/lang/String;
+  field public,static,final THEMED_STATE Ljava/lang/String;
   method public <init> (Ljava/util/function/Supplier;Ljava/util/function/Supplier;Ljava/util/function/Consumer;)V
   method public attachTo (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/game/ItemTooltip;
 com/crystalgui/widget/game/ItemTooltips
