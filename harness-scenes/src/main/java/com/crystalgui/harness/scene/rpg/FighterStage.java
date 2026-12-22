@@ -23,16 +23,19 @@ final class FighterStage extends UIElement {
     private static final float FLOOR_TURN = 30f;
 
     private final SampleFighter fighter;
+    private final UIElement room;
     private final UIElement floor = new UIElement();
     private final RadarChart now = radar("stage-radar"), next = radar("stage-radar-next");
     final SceneView view = new SceneView().samples(2);
     private float yaw = START_YAW;
 
-    FighterStage(SampleFighter fighter) {
+    /** {@code room} is what the fighter stands in: its floor turns with the turntable. */
+    FighterStage(SampleFighter fighter, UIElement room) {
         this.fighter = fighter;
+        this.room = room;
         addClass("stage");
         floor.addClass("stage-floor");
-        floor.append(new UIElement().addClass("stage-grid"), new UIElement().addClass("stage-disc"), next, now);
+        floor.append(new UIElement().addClass("stage-disc"), next, now);
         List<SampleFighter.Attribute> attributes = fighter.attributes;
         for (int i = 0; i < attributes.size(); i++) {
             UIText label = new UIText(attributes.get(i).alias);
@@ -50,7 +53,7 @@ final class FighterStage extends UIElement {
             Drag.start(hand, event.getPosition().x(), event.getPosition().y(),
                     (x, y, startX, startY, dx, dy) -> turn(from - (x - startX) * DEGREES_PER_UNIT));
         }, false, true);
-        append(new UIElement().addClass("stage-light"), floor, view, hand);
+        append(floor, view, hand);
         turn(START_YAW);
         refresh();
         whileConnected(() -> fighter.changed.connect(this::refresh));
@@ -59,7 +62,9 @@ final class FighterStage extends UIElement {
     private void turn(float degrees) {
         yaw = degrees;
         view.camera().yaw().set((float) Math.toRadians(degrees));
-        floor.setVariable("--turn", degrees(degrees - START_YAW + FLOOR_TURN));
+        float turned = degrees - START_YAW + FLOOR_TURN;
+        floor.setVariable("--turn", degrees(turned));
+        room.setVariable("--room-turn", String.format(Locale.ROOT, "%.2f", turned));
     }
 
     private void refresh() {

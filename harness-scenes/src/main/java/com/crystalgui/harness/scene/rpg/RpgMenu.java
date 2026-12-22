@@ -24,7 +24,8 @@ final class RpgMenu extends UIElement {
     private Tab open;
 
     RpgMenu(SampleFighter fighter) {
-        this.status = new StatusPage(fighter);
+        UIElement room = new UIElement().addClass("menu-room");
+        this.status = new StatusPage(fighter, room);
         addClass("rpg-menu");
         UIElement strip = new UIElement().addClass("menu-tabs");
         strip.append(StatusPage.text("Q", "keycap"));
@@ -48,7 +49,7 @@ final class RpgMenu extends UIElement {
         whileConnected(() -> fighter.changed.connect(count));
 
         body.addClass("menu-body");
-        append(new UIElement().addClass("menu-room"), body, new UIElement().addClass("menu-head").append(strip, held));
+        append(room, body, new UIElement().addClass("menu-head").append(strip, held));
         open(Tab.STATUS);
     }
 

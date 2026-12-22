@@ -21,9 +21,9 @@ final class StatusPage extends UIElement {
     private final List<Button> amounts = new ArrayList<>();
     private int amount = 10;
 
-    StatusPage(SampleFighter fighter) {
+    StatusPage(SampleFighter fighter, UIElement room) {
         this.fighter = fighter;
-        this.stage = new FighterStage(fighter);
+        this.stage = new FighterStage(fighter, room);
         addClass("status");
         append(stage, left(), right());
         refresh();
@@ -48,39 +48,37 @@ final class StatusPage extends UIElement {
             amounts.add(button);
             choose.append(button);
         }
-        UIElement plate = new UIElement().addClass("plate");
-        plate.append(text("Attributes", "plate-title"));
+        UIElement list = new UIElement().addClass("status-list");
         for (SampleFighter.Attribute a : fighter.attributes) {
             Row row = new Row(a);
             rows.add(row);
-            plate.append(row);
+            list.append(row);
         }
         UIElement foot = new UIElement().addClass("status-foot");
         foot.append(choose, cost);
-        plate.append(foot);
-        return new UIElement().addClass("status-side").addClass("status-left").append(who, plate);
+        list.append(foot);
+        return new UIElement().addClass("status-side").addClass("status-left").append(who, list);
     }
 
     private UIElement right() {
         UIElement power = new UIElement().addClass("status-who");
         power.append(battlePower, text("Battle Power", "status-race"));
 
-        UIElement plate = new UIElement().addClass("plate");
-        plate.append(text("Resources", "plate-title"));
+        UIElement list = new UIElement().addClass("status-list");
         for (SampleFighter.Resource r : fighter.resources) {
             UIElement head = new UIElement().addClass("resource-head");
             head.append(text(r.name(), "resource-name"), text("+" + r.regen(), "status-hint"),
                     text(number(r.value()), "resource-value"), text("/ " + number(r.max()), "resource-max"));
             UIElement bar = new UIElement().addClass("resource-bar");
             bar.append(new UIElement().addClass("resource-fill").setVariable("--full", String.valueOf((float) r.value() / r.max())));
-            plate.append(new UIElement().addClass("resource").append(head, bar));
+            list.append(new UIElement().addClass("resource").append(head, bar));
         }
         UIElement stats = new UIElement().addClass("stats");
         for (SampleFighter.Stat s : fighter.stats) {
             stats.append(new UIElement().addClass("stat").append(text(s.value(), "stat-value"), text(s.name(), "status-hint")));
         }
-        plate.append(stats);
-        return new UIElement().addClass("status-side").addClass("status-right").append(power, plate);
+        list.append(stats);
+        return new UIElement().addClass("status-side").addClass("status-right").append(power, list);
     }
 
     private void refresh() {
