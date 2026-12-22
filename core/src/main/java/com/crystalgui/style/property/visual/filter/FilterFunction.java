@@ -39,7 +39,7 @@ public record FilterFunction(Kind kind, float amount, @Nullable Shadow shadow,
         HUE_ROTATE(0f, false), INVERT(0f, true), OPACITY(1f, true), SATURATE(1f, false), SEPIA(0f, true),
         /** The element's picture drawn by a UI material. */
         MATERIAL(0f, false),
-        /** {@code url(#id)}: a {@code filter} element of an {@code svg}, which only its shapes follow. */
+        /** {@code url(#id)}: a {@code filter} element of an {@code svg}. */
         REFERENCE(0f, false);
 
         final float neutral;
@@ -95,7 +95,7 @@ public record FilterFunction(Kind kind, float amount, @Nullable Shadow shadow,
         return new FilterFunction(Kind.MATERIAL, 0f, null, Objects.requireNonNull(material, "material"));
     }
 
-    /** {@code url(#id)}: the {@code filter} of an {@code svg} with that id, which no other element follows. */
+    /** {@code url(#id)}: the {@code filter} of an {@code svg} with that id, for any element. */
     public static FilterFunction reference(String id) {
         return new FilterFunction(Kind.REFERENCE, 0f, null, CgUiImage.Picture.of("#" + Objects.requireNonNull(id, "id")));
     }

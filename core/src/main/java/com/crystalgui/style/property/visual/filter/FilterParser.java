@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
  *
  * <p>Ported from Blink's {@code css_parsing_utils::ConsumeFilterFunction} (BSD-3-Clause, see THIRD-PARTY.md). One bad
  * function makes the whole value invalid, unlike {@code backdrop-filter}'s reader. There is no {@code calc()}, and
- * {@code url(#id)} names a {@code filter} of an {@code svg}, which only SVG shapes follow.</p>
+ * {@code url(#id)} names a {@code filter} of an {@code svg}.</p>
  */
 final class FilterParser {
 
