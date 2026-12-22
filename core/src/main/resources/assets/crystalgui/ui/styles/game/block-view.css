@@ -1,11 +1,13 @@
+/* Block view and fluid view: a block as its item icon draws it, and a tank of a fluid. */
+
 blockview {
-    flex-shrink: 0;
     width: 32px;
     height: 32px;
+    flex-shrink: 0;
 }
 
 fluidview {
-    flex-shrink: 0;
     width: 16px;
     height: 48px;
+    flex-shrink: 0;
 }

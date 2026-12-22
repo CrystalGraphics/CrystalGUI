@@ -1,31 +1,25 @@
-/* The player's inventory as vanilla lays it: three rows, a gap, the hotbar */
-.__player-inventory__ {
-    flex-direction: column;
-}
+/* Container screen: a page laid out as one of Minecraft's container screens, such as a chest's.
+ *
+ *   .container-screen       fills the screen, its panel in the middle
+ *     .container-panel      the page's own element
+ *   .player-inventory
+ *     ::part(row)           three
+ *     ::part(hotbar)
+ */
 
-.__player-inventory__::part(row),
-.__player-inventory__::part(hotbar) {
-    flex-direction: row;
-}
-
-.__player-inventory__::part(hotbar) {
-    margin-top: 4px;
-}
-
-/* A container screen built in the UI Builder: its panel centred, as AbstractContainerScreen centres its image */
-.game-screen.__container-screen__ {
-    justify-content: center;
+.game-screen.container-screen {
     align-items: center;
+    justify-content: center;
 }
 
-/* Its panel on a kept layer, as a window is: a still frame composites it rather than walking its slots */
-.__container-panel__ {
-    will-change: transform;
-}
+/* Drawn once and kept while nothing in it changes, as a window is */
+.container-panel { will-change: transform; }
 
-/* A container's networked window where its document names no place for it: beside the panel, out of its flow */
-.__container-window__ {
-    position: absolute;
-    left: 100%;
-    top: 0;
+.player-inventory {
+    flex-direction: column;
+
+    &::part(row),
+    &::part(hotbar) { flex-direction: row; }
+
+    &::part(hotbar) { margin-top: 4px; }
 }

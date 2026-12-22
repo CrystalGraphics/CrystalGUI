@@ -1415,9 +1415,9 @@ document.append(slots.carried());                             // the stack on th
   `ContainerInteraction`, as vanilla's clicks; what each slot shows comes back from the game.
 - **Parts**: `itemview::part(icon)`, `(overlay)`, `(chance)`, `(amount)`; `itemslot::part(highlight)`, the pointer's
   wash, and `(empty)`, what vanilla draws in an empty slot (an armour slot's outline, its slot model's `emptyIcon`
-  texture); `.__player-inventory__::part(row)` and `(hotbar)`. `game/container-screen.css` draws vanilla's slot as a bevel of `--mc-`
+  texture); `.player-inventory::part(row)` and `(hotbar)`. `game/container-screen.css` draws vanilla's slot as a bevel of `--mc-`
   tokens; a vanilla-textured screen sets `background` on its panel and `background: none` on its slots.
-- **A drag previews as vanilla's**: each slot it crosses shows its share, washed (`itemslot.__drag__`), a share past the
+- **A drag previews as vanilla's**: each slot it crosses shows its share, washed (`itemslot:state(drag-share)`), a share past the
   limit as a yellow count; the stack on the pointer shows what is left. `countText()` is that count's text, on any view.
 - **`cycle-period`** (seconds) sets how long each alternative shows; every view steps off one clock, so they stay in step.
 - **`tooltip`**: `MINECRAFT` (default; every tooltip mod shows), `THEMED` (the lines in the theme's tooltip, Minecraft's
@@ -1430,7 +1430,7 @@ document.append(slots.carried());                             // the stack on th
   its own over the menu (`CgUiScreen.menuOwner()`), its panel the application's (its screen's portal, or its window's
   client box) and its slots ours, so sorting mods, recipe viewers and vanilla's close still work.
 - **A vanilla menu's page built in the UI Builder**: `MenuPage.of("mymod:screens/furnace")` is the page, the document's
-  root its panel, snapped to whole GUI units as vanilla places its image (a kept layer, `__container-panel__`).
+  root its panel, snapped to whole GUI units as vanilla places its image (a kept layer, `.container-panel`).
   `MenuApplication.of(id, "minecraft:furnace", "mymod:screens/furnace")` is a kind claiming that menu type
   (`ApplicationKind.Builder.menu`), shown as a screen at the game's GUI scale: `.replaceGameScreen()` installs it,
   `restoreGameScreen()` undoes it. For a vanilla menu, `menu-button-N` sends the menu's button N and a `labelview`

@@ -32,8 +32,8 @@ import com.crystalgui.widget.text.UIText;
  *
  * <ul>
  *   <li>Follows its stack while shown: a cycling view's tooltip shows the alternative on screen.</li>
- *   <li>Placed by the top layer as any {@link Tooltip}. Class {@code __item__}, with {@code __minecraft__} or
- *       {@code __themed__} for how it is drawn; parts {@code picture} (Minecraft's drawing) and {@code lines} (the themed lines, and lines added
+ *   <li>Placed by the top layer as any {@link Tooltip}. Class {@code item-tooltip}, with
+ *       {@code :state(minecraft)} or {@code :state(themed)} for how it is drawn; parts {@code picture} (Minecraft's drawing) and {@code lines} (the themed lines, and lines added
  *       after either).</li>
  *   <li>Themed lines keep Minecraft's 16 text colours as highlights {@code mc-<colour>} ({@code mc-gold},
  *       {@code mc-dark_purple}), which the sheet colours; any other colour draws in the theme's.</li>
@@ -41,7 +41,8 @@ import com.crystalgui.widget.text.UIText;
  */
 public final class ItemTooltip extends Tooltip {
 
-    public static final String CLASS = "__item__", MINECRAFT_CLASS = "__minecraft__", THEMED_CLASS = "__themed__";
+    public static final String CLASS = "item-tooltip";
+    public static final String MINECRAFT_STATE = "minecraft", THEMED_STATE = "themed";
     public static final String PICTURE_PART = "picture", LINES_PART = "lines";
 
     /** Minecraft's legacy text colours, RGB to their names. */
@@ -114,8 +115,8 @@ public final class ItemTooltip extends Tooltip {
         builtStyle = drawn;
         builtVersion = version;
         builtExtras = added;
-        toggleClass(THEMED_CLASS, drawn == ItemView.TooltipStyle.THEMED);
-        toggleClass(MINECRAFT_CLASS, drawn == ItemView.TooltipStyle.MINECRAFT);
+        setState(THEMED_STATE, drawn == ItemView.TooltipStyle.THEMED);
+        setState(MINECRAFT_STATE, drawn == ItemView.TooltipStyle.MINECRAFT);
         picture.picture(drawn == ItemView.TooltipStyle.MINECRAFT ? CgTooltipPicture.of(now) : null);
         lines.removeAll();
         if (data != null) {

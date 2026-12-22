@@ -65,9 +65,9 @@ import com.crystalgui.core.CrystalGuiCore;
  */
 public final class ContainerSlots {
 
-    public static final String PLAYER_INVENTORY_CLASS = "__player-inventory__", CARRIED_CLASS = "__carried__";
-    /** A slot showing its share of a drag. */
-    public static final String DRAG_CLASS = "__drag__";
+    public static final String PLAYER_INVENTORY_CLASS = "player-inventory", CARRIED_CLASS = "carried-item";
+    /** On a slot while it shows its share of a drag. */
+    public static final String DRAG_SHARE_STATE = "drag-share";
     public static final String ROW_PART = "row", HOTBAR_PART = "hotbar";
 
     private final ContainerView view;
@@ -493,7 +493,7 @@ public final class ContainerSlots {
         CgContainers.Menu now = menu;
         for (int i : previewing) {
             if (!(slots.get(i) instanceof ItemSlot s)) continue;
-            s.removeClass(DRAG_CLASS);
+            s.setState(DRAG_SHARE_STATE, false);
             s.countText().set(null);
             show(s, now != null && i < now.slots().size() ? now.slot(i) : null);
         }
@@ -521,7 +521,7 @@ public final class ContainerSlots {
             if (!(slots.get(i) instanceof ItemSlot s)) continue;
             s.items().set(CgIngredient.of(held.withCount(count)));
             s.countText().set(text);
-            s.addClass(DRAG_CLASS);
+            s.setState(DRAG_SHARE_STATE, true);
             previewing.add(i);
         }
         // Vanilla draws nothing on the pointer once the drag has shared it all

@@ -782,7 +782,7 @@ To hide the lines, use `stroke: none` or `stroke: transparent`.
 - **A `SceneMarker` draws its lines with `stroke`,** and so do [pictures](../images/effects.md#stroke) and text. It has no effect on other elements, but they pass it down to a marker, a picture or a word inside them.
 - **The built-in styles set it on every marker,** so to change it, choose the markers themselves. They make a marker's
   lines white, or orange while players point at it. A theme can change these colours by setting the variables
-  `--scene-marker` and `--scene-marker-hover`. None of CrystalGUI's own themes set them.
+  `--scene-marker` and `--scene-marker-hover`.
 
 **Default:** `currentcolor` · **Inherited:** yes · **Animates:** yes
 

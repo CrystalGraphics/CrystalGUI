@@ -35,9 +35,9 @@ import com.crystalgui.widget.control.Button;
 public final class MenuPage {
 
     /** Its root: the panel centred, as {@code AbstractContainerScreen} centres its image. */
-    public static final String CONTAINER_SCREEN_CLASS = "__container-screen__";
+    public static final String CONTAINER_SCREEN_CLASS = "container-screen";
     /** Its panel: a kept layer, composited and not walked on a frame nothing in it changed. */
-    public static final String CONTAINER_PANEL_CLASS = "__container-panel__";
+    public static final String CONTAINER_PANEL_CLASS = "container-panel";
     /** A vanilla menu's button and data ids. */
     public static final String MENU_BUTTON = "menu-button-", MENU_DATA = "menu-data-";
 

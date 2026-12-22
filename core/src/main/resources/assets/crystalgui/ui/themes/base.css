@@ -417,6 +417,43 @@ theme {
     --blackboard-type-fg: var(--fg-hint);
     --blackboard-drop-line: var(--graph-selection-ring);
 
+    /* ── game/ ─────────────────────────────────────────────────────────────────────────────────────────────── */
+
+    /* Minecraft's own colours: they're drawn with its pictures, so no theme changes them */
+    --mc-slot-fill: #8B8B8B;
+    --mc-slot-shade: #373737;
+    --mc-slot-light: #FFFFFF;
+    --mc-slot-highlight: #FFFFFF80;
+    --mc-slot-drag: #FFFFFF80;
+    --mc-label-fg: #404040;
+    --mc-nametag-bg: #00000040;
+    --mc-black: #000000;
+    --mc-dark-blue: #0000AA;
+    --mc-dark-green: #00AA00;
+    --mc-dark-aqua: #00AAAA;
+    --mc-dark-red: #AA0000;
+    --mc-dark-purple: #AA00AA;
+    --mc-gold: #FFAA00;
+    --mc-gray: #AAAAAA;
+    --mc-dark-gray: #555555;
+    --mc-blue: #5555FF;
+    --mc-green: #55FF55;
+    --mc-aqua: #55FFFF;
+    --mc-red: #FF5555;
+    --mc-light-purple: #FF55FF;
+    --mc-yellow: #FFFF55;
+    --mc-white: #FFFFFF;
+
+    /* A scene view's marks, over Minecraft's blocks */
+    --scene-hover: #00000066;
+    --scene-selection: #FFAA00;
+    --scene-preview: #FFFFFFCC;
+    --scene-removal: #FF4040;
+    --scene-marquee-border: #FFFFFF;
+    --scene-marquee-bg: #FFFFFF26;
+    --scene-marker: #FFFFFF;
+    --scene-marker-hover: #FFAA00;
+
     /* ── workbench/ ────────────────────────────────────────────────────────────────────────────────────────── */
 
     /* The window it fills */
