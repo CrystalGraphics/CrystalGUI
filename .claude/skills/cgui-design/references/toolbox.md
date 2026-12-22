@@ -3,6 +3,8 @@
 **This isn't a list of things to use.** Pick what the subject asks for: one of these used well beats four of them. Each
 link has the CSS and pictures of it, so open the page before writing any. Paths are from `docs/css/reference/`.
 
+**Everything Chromium's CSS can do is here too**, so this page only has what's extra and what's different.
+
 ## Things a web page can't do
 
 | You could | With | Good for | Don't |
@@ -51,6 +53,6 @@ link has the CSS and pictures of it, so open the page before writing any. Paths 
 | text over the world comes and goes | there's a cloud behind it | a backing, or `text-shadow` or a `stroke` round the letters |
 | a glow is cut off | an element round it clips, such as a scroller | make room with padding inside it |
 | it looks blurry | pixel art scaled by 1.5 | whole multiples, and `image-rendering: pixelated` |
-| CSS copied from the web does nothing | some of it can't mean anything in a game | `web-compatibility.md`, then read the log |
+| one line of web CSS does nothing | it's one of the few that are missing, or it's about phones, printers or browsers | read the log, then `web-compatibility.md`. If you needed it, tell the user |
 
 `docs/css/core/02-find-and-fix-mistakes.md` is for anything that isn't here.
