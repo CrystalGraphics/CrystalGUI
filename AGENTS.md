@@ -112,6 +112,7 @@ Guides below are relative to `core/src/main/java/com/crystalgui/` and load thems
 |---|---|
 | Not repeat something already paid for | `docs/CGUI_INVARIANTS.md` |
 | Add or change a widget | `widget/CLAUDE.md` · `docs/CGUI_WIDGETS.md` |
+| Design or restyle a UI: a screen, HUD, app, panel or widget | `/cgui-design` skill, before any code |
 | Add a panel, a file type or a command to a workbench | `docs/CGUI_WORKBENCH_EXTENSIONS.md` |
 | Add a CSS property | `style/CLAUDE.md` § *Adding a CSS property* · `docs/CGUI_STYLE_RENDER_PIPELINE.md` |
 | Change how something paints | `render/CLAUDE.md` · `docs/CGUI_STYLE_RENDER_PIPELINE.md` §5–§8 |
