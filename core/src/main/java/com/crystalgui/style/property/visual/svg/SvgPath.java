@@ -1,8 +1,6 @@
 package com.crystalgui.style.property.visual.svg;
 
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import javax.annotation.Nullable;
 
@@ -51,30 +49,13 @@ public record SvgPath(CgVectorPath path, String data, CgFillRule rule) {
         return new SvgPath(SvgPathData.parse(data.toString()).fillRule(rule), data.toString(), rule);
     }
 
-    private static final Pattern TOKEN = Pattern.compile("[A-DF-Za-df-z]|[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?");
-
     /**
      * {@code t} of the way from {@code from} to {@code to}: two paths with the same commands in the same order morph, number
      * by number, as CSS mixes {@code d}; any other pair switches halfway.
      */
     public static SvgPath interpolate(SvgPath from, SvgPath to, float t) {
-        Matcher a = TOKEN.matcher(from.data), b = TOKEN.matcher(to.data);
-        StringBuilder mixed = new StringBuilder();
-        while (a.find()) {
-            if (!b.find()) return t < 0.5f ? from : to;
-            String x = a.group(), y = b.group();
-            boolean command = Character.isLetter(x.charAt(0));
-            if (command != Character.isLetter(y.charAt(0)) || command && !x.equals(y)) return t < 0.5f ? from : to;
-            if (mixed.length() > 0) mixed.append(' ');
-            if (command) {
-                mixed.append(x);
-            } else {
-                float u = Float.parseFloat(x), v = Float.parseFloat(y);
-                mixed.append(u + (v - u) * t);
-            }
-        }
-        if (b.find() || mixed.length() == 0) return t < 0.5f ? from : to;
-        String data = mixed.toString();
+        String data = SvgPathData.mix(from.data, to.data, t);
+        if (data == null) return t < 0.5f ? from : to;
         return new SvgPath(SvgPathData.parse(data).fillRule(from.rule), data, from.rule);
     }
 
