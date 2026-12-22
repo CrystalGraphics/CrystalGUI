@@ -96,19 +96,13 @@ public class StyleGovernanceTest {
      * built-in files are the ones crystal.css imports,
      * so renaming one without updating it fails here rather than silently shrinking coverage.
      * Ore's are {@link #ORE_SHEETS}: a full sprite skin that an app asks for, whose colours are its own. */
-    private static final List<String> STRUCTURE_SHEETS = structureSheets();
+    private static final List<String> STRUCTURE_SHEETS = partsOf(StyleSheet.DEFAULT);
 
     /** The files ore.css imports. */
     private static final List<String> ORE_SHEETS = partsOf(StyleSheetRegistry.of("crystalgui:ore"));
 
     private static final List<String> EVERY_SHEET =
             Stream.concat(STRUCTURE_SHEETS.stream(), ORE_SHEETS.stream()).toList();
-
-    private static List<String> structureSheets() {
-        List<String> sheets = new ArrayList<>(partsOf(StyleSheet.DEFAULT));
-        sheets.add("decorations.css");
-        return sheets;
-    }
 
     /** {@code "crystalgui:ui/styles/base/reset.css"} → {@code "base/reset.css"}, relative to {@link #STYLES}. */
     private static List<String> partsOf(StyleSheet index) {

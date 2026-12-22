@@ -663,7 +663,7 @@ For the first question, a style can come from any of these places. **Each one be
 | a transition, while it's running | the bar's width, while the bar grows |
 | a rule with `!important` | `width: 100% !important;` |
 | your Java | `progress.layout(l -> l.widthPercent(50));` |
-| your stylesheets, any [optional stylesheets](01-stylesheets.md#optional-stylesheets) you add, such as Ore, and any rules in the [theme](15-themes.md) | `.progress { width: 0%; }` |
+| your stylesheets, [Ore](01-stylesheets.md#ore-an-optional-stylesheet) if you add it, and any rules in the [theme](15-themes.md) | `.progress { width: 0%; }` |
 | the [built-in styles](05-built-in-styles.md) | `button { min-height: 28px; }` |
 | the default styles that some of CrystalGUI's elements set in their own Java | a `Slider` sets some of its own layout in its constructor |
 

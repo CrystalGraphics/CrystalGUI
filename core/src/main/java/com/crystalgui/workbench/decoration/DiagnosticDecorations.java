@@ -17,7 +17,7 @@ import java.util.List;
  * <h3>A provider, not a feature</h3>
  *
  * <p>Everything this needs already existed and nobody had joined it up: {@link FileDecoration} ships
- * {@code WEIGHT_ERROR} and {@code WEIGHT_WARNING}, {@code decorations.css} ships {@code .decoration-error},
+ * {@code WEIGHT_ERROR} and {@code WEIGHT_WARNING}, {@code file-states.css} ships {@code .decoration-error},
  * {@code .decoration-warning} and {@code .decoration-info}, and the tree has resolved and applied
  * decorations since it was written. The framework was built for this and was waiting for the one class
  * that reads {@link Markers}.</p>

@@ -79,6 +79,7 @@
 @import "workbench/problems.css" layer(workbench);
 @import "workbench/file-editor.css" layer(workbench);
 @import "workbench/project-tree.css" layer(workbench);
+@import "workbench/file-states.css" layer(workbench);
 @import "workbench/prompt.css" layer(workbench);
 @import "workbench/merge.css" layer(workbench);
 @import "workbench/breadcrumbs.css" layer(workbench);

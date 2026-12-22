@@ -363,7 +363,7 @@ Pictures have addresses in the same form, inside `url(...)`, as in
 | have one CSS file bring in another | `@import`, as you did above |
 | list several files for one app, in your Java | `.sheet(...)` with more than one name |
 | add a file only while one page is on the screen | `addStylesheet(...)` |
-| use a ready-made look | an [optional stylesheet](#optional-stylesheets) |
+| use a ready-made look | [Ore, an optional stylesheet](#ore-an-optional-stylesheet) |
 
 ### List several in `.sheet(...)`
 
@@ -428,9 +428,9 @@ pack. To test a resource pack, use your mod's jar in a normal game.
 
 ---
 
-## Optional stylesheets
+## Ore, an optional stylesheet
 
-CrystalGUI comes with two stylesheets that your app only uses if you ask for them. **`crystalgui:ore` gives every control
+CrystalGUI comes with a stylesheet that your app only uses if you ask for it. **`crystalgui:ore` gives every control
 Minecraft's own look**, with its pictures and its font. These are the same controls with the same Java, without it and with
 it:
 
@@ -446,7 +446,7 @@ To use it, put its name in `.sheet(...)`, **before your own stylesheet**:
 [layers](../reference/at-rules/layers.md), and a rule that isn't in a layer wins over every rule that is. If you put your
 own rules in layers too, the last layer wins. That's why your stylesheet goes last.
 
-### Ore
+### What Ore changes
 
 Ore uses pictures instead of flat colours for buttons, dropdowns, text fields, checkboxes, switches, sliders, tabs,
 scrollbars and the dividers in a `SplitView`. It also makes these changes:
@@ -467,18 +467,6 @@ scrollbars and the dividers in a `SplitView`. It also makes these changes:
 **Ore has its own rules for states,** such as `button:hover`, and your rules win over those too. If your `.accept` rule
 changes a button's `background`, the button looks the same when players point at it. To change it then as well, add a rule
 of your own for `.accept:hover`.
-
-### Decorations
-
-In apps with an editor and a list of files, CrystalGUI can give a file or its tab a class, such as when the file has an
-error. This stylesheet gives each of these classes a text colour:
-
-`decoration-modified`, `decoration-added`, `decoration-deleted`, `decoration-renamed`, `decoration-untracked`,
-`decoration-conflict`, `decoration-ignored`, `decoration-error`, `decoration-warning`, `decoration-info`,
-`decoration-dirty`, `decoration-readonly` and `decoration-running`.
-
-It also draws a line through text with the class `decoration-deleted`. **You don't need to add these classes yourself.**
-CrystalGUI adds them, and this stylesheet only chooses how they look.
 
 ---
 

@@ -443,7 +443,7 @@ return () -> workbench.decorations().removeProvider(provider);
 ```
 
 Call `workbench.decorations().invalidate()` when your answers change. The colour comes from the style
-class, in `decorations.css` — a decoration names a class, never a colour, so a theme can restyle it.
+class, in the built-in `workbench/file-states.css` — a decoration names a class, never a colour, so a theme can restyle it.
 
 A folder gets the **colour** and not the letter.
 

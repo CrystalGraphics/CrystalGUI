@@ -1,0 +1,41 @@
+/* A file's state, in the project tree and on its tab: the colour of its name.
+ *
+ *   .project-tree-row, tab       one .decoration-*, the class of the file's FileDecoration
+ *
+ * A mod's FileDecorationProvider can use these, or a .decoration-* of its own.
+ * A theme sets --decoration-* and --run-live-fg.
+ */
+
+.decoration-modified   { color: var(--decoration-modified); }
+.decoration-added      { color: var(--decoration-added); }
+.decoration-deleted    { color: var(--decoration-deleted); }
+.decoration-renamed    { color: var(--decoration-renamed); }
+.decoration-untracked  { color: var(--decoration-untracked); }
+.decoration-conflict   { color: var(--decoration-conflict); }
+
+/* Dimmed, not tinted: a colour would make an ignored file stand out more than a tracked one */
+.decoration-ignored    { color: var(--decoration-ignored); }
+
+.decoration-error      { color: var(--decoration-error); }
+.decoration-warning    { color: var(--decoration-warning); }
+.decoration-info       { color: var(--decoration-info); }
+
+.decoration-dirty      { color: var(--decoration-dirty); }
+.decoration-readonly   { color: var(--decoration-readonly); }
+
+/* The colour of the dot on the activity bar */
+.decoration-running    { color: var(--run-live-fg); }
+
+/* ── Lines ───────────────────────────────────────────────────────────── */
+
+/* On the name in a row, not the row: a row's line would cross its badge too */
+.project-tree-row.decoration-deleted text:not(.project-tree-badge),
+tab.decoration-deleted {
+    text-decoration-line: line-through;
+}
+
+.project-tree-row.decoration-error text:not(.project-tree-badge),
+tab.decoration-error {
+    text-decoration-line: underline;
+    text-decoration-color: var(--decoration-error);
+}

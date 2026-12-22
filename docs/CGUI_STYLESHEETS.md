@@ -20,7 +20,6 @@ assets/crystalgui/ui/
     apps/              each app: the profiler, the UI Builder, the galleries
     desktop/           windows, the taskbar, the launcher
     ore.css, ore/      optional: an index and a folder for each layer, as crystal.css has
-    decorations.css    optional
   themes/              base.css, then each theme
   schemes/             base.css, then each editor colour scheme
 ```
