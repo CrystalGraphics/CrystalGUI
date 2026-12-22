@@ -51,7 +51,7 @@ dropdown::part(option) {
     margin-left: 4px;
     margin-right: 8px;
     padding: 2px 8px 2px 12px;
-    border-radius: 6px;
+    border-radius: var(--radius-small);
     background: transparent;
     cursor: pointer;
 }

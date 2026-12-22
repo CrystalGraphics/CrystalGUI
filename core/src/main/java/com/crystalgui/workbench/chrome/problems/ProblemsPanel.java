@@ -94,7 +94,7 @@ public class ProblemsPanel extends UIElement implements DataProvider, HeaderCont
     public static final String CONTENT_CLASS = "problems-content";
     public static final String LIST_CLASS = "problems-list";
     /** One row — a file heading or a problem under it. */
-    public static final String ROW_CLASS = "problem";
+    public static final String ROW_CLASS = "problem-row";
     /** On a file heading, so the sheet can weight it against the problems beneath. */
     public static final String FILE_STATE = "file";
     /** The severity glyph, or the file's icon — a class the sheet turns into a drawable. */

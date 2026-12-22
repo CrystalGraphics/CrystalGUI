@@ -266,7 +266,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     // (Minecraft.otf covers none of U+25BE, U+25B8, U+22EF or even U+2026, and a missing
     // glyph draws a blank advance rather than falling back, so a triangle rendered as an invisible
     // but still-clickable control). Real IntelliJ-style triangles now come from
-    // `overlay: shape("chevron-down"/"chevron-right")` in default.css's texteditor .editor-fold rules,
+    // `overlay: shape("chevron-down"/"chevron-right")` in the built-in sheet's texteditor .editor-fold rules,
     // toggled by FOLD_COLLAPSED_STATE exactly as before — no glyph constants needed any more.
 
     /** {@code "..."} for the same reason — U+22EF and U+2026 are both absent from the bundled fonts. */
@@ -4689,7 +4689,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * <p><b>Read back from the cascade rather than computed here</b>, along with {@link #gutterFoldWidth}
      * and {@link #codeLeftPad}. All three were Java constants of the {@code max(6f, fontSize * 0.9f)}
      * kind, which is exactly what this project's own rule forbids: a pixel value in a widget belongs in
-     * {@code default.css}. A theme can now change the gutter's proportions without touching Java, and the
+     * the built-in stylesheet. A theme can now change the gutter's proportions without touching Java, and the
      * three numbers sit next to each other in the sheet where they can be compared.</p>
      */
     public float gutterPadLeft() {
@@ -5214,7 +5214,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     /**
      * Sets the editor's font size.
      *
-     * <p>Written at {@code IMPORTANT} origin, and it has to be: {@code default.css} sets
+     * <p>Written at {@code IMPORTANT} origin, and it has to be: the built-in stylesheet sets
      * {@code * { font-size: 10 }}, and a {@code *} rule at USER_AGENT beats an inline write at any
      * specificity — the same trap {@code syncLineFonts} documents for the lines themselves. Everything
      * measured from the font is invalidated here rather than left to notice on its own: row metrics, the

@@ -56,7 +56,7 @@ import javax.annotation.Nullable;
  *
  * <p>The blocks are ordinary LIGHT children. Encapsulation is opt-in per widget (D1, reversed at M6.1)
  * and a widget may host a shadow root only if nothing in the shipped sheets reaches <em>through</em> its
- * structure — {@code tools/port/classify.py} answers {@code LIGHT} here, on one rule:
+ * structure — and one does:
  * {@code documentationpopup .markup-code > text}, an outer widget reaching past a block into the run
  * inside it. {@code ::part()} has no spelling for that, so a shadow tree would silently unstyle it.</p>
  *

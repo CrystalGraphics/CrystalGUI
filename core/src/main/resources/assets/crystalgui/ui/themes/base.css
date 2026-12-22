@@ -20,6 +20,9 @@ theme {
     --attention: #C4621A;
     --attention-mark: #F7A04A;
 
+    /* Every word, then code and numbers that line up. A font for each letter the one before doesn't have */
+    --font-ui: "IBM Plex Sans", "Twemoji";
+    --font-mono: "JetBrains Mono", "IBM Plex Sans";
     /* Text, by what it's for: marks / badges, a window's title / labels / the window switcher / names in a list / headings */
     --font-size-caption: 14px;
     --font-size-small: 16px;
@@ -30,12 +33,16 @@ theme {
 
     /* The lines around panels, menus and what has focus */
     --border-width: 2px;
-    /* Buttons, fields, menu rows */
+    /* Small pieces: checkboxes, menu rows, marks, a button inside a field */
+    --radius-small: 4px;
+    /* Buttons and fields */
     --radius-control: 8px;
     /* Cards and badges */
     --radius-card: 12px;
     /* The workbench's panels */
     --radius-panel: 16px;
+    /* Fully round ends: switches, sliders, pills */
+    --radius-pill: 999px;
     /* Between the workbench's panels */
     --panel-gap: 6px;
 
@@ -157,7 +164,7 @@ theme {
     --menu-accelerator: var(--fg-hint);
     --menu-arrow: var(--fg-secondary);
     --menu-bg: var(--surface-base);
-    --menu-border: light-dark(#C4C4C8, #323438);
+    --menu-border: var(--border-base);
     --menu-fg: var(--fg);
     --menu-item-disabled-fg: var(--fg-disabled);
     --menu-item-focus-bg: var(--hover-bg);
@@ -170,8 +177,8 @@ theme {
 
     /* Tooltips */
     --tooltip-fg: var(--fg);
-    --tooltip-bg: light-dark(#FFFFFFF5, #2B2D30);
-    --tooltip-border: light-dark(#00000030, #323438);
+    --tooltip-bg: light-dark(rgb(from var(--surface-overlay) r g b / 96%), var(--surface-overlay));
+    --tooltip-border: var(--border-base);
     --tooltip-shadow: none;
     --tooltip-glass: none;
 
@@ -187,15 +194,15 @@ theme {
     --dialog-title-bg: var(--surface-base);
     --dialog-title-fg: var(--fg);
     --dialog-backdrop: light-dark(#00000040, #00000080);
-    --dialog-radius: 0px;
+    --dialog-radius: 0;
     --dialog-shadow: var(--shadow-popup);
     --dialog-glass: none;
-    --dialog-picker-bg: light-dark(#F2F2F4D0, #2E2E2E76);
+    --dialog-picker-bg: light-dark(rgb(from var(--surface-raised) r g b / 82%), rgb(from var(--surface-raised) r g b / 46%));
 
     /* Tabs */
     --tab-active-bg: var(--surface-raised);
     --tab-active-fg: var(--fg);
-    --tab-bg: #00000000;
+    --tab-bg: transparent;
     --tab-close-fg: var(--fg-disabled);
     --tab-close-hover-fg: var(--fg);
     --tab-disabled-bg: var(--surface-raised);
@@ -203,8 +210,8 @@ theme {
     --tab-fg: var(--fg-secondary);
     --tab-hover-bg: var(--hover-bg);
     --tab-library-bg: var(--surface-borrowed);
-    --tab-pane-bg: #00000000;
-    --tab-strip-bg: #00000000;
+    --tab-pane-bg: transparent;
+    --tab-strip-bg: transparent;
     --tab-active-border: var(--border-base);
     --tab-focused-bg: var(--accent-soft);
     --tab-focused-border: var(--accent);
@@ -214,12 +221,12 @@ theme {
     --splitter-bg: var(--divider);
     --splitter-hover-bg: var(--border-strong);
     --splitter-pressed-bg: var(--fg);
-    --scrollbar-corner: #00000000;
-    --scrollbar-track: #00000000;
-    --scrollbar-thumb: light-dark(#5A5D6355, #8C8C8C55);
+    --scrollbar-corner: transparent;
+    --scrollbar-track: transparent;
+    --scrollbar-thumb: rgb(from var(--fg-secondary) r g b / 33%);
     --scrollbar-thumb-hover: rgb(from var(--scrollbar-thumb) r g b / 60%);
     --scrollbar-thumb-pressed: rgb(from var(--scrollbar-thumb) r g b / 80%);
-    --scrollbar-tail: #00000000;
+    --scrollbar-tail: transparent;
     --scrollbar-tail-hover: rgb(from var(--scrollbar-thumb) r g b / 20%);
 
     /* Lists and trees */
@@ -265,7 +272,7 @@ theme {
     --color-picker-handle-ring: var(--fg-on-accent);
     --color-picker-thumb: var(--fg-on-accent);
     --color-picker-thumb-ring: var(--border-strong);
-    --color-picker-bg: light-dark(#FFFFFFEE, #1E1E1EDD);
+    --color-picker-bg: rgb(from var(--surface-panel) r g b / 90%);
     --color-picker-handle-shadow: light-dark(#00000040, #00000080);
 
     /* Config panels */
@@ -303,19 +310,19 @@ theme {
 
     /* Elements being dragged */
     --ghost-label-fg: var(--fg-on-accent);
-    --ghost-bg: light-dark(#B9CCF5D0, #2F5F9EC0);
+    --ghost-bg: light-dark(rgb(from var(--accent-soft) r g b / 82%), rgb(from var(--accent) r g b / 60%));
     --ghost-label-bg: light-dark(#55565BF0, #3C3F41F0);
     --ghost-row-bg: rgb(from var(--surface-panel) r g b / 62.7%);
 
     /* ── editor/ ───────────────────────────────────────────────────────────────────────────────────────────── */
 
     /* The find bar */
-    --find-bar-editor-bg: light-dark(#F7F8FA, #191A1C);
+    --find-bar-editor-bg: var(--surface-editor);
     --find-bar-editor-border: var(--surface-base);
-    --find-bar-action-bg: #00000000;
+    --find-bar-action-bg: transparent;
     --find-bar-action-focus-border: var(--accent);
     --find-bar-action-border: var(--border-base);
-    --find-bar-action-disabled-bg: #00000000;
+    --find-bar-action-disabled-bg: transparent;
     --find-bar-action-disabled-fg: var(--fg-disabled);
     --find-bar-action-fg: var(--fg);
     --find-bar-arrow-fg: var(--fg-secondary);
@@ -353,7 +360,7 @@ theme {
     --doc-problem-bg: var(--surface-base);
     --doc-owner-fg: var(--fg-hint);
     --doc-owner-note-fg: var(--fg-disabled);
-    --doc-body-fg: light-dark(#3A3B40, #C6C8CE);
+    --doc-body-fg: rgb(from var(--fg) r g b / 88%);
     --doc-footer-fg: var(--fg-hint);
 
     /* Problems in the text */
@@ -410,14 +417,14 @@ theme {
     --graph-exposed-dot: light-dark(#4E9E2B, #7BD64B);
     --graph-exposed-ring: var(--graph-exposed-dot);
     --graph-inline-editor-bg: var(--graph-title-bg);
-    --graph-inputs-bg: light-dark(#D4D4DA76, #53535376);
-    --graph-marquee-bg: light-dark(#3574F028, #2C79C433);
+    --graph-inputs-bg: light-dark(rgb(from var(--divider) r g b / 46%), rgb(from var(--border-strong) r g b / 46%));
+    --graph-marquee-bg: light-dark(rgb(from var(--accent) r g b / 16%), rgb(from var(--accent) r g b / 20%));
     --graph-marquee-border: var(--graph-selection-ring);
     --graph-node-hover-ring: light-dark(#8FB4D8, #327090);
-    --graph-outputs-bg: light-dark(#C0C0C876, #35353576);
-    --graph-ports-bg: light-dark(#E0E0E676, #26262676);
+    --graph-outputs-bg: light-dark(rgb(from var(--border-field) r g b / 46%), rgb(from var(--border-base) r g b / 46%));
+    --graph-ports-bg: light-dark(rgb(from var(--surface-raised) r g b / 46%), rgb(from var(--surface-base) r g b / 46%));
     --graph-selection-ring: light-dark(#3574F0, #44C0FF);
-    --graph-title-bg: light-dark(#C8C8CE76, #56565676);
+    --graph-title-bg: light-dark(rgb(from var(--border-base) r g b / 46%), rgb(from var(--border-strong) r g b / 46%));
 
     /* A port's colour, and its wire's, by type: what each means is the same in every theme */
     --graph-port-dynamic: #B4B4B4;
@@ -500,14 +507,14 @@ theme {
     --activity-bar-named-width: 88px;
     --activity-bar-bg: var(--surface-base);
     --activity-bar-glass: none;
-    --activity-bar-item-radius: 4px;
+    --activity-bar-item-radius: var(--radius-small);
     --activity-bar-separator: var(--border-strong);
     --activity-bar-item-fg: var(--fg);
     --activity-bar-dot-fg: var(--accent);
     --activity-bar-item-focused-bg: var(--accent);
     --activity-bar-item-focused-fg: var(--fg-on-accent);
-    --activity-bar-item-hover-bg: light-dark(#D5D5DB, #46484B);
-    --activity-bar-item-checked-bg: light-dark(#DCDCE2, #46484B);
+    --activity-bar-item-hover-bg: light-dark(var(--pressed-bg), var(--selection-inactive-bg));
+    --activity-bar-item-checked-bg: light-dark(var(--pressed-bg), var(--selection-inactive-bg));
 
     /* Docked panels */
     /* A header, a row of tabs and a toolbar */
@@ -522,10 +529,10 @@ theme {
     --dock-empty-bg: var(--surface-panel);
     --dock-insertion-border: var(--accent);
     --dock-missing-bg: var(--surface-raised);
-    --dock-drop-overlay: light-dark(#3574F033, #4A88C766);
-    --dock-insertion-bg: light-dark(#3574F028, #7EB6FF30);
+    --dock-drop-overlay: light-dark(rgb(from var(--accent) r g b / 20%), rgb(from var(--accent) r g b / 40%));
+    --dock-insertion-bg: light-dark(rgb(from var(--accent) r g b / 16%), rgb(from var(--accent) r g b / 19%));
     --region-drop-border: var(--accent);
-    --region-drop-bg: light-dark(#3574F033, #3574F055);
+    --region-drop-bg: light-dark(rgb(from var(--accent) r g b / 20%), rgb(from var(--accent) r g b / 33%));
     --panel-header-fg: var(--fg);
     --panel-header-icon: var(--fg-secondary);
     --panel-header-icon-hover: var(--fg);
@@ -597,7 +604,7 @@ theme {
     --status-bar-warning-fg: var(--warning);
 
     /* Problems, and running a program */
-    --problems-bg: #00000000;
+    --problems-bg: transparent;
     --problems-count-fg: var(--fg-hint);
     --problems-empty-fg: var(--fg);
     --problems-error-fg: var(--error-icon);
@@ -643,7 +650,7 @@ theme {
     --notification-secondary-fg: var(--fg-secondary);
     --notification-secondary-hover-fg: var(--fg);
     --notification-time-fg: var(--fg-hint);
-    --notifications-bg: #00000000;
+    --notifications-bg: transparent;
     --notifications-empty-fg: var(--fg);
     --notifications-link-fg: var(--link);
     --notifications-link-hover-fg: var(--accent-hover);
@@ -677,6 +684,13 @@ theme {
     --snap-preview-bg: light-dark(#5A5F6640, #9AA0A640);
     --snap-preview-border: light-dark(#3C4046AA, #C8CDD2AA);
 
+    /* An app's zoom, as it changes */
+    --zoom-indicator-bg: var(--surface-overlay);
+    --zoom-indicator-border: var(--border-base);
+    --zoom-indicator-fg: var(--fg);
+    --zoom-indicator-hover-bg: var(--hover-bg);
+    --zoom-indicator-reset-fg: var(--link);
+
     /* Windows */
     --window-glass: var(--glass);
     /* Crystal's windows are square, with no line or shadow */
@@ -695,9 +709,10 @@ theme {
     --window-close-hover-bg: var(--error);
     --window-close-hover-fg: var(--fg-on-accent);
     /* Strong enough for the title to be read over any backdrop */
-    --window-glass-tint: light-dark(#F3F3F3A6, #16171A66);
-    --window-title-glass-tint: #FFFFFF1C;
+    --window-glass-tint: light-dark(rgb(from var(--surface-base) r g b / 65%), rgb(from var(--surface-panel) r g b / 40%));
+    --window-title-glass-tint: light-dark(#FFFFFF1C, rgb(from var(--fg) r g b / 11%));
     /* What an app's icon sits on when it's in one colour: one of six, from its name. Any background */
+    --window-icon-radius: 25%;
     --window-icon-tile-1: linear-gradient(135deg, light-dark(#3568C8, #4A7CE0), light-dark(#3D2EAC, #3E26DA));
     --window-icon-tile-2: linear-gradient(135deg, light-dark(#2E8C58, #3FA36B), light-dark(#287871, #368C84));
     --window-icon-tile-3: linear-gradient(135deg, light-dark(#C2762A, #D98A3A), light-dark(#A73624, #C63C26));
@@ -723,7 +738,7 @@ theme {
     --taskbar-entry-fg: var(--fg);
     --taskbar-entry-hover-fg: var(--fg);
     /* White or black at a low alpha, never a grey, so the blurred bar shows through */
-    --taskbar-entry-hover-bg: light-dark(#00000009, #FFFFFF1A);
+    --taskbar-entry-hover-bg: light-dark(rgb(from var(--fg) r g b / 4%), rgb(from var(--fg) r g b / 10%));
     --taskbar-entry-active-fg: var(--fg);
     --taskbar-entry-hidden-fg: var(--fg);
     --taskbar-indicator: var(--fg-secondary);
@@ -737,15 +752,15 @@ theme {
     --taskbar-entry-badge-fg: var(--fg-on-accent);
     --taskbar-entry-badge-bg: var(--error);
     --taskbar-entry-progress: var(--accent-soft);
-    --taskbar-edge-end: light-dark(#0000000A, #FFFFFF0A);
+    --taskbar-edge-end: rgb(from var(--fg) r g b / 4%);
     /* The bright line along the bar's top edge, from its middle out */
-    --taskbar-edge-mid: light-dark(#00000024, #FFFFFF73);
-    --taskbar-focus-ring: light-dark(#000000E4, #FFFFFF);
+    --taskbar-edge-mid: light-dark(rgb(from var(--fg) r g b / 14%), rgb(from var(--fg) r g b / 45%));
+    --taskbar-focus-ring: var(--fg);
     --taskbar-tooltip-bg: #F9F9F9;
     --taskbar-tooltip-border: #0000001A;
     --taskbar-tooltip-fg: #1A1A1A;
-    --taskbar-entry-active-bg: light-dark(#00000012, #FFFFFF33);
-    --taskbar-entry-active-hover-bg: light-dark(#0000001A, #FFFFFF4D);
+    --taskbar-entry-active-bg: light-dark(rgb(from var(--fg) r g b / 7%), rgb(from var(--fg) r g b / 20%));
+    --taskbar-entry-active-hover-bg: light-dark(rgb(from var(--fg) r g b / 10%), rgb(from var(--fg) r g b / 30%));
     --taskbar-start-hover-tint: #D4E2FF;
     --taskbar-start-pressed-tint: #B7CDF7;
 
@@ -754,7 +769,7 @@ theme {
     --flyout-bg: var(--taskbar-bg);
     --flyout-border: light-dark(#00000033, #00000040);
     --flyout-radius: var(--radius-panel);
-    --jump-list-disabled-fg: light-dark(#0000005C, #FFFFFF5D);
+    --jump-list-disabled-fg: rgb(from var(--fg) r g b / 36%);
 
     /* Window previews and the window switcher */
     --preview-surface-bg: var(--surface-editor);
@@ -764,7 +779,7 @@ theme {
     --preview-thumbnail-bg: var(--surface-base);
     --switcher-fg: var(--fg);
     /* It has to be seen against a picture of any window. There is no fill: one would hide that picture */
-    --switcher-selected-ring: light-dark(#1E1F22, #FFFFFF);
+    --switcher-selected-ring: var(--fg);
     --switcher-close-hover-bg: var(--error);
     --switcher-close-hover-fg: var(--fg-on-accent);
 
@@ -846,14 +861,14 @@ theme {
     /* The Game Gallery */
     --gallery-brand-start: #2FB36F;
     --gallery-brand-end: #1C6FBF;
-    --gallery-chip-bg: light-dark(#0000000F, #FFFFFF14);
-    --gallery-chip-code-bg: light-dark(#3574F024, #3574F02E);
-    --gallery-chip-soon-bg: light-dark(#0000000A, #FFFFFF0D);
-    --gallery-summary-bg: light-dark(#0000000F, #00000040);
-    --gallery-cell-pair-bg: light-dark(#3574F014, #3574F01A);
+    --gallery-chip-bg: light-dark(rgb(from var(--fg) r g b / 6%), rgb(from var(--fg) r g b / 8%));
+    --gallery-chip-code-bg: light-dark(rgb(from var(--accent) r g b / 14%), rgb(from var(--accent) r g b / 18%));
+    --gallery-chip-soon-bg: light-dark(rgb(from var(--fg) r g b / 4%), rgb(from var(--fg) r g b / 5%));
+    --gallery-summary-bg: light-dark(rgb(from var(--fg) r g b / 6%), #00000040);
+    --gallery-cell-pair-bg: light-dark(rgb(from var(--accent) r g b / 8%), rgb(from var(--accent) r g b / 10%));
     --gallery-pass-bg: light-dark(#3C852726, #5FAD6526);
     --gallery-fail-bg: light-dark(#E5576526, #F14C4C26);
-    --gallery-not-run-bg: light-dark(#0000000A, #FFFFFF0F);
+    --gallery-not-run-bg: light-dark(rgb(from var(--fg) r g b / 4%), rgb(from var(--fg) r g b / 6%));
     --gallery-hero-start: light-dark(#DCE6FA, #2A3A5E);
     --gallery-hero-end: light-dark(#F7F8FA, #1E1F22);
     --gallery-code-fg: light-dark(#2D5BC4, #B8C9F5);

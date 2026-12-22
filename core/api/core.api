@@ -18878,12 +18878,6 @@ com/crystalgui/ui/dom/ChildList$Keyed
   method public onRemoved (Ljava/util/function/BiConsumer;)Lcom/crystalgui/ui/dom/ChildList$Keyed;
   method public show (Ljava/util/List;)V
   method public size ()I
-com/crystalgui/ui/dom/ClassNames
-  access public,final
-  extends java/lang/Object
-  method public,static authored (Ljava/util/Collection;)Ljava/util/List;
-  method public,static engine (Ljava/util/Collection;)Ljava/util/List;
-  method public,static isEngine (Ljava/lang/String;)Z
 com/crystalgui/ui/dom/GeneratedBox
   access public,abstract,interface
   extends java/lang/Object

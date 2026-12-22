@@ -191,8 +191,8 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
      * lays out ZERO pixels tall and paints a blank pane while holding the file perfectly well: the read
      * succeeds, the status line says "opened README.md", and there is nothing on screen.</p>
      *
-     * <p>A class rather than a Java-side size, per the widget rule — geometry lives in {@code
-     * default.css}. A bare {@code texteditor} rule would reach every editor in the engine, including the
+     * <p>A class rather than a Java-side size, per the widget rule — geometry lives in
+     * the built-in stylesheet. A bare {@code texteditor} rule would reach every editor in the engine, including the
      * ones a page deliberately gives a fixed height.</p>
      */
     public static final String FILE_EDITOR_CLASS = "file-editor";

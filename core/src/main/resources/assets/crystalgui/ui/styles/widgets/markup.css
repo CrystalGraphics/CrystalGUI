@@ -48,7 +48,7 @@ markupview {
         &::highlight(markup-code) {
             padding-left: 6px;
             padding-right: 6px;
-            border-radius: 6px;
+            border-radius: var(--radius-small);
             background-color: var(--markup-code-bg);
             color: var(--markup-code-fg);
         }
@@ -86,13 +86,13 @@ markupview {
         flex-direction: column;
         padding: 12px;
         outline: var(--border-width) solid var(--markup-pre-border);
-        border-radius: 6px;
+        border-radius: var(--radius-small);
         background-color: var(--markup-pre-bg);
         overflow: auto;
 
         > text {
             color: var(--markup-pre-fg);
-            font-family: "JetBrains Mono";
+            font-family: var(--font-mono);
             white-space: nowrap;
         }
     }

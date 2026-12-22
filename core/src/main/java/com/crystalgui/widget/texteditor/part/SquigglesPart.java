@@ -24,7 +24,7 @@ import java.util.List;
  *
  * <h3>Colour comes from the cascade, not from Java</h3>
  *
- * <p>Each band carries {@code editor-squiggle} plus a per-severity state, and {@code default.css} decides what
+ * <p>Each band carries {@code editor-squiggle} plus a per-severity state, and the built-in stylesheet decides what
  * red and amber mean. Same rule the whole widget layer follows, and the same one the node graph already
  * relies on for its per-type port palette — a new severity is a stylesheet edit, not a recompile.</p>
  *

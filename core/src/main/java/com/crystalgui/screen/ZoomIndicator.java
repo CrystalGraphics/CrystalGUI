@@ -2,7 +2,6 @@ package com.crystalgui.screen;
 
 import com.crystalgui.core.settings.Preferences;
 import com.crystalgui.desktop.app.ClientRoot;
-import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.input.FocusPolicy;
@@ -19,37 +18,6 @@ import java.util.WeakHashMap;
  * after it leaves. It is the document's chrome ({@code followsPageZoom} false): the device's size at any zoom.
  */
 final class ZoomIndicator {
-
-    private static final StyleSheet SHEET = StyleSheet.parse("""
-            .__zoom-indicator__ {
-                position: absolute; top: 8px; right: 12px; z-index: 1000;
-                flex-direction: row; align-items: center; gap: 2px;
-                padding: 8px 10px 8px 18px; border-radius: 12px;
-                background-color: var(--surface-overlay, #2B2C2F);
-                border: 1px var(--border-base, #46484C) solid;
-                opacity: 0; transition: opacity 0.2s;
-            }
-            .__zoom-indicator__.__shown__ { opacity: 1; }
-            .__zoom-indicator__ .__zoom-percent__ {
-                min-width: 56px; font-size: 13px; color: var(--fg, #E3E3E3); white-space: nowrap;
-            }
-            .__zoom-indicator__ button.__zoom-step__ {
-                width: 32px; height: 32px; min-height: 0px; padding: 0px;
-                justify-content: center; align-items: center;
-                font-size: 20px; color: var(--fg, #E3E3E3);
-                background: #00000000; border-radius: 16px;
-                transition: background-color 0.12s;
-            }
-            .__zoom-indicator__ button.__zoom-step__:hover { background: #FFFFFF1A; }
-            .__zoom-indicator__ button.__zoom-reset__ {
-                min-height: 0px; padding: 7px 18px; margin-left: 10px;
-                font-size: 13px; color: var(--accent-fg, #A8C7FA);
-                background: #00000000; border-radius: 999px;
-                border: 1px var(--accent-fg, #A8C7FA) solid;
-                transition: background-color 0.12s;
-            }
-            .__zoom-indicator__ button.__zoom-reset__:hover { background: #A8C7FA1F; }
-            """);
 
     private static final String CLASS = "zoom-indicator";
     private static final String SHOWN = "shown";
@@ -74,7 +42,6 @@ final class ZoomIndicator {
     private ZoomIndicator(UIDocument document, String app) {
         this.document = document;
         this.app = app;
-        document.styles().addStylesheet(SHEET);
         panel.addClass(CLASS);
         label.addClass("zoom-percent");
         label.setHitTest(false);

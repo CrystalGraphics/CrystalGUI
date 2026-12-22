@@ -50,7 +50,7 @@ launcher {
         width: 36px;
         height: 36px;
         padding: 6px;
-        border-radius: 10px;
+        border-radius: var(--window-icon-radius);
     }
 }
 

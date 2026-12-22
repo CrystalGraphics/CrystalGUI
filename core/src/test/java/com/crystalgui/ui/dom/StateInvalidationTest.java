@@ -16,7 +16,7 @@ import static org.junit.Assert.assertTrue;
  * <h3>What this is defending</h3>
  *
  * <p>{@code invalidateStyleMatch()} recursed into every descendant, because a descendant selector can
- * key off an ancestor's state: {@code checkbox:checked .__mark__} means the mark's match genuinely
+ * key off an ancestor's state: {@code checkbox:checked .mark} means the mark's match genuinely
  * depends on the checkbox's. Doing it for the whole subtree is what made hovering expensive — measured
  * in a running client, one hover change re-matched <b>291</b> elements and a single focus change
  * <b>713</b>, at 20-25µs each. That is most of a frame per mouse move, and it was the whole of a
@@ -30,19 +30,19 @@ import static org.junit.Assert.assertTrue;
 public class StateInvalidationTest extends UiDocumentTestBase {
 
     private static final String SHEET = ""
-            + ".__panel__ { background-color: #000000; }\n"
-            + ".__panel__:hover .__mark__ { background-color: #FF0000; }\n"
-            + ".__mark__ { background-color: #00FF00; }\n"
-            + ".__plain__ { background-color: #0000FF; }\n";
+            + ".panel { background-color: #000000; }\n"
+            + ".panel:hover .mark { background-color: #FF0000; }\n"
+            + ".mark { background-color: #00FF00; }\n"
+            + ".plain { background-color: #0000FF; }\n";
 
     private UIElement panel;
     private UIElement mark;
     private UIElement plain;
 
     private void build() {
-        panel = new UIElement().addClass("__panel__");
-        mark = new UIElement().addClass("__mark__");
-        plain = new UIElement().addClass("__plain__");
+        panel = new UIElement().addClass("panel");
+        mark = new UIElement().addClass("mark");
+        plain = new UIElement().addClass("plain");
         panel.append(mark);
         panel.append(plain);
 

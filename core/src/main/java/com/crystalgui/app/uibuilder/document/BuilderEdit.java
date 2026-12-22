@@ -18,7 +18,6 @@ import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.WidgetContract;
 import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.ui.dom.ClassNames;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UINode;
 
@@ -177,8 +176,6 @@ public sealed interface BuilderEdit extends Edit {
     /**
      * The whole AUTHORED class list, because a set is invertible and a diff of one is not worth the arithmetic.
      *
-     * <p>Engine classes are left as they are in both directions: undo restoring one the widget has since
-     * dropped would be the edit fighting the widget.</p>
      */
     record SetClasses(UIElement node, List<String> from, List<String> to) implements BuilderEdit {
 
@@ -189,8 +186,8 @@ public sealed interface BuilderEdit extends Edit {
         }
 
         public SetClasses {
-            from = ClassNames.authored(from);
-            to = ClassNames.authored(to);
+            from = List.copyOf(from);
+            to = List.copyOf(to);
         }
 
         @Override
@@ -204,7 +201,7 @@ public sealed interface BuilderEdit extends Edit {
         }
 
         private void write(List<String> wanted) {
-            for (String present : ClassNames.authored(node.classes())) node.removeClass(present);
+            for (String present : List.copyOf(node.classes())) node.removeClass(present);
             for (String each : wanted) node.addClass(each);
         }
 

@@ -117,7 +117,7 @@ dialog.style-lab {
 .style-lab-ground {
     width: 44px;
     height: 24px;
-    border-radius: 6px;
+    border-radius: var(--radius-small);
 
     &:state(active) {
         outline: var(--border-width) solid var(--accent);
@@ -303,7 +303,7 @@ dialog.style-lab {
     height: 40px;
     min-height: 40px;
     padding-inline: 16px;
-    border-radius: 20px;
+    border-radius: var(--radius-pill);
     background: var(--config-field-bg);
     color: var(--fg-secondary);
 
@@ -333,7 +333,7 @@ dialog.style-lab {
     flex-shrink: 0;
     margin-top: 8px;
     color: var(--fg-secondary);
-    font-family: "JetBrains Mono";
+    font-family: var(--font-mono);
     font-size: var(--font-size-label);
     white-space: normal;
 }

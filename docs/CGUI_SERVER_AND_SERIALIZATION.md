@@ -101,8 +101,7 @@ Encoding is sparse: flags pack into one int (bit 0 enabled, bit 1 hit-testable) 
 - A widget's `DEFAULT`-origin styling is never written: the widget makes it. A document names its sheets, not their
   computed results.
 - `forProperty` returning `null` is an **error naming the property**, never "skip it".
-- **Engine classes (`__like_this__`) are not written to a document**: `Keys.DOCUMENT` encodes authored classes only
-  (`ClassNames.isEngine`).
+- **An element's states are not written**: it sets its own again when it is made. Every class is the author's, so every class is.
 - `calc()` values are rejected: there is no parser to rebuild one.
 
 ## 4. Content addressing — `CgContentHash`

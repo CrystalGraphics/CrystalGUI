@@ -241,7 +241,7 @@ public class SplitViewDragTest extends UiDocumentTestBase {
     /**
      * <b>And the minimum on a pane's CONTENT bounds it too</b> — which is the case that actually occurs.
      *
-     * <p>The test above styles {@code split.first()}, and {@code first()} is the {@code __split-pane__}
+     * <p>The test above styles {@code split.first()}, and {@code first()} is the {@code .split-pane}
      * wrapper SplitView makes for itself. Nothing else does that: a caller puts its own element
      * <em>inside</em> the pane, so every real rule — {@code workbench regionhost:state(sidebar) {'{'} min-width:
      * 120px {'}'}} — lands one level below where the clamp was looking. The clamp read correct and reached

@@ -90,7 +90,7 @@ public final class FoldingDecorationsPart extends EditorViewPart {
             int slot = used++;
             UIElement arrow = arrowAt(slot);
             arrowRows.set(slot, model.row());
-            // The triangle's direction is driven entirely by this state — default.css's
+            // The triangle's direction is driven entirely by this state — the built-in sheet's
             // texteditor .editor-fold(:state(collapsed)) rules swap the shape, the same way TreeView's
             // own twisty state classes do. No Java decision about the glyph any more.
             arrow.setState(TextEditor.FOLD_COLLAPSED_STATE, region.isCollapsed());
@@ -112,7 +112,7 @@ public final class FoldingDecorationsPart extends EditorViewPart {
             final int slot = arrows.size();
             UIElement arrow = new UIElement();
             arrow.addClass(TextEditor.FOLD_CLASS);
-            // A real vector triangle drawn directly by `overlay:` (see default.css's
+            // A real vector triangle drawn directly by `overlay:` (see the built-in sheet's
             // texteditor .editor-fold rules) — no child glyph needed, since a shape needs nowhere to
             // hide from hit-testing the way a click-through UIText child used to require.
             arrow.onMouseDown.attachListener((el, event) -> {
@@ -277,7 +277,7 @@ public final class FoldingDecorationsPart extends EditorViewPart {
      * The chip's horizontal breathing room, <b>as a fraction of the font size</b>.
      *
      * <p>Computed rather than declared, and a deliberate exception to the rule that geometry lives in
-     * {@code default.css}. The value has to track the editor's own zoom: a fixed {@code 5px} is half a
+     * the built-in stylesheet. The value has to track the editor's own zoom: a fixed {@code 5px} is half a
      * line's height at 8px and a rounding error at 31px, so the chip reads as fat at one zoom and cramped
      * at the other <em>while the glyphs inside it are provably the same size</em> — measured, not assumed.
      * This stylesheet has no font-relative unit to express a fraction of a character with, and a pixel in

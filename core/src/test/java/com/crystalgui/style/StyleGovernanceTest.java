@@ -8,6 +8,7 @@ import com.crystalgui.style.variable.VariableTable;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
 import com.crystalgui.style.transition.TransitionSpec;
 import com.crystalgui.text.lang.SymbolKind;
+import com.crystalgui.ui.dom.UIElementRegistry;
 
 import org.junit.Test;
 
@@ -22,6 +23,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -37,9 +39,9 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
- * The anti-rot machinery ({@code plan/style-overhaul.md} §4.2) — the styling contracts that used to live
- * in comments, promoted to build failures. default.css rotted to 161 unrelated colours precisely
- * because breaking its rules broke no build; each test here is one of those rules with teeth.
+ * The anti-rot machinery — the styling contracts that used to live
+ * in comments, promoted to build failures. {@code docs/CGUI_STYLESHEETS.md} says
+ * how a sheet is written; what a test can check of it is here.
  *
  * <p>Plain text analysis over the shipped sheets (loaded from the classpath, so it runs wherever
  * the resources do). Deliberately no engine involvement: these are contracts about the FILES.</p>
@@ -51,7 +53,7 @@ public class StyleGovernanceTest {
     private static final String SCHEMES = "/assets/crystalgui/ui/schemes/";
 
     /** What a SCHEME may define — the editor's tokens and nothing else. The split that makes
-     * "Crystal Dark + a different scheme" a legal pair (plan/style-overhaul.md §3.6). */
+     * "Crystal Dark + a different scheme" a legal pair. */
     private static final List<String> SCHEME_TOKEN_PREFIXES =
             List.of("--editor-", "--syntax-", "--find-match-", "--search-excluded-");
 
@@ -92,9 +94,7 @@ public class StyleGovernanceTest {
     /** The engine's structure sheets — every colour in them must be a token reference. The
      * built-in files are the ones crystal.css imports,
      * so renaming one without updating it fails here rather than silently shrinking coverage.
-     * ore.css is deliberately absent: it is a full sprite SKIN awaiting its move to {@code themes/}
-     * (plan/style-overhaul.md §3.2), where hex is legal — holding it to the token rule now would demand
-     * tokenizing a file whose whole content is theme-side. */
+     * ore.css is deliberately absent: it is a full sprite skin that an app asks for, whose colours are its own. */
     private static final List<String> STRUCTURE_SHEETS = structureSheets();
 
     private static List<String> structureSheets() {
@@ -150,6 +150,101 @@ public class StyleGovernanceTest {
             }
         }
         assertTrue(String.join(NL, offences), offences.isEmpty());
+    }
+
+    // ── every name is one something has ─────────────────────────────────────────────────────────
+
+    private static final Pattern STRING = Pattern.compile("\"((?:[^\"\\\\\\n]|\\\\.)*)\"");
+    private static final Pattern CONSTANT = Pattern.compile("String (\\w+)\\s*=\\s*\"([\\w-]+)\"");
+    private static final Pattern SHEET_NAME = Pattern.compile(
+            "(?<class>\\.[a-zA-Z_][\\w-]*)|:state\\((?<state>[\\w-]+)\\)|::part\\((?<part>[\\w -]+)\\)|(?<![\\w.:#(-])(?<type>[a-z][\\w-]*)(?![\\w(-])");
+
+    /**
+     * Every type, class, state and part in the built-in sheets is one Java names. A rule for anything else matches
+     * nothing and says nothing, which is how a rename leaves an element unstyled.
+     */
+    @Test
+    public void everyNameInASheetIsOneJavaSets() throws IOException {
+        Set<String> names = new HashSet<>();
+        UIElementRegistry.names().forEach(kind -> names.add(kind.local()));
+        names.addAll(List.of("polyline", "polygon"));      // read from an SVG file, with no kind of their own
+        Set<String> prefixes = new HashSet<>(Set.of("decoration-"));      // a mod's decoration provider names its own
+        Set<String> enums = new HashSet<>();
+        Path repo = schemesDir().toAbsolutePath().normalize();
+        while (!Files.isRegularFile(repo.resolve("settings.gradle.kts"))) repo = repo.getParent();
+        for (String module : List.of("core", "language")) {
+            try (Stream<Path> files = Files.walk(repo.resolve(module).resolve("src/main/java"))) {
+                for (Path file : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".java"))::iterator) {
+                    String java = Files.readString(file);
+                    Matcher string = STRING.matcher(java);
+                    while (string.find()) {
+                        for (String word : string.group(1).split("\\s+")) (word.endsWith("-") ? prefixes : names).add(word);
+                    }
+                    Matcher constant = CONSTANT.matcher(java);
+                    while (constant.find()) {
+                        if (constant.group(1).endsWith("_PREFIX")) prefixes.add(constant.group(2));
+                        if (java.contains(constant.group(1) + " + \"-")) prefixes.add(constant.group(2) + "-");
+                    }
+                    Matcher upper = Pattern.compile("\\b[A-Z][A-Z0-9_]+\\b").matcher(java);
+                    while (upper.find()) enums.add(upper.group());
+                }
+            }
+        }
+        // What a grammar captures is its token's class
+        try (Stream<Path> files = Files.walk(repo.resolve("language/src/main/resources/assets/crystalgui/syntax"))) {
+            for (Path file : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".scm"))::iterator) {
+                Matcher capture = Pattern.compile("@([\\w.-]+)").matcher(Files.readString(file));
+                while (capture.find()) names.addAll(List.of(capture.group(1).split("\\.")));
+            }
+        }
+
+        Set<String> offences = new TreeSet<>();
+        for (String sheet : STRUCTURE_SHEETS) {
+            for (CssSyntax.Rule rule : CssSyntax.rules(load(STYLES + sheet))) {
+                for (CssSyntax.Selector selector : rule.selectors()) {
+                    Matcher each = SHEET_NAME.matcher(selector.text().replaceAll(":(nth|dir|lang|active)[\\w-]*\\([^)]*\\)", ""));
+                    while (each.find()) {
+                        String found = each.group("class") != null ? each.group("class").substring(1)
+                                : each.group("state") != null ? each.group("state")
+                                : each.group("part") != null ? each.group("part") : each.group("type");
+                        for (String name : found.trim().split(" +")) {
+                            if (names.contains(name) || prefixes.stream().anyMatch(p -> p.length() > 1 && name.startsWith(p))
+                                    || enums.contains(name.toUpperCase(Locale.ROOT).replace('-', '_'))) continue;
+                            offences.add(sheet + ": " + name + " in " + selector.text());
+                        }
+                    }
+                }
+            }
+        }
+        assertTrue("no Java sets these, so their rules match nothing:" + NL + String.join(NL, offences),
+                offences.isEmpty());
+    }
+
+    /** A part belongs to one element, so {@code ::part(a)::part(b)} is no selector, and its rule is dropped. */
+    @Test
+    public void noSheetSpellsAPartInsideAPart() {
+        List<String> offences = new ArrayList<>();
+        for (String sheet : STRUCTURE_SHEETS) {
+            Matcher nested = Pattern.compile("::part\\([^)]*\\)\\s*::part\\(").matcher(stripComments(load(STYLES + sheet)));
+            while (nested.find()) offences.add(sheet + ": " + nested.group());
+        }
+        assertTrue(String.join(NL, offences), offences.isEmpty());
+    }
+
+    /**
+     * A class with one word, such as {@code .problem}, would reach any app's element that has it too. The four in
+     * base/layout.css are for apps to use.
+     */
+    @Test
+    public void noRuleStartsFromAOneWordClass() {
+        List<String> offences = new ArrayList<>();
+        Pattern oneWord = Pattern.compile("(?m)^(?:[^{\\n ][^{\\n]*, *)?(\\.[a-z]+)(?=[\\s,:{])");
+        for (String sheet : STRUCTURE_SHEETS) {
+            if (sheet.equals("base/layout.css")) continue;
+            Matcher at = oneWord.matcher(stripComments(load(STYLES + sheet)));
+            while (at.find()) offences.add(sheet + ": " + at.group(1));
+        }
+        assertTrue("name the component, then the piece:" + NL + String.join(NL, offences), offences.isEmpty());
     }
 
     // ── rule 1: no raw hex outside a var() fallback ─────────────────────────────────────────────

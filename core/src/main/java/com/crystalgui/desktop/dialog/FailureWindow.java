@@ -32,7 +32,7 @@ import com.crystalgui.widget.text.UIText;
  */
 public final class FailureWindow {
 
-    public static final String CLASS = "failure";
+    public static final String CLASS = "failure-window";
     public static final String BODY_CLASS = "failure-body";
     public static final String ICON_CLASS = "failure-icon";
     public static final String TEXT_CLASS = "failure-text";

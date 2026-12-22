@@ -287,7 +287,7 @@ public class DockTabPresentationTest extends UiDocumentTestBase {
     @Test
     public void aProvidedElementBecomesTheTabIcon() {
         UIElement glyph = new UIElement();
-        glyph.addClass("__test-glyph__");
+        glyph.addClass("test-glyph");
 
         DockPanelRegistry<UIElement> registry = registry();
         registry.setIconElementProvider(ref -> FILE_TYPE.equals(ref.typeId()) ? glyph : null);

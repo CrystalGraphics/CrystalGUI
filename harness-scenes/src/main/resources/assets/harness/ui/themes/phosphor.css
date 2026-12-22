@@ -1,0 +1,103 @@
+/* @theme  Phosphor
+ * @id     harness:phosphor
+ * @kind   dark
+ * @author crystalgui
+ *
+ * A green terminal: square, one font, thin lines, no glass and no shadows. It's as unlike Crystal as variables alone can
+ * make it, so anything still round, blue or blurred in it is something no theme can change.
+ */
+
+theme {
+    /* Surfaces, by depth */
+    --surface-base: #050B07;
+    --surface-panel: #08110B;
+    --surface-raised: #0E1F14;
+    --surface-recessed: #030604;
+    --surface-editor: #060D08;
+    --surface-overlay: #08110B;
+    --surface-borrowed: #14140A;
+
+    /* Lines */
+    --border-base: #1F5A34;
+    --border-strong: #37A35F;
+    --border-field: #1F5A34;
+    --divider: #153D23;
+
+    /* Text */
+    --fg: #6BF79A;
+    --fg-secondary: #45B86D;
+    --fg-hint: #2F7D4A;
+    --fg-disabled: #245C38;
+    --fg-on-accent: #031008;
+    --link: #B6FF6B;
+
+    /* The accent */
+    --accent: #6BF79A;
+    --accent-hover: #A6FFC4;
+    --accent-soft: #17502C;
+    --focus-ring: #F5FF7A;
+    --attention: #F5C84B;
+    --attention-mark: #F5C84B;
+
+    /* A row or a button under the pointer, pressed and selected */
+    --hover-bg: #0F2A19;
+    --pressed-bg: #17502C;
+    --selection-bg: #17502C;
+    --selection-inactive-bg: #0F2A19;
+
+    /* Messages */
+    --error: #FF7A5C;
+    --warning: #F5C84B;
+    --info: #7FE8E0;
+    --success: #6BF79A;
+    --modified: #F5C84B;
+    --error-icon: #FF7A5C;
+    --warning-icon: #F5C84B;
+    --info-icon: #7FE8E0;
+    --success-icon: #6BF79A;
+
+    /* One font, a little smaller, since every letter is as wide */
+    --font-ui: "JetBrains Mono", "Twemoji";
+    --font-size-small: 15px;
+    --font-size-label: 16px;
+    --font-size-body: 18px;
+    --font-size-title: 20px;
+    --font-size-heading: 24px;
+
+    /* Square and thin */
+    --border-width: 1px;
+    --radius-small: 0;
+    --radius-control: 0;
+    --radius-card: 0;
+    --radius-panel: 0;
+    --radius-pill: 0;
+    --window-icon-radius: 0;
+    --panel-gap: 1px;
+
+    /* No glass and no shadows */
+    --shadow-popup: none;
+    --glass: none;
+
+    /* A terminal doesn't glide */
+    --motion-move-fast: 80ms steps(3);
+    --motion-move: 120ms steps(4);
+    --motion-move-slow: 160ms steps(5);
+    --motion-fade: 80ms linear;
+    --motion-fade-fast: 60ms linear;
+
+    /* Pieces with a look of their own in Crystal, which no main colour decides */
+    --taskbar-tooltip-bg: var(--surface-overlay);
+    --taskbar-tooltip-border: var(--border-base);
+    --taskbar-tooltip-fg: var(--fg);
+    --graph-selection-ring: var(--focus-ring);
+    --graph-node-hover-ring: var(--border-strong);
+    --ghost-label-bg: var(--surface-overlay);
+    --window-shadow: none;
+    --window-icon-tile-1: #0E1F14;
+    --window-icon-tile-2: #0E1F14;
+    --window-icon-tile-3: #0E1F14;
+    --window-icon-tile-4: #0E1F14;
+    --window-icon-tile-5: #0E1F14;
+    --window-icon-tile-6: #0E1F14;
+    --window-icon-tile-mono: #0E1F14;
+}

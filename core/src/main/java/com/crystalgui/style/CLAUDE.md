@@ -12,7 +12,7 @@
 `StyleOrigin` is priority-ordered: `DEFAULT(0) < USER_AGENT(1) < STYLESHEET(2) < INLINE(3) <
 IMPORTANT(4) < ANIMATION(5)`. Two are easy to get backwards and both are deliberate:
 
-- **`USER_AGENT`** is `default.css`, sitting *below* author sheets so a theme always wins at any
+- **`USER_AGENT`** is the built-in sheet, `ui/styles/crystal.css` and what it imports, sitting *below* author sheets so a theme always wins at any
   specificity — exactly how a browser's UA sheet behaves.
 - **`ANIMATION`** sits *above* `IMPORTANT` because a transition must be able to override an
   `!important` value mid-flight. Matches CSS Cascade L4/5.
@@ -384,7 +384,7 @@ getter**; `Tab.isChecked()` is the whole implementation of `tab:checked`. **One 
 - `StyleSheet.DEFAULT` — the user-agent sheet (see the headless trap above). **Not applied
   automatically**: a host calls `UiThemeManager.getInstance().installInto(document.styles())`, which adds it with the
   theme slots. A test that only needs the sheet calls `document.styles().addStylesheet(StyleSheet.DEFAULT)`. One that
-  asserts on `default.css` behaviour without it silently exercises no CSS and passes for the wrong reason.
+  asserts on its behaviour without it silently exercises no CSS and passes for the wrong reason.
 
 ### `StyleEngine` — the per-window driver
 

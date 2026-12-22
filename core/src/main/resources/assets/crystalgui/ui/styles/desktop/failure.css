@@ -1,6 +1,6 @@
 /* Failure window: says that an app stopped working, and why.
  *
- *   window.failure                  .failure-report when it shows the whole error
+ *   window.failure-window           .failure-report when it shows the whole error
  *     .failure-body
  *       .failure-icon
  *       .failure-text
@@ -13,7 +13,7 @@
  * A theme sets --failure-*. After window.css, whose rules these change.
  */
 
-.failure {
+.failure-window {
     width: 640px;
     resize: none;
     background: var(--failure-bg);
@@ -46,7 +46,7 @@
     flex-shrink: 0;
     padding: 8px;
     outline: var(--border-width) solid var(--failure-icon-rim);
-    border-radius: 28px;
+    border-radius: 50%;
     background: var(--failure-icon-bg);
     overlay: icon("crystalgui:x-bold");
     overlay-size: contain;

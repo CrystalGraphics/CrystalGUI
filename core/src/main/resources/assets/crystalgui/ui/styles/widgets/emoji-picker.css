@@ -41,7 +41,7 @@ popover:state(emoji-picker) {
     /* A border, because an outline would be drawn over the scrollbar and the tabs' marks */
     border: 1px solid var(--menu-separator);
     outline: none;
-    border-radius: 10px;
+    border-radius: var(--radius-card);
     box-shadow: var(--shadow-popup);
 
     /* ── The search and the skin tone ────────────────────────────────── */
@@ -63,7 +63,7 @@ popover:state(emoji-picker) {
         padding: 0 14px;
         border: 1px solid var(--search-field-border);
         outline-width: 0;
-        border-radius: 10px;
+        border-radius: var(--radius-control);
 
         &:focus-within {
             border-color: var(--search-field-focus-border);
@@ -93,7 +93,7 @@ popover:state(emoji-picker) {
     .emoji-picker-tone {
         width: 50px;
         height: 50px;
-        border-radius: 10px;
+        border-radius: var(--radius-control);
         font-size: 30px;
     }
 
@@ -113,7 +113,7 @@ popover:state(emoji-picker) {
         gap: 3px;
         padding: 10px;
         /* Fits inside the picker's own corner */
-        border-radius: 0 0 0 9px;
+        border-radius: 0 0 0 var(--radius-card);
         background: var(--surface-panel);
         overflow: auto;
     }
@@ -149,7 +149,7 @@ popover:state(emoji-picker) {
         .emoji-picker-pack-frame {
             width: 32px;
             height: 32px;
-            border-radius: 10px;
+            border-radius: var(--radius-control);
         }
 
         .emoji-picker-pack-icon {
@@ -226,7 +226,7 @@ popover:state(emoji-picker) {
     .emoji-picker-cell {
         width: 60px;
         height: 60px;
-        border-radius: 10px;
+        border-radius: var(--radius-control);
         font-size: 50px;
     }
 
@@ -276,7 +276,7 @@ popover:state(emoji-picker) {
         align-items: center;
         gap: 14px;
         padding-left: 20px;
-        border-radius: 0 0 9px 0;
+        border-radius: 0 0 var(--radius-card) 0;
         background: var(--surface-panel);
 
         /* The pack it's from */
@@ -284,7 +284,7 @@ popover:state(emoji-picker) {
             width: 40px;
             height: 40px;
             margin-right: 14px;
-            border-radius: 12px;
+            border-radius: var(--radius-card);
         }
 
         .emoji-picker-pack-icon {
@@ -332,7 +332,7 @@ popover:state(emoji-picker) {
 
     /* Its corners clip a pack's icon, which is an emoji of its own */
     .emoji-picker-pack-frame {
-        border-radius: 6px;
+        border-radius: var(--radius-small);
         overflow: hidden;
     }
 
@@ -371,12 +371,12 @@ popover:state(emoji-picker) {
 popover.emoji-picker-tones {
     min-width: 0;
     padding: 5px;
-    border-radius: 10px;
+    border-radius: var(--radius-control);
 
     .emoji-picker-tone-choice {
         width: 48px;
         height: 48px;
-        border-radius: 5px;
+        border-radius: var(--radius-small);
         font-size: 30px;
     }
 }
@@ -385,14 +385,14 @@ popover.emoji-picker-tones {
 
 menu.emoji-picker-menu {
     padding: 8px 4px;
-    border-radius: 12px;
+    border-radius: var(--radius-card);
 
     menuitem {
         min-height: 38px;
         gap: 12px;
         padding-left: 10px;
         padding-right: 20px;
-        border-radius: 8px;
+        border-radius: var(--radius-control);
 
         text,
         &::part(label) {
@@ -410,7 +410,7 @@ menu.emoji-picker-menu {
 /* Tall enough for its arrow to fit between its corners */
 tooltip.emoji-picker-tip {
     padding: 10px 18px 12px;
-    border-radius: 12px;
+    border-radius: var(--radius-card);
     font-weight: bold;
 
     &::part(label) {
@@ -423,7 +423,7 @@ tooltip.emoji-picker-tip {
 popover.emoji-shortcodes {
     min-width: 320px;
     padding: 8px;
-    border-radius: 8px;
+    border-radius: var(--radius-control);
 
     /* About ten rows. Its wheel never scrolls the page behind it */
     scrollerview {
@@ -448,7 +448,7 @@ popover.emoji-shortcodes {
         gap: 12px;
         padding-left: 12px;
         padding-right: 16px;
-        border-radius: 6px;
+        border-radius: var(--radius-small);
 
         text {
             font-size: var(--font-size-body);

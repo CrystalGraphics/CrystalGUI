@@ -14,8 +14,8 @@
 | `ui/styles/crystal.css`, and the folders beside it | **The built-in styles**, `StyleSheet.DEFAULT`: `crystal.css` puts every file in the layer of its folder (`base`, `widgets`, `features` for `editor/`, `graph/` and `game/`, `workbench`, `apps`, `desktop`). A later layer wins whatever the selector; an app's own sheet and a theme win over all of them. A file has one component's rules. Every colour is a theme's variable. |
 | `ui/themes/base.css`, `crystal-dark.css`, `crystal-light.css` | What every theme starts from, and the two themes. `ui/schemes/base.css` is the same for schemes. See `CGUI_THEMING.md`. |
 | `ui/schemes/*.css` | Editor colour schemes, the second, independent axis. `islands-dark` is the default. |
-| `ui/styles/ore.css` | The Ore theme, ported from LDLib2's `ore.lss`; sprites in `ui/sprites/ore.json`, atlas `textures/gui/ore_styles.png`. |
-| `ui/styles/filetypes.css`, `decorations.css` | Colour palettes keyed on the `.filetype-*` class `FileIconTheme.classFor` returns and the `decoration-*` class a `FileDecoration` names. Not in the user-agent sheet, which carries geometry only. |
+| `ui/styles/ore.css`, and `ore/` beside it | The Ore look, optional, ported from LDLib2's `ore.lss`. An index and a folder as `crystal.css` is: a file in `ore/` restyles what Crystal's file of the same name does, in the layer `ore.<folder's>`. Sprites in `ui/sprites/ore.json`, atlas `textures/gui/ore_styles.png`. |
+| `ui/styles/decorations.css` | Colours for the `decoration-*` class a `FileDecoration` names, such as an error's. An app asks for it. |
 | `ui/icons/*.svg` | Feather icons (MIT), stroked `currentColor` chrome marks: `icon("crystalgui:folder")` in CSS. |
 | `ui/icons/filetypes/*.svg` | 50 IntelliJ Platform icons (Apache 2.0), filled, 16 px, with their own palette: what the file tree draws. |
 | `ui/icons/default.json` | The default file-icon theme: extension or name → icon. Colour is not in it. |
@@ -63,7 +63,7 @@ Fifty IntelliJ Platform icons (Apache 2.0): 47 from `platform/icons/src/fileType
 
 - Kotlin, Python, TypeScript, Rust, Go, C/C++, Ruby, PHP, shell, SQL, Markdown and GLSL have no icon in the set: they
   show the plain document, and `default.json` still lists each so it keeps its `.filetype-*` class.
-- `filetypes.css` colours the row's label, not the icon, which carries its own fills. For one colour, write
+- A row has a `.filetype-*` class, for a stylesheet that colours its label. The icon has its own fills: for one colour, write
   `icon("...", monochrome)`.
 
 ### The brand mark: `crystalgui:logo`

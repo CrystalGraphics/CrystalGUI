@@ -32,7 +32,7 @@ import javax.annotation.Nullable;
  */
 public final class InputDialog {
 
-    public static final String PROMPT_CLASS = "prompt";
+    public static final String PROMPT_CLASS = "prompt-popover";
     public static final String CAPTION_CLASS = "prompt-caption";
 
     /** The shared dialog button row. @see #confirm */

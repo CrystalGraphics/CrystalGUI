@@ -12,8 +12,7 @@ switch {
     height: 24px;
     align-items: center;
     padding: 0;
-    /* At least half the height, for round ends */
-    border-radius: 14px;
+    border-radius: var(--radius-pill);
     background: var(--switch-bg);
     cursor: pointer;
 
@@ -33,7 +32,7 @@ switch {
     &::part(knob) {
         height: 100%;
         aspect-ratio: 1;
-        border-radius: 50%;
+        border-radius: var(--radius-pill);
         background: var(--switch-knob);
     }
 

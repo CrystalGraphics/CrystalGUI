@@ -186,7 +186,7 @@ public class ContextMenuTest extends UiDocumentTestBase {
      * <b>A submenu row's label starts where every other label starts.</b>
      *
      * <p>It did not: the rule reached for {@code justify-content: space-between}, which distributes ALL the
-     * children — and a menu row has three, because every item carries a zero-width {@code __mark__}
+     * children — and a menu row has three, because every item carries a zero-width mark as its
      * pre-icon whether or not the menu is checkable. The mark took the left edge, the arrow took the right,
      * and the label was spaced into the middle, so {@code New} sat centred above a column of left-aligned
      * verbs.</p>

@@ -48,7 +48,7 @@ documentationpopup {
         gap: 0;
         margin: -18px -18px 0;
         padding: 10px 18px 0;
-        border: 2px solid transparent;
+        border: var(--border-width) solid transparent;
         border-bottom-color: var(--doc-border);
         background-color: var(--doc-problem-bg);
         background-clip: padding-box;

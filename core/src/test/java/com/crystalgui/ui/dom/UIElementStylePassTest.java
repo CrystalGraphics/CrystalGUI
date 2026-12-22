@@ -292,7 +292,7 @@ public class UIElementStylePassTest extends UiDocumentTestBase {
      *
      * <p>The twin of {@link #aHostsOwnChangeRematchesItsShadowParts}, and it was the half that got
      * lost. A descendant selector can key off an ancestor's classes or state —
-     * {@code checkbox:checked .__mark__}, {@code .__group__.__collapsed__ > .__content__} — so
+     * {@code checkbox:checked .mark}, {@code .group.collapsed > .content} — so
      * toggling one decides which rules apply further down. Marking only the node that changed leaves
      * every descendant holding the match it made under the PREVIOUS state, permanently.</p>
      *

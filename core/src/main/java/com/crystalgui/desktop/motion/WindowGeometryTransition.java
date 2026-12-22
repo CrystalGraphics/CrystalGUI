@@ -10,9 +10,11 @@ import com.crystalgui.ui.dom.ViewTransition;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 
 /**
@@ -46,10 +48,12 @@ public final class WindowGeometryTransition {
     /** The {@code view-transition-class} a moving window carries. */
     public static final String CLASS = "window";
 
-    private static final Map<UIElement, Batch> WAITING = new WeakHashMap<>();
+    // Threads: synchronized, since documents can run on different ones. An element's own entry is its document's.
+    private static final Map<UIElement, Batch> WAITING = Collections.synchronizedMap(new WeakHashMap<>());
     /** The handle whose name each window carries now: an older transition ending must not take a newer one's. */
-    private static final Map<UIElement, Handle> NAMED = new WeakHashMap<>();
-    private static int named;
+    // Threads: as WAITING.
+    private static final Map<UIElement, Handle> NAMED = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final AtomicInteger MADE = new AtomicInteger();
 
     private WindowGeometryTransition() {
     }
@@ -113,7 +117,7 @@ public final class WindowGeometryTransition {
                 || layer.computedStyle().get(StylePropertyRegistry.VIEW_TRANSITION_SCOPE) != ViewTransitionScope.ALL) {
             return null;
         }
-        Handle handle = new Handle(window, settle, drawn, "window-geometry-" + (++named));
+        Handle handle = new Handle(window, settle, drawn, "window-geometry-" + MADE.incrementAndGet());
         // Named now, so the frame that starts the transition has it in the window's style
         NAMED.put(window, handle);
         window.generalStyle(g -> {

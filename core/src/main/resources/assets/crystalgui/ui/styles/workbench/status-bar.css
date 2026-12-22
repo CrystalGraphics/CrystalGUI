@@ -80,7 +80,7 @@ statusbarview {
     flex-shrink: 1;
     gap: 4px;
 
-    .breadcrumb {
+    .breadcrumb-item {
         color: var(--status-bar-crumb-fg);
         font-size: var(--font-size-caption);
     }

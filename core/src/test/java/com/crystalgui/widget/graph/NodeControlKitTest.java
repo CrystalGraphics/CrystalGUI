@@ -46,7 +46,7 @@ import static org.junit.Assert.*;
  * <h3>Adding a control kind</h3>
  * <p>Register it in {@link NodeFieldWidgets} and it appears here automatically — {@link #everyKind()}
  * enumerates {@link NodeField.Kind}, so a kind with no widget is a named failure rather than a silent
- * gap. Then add its tag to the kit selector in {@code default.css}.</p>
+ * gap. Then add its tag to the kit selector in the built-in stylesheet.</p>
  */
 public class NodeControlKitTest extends UiDocumentTestBase {
 
@@ -124,7 +124,7 @@ public class NodeControlKitTest extends UiDocumentTestBase {
             }
         }
         assertTrue("control kinds off the kit height — add the widget's tag to the kit selector in "
-                + "default.css:\n  " + String.join("\n  ", wrong), wrong.isEmpty());
+                + "the built-in stylesheet:\n  " + String.join("\n  ", wrong), wrong.isEmpty());
     }
 
     /**

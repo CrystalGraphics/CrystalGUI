@@ -93,6 +93,9 @@ import java.util.TreeSet;
  * python tools/style/compare.py before after
  * </pre>
  *
+ * <p>{@code CGUI_STYLE_SNAPSHOT_THEME} is a theme file to write beside the two: what it leaves as Crystal has it is what
+ * no theme can change.</p>
+ *
  * <p>An element is named by its place in the tree, never its classes, so a snapshot survives a class being renamed. With
  * no {@code CGUI_STYLE_SNAPSHOT} it is skipped. It writes to {@code core/build/style-snapshots}.</p>
  */
@@ -100,7 +103,10 @@ public class StyleSnapshotTest extends UiDocumentTestBase {
 
     private static final String NAME = System.getenv("CGUI_STYLE_SNAPSHOT");
     private static final String PROJECT = "scratch";
-    private static final List<String> THEMES = List.of("crystalgui:crystal-dark", "crystalgui:crystal-light");
+    /** A theme file of any other place, such as a mod's, to write as well. */
+    private static final String EXTRA = System.getenv("CGUI_STYLE_SNAPSHOT_THEME");
+    private static final List<String> THEMES =
+            new ArrayList<>(List.of("crystalgui:crystal-dark", "crystalgui:crystal-light"));
     private static final PseudoClasses[] STATES = {PseudoClasses.HOVER, PseudoClasses.ACTIVE,
             PseudoClasses.FOCUS_VISIBLE, PseudoClasses.CHECKED, PseudoClasses.DISABLED};
 
@@ -142,6 +148,12 @@ public class StyleSnapshotTest extends UiDocumentTestBase {
         withDefaultStyles();
         UiThemeManager.getInstance().installInto(document.styles());
         UiThemeManager.getInstance().followPreferences();
+        if (EXTRA != null) {
+            String css = Files.readString(Paths.get(EXTRA));
+            ThemeRegistry.registerSource(css);
+            String id = css.replaceFirst("(?s).*?@id\\s+(\\S+).*", "$1");
+            if (!THEMES.contains(id)) THEMES.add(id);
+        }
     }
 
     @After
@@ -158,20 +170,12 @@ public class StyleSnapshotTest extends UiDocumentTestBase {
         variables();
         everyTheme("widgets", this::widgets);
         document.removeAll();
-        StyleSheet ore = StyleSheetRegistry.of("crystalgui:ore");
-        document.styleEngine().addStylesheet(ore);
-        everyTheme("ore", this::widgets);
-        document.styleEngine().removeStylesheet(ore);
-        document.removeAll();
         Desktop desktop = Desktop.of(document);
         for (ApplicationKind kind : List.of(CrystalEditor.KIND, VfxLab.KIND, CueSelector.KIND, FrameProfiler.KIND,
                 AppInspector.KIND, MachineExample.KIND, ScreenExample.KIND, InventoryScreen.KIND)) {
             everyTheme("app-" + kind.id().replace(':', '-'), () -> launch(desktop, kind));
             if (kind == CrystalEditor.KIND) editor(desktop);
-            for (Application running : new ArrayList<>(desktop.applications().running())) {
-                desktop.applications().dispose(running);
-            }
-            settle();
+            closeAll(desktop);
         }
         for (GalleryRoute page : GameGallery.GALLERY.pages()) {
             if (!page.built()) continue;
@@ -185,6 +189,19 @@ public class StyleSnapshotTest extends UiDocumentTestBase {
         write("styles.txt", numbered());
         write("unmatched.txt", unmatched());
         write("rules.txt", rules());
+    }
+
+    /** The same widgets, editor and desktop with {@code crystalgui:ore} over them, into {@code <name>-ore}. */
+    @Test
+    public void writeOre() throws IOException {
+        out = Files.createDirectories(out.resolveSibling(NAME + "-ore"));
+        document.styleEngine().addStylesheet(StyleSheetRegistry.of("crystalgui:ore"));
+        everyTheme("widgets", this::widgets);
+        document.removeAll();
+        Desktop desktop = Desktop.of(document);
+        everyTheme("app-editor", () -> launch(desktop, CrystalEditor.KIND));
+        editor(desktop);
+        write("styles.txt", numbered());
     }
 
     // ── What is on screen ────────────────────────────────────────────────────
@@ -214,6 +231,13 @@ public class StyleSnapshotTest extends UiDocumentTestBase {
                 editor.workbench().openFile(CgPath.of(PROJECT, file));
             }
         }
+    }
+
+    private void closeAll(Desktop desktop) {
+        for (Application running : new ArrayList<>(desktop.applications().running())) {
+            desktop.applications().dispose(running);
+        }
+        settle();
     }
 
     /** The editor's other documents and every tool window, then what opens over the desktop. */
@@ -247,6 +271,7 @@ public class StyleSnapshotTest extends UiDocumentTestBase {
     }
 
     private void darkTheme(String screen) throws IOException {
+        choose(Preferences.THEME, THEMES.get(0));
         write(screen + ".crystal-dark.txt", elements());
         force(PseudoClasses.HOVER, true);
         write(screen + ".crystal-dark.hover.txt", elements());

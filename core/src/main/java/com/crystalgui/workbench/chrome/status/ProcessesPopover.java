@@ -39,7 +39,7 @@ public class ProcessesPopover extends Popover {
     public static final Name NAME = Name.of("processespopover");
 
     public static final String TITLE_CLASS = "processes-title";
-    public static final String ROW_CLASS = "process";
+    public static final String ROW_CLASS = "process-row";
     public static final String LABEL_CLASS = "process-label";
     public static final String DETAIL_CLASS = "process-detail";
     public static final String CANCEL_CLASS = "process-cancel";

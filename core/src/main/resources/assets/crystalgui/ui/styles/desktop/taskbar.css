@@ -146,7 +146,7 @@ desktop:state(screen-over-game) > taskbar {
 
     &::part(pre-icon) {
         padding: 6px;
-        border-radius: 10px;
+        border-radius: var(--window-icon-radius);
     }
 
     &::part(label) {

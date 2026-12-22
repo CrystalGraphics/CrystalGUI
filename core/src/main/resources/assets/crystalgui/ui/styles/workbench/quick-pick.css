@@ -79,7 +79,7 @@ quickpick {
         padding-left: 12px;
         padding-right: 12px;
         outline: var(--border-width) solid var(--palette-field-border);
-        border-radius: 6px;
+        border-radius: var(--radius-small);
         background: var(--palette-field-bg);
 
         &:focus {
@@ -160,7 +160,7 @@ quickpick {
     padding-left: 10px;
     padding-right: 10px;
     outline: var(--border-width) solid var(--palette-key-border);
-    border-radius: 6px;
+    border-radius: var(--radius-small);
     background: var(--palette-key-bg);
 
     text {

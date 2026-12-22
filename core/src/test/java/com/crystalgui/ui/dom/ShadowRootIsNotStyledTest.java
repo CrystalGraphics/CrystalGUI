@@ -30,7 +30,7 @@ import static org.junit.Assert.assertTrue;
  * future widening of the seam.</p>
  *
  * <p>In {@code core/src/test} rather than the headless set: {@link StyleSheet} cannot class-load
- * without CrystalGraphics, its {@code DEFAULT} field reading {@code default.css} through
+ * without CrystalGraphics, its {@code DEFAULT} field reading the built-in stylesheet through
  * {@code CgIO} at class-init.</p>
  */
 public class ShadowRootIsNotStyledTest extends UiDocumentTestBase {

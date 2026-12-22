@@ -182,7 +182,7 @@ public class Taskbar extends UIElement {
      *
      * <p>A widget's cascade identity is its <b>tag</b>, so an unregistered {@code Taskbar} could not be
      * styled by {@code taskbar { ... }} at all — the lesson {@code Dropdown extends Button} paid for by
-     * laying out at zero height until {@code default.css} named it. Which is why the desktop is found by
+     * laying out at zero height until the built-in stylesheet named it. Which is why the desktop is found by
      * walking up rather than handed in: a factory has nothing to hand.</p>
      */
     public Taskbar() {

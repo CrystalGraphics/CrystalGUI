@@ -68,7 +68,7 @@ menu.jump-list:state(rising) {
         width: 60px;
         height: 60px;
         padding: 10px;
-        border-radius: 16px;
+        border-radius: var(--window-icon-radius);
 
         &::part(monogram) {
             font-size: 30px;
@@ -100,7 +100,7 @@ menu.jump-list:state(rising) {
     width: 28px;
     height: 28px;
     padding: 4px;
-    border-radius: 8px;
+    border-radius: var(--window-icon-radius);
 }
 
 .window-preview-title {

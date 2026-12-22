@@ -36,7 +36,7 @@
         width: 144px;
         height: 144px;
         padding: 24px;
-        border-radius: 30px;
+        border-radius: var(--window-icon-radius);
     }
 }
 

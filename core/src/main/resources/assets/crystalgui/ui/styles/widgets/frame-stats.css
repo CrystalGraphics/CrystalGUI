@@ -13,10 +13,10 @@ framestats {
     right: 160px;
     max-width: 600px;
     padding: 8px 12px;
-    border-radius: 6px;
+    border-radius: var(--radius-small);
     background-color: var(--frame-stats-bg);
     color: var(--frame-stats-fg);
-    font-family: "JetBrains Mono";
+    font-family: var(--font-mono);
 
     &:state(hidden),
     :state(hidden) {

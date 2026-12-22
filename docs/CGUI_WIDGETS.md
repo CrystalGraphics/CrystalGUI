@@ -1156,7 +1156,7 @@ panel.append(new OffsetPad("offset").bind(shadow.map(Shadow::offset, at -> shado
 ClassChips chips = new ClassChips(ConfigDescriptor.of("classes", "classes", Kind.ARRAY), List.of("title"));
 chips.setSuggestions(() -> sheetClassNames());                    // what the prompt completes from
 chips.setFlagged(name -> !sheetClassNames().contains(name));      // drawn as a warning
-chips.setAccepts(name -> !ClassNames.isEngine(name));             // never added, typed or suggested
+chips.setAccepts(name -> name.matches("[\\w-]+"));               // never added, typed or suggested
 chips.bind(fields.classes(node));
 ```
 

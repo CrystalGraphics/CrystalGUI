@@ -27,7 +27,7 @@
 texteditor,
 .syntax-text {
     color: var(--editor-fg);
-    font-family: "JetBrains Mono", "IBM Plex Sans";
+    font-family: var(--font-mono);
 }
 
 texteditor {
@@ -46,9 +46,9 @@ texteditor {
         padding-right: var(--scrollbar-gutter, 14px);
     }
 
-    .__v-scroller__,
-    .__h-scroller__,
-    .__corner__ {
+    &::part(v-scroller),
+    &::part(h-scroller),
+    &::part(corner) {
         z-index: 7;
     }
 

@@ -86,7 +86,7 @@ searchfield {
     min-height: 0;
     flex-shrink: 0;
     padding: 0;
-    border-radius: 6px;
+    border-radius: var(--radius-small);
     background: transparent;
     overlay-size: contain;
     color: var(--search-field-option-fg);

@@ -31,7 +31,7 @@ searchreplacebar {
     padding-left: 12px;
     padding-right: 8px;
     overflow: hidden;
-    border-bottom: 2px solid var(--find-bar-border);
+    border-bottom: var(--border-width) solid var(--find-bar-border);
     background-color: var(--find-bar-bg);
 
     text {
@@ -47,7 +47,7 @@ searchreplacebar {
     height: auto;
     align-items: flex-start;
     padding: 8px 12px;
-    border: 2px solid var(--find-bar-editor-bg);
+    border: var(--border-width) solid var(--find-bar-editor-bg);
     border-bottom-color: var(--find-bar-editor-border);
     border-radius: 0;
     background-color: var(--find-bar-editor-bg);

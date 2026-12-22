@@ -95,7 +95,7 @@ hierarchypanel {
     flex-shrink: 1;
     padding-inline: 4px;
     border: var(--border-width) solid var(--tree-editor-border);
-    border-radius: 4px;
+    border-radius: var(--radius-small);
     background: var(--tree-editor-bg);
     font-size: var(--font-size-body);
 
@@ -160,7 +160,7 @@ hierarchypanel {
     flex-shrink: 0;
     margin-left: 16px;
     color: var(--fg-hint);
-    font-family: "JetBrains Mono", "IBM Plex Sans";
+    font-family: var(--font-mono);
     font-size: var(--font-size-small);
     white-space: nowrap;
 }

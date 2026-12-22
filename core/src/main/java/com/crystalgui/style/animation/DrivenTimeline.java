@@ -5,9 +5,11 @@ import com.crystalgraphics.easing.CgSpringEasing;
 import com.crystalgui.ui.dom.UIElement;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * A timeline whose progress Java sets, from 0 to 1: a drawer that follows the pointer while it is dragged and springs
@@ -37,9 +39,11 @@ import java.util.WeakHashMap;
  */
 public final class DrivenTimeline implements Timeline {
 
-    private static final Map<UIElement, Map<String, DrivenTimeline>> PUBLISHED = new WeakHashMap<>();
+    // Threads: synchronized, since documents can run on different ones. The names inside are the element's document's.
+    private static final Map<UIElement, Map<String, DrivenTimeline>> PUBLISHED =
+            Collections.synchronizedMap(new WeakHashMap<>());
 
-    private static int made;
+    private static final AtomicInteger MADE = new AtomicInteger();
 
     private final UIElement owner;
     private final AnimatedValue progress;
@@ -50,7 +54,7 @@ public final class DrivenTimeline implements Timeline {
     public DrivenTimeline(UIElement owner) {
         this.owner = owner;
         this.progress = new AnimatedValue(owner, value -> { }, 0f).threshold(0.001f);
-        this.key = "driven " + made++;
+        this.key = "driven " + MADE.getAndIncrement();
         publish(owner, key, this);
     }
 

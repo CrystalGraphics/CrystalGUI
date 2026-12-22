@@ -65,7 +65,7 @@
         width: 88px;
         height: 88px;
         padding: 16px;
-        border-radius: 22px;
+        border-radius: var(--window-icon-radius);
 
         &::part(monogram) {
             font-size: 44px;
@@ -86,7 +86,7 @@
     width: 28px;
     height: 28px;
     padding: 4px;
-    border-radius: 8px;
+    border-radius: var(--window-icon-radius);
 }
 
 .window-switcher-title {

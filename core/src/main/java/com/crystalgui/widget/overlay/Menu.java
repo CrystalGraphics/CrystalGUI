@@ -360,7 +360,7 @@ public class Menu extends Popover {
         submenu.setPreferredSide(AnchoredPlacement.Side.RIGHT);
 
         // The affordance every native menu has: a row that leads somewhere says so. A vector chevron
-        // (overlay: shape("chevron-right") in default.css) rather than a sprite so it works with no
+        // (overlay: shape("chevron-right") in the built-in stylesheet) rather than a sprite so it works with no
         // theme loaded — same reasoning the plain-text glyph this replaced was after, without a font
         // standing in for a triangle it does not actually contain. A theme that wants something else
         // still overrides via setPostIcon.

@@ -36,7 +36,7 @@ public class SquigglesTest extends UiDocumentTestBase {
         UIElement root = new UIElement().layout(l -> l.width(300).height(200));
         root.append(editor);
         document.append(root);
-        // The user-agent sheet, deliberately: every squiggle rule lives in default.css, and without it
+        // The user-agent sheet, deliberately: every squiggle rule lives in the built-in stylesheet, and without it
         // this would assert against a widget with no stylesheet — the exact way the command palette's
         // geometry tests passed while the harness showed an empty list.
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);

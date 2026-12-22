@@ -193,7 +193,7 @@ runrail {
         height: 12px;
         margin-left: 6px;
         margin-right: 6px;
-        border-radius: 6px;
+        border-radius: var(--radius-small);
         background: var(--run-rail-idle);
     }
 
@@ -270,6 +270,6 @@ runrail {
     border: var(--border-width) solid var(--accent);
     background: var(--field-bg);
     color: var(--field-fg);
-    font-family: "JetBrains Mono", "IBM Plex Sans";
+    font-family: var(--font-mono);
     font-size: var(--font-size-body);
 }
