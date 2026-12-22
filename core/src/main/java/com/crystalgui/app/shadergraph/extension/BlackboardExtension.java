@@ -94,10 +94,7 @@ public final class BlackboardExtension implements SurfaceExtension {
     private static void highlightNodesFor(GraphContext graph, @Nullable String propertyId) {
         for (GraphNode node : graph.nodes()) {
             String id = ShaderPropertyNodes.propertyIdOf(graph.getDocument().node(node.getNodeId()));
-            boolean linked = propertyId != null && propertyId.equals(id);
-            if (linked == node.hasClass(ShaderPropertyNodes.LINKED_CLASS)) continue;
-            if (linked) node.addClass(ShaderPropertyNodes.LINKED_CLASS);
-            else node.removeClass(ShaderPropertyNodes.LINKED_CLASS);
+            node.setState(ShaderPropertyNodes.LINKED_STATE, propertyId != null && propertyId.equals(id));
         }
     }
 

@@ -56,7 +56,7 @@ public interface NodeWidgetFactory {
         String stored = data.properties().get(TITLE_PROPERTY);
         String label = type != null ? type.label() : stored != null ? stored : data.typeId();
         GraphNode node = new GraphNode(label);
-        if (type == null) node.addClass(UNKNOWN_TYPE_CLASS);
+        if (type == null) node.setState(UNKNOWN_TYPE_STATE, true);
         for (PortSpec spec : data.ports()) {
             PortType portType = types.lookup(spec.typeId());
             node.addPort(new NodePort(spec.direction(), portType, spec.portId()));
@@ -65,7 +65,7 @@ public interface NodeWidgetFactory {
     }
 
     /** On a node whose type is not registered, so a theme can mark it as missing rather than broken. */
-    String UNKNOWN_TYPE_CLASS = "__unknown-type__";
+    String UNKNOWN_TYPE_STATE = "unknown-type";
 
     /** Property key under which a widget-authored node keeps its own title, since it has no library
      * type to take one from. */

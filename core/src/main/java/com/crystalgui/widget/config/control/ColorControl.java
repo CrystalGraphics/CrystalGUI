@@ -69,7 +69,7 @@ public class ColorControl extends ValueControl<Integer> {
      * an OPAQUE dialog composites right back to opaque (tinted, but alpha 1.0) — there is nothing
      * behind it to actually show through. Both layers have to be translucent together, the same way
      * {@code graphnode}'s own root is fully transparent (`#00000000`) underneath its translucent
-     * `.__inputs__`/`.__outputs__` bands, for either one to read as see-through at all.</p> */
+     * `.node-inputs`/`.node-outputs` bands, for either one to read as see-through at all.</p> */
     public static final String PICKER_DIALOG_CLASS = "__picker__";
 
     private static final int DEFAULT_COLOR = 0xFF000000;

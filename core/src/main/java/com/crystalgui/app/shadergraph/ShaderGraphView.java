@@ -71,8 +71,8 @@ public class ShaderGraphView extends UIElement implements DocumentEditor, Dispos
     public static final Name NAME = Name.of("shadergrapheditor");
 
     /** UNIQUE, never the shared "__content__" -- see ProjectFileTree.CONTENT_CLASS for why. */
-    public static final String CONTENT_CLASS = "__shader-content__";
-    public static final String GRAPH_CLASS = "__shader-graph__";
+    public static final String CONTENT_CLASS = "shader-content";
+    public static final String GRAPH_CLASS = "shader-graph";
 
     /**
      * One compile's summary, or that it failed — a {@link StatusBar} item, while this pane is in front.

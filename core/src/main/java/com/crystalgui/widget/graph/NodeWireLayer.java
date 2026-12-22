@@ -143,7 +143,6 @@ public class NodeWireLayer extends UIElement {
         this.view = view;
         this.connections = connections;
         // The hook the selection accent is read through -- see selectedWireColor().
-        addClass("__wire-layer__");
         // A painter, never a target: a wire under the cursor must not swallow a press meant for the
         // canvas underneath (marquee, in 6.2.4) or for a node above.
         setHitTest(false);
@@ -400,7 +399,7 @@ public class NodeWireLayer extends UIElement {
      * broke that argument: the node's ring is {@code var(--graph-selection-ring)} now, so a theme
      * that moves it would leave a constant-coloured wire announcing selection in a different colour
      * than the ring — the exact mismatch this colour exists to avoid. The hook is
-     * {@code selection-color} on this layer's own {@code .__wire-layer__} rule in graph.css, which
+     * {@code selection-color} on this layer's own {@code nodewirelayer} rule in graph-view.css, which
      * routes through the same token; the fallback covers a graph running without its sheet.</p>
      */
     private int selectedWireColor() {

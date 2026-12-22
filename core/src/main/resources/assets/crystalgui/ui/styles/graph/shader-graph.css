@@ -1,38 +1,26 @@
-shadergrapheditor {
-    width: 100%;
-    height: 0;
-    flex-grow: 1;
-    background-color: var(--graph-canvas);
-}
+/* Shader graph: the editor's page, and the panels docked beside it.
+ *
+ *   shadergrapheditor
+ *     .shader-content
+ *       .shader-graph              a graphview
+ *
+ *   .shader-source                 the texteditor that shows the generated shader
+ *   shadergraphinspector
+ *   shadernodeinspector  shadergraphsettingspanel
+ */
 
-shadergrapheditor .__shader-content__ {
-    width: 100%;
-    height: 0;
-    flex-grow: 1;
-}
-
-shadergrapheditor .__shader-graph__ {
-    width: 100%;
-    height: 0;
-    flex-grow: 1;
-}
-
-texteditor.__shader-source__ {
-    width: 100%;
-    height: 0;
-    flex-grow: 1;
-    font-size: 14px;
-}
-
-shadergraphinspector {
-    width: 100%;
-    height: 0;
-    flex-grow: 1;
-}
-
+shadergrapheditor,
+.shader-content,
+.shader-graph,
+.shader-source,
+shadergraphinspector,
 shadernodeinspector,
 shadergraphsettingspanel {
     width: 100%;
     height: 0;
     flex-grow: 1;
 }
+
+shadergrapheditor { background: var(--graph-canvas); }
+
+.shader-source { font-size: var(--font-size-caption); }

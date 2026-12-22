@@ -33,7 +33,7 @@ import static org.junit.Assert.*;
  *
  * <h3>Two failures it is aimed at, both of which have already happened once</h3>
  * <ul>
- *   <li><b>The leak.</b> {@code graphnode .__control-row__ textfield { width: 0; flex-grow: 1 }} reached
+ *   <li><b>The leak.</b> {@code graphnode .node-control-row textfield { width: 0; flex-grow: 1 }} reached
  *       into a promoted colour picker, because promotion moves an element's Taffy parent and transform
  *       but never its DOM parent. The rules tied on specificity, so the WIDTH was won on source order
  *       and the sheet read correctly — while the grow factor went uncontested and the picker's colour
@@ -148,8 +148,8 @@ public class NodeControlKitTest extends UiDocumentTestBase {
         root.append(dropdown);
         frame();
 
-        UIElement title = deepAll(node, ".__title__").get(0);
-        UIElement controlLabel = deepAll(node, ".__control-row__ .__label__").get(0);
+        UIElement title = deepAll(node, ".node-title").get(0);
+        UIElement controlLabel = deepAll(node, ".node-control-label").get(0);
         // NAMED, not filtered by parentage. The original picked the dropdown's own label out of a
         // "text" sweep by asking which one was a direct child -- the closed menu holds a MenuItem per
         // option, each with its own text, so the first match was not reliably the right one. Every one
@@ -186,12 +186,12 @@ public class NodeControlKitTest extends UiDocumentTestBase {
      * node keeps its <em>own internal</em> geometry.
      *
      * <p>Note carefully what is NOT asserted: a control's height legitimately differs inside a node,
-     * because the kit rule is scoped to {@code graphnode .__control-row__} and that is the whole point
+     * because the kit rule is scoped to {@code graphnode .node-control-row} and that is the whole point
      * of it. What must not differ is the geometry <em>inside</em> a composite that a node merely
      * happens to host. The picker is 188px of carefully-sized parts; the row it was summoned from is
      * entitled to size the picker, and entitled to nothing within it.</p>
      *
-     * <p>That distinction is exactly what went wrong: {@code graphnode .__control-row__ textfield}
+     * <p>That distinction is exactly what went wrong: {@code graphnode .node-control-row textfield}
      * matched the picker's four value fields, tied its own rule on specificity so the width was won on
      * source order, and left the grow factor uncontested — so the fields ate the slack and the colour
      * tracks shrank to a third. Every number in the stylesheet still read correctly.</p>

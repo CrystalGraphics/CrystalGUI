@@ -35,7 +35,7 @@ An engine sheet writes `var(--token)`, with no fallback, because **every documen
 
 So a theme that sets only `--accent` is whole, and a document nobody gave a theme looks like Crystal Dark. The base files
 come after Crystal so that another theme gets its main colours, and none of the component tokens it sets for itself.
-Fallbacks are for hooks no theme sets, such as `--graph-port-*`.
+Fallbacks are for hooks no theme sets, such as `--filetype-*`.
 
 **Every element is in one theme**: the nearest one set on it or above it, else the player's. Two elements in one
 document can be in different themes.
@@ -237,7 +237,6 @@ Islands Dark's own colours.
 | `--blackboard-arrow-fg` | `var(--fg-hint)` | base.css |
 | `--blackboard-arrow-hover-fg` | `var(--fg)` | base.css |
 | `--blackboard-drop-line` | `var(--graph-selection-ring)` | base.css |
-| `--blackboard-empty-fg` | `var(--fg-hint)` | base.css |
 | `--blackboard-subtitle-fg` | `var(--fg-hint)` | base.css |
 | `--blackboard-type-fg` | `var(--fg-hint)` | base.css |
 | `--border-base` | `#393B40` | crystal-dark.css |
@@ -455,12 +454,19 @@ Islands Dark's own colours.
 | `--graph-marquee-border` | `var(--graph-selection-ring)` | base.css |
 | `--graph-node-hover-ring` | `light-dark(#8FB4D8, #327090)` | base.css |
 | `--graph-outputs-bg` | `light-dark(#C0C0C876, #35353576)` | base.css |
-| `--graph-panel` | `var(--surface-panel)` | base.css |
+| `--graph-port-bool` | `#9C4FFF` | base.css |
+| `--graph-port-dynamic` | `#B4B4B4` | base.css |
 | `--graph-port-label-hover-fg` | `var(--fg)` | base.css |
+| `--graph-port-matrix` | `#8FC1DF` | base.css |
+| `--graph-port-sampler` | `#C1C1C1` | base.css |
+| `--graph-port-texture` | `#FF8B8B` | base.css |
+| `--graph-port-vec1` | `#84E4E7` | base.css |
+| `--graph-port-vec2` | `#9AEF92` | base.css |
+| `--graph-port-vec3` | `#F6FF9A` | base.css |
+| `--graph-port-vec4` | `#FBCBF4` | base.css |
 | `--graph-ports-bg` | `light-dark(#E0E0E676, #26262676)` | base.css |
 | `--graph-preview-bg` | `var(--surface-raised)` | base.css |
 | `--graph-property-node-bg` | `var(--surface-raised)` | base.css |
-| `--graph-seam` | `var(--surface-base)` | base.css |
 | `--graph-selection-ring` | `light-dark(#3574F0, #44C0FF)` | base.css |
 | `--graph-text` | `var(--fg-secondary)` | base.css |
 | `--graph-text-bright` | `var(--fg)` | base.css |
@@ -595,8 +601,6 @@ Islands Dark's own colours.
 | `--panel-header-icon-hover` | `var(--fg)` | base.css |
 | `--panel-header-icon-hover-bg` | `var(--border-base)` | base.css |
 | `--panel-header-sep` | `var(--surface-base)` | base.css |
-| `--pill-name-fg` | `var(--fg)` | base.css |
-| `--pill-type-fg` | `var(--fg-secondary)` | base.css |
 | `--pressed-bg` | `#35373B` | crystal-dark.css |
 | `--preview-close-hover-bg` | `var(--error)` | base.css |
 | `--preview-close-hover-fg` | `var(--fg-on-accent)` | base.css |

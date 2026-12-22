@@ -1,165 +1,142 @@
-/* Positioned and sized from Java at IMPORTANT origin: it is runtime state. */
-graphview .__marquee__ { }
-
-:root {
-    --node-canvas: var(--graph-canvas);
-    --node-header: var(--graph-header);
-    --node-panel: var(--graph-panel);
-    --node-seam: var(--graph-seam);
-    --node-edge: var(--graph-edge);
-
-    /* Not black: a line's weight is its contrast, and black on these greys reads twice as heavy. */
-    --node-hairline: var(--graph-hairline);
-
-    --node-field: var(--graph-field);
-    --node-text: var(--graph-text);
-    --node-text-bright: var(--graph-text-bright);
-}
+/* Graph view: the canvas a graph's nodes lie on, and what floats over it.
+ *
+ *   graphview
+ *     nodewirelayer                 the wires; selection-color is a selected one's
+ *     graphnode ...                 graph-node.css
+ *     .port-editor                  the value of an input with no wire, beside its node
+ *       .port-editor-label          X
+ *       a control
+ *     .port-editor-dot              joins it to the port
+ *       .port-editor-dot-ring
+ *         .port-editor-dot-core     its colour is the port's, from Java
+ *     .surface-marquee              drawn round what a drag selects
+ *
+ * A theme sets --graph-* (themes/base.css, Graphs, their nodes and ports).
+ */
 
 graphview {
-    background: var(--node-canvas);
+    background: var(--graph-canvas);
+
+    nodewirelayer { selection-color: var(--graph-selection-ring); }
+
+    .surface-marquee {
+        border: var(--border-width) solid var(--graph-marquee-border);
+        background: var(--graph-marquee-bg);
+    }
 }
 
-graphview .__marquee__ {
-    background-color: var(--graph-marquee-bg);
-    border-width: 2px;
-    border-style: solid;
-    border-color: var(--graph-marquee-border);
+/* ── The value of an input with no wire ──────────────────────────────────────────────────────────────────────────── */
+
+graphview {
+    .port-editor {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 34px 4px 14px;
+        border: var(--border-width) solid var(--graph-edge);
+        border-radius: var(--radius-control);
+        background: var(--graph-inline-editor-bg);
+
+        textfield,
+        dropdown {
+            min-width: 48px;
+            height: 22px;
+            min-height: 22px;
+            padding: 4px;
+            border-radius: var(--radius-control);
+            background: var(--graph-field);
+            color: var(--graph-text-bright);
+            font-size: var(--font-size-caption);
+        }
+
+        checkbox,
+        checkbox::part(mark) {
+            width: 22px;
+            height: 22px;
+            min-height: 22px;
+        }
+
+        .__vector__ { align-items: center; }
+        .__vector__ .__vector-cell__ { min-width: 60px; }
+        .__vector__ .__number__ { min-width: 48px; }
+
+        .__color__ { width: 80px; }
+
+        .__color__ .__swatch__ {
+            width: 80px;
+            height: 22px;
+            min-height: 22px;
+            outline: 2px solid var(--graph-hairline);
+            outline-offset: 0;
+        }
+    }
+
+    .port-editor-label {
+        color: var(--graph-text);
+        font-size: var(--font-size-caption);
+    }
+
+    .port-editor-dot,
+    .port-editor-dot-ring,
+    .port-editor-dot-core {
+        flex-direction: row;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+    }
+
+    .port-editor-dot {
+        width: 16px;
+        height: 16px;
+        min-height: 16px;
+        background: var(--graph-edge);
+    }
+
+    .port-editor-dot-ring {
+        width: 12px;
+        height: 12px;
+        min-height: 12px;
+        background: var(--graph-editor-dot-ring-bg);
+    }
+
+    .port-editor-dot-core {
+        width: 8px;
+        height: 8px;
+        min-height: 8px;
+    }
 }
 
-/* Read back by NodeWireLayer.selectedWireColor(): the wire follows the node's selection ring. */
-graphview .__wire-layer__ {
-    selection-color: var(--graph-selection-ring);
-}
+/* ── The colour picker a node opens: its popup is still inside the graph ─────────────────────────────────────────── */
 
-graphview .__editor__ {
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-    padding-top: 4px;
-    padding-bottom: 4px;
-    padding-left: 14px;
-    padding-right: 34px;
-    background: var(--graph-inline-editor-bg);
-    border-width: 2px;
-    border-style: solid;
-    border-color: var(--node-edge);
-    border-radius: 8px;
-}
+graphview colorselector {
+    .__channel-row__ text,
+    .__hex-row__ text { color: var(--color-picker-channel-fg); }
 
-graphview .__editor__ .__editor-label__ {
-    color: var(--node-text);
-    font-size: 14px;
-}
+    .__channel-row__ textfield,
+    .__hex-row__ textfield {
+        border-radius: var(--radius-control);
+        background: var(--graph-field);
+        color: var(--graph-text-bright);
+        font-size: var(--font-size-caption);
+    }
 
-graphview .__editor-dot__ {
-    width: 16px;
-    height: 16px;
-    min-height: 16px;
-    border-radius: 8px;
-    background: var(--node-edge);
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    flex-grow: 0;
-    flex-shrink: 0;
-}
+    .__channel-row__ slider {
+        outline: 2px solid var(--graph-hairline);
+        outline-offset: 0;
 
-graphview .__editor-dot-ring__ {
-    width: 12px;
-    height: 12px;
-    min-height: 12px;
-    border-radius: 6px;
-    background: var(--graph-editor-dot-ring-bg);
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    flex-grow: 0;
-    flex-shrink: 0;
-}
+        &::part(thumb) { outline: none; }
+    }
 
-graphview .__editor-dot-core__ {
-    width: 8px;
-    height: 8px;
-    min-height: 8px;
-    border-radius: 4px;
-    flex-grow: 0;
-    flex-shrink: 0;
-}
+    .__ring-handle__,
+    .__square-handle__ {
+        outline: 2px solid var(--color-picker-handle-shadow);
+        outline-offset: 0;
+    }
 
-/* Twice each: widgets/config-panel.css styles a form control's field and its states more specifically. */
-graphview .__editor__ textfield,
-graphview .__editor__ dropdown,
-graphview .__editor__ .__config-control__ textfield,
-graphview .__editor__ .__config-control__ dropdown {
-    min-width: 48px;
-    height: 22px;
-    min-height: 22px;
-    padding: 4px;
-    background: var(--node-field);
-    border-radius: 4px;
-    color: var(--node-text-bright);
-    font-size: 14px;
-}
-
-graphview .__editor__ .__vector__ .__vector-cell__ { min-width: 60px; }
-
-graphview .__editor__ .__vector__ .__number__ { min-width: 48px; }
-
-graphview .__editor__ .__vector__ { align-items: center; }
-
-graphview .__editor__ checkbox,
-graphview .__editor__ checkbox .__mark__,
-graphview .__editor__ checkbox::part(mark),
-graphview .__editor__ .__config-control__.__boolean__ checkbox,
-graphview .__editor__ .__config-control__.__boolean__ checkbox .__mark__,
-graphview .__editor__ .__config-control__.__boolean__ checkbox::part(mark) {
-    width: 22px;
-    height: 22px;
-    min-height: 22px;
-}
-
-graphview .__editor__ .__color__ .__swatch__ {
-    width: 80px;
-    height: 22px;
-    min-height: 22px;
-    outline: 2px var(--node-hairline) solid;
-    outline-offset: 0px;
-}
-
-graphview .__editor__ .__color__ { width: 80px; }
-
-/* Only a graph's own pickers: a picker's popup stays its field's descendant. */
-graphview colorselector .__channel-row__ text { color: var(--color-picker-channel-fg); }
-
-graphview colorselector .__hex-row__ text     { color: var(--color-picker-channel-fg); }
-
-graphview colorselector .__ring-handle__,
-graphview colorselector .__square-handle__{
-    outline: 2px var(--color-picker-handle-shadow) solid;
-    outline-offset: 0px;
-}
-
-graphview colorselector .__channel-row__ textfield,
-graphview colorselector .__hex-row__ textfield {
-    background: var(--node-field);
-    color: var(--node-text-bright);
-    border-radius: 4px;
-    font-size: 12px;
-}
-
-graphview colorselector .__channel-row__ slider {
-    outline: 2px var(--node-hairline) solid;
-    outline-offset: 0px;
-}
-
-graphview colorselector .__swatches__{
-    outline: 2px var(--node-hairline) solid;
-    outline-offset: 0px;
-    border-radius: 6px;
-}
-
-graphview colorselector .__channel-row__ slider .__thumb__,
-graphview colorselector .__channel-row__ slider::part(thumb) {
-    outline: none;
+    .__swatches__ {
+        border-radius: var(--radius-control);
+        outline: 2px solid var(--graph-hairline);
+        outline-offset: 0;
+    }
 }

@@ -37,7 +37,7 @@ import java.util.List;
  *
  * <h3>Two placements, one mechanism</h3>
  * <ul>
- *   <li><b>Body fields</b> go in the node's {@code __controls__} row, labelled.</li>
+ *   <li><b>Body fields</b> go in the node's {@code node-controls} row, labelled.</li>
  *   <li><b>Port fields</b> become the port's {@link NodePort#getDefaultEditor()} — a floating editor
  *       shown only while the port is unconnected.</li>
  * </ul>

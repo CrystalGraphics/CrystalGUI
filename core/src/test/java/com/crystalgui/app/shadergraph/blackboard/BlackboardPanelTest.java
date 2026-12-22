@@ -234,7 +234,7 @@ public class BlackboardPanelTest extends UiDocumentTestBase {
         assertNotNull("the panel must have a body", body);
         int found = 0;
         for (UIElement child : body.children()) {
-            if (child instanceof PropertyPill || child.hasClass("__empty__")) found++;
+            if (child instanceof PropertyPill || child.hasClass(BlackboardPanel.EMPTY_CLASS)) found++;
         }
         return found;
     }

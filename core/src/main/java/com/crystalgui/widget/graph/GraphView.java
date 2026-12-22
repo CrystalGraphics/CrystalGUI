@@ -416,7 +416,7 @@ public class GraphView extends SurfaceEditor implements GraphContext {
     }
 
     /** On the rubber band, so a theme owns its look. */
-    public static final String MARQUEE_CLASS = "__marquee__";
+    public static final String MARQUEE_CLASS = Marquee.BAND_CLASS;
 
     /** The rubber-band element, for a theme or a test. */
     public UIElement marqueeElement() {

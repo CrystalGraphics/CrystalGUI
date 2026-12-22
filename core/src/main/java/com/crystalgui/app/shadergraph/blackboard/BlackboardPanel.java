@@ -6,6 +6,7 @@ import com.crystalgui.core.trace.UiTrace;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.data.DataProvider;
+import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgui.ui.box.Box;
@@ -68,21 +69,24 @@ import java.util.Map;
  */
 public class BlackboardPanel extends UIElement implements DataProvider {
 
-    public static final String PANEL_CLASS = "__blackboard__";
-    public static final String HEAD_CLASS = "__head__";
-    public static final String TITLE_CLASS = "__title__";
-    public static final String SUBTITLE_CLASS = "__subtitle__";
+    public static final Name NAME = Name.of("blackboard");
+
+    public static final String HEAD_CLASS = "blackboard-head";
+    public static final String TITLE_CLASS = "blackboard-title";
+    public static final String SUBTITLE_CLASS = "blackboard-subtitle";
     /** The column holding the title over the subtitle. @see BlackboardPanel */
-    public static final String TITLES_CLASS = "__titles__";
-    public static final String ADD_CLASS = "__add__";
-    public static final String BODY_CLASS = "__body__";
+    public static final String TITLES_CLASS = "blackboard-titles";
+    public static final String ADD_CLASS = "blackboard-add";
+    public static final String BODY_CLASS = "blackboard-body";
+    /** What the body says with no properties in it. */
+    public static final String EMPTY_CLASS = "blackboard-empty";
 
     /** What the {@code +} menu's first entry says. A category is created like a property, not around one. */
     public static final String CATEGORY_LABEL = "Category";
 
-    /** The drop indicator, and the class that reveals it. @see #dropLine */
-    public static final String DROP_LINE_CLASS = "__drop-line__";
-    public static final String DROP_ACTIVE_CLASS = "__active__";
+    /** The drop indicator, and the state that reveals it. @see #dropLine */
+    public static final String DROP_LINE_CLASS = "blackboard-drop-line";
+    public static final String DROP_ACTIVE_STATE = "active";
 
     /** The row context menu, in Unity's order and grouping. */
     public static final String RENAME_LABEL = "Rename";
@@ -293,10 +297,10 @@ public class BlackboardPanel extends UIElement implements DataProvider {
     private String shownSignature = "never built";
 
     public BlackboardPanel(GraphDocument document, String documentName, @Nullable UndoStack undo) {
+        super(NAME);
         this.document = document;
         this.undo = undo;
 
-        addClass(PANEL_CLASS);
         // Focusable so Delete can be a command scoped to this panel rather than a global key that would
         // fire while the user was deleting a NODE. Commands resolve outward from the focused element.
         setFocusPolicy(FocusPolicy.CLICK);
@@ -586,7 +590,7 @@ public class BlackboardPanel extends UIElement implements DataProvider {
 
         if (pills.isEmpty() && headers.isEmpty()) {
             emptyMessage = new UIText(EMPTY_MESSAGE);
-            emptyMessage.addClass("__empty__");
+            emptyMessage.addClass(EMPTY_CLASS);
             emptyMessage.setHitTest(false);
             // addInternalChild/removeInternalChild, never the public pair -- see the note on refresh().
             body.append(emptyMessage);
@@ -841,7 +845,7 @@ public class BlackboardPanel extends UIElement implements DataProvider {
     private void showDropLine(int index) {
         if (index == dropIndex) return;
         dropIndex = index;
-        dropLine.addClass(DROP_ACTIVE_CLASS);
+        dropLine.setState(DROP_ACTIVE_STATE, true);
         // Half the list's 4px gap above the pill it lands before, so the line sits IN the gap rather
         // than on a capsule's edge, where it would read as that capsule being outlined.
         //
@@ -870,7 +874,7 @@ public class BlackboardPanel extends UIElement implements DataProvider {
 
     private void hideDropLine() {
         dropIndex = -1;
-        dropLine.removeClass(DROP_ACTIVE_CLASS);
+        dropLine.setState(DROP_ACTIVE_STATE, false);
     }
 
     /**

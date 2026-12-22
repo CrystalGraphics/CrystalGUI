@@ -210,7 +210,7 @@ public class ShaderPortArityTest extends UiDocumentTestBase {
     /**
      * <b>Colour follows the same resolution the label does.</b>
      *
-     * <p>A dynamic port is otherwise stuck on the flat "unknown" grey {@code type-dynamic} paints. Unity
+     * <p>A dynamic port is otherwise stuck on the flat "unknown" grey an unknown type paints. Unity
      * colours it by whatever it resolved to, scalar before anything is wired in — and because the wire
      * reads the dot's computed border-colour back out of the cascade, re-classing the port recolours the
      * wire too, with no second mechanism.</p>
@@ -223,17 +223,17 @@ public class ShaderPortArityTest extends UiDocumentTestBase {
 
         NodePort out = multiply.portNamed("Out");
         assertTrue("unwired, a dynamic port takes the SCALAR colour, not the unknown grey",
-                out.hasClass("type-float"));
-        assertFalse(out.hasClass("type-dynamic"));
+                out.hasState("float"));
+        assertFalse(out.hasState("dynamic"));
 
         GraphNode position = add(CgBuiltinShaderNodes.POSITION.id(), 0f, 0f);   // vec3
         frame();
         view.connect(position.portNamed("Out"), multiply.portNamed("A"));
         frame();
 
-        assertTrue("resolved to vec3, so it is coloured as one", out.hasClass("type-vec3"));
+        assertTrue("resolved to vec3, so it is coloured as one", out.hasState("vec3"));
         assertFalse("and the previous class is REMOVED, not merely overlaid — equal specificity would "
-                + "otherwise leave the answer to stylesheet source order", out.hasClass("type-float"));
+                + "otherwise leave the answer to stylesheet source order", out.hasState("float"));
     }
 
     /**

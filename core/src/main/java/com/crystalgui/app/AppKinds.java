@@ -13,6 +13,11 @@ import com.crystalgui.app.frameprofiler.HintsTab;
 import com.crystalgui.app.frameprofiler.ProfilerSettingsPage;
 import com.crystalgui.app.frameprofiler.ZonesTab;
 import com.crystalgui.app.shadergraph.ShaderGraphView;
+import com.crystalgui.app.shadergraph.blackboard.BlackboardPanel;
+import com.crystalgui.app.shadergraph.blackboard.CategoryHeader;
+import com.crystalgui.app.shadergraph.blackboard.PropertyPill;
+import com.crystalgui.app.shadergraph.preview.MainPreviewPanel;
+import com.crystalgui.app.shadergraph.preview.ShaderNodePreview;
 import com.crystalgui.app.uibuilder.canvas.Artboard;
 import com.crystalgui.app.uibuilder.canvas.BuilderPane;
 import com.crystalgui.app.uibuilder.canvas.BuilderSurface;
@@ -58,6 +63,11 @@ public final class AppKinds implements NodeKinds {
         // registered by `WorkbenchKinds`, because the element is the ENGINE's and what is left in
         // `app/` is a manifest -- which is data, and declares no kind at all.
         UIElementRegistry.registerTag(ShaderGraphView.NAME, NodeContract.INERT);
+        UIElementRegistry.registerTag(BlackboardPanel.NAME, NodeContract.INERT);
+        UIElementRegistry.registerTag(PropertyPill.NAME, NodeContract.INERT);
+        UIElementRegistry.registerTag(CategoryHeader.NAME, NodeContract.INERT);
+        UIElementRegistry.registerTag(MainPreviewPanel.NAME, NodeContract.INERT);
+        UIElementRegistry.registerTag(ShaderNodePreview.NAME, NodeContract.INERT);
         // The builder's page frame, for the same reason: `artboard` is what a theme names to
         // draw the page edge, and a kind nothing registered matches nothing.
         UIElementRegistry.registerTag(Artboard.NAME, NodeContract.INERT);

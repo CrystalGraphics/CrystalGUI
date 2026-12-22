@@ -78,7 +78,7 @@ public class BlackboardStyleTest extends UiDocumentTestBase {
 
         int placeholders = 0;
         for (UIElement child : body.children()) {
-            if (child.hasClass("__empty__")) placeholders++;
+            if (child.hasClass(BlackboardPanel.EMPTY_CLASS)) placeholders++;
         }
         assertEquals("one placeholder, not one per refresh", 1, placeholders);
     }

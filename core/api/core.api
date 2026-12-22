@@ -895,9 +895,9 @@ com/crystalgui/app/shadergraph/ShaderGraphBridge$GlslPortType
   method public <init> (Ljava/lang/String;I)V
   method public arity ()I
   method public arityLabel ()Ljava/lang/String;
-  method public cssClass ()Ljava/lang/String;
   method public id ()Ljava/lang/String;
   method public isCompatibleWith (Lcom/crystalgui/graph/port/PortType;)Z
+  method public state ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -1036,13 +1036,14 @@ com/crystalgui/app/shadergraph/blackboard/BlackboardPanel
   field public,static,final CATEGORY_LABEL Ljava/lang/String;
   field public,static,final DELETE_COMMAND Ljava/lang/String;
   field public,static,final DELETE_LABEL Ljava/lang/String;
-  field public,static,final DROP_ACTIVE_CLASS Ljava/lang/String;
+  field public,static,final DROP_ACTIVE_STATE Ljava/lang/String;
   field public,static,final DROP_LINE_CLASS Ljava/lang/String;
   field public,static,final DUPLICATE_COMMAND Ljava/lang/String;
   field public,static,final DUPLICATE_LABEL Ljava/lang/String;
+  field public,static,final EMPTY_CLASS Ljava/lang/String;
   field public,static,final EMPTY_MESSAGE Ljava/lang/String;
   field public,static,final HEAD_CLASS Ljava/lang/String;
-  field public,static,final PANEL_CLASS Ljava/lang/String;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final RENAME_COMMAND Ljava/lang/String;
   field public,static,final RENAME_LABEL Ljava/lang/String;
   field public,static,final SUBTITLE_CLASS Ljava/lang/String;
@@ -1090,11 +1091,11 @@ com/crystalgui/app/shadergraph/blackboard/CategoryHeader
   field public,final onRenameEnded Lcom/crystalgui/core/signal/Signal$Action;
   field public,final onRenamed Lcom/crystalgui/core/signal/Signal$Value;
   field public,static,final ARROW_CLASS Ljava/lang/String;
-  field public,static,final COLLAPSED_CLASS Ljava/lang/String;
+  field public,static,final COLLAPSED_STATE Ljava/lang/String;
   field public,static,final EDITOR_CLASS Ljava/lang/String;
-  field public,static,final HEADER_CLASS Ljava/lang/String;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final NAME_CLASS Ljava/lang/String;
-  field public,static,final RENAMING_CLASS Ljava/lang/String;
+  field public,static,final RENAMING_STATE Ljava/lang/String;
   method public <init> (Ljava/lang/String;Z)V
   method public beginRename ()V
   method public category ()Ljava/lang/String;
@@ -1108,7 +1109,7 @@ com/crystalgui/app/shadergraph/blackboard/InlineRename
   extends java/lang/Object
   field public,final onCommitted Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onEnded Lcom/crystalgui/core/signal/Signal$Action;
-  method public <init> (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/function/Consumer;Ljava/lang/Runnable;)V
+  method public <init> (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/function/Consumer;)V
   method public begin ()V
   method public end ()V
   method public isRunning ()Z
@@ -1122,10 +1123,10 @@ com/crystalgui/app/shadergraph/blackboard/PropertyPill
   field public,static,final CAPSULE_CLASS Ljava/lang/String;
   field public,static,final DOT_CLASS Ljava/lang/String;
   field public,static,final EDITOR_CLASS Ljava/lang/String;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final NAME_CLASS Ljava/lang/String;
-  field public,static,final PILL_CLASS Ljava/lang/String;
-  field public,static,final RENAMING_CLASS Ljava/lang/String;
-  field public,static,final SELECTED_CLASS Ljava/lang/String;
+  field public,static,final RENAMING_STATE Ljava/lang/String;
+  field public,static,final SELECTED_STATE Ljava/lang/String;
   field public,static,final TYPE_CLASS Ljava/lang/String;
   method public <init> (Lcom/crystalgui/graph/GraphProperty;)V
   method public beginRename ()V
@@ -1201,11 +1202,11 @@ com/crystalgui/app/shadergraph/node/ShaderPropertyNodes
   access public,final
   extends java/lang/Object
   field public,static,final EXPOSED_DOT_CLASS Ljava/lang/String;
-  field public,static,final LINKED_CLASS Ljava/lang/String;
+  field public,static,final LINKED_STATE Ljava/lang/String;
   field public,static,final MISSING_LABEL Ljava/lang/String;
-  field public,static,final NODE_CLASS Ljava/lang/String;
   field public,static,final OUT_PORT Ljava/lang/String;
   field public,static,final PROPERTY_ID Ljava/lang/String;
+  field public,static,final PROPERTY_STATE Ljava/lang/String;
   field public,static,final TYPE_ID Ljava/lang/String;
   method public,static compilerNodeFor (Lcom/crystalgui/graph/GraphProperty;)Lcom/crystalgraphics/shadergraph/CgShaderNode;
   method public,static create (Lcom/crystalgui/graph/GraphProperty;FF)Lcom/crystalgui/graph/NodeData;
@@ -1229,8 +1230,8 @@ com/crystalgui/app/shadergraph/preview/MainPreviewPanel
   field public,static,final CUSTOM_MESH_LABEL Ljava/lang/String;
   field public,static,final HEAD_CLASS Ljava/lang/String;
   field public,static,final LIGHTING_LABEL Ljava/lang/String;
-  field public,static,final ORBITING_CLASS Ljava/lang/String;
-  field public,static,final PANEL_CLASS Ljava/lang/String;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final ORBITING_STATE Ljava/lang/String;
   field public,static,final RESET_VIEW_LABEL Ljava/lang/String;
   field public,static,final SURFACE_CLASS Ljava/lang/String;
   field public,static,final TITLE_CLASS Ljava/lang/String;
@@ -1268,7 +1269,7 @@ com/crystalgui/app/shadergraph/preview/ShaderGraphPreviews
 com/crystalgui/app/shadergraph/preview/ShaderNodePreview
   access public
   extends com/crystalgui/ui/dom/UIElement
-  field public,static,final PREVIEW_IMAGE_CLASS Ljava/lang/String;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> (Lcom/crystalgui/app/shadergraph/preview/ShaderGraphPreviews;Ljava/lang/String;)V
   method public nodeId ()Ljava/lang/String;
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
@@ -9271,12 +9272,11 @@ com/crystalgui/graph/port/BasicPortType
 com/crystalgui/graph/port/PortType
   access public,abstract,interface
   extends java/lang/Object
-  field public,static,final CSS_CLASS_PREFIX Ljava/lang/String;
   method public arity ()I
   method public arityLabel ()Ljava/lang/String;
-  method public cssClass ()Ljava/lang/String;
   method public isCompatibleWith (Lcom/crystalgui/graph/port/PortType;)Z
   method public label ()Ljava/lang/String;
+  method public state ()Ljava/lang/String;
   method public,abstract id ()Ljava/lang/String;
 com/crystalgui/graph/port/PortTypeRegistry
   access public,final
@@ -22780,21 +22780,19 @@ com/crystalgui/widget/graph/GraphNode
   access public
   extends com/crystalgui/ui/dom/UIElement
   field public,final onCollapsedChanged Lcom/crystalgui/core/signal/Signal$Value;
-  field public,static,final COLLAPSED_CLASS Ljava/lang/String;
+  field public,static,final COLLAPSED_STATE Ljava/lang/String;
   field public,static,final COLLAPSE_CLASS Ljava/lang/String;
   field public,static,final CONTROLS_CLASS Ljava/lang/String;
+  field public,static,final CONTROL_LABEL_CLASS Ljava/lang/String;
   field public,static,final CONTROL_ROW_CLASS Ljava/lang/String;
-  field public,static,final EMPTY_WHEN_COLLAPSED_CLASS Ljava/lang/String;
+  field public,static,final FOLDED_STATE Ljava/lang/String;
   field public,static,final FULL_WIDTH_CLASS Ljava/lang/String;
   field public,static,final INPUTS_CLASS Ljava/lang/String;
-  field public,static,final MOVING_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final NO_INPUTS_CLASS Ljava/lang/String;
-  field public,static,final NO_INPUT_GAP_CLASS Ljava/lang/String;
-  field public,static,final NO_OUTPUTS_CLASS Ljava/lang/String;
+  field public,static,final NOTHING_SHOWN_STATE Ljava/lang/String;
+  field public,static,final NO_INPUTS_STATE Ljava/lang/String;
   field public,static,final OUTPUTS_CLASS Ljava/lang/String;
   field public,static,final PORTS_CLASS Ljava/lang/String;
-  field public,static,final PORTS_EMPTY_CLASS Ljava/lang/String;
   field public,static,final PREVIEW_CLASS Ljava/lang/String;
   field public,static,final TITLE_BAR_CLASS Ljava/lang/String;
   field public,static,final TITLE_CLASS Ljava/lang/String;
@@ -22915,10 +22913,10 @@ com/crystalgui/widget/graph/NodePort
   field public,static,final EDITOR_DOT_CORE_CLASS Ljava/lang/String;
   field public,static,final EDITOR_DOT_RING_CLASS Ljava/lang/String;
   field public,static,final EDITOR_LABEL_CLASS Ljava/lang/String;
-  field public,static,final INPUT_CLASS Ljava/lang/String;
+  field public,static,final INPUT_STATE Ljava/lang/String;
   field public,static,final LABEL_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final OUTPUT_CLASS Ljava/lang/String;
+  field public,static,final OUTPUT_STATE Ljava/lang/String;
   method public <init> (Lcom/crystalgui/graph/PortDirection;Lcom/crystalgui/graph/port/PortType;Ljava/lang/String;)V
   method public displayedArity ()I
   method public dotCenterIn (Lcom/crystalgui/ui/dom/UIElement;)Lorg/joml/Vector2f;
@@ -22935,13 +22933,13 @@ com/crystalgui/widget/graph/NodePort
   method public node ()Lcom/crystalgui/widget/graph/GraphNode;
   method public setDefaultEditor (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/graph/NodePort;
   method public setResolvedArity (I)Z
-  method public setResolvedTypeClass (Ljava/lang/String;)V
+  method public setResolvedType (Ljava/lang/String;)V
   method public typeColor ()I
 com/crystalgui/widget/graph/NodeWidgetFactory
   access public,abstract,interface
   extends java/lang/Object
   field public,static,final TITLE_PROPERTY Ljava/lang/String;
-  field public,static,final UNKNOWN_TYPE_CLASS Ljava/lang/String;
+  field public,static,final UNKNOWN_TYPE_STATE Ljava/lang/String;
   method public,abstract create (Lcom/crystalgui/graph/NodeType;Lcom/crystalgui/graph/NodeData;)Lcom/crystalgui/widget/graph/GraphNode;
   method public,static of (Lcom/crystalgui/graph/NodeTypeRegistry;)Lcom/crystalgui/widget/graph/NodeWidgetFactory$Builder;
   method public,static placeholder (Lcom/crystalgui/graph/NodeType;Lcom/crystalgui/graph/NodeData;Lcom/crystalgui/widget/graph/NodeWidgetFactory$PortTypeRegistryLookup;)Lcom/crystalgui/widget/graph/GraphNode;
@@ -24249,7 +24247,7 @@ com/crystalgui/widget/surface/mode/Modes
 com/crystalgui/widget/surface/mode/MoveGesture
   access public,final
   extends java/lang/Object
-  field public,static,final MOVING_CLASS Ljava/lang/String;
+  field public,static,final MOVING_STATE Ljava/lang/String;
   method public <init> (Lcom/crystalgui/widget/surface/Surface;Lcom/crystalgui/widget/surface/SurfacePolicy;Lcom/crystalgui/widget/surface/edit/Edits;)V
   method public begin (FFLjava/util/List;)Z
   method public isActive ()Z

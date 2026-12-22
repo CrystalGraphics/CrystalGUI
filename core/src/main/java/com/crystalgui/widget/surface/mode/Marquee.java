@@ -27,7 +27,7 @@ import dev.vfyjxf.taffy.style.TaffyDisplay;
 public final class Marquee {
 
     /** On the band, so a theme decides what it looks like. */
-    public static final String BAND_CLASS = "__marquee__";
+    public static final String BAND_CLASS = "surface-marquee";
 
     private final Surface surface;
     private final Picking picking;

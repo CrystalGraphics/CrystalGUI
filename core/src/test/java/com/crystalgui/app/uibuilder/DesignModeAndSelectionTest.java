@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 import java.nio.charset.StandardCharsets;
 
 import com.crystalgui.app.uibuilder.canvas.UIBuilderView;
+import com.crystalgui.widget.surface.mode.MoveGesture;
 import org.joml.Vector2f;
 import org.junit.Before;
 import org.junit.Test;
@@ -269,13 +270,11 @@ public class DesignModeAndSelectionTest extends UiDocumentTestBase {
     /**
      * <b>A drag never marks a document node.</b>
      *
-     * <p>The engine's move gesture marks what it is moving with a class for the duration. A node inside a
-     * UI document is placed by its parent, so there is no plane-move for it — but the gesture was
-     * engaged anyway and left {@code __moving__} behind, which is a class on a node of the document:
-     * encoded into the file, listed in the inspector, and enough to mark the tab dirty.</p>
+     * <p>The engine's move gesture puts what it is moving in a state for the duration, and a node inside
+     * a UI document has no plane-move: its parent places it.</p>
      */
     @Test
-    public void draggingANodeDoesNotWriteADesignClassIntoTheDocument() {
+    public void draggingANodeNeverStartsAPlaneMove() {
         Vector2f at = centre(first);
         pressAt(at);
         frame();
@@ -283,8 +282,8 @@ public class DesignModeAndSelectionTest extends UiDocumentTestBase {
         // DURING the press, which is when the mark goes on. Asserting after the release passes either
         // way, because the gesture takes its own mark off when it ends -- so the leak is only visible
         // for a drag that never ends cleanly, which is exactly how it was reported.
-        assertTrue("the press marked a node the file will be written from: " + first.classes(),
-                first.classes().isEmpty());
+        assertFalse("the press started a plane-move on a node its parent places",
+                first.hasState(MoveGesture.MOVING_STATE));
 
         releaseAt(at);
         frame();
