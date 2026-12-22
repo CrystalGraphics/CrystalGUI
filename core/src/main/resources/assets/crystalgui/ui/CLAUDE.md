@@ -2,65 +2,137 @@
 
 > Loads itself when you read any file here. It never ships: the build leaves `CLAUDE.md` out of the jar.
 
-**These sheets are the example every CrystalGUI user learns CSS from**, so a rule that only works isn't finished. Write
-what a careful Chromium or VS Code maintainer would accept: easy to find, easy to read, and changed by a theme.
+**CrystalGUI's users learn CSS by reading these sheets.** So a rule has to be easy to find, easy to read and easy for a
+theme to change, not only look right.
 
-**Before your first edit, read [`docs/CGUI_STYLESHEETS.md`](../../../../../../../docs/CGUI_STYLESHEETS.md) in full.** It has the reasons and
-examples for everything below. Then read the whole file you're changing, not only the rule.
+**Before your first edit**, read [`docs/CGUI_STYLESHEETS.md`](../../../../../../../docs/CGUI_STYLESHEETS.md), then all of the file you're changing.
+For a new file, also read `styles/workbench/breadcrumbs.css`, a small one, and copy its shape.
 
-## Before you write
+## What good looks like
 
-1. **Look for what exists.** Search for the component's name, its variables in `themes/base.css` and its Java class. Change
-   the rule that's there. Never add a second one further down to beat it.
-2. **Find its home.** A widget's look is in its own file, wherever it's used. A new component gets a new file, and a line
-   in `crystal.css`. There is no `misc.css`, and no file for one fix.
-3. **A rule that doesn't win has a cause.** Find it: the wrong layer, the wrong file, a name Java doesn't set. Don't add
-   an ancestor, repeat a class or move the rule until it wins.
+This is a link in a notification, before and after these sheets were rewritten:
 
-## Always
+```css
+/* Before */
+.__notification__ .__action__ {
+    font-size: 14px;
+    color: var(--notifications-link-fg, #4A88C7);
+    flex-shrink: 0;
+    padding-bottom: 4px;
+    cursor: pointer;
+}
 
-| | Write | Never |
+.__notification__ .__action__.__action-secondary__ {
+    color: var(--notification-secondary-fg, #8A8D94);
+}
+```
+
+```css
+/* After */
+.notification-action {
+    flex-shrink: 0;
+    /* A text with no size or padding is never measured, so it would have no size */
+    padding-bottom: 4px;
+    color: var(--notifications-link-fg);
+    font-size: var(--font-size-caption);
+    cursor: pointer;
+
+    &:state(secondary) {
+        color: var(--notification-secondary-fg);
+    }
+}
+```
+
+| What changed | Why |
+|---|---|
+| `.__notification__ .__action__` → `.notification-action` | the name says whose it is, so it needs no ancestor, and one search finds everything about it |
+| `.__action-secondary__` → `:state(secondary)` | it's a condition, not a piece. An app's class can't switch it on by accident |
+| `, #4A88C7` is gone | a theme's variable always has a value. The copy was a second colour to keep in step |
+| `14px` → `var(--font-size-caption)` | a theme can change it |
+| the state is nested | everything about the link is in one place |
+| the comment stays | without it, someone deletes `padding-bottom` and the link vanishes |
+
+## Common jobs
+
+**Change how something looks.** Search `styles/` for its name and edit the rule that's there. If it only has to be a
+different colour, the answer is often its line in `themes/base.css`, with no rule changed.
+
+**Style something that changes.** Java says what is true, and the sheet says how that looks:
+
+```java
+setState("collapsed", collapsed);                     // not addClass, and not getStyle()
+```
+
+```css
+graphnode:state(collapsed) .node-controls { display: none; }
+```
+
+Use CSS's own state if there is one: `:checked`, `:disabled`, `:open`, `:hover`, `:focus-within`.
+
+**Give something a colour.** Three steps, and stop at the first that fits:
+
+1. A variable of the component's own already means this: use it.
+2. Add one to the component's group in `themes/base.css`, worked out from a main variable:
+
+   ```css
+   --badge-bg: rgb(from var(--accent) r g b / 20%);              /* a see-through main colour */
+   --badge-edge: light-dark(#FFFFFF80, var(--border-base));      /* light themes first, then dark */
+   ```
+
+3. A literal for every theme, only if the colour means the same in all of them, such as Minecraft's own slot.
+
+Never put it in `crystal-dark.css` alone. Those two files hold only main colours, and light themes would miss it.
+
+**Add a component.** Its file goes in the folder that owns it, with a header, a line in `crystal.css` and a group in
+`themes/base.css`. If Ore should draw it with sprites, add a file of the same name in `ore/`.
+
+## When a rule doesn't win
+
+Find out which of these it is. Never answer with `!important`, an id, another ancestor, a repeated class or a second rule
+further down: each one makes the next person need a stronger one.
+
+| What you see | Look for | Fix |
 |---|---|---|
-| A piece | `.dialog-title`: the component, then the piece | `.title`, `.row2`, `.__title__` |
-| What changes | `setState("collapsed", on)` and `:state(collapsed)`, or CSS's own `:checked`, `:disabled`, `:open` | a class Java adds and removes |
-| A colour, shadow, glass, font or motion | a variable in `themes/base.css`, worked out from a main one | a literal in `styles/`, or a fallback in `var()` |
-| Corners, text sizes, lines | `--radius-*`, `--font-size-*`, `--border-width` | `border-radius: 7px`. Fine: `0`, `50%`, and pixel art's own sizes |
-| Gaps and padding | 2, 4, 6, 8, 12, 16, 20, 24 or 32px | a new in-between number to make one screen line up |
-| Order of importance | the layer | `!important`, an id, a longer selector |
-| Looks | here | `getStyle()` in Java, except a value Java measures |
+| nothing happens at all | a name Java doesn't set, or a piece inside a shadow tree | correct the name, or use `slider::part(thumb)` |
+| another folder's rule wins | the layers: `base`, `widgets`, `features`, `workbench`, `apps`, `desktop`. A later one always wins | put the rule in the folder that owns the element |
+| another rule in the same folder wins | two rules for one piece | merge them |
+| it's right in Crystal and wrong in another theme | a literal, or a variable that isn't worked out from a main one | work it out in `base.css` |
+| it's right until Java runs | `getStyle()` in the widget | set a state instead. Java only writes what it has to measure, such as where a window flies to |
 
-- **Every file starts with its header**: what it styles, its pieces as a tree with their states, and the variables a theme
-  sets. Change the header in the same edit as the rules.
-- **One rule for each piece**, in the header's order, with its states nested in it. Nest a piece inside another piece's rule
-  only if it has to beat something.
-- **Comments give a reason the CSS can't show**, in a line. No history, no plans, no *"fixed"*, no restating the rule.
-- **Remove what you replace**: the old rule, its variables and its class in Java. Nothing stays *just in case*.
+## Values
 
-## Themes and schemes
+| For | Write |
+|---|---|
+| corners | `--radius-small`, `-control`, `-card`, `-panel` or `-pill`. `0` and `50%` are fine |
+| text | `--font-size-caption` to `--font-size-heading`. A number is fine for a letter or emoji drawn as a picture, and for pixel art |
+| lines | `var(--border-width)` |
+| gaps and padding | 2, 4, 6, 8, 12, 16, 20, 24 or 32px. If only 13px lines up, something else is off by one |
+| movement | `transition: opacity var(--motion-fade-fast)`, never a time of your own |
 
-- **`crystal-dark.css` and `crystal-light.css` hold only the main colours.** Everything else is in `themes/base.css`, in its
-  component's group, with a comment that says what uses it.
-- **A new variable has to earn its place.** Use a main one if it already means that. Add one if a theme author would want to
-  change this component on its own.
-- **Work a value out**, with `rgb(from var(--accent) r g b / 20%)` or `light-dark(a, b)`. A literal is only for a colour that
-  means the same in every theme, such as Minecraft's own slot.
-- **Code colours belong to schemes**, never to themes.
+## Comments
 
-## A change isn't finished until
+**The header is the file's map**, so change it in the same edit as the rules: what the file styles, its pieces as a tree
+with their states, and what a theme sets.
 
-1. **The sheet tests pass**: `./gradlew :core:test --tests "com.crystalgui.style.*"`. If one fails, fix the CSS. An allowlist
-   entry or a weaker test needs the user's yes.
-2. **You know what it changed.** For a rename, a move or a tidy-up, compare two `StyleSnapshotTest` snapshots (the guide's
-   §5): only what you meant to change may differ.
-3. **It holds in both Crystal themes and in Phosphor**, the harness theme made only of variables. Anything that stays blue,
-   round or blurred there is something a theme can't reach.
-4. **Everything that names it is changed too**: Java, `ore/`'s file of the same name, tests, `tools/studio/pages/`, and the
-   wiki. `git grep` the old name and expect nothing.
-5. **The docs are true**: the token table in `docs/CGUI_THEMING.md`, regenerated from its failing test, and
-   `docs/css/reference/values/theme-variables.md` for a main variable.
+Anywhere else, a comment is one line with a reason the CSS can't show:
 
-Then read your diff once as someone who has never seen the file. If a rule makes them ask *why is this here?*, move it,
-rename it or say why.
+```css
+/* There while it can't be seen, so choosing a tab changes its colours and nothing's size */     good
+/* Set the border */                                                                             says what the line says
+/* Fixed: was 2px off since the taskbar change */                                                history, which is git's job
+```
 
-**If you find old CSS that breaks this, don't copy it.** Fix it if it's in the component you're changing, and mention it
-otherwise.
+## Before you say it's done
+
+1. `./gradlew :core:test --tests "com.crystalgui.style.*"` passes. If a check fails, change the CSS. An exception in the
+   test needs the user's yes.
+2. **For a rename, a move or a tidy-up**, compare two snapshots (the guide's §5). Only what you meant to change may differ.
+3. **For a new look**, check it in Crystal Dark, Crystal Light and Phosphor, the harness's theme of variables alone. Whatever
+   stays blue or round in Phosphor is something a theme can't reach.
+4. **What you replaced is gone**: the rule, its variables, and the class in Java. `git grep` an old name through `core/`,
+   `harness-scenes/`, `tools/studio/pages/` and `docs/`, and find nothing.
+5. **A new main variable** is in `docs/css/reference/values/theme-variables.md` too. The table in `docs/CGUI_THEMING.md` is
+   regenerated from its failing test.
+
+If you couldn't do one of these, say so in your report. If you see old CSS here that breaks this guide, don't copy it: fix
+it in the component you're changing, and mention it anywhere else.
