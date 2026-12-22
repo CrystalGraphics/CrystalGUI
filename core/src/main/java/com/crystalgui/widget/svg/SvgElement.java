@@ -28,6 +28,7 @@ import org.joml.Vector3f;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.service.FrameScheduler;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -45,6 +46,7 @@ import com.crystalgraphics.svg.SvgInfo;
 import com.crystalgraphics.svg.element.SvgGroup;
 import com.crystalgraphics.svg.render.SvgHit;
 import com.crystalgraphics.svg.SvgListener;
+import com.crystalgraphics.svg.SvgLog;
 import com.crystalgraphics.svg.SvgNode;
 import com.crystalgraphics.svg.paint.SvgMarker;
 import com.crystalgraphics.svg.render.SvgPainter;
@@ -367,6 +369,13 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         return this;
     }
 
+    /** Takes {@code node} out of the drawing, from the {@code svg} itself or whichever group it is in. */
+    public SvgElement remove(SvgNode node) {
+        SvgNode parent = node.document() == document ? node.parent() : null;
+        if (parent != null) parent.remove(node);
+        return this;
+    }
+
     /** The element that stands for {@code node} in this document: what selectors match and the cascade styles. */
     @Nullable
     public UIElement element(SvgNode node) {
@@ -541,6 +550,54 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
     /** How many foreign objects the document holds. */
     private int foreign;
 
+    /** What {@link #onClick} was given, by id or by node. */
+    private final Map<Object, List<Runnable>> clicks = new HashMap<>();
+
+    /**
+     * Runs {@code action} when a player clicks the shape or group whose id is {@code id}, or anything in it: the left
+     * button pressed and let go on the same shape, or Enter or Space while it has focus.
+     *
+     * <pre>{@code
+     * SvgElement map = new SvgElement("mymod:textures/gui/map.svg");
+     * map.onClick("wood", () -> title.setText("The Whispering Wood"))
+     *    .onClick("hills", () -> title.setText("The Copper Hills"));
+     * }</pre>
+     *
+     * A shape is clicked where it is painted: one with {@code fill: none} has no middle, unless {@code pointer-events}
+     * says so. An id nothing has yet is warned about, and answers once a shape has it.
+     */
+    public SvgElement onClick(String id, Runnable action) {
+        if (find(id) == null) SvgLog.warn("svg: onClick(\"{}\"): nothing in the drawing has that id", id);
+        return listen(id, action);
+    }
+
+    /**
+     * As {@link #onClick(String, Runnable)}, for a shape made in Java.
+     *
+     * <pre>{@code
+     * SvgShape dot = SvgShape.circle(60, 60, 20);
+     * picture.append(dot).onClick(dot, () -> count.setText("Clicked"));
+     * }</pre>
+     */
+    public SvgElement onClick(SvgNode shape, Runnable action) {
+        return listen(shape, action);
+    }
+
+    private SvgElement listen(Object to, Runnable action) {
+        clicks.computeIfAbsent(Objects.requireNonNull(to), key -> new ArrayList<>(1)).add(Objects.requireNonNull(action, "action"));
+        return this;
+    }
+
+    private void clicked(@Nullable Object what) {
+        List<Runnable> actions = clicks.get(what);
+        if (actions != null) for (Runnable action : new ArrayList<>(actions)) action.run();
+    }
+
+    /** As a {@code Button}'s press, and a browser's {@code click}: the left button, let go where it went down. */
+    private static boolean isClick(MouseEvent.Up event) {
+        return event.getButtonId() == CgMouseCodes.LEFT_BUTTON && event.isWasPressTarget();
+    }
+
     /**
      * Sets what happens when an {@code <a>} (or anything inside one) is clicked: {@code handler} gets its {@code href}.
      * Nothing happens by default.
@@ -587,13 +644,19 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
             element.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> smilEvent(node, "mousedown"), false, true);
             element.events.getGroup(MouseEvent.Up.class).attachListener((el, event) -> {
                 smilEvent(node, "mouseup");
-                smilEvent(node, "click");
+                if (isClick(event)) smilEvent(node, "click");
             }, false, true);
             element.events.getGroup(MouseEvent.Enter.class).attachListener((el, event) -> smilEvent(node, "mouseover"), false, true);
             element.events.getGroup(MouseEvent.Leave.class).attachListener((el, event) -> smilEvent(node, "mouseout"), false, true);
         }
+        element.events.getGroup(MouseEvent.Up.class).attachListener((el, event) -> {
+            if (!isClick(event)) return;
+            clicked(node);
+            if (!node.id().isEmpty()) clicked(node.id());
+        }, false, true);
         if (node instanceof SvgGroup link && !link.href().isEmpty()) {
             element.events.getGroup(MouseEvent.Up.class).attachListener((el, event) -> {
+                if (!isClick(event)) return;
                 if (linkHandler != null) linkHandler.accept(link.href());
                 if (linkNodeHandler != null) linkNodeHandler.accept(link);
             }, false, true);
