@@ -174,6 +174,8 @@ public final class BoxStyle {
         bridge.setHeight(ZoomedLengths.of(c.get(LayoutProperties.HEIGHT), z));
         bridge.setMinWidth(ZoomedLengths.of(c.get(LayoutProperties.MIN_WIDTH), z));
         bridge.setMinHeight(ZoomedLengths.of(c.get(LayoutProperties.MIN_HEIGHT), z));
+        // 0 by default for flexboxes, but a grid's columns never get narrower than what's in them unless a sheet says so
+        bridge.setMinUnset(!c.isSet(LayoutProperties.MIN_WIDTH), !c.isSet(LayoutProperties.MIN_HEIGHT));
         bridge.setMaxWidth(ZoomedLengths.of(c.get(LayoutProperties.MAX_WIDTH), z));
         bridge.setMaxHeight(ZoomedLengths.of(c.get(LayoutProperties.MAX_HEIGHT), z));
         // The registry's initial for a margin, a padding and a border is `auto`, which is not CSS's (0) -- and an auto margin on

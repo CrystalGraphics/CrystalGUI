@@ -245,6 +245,14 @@ public class TaffyBridge {
         styleList.markTaffyStyleDirty();
     }
 
+    /** Whether each minimum was never written, which a grid takes as {@code auto}. */
+    public void setMinUnset(boolean width, boolean height) {
+        if (style.minWidthUnset == width && style.minHeightUnset == height) return;
+        style.minWidthUnset = width;
+        style.minHeightUnset = height;
+        styleList.markTaffyStyleDirty();
+    }
+
     /** Whether each gap is {@code normal}, which in a subgrid is its parent's gap. */
     public void setGapNormal(boolean row, boolean column) {
         if (style.rowGapNormal == row && style.columnGapNormal == column) return;

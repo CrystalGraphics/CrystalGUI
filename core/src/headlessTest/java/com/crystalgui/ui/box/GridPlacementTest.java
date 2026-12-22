@@ -54,6 +54,13 @@ public class GridPlacementTest {
     }
 
     @Test
+    public void anFrColumnFitsItsContentUnlessTheItemSaysLess() {
+        String narrow = "width: 60px; grid-template-columns: 1fr 1fr;";
+        at(0, 40, item(narrow, ""));
+        at(0, 30, item(narrow, "min-width: 0;"));
+    }
+
+    @Test
     public void anAutoColumnIsAsWideAsItsContent() {
         String columns = "grid-template-columns: 100px auto 1fr;";
         at(100, 80, item(columns, "grid-column: 2;"));

@@ -230,7 +230,7 @@ came out 166px tall with its rows in the top 43 and nothing errored.
 | `flex-shrink` | `0` | `1` |
 | `box-sizing` | `BORDER_BOX` | `content-box` |
 | `align-content` | `FLEX_START` on a flexbox; a grid's is CSS's | `normal`, which stretches |
-| `min-size` | `0` both axes | `auto` |
+| `min-size` | `0` both axes; in a grid, `auto` until it's set | `auto` |
 
 `border-box` is a project choice matching the common UI-framework convention (Bootstrap et al.) where
 a declared width already includes padding+border. It happens to match Taffy's own default too, but is
