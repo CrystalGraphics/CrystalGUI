@@ -442,8 +442,9 @@ To use it, put its name in `.sheet(...)`, **before your own stylesheet**:
             .sheet("crystalgui:ore", "wolfquest:quest")        // your own stylesheet goes last
 ```
 
-**Ore's rules count like yours, so your own don't always win.** The more specific selector wins, and if they're equal, the
-one in the last stylesheet does. That's why yours goes last.
+**Your own rules always win over Ore's**, even if Ore's selector is more specific. Ore keeps its rules in
+[layers](../reference/at-rules/layers.md), and a rule that isn't in a layer wins over every rule that is. If you put your
+own rules in layers too, the last layer wins. That's why your stylesheet goes last.
 
 ### Ore
 
@@ -456,17 +457,16 @@ scrollbars and the dividers in a `SplitView`. It also makes these changes:
 - **Buttons, dropdowns, text fields, switches, sliders and tabs have square corners,** because any round corners are
   part of their pictures.
 - **Some sizes are different:** text fields and switches are `28px` tall, and tabs are `36px` tall.
-- **Some parts of a `GraphView` don't follow the rules above.** Node titles are `18px`. Text fields and dropdowns
-  beside a port are `22px` tall, with `14px` text and `4px` round corners. They have a flat background instead of a
-  picture.
+- **Some small controls keep their built-in look,** because Ore's wouldn't fit. These include the buttons in a window's
+  title bar, and the text fields and dropdowns beside a port in a `GraphView`.
 - **The class `panel` has styles too:** a picture for its background, a `gap` of `8px`, and `10px` of padding, except
   for `14px` at the bottom. Any of your own elements with the class `panel` get these styles too, except for properties
   you set in your own `.panel` rule. Your quest board's `.panel` rule already sets its `gap`, `padding` and
   `background`, so its panels keep your own.
 
-**Ore has its own rules for states,** such as `button:hover`. They're more specific than a rule for `button` or for one
-class, such as `.accept`. If you change an element's `background`, add rules for its states as well, such as
-`.accept:hover`. Put your stylesheet after Ore, as in the example above.
+**Ore has its own rules for states,** such as `button:hover`, and your rules win over those too. If your `.accept` rule
+changes a button's `background`, the button looks the same when players point at it. To change it then as well, add a rule
+of your own for `.accept:hover`.
 
 ### Decorations
 

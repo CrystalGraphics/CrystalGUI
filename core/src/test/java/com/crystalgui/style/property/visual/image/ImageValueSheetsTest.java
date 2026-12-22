@@ -18,6 +18,7 @@ import java.util.stream.Stream;
 import org.junit.Test;
 
 import com.crystalgui.render.image.CgUiImage;
+import com.crystalgui.style.property.CssWide;
 
 /**
  * Every image value the shipped sheets write: each {@code background}, {@code overlay}, {@code mask} and {@code outline}
@@ -40,7 +41,7 @@ public class ImageValueSheetsTest {
                 Matcher m = DECLARATION.matcher(text);
                 while (m.find()) {
                     String value = m.group(2).replace("!important", "").trim();
-                    if (value.contains("var(")) continue;
+                    if (value.contains("var(") || CssWide.of(value) != null) continue;
                     // `background` also takes which box to draw in, and a colour by its name
                     if (m.group(1).equals("background")) {
                         value = value.replaceAll("\\s+(border|padding|content)-box", "");

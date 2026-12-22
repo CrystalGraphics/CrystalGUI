@@ -12,6 +12,7 @@ import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.sheet.StyleRule;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.ui.dom.UIElementRegistry;
 
 /**
@@ -105,7 +106,7 @@ public class ShippedStyleRoundTripTest {
         List<String> paths = new ArrayList<>(StyleSheet.DEFAULT.importedFiles());
         paths.add("crystalgui:ui/themes/base.css");
         paths.add("crystalgui:ui/themes/crystal-dark.css");
-        paths.add("crystalgui:ui/styles/ore.css");
+        paths.addAll(StyleSheetRegistry.of("crystalgui:ore").importedFiles());
         paths.add("crystalgui:ui/styles/decorations.css");
         return paths;
     }

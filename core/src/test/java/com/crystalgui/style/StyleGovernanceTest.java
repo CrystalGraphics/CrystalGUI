@@ -4,6 +4,7 @@ import com.crystalgui.render.text.FontFamilyCache;
 import com.crystalgui.style.sheet.FontFaceRule;
 import com.crystalgui.style.sheet.FontFaces;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.style.variable.VariableTable;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
 import com.crystalgui.style.transition.TransitionSpec;
@@ -94,19 +95,25 @@ public class StyleGovernanceTest {
     /** The engine's structure sheets — every colour in them must be a token reference. The
      * built-in files are the ones crystal.css imports,
      * so renaming one without updating it fails here rather than silently shrinking coverage.
-     * ore.css is deliberately absent: it is a full sprite skin that an app asks for, whose colours are its own. */
+     * Ore's are {@link #ORE_SHEETS}: a full sprite skin that an app asks for, whose colours are its own. */
     private static final List<String> STRUCTURE_SHEETS = structureSheets();
 
+    /** The files ore.css imports. */
+    private static final List<String> ORE_SHEETS = partsOf(StyleSheetRegistry.of("crystalgui:ore"));
+
+    private static final List<String> EVERY_SHEET =
+            Stream.concat(STRUCTURE_SHEETS.stream(), ORE_SHEETS.stream()).toList();
+
     private static List<String> structureSheets() {
-        List<String> sheets = new ArrayList<>(userAgentParts());
+        List<String> sheets = new ArrayList<>(partsOf(StyleSheet.DEFAULT));
         sheets.add("decorations.css");
         return sheets;
     }
 
     /** {@code "crystalgui:ui/styles/base/reset.css"} → {@code "base/reset.css"}, relative to {@link #STYLES}. */
-    private static List<String> userAgentParts() {
+    private static List<String> partsOf(StyleSheet index) {
         List<String> parts = new ArrayList<>();
-        for (String file : StyleSheet.DEFAULT.importedFiles()) {
+        for (String file : index.importedFiles()) {
             parts.add(file.substring("crystalgui:ui/styles/".length()));
         }
         return parts;
@@ -134,8 +141,8 @@ public class StyleGovernanceTest {
     public void everyFileIsImportedIntoItsFoldersLayer() throws IOException {
         Path root = schemesDir().resolveSibling("styles");
         Map<String, String> layers = new HashMap<>();
-        Matcher line = Pattern.compile("@import \"([\\w/-]+\\.css)\" layer\\((\\w+)\\);")
-                .matcher(load(STYLES + "crystal.css"));
+        Matcher line = Pattern.compile("@import \"([\\w/-]+\\.css)\" layer\\(([\\w.]+)\\);")
+                .matcher(load(STYLES + "crystal.css") + load(STYLES + "ore.css"));
         while (line.find()) layers.put(line.group(1), line.group(2));
         Set<String> features = Set.of("editor", "graph", "game");
 
@@ -144,8 +151,10 @@ public class StyleGovernanceTest {
             for (Path file : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".css"))::iterator) {
                 String name = root.relativize(file).toString().replace('\\', '/');
                 if (!name.contains("/")) continue;
-                String folder = name.substring(0, name.indexOf('/'));
-                String layer = features.contains(folder) ? "features" : folder;
+                // Ore has the same folders, and its layers are inside one named ore
+                String prefix = name.startsWith("ore/") ? "ore/" : "";
+                String folder = name.substring(prefix.length(), name.indexOf('/', prefix.length()));
+                String layer = prefix.replace('/', '.') + (features.contains(folder) ? "features" : folder);
                 if (!layer.equals(layers.get(name))) offences.add(name + " is in " + layers.get(name) + ", not " + layer);
             }
         }
@@ -199,7 +208,7 @@ public class StyleGovernanceTest {
         }
 
         Set<String> offences = new TreeSet<>();
-        for (String sheet : STRUCTURE_SHEETS) {
+        for (String sheet : EVERY_SHEET) {
             for (CssSyntax.Rule rule : CssSyntax.rules(load(STYLES + sheet))) {
                 for (CssSyntax.Selector selector : rule.selectors()) {
                     Matcher each = SHEET_NAME.matcher(selector.text().replaceAll(":(nth|dir|lang|active)[\\w-]*\\([^)]*\\)", ""));
@@ -224,7 +233,7 @@ public class StyleGovernanceTest {
     @Test
     public void noSheetSpellsAPartInsideAPart() {
         List<String> offences = new ArrayList<>();
-        for (String sheet : STRUCTURE_SHEETS) {
+        for (String sheet : EVERY_SHEET) {
             Matcher nested = Pattern.compile("::part\\([^)]*\\)\\s*::part\\(").matcher(stripComments(load(STYLES + sheet)));
             while (nested.find()) offences.add(sheet + ": " + nested.group());
         }
@@ -239,8 +248,9 @@ public class StyleGovernanceTest {
     public void noRuleStartsFromAOneWordClass() {
         List<String> offences = new ArrayList<>();
         Pattern oneWord = Pattern.compile("(?m)^(?:[^{\\n ][^{\\n]*, *)?(\\.[a-z]+)(?=[\\s,:{])");
-        for (String sheet : STRUCTURE_SHEETS) {
-            if (sheet.equals("base/layout.css")) continue;
+        for (String sheet : EVERY_SHEET) {
+            // Both are classes for an app to use
+            if (sheet.equals("base/layout.css") || sheet.equals("ore/widgets/panel.css")) continue;
             Matcher at = oneWord.matcher(stripComments(load(STYLES + sheet)));
             while (at.find()) offences.add(sheet + ": " + at.group(1));
         }
@@ -302,9 +312,7 @@ public class StyleGovernanceTest {
     public void aThemesVariableHasNoFallback() {
         Set<String> themed = themed("crystal-dark.css", "islands-dark.css").keySet();
         List<String> offences = new ArrayList<>();
-        List<String> sheets = new ArrayList<>(STRUCTURE_SHEETS);
-        sheets.add("ore.css");
-        for (String sheet : sheets) {
+        for (String sheet : EVERY_SHEET) {
             Matcher use = VAR_WITH_FALLBACK.matcher(stripComments(load(STYLES + sheet)));
             while (use.find()) {
                 if (themed.contains(use.group(1))) offences.add(sheet + ": " + use.group());
@@ -552,7 +560,7 @@ public class StyleGovernanceTest {
     @Test
     public void everySyntaxTokenTheSheetReadsIsDefinedByEveryScheme() {
         Set<String> read = new TreeSet<>();
-        for (String part : userAgentParts()) {
+        for (String part : partsOf(StyleSheet.DEFAULT)) {
             Matcher matcher = Pattern.compile("var\\((--syntax-[a-z-]+)")
                     .matcher(stripComments(load(STYLES + part)));
             while (matcher.find()) read.add(matcher.group(1));
@@ -599,7 +607,7 @@ public class StyleGovernanceTest {
         // capture name -> (colour token, does the rule read the weight)
         Map<String, String> colourOf = new LinkedHashMap<>();
         Set<String> readsWeight = new LinkedHashSet<>();
-        for (String part : userAgentParts()) {
+        for (String part : partsOf(StyleSheet.DEFAULT)) {
             Matcher rules = rule.matcher(stripComments(load(STYLES + part)));
             while (rules.find()) {
                 String name = rules.group(1);
@@ -653,7 +661,7 @@ public class StyleGovernanceTest {
         if (!Files.isDirectory(queries)) return;      // the grammar module is not in this build
 
         Set<String> styled = new TreeSet<>();
-        for (String part : userAgentParts()) {
+        for (String part : partsOf(StyleSheet.DEFAULT)) {
             Matcher matcher = Pattern.compile("::highlight\\(([a-z.]+)\\)")
                     .matcher(stripComments(load(STYLES + part)));
             while (matcher.find()) styled.add(matcher.group(1));
@@ -699,7 +707,7 @@ public class StyleGovernanceTest {
     @Test
     public void everySymbolKindNamesACaptureTheSheetColours() {
         Set<String> styled = new TreeSet<>();
-        for (String part : userAgentParts()) {
+        for (String part : partsOf(StyleSheet.DEFAULT)) {
             Matcher matcher = Pattern.compile("::highlight\\(([a-z.]+)\\)")
                     .matcher(stripComments(load(STYLES + part)));
             while (matcher.find()) styled.add(matcher.group(1));
@@ -750,7 +758,7 @@ public class StyleGovernanceTest {
      * alone with no pack loaded). */
     @Test
     public void theUserAgentSheetKeepsItsContract() {
-        for (String part : userAgentParts()) {
+        for (String part : partsOf(StyleSheet.DEFAULT)) {
             String css = stripComments(load(STYLES + part));
             assertTrue(part + " must not use !important", !css.contains("!important"));
             assertTrue(part + " must not reference asset()", !css.contains("asset("));

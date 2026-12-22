@@ -1,0 +1,6 @@
+/* The arrows beside the count of problems keep their built-in look. */
+
+.inspection-previous,
+.inspection-next {
+    all: revert;
+}

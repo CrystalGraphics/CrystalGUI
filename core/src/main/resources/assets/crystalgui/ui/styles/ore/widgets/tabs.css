@@ -1,0 +1,56 @@
+/* Tabs: folders along the top of their pane. */
+
+tabview {
+    .tab-strip {
+        background: asset("crystalgui:ore", "rect") border-box;
+    }
+
+    .tab-panes {
+        background: asset("crystalgui:ore", "rect") border-box padding-box;
+    }
+
+    .tab-indicator::part(track) {
+        background: #1A1A1A;
+    }
+
+    .tab-indicator::part(thumb) {
+        background: #8C8C8C;
+    }
+
+    .tab-indicator::part(thumb):hover {
+        background: #B4B4B4;
+    }
+}
+
+tab {
+    height: 36px;
+    padding: 6px 6px 10px;
+    border-radius: 0;
+    background: asset("crystalgui:ore", "tab-off") border-box padding-box;
+    color: var(--ore-fg);
+    text-shadow: none;
+
+    &:hover {
+        background: asset("crystalgui:ore", "tab-off-hover") border-box padding-box;
+    }
+
+    /* Its sprite stands taller, so its name moves down with it */
+    &:checked {
+        padding: 10px 6px 6px;
+        background: asset("crystalgui:ore", "tab-on") border-box;
+        color: #FFFFFF;
+    }
+
+    &:checked:hover {
+        background: asset("crystalgui:ore", "tab-on-hover") border-box;
+    }
+
+    &:checked:focus-visible {
+        outline-offset: -4px 0 0 0;
+    }
+
+    &:disabled {
+        background: asset("crystalgui:ore", "tab-off") border-box padding-box;
+        color: #888888;
+    }
+}

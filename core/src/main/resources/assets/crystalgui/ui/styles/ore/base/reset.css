@@ -1,0 +1,8 @@
+/* Minecraft's own letters, everywhere. */
+
+* {
+    font-family: "Minecraft";
+    font-size: 20px;
+    /* They sit high on their line */
+    text-offset: 0 2px;
+}

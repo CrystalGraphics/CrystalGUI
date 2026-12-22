@@ -1,0 +1,30 @@
+/* Split views, and the dividers between their panes. */
+
+splitview {
+    width: 100%;
+    height: 100%;
+
+    > .split-divider {
+        width: 8px;
+        background: asset("crystalgui:ore", "divider");
+
+        &:hover {
+            background: asset("crystalgui:ore", "divider-hover");
+        }
+
+        &:active {
+            background: asset("crystalgui:ore", "divider-hover");
+            background-tint: var(--ore-pressed-tint);
+        }
+
+        &:focus-visible {
+            background: asset("crystalgui:ore", "divider-hover");
+            background-tint: #AACCFF;
+        }
+    }
+
+    &:state(vertical) > .split-divider {
+        width: auto;
+        height: 8px;
+    }
+}
