@@ -24599,27 +24599,27 @@ com/crystalgui/widget/svg/SvgElement
   implements com/crystalgui/ui/service/SelectableText
   method public <init> ()V
   method public <init> (Ljava/lang/String;)V
-  method public caretAt (FF)I
   method public append (Lcom/crystalgraphics/svg/SvgNode;)Lcom/crystalgui/widget/svg/SvgElement;
   method public currentTime ()F
+  method public caretAt (FF)I
   method public deselectAll ()Lcom/crystalgui/widget/svg/SvgElement;
   method public element (Lcom/crystalgraphics/svg/SvgNode;)Lcom/crystalgui/ui/dom/UIElement;
   method public find (Ljava/lang/String;)Lcom/crystalgraphics/svg/SvgNode;
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public inkOverflow ()Lcom/crystalgui/render/InkOverflow;
   method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
-  method public onLinkNode (Ljava/util/function/Consumer;)Lcom/crystalgui/widget/svg/SvgElement;
   method public onClick (Lcom/crystalgraphics/svg/SvgNode;Ljava/lang/Runnable;)Lcom/crystalgui/widget/svg/SvgElement;
   method public onClick (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/svg/SvgElement;
   method public onLink (Ljava/util/function/Consumer;)Lcom/crystalgui/widget/svg/SvgElement;
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
+  method public onLinkNode (Ljava/util/function/Consumer;)Lcom/crystalgui/widget/svg/SvgElement;
   method public paintsDynamically ()Z
   method public pauseAnimations ()Lcom/crystalgui/widget/svg/SvgElement;
   method public preserveAspectRatio (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
   method public refineHit (FF)Lcom/crystalgui/ui/dom/UIElement;
-  method public screenCTM (Lcom/crystalgraphics/svg/SvgNode;)Lorg/joml/Matrix4f;
   method public remove (Lcom/crystalgraphics/svg/SvgNode;)Lcom/crystalgui/widget/svg/SvgElement;
   method public selectSubString (Lcom/crystalgraphics/svg/element/SvgText;II)Lcom/crystalgui/widget/svg/SvgElement;
+  method public screenCTM (Lcom/crystalgraphics/svg/SvgNode;)Lorg/joml/Matrix4f;
   method public selectedText ()Ljava/lang/String;
   method public selectsText ()Z
   method public setCurrentTime (F)Lcom/crystalgui/widget/svg/SvgElement;
@@ -24632,6 +24632,7 @@ com/crystalgui/widget/svg/SvgElement
   method public wordAt (I)[I
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
 com/crystalgui/widget/svg/SvgForeignObjectElement
+  method public,static reloadFiles ()V
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;

@@ -50,7 +50,22 @@ final class CascadeDeclarations {
 
     /** The declarations of a {@code style} attribute. */
     static void inline(UIElement node, String block) {
-        declare(node, DeclarationParser.parseBlock(lengths(PAINT_FALLBACK.matcher(block).replaceAll(m -> m.group(1) + ": " + m.group(2) + ", " + fallback(m.group(3))))), StyleOrigin.INLINE, 0);
+        declare(node, inlineBlock(block), StyleOrigin.INLINE, 0);
+    }
+
+    private static List<StyleRule.Declaration> inlineBlock(String block) {
+        return DeclarationParser.parseBlock(lengths(PAINT_FALLBACK.matcher(block).replaceAll(m -> m.group(1) + ": " + m.group(2) + ", " + fallback(m.group(3)))));
+    }
+
+    /** Takes back what {@link #inline} or {@link #presentation} wrote from {@code block}. */
+    static void undeclare(UIElement node, String block, boolean inline) {
+        int colon = block.indexOf(':');
+        List<StyleRule.Declaration> declarations = inline ? inlineBlock(block)
+                : DeclarationParser.parseBlock(block.substring(0, colon) + ": " + spaced(block.substring(0, colon), block.substring(colon + 1).trim()));
+        for (StyleRule.Declaration each : declarations) {
+            node.getStyle().removeCandidates((StyleProperty<?>) each.property(), slot -> inline ? slot.origin() == StyleOrigin.INLINE
+                    : slot.origin() == StyleOrigin.STYLESHEET && slot.sourceOrder() == -1);
+        }
     }
 
     /** SVG writes a paint's fallback after a space, {@code url(#g) none}; CSS Fill and Stroke after a comma. */

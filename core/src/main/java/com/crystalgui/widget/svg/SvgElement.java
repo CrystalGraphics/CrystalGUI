@@ -28,17 +28,21 @@ import org.joml.Vector3f;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.service.FrameScheduler;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.api.canvas.CgCanvas;
+import com.crystalgraphics.mc.CgAssetReloader;
+import com.crystalgraphics.mc.CgReloadable;
 import com.crystalgraphics.svg.SvgDocument;
 import com.crystalgraphics.svg.element.SvgForeignObject;
 import com.crystalgraphics.svg.SvgGeometry;
@@ -118,17 +122,61 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
      * .reward .glow { opacity: 0.35; }              // the file's <circle class="glow">
      * }</pre>
      *
-     * A drawing nothing has to reach into is cheaper as a picture: {@code url()}, or {@code UIImage}.
+     * <ul>
+     *   <li>Saved while the game runs from the mod's sources, the file is read again ({@link SvgDocument#reload}): its new
+     *       shapes take the old ones' place, and what Java appended stays. {@link #onClick} by id still hears; a shape kept
+     *       from {@link #find} is no longer in the drawing.</li>
+     *   <li>A drawing nothing has to reach into is cheaper as a picture: {@code url()}, or {@code UIImage}.</li>
+     * </ul>
      *
      * @param path as {@code url()} takes: {@code mymod:textures/gui/potion.svg}
      */
     public SvgElement(String path) {
-        this(read(path));
+        this(SvgDocument.loadOrEmpty(Objects.requireNonNull(path, "path"), CascadeSvgSource.INSTANCE));
+        CgAssetReloader.track(saved, document.files());
+        FROM_FILES.add(this);
     }
 
-    private static SvgDocument read(String path) {
-        SvgDocument read = SvgDocument.load(Objects.requireNonNull(path, "path"), CascadeSvgSource.INSTANCE);
-        return read == null ? new SvgDocument() : read;
+    /** Those made from a file, for a resource reload. */
+    private static final Set<SvgElement> FROM_FILES = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
+
+    /** Reads again each one whose file now says something else: what a resource reload calls. Render thread. */
+    public static void reloadFiles() {
+        List<SvgElement> all;
+        synchronized (FROM_FILES) {
+            all = new ArrayList<>(FROM_FILES);
+        }
+        for (SvgElement each : all) each.saved();
+    }
+
+    /** What the reloader holds, weakly, so this field keeps it. */
+    private final CgReloadable saved = this::saved;
+    /** The file was saved and is not read again yet. */
+    private volatile boolean stale;
+    /** While the file's new nodes take the old ones' place. */
+    private boolean rereading;
+
+    /** On the render thread: the document this is in reads the file on its own, now or when this joins one. */
+    private void saved() {
+        stale = true;
+        UIDocument ui = document();
+        if (ui != null) ui.post(this::readAgain);
+    }
+
+    private void readAgain() {
+        if (!stale) return;
+        stale = false;
+        built = false;
+        rereading = true;
+        boolean changed = document.reload();
+        rereading = false;
+        built = true;
+        CgAssetReloader.track(saved, document.files());
+        if (!changed) return;
+        copyUses();
+        Box box = box();
+        if (box != null) box.markLayoutDirty();
+        repaint();
     }
 
     /** Over a document already read, which it takes as its own. */
@@ -438,6 +486,7 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         super.connected();
         wakeClock();
         UIDocument ui = document();
+        if (stale && ui != null) ui.post(this::readAgain);
         if (ui != null && foreign > 0) ui.scheduler().afterLayoutIfAbsent(this, fit);
     }
 
@@ -688,6 +737,18 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         }
     }
 
+    /** The classes this element has from the drawing's root. */
+    private Set<String> rootClasses = new HashSet<>();
+
+    /** The element of the nearest node after {@code node} that has one: what a reloaded file's nodes go before. */
+    @Nullable
+    private UIElement following(SvgNode node) {
+        if (!rereading || node.parent() == null) return null;
+        List<SvgNode> all = node.parent().children();
+        for (int i = all.indexOf(node) + 1; i < all.size(); i++) if (element(all.get(i)) != null) return element(all.get(i));
+        return null;
+    }
+
     /** What the document tells the UI: an element for each node, their style, and the picture. */
     private final class Hear implements SvgListener {
 
@@ -700,7 +761,10 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
                 element = twinFor(node);
                 if (element instanceof SvgTwin twin) twin.bind(node, SvgElement.this);
                 UIElement parent = node.parent() == null ? null : element(node.parent());
-                (parent == null ? SvgElement.this : parent).append(element);
+                if (parent == null) parent = SvgElement.this;
+                UIElement next = following(node);
+                if (next == null) parent.append(element);
+                else parent.insertAt(parent.children().indexOf(next), element);
             }
             node.host(element);
             wire(node, element);
@@ -717,6 +781,7 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
             if (!node.lang().isEmpty()) element.set(Attribute.LANG, node.lang());
             if (node == document.target()) element.set(Attribute.TARGET, true);
             for (String each : node.classes()) element.addClass(each);
+            if (node == document) rootClasses = new HashSet<>(node.classes());
             // A viewport clips what overflows it unless the author says otherwise
             if (node instanceof SvgViewport || node instanceof SvgSymbol || node instanceof SvgMarker) {
                 CascadeDeclarations.presentation(element, "overflow", "hidden");
@@ -731,6 +796,7 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
             UIElement element = element(node);
             if (element != null && element.parent() instanceof UIElement up) up.remove(element);
             focusable.remove(node);
+            if (titles != null && node instanceof SvgInfo) titles.setText(titleOf(document));
             if (node instanceof SvgText) selection.clear();
             if (element != null && node instanceof SvgForeignObject) foreign--;
             node.host(null);
@@ -746,6 +812,11 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         }
 
         @Override
+        public void undeclared(SvgNode node, String declarations, boolean inline) {
+            for (UIElement element : styled(node)) CascadeDeclarations.undeclare(element, declarations, inline);
+        }
+
+        @Override
         public void inlineDeclared(SvgNode node, String declarations) {
             for (UIElement element : styled(node)) CascadeDeclarations.inline(element, declarations);
         }
@@ -758,6 +829,13 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         @Override
         public void classesChanged(SvgNode node) {
             Set<String> now = new HashSet<>(node.classes());
+            if (node == document) {
+                // This element's own classes are the page's as well as the drawing's
+                for (String had : rootClasses) if (!now.contains(had)) removeClass(had);
+                for (String each : now) addClass(each);
+                rootClasses = now;
+                return;
+            }
             for (UIElement element : styled(node)) {
                 for (String had : new HashSet<>(element.getClasses())) if (!now.contains(had)) element.removeClass(had);
                 for (String each : now) element.addClass(each);

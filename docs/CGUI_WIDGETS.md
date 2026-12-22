@@ -1600,6 +1600,9 @@ one shape. It writes through the style's animation slot, above every rule. Of th
 - `svg.onClick("wood", () -> ...)` hears a click on the shape or group with that id, or Enter and Space while it has focus;
   `onClick(node, ...)` takes a node made in Java. A click is the left button let go where it went down, for links and SMIL too.
 - `svg.remove(node)` takes a node out, whichever group it is in.
+- `new SvgElement(path)` reads its file again when it is saved, or when a resource reload changes it (`SvgDocument.reload`): the
+  file's nodes are replaced, what Java appended or set on the root stays, a file not well formed changes nothing. Any file it named
+  (`<?xml-stylesheet?>`) counts. One made with `parse` has no file.
 - `svg.onLink(href -> ...)` receives a click on an `a`; `onLinkNode` gets the `a` itself. Nothing happens without one.
 - `tabindex` makes a node focusable (a negative one by click only), set before the node is appended. The focused node gets a ring
   in its `outline-color`.
