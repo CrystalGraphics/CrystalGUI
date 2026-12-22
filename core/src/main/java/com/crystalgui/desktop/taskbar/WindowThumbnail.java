@@ -81,7 +81,7 @@ public class WindowThumbnail extends UIElement {
     @Nullable
     private WindowFrame fadeFrom;
     private float fadeFromWidth, fadeFromHeight;
-    private long fadeStart, fadeNanos;
+    private double fadeStart, fadeSeconds;
 
     /** The sheet's box, read before anything is written: the fitted mode's maximum on each axis. */
     private float maxWidth = Float.NaN;
@@ -124,26 +124,26 @@ public class WindowThumbnail extends UIElement {
 
     /** The window this shows, or null for none. */
     public WindowThumbnail setFrame(@Nullable WindowFrame frame) {
-        return setFrame(frame, 0L);
+        return setFrame(frame, 0);
     }
 
     /**
-     * Shows another window, cross-fading from the one shown over {@code fadeNanos}: the old picture fades out at
+     * Shows another window, cross-fading from the one shown over {@code fadeSeconds}: the old picture fades out at
      * its own size while the new one fades in at its own. Zero, or no old picture, switches at once.
      *
      * <pre>{@code
-     * thumbnail.setFrame(next, 150_000_000L);   // a preview moving to another entry, over its slide
+     * thumbnail.setFrame(next, 0.15);   // a preview moving to another entry, over its slide
      * }</pre>
      */
-    public WindowThumbnail setFrame(@Nullable WindowFrame frame, long fadeNanos) {
+    public WindowThumbnail setFrame(@Nullable WindowFrame frame, double fadeSeconds) {
         fadeFrom = null;
-        if (fadeNanos > 0L && this.frame != null && this.frame != frame && this.frame.surface() != null
+        if (fadeSeconds > 0 && this.frame != null && this.frame != frame && this.frame.surface() != null
                 && !Float.isNaN(fitWidth)) {
             fadeFrom = this.frame;
             fadeFromWidth = fitWidth;
             fadeFromHeight = fitHeight;
             fadeStart = UIDocument.timeOf(this);
-            this.fadeNanos = fadeNanos;
+            this.fadeSeconds = fadeSeconds;
             repaint();
         }
         if (this.frame != null && this.frame != frame) this.frame.wantPicture(this, false);
@@ -290,7 +290,7 @@ public class WindowThumbnail extends UIElement {
         }
         float in = 1f;
         if (fadeFrom != null) {
-            in = (float) CgEasings.OUT_QUAD.ease(UIDocument.timeOf(this) - fadeStart, fadeNanos);
+            in = (float) CgEasings.OUT_QUAD.ease(UIDocument.timeOf(this) - fadeStart, fadeSeconds);
             Surface old = fadeFrom.surface();
             if (in >= 1f || old == null) {
                 fadeFrom = null;

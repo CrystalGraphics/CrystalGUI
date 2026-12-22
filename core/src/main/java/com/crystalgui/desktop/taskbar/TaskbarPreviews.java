@@ -57,15 +57,15 @@ import java.util.function.Supplier;
 public final class TaskbarPreviews {
 
     /** Windows' own wait before the first preview. */
-    private static final long HOVER_DELAY_NANOS = 500L * 1_000_000L;
+    private static final double HOVER_DELAY_SECONDS = 0.5;
 
     /** The wait before a panel that is already up moves to another entry: shorter than the first, as Windows'. */
-    private static final long SWITCH_DELAY_NANOS = 250L * 1_000_000L;
+    private static final double SWITCH_DELAY_SECONDS = 0.25;
 
     /**
      * How long a panel that has just appeared takes no pointer, while it rises. A move is {@link #move}.
      */
-    private static final long TRAVEL_NANOS = 150L * 1_000_000L;
+    private static final double TRAVEL_SECONDS = 0.15;
 
     /** The gap between the panel and the bar's top edge, in logical pixels. The rise itself is the sheet's. */
     private static final float GAP = 2f;
@@ -79,7 +79,7 @@ public final class TaskbarPreviews {
      * the first frame with nothing hovered would vanish the instant you set off towards it. Windows
      * leaves the same grace, and for the same reason.</p>
      */
-    private static final long LEAVE_GRACE_NANOS = 220L * 1_000_000L;
+    private static final double LEAVE_GRACE_SECONDS = 0.22;
 
     private final Taskbar taskbar;
     private final WindowPreview preview = new WindowPreview();
@@ -104,7 +104,7 @@ public final class TaskbarPreviews {
     private WindowFrame hovered;
     @Nullable
     private Button hoveredEntry;
-    private long hoveredSince;
+    private double hoveredSince;
 
     /** The window the panel is currently showing, or null when it is not up. */
     @Nullable
@@ -113,7 +113,7 @@ public final class TaskbarPreviews {
     private boolean pointerInPanel;
 
     /** When the pointer left both the entry and the panel, or 0 while it is on one of them. */
-    private long leftAt;
+    private double leftAt;
 
     /**
      * A placement waiting on a measurement, and whether it was an arrival or a move.
@@ -264,7 +264,7 @@ public final class TaskbarPreviews {
         hoveredGroup = null;
         hoveredEntry = null;
         pointerInPanel = false;
-        leftAt = 0L;
+        leftAt = 0;
         pendingPlacement = false;
         showing = null;
         cancelMotion();
@@ -364,10 +364,10 @@ public final class TaskbarPreviews {
         }
         UIDocument here = taskbar.document();
         if (hoveredGroup != null && here != null) {
-            leftAt = 0L;
+            leftAt = 0;
             // The same wait when a panel is already up: Windows' does not switch until the pointer rests.
             boolean asked = UIDocument.timeOf(taskbar) - hoveredSince
-                    >= (showing != null || rowEntry != null ? SWITCH_DELAY_NANOS : HOVER_DELAY_NANOS);
+                    >= (showing != null || rowEntry != null ? SWITCH_DELAY_SECONDS : HOVER_DELAY_SECONDS);
             if (asked && rowEntry != hoveredEntry) showRow(hoveredEntry, hoveredGroup);
             return true;
         }
@@ -381,9 +381,9 @@ public final class TaskbarPreviews {
 
         UIDocument window = taskbar.document();
         if (hovered != null && window != null) {
-            leftAt = 0L;
+            leftAt = 0;
             boolean elapsed = UIDocument.timeOf(taskbar) - hoveredSince
-                    >= (showing != null || rowEntry != null ? SWITCH_DELAY_NANOS : HOVER_DELAY_NANOS);
+                    >= (showing != null || rowEntry != null ? SWITCH_DELAY_SECONDS : HOVER_DELAY_SECONDS);
             preview.syncThumbnail();
             // FROM A ROW TO ONE WINDOW: the row stays until the wait is out, then gives way
             if (rowEntry != null) {
@@ -407,7 +407,7 @@ public final class TaskbarPreviews {
                 morphLeft = origin.x + slideRemaining(slideDx);
                 morphTop = origin.y + slideRemaining(slideDy);
                 // The pictures cross-fade over the slide, as Windows' do.
-                preview.setFrame(hovered, Desktop.animationsEnabled() ? (long) (move().duration() * 1e6) : 0L);
+                preview.setFrame(hovered, Desktop.animationsEnabled() ? move().duration() / 1000 : 0);
                 showing = hovered;
                 placeAndPlay(false);
             }
@@ -415,20 +415,20 @@ public final class TaskbarPreviews {
         }
 
         if (pointerInPanel) {
-            leftAt = 0L;
+            leftAt = 0;
             return true;
         }
         if (showing != null || rowEntry != null) {
-            long now = UIDocument.timeOf(taskbar);
-            if (leftAt == 0L) {
+            double now = UIDocument.timeOf(taskbar);
+            if (leftAt == 0) {
                 leftAt = now;
                 return true;
             }
-            if (now - leftAt < LEAVE_GRACE_NANOS) return true;
+            if (now - leftAt < LEAVE_GRACE_SECONDS) return true;
             dismiss();
             return false;
         }
-        leftAt = 0L;
+        leftAt = 0;
         return false;
     }
 
@@ -492,7 +492,7 @@ public final class TaskbarPreviews {
         // PLACED WHERE IT RESTS: the rise is the sheet's, started by dropping the placing class above. It takes no
         // pointer until it has arrived.
         placeAt(row, target.x, target.y);
-        if (entering) rowSettle = window.scheduler().after(row, TRAVEL_NANOS / 1e9, () -> row.setHitTest(true));
+        if (entering) rowSettle = window.scheduler().after(row, TRAVEL_SECONDS, () -> row.setHitTest(true));
         else row.setHitTest(true);
     }
 
@@ -635,7 +635,7 @@ public final class TaskbarPreviews {
         preview.setHitTest(false);
         float dx = fromLeft - target.x, dy = fromTop - target.y;
         if (entering || Math.abs(dx) < 0.01f && Math.abs(dy) < 0.01f) {
-            settle = window.scheduler().after(preview, TRAVEL_NANOS / 1e9, this::motionFinished);
+            settle = window.scheduler().after(preview, TRAVEL_SECONDS, this::motionFinished);
             return;
         }
         // The slide is a translate from where it was drawn to nothing: no layout while it moves

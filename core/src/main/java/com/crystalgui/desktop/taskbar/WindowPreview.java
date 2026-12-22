@@ -214,10 +214,10 @@ public class WindowPreview extends UIElement {
         return setFrame(frame, 0L);
     }
 
-    /** Points the preview at a window, cross-fading the picture from the last one over {@code fadeNanos}. */
-    public WindowPreview setFrame(@Nullable WindowFrame frame, long fadeNanos) {
+    /** Points the preview at a window, cross-fading the picture from the last one over {@code fadeSeconds}. */
+    public WindowPreview setFrame(@Nullable WindowFrame frame, double fadeSeconds) {
         this.frame = frame;
-        thumbnail.setFrame(frame, fadeNanos);
+        thumbnail.setFrame(frame, fadeSeconds);
         String text = frame == null ? "" : frame.getTitle();
         title.setText(text);
         titleTooltip.setText(text);

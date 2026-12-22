@@ -28,7 +28,7 @@ public enum NotificationDisplay {
      * A balloon that stays until it is dismissed, and the history.
      *
      * <p>Deliberately reachable but not the default, and the reasoning is recorded on
-     * {@code NotificationBalloons.LINGER_MS}: a failure that demands a click before the screen is usable
+     * {@code NotificationBalloons.LINGER_SECONDS}: a failure that demands a click before the screen is usable
      * again is its own kind of noise, and the history plus the unread mark already carry it. This exists so
      * a group whose messages genuinely must be acknowledged can say so — not so errors can be sticky
      * again.</p>

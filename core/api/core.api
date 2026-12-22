@@ -6643,7 +6643,7 @@ com/crystalgui/desktop/notification/NotificationBalloons
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final BALLOON_CLASS Ljava/lang/String;
   field public,static,final LAYER_CLASS Ljava/lang/String;
-  field public,static,final LINGER_MS F
+  field public,static,final LINGER_SECONDS D
   field public,static,final MAX_VISIBLE I
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> ()V
@@ -6781,7 +6781,7 @@ com/crystalgui/desktop/taskbar/WindowPreview
   method public frame ()Lcom/crystalgui/desktop/window/WindowFrame;
   method public isShowingPlaceholder ()Z
   method public setFrame (Lcom/crystalgui/desktop/window/WindowFrame;)Lcom/crystalgui/desktop/taskbar/WindowPreview;
-  method public setFrame (Lcom/crystalgui/desktop/window/WindowFrame;J)Lcom/crystalgui/desktop/taskbar/WindowPreview;
+  method public setFrame (Lcom/crystalgui/desktop/window/WindowFrame;D)Lcom/crystalgui/desktop/taskbar/WindowPreview;
   method public syncThumbnail ()Z
 com/crystalgui/desktop/taskbar/WindowPreviewRow
   access public,final
@@ -6809,7 +6809,7 @@ com/crystalgui/desktop/taskbar/WindowThumbnail
   method public paintDecoration (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public paintsDynamically ()Z
   method public setFrame (Lcom/crystalgui/desktop/window/WindowFrame;)Lcom/crystalgui/desktop/taskbar/WindowThumbnail;
-  method public setFrame (Lcom/crystalgui/desktop/window/WindowFrame;J)Lcom/crystalgui/desktop/taskbar/WindowThumbnail;
+  method public setFrame (Lcom/crystalgui/desktop/window/WindowFrame;D)Lcom/crystalgui/desktop/taskbar/WindowThumbnail;
   method public setHeightFixed (Z)Lcom/crystalgui/desktop/taskbar/WindowThumbnail;
   method public setSqueeze (F)V
   method public syncSize ()Z
@@ -19197,7 +19197,7 @@ com/crystalgui/ui/dom/UIDocument
   method public viewTransitions ()Ljava/util/List;
   method public workArea ()Lcom/crystalgui/ui/dom/UIElement;
   method public,static current ()Lcom/crystalgui/ui/dom/UIDocument;
-  method public,static timeOf (Lcom/crystalgui/ui/dom/UIElement;)J
+  method public,static timeOf (Lcom/crystalgui/ui/dom/UIElement;)D
 com/crystalgui/ui/dom/UIDocument$Local
   access public,final
   extends java/lang/Object

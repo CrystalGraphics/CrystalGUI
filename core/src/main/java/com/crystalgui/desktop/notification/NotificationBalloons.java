@@ -27,9 +27,9 @@ import java.util.List;
  *
  * <h3>Everything fades, errors included — unless a group says otherwise</h3>
  *
- * <p>Every balloon leaves on its own after {@link #LINGER_MS}, and is held open while the pointer is on it.
+ * <p>Every balloon leaves on its own after {@link #LINGER_SECONDS}, and is held open while the pointer is on it.
  * An earlier pass made {@code WARNING} and {@code ERROR} sticky on the grounds that a failure removing
- * itself unseen is a failure never told about — see {@link #LINGER_MS} for why that reasoning does not hold
+ * itself unseen is a failure never told about — see {@link #LINGER_SECONDS} for why that reasoning does not hold
  * once there is a history and an unread mark to carry it.</p>
  *
  * <p><b>Which notifications appear here at all is the group's decision, not this layer's.</b> Everything
@@ -68,7 +68,7 @@ public class NotificationBalloons extends UIElement {
      * line <em>and</em> reaching for an action. Anyone actually reading one is holding it open anyway: the wait
      * pauses while the pointer is on it.</p>
      */
-    public static final float LINGER_MS = 10_000f;
+    public static final double LINGER_SECONDS = 10;
 
     /**
      * How many auto-dismissing balloons may be up at once.
@@ -82,10 +82,10 @@ public class NotificationBalloons extends UIElement {
     /** One balloon on screen, and its wait before it leaves. */
     private static final class Live {
         final NotificationCard card;
-        /** Nanoseconds of its wait still to run, counted only while the pointer is off it. */
-        long remaining = (long) (LINGER_MS * 1e6);
+        /** Seconds of its wait still to run, counted only while the pointer is off it. */
+        double remaining = LINGER_SECONDS;
         /** When the running wait ends, on the document's clock. */
-        long deadline;
+        double deadline;
         /** Whether a wait is running: its timer may already be gone with a detach. */
         boolean waiting;
         Connection timer = Connection.DISCONNECTED;
@@ -107,7 +107,7 @@ public class NotificationBalloons extends UIElement {
             UIDocument attached = document();
             for (Live entry : live) wait(entry);
             return () -> {
-                for (Live entry : live) hold(entry, attached.timeline().nanos());
+                for (Live entry : live) hold(entry, attached.timeline().nanos() / 1e9);
             };
         });
         // NOT setHitTest(false): that applies to the whole subtree, so the balloons' own close buttons and
@@ -221,7 +221,7 @@ public class NotificationBalloons extends UIElement {
         for (Live entry : live) {
             if (entry.card.notification() != notification) continue;
             entry.card.restate();
-            entry.remaining = (long) (LINGER_MS * 1e6);
+            entry.remaining = LINGER_SECONDS;
             wait(entry);
             return;
         }
@@ -246,7 +246,7 @@ public class NotificationBalloons extends UIElement {
         if (document == null || entry.card.isHovered() || isSticky(entry.card.notification())) return;
         entry.waiting = true;
         entry.deadline = UIDocument.timeOf(this) + entry.remaining;
-        entry.timer = document.scheduler().after(this, entry.remaining / 1e9, () -> beginLeaving(entry));
+        entry.timer = document.scheduler().after(this, entry.remaining, () -> beginLeaving(entry));
     }
 
     /** Pauses its wait while the pointer is on it. */
@@ -255,10 +255,10 @@ public class NotificationBalloons extends UIElement {
     }
 
     /** Keeps what is left of its wait at {@code now}, on its document's clock, and stops it. */
-    private void hold(Live entry, long now) {
+    private void hold(Live entry, double now) {
         if (!entry.waiting) return;
         entry.waiting = false;
-        entry.remaining = Math.max(0L, entry.deadline - now);
+        entry.remaining = Math.max(0, entry.deadline - now);
         entry.timer.disconnect();
     }
 

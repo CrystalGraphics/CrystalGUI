@@ -60,7 +60,7 @@ public class BalloonTimingTest extends UiDocumentTestBase {
         service.show(Notification.info("Saved"));
         frame(0.3f);
         UIElement card = card();
-        frame(NotificationBalloons.LINGER_MS / 1000f - 0.25f);
+        frame((float) NotificationBalloons.LINGER_SECONDS - 0.25f);
         assertTrue("still there before its wait ends", card.isConnected());
         frame(0.3f);
         frame(0.05f);
@@ -78,7 +78,7 @@ public class BalloonTimingTest extends UiDocumentTestBase {
         int[] centre = centreOf(card);
         move(centre[0], centre[1]);
         frame();
-        frame(NotificationBalloons.LINGER_MS / 1000f + 1f);
+        frame((float) NotificationBalloons.LINGER_SECONDS + 1f);
         assertTrue("held while hovered", card.isConnected() && !card.isExiting());
     }
 
@@ -87,7 +87,7 @@ public class BalloonTimingTest extends UiDocumentTestBase {
         service.show(Notification.info("Saved"));
         frame(0.3f);
         UIElement card = card();
-        frame(NotificationBalloons.LINGER_MS / 1000f - 2f);
+        frame((float) NotificationBalloons.LINGER_SECONDS - 2f);
         layer.removeSelf();
         frame(5f);
         document.append(layer);
