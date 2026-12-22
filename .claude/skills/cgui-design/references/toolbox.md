@@ -52,6 +52,7 @@ link has the CSS and pictures of it, so open the page before writing any. Paths 
 | white text on white in Crystal Light | a colour written into the sheet | a variable, or `light-dark()` |
 | text over the world comes and goes | there's a cloud behind it | a backing, or `text-shadow` or a `stroke` round the letters |
 | a glow is cut off | an element round it clips, such as a scroller | make room with padding inside it |
+| a heavy or condensed font looks regular | `@font-face` doesn't say which weights and widths the file has | add `font-weight: 100 1000; font-stretch: 25% 151%;` with the file's own ranges |
 | it looks blurry | pixel art scaled by 1.5 | whole multiples, and `image-rendering: pixelated` |
 | one line of web CSS does nothing | it's one of the few that are missing, or it's about phones, printers or browsers | read the log, then `web-compatibility.md`. If you needed it, tell the user |
 

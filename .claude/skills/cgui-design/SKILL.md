@@ -5,13 +5,22 @@ description: Design a CrystalGUI interface that looks made for its subject, then
 
 # Designing a UI for CrystalGUI
 
-You're the designer as well as the programmer. **A player should be able to tell what this UI belongs to with its title
-covered up.** Correct CSS isn't the goal here. It's the least that's expected.
+You're the designer as well as the programmer. Correct CSS isn't the goal here. It's the least that's expected. **First decide
+which of these it is:**
+
+- **Something people play with**, such as a game screen, a menu or the HUD, looks like **a modern AAA game**: GTA, Call of Duty, the
+  PS5's own menus. Sharp, professional and confident, and never a phone game. A player can tell what it belongs to with its
+  title covered up.
+- **Something people work in**, such as the workbench, Crystal Editor or a lab, looks like **a professional editor**: Blender and
+  Unreal for scenes, graphs, materials and time, and IntelliJ and VS Code for code. ArtCraft's open-source apps, such as
+  MaterialCraft and FilmCraft, show how to build one.
 
 The user's words always win. If they ask for a look this file warns about, make it well.
 
 | Read | When |
 |---|---|
+| [`references/aaa-look.md`](references/aaa-look.md) | first, for something people play with |
+| [`references/tool-look.md`](references/tool-look.md) | first, for something people work in |
 | [`references/kinds-of-ui.md`](references/kinds-of-ui.md) | always, the part for your kind of UI |
 | [`references/toolbox.md`](references/toolbox.md) | before you plan the look: what CrystalGUI can draw, and what will catch you out |
 | [`references/ai-slop.md`](references/ai-slop.md) | when you attack your plan, and again with the pictures open |
@@ -41,7 +50,7 @@ flexbox and round corners is wasting it.
 Save it as `build/design/<name>/brief.md`. If the user didn't say something, decide it and mark it *assumed*. Ask only when
 a wrong guess would waste the whole design.
 
-- **What it's about**, in the game's world: not *a shop*, but *a swamp witch who sells potions out of her hut*.
+- **What it's about**, in the game's world: not *a shop*, but *the black market under the harbour, where stolen gear is sold*.
 - **Who uses it, and when.** Once, or a hundred times a day? Standing safely, or in the middle of a fight?
 - **The one thing it's for**, and what the player's eye has to land on first.
 - **Where it shows:** a window, a game screen or the HUD. This decides more than anything else.
@@ -52,25 +61,29 @@ a wrong guess would waste the whole design.
 |---|---|---|
 | For | tools, settings, editors, and anything used beside other windows | a place, a character, a boss or a moment |
 | Colours | theme variables only, so it follows light and dark | its own, named once on its root element |
-| Its character comes from | layout, contents, and one detail | everything, but still with one thing in charge |
+| Its character comes from | layout, contents, and one detail | its picture, light, font and accent (`aaa-look.md`) |
 
 ## 2. Plan it, before any code
 
 Add these to the brief. Keep it under a page.
 
-1. **Three things from the subject's world** that you can see or touch, such as cork, wax seals and pond water. The
-   colours, shapes and movement come from these.
+1. **The picture.** What real place, item or character fills the screen, from where, and in what light? The colours and the
+   accent come from it. A tool that follows the player's theme doesn't need one.
 2. **Colours:** four to six, each with a job. Say which one means *press this*, and use it for nothing else.
 3. **Text:** which font does which job, and three or four sizes. Body text at `20px` is CrystalGUI's normal.
 4. **Layout:** two or three quick ASCII sketches that are really different, then your choice and why.
-5. **The one memorable thing.** One. It might be a shape, a material, a movement or a picture. Everything round it stays
+5. **The one memorable thing.** One. In a game screen it's usually the picture, or the name set huge across it. Everything round it stays
    quiet.
 6. **What moves**, and what each movement tells the player.
 
 ### Then attack the plan
 
-**Swap the subject for another one: a bank for the potion stall.** Whatever still fits was a default, not a choice.
-Change it, or be able to say why it belongs. Write down what you changed.
+**Swap the subject for another one: a farm for the black market.** The layout may survive, because good layouts do. The
+picture, light, accent and words shouldn't. If they still fit, they were defaults. Write down what you changed.
+
+**For a game screen, ask whether it's a phone game.** Go down the table at the top of [`aaa-look.md`](references/aaa-look.md). Anything drawn, cute,
+puffy or pretending to be an object goes. **For a tool, name the program and the panel you're
+following**, and go down the lists in [`tool-look.md`](references/tool-look.md) instead of swapping the subject.
 
 **Then read [`ai-slop.md`](references/ai-slop.md)**, which has the patterns that give away a design nobody chose, and what to do
 instead. These are the ones CrystalGUI designs fall into first. Any of them can be right if the subject asks for it:
@@ -81,7 +94,8 @@ instead. These are the ones CrystalGUI designs fall into first. Any of them can 
 | glass on every panel | nobody chose a surface. Glass is for seeing the game behind, once |
 | everything in the same rounded card, and cards inside cards | nobody decided what matters most |
 | a grey bevelled box | vanilla, copied without vanilla's reason. For a real vanilla look, use the Ore stylesheet |
-| parchment for anything about quests | the first idea everybody has |
+| parchment, wooden signs, scrolls and paper tags | the first idea everybody has, and it's a phone game's |
+| a scene or a character built out of CSS shapes | there was no real picture, so find one |
 | emoji as icons | a placeholder that stayed. Use the real item, block or mob, or an SVG |
 | small capitals above every heading, `A · B · C`, an arrow on every button | web-page habits |
 | everything fades and slides in; every card grows on hover | movement that says nothing |
@@ -90,9 +104,11 @@ instead. These are the ones CrystalGUI designs fall into first. Any of them can 
 > **Before:** *"A dark panel with gold borders. Potions in a grid of rounded cards that glow on hover."* It could sell
 > anything.
 >
-> **After:** *"Bottles hang on strings from a beam across the top, and each sways when you point at it. The price is a
-> paper tag tied to its neck. The one you're holding is lit from behind, so you see the colour of the liquid. The rest is
-> dark, plain wood."* It could only be her stall, and the light from behind is the one bold thing.
+> **After:** *"One bottle fills the right half, live in 3D, lit from behind so the liquid glows green. Its name is set huge and
+> condensed on the left, with the price and what it does in small white text under it, then one solid white* Buy *button.
+> The rest of the stock is a row of dim bottles along the bottom, and the chosen one is bright, with a clean white outline.
+> Behind it all is her hut at night, dark and out of focus."* The liquid is the only colour on the screen, so it's the one
+> bold thing.
 
 ## 3. Cover every state
 
@@ -104,7 +120,7 @@ List the ones this UI can really be in, with what the player sees and what they 
 | **Loading**, such as waiting for the server | the same layout with its places held, so nothing jumps | a spinner on an empty page |
 | **Can't do it** | the button is disabled, and the reason is beside it: *"You need 4 more emeralds"* | a grey button and silence |
 | **Went wrong** | what happened, and what to do: *"The stall sold out of this. Pick another."* | *"Error"* |
-| **Done** | the thing itself changes: the bottle leaves its string | a message about it |
+| **Done** | the thing itself changes: the bottle is gone from the row | a message about it |
 | **Too much** | 200 rows, a 40-letter name, `1,284,000` | a design that only fits the sample |
 
 Then each control: pointed at, pressed, focused by the keyboard, chosen, disabled. **Focus has to be visible.** The theme
@@ -148,7 +164,8 @@ Open every picture, and go through these in order. Write down what you see, not 
 3. **Read every word.** Is anything cut off, touching an edge, or too faint? Aim for a contrast of 4.5 to 1, or 3 to 1 for
    text from `28px`.
 4. **Follow the edges.** Do things that belong together line up, and sit closer to each other than to the rest?
-5. **Cover the title.** What is this UI about? If you can't tell, go back to the plan. More decoration won't fix it.
+5. **Cover the title.** What is this UI about? If you can't tell, change the picture. More decoration won't fix it. Then put
+   it beside the real thing in your mind, such as a PS5 menu or Unreal's Details panel: what looks homemade?
 6. **Do the count** at the end of [`ai-slop.md`](references/ai-slop.md).
 7. **Take one thing away.** There's nearly always a border, shadow or label it's better without.
 

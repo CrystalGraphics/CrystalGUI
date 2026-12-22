@@ -11,7 +11,7 @@ together is slop, whatever the reasons.** The user's words still win: if they as
 | Slop | Why it happens | Instead |
 |---|---|---|
 | purple into blue, or purple with gold | it means *magic* to nobody in particular | take the colours from the things in the brief. Pond water is brown-green, not teal |
-| near-black, grey text and one neon accent | it hides weak layout | choose dark because the place is dark. Then make it the dark *of* something: soot, deep water, wet slate |
+| flat near-black, grey text and one neon accent, with nothing behind it | it hides weak layout | dark with one accent is right for a game, over a real picture and with real light. The dark comes from the scene, and so does the accent |
 | cream, a serif and a clay orange | the *tasteful* version of the same habit | paper only if it's made of paper |
 | every rarity, stat and category in its own bright colour | colour used as decoration | colour for what matters now. Give the rest a shape, a place or a word |
 | a gradient on every surface | flat looked unfinished | light comes from one side. Decide which, and light only what it would reach |
@@ -68,8 +68,9 @@ together is slop, whatever the reasons.** The user's words still win: if they as
 ## Running away from slop is slop too
 
 If you swap purple for a *surprising* acid green, turn everything square, or tilt the cards, you've chosen from the other
-list. **The way out isn't a stranger style. It's a truer subject.** Go back to the three real things in your brief, and ask
-what this would be if somebody in that world had made it with their hands.
+list. So is making it cute: a wooden sign, a drawn character or a handmade scene has plenty of character, and it's a phone game.
+**The way out isn't a stranger style. It's a better picture, stronger type and less of everything else**
+([`aaa-look.md`](aaa-look.md)).
 
 ## The count
 
