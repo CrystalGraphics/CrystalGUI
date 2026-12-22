@@ -136,21 +136,27 @@
             .status-chart::before { background: rgb(1 12 18 / 0.55); }
             .status-radar::part(fill) { background: rgb(255 255 255 / 0.74); }
         }
-        /* Each corner's name, inside it and outlined, since a high attribute's colour reaches under it */
+        /* Each corner's name, inside it and the same distance from both its sides */
         &.chart-named {
             .chart-label {
-                display: flex; position: absolute; left: calc(50% - 40px); top: calc(50% - 15px); width: 80px; line-height: 30px; text-align: center;
-                font-size: 24px; font-weight: 700; color: color-mix(in oklab, var(--stat) 62%, white);
-                stroke: black; stroke-width: 4px; stroke-align: outset; stroke-linejoin: round;
-                transform: rotate(calc(var(--at) - 30deg)) translateY(calc(58px - var(--reach))) rotate(calc(30deg - var(--at)));
+                display: flex; position: absolute; line-height: 30px;
+                font-size: 22px; font-weight: 700; color: color-mix(in oklab, var(--stat) 62%, white);
+                stroke: #03141b; stroke-width: 2.5px; stroke-align: outset; stroke-linejoin: round;
             }
+            .status-chart > :nth-last-child(6) { left: 201px; top: 69px; }
+            .status-chart > :nth-last-child(5) { right: 201px; top: 69px; }
+            .status-chart > :nth-last-child(4) { right: 37px; top: 355px; }
+            .status-chart > :nth-last-child(3) { right: 201px; bottom: 71px; }
+            .status-chart > :nth-last-child(2) { left: 201px; bottom: 71px; }
+            .status-chart > :nth-last-child(1) { left: 37px; top: 355px; }
+            .status-radar::part(point), .status-radar-next::part(point) { display: none; }
         }
         .attributes { position: absolute; left: 285px; top: 550px; width: 300px; height: 384px; }
         .row { border: none; }
         .row-colour { display: none; }
         .row-name { font-size: 22px; }
-        .row-value, .row-next { font-size: 26px; }
-        .row-next { margin-left: 10px; }
+        .row-value { font-size: 26px; }
+        .row.previewed .row-next { display: none; }
         .row-raise { width: 62px; height: 36px; margin-left: 16px; font-size: 18px; }
         .row-xp { display: flex; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--rpg-line); }
         .row-xp::before { content: ""; height: 100%; width: calc(var(--full) * 100%); background: color-mix(in oklab, var(--stat) 80%, white); }
@@ -163,9 +169,13 @@
         .status-amount { padding: 0 9px; }
         .status-amounts .status-hint, .status-cost { font-size: 16px; }
 
-        /* The fighter, on the bare floor */
+        /* The fighter, on the bare floor. Their shadow is the page's, under the chart, or it dims the chart's names */
         .stage { margin-left: -403px; }
         .stage-disc, .stage-radar, .stage-radar-next, .stage-label { display: none; }
+        .status::before {
+            content: ""; position: absolute; left: calc(50% - 198px); top: 807px; width: 490px; height: 168px;
+            background: radial-gradient(closest-side, rgb(0 8 12 / 0.8), rgb(0 8 12 / 0.7) 45%, rgb(0 8 12 / 0.24) 72%, rgb(0 8 12 / 0));
+        }
 
         /* What the scouter reads: two lists, each scrolling when a mod adds to it */
         .status-reading { position: absolute; right: 80px; top: 196px; width: 410px; height: 186px; justify-content: flex-end; gap: 8px; }
