@@ -48,6 +48,7 @@ import com.crystalgui.core.async.UiSequence;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.render.InkOverflow;
 import com.crystalgraphics.trace.CgTrace;
+import com.crystalgraphics.util.trace.CgChannels;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.render.Surface;
@@ -364,7 +365,27 @@ public final class BoxPainter {
      * One box and what it paints. {@code asContext}: its stacking context's lists as well as its normal flow, true for
      * a stacking context and for the root of a paint.
      */
+    private static final int SEGMENT_KEY = CgTrace.name("segment:key"), SEGMENT_REPLAY = CgTrace.name("segment:replay"),
+            SEGMENT_RECORD = CgTrace.name("segment:record"), SEGMENT_KEEP = CgTrace.name("segment:keep"),
+            SEGMENT_PLACE = CgTrace.name("segment:place");
+
     private void paintBox(Box box, CgUiPaintContext ctx, Matrix4f base, boolean asContext) {
+        if (!CgTrace.isEnabled(UiTrace.PAINT) && !CgTrace.isEnabled(CgChannels.GPU_PASSES)) {
+            paintBoxNow(box, ctx, base, asContext);
+            return;
+        }
+        String label = layerLabel(box.node());
+        String outer = ctx.canvas().traceOwner(label);
+        long t = CgTrace.stamp(UiTrace.PAINT);
+        try {
+            paintBoxNow(box, ctx, base, asContext);
+        } finally {
+            CgTrace.zoneDone(UiTrace.PAINT, "paint:" + label, t);
+            ctx.canvas().traceOwner(outer);
+        }
+    }
+
+    private void paintBoxNow(Box box, CgUiPaintContext ctx, Matrix4f base, boolean asContext) {
         UiSequence.checkpoint();
         float opacity = box.opacity();
         // Unseen, unless the compositor fades it in: then it is painted, as Chromium paints an element whose opacity
@@ -1068,13 +1089,16 @@ public final class BoxPainter {
      */
     private void paintOwnBefore(Box box, ComputedStyle style, UIElement node, CgUiPaintContext ctx, Radii radii,
                                 boolean glass) {
+        long t = CgTrace.stamp(UiTrace.PAINT);
         int key = keyOf(box, node, ctx, BoxReplay.BEFORE);
+        CgTrace.zoneDone(UiTrace.PAINT, SEGMENT_KEY, t);
         // Outside the segment, which a pass of its own would keep from being replayed
         if (glass && visible(style) && paintBackdrop(box, style, ctx, radii)) placeGlass(box, ctx, key != SAME);
-        if (key == SAME && !checked(box, BoxReplay.BEFORE) && box.replay.replay(BoxReplay.BEFORE, ctx)) {
+        if (key == SAME && !checked(box, BoxReplay.BEFORE) && replayed(box, ctx, BoxReplay.BEFORE)) {
             place(box, ctx, BoxReplay.BEFORE, false);
             return;
         }
+        t = CgTrace.stamp(UiTrace.PAINT);
         ctx.beginSegment();
         if (visible(style)) {
             holdAnimations(box, style, ctx.canvas());
@@ -1082,17 +1106,21 @@ public final class BoxPainter {
             node.paintContent(ctx, box);
             ctx.canvas().hold(null);
         }
+        CgTrace.zoneDone(UiTrace.PAINT, SEGMENT_RECORD, t);
         endSegment(box, node, ctx, BoxReplay.BEFORE, key);
         place(box, ctx, BoxReplay.BEFORE, true);
     }
 
     /** A box's own paint over its children, as one segment. */
     private void paintOwnAfter(Box box, ComputedStyle style, UIElement node, CgUiPaintContext ctx) {
+        long t = CgTrace.stamp(UiTrace.PAINT);
         int key = keyOf(box, node, ctx, BoxReplay.AFTER);
-        if (key == SAME && !checked(box, BoxReplay.AFTER) && box.replay.replay(BoxReplay.AFTER, ctx)) {
+        CgTrace.zoneDone(UiTrace.PAINT, SEGMENT_KEY, t);
+        if (key == SAME && !checked(box, BoxReplay.AFTER) && replayed(box, ctx, BoxReplay.AFTER)) {
             place(box, ctx, BoxReplay.AFTER, false);
             return;
         }
+        t = CgTrace.stamp(UiTrace.PAINT);
         ctx.beginSegment();
         if (visible(style)) {
             // Over the children: an inline element's own background is under its words
@@ -1101,14 +1129,18 @@ public final class BoxPainter {
             paintOverlay(box, style, ctx);
             paintOutline(box, style, ctx);
         }
+        CgTrace.zoneDone(UiTrace.PAINT, SEGMENT_RECORD, t);
         endSegment(box, node, ctx, BoxReplay.AFTER, key);
         place(box, ctx, BoxReplay.AFTER, true);
     }
 
-    /**
-     * Where {@code segment} just drew in the surface being walked, if one is: the bounds of its draws, or its own ink
-     * where those are not known. {@code changed}: painted, not replayed. @see Surface
-     */
+    private static boolean replayed(Box box, CgUiPaintContext ctx, int segment) {
+        long t = CgTrace.stamp(UiTrace.PAINT);
+        boolean replayed = box.replay.replay(segment, ctx);
+        CgTrace.zoneDone(UiTrace.PAINT, SEGMENT_REPLAY, t);
+        return replayed;
+    }
+
     /** The lines of a box's inline runs. */
     private static void paintInline(Box box, CgUiPaintContext ctx) {
         // The words are the box's content: they scroll with it and are clipped as its children are
@@ -1138,9 +1170,14 @@ public final class BoxPainter {
         canvas.restore();
     }
 
+    /**
+     * Where {@code segment} just drew in the surface being walked, if one is: the bounds of its draws, or its own ink
+     * where those are not known. {@code changed}: painted, not replayed. @see Surface
+     */
     private void place(Box box, CgUiPaintContext ctx, int segment, boolean changed) {
         CgKeptLayer.Walk walk = walking;
         if (walk == null) return;
+        long began = CgTrace.stamp(UiTrace.PAINT);
         // WHAT IT DREW, not what it might: an overlay sized to a whole canvas that drew one outline damages the outline.
         if (!ctx.segmentDrawn(ink)) {
             float[] t = ctx.canvas().transform(affine);
@@ -1148,6 +1185,7 @@ public final class BoxPainter {
         }
         if (box.replay == null) box.replay = new BoxReplay();
         box.replay.place(ctx.canvas(), walk, segment, ink[0], ink[1], ink[2], ink[3], changed);
+        CgTrace.zoneDone(UiTrace.PAINT, SEGMENT_PLACE, began);
     }
 
     /**
@@ -1170,6 +1208,12 @@ public final class BoxPainter {
 
     /** Ends a box's segment, keeping what it drew when a key speaks for it, or comparing it in check mode. */
     private static void endSegment(Box box, UIElement node, CgUiPaintContext ctx, int segment, int key) {
+        long t = CgTrace.stamp(UiTrace.PAINT);
+        landSegment(box, node, ctx, segment, key);
+        CgTrace.zoneDone(UiTrace.PAINT, SEGMENT_KEEP, t);
+    }
+
+    private static void landSegment(Box box, UIElement node, CgUiPaintContext ctx, int segment, int key) {
         if (key == UNKEYED) {
             ctx.endSegment();
         } else if (key == SAME && checked(box, segment)) {

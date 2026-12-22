@@ -17,10 +17,11 @@ channel the map names, and read the coverage (`unzoned`, `unexplained`, `GAP`, `
 |---|---|---|---|
 | `crystalgui.frame` | the frame's phases and counters | two clock reads a zone | every timing question |
 | `crystalgui.flow` | spans for chains across or outside frames: open a file, close a tab, an edit, a search | the same | "this action is slow" |
+| `crystalgui.paint` | **detail**, on only by its full name: a zone per painted element, `paint:<type>.<class>`, and the steps inside it, `segment:key`, `replay`, `record`, `keep` and `place`. With `crystalgraphics.gpu.passes` on as well, each GPU pass is named after the element that drew it | a few zones an element | `paint:tree` is the cost and you need to know whose |
 | `crystalgui.fs` | the workspace server's filesystem: `fs:stat`, `fs:reconcile.sweep`, `watch-rechecked`, `watch-sweep-busy` | cheap | a watcher hitch, or a sweep that stopped (`watch-sweep-busy` climbing) |
 | `crystalgui.blame` | a stack walk per invalidation, as `invalidated-by` markers | **expensive** | who causes churn. **Never while timing** |
 
-`CgTrace.enable("crystalgui")` takes them all. The default for a UI question:
+`CgTrace.enable("crystalgui")` takes them all, except `crystalgui.paint`. The default for a UI question:
 
 ```
 -Dcrystalgraphics.trace.channels=crystalgui.frame,crystalgui.flow,crystalgraphics,gpu
@@ -161,6 +162,7 @@ frame.
 |---|---|---|
 | The frame's phases | frame | `ui/dom/UIDocument`, `style/StyleEngine`, `ui/box/BoxTree`, `BoxPainter` |
 | Paint, segments, surfaces | frame, gpu | `render/CgUiPaintContext`, `PaintSegments`, `Surface`, `ui/box/BoxPainter` |
+| Paint, by element | paint | `ui/box/BoxPainter` (`paintBox`, `replayed`, `endSegment`, `place`) |
 | SVG | frame | CrystalGraphics' `SvgPicture` (`svg.load`, `svg.parse`) |
 | Jobs | `crystalgraphics.async` | `CgJob`: `job.then`, `job.task`; `frame:jobs` is the drain |
 | The editor | frame, flow | `widget/texteditor/TextEditor`, its `part/`, `fold/`, `lang/`, `doc/` |
