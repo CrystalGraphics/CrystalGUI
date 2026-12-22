@@ -9296,6 +9296,7 @@ com/crystalgui/render/CgUiPaintContext
   method public paintingElement ()Lcom/crystalgui/ui/dom/UIElement;
   method public paintingElement (Lcom/crystalgui/ui/dom/UIElement;)V
   method public passes (Ljava/util/function/Consumer;)V
+  method public plane (Ljava/lang/Object;)Lcom/crystalgui/render/Surface;
   method public recordFrame (II)V
   method public releaseTexture (Lcom/crystalgraphics/render/graph/CgGraphTexture;)V
   method public replay (Lcom/crystalgraphics/api/canvas/CgPaintChunk;)Z
@@ -9356,6 +9357,7 @@ com/crystalgui/render/Surface
   method public picturedFrom (FF)V
   method public thumbnailStale ()Z
   method public walk (Lcom/crystalgui/render/CgUiPaintContext;Ljava/lang/Object;JJJFFFF)Lcom/crystalgraphics/api/canvas/CgKeptLayer$Walk;
+  method public walk (Lcom/crystalgui/render/CgUiPaintContext;Ljava/lang/Object;JJJFFFFLorg/joml/Matrix3fc;)Lcom/crystalgraphics/api/canvas/CgKeptLayer$Walk;
   method public walkAgain ()V
 com/crystalgui/render/Surface$Owner
   access public,abstract,interface
@@ -21114,6 +21116,7 @@ com/crystalgui/widget/composite/RadarChart
   method public getMax ()D
   method public getRings ()I
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
+  method public paintsDynamically ()Z
   method public setAxes (Ljava/util/Collection;)Lcom/crystalgui/widget/composite/RadarChart;
   method public setAxisColors ([I)Lcom/crystalgui/widget/composite/RadarChart;
   method public setAxisDetails (Ljava/util/List;)Lcom/crystalgui/widget/composite/RadarChart;
@@ -23667,6 +23670,7 @@ com/crystalgui/widget/scene/SceneView
   method public paintedVersion ()J
   method public paintsDynamically ()Z
   method public pick (FFLjava/util/function/Consumer;)V
+  method public samples (I)Lcom/crystalgui/widget/scene/SceneView;
   method public scene ()Lcom/crystalgraphics/render/scene/CgScene;
   method public selection ()Lcom/crystalgui/widget/scene/SceneSelection;
   method public structure (Lcom/crystalgraphics/mc/level/CgStructure;)Lcom/crystalgui/widget/scene/SceneView;
