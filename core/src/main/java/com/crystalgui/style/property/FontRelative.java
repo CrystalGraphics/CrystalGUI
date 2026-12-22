@@ -30,7 +30,7 @@ import com.crystalgui.style.CssLength;
  * <p>{@link #compute()} on a font-relative value answers against {@link #REFERENCE_FONT_SIZE} rather than
  * failing, so a consumer that never resolves — serialization, a test reading a declaration directly —
  * gets a sane number instead of one that is silently a tenth of what it should be. It is the size
- * {@code ua/core.css}'s universal rule gives every element, so for an unstyled element it is also the
+ * {@code base/reset.css}'s universal rule gives every element, so for an unstyled element it is also the
  * right answer.</p>
  */
 public interface FontRelative<T> {
@@ -38,7 +38,7 @@ public interface FontRelative<T> {
     /**
      * The font size an unresolved {@code em} is computed against.
      *
-     * <p>{@code * { font-size: 10 }} in {@code ua/core.css} — see the type note. Deliberately the same
+     * <p>{@code * { font-size: 10 }} in {@code base/reset.css} — see the type note. Deliberately the same
      * number rather than a private constant, because the two being different would make an unresolved
      * value wrong in a way nothing would report.</p>
      */

@@ -78,7 +78,7 @@ public final class BoxStyle {
      * and it clipped its own content away, which on screen is a popup that does not open.</p>
      *
      * <p>The old engine forced this from the widget side — top-layer promotion wrote
-     * {@code position: absolute} at IMPORTANT origin, and {@code ua/overlays.css} still says so in a
+     * {@code position: absolute} at IMPORTANT origin, and {@code widgets/resizer.css} still says so in a
      * comment. The new engine may not write into the cascade at all, and should not have to: being
      * hosted somewhere other than where you sit in the tree is exactly what out-of-flow MEANS, so it
      * is the box tree's fact rather than a style a widget has to remember.</p>

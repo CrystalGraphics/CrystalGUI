@@ -1,0 +1,4 @@
+/* The Application Inspector: its tree fills the window, which a tree with no height of its own draws nothing in. */
+.app-inspector { width: 100%; height: 100%; flex-direction: column; padding: 8px; }
+
+.app-inspector-tree { width: 100%; height: 0px; flex-grow: 1; }

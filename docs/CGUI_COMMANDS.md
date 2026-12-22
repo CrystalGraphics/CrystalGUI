@@ -10,7 +10,7 @@ Every command this codebase declares, swept on 2026-09-21 so icons can be assign
 > it either way -- see `docs/CGUI_WORKBENCH_SERVICES.md` § Making things.
 
 `Command.icon(String iconId)` was already read by `MenuBuilder` and already styled by
-`menu.__has-icons__` in `ua/overlays.css` — the whole path existed and had simply never been
+`menu.__has-icons__` in `widgets/menu.css` — the whole path existed and had simply never been
 called. Wiring it up was a data pass, not a feature.
 
 | Command | Mark |

@@ -1,0 +1,154 @@
+workbench .__activity-bar__ .__insertion__ {
+    margin-bottom: 4px;
+}
+
+workbench .__activity-bar__ .__stripe-separator__ {
+    width: 24px;
+    height: 2px;
+    flex-shrink: 0;
+    margin-top: 6px;
+    margin-bottom: 10px;
+    background-color: var(--activity-bar-separator);
+}
+
+.__activity-bar__ .__stripe-spacer__ {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+}
+
+.__activity-bar__ .__activity-item__::part(badge),
+.__activity-bar__ .__badge__ {
+    font-size: 18px;
+    color: var(--activity-bar-badge-fg);
+}
+
+.__activity-bar__ .__activity-item__::part(badge).__dot__,
+.__activity-bar__ .__badge__.__dot__ {
+    position: absolute;
+    right: -0px;
+    top: -4px;
+    width: 20px;
+    height: 20px;
+    overlay: icon("crystalgui:general/modified");
+    color: var(--activity-bar-dot-fg);
+    overlay-size: contain;
+}
+
+.__activity-bar__ .__activity-item__::part(badge).__dot__.__running__,
+.__activity-bar__ .__badge__.__dot__.__running__ {
+    color: var(--run-live-fg);
+}
+
+workbench .__activity-bar__ {
+    width: var(--activity-bar-w, 40px);
+    height: 100%;
+    flex-shrink: 0;
+    align-items: center;
+    padding-top: 8px;
+    background: var(--activity-bar-bg);
+}
+
+/* The last icon sits 2px into the bar's bottom edge */
+workbench .__activity-bar__ > .__activity-item__:last-child {
+    margin-bottom: -2px;
+}
+
+workbench .__activity-item__ {
+    width: 32px;
+    height: 32px;
+    color: var(--activity-bar-item-fg);
+    flex-shrink: 0;
+    margin-bottom: 4px;
+    justify-content: center;
+    align-items: center;
+    background: none;
+    border-radius: 4px;
+}
+
+workbench .__activity-bar__ .__more__ {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    margin-bottom: 4px;
+    padding: 4px;
+    color: var(--activity-bar-item-fg);
+    background: none;
+    border-radius: 4px;
+    overlay-origin: content-box;
+    overlay-size: contain;
+    border-width: 0px;
+    transform: rotate(90deg);
+}
+
+workbench .__activity-bar__ .__more__::part(pre-icon),
+workbench .__activity-bar__ .__more__ .__pre-icon__ {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    overlay-size: contain;
+    overlay-origin: content-box;
+}
+
+workbench .__activity-bar__ .__more__:hover,
+workbench .__activity-bar__ .__more__.__menu-open__ {
+    background: var(--activity-bar-item-hover-bg);
+}
+
+workbench .__activity-bar__.__with-names__ {
+    width: auto;
+    min-width: var(--activity-bar-named-w, 88px);
+    padding-left: 4px;
+    padding-right: 4px;
+    padding-top: 4px;
+}
+
+workbench .__activity-bar__.__with-names__ .__activity-item__ {
+    width: 100%;
+    height: auto;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    margin-bottom: 2px;
+    gap: 2px;
+    /* Not background: a named rail button is __labelled__, which workbench dresses as an outlined control. */
+    border-width: 0px;
+    border-radius: 12px;
+}
+
+workbench .__activity-bar__.__with-names__ .__activity-item__::part(label),
+workbench .__activity-bar__.__with-names__ .__activity-item__ .__label__ {
+    font-size: 12px;
+    text-align: center;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--activity-bar-item-fg);
+}
+
+workbench .__activity-item__::part(pre-icon),
+workbench .__activity-item__ .__pre-icon__ {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    overlay-size: contain;
+}
+
+workbench .__activity-item__:hover {
+    background: var(--activity-bar-item-hover-bg);
+}
+
+workbench .__activity-item__:checked {
+    background: var(--activity-bar-item-checked-bg);
+}
+
+workbench .__activity-item__:checked:hover {
+    background: var(--activity-bar-item-hover-bg);
+}
+
+workbench .__activity-item__.__panel-focused__,
+workbench .__activity-item__.__panel-focused__:hover {
+    background: var(--activity-bar-item-focused-bg);
+    color: var(--activity-bar-item-focused-fg);
+}

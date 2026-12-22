@@ -1,0 +1,69 @@
+contexttoolbar {
+    width: 100%;
+    height: var(--panel-header-h, 44px);
+    flex-direction: row;
+    align-items: center;
+    overflow: clip;
+}
+
+contexttoolbar > .__context-page__ {
+    width: 0;
+    flex-grow: 1;
+    height: 100%;
+    flex-direction: row;
+    align-items: center;
+}
+
+contexttoolbar > .__context-overflow__ {
+    margin-left: 4px;
+}
+
+.__context-overflow-panel__ {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px;
+    background: var(--panel-bg);
+}
+
+contexttoolbar text,
+contexttoolbar textfield,
+contexttoolbar button::part(label),
+contexttoolbar dropdown::part(label),
+.__context-overflow-panel__ text,
+.__context-overflow-panel__ textfield,
+.__context-overflow-panel__ button::part(label),
+.__context-overflow-panel__ dropdown::part(label),
+contexttoolbar .__config-control__ text,
+contexttoolbar .__config-control__ textfield,
+.__context-overflow-panel__ .__config-control__ text,
+.__context-overflow-panel__ .__config-control__ textfield {
+    font-size: 16px;
+}
+
+.__context-separator__ {
+    width: 14px;
+    height: 100%;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+}
+
+.__context-separator-line__ {
+    width: 2px;
+    height: 28px;
+    background-color: var(--status-bar-sep);
+}
+
+.__context-overflow-panel__ > .__context-separator__ {
+    width: auto;
+    align-self: stretch;
+    align-items: stretch;
+    height: 14px;
+    flex-direction: column;
+}
+
+.__context-overflow-panel__ > .__context-separator__ > .__context-separator-line__ {
+    width: auto;
+    height: 2px;
+}

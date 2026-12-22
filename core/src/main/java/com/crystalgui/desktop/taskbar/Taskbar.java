@@ -82,7 +82,7 @@ import java.util.Map;
  */
 public class Taskbar extends UIElement {
 
-    /** The cascade identity `ua/desktop.css` names. @see com.crystalgui.ui.dom.Name */
+    /** The cascade identity `desktop/taskbar.css` names. @see com.crystalgui.ui.dom.Name */
     public static final Name NAME = DesktopKinds.TASKBAR;
 
     /** The centred island the entries live in — the part that actually paints. */

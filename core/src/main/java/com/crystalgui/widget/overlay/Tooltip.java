@@ -427,7 +427,7 @@ public class Tooltip extends UIElement {
         //
         // The document is where it goes instead. It is promoted to the top layer the moment it shows,
         // so its parent was never what positioned it; what is genuinely lost is the inherited colour
-        // and font, which `ua/overlays.css` states on `tooltip` outright -- and the sheet was already
+        // and font, which `widgets/tooltip.css` states on `tooltip` outright -- and the sheet was already
         // fighting that inheritance for `white-space`, on the argument that a tooltip is not part of
         // its anchor's text flow. It is a little more so now.
         tooltip.joinDocumentOf(anchor);

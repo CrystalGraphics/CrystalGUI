@@ -61,7 +61,7 @@ public final class WorkbenchKinds implements NodeKinds {
         UIElementRegistry.register(DockGroup.NAME,
                 () -> new DockGroup(emptyArea(), new DockLeaf()), NodeContract.INERT, KindInfo.hidden());
         // A banner bar is built from a Notification and never decoded; registered so the tag exists,
-        // since `ua/workbench.css` styles it. An EMPTY notification rather than null, because unlike
+        // since `workbench/notifications.css` styles it. An EMPTY notification rather than null, because unlike
         // the three above it reads its argument in the constructor -- which the coverage walk found
         // by building every registered kind, and is the whole reason that walk builds them.
         UIElementRegistry.register(DockBannerBar.NAME,
@@ -70,7 +70,7 @@ public final class WorkbenchKinds implements NodeKinds {
         // THE SHELL AND ITS PARTS. Same argument as the dock's above: none of these has a
         // no-argument constructor and all of them need a TAG, because a node declaring no kind
         // inherits `crystalgui:element` and matches every bare `element` rule there is. Three of them
-        // -- workbench, projectfiletree, viewcontainer -- are named by `ua/workbench.css` outright,
+        // -- workbench, projectfiletree, viewcontainer -- are named by `workbench/notifications.css` outright,
         // so without this they would have matched NOTHING written for them, which is the
         // ToolWindowFrame failure three times over.
         //

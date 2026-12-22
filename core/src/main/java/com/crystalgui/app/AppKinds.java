@@ -51,7 +51,7 @@ public final class AppKinds implements NodeKinds {
     @Override
     public void register() {
         // CASCADE-ONLY: a shader graph editor is built with a document and nothing describes one
-        // over a wire. What a registration buys here is the TAG -- `ua/workbench.css` names it
+        // over a wire. What a registration buys here is the TAG -- `workbench/workbench.css` names it
         // outright, so without one every rule written for it would match nothing, silently.
         //
         // The editor's own shell used to be the other entry. It is `WorkbenchApplication` now and
@@ -61,7 +61,7 @@ public final class AppKinds implements NodeKinds {
         // The builder's page frame, for the same reason: `artboard` is what a theme names to
         // draw the page edge, and a kind nothing registered matches nothing.
         UIElementRegistry.registerTag(Artboard.NAME, NodeContract.INERT);
-        // The builder's plane and its two canvas overlays, all three for the tag alone: `ua/uibuilder.css`
+        // The builder's plane and its two canvas overlays, all three for the tag alone: `apps/ui-builder/canvas.css`
         // gives the plane its ground and the overlays their stroke colours, and an overlay whose colour
         // rule matches nothing draws in the initial black on a dark canvas -- invisible, not obviously
         // broken.
@@ -83,7 +83,7 @@ public final class AppKinds implements NodeKinds {
         UIElementRegistry.registerTag(LibraryToolWindow.NAME, NodeContract.INERT);
         UIElementRegistry.registerTag(LibraryDetail.NAME, NodeContract.INERT);
         // THE FRAME PROFILER'S FOUR. Tags only: nothing describes a profiler over a wire, and what a
-        // registration buys is the selector -- `ua/profiler.css` gives every band its geometry, and a
+        // registration buys is the selector -- `apps/profiler.css` gives every band its geometry, and a
         // band whose rule matches nothing lays out at its content and reads as a broken window.
         UIElementRegistry.registerTag(FrameProfilerPanel.NAME, NodeContract.INERT);
         UIElementRegistry.registerTag(FlameChart.NAME, NodeContract.INERT);

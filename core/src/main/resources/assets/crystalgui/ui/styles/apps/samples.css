@@ -1,0 +1,79 @@
+.__sample-block__ {
+    border-width: 2px;
+    border-style: solid;
+    border-radius: 4px;
+    border-color: var(--sample-block-border);
+    background-color: var(--sample-block-bg);
+}
+
+canvasview.__sample-canvas__ {
+    background: grid(10, var(--divider));
+}
+
+.__sample-title__ {
+    font-weight: bold;
+}
+
+textfield.__sample-field__ {
+    outline-width: 2px;
+    outline-style: solid;
+    outline-color: var(--search-field-border);
+}
+
+.__sample-form__ .__configurator__ > .__label__,
+.__configurator__.__sample-form__ > .__label__ {
+    flex-basis: 60px;
+}
+
+.__sample-form__ .__configurator__ > .__inline__ > .__config-control__,
+.__configurator__.__sample-form__ > .__inline__ > .__config-control__ {
+    min-width: 0;
+}
+
+.__sample-twisty__ {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-right: 4px;
+    color: var(--tree-twisty-fg);
+}
+
+.__collapsed__ .__sample-twisty__ {
+    overlay: shape("chevron-right");
+}
+
+.__expanded__ .__sample-twisty__ {
+    overlay: shape("chevron-down");
+}
+
+.__sample-block__.__sample-back-page__ {
+    opacity: 0.55;
+}
+
+popover.__sample-popover__ {
+    padding: 10px 12px 12px 12px;
+    gap: 6px;
+}
+
+/* No negative margin: the card would measure the sample shorter than it draws. */
+.__sample-notch__ {
+    width: 18px;
+    height: 10px;
+    margin-top: 4px;
+}
+
+.__sample-notch-tip__ {
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 18px;
+    height: 18px;
+    transform: rotate(45deg);
+    background: var(--menu-bg);
+    outline: 2px var(--menu-border) solid;
+}
+
+.__sample-line__ {
+    border-radius: 2px;
+    background-color: var(--sample-line-fg);
+}

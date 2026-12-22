@@ -12,7 +12,7 @@ import java.util.List;
  * from the middle, and its buttons rise into it one after another, each popping a little past its size. Out: it slides
  * back down, fading, its buttons sinking out one after another, last first, and its top light pulling into the middle.
  * What each looks like is the sheet's ({@code taskbar:state(entering)} and {@code :state(leaving-screen)} in
- * {@code ua/desktop.css}); this marks the buttons and their order.
+ * {@code desktop/taskbar.css}); this marks the buttons and their order.
  *
  * <pre>{@code
  * TaskbarMotion in = TaskbarMotion.enter(bar, buttons);                    // the start button first, then the entries

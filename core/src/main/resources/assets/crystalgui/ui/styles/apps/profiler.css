@@ -1,0 +1,952 @@
+frameprofiler {
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    gap: 12px;
+    padding: 16px;
+    background-color: var(--profiler-timeline-bg);
+    color: var(--profiler-metric-fg);
+    font-family: "IBM Plex Sans";
+    font-size: 22px;
+}
+
+frameprofiler .__spacer__ {
+    width: 0px;
+    flex-grow: 1;
+}
+
+frameprofiler .__toolbar__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    min-width: 0px;
+    height: 52px;
+    flex-shrink: 0;
+    font-size: 22px;
+}
+
+frameprofiler .__toolbar__ button {
+    height: 48px;
+    min-height: 0px;
+    padding-left: 18px;
+    padding-right: 18px;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--profiler-heading-fg);
+    font-size: 22px;
+}
+
+frameprofiler .__toolbar__ button:hover {
+    background: none;
+    background-color: var(--hover-bg);
+    color: var(--profiler-metric-fg);
+}
+
+frameprofiler .__toolbar__ button:active {
+    background: none;
+    background-color: var(--pressed-bg);
+}
+
+frameprofiler .__toolbar__ button.__recording__ {
+    color: var(--profiler-recording-fg);
+}
+
+frameprofiler .__toolbar__ button.__following__ {
+    background: none;
+    background-color: var(--profiler-live-bg);
+    color: var(--profiler-live-fg);
+}
+
+/* flex-shrink is 0 in this engine: the stats say they shrink, so they give the slack back first. */
+frameprofiler .__export-note__ {
+    width: 0px;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0px;
+    margin-left: 24px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--profiler-caption-fg);
+}
+
+frameprofiler .__stats__ {
+    width: 0px;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0px;
+    margin-left: 24px;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--profiler-caption-fg);
+    font-family: "JetBrains Mono";
+    font-size: 20px;
+}
+
+framestrip {
+    width: 100%;
+    height: 144px;
+    flex-shrink: 1;
+    min-height: 64px;
+    background-color: var(--profiler-strip-bg);
+    border-radius: var(--radius-panel);
+    color: var(--profiler-bar-good);
+    border-color: var(--profiler-playhead);
+    font-family: "JetBrains Mono";
+    font-size: 18px;
+}
+
+framescrollbar {
+    width: 100%;
+    height: 24px;
+    flex-shrink: 0;
+    margin-top: -8px;
+    background-color: var(--profiler-strip-bg);
+    border-radius: var(--radius-panel);
+    color: var(--profiler-scroll-thumb);
+    border-color: var(--profiler-playhead);
+}
+
+frameprofiler .__frame-header__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-width: 0px;
+    height: 64px;
+    flex-shrink: 0;
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: 22px;
+    overflow: hidden;
+}
+
+frameprofiler .__caption__ {
+    margin-left: 16px;
+    color: var(--profiler-caption-fg);
+    font-size: 20px;
+}
+
+frameprofiler .__figure__ {
+    color: var(--profiler-heading-fg);
+    font-family: "JetBrains Mono";
+    font-size: 22px;
+}
+
+frameprofiler .__headline__ {
+    margin-left: 12px;
+    margin-right: 12px;
+    color: var(--profiler-metric-fg);
+    font-family: "JetBrains Mono";
+    font-size: 36px;
+}
+
+frameprofiler .__figure__.__mostly__ {
+    color: var(--profiler-untracked-fg);
+}
+
+/* Absent is not zero: a GPU timer resolves one to three frames late. */
+frameprofiler .__absent__ {
+    color: var(--profiler-pending);
+    font-family: "JetBrains Mono";
+    font-size: 22px;
+    font-style: italic;
+}
+
+frameprofiler .__badge__ {
+    padding-left: 14px;
+    padding-right: 14px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    border-radius: var(--radius-control);
+    background-color: var(--profiler-badge-bg);
+    color: var(--profiler-caption-fg);
+    font-family: "JetBrains Mono";
+    font-size: 18px;
+}
+
+frameprofiler .__badge__.__following__ {
+    background-color: var(--profiler-live-bg);
+    color: var(--profiler-live-fg);
+}
+
+flamechart {
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 80px;
+    gap: 8px;
+    padding: 16px;
+    background-color: var(--profiler-panel-bg);
+    border-radius: var(--radius-panel);
+    overflow: scroll;
+}
+
+flamechart .__detail__ {
+    height: 32px;
+    flex-shrink: 0;
+    padding-left: 128px;
+    color: var(--profiler-metric-fg);
+    font-family: "JetBrains Mono";
+    font-size: 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+flamechart .__detail__.__hint__ {
+    color: var(--profiler-caption-fg);
+    font-family: "IBM Plex Sans";
+    font-size: 20px;
+}
+
+flamechart .__thread-row__ {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 16px;
+    width: 100%;
+    flex-shrink: 0;
+}
+
+flamechart .__thread-label__ {
+    width: 112px;
+    flex-shrink: 0;
+    padding-top: 6px;
+    color: var(--profiler-caption-fg);
+    font-family: "JetBrains Mono";
+    font-size: 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+timelineruler {
+    width: 0px;
+    flex-grow: 1;
+    color: var(--profiler-caption-fg);
+    font-family: "JetBrains Mono";
+    font-size: 18px;
+}
+
+spantrack {
+    width: 0px;
+    flex-grow: 1;
+    color: var(--profiler-zone-text);
+    border-color: var(--profiler-zone-ring);
+    font-family: "JetBrains Mono";
+    font-size: 20px;
+}
+
+flamechart .__empty__ {
+    color: var(--profiler-pending);
+    padding: 24px;
+    font-size: 22px;
+}
+
+frameprofiler splitview {
+    width: 100%;
+    height: 0px;
+    flex-grow: 1;
+    min-height: 0px;
+}
+
+frameprofiler splitview.__vertical__ > .__divider__ {
+    height: 12px;
+    background: none;
+    background-color: var(--profiler-timeline-bg);
+}
+
+frameprofiler splitview.__vertical__ > .__divider__:hover,
+frameprofiler splitview.__vertical__ > .__divider__:active {
+    background: none;
+    background-color: var(--profiler-row-hover-bg);
+}
+
+frameprofiler tabview {
+    width: 100%;
+    height: 100%;
+    min-height: 112px;
+    background-color: var(--profiler-tabs-bg);
+    border-radius: var(--radius-panel);
+    font-size: 22px;
+}
+
+zonestab,
+calltreetab,
+counterstab,
+hintstab,
+chainstab,
+comparetab,
+screentab,
+bufferstab,
+animationstab {
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    font-size: 22px;
+}
+
+screentab {
+    gap: 12px;
+    padding: 12px;
+}
+
+screentab .__screen-caption__ {
+    flex-shrink: 0;
+    color: var(--profiler-caption-fg);
+    font-size: 22px;
+}
+
+screentab frameimage {
+    width: 100%;
+    height: 0px;
+    flex-grow: 1;
+}
+
+frameprofiler .__frame-preview__ {
+    position: absolute;
+    flex-direction: column;
+    gap: 6px;
+    width: 400px;
+    height: 276px;
+    padding: 8px;
+    background-color: var(--profiler-strip-bg);
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--profiler-zone-ring);
+    border-radius: var(--radius-control);
+}
+
+frameprofiler .__frame-preview__ frameimage {
+    width: 100%;
+    height: 0px;
+    flex-grow: 1;
+}
+
+frameprofiler .__frame-preview__ .__caption__ {
+    flex-shrink: 0;
+    margin-left: 0px;
+    font-family: "JetBrains Mono";
+    font-size: 20px;
+}
+
+calltreetab splitview {
+    width: 100%;
+    height: 0px;
+    flex-grow: 1;
+}
+
+calltreetab .__call-side__ {
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-width: 0px;
+}
+
+calltreetab .__twisty__ {
+    margin-left: 8px;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    color: var(--tree-twisty-fg);
+}
+
+calltreetab .__twisty__:hover {
+    color: var(--tree-twisty-hover-fg);
+}
+
+calltreetab .__collapsed__ > .__twisty__ {
+    overlay: shape("chevron-right");
+}
+
+calltreetab .__expanded__ > .__twisty__ {
+    overlay: shape("chevron-down");
+}
+
+calltreetab .__leaf__ > .__twisty__ {
+    overlay: none;
+}
+
+/* A definite height: a virtualised list sized to its content builds every row. */
+zonestab tableview {
+    width: 100%;
+    height: 0px;
+    flex-grow: 1;
+}
+
+bufferstab .__buffers-sites__ {
+    width: 100%;
+    height: 0px;
+    flex-grow: 1;
+}
+
+bufferstab .__buffers-elements__ {
+    width: 100%;
+    height: 0px;
+    flex-grow: 2;
+}
+
+bufferstab .__buffers-status__ {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    color: var(--profiler-caption-fg);
+    font-size: 22px;
+}
+
+zonestab tableview .__row__:hover,
+bufferstab tableview .__row__:hover,
+calltreetab treeview .__row__:hover {
+    background-color: var(--profiler-row-hover-bg);
+}
+
+zonestab tableview .__row__.__selected__,
+zonestab tableview .__row__.__selected__:hover,
+bufferstab tableview .__row__.__selected__,
+bufferstab tableview .__row__.__selected__:hover,
+calltreetab treeview .__row__.__selected__,
+calltreetab treeview .__row__.__selected__:hover {
+    background-color: var(--profiler-row-selected-bg);
+}
+
+zonestab tableview .__cell__,
+bufferstab tableview .__cell__ {
+    font-family: "JetBrains Mono";
+    font-size: 20px;
+}
+
+zonestab tableview .__header-cell__,
+bufferstab tableview .__header-cell__ {
+    color: var(--profiler-caption-fg);
+    font-size: 20px;
+}
+
+calltreetab .__call-heading__ {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    flex-shrink: 0;
+    padding-left: 48px;
+    padding-right: 36px;
+    padding-top: 12px;
+    padding-bottom: 4px;
+    color: var(--profiler-caption-fg);
+    font-size: 20px;
+}
+
+calltreetab .__call-heading__ text {
+    color: var(--profiler-caption-fg);
+    font-size: 20px;
+}
+
+calltreetab .__call-title__ {
+    width: 0px;
+    flex-grow: 1;
+    min-width: 0px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+calltreetab treeview {
+    width: 100%;
+    height: 0px;
+    flex-grow: 1;
+}
+
+calltreetab .__call-row__ {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    padding-right: 8px;
+    gap: 16px;
+    font-family: "JetBrains Mono";
+    font-size: 20px;
+}
+
+calltreetab .__call-cost__ {
+    width: 144px;
+    text-align: right;
+    color: var(--profiler-caption-fg);
+    flex-shrink: 0;
+    font-family: "JetBrains Mono";
+    font-size: 20px;
+}
+
+counterstab {
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+counterstab scrollerview {
+    width: 100%;
+    height: 0px;
+    flex-grow: 1;
+}
+
+countertrack {
+    width: 100%;
+    height: 68px;
+    flex-shrink: 0;
+    margin-bottom: 6px;
+    background-color: var(--profiler-strip-bg);
+    border-radius: var(--radius-control);
+    color: var(--profiler-bar-good);
+    border-color: var(--profiler-playhead);
+    font-family: "JetBrains Mono";
+    font-size: 18px;
+}
+
+counterstab countertrack.__stale__ {
+    color: var(--profiler-pending);
+}
+
+counterstab .__empty__ {
+    color: var(--profiler-pending);
+    padding: 24px;
+    font-size: 22px;
+}
+
+channelscontrol {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 1;
+    min-width: 0px;
+}
+
+channelscontrol maskcontrol .__toggle__ {
+    height: 48px;
+    min-height: 0px;
+    max-width: 400px;
+    padding-left: 18px;
+    padding-right: 18px;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--profiler-heading-fg);
+    font-size: 22px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+channelscontrol maskcontrol .__toggle__::part(label) {
+    min-width: 0px;
+    flex-shrink: 1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+channelscontrol maskcontrol .__toggle__:hover {
+    background: none;
+    background-color: var(--hover-bg);
+}
+
+profilersettings {
+    flex-direction: column;
+    width: 100%;
+    height: 0px;
+    flex-grow: 1;
+    gap: 16px;
+    font-size: 22px;
+}
+
+profilersettings .__settings-header__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    flex-shrink: 0;
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+profilersettings .__settings-titles__ {
+    flex-direction: column;
+    width: 0px;
+    flex-grow: 1;
+    min-width: 0px;
+    gap: 4px;
+}
+
+profilersettings .__settings-title__ {
+    color: var(--profiler-metric-fg);
+    font-size: 30px;
+}
+
+profilersettings .__settings-summary__ {
+    color: var(--profiler-caption-fg);
+    font-family: "JetBrains Mono";
+    font-size: 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+profilersettings .__configurator-panel__ {
+    width: 100%;
+    height: 0px;
+    flex-grow: 1;
+    min-height: 0px;
+    background: var(--profiler-panel-bg);
+    border-radius: var(--radius-panel);
+}
+
+profilersettings .__configurator__ > .__label__ {
+    width: 500px;
+    min-width: 500px;
+}
+
+profilersettings .__configurator__ > .__inline__ > .__config-control__ {
+    width: 720px;
+    flex-grow: 0;
+}
+
+profilersettings .__configurator__ > .__inline__ > .__config-control__.__note__ {
+    width: 0px;
+    flex-grow: 1;
+    padding-left: 44px;
+    padding-bottom: 16px;
+}
+
+profilersettings .__config-control__.__note__ .__value__ {
+    color: var(--profiler-caption-fg);
+    font-size: 20px;
+}
+
+hintstab scrollerview {
+    width: 100%;
+    height: 0px;
+    flex-grow: 1;
+}
+
+hintstab .__hint__ {
+    flex-direction: column;
+    width: 100%;
+    gap: 6px;
+    padding: 16px;
+    border-radius: var(--radius-control);
+}
+
+hintstab .__hint__:hover {
+    background-color: var(--profiler-row-hover-bg);
+}
+
+hintstab .__hint-head__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+}
+
+hintstab .__hint-code__ {
+    color: var(--profiler-hint-code-fg);
+    font-family: "JetBrains Mono";
+    font-size: 22px;
+}
+
+hintstab .__hint-meta__ {
+    color: var(--profiler-caption-fg);
+    font-size: 20px;
+}
+
+hintstab .__hint-text__ {
+    width: 100%;
+    color: var(--profiler-metric-fg);
+    font-size: 22px;
+    white-space: normal;
+}
+
+hintstab .__hint-links__ {
+    flex-direction: row;
+    gap: 12px;
+}
+
+hintstab .__hint-link__ {
+    height: 40px;
+    min-height: 0px;
+    padding-left: 12px;
+    padding-right: 12px;
+    background: none;
+    color: var(--profiler-playhead);
+    font-size: 20px;
+}
+
+hintstab .__hint-link__:hover {
+    background: none;
+    background-color: var(--hover-bg);
+}
+
+hintstab .__hint-ref__ {
+    color: var(--profiler-caption-fg);
+    font-family: "JetBrains Mono";
+    font-size: 20px;
+}
+
+hintstab .__empty__ {
+    padding: 24px;
+    color: var(--profiler-caption-fg);
+    font-size: 22px;
+}
+
+animationstab .__anim-targets__ {
+    flex-direction: row;
+    flex-shrink: 0;
+    gap: 8px;
+    padding: 8px 12px 0px 12px;
+}
+
+animationstab .__anim-targets__ button {
+    height: 40px;
+    min-height: 0px;
+    font-size: 20px;
+}
+
+animationstab .__anim-toolbar__ {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+}
+
+animationstab .__anim-chosen__ {
+    color: var(--profiler-playhead);
+}
+
+animationstab .__anim-count__ {
+    margin-left: 12px;
+    color: var(--profiler-caption-fg);
+    font-size: 20px;
+}
+
+animationstab scrollerview {
+    width: 100%;
+    height: 0px;
+    flex-grow: 1;
+}
+
+animationstab .__anim__ {
+    flex-direction: column;
+    width: 100%;
+    gap: 6px;
+    padding: 12px 16px;
+    border-radius: var(--radius-control);
+}
+
+animationstab .__anim__:hover {
+    background-color: var(--profiler-row-hover-bg);
+}
+
+animationstab .__anim-head__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+}
+
+animationstab .__anim-name__ {
+    color: var(--profiler-hint-code-fg);
+    font-family: "JetBrains Mono";
+}
+
+animationstab .__anim-meta__,
+animationstab .__anim-carry__ {
+    color: var(--profiler-caption-fg);
+    font-size: 20px;
+}
+
+animationstab slider {
+    width: 100%;
+}
+
+animationstab .__empty__ {
+    padding: 24px;
+    color: var(--profiler-caption-fg);
+}
+
+comparetab {
+    gap: 8px;
+}
+
+comparetab .__compare-bar__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    flex-shrink: 0;
+    padding-top: 8px;
+}
+
+comparetab .__compare-bar__ button {
+    height: 44px;
+    min-height: 0px;
+    font-size: 20px;
+}
+
+comparetab .__compare-side__ {
+    color: var(--profiler-metric-fg);
+    font-family: "JetBrains Mono";
+    font-size: 20px;
+    margin-right: 16px;
+}
+
+comparetab .__compare-summary__ {
+    flex-shrink: 0;
+    padding-left: 8px;
+    color: var(--profiler-heading-fg);
+    font-family: "JetBrains Mono";
+    font-size: 22px;
+}
+
+comparetab tableview {
+    width: 100%;
+    height: 0px;
+    flex-grow: 1;
+}
+
+comparetab tableview .__row__:hover {
+    background-color: var(--profiler-row-hover-bg);
+}
+
+comparetab tableview .__cell__ {
+    font-family: "JetBrains Mono";
+    font-size: 20px;
+}
+
+comparetab tableview .__header-cell__ {
+    color: var(--profiler-caption-fg);
+    font-size: 20px;
+}
+
+comparetab tableview .__cell__.__worse__ {
+    color: var(--profiler-worse-fg);
+}
+
+comparetab tableview .__cell__.__better__ {
+    color: var(--profiler-better-fg);
+}
+
+counterstab countertrack.__highlight__ {
+    background-color: var(--profiler-row-selected-bg);
+}
+
+frameprofiler .__footer__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    min-width: 0px;
+    height: 40px;
+    flex-shrink: 0;
+    padding-left: 8px;
+}
+
+frameprofiler .__footer__ .__caption__ {
+    width: 0px;
+    flex-grow: 1;
+    min-width: 0px;
+    margin-left: 0px;
+    font-family: "JetBrains Mono";
+    font-size: 18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+frameprofiler .__footer__ button {
+    height: 36px;
+    min-height: 0px;
+    padding-left: 16px;
+    padding-right: 16px;
+    background: none;
+    color: var(--profiler-playhead);
+    font-size: 20px;
+}
+
+frameprofiler .__footer__ button:hover {
+    background: none;
+    background-color: var(--hover-bg);
+}
+
+chainstab treeview {
+    width: 100%;
+    height: 0px;
+    flex-grow: 1;
+}
+
+chainstab .__chain-heading__ {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    flex-shrink: 0;
+    padding-left: 48px;
+    padding-right: 36px;
+    padding-top: 12px;
+    padding-bottom: 4px;
+    color: var(--profiler-caption-fg);
+    font-size: 20px;
+}
+
+chainstab .__chain-heading__ text {
+    color: var(--profiler-caption-fg);
+    font-size: 20px;
+}
+
+chainstab .__chain-row__ {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    padding-right: 8px;
+    gap: 16px;
+    font-family: "JetBrains Mono";
+    font-size: 20px;
+}
+
+chainstab .__chain-name__ {
+    width: 0px;
+    flex-grow: 1;
+    min-width: 0px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+chainstab .__chain-figure__ {
+    width: 160px;
+    text-align: right;
+    flex-shrink: 0;
+    color: var(--profiler-caption-fg);
+    font-family: "JetBrains Mono";
+    font-size: 20px;
+}
+
+chainstab .__chain-row__.__wait__ .__chain-name__ {
+    color: var(--profiler-caption-fg);
+}
+
+chainstab .__chain-row__.__stall__ .__chain-name__,
+chainstab .__chain-row__.__stall__ .__chain-figure__ {
+    color: var(--profiler-hint-code-fg);
+}
+
+chainstab treeview .__row__:hover {
+    background-color: var(--profiler-row-hover-bg);
+}
+
+chainstab treeview .__row__.__selected__,
+chainstab treeview .__row__.__selected__:hover {
+    background-color: var(--profiler-row-selected-bg);
+}
+
+chainstab .__twisty__ {
+    margin-left: 8px;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    color: var(--tree-twisty-fg);
+}
+
+chainstab .__twisty__:hover { color: var(--tree-twisty-hover-fg); }
+
+chainstab .__collapsed__ > .__twisty__ { overlay: shape("chevron-right"); }
+
+chainstab .__expanded__ > .__twisty__ { overlay: shape("chevron-down"); }
+
+chainstab .__leaf__ > .__twisty__ { overlay: none; }
+
+chainstab .__empty__ {
+    padding: 24px;
+    color: var(--profiler-caption-fg);
+    font-size: 22px;
+}

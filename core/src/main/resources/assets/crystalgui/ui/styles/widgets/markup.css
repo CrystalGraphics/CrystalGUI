@@ -1,0 +1,183 @@
+markupview {
+    flex-direction: column;
+    width: 100%;
+    gap: 12px;
+}
+
+markupview .__markup-paragraph__ {
+    width: 100%;
+    white-space: normal;
+}
+
+markupview .__markup-paragraph__::highlight(markup-code),
+markupview .__markup-heading__::highlight(markup-code),
+markupview .__markup-bullet__::highlight(markup-code) {
+    color: var(--markup-code-fg);
+    background-color: var(--markup-code-bg);
+    padding-left: 6px;
+    padding-right: 6px;
+    border-radius: 6px;
+}
+
+markupview .__markup-paragraph__::highlight(markup-strong),
+markupview .__markup-heading__::highlight(markup-strong) {
+    font-weight: bold;
+}
+
+markupview .__markup-paragraph__::highlight(markup-emphasis),
+markupview .__markup-heading__::highlight(markup-emphasis) {
+    font-style: italic;
+}
+
+markupview .__markup-paragraph__::highlight(markup-link) {
+    color: var(--markup-link-fg);
+}
+
+markupview .__markup-paragraph__::highlight(markup-link-hover) {
+    color: var(--markup-link-fg);
+    text-decoration-line: underline;
+    text-decoration-color: var(--markup-link-fg);
+}
+
+markupview .__markup-link-hover__ {
+    cursor: pointer;
+}
+
+markupview .__markup-heading__ {
+    width: 100%;
+    white-space: normal;
+    font-weight: bold;
+    color: var(--markup-heading-fg);
+    margin-top: 4px;
+}
+
+markupview .__markup-h1__ { font-size: 26px; }
+
+markupview .__markup-h2__ { font-size: 24px; }
+
+markupview .__markup-h3__ { font-size: 22px; }
+
+markupview .__markup-h4__ { font-size: 20px; }
+
+markupview .__markup-h5__ { font-size: 20px; }
+
+markupview .__markup-h6__ { font-size: 20px; }
+
+markupview .__markup-code__ {
+    flex-direction: column;
+    width: 100%;
+    background-color: var(--markup-pre-bg);
+    padding: 12px;
+    border-radius: 6px;
+    overflow: auto;
+    outline-width: 2px;
+    outline-style: solid;
+    outline-color: var(--markup-pre-border);
+}
+
+markupview .__markup-code__ > text {
+    white-space: nowrap;
+    color: var(--markup-pre-fg);
+    font-family: "JetBrains Mono";
+}
+
+markupview .__markup-list__ {
+    flex-direction: column;
+    width: 100%;
+    gap: 4px;
+    padding-left: 28px;
+}
+
+markupview .__markup-item__ {
+    flex-direction: row;
+    width: 100%;
+    gap: 8px;
+}
+
+markupview .__markup-bullet__ {
+    flex-shrink: 0;
+    color: var(--markup-bullet-fg);
+}
+
+markupview .__markup-item-body__ {
+    flex-direction: column;
+    width: 0;
+    flex-grow: 1;
+    gap: 8px;
+}
+
+markupview .__markup-quote__ {
+    flex-direction: row;
+    width: 100%;
+    gap: 12px;
+}
+
+markupview .__markup-quote-rule__ {
+    width: 4px;
+    flex-shrink: 0;
+    background-color: var(--markup-quote-rule);
+}
+
+markupview .__markup-definitions__ {
+    flex-direction: column;
+    width: 100%;
+    gap: 8px;
+}
+
+/* One width for the label column, set after layout by MarkupView.alignTerms. */
+markupview .__markup-definition__ {
+    flex-direction: row;
+    width: 100%;
+    gap: 16px;
+}
+
+markupview .__markup-term__ {
+    flex-shrink: 0;
+    white-space: normal;
+    max-width: 264px;
+    color: var(--markup-term-fg);
+}
+
+markupview .__markup-detail__ {
+    flex-direction: column;
+    width: 0;
+    flex-grow: 1;
+    gap: 6px;
+}
+
+markupview .__markup-table__ {
+    flex-direction: column;
+    width: 100%;
+    gap: 4px;
+}
+
+markupview .__markup-caption__ {
+    white-space: normal;
+    padding-bottom: 4px;
+    color: var(--markup-term-fg);
+}
+
+markupview .__markup-row__ {
+    flex-direction: row;
+    width: 100%;
+}
+
+markupview .__markup-cell__ {
+    flex-direction: column;
+    flex-shrink: 0;
+    white-space: normal;
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+
+markupview .__markup-header-cell__ {
+    font-weight: bold;
+    color: var(--markup-term-fg);
+}
+
+/* Stroked, not boxes: MarkupView.TableGrid reads these two colours. */
+markupview .__markup-table__ {
+    border-color: var(--markup-table-rule);
+}

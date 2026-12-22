@@ -106,7 +106,7 @@ public class DialogFadesByDefaultTest extends UiDocumentTestBase {
      * one width), so the fourth side is <b>covered</b>: the caption carries a z-index and paints after
      * the body, and the body's top edge is pushed onto the caption's last row by
      * {@code outline-offset-top: 0} — outlines are drawn INSIDE the border box here, because
-     * {@code ua/core.css} sets {@code outline-offset: -1px} on {@code *}.</p>
+     * {@code base/focus.css} sets {@code outline-offset: -1px} on {@code *}.</p>
      */
     @Test
     public void theBodyCarriesTheEdgeAndTheCaptionCoversItsTop() {
@@ -142,7 +142,7 @@ public class DialogFadesByDefaultTest extends UiDocumentTestBase {
      * programmatically — which rings by definition. So every dialog drew a 1px {@code --focus-ring}
      * around its whole self from the moment it appeared, which is the edge four rounds of reports were
      * actually about: it survived every change to the dialog's own border because it was never the
-     * dialog's own border. {@code ua/core.css} carves pane-sized containers out of that rule and a
+     * dialog's own border. {@code base/focus.css} carves pane-sized containers out of that rule and a
      * dialog is one, for the same two reasons {@code window} is.</p>
      */
     @Test
@@ -164,7 +164,7 @@ public class DialogFadesByDefaultTest extends UiDocumentTestBase {
 
     /**
      * …and the carve-out must not take the blocked-modal pulse with it. The two rules are the same
-     * weight, so the pulse wins only by sitting in a later part of the sheet than {@code ua/core.css}.
+     * weight, so the pulse wins only by sitting in a later part of the sheet than {@code base/focus.css}.
      */
     @Test
     public void theBlockedPulseStillOutranksTheCarveOut() {
@@ -182,7 +182,7 @@ public class DialogFadesByDefaultTest extends UiDocumentTestBase {
     /**
      * <b>The body's top edge is pushed out of the body, or the caption cannot cover it.</b>
      *
-     * <p>{@code ua/core.css} sets {@code outline-offset: -1px} on {@code *} so a focus ring survives an
+     * <p>{@code base/focus.css} sets {@code outline-offset: -1px} on {@code *} so a focus ring survives an
      * ancestor's clip, which means outlines are drawn INSIDE the border box. At that inherited offset
      * the body's top edge sits on the body's own first row — below the caption, and impossible to hide
      * behind it. This is the one pixel that puts it back on the caption's last row.</p>

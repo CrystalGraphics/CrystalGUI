@@ -1,0 +1,68 @@
+.__main-preview__,
+.__blackboard__ {
+    flex-direction: column;
+    width: 360px;
+    height: 392px;
+    min-width: 160px;
+    min-height: 200px;
+    resize: both;
+    right: 32px;
+    bottom: 32px;
+}
+
+.__main-preview__ > .__head__ {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--cfg-gap);
+    min-height: var(--cfg-row-h);
+    padding-left: var(--cfg-pad-x);
+    padding-right: var(--cfg-pad-x);
+    flex-grow: 0;
+    flex-shrink: 0;
+    cursor: move;
+}
+
+.__main-preview__ > .__head__ > .__title__ {
+    width: 0;
+    flex-grow: 1;
+    flex-shrink: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.__main-preview__ .__surface__ {
+    height: 0;
+    flex-grow: 1;
+    /* Drawn in Java, but hittable: the surface carries the orbit drag and the mesh menu. */
+    cursor: grab;
+}
+
+.__main-preview__.__orbiting__ .__surface__ { cursor: grabbing; }
+
+.__inspector-scroll__ {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+    overflow: auto;
+}
+
+.__main-preview__,
+.__blackboard__ {
+    background: var(--node-canvas);
+    border-color: var(--node-edge);
+    outline-width: 2px;
+    outline-style: solid;
+    outline-color: var(--node-edge);
+    border-radius: 6px;
+}
+
+.__main-preview__ > .__head__,
+.__blackboard__ > .__head__ {
+    background: var(--node-header);
+    color: var(--node-text-bright);
+}
+
+.__main-preview__ .__surface__ {
+    background: var(--preview-surface-bg);
+}

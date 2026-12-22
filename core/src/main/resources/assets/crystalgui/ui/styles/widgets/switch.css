@@ -1,0 +1,37 @@
+switch {
+    width: 50px;
+    height: 24px;
+    padding: 0;
+    align-items: center;
+    background: var(--switch-bg);
+    /* Half the height: a pill. Change it with height. */
+    border-radius: 14px;
+}
+
+switch:checked {
+    background: var(--switch-checked-bg);
+}
+
+switch .__spacer__,
+switch::part(spacer) {
+    flex-grow: 0;
+    transition: flex-grow var(--motion-move-fast);
+}
+
+switch:checked .__spacer__,
+switch:checked::part(spacer) {
+    flex-grow: 1;
+}
+
+switch .__knob__,
+switch::part(knob) {
+    height: 100%;
+    aspect-ratio: 1;
+    background: var(--switch-knob);
+    border-radius: 50%;
+}
+
+switch:disabled .__knob__,
+switch:disabled::part(knob) {
+    background: var(--switch-disabled-knob);
+}

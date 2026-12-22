@@ -1,0 +1,62 @@
+.__menu-bar__ {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    height: 44px;
+    padding-left: 48px;
+    background-color: var(--menu-bar-bg);
+}
+
+.__menu-bar__ .__menu-title__ {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    height: 44px;
+    padding-left: 8px;
+    padding-right: 8px;
+    color: var(--menu-bar-fg);
+    cursor: pointer;
+}
+
+.__menu-bar__ .__menu-title__ text {
+    font-size: 16px;
+}
+
+.__menu-bar__ .__menu-title__:hover:enabled {
+    background-color: var(--menu-bar-hover-bg);
+}
+
+.__menu-bar__ .__menu-title__:disabled {
+    color: var(--menu-bar-disabled-fg);
+}
+
+.__menu-bar__ .__menu-title__.__open__ {
+    background-color: var(--menu-bar-hover-bg);
+    color: var(--menu-bar-open-fg);
+}
+
+::highlight(mnemonic) {
+    text-decoration-line: underline;
+}
+
+.__menu-bar__ .__burger__ {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-control);
+    cursor: pointer;
+    overlay: icon("crystalgui:menu");
+    overlay-size: contain;
+    color: var(--menu-bar-burger-fg);
+}
+
+.__menu-bar__ .__burger__:hover {
+    background-color: var(--menu-bar-hover-bg);
+    color: var(--menu-bar-burger-hover-fg);
+}
+
+.__menu-bar__.__caption-adopted__ {
+    background: none;
+    background-color: transparent;
+    padding-left: 8px;
+}

@@ -1,0 +1,15 @@
+tableview .__row__,
+tableview .__header__,
+tableview .__header-cell__ {
+    flex-direction: row;
+    align-items: center;
+}
+
+tableview .__divider__ {
+    width: 6px;
+    cursor: ew-resize;
+}
+
+tableview .__cell__ {
+    overflow: hidden;
+}

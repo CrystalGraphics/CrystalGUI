@@ -1,0 +1,441 @@
+desktop.__screen-over-game__ > taskbar {
+    display: none;
+}
+
+taskbar {
+    width: 100%;
+    flex-shrink: 0;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    padding-left: 16px;
+    padding-right: 16px;
+    min-height: 68px;
+}
+
+taskbar.__leaving__ {
+    position: absolute;
+    left: 0px;
+    bottom: 0px;
+}
+
+taskbar .__rising__ {
+    will-change: transform;
+}
+
+/* The bar coming on screen and leaving it, states TaskbarMotion plays on the bar. Coming in, it slides up on out-quint
+   (sampled, within 0.3% of the curve) fading in over its first 120 ms; its top light draws out from the middle from
+   110 ms in; each button (its --taskbar-rise-index from 0, the start button first) rises 35 ms after the one before and
+   pops on an out-back overshooting to 2.6. Leaving, the buttons sink out last first, all started within 60 ms, as the
+   light pulls back in and the bar slides down, slowly fading at first. */
+taskbar:state(entering) {
+    animation: taskbar-slide-in 380ms linear(0, 0.1559, 0.2918, 0.4095, 0.5111, 0.5981, 0.6723, 0.7351, 0.7879, 0.8319, 0.8683, 0.8981, 0.9222, 0.9416, 0.9568, 0.9688, 0.9779, 0.9847, 0.9898, 0.9934, 0.9959, 0.9976, 0.9987, 0.9993, 0.9997, 0.9999, 1, 1, 1, 1, 1) both, taskbar-fade-in 120ms linear both;
+}
+
+taskbar:state(entering) .__edge__ {
+    animation: taskbar-edge-draw 800ms cubic-bezier(0.333333, 1, 0.666667, 1) 110ms both,
+               taskbar-fade-in 200ms linear 110ms both;
+}
+
+taskbar:state(entering) .__rising__ {
+    animation-name: taskbar-button-rise, taskbar-fade-in;
+    animation-duration: 320ms, 120ms;
+    animation-timing-function: cubic-bezier(0.333333, 1.866667, 0.666667, 1), linear;
+    animation-delay: calc(110ms + var(--taskbar-rise-index) * 35ms);
+    animation-fill-mode: both;
+}
+
+taskbar:state(leaving-screen) {
+    animation: taskbar-slide-out 220ms cubic-bezier(0.333333, 1, 0.666667, 1) both,
+               taskbar-fade-out 220ms cubic-bezier(0.333333, 0, 0.666667, 0.333333) both;
+}
+
+taskbar:state(leaving-screen) .__edge__ {
+    animation: taskbar-edge-gather 220ms cubic-bezier(0.333333, 0, 0.666667, 0) both,
+               taskbar-fade-out 220ms cubic-bezier(0.333333, 0, 0.666667, 0) both;
+}
+
+taskbar:state(leaving-screen) .__rising__ {
+    animation-name: taskbar-button-sink, taskbar-fade-out;
+    animation-duration: 120ms;
+    animation-timing-function: cubic-bezier(0.333333, 0, 0.666667, -0.567193), linear;
+    animation-delay: calc(var(--taskbar-sink-index) * min(20ms, 60ms / var(--taskbar-sink-gaps)));
+    animation-fill-mode: both;
+}
+
+@keyframes taskbar-slide-in {
+    from { transform: translate(0%, 100%); }
+    to { transform: translate(0%, 0%); }
+}
+
+@keyframes taskbar-slide-out {
+    from { transform: translate(0%, 0%); }
+    to { transform: translate(0%, 100%); }
+}
+
+@keyframes taskbar-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes taskbar-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+/* Not to zero: a box scaled to nothing has no picture to grow back from */
+@keyframes taskbar-edge-draw {
+    from { transform: scale(0.02, 1); }
+    to { transform: scale(1, 1); }
+}
+
+@keyframes taskbar-edge-gather {
+    from { transform: scale(1, 1); }
+    to { transform: scale(0.02, 1); }
+}
+
+@keyframes taskbar-button-rise {
+    from { transform: translate(0px, 12px) scale(0.6, 0.6); }
+    to { transform: translate(0px, 0px) scale(1, 1); }
+}
+
+@keyframes taskbar-button-sink {
+    from { transform: translate(0px, 0px) scale(1, 1); }
+    to { transform: translate(0px, 12px) scale(0.6, 0.6); }
+}
+
+taskbar,
+menu.__jump-list__,
+taskbar > .__window-preview__,
+.__preview-row__,
+.__window-switcher__ > .__switcher-panel__,
+launcher,
+.__window__,
+.__window__.__page-glass__ > .__title-bar__,
+window.__failure__ {
+    backdrop-filter: blur(16px) saturate(1.25) luminosity(0.3) tint(var(--taskbar-glass-tint))
+                     noise(0.02) fallback(var(--glass-fallback, var(--taskbar-bg)));
+}
+
+taskbar :focus-visible {
+    outline: 2px var(--taskbar-focus-ring) solid;
+}
+
+taskbar .__edge__ {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--taskbar-edge-end), var(--taskbar-edge-mid),
+                                var(--taskbar-edge-end));
+}
+
+taskbar .__start-button__ {
+    width: 56px;
+    height: 56px;
+    min-height: 0px;
+    flex-shrink: 0;
+    padding: 0px;
+    margin-right: 12px;
+    justify-content: center;
+    align-items: center;
+    transition: background-color var(--motion-fade-fast);
+    border-radius: var(--radius-control);
+    background: none;
+    background-color: transparent;
+}
+
+taskbar .__start-button__:hover {
+    background-color: var(--taskbar-entry-hover-bg);
+}
+
+taskbar .__start-button__:active {
+    background-color: var(--taskbar-entry-active-bg);
+}
+
+taskbar .__start-button__.__menu-open__ {
+    background-color: var(--taskbar-entry-active-hover-bg);
+    transition: background-color var(--motion-fade);
+}
+
+taskbar .__start-button__.__pointed__::part(pre-icon) {
+    overlay-tint: var(--taskbar-start-hover-tint);
+}
+
+taskbar .__start-button__:active::part(pre-icon) {
+    overlay-tint: var(--taskbar-start-pressed-tint);
+}
+
+taskbar .__start-button__::part(pre-icon) {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    overlay: icon("crystalgui:start");
+    overlay-size: contain;
+    transition: overlay-tint var(--motion-fade-fast);
+}
+
+taskbar .__show-desktop__ {
+    position: absolute;
+    right: 0px;
+    top: 0px;
+    width: 16px;
+    height: 100%;
+    min-width: 0px;
+    min-height: 0px;
+    padding: 0px;
+    border-radius: 0px;
+    background: none;
+    background-color: transparent;
+    transition: background-color var(--motion-fade-fast);
+    cursor: default;
+}
+
+taskbar .__show-desktop__:hover {
+    background-color: var(--taskbar-entry-hover-bg);
+}
+
+taskbar .__show-desktop__:active {
+    background-color: var(--taskbar-entry-active-bg);
+}
+
+taskbar .__show-desktop__::part(line) {
+    position: absolute;
+    left: 2px;
+    top: 40%;
+    width: 2px;
+    height: 30%;
+    background-color: var(--taskbar-edge-mid);
+}
+
+taskbar .__entries__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+taskbar .__entries__.__reordering__ {
+    overflow: visible;
+}
+
+taskbar .__entry__ {
+    height: 56px;
+    min-height: 0px;
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-top: 0px;
+    padding-bottom: 0px;
+    gap: 0px;
+    justify-content: center;
+    flex-shrink: 1;
+    min-width: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    background-color: transparent;
+    color: var(--taskbar-entry-fg);
+    transition: background-color var(--motion-fade-fast), color var(--motion-fade-fast);
+    cursor: default;
+}
+
+taskbar .__entry__.__iconic__ {
+    padding-left: 10px;
+    padding-right: 10px;
+    gap: 0px;
+    justify-content: center;
+}
+
+taskbar .__entry__.__animating__ {
+    overflow: clip;
+}
+
+taskbar .__entry__:hover {
+    color: var(--taskbar-entry-hover-fg);
+    background: none;
+    background-color: var(--taskbar-entry-hover-bg);
+}
+
+taskbar .__entry__.__active__ {
+    color: var(--taskbar-entry-active-fg);
+    background: none;
+    background-color: var(--taskbar-entry-active-bg);
+}
+
+taskbar .__entry__.__active__:hover {
+    background: none;
+    background-color: var(--taskbar-entry-active-hover-bg);
+}
+
+taskbar .__entry__.__menu-open__ {
+    color: var(--taskbar-entry-active-fg);
+    background: none;
+    background-color: var(--taskbar-entry-active-hover-bg);
+    transition: background-color var(--motion-fade), color var(--motion-fade);
+}
+
+taskbar .__entry__.__hidden__ {
+    color: var(--taskbar-entry-hidden-fg);
+}
+
+taskbar .__entry__::part(indicator) {
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: 12px;
+    height: 4px;
+    border-radius: 2px;
+    transform: translate(-6px, 0);
+    background-color: var(--taskbar-indicator);
+    transition: background-color var(--motion-fade-fast),
+                width var(--motion-move-fast),
+                transform var(--motion-move-fast);
+}
+
+taskbar .__entry__.__hidden__::part(indicator) {
+    background-color: var(--taskbar-indicator-hidden);
+}
+
+taskbar .__entry__.__launch__::part(indicator) {
+    width: 0px;
+    transform: translate(0px, 0);
+}
+
+taskbar .__entry__.__active__::part(indicator) {
+    width: 32px;
+    transform: translate(-16px, 0);
+    background-color: var(--taskbar-indicator-active);
+}
+
+taskbar .__entry__::part(pre-icon) {
+    width: 36px;
+    height: 36px;
+    padding: 6px;
+    border-radius: 10px;
+}
+
+taskbar .__entry__::part(label) {
+    display: none;
+}
+
+/* Windows' FlashWindowEx, measured: ten pulses one every 1.41 s, each lit over 467 ms, held to 500 ms and put out over
+   567 ms; an eleventh lit and settled to the held tint at four fifths. */
+taskbar .__entry__.__attention__ {
+    color: var(--taskbar-entry-attention-fg);
+    background: none;
+    background-color: var(--taskbar-entry-attention-held-bg);
+    animation: taskbar-attention-pulse 1413ms linear 10, taskbar-attention-settle 1067ms linear 14130ms;
+}
+
+@keyframes taskbar-attention-pulse {
+    0% {
+        background-color: var(--taskbar-entry-attention-off-bg);
+        animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    }
+    33.05% { background-color: var(--taskbar-entry-attention-bg); }
+    35.39% {
+        background-color: var(--taskbar-entry-attention-bg);
+        animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+    }
+    75.51%, 100% { background-color: var(--taskbar-entry-attention-off-bg); }
+}
+
+@keyframes taskbar-attention-settle {
+    0% {
+        background-color: var(--taskbar-entry-attention-off-bg);
+        animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    }
+    43.77% { background-color: var(--taskbar-entry-attention-bg); }
+    62.51% {
+        background-color: var(--taskbar-entry-attention-bg);
+        animation-timing-function: ease-in-out;
+    }
+    100% { background-color: var(--taskbar-entry-attention-held-bg); }
+}
+
+taskbar .__entry__.__attention__ .__indicator__ {
+    width: 32px;
+    transform: translate(-16px, 0);
+    background-color: var(--taskbar-indicator-attention);
+}
+
+/* With animations off it holds the tint at once */
+taskbar .__entry__.__attention__.__flash-held__ {
+    animation: none;
+}
+
+taskbar .__entry__.__flash-ending__ {
+    transition: background-color var(--motion-fade-slow), color var(--motion-fade-slow);
+}
+
+taskbar .__entry__ .__badge__ {
+    font-size: 16px;
+    flex-shrink: 0;
+    padding-left: 8px;
+    padding-right: 8px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    color: var(--taskbar-entry-badge-fg);
+    background-color: var(--taskbar-entry-badge-bg);
+    border-radius: 12px;
+}
+
+/* The entry is the fill's stacking context, so z-index -1 lands under the label, not under the bar. */
+taskbar .__entry__.__busy__ {
+    isolation: isolate;
+}
+
+taskbar .__entry__.__busy__ .__progress__ {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    z-index: -1;
+    border-radius: var(--radius-control);
+    background-color: var(--taskbar-entry-progress);
+}
+
+taskbar .__entry__::part(pre-icon) {
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    overlay-size: contain;
+    overlay-origin: content-box;
+    color: var(--window-icon-glyph);
+}
+
+taskbar .__entry__::part(pre-icon).__branded__ {
+    overlay-origin: border-box;
+}
+
+taskbar .__entry__::part(pre-icon).__monogram__ {
+    overlay: icon("crystalgui:monogram-facets");
+    overlay-origin: border-box;
+}
+
+taskbar .__entry__::part(pre-icon).__tile-mono__ { background: linear-gradient(135deg, var(--window-icon-mono-bg), var(--window-icon-mono-bg-end)); }
+
+taskbar .__entry__::part(pre-icon).__tile-1__ { background: linear-gradient(135deg, var(--window-icon-tile-1), var(--window-icon-tile-1-end)); }
+
+taskbar .__entry__::part(pre-icon).__tile-2__ { background: linear-gradient(135deg, var(--window-icon-tile-2), var(--window-icon-tile-2-end)); }
+
+taskbar .__entry__::part(pre-icon).__tile-3__ { background: linear-gradient(135deg, var(--window-icon-tile-3), var(--window-icon-tile-3-end)); }
+
+taskbar .__entry__::part(pre-icon).__tile-4__ { background: linear-gradient(135deg, var(--window-icon-tile-4), var(--window-icon-tile-4-end)); }
+
+taskbar .__entry__::part(pre-icon).__tile-5__ { background: linear-gradient(135deg, var(--window-icon-tile-5), var(--window-icon-tile-5-end)); }
+
+taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135deg, var(--window-icon-tile-6), var(--window-icon-tile-6-end)); }
+
+tooltip.__taskbar-tip__ {
+    background: var(--taskbar-tooltip-bg);
+    outline: 2px var(--taskbar-tooltip-border) solid;
+}
+
+tooltip.__taskbar-tip__ .__label__,
+tooltip.__taskbar-tip__::part(label) {
+    color: var(--taskbar-tooltip-fg);
+}

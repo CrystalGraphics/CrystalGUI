@@ -1,0 +1,207 @@
+documentationpopup {
+    overflow: hidden;
+    resize: both;
+    background: var(--doc-bg);
+    outline-width: 2px;
+    outline-style: solid;
+    outline-color: var(--doc-border);
+    padding: 18px;
+    gap: 6px;
+    line-height: 1.15;
+    min-width: 500px;
+    max-width: 700px;
+    z-index: 910;
+}
+
+/* The floor is for an auto-sized box only: UIResizer adds this class once a drag writes the width. */
+documentationpopup.__user-sized-width__ {
+    min-width: 0;
+    max-width: none;
+}
+
+documentationpopup .__doc-problem__ {
+    flex-direction: column;
+    gap: 0px;
+    margin-top: -18px;
+    margin-left: -18px;
+    margin-right: -18px;
+    padding-top: 10px;
+    padding-left: 18px;
+    padding-right: 18px;
+    background-color: var(--doc-problem-bg);
+    background-clip: padding-box;
+    border-width: 2px;
+    border-style: solid;
+    border-color: #00000000;
+    border-bottom-color: var(--doc-border);
+}
+
+documentationpopup .__doc-problem__.__no-message__ {
+    padding-top: 0px;
+}
+
+documentationpopup .__doc-problem-message__ {
+    font-size: 16px;
+    margin-bottom: -6px;
+    color: var(--editor-fg);
+    white-space: normal;
+    max-width: 600px;
+    flex-shrink: 0;
+}
+
+documentationpopup .__doc-problem-actions__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    background-color: var(--doc-bg);
+    margin-top: 14px;
+    margin-left: -18px;
+    margin-right: -18px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    padding-left: 18px;
+    padding-right: 18px;
+}
+
+documentationpopup .__doc-problem-action__ {
+    font-size: 16px;
+    color: var(--link);
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+documentationpopup .__doc-problem-action__:hover {
+    text-decoration-line: underline;
+}
+
+documentationpopup .__doc-problem-shortcut__ {
+    font-size: 16px;
+    color: var(--editor-line-number);
+    flex-shrink: 0;
+}
+
+menu.__code-actions__ .__preferred-action__ {
+    color: var(--link);
+}
+
+documentationpopup.__problem-only__ {
+    padding-bottom: 0px;
+}
+
+documentationpopup.__problem-only__ .__doc-problem__ {
+    margin-bottom: 0px;
+    border-bottom-color: #00000000;
+}
+
+documentationpopup .__doc-owner__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    height: 28px;
+}
+
+documentationpopup .__doc-owner-icon__ {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+documentationpopup .__doc-owner-text__ {
+    font-size: 16px;
+    color: var(--doc-owner-fg);
+}
+
+documentationpopup .__doc-owner-text__::highlight(doc-owner-note) {
+    color: var(--doc-owner-note-fg);
+    font-style: italic;
+}
+
+documentationpopup .__doc-definition-box__ {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+documentationpopup .__doc-definition__ {
+    font-size: 16px;
+    color: var(--editor-fg);
+    white-space: nowrap;
+}
+
+documentationpopup .__doc-definition__::highlight(doc-modifier) {
+    color: var(--syntax-keyword);
+}
+
+documentationpopup .__doc-definition__::highlight(doc-type) {
+    color: var(--syntax-type);
+}
+
+documentationpopup .__doc-definition__::highlight(doc-name) {
+    color: var(--syntax-variable);
+}
+
+documentationpopup .__doc-separator__ {
+    width: 100%;
+    height: 2px;
+    flex-shrink: 0;
+    margin-top: 6px;
+    margin-bottom: 8px;
+    background-color: var(--doc-border);
+}
+
+documentationpopup .__doc-scroll__ {
+    flex-direction: column;
+    width: 100%;
+    max-height: 400px;
+    overflow: auto;
+    gap: 6px;
+}
+
+documentationpopup.__user-sized-height__ .__doc-scroll__ {
+    max-height: none;
+    height: 0;
+    flex-grow: 1;
+    min-height: 0;
+}
+
+documentationpopup .__doc-body__ {
+    color: var(--doc-body-fg);
+    width: 100%;
+    line-height: 1.45;
+}
+
+documentationpopup .__markup-paragraph__,
+documentationpopup .__markup-bullet__,
+documentationpopup .__markup-code__ > text {
+    font-size: 18px;
+    line-height: 1.45;
+}
+
+documentationpopup .__doc-footer__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+documentationpopup .__doc-footer-icon__ {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    background: icon("crystalgui:file-text");
+}
+
+documentationpopup .__doc-footer-text__ {
+    font-size: 16px;
+    color: var(--doc-footer-fg);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    width: 0;
+    flex-grow: 1;
+}
+
+documentationpopup .__doc-footer-edit__ {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    cursor: pointer;
+    background: icon("crystalgui:general/action/edit");
+}

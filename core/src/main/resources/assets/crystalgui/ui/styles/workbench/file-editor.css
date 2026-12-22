@@ -1,0 +1,31 @@
+.__binary-file__ {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background-color: var(--surface-editor);
+}
+
+.__binary-file-name__ {
+    font-size: 26px;
+    color: var(--fg);
+}
+
+.__binary-file-detail__ {
+    font-size: 20px;
+    color: var(--fg-secondary);
+}
+
+.__file-editor__ {
+    overflow: hidden;
+    border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+}
+
+texteditor.__file-editor__ {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+    overflow: auto;
+}

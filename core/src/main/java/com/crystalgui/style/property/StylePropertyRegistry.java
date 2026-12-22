@@ -355,7 +355,7 @@ public class StylePropertyRegistry {
      * mono on <b>code</b>, and says nothing about a menu bar or a tab strip, which read worse in it.</p>
      *
      * <p>IntelliJ uses Inter for the entire IDE and JetBrains Mono only in the editor; VS Code does the
-     * same with the system UI font. So the mono face is declared by {@code ua/editor.css} on the editor
+     * same with the system UI font. So the mono face is declared by {@code editor/text-editor.css} on the editor
      * and on {@code .__syntax__} — the class that already means "this text is code" — and the default
      * here stays the proportional one every other widget inherits.</p>
      *
@@ -365,7 +365,7 @@ public class StylePropertyRegistry {
      * made naming a font you had not shipped yet a crash at first paint.</p>
      */
     public static final StyleProperty<List<String>> FONT_FAMILY = create(
-            // The families ua/fonts.css declares, Twemoji drawing every emoji, then the UI face's file, for text drawn
+            // The families base/fonts.css declares, Twemoji drawing every emoji, then the UI face's file, for text drawn
             // before that sheet is parsed
             "font-family", List.of("IBM Plex Sans", "Twemoji"), FontFamilyValue::new
     ).setInheritable(true)
@@ -635,7 +635,7 @@ public class StylePropertyRegistry {
      *
      * <p><b>This one actually inherits</b>, which {@code font-size} beside it does not — and the
      * difference is worth stating because it looks like an inconsistency. Inheritance applies only where
-     * there is no candidate at any origin, and {@code ua/core.css} opens with {@code * { font-size: 20px }},
+     * there is no candidate at any origin, and {@code base/reset.css} opens with {@code * { font-size: 20px }},
      * which puts a candidate on every element in the tree. Nothing writes a universal {@code font-weight},
      * so a rule on a wrapper does reach the label inside it.</p>
      *

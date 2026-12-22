@@ -200,7 +200,7 @@ member draws the letters, like the **B** and *I* buttons: `font-weight: bold` as
 This draws *Feed the wolves* in JetBrains Mono, a family that comes with CrystalGUI. If it can't be loaded, it uses the
 computer's own monospace family, where every letter is the same width. CrystalGUI declares its families from their
 files with [@font-face](#font-face), in its own stylesheet
-[fonts.css](../../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/fonts.css).
+[fonts.css](../../../../core/src/main/resources/assets/crystalgui/ui/styles/base/fonts.css).
 
 **Values**
 
@@ -511,7 +511,7 @@ Here *fangs* is italic twice, at `80px`. On the left is *Upright Only*, a family
 
 CrystalGUI slants its upright letters, so the *a* keeps its two storeys. On the right is the IBM Plex Sans family, which
 CrystalGUI declares from both its files in
-[fonts.css](../../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/fonts.css), so it draws the italic file's
+[fonts.css](../../../../core/src/main/resources/assets/crystalgui/ui/styles/base/fonts.css), so it draws the italic file's
 own letters: an *a* that's one round bowl, and an *f* that reaches below the line:
 
 <p><img src="../../../../images/css/reference/text/fonts/font-face.webp" alt="Two slate cards with the word fangs in italic. On the left, the upright letters are slanted, so the a has two storeys and the f stops at the line. On the right, IBM Plex Sans Italic's own letters: the a is one round bowl, and the f reaches below the line" width="880"></p>
@@ -540,7 +540,7 @@ Each `@font-face` rule adds one file to a family. Both of these are called *Ques
 members: IBM Plex Sans's upright file and its italic file. `font-weight: 100 700` says each file draws every weight in
 that range itself, and `font-style: italic` says the second file is the italic one. So `.title` draws the italic file's
 letters, and upright text in *Quest Sans* draws the first file. These are the same two rules CrystalGUI uses for IBM
-Plex Sans in [fonts.css](../../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/fonts.css), under another
+Plex Sans in [fonts.css](../../../../core/src/main/resources/assets/crystalgui/ui/styles/base/fonts.css), under another
 name. Your own files can go anywhere in your mod's `assets` folder, and [url()](../values/url.md) says where.
 
 **What goes in it:** the lines inside `@font-face` look like properties, but they describe the file instead of styling

@@ -72,7 +72,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public class Desktop extends UIElement implements DataProvider {
 
-    /** The cascade identity `ua/desktop.css` names. @see com.crystalgui.ui.dom.Name */
+    /** The cascade identity `desktop/desktop.css` names. @see com.crystalgui.ui.dom.Name */
     public static final Name NAME = DesktopKinds.DESKTOP;
 
     /** The layer frames live on, and the work area they are bounded by. */
@@ -205,7 +205,7 @@ public class Desktop extends UIElement implements DataProvider {
     }
 
     // Live (full size) while any window exists, or when the desktop is the surface; see syncPresence.
-    // The geometry is the sheet's (ua/desktop.css `desktop`, `desktop.__live__`), never a stylesheet's to move
+    // The geometry is the sheet's (desktop/desktop.css `desktop`, `desktop.__live__`), never a stylesheet's to move
     // beyond that: a theme styles what the desktop paints, not where the compositor sits.
     // Live is the REGISTRY, not the window layer: the layer holds only visible windows, so minimising the
     // last one would collapse the desktop and its taskbar.
@@ -237,7 +237,7 @@ public class Desktop extends UIElement implements DataProvider {
     }
 
     private void syncPresence() {
-        // A class, not a size: ua/desktop.css sizes `desktop.__live__` full and the base rule takes no space,
+        // A class, not a size: desktop/desktop.css sizes `desktop.__live__` full and the base rule takes no space,
         // so forgetting it fails safe. Live when the desktop is the surface (its taskbar always shows) or
         // holds a window or an application's screen; one laid over a game screen with none stays zero-sized.
         setClass(this, LIVE_CLASS, coversSurface || isLive() || showsScreen());
@@ -461,7 +461,7 @@ public class Desktop extends UIElement implements DataProvider {
         }
         // PROGRAMMATIC, so focus rings: nobody pointed at this window, so a keyboard user needs to be
         // told where focus went. The ring lands on whatever inside it takes focus -- never on the frame,
-        // which ua/core.css exempts along with every other pane-sized widget.
+        // which base/focus.css exempts along with every other pane-sized widget.
         windowManager.activate(frame, true);
         return frame;
     }

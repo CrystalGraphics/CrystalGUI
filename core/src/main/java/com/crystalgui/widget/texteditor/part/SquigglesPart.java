@@ -136,7 +136,7 @@ public final class SquigglesPart extends EditorViewPart {
     /**
      * What the band is drawn at when the sheet has not been matched yet — <b>not</b> the styling.
      *
-     * <p>{@code .__squiggle__ { height: 1px }} in {@code ua/editor.css} is the real value. This used to be
+     * <p>{@code .__squiggle__ { height: 1px }} in {@code editor/inspections.css} is the real value. This used to be
      * a Java constant under a note defending it: the band's <em>top</em> is computed from its height, so a
      * height the cascade could change independently would put the underline somewhere other than the
      * bottom of the line box. True, and true only of a value the part <b>writes</b> — reading it once and

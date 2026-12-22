@@ -24,7 +24,7 @@ import java.util.List;
  */
 public final class NotesView implements DocumentEditor {
 
-    /** The panel. `ua/panels.css` would size it; the example ships no sheet of its own. */
+    /** The panel. `workbench/problems.css` would size it; the example ships no sheet of its own. */
     public static final String CLASS = "__notes__";
 
     /** One row — a checkbox, its text, and a way to drop it. */

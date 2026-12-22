@@ -1,0 +1,31 @@
+checkbox {
+    align-self: flex-start;
+    padding: 2px;
+    gap: 4px;
+    align-items: center;
+    text-shadow: none;
+}
+
+checkbox .__mark__,
+checkbox::part(mark) {
+    width: 24px;
+    height: 24px;
+    background: var(--checkbox-mark-bg);
+    border-radius: 4px;
+}
+
+checkbox:hover .__mark__,
+checkbox:hover::part(mark) {
+    background: var(--checkbox-mark-hover-bg);
+}
+
+checkbox:checked .__mark__,
+checkbox:checked::part(mark) {
+    background: var(--checkbox-checked-bg);
+    overlay: shape("checkmark");
+}
+
+checkbox:disabled .__mark__,
+checkbox:disabled::part(mark) {
+    background: var(--checkbox-disabled-bg);
+}

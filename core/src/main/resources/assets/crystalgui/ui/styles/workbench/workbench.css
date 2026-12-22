@@ -1,0 +1,170 @@
+:root {
+    --panel-header-h: 44px;
+
+    --tool-window-min-h: 120px;
+}
+
+.__region-host__ {
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+.__region-host__ {
+    width: 100%;
+    height: 0;
+}
+
+workbench button.__labelled__,
+workbench dropdown {
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--button-border);
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+/* A form's dropdown keeps its field's colour */
+workbench button.__labelled__,
+workbench dropdown:not(.__config-control__ dropdown) {
+    background: #00000000;
+}
+
+workbench button.__labelled__:hover,
+workbench dropdown:not(.__config-control__ dropdown):hover {
+    background: var(--workbench-control-hover-bg);
+}
+
+workbench button.__labelled__:active,
+workbench dropdown:not(.__config-control__ dropdown):active {
+    background: var(--workbench-control-pressed-bg);
+}
+
+workbench button.__labelled__:disabled,
+workbench dropdown:not(.__config-control__ dropdown):disabled {
+    background: #00000000;
+}
+
+workbench .__config-toolbar__ .__config-control__ button.__labelled__,
+workbench .__config-toolbar__ .__config-control__ dropdown {
+    background: #00000000;
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--button-border);
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+workbench .__config-toolbar__ .__config-control__ button.__labelled__:hover,
+workbench .__config-toolbar__ .__config-control__ dropdown:hover {
+    background: var(--workbench-control-hover-bg);
+}
+
+workbench .__config-toolbar__ .__config-control__ button.__labelled__:active,
+workbench .__config-toolbar__ .__config-control__ dropdown:active {
+    background: var(--workbench-control-pressed-bg);
+}
+
+workbench checkbox .__mark__,
+workbench checkbox::part(mark) {
+    background: #00000000;
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--button-border);
+    border-radius: var(--radius-control);
+}
+
+workbench checkbox:checked .__mark__,
+workbench checkbox:checked::part(mark) {
+    background: #00000000;
+    color: var(--checkbox-checked-fg);
+    overlay: shape("checkmark");
+}
+
+workbench checkbox:hover .__mark__,
+workbench checkbox:hover::part(mark) {
+    background: var(--workbench-control-hover-bg);
+}
+
+workbench checkbox:active .__mark__,
+workbench checkbox:active::part(mark) {
+    background: var(--workbench-control-pressed-bg);
+}
+
+workbench checkbox:disabled .__mark__,
+workbench checkbox:disabled::part(mark) {
+    background: #00000000;
+    border-color: var(--button-border);
+}
+
+workbench {
+    width: 100%;
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+workbench .__workbench-content__ {
+    width: 100%;
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-direction: row;
+
+    background: var(--workbench-bg);
+}
+
+workbench .__region-sidebar__, workbench .__region-auxiliary__ {
+    min-width: 48px;
+}
+
+workbench .__region-panel__ {
+    min-height: 48px;
+}
+
+workbench .__dock__ {
+    min-width: 240px;
+}
+
+workbench splitview > .__divider__ {
+    width: var(--panel-gap);
+    background: none;
+}
+
+workbench splitview > .__divider__:hover,
+workbench splitview > .__divider__:active,
+workbench splitview.__vertical__ > .__divider__:hover,
+workbench splitview.__vertical__ > .__divider__:active {
+    background: none;
+}
+
+workbench splitview.__vertical__ > .__divider__ {
+    width: auto;
+    height: var(--panel-gap);
+}
+
+:root {
+    --activity-bar-w: 40px;
+    --activity-bar-named-w: 88px;
+}
+
+workbench .__dock__ {
+    flex-grow: 1;
+    width: 100%;
+    height: 0;
+}
+
+workbench .__workbench-regions__ {
+    flex-grow: 1;
+    width: 0;
+    height: 100%;
+}
+
+.__workbench-split__ {
+    flex-grow: 1;
+    width: 100%;
+    height: 0;
+}
+
+.__workbench-centre__ {
+    flex-grow: 1;
+    width: 100%;
+    height: 0;
+}

@@ -1,0 +1,212 @@
+colorselector {
+    width: 376px;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 12px;
+    padding: 6px;
+    border-radius: 10px;
+    background: var(--color-picker-bg);
+}
+
+colorselector text,
+colorselector textfield {
+    font-size: 12px;
+}
+
+colorselector .__channel-row__ text,
+colorselector .__channel-row__ textfield,
+colorselector .__hex-row__ text,
+colorselector .__hex-row__ textfield {
+    font-size: 12px;
+}
+
+colorselector .__left__{
+    width: 146px;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+colorselector .__wheel__{
+    width: 146px;
+    height: 0;
+    min-height: 146px;
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+}
+
+colorselector .__side__{
+    width: 0;
+    flex-grow: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    padding-top: 16px;
+}
+
+colorselector .__ring__{
+    width: 146px;
+    height: 146px;
+}
+
+colorselector .__square__{
+    position: absolute;
+    left: 28%;
+    top: 28%;
+    width: 44%;
+    height: 44%;
+    border-radius: 4px;
+}
+
+colorselector .__ring-handle__{
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    margin-left: -8px;
+    margin-top: -8px;
+    border-radius: 10px;
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--color-picker-handle-ring);
+}
+
+colorselector .__square-handle__{
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    margin-left: -4px;
+    margin-top: -4px;
+    border-radius: 6px;
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--color-picker-handle-ring);
+}
+
+colorselector .__side__ dropdown {
+    align-self: flex-end;
+    flex-grow: 0;
+    width: auto;
+    min-width: 90px;
+    height: 18px;
+    min-height: 18px;
+    padding-left: 6px;
+    padding-right: 6px;
+}
+
+colorselector .__side__ dropdown text,
+colorselector .__side__ dropdown::part(label) {
+    font-size: 12px;
+    text-align: center;
+}
+
+colorselector .__swatches__{
+    width: 70px;
+    flex-direction: row;
+    height: 20px;
+}
+
+colorselector .__swatches__ .__swatch-original__,
+colorselector .__swatches__ .__swatch-new__ {
+    width: 0;
+    flex-grow: 1;
+    height: 20px;
+}
+
+colorselector .__swatches__ .__swatch-new__ {
+    margin-left: -2px;
+}
+
+colorselector .__channels__{
+    width: 100%;
+    flex-direction: column;
+    gap: 6px;
+}
+
+colorselector .__channel-row__{
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+}
+
+colorselector .__channel-row__ text {
+    width: 14px;
+}
+
+colorselector .__channel-row__ slider {
+    width: 0;
+    min-width: 0;
+    flex-grow: 1;
+    height: 18px;
+    min-height: 18px;
+    padding-left: 3px;
+    padding-right: 3px;
+    border-radius: 0px;
+}
+
+colorselector .__channel-row__ slider .__fill__,
+colorselector .__channel-row__ slider .__spacer__,
+colorselector .__channel-row__ slider::part(fill),
+colorselector .__channel-row__ slider::part(spacer) {
+    background: #00000000;
+    height: 18px;
+}
+
+colorselector .__channel-row__ slider .__thumb__,
+colorselector .__channel-row__ slider::part(thumb) {
+    width: 6px;
+    height: 18px;
+    margin-left: -3px;
+    margin-right: -3px;
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--color-picker-thumb-ring);
+    border-radius: 3px;
+    background: var(--color-picker-thumb);
+}
+
+colorselector .__channel-row__ textfield {
+    width: 44px;
+    min-width: 0;
+    height: 18px;
+    min-height: 18px;
+    padding: 4px;
+    flex-grow: 0;
+}
+
+colorselector .__hex-row__{
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+colorselector .__hex-row__ textfield {
+    width: 70px;
+    min-width: 0;
+    height: 18px;
+    min-height: 18px;
+    padding: 4px;
+    flex-grow: 0;
+}
+
+colorselector .__side__ dropdown .__menu__,
+colorselector .__side__ dropdown::part(menu) {
+    min-width: 66px;
+    padding: 2px;
+}
+
+colorselector .__side__ dropdown .__menu__ menuitem {
+    min-height: 18px;
+    height: 18px;
+    padding-left: 6px;
+    padding-right: 6px;
+}
+
+colorselector .__side__ dropdown .__menu__ menuitem text,
+colorselector .__side__ dropdown .__menu__ menuitem::part(label) {
+    font-size: 12px;
+}

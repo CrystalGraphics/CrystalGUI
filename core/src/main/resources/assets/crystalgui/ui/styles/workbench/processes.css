@@ -1,0 +1,122 @@
+.__progress-item__,
+.__progress-item__ .__cancel__ {
+    cursor: pointer;
+}
+
+.__progress-item__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.__progress-item__ .__label__ {
+    font-size: 18px;
+    color: var(--status-bar-item-fg);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    max-width: 480px;
+}
+
+.__progress-item__ .__count__ {
+    font-size: 18px;
+    color: var(--status-bar-item-dim-fg);
+    white-space: nowrap;
+}
+
+.__progress-item__ .__cancel__ {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    overlay: icon("crystalgui:x");
+    color: var(--status-bar-item-dim-fg);
+    border-radius: 4px;
+}
+
+.__progress-item__ .__cancel__:hover {
+    color: var(--progress-cancel-hover-fg);
+    background-color: var(--progress-cancel-hover-bg);
+}
+
+.__processes__ {
+    flex-direction: column;
+    min-width: 640px;
+    padding: 20px;
+    gap: 16px;
+    background-color: var(--menu-bg);
+    border-left-width: 2px;
+    border-left-style: solid;
+    border-color: var(--menu-border);
+    border-radius: 8px;
+}
+
+.__processes__ .__title__ {
+    font-size: 18px;
+    color: var(--menu-fg);
+    width: 0;
+    flex-grow: 1;
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.__processes__ .__process-row__ {
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.__processes__ .__process-row__ .__label__ {
+    font-size: 18px;
+    color: var(--menu-fg);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.__processes__ .__process-row__ .__detail__ {
+    font-size: 16px;
+    color: var(--status-bar-item-dim-fg);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.__processes__ .__process-row__ progressbar {
+    width: 0;
+    flex-grow: 1;
+}
+
+.__processes__ .__process-row__ .__cancel__ {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    margin-left: 16px;
+    overlay: icon("crystalgui:x");
+    color: var(--status-bar-item-dim-fg);
+    border-radius: 4px;
+}
+
+.__processes__ .__process-row__ .__cancel__:hover {
+    color: var(--progress-cancel-hover-fg);
+    background-color: var(--progress-cancel-hover-bg);
+}
+
+.__processes__ .__process-row__.__cancelling__ .__label__ {
+    color: var(--status-bar-item-dim-fg);
+}
+
+.__processes__ .__process-row__.__cancelling__ .__cancel__ {
+    color: var(--progress-cancelling-fg);
+}
+
+.__processes__ .__hide__ {
+    font-size: 18px;
+    color: var(--progress-hide-fg);
+    width: 0;
+    flex-grow: 1;
+    text-align: center;
+    margin-top: 8px;
+}
+
+.__processes__ .__hide__:hover {
+    color: var(--progress-hide-hover-fg);
+}

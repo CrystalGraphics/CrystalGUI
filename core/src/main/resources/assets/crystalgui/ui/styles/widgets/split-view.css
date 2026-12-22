@@ -1,0 +1,31 @@
+splitview {
+    width: 100%;
+    height: 100%;
+}
+
+/* Child combinators: a SplitView nests, and a descendant rule would reach the inner one's parts. */
+splitview > .__divider__ {
+    width: 8px;
+    background: var(--splitter-bg);
+}
+
+splitview > .__divider__:hover {
+    background: var(--splitter-hover-bg);
+}
+
+splitview > .__divider__:active {
+    background: var(--splitter-pressed-bg);
+}
+
+splitview.__vertical__ > .__divider__ {
+    width: auto;
+    height: 8px;
+}
+
+splitview > .__divider__ { cursor: ew-resize; }
+
+splitview.__dragging__ { cursor: ew-resize; }
+
+splitview.__vertical__ > .__divider__ { cursor: ns-resize; }
+
+splitview.__vertical__.__dragging__ { cursor: ns-resize; }

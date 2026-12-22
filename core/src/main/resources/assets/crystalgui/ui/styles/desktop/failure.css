@@ -1,0 +1,149 @@
+window.__failure__ {
+    width: 640px;
+    resize: none;
+    background: var(--failure-bg);
+    outline: 0px #00000000 solid;
+    --glass-fallback: var(--window-bg);
+}
+
+window.__failure__ > .__title-bar__,
+window.__failure__.__active__ > .__title-bar__ {
+    background: var(--failure-title-bg);
+    color: var(--window-title-active-fg);
+}
+
+window.__failure__ .__title-bar__ .__close__ {
+    color: var(--glass-mark-fg);
+}
+
+window.__failure__ > .__content__ {
+    background: none;
+    outline: 0px #00000000 solid;
+    padding: 0px;
+}
+
+window.__failure__ .__failure-footer__ {
+    width: 100%;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: 0px;
+    padding: 8px 24px 12px 24px;
+}
+
+window.__failure__ .__failure-body__ {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+    padding: 20px 28px 8px 24px;
+}
+
+window.__failure__ .__failure-icon__ {
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+    padding: 8px;
+    border-radius: 28px;
+    background: var(--failure-icon-bg);
+    outline: 2px var(--failure-icon-rim) solid;
+    overlay: icon("crystalgui:x-bold");
+    overlay-origin: content-box;
+    overlay-size: contain;
+    color: var(--glass-mark-fg);
+}
+
+window.__failure__ .__failure-text__ {
+    width: 0;
+    flex-grow: 1;
+    gap: 8px;
+}
+
+window.__failure__ .__failure-message__ {
+    width: 100%;
+    font-size: 18px;
+    color: var(--glass-mark-fg);
+}
+
+window.__failure__ .__failure-detail__ {
+    width: 100%;
+    font-size: 16px;
+    color: var(--glass-mark-fg);
+}
+
+window.__failure__.__failure-report__ {
+    width: 920px;
+    min-width: 520px;
+    resize: both;
+}
+
+window.__failure__.__failure-report__ .__failure-body__ {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 120px;
+    align-items: stretch;
+}
+
+window.__failure__.__failure-report__ .__failure-text__ {
+    min-height: 0px;
+}
+
+window.__failure__.__failure-report__ .__failure-footer__ {
+    flex-shrink: 0;
+}
+
+window.__failure__.__failure-report__ .__failure-icon__ {
+    align-self: flex-start;
+}
+
+window.__failure__.__failure-report__ .__failure-scroll__ {
+    width: 100%;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 80px;
+    overflow: auto;
+}
+
+window.__failure__.__failure-report__ .__failure-detail__ {
+    width: auto;
+    white-space: nowrap;
+}
+
+window.__failure__ .__failure-footer__ button {
+    width: 144px;
+    height: 32px;
+    min-width: 0px;
+    min-height: 0px;
+    flex-shrink: 0;
+    margin-left: 12px;
+    font-size: 18px;
+    padding: 0px;
+    justify-content: center;
+    align-items: center;
+    background: none;
+    background-color: var(--failure-title-bg);
+}
+
+window.__failure__ .__failure-footer__ button:hover {
+    background: none;
+    background-color: var(--failure-button-hover-bg);
+}
+
+window.__failure__ .__failure-footer__ button:active {
+    background: none;
+    background-color: var(--failure-button-active-bg);
+}
+
+window.__failure__ .__failure-footer__ button.__default__,
+window.__failure__ .__failure-footer__ button.__default__:hover,
+window.__failure__ .__failure-footer__ button.__default__:active {
+    outline: 2px var(--accent) solid;
+}
+
+window.__failure__ .__title-bar__ > .__icon__ {
+    display: none;
+}
+
+window.__failure__ .__title-bar__ .__pin__ {
+    display: none;
+}

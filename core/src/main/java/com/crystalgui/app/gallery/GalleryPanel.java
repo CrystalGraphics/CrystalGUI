@@ -21,7 +21,7 @@ import com.crystalgui.widget.text.UIText;
  * A gallery app's window content, the shell every gallery shares: a {@link TabView} rail down the left, the gallery's
  * brand above and its check runner below, the pages grouped by section between them (greyed until built, each with its
  * checks' state), and the page shown, each in a scroller of its own that keeps its place while another shows. Styled by
- * {@code ua/gallery.css}.
+ * {@code apps/gallery.css}.
  *
  * <pre>{@code
  * GalleryPanel panel = new GalleryPanel(GameGallery.GALLERY);   // an app's content, one per running app

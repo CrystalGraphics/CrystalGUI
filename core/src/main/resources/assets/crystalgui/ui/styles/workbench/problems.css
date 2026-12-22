@@ -1,0 +1,206 @@
+problemspanel {
+    flex-grow: 1;
+    background: var(--problems-bg);
+}
+
+problemspanel .__problems-body__ {
+    flex-direction: row;
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.__problem-tabs__ {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    padding-left: 12px;
+    padding-top: 0px;
+    padding-bottom: 0px;
+    gap: 8px;
+}
+
+.__problem-tab__ {
+    font-size: 14px;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.__problem-tab__ .__tab-count__ {
+    font-size: 14px;
+    color: var(--problems-tab-count-fg);
+    flex-shrink: 0;
+}
+
+.__problem-tab__.__selected__ .__tab-count__ {
+    color: var(--problems-tab-active-count-fg);
+}
+
+problemspanel .__problems-head__ {
+    width: 48px;
+    flex-shrink: 0;
+    align-items: center;
+    padding-top: 8px;
+    gap: 12px;
+}
+
+problemspanel .__view-options__ {
+    width: 24px;
+    height: 24px;
+    min-height: 0px;
+    padding: 0px;
+    flex-shrink: 0;
+    cursor: pointer;
+    background: none;
+    background-color: transparent;
+    overlay: icon("crystalgui:general/show");
+    color: var(--problems-options-fg);
+}
+
+problemspanel .__view-options__:hover,
+problemspanel .__view-options__:active {
+    background: none;
+    background-color: transparent;
+    color: var(--problems-options-hover-fg);
+}
+
+problemspanel .__view-options__::part(dropdown-gutter) {
+    left: 0px;
+    top: 0px;
+    width: 26px;
+    height: 26px;
+}
+
+problemspanel .__problem-list__ {
+    padding-top: 8px;
+}
+
+problemspanel .__problems-body__ > .__content__ {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+problemspanel .__problem-list__ {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+problemspanel .__problems-empty__ {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 16px;
+    color: var(--problems-empty-fg);
+}
+
+problemspanel .__problem__ {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    gap: 12px;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+problemspanel .__problem__:hover {
+    background: var(--list-hover-bg);
+}
+
+problemspanel .__problem__.__selected__,
+problemspanel .__problem__.__selected__:hover {
+    background: var(--list-selected-inactive-bg);
+}
+
+problemspanel:focus-within .__problem__.__selected__,
+problemspanel:focus-within .__problem__.__selected__:hover {
+    background: var(--list-selected-bg);
+}
+
+problemspanel .__problem__ .__severity__ {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    overlay-size: contain;
+}
+
+problemspanel .__problem__ .__severity__.severity-info {
+    overlay: icon("crystalgui:general/informationDialog");
+    color: var(--problems-info-fg);
+}
+
+problemspanel .__problem__ .__severity__.severity-warning {
+    overlay: icon("crystalgui:general/warningDialog");
+    color: var(--problems-warning-fg);
+}
+
+problemspanel .__problem__ .__severity__.severity-error {
+    overlay: icon("crystalgui:general/statusError");
+    color: var(--problems-error-fg);
+}
+
+problemspanel .__problem__ .__message__ {
+    font-size: 14px;
+    color: var(--problems-message-fg);
+    flex-grow: 0;
+    flex-shrink: 1;
+    min-width: 0px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+problemspanel .__h-scroll__ .__problem__ .__message__ {
+    flex-shrink: 0;
+}
+
+problemspanel .__problem__ .__line__ {
+    font-size: 14px;
+    color: var(--problems-line-fg);
+    flex-shrink: 0;
+}
+
+.__problem__.tag-deprecated .__message__ {
+    text-decoration-line: line-through;
+}
+
+problemspanel .__problem__.__problem-file__ .__message__ {
+    color: var(--problems-message-fg);
+}
+
+problemspanel .__problem__ .__line__ {
+    font-size: 14px;
+    color: var(--problems-tree-line-fg);
+    flex-shrink: 0;
+    margin-left: -6px;
+}
+
+problemspanel .__problem__ .__problem-count__ {
+    font-size: 14px;
+    color: var(--problems-count-fg);
+    flex-shrink: 0;
+    padding-left: 12px;
+}
+
+problemspanel .__problem__ .__twisty__ {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+problemspanel .__problem__.__collapsed__ .__twisty__ {
+    overlay: shape("chevron-right");
+}
+
+problemspanel .__problem__.__expanded__ .__twisty__ {
+    overlay: shape("chevron-down");
+}
+
+problemspanel .__problem__.__leaf__ .__twisty__ {
+    overlay: none;
+}
+
+problemspanel > .__find-bar__ {
+    flex-shrink: 0;
+}

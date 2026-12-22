@@ -1,0 +1,48 @@
+::part(monogram) {
+    font-size: 18px;
+    text-shadow: 0 2px 3px var(--window-icon-monogram-shadow);
+}
+
+.__window-icon__ {
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    overlay-size: contain;
+    overlay-origin: content-box;
+    color: var(--window-icon-glyph);
+}
+
+.__window-icon__.__branded__ {
+    overlay-origin: border-box;
+}
+
+.__window-icon__::part(item) {
+    position: absolute;
+    left: 0px;
+    top: 0px;
+    width: 100%;
+    height: 100%;
+}
+
+.__window-icon__::part(monogram) {
+    color: var(--window-icon-mono-fg);
+}
+
+.__window-icon__.__tile-mono__ { background: linear-gradient(135deg, var(--window-icon-mono-bg), var(--window-icon-mono-bg-end)); }
+
+.__window-icon__.__tile-1__ { background: linear-gradient(135deg, var(--window-icon-tile-1), var(--window-icon-tile-1-end)); }
+
+.__window-icon__.__tile-2__ { background: linear-gradient(135deg, var(--window-icon-tile-2), var(--window-icon-tile-2-end)); }
+
+.__window-icon__.__tile-3__ { background: linear-gradient(135deg, var(--window-icon-tile-3), var(--window-icon-tile-3-end)); }
+
+.__window-icon__.__tile-4__ { background: linear-gradient(135deg, var(--window-icon-tile-4), var(--window-icon-tile-4-end)); }
+
+.__window-icon__.__tile-5__ { background: linear-gradient(135deg, var(--window-icon-tile-5), var(--window-icon-tile-5-end)); }
+
+.__window-icon__.__tile-6__ { background: linear-gradient(135deg, var(--window-icon-tile-6), var(--window-icon-tile-6-end)); }
+
+.__window-icon__.__monogram__ {
+    overlay: icon("crystalgui:monogram-facets");
+    overlay-origin: border-box;
+}

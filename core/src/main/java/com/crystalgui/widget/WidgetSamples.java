@@ -97,7 +97,7 @@ import com.crystalgui.widget.texteditor.TextEditor;
  *
  * <p>Design-time only: a sample is never placed, and nothing here runs until a Library asks. Widths are the
  * logical width each is laid out at before the card fits it; a sheet decides everything else, and the few
- * blocks drawn only for a sample are styled by {@code .__sample-*__} rules in {@code ua/samples.css}.</p>
+ * blocks drawn only for a sample are styled by {@code .__sample-*__} rules in {@code apps/samples.css}.</p>
  */
 public final class WidgetSamples {
 

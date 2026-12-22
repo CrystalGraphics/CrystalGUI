@@ -1,0 +1,10 @@
+pagestack .__page__ {
+    width: 100%;
+    height: 100%;
+}
+
+pagestack .__page-placeholder__ {
+    width: 100%;
+    padding: 16px;
+    color: var(--page-stack-empty-fg);
+}

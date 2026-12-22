@@ -150,7 +150,7 @@ import com.crystalgui.text.lang.ProjectSourcesRegistry;
  * documents and everything it registered process-wide. A workbench is not reusable afterwards.</p>
  */
 public class Workbench extends UIElement implements WorkbenchContext, DataProvider, Disposable {
-    /** The shell. `ua/workbench.css` names the tag. */
+    /** The shell. `workbench/workbench.css` names the tag. */
     public static final Name NAME = Name.of("workbench");
 
 
@@ -1415,7 +1415,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // BEING DOCKED DOES NOT SIZE A PANEL, and every one of them had to say so itself. The tab's pane
         // fills its group and the panel inside it was still content-sized, so a panel with rows in it
         // laid out at nothing and read as empty -- the fourth time this same omission was found and
-        // given to one more container by hand. The class is the engine's half; ua/workbench.css has the
+        // given to one more container by hand. The class is the engine's half; workbench/workbench.css has the
         // three declarations. @see PANEL_CONTENT_CLASS
         built.addClass(PANEL_CONTENT_CLASS);
         if (kind.isPersistent()) built.set(Attribute.SESSION_PERSISTENT, true);

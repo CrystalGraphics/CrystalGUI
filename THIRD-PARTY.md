@@ -412,7 +412,7 @@ Three obligations, and the third is the one that catches people:
 > It was briefly the default for the **whole UI**, and that was an overreach: the argument above is about
 > code and says nothing about a menu bar or a tab strip, which read worse in it. Both references split it
 > the same way — IntelliJ uses **Inter** for the entire IDE and JetBrains Mono only in the editor, and VS
-> Code pairs the system UI font with a mono editor face. So `ua/editor.css` names the code surfaces and
+> Code pairs the system UI font with a mono editor face. So `editor/text-editor.css` names the code surfaces and
 > everything else inherits the proportional default.
 
 **IBM Plex Sans is the UI face**, and also the second entry in the code stack: `font-family` is a

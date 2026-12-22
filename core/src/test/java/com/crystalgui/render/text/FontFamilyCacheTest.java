@@ -34,7 +34,7 @@ public class FontFamilyCacheTest {
         FontFamilyCache.useSystemFonts(null);
     }
 
-    /** The shipped families, as ua/fonts.css declares them. */
+    /** The shipped families, as base/fonts.css declares them. */
     @BeforeClass
     public static void shippedFamilies() {
         assertFalse(StyleSheet.DEFAULT.getRules().isEmpty());

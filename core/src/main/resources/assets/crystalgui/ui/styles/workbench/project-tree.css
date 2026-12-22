@@ -1,0 +1,139 @@
+projectfiletree {
+    flex-grow: 1;
+    background: var(--tree-bg, #00000000);
+    padding: 8px;
+
+    color: var(--tree-fg);
+}
+
+projectfiletree .__tree-content__ {
+    width: 100%;
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+projectfiletree .__project-tree__ {
+    width: 100%;
+    flex-grow: 1;
+    flex-basis: 0;
+    font-size: 14px;
+}
+
+projectfiletree .__project-row__ {
+    flex-direction: row;
+    align-items: center;
+    height: 40px;
+
+    padding-right: 8px;
+}
+
+projectfiletree .__project-row__ .__twisty__ {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    color: var(--tree-twisty-fg);
+}
+
+projectfiletree .__project-row__ .__twisty__:hover {
+    color: var(--tree-twisty-hover-fg);
+}
+
+projectfiletree .__project-row__.__collapsed__ .__twisty__ {
+    overlay: shape("chevron-right");
+}
+
+projectfiletree .__project-row__.__expanded__ .__twisty__ {
+    overlay: shape("chevron-down");
+}
+
+projectfiletree .__project-row__.__leaf__ .__twisty__ {
+    overlay: none;
+}
+
+projectfiletree .__project-row__ .__pre-icon__ {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    margin-right: 4px;
+    overlay-size: contain;
+}
+
+projectfiletree .__project-row__ text {
+    flex-shrink: 1;
+    min-width: 0px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+projectfiletree .__project-row__ {
+    width: 100%;
+    min-width: 0px;
+
+    border-radius: var(--radius-control);
+}
+
+projectfiletree .__h-scroll__ .__project-row__ text {
+    flex-shrink: 0;
+}
+
+projectfiletree .__h-scroll__ .__project-row__ {
+    min-width: 100%;
+}
+
+projectfiletree .__h-scroll__ .__project-row__ .__badge__ {
+    margin-left: 8px;
+}
+
+projectfiletree .__project-row__ .__badge__ {
+    margin-left: auto;
+    flex-shrink: 0;
+    padding-left: 8px;
+}
+
+/* No :hover beside selection, deliberately: two filled rows read as two selections. */
+projectfiletree .__project-row__.__selected__ {
+    background-color: var(--tree-selected-inactive-bg);
+    color: var(--tree-selected-inactive-fg);
+}
+
+/* ListView sets .__focused__ on the list while the focus is inside it. */
+projectfiletree .__focused__ .__project-row__.__selected__ {
+    background-color: var(--tree-selected-bg);
+    color: var(--tree-selected-fg);
+}
+
+projectfiletree .__project-row__.decoration-error text,
+tab.decoration-error {
+    text-decoration-line: underline;
+    text-decoration-color: var(--decoration-error);
+}
+
+.noderole-module      { overlay: icon("crystalgui:nodes/java/module"); }
+
+.noderole-source-root { overlay: icon("crystalgui:nodes/java/sourceRoot"); }
+
+.noderole-package     { overlay: icon("crystalgui:nodes/java/package"); }
+
+projectfiletree .__row-editor__ {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0px;
+    height: 32px;
+    padding-left: 4px;
+    padding-right: 4px;
+    margin-left: 0px;
+    font-size: 20px;
+    background-color: var(--tree-editor-bg);
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--tree-editor-border);
+    border-radius: 4px;
+}
+
+projectfiletree .__row-editor__.__conflict__ {
+    border-color: var(--field-conflict-border);
+}
+
+projectfiletree .__project-row__.__editing__ .__badge__ {
+    display: none;
+}

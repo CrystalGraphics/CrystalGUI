@@ -1,0 +1,29 @@
+/* No [hidden] rule: there are no attribute selectors, and BoxTree gives a hidden node no box. */
+
+/* It takes no space, or an empty top layer covers the surface and swallows every click. */
+top-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+}
+
+* {
+    font-size: 20px;
+    outline-offset: -2px;
+}
+
+/* A list item's marker hangs before it, its trailing space the gap */
+*::marker {
+    position: absolute;
+    right: 100%;
+    white-space: pre;
+}
+
+/* A carousel's markers run along it */
+*::scroll-marker-group {
+    flex-direction: row;
+}
+
+foreignobject { overflow: hidden; transform-origin: 0 0; }

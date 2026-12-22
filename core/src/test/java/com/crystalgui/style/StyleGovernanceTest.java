@@ -138,7 +138,7 @@ public class StyleGovernanceTest {
         return sheets;
     }
 
-    /** {@code "crystalgui:ui/styles/ua/core.css"} → {@code "ua/core.css"}, relative to {@link #STYLES}. */
+    /** {@code "crystalgui:ui/styles/base/reset.css"} → {@code "base/reset.css"}, relative to {@link #STYLES}. */
     private static List<String> userAgentParts() {
         List<String> parts = new ArrayList<>();
         for (String file : StyleSheet.DEFAULT.importedFiles()) {
@@ -161,6 +161,31 @@ public class StyleGovernanceTest {
     private static final Pattern VAR_ANY = Pattern.compile("var\\(\\s*(--[\\w-]+)");
     private static final Pattern VAR_DEF = Pattern.compile("(--[\\w-]+)\\s*:\\s*([^;}]+)");
     private static final Pattern TOKEN_NAME = Pattern.compile("--[a-z0-9]+(-[a-z0-9]+)*");
+
+    // ── the index ───────────────────────────────────────────────────────────────────────────────
+
+    /** A file nothing imports styles nothing, and one in another folder's layer wins or loses where nobody expects. */
+    @Test
+    public void everyFileIsImportedIntoItsFoldersLayer() throws IOException {
+        Path root = schemesDir().resolveSibling("styles");
+        Map<String, String> layers = new HashMap<>();
+        Matcher line = Pattern.compile("@import \"([\\w/-]+\\.css)\" layer\\((\\w+)\\);")
+                .matcher(load(STYLES + "crystal.css"));
+        while (line.find()) layers.put(line.group(1), line.group(2));
+        Set<String> features = Set.of("editor", "graph", "game");
+
+        List<String> offences = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(root)) {
+            for (Path file : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".css"))::iterator) {
+                String name = root.relativize(file).toString().replace('\\', '/');
+                if (!name.contains("/")) continue;
+                String folder = name.substring(0, name.indexOf('/'));
+                String layer = features.contains(folder) ? "features" : folder;
+                if (!layer.equals(layers.get(name))) offences.add(name + " is in " + layers.get(name) + ", not " + layer);
+            }
+        }
+        assertTrue(String.join(NL, offences), offences.isEmpty());
+    }
 
     // ── rule 1: no raw hex outside a var() fallback ─────────────────────────────────────────────
 

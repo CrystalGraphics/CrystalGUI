@@ -934,7 +934,7 @@ public final class StyleSheet {
     }
 
     /**
-     * The files its {@code @import}s read, and those files' own, in order: {@code crystalgui:ui/styles/ua/core.css}.
+     * The files its {@code @import}s read, and those files' own, in order: {@code crystalgui:ui/styles/base/reset.css}.
      */
     public List<String> importedFiles() {
         return List.copyOf(imported);

@@ -77,11 +77,11 @@ the line that sets their background:
 
 ```css
 button {
-    background: var(--button-bg, #9A9A9A);
+    background: var(--button-bg);
 }
 ```
 
-You now know how to read it: *"Make the background button-bg. If that has no value, make it grey."* Where does
+You now know how to read it: *"Make the background button-bg."* Where does
 `--button-bg` get its value? Your stylesheet doesn't set it. **It comes from the theme.**
 
 CrystalGUI comes with two themes, called *Crystal Dark* and *Crystal Light*. Players have *Crystal Dark* by default
@@ -381,8 +381,8 @@ And here's the switch up close, first off, then on:
 The window matches now, but the switch's background is still *Crystal Dark*'s dark grey, and so is the checkbox's
 square. Which variable sets their colour? You can follow a colour back to its variable, starting from the built-in rule.
 
-Start with [widgets.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/widgets.css), where the
-built-in rules for buttons are. Search for `switch {`. For now, you only need this line from its rule:
+Start with [switch.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/widgets/switch.css), which has the
+built-in rules for switches. For now, you only need this line from the first one:
 
 ```css
     background: var(--switch-bg);

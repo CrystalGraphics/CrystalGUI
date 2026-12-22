@@ -1,0 +1,108 @@
+desktop .__windows__:active-view-transition {
+    view-transition-name: none;
+}
+
+/* A moving window's pictures go over every window but under the layer's overlay band (WindowManager.DIALOG_BAND,
+   2^21), where notifications and free dialogs stay on top of it, as they do of the window itself */
+desktop .__windows__ > view-transition {
+    z-index: 2097151;
+}
+
+::view-transition-group(*.window) {
+    animation-duration: var(--window-maximise-time);
+    animation-timing-function: var(--window-maximise-easing);
+}
+
+/* No crossfade: the window at its new size grows or shrinks into place. Its picture is made a frame or two after the
+   resize, and the old one stands in until then */
+::view-transition-old(*.window) {
+    animation: none;
+}
+
+::view-transition-old(*.window):not(:only-child) {
+    opacity: 0;
+}
+
+::view-transition-new(*.window) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+/* A window's motions, each a state WindowAnimator plays (UIElement.playState): GNOME Shell's numbers, tuned by eye
+   (gnome-shell/js/ui/windowManager.js, shape only), and Fluent's entrance. Out-quad is
+   cubic-bezier(0.333333, 0.666667, 0.666667, 1) and smoothstep cubic-bezier(0.333333, 0, 0.666667, 1), exactly. */
+
+/* Opening: grows from 95% about its centre on Fluent's fast-out-slow-in as it fades in, much faster */
+window:state(opening) {
+    transform-origin: 50% 50%;
+    animation: window-open var(--window-open-motion) both,
+               window-fade-in var(--motion-fade-fast) both;
+}
+
+@keyframes window-open {
+    from { transform: scale(0.95, 0.95); }
+    to { transform: scale(1, 1); }
+}
+
+@keyframes window-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes window-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+/* A starting window handing over to its application's: the two cross-fade where they stand, from 100 ms into the
+   mark's growth so the view is not settled before the mark has gone; the application keeps its own barely-drawn
+   opacity until then (forwards, not both) */
+window:state(fading-in) {
+    animation: window-fade-in 460ms cubic-bezier(0.333333, 0, 0.666667, 1) 100ms forwards;
+}
+
+window:state(fading-out) {
+    animation: window-fade-out 460ms cubic-bezier(0.333333, 0, 0.666667, 1) 100ms both;
+}
+
+/* Closing, and going with the desktop (held at its end): shrinks to 80% about its centre as it fades, on out-quad */
+window:state(closing),
+window:state(leaving) {
+    transform-origin: 50% 50%;
+    animation: window-close var(--window-close-motion) both;
+}
+
+@keyframes window-close {
+    from { transform: scale(1, 1); opacity: 1; }
+    to { transform: scale(0.8, 0.8); opacity: 0; }
+}
+
+/* Minimising: from its top-left corner, 55% of the way onto its taskbar button (the --window-minimise-* WindowAnimator
+   sets), fading evenly as it goes. Restoring is the way back, slower, settling long; its fade ends well before it lands */
+window:state(minimising) {
+    transform-origin: 0px 0px;
+    animation: window-minimise var(--window-minimise-motion) both,
+               window-fade-out var(--window-minimise-motion) both;
+}
+
+window:state(restoring) {
+    transform-origin: 0px 0px;
+    animation: window-restore var(--window-restore-motion) both,
+               window-fade-in 330ms cubic-bezier(0.333333, 0.666667, 0.666667, 1) both;
+}
+
+@keyframes window-minimise {
+    from { transform: translate(0px, 0px) scale(1, 1); }
+    to {
+        transform: translate(var(--window-minimise-x), var(--window-minimise-y))
+                   scale(var(--window-minimise-sx), var(--window-minimise-sy));
+    }
+}
+
+@keyframes window-restore {
+    from {
+        transform: translate(var(--window-minimise-x), var(--window-minimise-y))
+                   scale(var(--window-minimise-sx), var(--window-minimise-sy));
+    }
+    to { transform: translate(0px, 0px) scale(1, 1); }
+}

@@ -332,7 +332,7 @@ public class MenuBarView extends UIElement {
         // WAITS HALF A SECOND. The burger sits where the pointer passes on its way into the window, so a
         // tip with no delay flashes at people who were going somewhere else. A CLASS and not a rule on
         // the anchor: a tooltip is a child of the DOCUMENT, so no selector describing where its anchor
-        // lives can reach it -- which is what ua/overlays.css records after both its siblings tried.
+        // lives can reach it -- which is what widgets/menu.css records after both its siblings tried.
         Tooltip.attach(burger, BURGER_TOOLTIP).addClass(Tooltip.WAIT_CLASS);
         burger.claimKeys((key, typed, modifiers) -> key == CgKeyCodes.KEY_RETURN || key == CgKeyCodes.KEY_SPACE);
         burger.onKeyDown.attachListener((element, event) -> {

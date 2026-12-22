@@ -32,7 +32,7 @@ import javax.annotation.Nullable;
 /**
  * The cue picker, an application: a window with a column per namespace, each its cues as a tree of their paths'
  * folders. A press on a cue plays it where the viewer stands; on a folder, folds it. The cue playing is lit, and the
- * folders over its path. Styled by {@code ua/cues.css}.
+ * folders over its path. Styled by {@code apps/cues.css}.
  *
  * <pre>{@code
  * // Installed with the rest of the jar's applications; a desktop launches it like any other:

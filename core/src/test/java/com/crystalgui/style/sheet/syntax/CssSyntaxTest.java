@@ -120,7 +120,7 @@ public class CssSyntaxTest {
         StyleSheet sheet = StyleSheet.parse("\n\n.a { z-index: 1; }\n.b,\n.c { z-index: 2; }", "mymod:quests");
         assertEquals("mymod:quests:3 '.a { z-index }'", sheet.getRules().get(0).place().of("z-index"));
         assertEquals("mymod:quests:4 '.b, .c { z-index }'", sheet.getRules().get(2).place().of("z-index"));
-        assertEquals("crystalgui:ui/styles/ua/core.css", StyleSheet.DEFAULT.getRules().get(0).place().sheet());
+        assertEquals("crystalgui:ui/styles/base/reset.css", StyleSheet.DEFAULT.getRules().get(0).place().sheet());
         assertTrue(StyleSheet.DEFAULT.getRules().get(0).place().line() > 1);
     }
 

@@ -1,0 +1,128 @@
+dialog {
+    min-width: 160px;
+    min-height: 80px;
+    background: var(--dialog-bg);
+    outline: 2px #00000000 solid;
+    color: var(--dialog-fg);
+    z-index: 5;
+    transform: scale(1, 1);
+    opacity: 0;
+    transition: transform var(--motion-move-fast),
+                outline-color var(--motion-fade-fast),
+                opacity var(--motion-fade),
+                display var(--motion-fade) allow-discrete;
+}
+
+dialog.__open__ {
+    opacity: 1;
+}
+
+/* A click the modal swallowed: Dialog.pulse() plays this again from its start each time. */
+dialog:state(pulse) {
+    animation: dialog-pulse var(--motion-move);
+}
+
+@keyframes dialog-pulse {
+    50% {
+        transform: scale(1.03, 1.03);
+        outline-width: 2px;
+        outline-color: var(--dialog-pulse-border);
+    }
+}
+
+dialog.__picker__ {
+    background: var(--dialog-picker-bg);
+}
+
+dialog .__title-bar__ {
+    min-height: 40px;
+    width: 100%;
+    padding-left: 12px;
+    padding-right: 0px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--dialog-title-bg);
+    color: var(--dialog-title-fg);
+    z-index: 1;
+}
+
+/* Our ::backdrop. left/top are pinned: the top layer forces absolute, and auto offsets would sit at the dialog's corner. */
+dialog .__backdrop__ {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--dialog-backdrop);
+}
+
+dialog .__title-bar__ .__label__ {
+    font-weight: bold;
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+dialog > .__content__ {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+    width: 100%;
+    padding: 12px;
+    outline: 2px var(--dialog-edge) solid;
+    outline-offset: 0 -2px -2px -2px;
+    overflow: hidden;
+}
+
+dialog .__title-bar__ .__close__ {
+    width: var(--activity-bar-w, 40px);
+    align-self: stretch;
+    min-height: 0px;
+    min-width: 0px;
+    padding-left: 8px;
+    padding-right: 8px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    flex-shrink: 0;
+    border-radius: 0px;
+    background: none;
+    /* No token: there is nothing to theme about being invisible. */
+    background-color: transparent;
+    overlay: icon("crystalgui:x");
+    overlay-origin: content-box;
+    overlay-size: contain;
+    color: var(--dialog-close-fg);
+}
+
+dialog .__title-bar__ .__close__:hover {
+    color: var(--dialog-close-hover-fg);
+    background-color: var(--dialog-close-hover-bg);
+}
+
+dialog .__title-bar__ .__close__:hover {
+    background: var(--dialog-close-hover-bg);
+}
+
+dialog { cursor: auto; }
+
+dialog .__title-bar__ { cursor: move; }
+
+dialog.__user-sized-height__ {
+    max-height: none;
+}
+
+dialog.__user-sized-width__ {
+    max-width: none;
+}
+
+.__dialog-actions__ {
+    width: 100%;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+}

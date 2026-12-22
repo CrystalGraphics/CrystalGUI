@@ -778,7 +778,7 @@ public class ListViewTest extends UiDocumentTestBase {
             if (css != null) joined.append(css).append('\n');
         }
         String sheet = joined.toString();
-        assertTrue("the ua/ parts must be readable", !sheet.isEmpty());
+        assertTrue("the built-in styles must be readable", !sheet.isEmpty());
         // MATCHED WITHOUT THE BRACE, because the rule now carries a hostless ::part() twin beside it,
         // on the next line -- so the class no longer sits against its own brace. The twin is what makes the rule reach the NEW engine, where the bars are shadow
         // parts no outer class selector can touch; the assertion is about the class-scoped rule

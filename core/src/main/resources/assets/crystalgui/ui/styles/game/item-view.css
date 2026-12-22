@@ -1,0 +1,52 @@
+/* ── An item: Minecraft's 16-unit icon, its decorations over it ─────────────────────────── */
+
+/* An itemslot is an item view too, but CSS knows it by its own tag: every rule names both */
+itemview, itemslot {
+    flex-shrink: 0;
+    cycle-period: 1s;
+}
+
+itemview {
+    width: 16px;
+    height: 16px;
+}
+
+itemview::part(icon), itemslot::part(icon) {
+    width: 100%;
+    height: 100%;
+}
+
+itemview::part(overlay), itemslot::part(overlay) {
+    position: absolute;
+    left: 0px;
+    top: 0px;
+    width: 100%;
+    height: 100%;
+}
+
+itemview::part(chance), itemslot::part(chance) {
+    position: absolute;
+    left: 0px;
+    top: 0px;
+    font-size: 7px;
+    color: var(--mc-yellow, #FFFF55);
+}
+
+/* Where vanilla's count goes: an amount past a stack */
+itemview::part(amount), itemslot::part(amount) {
+    position: absolute;
+    white-space: nowrap;
+    right: 0px;
+    bottom: 0px;
+    font-size: 7px;
+    color: var(--mc-white, #FFFFFF);
+}
+
+/* ── A menu's slots ─────────────────────────────────────────────────────────────────────── */
+
+/* What the pointer carries: in the top layer, moved to the pointer each frame */
+itemview.__carried__ {
+    position: absolute;
+    left: 0px;
+    top: 0px;
+}

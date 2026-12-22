@@ -197,7 +197,7 @@ assigned before dispatch, so `preventDefault()` cannot do this. Hand focus back 
   A sample's `width` is its logical layout width before the card scales it (a row-filling control needs one);
   `whole()` shrinks it whole; `atCardWidth()` lays it out at the card's width. A look needing a state nothing is in
   uses `presentInline()` (popovers, menus, dialogs, tooltips) or `presentFocused()` (a text field). The shipped
-  samples are `widget.WidgetSamples`, styled by `ua/samples.css`.
+  samples are `widget.WidgetSamples`, styled by `apps/samples.css`.
 - **State a server sends or a client reports is declared on a `WidgetContract`**
   (`CGUI_BUILDING_UIS.md` § 7, `CGUI_SERVER_AND_SERIALIZATION.md` § 2).
 
@@ -278,7 +278,7 @@ ActionButton.command(TOGGLE_ROWS).icon("crystalgui:general/action/viewRows")   /
 
 A widget whose look needs a state nothing is in draws it without entering it: nothing is promoted, focused or made
 modal, so never `show` one presented this way. Samples are per kind in `widget.WidgetSamples`, styled by
-`ua/samples.css`.
+`apps/samples.css`.
 
 ```java
 new TextField().setPlaceholder("Type here").presentFocused();   // caret, placeholder and :focus, no focus
@@ -474,7 +474,7 @@ new TextField().setEmojiButton(true);   // the button toggles the picker; Mod+E 
 
 A press back in the field, Escape or a press outside closes it, and focus returns to the field.
 
-It is laid out as Discord's, at a quarter over Discord's sizes, in the theme's colours (`overlays.css`; the class constants are on
+It is laid out as Discord's, at a quarter over Discord's sizes, in the theme's colours (`widgets/emoji-picker.css`; the class constants are on
 `EmojiPicker`): a search box and skin tone button, a category rail whose mark follows the category in view, a grid whose
 headings fold their category and stick to the top, and a footer naming the emoji under the pointer. The rail's marks are
 `ui/icons/emoji/`, chosen by `__category-<id>__`.
@@ -982,7 +982,7 @@ the viewport's structural styling is written from Java at `DEFAULT` origin so th
 
 - **`PortType` is an interface**: CrystalGUI ships the registry, a consumer the types. Compatibility is asked of the
   source type and is asymmetric (a float promotes to a vec3, not back).
-- **`type.cssClass()` is `type-<id>`**, so the palette is the sheet's: `ua/graph.css` has GLSL's types, and any other
+- **`type.cssClass()` is `type-<id>`**, so the palette is the sheet's: `graph/graph-node.css` has GLSL's types, and any other
   is grey until a rule such as `nodeport.type-item .__dot__ { border-color: gold; }`. `NodePort.typeColor()` reads the
   dot's computed `border-color` for the wire.
 - **One edge per input, many per output**: dropping on an occupied input replaces, through the same `disconnect()`.
@@ -1069,7 +1069,7 @@ A value stored in another shape is mapped, never converted in the control:
   separator.
 - **A kind with no registered control throws.**
 - A `PanelForm` group remembers being closed across a refill.
-- Geometry is `ua/inspector.css`.
+- Geometry is `widgets/config-panel.css`.
 
 #### Refilling — a panel that follows a selection
 
@@ -1272,7 +1272,7 @@ slowest 13.1ms cpu: phases 12.9ms
   `::highlight(framestats-warn|bad)`.
 - **Expanded, the breakdown is the slowest frame's by CPU in the window**, decaying with it; the collapsed hint is the
   live frame's.
-- Thresholds are the engine's, colours the sheet's (`__good__` / `__warn__` / `__bad__` in `ua/overlays.css`).
+- Thresholds are the engine's, colours the sheet's (`__good__` / `__warn__` / `__bad__` in `widgets/frame-stats.css`).
 - **Collecting is held, not switched**: `hold()`/`release()` are counted; a hold enables `crystalgui.frame` and
   `crystalgui.flow`, never `crystalgui.blame`. With no holder it costs one mask test a frame.
 - **`FrameStats` is a view over `CgTrace`'s frame ring**; phase rows are zones on `UiTrace.FRAME`, cross-frame chains
@@ -1415,7 +1415,7 @@ document.append(slots.carried());                             // the stack on th
   `ContainerInteraction`, as vanilla's clicks; what each slot shows comes back from the game.
 - **Parts**: `itemview::part(icon)`, `(overlay)`, `(chance)`, `(amount)`; `itemslot::part(highlight)`, the pointer's
   wash, and `(empty)`, what vanilla draws in an empty slot (an armour slot's outline, its slot model's `emptyIcon`
-  texture); `.__player-inventory__::part(row)` and `(hotbar)`. `ua/game.css` draws vanilla's slot as a bevel of `--mc-`
+  texture); `.__player-inventory__::part(row)` and `(hotbar)`. `game/container-screen.css` draws vanilla's slot as a bevel of `--mc-`
   tokens; a vanilla-textured screen sets `background` on its panel and `background: none` on its slots.
 - **A drag previews as vanilla's**: each slot it crosses shows its share, washed (`itemslot.__drag__`), a share past the
   limit as a yellow count; the stack on the pointer shows what is left. `countText()` is that count's text, on any view.

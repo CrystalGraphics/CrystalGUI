@@ -1,0 +1,118 @@
+dialog.__paste-attributes__ {
+    width: 760px;
+    resize: both;
+    max-height: 800px;
+}
+
+dialog.__paste-attributes__.__paste-narrow__ {
+    width: 600px;
+}
+
+dialog.__paste-attributes__ .__paste-groups__ {
+    width: 100%;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+dialog.__paste-attributes__,
+dialog.__paste-attributes__ * {
+    font-size: 18px;
+}
+
+dialog.__paste-attributes__ checkbox::part(label),
+dialog.__paste-attributes__ button::part(label) {
+    font-size: 18px;
+}
+
+.__paste-header__ {
+    width: 100%;
+    gap: 4px;
+}
+
+.__paste-line__ {
+    align-items: center;
+    gap: 12px;
+}
+
+.__paste-key__ {
+    width: 68px;
+    color: var(--tree-dimmed-fg);
+}
+
+.__paste-value__ {
+    color: var(--dialog-fg);
+    font-weight: bold;
+}
+
+.__paste-rule__ {
+    width: 100%;
+    height: 2px;
+    margin-top: 16px;
+    margin-bottom: 8px;
+    background-color: var(--dialog-border);
+}
+
+.__paste-group__ {
+    font-weight: bold;
+    margin-top: 16px;
+    margin-bottom: 8px;
+    margin-left: 8px;
+}
+
+.__paste-section__ {
+    min-width: 100%;
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--dialog-border);
+    border-radius: 8px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    padding-left: 36px;
+    padding-right: 12px;
+    margin-bottom: 8px;
+    row-gap: 14px;
+    column-gap: 0;
+}
+
+.__paste-item__ {
+    width: auto;
+    min-width: 33%;
+    padding-right: 16px;
+}
+
+.__paste-item__::part(label) {
+    flex-shrink: 0;
+    min-width: auto;
+    white-space: nowrap;
+    text-overflow: clip;
+    overflow: visible;
+}
+
+.__paste-group__,
+.__paste-item__,
+.__paste-remember__ {
+    gap: 6px;
+}
+
+.__paste-remember__ {
+    align-self: center;
+}
+
+.__paste-actions__ {
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+}
+
+.__paste-buttons__ {
+    gap: 12px;
+}
+
+.__paste-buttons__ > button {
+    min-width: 152px;
+    justify-content: center;
+}

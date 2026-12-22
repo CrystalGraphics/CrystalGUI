@@ -523,7 +523,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
         // NOT the base sheet's green FACE, which is the half of this that has always been true; what
         // changed is the neutral it lands on. The mark is an outline now -- an empty face with the
         // shell's own control border -- so the assertion is that nothing FILLS it, rather than that it
-        // fills with --cfg-field. @see ua/inspector.css
+        // fills with --cfg-field. @see widgets/config-panel.css
         UIElement mark = deepAll(bool.control(), "." + Checkbox.MARK_PART).get(0);
         assertEquals("a checked box must not fill — the tick carries the state, so a column of rows "
                         + "does not become a column of status lights",
@@ -617,7 +617,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
      * <p>Both halves are floored — the label at its own text, the control at {@code --cfg-ctrl-min} — so
      * neither column absorbs the shortfall. What overflows instead is the FACT'S OWN TEXT, and the panel
      * scrolls to reach it: the row itself stays viewport-wide, because a row that carried its own width
-     * put the panel's layout in a loop it could not settle. @see ua/inspector.css `.__inline__`</p>
+     * put the panel's layout in a loop it could not settle. @see widgets/config-panel.css `.__inline__`</p>
      */
     @Test
     public void aNarrowPanelSqueezesNeitherColumn() {

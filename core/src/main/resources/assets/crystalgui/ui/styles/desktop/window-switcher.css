@@ -1,0 +1,123 @@
+.__window-switcher__ {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+    z-index: 200;
+}
+
+.__window-switcher__ > .__switcher-panel__ {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 16px;
+    max-width: 80%;
+    padding: 24px;
+    outline: 2px var(--taskbar-border) solid;
+    border-radius: var(--radius-panel);
+}
+
+.__switcher-entry__ {
+    flex-direction: column;
+    flex-shrink: 0;
+    padding: 12px;
+    border-width: 4px;
+    border-style: solid;
+    border-color: var(--switcher-entry-border);
+    border-radius: var(--radius-panel);
+    background-color: transparent;
+    transition: background-color var(--motion-fade-fast),
+                border-color var(--motion-fade-fast);
+}
+
+.__switcher-entry__:hover {
+    background-color: var(--taskbar-entry-hover-bg);
+    background-clip: padding-box;
+}
+
+.__switcher-entry__.__selected__ {
+    background-color: transparent;
+    border-color: var(--switcher-selected-ring);
+}
+
+.__switcher-entry__ .__switcher-close__ {
+    display: none;
+    width: 32px;
+    height: 32px;
+    min-width: 0px;
+    min-height: 0px;
+    padding: 6px;
+    flex-shrink: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    background-color: transparent;
+    overlay: icon("crystalgui:x");
+    overlay-size: contain;
+    overlay-origin: content-box;
+    color: var(--switcher-fg);
+}
+
+.__switcher-entry__:hover .__switcher-close__ {
+    display: flex;
+}
+
+.__switcher-entry__.__selected__ .__switcher-close__ {
+    display: flex;
+}
+
+.__switcher-entry__ .__switcher-close__:hover {
+    background: none;
+    background-color: var(--switcher-close-hover-bg);
+    color: var(--switcher-close-hover-fg);
+}
+
+.__switcher-entry__ > .__switcher-header__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    height: 32px;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+}
+
+.__switcher-entry__ .__icon__ {
+    width: 28px;
+    height: 28px;
+    padding: 4px;
+    border-radius: 8px;
+}
+
+.__switcher-title__ {
+    width: 0;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    font-size: 20px;
+    color: var(--switcher-fg);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.__switcher-entry__ > .__thumbnail__ {
+    width: 300px;
+    height: 300px;
+    align-self: center;
+    background-color: var(--preview-thumbnail-bg);
+    justify-content: center;
+    align-items: center;
+}
+
+.__switcher-entry__ > .__thumbnail__ .__placeholder__ {
+    width: 88px;
+    height: 88px;
+    padding: 16px;
+    border-radius: 22px;
+}
+
+.__switcher-entry__ > .__thumbnail__ .__placeholder__::part(monogram) {
+    font-size: 44px;
+}

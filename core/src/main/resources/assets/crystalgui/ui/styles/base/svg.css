@@ -1,0 +1,14 @@
+/* SVG: an svg is a picture that is black until a sheet says otherwise, and its shapes turn about the viewBox's corner,
+ * not their own middle. A shape's stroke is none and a line 1 wide until `stroke-color` names a colour. */
+svg {
+    fill-color: black;
+    overflow: hidden;
+}
+
+g, path, rect, circle, ellipse, line, polyline, polygon {
+    transform-origin: 0 0;
+}
+
+/* Text takes its size from what it is in: font-size does not inherit through `* { font-size }`. Under `svg` only,
+ * since a widget is named switch too. */
+svg|text, svg|tspan, svg g, svg a, svg switch, svg use, svg symbol, svg marker, svg defs, svg svg { font-size: inherit; }

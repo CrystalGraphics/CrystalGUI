@@ -1,0 +1,193 @@
+.__window-preview__.__placing__ {
+    opacity: 0;
+}
+
+.__window-preview__.__placing__ > .__thumbnail__,
+.__preview-row__.__placing__ .__thumbnail__ {
+    transition: none;
+}
+
+taskbar > .__window-preview__,
+.__preview-row__ {
+    transform: translate(0, 0%);
+    clip-path: inset(0 0 0 0 round var(--radius-panel));
+    transition: transform var(--motion-move),
+                clip-path var(--motion-move),
+            display 83ms linear;
+}
+
+taskbar > .__window-preview__.__placing__,
+.__preview-row__.__placing__ {
+    transform: translate(0, 50%);
+    clip-path: inset(0 0 50% 0 round var(--radius-panel));
+}
+
+/* Closing: WinUI's flyout close, an 83 ms fade, after which TaskbarPreviews hides it */
+taskbar > .__window-preview__:state(closing),
+.__preview-row__:state(closing) {
+    animation: preview-close 83ms linear both;
+}
+
+@keyframes preview-close {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+.__preview-row__ {
+    position: absolute;
+    flex-direction: row;
+    gap: 8px;
+    padding: 8px;
+    outline: 2px var(--taskbar-border) solid;
+    border-radius: var(--radius-panel);
+    z-index: 100;
+}
+
+.__preview-row__.__placing__ {
+    opacity: 0;
+}
+
+.__preview-row__ > .__window-preview__ {
+    position: relative;
+    outline: 0px solid;
+    border-radius: var(--radius-control);
+}
+
+.__preview-row__ > .__window-preview__:hover {
+    background-color: var(--taskbar-entry-hover-bg);
+}
+
+menu.__jump-list__ {
+    background: none;
+    outline: 2px var(--taskbar-border) solid;
+    border-radius: var(--radius-panel);
+    padding-top: 8px;
+    padding-bottom: 8px;
+    min-width: 280px;
+
+    transform: translate(0, 0%);
+    clip-path: inset(0 0 0 0 round var(--radius-panel));
+    /* A transition plays the list of the state it goes to, so the open names its own. */
+    transition: opacity var(--motion-fade-fast),
+                display var(--motion-fade-fast) allow-discrete;
+}
+
+menu.__jump-list__:open {
+    transition: transform var(--motion-move) 150ms,
+                clip-path var(--motion-move) 150ms,
+            opacity var(--motion-fade-fast) 150ms, display var(--motion-fade-fast);
+}
+
+menu.__jump-list__.__rising__ {
+    transform: translate(0, 50%);
+    clip-path: inset(0 0 50% 0 round var(--radius-panel));
+    opacity: 0;
+}
+
+menu.__jump-list__:focus-visible {
+    outline: 2px var(--taskbar-border) solid;
+}
+
+menu.__jump-list__ menuitem:focus,
+menu.__jump-list__ menuitem:hover {
+    background: var(--taskbar-entry-hover-bg);
+}
+
+menu.__jump-list__ menuitem:disabled {
+    background: #00000000;
+    color: var(--jump-list-disabled-fg);
+}
+
+menu.__jump-list__ menuitem {
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+.__window-preview__ {
+    position: absolute;
+    flex-direction: column;
+    outline: 2px var(--taskbar-border) solid;
+    border-radius: var(--radius-panel);
+    padding: 12px;
+    z-index: 100;
+}
+
+.__window-preview__ > .__preview-header__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding-left: 2px;
+    height: 32px;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+    overflow: clip;
+    /* No width: WindowPreview writes the thumbnail's measured width. */
+}
+
+.__window-preview__::part(pre-icon),
+.__window-preview__ .__pre-icon__ {
+    width: 28px;
+    height: 28px;
+    padding: 4px;
+    border-radius: 8px;
+}
+
+.__window-preview__ .__preview-title__ {
+    width: 0;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    font-size: 18px;
+    color: var(--preview-fg);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.__window-preview__ .__preview-close__ {
+    display: none;
+    width: 32px;
+    height: 32px;
+    min-width: 0px;
+    min-height: 0px;
+    padding: 6px;
+    flex-shrink: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    background-color: transparent;
+    overlay: icon("crystalgui:x");
+    overlay-size: contain;
+    overlay-origin: content-box;
+    color: var(--preview-fg);
+}
+
+.__window-preview__:hover .__preview-close__ {
+    display: flex;
+}
+
+.__window-preview__ .__preview-close__:hover {
+    background: none;
+    background-color: var(--preview-close-hover-bg);
+    color: var(--preview-close-hover-fg);
+}
+
+.__window-preview__ > .__thumbnail__ {
+    width: 184px;
+    height: 112px;
+    flex-shrink: 0;
+    align-self: center;
+    /* TaskbarPreviews.SWITCH_NANOS: the slide and the cross-fade take as long. */
+    transition: width var(--motion-move);
+    justify-content: center;
+    align-items: center;
+}
+
+.__window-preview__ > .__thumbnail__ .__placeholder__ {
+    width: 60px;
+    height: 60px;
+    padding: 10px;
+    border-radius: 16px;
+}
+
+.__window-preview__ > .__thumbnail__ .__placeholder__::part(monogram) {
+    font-size: 30px;
+}

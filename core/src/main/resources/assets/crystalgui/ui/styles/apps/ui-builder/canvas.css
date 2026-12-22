@@ -1,0 +1,185 @@
+/* The Style Lab, and the samples beside an inspector's rows */
+:root {
+    --style-lab-ground-dark: #000000;
+    --style-lab-ground-light: #FFFFFF;
+    --style-lab-specimen-bg: light-dark(#00000012, #FFFFFF14);
+    --style-lab-specimen-on-light: #00000014;
+    --style-lab-mark: #DFE1E5;
+    --style-lab-mark-on-light: #1E1F22;
+    --style-lab-ghost: #7A7A7A;
+    --style-lab-ghost-on-light: #8C8F94;
+    --style-lab-shape-1: #E0398A;
+    --style-lab-shape-2: #F08A24;
+    --style-lab-shape-3: #2BC7A8;
+    --style-lab-shape-4: #3C5BF0;
+    --style-lab-shape-5: #8B3CF0;
+}
+
+surface {
+    width: 100%;
+    height: 100%;
+    background-color: var(--builder-surface-bg);
+}
+
+artboard {
+    border-width: 2px;
+    border-style: solid;
+    background-color: var(--builder-page-bg);
+    border-color: var(--builder-page-edge);
+    overflow: hidden;
+}
+
+buildersurface {
+    width: 100%;
+    height: 100%;
+    background-color: var(--builder-surface-bg);
+    background-clip: padding-box;
+}
+
+hoverhighlight, selectionoutline {
+    width: 100%;
+    height: 100%;
+    color: var(--builder-hover);
+}
+
+selectionoutline {
+    color: var(--builder-selected);
+    border-color: var(--builder-selected-parent);
+}
+
+dropindicator {
+    color: var(--builder-selected);
+}
+
+hoverhighlight::part(tag) {
+    padding: 2px 6px 2px 6px;
+    font-size: 18px;
+    color: var(--builder-tag-fg);
+    background-color: var(--builder-hover);
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+builderpane {
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    background-color: var(--builder-surface-bg);
+}
+
+builderpane > contexttoolbar {
+    padding-left: 8px;
+    padding-right: 8px;
+    background: var(--panel-bg);
+}
+
+builderpane > contexttoolbar > .__context-page__ {
+    gap: 8px;
+}
+
+.__transform-link__ .__config-control__ button {
+    width: 28px;
+    height: 28px;
+    min-width: 0px;
+    min-height: 0px;
+    padding: 2px;
+    border-radius: 4px;
+    background: none;
+    background-color: transparent;
+    overlay: icon("crystalgui:general/action/link-2");
+    overlay-origin: content-box;
+    overlay-size: contain;
+    color: var(--tree-dimmed-fg);
+}
+
+.__transform-link__ .__config-control__ button:hover {
+    color: var(--panel-header-icon-hover);
+    background: none;
+    background-color: var(--panel-header-icon-hover-bg);
+}
+
+.__transform-link__ .__config-control__ button.__on__,
+.__transform-link__ .__config-control__ button.__on__:hover {
+    color: var(--builder-selected);
+    background: none;
+}
+
+builderpane > buildersurface {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+    border-width: 2px;
+    border-style: solid;
+    border-color: #00000000;
+    border-bottom-color: #00000000;
+    border-top-color: var(--panel-header-sep);
+}
+
+/* No size: a full-size layer over the canvas would take every hit test that lands on background. */
+resizehandles > * {
+    background-color: var(--builder-handle-bg);
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--builder-selected);
+    border-radius: 6px;
+}
+
+transformbox {
+    color: var(--builder-selected);
+    border-color: var(--builder-selected-parent);
+    outline-color: var(--builder-pivot, #FFFFFF);
+    text-decoration-color: var(--builder-pivot-halo, #0D0F14C0);
+}
+
+.__handle-top-left__, .__handle-bottom-right__ { cursor: nwse-resize; }
+
+.__handle-top-right__, .__handle-bottom-left__ { cursor: nesw-resize; }
+
+.__handle-top__, .__handle-bottom__ { cursor: ns-resize; }
+
+.__handle-left__, .__handle-right__ { cursor: ew-resize; }
+
+textedit > textfield {
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--builder-selected);
+    background-color: var(--builder-page-bg);
+}
+
+buildertoolbar > .__preview__ {
+    margin-left: auto;
+}
+
+buildertoolbar > .__preview__ button.__on__ {
+    background: var(--tab-active-bg);
+    color: var(--tab-active-fg);
+    border-color: var(--tab-active-border);
+}
+
+.__resize-badge__ {
+    padding: 2px 6px 2px 6px;
+    font-size: 18px;
+    color: var(--builder-tag-fg);
+    background-color: var(--builder-selected);
+}
+
+/* Hollow means the parent decides: a flex-grow child's main-axis size is the parent's to compute. */
+.__handle-overruled__ {
+    background-color: var(--builder-page-bg);
+}
+
+smartguides {
+    width: 100%;
+    height: 100%;
+    color: var(--builder-guide);
+    border-color: var(--builder-selected-parent);
+}
+
+.__snap-gap-label__ {
+    padding: 2px 6px 2px 6px;
+    font-size: 18px;
+    border-radius: 6px;
+    color: var(--builder-tag-fg);
+    background-color: var(--builder-guide);
+}

@@ -133,7 +133,7 @@ public final class ZoomIndicatorPart extends EditorViewPart {
         //
         // They are multiples of the LABEL's font size, and the panel's `em` would resolve against the
         // PANEL's -- two different elements, since font-size does not effectively inherit here. They
-        // happen to be the same number today (the sheet pins the label at 10 and ua/core.css gives the
+        // happen to be the same number today (the sheet pins the label at 10 and base/reset.css gives the
         // panel 10), so an `em` here would be right by coincidence and would quietly stop being right
         // the first time a theme restyled the label. And the width they contribute to is measured
         // shaped text, which no sheet can compute at all.
