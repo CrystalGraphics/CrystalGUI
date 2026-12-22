@@ -7,6 +7,7 @@
     .look-slash {
         /* Its colours. A mod changes these and nothing else: .ember, at the end, is the menu in orange */
         --blade: #5fe0f1;
+        --trim: #3d7886; /* the two smaller edges: off the slash's foot, and across the corner */
         --scan: #8fe9f5;
         --night: #020d14; --floor: #052430; --haze: #1c7488; --line: #7fe3f2;
         --shade: #010b11;
@@ -47,7 +48,7 @@
         .menu-head { inset: 0; height: auto; padding: 0; pointer-events: none; }
         .menu-head::before {
             content: ""; position: absolute; left: 0; top: 0; height: 100%; aspect-ratio: 380 / 1080;
-            background: icon("harness:rpg/slash", var(--blade));
+            background: icon("harness:rpg/slash", var(--blade)), icon("harness:rpg/slash-branch", var(--trim));
             animation: slash-rise 320ms var(--out) backwards;
         }
         /* Not opened yet: taking this class off opens it */
@@ -108,7 +109,7 @@
         /* The level and the points, along the blade across the corner */
         .menu-head::after {
             content: ""; position: absolute; right: 0; top: 0; width: 520px; height: 170px;
-            background: icon("harness:rpg/corner", var(--blade));
+            background: icon("harness:rpg/corner", var(--trim));
             animation: slash-corner 320ms 90ms var(--out) backwards;
         }
         .menu-points {
