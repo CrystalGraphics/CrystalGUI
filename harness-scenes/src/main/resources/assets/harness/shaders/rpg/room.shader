@@ -14,18 +14,20 @@ Properties {
     _Floor   ("The floor", color) = #052430
     _Haze    ("The light at the horizon", color) = #1c7488
     _Line    ("The grid's lines", color) = #7fe3f2
+    _Reach   ("How far the grid's lines run before they fade, in pixels of floor", float) = 1500
+    _Thin    ("How fast a line fades once it's thinner than a pixel: 1 as fast as it thins, less keeps it", float) = 1
     _World   ("How much of what's behind the room shows at the horizon, 0 to 1", float) = 0
     _Glass   ("And through the floor, which glass.shader makes look like glass", float) = 0
 }
 
 // Lines a fraction `width` of a cell wide, kept a pixel wide where they are thinner, and faded to their average
 // where a cell is smaller than a pixel: no shimmer at the horizon.
-float grid(vec2 cell, vec2 width) {
+float grid(vec2 cell, vec2 width, float thin) {
     vec2 pixel = max(fwidth(cell), vec2(1e-6));
     vec2 drawn = clamp(width, pixel, vec2(0.5));
     vec2 soft = pixel * 1.2;
     vec2 off = abs(fract(cell - 0.5) - 0.5) * 2.0;
-    vec2 line = smoothstep(drawn + soft, drawn - soft, off) * clamp(width / drawn, 0.0, 1.0);
+    vec2 line = smoothstep(drawn + soft, drawn - soft, off) * pow(clamp(width / drawn, 0.0, 1.0), vec2(thin));
     line = mix(line, width, clamp(pixel * 2.0 - 1.0, 0.0, 1.0));
     return line.x + line.y - line.x * line.y;
 }
@@ -52,7 +54,7 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
     vec2 ground = vec2(across * cos(turn) + forward * sin(turn), forward * cos(turn) - across * sin(turn));
     float away = length(vec2(across, forward));
 
-    float lines = 0.75 * grid(ground / _Cell, vec2(0.016)) + 0.25 * grid(ground / _Cell * 2.0, vec2(0.02));
+    float lines = 0.75 * grid(ground / _Cell, vec2(0.016), _Thin) + 0.25 * grid(ground / _Cell * 2.0, vec2(0.02), 1.0);
 #ifdef GROUND
     float seen = step(horizon, at.y) * lines * (0.12 + 0.7 * exp(-away / 1100.0)) * exp(min(forward, 0.0) / 4200.0)
             / (1.0 + max(forward, 0.0) / 420.0);
@@ -65,11 +67,11 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
         float pool = exp(-away / 620.0);
         float near = 1.0 / (1.0 + max(forward, 0.0) / 420.0);
         vec3 lit = _Floor.rgb * (0.45 + 0.5 * spread) + _Haze.rgb * 0.95 * pool * near;
-        lit += _Line.rgb * lines * (0.16 + 0.55 * exp(-away / 1500.0)) * near;
         float fog = 1.0 - exp(-max(-forward, 0.0) / 5200.0);
-        colour = mix(lit, far, fog);
+        float clear = exp(-max(-forward, 0.0) / (_Reach * 3.47));
+        colour = mix(lit, far, fog) + _Line.rgb * lines * (0.16 + 0.55 * exp(-away / _Reach)) * near * clear;
         open = mix(_Glass * (1.0 - 0.75 * pool), _World, smoothstep(1200.0, 12000.0, -forward));
-        open *= 1.0 - 0.8 * clamp(lines * 2.5, 0.0, 1.0) * (1.0 - fog);
+        open *= 1.0 - 0.8 * clamp(lines * 2.5, 0.0, 1.0) * clear;
     }
 
     // Under a step of eight-bit colour, so the long fades don't band
