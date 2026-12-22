@@ -199,6 +199,23 @@
             }
         }
 
+        /* The room open at the horizon, where the world shows through. A picture stands in for the world, as above */
+        &.over-world {
+            .menu-room { background: var(--night); }
+            .menu-room::before {
+                content: ""; left: -32px; top: -32px; right: -32px; bottom: -32px; width: auto; height: auto; margin: 0;
+                background: url("harness:textures/rpg/cave.webp") center / cover;
+                filter: saturate(0.85) brightness(1.2) blur(7px);
+            }
+            .menu-room::after {
+                background:
+                    linear-gradient(90deg, rgb(from var(--shade) r g b / 0.62), rgb(from var(--shade) r g b / 0.46) 460px, rgb(from var(--shade) r g b / 0) 760px),
+                    linear-gradient(270deg, rgb(from var(--shade) r g b / 0.7), rgb(from var(--shade) r g b / 0.6) 460px, rgb(from var(--shade) r g b / 0) 760px),
+                    material(harness:rpg_room, _Across 47, _Turn var(--room-turn), _World 0.62,
+                        _Night var(--night), _Floor var(--floor), _Haze var(--haze), _Line var(--line));
+            }
+        }
+
         /* What the scouter reads: two lists, each scrolling when a mod adds to it */
         .status-reading { position: absolute; right: 80px; top: 196px; width: 410px; height: 186px; justify-content: flex-end; gap: 8px; }
         .status-reading .status-race { display: flex; font-size: 24px; color: var(--rpg-text-quiet); }
