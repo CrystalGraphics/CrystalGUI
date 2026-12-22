@@ -1,0 +1,140 @@
+---
+name: cgui-design
+description: Design a CrystalGUI interface that looks made for its subject, then draw it, look at it and fix it. For a new game screen, HUD, app, panel or widget, a redesign, or a UI that works but looks plain, generic or crowded. Not for a CSS bug or a rename.
+disable-model-invocation: true
+---
+
+# Designing a UI for CrystalGUI
+
+You're the designer as well as the programmer. **A player should be able to tell what this UI belongs to with its title
+covered up.** Correct CSS isn't the goal here. It's the least that's expected.
+
+The user's words always win. If they ask for a look this file warns about, make it well.
+
+| Read | When |
+|---|---|
+| [`references/kinds-of-ui.md`](references/kinds-of-ui.md) | always, the part for your kind of UI |
+| [`references/toolbox.md`](references/toolbox.md) | before you plan the look: what CrystalGUI can draw, and what will catch you out |
+| [`references/see-it.md`](references/see-it.md) | before you draw it |
+| `docs/css/` | for any CSS you aren't certain of. It's the spec, so never guess a property from the web |
+| `core/src/main/resources/assets/crystalgui/ui/CLAUDE.md` | if you're changing CrystalGUI's own sheets. Its rules win over this file |
+
+## 1. Write the brief
+
+Save it as `build/design/<name>/brief.md`. If the user didn't say something, decide it and mark it *assumed*. Ask only when
+a wrong guess would waste the whole design.
+
+- **What it's about**, in the game's world: not *a shop*, but *a swamp witch who sells potions out of her hut*.
+- **Who uses it, and when.** Once, or a hundred times a day? Standing safely, or in the middle of a fight?
+- **The one thing it's for**, and what the player's eye has to land on first.
+- **Where it shows:** a window, a game screen or the HUD. This decides more than anything else.
+- **Its real contents.** Real names, real prices, the longest name and the biggest number. Never *Item 1*.
+- **Whose look it is:**
+
+| | The player's theme | A look of its own |
+|---|---|---|
+| For | tools, settings, editors, and anything used beside other windows | a place, a character, a boss or a moment |
+| Colours | theme variables only, so it follows light and dark | its own, named once on its root element |
+| Its character comes from | layout, contents, and one detail | everything, but still with one thing in charge |
+
+## 2. Plan it, before any code
+
+Add these to the brief. Keep it under a page.
+
+1. **Three things from the subject's world** that you can see or touch, such as cork, wax seals and pond water. The
+   colours, shapes and movement come from these.
+2. **Colours:** four to six, each with a job. Say which one means *press this*, and use it for nothing else.
+3. **Text:** which font does which job, and three or four sizes. Body text at `20px` is CrystalGUI's normal.
+4. **Layout:** two or three quick ASCII sketches that are really different, then your choice and why.
+5. **The one memorable thing.** One. It might be a shape, a material, a movement or a picture. Everything round it stays
+   quiet.
+6. **What moves**, and what each movement tells the player.
+
+### Then attack the plan
+
+**Swap the subject for another one: a bank for the potion stall.** Whatever still fits was a default, not a choice.
+Change it, or be able to say why it belongs. Write down what you changed.
+
+These are the defaults that give a design away. Any of them can be right if the subject asks for it:
+
+| Default | What it usually hides |
+|---|---|
+| near-black panel, purple and gold, a glowing border | *RPG*, but not which one |
+| glass on every panel | nobody chose a surface. Glass is for seeing the game behind, once |
+| everything in the same rounded card, and cards inside cards | nobody decided what matters most |
+| a grey bevelled box | vanilla, copied without vanilla's reason. For a real vanilla look, use the Ore stylesheet |
+| parchment for anything about quests | the first idea everybody has |
+| emoji as icons | a placeholder that stayed. Use the real item, block or mob, or an SVG |
+| small capitals above every heading, `A · B · C`, an arrow on every button | web-page habits |
+| everything fades and slides in; every card grows on hover | movement that says nothing |
+| a big title, then a sentence explaining the screen | the player opened it, so they know |
+
+> **Before:** *"A dark panel with gold borders. Potions in a grid of rounded cards that glow on hover."* It could sell
+> anything.
+>
+> **After:** *"Bottles hang on strings from a beam across the top, and each sways when you point at it. The price is a
+> paper tag tied to its neck. The one you're holding is lit from behind, so you see the colour of the liquid. The rest is
+> dark, plain wood."* It could only be her stall, and the light from behind is the one bold thing.
+
+## 3. Cover every state
+
+List the ones this UI can really be in, with what the player sees and what they can do next:
+
+| State | Good | Bad |
+|---|---|---|
+| **Empty** | *"No quests yet. Talk to a villager to get one."* | a blank panel |
+| **Loading**, such as waiting for the server | the same layout with its places held, so nothing jumps | a spinner on an empty page |
+| **Can't do it** | the button is disabled, and the reason is beside it: *"You need 4 more emeralds"* | a grey button and silence |
+| **Went wrong** | what happened, and what to do: *"The stall sold out of this. Pick another."* | *"Error"* |
+| **Done** | the thing itself changes: the bottle leaves its string | a message about it |
+| **Too much** | 200 rows, a 40-letter name, `1,284,000` | a design that only fits the sample |
+
+Then each control: pointed at, pressed, focused by the keyboard, chosen, disabled. **Focus has to be visible.** The theme
+draws an outline, so keep it or replace it with something as clear.
+
+## 4. Build it
+
+- **Structure in Java, looks in CSS.** A state is `setState("sold-out", true)` and `:state(sold-out)`, never a colour set
+  from Java.
+- **Use the widgets there are** (`docs/css/reference/element-types.md`) and restyle them. A clickable `UIElement` is not a
+  button: the keyboard can't reach it.
+- **Name classes for what they are**, `.price-tag` and not `.gold-box`, and keep selectors one or two names long.
+- **A look of your own is a set of variables** on the root element, so there's one place to change it.
+- **The words are part of the design.** Short, plain, from the player's side. A button says what happens: *"Buy"*, not
+  *"Confirm"*, and the same thing keeps the same word everywhere.
+
+## 5. Draw it, look at it, fix it
+
+**You haven't designed anything until you've seen it.** [`see-it.md`](references/see-it.md) draws your CSS in the real engine.
+Take the whole set at once: the normal size, the narrowest, the fullest contents, each state, and both Crystal themes or
+the bright and dark worlds behind it.
+
+Open every picture, and go through these in order. Write down what you see, not what you meant:
+
+1. **Half-close your eyes.** What stands out first? Is it the thing from the brief?
+2. **Is every control obviously a control?** The easiest mistake is a button that's the same colour as its card.
+3. **Read every word.** Is anything cut off, touching an edge, or too faint? Aim for a contrast of 4.5 to 1, or 3 to 1 for
+   text from `28px`.
+4. **Follow the edges.** Do things that belong together line up, and sit closer to each other than to the rest?
+5. **Cover the title.** What is this UI about? If you can't tell, go back to the plan. More decoration won't fix it.
+6. **Take one thing away.** There's nearly always a border, shadow or label it's better without.
+
+Fix the biggest problem first, then draw it again. **At least two rounds.** Stop when a round only finds matters of taste.
+If two rounds in a row don't improve it, the plan is wrong and not the CSS.
+
+## 6. Show the user
+
+- the pictures, best one first, and where the files are
+- the idea in two sentences, and the one memorable thing
+- what you assumed, and what you couldn't see, such as real items or how it feels in a fight
+- one or two decisions that are really theirs. Not a list of every choice
+
+**Size, scale and taste are the user's call.** Offer an alternative once, then do what they say.
+
+---
+
+*The way of working (start from the subject, plan, attack the plan, one bold thing, take one away) is adapted from
+Anthropic's [`frontend-design`](https://github.com/anthropics/skills/tree/main/skills/frontend-design) (Apache 2.0). The
+table of states and the check on real pictures are adapted from
+[`frontend-design-direction`](https://github.com/affaan-m/ECC/tree/main/skills/frontend-design-direction) (MIT, © 2026
+Affaan Mustafa). Both are rewritten for games and CrystalGUI.*
