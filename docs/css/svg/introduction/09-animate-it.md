@@ -91,7 +91,7 @@ four parts:
 | `linear` | move at the same speed all the way |
 | `infinite` | when it's finished, start again, for ever |
 
-Save both files. You changed the drawing, so close the *Wolf quest* window and open it again.
+Save both files, and watch the potion.
 
 **You should see:** three bubbles that go up together, then jump back to the bottom and go up again.
 
@@ -99,8 +99,8 @@ Save both files. You changed the drawing, so close the *Wolf quest* window and o
 
 **If you don't:**
 
-- **Nothing moves:** close the window and open it again. If it's still not moving, check that `rise` is spelled the same
-  after `@keyframes` and after `animation:`.
+- **Nothing moves:** check that `rise` is spelled the same after `@keyframes` and after `animation:`, and that you've saved
+  `potion.svg` too.
 - **The bubbles don't rise, or they start from different heights:** a `cy` in the script is missing its `px`.
 
 Something in your drawing moves, and nobody's touching it! It isn't very bubbly yet, though, so let's work on it.
@@ -222,7 +222,7 @@ Then add a script and a rule at the end of `quest.css`:
 - **`path("…")`** is how you write a path in CSS. Inside the quotes, it's a copy of the one in `potion.svg`, with `60`
   changed to `76`.
 
-Close the window and open it again.
+Save both files.
 
 **You should see:** the wave tips over from left to right. Then it snaps back in an instant, and does it again.
 
@@ -295,7 +295,7 @@ And add its script and its rule at the end of `quest.css`:
 bigger. So the heart grows quickly, until `15%`. It's back to normal by `45%`. The script says nothing after that, so the
 heart rests until the end.
 
-Close the window and open it again.
+Save both files.
 
 **You should see:** the heart does beat. But it leaps down and to the right each time, out through the side of the bottle.
 

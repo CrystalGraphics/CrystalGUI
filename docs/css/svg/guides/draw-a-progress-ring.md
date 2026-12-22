@@ -97,8 +97,7 @@ The circle has no colours in the drawing. Those go in `brew.css`, where they're 
 You know all three from your bottle's glass. `fill: none` keeps the inside empty, so you can see the potion through it, and the
 other two give it a dark purple line that's `8` units thick.
 
-Save both files. **You changed the drawing, so close the *Brewing* window and open it again.** Your Java only reads `brew.svg`
-when it makes the page.
+Save both files, and look at the *Brewing* window. It changes by itself.
 
 **You should see:** the potion inside a dark ring.
 
@@ -128,9 +127,9 @@ And at the end of `brew.css`, give it the same line, in gold:
 }
 ```
 
-**Before you open the window again, guess:** what will happen to the dark ring?
+**Before you save, guess:** what will happen to the dark ring?
 
-Save both files, then close the window and open it again.
+Now save both files.
 
 **You should see:** a gold ring, all the way round. The dark one is still there, but shapes that come later in the drawing go in
 front, so the gold one covers all of it.

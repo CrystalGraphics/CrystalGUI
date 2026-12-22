@@ -48,6 +48,14 @@ Your stylesheet and your Java can now reach every shape in the file. If there's 
 empty, and the log says which file it was. If nothing has to reach inside, a [background or a UIImage](files.md#use-a-file) costs
 less.
 
+**Save the file while the game's running, and the drawing on your page changes too.** The file's shapes are replaced, and its
+animations start again. This is only for you, while you're making your mod:
+
+- **Shapes that your Java appended to the drawing stay,** in front of the file's.
+- **A shape you got from `find(...)` is the old one,** so changing it does nothing until you open the page again. `onClick("liquid", …)`
+  goes by the id, so it carries on working.
+- **If the file has a mistake in it,** the drawing stays as it was, and the log says which line is wrong.
+
 ---
 
 ### Read it from text
