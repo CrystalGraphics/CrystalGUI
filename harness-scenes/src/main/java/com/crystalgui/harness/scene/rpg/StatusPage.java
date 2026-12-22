@@ -190,7 +190,7 @@ final class StatusPage extends UIElement {
         return made;
     }
 
-    private static String hex(int argb) {
+    static String hex(int argb) {
         return String.format(Locale.ROOT, "#%06x", argb & 0xFFFFFF);
     }
 

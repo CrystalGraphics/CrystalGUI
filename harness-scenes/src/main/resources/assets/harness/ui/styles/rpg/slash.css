@@ -185,6 +185,19 @@
             background: radial-gradient(closest-side, rgb(from var(--shade) r g b / 0.8), rgb(from var(--shade) r g b / 0.7) 45%, rgb(from var(--shade) r g b / 0.24) 72%, rgb(from var(--shade) r g b / 0));
         }
 
+        /* Or on the wheel of their attributes, its names standing round it */
+        &.wheel {
+            .stage-disc, .stage-radar, .stage-radar-next, .stage-label { display: flex; }
+            .status-chart { display: none; }
+            .status::before { content: none; }
+            .stage-disc { border: 4px solid color-mix(in oklab, var(--scan) 62%, var(--night)); }
+            .stage-label {
+                justify-content: center;
+                color: color-mix(in oklab, var(--stat) 62%, white);
+                stroke: var(--shade); stroke-width: 2.5px; stroke-align: outset; stroke-linejoin: round;
+            }
+        }
+
         /* What the scouter reads: two lists, each scrolling when a mod adds to it */
         .status-reading { position: absolute; right: 80px; top: 196px; width: 410px; height: 186px; justify-content: flex-end; gap: 8px; }
         .status-reading .status-race { display: flex; font-size: 24px; color: var(--rpg-text-quiet); }
