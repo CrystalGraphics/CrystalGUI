@@ -51,7 +51,6 @@ public final class MoveOutOfFlow extends UIElement {
 
     public static final Name NAME = Name.of("moveoutofflow");
 
-    public static final String LAYER_CLASS = "__move-out-of-flow__";
 
     private final BuilderContext ctx;
 
@@ -73,7 +72,6 @@ public final class MoveOutOfFlow extends UIElement {
         super(NAME);
         this.ctx = ctx;
         this.document = document;
-        addClass(LAYER_CLASS);
         set(Attribute.HIT_TEST, false);
         set(Attribute.HIT_TRANSPARENT, true);
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(),

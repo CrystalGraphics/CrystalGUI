@@ -24,8 +24,8 @@ import com.crystalgui.widget.overlay.Tooltip;
  */
 public final class GlyphView {
 
-    /** On the glyph element. A sheet sizes it; {@code .__glyph__.__glyph-<role>__} colours it. */
-    public static final String CLASS = "__glyph__";
+    /** On the glyph element. A sheet sizes it; {@code .glyph-<role>} colours it. */
+    public static final String CLASS = "kind-glyph";
 
     private final UIElement slot = new UIElement();
 

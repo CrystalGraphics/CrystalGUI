@@ -37,7 +37,6 @@ public final class DropIndicator extends UIElement {
 
     public static final Name NAME = Name.of("dropindicator");
 
-    public static final String LAYER_CLASS = "__drop-indicator__";
 
     /** The target container's outline. */
     private static final float OUTLINE = 1f;
@@ -56,7 +55,6 @@ public final class DropIndicator extends UIElement {
 
     public DropIndicator() {
         super(NAME);
-        addClass(LAYER_CLASS);
         set(Attribute.HIT_TEST, false);
         set(Attribute.HIT_TRANSPARENT, true);
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(),

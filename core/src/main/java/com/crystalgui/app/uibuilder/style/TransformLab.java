@@ -47,14 +47,14 @@ import com.crystalgui.widget.text.UIText;
 public final class TransformLab {
 
     /** On the transform lab's window. */
-    public static final String LAB_CLASS = "__transform-lab__";
+    public static final String LAB_CLASS = "transform-lab";
 
     /** Asymmetric both ways, so a turn, a flip and a shear are each legible on it. The row chips draw the same one. */
     static final String MARK = "F";
 
     /** The pivot on the box: a zero-sized anchor at the point, and the mark drawn around it. */
-    public static final String PIVOT_CLASS = "__lab-pivot__";
-    public static final String PIVOT_MARK_CLASS = "__lab-pivot-mark__";
+    public static final String PIVOT_CLASS = "transform-pivot";
+    public static final String PIVOT_MARK_CLASS = "transform-pivot-mark";
 
     private static final String TRANSLATE = "translate";
     private static final String ROTATE = "rotate";
@@ -354,7 +354,7 @@ public final class TransformLab {
                 op.set(flipped == 0 ? scaled(-x, y) : scaled(x, -y));
             });
             PropertyWatch.follow(button, op,
-                    now -> button.toggleClass(StyleLab.ACTIVE_CLASS, factor(now, flipped) < 0d));
+                    now -> button.setState(StyleLab.ACTIVE_STATE, factor(now, flipped) < 0d));
             row.append(button);
         }
         Button reset = new Button("Reset");

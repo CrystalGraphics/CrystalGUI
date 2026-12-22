@@ -1,242 +1,339 @@
-.__style-lab__ .__configurator__ > .__label__ { flex-basis: 220px; }
+/* The Style Lab: a dialog that tries a value out on a sample while it's edited. Glass, gradients, shadows, borders,
+ * text and transforms each open their own.
+ *
+ *   dialog.style-lab              and .transform-lab for transforms
+ *     .style-lab-stage            :state(dark) or :state(light), the plate behind the sample
+ *       .style-lab-shapes         what glass is held over: five circles, .style-lab-shape
+ *         .style-lab-word, .style-lab-line
+ *       .style-lab-specimen       what the value is on. :state(bare) when it's only a rectangle
+ *         .style-lab-sample       its text
+ *       .style-lab-ghost          a copy of it that the transform doesn't change
+ *       .style-lab-marks          handles over it
+ *         .transform-pivot        the point it turns around, with a .transform-pivot-mark
+ *       .style-lab-grounds        .style-lab-ground for each plate, :state(active)
+ *       .style-lab-zoom
+ *     .style-lab-content          scrolls
+ *       .style-lab-row
+ *       .style-lab-presets
+ *         .style-lab-keyword      :state(active)
+ *     .style-lab-caption
+ *     .style-lab-css              the value as CSS
+ *
+ * A theme sets --style-lab-*.
+ */
 
-.__style-lab__ {
+dialog.style-lab {
     width: 696px;
     max-height: 920px;
+
+    > .dialog-content {
+        min-height: 0;
+        flex-shrink: 1;
+        gap: 6px;
+        padding: 16px;
+    }
+
+    configurator > .config-label {
+        flex-basis: 220px;
+    }
 }
 
-.__style-lab__ > .__content__ {
-    padding-left: 16px;
-    padding-right: 16px;
-    padding-top: 16px;
-    padding-bottom: 16px;
-    gap: 6px;
-    flex-shrink: 1;
-    min-height: 0px;
-}
+/* ── The sample, and the plate behind it ───────────────────────────────────────────────────────────────── */
 
-.__style-lab__ > .__content__ > .__lab-content__ {
-    flex-shrink: 1;
-    min-height: 0px;
-}
-
-.__style-lab__ > .__content__ > .__lab-stage__,
-.__style-lab__ > .__content__ > .__lab-caption__,
-.__style-lab__ > .__content__ > .__lab-css__ { flex-shrink: 0; }
-
-.__style-lab__ > .__content__ > .__lab-stage__ { margin-bottom: 8px; }
-
-.__style-lab__ > .__content__ > .__lab-css__ { margin-top: 8px; }
-
-.__lab-stage__ {
+.style-lab-stage {
     width: 100%;
     height: 264px;
-    border-radius: 8px;
+    flex-shrink: 0;
+    margin-bottom: 8px;
+    border-radius: var(--radius-control);
+    outline: var(--border-width) solid var(--config-field-border);
     overflow: hidden;
-    outline: 2px var(--config-field-border) solid;
 }
 
-.__lab-stage__.__dark__ { background: var(--style-lab-ground-dark, #000000); }
+.style-lab-stage,
+.style-lab-ground {
+    &:state(dark) {
+        background: var(--style-lab-ground-dark);
+    }
 
-.__lab-stage__.__light__ { background: var(--style-lab-ground-light, #FFFFFF); }
+    &:state(light) {
+        background: var(--style-lab-ground-light);
+    }
+}
 
-.__lab-grounds__ {
+.style-lab-specimen {
+    z-index: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border-radius: var(--radius-card);
+
+    &:state(bare),
+    .transform-lab & {
+        min-width: 168px;
+        min-height: 112px;
+        background: var(--style-lab-specimen-bg);
+    }
+
+    .transform-lab & {
+        border-radius: 0;
+    }
+
+    .style-lab-stage:state(light) & {
+        background: var(--style-lab-specimen-on-light);
+    }
+
+    &:state(bare).gizmo-handle {
+        cursor: move;
+    }
+}
+
+/* Bigger than any text in a UI, so that a small change to it shows */
+.style-lab-sample {
+    font-size: 56px;
+    font-weight: bold;
+    white-space: nowrap;
+
+    .transform-lab & {
+        color: var(--style-lab-mark);
+    }
+
+    .style-lab-stage:state(light) & {
+        color: var(--style-lab-mark-on-light);
+    }
+}
+
+.style-lab-grounds {
     position: absolute;
     right: 12px;
     top: 12px;
     flex-direction: row;
     gap: 4px;
     padding: 4px;
-    border-radius: 10px;
-    background: var(--style-lab-specimen-bg, #FFFFFF14);
+    border-radius: var(--radius-control);
+    background: var(--style-lab-specimen-bg);
 }
 
-.__lab-ground-pick__ { width: 44px; height: 24px; border-radius: 6px; }
+.style-lab-ground {
+    width: 44px;
+    height: 24px;
+    border-radius: 6px;
 
-.__lab-ground-pick__.__light__ { background: var(--style-lab-ground-light, #FFFFFF); }
+    &:state(active) {
+        outline: var(--border-width) solid var(--accent);
+    }
+}
 
-.__lab-ground-pick__.__dark__ { background: var(--style-lab-ground-dark, #000000); }
-
-.__lab-ground-pick__.__active__ { outline: 2px var(--accent) solid; }
-
-.__lab-zoom__ {
+.style-lab-zoom {
     position: absolute;
     right: 16px;
     bottom: 12px;
-    font-size: 18px;
     color: var(--fg-hint);
+    font-size: var(--font-size-label);
 }
 
-.__lab-specimen__ {
-    padding: 8px;
-    border-radius: 12px;
-    z-index: 1;
-    align-items: center;
-    justify-content: center;
-}
+/* ── What glass is held over ───────────────────────────────────────────────────────────────────────────── */
 
-.__lab-specimen__.__bare__ {
-    min-width: 168px;
-    min-height: 112px;
-    background: var(--style-lab-specimen-bg, #FFFFFF14);
-}
-
-.__lab-sample__ { font-size: 56px; font-weight: bold; white-space: nowrap; }
-
-.__lab-shapes__ {
-    position: absolute; left: -144px; top: -104px;
-    width: 672px; height: 392px;
-    /* Drifting as one: 12px across and 8px down on two sines whose periods never line up (27.3 s and 37 s), each
-       swinging between its extremes on ease-in-out-sine, the across one started a quarter in, at its middle. */
-    animation: lab-drift-x 13.66s cubic-bezier(0.37, 0, 0.63, 1) -6.83s infinite alternate,
-               lab-drift-y 18.48s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+/* Two drifts whose lengths never line up, so the shapes don't seem to repeat. The first starts half way through */
+.style-lab-shapes {
+    position: absolute;
+    left: -144px;
+    top: -104px;
+    width: 672px;
+    height: 392px;
+    animation: style-lab-drift-x 13.66s cubic-bezier(0.37, 0, 0.63, 1) -6.83s infinite alternate,
+               style-lab-drift-y 18.48s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
     animation-composition: replace, add;
 }
 
-@keyframes lab-drift-x {
-    from { translate: -12px 0px; }
-    to { translate: 12px 0px; }
+@keyframes style-lab-drift-x {
+    from { translate: -12px 0; }
+    to { translate: 12px 0; }
 }
 
-@keyframes lab-drift-y {
-    from { translate: 0px 8px; }
-    to { translate: 0px -8px; }
+@keyframes style-lab-drift-y {
+    from { translate: 0 8px; }
+    to { translate: 0 -8px; }
 }
 
-.__lab-shape__ { position: absolute; border-radius: 1998px; }
-
-.__lab-shape__0 { left: 0px; top: 16px; width: 192px; height: 192px; background: var(--style-lab-shape-1, #E0398A); }
-
-.__lab-shape__1 { left: 136px; top: 104px; width: 240px; height: 240px; background: var(--style-lab-shape-4, #3C5BF0); }
-
-.__lab-shape__2 { left: 320px; top: 0px; width: 208px; height: 208px; background: var(--style-lab-shape-2, #F08A24); }
-
-.__lab-shape__3 { left: 432px; top: 152px; width: 240px; height: 240px; background: var(--style-lab-shape-3, #2BC7A8); }
-
-.__lab-shape__4 { left: 224px; top: 192px; width: 176px; height: 176px; background: var(--style-lab-shape-5, #8B3CF0); }
-
-.__lab-backdrop-text__ {
+.style-lab-shape {
     position: absolute;
+    border-radius: 50%;
+
+    &:nth-child(1) {
+        left: 0;
+        top: 16px;
+        width: 192px;
+        height: 192px;
+        background: var(--style-lab-shape-1);
+    }
+
+    &:nth-child(2) {
+        left: 136px;
+        top: 104px;
+        width: 240px;
+        height: 240px;
+        background: var(--style-lab-shape-4);
+    }
+
+    &:nth-child(3) {
+        left: 320px;
+        top: 0;
+        width: 208px;
+        height: 208px;
+        background: var(--style-lab-shape-2);
+    }
+
+    &:nth-child(4) {
+        left: 432px;
+        top: 152px;
+        width: 240px;
+        height: 240px;
+        background: var(--style-lab-shape-3);
+    }
+
+    &:nth-child(5) {
+        left: 224px;
+        top: 192px;
+        width: 176px;
+        height: 176px;
+        background: var(--style-lab-shape-5);
+    }
+}
+
+/* A big word and a small line, to see how readable each is through the glass */
+.style-lab-word,
+.style-lab-line {
+    position: absolute;
+    color: var(--style-lab-ground-light);
+    white-space: nowrap;
+}
+
+.style-lab-word {
     left: -120px;
     top: 44px;
     font-size: 44px;
     font-weight: bold;
-    white-space: nowrap;
-    color: var(--style-lab-ground-light, #FFFFFF);
 }
 
-.__lab-backdrop-sub__ {
-    position: absolute;
+.style-lab-line {
     left: -116px;
     top: 100px;
-    font-size: 16px;
-    white-space: nowrap;
-    color: var(--style-lab-ground-light, #FFFFFF);
+    font-size: var(--font-size-small);
 }
 
-.__lab-specimen__.__bare__.__gizmo-handle__ { cursor: move; }
+/* ── Transforms ────────────────────────────────────────────────────────────────────────────────────────── */
 
-.__lab-content__ {
-    gap: 10px;
-    width: 100%;
-    max-height: 600px;
-}
-
-.__lab-row__ {
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    width: 100%;
-}
-
-.__lab-row__ > * { flex-shrink: 1; }
-
-.__lab-content__ > .__layer-stack__ { margin-bottom: 16px; }
-
-.__lab-content__ > .__layer-stack__ { margin-bottom: 6px; }
-
-.__lab-content__ .__configurator__ > .__inline__ > .__config-control__ { min-width: 148px; }
-
-.__lab-keyword__ {
-    height: 40px;
-    min-height: 40px;
-    padding-left: 16px;
-    padding-right: 16px;
-    border-radius: 20px;
-    background: var(--config-field-bg);
-    color: var(--fg-secondary);
-}
-
-.__lab-keyword__:hover { background: var(--list-hover-bg); color: var(--fg); }
-
-.__lab-row__.__lab-presets__ { gap: 6px; margin-bottom: 2px; }
-
-.__style-lab__.__transform-lab__ .__lab-specimen__ {
-    min-width: 168px;
-    min-height: 112px;
-    background: var(--style-lab-specimen-bg, #FFFFFF14);
-    border-radius: 0px;
-}
-
-.__style-lab__.__transform-lab__ .__lab-specimen__ .__lab-sample__ { color: var(--style-lab-mark, #DFE1E5); }
-
-.__lab-stage__.__light__ .__lab-specimen__ { background: var(--style-lab-specimen-on-light, #00000014); }
-
-.__lab-stage__.__light__ .__lab-specimen__ .__lab-sample__ { color: var(--style-lab-mark-on-light, #1E1F22); }
-
-.__lab-stage__.__light__ .__lab-ghost__ { outline: 2px var(--style-lab-ghost-on-light, #8C8F94) solid; outline-offset: -1px; }
-
-.__style-lab__.__transform-lab__ .__lab-ghost__ {
-    background: none;
-    outline: 2px var(--style-lab-ghost, #7A7A7A) solid;
+.transform-lab .style-lab-ghost {
+    outline: var(--border-width) solid var(--style-lab-ghost);
     outline-offset: -1px;
-}
-
-.__style-lab__.__transform-lab__ .__lab-ghost__ .__lab-sample__ { opacity: 0.25; }
-
-.__style-lab__.__transform-lab__ .__lab-marks__ {
     background: none;
-    padding: 0px;
+
+    > .style-lab-sample {
+        opacity: 0.25;
+    }
+}
+
+.transform-lab .style-lab-marks {
     z-index: 3;
+    padding: 0;
+    background: none;
 }
 
-.__lab-pivot__ {
+/* The two above are specimens too, so the light plate's rule would fill them */
+.style-lab-stage:state(light) :is(.style-lab-ghost, .style-lab-marks) {
+    background: none;
+}
+
+.transform-pivot {
     position: absolute;
-    width: 0px;
-    height: 0px;
     z-index: 2;
+    width: 0;
+    height: 0;
 }
 
-.__lab-pivot-mark__ {
+/* Draws itself from these two colours */
+.transform-pivot-mark {
     position: absolute;
     left: -14px;
     top: -14px;
     width: 28px;
     height: 28px;
-    cursor: pivot;
     outline-color: var(--accent);
-    text-decoration-color: var(--builder-pivot-halo, #0D0F14C0);
+    text-decoration-color: var(--builder-pivot-halo);
+    cursor: pivot;
 }
 
-.__style-chip-swatch__ { overflow: clip; }
+/* ── The controls below the stage ──────────────────────────────────────────────────────────────────────── */
 
-.__layer-sample__ { overflow: clip; }
+.style-lab-content {
+    width: 100%;
+    min-height: 0;
+    max-height: 600px;
+    flex-shrink: 1;
+    gap: 10px;
 
-.__lab-keyword__.__active__ { background: var(--accent-soft); color: var(--fg); }
+    > layerstack {
+        margin-bottom: 6px;
+    }
 
-.__lab-caption__ {
-    color: var(--fg-hint);
-    font-size: 18px;
-    white-space: normal;
+    configurator > .config-value > :state(config-control) {
+        min-width: 148px;
+    }
+}
+
+.style-lab-row {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+
+    > * {
+        flex-shrink: 1;
+    }
+}
+
+.style-lab-row.style-lab-presets {
+    gap: 6px;
+    margin-bottom: 2px;
+}
+
+.style-lab-keyword {
+    height: 40px;
+    min-height: 40px;
+    padding-inline: 16px;
+    border-radius: 20px;
+    background: var(--config-field-bg);
+    color: var(--fg-secondary);
+
+    &:hover {
+        background: var(--list-hover-bg);
+        color: var(--fg);
+    }
+
+    &:state(active) {
+        background: var(--accent-soft);
+        color: var(--fg);
+    }
+}
+
+/* The line above it is an image, so that it only runs along the top */
+.style-lab-caption {
+    flex-shrink: 0;
     padding-top: 10px;
     outline: 0 none;
     outline-image: linear-gradient(to bottom, var(--config-field-border) 0%, transparent 1%);
+    color: var(--fg-hint);
+    font-size: var(--font-size-label);
+    white-space: normal;
 }
 
-.__lab-css__ {
+.style-lab-css {
+    flex-shrink: 0;
+    margin-top: 8px;
     color: var(--fg-secondary);
     font-family: "JetBrains Mono";
-    font-size: 18px;
+    font-size: var(--font-size-label);
     white-space: normal;
 }

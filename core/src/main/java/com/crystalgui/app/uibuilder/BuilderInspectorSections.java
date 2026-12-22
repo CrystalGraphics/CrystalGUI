@@ -91,10 +91,10 @@ public final class BuilderInspectorSections {
     public static final String DOCUMENT_TAB = "Document";
 
     /** On a row whose value has no effect in the node's current state — Grow while it is absolute. */
-    public static final String INACTIVE_CLASS = "__inactive__";
+    public static final String INACTIVE_STATE = "inactive";
 
     /** On a row whose value was set — Unity's override bar: the rows a node changes stand out. */
-    public static final String SET_CLASS = "__set__";
+    public static final String SET_STATE = "set";
 
     /** The attributes worth a row of their own; the rest fold under Advanced. */
     private static final List<Attribute<?>> COMMON_ATTRIBUTES =
@@ -606,8 +606,7 @@ public final class BuilderInspectorSections {
                     boolean absolute = isAbsolute(node);
                     for (Configurator row : itemRows) {
                         row.control().set(Attribute.INERT, absolute);
-                        if (absolute) row.addClass(INACTIVE_CLASS);
-                        else row.removeClass(INACTIVE_CLASS);
+                        row.setState(INACTIVE_STATE, absolute);
                     }
                 });
             }
@@ -971,8 +970,7 @@ public final class BuilderInspectorSections {
     /** Marks a row while {@code isSet} holds, following the value as it changes. */
     private static void markSet(Configurator row, Supplier<Boolean> isSet) {
         Runnable follow = () -> {
-            if (isSet.get()) row.addClass(SET_CLASS);
-            else row.removeClass(SET_CLASS);
+            row.setState(SET_STATE, isSet.get());
         };
         follow.run();
         if (row.control() instanceof ValueControl<?> control) {

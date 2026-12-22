@@ -28,7 +28,7 @@ import com.crystalgui.widget.config.Configurator;
 public final class GradientLab {
 
     /** On the stops list: between the rows above and below it, where the shadow lab's stack opens the lab. */
-    public static final String STOPS_CLASS = "__gradient-stops__";
+    public static final String STOPS_CLASS = "gradient-stops";
 
     /** The list header's button that flips the ramp end to end. */
     static final String REVERSE = "Reverse";

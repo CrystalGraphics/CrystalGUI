@@ -72,7 +72,6 @@ public final class TransformBox extends UIElement {
 
     public static final Name NAME = Name.of("transformbox");
 
-    public static final String LAYER_CLASS = "__transform-box__";
 
     /** {@code -Dcrystalgui.builder.diagnose=true} — one line per drag and per commit. */
     private static final boolean DIAGNOSE = Boolean.getBoolean("crystalgui.builder.diagnose");
@@ -176,7 +175,6 @@ public final class TransformBox extends UIElement {
         super(NAME);
         this.ctx = ctx;
         this.document = document;
-        addClass(LAYER_CLASS);
         set(Attribute.HIT_TEST, false);
         set(Attribute.HIT_TRANSPARENT, true);
         setDisplayed(false);

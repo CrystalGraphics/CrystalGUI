@@ -212,17 +212,17 @@ public class BuilderEditingTest extends UiDocumentTestBase {
     public void thePreviewButtonTogglesAndShowsIt() {
         Button preview = editor.toolbar().previewButton();
         assertTrue(editor.surface().isDesignMode());
-        assertFalse(preview.hasClass(BooleanControl.ON_CLASS));
+        assertFalse(preview.hasState(BooleanControl.ON_STATE));
 
         preview.onPressed.emit();
 
         assertFalse("the document is live now", editor.surface().isDesignMode());
-        assertTrue("and the button looks it", preview.hasClass(BooleanControl.ON_CLASS));
+        assertTrue("and the button looks it", preview.hasState(BooleanControl.ON_STATE));
 
         preview.onPressed.emit();
 
         assertTrue(editor.surface().isDesignMode());
-        assertFalse(preview.hasClass(BooleanControl.ON_CLASS));
+        assertFalse(preview.hasState(BooleanControl.ON_STATE));
     }
 
     // ── L4.7 ────────────────────────────────────────────────────────────────────────────────────
@@ -255,10 +255,10 @@ public class BuilderEditingTest extends UiDocumentTestBase {
                 groupRow.box().padding().left > rootRow.box().padding().left);
 
         assertTrue("a row with children must say it can be opened",
-                groupRow.hasClass(TreeView.EXPANDED_CLASS) || groupRow.hasClass(TreeView.COLLAPSED_CLASS));
+                groupRow.hasState(TreeView.EXPANDED_STATE) || groupRow.hasState(TreeView.COLLAPSED_STATE));
         UIElement leafRow = templateFor(hierarchy, title);
         assertTrue("and a row without them must say it cannot",
-                leafRow != null && leafRow.hasClass(TreeView.LEAF_CLASS));
+                leafRow != null && leafRow.hasState(TreeView.LEAF_STATE));
     }
 
     /**

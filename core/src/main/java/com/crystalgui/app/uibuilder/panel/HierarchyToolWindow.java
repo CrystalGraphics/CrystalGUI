@@ -29,7 +29,6 @@ public final class HierarchyToolWindow extends UIElement implements TitleActions
 
     public static final Name NAME = Name.of("hierarchytoolwindow");
 
-    public static final String PANEL_CLASS = "__hierarchy-window__";
 
     private final WorkbenchContext workbench;
 
@@ -45,7 +44,6 @@ public final class HierarchyToolWindow extends UIElement implements TitleActions
     public HierarchyToolWindow(WorkbenchContext workbench) {
         super(NAME);
         this.workbench = workbench;
-        addClass(PANEL_CLASS);
         whileConnected(() -> workbench.editors().follow(UIBuilderView.class, this::show));
     }
 

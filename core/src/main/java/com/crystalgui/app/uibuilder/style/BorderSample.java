@@ -40,7 +40,7 @@ final class BorderSample {
     }
 
     /** The element in small, inside the swatch with room round it for the outline. */
-    static final String BOX_CLASS = "__border-sample-box__";
+    static final String BOX_CLASS = "border-sample-box";
 
     /** How much of its color a part the row is not about keeps. */
     private static final float DIM = 0.3f;
@@ -161,7 +161,7 @@ final class BorderSample {
             LiveEdits.setInline(box, StyleFields.propertyOf(corners.longhands().get(i)),
                     CssValues.px(Math.round(edge.radii()[i] * scale * 10d) / 10d));
         }
-        box.toggleClass(LIT_CLASS, focus == Part.RADIUS);
+        box.setState(LIT_STATE, focus == Part.RADIUS);
 
         // THE BORDER, each side at its step, in the element's own colors. The shape's row draws everything lit: the
         // corners are what the border and outline follow.
@@ -200,7 +200,7 @@ final class BorderSample {
     private static final float MAX_OFFSET = 4f;
 
     /** On the box when the shape is the row's subject: the sheet lights its fill. */
-    static final String LIT_CLASS = "__lit__";
+    static final String LIT_STATE = "lit";
 
     /** A length as the sample draws it: none, a hairline, two pixels for a few, three for more. */
     static float step(float px) {

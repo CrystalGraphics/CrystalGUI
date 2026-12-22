@@ -55,17 +55,13 @@ public final class OffsetPad extends ValueControl<double[]> {
         BOX
     }
 
-    /** The row: the pad and its two fields, and for a box the nine cells in front of them. */
-    public static final String FIELD_CLASS = "__offset-field__";
-    public static final String PAD_CLASS = "__offset-pad__";
-    public static final String DOT_CLASS = "__offset-dot__";
-    public static final String AXIS_CLASS = "__offset-axis__";
-    public static final String HORIZONTAL_CLASS = "__horizontal__";
-    public static final String VERTICAL_CLASS = "__vertical__";
-    /** On the row and the pad of a {@link Space#BOX} pad, whose dot is placed at a fraction of it. */
-    public static final String BOX_CLASS = "__box__";
+    public static final String PAD_CLASS = "offset-pad";
+    public static final String DOT_CLASS = "offset-dot";
+    public static final String AXIS_CLASS = "offset-axis";
+    public static final String HORIZONTAL_CLASS = "offset-axis-horizontal";
+    public static final String VERTICAL_CLASS = "offset-axis-vertical";
     /** Where a box's dot travels: the pad inset by half a dot, so the ends of the range are drawn whole. */
-    public static final String TRACK_CLASS = "__offset-track__";
+    public static final String TRACK_CLASS = "offset-track";
 
     /** How far the dot may travel from the crosshair, in px: half the pad less half the dot. */
     private static final double DOT_REACH = 28d;
@@ -95,10 +91,7 @@ public final class OffsetPad extends ValueControl<double[]> {
     public OffsetPad(String id, Space space) {
         super(NAME, ConfigDescriptor.vector(id, "", 2), space == Space.BOX ? CENTRE.clone() : new double[2]);
         this.space = space;
-        addClass(FIELD_CLASS);
         if (space == Space.BOX) {
-            addClass(BOX_CLASS);
-            pad.addClass(BOX_CLASS);
             // THE NINE PLACES, the kit's own picker, as the pad's presets: a cell lights while the value sits on it
             // and none while it is between them, so the cells and the dot cannot disagree.
             AnchorControl anchors = new AnchorControl(ConfigDescriptor.anchor(id + ".anchor", ""), CENTRE.clone());

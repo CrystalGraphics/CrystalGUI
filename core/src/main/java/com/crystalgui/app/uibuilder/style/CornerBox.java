@@ -45,12 +45,11 @@ public final class CornerBox extends ValueControl<double[]> {
 
     public static final Name NAME = Name.of("cornerbox");
 
-    public static final String BOX_CLASS = "__corner-box__";
-    public static final String PUCK_CLASS = "__corner-puck__";
+    public static final String PUCK_CLASS = "corner-puck";
     /** A side's handle, at the inner edge of its border. */
-    public static final String SIDE_CLASS = "__side-puck__";
-    public static final String LINK_CLASS = "__corner-link__";
-    public static final String ACTIVE_CLASS = "__active__";
+    public static final String SIDE_CLASS = "side-puck";
+    public static final String LINK_CLASS = "corner-link";
+    public static final String ACTIVE_STATE = "on";
 
     /** Top-left, top-right, bottom-right, bottom-left — the order CSS states corners in. */
     static final StyleProperty<?>[] X = {
@@ -97,7 +96,6 @@ public final class CornerBox extends ValueControl<double[]> {
         super(NAME, ConfigDescriptor.vector(id, "", 4), new double[8]);
         this.linked = linked;
         this.elliptical = elliptical;
-        addClass(BOX_CLASS);
         for (int corner = 0; corner < 4; corner++) {
             pucks[corner] = puck(corner);
             append(pucks[corner]);
@@ -106,7 +104,7 @@ public final class CornerBox extends ValueControl<double[]> {
         Button link = new Button("");
         link.addClass(LINK_CLASS);
         link.attachListener(() -> linked.set(!Boolean.TRUE.equals(linked.get())));
-        PropertyWatch.follow(link, linked, on -> link.toggleClass(ACTIVE_CLASS, Boolean.TRUE.equals(on)));
+        PropertyWatch.follow(link, linked, on -> link.setState(ACTIVE_STATE, Boolean.TRUE.equals(on)));
         append(link);
         // PLACED ONCE THERE IS A SIZE: the first value arrives before the lab is attached, when there is no box and no
         // document to wait on, and every handle sat stacked in the middle.
@@ -116,7 +114,6 @@ public final class CornerBox extends ValueControl<double[]> {
     private UIElement puck(int corner) {
         UIElement puck = new UIElement();
         puck.addClass(PUCK_CLASS);
-        puck.addClass("__" + CORNERS[corner] + "__");
         // INWARD, per axis: a left corner rounds as the handle moves right, a top one as it moves down.
         float sx = corner == 0 || corner == 3 ? 1f : -1f;
         float sy = corner <= 1 ? 1f : -1f;
@@ -207,7 +204,7 @@ public final class CornerBox extends ValueControl<double[]> {
     private UIElement sidePuck(int side, Property<double[]> widths, Property<Boolean> linked) {
         UIElement puck = new UIElement();
         puck.addClass(SIDE_CLASS);
-        puck.addClass("__" + SIDES[side] + "__");
+        puck.addClass(SIDE_CLASS + "-" + SIDES[side]);
         double[] from = new double[4];
         boolean[] alone = new boolean[1];
         StyleGizmos.drag(puck, () -> {

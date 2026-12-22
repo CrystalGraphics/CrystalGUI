@@ -30,14 +30,12 @@ public final class BuilderPane extends UIElement implements DataProvider {
 
     public static final Name NAME = Name.of("builderpane");
 
-    public static final String PANE_CLASS = "__builder-pane__";
 
     private final BuilderSurface surface;
 
     BuilderPane(ContextToolbar bar, BuilderSurface surface) {
         super(NAME);
         this.surface = surface;
-        addClass(PANE_CLASS);
         // AT DEFAULT ORIGIN, which is below the user-agent sheet, so `apps/ui-builder/canvas.css` still decides and
         // this only stops the pane collapsing where no sheet is installed. `SurfaceEditor` states its own
         // fill the same way and for the same reason; without it the plane inherited a 100% height inside
