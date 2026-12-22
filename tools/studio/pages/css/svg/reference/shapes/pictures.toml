@@ -1,0 +1,508 @@
+# The pictures in docs/css/svg/reference/shapes.md, in order.
+#   python tools/studio/studio.py take css/svg/reference/shapes
+#
+# Each card is one svg, drawn from the markup the page shows. A label is the element, the markup or the CSS that differs.
+
+page = "docs/css/svg/reference/shapes.md"
+images = "images/css/svg/reference/shapes"
+examples = []
+
+[defaults]
+window = [20, 20, 640, 400]
+crop = ".card"
+cursor = false
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 180px; height: 180px; background: #22262d; }
+"""
+
+[[picture]]
+name = "kinds"
+columns = 2
+scale = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 280px; height: 140px; background: #22262d; }
+"""
+panel = [
+    { label = "path", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <path fill="#ff6b5e" d="M120 106 C80 78 66 54 78 36 C90 20 112 24 120 42 C128 24 150 20 162 36 C174 54 160 78 120 106 Z"/>
+  <path fill="none" stroke="#ffc2bb" stroke-width="5" stroke-linecap="round" d="M88 52 C86 44 92 37 100 37"/>
+</svg>""" }] } },
+    { label = "polygon", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <polygon fill="#6ec6ff" points="84,18 156,18 188,50 120,108 52,50"/>
+  <polygon fill="#a9e0ff" points="84,18 120,18 100,50 52,50"/>
+  <polygon fill="#d4f0ff" points="120,18 156,18 188,50 140,50"/>
+  <polygon fill="#3f94d1" points="100,50 140,50 120,108"/>
+</svg>""" }] } },
+    { label = "ellipse", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <ellipse fill="#f4e9d8" cx="120" cy="60" rx="84" ry="42"/>
+  <ellipse fill="#4f9d5d" cx="120" cy="60" rx="30" ry="38"/>
+  <ellipse fill="#14161a" cx="120" cy="60" rx="9" ry="34"/>
+  <ellipse fill="#ffffff" cx="131" cy="42" rx="5" ry="7"/>
+</svg>""" }] } },
+    { label = "circle", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <circle fill="#1c3a2c" stroke="#7ee08a" stroke-width="3" cx="120" cy="60" r="50"/>
+  <circle fill="none" stroke="#4f9d5d" stroke-width="1.5" cx="120" cy="60" r="33"/>
+  <circle fill="none" stroke="#4f9d5d" stroke-width="1.5" cx="120" cy="60" r="16"/>
+  <circle fill="#f4e9d8" cx="120" cy="60" r="4"/>
+  <circle fill="#ff6b5e" cx="146" cy="38" r="5"/>
+  <circle fill="#ff6b5e" cx="92" cy="84" r="5"/>
+  <circle fill="#ffd257" cx="86" cy="46" r="5"/>
+</svg>""" }] } },
+    { label = "rect", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <rect fill="#3a404b" x="20" y="28" width="200" height="26" rx="13"/>
+  <rect fill="#ff6b5e" x="24" y="32" width="140" height="18" rx="9"/>
+  <rect fill="#3a404b" x="20" y="66" width="200" height="26" rx="13"/>
+  <rect fill="#6ec6ff" x="24" y="70" width="86" height="18" rx="9"/>
+</svg>""" }] } },
+    { label = "polyline", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <polyline fill="none" stroke="#ffd257" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"
+      points="16,98 48,72 78,84 108,44 140,60 172,28 224,18"/>
+</svg>""" }] } },
+    { label = "line", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <line stroke="#7ee08a" stroke-width="6" x1="120" y1="12" x2="120" y2="44"/>
+  <line stroke="#7ee08a" stroke-width="6" x1="120" y1="76" x2="120" y2="108"/>
+  <line stroke="#7ee08a" stroke-width="6" x1="72" y1="60" x2="104" y2="60"/>
+  <line stroke="#7ee08a" stroke-width="6" x1="136" y1="60" x2="168" y2="60"/>
+</svg>""" }] } },
+    { label = "all together", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <circle fill="#f6e7b4" cx="186" cy="30" r="15"/>
+  <polygon fill="#4b5563" points="0,98 58,34 100,82 134,50 196,98"/>
+  <polygon fill="#f4e9d8" points="58,34 43,51 58,56 72,50"/>
+  <rect fill="#3c5a3f" x="0" y="96" width="240" height="24"/>
+  <path fill="#ff8a3d" d="M168 98 C152 84 166 74 168 58 C182 70 188 86 176 98 Z"/>
+  <path fill="#ffd257" d="M169 98 C162 90 168 84 170 76 C177 84 179 92 174 98 Z"/>
+  <line stroke="#8a5a33" stroke-width="5" stroke-linecap="round" x1="154" y1="104" x2="190" y2="97"/>
+  <line stroke="#a87445" stroke-width="5" stroke-linecap="round" x1="154" y1="97" x2="190" y2="104"/>
+</svg>""" }] } },
+]
+
+# ── How the numbers work ──────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "grid"
+scale = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 340px; height: 340px; background: #22262d; }
+"""
+window = [20, 20, 640, 420]
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="-14 -14 140 140">
+  <path stroke="#3a404b" stroke-width="0.6" d="M0 0V120 M20 0V120 M40 0V120 M60 0V120 M80 0V120 M100 0V120 M120 0V120
+      M0 0H120 M0 20H120 M0 40H120 M0 60H120 M0 80H120 M0 100H120 M0 120H120"/>
+  <g fill="#9aa3b2" font-size="6" text-anchor="middle">
+    <text x="0" y="-4">0</text><text x="20" y="-4">20</text><text x="40" y="-4">40</text><text x="60" y="-4">60</text>
+    <text x="80" y="-4">80</text><text x="100" y="-4">100</text><text x="120" y="-4">120</text>
+  </g>
+  <g fill="#9aa3b2" font-size="6" text-anchor="end">
+    <text x="-3" y="22">20</text><text x="-3" y="42">40</text><text x="-3" y="62">60</text><text x="-3" y="82">80</text>
+    <text x="-3" y="102">100</text><text x="-3" y="122">120</text>
+  </g>
+  <circle fill="#b04fd6" fill-opacity="0.55" stroke="#d79bf0" cx="70" cy="50" r="30"/>
+  <g stroke="#ffd257" stroke-width="1.4">
+    <line x1="0" y1="50" x2="70" y2="50" stroke-dasharray="3 2"/>
+    <line x1="70" y1="0" x2="70" y2="50" stroke-dasharray="3 2"/>
+  </g>
+  <line stroke="#f4e9d8" stroke-width="1.8" x1="70" y1="50" x2="91.2" y2="71.2"/>
+  <circle fill="#ffd257" cx="70" cy="50" r="2.2"/>
+  <g font-size="7" font-weight="bold">
+    <text fill="#ffd257" x="8" y="47">cx = 70</text>
+    <text fill="#ffd257" x="73" y="12">cy = 50</text>
+    <text fill="#f4e9d8" x="84" y="62">r = 30</text>
+  </g>
+</svg>""" }] }
+
+[[picture]]
+name = "viewbox"
+columns = 3
+panel = [
+    { label = "width: 60px; height: 60px;", rules = ".card { width: 60px; height: 60px; }" },
+    { label = "width: 120px; height: 120px;", rules = ".card { width: 120px; height: 120px; }" },
+    { label = "width: 200px; height: 200px;", rules = ".card { width: 200px; height: 200px; }" },
+]
+crop = ".frame"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.frame { width: 220px; height: 220px; align-items: center; justify-content: center; background: #14161a; }
+.card { background: #22262d; }
+"""
+stage = { class = "stage", children = [{ class = "frame", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <circle fill="#b04fd6" cx="60" cy="60" r="45"/>
+</svg>""" }] }] }
+
+[[picture]]
+name = "attribute-or-css"
+columns = 3
+panel = [
+    { label = "no CSS" },
+    { label = ".dot { r: 45px; }", rules = ".dot { r: 45px; }" },
+    { label = ".dot { fill: gold; }", rules = ".dot { fill: gold; }" },
+]
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <circle class="dot" cx="60" cy="60" r="25" fill="tomato"/>
+</svg>""" }] }
+
+# ── cx, cy and r ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "cx-cy"
+columns = 4
+on = ".dot"
+panel = [
+    { css = "cx: 30px;" },
+    { css = "cx: 90px;" },
+    { css = "cx: 100%;" },
+    { css = "cx: 90px; cy: 90px;" },
+]
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path stroke="#3a404b" d="M30 0V120 M60 0V120 M90 0V120 M0 30H120 M0 60H120 M0 90H120"/>
+  <circle class="dot" fill="#ffd257" cx="60" cy="60" r="16"/>
+</svg>""" }] }
+
+[[picture]]
+name = "switch"
+crop = ".card"
+cursor = true
+clip = { seconds = 3.2, fps = 30, start = [["point", ".stage", 120, 230]], later = [
+    [0.3, ["glide", ".card", 110, 100, 0.5]],
+    [1.9, ["glide", ".stage", 120, 230, 0.5]],
+] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 240px; height: 140px; background: #22262d; }
+.groove { fill: #3a404b; transition: fill 0.35s; }
+.knob { fill: #f4e9d8; cx: 44px; transition: cx 0.35s; }
+.card:hover .groove { fill: #4f9d5d; }
+.card:hover .knob { cx: 76px; }
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 70">
+  <rect class="groove" x="24" y="15" width="72" height="40" rx="20"/>
+  <circle class="knob" cy="35" r="16"/>
+</svg>""" }] }
+
+[[picture]]
+name = "r"
+columns = 4
+on = ".dot"
+panel = [
+    { css = "r: 10px;" },
+    { css = "r: 30px;" },
+    { css = "r: 50%;" },
+    { css = "r: calc(20px + 10%);" },
+]
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <circle class="dot" fill="#ffd257" cx="60" cy="60" r="16"/>
+</svg>""" }] }
+
+[[picture]]
+name = "pulse"
+clip = { seconds = 2.0, fps = 30, start = [] }
+moving = true
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 240px; height: 240px; background: #22262d; }
+.wave { fill: none; stroke: #ff6b5e; stroke-width: 4px; animation: spread 2s linear infinite; }
+.late { animation-delay: -1s; }
+@keyframes spread {
+    from { r: 10px; opacity: 1; }
+    to { r: 54px; opacity: 0; }
+}
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <circle class="wave" cx="60" cy="60"/>
+  <circle class="wave late" cx="60" cy="60"/>
+  <circle fill="#ff6b5e" cx="60" cy="60" r="10"/>
+</svg>""" }] }
+
+# ── x, y, width, height, rx and ry ────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "x-y"
+columns = 4
+on = ".tile"
+panel = [
+    { css = "x: 0;" },
+    { css = "x: 60px;" },
+    { css = "x: 50%; y: 50%;" },
+    { css = "x: -20px; y: 80px;" },
+]
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path stroke="#3a404b" d="M30 0V120 M60 0V120 M90 0V120 M0 30H120 M0 60H120 M0 90H120"/>
+  <rect class="tile" fill="#6ec6ff" x="30" y="30" width="50" height="30"/>
+</svg>""" }] }
+
+[[picture]]
+name = "width-height"
+columns = 4
+on = ".tile"
+panel = [
+    { css = "width: 90px;" },
+    { css = "height: 90px;" },
+    { css = "width: 50%; height: 50%;" },
+    { css = "width: 0;" },
+]
+may_match = true
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path stroke="#3a404b" d="M30 0V120 M60 0V120 M90 0V120 M0 30H120 M0 60H120 M0 90H120"/>
+  <rect class="tile" fill="#6ec6ff" x="15" y="15" width="50" height="30"/>
+</svg>""" }] }
+
+[[picture]]
+name = "rx-ry"
+columns = 3
+on = ".tile"
+panel = [
+    { css = "rx: 0;" },
+    { css = "rx: 12px;" },
+    { css = "rx: 60px;" },
+    { css = "rx: 40px; ry: 10px;" },
+    { css = "rx: 10px; ry: 30px;" },
+    { css = "rx: 50%; ry: 50%;" },
+]
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <rect class="tile" fill="#6ec6ff" x="10" y="30" width="100" height="60"/>
+</svg>""" }] }
+
+[[picture]]
+name = "ellipse"
+columns = 4
+on = ".oval"
+panel = [
+    { css = "rx: 50px; ry: 25px;" },
+    { css = "rx: 20px; ry: 50px;" },
+    { css = "rx: 40px; ry: auto;" },
+    { css = "rx: 50%; ry: 20%;" },
+]
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <ellipse class="oval" fill="#7ee08a" cx="60" cy="60"/>
+</svg>""" }] }
+
+# ── d ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "d-make"
+columns = 3
+scale = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 180px; height: 180px; background: #22262d; }
+"""
+panel = [
+    { label = "a lightning bolt", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="#ffd257" d="M70 8 L28 68 H56 L48 112 L92 50 H62 Z"/>
+</svg>""" }] } },
+    { label = "a shield", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="#6ec6ff" d="M60 10 L102 24 V58 C102 86 84 102 60 112 C36 102 18 86 18 58 V24 Z"/>
+  <path fill="#3f94d1" d="M60 10 L102 24 V58 C102 86 84 102 60 112 Z"/>
+</svg>""" }] } },
+    { label = "a map pin", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="#ff6b5e" fill-rule="evenodd"
+      d="M60 112 C38 84 26 66 26 46 A34 34 0 0 1 94 46 C94 66 82 84 60 112 Z M60 32 A14 14 0 0 0 60 60 A14 14 0 0 0 60 32 Z"/>
+</svg>""" }] } },
+    { label = "a speech bubble", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="#f4e9d8" d="M26 20 H94 Q108 20 108 34 V66 Q108 80 94 80 H60 L38 102 V80 H26 Q12 80 12 66 V34 Q12 20 26 20 Z"/>
+</svg>""" }] } },
+    { label = "a moon", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="#f6e7b4" d="M74 14 A46 46 0 1 0 106 76 A38 38 0 0 1 74 14 Z"/>
+</svg>""" }] } },
+    { label = "a potion", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="#b04fd6" d="M37 66 H83 L94 90 Q100 106 84 106 H36 Q20 106 26 90 Z"/>
+  <path fill="none" stroke="#f4e9d8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"
+      d="M46 14 H74 M50 14 V40 L26 90 Q20 106 36 106 H84 Q100 106 94 90 L70 40 V14"/>
+</svg>""" }] } },
+    { label = "a tick", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="none" stroke="#7ee08a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M22 64 L48 90 L98 32"/>
+</svg>""" }] } },
+    { label = "waves", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="none" stroke="#6ec6ff" stroke-width="8" stroke-linecap="round"
+      d="M12 40 Q24 24 36 40 T60 40 T84 40 T108 40 M12 64 Q24 48 36 64 T60 64 T84 64 T108 64 M12 88 Q24 72 36 88 T60 88 T84 88 T108 88"/>
+</svg>""" }] } },
+    { label = "a spiral", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="none" stroke="#d79bf0" stroke-width="7" stroke-linecap="round"
+      d="M60 60 A8 8 0 0 1 76 60 A16 16 0 0 1 44 60 A24 24 0 0 1 92 60 A32 32 0 0 1 28 60 A40 40 0 0 1 108 60"/>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "commands"
+columns = 3
+scale = 3
+panel = [
+    { label = "M20 90 L100 30", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="none" stroke="#ffd257" stroke-width="5" d="M20 90 L100 30"/>
+  <g fill="#f4e9d8"><circle cx="20" cy="90" r="4"/><circle cx="100" cy="30" r="4"/></g>
+</svg>""" }] } },
+    { label = "M20 90 H100", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="none" stroke="#ffd257" stroke-width="5" d="M20 90 H100"/>
+  <g fill="#f4e9d8"><circle cx="20" cy="90" r="4"/><circle cx="100" cy="90" r="4"/></g>
+</svg>""" }] } },
+    { label = "M20 90 V30", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="none" stroke="#ffd257" stroke-width="5" d="M20 90 V30"/>
+  <g fill="#f4e9d8"><circle cx="20" cy="90" r="4"/><circle cx="20" cy="30" r="4"/></g>
+</svg>""" }] } },
+    { label = "M20 90 Q60 10 100 90", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="none" stroke="#6b7482" stroke-width="1.5" stroke-dasharray="4 3" d="M20 90 L60 10 L100 90"/>
+  <path fill="none" stroke="#ffd257" stroke-width="5" d="M20 90 Q60 10 100 90"/>
+  <g fill="#f4e9d8"><circle cx="20" cy="90" r="4"/><circle cx="100" cy="90" r="4"/></g>
+  <circle fill="#ff6b5e" cx="60" cy="10" r="4"/>
+</svg>""" }] } },
+    { label = "M20 90 C20 20 100 20 100 90", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="none" stroke="#6b7482" stroke-width="1.5" stroke-dasharray="4 3" d="M20 90 L20 20 M100 90 L100 20"/>
+  <path fill="none" stroke="#ffd257" stroke-width="5" d="M20 90 C20 20 100 20 100 90"/>
+  <g fill="#f4e9d8"><circle cx="20" cy="90" r="4"/><circle cx="100" cy="90" r="4"/></g>
+  <g fill="#ff6b5e"><circle cx="20" cy="20" r="4"/><circle cx="100" cy="20" r="4"/></g>
+</svg>""" }] } },
+    { label = "M20 60 A40 40 0 0 1 100 60", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <circle fill="none" stroke="#6b7482" stroke-width="1.5" stroke-dasharray="4 3" cx="60" cy="60" r="40"/>
+  <path fill="none" stroke="#ffd257" stroke-width="5" d="M20 60 A40 40 0 0 1 100 60"/>
+  <g fill="#f4e9d8"><circle cx="20" cy="60" r="4"/><circle cx="100" cy="60" r="4"/></g>
+</svg>""" }] } },
+    { label = "M10 60 Q25 20 40 60 T70 60 T100 60", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="none" stroke="#ffd257" stroke-width="5" d="M10 60 Q25 20 40 60 T70 60 T100 60"/>
+  <g fill="#f4e9d8"><circle cx="10" cy="60" r="4"/><circle cx="40" cy="60" r="4"/><circle cx="70" cy="60" r="4"/><circle cx="100" cy="60" r="4"/></g>
+  <circle fill="#ff6b5e" cx="25" cy="20" r="4"/>
+</svg>""" }] } },
+    { label = "M10 60 C10 20 50 20 60 60 S110 100 110 60", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="none" stroke="#6b7482" stroke-width="1.5" stroke-dasharray="4 3" d="M10 60 L10 20 M50 20 L70 100 M110 60 L110 100"/>
+  <path fill="none" stroke="#ffd257" stroke-width="5" d="M10 60 C10 20 50 20 60 60 S110 100 110 60"/>
+  <g fill="#f4e9d8"><circle cx="10" cy="60" r="4"/><circle cx="60" cy="60" r="4"/><circle cx="110" cy="60" r="4"/></g>
+  <g fill="#ff6b5e"><circle cx="10" cy="20" r="4"/><circle cx="50" cy="20" r="4"/><circle cx="110" cy="100" r="4"/></g>
+</svg>""" }] } },
+    { label = "M20 90 L60 25 L100 90 Z", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="none" stroke="#ffd257" stroke-width="5" stroke-linejoin="round" d="M20 90 L60 25 L100 90 Z"/>
+  <g fill="#f4e9d8"><circle cx="20" cy="90" r="4"/><circle cx="60" cy="25" r="4"/><circle cx="100" cy="90" r="4"/></g>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "arc-flags"
+columns = 2
+scale = 3
+panel = [
+    { label = "A34 34 0 0 0 86 40", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="none" stroke="#6b7482" stroke-width="1.5" stroke-dasharray="4 3" d="M34 40 A34 34 0 0 0 86 40 M34 40 A34 34 0 0 1 86 40 M34 40 A34 34 0 1 0 86 40 M34 40 A34 34 0 1 1 86 40"/>
+  <path fill="none" stroke="#ffd257" stroke-width="5" d="M34 40 A34 34 0 0 0 86 40"/>
+  <g fill="#f4e9d8"><circle cx="34" cy="40" r="4"/><circle cx="86" cy="40" r="4"/></g>
+</svg>""" }] } },
+    { label = "A34 34 0 0 1 86 40", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="none" stroke="#6b7482" stroke-width="1.5" stroke-dasharray="4 3" d="M34 40 A34 34 0 0 0 86 40 M34 40 A34 34 0 0 1 86 40 M34 40 A34 34 0 1 0 86 40 M34 40 A34 34 0 1 1 86 40"/>
+  <path fill="none" stroke="#ffd257" stroke-width="5" d="M34 40 A34 34 0 0 1 86 40"/>
+  <g fill="#f4e9d8"><circle cx="34" cy="40" r="4"/><circle cx="86" cy="40" r="4"/></g>
+</svg>""" }] } },
+    { label = "A34 34 0 1 0 86 40", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="none" stroke="#6b7482" stroke-width="1.5" stroke-dasharray="4 3" d="M34 40 A34 34 0 0 0 86 40 M34 40 A34 34 0 0 1 86 40 M34 40 A34 34 0 1 0 86 40 M34 40 A34 34 0 1 1 86 40"/>
+  <path fill="none" stroke="#ffd257" stroke-width="5" d="M34 40 A34 34 0 1 0 86 40"/>
+  <g fill="#f4e9d8"><circle cx="34" cy="40" r="4"/><circle cx="86" cy="40" r="4"/></g>
+</svg>""" }] } },
+    { label = "A34 34 0 1 1 86 40", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path fill="none" stroke="#6b7482" stroke-width="1.5" stroke-dasharray="4 3" d="M34 40 A34 34 0 0 0 86 40 M34 40 A34 34 0 0 1 86 40 M34 40 A34 34 0 1 0 86 40 M34 40 A34 34 0 1 1 86 40"/>
+  <path fill="none" stroke="#ffd257" stroke-width="5" d="M34 40 A34 34 0 1 1 86 40"/>
+  <g fill="#f4e9d8"><circle cx="34" cy="40" r="4"/><circle cx="86" cy="40" r="4"/></g>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "d-morph"
+cursor = true
+clip = { seconds = 3.2, fps = 30, start = [["point", ".stage", 110, 250]], later = [
+    [0.3, ["glide", ".card", 100, 110, 0.5]],
+    [1.9, ["glide", ".stage", 110, 250, 0.5]],
+] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 200px; height: 200px; background: #22262d; }
+.sign {
+    fill: #7ee08a;
+    d: path("M34 22 L64 41 L64 79 L34 98 Z M64 41 L94 60 L94 60 L64 79 Z");
+    transition: d 0.35s;
+}
+.card:hover .sign {
+    d: path("M32 22 L52 22 L52 98 L32 98 Z M68 22 L88 22 L88 98 L68 98 Z");
+}
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path class="sign"/>
+</svg>""" }] }
+
+# ── path-length ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "path-length"
+columns = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 180px; height: 180px; background: #22262d; }
+.line { fill: none; stroke: #ffd257; stroke-width: 10px; stroke-dasharray: 0.8px 0.2px; path-length: 5; }
+"""
+panel = [
+    { label = "circle", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <circle class="line" cx="60" cy="60" r="44"/>
+</svg>""" }] } },
+    { label = "path", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path class="line" d="M14 92 C14 6 106 6 106 92"/>
+</svg>""" }] } },
+    { label = "line", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <line class="line" x1="14" y1="60" x2="106" y2="60"/>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "path-length-values"
+columns = 4
+on = ".line"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 180px; height: 180px; background: #22262d; }
+.line { fill: none; stroke: #ffd257; stroke-width: 10px; stroke-dasharray: 0.8px 0.2px; }
+"""
+panel = [{ css = "path-length: 3;" }, { css = "path-length: 8;" }, { css = "path-length: 12;" }, { css = "path-length: 30;" }]
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <circle class="line" cx="60" cy="60" r="44"/>
+</svg>""" }] }

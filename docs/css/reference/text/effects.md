@@ -928,10 +928,11 @@ can only see once the outline is thick enough:
 | `miter` | keeps corners sharp | `stroke-linejoin: miter` |
 | `round` | rounds them | `stroke-linejoin: round` |
 
-The web's `bevel`, `arcs` and `miter-clip` aren't supported.
+The web's `arcs` and `miter-clip` aren't supported. `bevel`, which cuts a corner off flat, looks the same as `miter` on
+text. It works on [shapes in an SVG](../../svg/reference/fill-and-stroke.md#shape-the-corners).
 
 **How it combines:** it only changes corners. `round` also lets some outlines be
-[any width](#stroke-width). It's for text only, and a picture's outline ignores it.
+[any width](#stroke-width). A picture's outline ignores it.
 
 **Default:** `miter` · **Inherited:** yes · **Animates:** no
 
@@ -1133,7 +1134,7 @@ Use `normal`, or write the layers you want, from the back to the front:
 | `stroke` | paints the outlines behind the fill | `paint-order: stroke` |
 | `shadow` | places the outer shadows | `paint-order: stroke fill shadow` |
 | `inset-shadow` | places the inset shadows | `paint-order: inset-shadow fill stroke` |
-| `markers` | places the arrowheads and other markers on a shape in an SVG. It means nothing for text | `paint-order: markers stroke fill` |
+| `markers` | places the arrowheads and other [markers](../../svg/reference/fill-and-stroke.md#marker) on a shape in an SVG. At the moment, it only works in the shape's `paint-order` attribute or its `style`, not in a stylesheet. It means nothing for text | `paint-order: markers stroke fill` |
 | `fill(2)` or `stroke(2)` | is one layer, counted from the top. For the fill, the [fill-image](#fill-image) layers are counted first, then [fill-color](#fill-color) | `paint-order: fill(2) stroke fill(1)` |
 
 - **Anything you don't write keeps its usual place:** outer shadows at the back, inset shadows on top, and other fills

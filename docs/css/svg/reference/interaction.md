@@ -1,0 +1,360 @@
+---
+title: SVG interaction
+description: How to make each shape in a drawing answer to the pointer and the keyboard, with hover styles, clicks, tooltips and links.
+sidebar_position: 9
+kind: reference
+---
+
+# SVG interaction
+
+<!-- remake: python tools/studio/studio.py take css/svg/reference/interaction -->
+
+Each shape in a drawing knows when players point at it, just as a button does, **and it knows its real outline**. So one
+drawing can hold a map with places to click, a weapon wheel, or a skill tree:
+
+<p><img src="../../../../images/css/svg/reference/interaction/made.webp" alt="Four drawings with the pointer moving across them: a map whose three lands turn yellow one at a time, a wheel whose slices light up, a skill tree whose gems light up, and blue crystals that glow" width="880"></p>
+
+**This is for a drawing you put on the page as an [SvgElement](java.md).** A drawing in an [svg file](files.md) is a picture,
+so its shapes can't be pointed at.
+
+<details>
+<summary>The SVG in these pictures</summary>
+
+They're all in an `svg` with this CSS:
+
+```css
+.card {
+    width: 280px;
+    height: 140px;
+    background: #22262d;
+}
+```
+
+**A map**
+
+```xml
+<svg class="card" viewBox="0 0 240 120">
+  <rect fill="#1d3557" width="240" height="120"/>
+  <g class="lands">
+    <path d="M24 40 L60 18 L96 26 L104 58 L92 92 L52 104 L22 78 Z"/>
+    <path d="M96 26 L128 12 L146 34 L140 78 L116 100 L92 92 L104 58 Z"/>
+    <path d="M146 34 L186 20 L218 48 L208 88 L164 106 L140 78 Z"/>
+  </g>
+</svg>
+```
+
+```css
+.lands path {
+    fill: #3f7a5a;
+    stroke: #1d3557;
+    stroke-width: 3px;
+    transition: fill 0.2s;
+}
+
+.lands path:hover {
+    fill: #ffd257;
+}
+```
+
+**A weapon wheel**
+
+```xml
+<svg class="card" viewBox="0 0 240 120">
+  <g class="wheel">
+    <path d="M103.7 74.7 L79.9 96.1 A54 54 0 0 1 79.9 23.9 L103.7 45.3 A22 22 0 0 0 103.7 74.7 Z"/>
+    <path d="M105.3 43.7 L83.9 19.9 A54 54 0 0 1 156.1 19.9 L134.7 43.7 A22 22 0 0 0 105.3 43.7 Z"/>
+    <path d="M136.3 45.3 L160.1 23.9 A54 54 0 0 1 160.1 96.1 L136.3 74.7 A22 22 0 0 0 136.3 45.3 Z"/>
+    <path d="M134.7 76.3 L156.1 100.1 A54 54 0 0 1 83.9 100.1 L105.3 76.3 A22 22 0 0 0 134.7 76.3 Z"/>
+    <circle cx="120" cy="60" r="17"/>
+  </g>
+</svg>
+```
+
+```css
+.wheel path, .wheel circle {
+    fill: #2f3b52;
+    stroke: #6ec6ff;
+    stroke-width: 2px;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: fill 0.2s, scale 0.2s;
+}
+
+.wheel path:hover, .wheel circle:hover {
+    fill: #6ec6ff;
+    scale: 1.08;
+}
+```
+
+**A skill tree**
+
+```xml
+<svg class="card" viewBox="0 0 240 120">
+  <path stroke="#4b5563" stroke-width="5" d="M78 61 L120 61 L162 61 M120 61 L120 100 M78 61 L78 22"/>
+  <g class="skills">
+    <path d="M78 41 L98 61 L78 81 L58 61 Z"/><path d="M120 41 L140 61 L120 81 L100 61 Z"/><path d="M162 41 L182 61 L162 81 L142 61 Z"/>
+    <circle cx="120" cy="103" r="9"/><circle cx="78" cy="18" r="9"/>
+  </g>
+</svg>
+```
+
+```css
+.skills * {
+    fill: #3a2a55;
+    stroke: #b04fd6;
+    stroke-width: 3px;
+    transition: fill 0.2s, stroke 0.2s;
+}
+
+.skills *:hover {
+    fill: #e08cff;
+    stroke: white;
+}
+```
+
+**Singing crystals**
+
+```xml
+<svg class="card" viewBox="0 0 240 120">
+  <g class="crystals">
+    <path d="M56 104 V58 L66 40 L76 58 V104 Z"/><path d="M80 104 V44 L91 22 L102 44 V104 Z"/>
+    <path d="M106 104 V34 L120 8 L134 34 V104 Z"/>
+    <path d="M138 104 V44 L149 22 L160 44 V104 Z"/><path d="M164 104 V58 L174 40 L184 58 V104 Z"/>
+  </g>
+  <path fill="#3a3f4b" d="M36 104 H204 L192 116 H48 Z"/>
+</svg>
+```
+
+```css
+.crystals path {
+    fill: #2f7d8a;
+    filter: drop-shadow(0 0 0px #7df9ff);
+    transition: fill 0.25s, filter 0.25s;
+}
+
+.crystals path:hover {
+    fill: #c8fbff;
+    filter: drop-shadow(0 0 8px #7df9ff);
+}
+```
+
+</details>
+
+---
+
+## Change a shape when players point at it
+
+[States](../../core/08-states.md) work on shapes as they do on any element. `:hover` is while the pointer's on it, and
+`:active` is while the mouse button's held down on it:
+
+```css
+.lands path:hover {
+    fill: #ffd257;
+}
+
+.lands path:active {
+    fill: #ff8a3d;
+}
+```
+
+- **A `g` is hovered when any shape in it is,** so `.land:hover .name` can change a land's name when players point
+  anywhere on that land.
+- **[cursor](../../reference/values/cursors.md) works too.** `cursor: pointer` shows players that they can click.
+- **A copy made with [use](elements.md#use) answers as a whole.** Give the hover style to the `use` itself, because
+  the shapes in the copy don't know that they're being pointed at.
+
+---
+
+## Do something when players click a shape
+
+Give the shape an `id`, and find it in Java. `element(...)` gives you the element that stands for it, which has the same
+events as any other:
+
+```java
+import com.crystalgraphics.svg.SvgNode;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.event.MouseEvent;
+import com.crystalgui.widget.svg.SvgElement;
+import com.crystalgui.widget.text.UIText;
+
+public class MapPage extends UIElement {
+    public MapPage() {
+        UIText chosen = new UIText("Choose a land");
+
+        SvgElement map = SvgElement.parse(
+                "<svg class=\"map\" viewBox=\"0 0 240 120\">"
+                + "<path id=\"wood\" fill=\"#3f7a5a\" d=\"M20 40 L60 18 L108 28 L112 80 L60 104 L22 78 Z\"/>"
+                + "<path id=\"hills\" fill=\"#9a7b4f\" d=\"M136 34 L186 20 L222 48 L212 88 L160 106 L132 78 Z\"/>"
+                + "</svg>");
+
+        SvgNode wood = map.find("wood");
+        map.element(wood).events.getGroup(MouseEvent.Down.class)
+                .attachListener((element, event) -> chosen.setText("The Whispering Wood"), false, true);
+
+        append(map);
+        append(chosen);
+    }
+}
+```
+
+Click the green land and the text below the map changes. `false, true` are the usual answers to two questions about how the
+event travels: hear it on the way down to the shape, and on the way back up.
+
+**An animation in the drawing can wait for a click** with no Java at all:
+[Choose when it starts and stops](animation.md#choose-when-it-starts-and-stops).
+
+---
+
+<a id="pointer-events-on-a-shape"></a>
+## Choose which part of a shape counts
+
+Normally, only what's painted counts. This ring has no fill, so its middle isn't part of it, and the pointer goes
+through to whatever's behind. [pointer-events](../../reference/player-interaction.md#pointer-events) changes that. The
+ring turns yellow when it's pointed at:
+
+<p><img src="../../../../images/css/svg/reference/interaction/hit-area.webp" alt="Four blue rings, with the pointer moving onto the line, then into the middle, then to a corner outside. The first is yellow only on its line, the second only inside it, the third everywhere, and the fourth never" width="880"></p>
+
+```xml
+<svg class="card" viewBox="0 0 120 120">
+  <circle class="ring" cx="60" cy="60" r="42"/>
+</svg>
+```
+
+```css
+.ring {
+    fill: none;
+    stroke: #6ec6ff;
+    stroke-width: 12px;
+    pointer-events: fill;
+}
+
+.ring:hover {
+    stroke: #ffd257;
+}
+```
+
+| Value | Where the shape counts |
+|---|---|
+| `auto` or `visiblepainted` | where its fill or its line is painted, while it's visible |
+| `visiblefill` | everywhere inside it, even with no fill, while it's visible |
+| `visiblestroke` | on its line, even if the line has no colour, while it's visible |
+| `visible` | inside it and on its line, painted or not, while it's visible |
+| `painted`, `fill`, `stroke` and `all` | the same as the four above, even if it has `visibility: hidden` |
+| `bounding-box` | the smallest rectangle round it, corners too |
+| `none` | nowhere |
+
+- **A thin line is hard to hit.** Draw a second, thicker one on top with `stroke: transparent` and
+  `pointer-events: stroke`, and players only have to come close.
+- **A [clip path](clipping-and-masks.md#clippath-cut-to-a-shape) cuts off this area too.** A mask and a filter don't.
+- **Text counts in a rectangle round each letter,** not only on the letter itself.
+- **For decorations on top,** such as a frame, use `none`. Otherwise, they're in the way of the shapes behind.
+
+---
+
+## title: show a tooltip
+
+Put a `title` first inside a shape or a `g`, and its words appear when players point there:
+
+<p><img src="../../../../images/css/svg/reference/interaction/tooltip.webp" alt="A map with a green land and a brown one. The pointer stops on the green one, and a tooltip says The Whispering Wood. Then it stops on the brown one, and it says The Copper Hills" width="800"></p>
+
+```xml
+<svg class="card" viewBox="0 0 240 120">
+  <rect fill="#1d3557" width="240" height="120"/>
+  <path fill="#3f7a5a" d="M20 40 L60 18 L108 28 L112 80 L60 104 L22 78 Z">
+    <title>The Whispering Wood</title>
+  </path>
+  <path fill="#9a7b4f" d="M136 34 L186 20 L222 48 L212 88 L160 106 L132 78 Z">
+    <title>The Copper Hills</title>
+  </path>
+</svg>
+```
+
+It's CrystalGUI's ordinary [tooltip](../../reference/motion/tooltips.md), so your theme styles it. If a shape has none, it
+shows the one from the closest `g` around it, or the `svg`'s own.
+
+---
+
+## a: make a link
+
+An `a` round some shapes makes them a link. **You decide what a link does,** because a UI has no web pages to go to:
+
+```java
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.svg.SvgElement;
+import com.crystalgui.widget.text.UIText;
+
+public class SignPage extends UIElement {
+    public SignPage() {
+        UIText place = new UIText("Where to?");
+
+        SvgElement sign = SvgElement.parse(
+                "<svg class=\"sign\" viewBox=\"0 0 240 120\">"
+                + "<a href=\"wood\"><path fill=\"#8a5a2b\" d=\"M110 24 H40 L20 40 L40 56 H110 Z\"/></a>"
+                + "<a href=\"hills\"><path fill=\"#a86f38\" d=\"M130 60 H200 L220 76 L200 92 H130 Z\"/></a>"
+                + "</svg>");
+        sign.onLink(href -> place.setText("You chose " + href));
+
+        append(sign);
+        append(place);
+    }
+}
+```
+
+`onLink` hears every link in the drawing, and gets whatever its `href` says. Without it, a link does nothing.
+
+---
+
+## tabindex: reach a shape with the keyboard
+
+`tabindex="0"` lets players move to a shape with Tab. It then has a ring round it, and `:focus-visible` is on:
+
+<p><img src="../../../../images/css/svg/reference/interaction/focus.webp" alt="Three purple gems. One after another, each turns light purple with a ring round it, as Tab is pressed" width="800"></p>
+
+```xml
+<svg class="card" viewBox="0 0 240 120">
+  <g class="gems">
+    <circle tabindex="0" cx="60" cy="60" r="20"/>
+    <circle tabindex="0" cx="120" cy="60" r="20"/>
+    <circle tabindex="0" cx="180" cy="60" r="20"/>
+  </g>
+</svg>
+```
+
+```css
+.gems circle:focus-visible {
+    fill: #e08cff;
+}
+```
+
+- **The ring is `2px` wide,** and its colour is [outline-color](../../reference/borders/outlines.md#outline-color).
+- **`tabindex="-1"`** gives a shape focus when it's clicked, but Tab doesn't stop there.
+- **To do something when players press a key,** listen for it on the shape's element, as with a click.
+
+---
+
+## Let players select text
+
+Players can drag over the text in a drawing, and copy it with Ctrl+C:
+
+<p><img src="../../../../images/css/svg/reference/interaction/select.webp" alt="A wooden sign that says Beware the wolf. The pointer drags across its words, and they're highlighted. Then a click beside it clears them" width="800"></p>
+
+That's useful for a sign, and annoying for a button's label. Turn it off with
+[user-select](../../reference/text/text-boxes.md#user-select):
+
+```css
+.label {
+    user-select: none;
+}
+```
+
+<details>
+<summary>The SVG in this picture</summary>
+
+```xml
+<svg class="card" viewBox="0 0 240 120">
+  <path fill="#5c3b22" stroke="#d9a93f" stroke-width="4" d="M20 26 H220 V92 H20 Z"/>
+  <text fill="#ffe9b0" x="120" y="68" font-size="26" font-weight="bold" text-anchor="middle">Beware the wolf</text>
+</svg>
+```
+
+</details>
