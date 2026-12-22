@@ -161,6 +161,41 @@ public class StyleGovernanceTest {
         assertTrue(String.join(NL, offences), offences.isEmpty());
     }
 
+    // ── how a file is written ───────────────────────────────────────────────────────────────────
+
+    /** The header is the file's map: what it styles, its pieces and their states. A theme's is its {@code @theme} lines. */
+    @Test
+    public void everyFileStartsWithItsHeader() throws IOException {
+        List<String> offences = new ArrayList<>();
+        for (Map.Entry<String, String> file : everyFile().entrySet()) {
+            if (!file.getValue().startsWith("/*")) offences.add(file.getKey());
+        }
+        assertTrue("no comment at the top:" + NL + String.join(NL, offences), offences.isEmpty());
+    }
+
+    /** The layers decide what wins, and an app has to be able to beat all of them with a plain rule. */
+    @Test
+    public void nothingIsImportant() throws IOException {
+        List<String> offences = new ArrayList<>();
+        for (Map.Entry<String, String> file : everyFile().entrySet()) {
+            if (stripComments(file.getValue()).contains("!important")) offences.add(file.getKey());
+        }
+        assertTrue("!important in:" + NL + String.join(NL, offences), offences.isEmpty());
+    }
+
+    /** Every sheet, theme and scheme as it's written, by its path under {@code ui/}. */
+    private static Map<String, String> everyFile() throws IOException {
+        Path ui = schemesDir().getParent();
+        Map<String, String> found = new TreeMap<>();
+        try (Stream<Path> files = Files.walk(ui)) {
+            for (Path file : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".css"))::iterator) {
+                found.put(ui.relativize(file).toString().replace('\\', '/'), Files.readString(file));
+            }
+        }
+        assertTrue("found only " + found.size() + " sheets", found.size() > 60);
+        return found;
+    }
+
     // ── every name is one something has ─────────────────────────────────────────────────────────
 
     private static final Pattern STRING = Pattern.compile("\"((?:[^\"\\\\\\n]|\\\\.)*)\"");
