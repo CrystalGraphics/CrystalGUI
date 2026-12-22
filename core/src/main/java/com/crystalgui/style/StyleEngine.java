@@ -2396,6 +2396,8 @@ public final class StyleEngine {
          */
         void addHighlight(String name, StyleRule rule, StyleSheet sheet, int sheetIndex, int proximity, int context,
                           boolean boxed) {
+            // An element that draws its own content, such as text, has no marker for the rule to style
+            if (!boxed && name.equals(GeneratedContent.MARKER)) return;
             int specificity = rule.selector().specificity();
             List<StyleRule.Declaration> declared = rule.declarations();
             for (int i = 0; i < declared.size(); i++) {
