@@ -318,7 +318,7 @@ font.
 
 | The log says | What it means |
 |---|---|
-| `svg is not well formed` | there's a mistake in the text, such as a missing `"` or `/>`. Nothing in the file is drawn |
+| `svg is not well formed: mymod:textures/gui/lantern.svg: line 4: …` | there's a mistake in the text, such as a missing `"` or `/>`, on that line or the one above it. Nothing in the file is drawn |
 | `svg: no 'something' element yet, skipped with what is inside it` <!-- wrong --> | CrystalGUI doesn't know that element. The rest is drawn |
 | `svg: the content of a foreignObject is not read from text; append elements in Java` <!-- wrong --> | [foreignObject](elements.md#foreignobject) needs Java |
 | `svg: an image of a web address is not drawn` <!-- wrong --> | an [image](elements.md#image) in the file is on a website. Put that picture in your mod |

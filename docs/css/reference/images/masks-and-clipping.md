@@ -1064,7 +1064,7 @@ A heart, a speech bubble and a ring, on a card that's `150px` wide and `100px` t
   `polygon()` with percentages.
 - **`path(evenodd, "...")`** makes a shape drawn inside another one a hole, as in the ring.
 - **To make your own,** draw a shape in a vector program such as [Inkscape](https://inkscape.org), save it as SVG, and
-  copy the `d` of its `<path>`. To write one by hand, start with [the lesson on paths](../../svg/introduction/03-paths.md),
+  copy the `d` of its `<path>`. To write one by hand, start with [the lesson on paths](../../svg/introduction/04-straight-lines.md),
   or look a letter up in [the table of commands](../../svg/reference/shapes.md#the-commands).
 - **Players can't click outside the shape.**
 
