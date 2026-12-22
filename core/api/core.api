@@ -6065,11 +6065,11 @@ com/crystalgui/desktop/Desktop
   access public
   extends com/crystalgui/ui/dom/UIElement
   field public,final onSuspendedChanged Lcom/crystalgui/core/signal/Signal$Value;
-  field public,static,final LIVE_CLASS Ljava/lang/String;
-  field public,static,final LOADING_CLASS Ljava/lang/String;
+  field public,static,final LIVE_STATE Ljava/lang/String;
+  field public,static,final LOADING_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final OVERLAY_LAYER_CLASS Ljava/lang/String;
-  field public,static,final SCREEN_OVER_GAME_CLASS Ljava/lang/String;
+  field public,static,final SCREEN_OVER_GAME_STATE Ljava/lang/String;
   field public,static,final WINDOW_LAYER_CLASS Ljava/lang/String;
   implements com/crystalgui/core/data/DataProvider
   method protected connected ()V
@@ -6454,9 +6454,8 @@ com/crystalgui/desktop/launcher/Launcher
 com/crystalgui/desktop/launcher/LauncherButton
   access public
   extends com/crystalgui/widget/control/Button
-  field public,static,final MARK_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final POINTED_CLASS Ljava/lang/String;
+  field public,static,final POINTED_STATE Ljava/lang/String;
   method public <init> ()V
   method public launcher ()Lcom/crystalgui/desktop/launcher/Launcher;
   method public toggle ()V
@@ -6680,7 +6679,7 @@ com/crystalgui/desktop/switcher/WindowSwitcher
   field public,static,final ICON_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PANEL_CLASS Ljava/lang/String;
-  field public,static,final SELECTED_CLASS Ljava/lang/String;
+  field public,static,final SELECTED_STATE Ljava/lang/String;
   field public,static,final SWITCHER_CLASS Ljava/lang/String;
   field public,static,final TITLE_CLASS Ljava/lang/String;
   method public <init> (Lcom/crystalgui/desktop/Desktop;)V
@@ -6693,30 +6692,28 @@ com/crystalgui/desktop/switcher/WindowSwitcher
 com/crystalgui/desktop/taskbar/Taskbar
   access public
   extends com/crystalgui/ui/dom/UIElement
-  field public,static,final ACTIVE_CLASS Ljava/lang/String;
-  field public,static,final ANIMATING_CLASS Ljava/lang/String;
-  field public,static,final ATTENTION_CLASS Ljava/lang/String;
+  field public,static,final ACTIVE_STATE Ljava/lang/String;
+  field public,static,final ANIMATING_STATE Ljava/lang/String;
+  field public,static,final ATTENTION_STATE Ljava/lang/String;
   field public,static,final BADGE_CLASS Ljava/lang/String;
-  field public,static,final BUSY_CLASS Ljava/lang/String;
+  field public,static,final BUSY_STATE Ljava/lang/String;
   field public,static,final EDGE_CLASS Ljava/lang/String;
   field public,static,final ENTRIES_CLASS Ljava/lang/String;
   field public,static,final ENTRY_CLASS Ljava/lang/String;
-  field public,static,final EXITING_CLASS Ljava/lang/String;
-  field public,static,final FLASH_ENDING_CLASS Ljava/lang/String;
-  field public,static,final FLASH_HELD_CLASS Ljava/lang/String;
-  field public,static,final HIDDEN_CLASS Ljava/lang/String;
-  field public,static,final ICONIC_CLASS Ljava/lang/String;
+  field public,static,final EXITING_STATE Ljava/lang/String;
+  field public,static,final FLASH_ENDING_STATE Ljava/lang/String;
+  field public,static,final FLASH_HELD_STATE Ljava/lang/String;
+  field public,static,final HIDDEN_STATE Ljava/lang/String;
   field public,static,final ICON_CLASS Ljava/lang/String;
-  field public,static,final INDICATOR_CLASS Ljava/lang/String;
   field public,static,final INDICATOR_PART Ljava/lang/String;
-  field public,static,final LAUNCH_CLASS Ljava/lang/String;
-  field public,static,final LEAVING_CLASS Ljava/lang/String;
-  field public,static,final MENU_OPEN_CLASS Ljava/lang/String;
-  field public,static,final MULTIPLE_CLASS Ljava/lang/String;
+  field public,static,final LAUNCH_STATE Ljava/lang/String;
+  field public,static,final LEAVING_STATE Ljava/lang/String;
+  field public,static,final MENU_OPEN_STATE Ljava/lang/String;
+  field public,static,final MULTIPLE_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PROGRESS_CLASS Ljava/lang/String;
-  field public,static,final REORDERING_CLASS Ljava/lang/String;
-  field public,static,final RISING_CLASS Ljava/lang/String;
+  field public,static,final REORDERING_STATE Ljava/lang/String;
+  field public,static,final RISING_STATE Ljava/lang/String;
   field public,static,final SHOW_DESKTOP_CLASS Ljava/lang/String;
   field public,static,final SHOW_DESKTOP_LINE_PART Ljava/lang/String;
   field public,static,final START_CLASS Ljava/lang/String;
@@ -6766,7 +6763,7 @@ com/crystalgui/desktop/taskbar/TaskbarPreviews
   access public,final
   extends java/lang/Object
   field public,static,final CLOSING_STATE Ljava/lang/String;
-  field public,static,final PLACING_CLASS Ljava/lang/String;
+  field public,static,final PLACING_STATE Ljava/lang/String;
 com/crystalgui/desktop/taskbar/WindowPreview
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -6819,7 +6816,7 @@ com/crystalgui/desktop/window/LoadingMark
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final COVER_CLASS Ljava/lang/String;
-  field public,static,final GROWING_IN_CLASS Ljava/lang/String;
+  field public,static,final GROWING_IN_STATE Ljava/lang/String;
   field public,static,final LEAVING_STATE Ljava/lang/String;
   field public,static,final MARK_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
@@ -6861,7 +6858,7 @@ com/crystalgui/desktop/window/SystemMenu
   access public,final
   extends java/lang/Object
   field public,static,final JUMP_LIST_CLASS Ljava/lang/String;
-  field public,static,final RISING_CLASS Ljava/lang/String;
+  field public,static,final RISING_STATE Ljava/lang/String;
   method public,static discardFor (Lcom/crystalgui/desktop/window/WindowFrame;)V
   method public,static dismissJumpList (Lcom/crystalgui/desktop/window/WindowFrame;Lcom/crystalgui/ui/dom/UIElement;)V
   method public,static isJumpListOpen (Lcom/crystalgui/desktop/window/WindowFrame;Lcom/crystalgui/ui/dom/UIElement;)Z
@@ -6881,7 +6878,7 @@ com/crystalgui/desktop/window/WindowBounds
 com/crystalgui/desktop/window/WindowChrome
   access public,abstract,interface
   extends java/lang/Object
-  field public,static,final ACTION_ON_CLASS Ljava/lang/String;
+  field public,static,final ACTION_ON_STATE Ljava/lang/String;
   field public,static,final CAPTION_ACTION_CLASS Ljava/lang/String;
   field public,static,final SETTINGS_ACTION_CLASS Ljava/lang/String;
   method public captionActions ()Lcom/crystalgui/ui/dom/UIElement;
@@ -6910,37 +6907,36 @@ com/crystalgui/desktop/window/WindowFrame
   field public,final onDestroyed Lcom/crystalgui/core/signal/Signal$Action;
   field public,final onHidden Lcom/crystalgui/core/signal/Signal$Action;
   field public,final onShown Lcom/crystalgui/core/signal/Signal$Value;
-  field public,static,final ACTIVE_CLASS Ljava/lang/String;
-  field public,static,final ADOPTED_CHROME_CLASS Ljava/lang/String;
-  field public,static,final ADOPTED_CLASS Ljava/lang/String;
+  field public,static,final ACTIVE_STATE Ljava/lang/String;
+  field public,static,final ADOPTED_CHROME_STATE Ljava/lang/String;
+  field public,static,final ADOPTED_STATE Ljava/lang/String;
   field public,static,final CAPTION_CHROME_CLASS Ljava/lang/String;
   field public,static,final CLOSE_CLASS Ljava/lang/String;
   field public,static,final CLOSE_TOOLTIP Ljava/lang/String;
   field public,static,final CONTENT_CLASS Ljava/lang/String;
   field public,static,final CONTROLS_CLASS Ljava/lang/String;
-  field public,static,final FULLSCREEN_CLASS Ljava/lang/String;
-  field public,static,final GHOSTED_CLASS Ljava/lang/String;
-  field public,static,final GLASS_CLASS Ljava/lang/String;
-  field public,static,final HANDOVER_CLASS Ljava/lang/String;
-  field public,static,final HUD_CLASS Ljava/lang/String;
+  field public,static,final FULLSCREEN_STATE Ljava/lang/String;
+  field public,static,final GHOSTED_STATE Ljava/lang/String;
+  field public,static,final GLASS_STATE Ljava/lang/String;
+  field public,static,final HANDOVER_STATE Ljava/lang/String;
+  field public,static,final HUD_STATE Ljava/lang/String;
   field public,static,final ICON_CLASS Ljava/lang/String;
-  field public,static,final MAXIMIZED_CLASS Ljava/lang/String;
+  field public,static,final MAXIMIZED_STATE Ljava/lang/String;
   field public,static,final MAXIMIZE_CLASS Ljava/lang/String;
   field public,static,final MAXIMIZE_TOOLTIP Ljava/lang/String;
   field public,static,final MINIMIZE_CLASS Ljava/lang/String;
   field public,static,final MINIMIZE_TOOLTIP Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final PAGE_GLASS_CLASS Ljava/lang/String;
-  field public,static,final PINNED_CLASS Ljava/lang/String;
+  field public,static,final PAGE_GLASS_STATE Ljava/lang/String;
+  field public,static,final PINNED_STATE Ljava/lang/String;
   field public,static,final PIN_CLASS Ljava/lang/String;
   field public,static,final PIN_TOOLTIP Ljava/lang/String;
-  field public,static,final RESIZING_CLASS Ljava/lang/String;
+  field public,static,final RESIZING_STATE Ljava/lang/String;
   field public,static,final RESTORE_TOOLTIP Ljava/lang/String;
   field public,static,final SERVER_MARK_CLASS Ljava/lang/String;
   field public,static,final TITLE_BAR_CLASS Ljava/lang/String;
   field public,static,final TITLE_CLASS Ljava/lang/String;
   field public,static,final UNPIN_TOOLTIP Ljava/lang/String;
-  field public,static,final WINDOW_CLASS Ljava/lang/String;
   field public,static,final WINDOW_FRAME Lcom/crystalgui/core/data/DataKey;
   implements com/crystalgui/core/data/DataProvider
   implements com/crystalgui/core/dispose/Disposable
@@ -7083,11 +7079,11 @@ com/crystalgui/desktop/window/WindowFrame
 com/crystalgui/desktop/window/WindowIcon
   access public
   extends com/crystalgui/ui/dom/UIElement
-  field public,static,final BRANDED_CLASS Ljava/lang/String;
+  field public,static,final BRANDED_STATE Ljava/lang/String;
   field public,static,final ICON_CLASS Ljava/lang/String;
   field public,static,final ITEM_PART Ljava/lang/String;
-  field public,static,final MONOGRAM_CLASS Ljava/lang/String;
   field public,static,final MONOGRAM_PART Ljava/lang/String;
+  field public,static,final MONOGRAM_STATE Ljava/lang/String;
   field public,static,final MONO_TILE_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PALETTE_SIZE I
@@ -7101,7 +7097,7 @@ com/crystalgui/desktop/window/WindowIcon
 com/crystalgui/desktop/window/WindowKeyboardMove
   access public,final
   extends java/lang/Object
-  field public,static,final ACTIVE_CLASS Ljava/lang/String;
+  field public,static,final ACTIVE_STATE Ljava/lang/String;
   field public,static,final FINE_STEP F
   field public,static,final STEP F
   method public <init> ()V

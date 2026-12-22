@@ -112,7 +112,7 @@ public class DesktopTaskbarTest extends UiDocumentTestBase {
 
         Button entry = entry(frame);
         assertTrue("still on the strip", entry.parent() != null);
-        assertTrue("and says it is put away", entry.hasClass(Taskbar.HIDDEN_CLASS));
+        assertTrue("and says it is put away", entry.hasState(Taskbar.HIDDEN_STATE));
     }
 
     /** The strip at the bar's right edge puts every window away, and a second press brings back what it took. */
@@ -179,14 +179,14 @@ public class DesktopTaskbarTest extends UiDocumentTestBase {
         WindowFrame first = open("One");
         WindowFrame second = open("Two");
 
-        assertTrue(entry(second).hasClass(Taskbar.ACTIVE_CLASS));
-        assertFalse(entry(first).hasClass(Taskbar.ACTIVE_CLASS));
+        assertTrue(entry(second).hasState(Taskbar.ACTIVE_STATE));
+        assertFalse(entry(first).hasState(Taskbar.ACTIVE_STATE));
 
         desktop.windowManager().activate(first);
         settle();
 
-        assertTrue(entry(first).hasClass(Taskbar.ACTIVE_CLASS));
-        assertFalse(entry(second).hasClass(Taskbar.ACTIVE_CLASS));
+        assertTrue(entry(first).hasState(Taskbar.ACTIVE_STATE));
+        assertFalse(entry(second).hasState(Taskbar.ACTIVE_STATE));
     }
 
     // ── What a click does ───────────────────────────────────────────────────
@@ -320,19 +320,19 @@ public class DesktopTaskbarTest extends UiDocumentTestBase {
         settle();
         assertNull("minimising hands activation to nobody", desktop.windowManager().activeWindow());
         assertFalse("so the entry of the document put away goes quiet",
-                entry(second).hasClass(Taskbar.ACTIVE_CLASS));
+                entry(second).hasState(Taskbar.ACTIVE_STATE));
         assertFalse("...and the one behind is not promoted into the highlight",
-                entry(first).hasClass(Taskbar.ACTIVE_CLASS));
+                entry(first).hasState(Taskbar.ACTIVE_STATE));
 
         desktop.windowManager().activate(first);
         settle();
-        assertTrue(entry(first).hasClass(Taskbar.ACTIVE_CLASS));
+        assertTrue(entry(first).hasState(Taskbar.ACTIVE_STATE));
 
         first.hide();
         settle();
         assertNull("nothing left to be active", desktop.windowManager().activeWindow());
-        assertFalse("so nothing is highlighted", entry(first).hasClass(Taskbar.ACTIVE_CLASS));
-        assertFalse(entry(second).hasClass(Taskbar.ACTIVE_CLASS));
+        assertFalse("so nothing is highlighted", entry(first).hasState(Taskbar.ACTIVE_STATE));
+        assertFalse(entry(second).hasState(Taskbar.ACTIVE_STATE));
     }
 
     /** The other route to no-active-document: a press on bare desktop. Same claim, same requirement that
@@ -341,13 +341,13 @@ public class DesktopTaskbarTest extends UiDocumentTestBase {
     public void pressingBareDesktopClearsTheHighlight() {
         build();
         WindowFrame frame = open("One");
-        assertTrue(entry(frame).hasClass(Taskbar.ACTIVE_CLASS));
+        assertTrue(entry(frame).hasState(Taskbar.ACTIVE_STATE));
 
         desktop.windowManager().deactivate();
         settle();
 
         assertNull(desktop.windowManager().activeWindow());
-        assertFalse(entry(frame).hasClass(Taskbar.ACTIVE_CLASS));
+        assertFalse(entry(frame).hasState(Taskbar.ACTIVE_STATE));
     }
 
     /**

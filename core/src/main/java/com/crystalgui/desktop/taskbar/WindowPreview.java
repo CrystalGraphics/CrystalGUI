@@ -50,11 +50,11 @@ public class WindowPreview extends UIElement {
      */
     public static final Name NAME = DesktopKinds.WINDOW_PREVIEW;
 
-    public static final String PREVIEW_CLASS = "__window-preview__";
-    public static final String HEADER_CLASS = "__preview-header__";
-    public static final String TITLE_CLASS = "__preview-title__";
-    public static final String CLOSE_CLASS = "__preview-close__";
-    public static final String ICON_CLASS = "__pre-icon__";
+    public static final String PREVIEW_CLASS = "window-preview";
+    public static final String HEADER_CLASS = "window-preview-header";
+    public static final String TITLE_CLASS = "window-preview-title";
+    public static final String CLOSE_CLASS = "window-preview-close";
+    public static final String ICON_CLASS = "window-preview-icon";
 
     private final UIElement header = new UIElement();
     private final WindowIcon icon = new WindowIcon();

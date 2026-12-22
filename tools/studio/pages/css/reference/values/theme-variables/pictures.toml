@@ -20,8 +20,8 @@ around = 0
 cursor = false
 numbered = true
 outline = [
-    { element = "desktop .__title-bar__", text = "--window-glass-tint", note = "the title bar's glass", badge = [1, 0.5] },
-    { element = "desktop .__title-bar__ text", text = "--fg", note = "the window's title", badge = [1, 0.5] },
+    { element = "desktop .window-title-bar", text = "--window-glass-tint", note = "the title bar's glass", badge = [1, 0.5] },
+    { element = "desktop .window-title-bar text", text = "--fg", note = "the window's title", badge = [1, 0.5] },
     { element = ".page", text = "--surface-panel", note = "the page's background, from its own rule", badge = [1, 1] },
     { element = "textfield", text = "--surface-recessed", note = "the text box's background", badge = [1, 0.5] },
     { element = "button", text = "--surface-raised", note = "the button's background", badge = [1, 0.5] },

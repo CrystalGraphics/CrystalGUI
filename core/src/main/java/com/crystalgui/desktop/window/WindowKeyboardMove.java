@@ -78,12 +78,12 @@ public final class WindowKeyboardMove {
         originTop = target.getWantedTop();
         originWidth = target.recordedWidth();
         originHeight = target.recordedHeight();
-        target.addClass(ACTIVE_CLASS);
+        target.setState(ACTIVE_STATE, true);
         return true;
     }
 
     /** On the window while it is being moved or sized from the keyboard, so a sheet can say so. */
-    public static final String ACTIVE_CLASS = "__keyboard-moving__";
+    public static final String ACTIVE_STATE = "keyboard-moving";
 
     /**
      * @return whether the key was consumed — {@code false} lets it carry on to ordinary dispatch
@@ -174,7 +174,7 @@ public final class WindowKeyboardMove {
 
     /** Ends the mode, keeping whatever the window currently is. */
     public void finish() {
-        if (frame != null) frame.removeClass(ACTIVE_CLASS);
+        if (frame != null) frame.setState(ACTIVE_STATE, false);
         frame = null;
         mode = null;
     }

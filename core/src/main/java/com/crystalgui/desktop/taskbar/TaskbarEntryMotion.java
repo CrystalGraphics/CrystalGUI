@@ -26,7 +26,7 @@ import java.util.Arrays;
  *
  * <ul>
  *   <li>Not a target while it moves: a sliver of a button is nothing to aim at.</li>
- *   <li>Clipped by the sheet's {@code __animating__} rule while it is narrower than its label.</li>
+ *   <li>Clipped by the sheet's {@code :state(animating)} rule while it is narrower than its label.</li>
  *   <li>{@code start} returns false when the entry is in no document; the caller settles it then.</li>
  * </ul>
  */
@@ -59,7 +59,7 @@ final class TaskbarEntryMotion {
     boolean start() {
         if (entry.document() == null) return false;
         entry.setHitTest(false);
-        entry.addClass(Taskbar.ANIMATING_CLASS);
+        entry.setState(Taskbar.ANIMATING_STATE, true);
         Keyframe shut = Keyframe.at(opening ? 0 : 1).set("width", "0px").set("padding-left", "0px")
                 .set("padding-right", "0px").set("opacity", "0");
         Keyframe full = Keyframe.at(opening ? 1 : 0).set("width", "calc-size(auto, size)").set("opacity", "1");
@@ -92,7 +92,7 @@ final class TaskbarEntryMotion {
         if (over) return;
         over = true;
         if (opening) {
-            entry.removeClass(Taskbar.ANIMATING_CLASS);
+            entry.setState(Taskbar.ANIMATING_STATE, false);
             entry.setHitTest(true);
         }
         onDone.run();

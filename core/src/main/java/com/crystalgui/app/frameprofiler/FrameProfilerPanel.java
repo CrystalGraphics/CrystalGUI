@@ -429,8 +429,8 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
             gear.attachListener(this::toggleSettings);
             Tooltip.attach(gear, "Settings").addClass(Tooltip.WAIT_CLASS);
             onSettingsToggled.connect(open -> {
-                if (open) gear.addClass(WindowChrome.ACTION_ON_CLASS);
-                else gear.removeClass(WindowChrome.ACTION_ON_CLASS);
+                if (open) gear.setState(WindowChrome.ACTION_ON_STATE, true);
+                else gear.setState(WindowChrome.ACTION_ON_STATE, false);
             });
             captionActions = new UIElement();
             captionActions.append(gear);

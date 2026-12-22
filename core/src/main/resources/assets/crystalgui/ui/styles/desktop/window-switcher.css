@@ -1,123 +1,127 @@
-.__window-switcher__ {
+/* Window switcher: every open window at once, while Alt+Tab is held.
+ *
+ *   .window-switcher                over the whole desktop
+ *     .window-switcher-panel
+ *       .window-switcher-entry      one window, :state(selected)
+ *         .window-switcher-header
+ *           .window-switcher-icon  .window-switcher-title  .window-switcher-close
+ *         .window-thumbnail         its picture
+ *
+ * A theme sets --switcher-* and --flyout-*.
+ */
+
+.window-switcher {
     position: absolute;
-    left: 0;
     top: 0;
+    left: 0;
+    z-index: 200;
     width: 100%;
     height: 100%;
     justify-content: center;
     align-items: center;
-    z-index: 200;
 }
 
-.__window-switcher__ > .__switcher-panel__ {
-    flex-direction: row;
-    flex-wrap: wrap;
+.window-switcher-panel {
+    max-width: 80%;
+    flex-flow: row wrap;
     justify-content: center;
     align-items: flex-start;
     gap: 16px;
-    max-width: 80%;
     padding: 24px;
-    outline: 2px var(--taskbar-border) solid;
-    border-radius: var(--radius-panel);
+    outline: var(--border-width) solid var(--flyout-border);
+    border-radius: var(--flyout-radius);
+    backdrop-filter: var(--flyout-glass) fallback(var(--flyout-bg));
 }
 
-.__switcher-entry__ {
+.window-switcher-entry {
     flex-direction: column;
     flex-shrink: 0;
     padding: 12px;
-    border-width: 4px;
-    border-style: solid;
-    border-color: var(--switcher-entry-border);
+    /* Always there, so selecting an entry changes a colour and never the layout */
+    border: 4px solid transparent;
     border-radius: var(--radius-panel);
     background-color: transparent;
-    transition: background-color var(--motion-fade-fast),
-                border-color var(--motion-fade-fast);
-}
-
-.__switcher-entry__:hover {
-    background-color: var(--taskbar-entry-hover-bg);
     background-clip: padding-box;
+    transition: background-color var(--motion-fade-fast), border-color var(--motion-fade-fast);
+
+    &:hover {
+        background-color: var(--taskbar-entry-hover-bg);
+    }
+
+    /* A ring and no fill, which would hide a picture of any window */
+    &:state(selected) {
+        border-color: var(--switcher-selected-ring);
+        background-color: transparent;
+    }
+
+    > .window-thumbnail {
+        width: 300px;
+        height: 300px;
+        align-self: center;
+        background-color: var(--preview-thumbnail-bg);
+    }
+
+    .window-thumbnail-icon {
+        width: 88px;
+        height: 88px;
+        padding: 16px;
+        border-radius: 22px;
+
+        &::part(monogram) {
+            font-size: 44px;
+        }
+    }
 }
 
-.__switcher-entry__.__selected__ {
-    background-color: transparent;
-    border-color: var(--switcher-selected-ring);
-}
-
-.__switcher-entry__ .__switcher-close__ {
-    display: none;
-    width: 32px;
+.window-switcher-header {
     height: 32px;
-    min-width: 0px;
-    min-height: 0px;
-    padding: 6px;
-    flex-shrink: 0;
-    border-radius: var(--radius-control);
-    background: none;
-    background-color: transparent;
-    overlay: icon("crystalgui:x");
-    overlay-size: contain;
-    overlay-origin: content-box;
-    color: var(--switcher-fg);
-}
-
-.__switcher-entry__:hover .__switcher-close__ {
-    display: flex;
-}
-
-.__switcher-entry__.__selected__ .__switcher-close__ {
-    display: flex;
-}
-
-.__switcher-entry__ .__switcher-close__:hover {
-    background: none;
-    background-color: var(--switcher-close-hover-bg);
-    color: var(--switcher-close-hover-fg);
-}
-
-.__switcher-entry__ > .__switcher-header__ {
     flex-direction: row;
+    flex-shrink: 0;
     align-items: center;
     gap: 12px;
-    height: 32px;
     margin-bottom: 12px;
-    flex-shrink: 0;
 }
 
-.__switcher-entry__ .__icon__ {
+.window-switcher-icon {
     width: 28px;
     height: 28px;
     padding: 4px;
     border-radius: 8px;
 }
 
-.__switcher-title__ {
+.window-switcher-title {
     width: 0;
+    min-width: 0;
     flex-grow: 1;
     flex-shrink: 1;
-    min-width: 0;
-    font-size: 20px;
     color: var(--switcher-fg);
+    font-size: var(--font-size-body);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
 
-.__switcher-entry__ > .__thumbnail__ {
-    width: 300px;
-    height: 300px;
-    align-self: center;
-    background-color: var(--preview-thumbnail-bg);
-    justify-content: center;
-    align-items: center;
-}
+.window-switcher-close {
+    display: none;
+    width: 32px;
+    min-width: 0;
+    height: 32px;
+    min-height: 0;
+    flex-shrink: 0;
+    padding: 6px;
+    border-radius: var(--radius-control);
+    background: none;
+    overlay: icon("crystalgui:x");
+    overlay-size: contain;
+    overlay-origin: content-box;
+    color: var(--switcher-fg);
 
-.__switcher-entry__ > .__thumbnail__ .__placeholder__ {
-    width: 88px;
-    height: 88px;
-    padding: 16px;
-    border-radius: 22px;
-}
+    .window-switcher-entry:hover &,
+    .window-switcher-entry:state(selected) & {
+        display: flex;
+    }
 
-.__switcher-entry__ > .__thumbnail__ .__placeholder__::part(monogram) {
-    font-size: 44px;
+    &:hover {
+        background-color: var(--switcher-close-hover-bg);
+        color: var(--switcher-close-hover-fg);
+    }
 }

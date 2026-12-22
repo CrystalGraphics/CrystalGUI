@@ -65,7 +65,7 @@ class PlannerTest(unittest.TestCase):
 
     def test_alone_ones_are_not_moved(self):
         shots = [shot("w", do=[["wait", "1"]]), shot("s", solo=True), shot("g", presents="screen"),
-                 shot("t", sheets={"theme/m:x": ""}), shot("d", do=[["click", "desktop .__taskbar__"]])]
+                 shot("t", sheets={"theme/m:x": ""}), shot("d", do=[["click", "desktop .taskbar-entry"]])]
         batches = planner.plan(shots, AREA)
         self.assertEqual(5, len(batches))
         self.assertTrue(all(b.alone and not b.cards[0].dx and not b.cards[0].dy for b in batches))

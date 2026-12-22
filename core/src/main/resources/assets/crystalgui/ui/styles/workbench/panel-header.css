@@ -53,7 +53,7 @@ dockgroup > tabview > .__panes__,
 
 .__panel-header__ .__hide__,
 .__panel-header__ .__action-button__,
-.__title-trailing__.__caption-adopted__ .__action-button__ {
+.__title-trailing__:state(in-caption) .__action-button__ {
     width: 28px;
     height: 28px;
     flex-shrink: 0;
@@ -76,8 +76,8 @@ dockgroup > tabview > .__panes__,
 
 .__panel-header__ .__title-trailing__,
 .__panel-header__ .__title-actions__,
-.__title-trailing__.__caption-adopted__,
-.__title-trailing__.__caption-adopted__ .__title-actions__ {
+.__title-trailing__:state(in-caption),
+.__title-trailing__:state(in-caption) .__title-actions__ {
     flex-direction: row;
     align-items: center;
     flex-shrink: 0;
@@ -90,18 +90,18 @@ dockgroup > tabview > .__panes__,
 
 .__view-container__:hover .__header__ .__hide__,
 .__view-container__:hover .__header__ .__action-button__,
-.__header__.__caption-adopted__ .__action-button__,
-.__title-trailing__.__caption-adopted__ .__action-button__ {
+.__header__:state(in-caption) .__action-button__,
+.__title-trailing__:state(in-caption) .__action-button__ {
     opacity: 1;
 }
 
-.__title-trailing__.__caption-adopted__ {
+.__title-trailing__:state(in-caption) {
     align-self: center;
 }
 
 .__panel-header__ .__hide__:hover,
 .__panel-header__ .__action-button__:hover,
-.__title-trailing__.__caption-adopted__ .__action-button__:hover {
+.__title-trailing__:state(in-caption) .__action-button__:hover {
     color: var(--panel-header-icon-hover);
     background: none;
     background-color: var(--panel-header-icon-hover-bg);

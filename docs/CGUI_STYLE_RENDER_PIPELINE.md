@@ -387,8 +387,8 @@ All `ImageProperty`, none costing a layout node:
 - **`overlay-tint`**: multiplies an icon's or picture's own colours; transitions as a colour, with no re-raster.
 
   ```css
-  taskbar .__start-button__::part(pre-icon)       { transition: overlay-tint 140ms ease-out; }
-  taskbar .__start-button__:hover::part(pre-icon) { overlay-tint: #D4E2FF; }
+  .taskbar-start::part(pre-icon)       { transition: overlay-tint 140ms ease-out; }
+  .taskbar-start:hover::part(pre-icon) { overlay-tint: #D4E2FF; }
   ```
 - **`outline`**: a ring above everything at the border box grown by `outline-offset`, without touching layout (unlike
   `border-width`). `outline-offset` takes 1–4 values, clockwise from the top: a 9-slice ring's transparent padding
@@ -445,7 +445,7 @@ translucent.
 **In an application, only the page that fills its window sees the game.** An application is drawn into a picture its
 window shows, so a filter in it has only that picture behind it. The filter of the page on top (a `Navigator`'s, else the
 window's content) goes on the window instead, in place of the window's own glass (`ClientRoot.glass`,
-`WindowFrame.PAGE_GLASS_CLASS`); the title bar keeps its look. **Any other element's filter changes what the application
+`WindowFrame.PAGE_GLASS_STATE`); the title bar keeps its look. **Any other element's filter changes what the application
 has drawn behind it.** Where that is nothing, the element is see-through in a window (`Surface.Owner.seeThrough`), so
 the window's background or its page's glass shows, unfiltered; in a popup, and in a window's own preview, it is its
 flat `fallback`.
@@ -960,7 +960,7 @@ it rose out of.
 - **An absolute box without a `z-index` paints over later normal-flow siblings**: a wash meant to sit under them takes
   `z-index: -1` inside a context.
 - **The top layer paints after everything.** Boxes numbered against each other (windows raised by `z-index`) need a
-  context of their own (`desktop .__windows__` isolates).
+  context of their own (`.desktop-windows` isolates).
 - **Rounded `overflow: hidden` is not a context.**
 - **Deviation**: within one normal flow a box paints whole rather than in CSS's phases; this matters only where
   in-flow boxes overlap.

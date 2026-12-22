@@ -52,9 +52,9 @@ def shots(p):
 
     p.shot("content", css, app="tipvariations:content", measure=PARTS)
     p.shot("built-in-glass", glassless, app="tipvariations:built-in-glass")
-    preview = {"do": [["until", "desktop .__entry__"], ["point", "desktop .__entry__"], ["wait", "2"], ["away"], ["wait", "1"],
-                      ["point", "desktop .__entry__"], ["wait", "2"], ["until", "desktop .__window-preview__"]],
-               "crop": "desktop .__window-preview__", "around": 0, "measure": ["desktop .__thumbnail__"]}
+    preview = {"do": [["until", "desktop .taskbar-entry"], ["point", "desktop .taskbar-entry"], ["wait", "2"], ["away"], ["wait", "1"],
+                      ["point", "desktop .taskbar-entry"], ["wait", "2"], ["until", "desktop .window-preview"]],
+               "crop": "desktop .window-preview", "around": 0, "measure": ["desktop .window-thumbnail"]}
     p.shot("preview", css, **preview)
     p.shot("preview-fallback", p.section("Choose the flat colour used instead of glass"), **preview)
     p.shot("preview-green", p.swap(css, GLASS, "    backdrop-filter: blur(8px) fallback(#00ff00);\n"), **preview)
@@ -133,7 +133,7 @@ def claims(p):
     p.differs("built-in-glass", "no-glass", "glass() puts CrystalGUI's glass behind the page")
     p.differs("preview", "preview-fallback", "fallback() changes the taskbar preview")
     # #161a2399 over #00ff00: 60% of one, 40% of the other
-    green = p.colour("preview-green", "desktop .__thumbnail__", 0.5, 0.85)
+    green = p.colour("preview-green", "desktop .window-thumbnail", 0.5, 0.85)
     red, level, blue = (int(green[i:i + 2], 16) for i in (1, 3, 5))
     p.ok(abs(red - 13) <= 2 and abs(level - 118) <= 2 and abs(blue - 21) <= 2,
          f"the page's background is drawn over the fallback colour ({green})")

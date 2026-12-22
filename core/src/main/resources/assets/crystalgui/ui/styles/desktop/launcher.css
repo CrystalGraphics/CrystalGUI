@@ -1,69 +1,76 @@
+/* Launcher: the list that Start opens, where players choose an app.
+ *
+ *   launcher
+ *     listview
+ *       .launcher-row               one app
+ *         .window-icon  .launcher-row-name  .launcher-row-running
+ *     .launcher-empty               what it says with no apps
+ *
+ * A theme sets --flyout-* and --taskbar-entry-*.
+ */
+
 launcher {
-    flex-direction: column;
     width: 520px;
     max-height: 640px;
-    padding: 12px;
+    flex-direction: column;
     gap: 8px;
-    outline: 2px var(--taskbar-border) solid;
-    border-radius: var(--radius-panel);
-    font-size: 22px;
+    padding: 12px;
+    outline: var(--border-width) solid var(--flyout-border);
+    border-radius: var(--flyout-radius);
+    backdrop-filter: var(--flyout-glass) fallback(var(--flyout-bg));
+    font-size: var(--font-size-title);
+
+    listview {
+        width: 100%;
+        flex-shrink: 0;
+    }
 }
 
-launcher listview {
+/* Its height is Launcher.ROW_HEIGHT, which the list places rows by */
+.launcher-row {
     width: 100%;
-    flex-shrink: 0;
-}
-
-/* Launcher.ROW_HEIGHT: the list positions its rows by it. */
-launcher .__app-row__ {
     flex-direction: row;
     align-items: center;
-    width: 100%;
     gap: 16px;
-    padding-left: 12px;
-    padding-right: 12px;
+    padding-inline: 12px;
     border-radius: var(--radius-control);
-}
-
-launcher .__app-row__ {
-    cursor: pointer;
     background-color: transparent;
     transition: background-color var(--motion-fade-fast);
+    cursor: pointer;
+
+    &:hover {
+        background-color: var(--taskbar-entry-hover-bg);
+    }
+
+    &:active {
+        background-color: var(--taskbar-entry-active-bg);
+    }
+
+    > .window-icon {
+        width: 36px;
+        height: 36px;
+        padding: 6px;
+        border-radius: 10px;
+    }
 }
 
-launcher .__app-row__:hover {
-    background-color: var(--taskbar-entry-hover-bg);
-}
-
-launcher .__app-row__:active {
-    background-color: var(--taskbar-entry-active-bg);
-}
-
-launcher .__app-row__ .__window-icon__ {
-    width: 36px;
-    height: 36px;
-    padding: 6px;
-    border-radius: 10px;
-    flex-shrink: 0;
-}
-
-launcher .__app-name__ {
-    width: 0px;
+.launcher-row-name {
+    width: 0;
     flex-grow: 1;
     color: var(--fg);
-    font-size: 22px;
-    text-overflow: ellipsis;
+    font-size: var(--font-size-title);
     white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
-launcher .__app-running__ {
+.launcher-row-running {
     flex-shrink: 0;
     color: var(--fg-hint);
-    font-size: 18px;
+    font-size: var(--font-size-label);
 }
 
-launcher .__app-none__ {
-    color: var(--fg-hint);
+.launcher-empty {
     padding: 16px;
-    font-size: 22px;
+    color: var(--fg-hint);
+    font-size: var(--font-size-title);
 }

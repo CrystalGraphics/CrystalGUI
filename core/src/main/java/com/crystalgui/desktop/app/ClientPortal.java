@@ -157,7 +157,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         boolean any = now != CgBackdropFilter.NONE;
         if (any) StyleGroup.inlinePipeline(pane.getStyle().getGeneralGroup(), g -> g.backdropFilter(now));
         else pane.getStyle().removeCandidates(StylePropertyRegistry.BACKDROP_FILTER, slot -> slot.origin() == StyleOrigin.INLINE);
-        if (frame != null) frame.toggleClass(WindowFrame.PAGE_GLASS_CLASS, any);
+        if (frame != null) frame.setState(WindowFrame.PAGE_GLASS_STATE, any);
     }
 
     /** Whether this shows a window's caption rather than its content. */

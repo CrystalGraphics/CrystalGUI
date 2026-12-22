@@ -1,58 +1,68 @@
-.__game-screen__ {
+/* Game screens: an app that opens like Minecraft's inventory, not in a window.
+ *
+ *   .game-screen                    any screen
+ *   .app-screen                     an app's: .app-screen-dim or .app-screen-blur over the game
+ *     clientportal                  its page
+ *     .app-screen-bar               its buttons, in the top right corner
+ *       .app-screen-to-window
+ *   .screen-fault-host              what it shows if the app stops working
+ *     .screen-fault
+ *       .screen-fault-title  .screen-fault-detail
+ *
+ * A theme sets --screen-*.
+ */
+
+.game-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     flex-direction: column;
-    position: absolute;
-    left: 0px;
-    top: 0px;
+}
+
+.app-screen > clientportal {
     width: 100%;
     height: 100%;
 }
 
-/* An application shown as a screen: its portal is the whole window; its client centres what does not fill. */
-.__game-screen__.__app-screen__ > clientportal {
-    width: 100%;
-    height: 100%;
+.app-screen-dim {
+    background-color: var(--screen-scrim);
 }
 
-.__app-screen-bar__ {
+.app-screen-blur {
+    background-color: var(--screen-scrim-blur);
+    backdrop-filter: var(--screen-glass) fallback(var(--screen-scrim));
+}
+
+.app-screen-bar {
     position: absolute;
-    top: 0px;
-    right: 0px;
+    top: 0;
+    right: 0;
     height: 32px;
     flex-direction: row;
 }
 
-.__caption-adopted__ .__to-window__ { overlay: icon("crystalgui:window-restore"); }
-
-.__game-screen__.__background-dim__ {
-    background-color: var(--screen-scrim);
+.app-screen-to-window {
+    overlay: icon("crystalgui:window-restore");
 }
 
-.__game-screen__.__background-blur__ {
-    background-color: var(--screen-scrim-blur);
-    backdrop-filter: blur(16px) saturate(1.25) luminosity(0.3) tint(var(--taskbar-glass-tint))
-                     noise(0.02) fallback(var(--glass-fallback, var(--taskbar-bg)));
-}
-
-.__screen-fault-host__ {
+.screen-fault-host {
     width: 100%;
     height: 100%;
-    align-items: center;
     justify-content: center;
+    align-items: center;
 }
 
-.__screen-fault__ {
+.screen-fault {
     width: 720px;
-    padding: 32px;
     gap: 16px;
+    padding: 32px;
+    outline: var(--border-width) solid var(--accent);
     background-color: var(--window-bg);
-    outline: 2px var(--accent) solid;
+    color: var(--window-fg);
 }
 
-.__screen-fault-title__ {
-    color: var(--window-title-active-fg);
-    font-size: 28px;
-}
-
-.__screen-fault-detail__ {
-    color: var(--window-title-active-fg);
+.screen-fault-title {
+    font-size: var(--font-size-heading);
 }

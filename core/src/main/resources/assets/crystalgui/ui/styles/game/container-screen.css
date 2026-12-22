@@ -13,7 +13,7 @@
 }
 
 /* A container screen built in the UI Builder: its panel centred, as AbstractContainerScreen centres its image */
-.__game-screen__.__container-screen__ {
+.game-screen.__container-screen__ {
     justify-content: center;
     align-items: center;
 }

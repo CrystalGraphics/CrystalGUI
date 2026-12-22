@@ -1,10 +1,21 @@
-desktop .__windows__:active-view-transition {
+/* How windows move: opening, closing, minimising, restoring and changing size.
+ *
+ * WindowAnimator plays each as a state, and a change of size is a view transition on .desktop-windows, where only that
+ * window is a picture. There is no transition on window: a second one would fight these.
+ *
+ * A theme sets --window-open-motion, --window-close-motion, --window-minimise-motion, --window-restore-motion and
+ * --window-maximise-time and -easing.
+ */
+
+/* ── Maximise, snap and restore ────────────────────────────────────────────────────────────────────────── */
+
+.desktop-windows:active-view-transition {
     view-transition-name: none;
 }
 
 /* A moving window's pictures go over every window but under the layer's overlay band (WindowManager.DIALOG_BAND,
    2^21), where notifications and free dialogs stay on top of it, as they do of the window itself */
-desktop .__windows__ > view-transition {
+.desktop-windows > view-transition {
     z-index: 2097151;
 }
 
@@ -28,9 +39,10 @@ desktop .__windows__ > view-transition {
     mix-blend-mode: normal;
 }
 
-/* A window's motions, each a state WindowAnimator plays (UIElement.playState): GNOME Shell's numbers, tuned by eye
-   (gnome-shell/js/ui/windowManager.js, shape only), and Fluent's entrance. Out-quad is
-   cubic-bezier(0.333333, 0.666667, 0.666667, 1) and smoothstep cubic-bezier(0.333333, 0, 0.666667, 1), exactly. */
+/* ── States ────────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* GNOME Shell's numbers, tuned by eye (gnome-shell/js/ui/windowManager.js, shape only), and Fluent's entrance. Out-quad
+   is cubic-bezier(0.333333, 0.666667, 0.666667, 1) and smoothstep cubic-bezier(0.333333, 0, 0.666667, 1), exactly */
 
 /* Opening: grows from 95% about its centre on Fluent's fast-out-slow-in as it fades in, much faster */
 window:state(opening) {
@@ -80,19 +92,19 @@ window:state(leaving) {
 /* Minimising: from its top-left corner, 55% of the way onto its taskbar button (the --window-minimise-* WindowAnimator
    sets), fading evenly as it goes. Restoring is the way back, slower, settling long; its fade ends well before it lands */
 window:state(minimising) {
-    transform-origin: 0px 0px;
+    transform-origin: 0 0;
     animation: window-minimise var(--window-minimise-motion) both,
                window-fade-out var(--window-minimise-motion) both;
 }
 
 window:state(restoring) {
-    transform-origin: 0px 0px;
+    transform-origin: 0 0;
     animation: window-restore var(--window-restore-motion) both,
                window-fade-in 330ms cubic-bezier(0.333333, 0.666667, 0.666667, 1) both;
 }
 
 @keyframes window-minimise {
-    from { transform: translate(0px, 0px) scale(1, 1); }
+    from { transform: translate(0, 0) scale(1, 1); }
     to {
         transform: translate(var(--window-minimise-x), var(--window-minimise-y))
                    scale(var(--window-minimise-sx), var(--window-minimise-sy));
@@ -104,5 +116,5 @@ window:state(restoring) {
         transform: translate(var(--window-minimise-x), var(--window-minimise-y))
                    scale(var(--window-minimise-sx), var(--window-minimise-sy));
     }
-    to { transform: translate(0px, 0px) scale(1, 1); }
+    to { transform: translate(0, 0) scale(1, 1); }
 }

@@ -70,7 +70,7 @@ final class TaskbarMotion {
 
     /** A button that moves with the bar: a picture of its own while it does, and its place in the order. */
     private void mark(UIElement button, String index, int at) {
-        button.addClass(Taskbar.RISING_CLASS);
+        button.setState(Taskbar.RISING_STATE, true);
         button.setVariable(index, String.valueOf(at));
     }
 
@@ -78,7 +78,7 @@ final class TaskbarMotion {
     void stop() {
         playing.disconnect();
         playing = Connection.DISCONNECTED;
-        for (UIElement button : buttons) button.removeClass(Taskbar.RISING_CLASS);
+        for (UIElement button : buttons) button.setState(Taskbar.RISING_STATE, false);
         buttons.clear();
     }
 }

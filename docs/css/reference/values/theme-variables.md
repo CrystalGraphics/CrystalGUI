@@ -69,7 +69,6 @@ You can use each one in `background`, as in `background: var(--surface-base);`:
 | `--surface-editor` | the main area in some of its editor apps |
 | `--surface-overlay` | pop-up panels in its editor apps, and the taskbar if its glass can't be drawn |
 | `--surface-borrowed` | editor tabs for files that come from a library |
-| `--surface-glass` | its own stylesheets don't use this one. It's a see-through background, so you can use it over glass |
 
 ---
 
@@ -131,13 +130,14 @@ they're better for small icons, as in `color: var(--error-icon);`:
 
 ## Sizes
 
-Use the first two in `border-radius`, as in `border-radius: var(--radius-panel);`, and the last one in `gap`,
+Use the first three in `border-radius`, as in `border-radius: var(--radius-panel);`, and the last one in `gap`,
 as in `gap: var(--panel-gap);`:
 
 | Variable | What CrystalGUI uses it for | In both its themes |
 |---|---|---|
 | `--radius-control` | the corners of buttons, text boxes and tooltips | `8px` |
 | `--radius-panel` | the corners of bigger panels, such as the launcher | `16px` |
+| `--radius-card` | the corners of the number on a taskbar button | `12px` |
 | `--panel-gap` | the space between panels in its editor apps | `6px` |
 
 ---

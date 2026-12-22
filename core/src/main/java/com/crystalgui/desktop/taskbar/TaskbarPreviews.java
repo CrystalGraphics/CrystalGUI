@@ -259,7 +259,7 @@ public final class TaskbarPreviews {
     /** Takes the panel down at once — a click, a closed window, a rebuilt strip. */
     void dismiss() {
         hideRow(true);
-        boolean visible = showing != null && !preview.hasClass(PLACING_CLASS);
+        boolean visible = showing != null && !preview.hasState(PLACING_STATE);
         hovered = null;
         hoveredGroup = null;
         hoveredEntry = null;
@@ -360,7 +360,7 @@ public final class TaskbarPreviews {
                 dismiss();
                 return false;
             }
-            if (!changed && (row.hasClass(PLACING_CLASS) || rowPlacedHeight != heightOf(row))) placeRow();
+            if (!changed && (row.hasState(PLACING_STATE) || rowPlacedHeight != heightOf(row))) placeRow();
         }
         UIDocument here = taskbar.document();
         if (hoveredGroup != null && here != null) {
@@ -459,7 +459,7 @@ public final class TaskbarPreviews {
         row.setWindows(windows);
         taskbar.document().promote(row);
         // Invisible until it has a size to be placed by, and unhittable until it has risen, as the single preview is
-        row.addClass(PLACING_CLASS);
+        row.setState(PLACING_STATE, true);
         row.setHitTest(false);
     }
 
@@ -485,8 +485,8 @@ public final class TaskbarPreviews {
                 root.width(), root.height(), AnchoredPlacement.Side.TOP, GAP);
         float centred = anchor.x() + (anchor.width() - self.width()) / 2f;
         target.x = Math.max(0f, Math.min(centred, Math.max(0f, root.width() - self.width())));
-        boolean entering = row.hasClass(PLACING_CLASS);
-        row.removeClass(PLACING_CLASS);
+        boolean entering = row.hasState(PLACING_STATE);
+        row.setState(PLACING_STATE, false);
         rowPlacedHeight = self.height();
         rowSettle.disconnect();
         // PLACED WHERE IT RESTS: the rise is the sheet's, started by dropping the placing class above. It takes no
@@ -514,7 +514,7 @@ public final class TaskbarPreviews {
         if (rowEntry == null) return;
         rowEntry = null;
         rowSettle.disconnect();
-        if (fade && !row.hasClass(PLACING_CLASS)) rowFade.start(this::rowGone);
+        if (fade && !row.hasState(PLACING_STATE)) rowFade.start(this::rowGone);
         else rowGone();
     }
 
@@ -542,7 +542,7 @@ public final class TaskbarPreviews {
         // and for the reason the standing row gives -- a resting value written from here outranks every
         // rule that would ever want to restyle it, so the hiding belongs in the sheet and this only says
         // WHEN. Dropping the class hands the property back exactly as withdrawing a candidate did.
-        preview.addClass(PLACING_CLASS);
+        preview.setState(PLACING_STATE, true);
         // UNHITTABLE UNTIL IT HAS SETTLED: an invisible panel under the pointer takes the entry's hover, and
         // the placement then dismisses it for having no entry -- a loop at the hover delay. @see #play
         preview.setHitTest(false);
@@ -623,7 +623,7 @@ public final class TaskbarPreviews {
         // drops: WinUI's flyout slide, a transform and a clip with no fade. Opacity is left alone: at anything
         // under 1 an element goes through a layer, which for a panel holding a window's picture is the most
         // expensive frame in the system. The move between entries stays a position animation.
-        preview.removeClass(PLACING_CLASS);
+        preview.setState(PLACING_STATE, false);
 
         // A move slides; the sheet transitions the picture's width beside it, drawn at its final scale.
         float fromLeft = entering ? target.x : morphLeft;
@@ -691,7 +691,7 @@ public final class TaskbarPreviews {
      * click meant for the entries underneath it.</p>
      */
     /** On the panel while it is being placed and has no size to be placed against. @see #placeAndPlay */
-    public static final String PLACING_CLASS = "__placing__";
+    public static final String PLACING_STATE = "placing";
 
     private void setPanelShown(boolean shown) {
         // `setDisplayed`, the engine's own attribute, where the old engine wrote `display` at IMPORTANT.

@@ -85,7 +85,7 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
      * simply describing an element that had moved.</p>
      *
      * <p>So the identity travels with the element instead. This is the same lesson
-     * {@code WindowFrame.ADOPTED_CHROME_CLASS} records from the other side: what must STOP applying
+     * {@code WindowFrame.ADOPTED_CHROME_STATE} records from the other side: what must STOP applying
      * after a move goes on a class the mover removes, and what must KEEP applying goes on a class the
      * element already carries. An ancestor is the wrong place for either.</p>
      */
@@ -344,9 +344,9 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
      */
     public void reclaimChrome() {
         if (header.parentElement() != this) insertAt(0, header);
-        header.removeClass(WindowFrame.ADOPTED_CHROME_CLASS);
+        header.setState(WindowFrame.ADOPTED_CHROME_STATE, false);
         if (trailing.parentElement() != header) header.append(trailing);
-        trailing.removeClass(WindowFrame.ADOPTED_CHROME_CLASS);
+        trailing.setState(WindowFrame.ADOPTED_CHROME_STATE, false);
     }
 
     /**

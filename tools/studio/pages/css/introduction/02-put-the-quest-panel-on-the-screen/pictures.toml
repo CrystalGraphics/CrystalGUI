@@ -43,9 +43,9 @@ app = ""
 # At 2, the launcher covers the taskbar, and with it the button that opens it
 scale = 1.5
 do = [
-    ["click", "desktop .__start__"],
-    ["until", "desktop .__app-row__ @ Wolf quest"],
-    ["point", "desktop .__app-row__ @ Wolf quest"],
+    ["click", "desktop .taskbar-start"],
+    ["until", "desktop .launcher-row @ Wolf quest"],
+    ["point", "desktop .launcher-row @ Wolf quest"],
 ]
 crop = [270, 70, 820, 783]
 around = 0

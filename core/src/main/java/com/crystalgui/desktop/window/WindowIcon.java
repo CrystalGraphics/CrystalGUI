@@ -39,7 +39,7 @@ import java.util.Objects;
  *
  * <p>That later is now: {@code crystalgui:logo} ships as the filled, coloured rounded square itself. Put
  * a palette tile under it and there is a square behind a square; knock it out in the glyph colour and a
- * palette it was drawn with is tinted away. So artwork wears {@link #BRANDED_CLASS} instead of a tile
+ * palette it was drawn with is tinted away. So artwork wears {@link #BRANDED_STATE} instead of a tile
  * class and paints into the slot's whole box. <b>Which of the two an icon is comes off the FILE</b>
  * ({@link SvgPicture#usesCurrentColor}): a chrome mark is {@code currentColor} so the cascade can colour
  * it, a brand mark names every colour it uses. Nothing has to declare it beside the name, and a pack that
@@ -50,7 +50,7 @@ import java.util.Objects;
  * <p>The tile's hue is chosen from the icon <em>name</em>, so every window declaring {@code code} shares
  * one tile and every {@code package} another. That is Windows' "these are the same application"
  * semantics without its grouping — and it is deliberately not keyed on the title, which for a torn-out
- * editor window changes with every tab. The palette lives in the sheet as {@code __tile-N__} classes;
+ * editor window changes with every tab. The palette lives in the sheet as {@code tile-N} classes;
  * Java picks an index and names no colour, per the no-colours-in-widgets rule.</p>
  *
  * <h3>An item is drawn by Minecraft</h3>
@@ -74,27 +74,27 @@ public class WindowIcon extends UIElement {
     public static final Name NAME = DesktopKinds.WINDOW_ICON;
 
     /**
-     * On the element. Sizes come from the context class beside it ({@code __icon__},
-     * {@code __pre-icon__}).
+     * On the element. Sizes come from the context class beside it ({@code window-title-icon},
+     * {@code window-preview-icon}).
      *
      * <p>A CLASS, not the tag and not a part: the sizing rules are written against the CONTEXT the icon
      * sits in rather than against the icon, so a caller styling a slot needs a name it can put on the
      * slot's own child. That is also why it stays after the port — the tag would work for the widget
      * and not for the plain box a caller borrows the vocabulary with.</p>
      */
-    public static final String ICON_CLASS = "__window-icon__";
-    /** The letter drawn when there is no icon. {@code .__window-icon__::part(monogram)} in a sheet. */
+    public static final String ICON_CLASS = "window-icon";
+    /** The letter drawn when there is no icon. {@code .window-icon::part(monogram)} in a sheet. */
     public static final String MONOGRAM_PART = "monogram";
     /** The tile a monogram sits on when there is no title to key a hue on. */
-    public static final String MONO_TILE_CLASS = "__tile-mono__";
-    /** {@code __tile-1__} … {@code __tile-N__}: the palette, one class per hue. */
-    public static final String TILE_CLASS_PREFIX = "__tile-";
-    /** The item, where the icon is one. {@code .__window-icon__::part(item)} in a sheet. */
+    public static final String MONO_TILE_CLASS = "tile-mono";
+    /** {@code tile-1} … {@code tile-N}: the palette, one class per hue. */
+    public static final String TILE_CLASS_PREFIX = "tile-";
+    /** The item, where the icon is one. {@code .window-icon::part(item)} in a sheet. */
     public static final String ITEM_PART = "item";
     /** On the icon while it shows a letter rather than a glyph, so a sheet can dress a letter's tile alone. */
-    public static final String MONOGRAM_CLASS = "__monogram__";
+    public static final String MONOGRAM_STATE = "monogram";
     /** Worn INSTEAD of a tile class by artwork that carries its own palette and is therefore its own tile. */
-    public static final String BRANDED_CLASS = "__branded__";
+    public static final String BRANDED_STATE = "branded";
     /** How many hues the sheet defines. Kept small so two windows rarely share one by accident of hashing. */
     public static final int PALETTE_SIZE = 6;
 
@@ -138,8 +138,8 @@ public class WindowIcon extends UIElement {
             StyleGroup.defaultPipeline(getStyle().getGeneralGroup(), g -> g.overlay(CgUiImage.NONE));
             if (showingMonogram) monogram.setDisplayed(false);
             showingMonogram = false;
-            removeClass(MONOGRAM_CLASS);
-            removeClass(BRANDED_CLASS);
+            setState(MONOGRAM_STATE, false);
+            setState(BRANDED_STATE, false);
             setTile(null);
             return this;
         }
@@ -148,16 +148,16 @@ public class WindowIcon extends UIElement {
             StyleGroup.defaultPipeline(getStyle().getGeneralGroup(), g -> g.overlay(glyph));
             if (showingMonogram) monogram.setDisplayed(false);
             showingMonogram = false;
-            removeClass(MONOGRAM_CLASS);
+            setState(MONOGRAM_STATE, false);
             SvgPicture document = SvgPicture.of(glyph.path(FileIconTheme.Variant.in(getStyle().environment().theme())));
             if (document != null && !document.usesCurrentColor()) {
                 // ARTWORK IS ITS OWN TILE -- see the class comment. No palette class, so nothing paints
                 // behind it, and the branded class lets the sheet drop the inset a knocked-out glyph needs.
                 setTile(null);
-                addClass(BRANDED_CLASS);
+                setState(BRANDED_STATE, true);
             } else {
-                removeClass(BRANDED_CLASS);
-                setTile(TILE_CLASS_PREFIX + paletteIndexOf(iconName) + "__");
+                setState(BRANDED_STATE, false);
+                setTile(TILE_CLASS_PREFIX + paletteIndexOf(iconName));
             }
         } else {
             // THE OLD GLYPH MUST GO. An overlay is a cascade candidate at DEFAULT origin and outlives the
@@ -166,11 +166,11 @@ public class WindowIcon extends UIElement {
             monogram.setText(initialOf(title));
             if (!showingMonogram) monogram.setDisplayed(true);
             showingMonogram = true;
-            removeClass(BRANDED_CLASS);
-            addClass(MONOGRAM_CLASS);
+            setState(BRANDED_STATE, false);
+            setState(MONOGRAM_STATE, true);
             // A hue per title, so two applications without icons are told apart by colour, not only by letter
             setTile(title == null || title.isBlank() ? MONO_TILE_CLASS
-                    : TILE_CLASS_PREFIX + paletteIndexOf(title) + "__");
+                    : TILE_CLASS_PREFIX + paletteIndexOf(title));
         }
         return this;
     }

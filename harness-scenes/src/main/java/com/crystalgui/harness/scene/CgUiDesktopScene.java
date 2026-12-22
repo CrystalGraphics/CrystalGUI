@@ -1573,7 +1573,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
             case 172 -> click(gear());
             case 176 -> {
                 log("gear: settings open " + panel.isSettingsOpen() + ", gear lit "
-                        + (gear() != null && gear().hasClass(WindowChrome.ACTION_ON_CLASS))
+                        + (gear() != null && gear().hasState(WindowChrome.ACTION_ON_STATE))
                         + ", summary: " + panel.settingsPage().summaryText());
                 shot("20-settings");
             }

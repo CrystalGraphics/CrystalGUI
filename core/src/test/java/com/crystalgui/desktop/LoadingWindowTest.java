@@ -153,7 +153,7 @@ public class LoadingWindowTest extends UiDocumentTestBase {
         assertEquals(1, built);
         WindowFrame loading = null;
         for (WindowFrame window : desktop.windowManager().registry().windows()) {
-            if (window.content().hasClass(Desktop.LOADING_CLASS)) loading = window;
+            if (window.content().hasState(Desktop.LOADING_STATE)) loading = window;
         }
         assertTrue("the mark was gone before it could be closed", loading != null && !loading.isClosing());
 

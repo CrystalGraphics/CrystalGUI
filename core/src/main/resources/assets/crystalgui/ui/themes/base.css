@@ -20,8 +20,20 @@ theme {
     --attention: #C4621A;
     --attention-mark: #F7A04A;
 
+    /* Text, by what it's for: marks / badges, a window's title / labels / the window switcher / names in a list / headings */
+    --font-size-caption: 14px;
+    --font-size-small: 16px;
+    --font-size-label: 18px;
+    --font-size-body: 20px;
+    --font-size-title: 22px;
+    --font-size-heading: 28px;
+
+    /* The lines around panels, menus and what has focus */
+    --border-width: 2px;
     /* Buttons, fields, menu rows */
     --radius-control: 8px;
+    /* Cards and badges */
+    --radius-card: 12px;
     /* The workbench's panels */
     --radius-panel: 16px;
     /* Between the workbench's panels */
@@ -29,6 +41,10 @@ theme {
 
     /* Menus, dropdowns, popovers and tooltips */
     --shadow-popup: 0 15px 30px #0000003D;
+
+    /* Frosted glass: the taskbar, windows, and what opens over the desktop. Any backdrop-filter, or none */
+    --glass: blur(16px) saturate(1.25) luminosity(0.3) tint(var(--glass-tint)) noise(0.02);
+    --glass-tint: light-dark(#F3F3F300, #20202013);
 
     /* ── Motion ────────────────────────────────────────────────────────────────────────────────────────── */
 
@@ -567,7 +583,19 @@ theme {
 
     /* ── desktop/ ──────────────────────────────────────────────────────────────────────────────────────────── */
 
+    /* Desktop. It has no look of its own: these are for a theme that wants to dim or blur the game behind it */
+    --desktop-bg: none;
+    --desktop-glass: none;
+    --snap-preview-bg: light-dark(#5A5F6640, #9AA0A640);
+    --snap-preview-border: light-dark(#3C4046AA, #C8CDD2AA);
+
     /* Windows */
+    --window-glass: var(--glass);
+    /* Crystal's windows are square, with no line or shadow */
+    --window-radius: 0;
+    --window-outline: none;
+    --window-shadow: none;
+    --window-title-height: 40px;
     --window-bg: var(--surface-panel);
     --window-fg: var(--fg);
     --window-title-bg: var(--surface-base);
@@ -581,21 +609,14 @@ theme {
     /* Strong enough for the title to be read over any backdrop */
     --window-glass-tint: light-dark(#F3F3F3A6, #16171A66);
     --window-title-glass-tint: #FFFFFF1C;
-    /* The six colours an app's icon takes when it has no picture, from its id */
-    --window-icon-tile-1: light-dark(#3568C8, #4A7CE0);
-    --window-icon-tile-2: light-dark(#2E8C58, #3FA36B);
-    --window-icon-tile-3: light-dark(#C2762A, #D98A3A);
-    --window-icon-tile-4: light-dark(#7550C4, #8B63D9);
-    --window-icon-tile-5: light-dark(#2490A0, #2FA7B8);
-    --window-icon-tile-6: light-dark(#C24A68, #D85A7A);
-    --window-icon-tile-1-end: light-dark(#3D2EAC, #3E26DA);
-    --window-icon-tile-2-end: light-dark(#287871, #368C84);
-    --window-icon-tile-3-end: light-dark(#A73624, #C63C26);
-    --window-icon-tile-4-end: light-dark(#983CB2, #B43FD0);
-    --window-icon-tile-5-end: light-dark(#1F4A8A, #28599E);
-    --window-icon-tile-6-end: light-dark(#AC3A81, #D03796);
-    --window-icon-mono-bg: #DE2A4D;
-    --window-icon-mono-bg-end: #C51E7C;
+    /* What an app's icon sits on when it's in one colour: one of six, from its name. Any background */
+    --window-icon-tile-1: linear-gradient(135deg, light-dark(#3568C8, #4A7CE0), light-dark(#3D2EAC, #3E26DA));
+    --window-icon-tile-2: linear-gradient(135deg, light-dark(#2E8C58, #3FA36B), light-dark(#287871, #368C84));
+    --window-icon-tile-3: linear-gradient(135deg, light-dark(#C2762A, #D98A3A), light-dark(#A73624, #C63C26));
+    --window-icon-tile-4: linear-gradient(135deg, light-dark(#7550C4, #8B63D9), light-dark(#983CB2, #B43FD0));
+    --window-icon-tile-5: linear-gradient(135deg, light-dark(#2490A0, #2FA7B8), light-dark(#1F4A8A, #28599E));
+    --window-icon-tile-6: linear-gradient(135deg, light-dark(#C24A68, #D85A7A), light-dark(#AC3A81, #D03796));
+    --window-icon-tile-mono: linear-gradient(135deg, #DE2A4D, #C51E7C);
     --window-icon-monogram-shadow: #000000C0;
     --loading-wash: #0E0F1199;
     --failure-bg: #16171A66;
@@ -606,8 +627,11 @@ theme {
     --failure-button-active-bg: #FFFFFF44;
 
     /* The taskbar */
+    --taskbar-glass: var(--glass);
+    /* In place of the glass, where it can't be drawn */
     --taskbar-bg: var(--surface-overlay);
-    --taskbar-border: light-dark(#00000033, #00000040);
+    --taskbar-height: 68px;
+    --taskbar-entry-radius: var(--radius-control);
     --taskbar-entry-fg: var(--fg);
     --taskbar-entry-hover-fg: var(--fg);
     /* White or black at a low alpha, never a grey, so the blurred bar shows through */
@@ -632,11 +656,16 @@ theme {
     --taskbar-tooltip-bg: #F9F9F9;
     --taskbar-tooltip-border: #0000001A;
     --taskbar-tooltip-fg: #1A1A1A;
-    --taskbar-glass-tint: light-dark(#F3F3F300, #20202013);
     --taskbar-entry-active-bg: light-dark(#00000012, #FFFFFF33);
     --taskbar-entry-active-hover-bg: light-dark(#0000001A, #FFFFFF4D);
     --taskbar-start-hover-tint: #D4E2FF;
     --taskbar-start-pressed-tint: #B7CDF7;
+
+    /* What opens over the desktop: the launcher, window previews, a taskbar button's menu, the window switcher */
+    --flyout-glass: var(--glass);
+    --flyout-bg: var(--taskbar-bg);
+    --flyout-border: light-dark(#00000033, #00000040);
+    --flyout-radius: var(--radius-panel);
     --jump-list-disabled-fg: light-dark(#0000005C, #FFFFFF5D);
 
     /* Window previews and the window switcher */
@@ -646,16 +675,13 @@ theme {
     --preview-close-hover-fg: var(--fg-on-accent);
     --preview-thumbnail-bg: var(--surface-base);
     --switcher-fg: var(--fg);
-    /* See-through, not absent, so selecting an entry changes a colour and never the layout */
-    --switcher-entry-border: #00000000;
     /* It has to be seen against a picture of any window. There is no fill: one would hide that picture */
     --switcher-selected-ring: light-dark(#1E1F22, #FFFFFF);
     --switcher-close-hover-bg: var(--error);
     --switcher-close-hover-fg: var(--fg-on-accent);
 
-    /* Snapping, and a game screen behind an app */
-    --snap-preview-bg: light-dark(#5A5F6640, #9AA0A640);
-    --snap-preview-border: light-dark(#3C4046AA, #C8CDD2AA);
+    /* The game behind an app's screen */
+    --screen-glass: var(--glass);
     --screen-scrim: #0000008C;
     --screen-scrim-blur: #00000059;
     --glass-mark-fg: #FFFFFF;

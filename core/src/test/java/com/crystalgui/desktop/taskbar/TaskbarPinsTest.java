@@ -97,18 +97,18 @@ public class TaskbarPinsTest extends UiDocumentTestBase {
         desktop.pins().pin(lab);
         Button pin = taskbar().pinEntryFor(lab);
         assertNotNull(pin);
-        assertTrue("a pin with nothing running is not a launch button", pin.hasClass(Taskbar.LAUNCH_CLASS));
+        assertTrue("a pin with nothing running is not a launch button", pin.hasState(Taskbar.LAUNCH_STATE));
 
         DesktopCommands.open(desktop, lab);
         WindowFrame window = desktop.windowManager().registry().windows().get(0);
         assertSame("the window took a new entry instead of the pin's", pin, taskbar().entryFor(window));
-        assertFalse("a running entry still reads as a launch button", pin.hasClass(Taskbar.LAUNCH_CLASS));
+        assertFalse("a running entry still reads as a launch button", pin.hasState(Taskbar.LAUNCH_STATE));
         assertEquals("the pin and its window are drawn twice", 1, taskbar().entries().children().size());
 
         window.destroy();
         assertSame("closing the last window did not give the button back to its pin",
                 pin, taskbar().pinEntryFor(lab));
-        assertTrue(pin.hasClass(Taskbar.LAUNCH_CLASS));
+        assertTrue(pin.hasState(Taskbar.LAUNCH_STATE));
     }
 
     /**

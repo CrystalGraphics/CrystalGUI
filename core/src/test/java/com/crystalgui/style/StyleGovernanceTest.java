@@ -309,14 +309,14 @@ public class StyleGovernanceTest {
             "view-transition-group",                                    // the page's to set, as on the web
             "window:state(fading-in)", "window:state(fading-out)",      // timed to the loading mark's growth
             "window:state(restoring)",                                  // its fade lands before the window does
-            "taskbar:state(entering)", "taskbar:state(entering) .__edge__", "taskbar:state(entering) .__rising__",
-            "taskbar:state(leaving-screen)", "taskbar:state(leaving-screen) .__edge__",
-            "taskbar:state(leaving-screen) .__rising__",
-            "taskbar .__entry__.__attention__",
-            ".__loading-mark__.__growing-in__", ".__loading-cover__:state(leaving)",
-            ".__loading-cover__:state(leaving) > .__loading-mark__",
-            "taskbar > .__window-preview__", ".__preview-row__",        // WinUI's 83 ms flyout close
-            "taskbar > .__window-preview__:state(closing)", ".__preview-row__:state(closing)",
+            "taskbar:state(entering)", "taskbar:state(entering) .taskbar-highlight", "taskbar:state(entering) :state(rising)",
+            "taskbar:state(leaving-screen)", "taskbar:state(leaving-screen) .taskbar-highlight",
+            "taskbar:state(leaving-screen) :state(rising)",
+            ".taskbar-entry:state(attention)",
+            ".loading-mark:state(growing-in)", ".loading-cover:state(leaving)",
+            ".loading-cover:state(leaving) > .loading-mark",
+            "taskbar > .window-preview", ".window-preview-row",        // WinUI's 83 ms flyout close
+            ":is(taskbar > .window-preview, .window-preview-row):state(closing)",
             "sceneview::part(cycle)", ".__lab-shapes__");
 
     private static final Pattern TIME = Pattern.compile("(?<![\\w.-])\\d*\\.?\\d+m?s\\b");

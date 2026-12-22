@@ -37,7 +37,7 @@ public class WindowGeometryTransitionTest extends UiDocumentTestBase {
         UINode holder = top.parent();
         ((UIElement) holder).remove(top);
 
-        assertTrue("it is maximised", frame.hasClass(WindowFrame.MAXIMIZED_CLASS));
+        assertTrue("it is maximised", frame.hasState(WindowFrame.MAXIMIZED_STATE));
         assertEquals("and named for no transition", "none",
                 frame.computedStyle().get(StylePropertyRegistry.VIEW_TRANSITION_NAME));
     }
@@ -80,7 +80,7 @@ public class WindowGeometryTransitionTest extends UiDocumentTestBase {
         Desktop.setAnimationsEnabled(true);
         WindowFrame frame = desktop.addWindow(new WindowFrame("Window"));
         frame.maximize();
-        assertTrue("maximised at once", frame.hasClass(WindowFrame.MAXIMIZED_CLASS));
+        assertTrue("maximised at once", frame.hasState(WindowFrame.MAXIMIZED_STATE));
         frame();
         frame();
         assertTrue("and opening", frame.hasState(WindowAnimator.OPENING));

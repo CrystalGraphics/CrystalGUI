@@ -83,9 +83,9 @@ panel = [
     { label = "With fallback(#161a23)", section = "Choose the flat colour used instead of glass" },
 ]
 # Twice, as a person would if nothing opened: sometimes, pointing once doesn't open it
-do = [["until", "desktop .__entry__"], ["point", "desktop .__entry__"], ["wait", "2"], ["away"], ["wait", "1"],
-      ["point", "desktop .__entry__"], ["wait", "2"], ["until", "desktop .__window-preview__"]]
-crop = "desktop .__window-preview__"
+do = [["until", "desktop .taskbar-entry"], ["point", "desktop .taskbar-entry"], ["wait", "2"], ["away"], ["wait", "1"],
+      ["point", "desktop .taskbar-entry"], ["wait", "2"], ["until", "desktop .window-preview"]]
+crop = "desktop .window-preview"
 around = 8
 
 [[picture]]

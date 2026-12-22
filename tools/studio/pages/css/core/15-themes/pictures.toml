@@ -80,7 +80,7 @@ name = "step-1"
 # first panel opens. Readers don't have the switch yet, and the picture is only the title bar
 css_file = "examples/css/core/starter/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/15-themes/wolf-den-1.css" } }
-crop = "desktop .__title-bar__"
+crop = "desktop .window-title-bar"
 around = 0
 cursor = false
 panel = [{ label = "before Wolf den", theme = "crystalgui:crystal-dark", allows = "reaches past its window's content" }, { label = "with Wolf den" }]

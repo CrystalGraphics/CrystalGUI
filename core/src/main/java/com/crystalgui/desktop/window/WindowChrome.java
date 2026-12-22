@@ -60,13 +60,13 @@ public interface WindowChrome {
      * On a caption action, the frame's or an application's own: the size, padding and glyph box of the frame's four
      * buttons, wherever its host draws the caption.
      */
-    String CAPTION_ACTION_CLASS = "__caption-action__";
+    String CAPTION_ACTION_CLASS = "window-action";
 
     /** The shared settings gear, the sheet's glyph, beside {@link #CAPTION_ACTION_CLASS}. */
-    String SETTINGS_ACTION_CLASS = "__settings__";
+    String SETTINGS_ACTION_CLASS = "window-settings";
 
     /** On a caption action while what it opens is showing: a toggle drawn pressed. */
-    String ACTION_ON_CLASS = "__on__";
+    String ACTION_ON_STATE = "on";
 
     /**
      * The element to host in the window's caption, or {@code null} for none.
