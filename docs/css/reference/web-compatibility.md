@@ -364,6 +364,7 @@ it. When you write CSS of your own, use the name on the right.
 | `-webkit-user-select` | [user-select](text/text-boxes.md#user-select) |
 | `-webkit-writing-mode` | [writing-mode](#properties-that-are-accepted-and-do-nothing) |
 | `clip` | [clip-path](images/masks-and-clipping.md#clip-path) |
+| `font-stretch` | [font-width](text/font-variants.md#font-width) |
 | `grid-column-gap` | [column-gap](layout/basics/flexbox.md#gap) |
 | `grid-gap` | [gap](layout/basics/flexbox.md#gap) |
 | `grid-row-gap` | [row-gap](layout/basics/flexbox.md#gap) |

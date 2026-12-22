@@ -142,6 +142,7 @@ public final class PropertyAliases {
             Map.entry("-webkit-transition-timing-function", "transition-timing-function"),
             Map.entry("-webkit-user-select", "user-select"),
             Map.entry("word-wrap", "overflow-wrap"),
+            Map.entry("font-stretch", "font-width"),
             Map.entry("grid-column-gap", "column-gap"),
             Map.entry("grid-row-gap", "row-gap"),
             Map.entry("grid-gap", "gap"),
