@@ -1,0 +1,5 @@
+/* What's behind the menu here, where there is no Minecraft: a screenshot of it. The mod has no such sheet. */
+
+@layer rpgcore {
+    .minecraft { position: relative; width: 100%; height: 100%; background: url("harness:textures/rpg/cave.webp") center / cover; }
+}

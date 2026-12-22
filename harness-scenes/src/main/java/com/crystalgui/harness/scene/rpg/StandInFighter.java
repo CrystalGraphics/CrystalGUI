@@ -6,6 +6,8 @@ import java.util.List;
 
 import org.joml.Matrix4f;
 
+import com.crystalgraphics.animation.CgAnimInstance;
+import com.crystalgraphics.animation.graph.CgAnimGraph;
 import com.crystalgraphics.api.animation.CgAnimSequence;
 import com.crystalgraphics.api.material.CgMaterial;
 import com.crystalgraphics.api.material.CgMaterialDefinition;
@@ -26,26 +28,29 @@ import com.crystalgraphics.world.actor.kit.CgKitModels;
 
 /**
  * Who stands in the menu where there is no Minecraft to ask for the player: CrystalGraphics' own {@code gokukit}, in
- * its battle idle, feet on the origin and {@link #HEIGHT} tall.
+ * its idles, feet on the origin and {@link #HEIGHT} tall.
  *
  * <pre>{@code
  * StandInFighter goku = new StandInFighter(view.scene());
- * goku.poll();                 // each frame, on the render thread: he spawns once his kit is ready
+ * goku.poll(seconds);          // each frame, on the render thread: he spawns once his kit is ready, then moves
  * }</pre>
  */
 final class StandInFighter {
 
     static final float HEIGHT = 1.8f;
-    private static final String IDLE = "models/Art/ANM/cpl/C001A/FLD/C001A_FLD_Stand.glb";
+    /** One idle in pieces, each starting in the pose the last ends in. The end piece is what brings him back to the first. */
+    private static final List<String> IDLES = List.of("Stand", "Stand_V01_01ST", "Stand_V01_02LP", "Stand_V01_03LP", "Stand_V01_04ED");
 
     private final CgScene scene;
     private final CgKitActor.Spec spec;
     private volatile CgSkeletalMesh mesh;
-    private volatile CgAnimSequence idle;
+    private volatile List<CgAnimSequence> idles;
     private volatile List<String> materials;
     private CgKitAssets kit;
     private CgPipelinePrecache.Request pipelines;
     private CgSkeletalMeshComponent body;
+    private int piece;
+    private float into;
     private boolean failed;
 
     StandInFighter(CgScene scene) {
@@ -66,7 +71,11 @@ final class StandInFighter {
                 spec.kit(), spec.skeleton());
         List<String> all = new ArrayList<>(CgKitModels.prefabMaterials(spec.kit().resolve(spec.prefab())));
         all.addAll(spec.post());
-        idle = CgMeshLoader.sequences(spec.kit().resolve(IDLE).toString()).get(0);
+        List<CgAnimSequence> clips = new ArrayList<>();
+        for (String idle : IDLES) {
+            clips.add(CgMeshLoader.sequences(spec.kit().resolve("models/Art/ANM/cpl/C001A/FLD/C001A_FLD_" + idle + ".glb").toString()).get(0));
+        }
+        idles = clips;
         materials = all;
         mesh = read;
     }
@@ -76,8 +85,10 @@ final class StandInFighter {
         return failed || body != null;
     }
 
-    /** Moves the load along, then spawns him. Render thread. */
-    void poll() {
+    /** Moves the load along, spawns him, then plays him {@code seconds} on. Render thread. */
+    void poll(float seconds) {
+        // A view's own scene poses nobody by itself
+        if (body != null) body.anim().tick(seconds);
         if (settled() || mesh == null) return;
         if (kit == null) {
             kit = CgKitAssets.load(CgVfx.world(), spec.namespace(), spec.kit(), List.of(), materials, List.of(), List.of(),
@@ -103,7 +114,17 @@ final class StandInFighter {
         body = scene.skeletal(mesh).transform(standing(mesh)).materials(s -> CgMaterial.of(kit.material(s).get()))
                 .customData(0, 0f, 0f, 0f, 0f).grade(CgVfxKitLook.grade(spec.namespace(), post));
         body.spawn();
-        body.anim().play(idle);
+        body.anim().onUpdate(this::idle);
+    }
+
+    /** Plays the idles one after another, for ever. */
+    private void idle(CgAnimInstance anim, float seconds) {
+        into += seconds;
+        while (into >= idles.get(piece).duration()) {
+            into -= idles.get(piece).duration();
+            piece = (piece + 1) % idles.size();
+        }
+        anim.slot(CgAnimGraph.DEFAULT_SLOT).play(idles.get(piece), into, 1f);
     }
 
     private static Matrix4f standing(CgSkeletalMesh mesh) {

@@ -29,7 +29,7 @@ import com.crystalgui.viewport.CgUiViewport;
  * }</pre>
  *
  * <ul>
- *   <li>1 to 9 and 0 change its look, and {@code -Dcrystalgui.rpg.look=scouter} opens it in one. Q and E change tab, dragging turns the fighter, and Ctrl+R reads its stylesheets again:
+ *   <li>1 to 9 and 0 change its look. It opens in the latest, 0, or in {@code -Dcrystalgui.rpg.look=scouter}. Q and E change tab, dragging turns the fighter, and Ctrl+R reads its stylesheets again:
  *       {@code assets/harness/ui/styles/rpg/}.</li>
  *   <li>Its attributes are bought for real, so the points run out.</li>
  *   <li>{@code -Dcrystalgui.rpg.profile=true}, with {@code -Dcrystalgraphics.harness.profile.ring=<frames>} at least its
@@ -44,7 +44,7 @@ import com.crystalgui.viewport.CgUiViewport;
 public final class RpgConsoleScene extends UiDocumentScene {
 
     private static final float WIDTH = 1920f, HEIGHT = 1080f;
-    private static final String LOOK = System.getProperty("crystalgui.rpg.look", "room");
+    private static final String LOOK = System.getProperty("crystalgui.rpg.look", "slash_horizon");
     private static final boolean SHOTS = Boolean.getBoolean("crystalgui.rpg.shots");
     private static final boolean CLIP = Boolean.getBoolean("crystalgui.rpg.clip");
     private static final boolean PROFILE = Boolean.getBoolean("crystalgui.rpg.profile");
@@ -77,6 +77,7 @@ public final class RpgConsoleScene extends UiDocumentScene {
 
     @Override
     protected void style(StyleEngine styles) {
+        styles.addStylesheet(StyleSheetRegistry.of("harness:rpg/world"));
         styles.addStylesheet(StyleSheetRegistry.of("harness:rpg/menu"));
         styles.addStylesheet(StyleSheetRegistry.of("harness:rpg/status"));
         for (String look : List.of("room", "scouter", "hexagon", "slash")) styles.addStylesheet(StyleSheetRegistry.of("harness:rpg/" + look));
@@ -86,7 +87,7 @@ public final class RpgConsoleScene extends UiDocumentScene {
     protected UIElement build(HarnessContext ctx) {
         menu = new RpgMenu(new SampleFighter());
         menu.look(RpgMenu.Look.valueOf(LOOK.toUpperCase(Locale.ROOT)));
-        return menu;
+        return new UIElement().addClass("minecraft").append(menu);
     }
 
     @Override
@@ -107,7 +108,7 @@ public final class RpgConsoleScene extends UiDocumentScene {
             // Kakarot's cel shading is lit by this: from above, in front and to the side
             light = CgDirectionalLights.get().add(0).colour(1f, 0.95f, 0.88f, 6.8f).travel(-0.5f, -0.55f, -0.65f);
         }
-        fighter.poll();
+        fighter.poll(frame.getDeltaTime());
         float fitted = Math.min(ctx.getScreenWidth() / WIDTH, ctx.getScreenHeight() / HEIGHT);
         if (fitted != scale && fitted > 0f) {
             scale = fitted;
