@@ -219,11 +219,11 @@ window:state(page-glass) {
 
 /* ── Resizing: 12px to grab, 8px of it outside the window ──────────────────────────────────────────────── */
 window {
-    > .__resizer-top__, > .__resizer-bottom__ { height: 12px; }
-    > .__resizer-left__, > .__resizer-right__ { width: 12px; }
+    > resizer:state(top), > resizer:state(bottom) { height: 12px; }
+    > resizer:state(left), > resizer:state(right) { width: 12px; }
 
-    > .__resizer-top__, > .__resizer-top-left__, > .__resizer-top-right__ { top: -8px; }
-    > .__resizer-bottom__, > .__resizer-bottom-left__, > .__resizer-bottom-right__ { bottom: -8px; }
-    > .__resizer-left__, > .__resizer-top-left__, > .__resizer-bottom-left__ { left: -8px; }
-    > .__resizer-right__, > .__resizer-top-right__, > .__resizer-bottom-right__ { right: -8px; }
+    > resizer:state(top), > resizer:state(top-left), > resizer:state(top-right) { top: -8px; }
+    > resizer:state(bottom), > resizer:state(bottom-left), > resizer:state(bottom-right) { bottom: -8px; }
+    > resizer:state(left), > resizer:state(top-left), > resizer:state(bottom-left) { left: -8px; }
+    > resizer:state(right), > resizer:state(top-right), > resizer:state(bottom-right) { right: -8px; }
 }

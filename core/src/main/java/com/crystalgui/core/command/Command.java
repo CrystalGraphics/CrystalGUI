@@ -116,8 +116,8 @@ public final class Command {
      * <i>Hide</i> and draws the struck-through eye. Presenting the state instead is the inversion it
      * looks like: an open eye offering to open an eye.</p>
      *
-     * <p><b>The mark and the tick are one slot</b> — {@code menu.__has-icons__} and
-     * {@code menu.__has-checkable__} reserve the same column, which is why {@code MenuBuilder} refuses an
+     * <p><b>The mark and the tick are one slot</b> — {@code menu:state(has-icons)} and
+     * {@code menu:state(has-checks)} reserve the same column, which is why {@code MenuBuilder} refuses an
      * icon on a checkable row. Declaring this spends the slot on the mark, and the alternating label
      * carries the state that the tick used to.</p>
      *

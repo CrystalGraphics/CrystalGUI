@@ -66,14 +66,13 @@ public class VectorControl extends ValueControl<double[]> {
     public VectorControl(ConfigDescriptor descriptor, double[] defaultValue) {
         super(NAME, descriptor, defaultValue);
         int arity = Math.max(1, Math.min(AXES.length, descriptor.arity()));
-        addClass("__vector__");
         for (int i = 0; i < arity; i++) {
             final int axis = i;
             UIElement cell = new UIElement();
-            cell.addClass("__vector-cell__");
+            cell.addClass("vector-cell");
 
             UIText axisLabel = new UIText(AXES[i]);
-            axisLabel.addClass("__axis__");
+            axisLabel.addClass("vector-axis");
 
             NumberControl component = new NumberControl(
                     descriptor.part(descriptor.id() + "." + AXES[i], AXES[i]),

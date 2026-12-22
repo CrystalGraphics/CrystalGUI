@@ -293,12 +293,12 @@ public class TableViewTest extends UiDocumentTestBase {
         settle();
 
         table.toggleSort(nameColumn);
-        assertTrue(headerCell(0).hasClass(TableView.SORTED_ASC_CLASS));
+        assertTrue(headerCell(0).hasState(TableView.SORTED_ASC_STATE));
 
         table.toggleSort(sizeColumn);
         assertFalse("the old column's marker is cleared",
-                headerCell(0).hasClass(TableView.SORTED_ASC_CLASS));
-        assertTrue("and the new one carries it", headerCell(1).hasClass(TableView.SORTED_ASC_CLASS));
+                headerCell(0).hasState(TableView.SORTED_ASC_STATE));
+        assertTrue("and the new one carries it", headerCell(1).hasState(TableView.SORTED_ASC_STATE));
     }
 
     /**
@@ -653,12 +653,12 @@ public class TableViewTest extends UiDocumentTestBase {
         }
         UIElement firstCell = header.children().get(0);
         assertTrue("ascending is marked for a theme to draw an arrow from",
-                firstCell.hasClass(TableView.SORTED_ASC_CLASS));
+                firstCell.hasState(TableView.SORTED_ASC_STATE));
 
         table.toggleSort(nameColumn);
         settle();
         header.children().get(0);
-        assertTrue(header.children().get(0).hasClass(TableView.SORTED_DESC_CLASS));
+        assertTrue(header.children().get(0).hasState(TableView.SORTED_DESC_STATE));
     }
 
     // ── What it inherits ────────────────────────────────────────────────────

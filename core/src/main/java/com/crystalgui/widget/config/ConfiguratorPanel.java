@@ -45,7 +45,6 @@ public class ConfiguratorPanel extends ScrollerView {
 
     public static final Name NAME = Name.of("configuratorpanel");
 
-    public static final String PANEL_CLASS = "__configurator-panel__";
 
     /** {@code (id, newValue)} for any row in this panel, however deeply grouped. */
     public final Signal.Pair<String, Object> changed = new Signal.Pair<>();
@@ -70,7 +69,6 @@ public class ConfiguratorPanel extends ScrollerView {
 
     public ConfiguratorPanel() {
         super(NAME);
-        addClass(PANEL_CLASS);
     }
 
     /**
@@ -79,7 +77,7 @@ public class ConfiguratorPanel extends ScrollerView {
      * <p>A header is the only thing in this panel that is a <em>surface</em> rather than a value: it says
      * "a section starts here", and a band that stops at the viewport's edge stops saying it the moment
      * the panel is scrolled sideways — the rows carry on past a strip that ran out. Rows are viewport-wide
-     * by design (see {@code .__inline__} in widgets/config-panel.css for why that basis has to be definite), so
+     * by design (see {@code .config-value} in widgets/config-panel.css for why that basis has to be definite), so
      * the width a band wants is the one thing CSS here cannot name: it belongs to the scroller, several
      * levels up.</p>
      *

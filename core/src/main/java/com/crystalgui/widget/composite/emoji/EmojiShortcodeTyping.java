@@ -79,12 +79,12 @@ public final class EmojiShortcodeTyping {
     }
 
     /** On the list's popover. */
-    public static final String LIST_CLASS = "__emoji-shortcodes__";
+    public static final String LIST_CLASS = "emoji-shortcodes";
     /** On each row: the emoji, then its {@code :name:}, then a pack emoji's pack name ({@link #PACK_CLASS}). */
-    public static final String ROW_CLASS = "__emoji-shortcode__";
-    public static final String PACK_CLASS = "__emoji-shortcode-pack__";
+    public static final String ROW_CLASS = "emoji-shortcode";
+    public static final String PACK_CLASS = "emoji-shortcode-pack";
     /** On the heading above the rows, Discord's "Emoji matching :so". */
-    public static final String HEADING_CLASS = "__emoji-shortcodes-heading__";
+    public static final String HEADING_CLASS = "emoji-shortcodes-heading";
 
     private static final int SHOWN_FROM = 2;
 

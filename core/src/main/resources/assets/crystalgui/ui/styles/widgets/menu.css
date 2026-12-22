@@ -1,151 +1,151 @@
-menu .__items__,
-menu::part(items) {
-    flex-direction: column;
-    gap: 4px;
-}
-
-/* A menu's max-height is Menu's own: where popups may go. */
-menu::part(scroller) {
-    flex-shrink: 1;
-    min-height: 0;
-}
+/* Menus: rows to choose from. The panel they're on is in popover.css.
+ *
+ *   menu                       :state(has-checks), :state(has-icons): every row leaves room for one
+ *     ::part(scroller)         scrolls when the menu is taller than the window
+ *       ::part(items)          holds the rows
+ *         menuitem             :state(checkable), :state(has-submenu), :checked, :disabled
+ *           ::part(pre-icon)   its tick or icon
+ *           ::part(label)
+ *           ::part(post-icon)  its keyboard shortcut, or the arrow of a submenu
+ *         .menu-separator      a line between groups
+ *
+ * A dropdown's rows are dropdown::part(option), because they're inside the dropdown.
+ * A theme sets --menu-* and --kind-glyph-*.
+ */
 
 menu {
     padding-top: 6px;
     padding-bottom: 6px;
+
+    &:focus-visible {
+        outline: var(--border-width) solid var(--menu-border);
+    }
+
+    /* Its height is limited by Menu, which knows how much room there is */
+    &::part(scroller) {
+        min-height: 0;
+        flex-shrink: 1;
+    }
+
+    &::part(items) {
+        flex-direction: column;
+        gap: 4px;
+    }
 }
 
-menu .__separator__,
-menu::part(separator) {
+.menu-separator {
     height: 2px;
     min-height: 2px;
-    flex-grow: 0;
     flex-shrink: 0;
-    margin-top: 6px;
-    margin-bottom: 6px;
-    margin-left: 4px;
-    margin-right: 4px;
+    margin: 6px 4px;
     background: var(--menu-separator);
 }
 
-menuitem text,
-menuitem::part(label),
-menuitem::part(post-icon) {
-    font-size: 14px;
-}
+/* ── Rows ────────────────────────────────────────────────────────────── */
 
-menuitem {
-    align-items: center;
-    padding-top: 2px;
-    padding-bottom: 2px;
+menuitem,
+dropdown::part(option) {
     min-height: 22px;
-    padding-left: 12px;
-    padding-right: 8px;
     justify-content: flex-start;
-    background: #00000000;
-
-    border-radius: 6px;
+    align-items: center;
     margin-left: 4px;
     margin-right: 8px;
+    padding: 2px 8px 2px 12px;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
 }
 
+menuitem:hover,
 menuitem:focus,
-menuitem:hover {
+dropdown::part(option):hover,
+dropdown::part(option):focus {
     background: var(--menu-item-focus-bg);
 }
 
-menuitem .__submenu-arrow__,
-menuitem.__has-submenu__::part(post-icon) {
-    margin-left: auto;
-    width: 18px;
-    height: 18px;
-    padding-left: 0px;
-    flex-grow: 0;
-    flex-shrink: 0;
-    color: var(--menu-arrow);
-    overlay: shape("chevron-right");
-}
-
-menuitem.__has-submenu__::part(label) {
-    margin-right: 48px;
-}
-
-menuitem:focus-visible {
-    outline: 0 solid;
-}
-
-menu:focus-visible {
-    outline: 2px var(--menu-border) solid;
+menuitem:focus-visible,
+dropdown::part(option):focus-visible {
+    outline: none;
 }
 
 menuitem:disabled {
-    background: #00000000;
+    background: transparent;
     color: var(--menu-item-disabled-fg);
 }
 
-menuitem .__mark__,
-menuitem::part(pre-icon),
-menuitem::part(mark) {
-    width: 0;
-    margin-right: 0;
-    flex-grow: 0;
-    flex-shrink: 0;
+menuitem {
+    text,
+    &::part(label),
+    &::part(post-icon) {
+        font-size: var(--font-size-caption);
+    }
+
+    &::part(post-icon) {
+        margin-left: auto;
+        padding-left: 48px;
+        color: var(--menu-accelerator);
+        white-space: nowrap;
+    }
+
+    &:state(has-submenu)::part(label) {
+        margin-right: 48px;
+    }
+
+    &:state(has-submenu)::part(post-icon) {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        padding-left: 0;
+        overlay: shape("chevron-right");
+        color: var(--menu-arrow);
+    }
 }
 
-menu.__has-checkable__ menuitem .__mark__,
-menu.__has-checkable__ menuitem::part(pre-icon),
-menu.__has-checkable__ menuitem::part(mark) {
+/* ── The column for ticks and icons ──────────────────────────────────── */
+
+/* No room at all until a row of the menu has something to put there */
+menuitem::part(pre-icon) {
+    width: 0;
+    flex-shrink: 0;
+    margin-right: 0;
+}
+
+menuitem:state(checkable)::part(pre-icon),
+menu:state(has-checks) menuitem::part(pre-icon) {
     width: 24px;
     height: 24px;
-    flex-grow: 0;
-    flex-shrink: 0;
     align-self: center;
     margin-right: 2px;
     color: var(--menu-mark);
 }
 
-menu.__has-checkable__ menuitem.__checkable__:checked::part(pre-icon),
-menu.__has-checkable__ menuitem.__checkable__:checked .__mark__,
-menu.__has-checkable__ menuitem.__checkable__:checked::part(mark) {
+menuitem:state(checkable):checked::part(pre-icon) {
     overlay: shape("checkmark");
 }
 
-menu.__has-checkable__ menuitem {
-    padding-left: 0px;
+menu:state(has-checks) menuitem,
+dropdown::part(option) {
+    padding-left: 0;
 }
 
-menu.__has-icons__ menuitem .__mark__,
-menu.__has-icons__ menuitem::part(pre-icon),
-menu.__has-icons__ menuitem::part(mark) {
-    width: 20px;
-    height: 20px;
-    flex-grow: 0;
-    flex-shrink: 0;
-    align-self: center;
-    margin-right: 10px;
-    overlay-size: contain;
-}
-
-menu.__has-icons__ menuitem {
+menu:state(has-icons) menuitem {
     padding-left: 8px;
+
+    &::part(pre-icon) {
+        width: 20px;
+        height: 20px;
+        align-self: center;
+        margin-right: 10px;
+        overlay-size: contain;
+    }
 }
 
-menuitem.__glyph-layout__::part(pre-icon) { color: var(--kind-glyph-layout); }
-
-menuitem.__glyph-text__::part(pre-icon) { color: var(--kind-glyph-text); }
-
-menuitem.__glyph-control__::part(pre-icon) { color: var(--kind-glyph-control); }
-
-menuitem.__glyph-collection__::part(pre-icon) { color: var(--kind-glyph-collection); }
-
-menuitem.__glyph-overlay__::part(pre-icon) { color: var(--kind-glyph-overlay); }
-
-menuitem.__glyph-addon__::part(pre-icon) { color: var(--kind-glyph-addon); }
-
-menuitem .__accelerator__,
-menuitem::part(post-icon) {
-    color: var(--menu-accelerator);
-    margin-left: auto;
-    padding-left: 48px;
-    white-space: nowrap;
+/* An icon that stands for a kind of element takes the kind's colour: GlyphRole */
+menuitem {
+    &.glyph-layout::part(pre-icon)     { color: var(--kind-glyph-layout); }
+    &.glyph-text::part(pre-icon)       { color: var(--kind-glyph-text); }
+    &.glyph-control::part(pre-icon)    { color: var(--kind-glyph-control); }
+    &.glyph-collection::part(pre-icon) { color: var(--kind-glyph-collection); }
+    &.glyph-overlay::part(pre-icon)    { color: var(--kind-glyph-overlay); }
+    &.glyph-addon::part(pre-icon)      { color: var(--kind-glyph-addon); }
 }

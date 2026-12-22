@@ -1,10 +1,12 @@
 package com.crystalgui.app.shadergraph.blackboard;
 
+import java.util.List;
 import com.crystalgui.app.shadergraph.ShaderGraphView;
 import com.crystalgui.app.shadergraph.preview.MainPreviewPanel;
 import com.crystalgui.graph.GraphDocument;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import org.junit.Test;
 
@@ -133,10 +135,9 @@ public class BlackboardStyleTest extends UiDocumentTestBase {
         UIElement body = childWithClass(board, BlackboardPanel.BODY_CLASS);
         assertNotNull("the board must have a body", body);
 
-        for (UIElement child : body.children()) {
-            boolean bar = child.hasClass("__v-scroller__") || child.hasClass("__h-scroller__")
-                    || child.hasClass("__corner__");
-            if (!bar) continue;
+        for (UIElement child : body.composedSubtree()) {
+            String part = child.get(Attribute.PART);
+            if (part == null || !List.of("v-scroller", "h-scroller", "corner").contains(part) || child.box() == null) continue;
             assertEquals("a scrollbar is still taking space: " + child.tagName(),
                     0f, w(child) * h(child), 0.01f);
         }

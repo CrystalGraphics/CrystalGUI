@@ -66,9 +66,9 @@ diffview {
 /* The divider is a gutter between the two editors, starting under their titles */
 .diff-panes,
 .__merge-panes__ {
-    > .__divider__,
-    > .__divider__:hover,
-    > .__divider__:active {
+    > .split-divider,
+    > .split-divider:hover,
+    > .split-divider:active {
         margin-top: 30px;
         background: var(--editor-gutter-bg);
     }

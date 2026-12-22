@@ -1,28 +1,35 @@
-/* ore.css — a port of LDLib2's Ore theme: its sprite art (sprites/ore.json) over the user-agent geometry.
- * Add StyleSheetRegistry.of("crystalgui:ore") after StyleSheet.DEFAULT; any rule here beats any user-agent rule.
+/* An optional look after Minecraft's own menus, made of sprites: sprites/ore.json, from LDLib2's Ore theme.
+ *
+ * An app adds it to its stylesheets as "crystalgui:ore". Its rules beat the built-in ones, which still decide the size
+ * and position of everything it doesn't name.
+ *
+ * A sprite is drawn from the border's outer edge, so most backgrounds here end in border-box.
  */
 
+:root {
+    --ore-fg: #222222;
+    --ore-disabled-fg: #666666;
+    --ore-focus-ring: asset("crystalgui:ore", "focus-ring");
+}
+
+/* Minecraft's letters sit high on their line */
 * {
     font-family: "Minecraft";
     font-size: 20px;
     text-offset: 0 2px;
 }
 
-/* Radius 0: Ore's corners are drawn into the sprites, and an SDF radius shaves them. */
+/* ── What every control shares ───────────────────────────────────────── */
+
+/* The sprites have corners of their own, which a radius would cut off */
 button,
 dropdown,
 tab,
 textfield,
 switch,
-switch .__knob__,
-checkbox .__mark__,
-slider,
-slider .__fill__,
-slider .__spacer__,
-slider .__thumb__,
-scroller .__thumb__,
 switch::part(knob),
 checkbox::part(mark),
+slider,
 slider::part(fill),
 slider::part(spacer),
 slider::part(thumb),
@@ -30,84 +37,55 @@ scroller::part(thumb) {
     border-radius: 0;
 }
 
-slider .__thumb__,
-slider::part(thumb) {
-    border-width: 0;
-}
-
-button:focus-visible,
-tab:focus-visible,
-textfield:focus-visible,
-checkbox:focus-visible .__mark__,
-switch:focus-visible .__knob__,
-slider:focus-visible .__thumb__,
-checkbox:focus-visible::part(mark),
-switch:focus-visible::part(knob),
-slider:focus-visible::part(thumb) {
-    outline-offset: 0;
-}
-
 checkbox:focus,
 switch:focus,
 slider:focus,
-splitview > .__divider__:focus {
+splitview > .split-divider:focus {
     outline: none;
 }
 
-tabview .__strip__ {
-    background: asset("crystalgui:ore", "rect");
-    background-origin: border-box;
-}
-scrollerview .__corner__,
-scrollerview::part(corner) {
-    background: asset("crystalgui:ore", "scroller-track");
-}
-scroller .__head__,
-scroller .__tail__,
-scroller::part(head),
-scroller::part(tail) {
-    background: asset("crystalgui:ore", "button");
-}
-scroller .__head__:hover,
-scroller .__tail__:hover,
-scroller::part(head):hover,
-scroller::part(tail):hover {
-    background: asset("crystalgui:ore", "button-pressed");
+button:focus-visible,
+dropdown:focus-visible,
+tab:focus-visible,
+textfield:focus-visible,
+checkbox:focus-visible::part(mark),
+switch:focus-visible::part(knob),
+slider:focus-visible::part(thumb) {
+    /* No line of its own: the sprite is drawn in its place */
+    outline: 0 none;
+    outline-image: var(--ore-focus-ring);
+    outline-offset: 0;
 }
 
-/* dropdown beside button: a Dropdown is a Button in Java, but the cascade matches tags. */
-button, dropdown {
-    background: asset("crystalgui:ore", "button");
-    background-origin: border-box;
-    color: #222222;
-    text-shadow: none;
+/* ── Buttons ─────────────────────────────────────────────────────────── */
+
+button,
+dropdown {
     min-height: 28px;
-    padding-left: 4px;
-    padding-top: 4px;
-    padding-right: 4px;
-    padding-bottom: 8px;
     justify-content: center;
     align-items: center;
-}
-button:hover, dropdown:hover {
-    background: asset("crystalgui:ore", "button-pressed");
-    background-origin: border-box;
-}
-button:active {
-    background: asset("crystalgui:ore", "button-pressed");
-    background-origin: border-box;
-    background-tint: #DDDDDD;
-}
-button:disabled, dropdown:disabled {
-    background: asset("crystalgui:ore", "button-disabled");
-    background-origin: border-box;
-    color: #666666;
-}
-button:focus-visible, dropdown:focus-visible {
-    outline: 0 none;
-    outline-image: asset("crystalgui:ore", "focus-ring");
+    /* Room at the bottom for the sprite's thicker edge */
+    padding: 4px 4px 8px;
+    background: asset("crystalgui:ore", "button") border-box;
+    color: var(--ore-fg);
+    text-shadow: none;
+
+    &:hover {
+        background: asset("crystalgui:ore", "button-pressed") border-box;
+    }
+
+    &:active {
+        background: asset("crystalgui:ore", "button-pressed") border-box;
+        background-tint: #DDDDDD;
+    }
+
+    &:disabled {
+        background: asset("crystalgui:ore", "button-disabled") border-box;
+        color: var(--ore-disabled-fg);
+    }
 }
 
+/* Buttons that are only an icon or a row keep their own look */
 .taskbar-start,
 .taskbar-show-desktop,
 .launcher-row,
@@ -122,7 +100,7 @@ button:focus-visible, dropdown:focus-visible {
 .window-preview-close,
 .window-switcher-entry,
 .window-switcher-close,
-dialog .__title-bar__ .__close__,
+dialog .dialog-close,
 runpanel .__run-action__:disabled,
 runpanel .__run-action__:disabled:hover,
 .find-bar-close,
@@ -131,19 +109,18 @@ runpanel .__run-action__:disabled:hover,
 .find-bar-next,
 .find-bar-previous:state(off),
 .find-bar-next:state(off),
-.__search-option__,
+.search-option,
 .find-bar-chevron,
-.__transform-link__ .__config-control__ button,
-.__linked-chain__,
-.__length-unit__,
-.__corner-link__,
-tab .__close__,
+.transform-link :state(config-control) button,
+.linked-chain,
+.length-unit,
+.corner-link,
 tab::part(close),
-dockgroup > tabview > .__strip__ > .__strip-actions__ .__action-button__,
+dockgroup > tabview > .tab-strip > .tab-strip-actions button:state(action),
 .__panel-header__ .__hide__,
-.__panel-header__ .__action-button__,
-.__title-trailing__:state(in-caption) .__action-button__,
-.__panel-header__ .__action-button__:disabled,
+.__panel-header__ button:state(action),
+.__title-trailing__:state(in-caption) button:state(action),
+.__panel-header__ button:state(action):disabled,
 .inspection-previous,
 .inspection-next,
 .inspection-previous:disabled,
@@ -156,435 +133,443 @@ navigatorview .__nav-search__ {
     background-clip: padding-box;
 }
 
+/* ── Checkboxes and switches ─────────────────────────────────────────── */
+
 checkbox {
-    align-self: flex-start;
     height: 28px;
-    padding: 2px;
-    padding-bottom: 0px;
-    gap: 4px;
+    align-self: flex-start;
     align-items: center;
-    color: #222222;
+    gap: 4px;
+    padding: 2px 2px 0;
+    color: var(--ore-fg);
     text-shadow: none;
-}
-checkbox .__mark__,
-checkbox::part(mark) {
-    width: 24px;
-    height: 24px;
-    background: asset("crystalgui:ore", "checkbox-box");
-    background-origin: border-box;
-}
-checkbox:hover .__mark__,
-checkbox:hover::part(mark) {
-    background: asset("crystalgui:ore", "checkbox-box-hover");
-    background-origin: border-box;
-}
-checkbox:active .__mark__,
-checkbox:active::part(mark) {
-    background: asset("crystalgui:ore", "checkbox-box-pressed");
-    background-origin: border-box;
-}
 
-checkbox:checked .__mark__,
-checkbox:checked::part(mark) {
-    background: asset("crystalgui:ore", "checkbox-box-green");
-    background-origin: border-box;
-    overlay: asset("crystalgui:ore", "checkbox-check");
-    overlay-size: auto;
-}
-checkbox:checked:hover .__mark__,
-checkbox:checked:hover::part(mark) {
-    background: asset("crystalgui:ore", "checkbox-box-green-hover");
-    background-origin: border-box;
-}
-checkbox:checked:active .__mark__,
-checkbox:checked:active::part(mark) {
-    background: asset("crystalgui:ore", "checkbox-box-green-pressed");
-    background-origin: border-box;
-}
+    &::part(mark) {
+        width: 24px;
+        height: 24px;
+        background: asset("crystalgui:ore", "checkbox-box") border-box;
+    }
 
-checkbox:focus-visible .__mark__,
-checkbox:focus-visible::part(mark) {
-    outline: 0 none;
-    outline-image: asset("crystalgui:ore", "focus-ring");
-}
+    &:hover::part(mark) {
+        background: asset("crystalgui:ore", "checkbox-box-hover") border-box;
+    }
 
-checkbox:disabled {
-    color: #666666;
-}
-checkbox:disabled .__mark__,
-checkbox:disabled::part(mark) {
-    background: asset("crystalgui:ore", "checkbox-box-disabled");
-    background-origin: border-box;
+    &:active::part(mark) {
+        background: asset("crystalgui:ore", "checkbox-box-pressed") border-box;
+    }
+
+    &:checked::part(mark) {
+        background: asset("crystalgui:ore", "checkbox-box-green") border-box;
+        overlay: asset("crystalgui:ore", "checkbox-check");
+        overlay-size: auto;
+    }
+
+    &:checked:hover::part(mark) {
+        background: asset("crystalgui:ore", "checkbox-box-green-hover") border-box;
+    }
+
+    &:checked:active::part(mark) {
+        background: asset("crystalgui:ore", "checkbox-box-green-pressed") border-box;
+    }
+
+    &:disabled {
+        color: var(--ore-disabled-fg);
+    }
+
+    &:disabled::part(mark) {
+        background: asset("crystalgui:ore", "checkbox-box-disabled") border-box;
+    }
 }
 
 switch {
     width: 50px;
     height: 28px;
-    padding: 0;
     align-items: center;
+    padding: 0;
     background: asset("crystalgui:ore", "switch-off");
-}
-switch:checked {
-    background: asset("crystalgui:ore", "switch-on");
-}
-switch .__spacer__,
-switch::part(spacer) {
-    flex-grow: 0;
-    transition: flex-grow var(--motion-move-fast);
-}
-switch:checked .__spacer__,
-switch:checked::part(spacer) {
-    flex-grow: 1;
-}
-switch .__knob__,
-switch::part(knob) {
-    height: 100%;
-    aspect-ratio: 1;
-    background: asset("crystalgui:ore", "button");
-}
-switch:checked .__knob__,
-switch:checked::part(knob) {
-    background: asset("crystalgui:ore", "button-pressed");
-}
-switch:disabled .__knob__,
-switch:disabled::part(knob) {
-    background: asset("crystalgui:ore", "button-disabled");
-}
-switch:focus-visible .__knob__,
-switch:focus-visible::part(knob) {
-    outline: 0 none;
-    outline-image: asset("crystalgui:ore", "focus-ring");
+
+    &:checked {
+        background: asset("crystalgui:ore", "switch-on");
+    }
+
+    /* Before the knob, so growing it slides the knob across */
+    &::part(spacer) {
+        flex-grow: 0;
+        transition: flex-grow var(--motion-move-fast);
+    }
+
+    &:checked::part(spacer) {
+        flex-grow: 1;
+    }
+
+    &::part(knob) {
+        height: 100%;
+        aspect-ratio: 1;
+        background: asset("crystalgui:ore", "button");
+    }
+
+    &:checked::part(knob) {
+        background: asset("crystalgui:ore", "button-pressed");
+    }
+
+    &:disabled::part(knob) {
+        background: asset("crystalgui:ore", "button-disabled");
+    }
 }
 
-/* Horizontal padding is half the thumb's width and the thumb's margins its negation: Slider.travelLength() assumes it. */
+/* ── Sliders ─────────────────────────────────────────────────────────── */
+
+/* Its padding is half the thumb, and the thumb's margins take that back: Slider works out how far it can go from them */
 slider {
     width: 300px;
     height: 40px;
+    align-items: center;
     padding-left: 20px;
     padding-right: 20px;
-    align-items: center;
-}
-slider .__fill__,
-slider::part(fill) {
-    height: 12px;
-    background: asset("crystalgui:ore", "slider-fill");
-}
-slider .__spacer__,
-slider::part(spacer) {
-    height: 12px;
-    background: asset("crystalgui:ore", "slider-track");
-}
-slider .__thumb__,
-slider::part(thumb) {
-    width: 40px;
-    height: 40px;
-    margin-left: -20px;
-    margin-right: -20px;
-    /* Required: painter's order is insertion order, so __spacer__ would draw over the thumb. */
-    z-index: 1;
-    background: asset("crystalgui:ore", "button");
-}
-slider:hover .__thumb__,
-slider:hover::part(thumb) {
-    background: asset("crystalgui:ore", "button-pressed");
-}
-slider:active .__thumb__,
-slider:active::part(thumb) {
-    background: asset("crystalgui:ore", "button-pressed");
-    background-tint: #DDDDDD;
-}
-slider:focus-visible .__thumb__,
-slider:focus-visible::part(thumb) {
-    outline: 0 none;
-    outline-image: asset("crystalgui:ore", "focus-ring");
-}
-slider:disabled .__fill__,
-slider:disabled::part(fill) {
-    background-color: #8C8C8C;
-}
-slider:disabled .__thumb__,
-slider:disabled::part(thumb) {
-    background: asset("crystalgui:ore", "button-disabled");
+
+    &::part(fill) {
+        height: 12px;
+        background: asset("crystalgui:ore", "slider-fill");
+    }
+
+    &::part(spacer) {
+        height: 12px;
+        background: asset("crystalgui:ore", "slider-track");
+    }
+
+    /* Over the spacer, which comes after it */
+    &::part(thumb) {
+        z-index: 1;
+        width: 40px;
+        height: 40px;
+        margin-left: -20px;
+        margin-right: -20px;
+        border-width: 0;
+        background: asset("crystalgui:ore", "button");
+    }
+
+    &:hover::part(thumb) {
+        background: asset("crystalgui:ore", "button-pressed");
+    }
+
+    &:active::part(thumb) {
+        background: asset("crystalgui:ore", "button-pressed");
+        background-tint: #DDDDDD;
+    }
+
+    &:disabled::part(fill) {
+        background-color: #8C8C8C;
+    }
+
+    &:disabled::part(thumb) {
+        background: asset("crystalgui:ore", "button-disabled");
+    }
 }
 
+/* ── Text boxes ──────────────────────────────────────────────────────── */
+
+textfield {
+    height: 28px;
+    align-items: center;
+    padding: 6px;
+    background: asset("crystalgui:ore", "textfield") border-box;
+    color: #E0E0E0;
+    selection-color: #43912C80;
+
+    &:blank {
+        color: #7A7A7A;
+    }
+
+    &:invalid {
+        background-color: #FFB0B0;
+        color: #FF9A9A;
+    }
+
+    &:disabled {
+        background: asset("crystalgui:ore", "textfield") border-box;
+        color: #888888;
+    }
+}
+
+/* ── Panels and split views ──────────────────────────────────────────── */
+
+/* A class of its own, for any element that should look like a Minecraft menu */
 .panel {
-    background: asset("crystalgui:ore", "panel");
-    padding-left: 10px;
-    padding-top: 10px;
-    padding-right: 10px;
-    padding-bottom: 14px;
     gap: 8px;
+    padding: 10px 10px 14px;
+    background: asset("crystalgui:ore", "panel");
 }
 
 splitview {
     width: 100%;
     height: 100%;
-}
-splitview > .__divider__ {
-    width: 8px;
-    background: asset("crystalgui:ore", "divider");
-}
-splitview > .__divider__:hover {
-    background: asset("crystalgui:ore", "divider-hover");
-}
-splitview > .__divider__:active {
-    background: asset("crystalgui:ore", "divider-hover");
-    background-tint: #DDDDDD;
-}
-splitview > .__divider__:focus-visible {
-    background: asset("crystalgui:ore", "divider-hover");
-    background-tint: #AACCFF;
-}
-splitview.__vertical__ > .__divider__ {
-    width: auto;
-    height: 8px;
+
+    > .split-divider {
+        width: 8px;
+        background: asset("crystalgui:ore", "divider");
+
+        &:hover {
+            background: asset("crystalgui:ore", "divider-hover");
+        }
+
+        &:active {
+            background: asset("crystalgui:ore", "divider-hover");
+            background-tint: #DDDDDD;
+        }
+
+        &:focus-visible {
+            background: asset("crystalgui:ore", "divider-hover");
+            background-tint: #AACCFF;
+        }
+    }
+
+    &:state(vertical) > .split-divider {
+        width: auto;
+        height: 8px;
+    }
 }
 
-textfield {
-    background: asset("crystalgui:ore", "textfield");
-    background-origin: border-box;
-    color: #E0E0E0;
-    selection-color: #43912C80;
-    height: 28px;
-    padding: 6px;
-    align-items: center;
-}
-textfield:focus-visible {
-    outline: 0 none;
-    outline-image: asset("crystalgui:ore", "focus-ring");
-}
-textfield:blank {
-    color: #7A7A7A;
-}
-textfield:invalid {
-    background-color: #FFB0B0;
-    color: #FF9A9A;
-}
-textfield:disabled {
-    background: asset("crystalgui:ore", "textfield");
-    background-origin: border-box;
-    color: #888888;
-}
+/* ── Tabs ────────────────────────────────────────────────────────────── */
 
-tabview .__panes__ {
-    background: asset("crystalgui:ore", "rect");
-    background-clip: padding-box;
-    background-origin: border-box;
+tabview {
+    .tab-strip {
+        background: asset("crystalgui:ore", "rect") border-box;
+    }
+
+    .tab-panes {
+        background: asset("crystalgui:ore", "rect") border-box padding-box;
+    }
+
+    .tab-indicator::part(track) {
+        background: #1A1A1A;
+    }
+
+    .tab-indicator::part(thumb) {
+        background: #8C8C8C;
+    }
+
+    .tab-indicator::part(thumb):hover {
+        background: #B4B4B4;
+    }
 }
 
 tab {
-    background: asset("crystalgui:ore", "tab-off");
-    background-clip: padding-box;
-    background-origin: border-box;
     height: 36px;
-    padding: 6px;
-    padding-bottom: 10px;
-    color: #222222;
+    padding: 6px 6px 10px;
+    background: asset("crystalgui:ore", "tab-off") border-box padding-box;
+    color: var(--ore-fg);
     text-shadow: none;
-}
-tab:hover {
-    background: asset("crystalgui:ore", "tab-off-hover");
-    background-clip: padding-box;
-    background-origin: border-box;
-}
-tab:checked {
-    background: asset("crystalgui:ore", "tab-on");
-    background-origin: border-box;
-    padding-top: 10px;
-    padding-bottom: 6px;
-    color: #FFFFFF;
-}
-tab:checked:hover {
-    background: asset("crystalgui:ore", "tab-on-hover");
-    background-origin: border-box;
-}
-tab:disabled {
-    background: asset("crystalgui:ore", "tab-off");
-    background-clip: padding-box;
-    background-origin: border-box;
-    color: #888888;
-}
-tab:focus-visible {
-    outline: 0 none;
-    outline-image: asset("crystalgui:ore", "focus-ring");
-}
-tab:checked:focus-visible {
-    outline-offset: -4px 0 0 0;
+
+    &:hover {
+        background: asset("crystalgui:ore", "tab-off-hover") border-box padding-box;
+    }
+
+    /* Its sprite stands taller, so its name moves down with it */
+    &:checked {
+        padding-top: 10px;
+        padding-bottom: 6px;
+        background: asset("crystalgui:ore", "tab-on") border-box;
+        color: #FFFFFF;
+    }
+
+    &:checked:hover {
+        background: asset("crystalgui:ore", "tab-on-hover") border-box;
+    }
+
+    &:checked:focus-visible {
+        outline-offset: -4px 0 0 0;
+    }
+
+    &:disabled {
+        background: asset("crystalgui:ore", "tab-off") border-box padding-box;
+        color: #888888;
+    }
 }
 
-tabview .__strip-bar__ .__track__ {
-    background: #1A1A1A;
-}
-tabview .__strip-bar__ .__thumb__ {
-    background: #8C8C8C;
-}
-tabview .__strip-bar__ .__thumb__:hover {
-    background: #B4B4B4;
+/* ── Scrollbars ──────────────────────────────────────────────────────── */
+
+scroller {
+    &::part(track) {
+        background: asset("crystalgui:ore", "scroller-track");
+    }
+
+    &::part(thumb) {
+        height: 100%;
+        background: asset("crystalgui:ore", "scroller-thumb");
+    }
+
+    &:state(vertical)::part(thumb) {
+        width: 100%;
+    }
+
+    &::part(thumb):hover {
+        background: asset("crystalgui:ore", "scroller-thumb-hover");
+    }
+
+    &::part(thumb):active {
+        background: asset("crystalgui:ore", "scroller-thumb-pressed");
+        background-tint: #DDDDDD;
+    }
+
+    &::part(head),
+    &::part(tail) {
+        background: asset("crystalgui:ore", "button");
+    }
+
+    &::part(head):hover,
+    &::part(tail):hover {
+        background: asset("crystalgui:ore", "button-pressed");
+    }
 }
 
-scroller .__track__,
-scroller::part(track) {
-    background: asset("crystalgui:ore", "scroller-track");
-}
-scroller .__thumb__,
-scroller::part(thumb) {
-    height: 100%;
-    background: asset("crystalgui:ore", "scroller-thumb");
-}
-scroller.__vertical__ .__thumb__,
-scroller.__vertical__::part(thumb) {
-    width: 100%;
-}
-scroller .__thumb__:hover,
-scroller::part(thumb):hover {
-    background: asset("crystalgui:ore", "scroller-thumb-hover");
-}
-scroller .__thumb__:active,
-scroller::part(thumb):active {
-    background: asset("crystalgui:ore", "scroller-thumb-pressed");
-    background-tint: #DDDDDD;
+scrollerview {
+    &::part(v-scroller) {
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 16px;
+    }
+
+    &::part(h-scroller) {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 16px;
+    }
+
+    &::part(corner) {
+        background: asset("crystalgui:ore", "scroller-track");
+    }
 }
 
-scrollerview .__v-scroller__,
-scrollerview::part(v-scroller) {
-    width: 16px;
-    top: 0;
-    right: 0;
-    bottom: 0;
-}
-scrollerview .__h-scroller__,
-scrollerview::part(h-scroller) {
-    height: 16px;
-    left: 0;
-    right: 0;
-    bottom: 0;
+/* ── What keeps a look of its own ────────────────────────────────────── */
+
+/* The colour picker. Its sliders are drawn over a gradient, so only their thumbs show */
+colorselector {
+    text,
+    textfield {
+        font-size: 12px;
+        text-offset: 0;
+    }
+
+    .color-channel textfield,
+    .color-hex-row textfield {
+        height: 18px;
+        padding: 4px;
+    }
+
+    .color-channel-column dropdown {
+        height: 18px;
+        min-height: 18px;
+        padding: 0 6px;
+
+        &:focus-visible {
+            outline: 2px solid #C1C2C2;
+            outline-offset: 0;
+        }
+    }
+
+    .color-channel slider {
+        width: 0;
+        height: 18px;
+        flex-grow: 1;
+        padding-left: 3px;
+        padding-right: 3px;
+
+        &::part(fill),
+        &::part(spacer) {
+            height: 18px;
+            background: transparent;
+        }
+
+        &::part(thumb),
+        &:hover::part(thumb),
+        &:active::part(thumb),
+        &:disabled::part(thumb) {
+            width: 6px;
+            height: 18px;
+            margin-left: -3px;
+            margin-right: -3px;
+            border: 2px solid #C1C2C2;
+            border-radius: 3px;
+            background: #FFFFFF;
+        }
+
+        &:focus-visible::part(thumb) {
+            outline: none;
+        }
+    }
 }
 
-texteditor .editor-zoom {
-    background: #22252CDD;
-    border-radius: 6px;
-}
-texteditor .editor-zoom-reset {
-    background: #00000000;
-    color: #4A9EFF;
-    padding: 0px;
-    min-height: 0px;
-    border-radius: 0px;
-    outline: none;
-}
-texteditor .editor-zoom-reset:hover {
-    background: #00000000;
-    color: #4A9EFF;
-    text-decoration-line: underline;
-}
-texteditor .editor-zoom-reset:active {
-    background: #00000000;
-    color: #2F7FD8;
-    text-decoration-line: underline;
+graphview {
+    .port-editor {
+        .port-editor-label,
+        textfield,
+        dropdown {
+            font-size: 14px;
+        }
+
+        textfield,
+        dropdown {
+            height: 22px;
+            min-width: 48px;
+            min-height: 22px;
+            padding: 4px;
+            border-radius: 4px;
+            background: var(--graph-field);
+            color: var(--graph-text-bright);
+        }
+
+        checkbox,
+        checkbox::part(mark) {
+            width: 22px;
+            height: 22px;
+            min-height: 22px;
+        }
+    }
+
+    colorselector .color-channel textfield,
+    colorselector .color-hex-row textfield {
+        border-radius: 4px;
+        background: var(--graph-field);
+        color: var(--graph-text-bright);
+    }
+
+    colorselector .color-channel slider {
+        outline: 2px solid var(--graph-hairline);
+        outline-offset: 0;
+    }
 }
 
-colorselector .__channel-row__ slider {
-    width: 0;
-    flex-grow: 1;
-    height: 18px;
-    padding-left: 3px;
-    padding-right: 3px;
-}
-colorselector .__channel-row__ slider .__fill__,
-colorselector .__channel-row__ slider .__spacer__,
-colorselector .__channel-row__ slider::part(fill),
-colorselector .__channel-row__ slider::part(spacer) {
-    background: #00000000;
-    height: 18px;
-}
-colorselector .__channel-row__ slider .__thumb__,
-colorselector .__channel-row__ slider::part(thumb) {
-    width: 6px;
-    height: 18px;
-    margin-left: -3px;
-    margin-right: -3px;
-    border-width: 2px;
-    border-style: solid;
-    border-color: #C1C2C2;
-    border-radius: 3px;
-    background: #FFFFFF;
-}
-colorselector .__channel-row__ slider:hover .__thumb__,
-colorselector .__channel-row__ slider:active .__thumb__,
-colorselector .__channel-row__ slider:disabled .__thumb__,
-colorselector .__channel-row__ slider:hover::part(thumb),
-colorselector .__channel-row__ slider:active::part(thumb),
-colorselector .__channel-row__ slider:disabled::part(thumb) {
-    background: #FFFFFF;
-    background-color: #FFFFFF;
-}
-colorselector .__channel-row__ slider:focus-visible .__thumb__,
-colorselector .__channel-row__ slider:focus-visible::part(thumb) {
-    outline: none;
-}
-
-colorselector .__channel-row__ textfield,
-colorselector .__hex-row__ textfield {
-    height: 18px;
-    padding: 4px;
-}
-
-colorselector .__side__ dropdown {
-    height: 18px;
-    min-height: 18px;
-    padding-left: 6px;
-    padding-right: 6px;
-    padding-top: 0px;
-    padding-bottom: 0px;
-}
-
-/* colorselector text beats Ore's universal * { font-size }; a specified value outranks the inherited one. */
-colorselector text,
-colorselector textfield {
-    font-size: 12px;
-    text-offset: 0 0px;
-}
-
-colorselector .__side__ dropdown:focus-visible {
-    outline: 2px #C1C2C2 solid;
-    outline-offset: 0px;
-}
-
-/* A graph keeps its own sizes and fields, which Ore's element rules would replace. */
 graphnode {
     font-size: 16px;
+
+    .node-title {
+        font-size: 18px;
+    }
 }
-graphnode .node-title {
-    font-size: 18px;
-}
-graphview .port-editor .port-editor-label {
-    font-size: 14px;
-}
-graphview .port-editor textfield,
-graphview .port-editor dropdown {
-    min-width: 48px;
-    height: 22px;
-    min-height: 22px;
-    padding: 4px;
-    background: var(--graph-field);
-    border-radius: 4px;
-    color: var(--graph-text-bright);
-    font-size: 14px;
-}
-graphview .port-editor checkbox,
-graphview .port-editor checkbox .__mark__,
-graphview .port-editor checkbox::part(mark) {
-    width: 22px;
-    height: 22px;
-    min-height: 22px;
-}
-graphview colorselector .__channel-row__ textfield,
-graphview colorselector .__hex-row__ textfield {
-    background: var(--graph-field);
-    border-radius: 4px;
-    color: var(--graph-text-bright);
-}
-graphview colorselector .__channel-row__ slider {
-    outline: 2px var(--graph-hairline) solid;
-    outline-offset: 0px;
+
+texteditor {
+    .editor-zoom {
+        border-radius: 6px;
+        background: #22252CDD;
+    }
+
+    .editor-zoom-reset {
+        min-height: 0;
+        padding: 0;
+        outline: none;
+        background: transparent;
+        color: #4A9EFF;
+
+        &:hover,
+        &:active {
+            background: transparent;
+            text-decoration-line: underline;
+        }
+
+        &:active {
+            color: #2F7FD8;
+        }
+    }
 }

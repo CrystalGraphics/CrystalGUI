@@ -1,48 +1,56 @@
-/* dropdown beside button throughout: a Dropdown is a Button in Java, but the cascade matches tags. */
-button, dropdown {
+/* Buttons, and the closed part of a dropdown, which looks like one.
+ *
+ *   button, dropdown          :state(labelled) when it has text
+ *     ::part(pre-icon)        its icon
+ *     ::part(label)           its text
+ *     ::part(post-icon)       what follows the text, such as a dropdown's arrow
+ *     ::part(dropdown-gutter) the small mark that says it opens a menu
+ *
+ * A theme sets --button-* and --radius-control.
+ */
+
+/* A Dropdown is a Button in Java, but a type matches one class only, so both are named */
+button,
+dropdown {
     min-height: 28px;
-    padding-left: 4px;
-    padding-top: 2px;
-    padding-right: 4px;
-    padding-bottom: 4px;
     justify-content: center;
     align-items: center;
+    padding: 2px 4px 4px;
+    border-radius: var(--radius-control);
     background: var(--button-bg);
     color: var(--button-fg);
     text-shadow: none;
-    border-radius: var(--radius-control);
-}
+    cursor: pointer;
 
-button text, dropdown text,
-button::part(label), dropdown::part(label) {
-    flex-shrink: 1;
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
+    &:hover {
+        background: var(--button-hover-bg);
+    }
 
-button:hover, dropdown:hover {
-    background: var(--button-hover-bg);
-}
+    &:active {
+        background: var(--button-pressed-bg);
+    }
 
-button:active, dropdown:active {
-    background: var(--button-pressed-bg);
-}
+    &:disabled {
+        background: var(--button-disabled-bg);
+        color: var(--button-disabled-fg);
+    }
 
-button:disabled, dropdown:disabled {
-    background: var(--button-disabled-bg);
-    color: var(--button-disabled-fg);
+    text,
+    &::part(label) {
+        min-width: 0;
+        flex-shrink: 1;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
 }
 
 button::part(dropdown-gutter) {
     position: absolute;
-    left: 0px;
-    top: 0px;
+    left: 0;
+    top: 0;
     width: 100%;
     height: 100%;
     overlay: icon("crystalgui:general/dropdownGutter");
     overlay-size: contain;
 }
-
-button, checkbox, switch, tab, dropdown, menuitem { cursor: pointer; }

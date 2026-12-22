@@ -25,13 +25,13 @@ import dev.vfyjxf.taffy.style.FlexDirection;
  * <h3>Layout</h3>
  * <pre>
  * slider              (row, align-items center; paints nothing itself)
- * ├── __fill__        flex-grow = fraction        (the filled portion of the bar)
- * ├── __thumb__       fixed size, may exceed the bar's height
- * └── __spacer__      flex-grow = 1 - fraction    (the unfilled portion)
+ * ├── ::part(fill)        flex-grow = fraction        (the filled portion of the bar)
+ * ├── ::part(thumb)       fixed size, may exceed the bar's height
+ * └── ::part(spacer)      flex-grow = 1 - fraction    (the unfilled portion)
  * </pre>
  *
  * <p>The root deliberately carries no background and is sized to the <em>thumb</em>, not the bar:
- * {@code __fill__} and {@code __spacer__} draw the bar between them. A bar-height root would leave
+ * {@code fill} and {@code spacer} draw the bar between them. A bar-height root would leave
  * the taller thumb overhanging its box, and clicks on the overhang would miss the slider entirely
  * since hit-testing uses the root.</p>
  *

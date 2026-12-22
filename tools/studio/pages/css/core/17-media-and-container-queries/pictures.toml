@@ -99,7 +99,7 @@ window = [30, 20, 760, 680]
 crop = [10, 0, 800, 720]
 lossy = 85
 allows = "reaches past its window's content"
-clip = { seconds = 7.0, fps = 25, start = [["point", ".pack", 600, 60]], later = [[0.3, ["glide", ".tuck", 0.5]], [1.0, ["click", ".tuck"]], [2.4, ["click", ".tuck"]], [3.0, ["glide", "desktop .__resizer-right__", 0.5]], [3.7, ["press", "desktop .__resizer-right__"]], [3.8, ["glide", "desktop :root", 470, 300, 1.0]], [5.6, ["glide", "desktop :root", 790, 300, 0.9]], [6.7, ["release"]]] }
+clip = { seconds = 7.0, fps = 25, start = [["point", ".pack", 600, 60]], later = [[0.3, ["glide", ".tuck", 0.5]], [1.0, ["click", ".tuck"]], [2.4, ["click", ".tuck"]], [3.0, ["glide", "desktop resizer:state(right)", 0.5]], [3.7, ["press", "desktop resizer:state(right)"]], [3.8, ["glide", "desktop :root", 470, 300, 1.0]], [5.6, ["glide", "desktop :root", 790, 300, 0.9]], [6.7, ["release"]]] }
 
 # The mod as it starts
 
@@ -116,7 +116,7 @@ window = [30, 20, 760, 680]
 crop = [10, 0, 800, 720]
 lossy = 85
 allows = "reaches past its window's content"
-clip = { seconds = 3.8, fps = 25, start = [["point", "desktop .__resizer-right__"]], later = [[0.3, ["press", "desktop .__resizer-right__"]], [0.5, ["glide", "desktop :root", 470, 300, 1.1]], [2.3, ["glide", "desktop :root", 790, 300, 1.0]], [3.5, ["release"]]] }
+clip = { seconds = 3.8, fps = 25, start = [["point", "desktop resizer:state(right)"]], later = [[0.3, ["press", "desktop resizer:state(right)"]], [0.5, ["glide", "desktop :root", 470, 300, 1.1]], [2.3, ["glide", "desktop :root", 790, 300, 1.0]], [3.5, ["release"]]] }
 
 # Step 4: a portrait, and what the room does to it
 
@@ -132,7 +132,7 @@ window = [30, 20, 760, 680]
 crop = [10, 0, 800, 720]
 lossy = 85
 allows = "reaches past its window's content"
-clip = { seconds = 3.8, fps = 25, start = [["point", "desktop .__resizer-right__"]], later = [[0.3, ["press", "desktop .__resizer-right__"]], [0.5, ["glide", "desktop :root", 470, 300, 1.1]], [2.3, ["glide", "desktop :root", 790, 300, 1.0]], [3.5, ["release"]]] }
+clip = { seconds = 3.8, fps = 25, start = [["point", "desktop resizer:state(right)"]], later = [[0.3, ["press", "desktop resizer:state(right)"]], [0.5, ["glide", "desktop :root", 470, 300, 1.1]], [2.3, ["glide", "desktop :root", 790, 300, 1.0]], [3.5, ["release"]]] }
 
 # Step 5: the party tucked in, before its rules and with them
 

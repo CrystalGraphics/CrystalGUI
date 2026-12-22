@@ -21,7 +21,7 @@ import javax.annotation.Nullable;
  * and it is the services', for hit-testing and focus order, where crossing is the entire point.</p>
  *
  * <p>The old engine had no boundary to respect, so {@code UITreeTraversal.querySelector} reached
- * every internal child of every widget: the rule that {@code .__content__} is claimed by three
+ * every internal child of every widget: the rule that {@code .content} is claimed by three
  * unrelated widgets was a styling problem AND a query problem, and only the styling half was ever
  * written down.</p>
  *

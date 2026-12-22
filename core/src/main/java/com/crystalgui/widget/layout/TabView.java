@@ -30,11 +30,11 @@ import java.util.List;
  *
  * <pre>
  * TabView
- * ├── strip : ScrollerView   .__strip__     Tabs are DIRECT children — no viewport wrapper
+ * ├── strip : ScrollerView   .tab-strip     Tabs are DIRECT children — no viewport wrapper
  * │   ├── Tab
  * │   └── Tab
- * └── panes : UIElement      .__panes__
- *     ├── pane               .__pane__      display: none unless its tab is selected
+ * └── panes : UIElement      .tab-panes
+ *     ├── pane               .tab-pane      display: none unless its tab is selected
  *     └── pane
  * </pre>
  *
@@ -113,7 +113,7 @@ public class TabView extends UIElement {
         }
     }
 
-    public static final String STRIP_CLASS = "__strip__";
+    public static final String STRIP_CLASS = "tab-strip";
     /**
      * On the strip while this view holds no tabs, so a sheet can take the row out of the layout.
      *
@@ -126,33 +126,33 @@ public class TabView extends UIElement {
      * <p>A CLASS from here rather than a rule, because CSS cannot ask "does this element have children" —
      * there is no {@code :empty} in this engine and a count is not something a selector can see.</p>
      */
-    public static final String EMPTY_CLASS = "__empty__";
+    public static final String EMPTY_STATE = "empty";
     /** The scrolling rail inside the strip that actually holds the tabs. */
-    public static final String RAIL_CLASS = "__rail__";
+    public static final String RAIL_CLASS = "tab-rail";
     /** The strip's scrollbar — a normal flex item, not an overlay. */
-    public static final String STRIP_BAR_CLASS = "__strip-bar__";
+    public static final String STRIP_BAR_CLASS = "tab-indicator";
 
     /**
      * The fade over each end of the rail, hidden until tabs are scrolled out past it — IntelliJ's tab row, where a
      * clipped tab fades out rather than being sliced. {@link #FADE_START_CLASS} or {@link #FADE_END_CLASS} says
-     * which end; the sheet gives it its width and colour, and shows it under {@link #CLIPPED_START_CLASS} /
-     * {@link #CLIPPED_END_CLASS} on the strip. Its opacity is ours: it thins over the last of its own width of scroll.
+     * which end; the sheet gives it its width and colour, and shows it under {@link #CLIPPED_START_STATE} /
+     * {@link #CLIPPED_END_STATE} on the strip. Its opacity is ours: it thins over the last of its own width of scroll.
      */
-    public static final String FADE_CLASS = "__strip-fade__";
-    public static final String FADE_START_CLASS = "__start__";
-    public static final String FADE_END_CLASS = "__end__";
+    public static final String FADE_CLASS = "tab-strip-fade";
+    public static final String FADE_START_CLASS = "fade-start";
+    public static final String FADE_END_CLASS = "fade-end";
 
     /** On the strip while tabs are scrolled out before the rail's start, or past its end. */
-    public static final String CLIPPED_START_CLASS = "__clipped-start__";
-    public static final String CLIPPED_END_CLASS = "__clipped-end__";
-    public static final String PANES_CLASS = "__panes__";
+    public static final String CLIPPED_START_STATE = "clipped-start";
+    public static final String CLIPPED_END_STATE = "clipped-end";
+    public static final String PANES_CLASS = "tab-panes";
 
     /** One of these is present on the root at all times, so CSS can write
-     * {@code tabview.__left__ .__strip__}. */
-    public static final String TOP_CLASS = "__top__";
-    public static final String BOTTOM_CLASS = "__bottom__";
-    public static final String LEFT_CLASS = "__left__";
-    public static final String RIGHT_CLASS = "__right__";
+     * {@code tabview:state(left) > .tab-strip}. */
+    public static final String TOP_STATE = "top";
+    public static final String BOTTOM_STATE = "bottom";
+    public static final String LEFT_STATE = "left";
+    public static final String RIGHT_STATE = "right";
 
     /**
      * What the strip does when its tabs do not fit — IntelliJ's "Show tabs in": one row that scrolls, one row whose
@@ -162,7 +162,7 @@ public class TabView extends UIElement {
      * tabs.setTabOverflow(TabView.TabOverflow.WRAP);
      * }</pre>
      *
-     * <p>A class on the view, {@link #SQUEEZE_CLASS} or {@link #WRAP_CLASS}, and the sheet does the layout; scrolling
+     * <p>A class on the view, {@link #SQUEEZE_STATE} or {@link #WRAP_STATE}, and the sheet does the layout; scrolling
      * is the default and has none.</p>
      */
     public enum TabOverflow {
@@ -170,19 +170,19 @@ public class TabView extends UIElement {
     }
 
     /** On the view while its tabs squeeze into one row. @see TabOverflow */
-    public static final String SQUEEZE_CLASS = "__tabs-squeeze__";
+    public static final String SQUEEZE_STATE = "squeeze";
 
     /** On the view while its tabs wrap onto more rows. @see TabOverflow */
-    public static final String WRAP_CLASS = "__tabs-wrap__";
+    public static final String WRAP_STATE = "wrap";
 
     /** The actions at the end of the strip — an editor group's ⋮. Empty, and taking no room, until filled. */
-    public static final String STRIP_ACTIONS_CLASS = "__strip-actions__";
+    public static final String STRIP_ACTIONS_CLASS = "tab-strip-actions";
 
     /** What stays put before and after the tabs: a side rail's brand and footer. @see #header() */
-    public static final String STRIP_HEADER_CLASS = "__strip-header__";
-    public static final String STRIP_FOOTER_CLASS = "__strip-footer__";
+    public static final String STRIP_HEADER_CLASS = "tab-strip-header";
+    public static final String STRIP_FOOTER_CLASS = "tab-strip-footer";
     /** A label between tabs in the rail. @see #addHeading */
-    public static final String HEADING_CLASS = "__tab-heading__";
+    public static final String HEADING_CLASS = "tab-heading";
 
     /** Fires whenever the selected tab changes. Carries {@code null} when the last tab is removed. */
     public final Signal.Value<Tab> onTabSelected = new Signal.Value<>();
@@ -223,7 +223,7 @@ public class TabView extends UIElement {
         this.strip = new UIElement();
         this.strip.addClass(STRIP_CLASS);
         // Starts empty, and a TabView built and never filled must not reserve the row either.
-        this.strip.addClass(EMPTY_CLASS);
+        this.strip.setState(EMPTY_STATE, true);
         appendStructural(this.strip);
 
         // Scrolls, but shows nothing: the visible bar is the sibling below.
@@ -455,10 +455,9 @@ public class TabView extends UIElement {
         return true;
     }
 
-    /** Keeps {@link #EMPTY_CLASS} in step with the tab count. Called from both mutators, never inferred. */
+    /** Keeps {@link #EMPTY_STATE} in step with the tab count. Called from both mutators, never inferred. */
     private void syncStripEmptiness() {
-        if (tabs.isEmpty()) strip.addClass(EMPTY_CLASS);
-        else strip.removeClass(EMPTY_CLASS);
+        strip.setState(EMPTY_STATE, tabs.isEmpty());
     }
 
     public void clearTabs() {
@@ -469,7 +468,7 @@ public class TabView extends UIElement {
      * The TABS, never the strip and the panes.
      *
      * <p>Both of those are scaffolding this widget builds in its own constructor, and they are light
-     * children because a sheet reaches through them ({@code tabview .__strip__ .__rail__} — a part
+     * children because a sheet reaches through them ({@code tabview .tab-strip .tab-rail} — a part
      * under a part, which {@code ::part()} cannot spell), so this widget may not have a shadow tree
      * to make them undescribed for free.</p>
      */
@@ -644,10 +643,8 @@ public class TabView extends UIElement {
     /** @see TabOverflow */
     public TabView setTabOverflow(TabOverflow overflow) {
         this.tabOverflow = overflow == null ? TabOverflow.SCROLL : overflow;
-        if (tabOverflow == TabOverflow.SQUEEZE) addClass(SQUEEZE_CLASS);
-        else removeClass(SQUEEZE_CLASS);
-        if (tabOverflow == TabOverflow.WRAP) addClass(WRAP_CLASS);
-        else removeClass(WRAP_CLASS);
+        setState(SQUEEZE_STATE, tabOverflow == TabOverflow.SQUEEZE);
+        setState(WRAP_STATE, tabOverflow == TabOverflow.WRAP);
         // THE TABS LAY OUT IN THE RAIL'S WIDTH to squeeze or wrap -- a scroller otherwise lets its row grow past it.
         rail.setFitsMainAxis(tabOverflow != TabOverflow.SCROLL);
         // A STRIP THAT DOES NOT SCROLL STARTS AT ITS START, or one scrolled before stays shifted.
@@ -725,16 +722,10 @@ public class TabView extends UIElement {
         bar.setOrientation(vertical ? Scroller.Orientation.VERTICAL : Scroller.Orientation.HORIZONTAL);
         refreshStripBar();
 
-        removeClass(TOP_CLASS);
-        removeClass(BOTTOM_CLASS);
-        removeClass(LEFT_CLASS);
-        removeClass(RIGHT_CLASS);
-        addClass(switch (this.tabSide) {
-            case TOP -> TOP_CLASS;
-            case BOTTOM -> BOTTOM_CLASS;
-            case LEFT -> LEFT_CLASS;
-            case RIGHT -> RIGHT_CLASS;
-        });
+        setState(TOP_STATE, tabSide == TabSide.TOP);
+        setState(BOTTOM_STATE, tabSide == TabSide.BOTTOM);
+        setState(LEFT_STATE, tabSide == TabSide.LEFT);
+        setState(RIGHT_STATE, tabSide == TabSide.RIGHT);
         return this;
     }
 
@@ -812,8 +803,8 @@ public class TabView extends UIElement {
                     l -> l.display(scrolls ? TaffyDisplay.FLEX : TaffyDisplay.NONE));
             float scrolled = vertical ? rail.scrollTop() : rail.scrollLeft();
             // HALF A PIXEL OF SLACK, or a rail scrolled to its end by a fractional amount keeps its fade.
-            setClass(strip, CLIPPED_START_CLASS, max > 0f && scrolled > 0.5f);
-            setClass(strip, CLIPPED_END_CLASS, max > 0f && scrolled < max - 0.5f);
+            strip.setState(CLIPPED_START_STATE, max > 0f && scrolled > 0.5f);
+            strip.setState(CLIPPED_END_STATE, max > 0f && scrolled < max - 0.5f);
             if (max <= 0f) return;
             fadeByDistance(fadeStart, scrolled, vertical);
             fadeByDistance(fadeEnd, max - scrolled, vertical);
@@ -861,15 +852,6 @@ public class TabView extends UIElement {
     }
 
     /** Adds or removes {@code name} only when that changes something, since this runs every frame. */
-    private static void setClass(UIElement node, String name, boolean on) {
-        if (node.hasClass(name) == on) return;
-        if (on) {
-            node.addClass(name);
-        } else {
-            node.removeClass(name);
-        }
-    }
-
     /** One "line" of travel for a bar step — matches ScrollerView's own constant. */
     private static final float LINE_PX = 80f;
 

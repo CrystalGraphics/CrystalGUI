@@ -95,7 +95,7 @@ final class StudioStage {
                     .setShortcut(said.length > 1 ? said[1] : null)
                     .setDescription(said.length > 2 ? said[2] : null);
             if (tooltip.hasClass(SHOWN)) {
-                tooltip.presentInline().addClass(Tooltip.OPEN_CLASS);
+                tooltip.presentInline().setState(Tooltip.OPEN_STATE, true);
                 return;
             }
             UIElement anchor = element.parentElement();

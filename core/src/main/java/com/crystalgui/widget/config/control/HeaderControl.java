@@ -37,9 +37,8 @@ public class HeaderControl extends ConfigControl {
 
     public HeaderControl(ConfigDescriptor descriptor) {
         super(NAME, descriptor);
-        addClass("__header__");
         title = new UIText(descriptor.label());
-        title.addClass("__title__");
+        title.addClass("header-title");
         title.setHitTest(false);
         append(title);
     }

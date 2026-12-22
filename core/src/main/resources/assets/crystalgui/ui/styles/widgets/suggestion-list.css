@@ -1,0 +1,15 @@
+/* The list a text box opens with what could go in it. Each kind has its own look: .chip-suggestions in config-panel.css,
+ * .emoji-shortcodes in emoji-picker.css.
+ *
+ *   popover
+ *     .suggestion-scroller
+ *       .suggestion-rows
+ *         a row                     :state(active), the one Enter chooses
+ *         .suggestion-separator
+ */
+
+/* A list with too little room beside its box scrolls, instead of running past it */
+.suggestion-scroller {
+    min-height: 0;
+    flex-shrink: 1;
+}

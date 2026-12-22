@@ -129,12 +129,7 @@
 
     &:state(failed) { color: var(--error); }
 
-    .tree-twisty {
-        width: 24px;
-        height: 24px;
-        flex-shrink: 0;
-    }
-
+    /* The arrow is in the row's line, so the rules every tree has can't reach it */
     &:state(collapsed) .tree-twisty { overlay: shape("chevron-right"); }
     &:state(expanded) .tree-twisty { overlay: shape("chevron-down"); }
 }

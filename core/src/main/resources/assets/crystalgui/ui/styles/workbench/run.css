@@ -57,7 +57,7 @@ runpanel .__run-rail__ listview {
     flex-grow: 1;
 }
 
-runpanel .__run-rail__ .__row__ {
+runpanel .__run-rail__ .list-row {
     flex-direction: row;
     align-items: center;
     width: 100%;
@@ -67,11 +67,11 @@ runpanel .__run-rail__ .__row__ {
     gap: 12px;
 }
 
-runpanel .__run-rail__ .__row__:hover {
+runpanel .__run-rail__ .list-row:hover {
     background-color: var(--run-rail-hover-bg);
 }
 
-runpanel .__run-rail__ .__row__.__selected__ {
+runpanel .__run-rail__ .list-row:state(selected) {
     background-color: var(--run-rail-selected-bg);
 }
 
@@ -134,7 +134,7 @@ runpanel .__run-body__ > splitview {
     height: 100%;
 }
 
-runpanel splitview .__split-pane__ {
+runpanel splitview .split-pane {
     flex-direction: column;
 }
 

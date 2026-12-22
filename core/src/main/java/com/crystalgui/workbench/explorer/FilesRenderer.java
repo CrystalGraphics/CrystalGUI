@@ -17,6 +17,7 @@ import com.crystalgui.widget.collection.tree.TreeRenderer;
 import com.crystalgui.core.collection.tree.TreeRow;
 import com.crystalgui.workbench.decoration.FileDecoration;
 import com.crystalgui.ui.service.Input;
+import com.crystalgui.widget.collection.tree.TreeView;
 
 import javax.annotation.Nullable;
 
@@ -67,7 +68,7 @@ final class FilesRenderer implements TreeRenderer<CgPath> {
         // how the editor's gutter arrows ended up toggling whichever row their slot was first used
         // for. A recycled row keeps its slots and bind() only ever writes into them.
         UIElement twisty = new UIElement();
-        twisty.addClass(ProjectFileTree.TWISTY_CLASS);
+        twisty.addClass(TreeView.TWISTY_CLASS);
         // A SYMBOL ICON, because a `.java` row is a DECLARATION and the rest are not.
         //
         // The same widget the completion popup and a library tab build, so a class glyph cannot come to

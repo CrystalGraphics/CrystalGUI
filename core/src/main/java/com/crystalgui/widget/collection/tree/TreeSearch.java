@@ -83,10 +83,10 @@ public final class TreeSearch<T> {
     public static final String CLOSE_CLASS = "find-bar-close";
 
     /** On each option toggle inside the box — Cc, W, .* */
-    public static final String OPTION_CLASS = "__search-option__";
+    public static final String OPTION_CLASS = "search-option";
 
     /** On a toggle that is on. @see #addOption */
-    public static final String OPTION_ON_CLASS = "__on__";
+    public static final String OPTION_ON_STATE = "on";
 
     /** On the count while a query matches nothing. */
     public static final String NOT_FOUND_STATE = "not-found";
@@ -109,7 +109,7 @@ public final class TreeSearch<T> {
      * one appeared. Nothing in CSS can ask "is there a visible sibling above me", so the component says
      * so instead.</p>
      */
-    public static final String SEARCHING_CLASS = "__searching__";
+    public static final String SEARCHING_STATE = "searching";
 
     /** On a row whose own name matches, in Highlight mode. */
     public static final String MATCH_STATE = "search-match";
@@ -476,11 +476,11 @@ public final class TreeSearch<T> {
         // THE TOGGLES GO IN THE BOX, not in the bar -- see the field's note. Mounted here rather than by
         // each host, because they are the component's own state: a host that wants fewer declines them in
         // CSS, the way the navigator already declines the mode button and the count.
-        addOption(Control.MATCH_CASE, "__option-match-case__", "Match Case", "Alt+C", CgKeyCodes.KEY_C,
+        addOption(Control.MATCH_CASE, "search-option-match-case", "Match Case", "Alt+C", CgKeyCodes.KEY_C,
                 () -> searchOptions.matchCase(), v -> searchOptions = searchOptions.withMatchCase(v));
-        addOption(Control.WORDS, "__option-words__", "Words", "Alt+W", CgKeyCodes.KEY_W,
+        addOption(Control.WORDS, "search-option-words", "Words", "Alt+W", CgKeyCodes.KEY_W,
                 () -> searchOptions.wholeWords(), v -> searchOptions = searchOptions.withWholeWords(v));
-        addOption(Control.REGEX, "__option-regex__", "Regex", "Alt+X", CgKeyCodes.KEY_X,
+        addOption(Control.REGEX, "search-option-regex", "Regex", "Alt+X", CgKeyCodes.KEY_X,
                 () -> searchOptions.regex(), v -> searchOptions = searchOptions.withRegex(v));
         bar.append(box);
         bar.append(count);
@@ -705,8 +705,7 @@ public final class TreeSearch<T> {
             // set, and invalidateStyleMatch is protected -- so a toggle flipped from a listener would be
             // drawn in the state it had just left until something else happened to dirty it. A class change
             // is what the engine is guaranteed to notice.
-            if (next) option.addClass(OPTION_ON_CLASS);
-            else option.removeClass(OPTION_ON_CLASS);
+            option.setState(OPTION_ON_STATE, next);
             onOptionsChanged.emit(searchOptions);
             setQuery(query);
             apply();
@@ -753,8 +752,7 @@ public final class TreeSearch<T> {
         StyleGroup.inlinePipeline(bar.getStyle().getLayoutGroup(),
                 l -> l.display(searching ? TaffyDisplay.FLEX : TaffyDisplay.NONE));
         if (host != null) {
-            if (searching) host.addClass(SEARCHING_CLASS);
-            else host.removeClass(SEARCHING_CLASS);
+            host.setState(SEARCHING_STATE, searching);
         }
         if (!searching) return;
         writingBack = true;

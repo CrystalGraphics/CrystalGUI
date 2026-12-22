@@ -1,40 +1,46 @@
+/* The frame rate and timings that F3 shows over everything.
+ *
+ *   framestats                  :state(hidden)
+ *     .frame-stats-row          :state(good | warn | bad), :state(spark) for the bar chart, :state(hidden)
+ *                               .frame-stats-head on the first one
+ *
+ * The chart's slower bars are ::highlight(framestats-warn) and ::highlight(framestats-bad).
+ * A theme sets --frame-stats-*.
+ */
+
 framestats {
     top: 4px;
     right: 160px;
-    padding: 8px 12px;
-    background-color: var(--frame-stats-bg, #0C0C0C96);
-    border-radius: 6px;
     max-width: 600px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background-color: var(--frame-stats-bg);
+    color: var(--frame-stats-fg);
     font-family: "JetBrains Mono";
-    color: var(--frame-stats-fg, #C3CCD4);
+
+    &:state(hidden),
+    :state(hidden) {
+        display: none;
+    }
+
+    .frame-stats-row {
+        font-size: var(--font-size-caption);
+    }
+
+    .frame-stats-head {
+        color: var(--frame-stats-head-fg);
+        font-size: var(--font-size-small);
+    }
+
+    :state(spark) {
+        color: var(--frame-stats-good);
+        cursor: pointer;
+
+        &::highlight(framestats-warn) { color: var(--frame-stats-warn); }
+        &::highlight(framestats-bad)  { color: var(--frame-stats-bad); }
+    }
+
+    :state(good) { color: var(--frame-stats-good); }
+    :state(warn) { color: var(--frame-stats-warn); }
+    :state(bad)  { color: var(--frame-stats-bad); }
 }
-
-framestats .__row__ {
-    font-size: 14px;
-}
-
-framestats .__head__ {
-    font-size: 16px;
-    color: var(--frame-stats-head-fg, #F0F4F8);
-}
-
-/* The row's colour is chosen by FrameStats.Health. */
-framestats.__hidden__,
-framestats .__hidden__ {
-    display: none;
-}
-
-framestats .__spark__ {
-    color: var(--frame-stats-good, #7FD08C);
-    cursor: pointer;
-}
-
-.__spark__::highlight(framestats-warn) { color: var(--frame-stats-warn, #E8C061); }
-
-.__spark__::highlight(framestats-bad)  { color: var(--frame-stats-bad,  #E86A5C); }
-
-framestats .__good__ { color: var(--frame-stats-good, #7FD08C); }
-
-framestats .__warn__ { color: var(--frame-stats-warn, #E8C061); }
-
-framestats .__bad__  { color: var(--frame-stats-bad,  #E86A5C); }

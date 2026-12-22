@@ -131,7 +131,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             .item(EmojiCommands.EMOJI);
 
     /** On a field with {@link #setEmojiButton} on: its right padding holds the button. */
-    public static final String EMOJI_BUTTON_CLASS = "__has-emoji-button__";
+    public static final String EMOJI_BUTTON_STATE = "has-emoji-button";
 
     public static final State<TextField, Mode> MODE =
             State.of("mode", StateTypes.enumOf(Mode.class), TextField::getMode, TextField::setMode, Mode.STRING)
@@ -243,7 +243,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
      * {@code :invalid}: the text is well-formed and still commits, which is what lets the owner offer a free
      * name instead. @see #setConflicting
      */
-    public static final String CONFLICT_CLASS = "__conflict__";
+    public static final String CONFLICT_STATE = "conflict";
 
     /** Exactly what's in the box, valid or not. */
     private String text = "";
@@ -725,22 +725,21 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     }
 
     /**
-     * Marks the text as naming something that already exists — drawn by {@link #CONFLICT_CLASS}.
+     * Marks the text as naming something that already exists — drawn by {@link #CONFLICT_STATE}.
      *
      * <pre>{@code
      * field.onTextChanged.connect(text -> field.setConflicting(siblingHas(text)));
      * }</pre>
      */
     public TextField setConflicting(boolean conflicting) {
-        if (conflicting != hasClass(CONFLICT_CLASS)) {
-            if (conflicting) addClass(CONFLICT_CLASS);
-            else removeClass(CONFLICT_CLASS);
+        if (conflicting != hasState(CONFLICT_STATE)) {
+            setState(CONFLICT_STATE, conflicting);
         }
         return this;
     }
 
     public boolean isConflicting() {
-        return hasClass(CONFLICT_CLASS);
+        return hasState(CONFLICT_STATE);
     }
 
     /** Marks the whole value invalid without preventing editing. */
@@ -1117,13 +1116,12 @@ public class TextField extends UIElement implements Measurable, DataProvider {
      * new TextField().setEmojiButton(true);
      * }</pre>
      *
-     * <p>The button sits in the right padding, which {@link #EMOJI_BUTTON_CLASS} widens; a field with emoji turned off
+     * <p>The button sits in the right padding, which {@link #EMOJI_BUTTON_STATE} widens; a field with emoji turned off
      * ({@link #setEmojiShortcodes}) shows none.</p>
      */
     public TextField setEmojiButton(boolean on) {
         emojiButton = on;
-        if (on) addClass(EMOJI_BUTTON_CLASS);
-        else removeClass(EMOJI_BUTTON_CLASS);
+        setState(EMOJI_BUTTON_STATE, on);
         return this;
     }
 

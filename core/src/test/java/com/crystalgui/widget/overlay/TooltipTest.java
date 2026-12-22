@@ -189,7 +189,7 @@ public class TooltipTest extends UiDocumentTestBase {
         assertEquals("centred on the button rather than sharing its top edge",
                 anchorCentre, tipCentre, 0.5f);
         assertTrue("and the sheet is told, so the gap stops being a vertical margin",
-                tip.hasClass(Tooltip.BESIDE_CLASS));
+                tip.hasState(Tooltip.BESIDE_STATE));
     }
 
     @Test

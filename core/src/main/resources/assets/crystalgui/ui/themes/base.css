@@ -163,11 +163,17 @@ theme {
     --menu-item-focus-bg: var(--hover-bg);
     --menu-mark: var(--fg);
     --menu-separator: var(--menu-border);
+    --menu-radius: var(--radius-control);
+    --menu-shadow: var(--shadow-popup);
+    /* A backdrop-filter, such as var(--glass), which needs a see-through --menu-bg. The same for the two below */
+    --menu-glass: none;
 
     /* Tooltips */
     --tooltip-fg: var(--fg);
     --tooltip-bg: light-dark(#FFFFFFF5, #2B2D30);
     --tooltip-border: light-dark(#00000030, #323438);
+    --tooltip-shadow: none;
+    --tooltip-glass: none;
 
     /* Dialogs */
     --dialog-bg: var(--surface-panel);
@@ -181,6 +187,9 @@ theme {
     --dialog-title-bg: var(--surface-base);
     --dialog-title-fg: var(--fg);
     --dialog-backdrop: light-dark(#00000040, #00000080);
+    --dialog-radius: 0px;
+    --dialog-shadow: var(--shadow-popup);
+    --dialog-glass: none;
     --dialog-picker-bg: light-dark(#F2F2F4D0, #2E2E2E76);
 
     /* Tabs */
@@ -239,6 +248,15 @@ theme {
     --progress-hide-fg: var(--link);
     --progress-hide-hover-fg: var(--accent-hover);
     --radar-web: var(--border-base);
+    --radar-fill: #FFFFFF6D;
+
+    /* The frame rate and timings F3 shows */
+    --frame-stats-bg: #0C0C0C96;
+    --frame-stats-fg: #C3CCD4;
+    --frame-stats-head-fg: #F0F4F8;
+    --frame-stats-good: #7FD08C;
+    --frame-stats-warn: #E8C061;
+    --frame-stats-bad: #E86A5C;
 
     /* The colour picker */
     --color-picker-channel-fg: var(--fg-secondary);
@@ -741,6 +759,9 @@ theme {
     --builder-tag-fg: var(--fg-on-accent);
     --builder-handle-bg: var(--fg-on-accent);
     --builder-guide: var(--error);
+    /* The transform's centre is drawn over the page, whose colours are the player's: white on a dark halo shows on any */
+    --builder-pivot: #FFFFFF;
+    --builder-pivot-halo: #0D0F14C0;
     --kind-glyph-layout: light-dark(#8C8780, #AEA79C);
     --kind-glyph-text: #CAA875;
     --kind-glyph-control: light-dark(#4E93DE, #75B1ED);
@@ -753,6 +774,20 @@ theme {
     --kind-glyph-collection-selected: light-dark(#7B51AE, #E9BAFF);
     --kind-glyph-overlay-selected: light-dark(#237F79, #8CEFE8);
     --kind-glyph-addon-selected: light-dark(#357F5E, #9EF2CB);
+
+    /* The Style Lab, and the samples beside the Inspector's rows */
+    --style-lab-ground-dark: #000000;
+    --style-lab-ground-light: #FFFFFF;
+    --style-lab-specimen-bg: light-dark(#00000012, #FFFFFF14);
+    --style-lab-specimen-on-light: #00000014;
+    --style-lab-mark: #DFE1E5;
+    --style-lab-mark-on-light: #1E1F22;
+    --style-lab-ghost: #7A7A7A;
+    --style-lab-shape-1: #E0398A;
+    --style-lab-shape-2: #F08A24;
+    --style-lab-shape-3: #2BC7A8;
+    --style-lab-shape-4: #3C5BF0;
+    --style-lab-shape-5: #8B3CF0;
 
     /* The profiler */
     --profiler-strip-bg: var(--surface-recessed);

@@ -72,10 +72,10 @@ public class MaskControl extends ValueControl<Set<String>> {
             MaskControl.class, "maskcontrol", FLAGS, Set.of(), CHANGED);
 
 
-    public static final String TOGGLE_CLASS = "__toggle__";
-    public static final String CHEVRON_CLASS = "__chevron__";
-    public static final String PANEL_CLASS = "__mask-panel__";
-    public static final String ROW_CLASS = "__mask-row__";
+    public static final String TOGGLE_CLASS = "mask-toggle";
+    public static final String CHEVRON_CLASS = "mask-chevron";
+    public static final String PANEL_CLASS = "mask-panel";
+    public static final String ROW_CLASS = "mask-row";
 
     private final List<String> options;
 
@@ -90,7 +90,6 @@ public class MaskControl extends ValueControl<Set<String>> {
         super(NAME, descriptor, defaultValue == null ? Set.of() : Set.copyOf(defaultValue));
         this.options = descriptor.options();
         this.emptyText = descriptor.emptyText();
-        addClass("__mask__");
         toggle = new Button("");
         toggle.addClass(TOGGLE_CLASS);
         UIElement chevron = new UIElement();

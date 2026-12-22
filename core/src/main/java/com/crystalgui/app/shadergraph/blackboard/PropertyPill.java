@@ -209,7 +209,7 @@ public class PropertyPill extends UIElement {
                         // Nothing to move: the pill stays put, the ghost follows the cursor and the DROP
                         // does the work. The controller still needs a listener -- that is the gesture.
                     }
-                }).preview(DragPreview.of(name.getText()).styled("__row-ghost__"));
+                }).preview(DragPreview.of(name.getText()).styled("row-ghost"));
     }
 
     public void beginRename() {

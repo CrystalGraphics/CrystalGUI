@@ -63,12 +63,12 @@ import lombok.Getter;
  *
  * <p>A modeless panel therefore needs a <b>close button</b>, which browsers leave entirely to the author
  * because their dialogs ship no chrome. This one has chrome — a title bar to drag — so it carries a
- * {@code __close__} button too.</p>
+ * {@code dialog-close} button too.</p>
  *
  * <h3>Moving is ours</h3>
  * <p>Nothing in CSS or HTML moves an element by pointer; every draggable window on the web is library
  * code over pointer events, and so is this. It runs on P2's positional drag from the
- * {@code __title-bar__}, and writes {@code left}/{@code top} at <b>{@code INLINE}</b> origin — the
+ * {@code dialog-title-bar}, and writes {@code left}/{@code top} at <b>{@code INLINE}</b> origin — the
  * same choice CSS {@code resize} mandates for the size it writes, so the two stay consistent and an
  * author's {@code !important} can still pin a dialog in place.</p>
  */
@@ -98,25 +98,25 @@ public class Dialog extends UIElement {
                     .build());
 
 
-    public static final String TITLE_BAR_CLASS = "__title-bar__";
-    /** On the title text, so a theme can reach it — the same {@code __label__} hook Button and
+    public static final String TITLE_BAR_CLASS = "dialog-title-bar";
+    /** On the title text, so a theme can reach it — the same hook Button and
      * Checkbox use for theirs. */
-    public static final String LABEL_CLASS = "__label__";
-    public static final String CONTENT_CLASS = "__content__";
-    public static final String CLOSE_CLASS = "__close__";
+    public static final String LABEL_CLASS = "dialog-title";
+    public static final String CONTENT_CLASS = "dialog-content";
+    public static final String CLOSE_CLASS = "dialog-close";
     /** The modal scrim, {@code ::backdrop} to a sheet — see {@link #showModal()}. */
-    public static final String BACKDROP_CLASS = "__backdrop__";
+    public static final String BACKDROP_CLASS = "dialog-backdrop";
 
     /**
-     * On the dialog while it is open — the same name and the same job as {@code Popover.OPEN_CLASS}.
+     * On the dialog while it is open.
      *
      * <p>Without it a dialog has no CSS-visible open state, and so cannot be <b>animated at all</b>: a box
      * coming out of {@code display: none} has no previous opacity to interpolate from, which is the exact
      * problem {@code @starting-style} exists to solve on the web. The pair — a resting value in the base
      * rule and the open value on this class — is what gives a transition something to run between, and it
-     * is the arrangement {@code menu .__items__} already uses.</p>
+     * is the arrangement {@code menu::part(items)} already uses.</p>
      */
-    public static final String OPEN_CLASS = "__open__";
+    public static final String OPEN_STATE = "shown";
 
     /** {@code :state(pulse)}, on a modal once a click was swallowed by it: the sheet's pulse plays under it. */
     public static final String PULSE_STATE = "pulse";
@@ -618,7 +618,7 @@ public class Dialog extends UIElement {
     public Dialog presentInline() {
         StyleGroup.inlinePipeline(getStyle().getLayoutGroup(),
                 l -> l.display(TaffyDisplay.FLEX).positionType(TaffyPosition.RELATIVE));
-        addClass(OPEN_CLASS);
+        setState(OPEN_STATE, true);
         return this;
     }
 
@@ -636,9 +636,9 @@ public class Dialog extends UIElement {
     private void applyOpenState() {
         boolean showing = open && presented;
         // A CLASS as well as the display write, because a stylesheet cannot see an IMPORTANT-origin
-        // layout value. @see #OPEN_CLASS
+        // layout value. @see #OPEN_STATE
         if (showing) revealAfterLayout();
-        else removeClass(OPEN_CLASS);
+        else setState(OPEN_STATE, false);
 
         // UNHITTABLE THE MOMENT IT STOPS SHOWING, which `display: none` used to do on its own and no
         // longer does: the sheet's fade names `display` in its transition list, so the box stays laid
@@ -651,7 +651,7 @@ public class Dialog extends UIElement {
     }
 
     /**
-     * Adds {@link #OPEN_CLASS} on the first frame this dialog has a box — <b>not on the frame it opens</b>.
+     * Adds {@link #OPEN_STATE} on the first frame this dialog has a box — <b>not on the frame it opens</b>.
      *
      * <p>That one frame's delay is the whole of why a dialog fades in rather than appearing. Opening
      * writes {@code display: flex} and the class together, so the opacity would go from 0 to 1 on the
@@ -666,17 +666,17 @@ public class Dialog extends UIElement {
      * on the way out.</p>
      */
     private void revealAfterLayout() {
-        if (hasClass(OPEN_CLASS) || revealPending) return;
+        if (hasState(OPEN_STATE) || revealPending) return;
         UIDocument window = document();
         // NO WINDOW MEANS NO FRAMES, so there is nothing to wait for and waiting would hide it forever.
         if (window == null) {
-            addClass(OPEN_CLASS);
+            setState(OPEN_STATE, true);
             return;
         }
         revealPending = true;
         window.scheduler().afterLayout(this, (delta, self) -> {
             revealPending = false;
-            if (open && presented) addClass(OPEN_CLASS);
+            if (open && presented) setState(OPEN_STATE, true);
             { self.disconnect(); return; }
         });
     }
@@ -1080,7 +1080,7 @@ public class Dialog extends UIElement {
      * What a peer is told about: <b>the content</b>, never the title bar and the content box.
      *
      * <p>Those two are scaffolding this widget builds in its own constructor, and they are light
-     * children because a sheet reaches through them ({@code dialog .__title-bar__ .__close__} - a part
+     * children because a sheet reaches through them ({@code dialog .dialog-title-bar .dialog-close} - a part
      * under a part, which {@code ::part()} cannot spell), so this widget may not have a shadow tree to
      * make them undescribed for free.</p>
      *

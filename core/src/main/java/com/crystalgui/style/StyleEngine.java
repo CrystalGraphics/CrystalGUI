@@ -906,7 +906,7 @@ public final class StyleEngine {
                 if (!matching.contains(element)) level(levels, depthOf(element)).add(element);
             }
             // NAMES WHAT IS CHURNING, not merely how much. "Style is slow" is not actionable; "2,143
-            // elements re-matched, 2,000 of them .__error-stripe__" is a fix. On the blame channel: it asks
+            // elements re-matched, 2,000 of them errorstripe" is a fix. On the blame channel: it asks
             // who is churning, and eight shifting counters a batch would bury the frame's own.
             if (CgTrace.isEnabled(UiTrace.BLAME)) profileBatch(matching);
             if (recordRematches) rematchedForTesting.addAll(matching);

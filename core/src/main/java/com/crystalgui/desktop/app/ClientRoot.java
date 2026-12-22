@@ -38,23 +38,47 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
      * What puts it in a surface and at the document's corner, clipping what overflows it as a browser's viewport does:
      * nothing past the window shows, so its surface is never larger than the window. Installed with the document.
      */
-    public static final String SHEET = ".__client__ { position: absolute; left: 0px; top: 0px; will-change: transform;"
-            + " overflow: clip; }"
-            + " .__client-viewport__ { width: 100%; height: 100%; }"
-            + " .__client-front__ { z-index: 1; }"
-            + " .__client-caption__ { flex-direction: row; align-items: center; }"
-            + " .__client-centred__ { width: 100%; height: 100%; align-items: center; justify-content: center; }";
+    public static final String SHEET = """
+            clientroot {
+                position: absolute;
+                left: 0;
+                top: 0;
+                overflow: clip;
+                will-change: transform;
+            }
+
+            clientroot:state(front) {
+                z-index: 1;
+            }
+
+            clientroot:state(caption) {
+                flex-direction: row;
+                align-items: center;
+            }
+
+            .client-viewport {
+                width: 100%;
+                height: 100%;
+            }
+
+            .client-centred {
+                width: 100%;
+                height: 100%;
+                justify-content: center;
+                align-items: center;
+            }
+            """;
 
     /** On an element filling a client that centres its content at its own size: a screen's, unless it fills. */
-    public static final String CENTRED = "__client-centred__";
+    public static final String CENTRED = "client-centred";
 
     /** What the sheets address it by. */
     public static final Name NAME = DesktopKinds.CLIENT_ROOT;
 
-    private static final String CLASS = "__client__";
-    private static final String FRONT = "__client-front__";
-    private static final String CAPTION = "__client-caption__";
-    private static final String VIEWPORT = "__client-viewport__";
+    /** Set on the client that's in front of its application's others. */
+    public static final String FRONT_STATE = "front";
+    private static final String CAPTION_STATE = "caption";
+    private static final String VIEWPORT = "client-viewport";
 
     @Nullable
     private volatile Surface surface;
@@ -79,7 +103,6 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
 
     public ClientRoot() {
         super(NAME);
-        addClass(CLASS);
         // Each frame, after a zoom is applied and before layout: the slot in the units of the scale it lays out at
         onConnected(() -> {
             UIDocument document = document();
@@ -114,7 +137,7 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
 
     /** Lays its content out as a caption's bar: a row at its natural width. The application's thread. */
     void asCaption() {
-        addClass(CAPTION);
+        setState(CAPTION_STATE, true);
     }
 
     /** As {@link #asCaption()}, in {@code window}'s caption: in that window's theme, as it is and as it changes. */
@@ -142,7 +165,7 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
     // The viewport, first so the floats a workbench puts over it stay above; a caption's content sits here directly,
     // measured at its natural size
     private UIElement holder() {
-        if (hasClass(CAPTION)) return this;
+        if (hasState(CAPTION_STATE)) return this;
         if (viewport == null) {
             // The content is the viewport's size, as the initial containing block: its percentages are the window's,
             // and only what overflows it scrolls
@@ -295,7 +318,7 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
      * The application's thread.
      */
     void front(boolean on) {
-        toggleClass(FRONT, on);
+        setState(FRONT_STATE, on);
     }
 
     /** The page whose {@link #glass} this is; null for none. The application's thread. */

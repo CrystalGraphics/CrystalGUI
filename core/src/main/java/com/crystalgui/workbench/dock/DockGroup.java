@@ -84,13 +84,6 @@ public class DockGroup extends UIElement {
     /** The stable container a pane's view is moved into when its panel is the active one. */
     public static final String PANE_HOST_CLASS = "__pane-host__";
 
-    /**
-     * The caret between two tabs showing where a reorder would land.
-     *
-     * <p>An alias for {@link InsertionMarker#MARKER_CLASS} now — the class moved with the widget, and the
-     * thickness with it. Kept because this is the name every dock theme already selects on.</p>
-     */
-    public static final String INSERTION_CLASS = InsertionMarker.MARKER_CLASS;
 
     private final DockArea area;
     private final DockLeaf leaf;

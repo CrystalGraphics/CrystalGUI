@@ -32,7 +32,7 @@ public enum PseudoClasses {
      * names it {@code :focus-within}, and IntelliJ's "active tool window" is defined as the one
      * owning the focus — and both mark it on the TAB rather than by outlining the whole region.</p>
      *
-     * <p>It was very nearly a {@code __focused__} class maintained by hand in ViewContainer and
+     * <p>It was very nearly a {@code focused} class maintained by hand in ViewContainer and
      * DockGroup instead. That is the same behaviour with a worse name, two copies to keep in step,
      * and no answer for the next container that wants it. The invariant that an unknown pseudo-class
      * poisons the whole sheet is an argument for EXTENDING this set deliberately, not for routing

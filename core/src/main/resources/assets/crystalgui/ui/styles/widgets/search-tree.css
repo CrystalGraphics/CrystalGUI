@@ -1,17 +1,29 @@
+/* A tree with a search box over it.
+ *
+ *   searchtree
+ *     .search-tree-field        a searchfield
+ *     .search-tree-list         a treeview
+ *     .search-tree-empty        what it says when nothing matches
+ *
+ * Its rows are in create-menu.css, whose menus are made of them.
+ * The letters that match are ::highlight(search-match), here and in every other list with a search.
+ * A theme sets --search-match-fg.
+ */
+
 searchtree {
     width: 100%;
     height: 0;
-    flex-grow: 1;
-    flex-shrink: 1;
     flex-direction: column;
-    gap: 4px;
-}
-
-searchtree > .__items__ {
-    width: 100%;
-    height: 0;
     flex-grow: 1;
     flex-shrink: 1;
+    gap: 4px;
+
+    > .search-tree-list {
+        width: 100%;
+        height: 0;
+        flex-grow: 1;
+        flex-shrink: 1;
+    }
 }
 
 ::highlight(search-match) {

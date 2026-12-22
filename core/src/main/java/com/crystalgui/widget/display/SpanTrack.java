@@ -44,7 +44,7 @@ public class SpanTrack extends TimelineTrack {
     public static final Name NAME = Name.of("spantrack");
 
     /** The class a sheet sizes the rows with. */
-    public static final String ROW_CLASS = "__span-row__";
+    public static final String ROW_CLASS = "span-row";
 
     /**
      * The name a caller gives a stretch of time nothing measured.

@@ -42,7 +42,7 @@ texteditor {
     isolation: isolate;
 
     /* Room for the scrollbar over it */
-    &.__v-gutter__ {
+    &:state(gutter) {
         padding-right: var(--scrollbar-gutter, 14px);
     }
 

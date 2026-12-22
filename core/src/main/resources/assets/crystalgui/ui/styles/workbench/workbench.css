@@ -14,7 +14,7 @@
     height: 0;
 }
 
-workbench button.__labelled__,
+workbench button:state(labelled),
 workbench dropdown {
     border-width: 2px;
     border-style: solid;
@@ -24,28 +24,28 @@ workbench dropdown {
 }
 
 /* A form's dropdown keeps its field's colour */
-workbench button.__labelled__,
-workbench dropdown:not(.__config-control__ dropdown) {
+workbench button:state(labelled),
+workbench dropdown:not(:state(config-control) dropdown) {
     background: #00000000;
 }
 
-workbench button.__labelled__:hover,
-workbench dropdown:not(.__config-control__ dropdown):hover {
+workbench button:state(labelled):hover,
+workbench dropdown:not(:state(config-control) dropdown):hover {
     background: var(--workbench-control-hover-bg);
 }
 
-workbench button.__labelled__:active,
-workbench dropdown:not(.__config-control__ dropdown):active {
+workbench button:state(labelled):active,
+workbench dropdown:not(:state(config-control) dropdown):active {
     background: var(--workbench-control-pressed-bg);
 }
 
-workbench button.__labelled__:disabled,
-workbench dropdown:not(.__config-control__ dropdown):disabled {
+workbench button:state(labelled):disabled,
+workbench dropdown:not(:state(config-control) dropdown):disabled {
     background: #00000000;
 }
 
-workbench .__config-toolbar__ .__config-control__ button.__labelled__,
-workbench .__config-toolbar__ .__config-control__ dropdown {
+workbench .config-toolbar :state(config-control) button:state(labelled),
+workbench .config-toolbar :state(config-control) dropdown {
     background: #00000000;
     border-width: 2px;
     border-style: solid;
@@ -54,17 +54,16 @@ workbench .__config-toolbar__ .__config-control__ dropdown {
     padding-right: 12px;
 }
 
-workbench .__config-toolbar__ .__config-control__ button.__labelled__:hover,
-workbench .__config-toolbar__ .__config-control__ dropdown:hover {
+workbench .config-toolbar :state(config-control) button:state(labelled):hover,
+workbench .config-toolbar :state(config-control) dropdown:hover {
     background: var(--workbench-control-hover-bg);
 }
 
-workbench .__config-toolbar__ .__config-control__ button.__labelled__:active,
-workbench .__config-toolbar__ .__config-control__ dropdown:active {
+workbench .config-toolbar :state(config-control) button:state(labelled):active,
+workbench .config-toolbar :state(config-control) dropdown:active {
     background: var(--workbench-control-pressed-bg);
 }
 
-workbench checkbox .__mark__,
 workbench checkbox::part(mark) {
     background: #00000000;
     border-width: 2px;
@@ -73,24 +72,20 @@ workbench checkbox::part(mark) {
     border-radius: var(--radius-control);
 }
 
-workbench checkbox:checked .__mark__,
 workbench checkbox:checked::part(mark) {
     background: #00000000;
     color: var(--checkbox-checked-fg);
     overlay: shape("checkmark");
 }
 
-workbench checkbox:hover .__mark__,
 workbench checkbox:hover::part(mark) {
     background: var(--workbench-control-hover-bg);
 }
 
-workbench checkbox:active .__mark__,
 workbench checkbox:active::part(mark) {
     background: var(--workbench-control-pressed-bg);
 }
 
-workbench checkbox:disabled .__mark__,
 workbench checkbox:disabled::part(mark) {
     background: #00000000;
     border-color: var(--button-border);
@@ -123,19 +118,19 @@ workbench .__dock__ {
     min-width: 240px;
 }
 
-workbench splitview > .__divider__ {
+workbench splitview > .split-divider {
     width: var(--panel-gap);
     background: none;
 }
 
-workbench splitview > .__divider__:hover,
-workbench splitview > .__divider__:active,
-workbench splitview.__vertical__ > .__divider__:hover,
-workbench splitview.__vertical__ > .__divider__:active {
+workbench splitview > .split-divider:hover,
+workbench splitview > .split-divider:active,
+workbench splitview:state(vertical) > .split-divider:hover,
+workbench splitview:state(vertical) > .split-divider:active {
     background: none;
 }
 
-workbench splitview.__vertical__ > .__divider__ {
+workbench splitview:state(vertical) > .split-divider {
     width: auto;
     height: var(--panel-gap);
 }

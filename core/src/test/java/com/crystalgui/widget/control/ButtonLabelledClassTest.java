@@ -17,9 +17,9 @@ public class ButtonLabelledClassTest {
     @Test
     public void anIconOnlyButtonIsNotLabelled() {
         assertFalse("a button built with no text is chrome, not a control",
-                new Button("").hasClass(Button.LABELLED_CLASS));
+                new Button("").hasState(Button.LABELLED_STATE));
         assertTrue("a button with a label is a control", new Button("Preview")
-                .hasClass(Button.LABELLED_CLASS));
+                .hasState(Button.LABELLED_STATE));
     }
 
     /** It follows the text, since a caller may set or clear it later. */
@@ -27,9 +27,9 @@ public class ButtonLabelledClassTest {
     public void theClassFollowsTheText() {
         Button button = new Button("");
         button.setText("Save");
-        assertTrue("gaining a label makes it a control", button.hasClass(Button.LABELLED_CLASS));
+        assertTrue("gaining a label makes it a control", button.hasState(Button.LABELLED_STATE));
 
         button.setText("");
-        assertFalse("and losing one gives the outline back", button.hasClass(Button.LABELLED_CLASS));
+        assertFalse("and losing one gives the outline back", button.hasState(Button.LABELLED_STATE));
     }
 }

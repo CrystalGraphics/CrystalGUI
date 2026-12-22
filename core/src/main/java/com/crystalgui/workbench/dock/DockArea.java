@@ -1806,7 +1806,7 @@ public class DockArea extends UIElement implements MinimumSize {
      * screen. A tab is a pill with the icon and the label inline, and the same ghost over a tab strip
      * reads as a different kind of object being dragged. One class, and the sheet says the rest.</p>
      */
-    public static final String TAB_GHOST_CLASS = "__tab-ghost__";
+    public static final String TAB_GHOST_CLASS = "tab-ghost";
 
     private void registerDropHandling() {
         // Over and Drop bubble, so listening on the area alone covers every group inside it. Doing it per

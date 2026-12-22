@@ -1,183 +1,199 @@
+/* Text with headings, lists, tables and code: documentation, release notes, help.
+ *
+ *   markupview
+ *     .markup-paragraph            :state(link-hover) while the mouse is over a link in it
+ *     .markup-heading              .markup-h1 to .markup-h6
+ *     .markup-code > text
+ *     .markup-list
+ *       .markup-item
+ *         .markup-bullet, .markup-item-body
+ *     .markup-quote
+ *       .markup-quote-rule, .markup-item-body
+ *     .markup-definitions
+ *       .markup-definition
+ *         .markup-term, .markup-detail
+ *     .markup-table                its border-color is the colour of the grid's lines, which MarkupView draws
+ *       .markup-caption
+ *       .markup-row > .markup-cell            .markup-header-cell in a table's first row
+ *
+ * Inside a paragraph, a heading or a bullet: ::highlight(markup-code | markup-strong | markup-emphasis), and in a
+ * paragraph ::highlight(markup-link | markup-link-hover).
+ * A theme sets --markup-*.
+ */
+
 markupview {
-    flex-direction: column;
     width: 100%;
+    flex-direction: column;
     gap: 12px;
-}
 
-markupview .__markup-paragraph__ {
-    width: 100%;
-    white-space: normal;
-}
+    /* ── Text ────────────────────────────────────────────────────────── */
 
-markupview .__markup-paragraph__::highlight(markup-code),
-markupview .__markup-heading__::highlight(markup-code),
-markupview .__markup-bullet__::highlight(markup-code) {
-    color: var(--markup-code-fg);
-    background-color: var(--markup-code-bg);
-    padding-left: 6px;
-    padding-right: 6px;
-    border-radius: 6px;
-}
+    .markup-paragraph,
+    .markup-heading {
+        width: 100%;
+        white-space: normal;
 
-markupview .__markup-paragraph__::highlight(markup-strong),
-markupview .__markup-heading__::highlight(markup-strong) {
-    font-weight: bold;
-}
+        &::highlight(markup-strong) {
+            font-weight: bold;
+        }
 
-markupview .__markup-paragraph__::highlight(markup-emphasis),
-markupview .__markup-heading__::highlight(markup-emphasis) {
-    font-style: italic;
-}
+        &::highlight(markup-emphasis) {
+            font-style: italic;
+        }
+    }
 
-markupview .__markup-paragraph__::highlight(markup-link) {
-    color: var(--markup-link-fg);
-}
+    .markup-paragraph,
+    .markup-heading,
+    .markup-bullet {
+        &::highlight(markup-code) {
+            padding-left: 6px;
+            padding-right: 6px;
+            border-radius: 6px;
+            background-color: var(--markup-code-bg);
+            color: var(--markup-code-fg);
+        }
+    }
 
-markupview .__markup-paragraph__::highlight(markup-link-hover) {
-    color: var(--markup-link-fg);
-    text-decoration-line: underline;
-    text-decoration-color: var(--markup-link-fg);
-}
+    .markup-paragraph {
+        &::highlight(markup-link) {
+            color: var(--markup-link-fg);
+        }
 
-markupview .__markup-link-hover__ {
-    cursor: pointer;
-}
+        &::highlight(markup-link-hover) {
+            color: var(--markup-link-fg);
+            text-decoration-line: underline;
+            text-decoration-color: var(--markup-link-fg);
+        }
+    }
 
-markupview .__markup-heading__ {
-    width: 100%;
-    white-space: normal;
-    font-weight: bold;
-    color: var(--markup-heading-fg);
-    margin-top: 4px;
-}
+    :state(link-hover) {
+        cursor: pointer;
+    }
 
-markupview .__markup-h1__ { font-size: 26px; }
+    /* The three smaller levels are the size of the text */
+    .markup-heading {
+        margin-top: 4px;
+        color: var(--markup-heading-fg);
+        font-weight: bold;
+    }
 
-markupview .__markup-h2__ { font-size: 24px; }
+    .markup-h1 { font-size: 26px; }
+    .markup-h2 { font-size: 24px; }
+    .markup-h3 { font-size: 22px; }
 
-markupview .__markup-h3__ { font-size: 22px; }
+    .markup-code {
+        width: 100%;
+        flex-direction: column;
+        padding: 12px;
+        outline: var(--border-width) solid var(--markup-pre-border);
+        border-radius: 6px;
+        background-color: var(--markup-pre-bg);
+        overflow: auto;
 
-markupview .__markup-h4__ { font-size: 20px; }
+        > text {
+            color: var(--markup-pre-fg);
+            font-family: "JetBrains Mono";
+            white-space: nowrap;
+        }
+    }
 
-markupview .__markup-h5__ { font-size: 20px; }
+    /* ── Lists and quotes ────────────────────────────────────────────── */
 
-markupview .__markup-h6__ { font-size: 20px; }
+    .markup-list {
+        width: 100%;
+        flex-direction: column;
+        gap: 4px;
+        padding-left: 28px;
+    }
 
-markupview .__markup-code__ {
-    flex-direction: column;
-    width: 100%;
-    background-color: var(--markup-pre-bg);
-    padding: 12px;
-    border-radius: 6px;
-    overflow: auto;
-    outline-width: 2px;
-    outline-style: solid;
-    outline-color: var(--markup-pre-border);
-}
+    .markup-item {
+        width: 100%;
+        flex-direction: row;
+        gap: 8px;
+    }
 
-markupview .__markup-code__ > text {
-    white-space: nowrap;
-    color: var(--markup-pre-fg);
-    font-family: "JetBrains Mono";
-}
+    .markup-bullet {
+        flex-shrink: 0;
+        color: var(--markup-bullet-fg);
+    }
 
-markupview .__markup-list__ {
-    flex-direction: column;
-    width: 100%;
-    gap: 4px;
-    padding-left: 28px;
-}
+    .markup-item-body {
+        width: 0;
+        flex-direction: column;
+        flex-grow: 1;
+        gap: 8px;
+    }
 
-markupview .__markup-item__ {
-    flex-direction: row;
-    width: 100%;
-    gap: 8px;
-}
+    .markup-quote {
+        width: 100%;
+        flex-direction: row;
+        gap: 12px;
+    }
 
-markupview .__markup-bullet__ {
-    flex-shrink: 0;
-    color: var(--markup-bullet-fg);
-}
+    .markup-quote-rule {
+        width: 4px;
+        flex-shrink: 0;
+        background-color: var(--markup-quote-rule);
+    }
 
-markupview .__markup-item-body__ {
-    flex-direction: column;
-    width: 0;
-    flex-grow: 1;
-    gap: 8px;
-}
+    /* ── Definitions ─────────────────────────────────────────────────── */
 
-markupview .__markup-quote__ {
-    flex-direction: row;
-    width: 100%;
-    gap: 12px;
-}
+    .markup-definitions {
+        width: 100%;
+        flex-direction: column;
+        gap: 8px;
+    }
 
-markupview .__markup-quote-rule__ {
-    width: 4px;
-    flex-shrink: 0;
-    background-color: var(--markup-quote-rule);
-}
+    .markup-definition {
+        width: 100%;
+        flex-direction: row;
+        gap: 16px;
+    }
 
-markupview .__markup-definitions__ {
-    flex-direction: column;
-    width: 100%;
-    gap: 8px;
-}
+    /* MarkupView makes them all as wide as the widest, up to this */
+    .markup-term {
+        max-width: 264px;
+        flex-shrink: 0;
+        color: var(--markup-term-fg);
+        white-space: normal;
+    }
 
-/* One width for the label column, set after layout by MarkupView.alignTerms. */
-markupview .__markup-definition__ {
-    flex-direction: row;
-    width: 100%;
-    gap: 16px;
-}
+    .markup-detail {
+        width: 0;
+        flex-direction: column;
+        flex-grow: 1;
+        gap: 6px;
+    }
 
-markupview .__markup-term__ {
-    flex-shrink: 0;
-    white-space: normal;
-    max-width: 264px;
-    color: var(--markup-term-fg);
-}
+    /* ── Tables ──────────────────────────────────────────────────────── */
 
-markupview .__markup-detail__ {
-    flex-direction: column;
-    width: 0;
-    flex-grow: 1;
-    gap: 6px;
-}
+    .markup-table {
+        width: 100%;
+        flex-direction: column;
+        gap: 4px;
+        border-color: var(--markup-table-rule);
+    }
 
-markupview .__markup-table__ {
-    flex-direction: column;
-    width: 100%;
-    gap: 4px;
-}
+    .markup-caption {
+        padding-bottom: 4px;
+        color: var(--markup-term-fg);
+        white-space: normal;
+    }
 
-markupview .__markup-caption__ {
-    white-space: normal;
-    padding-bottom: 4px;
-    color: var(--markup-term-fg);
-}
+    .markup-row {
+        width: 100%;
+        flex-direction: row;
+    }
 
-markupview .__markup-row__ {
-    flex-direction: row;
-    width: 100%;
-}
+    .markup-cell {
+        flex-direction: column;
+        flex-shrink: 0;
+        padding: 4px 12px;
+        white-space: normal;
+    }
 
-markupview .__markup-cell__ {
-    flex-direction: column;
-    flex-shrink: 0;
-    white-space: normal;
-    padding-left: 12px;
-    padding-right: 12px;
-    padding-top: 4px;
-    padding-bottom: 4px;
-}
-
-markupview .__markup-header-cell__ {
-    font-weight: bold;
-    color: var(--markup-term-fg);
-}
-
-/* Stroked, not boxes: MarkupView.TableGrid reads these two colours. */
-markupview .__markup-table__ {
-    border-color: var(--markup-table-rule);
+    .markup-header-cell {
+        color: var(--markup-term-fg);
+        font-weight: bold;
+    }
 }

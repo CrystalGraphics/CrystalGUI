@@ -251,6 +251,8 @@ Islands Dark's own colours.
 | `--builder-hover` | `var(--accent-hover)` | base.css |
 | `--builder-page-bg` | `var(--surface-editor)` | base.css |
 | `--builder-page-edge` | `var(--border-base)` | base.css |
+| `--builder-pivot` | `#FFFFFF` | base.css |
+| `--builder-pivot-halo` | `#0D0F14C0` | base.css |
 | `--builder-selected` | `var(--accent)` | base.css |
 | `--builder-selected-parent` | `var(--border-strong)` | base.css |
 | `--builder-surface-bg` | `var(--surface-recessed)` | base.css |
@@ -316,8 +318,11 @@ Islands Dark's own colours.
 | `--dialog-close-hover-fg` | `var(--fg-on-accent)` | base.css |
 | `--dialog-edge` | `var(--surface-base)` | base.css |
 | `--dialog-fg` | `var(--fg)` | base.css |
+| `--dialog-glass` | `none` | base.css |
 | `--dialog-picker-bg` | `light-dark(#F2F2F4D0, #2E2E2E76)` | base.css |
 | `--dialog-pulse-border` | `var(--accent)` | base.css |
+| `--dialog-radius` | `0px` | base.css |
+| `--dialog-shadow` | `var(--shadow-popup)` | base.css |
 | `--dialog-title-bg` | `var(--surface-base)` | base.css |
 | `--dialog-title-fg` | `var(--fg)` | base.css |
 | `--diff-added-bg` | `light-dark(#2DA44E26, #2EA04326)` | base.css |
@@ -428,6 +433,12 @@ Islands Dark's own colours.
 | `--font-size-label` | `18px` | base.css |
 | `--font-size-small` | `16px` | base.css |
 | `--font-size-title` | `22px` | base.css |
+| `--frame-stats-bad` | `#E86A5C` | base.css |
+| `--frame-stats-bg` | `#0C0C0C96` | base.css |
+| `--frame-stats-fg` | `#C3CCD4` | base.css |
+| `--frame-stats-good` | `#7FD08C` | base.css |
+| `--frame-stats-head-fg` | `#F0F4F8` | base.css |
+| `--frame-stats-warn` | `#E8C061` | base.css |
 | `--gallery-brand-end` | `#1C6FBF` | base.css |
 | `--gallery-brand-start` | `#2FB36F` | base.css |
 | `--gallery-cell-pair-bg` | `light-dark(#3574F014, #3574F01A)` | base.css |
@@ -581,10 +592,13 @@ Islands Dark's own colours.
 | `--menu-bg` | `var(--surface-base)` | base.css |
 | `--menu-border` | `light-dark(#C4C4C8, #323438)` | base.css |
 | `--menu-fg` | `var(--fg)` | base.css |
+| `--menu-glass` | `none` | base.css |
 | `--menu-item-disabled-fg` | `var(--fg-disabled)` | base.css |
 | `--menu-item-focus-bg` | `var(--hover-bg)` | base.css |
 | `--menu-mark` | `var(--fg)` | base.css |
+| `--menu-radius` | `var(--radius-control)` | base.css |
 | `--menu-separator` | `var(--menu-border)` | base.css |
+| `--menu-shadow` | `var(--shadow-popup)` | base.css |
 | `--modified` | `#E2C08D` | crystal-dark.css |
 | `--motion-fade` | `250ms ease-out` | base.css |
 | `--motion-fade-fast` | `150ms ease-out` | base.css |
@@ -695,6 +709,7 @@ Islands Dark's own colours.
 | `--prompt-caption-fg` | `var(--fg)` | base.css |
 | `--prompt-field-bg` | `var(--surface-recessed)` | base.css |
 | `--prompt-field-fg` | `var(--fg)` | base.css |
+| `--radar-fill` | `#FFFFFF6D` | base.css |
 | `--radar-web` | `var(--border-base)` | base.css |
 | `--radius-card` | `12px` | base.css |
 | `--radius-control` | `8px` | base.css |
@@ -788,6 +803,18 @@ Islands Dark's own colours.
 | `--stripe-error` | `var(--error)` | base.css |
 | `--stripe-info` | `var(--info)` | base.css |
 | `--stripe-warning` | `var(--warning)` | base.css |
+| `--style-lab-ghost` | `#7A7A7A` | base.css |
+| `--style-lab-ground-dark` | `#000000` | base.css |
+| `--style-lab-ground-light` | `#FFFFFF` | base.css |
+| `--style-lab-mark` | `#DFE1E5` | base.css |
+| `--style-lab-mark-on-light` | `#1E1F22` | base.css |
+| `--style-lab-shape-1` | `#E0398A` | base.css |
+| `--style-lab-shape-2` | `#F08A24` | base.css |
+| `--style-lab-shape-3` | `#2BC7A8` | base.css |
+| `--style-lab-shape-4` | `#3C5BF0` | base.css |
+| `--style-lab-shape-5` | `#8B3CF0` | base.css |
+| `--style-lab-specimen-bg` | `light-dark(#00000012, #FFFFFF14)` | base.css |
+| `--style-lab-specimen-on-light` | `#00000014` | base.css |
 | `--success` | `#3C8527` | crystal-dark.css |
 | `--success-icon` | `#5FAD65` | crystal-dark.css |
 | `--surface-base` | `#26282B` | crystal-dark.css |
@@ -919,6 +946,8 @@ Islands Dark's own colours.
 | `--tooltip-bg` | `light-dark(#FFFFFFF5, #2B2D30)` | base.css |
 | `--tooltip-border` | `light-dark(#00000030, #323438)` | base.css |
 | `--tooltip-fg` | `var(--fg)` | base.css |
+| `--tooltip-glass` | `none` | base.css |
+| `--tooltip-shadow` | `none` | base.css |
 | `--tree-dimmed-fg` | `var(--fg-hint)` | base.css |
 | `--tree-drop-border` | `var(--accent)` | base.css |
 | `--tree-editor-bg` | `var(--surface-recessed)` | base.css |

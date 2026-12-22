@@ -109,19 +109,19 @@ public class Tooltip extends UIElement {
      * <p>What the sheet needs to know to stop applying the gap as a vertical margin. Written from the
      * side actually used, not the preference, since {@link AnchoredPlacement} flips.</p>
      */
-    public static final String BESIDE_CLASS = "__beside__";
+    public static final String BESIDE_STATE = "beside";
 
     /** {@code tooltip::part(arrow)}. @see #setArrow */
     public static final String ARROW_PART = "arrow";
 
     /** On a tooltip with an arrow, which the sheet gives a border an arrow can join. */
-    public static final String ARROW_CLASS = "__arrow__";
+    public static final String ARROW_STATE = "arrow";
 
-    /** On a tooltip placed ABOVE its anchor: the sheet turns its gap upward. @see #BESIDE_CLASS */
-    public static final String ABOVE_CLASS = "__above__";
+    /** On a tooltip placed ABOVE its anchor: the sheet turns its gap upward. @see #BESIDE_STATE */
+    public static final String ABOVE_STATE = "above";
 
     /** On a tooltip while it shows, which the sheet fades it in on. */
-    public static final String OPEN_CLASS = "__open__";
+    public static final String OPEN_STATE = "shown";
 
     /** Distance from the anchor's edge, in logical pixels. Zero for the flush look a label wants. */
     private float gap;
@@ -165,7 +165,7 @@ public class Tooltip extends UIElement {
             shadow.remove(arrow);
             arrow = null;
         }
-        toggleClass(ARROW_CLASS, on);
+        setState(ARROW_STATE, on);
         return this;
     }
 
@@ -326,7 +326,7 @@ public class Tooltip extends UIElement {
         StyleGroup.inlinePipeline(getStyle().getLayoutGroup(),
                 l -> l.display(hidden ? TaffyDisplay.NONE : TaffyDisplay.FLEX));
         // The closed state is a declared opacity, so the fade has a value to start from, as a popover's does
-        toggleClass(OPEN_CLASS, !hidden);
+        setState(OPEN_STATE, !hidden);
     }
 
     /**
@@ -361,7 +361,7 @@ public class Tooltip extends UIElement {
     }
 
     /**
-     * Opt IN to a hover delay — {@code tooltip.__wait__} in the sheets.
+     * Opt IN to a hover delay — {@code tooltip.delayed} in the sheets.
      *
      * <p>A tooltip shows immediately by default, because most of them label something the pointer was
      * aimed at and a wait there just makes the answer feel broken. The delay is for the opposite case:
@@ -376,7 +376,7 @@ public class Tooltip extends UIElement {
      *
      * <p>{@link #setDelay} is the same thing from Java, for a caller who wants a length of its own.</p>
      */
-    public static final String WAIT_CLASS = "__wait__";
+    public static final String WAIT_CLASS = "delayed";
 
     /**
      * How long the pointer must rest on the anchor before this tooltip shows, in seconds.
@@ -978,7 +978,7 @@ public class Tooltip extends UIElement {
         // anchor -- the sheet says so, and says a theme flipping one above would want margin-bottom. It
         // is neither when the tip sits BESIDE its anchor: there the top margin is not a gap at all but a
         // shove down the cross axis, which is what put the rail's labels below the icons they name.
-        toggleClass(BESIDE_CLASS, !side.isVertical());
+        setState(BESIDE_STATE, !side.isVertical());
         UIDocument document = document();
         // The arrow's length in the document's pixels, which the gap is in
         float clear = gap;
@@ -999,7 +999,7 @@ public class Tooltip extends UIElement {
         }
         if (placed == null) placed = AnchoredPlacement.place(this, against, side, clear, cross);
         if (placed == null) return;
-        toggleClass(ABOVE_CLASS, placed.side() == AnchoredPlacement.Side.TOP);
+        setState(ABOVE_STATE, placed.side() == AnchoredPlacement.Side.TOP);
         if (arrow != null) arrow.point(this, placed);
     }
 

@@ -68,9 +68,9 @@
   the shipped sheets: **23 widgets can, 21 cannot, and 220 rules have no `::part()` spelling at all** —
   `colorselector` alone has 51. A subclass cannot un-shadow its parent, so decide the base class first.
 
-  The part names in use are the old `__double-underscore__` classes with the wrapper removed —
-  `__mark__` became `mark`, `__thumb__` became `thumb`. The sheets still carry both spellings: a class
-  rule for what is still a light child, and a `::part()` twin for what is not.
+- **Naming**: a piece that isn't in a shadow tree has a class named for its widget, then the piece (`dialog-title-bar`,
+  `tab-strip`). A widget never puts a class on itself: it sets a state (`setState("collapsed", true)`, `:state(collapsed)`),
+  and a class that only repeats its type isn't needed.
 - **No sizes, no timings, no colours in Java.** Widgets write structure and state; `default.css` gives
   functional geometry, `ore.css` gives appearance. `Switch`'s knob animation is a CSS `transition` on
   `flex-grow`, not a Java tween. **If you are typing a pixel value into a widget, it belongs in

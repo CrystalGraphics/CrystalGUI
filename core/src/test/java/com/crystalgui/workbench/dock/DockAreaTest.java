@@ -728,7 +728,7 @@ public class DockAreaTest extends UiDocumentTestBase {
     /** The insertion gap in a group's tab rail, whether or not it is currently showing. */
     private UIElement gapIn(DockGroup group) {
         for (UIElement child : group.tabView().rail().children()) {
-            if (child.hasClass(InsertionMarker.MARKER_CLASS)) return child;
+            if (child instanceof InsertionMarker) return child;
         }
         return null;
     }

@@ -146,7 +146,7 @@ public class PopupLayerTest {
         assertEquals("not squeezed by the window's edge", popover.box().width(), wide, 0.5f);
         popover.showAt(390f, 290f, null);
         for (int i = 0; i < 3; i++) applicationDocument.frame(0.016f, 400, 300);
-        Box hit = applicationDocument.box().hitTest(popover.box().worldX() + wide - 2f, popover.box().worldY() + 2f);
+        Box hit = applicationDocument.box().hitTest(popover.box().worldX() + wide - 2f, popover.box().worldY() + popover.box().height() / 2f);
         assertNotNull("a press past the window lands on it", hit);
         UIElement at = (UIElement) hit.node();
         while (at != null && at != popover) at = at.parentElement();

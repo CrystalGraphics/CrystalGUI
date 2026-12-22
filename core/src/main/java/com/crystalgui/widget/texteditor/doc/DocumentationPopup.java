@@ -149,7 +149,7 @@ public final class DocumentationPopup extends Popover {
      *
      * <p><b>An element, not a border.</b> A one-sided {@code border-width-*} either draws all four
      * edges or none, never the one named — the invariant `statusbarview` learned and spells with a
-     * `__status-sep__` of its own.</p>
+     * `status-sep` of its own.</p>
      */
     public static final String SEPARATOR_CLASS = "documentation-separator";
 
@@ -885,7 +885,7 @@ public final class DocumentationPopup extends Popover {
         for (UIElement at = target; at != null && at != this; at = at.parentElement()) {
             // BY CLASS for the resizer, because `UIResizer` is package-private and cannot be named from
             // here; by TYPE for the scroller, which is an ordinary public widget.
-            if (at.hasClass(Resizer.RESIZER_CLASS) || at instanceof Scroller) return true;
+            if (at instanceof Resizer || at instanceof Scroller) return true;
         }
         return false;
     }

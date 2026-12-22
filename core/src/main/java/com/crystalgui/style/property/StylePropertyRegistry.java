@@ -586,7 +586,7 @@ public class StylePropertyRegistry {
             // candidate, nothing else answers, and the raw null went straight into toTaffyOverflow's
             // switch -- NullPointerException out of resolveTouched, from inside calculateStyle, so it
             // takes the frame loop down rather than the element. Found when a taskbar entry stopped being
-            // `__animating__` and no other rule mentioned overflow.
+            // `animating` and no other rule mentioned overflow.
 
     /** Our CSS-facing set onto Taffy's smaller layout-facing one — the entire cost of keeping our own
      * enum. {@code AUTO} collapses to {@code HIDDEN} rather than {@code SCROLL} because Taffy reserves
@@ -604,7 +604,7 @@ public class StylePropertyRegistry {
      * CSS {@code resize} (CSS UI 4) — user drag-to-resize.
      *
      * <p>Ambient on any element, exactly like {@code overflow} makes any element a scroll container.
-     * The listener adds or removes the internal {@code __resizer__} handle, so the capability is
+     * The listener adds or removes the {@code resizer}, so the capability is
      * driven entirely by the cascade rather than by constructing a widget.</p>
      *
      * <p><b>Not restricted to scroll containers</b>, unlike the spec — see {@link Resize} for why that

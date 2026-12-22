@@ -109,7 +109,7 @@ public class ScrollerView extends UIElement implements ViewState {
      * links the two, and the omission is silent — the inspector simply never scrolled smoothly while
      * every other panel did.</p>
      */
-    public static final String SCROLL_VIEW_CLASS = "__scroll-view__";
+    public static final String SCROLL_VIEW_STATE = "scroll-view";
 
     public static final String V_SCROLLER_PART = "v-scroller";
     /** {@code scrollerview::part(h-scroller)}. */
@@ -132,11 +132,11 @@ public class ScrollerView extends UIElement implements ViewState {
      * down its right-hand edge. That makes the gutter appear with the bar, which is what every stable
      * gutter trades away — and the trade is right here, where most panels never scroll at all.</p>
      */
-    public static final String V_GUTTER_CLASS = "__v-gutter__";
+    public static final String V_GUTTER_STATE = "gutter";
     /** On the view while it keeps a gutter on the other side too, for {@code scrollbar-gutter: stable both-edges}. */
-    public static final String V_GUTTER_BOTH_CLASS = "__v-gutter-both__";
+    public static final String V_GUTTER_BOTH_STATE = "gutter-both-edges";
     /** On the view while {@code scrollbar-width} is {@code thin}. */
-    public static final String THIN_BARS_CLASS = "__thin-bars__";
+    public static final String THIN_BARS_STATE = "thin-scrollbars";
 
     private final ShadowRoot shadow;
     private final UISlot viewport;
@@ -168,7 +168,7 @@ public class ScrollerView extends UIElement implements ViewState {
      */
     protected ScrollerView(Name name) {
         super(name);
-        addClass(SCROLL_VIEW_CLASS);
+        setState(SCROLL_VIEW_STATE, true);
         // CLICKING A SCROLLING PANEL FOCUSES IT, which is what makes the arrows scroll it and what tells
         // the chrome around it that it is the panel you are working in.
         //
@@ -506,13 +506,13 @@ public class ScrollerView extends UIElement implements ViewState {
             float maxLeft = maxScrollLeft();
 
             paintBars(computedStyle().get(StylePropertyRegistry.SCROLLBAR_COLOR));
-            toggleClass(THIN_BARS_CLASS, computedStyle().get(StylePropertyRegistry.SCROLLBAR_WIDTH) == ScrollbarWidth.THIN);
+            setState(THIN_BARS_STATE, computedStyle().get(StylePropertyRegistry.SCROLLBAR_WIDTH) == ScrollbarWidth.THIN);
             boolean showsVertical = barsShown() && overflowY.showsScrollbar(maxTop > 0f);
             // A stable gutter is kept with nothing to scroll, for any value that could
             ScrollbarGutter gutter = computedStyle().get(StylePropertyRegistry.SCROLLBAR_GUTTER);
             boolean room = showsVertical || gutter.stable() && barsShown() && overflowY.isScrollContainer();
-            toggleClass(V_GUTTER_CLASS, room);
-            toggleClass(V_GUTTER_BOTH_CLASS, room && gutter.bothEdges());
+            setState(V_GUTTER_STATE, room);
+            setState(V_GUTTER_BOTH_STATE, room && gutter.bothEdges());
             updateBar(verticalScroller, overflowY, maxTop > 0f,
                     clientHeight(), scrollHeight(), maxTop > 0f ? scrollTop() / maxTop : 0f);
             updateBar(horizontalScroller, overflowX, maxLeft > 0f,

@@ -26,8 +26,8 @@ import java.util.Locale;
  * since {@code white-space} <em>does</em> inherit, so the nowrap half of the recipe reaches the label
  * from the wrapper while the truncation half silently does not. The result renders as plain
  * {@link #CLIP}. In CSS this property lives on the block container that owns the line; here that
- * container <em>is</em> the {@code UIText}, so a theme targets e.g. {@code dialog .__label__}, not
- * {@code dialog .__title-bar__}. {@code UIText.displayedText()} is how you check.</p>
+ * container <em>is</em> the {@code UIText}, so a theme targets e.g. {@code dialog .dialog-title}, not
+ * {@code dialog .dialog-title-bar}. {@code UIText.displayedText()} is how you check.</p>
  */
 public record TextOverflow(@Nullable String marker) {
 

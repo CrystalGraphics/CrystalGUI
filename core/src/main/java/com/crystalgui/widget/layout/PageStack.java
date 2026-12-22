@@ -37,10 +37,10 @@ public class PageStack<K> extends UIElement {
 
     public static final Name NAME = Name.of("pagestack");
 
-    public static final String PAGE_CLASS = "__page__";
+    public static final String PAGE_CLASS = "stack-page";
 
     /** Shown when a key has no page — see {@link #setPlaceholder}. */
-    public static final String PLACEHOLDER_CLASS = "__page-placeholder__";
+    public static final String PLACEHOLDER_CLASS = "stack-placeholder";
 
     private final Map<K, UIElement> pages = new LinkedHashMap<>();
 

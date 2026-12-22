@@ -1,29 +1,80 @@
-.__twisty__ {
+/* Lists and trees. Their rows are the app's own elements, so only what every list shares is here.
+ *
+ *   listview, treeview, tableview      :state(horizontal-scroll) when long rows scroll sideways
+ *     .list-row             :state(selected), :state(run-start) and :state(run-end) at the ends of a selected run
+ *                           :state(editing) while it's renamed, :state(cut) until it's pasted
+ *                           in a tree, :state(expanded), :state(collapsed) or :state(leaf)
+ *                           :state(drop-into | drop-before | drop-after) under a dragged row
+ *       .tree-twisty        the arrow that opens and closes a row
+ *
+ * A theme sets --tree-*, --list-* and --radius-control.
+ */
+
+/* The same in every tree. A leaf keeps the space, so its text lines up with its neighbours' */
+.tree-twisty {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
     color: var(--tree-twisty-fg);
+
+    &:hover {
+        color: var(--tree-twisty-hover-fg);
+    }
+
+    :state(collapsed) > & {
+        overlay: shape("chevron-right");
+    }
+
+    :state(expanded) > & {
+        overlay: shape("chevron-down");
+    }
 }
 
-.__twisty__:hover {
-    color: var(--tree-twisty-hover-fg);
-}
+treeview {
+    &:state(gutter) {
+        padding-right: 12px;
+    }
 
-treeview .__row__ {
-    border-radius: var(--radius-control);
-}
+    .list-row {
+        border-radius: var(--radius-control);
 
-treeview .__row__.__selected__ {
-    border-radius: 0px;
-}
+        /* Selected rows that touch look like one block, round at its ends */
+        &:state(selected) {
+            border-radius: 0;
+        }
 
-treeview .__row__.__selected__.__run-top__ {
-    border-top-left-radius: var(--radius-control);
-    border-top-right-radius: var(--radius-control);
-}
+        &:state(selected):state(run-start) {
+            border-top-left-radius: var(--radius-control);
+            border-top-right-radius: var(--radius-control);
+        }
 
-treeview .__row__.__selected__.__run-bottom__ {
-    border-bottom-left-radius: var(--radius-control);
-    border-bottom-right-radius: var(--radius-control);
-}
+        &:state(selected):state(run-end) {
+            border-bottom-left-radius: var(--radius-control);
+            border-bottom-right-radius: var(--radius-control);
+        }
+    }
 
-treeview.__scroll-view__.__v-gutter__ {
-    padding-right: 12px;
+    :state(cut) {
+        opacity: 0.5;
+    }
+
+    /* ── Where a dragged row would land ──────────────────────────────── */
+
+    :state(drop-into) {
+        outline: var(--border-width) solid var(--tree-drop-border);
+    }
+
+    /* A line along one edge, as an image so that TreeDragAndDrop can start it at the row's depth */
+    :state(drop-before),
+    :state(drop-after) {
+        outline: none;
+    }
+
+    :state(drop-before) {
+        outline-image: linear-gradient(to bottom, var(--tree-drop-border) 9%, transparent 9%);
+    }
+
+    :state(drop-after) {
+        outline-image: linear-gradient(to top, var(--tree-drop-border) 9%, transparent 9%);
+    }
 }

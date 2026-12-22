@@ -42,7 +42,7 @@ dockgroup .__drop-overlay__ {
     border-radius: 4px;
 }
 
-.__insertion__ {
+insertionmarker {
     background-color: var(--dock-insertion-bg);
     outline: 2px var(--dock-insertion-border) solid;
     border-radius: 4px;
@@ -60,31 +60,31 @@ dockgroup .__missing__ {
     background: var(--dock-missing-bg);
 }
 
-dockgroup > tabview > .__strip__ > .__rail__,
-.__view-content__ tabview > .__strip__ > .__rail__ {
+dockgroup > tabview > .tab-strip > .tab-rail,
+.__view-content__ tabview > .tab-strip > .tab-rail {
     height: 100%;
     align-items: center;
 }
 
-dockgroup > tabview > .__strip__,
-.__view-content__ tabview > .__strip__ {
+dockgroup > tabview > .tab-strip,
+.__view-content__ tabview > .tab-strip {
     padding-left: 6px;
     padding-right: 6px;
 }
 
-dockgroup > tabview > .__strip__ {
+dockgroup > tabview > .tab-strip {
     padding-right: 40px;
 }
 
-dockgroup > tabview > .__strip__ > .__strip-actions__ {
+dockgroup > tabview > .tab-strip > .tab-strip-actions {
     right: 6px;
 }
 
-dockgroup > tabview > .__strip__ > .__strip-fade__.__end__ {
+dockgroup > tabview > .tab-strip > .tab-strip-fade.fade-end {
     right: 38px;
 }
 
-dockgroup > tabview > .__strip__ > .__strip-actions__ .__action-button__ {
+dockgroup > tabview > .tab-strip > .tab-strip-actions button:state(action) {
     width: 28px;
     height: 28px;
     flex-shrink: 0;
@@ -98,37 +98,37 @@ dockgroup > tabview > .__strip__ > .__strip-actions__ .__action-button__ {
     color: var(--panel-header-icon);
 }
 
-dockgroup > tabview > .__strip__ > .__strip-actions__ .__action-button__:hover {
+dockgroup > tabview > .tab-strip > .tab-strip-actions button:state(action):hover {
     color: var(--panel-header-icon-hover);
     background-color: var(--panel-header-icon-hover-bg);
 }
 
-dockgroup > tabview.__tabs-wrap__ > .__strip__ > .__rail__ {
+dockgroup > tabview:state(wrap) > .tab-strip > .tab-rail {
     height: auto;
     flex-shrink: 0;
 }
 
-dockgroup > tabview.__tabs-wrap__ > .__strip__ > .__rail__ > tab {
+dockgroup > tabview:state(wrap) > .tab-strip > .tab-rail > tab {
     margin-top: 5px;
     margin-bottom: 5px;
 }
 
-dockgroup > tabview.__tabs-wrap__ > .__strip__ > .__strip-actions__ {
+dockgroup > tabview:state(wrap) > .tab-strip > .tab-strip-actions {
     bottom: auto;
     height: var(--panel-header-h, 44px);
 }
 
-dockgroup > tabview > .__strip__ > .__strip-fade__.__start__ {
+dockgroup > tabview > .tab-strip > .tab-strip-fade.fade-start {
     background: linear-gradient(to left, transparent, var(--dock-bg));
     border-radius: var(--radius-panel) 0px 0px 0px;
 }
 
-dockgroup > tabview > .__strip__ > .__strip-fade__.__end__ {
+dockgroup > tabview > .tab-strip > .tab-strip-fade.fade-end {
     background: linear-gradient(to right, transparent, var(--dock-bg));
 }
 
-dockgroup > tabview > .__strip__,
-.__view-content__ tabview > .__strip__ {
+dockgroup > tabview > .tab-strip,
+.__view-content__ tabview > .tab-strip {
     min-height: var(--panel-header-h, 44px);
 }
 
@@ -188,7 +188,7 @@ dockgroup.__empty__ {
     background: var(--dock-empty-bg);
 }
 
-dockgroup.__empty__ .__strip__ {
+dockgroup.__empty__ .tab-strip {
     opacity: 0.5;
 }
 
@@ -203,7 +203,7 @@ dockgroup.__empty__ .__strip__ {
     flex-grow: 1;
 }
 
-.__drag-ghost__ {
+dragghost {
     width: 32px;
     height: 32px;
     flex-shrink: 0;
@@ -213,16 +213,14 @@ dockgroup.__empty__ .__strip__ {
     border-radius: 4px;
 }
 
-.__drag-ghost__ .__pre-icon__,
-.__drag-ghost__::part(pre-icon) {
+dragghost::part(pre-icon) {
     width: 24px;
     height: 24px;
     flex-shrink: 0;
     overlay-size: contain;
 }
 
-.__drag-ghost__ .__label__,
-.__drag-ghost__::part(label) {
+dragghost::part(label) {
     position: absolute;
     left: 100%;
     margin-left: 12px;
@@ -236,31 +234,28 @@ dockgroup.__empty__ .__strip__ {
     white-space: nowrap;
 }
 
-.__drag-ghost__.__flipped__ .__label__,
-.__drag-ghost__.__flipped__::part(label) {
+dragghost:state(flipped)::part(label) {
     left: auto;
     right: 100%;
     margin-left: 0px;
     margin-right: 12px;
 }
 
-.__drag-ghost__.__iconless__ {
+dragghost:state(iconless) {
     width: 0px;
     background-color: transparent;
 }
 
-.__drag-ghost__.__iconless__ .__label__,
-.__drag-ghost__.__iconless__::part(label) {
+dragghost:state(iconless)::part(label) {
     margin-left: 0px;
 }
 
-.__drag-ghost__.__unlabelled__ .__label__,
-.__drag-ghost__.__unlabelled__::part(label) {
+dragghost:state(unlabelled)::part(label) {
     display: none;
 }
 
-.__drag-ghost__.__row-ghost__,
-.__drag-ghost__.__row-ghost__.__iconless__ {
+dragghost.row-ghost,
+dragghost.row-ghost:state(iconless) {
     width: auto;
     height: auto;
     flex-direction: row;
@@ -277,8 +272,7 @@ dockgroup.__empty__ .__strip__ {
     background-color: var(--ghost-row-bg);
 }
 
-.__drag-ghost__.__row-ghost__ .__label__,
-.__drag-ghost__.__row-ghost__::part(label) {
+dragghost.row-ghost::part(label) {
     position: relative;
     left: 0;
     margin-left: 0;
@@ -299,14 +293,14 @@ dockgroup.__empty__ .__strip__ {
     outline: 2px var(--region-drop-border) solid;
 }
 
-dockgroup > tabview > .__strip__ > .__strip-bar__ {
+dockgroup > tabview > .tab-strip > .tab-indicator {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
 }
 
-.__drag-ghost__.__tab-ghost__ {
+dragghost.tab-ghost {
     width: auto;
     height: auto;
     flex-direction: row;
@@ -323,14 +317,12 @@ dockgroup > tabview > .__strip__ > .__strip-bar__ {
     background-color: var(--tab-active-bg);
 }
 
-.__drag-ghost__.__tab-ghost__ .__pre-icon__,
-.__drag-ghost__.__tab-ghost__::part(pre-icon) {
+dragghost.tab-ghost::part(pre-icon) {
     width: 24px;
     height: 24px;
 }
 
-.__drag-ghost__.__tab-ghost__ .__label__,
-.__drag-ghost__.__tab-ghost__::part(label) {
+dragghost.tab-ghost::part(label) {
     position: relative;
     left: 0;
     margin-left: 0;

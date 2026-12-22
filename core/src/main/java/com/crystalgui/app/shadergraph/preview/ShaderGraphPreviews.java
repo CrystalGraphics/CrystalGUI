@@ -110,7 +110,7 @@ public final class ShaderGraphPreviews  {
     /**
      * Gives every node a preview slot, and starts ticking.
      *
-     * <p>Attaching a slot is what makes {@code __preview__} appear — {@link GraphNode#preview()} creates it
+     * <p>Attaching a slot is what makes {@code node-preview} appear — {@link GraphNode#preview()} creates it
      * lazily, so a node that never asks stays the height of its ports. A second call slots the nodes added
      * since and registers nothing again: the extension attaches while the view is still empty, and the view
      * attaches once it has nodes.</p>

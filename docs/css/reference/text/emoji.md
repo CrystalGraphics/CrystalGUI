@@ -69,7 +69,7 @@ Windows. [font-family](fonts.md#font-family) chooses it:
 
 `emoji` is the player's own emoji font. Keep the text font first, so digits stay ordinary text, and keep `"Twemoji"`
 last, which draws any emoji the other font doesn't have. A font of your own works the same way, once
-[@font-face](fonts.md#font-face) names it. To change only the emoji picker, put the rule on `.__emoji-picker__`.
+[@font-face](fonts.md#font-face) names it. To change only the emoji picker, put the rule on `popover:state(emoji-picker)`.
 
 <p><img src="../../../../images/css/reference/text/fonts/emoji.webp" alt="Two slate cards, one above the other, with the same five emoji: in Twemoji's flat colours, and in Windows' Segoe UI Emoji with its black outlines" width="650"></p>
 

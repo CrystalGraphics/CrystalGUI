@@ -19,21 +19,21 @@
     gap: 8px;
 }
 
-.__view-content__ tabview > .__strip__ > .__strip-fade__.__end__ {
+.__view-content__ tabview > .tab-strip > .tab-strip-fade.fade-end {
     right: 4px;
 }
 
-.__view-content__ tabview > .__strip__ > .__strip-fade__.__start__ {
+.__view-content__ tabview > .tab-strip > .tab-strip-fade.fade-start {
     background: linear-gradient(to left, transparent, var(--panel-bg));
 }
 
-.__view-content__ tabview > .__strip__ > .__strip-fade__.__end__ {
+.__view-content__ tabview > .tab-strip > .tab-strip-fade.fade-end {
     background: linear-gradient(to right, transparent, var(--panel-bg));
 }
 
 .__view-container__ > .__view-content__,
-dockgroup > tabview > .__panes__,
-.__view-content__ tabview > .__panes__ {
+dockgroup > tabview > .tab-panes,
+.__view-content__ tabview > .tab-panes {
     border-width: 2px;
     border-style: solid;
     border-color: #00000000;
@@ -52,8 +52,8 @@ dockgroup > tabview > .__panes__,
 }
 
 .__panel-header__ .__hide__,
-.__panel-header__ .__action-button__,
-.__title-trailing__:state(in-caption) .__action-button__ {
+.__panel-header__ button:state(action),
+.__title-trailing__:state(in-caption) button:state(action) {
     width: 28px;
     height: 28px;
     flex-shrink: 0;
@@ -89,9 +89,9 @@ dockgroup > tabview > .__panes__,
 }
 
 .__view-container__:hover .__header__ .__hide__,
-.__view-container__:hover .__header__ .__action-button__,
-.__header__:state(in-caption) .__action-button__,
-.__title-trailing__:state(in-caption) .__action-button__ {
+.__view-container__:hover .__header__ button:state(action),
+.__header__:state(in-caption) button:state(action),
+.__title-trailing__:state(in-caption) button:state(action) {
     opacity: 1;
 }
 
@@ -100,20 +100,20 @@ dockgroup > tabview > .__panes__,
 }
 
 .__panel-header__ .__hide__:hover,
-.__panel-header__ .__action-button__:hover,
-.__title-trailing__:state(in-caption) .__action-button__:hover {
+.__panel-header__ button:state(action):hover,
+.__title-trailing__:state(in-caption) button:state(action):hover {
     color: var(--panel-header-icon-hover);
     background: none;
     background-color: var(--panel-header-icon-hover-bg);
 }
 
-.__panel-header__ .__action-button__:disabled {
+.__panel-header__ button:state(action):disabled {
     background: none;
     background-color: transparent;
     color: var(--panel-header-icon);
 }
 
-.__view-container__:hover .__header__ .__action-button__:disabled {
+.__view-container__:hover .__header__ button:state(action):disabled {
     opacity: 0.4;
 }
 

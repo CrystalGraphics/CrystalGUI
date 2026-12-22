@@ -57,28 +57,27 @@ public class SearchTree<N, T> extends UIElement {
 
     public static final Name NAME = Name.of("searchtree");
 
-    public static final String SEARCH_CLASS = "__search__";
-    public static final String LIST_CLASS = "__items__";
-    public static final String ENTRY_CLASS = "__entry__";
-    public static final String EMPTY_CLASS = "__empty__";
-    public static final String TWISTY_CLASS = "__twisty__";
-    public static final String LABEL_CLASS = "__label__";
-    public static final String CATEGORY_CLASS = "__category__";
+    public static final String SEARCH_CLASS = "search-tree-field";
+    public static final String LIST_CLASS = "search-tree-list";
+    public static final String ENTRY_CLASS = "search-entry";
+    public static final String EMPTY_CLASS = "search-tree-empty";
+    public static final String LABEL_CLASS = "search-entry-label";
+    public static final String CATEGORY_STATE = "category";
 
     /** A row's icon, drawn when {@link Rows#icon} names one; tinted by whatever class {@link Rows#iconClass} adds. */
-    public static final String ENTRY_ICON_CLASS = "__entry-icon__";
+    public static final String ENTRY_ICON_CLASS = "search-entry-icon";
 
     /** The dimmed {@code Math ▸ Vector} suffix on a search result — what makes a category-only match legible. */
-    public static final String ENTRY_CATEGORY_CLASS = "__entry-category__";
+    public static final String ENTRY_CATEGORY_CLASS = "search-entry-category";
 
     /** One segment of that suffix — {@code Math}, then {@code Vector}. */
-    public static final String CATEGORY_SEGMENT_CLASS = "__category-segment__";
+    public static final String CATEGORY_SEGMENT_CLASS = "category-segment";
 
     /** The mark between two segments — a drawn shape, since a font with no glyph for it draws a blank. */
-    public static final String CATEGORY_SEPARATOR_CLASS = "__category-separator__";
+    public static final String CATEGORY_SEPARATOR_CLASS = "category-separator";
 
     /** The dim note at a row's end — what kind of thing it is, beside whatever trail a search adds. */
-    public static final String ENTRY_HINT_CLASS = "__entry-hint__";
+    public static final String ENTRY_HINT_CLASS = "search-entry-hint";
 
     /** The {@code ::highlight(...)} name the matched characters are registered under, so the tint is a theme's. */
     public static final String MATCH_HIGHLIGHT = "search-match";
@@ -393,7 +392,7 @@ public class SearchTree<N, T> extends UIElement {
      * Row template and binding.
      *
      * <p>The twisty is an element because there are no pseudo-elements here; {@link TreeView} supplies the
-     * {@code __expanded__}/{@code __collapsed__}/{@code __leaf__} classes, so a theme decides its look.</p>
+     * {@code expanded}, {@code collapsed} or {@code leaf} state, so a theme decides its look.</p>
      */
     private final class EntryRenderer implements TreeRenderer<N> {
 
@@ -428,8 +427,8 @@ public class SearchTree<N, T> extends UIElement {
             if (rows == null) return;
             EntryRow entry = (EntryRow) template;
             boolean category = rows.isCategory(item);
-            template.removeClass(CATEGORY_CLASS);
-            if (category) template.addClass(CATEGORY_CLASS);
+            template.setState(CATEGORY_STATE, false);
+            if (category) template.setState(CATEGORY_STATE, true);
             entry.label.setText(rows.label(item));
             entry.setIcon(category ? null : rows.icon(item), category ? null : rows.iconClass(item));
             entry.setRowClass(rows.rowClass(item));
@@ -491,7 +490,7 @@ public class SearchTree<N, T> extends UIElement {
 
         EntryRow() {
             addClass(ENTRY_CLASS);
-            twisty.addClass(TWISTY_CLASS);
+            twisty.addClass(TreeView.TWISTY_CLASS);
             label.addClass(LABEL_CLASS);
             label.setHitTest(false);
             icon.addClass(ENTRY_ICON_CLASS);

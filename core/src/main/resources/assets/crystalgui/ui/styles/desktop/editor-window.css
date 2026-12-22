@@ -13,7 +13,7 @@
         background: var(--surface-panel);
     }
 
-    .__strip__ {
+    .tab-strip {
         padding-left: 8px;
     }
 }

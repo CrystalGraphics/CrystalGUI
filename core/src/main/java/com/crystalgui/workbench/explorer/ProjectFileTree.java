@@ -117,8 +117,6 @@ public class ProjectFileTree extends UIElement
     public static final String CONTENT_CLASS = "__tree-content__";
     public static final String TREE_CLASS = "__project-tree__";
     public static final String ROW_CLASS = "__project-row__";
-    /** The fold marker. Drawn by CSS from the row's own {@code __expanded__}/{@code __collapsed__}. */
-    public static final String TWISTY_CLASS = "__twisty__";
     /** The file-type icon slot. {@code __pre-icon__} is the engine's established name for this. */
     public static final String ICON_CLASS = "__pre-icon__";
     /** The decoration letter at the row's trailing edge. */
@@ -681,7 +679,7 @@ public class ProjectFileTree extends UIElement
     public static final String EDITOR_CLASS = "__row-editor__";
 
     /** On the row while it is being edited, so a theme can quiet the rest of it. */
-    public static final String EDITING_CLASS = RowEditing.EDITING_CLASS;
+    public static final String EDITING_CLASS = RowEditing.EDITING_STATE;
 
     private final TreeEditing<CgPath> editing;
 

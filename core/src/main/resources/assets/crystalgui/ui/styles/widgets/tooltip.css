@@ -1,78 +1,84 @@
+/* Tooltips.
+ *
+ *   tooltip                   :state(shown), and where it is: :state(above | beside), below when it's neither
+ *                             .delayed waits a moment first, :state(arrow) points at what it's about
+ *     ::part(heading)         the label and shortcut, side by side
+ *       ::part(label)
+ *       ::part(shortcut)
+ *     ::part(description)
+ *     ::part(arrow)
+ *
+ * A theme sets --tooltip-* and --radius-control.
+ */
+
 tooltip {
-    /* Instant by default; a wait is opted into with __wait__, a class because a tooltip is not its anchor's child. */
-    tooltip-delay: 0s;
+    margin-top: 6px;
+    padding: 6px 12px 8px;
+    outline: var(--border-width) solid var(--tooltip-border);
+    border-radius: var(--radius-control);
     background: var(--tooltip-bg);
     background-clip: padding-box;
-    outline: 2px var(--tooltip-border) solid;
-    border-radius: var(--radius-control);
-    padding-left: 12px;
-    padding-right: 12px;
-    padding-top: 6px;
-    padding-bottom: 8px;
-    margin-top: 6px;
+    backdrop-filter: var(--tooltip-glass);
+    box-shadow: var(--tooltip-shadow);
     opacity: 0;
     transition: opacity var(--motion-fade-fast);
+    tooltip-delay: 0s;
+
+    &:state(shown) {
+        opacity: 1;
+    }
+
+    &:state(above),
+    &:state(beside) {
+        margin-top: 0;
+    }
+
+    /* A border, because an outline would be drawn over the arrow's base. Its width comes out of the padding */
+    &:state(arrow) {
+        margin-top: 0;
+        padding: 4px 10px 6px;
+        border: var(--border-width) solid var(--tooltip-border);
+        outline: none;
+    }
+
+    &::part(heading) {
+        flex-shrink: 0;
+        align-items: center;
+        gap: 12px;
+    }
+
+    /* The width limit is on the text itself, which is what wraps. white-space inherits from what the tooltip is on */
+    &::part(label),
+    &::part(description) {
+        max-width: 340px;
+        flex-shrink: 0;
+        font-size: var(--font-size-small);
+        white-space: normal;
+    }
+
+    &::part(label) {
+        color: var(--tooltip-fg);
+    }
+
+    &::part(description) {
+        margin-top: 4px;
+        color: var(--fg-secondary);
+    }
+
+    &::part(shortcut) {
+        flex-shrink: 0;
+        color: var(--fg-secondary);
+        font-size: var(--font-size-small);
+        white-space: nowrap;
+    }
+
+    &::part(arrow) {
+        width: 24px;
+        height: 12px;
+        border-radius: 4px;
+    }
 }
 
-tooltip.__open__ {
-    opacity: 1;
-}
-
-tooltip.__above__ {
-    margin-top: 0px;
-}
-
-tooltip::part(heading) {
-    align-items: center;
-    gap: 12px;
-    flex-shrink: 0;
-}
-
-tooltip::part(shortcut) {
-    font-size: 16px;
-    color: var(--fg-secondary);
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-
-tooltip::part(description) {
-    font-size: 16px;
-    color: var(--fg-secondary);
-    max-width: 340px;
-    margin-top: 4px;
-    white-space: normal;
-    flex-shrink: 0;
-}
-
-tooltip.__beside__ {
-    margin-top: 0px;
-}
-
-/* A border, not the outline: the outline is drawn over the arrow's base. Its width comes out of the padding. */
-tooltip.__arrow__ {
-    outline: none;
-    border: 2px solid var(--tooltip-border);
-    padding: 4px 10px 6px 10px;
-    margin-top: 0px;
-}
-
-tooltip::part(arrow) {
-    width: 24px;
-    height: 12px;
-    border-radius: 4px;
-}
-
-tooltip.__wait__ {
+tooltip.delayed {
     tooltip-delay: 0.5s;
-}
-
-/* max-width goes on the label: UIText wraps against its own width, not its box's. */
-tooltip .__label__,
-tooltip::part(label) {
-    font-size: 16px;
-    color: var(--tooltip-fg);
-    max-width: 340px;
-    /* Set explicitly: white-space inherits, and a tooltip lives as an internal child of whatever it is on. */
-    white-space: normal;
-    flex-shrink: 0;
 }

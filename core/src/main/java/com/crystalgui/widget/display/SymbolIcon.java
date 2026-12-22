@@ -197,7 +197,7 @@ public class SymbolIcon extends UIElement {
         setHitTest(false);
 
         // A SHADOW TREE, which is what replaced markAsInternal/addInternalChild and the
-        // __double-underscore__ class together: an outer rule cannot reach a mark at all except
+        // class together: an outer rule cannot reach a mark at all except
         // through the part name this class chose to expose.
         this.shadow = attachShadow();
 

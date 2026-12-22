@@ -6,14 +6,14 @@ dialog.__preferences__ {
     min-height: 640px;
 }
 
-dialog.__preferences__ .__configurator-panel__ {
+dialog.__preferences__ configuratorpanel {
     width: 100%;
     height: 0px;
     flex-grow: 1;
     min-height: 0px;
 }
 
-dialog.__preferences__ .__configurator__ > .__label__ {
+dialog.__preferences__ configurator > .config-label {
     width: 340px;
     min-width: 340px;
 }
